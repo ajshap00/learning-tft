@@ -53,3 +53,6 @@ nimbalyst-local/
 # `npx impeccable install --no-hooks` downloads again. Per-developer config stays local.
 /.claude/skills/impeccable/scripts/bin/
 /.impeccable/config.local.json
+# Claude Code per-user permissions and session locks.
+/.claude/settings.local.json
+/.claude/scheduled_tasks.lock

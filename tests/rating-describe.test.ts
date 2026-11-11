@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AREA_INFO, GRADE_LIMITS, LETTER_LABELS } from "@/content/grading";
-import { areaFactLine, notEnoughDataLine } from "@/lib/rating/describe";
+import { areaFactLine, notEnoughDataLine, strengthComparison } from "@/lib/rating/describe";
 import { gradeGame } from "@/lib/rating/grade";
 import type { GradedArea } from "@/lib/rating/types";
 import { components, finished, input, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
@@ -21,6 +21,12 @@ describe("detail screen wording", () => {
         expect(line).not.toMatch(BANNED);
       }
     }
+  });
+
+  it("compares team strength with the top 4 in percent", () => {
+    expect(strengthComparison(64, 112.5)).toBe("about 57% as strong as");
+    expect(strengthComparison(100, 100)).toBe("about 100% as strong as");
+    expect(strengthComparison(107, 96.5)).toBe("about 11% stronger than");
   });
 
   it("explains every 'not enough data' reason", () => {

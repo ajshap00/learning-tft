@@ -1,7 +1,8 @@
 import { AREA_WEIGHTS, ITEMS, LOBBY_SIZE, SUMMARY } from "@/config/rating";
-import { AREA_INFO } from "@/content/grading";
+import { AREA_INFO, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
 import { ordinal } from "@/lib/format";
 import { round1 } from "./areas";
+import { strengthComparison } from "./describe";
 import {
   AREA_KEYS,
   type AreaKey,
@@ -38,9 +39,7 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
       : `You finished ${ordinal(placement)} out of ${LOBBY_SIZE} and outlasted ${plural(LOBBY_SIZE - placement, "other player", "other players")}.`,
 
   board: ({ boardValue, top4Median }) =>
-    boardValue >= top4Median
-      ? `Your final team was as strong as the top 4's: its value was ${num(boardValue)}, against about ${Math.round(top4Median)} for the top-4 teams in your game.`
-      : `Your final team held up well: its value was ${num(boardValue)}, against about ${Math.round(top4Median)} for the top-4 teams in your game.`,
+    `Your final team was strong: ${strengthComparison(boardValue, top4Median)} a typical top-4 team in your game.`,
 
   items: ({ looseComponents, hasFullCarry, unitsWithFinishedItems }, score) => {
     if (looseComponents === 0 && hasFullCarry) {
@@ -55,8 +54,8 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
   traits: ({ points, expectedPoints, level }) =>
     points >= expectedPoints
-      ? `Your traits were well built: ${points} trait points switched on at level ${level}, where about ${expectedPoints} is typical.`
-      : `You switched on ${points} trait points at level ${level}.`,
+      ? `Your traits were well built: the ones switched on added up to ${points} points at level ${level}, where about ${expectedPoints} is typical.`
+      : `Your switched-on traits added up to ${points} points at level ${level}.`,
 
   economy: ({ goldLeft, placement }, score) => {
     if (placement === 1) return `You won, so the ${goldLeft} gold you had left doesn't count against you.`;
@@ -74,12 +73,12 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
 const NEXT_TIME: { [K in Exclude<AreaKey, "result">]: (facts: Facts<K>) => string } = {
   board: ({ boardValue, top4Median }) =>
-    `Next time, try spending gold on upgrades and stronger units. Your final team's value was ${num(boardValue)}; the top-4 teams in your game had about ${Math.round(top4Median)}.`,
+    `Next time, try spending gold on upgrades and stronger units. Your final team was ${strengthComparison(boardValue, top4Median)} a typical top-4 team in your game.`,
 
   items: ({ looseComponents, unitsWithFinishedItems, penalties }) => {
     const biggest = Math.max(penalties.looseComponents, penalties.noFullCarry, penalties.spread);
     if (penalties.looseComponents === biggest) {
-      return `Next time, try combining item parts into finished items. ${plural(looseComponents, "item component was", "item components were")} still unbuilt when your game ended.`;
+      return `Next time, try combining item parts into finished items. ${plural(looseComponents, "item part was", "item parts were")} still unbuilt when your game ended.`;
     }
     if (penalties.noFullCarry === biggest) {
       return `Next time, try putting ${ITEMS.fullCarryItems} finished items on one strong unit. No unit had ${ITEMS.fullCarryItems} when your game ended.`;
@@ -89,8 +88,8 @@ const NEXT_TIME: { [K in Exclude<AreaKey, "result">]: (facts: Facts<K>) => strin
 
   traits: ({ points, expectedPoints, level, inactiveTraits }) =>
     points >= expectedPoints
-      ? `Next time, try fitting your units into fewer traits so more of them switch on. ${plural(inactiveTraits, "trait had", "traits had")} units on your board but stayed off.`
-      : `Next time, try building toward traits that switch on together. You had ${plural(points, "trait point", "trait points")} at level ${level}; about ${expectedPoints} is typical.`,
+      ? `Next time, try fitting your units into fewer traits so more of them switch on. ${plural(inactiveTraits, "trait had", "traits had")} units on your board but not enough to switch on.`
+      : `Next time, try building toward traits that switch on together. Your switched-on traits added up to ${plural(points, "point", "points")} at level ${level}; about ${expectedPoints} is typical.`,
 
   economy: ({ goldLeft, placement }) =>
     `Next time, try spending more of your gold before your game ends. You finished ${ordinal(placement)} holding ${goldLeft} gold, which could have bought upgrades.`,
@@ -118,21 +117,44 @@ function nextTimeLine(area: GradedArea): SummaryLine | null {
   return { area: area.area, text: write(area.facts) };
 }
 
-export function summarize(areas: AreaResult[]): GradeSummary {
+/** The player's final board size, for the near-empty-board tip. */
+export type BoardSize = { level: number; unitCount: number };
+
+/**
+ * A final board with far fewer units than the level allows is the most
+ * useful thing to learn from in that game, so it becomes the "next time" line.
+ */
+function sparseBoardLine({ level, unitCount }: BoardSize): SummaryLine {
+  return {
+    area: "board",
+    text: `Next time, try filling every slot your level allows. You ended with ${plural(unitCount, "unit", "units")} on the board at level ${level}, which has room for ${level}.`,
+  };
+}
+
+export function summarize(areas: AreaResult[], board?: BoardSize): GradeSummary {
   const graded = areas.filter((a): a is GradedArea => a.status === "graded");
+  const sparse = board && areas.some((a) => a.status === "not-enough-data" && a.reason === "sparse-board");
 
   const weakest = graded
     .filter((a) => a.area !== "result")
     .sort((a, b) => a.score - b.score || tieOrder(a, b))[0];
-  const fix = weakest && weakest.score < SUMMARY.noNextTimeFrom ? weakest : undefined;
+  const fix = !sparse && weakest && weakest.score < SUMMARY.noNextTimeFrom ? weakest : undefined;
 
-  const best = graded
-    .filter((a) => a.area !== fix?.area && a.score > 0)
-    .sort((a, b) => b.score - a.score || tieOrder(a, b))[0];
+  // A top-4 finish is the first thing worth saying; otherwise the best-scoring area.
+  const result = graded.find((a) => a.area === "result");
+  const topFour = result && result.area === "result" && result.facts.placement <= 4 ? result : undefined;
+  const best =
+    topFour ??
+    graded
+      .filter((a) => a.area !== fix?.area && a.score > 0)
+      .sort((a, b) => b.score - a.score || tieOrder(a, b))[0];
+
+  const nextTime = sparse ? sparseBoardLine(board) : fix ? nextTimeLine(fix) : null;
+  const lessonId = sparse ? SPARSE_BOARD_LESSON_ID : fix ? AREA_INFO[fix.area].lessonId : null;
 
   return {
     praise: best ? praiseLine(best) : { area: null, text: FALLBACK_PRAISE },
-    nextTime: fix ? nextTimeLine(fix) : null,
-    lessonId: fix ? AREA_INFO[fix.area].lessonId : null,
+    nextTime,
+    lessonId,
   };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AREA_WEIGHTS, RATING_CONFIG_VERSION } from "@/config/rating";
-import { gradeGame, letterFor, overallScore } from "@/lib/rating/grade";
+import { gradeGame, isLetterCapped, letterFor, overallScore } from "@/lib/rating/grade";
 import type { AreaKey, GameGrade, LobbyBoard } from "@/lib/rating/types";
 import {
   components,
@@ -140,6 +140,16 @@ describe("overall grade with missing areas", () => {
     expect(scores.traits).toBeNull();
     // Result 85.7 × 40 + Economy 100 × 10 + Levelling 100 × 10 = 5428.6 / 60 = 90.5
     expect(grade.overall).toBe(90.5);
-    expect(grade.letter).toBe("S");
+    // 3 of 6 areas missing: the letter stops at A (config/rating.ts PARTIAL_GRADE).
+    expect(grade.letter).toBe("A");
+    expect(isLetterCapped(grade)).toBe(true);
+  });
+
+  it("keeps an S when fewer areas are missing than the cap needs", () => {
+    const me = player({ placement: 1, level: 8, lastRound: roundOfStage(1, 3), units: units(8, 4, 2) });
+    const grade = gradeGame(input(me));
+    // Only Levelling is missing (stage 1 has no expectation).
+    expect(grade.areas.filter((a) => a.status !== "graded")).toHaveLength(1);
+    expect(isLetterCapped(grade)).toBe(false);
   });
 });

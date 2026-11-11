@@ -1,7 +1,14 @@
-import { AREA_WEIGHTS, RATING_CONFIG_VERSION } from "@/config/rating";
+import { AREA_WEIGHTS, LETTER_CUTOFFS, PARTIAL_GRADE, RATING_CONFIG_VERSION } from "@/config/rating";
 import { AREA_SCORERS, letterFor, round1 } from "./areas";
 import { summarize } from "./summary";
-import { AREA_KEYS, type AreaKey, type GameGrade, type GradeInput } from "./types";
+import {
+  AREA_KEYS,
+  type AreaKey,
+  type AreaResult,
+  type GameGrade,
+  type GradeInput,
+  type GradeLetter,
+} from "./types";
 
 export { letterFor };
 
@@ -22,6 +29,25 @@ export function overallScore(scores: Partial<Record<AreaKey, number | null>>): n
   return weights === 0 ? 0 : round1(weighted / weights);
 }
 
+const LETTER_ORDER: GradeLetter[] = [...LETTER_CUTOFFS.map((c) => c.letter), "D"];
+
+export function missingAreaCount(areas: AreaResult[]): number {
+  return areas.filter((area) => area.status !== "graded").length;
+}
+
+/** The letter for an overall score, held back when too many areas had no data. */
+export function letterForGame(overall: number, areas: AreaResult[]): GradeLetter {
+  const letter = letterFor(overall);
+  if (missingAreaCount(areas) < PARTIAL_GRADE.capFromMissingAreas) return letter;
+  const best = LETTER_ORDER.indexOf(PARTIAL_GRADE.highestLetter);
+  return LETTER_ORDER.indexOf(letter) < best ? PARTIAL_GRADE.highestLetter : letter;
+}
+
+/** True when the shown letter is lower than the number alone would give, because data was missing. */
+export function isLetterCapped(grade: { overall: number; areas: AreaResult[] }): boolean {
+  return letterForGame(grade.overall, grade.areas) !== letterFor(grade.overall);
+}
+
 /** The private coaching grade for one game. */
 export function gradeGame(input: GradeInput): GameGrade {
   const raw = AREA_KEYS.map((area) => AREA_SCORERS[area](input));
@@ -31,9 +57,9 @@ export function gradeGame(input: GradeInput): GameGrade {
   const areas = raw.map((a) => (a.status === "graded" ? { ...a, score: round1(a.score) } : a));
   return {
     overall,
-    letter: letterFor(overall),
+    letter: letterForGame(overall, areas),
     areas,
-    summary: summarize(areas),
+    summary: summarize(areas, { level: input.player.level, unitCount: input.player.units.length }),
     configVersion: RATING_CONFIG_VERSION,
   };
 }

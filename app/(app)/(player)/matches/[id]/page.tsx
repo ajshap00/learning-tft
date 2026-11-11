@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AreaBoard } from "@/components/grade/AreaBoard";
 import { GradeTile } from "@/components/grade/GradeTile";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/lesson/icons";
 import { FinalBoard } from "@/components/matches/FinalBoard";
 import { LocalTime } from "@/components/matches/LocalTime";
 import { Marquee } from "@/components/stage/Marquee";
@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Game details · Learning TFT" };
 
 /**
  * Match detail: one of the player's games. Scoreboard strip, then the grade
- * sign and summary beside the game's board of six area tiles, then the final
+ * sign and summary beside the game's board of five area tiles, then the final
  * team as a lineup of cards. Reads the guest cookie, the database and the
  * route's ID, so the content streams in inside Suspense (Cache Components rule).
  */
@@ -139,8 +139,8 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
       <details className="group mt-10 rounded-card bg-sunken">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 text-lg font-extrabold sm:px-7 [&::-webkit-details-marker]:hidden">
           What this grade can&apos;t see
-          <span aria-hidden="true" className="font-display text-accent transition-transform group-open:rotate-45">
-            +
+          <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
+            <PlusIcon size={20} />
           </span>
         </summary>
         <ul className="m-0 max-w-prose list-disc space-y-2 px-5 pb-6 pl-10 text-base marker:text-ink-muted sm:px-7 sm:pl-12">

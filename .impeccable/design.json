@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-11T18:55:06+00:00",
+  "title": "Design System: Learning TFT",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Studio Plum",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Lit Tile Violet",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Spotlit Violet",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "sunken": {
+        "role": "neutral",
+        "displayName": "Recessed Plum",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline Violet",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Edge Violet",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Warm White",
+        "tonalRamp": [
+          "#3a2f26",
+          "#6b5d50",
+          "#9c8d7f",
+          "#c7b9aa",
+          "#e6dacd",
+          "#f5ebe0",
+          "#fff5ea",
+          "#fffbf6"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Lilac",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Buzzer Coral",
+        "tonalRamp": [
+          "#3e1838",
+          "#6a1c33",
+          "#a82a43",
+          "#e23e58",
+          "#ff5c6c",
+          "#ff8590",
+          "#ffb3b9",
+          "#ffe0e2"
+        ]
+      },
+      "primary-strong": {
+        "role": "primary",
+        "displayName": "Pressed Coral",
+        "tonalRamp": [
+          "#3e1838",
+          "#6a1c33",
+          "#a82a43",
+          "#e23e58",
+          "#ff5c6c",
+          "#ff8590",
+          "#ffb3b9",
+          "#ffe0e2"
+        ]
+      },
+      "primary-tint": {
+        "role": "primary",
+        "displayName": "Coral Shadow",
+        "tonalRamp": [
+          "#3e1838",
+          "#6a1c33",
+          "#a82a43",
+          "#e23e58",
+          "#ff5c6c",
+          "#ff8590",
+          "#ffb3b9",
+          "#ffe0e2"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "Studio Ink",
+        "tonalRamp": [
+          "#0d0614",
+          "#1a0b26",
+          "#2b1740",
+          "#3f2759",
+          "#5a479a",
+          "#8a7cbf",
+          "#bcaee0",
+          "#ece6fa"
+        ]
+      },
+      "accent": {
+        "role": "secondary",
+        "displayName": "Scoreboard Lemon",
+        "tonalRamp": [
+          "#3a3218",
+          "#5c4f12",
+          "#8a7510",
+          "#bfa21a",
+          "#ffe04a",
+          "#ffe97a",
+          "#fff2ad",
+          "#fffadb"
+        ]
+      },
+      "accent-tint": {
+        "role": "secondary",
+        "displayName": "Lemon Shade",
+        "tonalRamp": [
+          "#3a3218",
+          "#5c4f12",
+          "#8a7510",
+          "#bfa21a",
+          "#ffe04a",
+          "#ffe97a",
+          "#fff2ad",
+          "#fffadb"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "Studio Ink",
+        "tonalRamp": [
+          "#0d0614",
+          "#1a0b26",
+          "#2b1740",
+          "#3f2759",
+          "#5a479a",
+          "#8a7cbf",
+          "#bcaee0",
+          "#ece6fa"
+        ]
+      },
+      "correct": {
+        "role": "tertiary",
+        "displayName": "Live Mint",
+        "tonalRamp": [
+          "#12362f",
+          "#165447",
+          "#1d7a62",
+          "#35b083",
+          "#6ef0a8",
+          "#97f4c0",
+          "#c2f8d9",
+          "#e8fdf1"
+        ]
+      },
+      "correct-tint": {
+        "role": "tertiary",
+        "displayName": "Deep Mint",
+        "tonalRamp": [
+          "#12362f",
+          "#165447",
+          "#1d7a62",
+          "#35b083",
+          "#6ef0a8",
+          "#97f4c0",
+          "#c2f8d9",
+          "#e8fdf1"
+        ]
+      },
+      "retry": {
+        "role": "tertiary",
+        "displayName": "Retry Amber",
+        "tonalRamp": [
+          "#3c2614",
+          "#5e3a17",
+          "#8f5719",
+          "#c97d2a",
+          "#ffb15c",
+          "#ffc685",
+          "#ffdcb3",
+          "#fff1e0"
+        ]
+      },
+      "retry-tint": {
+        "role": "tertiary",
+        "displayName": "Ember Brown",
+        "tonalRamp": [
+          "#3c2614",
+          "#5e3a17",
+          "#8f5719",
+          "#c97d2a",
+          "#ffb15c",
+          "#ffc685",
+          "#ffdcb3",
+          "#fff1e0"
+        ]
+      },
+      "bulb": {
+        "role": "neutral",
+        "displayName": "Bulb Glow",
+        "tonalRamp": [
+          "#3d3420",
+          "#6b5c32",
+          "#9c8a52",
+          "#cbb878",
+          "#ecdca2",
+          "#fff2c4",
+          "#fff7dc",
+          "#fffcf0"
+        ]
+      },
+      "bulb-off": {
+        "role": "neutral",
+        "displayName": "Bulb Off",
+        "tonalRamp": [
+          "#0f081d",
+          "#160c2a",
+          "#1d1239",
+          "#26174d",
+          "#33206a",
+          "#3b2a6e",
+          "#5a479a",
+          "#bcaee0"
+        ]
+      },
+      "focus": {
+        "role": "secondary",
+        "displayName": "Focus Lemon",
+        "tonalRamp": [
+          "#3a3218",
+          "#5c4f12",
+          "#8a7510",
+          "#bfa21a",
+          "#ffe04a",
+          "#ffe97a",
+          "#fff2ad",
+          "#fffadb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Marquee Display",
+        "purpose": "Landing sign headline only (Bungee, fluid)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page and landing section titles; 2.25rem on phones, 3rem from 640px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "App section headings, area detail heading, grade sign words."
+      },
+      "number": {
+        "displayName": "Marquee Number",
+        "purpose": "Tile and step numbers, placements, stat values, grade letters."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text within 65ch."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Supporting text, teasers, notices, usually Lilac."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, meta lines, stat labels; sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75)",
+        "purpose": "Every resting tile: lit top edge plus soft drop into the dark stage."
+      },
+      {
+        "name": "shadow-lift",
+        "value": "inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85)",
+        "purpose": "Hero moments: marquee sign, lesson stage, selected area tile, picked answer."
+      },
+      {
+        "name": "shadow-press",
+        "value": "0 4px 0 0 var(--color-primary-strong), 0 14px 28px -12px rgb(255 92 108 / 0.55)",
+        "purpose": "Buzzer key edge under the primary button and the coral Start / Up next tile; collapses on press."
+      },
+      {
+        "name": "shadow-press-quiet",
+        "value": "0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7)",
+        "purpose": "Buzzer key edge under the secondary button; collapses on press."
+      },
+      {
+        "name": "shadow-glow",
+        "value": "0 8px 22px -10px rgb(255 224 74 / 0.65)",
+        "purpose": "Earned glow: S grade tile and the wordmark TFT tile only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-snap",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every entrance."
+      },
+      {
+        "name": "animate-rise",
+        "value": "rise 560ms var(--ease-snap) both",
+        "purpose": "Cards and feedback panels enter up from 14px."
+      },
+      {
+        "name": "animate-pop",
+        "value": "pop 520ms var(--ease-snap) both",
+        "purpose": "Signs, grade letters, radar shape; slight overshoot to 1.04."
+      },
+      {
+        "name": "animate-flip-in",
+        "value": "flip-in 640ms var(--ease-snap) both",
+        "purpose": "Board tiles and the right answer flip in from -92deg on X, staggered 45-70ms, inside 900px perspective."
+      },
+      {
+        "name": "animate-chase",
+        "value": "chase 1400ms linear 1 both",
+        "purpose": "Marquee bulbs chase once, then hold."
+      },
+      {
+        "name": "state-transition",
+        "value": "150ms-200ms ease-out",
+        "purpose": "Hover, press, selection."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation-duration and transition-duration 0.01ms !important",
+        "purpose": "Global prefers-reduced-motion clamp; never override."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "min-400",
+        "value": "400px"
+      },
+      {
+        "name": "min-420",
+        "value": "420px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one coral action per screen; buzzer edge that sinks on press.",
+      "html": "<button class=\"ds-btn-primary\">Start with lesson 1</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-on-primary); background: var(--color-primary); border: none; border-radius: var(--radius-control); box-shadow: var(--shadow-press); cursor: pointer; transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out; } .ds-btn-primary:hover { background: var(--color-primary-strong); } .ds-btn-primary:active { transform: translateY(4px); box-shadow: none; } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Repeats and alternatives; lit tile with an edge and a quiet buzzer.",
+      "html": "<button class=\"ds-btn-secondary\">Back to your games</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-ink); background: var(--color-surface); border: 2px solid var(--color-line-strong); border-radius: var(--radius-control); box-shadow: var(--shadow-press-quiet); cursor: pointer; transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out; } .ds-btn-secondary:hover { border-color: var(--color-ink-muted); } .ds-btn-secondary:active { transform: translateY(3px); box-shadow: none; } .ds-btn-secondary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-weight coral text action.",
+      "html": "<button class=\"ds-btn-ghost\">Start over</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--color-primary); background: transparent; border: none; border-radius: var(--radius-control); text-underline-offset: 4px; cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-ghost:hover { background: var(--color-primary-tint); text-decoration: underline; } .ds-btn-ghost:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "text-input",
+      "description": "56px labelled field; amber border and written message on error.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Riot ID</span><span class=\"ds-field-hint\">Your name and tag</span><input class=\"ds-input\" placeholder=\"Name#TAG\" /></label>",
+      "css": ".ds-field { display: block; font-family: var(--font-sans); color: var(--color-ink); } .ds-field-label { display: block; font-size: 1.125rem; font-weight: 700; } .ds-field-hint { display: block; margin-top: 4px; font-size: 1rem; color: var(--color-ink-muted); } .ds-input { display: block; width: 100%; margin-top: 12px; min-height: 56px; padding: 12px 16px; font: inherit; font-size: 1.125rem; color: var(--color-ink); background: var(--color-surface); border: 2px solid var(--color-line-strong); border-radius: var(--radius-control); } .ds-input::placeholder { color: var(--color-ink-muted); opacity: 0.8; } .ds-input:hover { border-color: var(--color-ink-muted); } .ds-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Nav Link",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Header link; the current page gets a lemon underline plus warm white, not colour alone.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Lessons</a><a class=\"ds-nav-link\" href=\"#\">Your games</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 8px; } .ds-nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--color-ink-muted); text-decoration: none; border-radius: var(--radius-control); text-underline-offset: 8px; } .ds-nav-link:hover { background: var(--color-surface); color: var(--color-ink); } .ds-nav-link[aria-current=page] { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 3px; } .ds-nav-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "chip-correct",
+      "description": "Pills on tints with a matching word; never colour alone.",
+      "html": "<span class=\"ds-chip ds-chip-correct\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Done</span> <span class=\"ds-chip ds-chip-retry\">unbuilt part</span> <span class=\"ds-chip ds-chip-neutral\">Coming soon</span> <span class=\"ds-chip ds-chip-action\">Try next</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 700; line-height: 1.43; border-radius: 9999px; white-space: nowrap; } .ds-chip-correct { background: var(--color-correct-tint); color: var(--color-correct); } .ds-chip-retry { background: var(--color-retry-tint); color: var(--color-retry); } .ds-chip-neutral { background: var(--color-sunken); color: var(--color-ink-muted); } .ds-chip-action { padding: 2px 8px; font-size: 0.75rem; background: var(--color-primary); color: var(--color-on-primary); }"
+    },
+    {
+      "name": "Tile Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Resting lit tile: violet plane, lit top edge, soft drop, no outline.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-line\">Kind, specific feedback.</p><p class=\"ds-card-detail\">Feedback names one real number and one thing to try.</p></div>",
+      "css": ".ds-card { padding: 24px; background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); font-family: var(--font-sans); color: var(--color-ink); } .ds-card-line { margin: 0; font-size: 1.5rem; line-height: 1.15; font-weight: 800; color: var(--color-accent); } .ds-card-detail { margin: 8px 0 0; font-size: 1rem; color: var(--color-ink-muted); }"
+    },
+    {
+      "name": "Grade Tile",
+      "kind": "custom",
+      "refersTo": "grade-tile-s",
+      "description": "Coaching grade letter in Bungee on its fixed tile colour, always with its word.",
+      "html": "<div class=\"ds-grades\"><span class=\"ds-grade ds-grade-s\">S</span><span class=\"ds-grade ds-grade-a\">A</span><span class=\"ds-grade ds-grade-b\">B</span><span class=\"ds-grade ds-grade-c\">C</span><span class=\"ds-grade ds-grade-d\">D</span><span class=\"ds-grade-word\">A, Strong</span></div>",
+      "css": ".ds-grades { display: flex; align-items: center; gap: 10px; } .ds-grade { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-family: var(--font-display); font-size: 1.5rem; line-height: 1; border-radius: var(--radius-control); } .ds-grade-s { background: var(--color-accent); color: var(--color-on-accent); box-shadow: var(--shadow-glow); } .ds-grade-a { background: var(--color-correct-tint); color: var(--color-correct); } .ds-grade-b { background: var(--color-raised); color: var(--color-ink); } .ds-grade-c { background: var(--color-sunken); color: var(--color-ink); } .ds-grade-d { background: var(--color-sunken); color: var(--color-ink-muted); } .ds-grade-word { font-family: var(--font-sans); font-weight: 700; color: var(--color-ink-muted); }"
+    },
+    {
+      "name": "Lesson Tiles",
+      "kind": "custom",
+      "refersTo": "lesson-tile-start",
+      "description": "Board tiles: Bungee lemon number, heavy title; the start tile is coral with the buzzer edge.",
+      "html": "<div class=\"ds-board\"><a class=\"ds-tile ds-tile-start\" href=\"#\"><span class=\"ds-tile-num\">01</span><span><span class=\"ds-tile-title\">How you win</span><span class=\"ds-tile-call\">Start here</span></span></a><a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-num\">02</span><span><span class=\"ds-tile-title\">Game flow</span><span class=\"ds-tile-teaser\">Stages, rounds and fights.</span></span></a></div>",
+      "css": ".ds-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .ds-tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 160px; padding: 20px; font-family: var(--font-sans); text-decoration: none; color: var(--color-ink); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); transition: transform 200ms ease-out, background-color 200ms ease-out; } .ds-tile:hover { transform: translateY(-4px); background: var(--color-raised); } .ds-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; } .ds-tile-num { font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--color-accent); } .ds-tile-title { display: block; font-size: 1.25rem; line-height: 1.15; font-weight: 800; } .ds-tile-teaser { display: block; margin-top: 4px; font-size: 1rem; color: var(--color-ink-muted); } .ds-tile-start { background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-press); } .ds-tile-start:hover { background: var(--color-primary); } .ds-tile-start:active { transform: translateY(2px); } .ds-tile-start .ds-tile-num { color: inherit; } .ds-tile-call { display: block; margin-top: 8px; font-family: var(--font-display); font-size: 1rem; }"
+    },
+    {
+      "name": "Marquee Sign",
+      "kind": "custom",
+      "refersTo": "marquee-sign",
+      "description": "Lit sign framed by bulbs; every other bulb lit, the chase plays once.",
+      "html": "<div class=\"ds-marquee\"><svg class=\"ds-marquee-bulbs\" aria-hidden=\"true\"><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"none\" stroke=\"var(--color-bulb-off)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 12\"/><rect class=\"ds-marquee-lit\" width=\"100%\" height=\"100%\" rx=\"12\" fill=\"none\" stroke=\"var(--color-bulb)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 24\"/></svg><h1 class=\"ds-marquee-title\">New to TFT?<span>Start here.</span></h1></div>",
+      "css": ".ds-marquee { position: relative; padding: 32px; background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-lift); text-align: center; } .ds-marquee-bulbs { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); overflow: visible; pointer-events: none; } .ds-marquee-lit { filter: drop-shadow(0 0 3px rgb(255 242 196 / 0.9)); animation: ds-chase 1400ms linear 1 both; } @keyframes ds-chase { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -96; } } @media (prefers-reduced-motion: reduce) { .ds-marquee-lit { animation: none; } } .ds-marquee-title { position: relative; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.4rem, 5.2vw + 1rem, 5.5rem); line-height: 0.98; color: var(--color-ink); } .ds-marquee-title span { display: block; color: var(--color-accent); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Studio Board",
+    "overview": "A TV quiz-show set at night. The page is a dark plum stage under a soft coral spotlight. Violet tiles sit on it, each lit along its top edge. Concepts are tiles you flip. Every finished game comes back as a board of five category tiles. The coaching grade lands like the studio sign lighting up: a framed sign, a ring of marquee bulbs that chase once, and the letter popping into place. The mood is warm, playful and on your side. It is a show you are coached through, not an arena you are ranked in.\n\nDensity is generous. Type is large (18px body), tap targets are at least 48px, and tiles keep plenty of air. Colour roles are fixed, so a beginner learns them once: lemon means points and earned moments, mint means right, coral means \"press this\", amber means \"try again\". Motion is snappy, authored and played once. Content always arrives in one short entrance sequence per screen, then holds still. Reduced motion collapses every entrance to an instant.\n\nConfirmed visual rejections: anything that resembles TFT or the Riot client. That means no navy and gold, no hexagon boards or frames, no metallic borders, no splash art as decoration, and no per-cost rarity colours. The direction also refuses the neon gaming site and the cream study notebook that came before it. Game art appears only as Riot Data Dragon pictures, and only to identify a unit or item.",
+    "keyCharacteristics": [
+      "Dark plum stage with a coral spotlight from above and a faint mint wash at the lower right.",
+      "Flat violet tiles with a lit top edge and a soft drop into the dark. Tiles have no outlines.",
+      "Four fixed colour roles (lemon, mint, coral, amber). Every coloured signal also has a word, letter or icon.",
+      "Bungee marquee capitals for short words and numbers. Bricolage Grotesque for everything else.",
+      "Pressable things have a short \"buzzer\" key edge that sinks when pressed.",
+      "Entrances pop, flip in or chase once, staggered. Nothing loops."
+    ],
+    "rules": [
+      {
+        "name": "The Fixed Roles Rule",
+        "body": "Lemon is points and earned moments. Mint is correct and live. Coral is the action and reveals. Amber is try again. A colour never borrows another colour's job.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word Beside the Colour Rule",
+        "body": "No signal is carried by colour alone. Grades show a letter and a word (\"A, Strong\"). Answers show an icon and a word (\"Correct\", \"Tried\"). A top-4 finish shows a \"Top 4\" chip. Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.",
+        "section": "colors"
+      },
+      {
+        "name": "The Calm Bottom Rule",
+        "body": "C and D grades sit on Recessed Plum, never on amber or coral. The palette has no red. Low results are quiet, not alarming.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Rarity Ramp Rule",
+        "body": "Unit cost is a coin icon plus a number on a dark badge. Never colour by cost: the game's grey, green, blue, purple and gold ramp would make the screen look like the game client.",
+        "section": "colors"
+      },
+      {
+        "name": "The Marquee Voice Rule",
+        "body": "Bungee carries short words and numbers only: the sign headline, tile and step numbers, placements, stat values, grade letters, the wordmark, and two-word tile calls (\"Start here\", \"Up next\"). Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Bricolage text stays in sentence case. Bungee already gives the system its capitals. Do not add tracked uppercase labels above headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Scores, levels, stages and stat values use tabular figures (the `tabular` utility), so numbers line up.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Coral Rule",
+        "body": "Each screen has one primary action in coral. Repeats and alternatives use the secondary or ghost button.",
+        "section": "layout"
+      },
+      {
+        "name": "The 48px Rule",
+        "body": "Every link, button, tab and nav item is at least 48px tall. Player screens keep the \"Skip to content\" link and `<main id=\"main\">`.",
+        "section": "layout"
+      },
+      {
+        "name": "The Lit Edge Rule",
+        "body": "Tiles get depth from the 1px inner highlight and the soft drop, never from an outline. Borders and rings appear only on inputs, the secondary button, dashed empty tiles, and state (a picked or right answer, the selected area tile).",
+        "section": "elevation"
+      },
+      {
+        "name": "The Buzzer Rule",
+        "body": "The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a buzzer edge on a static card, a badge or a decoration.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Earned Glow Rule",
+        "body": "Lemon glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Soft Rectangle Rule",
+        "body": "Every container is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. The profile radar is a five-point chart because there are five grade areas. Never redraw it with six points.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Played Once Rule",
+        "body": "Each screen has one entrance sequence (for example: sign pop and bulb chase, then tiles flipping in staggered). Then the screen holds still. Nothing loops, pulses or spins. Interactive lesson visuals may animate in response to each tap. Never override the reduced-motion rule.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.",
+      "**Do** keep one coral primary action per screen. Make repeats and alternatives secondary or ghost.",
+      "**Do** pair every coloured signal with a word, letter or icon: \"A, Strong\", \"Correct\", \"Tried\", \"Top 4\".",
+      "**Do** call the score a \"coaching grade\", show it as a letter on a Grade Tile, and say it is private to the player.",
+      "**Do** keep tiles flat with the lit top edge and soft drop (the tile and lift shadows), and give the buzzer edge only to things you press.",
+      "**Do** set short words and numbers in Bungee, and everything else in Bricolage Grotesque at the recorded weights.",
+      "**Do** play each screen's entrance once with the snap ease, and let reduced motion collapse it.",
+      "**Do** keep reading text within 65ch, keep tap targets at 48px or more, and keep the 3px lemon focus ring.",
+      "**Do** show unit and item pictures only from Data Dragon through `next/image`, with empty alt text and the name written beside them."
+    ],
+    "donts": [
+      "**Don't** make anything resemble TFT or the Riot client: no navy and gold, no hexagon boards, frames or radar rings, no metallic borders, no splash art as decoration.",
+      "**Don't** colour units, items or anything else by cost tier.",
+      "**Don't** call the coaching grade a rank, rating, MMR or ELO, and don't build leaderboards or public scores.",
+      "**Don't** put C or D grades, losses or mistakes in an alarm colour. Amber means \"try again\", and the palette has no red.",
+      "**Don't** set Bungee in paragraphs, or bold or semibold (it has one weight).",
+      "**Don't** add tracked uppercase eyebrow labels above headings, or use typed characters (\"?\", \"+\") as icons. Draw icons as SVG.",
+      "**Don't** loop, pulse or spin anything, and don't override the global reduced-motion rule.",
+      "**Don't** use the lemon glow outside S grades and the wordmark, or the buzzer edge on static elements.",
+      "**Don't** outline resting tiles. Depth comes from the lit edge and the tonal steps; borders and rings mark state only."
+    ]
+  }
+}

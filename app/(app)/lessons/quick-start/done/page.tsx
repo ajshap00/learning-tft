@@ -21,17 +21,17 @@ export default function QuickStartDonePage() {
   return (
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
       <Card padding="lg" elevation="lift" className="animate-rise text-center">
-        {/* The one marigold reward moment of the tutorial. */}
+        {/* The one lemon reward moment of the tutorial. */}
         <div
           aria-hidden="true"
-          className="mx-auto flex size-20 items-center justify-center rounded-full bg-accent text-on-accent shadow-press-quiet"
+          className="mx-auto flex size-20 items-center justify-center rounded-full bg-accent text-on-accent shadow-glow"
         >
           <StarIcon size={40} />
         </div>
-        <p className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-ink-muted">
-          Tutorial complete
-        </p>
-        <h1 className="mt-2 text-4xl sm:text-5xl">{track.finishTitle}</h1>
+        <h1 className="mt-6 text-4xl sm:text-5xl">
+          <span className="sr-only">Tutorial complete: </span>
+          {track.finishTitle}
+        </h1>
         <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">{track.finishMessage}</p>
         <FirstTryLine lessonIds={lessonIds} />
       </Card>

@@ -46,7 +46,7 @@ export function StageButton({
 }) {
   const look =
     tone === "primary"
-      ? "bg-primary text-on-primary shadow-press hover:bg-primary-strong"
+      ? "bg-raised text-ink shadow-press-quiet ring-2 ring-accent/70 hover:bg-line-strong"
       : "bg-sunken text-ink hover:bg-raised";
   return (
     <button

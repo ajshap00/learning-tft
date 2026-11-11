@@ -85,10 +85,8 @@ export function LinkRiotIdForm({ replacing }: { replacing: boolean }) {
           padding="lg"
           className="text-center focus-visible:outline-offset-4"
         >
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-ink-muted">
-            We found this account
-          </p>
-          <p className="mt-3 font-display text-3xl font-semibold break-words sm:text-4xl">
+          <p className="text-base text-ink-muted">We found this account</p>
+          <p className="mt-3 font-display text-3xl break-words sm:text-4xl">
             {account.gameName}
             <span className="text-ink-muted">#{account.tagLine}</span>
           </p>

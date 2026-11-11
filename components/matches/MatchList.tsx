@@ -35,7 +35,7 @@ function MatchRow({ game }: { game: GameRow }) {
           topFour ? "bg-correct-tint text-correct" : "bg-sunken text-ink"
         }`}
       >
-        <span className="font-display text-2xl leading-none font-semibold">{game.placement}</span>
+        <span className="font-display text-2xl leading-none">{game.placement}</span>
         <span className="mt-0.5 text-xs font-bold leading-none">
           {ordinal(game.placement).slice(String(game.placement).length)}
         </span>
@@ -64,11 +64,11 @@ function MatchRow({ game }: { game: GameRow }) {
       <dl className="hidden shrink-0 grid-cols-2 gap-x-6 text-right sm:grid">
         <div>
           <dt className="text-xs font-bold text-ink-muted">Level</dt>
-          <dd className="font-display text-lg font-semibold">{game.level}</dd>
+          <dd className="font-display text-lg">{game.level}</dd>
         </div>
         <div>
           <dt className="text-xs font-bold text-ink-muted">Ended</dt>
-          <dd className="font-display text-lg font-semibold">{game.lastStage}</dd>
+          <dd className="font-display text-lg">{game.lastStage}</dd>
         </div>
       </dl>
 

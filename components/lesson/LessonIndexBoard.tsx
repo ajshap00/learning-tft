@@ -48,11 +48,11 @@ export function LessonIndexBoard({ basePath, lessons }: { basePath: string; less
               <Link
                 href={`${basePath}/${lesson.id}`}
                 className={`group flex h-full min-h-36 flex-col justify-between rounded-card p-5 no-underline transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
-                  upNext ? "bg-primary text-on-primary shadow-press" : "bg-surface text-ink shadow-card hover:bg-raised"
+                  upNext ? "bg-raised text-ink shadow-lift ring-2 ring-accent" : "bg-surface text-ink shadow-card hover:bg-raised"
                 }`}
               >
                 <span className="flex items-start justify-between gap-3">
-                  <span className={`font-display text-3xl leading-none ${upNext ? "" : "text-accent"}`}>
+                  <span className="font-display text-3xl leading-none text-accent">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {done && (
@@ -62,12 +62,12 @@ export function LessonIndexBoard({ basePath, lessons }: { basePath: string; less
                     </span>
                   )}
                   {upNext && !done && (
-                    <span className="rounded-full bg-on-primary/15 px-2.5 py-1 font-display text-xs tracking-wide">Up next</span>
+                    <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">Up next</span>
                   )}
                 </span>
                 <span className="mt-4 block">
                   <span className="block text-xl leading-tight font-extrabold">{lesson.title}</span>
-                  <span className={`mt-1 block text-base leading-snug ${upNext ? "" : "text-ink-muted"}`}>{lesson.teaser}</span>
+                  <span className="mt-1 block text-base leading-snug text-ink-muted">{lesson.teaser}</span>
                 </span>
               </Link>
             </li>

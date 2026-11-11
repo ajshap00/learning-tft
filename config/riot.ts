@@ -20,6 +20,12 @@ export const MAX_RATE_LIMIT_RETRIES = 2;
 /** Wait used when a 429 response has no Retry-After header. */
 export const DEFAULT_RETRY_AFTER_SECONDS = 2;
 
+/**
+ * Riot's public static data and pictures. Set files are downloaded from here,
+ * and unit and item pictures load from here (allowed in next.config.ts).
+ */
+export const DATA_DRAGON_BASE_URL = "https://ddragon.leagueoflegends.com";
+
 /** Number of most recent match IDs asked for on each sync. */
 export const SYNC_PAGE_SIZE = 20;
 

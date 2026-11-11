@@ -72,3 +72,13 @@ export function StarIcon({ size = 22, className }: IconProps) {
     </svg>
   );
 }
+
+/** A gold coin, for costs. */
+export function CoinIcon({ size = 16, className }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={size} height={size} className={className}>
+      <circle cx="12" cy="12" r="10" fill="var(--color-accent)" />
+      <circle cx="12" cy="12" r="6.5" fill="none" stroke="var(--color-on-accent)" strokeOpacity="0.35" strokeWidth="2" />
+    </svg>
+  );
+}

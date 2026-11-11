@@ -1,5 +1,6 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
 import { isRiotError, publicRiotError, type PublicError } from "@/lib/riot/errors";
 
 /** Shape of every error the app's API returns. */
@@ -13,6 +14,8 @@ export function errorResponse(code: string, message: string, status: number, ret
 
 /** Turns a thrown error into a safe JSON response. Logs only the error name and message. */
 export function failureResponse(error: unknown, context: string) {
+  // Next's own signals (dynamic rendering, notFound, redirects) must pass through, not become a 500.
+  unstable_rethrow(error);
   const info: PublicError = publicRiotError(error);
   if (!isRiotError(error) || info.code === "key" || info.code === "response") {
     const detail = error instanceof Error ? `${error.name}: ${error.message}` : "non-error thrown";

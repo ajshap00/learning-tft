@@ -1,11 +1,14 @@
+import Link from "next/link";
+import { GradeTile } from "@/components/grade/GradeTile";
+import { LETTER_LABELS } from "@/content/grading";
 import { ordinal } from "@/lib/format";
 import type { GameRow } from "@/lib/matches/rows";
 import { LocalTime } from "./LocalTime";
 
 /**
  * The player's finished games, newest first. Placement is the big number;
- * a top-4 finish gets a "Top 4" tag in words, not just colour.
- * Grades join each row in milestone 3.
+ * a top-4 finish gets a "Top 4" tag in words, not just colour. Each row
+ * shows the coaching grade letter and opens that game's details.
  */
 export function MatchList({ games }: { games: GameRow[] }) {
   return (
@@ -22,9 +25,9 @@ export function MatchList({ games }: { games: GameRow[] }) {
 function MatchRow({ game }: { game: GameRow }) {
   const topFour = game.placement <= 4;
   return (
-    <article
-      aria-label={`${ordinal(game.placement)} place, ${game.queueLabel}`}
-      className="flex items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6"
+    <Link
+      href={`/matches/${game.matchId}`}
+      className="group flex items-center gap-3 px-4 py-4 text-ink no-underline transition-colors hover:bg-paper focus-visible:bg-paper sm:gap-5 sm:px-6"
     >
       <div
         aria-hidden="true"
@@ -40,7 +43,9 @@ function MatchRow({ game }: { game: GameRow }) {
 
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-bold">
-          <span>{ordinal(game.placement)} place</span>
+          <span className="group-hover:underline group-hover:underline-offset-4">
+            {ordinal(game.placement)} place
+          </span>
           {topFour && (
             <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-bold tracking-wide text-primary-strong">
               Top 4
@@ -50,9 +55,13 @@ function MatchRow({ game }: { game: GameRow }) {
         <p className="mt-0.5 text-sm text-ink-muted">
           {game.queueLabel} · <LocalTime iso={game.playedAt} />
         </p>
+        {/* Level and end stage move under the title on phones, where the row is narrow. */}
+        <p className="mt-0.5 text-sm text-ink-muted sm:hidden">
+          Level {game.level} · ended {game.lastStage}
+        </p>
       </div>
 
-      <dl className="grid shrink-0 grid-cols-2 gap-x-4 text-right sm:gap-x-6">
+      <dl className="hidden shrink-0 grid-cols-2 gap-x-6 text-right sm:grid">
         <div>
           <dt className="text-xs font-bold text-ink-muted">Level</dt>
           <dd className="font-display text-lg font-semibold">{game.level}</dd>
@@ -62,6 +71,19 @@ function MatchRow({ game }: { game: GameRow }) {
           <dd className="font-display text-lg font-semibold">{game.lastStage}</dd>
         </div>
       </dl>
-    </article>
+
+      <div className="flex w-20 shrink-0 flex-col items-center gap-1 text-center">
+        <GradeTile letter={game.grade?.letter ?? null} decorative />
+        <span aria-hidden="true" className="text-xs leading-tight font-bold text-ink-muted">
+          {game.grade ? LETTER_LABELS[game.grade.letter] : "No grade"}
+        </span>
+        <span className="sr-only">
+          {game.grade
+            ? `Coaching grade ${game.grade.letter}, ${LETTER_LABELS[game.grade.letter]}.`
+            : "No coaching grade yet."}{" "}
+          Open game details.
+        </span>
+      </div>
+    </Link>
   );
 }

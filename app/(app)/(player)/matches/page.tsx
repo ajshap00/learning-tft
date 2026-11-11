@@ -104,7 +104,12 @@ async function MatchesContent() {
           <h2 id="games-heading" className="text-2xl">
             Recent games
           </h2>
-          <p className="mt-2 mb-5 text-base text-ink-muted">
+          <p className="mt-2 mb-2 text-base text-ink-muted">
+            The letter on the right is your private{" "}
+            <strong className="text-ink">coaching grade</strong> for that game, from S (best) down
+            to D. Open a game to see what went well and one thing to try next time.
+          </p>
+          <p className="mb-5 text-sm text-ink-muted">
             <strong className="text-ink">Level</strong> is how big your team could be at the end.{" "}
             <strong className="text-ink">Ended</strong> is the stage and round your game finished
             at: 5-3 means stage 5, round 3.

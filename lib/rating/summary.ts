@@ -39,8 +39,8 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
   board: ({ boardValue, top4Median }) =>
     boardValue >= top4Median
-      ? `Your final team was as strong as the top 4's: its value was ${num(boardValue)}, against about ${num(top4Median)} for the top-4 teams in your game.`
-      : `Your final team held up well: its value was ${num(boardValue)}, against about ${num(top4Median)} for the top-4 teams in your game.`,
+      ? `Your final team was as strong as the top 4's: its value was ${num(boardValue)}, against about ${Math.round(top4Median)} for the top-4 teams in your game.`
+      : `Your final team held up well: its value was ${num(boardValue)}, against about ${Math.round(top4Median)} for the top-4 teams in your game.`,
 
   items: ({ looseComponents, hasFullCarry, unitsWithFinishedItems }, score) => {
     if (looseComponents === 0 && hasFullCarry) {
@@ -74,7 +74,7 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
 const NEXT_TIME: { [K in Exclude<AreaKey, "result">]: (facts: Facts<K>) => string } = {
   board: ({ boardValue, top4Median }) =>
-    `Next time, try spending gold on upgrades and stronger units. Your final team's value was ${num(boardValue)}; the top-4 teams in your game had about ${num(top4Median)}.`,
+    `Next time, try spending gold on upgrades and stronger units. Your final team's value was ${num(boardValue)}; the top-4 teams in your game had about ${Math.round(top4Median)}.`,
 
   items: ({ looseComponents, unitsWithFinishedItems, penalties }) => {
     const biggest = Math.max(penalties.looseComponents, penalties.noFullCarry, penalties.spread);

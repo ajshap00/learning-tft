@@ -3,12 +3,13 @@
  * place they live. They are first guesses: plan a tuning pass once 50 or more
  * real games are stored.
  *
- * Change any number here → bump RATING_CONFIG_VERSION, so stored grades are
- * recomputed the next time the player opens their games.
+ * Change any number here, or the summary sentences in lib/rating/summary.ts
+ * (they are stored with each grade) → bump RATING_CONFIG_VERSION, so stored
+ * grades are recomputed the next time the player opens their games.
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 1;
+export const RATING_CONFIG_VERSION = 2;
 
 /** How much each area counts toward the overall grade. Sums to 100. */
 export const AREA_WEIGHTS = {

@@ -1,6 +1,10 @@
 import { formatWait } from "@/lib/riot/errors";
+import type { GradeLetter } from "@/lib/rating/types";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import type { SyncResult } from "./sync";
+
+/** The short form of a coaching grade, as the list shows it. */
+export type GradeBrief = { letter: GradeLetter; overall: number };
 
 /** One game as the match list shows it. Plain values, safe to send to the browser. */
 export type GameRow = {
@@ -12,6 +16,8 @@ export type GameRow = {
   /** ISO date-time. */
   playedAt: string;
   queueLabel: string;
+  /** Null until the game is graded (or when its set data is missing). */
+  grade: GradeBrief | null;
 };
 
 export type PlayerGames = {
@@ -26,7 +32,15 @@ export type StoredGame = {
   level: number;
   lastRound: number;
   match: { playedAt: Date; queueId: number };
+  grade?: { letter: string; overall: number } | null;
 };
+
+const LETTERS: readonly string[] = ["S", "A", "B", "C", "D"];
+
+export function toGradeBrief(grade: { letter: string; overall: number } | null | undefined): GradeBrief | null {
+  if (!grade || !LETTERS.includes(grade.letter)) return null;
+  return { letter: grade.letter as GradeLetter, overall: grade.overall };
+}
 
 /** Splits stored games into the standard ones shown (newest first) and a count of the rest. */
 export function toPlayerGames(
@@ -45,6 +59,7 @@ export function toPlayerGames(
       lastStage: lastRoundToStage(game.lastRound).label,
       playedAt: game.match.playedAt.toISOString(),
       queueLabel: queueLabel(game.match.queueId),
+      grade: toGradeBrief(game.grade),
     })),
     otherModeCount: stored.length - standard.length,
   };

@@ -30,7 +30,16 @@ describe("toPlayerGames", () => {
       lastStage: "3-2",
       playedAt: "2026-11-03T00:00:00.000Z",
       queueLabel: "Normal",
+      grade: null,
     });
+  });
+
+  it("adds the coaching grade letter and number when there is one", () => {
+    const graded = { ...game("A", 1100, 1), grade: { letter: "B", overall: 67.9 } };
+    const odd = { ...game("B", 1100, 2), grade: { letter: "Z", overall: 10 } };
+    const result = toPlayerGames([graded, odd], STANDARD, label);
+    expect(result.games.find((g) => g.matchId === "A")?.grade).toEqual({ letter: "B", overall: 67.9 });
+    expect(result.games.find((g) => g.matchId === "B")?.grade).toBeNull();
   });
 });
 

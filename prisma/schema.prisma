@@ -1,0 +1,75 @@
+// Database tables for Learning TFT. See docs/technical-spec.md ("Data model").
+// Only the tables milestone 2 needs; Grade, LessonProgress, Review and
+// Milestone arrive with their milestones.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A player. Starts as a guest (no email) the first time a Riot ID is linked;
+/// milestone 4 adds an email and password to the same row.
+model User {
+  id            String        @id @default(uuid()) @db.Uuid
+  email         String?       @unique
+  passwordHash  String?
+  createdAt     DateTime      @default(now())
+  tipsEnabled   Boolean       @default(true)
+  riotAccount   RiotAccount?
+  playerMatches PlayerMatch[]
+}
+
+/// The one Riot account linked to a user.
+model RiotAccount {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @unique @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  puuid      String
+  gameName   String
+  tagLine    String
+  platform   String
+  region     String
+  linkedAt   DateTime  @default(now())
+  /// Last time a sync reached Riot. Used for the 2-minute sync limit.
+  lastSyncAt DateTime?
+
+  @@index([puuid])
+}
+
+/// One finished match, stored once and shared by every player in it.
+/// Finished matches never change. Other players' Riot IDs are removed from raw.
+model Match {
+  id            String        @id
+  region        String
+  setNumber     Int
+  /// Riot no longer reports the patch in match data, so this is usually empty.
+  patch         String?
+  queueId       Int
+  playedAt      DateTime
+  raw           Json
+  playerMatches PlayerMatch[]
+}
+
+/// One player's result in one match.
+model PlayerMatch {
+  id                String @id @default(uuid()) @db.Uuid
+  userId            String @db.Uuid
+  user              User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matchId           String
+  match             Match  @relation(fields: [matchId], references: [id], onDelete: Restrict)
+  placement         Int
+  level             Int
+  lastRound         Int
+  goldLeft          Int
+  damageToPlayers   Int
+  playersEliminated Int
+  units             Json
+  traits            Json
+
+  @@unique([userId, matchId])
+  @@index([matchId])
+}

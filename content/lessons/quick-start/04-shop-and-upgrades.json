@@ -3,6 +3,7 @@
   "track": "quick-start",
   "order": 4,
   "title": "The shop and upgrading units",
+  "teaser": "Buy three copies, get a stronger unit.",
   "visual": "unit-merge",
   "visualAlt": "{{copiesToUpgrade}} copies of the same 1-star unit combining into one bigger 2-star unit.",
   "lines": [
@@ -11,12 +12,28 @@
     "{{copiesToUpgrade}} 2-star copies combine into a 3-star.",
     "Units you are not using sit on your bench. You can sell them back."
   ],
+  "inGame": [
+    "All {{players}} players buy from one shared pool of units. If someone else collects the same unit, its copies run out.",
+    "Early on, buy pairs of cheap units: they show up often and upgrade quickly.",
+    "A unit's cost ({{minUnitCost}} to {{maxUnitCost}} gold) tells you how strong and how rare it is.",
+    "Your bench is small. Sell units you have stopped building toward."
+  ],
+  "mistake": "Holding one or two copies of lots of different units. Pick a few to upgrade and sell the rest.",
   "check": {
     "question": "How many copies of a unit make a 3-star?",
     "options": [
-      { "id": "a", "text": "{{copiesToUpgrade}}" },
-      { "id": "b", "text": "6" },
-      { "id": "c", "text": "{{copiesForThreeStar}}" }
+      {
+        "id": "a",
+        "text": "{{copiesToUpgrade}}"
+      },
+      {
+        "id": "b",
+        "text": "6"
+      },
+      {
+        "id": "c",
+        "text": "{{copiesForThreeStar}}"
+      }
     ],
     "correctOptionId": "c",
     "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies, so {{copiesForThreeStar}} copies in total."

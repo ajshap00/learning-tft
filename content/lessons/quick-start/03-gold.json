@@ -3,6 +3,7 @@
   "track": "quick-start",
   "order": 3,
   "title": "Gold",
+  "teaser": "Interest, streaks and when to spend.",
   "visual": "gold-interest",
   "visualAlt": "A bar of gold you are holding, marked every {{interestPerGold}} gold up to {{maxInterestGold}}, with the interest each mark pays, up to +{{maxInterest}}.",
   "lines": [
@@ -11,12 +12,28 @@
     "Win streaks and loss streaks pay bonus gold.",
     "Spend gold on units, rerolling the shop for new offers ({{rerollCost}} gold) and buying experience, which raises your level ({{xpCost}} gold)."
   ],
+  "inGame": [
+    "Every round you get {{baseIncome}} gold, plus interest, plus any streak bonus.",
+    "In stages 2 and 3, try to build up to {{maxInterestGold}} gold so you earn the full +{{maxInterest}} each round.",
+    "Spend big when it counts: when your health gets low, or at a planned moment like 4-1.",
+    "Gold left when you are knocked out is wasted. Near the end, spend all of it."
+  ],
+  "mistake": "Spending every coin each round in the early game. Saving earns interest, and that extra gold adds up fast.",
   "check": {
     "question": "You have 34 gold at the end of the round. How much interest do you get?",
     "options": [
-      { "id": "a", "text": "4" },
-      { "id": "b", "text": "3" },
-      { "id": "c", "text": "34" }
+      {
+        "id": "a",
+        "text": "4"
+      },
+      {
+        "id": "b",
+        "text": "3"
+      },
+      {
+        "id": "c",
+        "text": "34"
+      }
     ],
     "correctOptionId": "b",
     "explanation": "Interest pays +{{interestPerStep}} for each full {{interestPerGold}} gold you hold, and 34 gold has three full {{interestPerGold}}s, so you get 3."

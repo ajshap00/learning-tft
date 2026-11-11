@@ -3,6 +3,7 @@
   "track": "quick-start",
   "order": 6,
   "title": "Items",
+  "teaser": "Combine two parts into one finished item.",
   "visual": "item-combine",
   "visualAlt": "{{componentsPerItem}} item components combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",
   "lines": [
@@ -11,12 +12,28 @@
     "A unit can hold {{itemsPerUnit}} items.",
     "Items are strongest stacked on your main damage dealer (your \"carry\") and your main tank (a tough unit that soaks up damage)."
   ],
+  "inGame": [
+    "Stage 1 monsters and the first carousel give your first item parts. Combine them early.",
+    "A finished item now helps more than a perfect item later. Parts sitting on your bench do nothing.",
+    "By stage 3, pick your carry and give it your best items. A unit keeps its items when it upgrades.",
+    "Hover an item part in the game to see what it combines into."
+  ],
+  "mistake": "Leaving item parts unbuilt on the bench. Combine them so they help you win fights now.",
   "check": {
     "question": "Which is usually better: {{itemsPerUnit}} items on your best unit, or 1 item each on {{itemsPerUnit}} units?",
     "options": [
-      { "id": "a", "text": "{{itemsPerUnit}} items on your best unit" },
-      { "id": "b", "text": "1 item each on {{itemsPerUnit}} units" },
-      { "id": "c", "text": "It makes no difference" }
+      {
+        "id": "a",
+        "text": "{{itemsPerUnit}} items on your best unit"
+      },
+      {
+        "id": "b",
+        "text": "1 item each on {{itemsPerUnit}} units"
+      },
+      {
+        "id": "c",
+        "text": "It makes no difference"
+      }
     ],
     "correctOptionId": "a",
     "explanation": "Items are strongest stacked together, so loading up your best unit usually helps your board win more fights."

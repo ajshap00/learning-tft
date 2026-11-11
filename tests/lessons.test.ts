@@ -38,9 +38,12 @@ function allText(lesson: Lesson): string[] {
   return [
     lesson.id,
     lesson.title,
+    lesson.teaser,
     lesson.visual,
     lesson.visualAlt,
     ...lesson.lines,
+    ...lesson.inGame,
+    ...(lesson.mistake ? [lesson.mistake] : []),
     lesson.check.question,
     ...lesson.check.options.map((o) => o.text),
     lesson.check.explanation,
@@ -53,9 +56,11 @@ function validRawLesson() {
     track: "quick-start",
     order: 1,
     title: "Sample",
+    teaser: "A sample hook.",
     visual: "health-bars",
     visualAlt: "A sample visual.",
     lines: ["Start with {{startingHealth}} health.", "Line two.", "Line three."],
+    inGame: ["In stage 2, this happens."],
     check: {
       question: "Pick one",
       options: [

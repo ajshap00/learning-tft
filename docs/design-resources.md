@@ -41,10 +41,11 @@ Chosen from the owner's reference list on 2026-11-10. Only five entries were ope
 ## Design rules for this app
 
 - Must not look like TFT or the Riot client. Riot's policy says products cannot closely resemble Riot's games or products in style or function. Own colors, own typeface, no Riot logos, no copied in-game UI frames.
-- Game art (unit and item images) only from Riot's official asset sources, used to identify things in match history.
-- Audience is beginners: one idea per screen, large type, generous spacing, one main button per screen.
+- Game art (unit and item images) only from Riot's official asset sources (Data Dragon), used to identify things: in match history and, since 2026-11-11, in lesson visuals (a unit to upgrade, item parts to combine).
+- Audience is beginners: one idea at a time, large type, one main button per screen. Engaging is fine (owner, 2026-11-11): the site should be eye-catching and stimulating, not calm.
 - Phone first for the lesson player and the game companion. Desktop first for match detail and timeline.
-- Motion is a reward, used sparingly: answer feedback, lesson complete, grade reveal. Nothing loops.
+- Motion: authored and generous (owner allowed much more motion on 2026-11-11). One entrance per screen, interactive visuals that react, tile flips and sign bulbs; nothing loops forever, and reduced motion is respected.
+- Dark is allowed (owner, 2026-11-11). The current world is "Studio Board" (`docs/design-system.md`).
 - Grades use letter plus color plus label, never color alone.
 
 ## Line to add to CLAUDE.md

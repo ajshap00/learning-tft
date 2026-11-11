@@ -32,6 +32,8 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - After finishing a screen, run /impeccable critique on it and fix the top issues.
 - impeccable is installed as a project skill without hooks (owner's choice, 2026-11-11). Do not turn its hooks on, and never use live mode Apply. Product facts it reads are in PRODUCT.md. Its engine program is gitignored; `npx impeccable install --no-hooks --providers=claude --scope=project -y` restores it.
 - The interface must not resemble TFT or the Riot client.
+- Current look: "Studio Board" game-show world (docs/design-system.md). Owner wants it engaging, with motion; dark is fine.
+- Owner prefers I use my own judgment and only ask when absolutely necessary (still ask before costs or new services).
 
 ## Commands
 - npm run dev — start locally

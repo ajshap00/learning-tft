@@ -5,17 +5,24 @@ It explains the game one small idea at a time, in plain words, with a quick ques
 
 ## What exists today (milestones 1 to 3)
 
-- A landing page that explains what the app is.
-- The quick-start tutorial: 8 short lessons, each with a picture and one check question.
-- **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
-- **Your games** (`/matches`): your recent normal and ranked games with placement, level, the
-  stage your game ended at, and a private **coaching grade** (S, A, B, C or D). A button loads new
-  games from Riot (at most once every 2 minutes).
-- **Game details** (`/matches/<game>`): the coaching grade with its number, one thing that went
-  well, one thing to try next time with a lesson link, the six areas behind the grade, your final
-  team with pictures from Riot's Data Dragon, and what the grade can't see.
+The look is "Studio Board", a game-show world at night (`docs/design-system.md`).
 
-The coaching grade is built only from end-of-game data (`docs/rating-spec.md`). It is private to
+- A landing page laid out as a game-show board of lessons.
+- **Lessons** (`/lessons/quick-start`): a board of 9 short lessons you can open in any order. Each
+  has an interactive visual (play rounds, drag gold, buy copies of a real unit, combine real item
+  parts, move units), "In a real game" tips with stage timings, a common beginner mistake, and one
+  check question. Progress is saved on this device.
+- **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
+- **Your games** (`/matches`): a profile chart of your recent games (five areas with letters,
+  average place, top-4 rate), then your normal and ranked games with placement and a private
+  **coaching grade** (S, A, B, C or D). A button loads new games from Riot (at most once every
+  2 minutes).
+- **Game details** (`/matches/<game>`): placement, the coaching grade sign, one thing that went
+  well, one thing to try next time with a lesson button, a board of the five areas behind the
+  grade (Team strength, Economy, Items, Execution, Flexibility), your final team as picture cards,
+  and what the grade can't see.
+
+The coaching grade (version 2) is built only from end-of-game data (`docs/rating-spec.md`). It is private to
 you and is never called a rank. Its numbers are first guesses in `config/rating.ts`; plan a tuning
 pass once 50 or more of your games are stored. After changing a number (or a summary sentence),
 raise `RATING_CONFIG_VERSION` in the same file and every stored game is re-graded the next time

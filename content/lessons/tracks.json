@@ -1,7 +1,7 @@
 {
   "quick-start": {
     "title": "Quick start",
-    "description": "Eight short lessons that teach you enough to play your first game.",
+    "description": "Nine short lessons that teach you enough to play your first game.",
     "finishTitle": "You are ready to play",
     "finishMessage": "That is enough to play. Go play {{practiceGames}} games. Do not worry about winning. Come back and we will look at them together."
   }

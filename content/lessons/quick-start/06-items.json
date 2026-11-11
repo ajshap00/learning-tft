@@ -13,10 +13,10 @@
     "Items are strongest stacked on your main damage dealer (your \"carry\") and your main tank (a tough unit that soaks up damage)."
   ],
   "inGame": [
-    "Stage 1 monsters and the first carousel give your first item parts. Combine them early.",
-    "A finished item now helps more than a perfect item later. Parts sitting on your bench do nothing.",
+    "Stage 1 monsters and the first carousel give your first item parts.",
+    "Try not to hold more than 3 parts. With 4, combine some, even if it is not the perfect item: an item now saves health in every fight until you get a better one.",
     "By stage 3, pick your carry and give it your best items. A unit keeps its items when it upgrades.",
-    "Hover an item part in the game to see what it combines into."
+    "In the game, right-click an item part to see what it makes, and right-click a unit to see which items suit it."
   ],
   "mistake": "Leaving item parts unbuilt on the bench. Combine them so they help you win fights now.",
   "check": {

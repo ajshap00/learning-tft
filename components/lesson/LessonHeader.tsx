@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/site/SiteHeader";
 import { Container } from "@/components/ui/Container";
 
-/** A quieter header for the lesson player: wordmark home link, narrow column. */
+/** A quieter header for lessons: wordmark home link and a link to the lesson board. */
 export function LessonHeader() {
   return (
     <header className="py-3 sm:py-5">
@@ -15,11 +15,10 @@ export function LessonHeader() {
           <Wordmark />
         </Link>
         <Link
-          href="/"
+          href="/lessons/quick-start"
           className="inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink"
         >
-          Leave
-          <span className="sr-only"> the tutorial and go home</span>
+          All lessons
         </Link>
       </Container>
     </header>

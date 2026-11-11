@@ -23,5 +23,6 @@
   "xpPerBuy": 4,
   "carouselRound": 4,
   "monsterRound": 7,
-  "augmentRounds": "2-1, 3-2 and 4-2"
+  "augmentRounds": "2-1, 3-2 and 4-2",
+  "passiveXpPerRound": 2
 }

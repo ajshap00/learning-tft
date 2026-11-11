@@ -33,7 +33,7 @@ function Sign({ lessonCount }: { lessonCount: number }) {
 /** The lesson board: the first tile is the start button, the rest open their lesson. */
 function LessonBoard({ lessons }: { lessons: Lesson[] }) {
   return (
-    <ol className="perspective-stage mt-6 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-4">
+    <ol className="perspective-stage mt-6 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 sm:gap-4">
       {lessons.map((lesson, i) => (
         <li
           key={lesson.id}
@@ -50,7 +50,7 @@ function LessonBoard({ lessons }: { lessons: Lesson[] }) {
 function StartTile({ lesson }: { lesson: Lesson }) {
   return (
     <Link
-      href={TUTORIAL_HREF}
+      href={LESSON_HREF(lesson.id)}
       className="group flex h-full min-h-40 flex-col justify-between rounded-card bg-primary p-4 text-on-primary no-underline shadow-press transition-transform duration-200 ease-out hover:-translate-y-1 active:translate-y-0.5 sm:min-h-44 sm:p-5"
     >
       <span className="font-display text-3xl leading-none sm:text-4xl">01</span>

@@ -13,10 +13,10 @@
     "Beginner rule: in the early game, do not spend below {{beginnerGoldFloor}} gold unless you are losing a lot of health."
   ],
   "inGame": [
+    "You get {{passiveXpPerRound}} experience for free every round. Buying more costs {{xpCost}} gold for {{xpPerBuy}} experience, and each level needs more than the last.",
     "A common pace: level 6 around 3-2, level 7 around 4-1 and level 8 in stage 5.",
-    "Buying experience costs {{xpCost}} gold for {{xpPerBuy}} experience, and each level needs more than the last.",
     "Two main plans: level up fast to find expensive units, or stay low and reroll for 3-star cheap units.",
-    "\"Rolling down\" means spending a big pile of gold on rerolls all at once, usually right after you level up."
+    "\"Rolling down\" means spending a big pile of gold on rerolls at once, usually right after levelling. Know which units you are looking for before you start."
   ],
   "mistake": "Staying at a low level too long. Your board stays small and the shop rarely offers strong units.",
   "check": {

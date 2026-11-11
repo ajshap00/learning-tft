@@ -4,6 +4,7 @@
 // data/rules.json; unit and item pictures come from the current set's data.
 // Nothing reads a live game, and nothing resembles the game client.
 import type { LessonArt } from "@/lib/lessons/art";
+import { GamePlan } from "./visuals/GamePlan";
 import { HealthRace } from "./visuals/HealthRace";
 import { InterestCalculator } from "./visuals/InterestCalculator";
 import { ItemCombine } from "./visuals/ItemCombine";
@@ -38,6 +39,8 @@ export function LessonVisual({ visual, alt, art }: LessonVisualProps) {
       return <LevelSlots alt={alt} />;
     case "board-rows":
       return <Positioning alt={alt} />;
+    case "game-plan":
+      return <GamePlan alt={alt} />;
     default:
       return (
         <Stage alt={alt}>

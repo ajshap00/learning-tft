@@ -1,6 +1,7 @@
-import type { ElementType, HTMLAttributes, ReactNode } from "react";
+import type { ElementType, HTMLAttributes, ReactNode, Ref } from "react";
 
 type CardProps = HTMLAttributes<HTMLElement> & {
+  ref?: Ref<HTMLElement>;
   as?: ElementType;
   /** "md" for compact cards, "lg" for a screen's main panel. */
   padding?: "none" | "md" | "lg";

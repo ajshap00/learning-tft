@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { MatchList } from "@/components/matches/MatchList";
+import { SyncButton } from "@/components/matches/SyncButton";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { getPrisma } from "@/lib/db/prisma";
+import { timeAgo } from "@/lib/format";
+import { listPlayerGames } from "@/lib/matches/list";
+import { getCurrentPlayer } from "@/lib/player/session";
+
+export const metadata: Metadata = { title: "Your games · Learning TFT" };
+
+/**
+ * Match list: the linked player's finished normal and ranked games, with the
+ * sync button. Reads the guest cookie and the database, so everything below
+ * the heading streams in inside Suspense (Cache Components rule).
+ */
+export default function MatchesPage() {
+  return (
+    <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
+      <h1 className="text-4xl sm:text-5xl">Your games</h1>
+      <Suspense fallback={<ListSkeleton />}>
+        <MatchesContent />
+      </Suspense>
+    </Container>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div aria-hidden="true" className="mt-6">
+      <div className="h-5 w-56 rounded-full bg-sunken" />
+      <div className="mt-6 h-14 w-60 rounded-control bg-sunken" />
+      <div className="mt-8 h-80 rounded-card bg-sunken" />
+      <p className="sr-only">Loading your games…</p>
+    </div>
+  );
+}
+
+async function MatchesContent() {
+  const player = await getCurrentPlayer();
+  const account = player?.riotAccount;
+
+  if (!player || !account) {
+    return (
+      <Card padding="lg" className="mt-8 text-center">
+        <h2 className="text-2xl">Link your Riot ID first</h2>
+        <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
+          Once your Riot ID is linked, the games you finish show up here so we can look at them
+          together.
+        </p>
+        <div className="mt-6">
+          <Button href="/link" size="lg" fullWidth className="sm:w-auto">
+            Link your Riot ID
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+
+  const { games, otherModeCount } = await listPlayerGames(getPrisma(), player.userId);
+  const now = new Date();
+
+  return (
+    <>
+      <p className="mt-3 text-base text-ink-muted">
+        Playing as{" "}
+        <strong className="font-bold text-ink">
+          {account.gameName}#{account.tagLine}
+        </strong>
+        .{" "}
+        <Link
+          href="/link"
+          className="rounded-sm font-bold text-primary underline underline-offset-4 hover:text-primary-strong"
+        >
+          Change<span className="sr-only"> Riot ID</span>
+        </Link>
+      </p>
+
+      <div className="mt-6">
+        <SyncButton label={games.length === 0 ? "Load my games" : "Check for new games"} />
+        <p className="mt-3 text-sm text-ink-muted">
+          {account.lastSyncAt
+            ? `Last checked ${timeAgo(account.lastSyncAt, now)}.`
+            : "Not checked yet."}{" "}
+          You can check once every 2 minutes.
+        </p>
+      </div>
+
+      {games.length === 0 ? (
+        <Card padding="lg" className="mt-8 text-center">
+          <h2 className="text-2xl">No games here yet</h2>
+          <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
+            {account.lastSyncAt
+              ? "We didn't find any recent normal or ranked games. Finish a game, then check again."
+              : "Press the button above to load the games you have finished recently."}
+          </p>
+        </Card>
+      ) : (
+        <section aria-labelledby="games-heading" className="mt-10">
+          <h2 id="games-heading" className="text-2xl">
+            Recent games
+          </h2>
+          <p className="mt-2 mb-5 text-base text-ink-muted">
+            <strong className="text-ink">Level</strong> is how big your team could be at the end.{" "}
+            <strong className="text-ink">Ended</strong> is the stage and round your game finished
+            at: 5-3 means stage 5, round 3.
+          </p>
+          <MatchList games={games} />
+        </section>
+      )}
+
+      {otherModeCount > 0 && (
+        <p className="mt-6 text-sm text-ink-muted">
+          {otherModeCount === 1
+            ? "1 game from another mode is saved but not shown."
+            : `${otherModeCount} games from other modes are saved but not shown.`}{" "}
+          This list shows normal and ranked games only.
+        </p>
+      )}
+    </>
+  );
+}

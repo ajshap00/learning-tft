@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LinkRiotIdForm } from "@/components/riot/LinkRiotIdForm";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { getCurrentPlayer } from "@/lib/player/session";
+
+export const metadata: Metadata = { title: "Link your Riot ID · Learning TFT" };
+
+/**
+ * Link Riot ID: enter name#tag, confirm the account Riot found, save.
+ * The page reads the guest cookie, so that part sits inside Suspense
+ * (Cache Components rule); the heading and intro render at once.
+ */
+export default function LinkPage() {
+  return (
+    <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
+      <h1 className="text-4xl sm:text-5xl">Link your Riot ID</h1>
+      <p className="mt-4 text-lg leading-relaxed">
+        Your <strong>Riot ID</strong> is the name you play under, followed by a short tag after a
+        #. Linking it lets us load the games you have finished, so we can look at them together.
+      </p>
+      <p className="mt-3 text-base text-ink-muted">
+        We only read finished games. Nothing here watches a game while you play, and other
+        players&apos; names are never shown.
+      </p>
+
+      <div className="mt-8 sm:mt-10">
+        <Suspense fallback={<FormSkeleton />}>
+          <LinkContent />
+        </Suspense>
+      </div>
+
+      <p className="mt-10 border-t border-line pt-6 text-base text-ink-muted">
+        Not ready yet?{" "}
+        <Button href="/lessons/quick-start" variant="ghost" className="-ml-1 px-2">
+          Skip for now and keep learning
+        </Button>
+      </p>
+    </Container>
+  );
+}
+
+function FormSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className="h-6 w-40 rounded-full bg-sunken" />
+      <div className="mt-4 h-14 rounded-control bg-sunken" />
+      <div className="mt-6 h-14 w-48 rounded-control bg-sunken" />
+    </div>
+  );
+}
+
+async function LinkContent() {
+  const player = await getCurrentPlayer();
+  const linked = player?.riotAccount;
+
+  if (!linked) return <LinkRiotIdForm replacing={false} />;
+
+  return (
+    <>
+      <Card padding="md" className="flex flex-col gap-1">
+        <p className="text-sm font-bold uppercase tracking-[0.14em] text-ink-muted">Linked now</p>
+        <p className="font-display text-2xl font-semibold break-words">
+          {linked.gameName}
+          <span className="text-ink-muted">#{linked.tagLine}</span>
+        </p>
+        <p className="mt-2">
+          <Button href="/matches" variant="ghost" className="-ml-2 px-2">
+            Go to your games
+          </Button>
+        </p>
+      </Card>
+      <h2 className="mt-10 text-2xl">Link a different Riot ID</h2>
+      <p className="mt-2 mb-6 text-base text-ink-muted">
+        You can link one Riot ID at a time. Linking another one replaces this one.
+      </p>
+      <LinkRiotIdForm replacing />
+    </>
+  );
+}

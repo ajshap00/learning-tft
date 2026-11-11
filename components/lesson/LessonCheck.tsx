@@ -80,32 +80,37 @@ export function LessonCheck({
     <section aria-labelledby={`${baseId}-question`} className="mt-10 sm:mt-12">
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend id={`${baseId}-question`} className="mb-5 p-0">
-          <span className="mb-2 block text-sm font-bold uppercase tracking-[0.14em] text-ink-muted">
-            Quick check
-          </span>
-          <span className="block font-display text-2xl leading-tight font-semibold [font-variation-settings:'SOFT'_100] sm:text-[1.75rem]">
-            {question}
+          <span className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent font-display text-2xl text-on-accent"
+            >
+              ?
+            </span>
+            <span className="block text-2xl leading-tight font-extrabold sm:text-[1.75rem]">
+              <span className="sr-only">Quick check: </span>
+              {question}
+            </span>
           </span>
         </legend>
 
-        <div className="grid gap-3">
+        <div className="perspective-stage grid gap-3">
           {options.map((option) => {
             const isTried = tried.includes(option.id);
             const isAnswer = solved && option.id === correctOptionId;
             const isPicked = !solved && selected === option.id;
             const locked = solved || isTried;
 
-            let look =
-              "border-line-strong bg-surface hover:border-ink-muted has-[:focus-visible]:border-primary";
-            if (isPicked) look = "border-primary bg-primary-tint";
-            if (isTried) look = "border-retry/40 bg-retry-tint";
-            if (isAnswer) look = "border-correct bg-correct-tint";
-            if (solved && !isAnswer && !isTried) look = "border-line bg-surface opacity-60";
+            let look = "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised";
+            if (isPicked) look = "border-accent bg-raised shadow-lift";
+            if (isTried) look = "border-transparent bg-retry-tint";
+            if (isAnswer) look = "animate-flip-in border-correct bg-correct-tint";
+            if (solved && !isAnswer && !isTried) look = "border-transparent bg-surface opacity-50";
 
             return (
               <label
                 key={option.id}
-                className={`flex min-h-14 items-center gap-4 rounded-control border-2 px-4 py-3 text-lg leading-snug transition-colors duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${locked ? "cursor-default" : "cursor-pointer"}`}
+                className={`flex min-h-16 items-center gap-4 rounded-card border-2 px-4 py-3 text-lg leading-snug font-bold transition-[transform,background-color,border-color] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${locked ? "cursor-default" : "cursor-pointer"}`}
               >
                 <input
                   ref={(el) => {
@@ -129,13 +134,13 @@ export function LessonCheck({
                       : isTried
                         ? "border-retry text-retry"
                         : isPicked
-                          ? "border-primary"
-                          : "border-line-strong bg-paper"
+                          ? "border-accent"
+                          : "border-line-strong bg-sunken"
                   }`}
                 >
                   {isAnswer && <CheckIcon size={16} />}
                   {isTried && <RetryIcon size={14} />}
-                  {isPicked && <span className="size-3 rounded-full bg-primary" />}
+                  {isPicked && <span className="size-3 rounded-full bg-accent" />}
                 </span>
                 <span className="flex-1">{option.text}</span>
                 {isTried && (
@@ -186,7 +191,7 @@ export function LessonCheck({
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper/95 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+      <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0">
         <Button
           size="lg"
           fullWidth

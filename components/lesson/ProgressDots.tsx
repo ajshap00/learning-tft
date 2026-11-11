@@ -21,15 +21,13 @@ export function ProgressDots({ lessonIds, currentIndex }: ProgressDotsProps) {
         {lessonIds.map((id, i) => {
           const current = i === currentIndex;
           const done = isCompleted(progress, id);
-          let look = "size-2.5 border-2 border-line-strong bg-transparent";
-          if (done) look = "size-2.5 border-2 border-primary bg-primary";
-          if (current) {
-            look = `h-2.5 w-7 border-2 border-primary ${done ? "bg-primary" : "bg-primary-tint"}`;
-          }
+          let look = "h-2.5 w-5 bg-sunken";
+          if (done) look = "h-2.5 w-5 bg-correct";
+          if (current) look = "h-2.5 w-10 bg-accent";
           return (
             <li
               key={id}
-              className={`rounded-full transition-[width,background-color] duration-300 ${look}`}
+              className={`rounded-sm transition-[width,background-color] duration-300 ${look}`}
             />
           );
         })}

@@ -8,6 +8,7 @@ import { LessonVisual } from "@/components/lesson/LessonVisual";
 import { ProgressDots } from "@/components/lesson/ProgressDots";
 import { Container } from "@/components/ui/Container";
 import { getLesson, getLessons, getNextLesson } from "@/lib/lessons";
+import { getLessonArt } from "@/lib/lessons/art";
 
 const BASE = "/lessons/quick-start";
 
@@ -38,7 +39,7 @@ export default function LessonPage({ params }: LessonPageProps) {
 
 function LessonSkeleton() {
   return (
-    <Container width="narrow" className="pt-2 pb-12 sm:pt-4 sm:pb-16">
+    <Container className="pt-2 pb-12 sm:pt-4 sm:pb-16">
       <div aria-hidden="true">
         <div className="flex items-center justify-between">
           <div className="h-2.5 w-36 rounded-full bg-sunken" />
@@ -63,51 +64,89 @@ async function LessonContent({ params }: LessonPageProps) {
   const previous = index > 0 ? lessons[index - 1] : undefined;
   const next = getNextLesson("quick-start", lesson.id);
 
+  const art = getLessonArt();
+
   return (
-    <Container width="narrow" className="pt-2 pb-12 sm:pt-4 sm:pb-16">
+    <Container className="pt-2 pb-12 sm:pt-4 sm:pb-16">
       <ProgressDots lessonIds={lessonIds} currentIndex={index} />
 
-      <article className="mt-8 sm:mt-10">
-        <h1 className="text-4xl sm:text-5xl">{lesson.title}</h1>
-        <div className="mt-6 sm:mt-8">
-          <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} />
+      <div className="mt-6 grid items-start gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="lg:sticky lg:top-6">
+          <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} />
         </div>
-        <ul className="mt-8 list-none space-y-4 text-xl leading-relaxed sm:text-[1.3125rem]">
-          {lesson.lines.map((line) => (
-            <li key={line} className="relative pl-6">
-              <span
-                aria-hidden="true"
-                className="absolute top-[0.7em] left-0 size-2 -translate-y-1/2 rounded-full bg-primary"
-              />
-              {line}
-            </li>
-          ))}
-        </ul>
-      </article>
 
-      <LessonCheck
-        key={lesson.id}
-        lessonId={lesson.id}
-        question={lesson.check.question}
-        options={lesson.check.options}
-        correctOptionId={lesson.check.correctOptionId}
-        explanation={lesson.check.explanation}
-        nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
-        nextLabel={next ? "Next lesson" : "Finish"}
-      />
+        <div>
+          <article>
+            <h1 className="flex items-baseline gap-4 text-4xl sm:text-5xl">
+              <span aria-hidden="true" className="font-display text-accent">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span>
+                <span className="sr-only">Lesson {index + 1}: </span>
+                {lesson.title}
+              </span>
+            </h1>
+            <ul className="mt-6 list-none space-y-3 p-0 text-xl leading-relaxed">
+              {lesson.lines.map((line) => (
+                <li key={line} className="relative pl-6">
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-[0.72em] left-0 size-2.5 -translate-y-1/2 rounded-sm bg-accent"
+                  />
+                  {line}
+                </li>
+              ))}
+            </ul>
 
-      {previous && (
-        <p className="mt-8">
-          <Link
-            href={`${BASE}/${previous.id}`}
-            prefetch={true}
-            className="inline-flex min-h-12 items-center gap-2 rounded-control text-base font-bold text-ink-muted underline-offset-4 hover:text-ink hover:underline"
-          >
-            <ArrowLeftIcon size={18} />
-            Back to lesson {index}: {previous.title}
-          </Link>
-        </p>
-      )}
+            <section aria-labelledby="in-game-heading" className="mt-8 rounded-card bg-sunken p-5 sm:p-6">
+              <h2 id="in-game-heading" className="text-2xl">
+                In a real game
+              </h2>
+              <ul className="mt-3 list-none space-y-2.5 p-0 text-base">
+                {lesson.inGame.map((line) => (
+                  <li key={line} className="relative pl-6">
+                    <span aria-hidden="true" className="absolute top-[0.55em] left-0 size-2 rounded-full bg-correct" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            {lesson.mistake && (
+              <section aria-labelledby="mistake-heading" className="mt-4 rounded-card bg-retry-tint p-5 sm:p-6">
+                <h2 id="mistake-heading" className="text-xl text-retry">
+                  A common beginner mistake
+                </h2>
+                <p className="mt-2 text-base">{lesson.mistake}</p>
+              </section>
+            )}
+          </article>
+
+          <LessonCheck
+            key={lesson.id}
+            lessonId={lesson.id}
+            question={lesson.check.question}
+            options={lesson.check.options}
+            correctOptionId={lesson.check.correctOptionId}
+            explanation={lesson.check.explanation}
+            nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
+            nextLabel={next ? "Next lesson" : "Finish"}
+          />
+
+          {previous && (
+            <p className="mt-8">
+              <Link
+                href={`${BASE}/${previous.id}`}
+                prefetch={true}
+                className="inline-flex min-h-12 items-center gap-2 rounded-control text-base font-bold text-ink-muted no-underline hover:text-ink"
+              >
+                <ArrowLeftIcon size={18} />
+                Back to lesson {index}: {previous.title}
+              </Link>
+            </p>
+          )}
+        </div>
+      </div>
     </Container>
   );
 }

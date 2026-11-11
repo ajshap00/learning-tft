@@ -151,7 +151,7 @@ function Hero() {
             Already playing?{" "}
             <Link
               href={LINK_HREF}
-              className="rounded-sm font-bold text-primary underline underline-offset-4 hover:text-primary-strong"
+              className="rounded-sm font-bold text-primary underline underline-offset-4 hover:text-ink"
             >
               Link your Riot ID
             </Link>{" "}
@@ -193,7 +193,7 @@ function IndexCard() {
           <li>The last player standing wins.</li>
         </ol>
         <figcaption className="mx-4 mb-4 rounded-control bg-primary-tint px-4 py-3 text-base leading-snug sm:mx-5 sm:mb-5">
-          <span className="font-bold text-primary-strong">health:</span> your life total. It drops
+          <span className="font-bold text-primary">health:</span> your life total. It drops
           when you lose a fight, and at zero you are out of the game.
         </figcaption>
       </Card>
@@ -246,7 +246,7 @@ function HowItWorks() {
                       {step.title}
                     </h3>
                     {step.ready ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-tint px-3 py-1 text-sm font-bold text-primary-strong">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-tint px-3 py-1 text-sm font-bold text-primary">
                         <CheckMark />
                         Ready now
                       </span>

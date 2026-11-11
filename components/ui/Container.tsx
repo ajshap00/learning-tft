@@ -10,7 +10,7 @@ type ContainerProps = HTMLAttributes<HTMLElement> & {
 
 const widths = {
   wide: "max-w-6xl",
-  narrow: "max-w-2xl",
+  narrow: "max-w-3xl",
 };
 
 export function Container({

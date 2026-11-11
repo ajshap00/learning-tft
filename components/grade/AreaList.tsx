@@ -88,7 +88,7 @@ function UngradedRows({ areas, focus }: { areas: UngradedArea[]; focus: boolean 
 
 function TryNextTag() {
   return (
-    <span className="rounded-full bg-primary-tint px-2 py-0.5 font-sans text-xs font-bold text-primary-strong">
+    <span className="rounded-full bg-primary-tint px-2 py-0.5 font-sans text-xs font-bold text-primary">
       Try this next
     </span>
   );
@@ -104,7 +104,7 @@ function HowMeasured({ area }: { area: AreaKey }) {
   const lesson = info.lessonId && area !== "result" ? getLesson("quick-start", info.lessonId) : undefined;
   return (
     <details className="group mt-1">
-      <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-control text-sm font-bold text-primary hover:text-primary-strong [&::-webkit-details-marker]:hidden">
+      <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 rounded-control text-sm font-bold text-primary hover:text-ink [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
           ›
         </span>
@@ -116,7 +116,7 @@ function HowMeasured({ area }: { area: AreaKey }) {
           <p className="mt-2">
             <Link
               href={`/lessons/quick-start/${lesson.id}`}
-              className="inline-flex min-h-12 items-center rounded-control font-bold text-primary underline underline-offset-4 hover:text-primary-strong"
+              className="inline-flex min-h-12 items-center rounded-control font-bold text-primary underline underline-offset-4 hover:text-ink"
             >
               Lesson: {lesson.title}
             </Link>

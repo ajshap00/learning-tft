@@ -6,7 +6,7 @@ import { Container } from "@/components/ui/Container";
 export function LessonHeader() {
   return (
     <header className="py-3 sm:py-5">
-      <Container width="narrow" className="flex items-center justify-between gap-4">
+      <Container className="flex items-center justify-between gap-4">
         <Link
           href="/"
           aria-label="Learning TFT, home"
@@ -16,7 +16,7 @@ export function LessonHeader() {
         </Link>
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center rounded-control px-2 text-base font-bold text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+          className="inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink"
         >
           Leave
           <span className="sr-only"> the tutorial and go home</span>

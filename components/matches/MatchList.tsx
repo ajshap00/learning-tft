@@ -32,7 +32,7 @@ function MatchRow({ game }: { game: GameRow }) {
       <div
         aria-hidden="true"
         className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-control ${
-          topFour ? "bg-primary-tint text-primary-strong" : "bg-sunken text-ink"
+          topFour ? "bg-primary-tint text-primary" : "bg-sunken text-ink"
         }`}
       >
         <span className="font-display text-2xl leading-none font-semibold">{game.placement}</span>
@@ -47,7 +47,7 @@ function MatchRow({ game }: { game: GameRow }) {
             {ordinal(game.placement)} place
           </span>
           {topFour && (
-            <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-bold tracking-wide text-primary-strong">
+            <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
               Top 4
             </span>
           )}

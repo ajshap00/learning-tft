@@ -1,0 +1,230 @@
+// Lesson loader. Pure and synchronous: reads the static registry in
+// content/lessons, validates every lesson, and fills {{placeholders}} from
+// data/rules.json. Safe to import from server and client components.
+import { rawLessons, rawTracks } from "@/content/lessons";
+import rules from "@/data/rules.json";
+import {
+  TRACK_IDS,
+  type CheckOption,
+  type Lesson,
+  type LessonCheck,
+  type Track,
+  type TrackId,
+} from "./types";
+
+export type { CheckOption, Lesson, LessonCheck, Track, TrackId };
+
+type Rules = Record<string, unknown>;
+
+const PLACEHOLDER = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g;
+
+/** Replace every {{key}} with rules[key]. Throws on an unknown key. */
+export function resolvePlaceholders(text: string, rules: Rules): string {
+  const resolved = text.replace(PLACEHOLDER, (_match, key: string) => {
+    if (!Object.prototype.hasOwnProperty.call(rules, key)) {
+      throw new Error(`Unknown placeholder {{${key}}}`);
+    }
+    const value = rules[key];
+    if (typeof value !== "number" && typeof value !== "string") {
+      throw new Error(`Placeholder {{${key}}} is not a number or string`);
+    }
+    return String(value);
+  });
+  if (resolved.includes("{{") || resolved.includes("}}")) {
+    throw new Error(`Malformed placeholder in "${text}"`);
+  }
+  return resolved;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isTrackId(value: unknown): value is TrackId {
+  return typeof value === "string" && (TRACK_IDS as readonly string[]).includes(value);
+}
+
+/**
+ * Validate one raw lesson object and return it with placeholders resolved.
+ * Throws an Error naming the lesson id when anything is missing or invalid.
+ */
+export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
+  const label =
+    isRecord(raw) && typeof raw.id === "string" && raw.id.trim() !== ""
+      ? raw.id
+      : "(missing id)";
+  const fail = (problem: string): never => {
+    throw new Error(`Lesson "${label}": ${problem}`);
+  };
+  const text = (value: unknown, field: string): string => {
+    if (typeof value !== "string" || value.trim() === "") {
+      return fail(`"${field}" must be a non-empty string`);
+    }
+    try {
+      return resolvePlaceholders(value, rulesData);
+    } catch (error) {
+      return fail(`"${field}": ${(error as Error).message}`);
+    }
+  };
+
+  if (!isRecord(raw)) fail("must be an object");
+  const lesson = raw as Record<string, unknown>;
+
+  const id = text(lesson.id, "id");
+  if (!isTrackId(lesson.track)) fail(`"track" must be one of ${TRACK_IDS.join(", ")}`);
+  const track = lesson.track as TrackId;
+  const order = lesson.order;
+  if (typeof order !== "number" || !Number.isInteger(order) || order < 1) {
+    fail(`"order" must be a positive whole number`);
+  }
+  const title = text(lesson.title, "title");
+  const visual = text(lesson.visual, "visual");
+  const visualAlt = text(lesson.visualAlt, "visualAlt");
+
+  if (!Array.isArray(lesson.lines) || lesson.lines.length === 0) {
+    fail(`"lines" must be a non-empty array`);
+  }
+  const lines = (lesson.lines as unknown[]).map((line, i) => text(line, `lines[${i}]`));
+
+  if (!isRecord(lesson.check)) fail(`"check" must be an object`);
+  const check = lesson.check as Record<string, unknown>;
+  const question = text(check.question, "check.question");
+  if (!Array.isArray(check.options) || check.options.length < 2) {
+    fail(`"check.options" must have at least 2 options`);
+  }
+  const seen = new Set<string>();
+  const options: CheckOption[] = (check.options as unknown[]).map((option, i) => {
+    if (!isRecord(option)) return fail(`"check.options[${i}]" must be an object`);
+    const optionId = text(option.id, `check.options[${i}].id`);
+    if (seen.has(optionId)) fail(`duplicate option id "${optionId}"`);
+    seen.add(optionId);
+    return { id: optionId, text: text(option.text, `check.options[${i}].text`) };
+  });
+  const correctOptionId = text(check.correctOptionId, "check.correctOptionId");
+  if (!seen.has(correctOptionId)) {
+    fail(`"check.correctOptionId" "${correctOptionId}" is not one of the options`);
+  }
+  const explanation = text(check.explanation, "check.explanation");
+
+  return {
+    id,
+    track,
+    order: order as number,
+    title,
+    visual,
+    visualAlt,
+    lines,
+    check: { question, options, correctOptionId, explanation },
+  };
+}
+
+/**
+ * Validate a list of raw lessons. Also rejects duplicate lesson ids and
+ * duplicate order numbers within a track. Returns lessons sorted by track
+ * then order, with placeholders resolved.
+ */
+export function validateLessons(raws: unknown[], rulesData: Rules = rules): Lesson[] {
+  const lessons = raws.map((raw) => validateLesson(raw, rulesData));
+  const ids = new Set<string>();
+  const orders = new Set<string>();
+  for (const lesson of lessons) {
+    if (ids.has(lesson.id)) {
+      throw new Error(`Lesson "${lesson.id}": duplicate lesson id`);
+    }
+    ids.add(lesson.id);
+    const orderKey = `${lesson.track}#${lesson.order}`;
+    if (orders.has(orderKey)) {
+      throw new Error(
+        `Lesson "${lesson.id}": duplicate order ${lesson.order} in track "${lesson.track}"`,
+      );
+    }
+    orders.add(orderKey);
+  }
+  return lessons.sort((a, b) => {
+    const byTrack = TRACK_IDS.indexOf(a.track) - TRACK_IDS.indexOf(b.track);
+    return byTrack !== 0 ? byTrack : a.order - b.order;
+  });
+}
+
+function validateTracks(raw: unknown, rulesData: Rules): Record<TrackId, Track> {
+  if (!isRecord(raw)) throw new Error("tracks.json must be an object");
+  const result = {} as Record<TrackId, Track>;
+  for (const id of TRACK_IDS) {
+    const entry = raw[id];
+    const fail = (problem: string): never => {
+      throw new Error(`Track "${id}": ${problem}`);
+    };
+    if (!isRecord(entry)) fail("missing from tracks.json");
+    const track = entry as Record<string, unknown>;
+    const text = (field: string): string => {
+      const value = track[field];
+      if (typeof value !== "string" || value.trim() === "") {
+        return fail(`"${field}" must be a non-empty string`);
+      }
+      try {
+        return resolvePlaceholders(value, rulesData);
+      } catch (error) {
+        return fail(`"${field}": ${(error as Error).message}`);
+      }
+    };
+    result[id] = {
+      id,
+      title: text("title"),
+      description: text("description"),
+      finishTitle: text("finishTitle"),
+      finishMessage: text("finishMessage"),
+    };
+  }
+  return result;
+}
+
+// Loaded lazily on first use, then cached. Validation errors surface on the
+// first call rather than at import time.
+let cache: { lessons: Lesson[]; tracks: Record<TrackId, Track> } | undefined;
+
+function load() {
+  if (!cache) {
+    cache = {
+      lessons: validateLessons(rawLessons, rules),
+      tracks: validateTracks(rawTracks, rules),
+    };
+  }
+  return cache;
+}
+
+function copyLesson(lesson: Lesson): Lesson {
+  return {
+    ...lesson,
+    lines: [...lesson.lines],
+    check: { ...lesson.check, options: lesson.check.options.map((o) => ({ ...o })) },
+  };
+}
+
+export function getTrack(id: TrackId): Track {
+  const track = load().tracks[id];
+  if (!track) throw new Error(`Unknown track "${id}"`);
+  return { ...track };
+}
+
+/** Lessons in a track, sorted by order, placeholders resolved. */
+export function getLessons(track: TrackId): Lesson[] {
+  return load()
+    .lessons.filter((lesson) => lesson.track === track)
+    .map(copyLesson);
+}
+
+export function getLesson(track: TrackId, lessonId: string): Lesson | undefined {
+  const lesson = load().lessons.find((l) => l.track === track && l.id === lessonId);
+  return lesson ? copyLesson(lesson) : undefined;
+}
+
+/** The lesson after lessonId in the same track, or undefined after the last. */
+export function getNextLesson(track: TrackId, lessonId: string): Lesson | undefined {
+  const lessons = getLessons(track);
+  const index = lessons.findIndex((l) => l.id === lessonId);
+  return index === -1 ? undefined : lessons[index + 1];
+}
+
+export function isCorrect(lesson: Lesson, optionId: string): boolean {
+  return lesson.check.correctOptionId === optionId;
+}

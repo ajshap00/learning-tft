@@ -1,0 +1,22 @@
+{
+  "_note": "Core TFT rules used in the quick-start lessons. Not yet checked against the live patch. Verify every value before shipping.",
+  "players": 8,
+  "startingHealth": 100,
+  "eliminatedAtHealth": 0,
+  "topPlacementCutoff": 4,
+  "interestPerGold": 10,
+  "interestPerStep": 1,
+  "maxInterest": 5,
+  "maxInterestGold": 50,
+  "rerollCost": 2,
+  "xpCost": 4,
+  "shopSize": 5,
+  "minUnitCost": 1,
+  "maxUnitCost": 5,
+  "copiesToUpgrade": 3,
+  "copiesForThreeStar": 9,
+  "itemsPerUnit": 3,
+  "componentsPerItem": 2,
+  "beginnerGoldFloor": 50,
+  "practiceGames": 3
+}

@@ -1,0 +1,24 @@
+{
+  "id": "shop-and-upgrades",
+  "track": "quick-start",
+  "order": 4,
+  "title": "The shop and upgrading units",
+  "visual": "unit-merge",
+  "visualAlt": "{{copiesToUpgrade}} copies of the same 1-star unit combining into one bigger 2-star unit.",
+  "lines": [
+    "The shop offers {{shopSize}} units each round. Units cost {{minUnitCost}} to {{maxUnitCost}} gold.",
+    "{{copiesToUpgrade}} copies of the same unit combine into a much stronger 2-star version.",
+    "{{copiesToUpgrade}} 2-star copies combine into a 3-star.",
+    "Units you are not using sit on your bench. You can sell them back."
+  ],
+  "check": {
+    "question": "How many copies of a unit make a 3-star?",
+    "options": [
+      { "id": "a", "text": "{{copiesToUpgrade}}" },
+      { "id": "b", "text": "6" },
+      { "id": "c", "text": "{{copiesForThreeStar}}" }
+    ],
+    "correctOptionId": "c",
+    "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies, so {{copiesForThreeStar}} copies in total."
+  }
+}

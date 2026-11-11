@@ -1,0 +1,24 @@
+{
+  "id": "positioning",
+  "track": "quick-start",
+  "order": 8,
+  "title": "Positioning",
+  "visual": "board-rows",
+  "visualAlt": "A board seen from behind, with the enemy ahead. Tanks stand in the front rows and damage dealers in the back rows.",
+  "lines": [
+    "Tanks go in the front rows. Damage dealers go in the back.",
+    "Units mostly attack the nearest enemy.",
+    "Keep your carry away from the corner the enemy is attacking.",
+    "You can move units freely between fights."
+  ],
+  "check": {
+    "question": "Where does a fragile ranged damage dealer go?",
+    "options": [
+      { "id": "a", "text": "Front row" },
+      { "id": "b", "text": "Back row" },
+      { "id": "c", "text": "On the bench" }
+    ],
+    "correctOptionId": "b",
+    "explanation": "The back row keeps it far from the enemy, since units mostly attack whoever is nearest."
+  }
+}

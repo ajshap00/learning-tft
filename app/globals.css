@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/*
+ * Learning TFT design tokens. See docs/design-system.md.
+ * Default Tailwind colours are cleared on purpose: use the semantic names below.
+ * Contrast (WCAG): ink on paper 13.9:1, ink-muted on paper 5.6:1,
+ * on-primary on primary 6.2:1, correct on correct-tint 5.6:1, retry on retry-tint 5.3:1.
+ */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Surfaces */
+  --color-paper: #fbf7ef; /* page background */
+  --color-surface: #fffdf8; /* raised cards, inputs */
+  --color-sunken: #f3ede0; /* quiet bands, "coming soon" chips */
+  --color-line: #e4dcc8; /* hairlines, card borders, notebook rules */
+  --color-line-strong: #cfc4ae; /* secondary button border, dashed outlines */
+
+  /* Text */
+  --color-ink: #1e2a26; /* body text and headings */
+  --color-ink-muted: #5a665f; /* supporting text (AA on paper, surface) */
+
+  /* Main action */
+  --color-primary: #0f6e5c;
+  --color-primary-strong: #0b5a4b; /* hover, pressed edge */
+  --color-primary-tint: #dcefe8; /* soft highlight behind primary content */
+  --color-on-primary: #ffffff;
+
+  /* Reward moments only (lesson complete, grade reveal, milestones) */
+  --color-accent: #f2b33d;
+  --color-accent-tint: #fcebc5;
+  --color-on-accent: #1e2a26;
+
+  /* Answer feedback: always pair with an icon and a text label */
+  --color-correct: #1f6b3a;
+  --color-correct-tint: #e1f2e4;
+  --color-retry: #a3401e;
+  --color-retry-tint: #fbe6dc;
+
+  --color-focus: #0f6e5c;
+
+  /* Type */
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --text-display: clamp(2.6rem, 6vw + 1rem, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.025em;
+
+  /* Shape */
+  --radius-control: 1rem; /* buttons, inputs, chips */
+  --radius-card: 1.5rem; /* cards and panels */
+
+  /* Depth: a hard "key edge" for pressable things, soft lift for surfaces */
+  --shadow-press: 0 4px 0 0 var(--color-primary-strong);
+  --shadow-press-quiet: 0 3px 0 0 var(--color-line-strong);
+  --shadow-card: 0 1px 0 0 var(--color-line), 0 18px 40px -24px rgb(30 42 38 / 0.28);
+  --shadow-lift: 0 2px 0 0 var(--color-line), 0 28px 60px -28px rgb(30 42 38 / 0.35);
+
+  /* Motion: one-time only, never looping */
+  --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-draw: draw 900ms cubic-bezier(0.6, 0, 0.3, 1) 350ms both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Notebook ruling for index-card style surfaces. Pair with leading-8. */
+@utility ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2rem - 1px),
+    var(--color-line) calc(2rem - 1px),
+    var(--color-line) 2rem
+  );
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: var(--color-ink);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-tint);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

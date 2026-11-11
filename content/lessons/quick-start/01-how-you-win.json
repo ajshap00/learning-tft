@@ -1,0 +1,23 @@
+{
+  "id": "how-you-win",
+  "track": "quick-start",
+  "order": 1,
+  "title": "How you win",
+  "visual": "health-bars",
+  "visualAlt": "{{players}} players ranked from 1st down to last, each with a health bar. The top {{topPlacementCutoff}} are highlighted as a good game, and the last player is out.",
+  "lines": [
+    "{{players}} players. Everyone starts with {{startingHealth}} health.",
+    "Your team fights another player's team automatically each round.",
+    "Lose a fight and you lose health. At {{eliminatedAtHealth}} you are out.",
+    "Finishing in the top {{topPlacementCutoff}} counts as a good game. First place is the goal."
+  ],
+  "check": {
+    "question": "You finish 3rd. Is that a good game?",
+    "options": [
+      { "id": "a", "text": "Yes, top {{topPlacementCutoff}} counts as a good game" },
+      { "id": "b", "text": "No, only 1st place counts" }
+    ],
+    "correctOptionId": "a",
+    "explanation": "Yes: anything in the top {{topPlacementCutoff}} counts as a good game, so 3rd is a solid finish."
+  }
+}

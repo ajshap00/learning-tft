@@ -1,0 +1,57 @@
+# Design Resources — What to Use for Learning TFT
+
+Chosen from the owner's reference list on 2026-11-10. Only five entries were opened and checked (impeccable, hallmark, open-design, beUI, iconly). The rest are judged from their one-line descriptions and are marked "not checked".
+
+## Use
+
+| Resource | Use it for | When |
+|---|---|---|
+| **Anthropic skills: frontend-design** (github.com/anthropics/skills) | Baseline design guidance for Claude Code when building any screen | Milestone 1 onward |
+| **impeccable** (github.com/pbakaus/impeccable) | Design review loop inside Claude Code: `/impeccable critique`, `/impeccable polish`, `/impeccable onboard`, `/impeccable audit` | After each screen is built |
+| **beUI** (beui.dev) | Animated React components. Matches the stack: React 19, Tailwind 4, shadcn-compatible, MIT license for the free library. Useful parts: Timeline, Line and Sparkline charts, Collapsible, Sortable List | Lesson player, timeline, match detail |
+| **Mobbin** (mobbin.com, not checked) | Real app screens to study: onboarding flows, lesson players in learning apps, progress and streak screens | Before designing each screen |
+| **60fps.design** (not checked) | Motion reference for small moments: correct answer, lesson complete, grade reveal | Milestones 1 and 3 |
+
+## Use later, for the landing page only
+
+| Resource | Use it for |
+|---|---|
+| **hallmark** (github.com/Nutlope/hallmark) | Alternative to impeccable aimed at web pages. Try `/hallmark audit` on the landing page. Do not run it alongside impeccable on the same screens: two sets of design rules will conflict. |
+| **godly.website**, **landdding.com** (not checked) | Landing page inspiration |
+| **footer.design** (not checked) | Footer layout, which must carry the Riot disclaimer |
+| **fontinlogo.com**, **logotouse.com** (not checked) | Logo and typeface ideas when naming and branding the app. Inspiration only, never copy a brand's logo. |
+
+## Skip
+
+| Resource | Why |
+|---|---|
+| open-design | A full separate design workspace with its own app and agent setup. Too much tooling for one small app. |
+| huashu design (not checked) | One-prompt finished designs. Overlaps with the skills above. |
+| modulify.ai, modulify templates, motionin.design (not checked) | Separate site builders. The app is being built in Claude Code. |
+| iconly.design | A gallery of other companies' app icons shown for editorial use, not an icon set that can be shipped. Fine for app-icon inspiration. For interface icons use an open-licensed set such as Lucide. |
+| on.design, recent.design, wonderlist.design, posts.design, backgrounds.supply (not checked) | General inspiration. Not needed for version 1. |
+| sent.dm, paperanimation.ai (not checked) | SMS and paper animation. Not relevant. |
+
+## Setup notes for Claude Code
+
+- impeccable: run `npx impeccable install` in the repository, reload, then `/impeccable init`. Read the hook it installs before accepting it. Its README warns that hooks can run even when the model's commands are denied, and that live mode's Apply can launch the `claude` CLI with permission checks off. Do not use live mode Apply.
+- beUI: install single components with the shadcn CLI, for example `npx shadcn add @beui/button`. Add only what a screen needs. Keep the MIT notice. Do not buy Pro for version 1.
+- Charts: `technical-spec.md` names Recharts. Try beUI's Line chart first for the timeline. Keep Recharts if beUI's chart cannot show several series with a rolling average.
+
+## Design rules for this app
+
+- Must not look like TFT or the Riot client. Riot's policy says products cannot closely resemble Riot's games or products in style or function. Own colors, own typeface, no Riot logos, no copied in-game UI frames.
+- Game art (unit and item images) only from Riot's official asset sources, used to identify things in match history.
+- Audience is beginners: one idea per screen, large type, generous spacing, one main button per screen.
+- Phone first for the lesson player and the game companion. Desktop first for match detail and timeline.
+- Motion is a reward, used sparingly: answer feedback, lesson complete, grade reveal. Nothing loops.
+- Grades use letter plus color plus label, never color alone.
+
+## Line to add to CLAUDE.md
+
+```
+## Design
+- Read docs/design-resources.md before building or restyling a screen.
+- After finishing a screen, run /impeccable critique on it and fix the top issues.
+- The interface must not resemble TFT or the Riot client.
+```

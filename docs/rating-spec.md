@@ -1,5 +1,7 @@
 # Rating Spec — Version 1
 
+Version 2 (planned for milestone 4b) grades each game against the comp the player was playing, using our own comp and item stats from high-ranked games. See "Comp stats" in `technical-spec.md`.
+
 ## What it is
 
 A private coaching grade for each game, built only from end-of-game match data. It shows the player where to improve. It is not a rank.
@@ -24,7 +26,7 @@ Each area scores 0 to 100. All thresholds live in `config/rating.ts` and will ne
 `score = (8 - placement) / 7 * 100`
 1st = 100, 4th = 57, 8th = 0.
 
-### 2. Board strength (weight 15)
+### 2. Board strength (weight 20)
 - Unit value = cost × star multiplier (1-star 1, 2-star 3, 3-star 9).
 - Board value = sum over fielded units.
 - Compare with the lobby's top 4: `score = clamp(boardValue / medianBoardValueOfTop4 * 75, 0, 100)`.
@@ -37,10 +39,11 @@ Start at 100, then:
 - minus 10 if completed items are spread across more than 4 units
 - floor at 0
 
-### 4. Traits (weight 10)
-- Active trait points: bronze 1, silver 2, gold 3, chromatic 4.
+### 4. Traits (weight 5)
+Lowered from 10 on 2026-11-11 (owner decision): some strong comps run few traits on purpose, and until milestone 4b can tell which comp a board is, a low trait count should cost little. The 5 points moved to Board strength.
+- Active trait points by Riot's `style` number, as seen in stored games (2026-11-11): 1 bronze = 1, 2 silver = 2, 3 a one-unit trait that is always on = 1, 4 gold = 3, 5 (presumably chromatic) = 4. Any other style counts 0.
 - `score = clamp(points / expectedPoints(level) * 75, 0, 100)`
-- Starting table for `expectedPoints`: level 5 → 3, level 6 → 4, level 7 → 5, level 8 → 6, level 9 → 7.
+- Starting table for `expectedPoints`: below level 5 → 3, level 5 → 3, level 6 → 4, level 7 → 5, level 8 → 6, level 9 → 7, level 10 → 8.
 - Minus 5 for each trait with units on the board that is not active, beyond the first two.
 
 ### 5. Economy (weight 10)
@@ -50,12 +53,14 @@ Only end-of-game gold is known, so this measures unspent gold.
 
 ### 6. Levelling (weight 10)
 Compare final level with the level expected for how long the game lasted.
-- Starting table by stage reached: stage 3 → 5, stage 4 → 7, stage 5 → 8, stage 6 or later → 8.
+- Starting table by stage reached: stage 1 → no expectation ("not enough data"), stage 2 → 4, stage 3 → 5, stage 4 → 7, stage 5 → 8, stage 6 or later → 8.
 - At or above expected = 100. One below = 65. Two below = 30. Three or more below = 0.
 
 ## Overall grade
 
-`overall = sum(areaScore × weight) / 100`
+`overall = sum(areaScore × weight) / sum(weights of graded areas)`
+
+Areas with "not enough data" are left out and the rest are scaled up. A board with fewer units than level − 2 is not treated as a real final board: Board strength, Items and Traits get "not enough data" and that board is also left out of the lobby top-4 median. When 3 or more areas have no data, the letter stops at A, and the screen says "Based on N of 6 areas".
 
 | Overall | Grade |
 |---|---|
@@ -103,7 +108,7 @@ Worked examples using the formulas above:
    Areas: Result 100, Board 100, Items 100, Traits 100, Economy 100, Levelling 100. Overall 100 → S.
 2. **Rough loss.** 8th place, eliminated in stage 4 at level 5, 45 gold left, 3 loose components, no unit with 3 completed items, board value half the top-4 median, trait points 2 at level 5.
    Areas: Result 0, Board 37.5, Items 35, Traits 50, Economy 35, Levelling 30.
-   Overall = 0 + 5.625 + 5.25 + 5 + 3.5 + 3 = 22.4 → D. Weakest: Levelling, then Economy and Items tied.
+   Overall = 0 + 7.5 + 5.25 + 2.5 + 3.5 + 3 = 21.75 → 21.8 → D. Weakest: Levelling, then Economy and Items tied.
 3. **Average 4th.** 4th place, every other area at 75.
    Overall = 57.1 × 0.4 + 75 × 0.6 = 67.9 → B.
 4. **Short game.** Game ended in stage 3 with no unit holding 3 completed items → the 20-point item penalty is not applied.

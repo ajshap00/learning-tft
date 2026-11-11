@@ -13,6 +13,7 @@ Where this differs from `app-instructions.md`, this document wins.
 | Rating | Private coaching grade, letter first | Riot bans ranking alternatives |
 | Pricing | Free | Required free tier, and simplest |
 | AI-written feedback | Not in version 1, templates only | Cheaper, predictable, testable |
+| Meta comp data | Our own stats, built from a daily sample of high-ranked games through the Riot API (milestone 4b) | MetaTFT and tactics.tools have no public API or data licence (checked 2026-11-11). Grading a game against the comp being played needs comp and item stats. |
 
 ## Stack
 
@@ -123,12 +124,50 @@ RIOT_PLATFORM=na1
 2. **Riot data**: Riot client with limiter, link Riot ID, sync and store matches, match list.
 3. **Grading**: rating functions with tests, match detail screen.
 4. **Accounts**: sign-up, saved progress, data tied to users.
+4b. **Comp-aware grading**: register the personal key, daily sample of high-ranked games, comp and item stats, grade each game against the comp being played (see "Comp stats" below).
 5. **Review and unlocks**: first review, lesson library with locks.
 6. **Timeline**: charts and milestones.
 7. **Companion**: stage tips page.
 8. **Polish and apply**: disclaimer, privacy page, delete account, register product with Riot.
 
 Each milestone ends with working, tested, committed code.
+
+## Comp stats (milestone 4b, planned)
+
+Goal: judge a game against what is normal for the comp the player was playing and for their lobby, instead of fixed tables. A comp that is meant to run few traits should not lose Traits points; an item that does poorly on a unit can be named after the game.
+
+### Data collection
+- A daily job samples recent ranked games of high-ranked players (Master and above to start; the band lives in config). Endpoints to confirm against the live API before relying on them: the TFT league lists by tier (platform host), then match IDs by PUUID and matches (regional host).
+- Calls go through `lib/riot` and its rate limiter, and the job leaves headroom for players' own syncs, because both share one key's limits. Respect `Retry-After`.
+- Budget: with a personal key (100 requests / 2 minutes) about 2,500 new games per hour of running. A match is fetched once even when several sampled players were in it.
+- Keep only what the stats need, per board: placement, level, units (unit ID, stars, items), traits. No PUUIDs, no names, no raw match. About 1 KB per board, so 35,000 games is about 35 MB.
+- Riot no longer reports the patch in match data, so stats cover a rolling window (config, start with 14 days) within the current set.
+- Runner: a scheduled job outside the web host, because a run lasts up to an hour (GitHub Actions scheduled workflow is the first candidate; confirm with the owner before adding it, with the Riot key and database address as secrets).
+
+### Data model additions
+```
+SampleBoard     id, matchId, setNumber, playedAt, placement, level, units (JSON), traits (JSON)
+Comp            id, setNumber, key (core unit IDs), coreUnits (JSON), games, avgPlacement,
+                top4Rate, winRate, typicalTraitPoints (by level), typicalBoardValue (by level), computedAt
+UnitItemStat    setNumber, characterId, itemId, games, avgPlacement, placementDelta, computedAt
+```
+`Comp` and `UnitItemStat` are rebuilt from `SampleBoard` after each run. Comp names are generated from set data (main trait plus carry units), never written in code.
+
+### Identifying the player's comp
+- Group sample boards into comps by their core: the highest-value units (cost x stars) and the units holding finished items.
+- Match the player's final board to the comp with the most similar core, weighted by unit value. Below a similarity threshold, or when the comp has too few games, the board is "not matched" and grading uses the current fixed rules.
+- Thresholds (similarity, minimum games, item delta) live in `config/rating.ts`.
+
+### Grading changes (rating spec version 2)
+- Traits: expected trait points come from the matched comp's typical points at that level, not the fixed table.
+- Board strength: compared with the matched comp's typical board at that level, as well as the lobby's top 4 (current rule).
+- Items: name finished items whose average placement on that unit is clearly worse than the unit's usual items (only with enough games).
+- Context line after the game: how the comp usually places in high-ranked games and how strong the lobby was, so a 5th with a weak comp in a strong lobby reads differently from a 5th with a strong comp.
+- Every one of these is after-game only. No tier-list page and nothing shown during a game in this milestone.
+
+### Open questions for 4b
+- Rank band of the sample and how many games a comp needs before it is trusted.
+- Whether lobby strength adjusts the grade itself or is shown as context only.
 
 ## Privacy basics
 

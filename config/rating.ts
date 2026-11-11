@@ -9,14 +9,16 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 3;
+export const RATING_CONFIG_VERSION = 4;
 
 /** How much each area counts toward the overall grade. Sums to 100. */
 export const AREA_WEIGHTS = {
   result: 40,
-  board: 15,
+  // Raised from 15 and Traits lowered from 10 (owner, 2026-11-11): some strong
+  // comps run few traits on purpose. Milestone 4b grades traits against the comp.
+  board: 20,
   items: 15,
-  traits: 10,
+  traits: 5,
   economy: 10,
   levelling: 10,
 } as const;

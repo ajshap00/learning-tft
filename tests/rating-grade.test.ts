@@ -69,7 +69,7 @@ describe("worked examples from the rating spec", () => {
     expect(grade.configVersion).toBe(RATING_CONFIG_VERSION);
   });
 
-  it("2. rough loss: overall 22.4, D, Levelling weakest", () => {
+  it("2. rough loss: overall 21.8 (22.4 before Traits went from 10 to 5), D, Levelling weakest", () => {
     // Out in stage 4 at level 5, 45 gold left, 3 loose components, no full carry,
     // board worth half the top-4 median, 2 trait points.
     const me = player({
@@ -95,7 +95,8 @@ describe("worked examples from the rating spec", () => {
       economy: 35,
       levelling: 30,
     });
-    expect(grade.overall).toBe(22.4);
+    // 0 + 37.5 × 0.20 + 35 × 0.15 + 50 × 0.05 + 35 × 0.10 + 30 × 0.10 = 21.75
+    expect(grade.overall).toBe(21.8);
     expect(grade.letter).toBe("D");
     expect(grade.summary.nextTime?.area).toBe("levelling");
   });

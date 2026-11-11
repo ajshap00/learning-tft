@@ -36,15 +36,16 @@ export default function QuickStartDonePage() {
         <FirstTryLine lessonIds={lessonIds} />
       </Card>
 
-      <p className="mt-8 flex flex-wrap items-center justify-center gap-2 text-center text-base text-ink-muted">
-        <span className="rounded-full border border-line-strong bg-sunken px-3 py-1 text-sm font-bold">
-          Coming soon
-        </span>
-        Looking at your games together, with tips on what to try next.
+      <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
+        After a game, link your Riot ID to see each game you finish, with a private coaching grade
+        and one thing to try next time.
       </p>
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
-        <Button href="/" size="lg" fullWidth className="sm:w-auto">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
+        <Button href="/link" size="lg" fullWidth className="sm:w-auto">
+          Link your Riot ID
+        </Button>
+        <Button href="/" variant="secondary" size="lg" fullWidth className="sm:w-auto">
           Back to home
         </Button>
         {first && <StartAgainButton firstLessonHref={`${BASE}/${first.id}`} />}

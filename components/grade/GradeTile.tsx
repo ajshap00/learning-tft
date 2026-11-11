@@ -19,7 +19,7 @@ const tones: Record<GradeLetter, string> = {
 const sizes = {
   sm: "size-12 text-2xl rounded-control",
   md: "size-14 text-3xl rounded-control",
-  lg: "size-24 text-6xl rounded-card sm:size-28 sm:text-7xl",
+  lg: "size-20 text-5xl rounded-card sm:size-28 sm:text-7xl",
 };
 
 export function GradeTile({

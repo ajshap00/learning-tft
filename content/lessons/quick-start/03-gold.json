@@ -15,7 +15,8 @@
   "inGame": [
     "Every round you get {{baseIncome}} gold, plus interest, plus any streak bonus.",
     "In stages 2 and 3, try to build up to {{maxInterestGold}} gold so you earn the full +{{maxInterest}} each round.",
-    "Spend big when it counts: when your health gets low, or at a planned moment like 4-1.",
+    "Health matters too. Dropping to about 30 gold for a big upgrade is fine now and then. Spend down to 0 only when you are about to be knocked out.",
+    "Streak gold keeps paying through monster rounds, so a streak is worth protecting. On a losing streak, still play your strongest board to save health.",
     "Gold left when you are knocked out is wasted. Near the end, spend all of it."
   ],
   "mistake": "Spending every coin each round in the early game. Saving earns interest, and that extra gold adds up fast.",

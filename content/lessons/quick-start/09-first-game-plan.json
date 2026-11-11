@@ -1,0 +1,41 @@
+{
+  "id": "first-game-plan",
+  "track": "quick-start",
+  "order": 9,
+  "title": "Your first game plan",
+  "teaser": "A simple plan to follow, stage by stage.",
+  "visual": "game-plan",
+  "visualAlt": "A stage-by-stage plan for your first games: what to focus on in stages 1 to 5.",
+  "lines": [
+    "Before the game, pick one team plan, from a guide or a player you watched, and try to build it.",
+    "Early on, buy units that pair up, combine items and play your strongest board.",
+    "In the middle of the game, save toward {{maxInterestGold}} gold and level at a steady pace.",
+    "Later, spend your savings to upgrade your team. About to be knocked out? Spend everything."
+  ],
+  "inGame": [
+    "Learn one or two team plans well before trying to adapt to every game. Branch out once they feel comfortable.",
+    "Roll with a purpose: know which units you are looking for before you spend gold.",
+    "Between rounds, look at other boards. If several players want the same units as you, think about switching.",
+    "Losing is part of learning. Every game teaches something, even an 8th place."
+  ],
+  "mistake": "Changing your plan every round. Stick with one plan unless the game clearly hands you something better.",
+  "check": {
+    "question": "You are about to be knocked out and have 40 gold. What should you do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Save it for interest"
+      },
+      {
+        "id": "b",
+        "text": "Spend it all to make your team stronger"
+      },
+      {
+        "id": "c",
+        "text": "Buy nothing and wait"
+      }
+    ],
+    "correctOptionId": "b",
+    "explanation": "Gold you still hold when you are knocked out is wasted. Spending it all might win the next fight and earn you a better place."
+  }
+}

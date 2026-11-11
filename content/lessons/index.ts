@@ -9,6 +9,7 @@ import traits from "./quick-start/05-traits.json";
 import items from "./quick-start/06-items.json";
 import levelOrReroll from "./quick-start/07-level-or-reroll.json";
 import positioning from "./quick-start/08-positioning.json";
+import firstGamePlan from "./quick-start/09-first-game-plan.json";
 import tracks from "./tracks.json";
 
 // Typed as unknown on purpose: lib/lessons validates every file before use.
@@ -21,6 +22,7 @@ export const rawLessons: unknown[] = [
   items,
   levelOrReroll,
   positioning,
+  firstGamePlan,
 ];
 
 export const rawTracks: unknown = tracks;

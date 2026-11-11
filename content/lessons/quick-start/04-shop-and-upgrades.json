@@ -13,9 +13,9 @@
     "Units you are not using sit on your bench. You can sell them back."
   ],
   "inGame": [
-    "All {{players}} players buy from one shared pool of units. If someone else collects the same unit, its copies run out.",
-    "Early on, buy pairs of cheap units: they show up often and upgrade quickly.",
-    "A unit's cost ({{minUnitCost}} to {{maxUnitCost}} gold) tells you how strong and how rare it is.",
+    "All {{players}} players buy from one shared pool of units, and there are fewer copies of expensive units than cheap ones. If someone else collects the same unit, its copies run out.",
+    "Units you already own light up in the shop when they show up again.",
+    "A 2-star cheap unit is often stronger than a 1-star unit that costs more, so early on, buy pairs of cheap units.",
     "Your bench is small. Sell units you have stopped building toward."
   ],
   "mistake": "Holding one or two copies of lots of different units. Pick a few to upgrade and sell the rest.",

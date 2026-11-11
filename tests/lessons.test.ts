@@ -21,6 +21,7 @@ const QUICK_START_IDS = [
   "items",
   "level-or-reroll",
   "positioning",
+  "first-game-plan",
 ];
 
 const VISUALS = [
@@ -32,6 +33,7 @@ const VISUALS = [
   "item-combine",
   "level-bar",
   "board-rows",
+  "game-plan",
 ];
 
 function allText(lesson: Lesson): string[] {
@@ -76,8 +78,8 @@ function validRawLesson() {
 describe("quick-start lessons", () => {
   const lessons = getLessons("quick-start");
 
-  it("loads 8 lessons in order 1..8 with the expected ids and visuals", () => {
-    expect(lessons.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  it("loads 9 lessons in order 1..9 with the expected ids and visuals", () => {
+    expect(lessons.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(lessons.map((l) => l.id)).toEqual(QUICK_START_IDS);
     expect(lessons.map((l) => l.visual)).toEqual(VISUALS);
     expect(lessons.every((l) => l.track === "quick-start")).toBe(true);
@@ -168,7 +170,8 @@ describe("navigation and answers", () => {
   it("getNextLesson returns the following lesson, then undefined after the last", () => {
     expect(getNextLesson("quick-start", "how-you-win")?.id).toBe("game-flow");
     expect(getNextLesson("quick-start", "level-or-reroll")?.id).toBe("positioning");
-    expect(getNextLesson("quick-start", "positioning")).toBeUndefined();
+    expect(getNextLesson("quick-start", "positioning")?.id).toBe("first-game-plan");
+    expect(getNextLesson("quick-start", "first-game-plan")).toBeUndefined();
     expect(getNextLesson("quick-start", "nope")).toBeUndefined();
   });
 

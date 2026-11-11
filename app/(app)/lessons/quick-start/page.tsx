@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { ResumeRedirect } from "@/components/lesson/ResumeRedirect";
-import { Button } from "@/components/ui/Button";
+import { LessonIndexBoard } from "@/components/lesson/LessonIndexBoard";
 import { Container } from "@/components/ui/Container";
 import { getLessons, getTrack } from "@/lib/lessons";
 
@@ -11,29 +10,18 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * Entry point for the tutorial. Saved progress lives in the browser, so the
- * redirect to the right lesson happens on the client; until then (or without
- * JavaScript) the player sees a plain link to the first lesson.
+ * The quick-start board: every lesson as a tile you can open in any order,
+ * with a Continue button for the next unfinished one.
  */
 export default function QuickStartPage() {
-  const lessons = getLessons("quick-start");
-  const lessonIds = lessons.map((lesson) => lesson.id);
-  const first = lessons[0];
+  const track = getTrack("quick-start");
+  const lessons = getLessons("quick-start").map(({ id, title, teaser }) => ({ id, title, teaser }));
 
   return (
-    <Container width="narrow" className="py-12 sm:py-16">
-      <ResumeRedirect basePath={BASE} lessonIds={lessonIds} />
-      <h1 className="text-3xl sm:text-4xl">Opening your lesson…</h1>
-      <p className="mt-4 text-ink-muted">
-        If nothing happens in a moment, start from the first lesson.
-      </p>
-      {first && (
-        <div className="mt-8">
-          <Button href={`${BASE}/${first.id}`} variant="secondary" fullWidth className="sm:w-auto">
-            Go to lesson 1: {first.title}
-          </Button>
-        </div>
-      )}
+    <Container className="pt-4 pb-14 sm:pt-8 sm:pb-20">
+      <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">{track.title}</h1>
+      <p className="mt-3 max-w-prose text-lg text-ink-muted">{track.description}</p>
+      <LessonIndexBoard basePath={BASE} lessons={lessons} />
     </Container>
   );
 }

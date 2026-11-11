@@ -29,6 +29,8 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 - `ui/Button` — `variant: "primary" | "secondary" | "ghost"`, `size: "md" | "lg"` (48px / 56px), `fullWidth`, `href` renders a Link. One primary per screen.
 - `ui/Container` (`wide` 72rem default, `narrow` 48rem), `ui/Card` (a lit tile, no outline), `ui/TextInput`, `ui/StatusNotice` (tones on the tints with icon and bold label).
 - `site/SiteHeader` (wordmark: "LEARNING" in Bungee plus a lemon "TFT" tile; Lessons and Your games links), `site/AppHeader` (player screens, current link underlined in lemon), `lesson/LessonHeader` (wordmark plus "All lessons"), `site/SiteFooter` (Riot notice, every page).
+- `stage/HeroBackdrop` — the landing page's full-screen background: a gameplay clip at `public/hero/gameplay.mp4` when present (muted, looping, paused for reduced motion), otherwise three rows of official unit art from the current set drifting slowly, under a dark plum veil. The only looping motion in the app.
+- `ui/Button` size `xl` — the landing's one big call to action, in Bungee capitals.
 - `stage/Marquee` — a lit sign framed by bulbs; every other bulb lit, the lit ones chase once on appear. Used for the landing headline and the grade sign.
 - Lesson tiles (landing board and `lesson/LessonIndexBoard`) — Bungee number in lemon, bold title, one-line teaser. The start / "Up next" tile is coral with `shadow-press`; done tiles carry a mint "Done" chip. Tiles flip in once, staggered.
 - Lesson player — interactive visual (`lesson/visuals/*`, framed by `Stage` with a live caption) beside the text on desktop; "In a real game" panel on `sunken`, "Watch out for this" on `retry-tint`; answer tiles that flip to mint on the right answer, amber "Tried" on a miss.

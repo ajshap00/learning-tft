@@ -1,54 +1,51 @@
-# Design system
+# Design system: "Studio Board"
 
-A calm study notebook, not a game client. Tokens live in `app/globals.css` (`@theme`), so each one is a Tailwind utility (`bg-paper`, `text-ink`, `border-line`, `rounded-card`, `shadow-press`, `font-display`). Default Tailwind colours are switched off: only these names exist.
+A TV quiz-show set at night (redesign 2026-11-11, replacing the calm cream notebook after owner feedback that the site was bland). Concepts are tiles you flip; every game comes back as a board of five category tiles; the coaching grade lands like the studio sign lighting up. The direction contract lives in `.impeccable/surfaces/app-marketing-page-tsx.md`.
+
+Tokens live in `app/globals.css` (`@theme`), so each is a Tailwind utility (`bg-paper`, `text-ink`, `rounded-card`, `shadow-press`, `font-display`). Default Tailwind colours are switched off: only these names exist. Token names describe roles, kept from the first design so components did not need renaming. `tests/contrast.test.ts` reads the tokens and checks every text/background pair against WCAG AA.
 
 ## Colour tokens
-| Token | Hex | Use |
+| Token | Hex | Role |
 |---|---|---|
-| `paper` | #FBF7EF | Page background |
-| `surface` | #FFFDF8 | Cards, panels, inputs |
-| `sunken` | #F3EDE0 | Quiet bands, "coming soon" chips |
-| `line` / `line-strong` | #E4DCC8 / #CFC4AE | Hairlines, card borders / secondary button border, dashed outlines |
-| `ink` | #1E2A26 | Body text, headings (13.9:1 on paper) |
-| `ink-muted` | #5A665F | Supporting text (5.6:1 on paper). Not for answers or instructions |
-| `primary` / `primary-strong` | #0F6E5C / #0B5A4B | The main action / its hover and pressed edge |
-| `on-primary` | #FFFFFF | Text on primary (6.2:1) |
-| `primary-tint` | #DCEFE8 | Soft highlight: definitions, "ready" chips |
-| `accent` / `accent-tint` / `on-accent` | #F2B33D / #FCEBC5 / #1E2A26 | Reward moments only: lesson complete, grade reveal, milestones |
-| `correct` / `correct-tint` | #1F6B3A / #E1F2E4 | Right answer: strong text+icon on tint (5.6:1) |
-| `retry` / `retry-tint` | #A3401E / #FBE6DC | Wrong answer, "try again" (5.3:1). Warm, not alarm red |
-| `focus` | #0F6E5C | Focus ring (global `:focus-visible`, 3px) |
+| `paper` | #160C2A | Page ground: studio plum. A soft coral spotlight from above sits on `body` |
+| `surface` / `raised` / `sunken` | #26174D / #33206A / #1D1239 | A lit tile / a tile in focus or hovered / recessed bands and empty slots |
+| `line` / `line-strong` | #3B2A6E / #5A479A | Hairlines between tiles / dashed empty tiles, secondary edges |
+| `ink` / `ink-muted` | #FFF5EA / #BCAEE0 | Warm white body text / lilac supporting text |
+| `primary` / `primary-strong` / `primary-tint` / `on-primary` | #FF5C6C / #E23E58 / #3E1838 / #1A0B26 | Coral: the one action on a screen, reveals, links |
+| `accent` / `accent-tint` / `on-accent` | #FFE04A / #3A3218 / #1A0B26 | Lemon: big numbers, headings in signs, points, S grades, the focus ring |
+| `correct` / `correct-tint` | #6EF0A8 / #12362F | Mint: right answers, top 4, live figures, "done" |
+| `retry` / `retry-tint` | #FFB15C / #3C2614 | Amber: "try again", common mistakes, unbuilt item parts. Warm, never alarm red |
+| `cost-1` … `cost-5` | #A9B1C6, #6EF0A8, #62C6FF, #D68CFF, #FFE04A | Unit cost colour strip, always beside the number |
+| `bulb` / `bulb-off` | #FFF2C4 / #4A3A7A | Marquee bulbs |
 
-Other tokens: `rounded-control` (1rem, buttons/chips), `rounded-card` (1.5rem); `shadow-press` (hard key edge under primary buttons), `shadow-press-quiet`, `shadow-card`, `shadow-lift`; `text-display` (fluid hero size); `animate-rise` (one-time entrance), `animate-draw` (one-time SVG stroke, needs `pathLength={1} strokeDasharray="1"`); `ruled` utility (notebook lines, pair with `leading-8`).
+Fixed colour roles: lemon = points and headings in signs, mint = correct and live figures, coral = the action and reveals, amber = try again. Never colour alone: always a word, letter or icon too.
 
-## Fonts
-- **Fraunces** (`font-display`, CSS var `--font-display-face`): headings, big numbers, the wordmark. Base styles set `SOFT 100` for rounded, friendly letters. Italic allowed for emphasis.
-- **Atkinson Hyperlegible Next** (`font-sans`, the body default, var `--font-body`): everything else. Body is 18px, line-height 1.6.
+Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-press` (short key edge plus soft coral glow under primary buttons), `shadow-press-quiet`, `shadow-card` and `shadow-lift` (lit top edge plus soft drop into the dark); `text-display` (fluid marquee size); motion `animate-rise`, `animate-pop`, `animate-flip-in`, `animate-chase` (bulbs, once); utilities `tabular`, `perspective-stage`, `preserve-3d`, `backface-hidden`.
+
+## Type
+- **Bungee** (`font-display`, var `--font-marquee`): marquee capitals for big headings in signs, numbers, lesson numbers and grade letters. Short words only; never paragraphs.
+- **Bricolage Grotesque** (`font-sans`, var `--font-body`, variable opsz and width): everything else. Headings use weight 800, opsz 72, width 92. Body 18px, line height 1.6.
 
 ## Components
-- `ui/Button` — `variant: "primary" | "secondary" | "ghost"` (default primary), `size: "md" | "lg"` (48px / 56px min height), `fullWidth`, `disabled`, `className`. Pass `href` to render a Next `Link`; otherwise a `<button type="button">` taking normal button props.
-- `ui/Container` — `width: "wide" | "narrow"` (72rem / 42rem; use narrow for lessons and reading), `as`, `className`. Handles side gutters.
-- `ui/Card` — raised surface. `as`, `padding: "none" | "md" | "lg"`, `elevation: "card" | "lift"`, `className`.
-- `site/SiteHeader` (text wordmark, links home; also exports `Wordmark`), `site/SiteFooter` (Riot notice; must appear on every public page).
-- `site/AppHeader` — header for player screens (`app/(app)/(player)`): wordmark plus "Lessons" and "Your games". The current section is marked with `aria-current`, a thick underline and dark text, not colour alone. Lessons keep `lesson/LessonHeader` (single "Leave" link).
-- `ui/TextInput` — labelled field, 56px tall, `label`, optional `hint`, optional `error`. Hint and error are linked with `aria-describedby`; an error turns the border `retry` and shows bold text under the field (never colour alone). Accepts `ref` and normal input props.
-- `ui/StatusNotice` — short message after an action. `tone: "info" | "success" | "problem"` → `sunken` / `correct-tint` / `retry-tint`, each with an icon and a bold label ("Note.", "Done.", "Something went wrong."). Problems use `role="alert"`, the others `role="status"`.
-- List row (`matches/MatchList`) — rows inside one `surface` card divided by `line` hairlines; the whole row is a link to the game. Left: a 56px number tile (`primary-tint` for top 4, `sunken` otherwise; hidden from screen readers because the text repeats it). Middle: bold title plus a word tag ("Top 4"), muted detail line (level and end stage move here on phones). Right: Level/Ended `dl` (from `sm`), then the grade tile with its word label underneath and an sr-only sentence ("Coaching grade A, Strong. Open game details.").
-- Grade tile (`grade/GradeTile`) — the coaching grade letter on a tinted square: `S` is `accent-tint` with an `accent` ring (the one earned moment), `A`/`B` `primary-tint`, `C`/`D` `sunken` (never an alarm colour), no grade is a dashed outline with "–". Sizes `sm` 48px, `md` 56px, `lg` 80px (112px from `sm`). Always paired with the letter's word label from `content/grading` (`LETTER_LABELS`: Excellent, Strong, Solid, Getting there, Room to grow). Pass `decorative` when the grade is already said in words next to it; otherwise it announces "Coaching grade A, Strong".
-- Grade card (match detail) — `Card` `lift` with `animate-rise` once: large grade tile, uppercase "Coaching grade" label, "A, Strong" in Fraunces, the number second ("84.4 out of 100"). A `sunken` note "Based on 3 of 6 areas…" appears when areas had no data. Then "What went well" (check on `correct-tint`), "One thing to try" (arrow on `primary-tint`) and the screen's one primary button to the lesson.
-- Area row (`grade/AreaList`) — rows in one `surface` card: small grade tile, area name (with a "Try this next" `primary-tint` tag on the area the summary picked), "B, Solid · 67 of 100" (whole numbers, rounded down), one plain fact with the number behind it, then a `<details>` "How this is measured" (48px tall summary) holding the description and the lesson link. Order: the area to work on, the other areas, Result, then one grouped "Not enough data" row with a dashed tile.
-- Board row (`matches/FinalBoard`) — final team as rows in one `surface` card: a 56px square crop of the unit picture (Data Dragon, empty alt because the name is written), bold name, stars (icons hidden, "2 stars · costs 4" in words), items as small 24px pictures with their names; unbuilt components get an "unbuilt part" chip. Pictures stay small so game art never dominates the page.
-- Dates on screen use `matches/LocalTime` so they show in the player's own timezone.
+- `ui/Button` — `variant: "primary" | "secondary" | "ghost"`, `size: "md" | "lg"` (48px / 56px), `fullWidth`, `href` renders a Link. One primary per screen.
+- `ui/Container` (`wide` 72rem default, `narrow` 48rem), `ui/Card` (a lit tile, no outline), `ui/TextInput`, `ui/StatusNotice` (tones on the tints with icon and bold label).
+- `site/SiteHeader` (wordmark: "LEARNING" in Bungee plus a lemon "TFT" tile; Lessons and Your games links), `site/AppHeader` (player screens, current link underlined in lemon), `lesson/LessonHeader` (wordmark plus "All lessons"), `site/SiteFooter` (Riot notice, every page).
+- `stage/Marquee` — a lit sign framed by bulbs; every other bulb lit, the lit ones chase once on appear. Used for the landing headline and the grade sign.
+- Lesson tiles (landing board and `lesson/LessonIndexBoard`) — Bungee number in lemon, bold title, one-line teaser. The start / "Up next" tile is coral with `shadow-press`; done tiles carry a mint "Done" chip. Tiles flip in once, staggered.
+- Lesson player — interactive visual (`lesson/visuals/*`, framed by `Stage` with a live caption) beside the text on desktop; "In a real game" panel on `sunken`, "A common beginner mistake" on `retry-tint`; answer tiles that flip to mint on the right answer, amber "Tried" on a miss.
+- `grade/GradeTile` — the letter on a tile: S lemon (the earned moment), A mint on tint, B raised, C and D sunken (calm). Sizes `sm` 48px, `md` 56px, `lg` 80/112px. Always with the word label (`LETTER_LABELS`: Excellent, Strong, Solid, Getting there, Room to grow).
+- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`); grade sign (`Marquee` with a large `GradeTile`, "A, Strong", "Coaching grade · 84 of 100", a "Based on N of 5 areas" note when data was missing); summary panel (what went well, one thing to try, the lesson button); `grade/AreaBoard` (five category tiles as tabs, arrow keys move, the chosen tile's numbers and lesson below, "Try this next" on the fix area).
+- `matches/FinalBoard` — unit cards: wide Data Dragon picture, stars as icons top left, coin plus cost top right, cost colour strip, name plate on a dark fade, items with icons and names.
+- `grade/ProfileRadar` — five-point profile chart of recent averages with letters at each point, a word list beside it, games, average place and top-4 rate.
+- `matches/MatchList` — rows on one tile: placement tile (mint for top 4), title and tag, level and end stage, grade tile with its word.
 
-## Rules for new screens
-1. One `primary` button per screen. Any repeat or alternative is `secondary` or `ghost`.
-2. Correct/incorrect never by colour alone: always icon + text label ("Correct", "Not quite") on the `*-tint` background with the strong token for text and icon.
-3. `accent` (marigold) only for earned moments. Never for navigation, warnings, or decoration.
-4. Phone first: design at 360px, tap targets at least 48px, main action `fullWidth` on phones.
-5. Motion only as a reward, played once (`animate-*`), never looping. One exception: a single one-time entrance on the landing hero is allowed; lesson and app screens animate only for rewards. Global reduced-motion rule shortens all animation; do not override it.
-6. Use tokens, not raw hex or arbitrary colours. Need a new colour? Add a semantic token in `globals.css` and to this table.
-7. Nothing that resembles TFT or the Riot client: no dark navy/gold, hex frames, metallic borders, game-style UI chrome.
-8. Plain words. Define each game term where it first appears. The score is a "coaching grade", never rank, rating, MMR or ELO.
-9. Player screens have a "Skip to content" link (in `app/(app)/(player)/layout.tsx`); keep `<main id="main">`. Inline text links that act alone (like "Change") get a 48px tall hit area (`-my-3 inline-block py-3`).
-10. Reading text stays within `max-w-prose` (about 65 characters per line).
-11. Unit and item pictures come only from Data Dragon through `next/image` (the only allowed host in `next.config.ts`), and only to identify things.
+## Rules for screens
+1. One `primary` button per screen. Repeats and alternatives are `secondary` or `ghost`.
+2. Never colour alone: grades show a letter and a word; correct/try-again show an icon and a word.
+3. Motion is welcome but authored: one entrance per screen (pop, flip-in, bulb chase), snappy ease-out, never looping. Interactive visuals may animate on each interaction. The global reduced-motion rule shortens everything; do not override it.
+4. Phone first for lessons; desktop first for match detail. Tap targets at least 48px. Player screens keep the "Skip to content" link and `<main id="main">`.
+5. Use tokens, not raw hex. New colour → a semantic token in `globals.css`, this table, and a pair in `tests/contrast.test.ts`.
+6. Nothing that resembles TFT or the Riot client: no navy and gold, no hexagon boards or frames, no metallic borders. Unit and item pictures only from Data Dragon through `next/image`, only to identify things.
+7. Plain words. Define each game term where it first appears. The score is a "coaching grade", never rank, rating, MMR or ELO (not even "ranked about" in sentences).
+8. Reading text stays within `max-w-prose`.
+9. After editing `app/globals.css`, check the dev server picked it up: the OneDrive folder sometimes hides the change from the file watcher (append and remove a blank line to retrigger).

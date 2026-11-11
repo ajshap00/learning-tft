@@ -1,5 +1,7 @@
 # Lesson Content — First Draft
 
+> Update 2026-11-11: the live lesson text is in `content/lessons/quick-start/*.json`, which now has more than this draft. Each lesson adds a one-line `teaser`, `inGame` points ("In a real game", with stage timings), and an optional `mistake` (a common beginner mistake). Ideas from two beginner guides the owner shared were folded in (build items once you hold about 4 parts, health is a resource, streak gold keeps paying through monster rounds, learn one or two team plans first). A ninth lesson, "Your first game plan", was added. Visuals are interactive (`components/lesson/visuals/`). Edit the JSON files; this draft is history.
+
 All numbers below are core TFT rules that have been stable across sets, but each set can change them. Check every number against the live patch before shipping. Keep numbers in a data file (`data/rules.json`) so one edit updates every lesson.
 
 Set-specific things (unit names, traits, the set mechanic) are left out on purpose. Examples that need a unit or trait should pull one from the current set data.

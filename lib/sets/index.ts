@@ -1,9 +1,12 @@
 import "server-only";
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { EXTRA_STANDARD_QUEUE_IDS, STANDARD_QUEUE_NAMES } from "@/config/riot";
+import { createSetLookup, type DataDragonFile, type SetLookup } from "./lookup";
 import { queueLabel, resolveStandardQueueIds, type QueuesFile } from "./queues";
+
+export type { SetItem, SetLookup, SetTrait, SetUnit } from "./lookup";
 
 /**
  * Loads the Data Dragon files saved by `npm run fetch-set-data` from
@@ -51,4 +54,32 @@ export function standardQueueIds(): Set<number> {
 
 export function getQueueLabel(queueId: number): string {
   return queueLabel(getQueues(), queueId);
+}
+
+const lookups = new Map<number, SetLookup>();
+
+/** Whether `npm run fetch-set-data` has saved files for this set. */
+export function hasSetData(setNumber: number): boolean {
+  return existsSync(path.join(SETS_DIR, String(setNumber), "manifest.json"));
+}
+
+/**
+ * Names, costs and pictures for a set's units, items and traits. Null when
+ * that set's files were never downloaded (for example, games from an older
+ * set), so callers can skip those games instead of failing.
+ */
+export function getSetLookup(setNumber: number): SetLookup | null {
+  if (!Number.isInteger(setNumber) || setNumber < 1 || !hasSetData(setNumber)) return null;
+  let lookup = lookups.get(setNumber);
+  if (!lookup) {
+    lookup = createSetLookup({
+      setNumber,
+      dataDragonVersion: getSetManifest(setNumber).dataDragonVersion,
+      champions: loadSetFile<DataDragonFile<{ cost?: number }>>("tft-champion.json", setNumber),
+      items: loadSetFile<DataDragonFile>("tft-item.json", setNumber),
+      traits: loadSetFile<DataDragonFile>("tft-trait.json", setNumber),
+    });
+    lookups.set(setNumber, lookup);
+  }
+  return lookup;
 }

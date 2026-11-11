@@ -1,103 +1,84 @@
-import Link from "next/link";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { GradeTile } from "@/components/grade/GradeTile";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
-import { Marquee } from "@/components/stage/Marquee";
+import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { getLessons, type Lesson } from "@/lib/lessons";
+import { getLessons } from "@/lib/lessons";
+import { getShowcaseArt } from "@/lib/sets/showcase";
 import type { AreaKey, GradeLetter } from "@/lib/rating/types";
 
 const TUTORIAL_HREF = "/lessons/quick-start";
 const LESSON_HREF = (id: string) => `/lessons/quick-start/${id}`;
 
-/** The marquee sign across the top of the stage. */
-function Sign({ lessonCount }: { lessonCount: number }) {
+/** The landing hero: full screen, game art behind, one big action and one quiet one. */
+function Hero({
+  lessonCount,
+  firstLessonId,
+  images,
+  videoSrc,
+}: {
+  lessonCount: number;
+  firstLessonId: string;
+  images: string[];
+  videoSrc?: string;
+}) {
   return (
-    <Marquee className="animate-pop">
-      <div className="px-2 py-2 text-center sm:px-6 sm:py-4">
-        <h1 className="font-display text-display font-normal tracking-normal">
+    <section aria-labelledby="hero-title" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+      <HeroBackdrop images={images} videoSrc={videoSrc} />
+
+      <Container className="relative flex flex-1 flex-col items-center justify-center pt-28 pb-10 text-center sm:pt-32">
+        <h1
+          id="hero-title"
+          className="animate-rise font-display text-[clamp(3.2rem,11vw,9rem)] leading-[0.92] font-normal tracking-normal"
+        >
           New to TFT?
           <span className="block text-accent">Start here.</span>
         </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-muted sm:text-xl">
-          Teamfight Tactics is a strategy game where eight players each build a team that fights on
-          its own. Learn it one tile at a time: {lessonCount} short lessons, each with a quick
-          question so you know it stuck.
+        <p className="mt-6 max-w-xl animate-rise text-lg text-ink [animation-delay:120ms] sm:text-xl">
+          Learn Teamfight Tactics from your very first game, one short lesson at a time.
         </p>
-      </div>
-    </Marquee>
-  );
-}
+        <div className="mt-10 flex w-full max-w-sm animate-rise flex-col items-stretch gap-4 [animation-delay:220ms] sm:w-auto sm:max-w-none sm:items-center">
+          <Button href={LESSON_HREF(firstLessonId)} size="xl" className="group">
+            Start learning
+            <ArrowRightIcon size={26} className="transition-transform group-hover:translate-x-1" />
+          </Button>
+          <Button href={TUTORIAL_HREF} variant="secondary" size="lg">
+            Browse all lessons
+          </Button>
+        </div>
+      </Container>
 
-/** The lesson board: the first tile is the start button, the rest open their lesson. */
-function LessonBoard({ lessons }: { lessons: Lesson[] }) {
-  return (
-    <ol className="perspective-stage mt-6 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 sm:gap-4">
-      {lessons.map((lesson, i) => (
-        <li
-          key={lesson.id}
-          className="animate-flip-in"
-          style={{ animationDelay: `${180 + i * 55}ms` }}
-        >
-          {i === 0 ? <StartTile lesson={lesson} /> : <LessonTile lesson={lesson} index={i} />}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function StartTile({ lesson }: { lesson: Lesson }) {
-  return (
-    <Link
-      href={LESSON_HREF(lesson.id)}
-      className="group flex h-full min-h-40 flex-col justify-between rounded-card bg-primary p-4 text-on-primary no-underline shadow-press transition-transform duration-200 ease-out hover:-translate-y-1 active:translate-y-0.5 sm:min-h-44 sm:p-5"
-    >
-      <span className="font-display text-3xl leading-none sm:text-4xl">01</span>
-      <span>
-        <span className="block text-lg leading-tight font-extrabold sm:text-xl">{lesson.title}</span>
-        <span className="mt-2 inline-flex items-center gap-2 font-display text-sm tracking-wide sm:text-base">
-          Start here
-          <ArrowRightIcon size={20} className="transition-transform group-hover:translate-x-1" />
-        </span>
-      </span>
-    </Link>
-  );
-}
-
-function LessonTile({ lesson, index }: { lesson: Lesson; index: number }) {
-  return (
-    <Link
-      href={LESSON_HREF(lesson.id)}
-      className="group flex h-full min-h-40 flex-col justify-between rounded-card bg-surface p-4 text-ink no-underline shadow-card transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 hover:bg-raised sm:min-h-44 sm:p-5"
-    >
-      <span className="font-display text-3xl leading-none text-accent sm:text-4xl">
-        {String(index + 1).padStart(2, "0")}
-      </span>
-      <span>
-        <span className="block text-lg leading-tight font-extrabold sm:text-xl">{lesson.title}</span>
-        <span className="mt-1 hidden text-base leading-snug text-ink-muted sm:block">{lesson.teaser}</span>
-      </span>
-    </Link>
-  );
-}
-
-function Hero({ lessons }: { lessons: Lesson[] }) {
-  return (
-    <Container as="section" aria-label="Start learning" className="pt-2 pb-16 sm:pt-4 sm:pb-24">
-      <Sign lessonCount={lessons.length} />
-      <LessonBoard lessons={lessons} />
-      <div className="mt-6 flex flex-col gap-2 text-base text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-        <p>No account needed. About 15 minutes. Every game word is explained where you meet it.</p>
-        <p>
-          Already playing?{" "}
-          <Link href="/link" className="font-bold text-primary underline hover:text-ink">
-            Link your Riot ID
-          </Link>{" "}
-          to grade your games.
+      <Container className="relative pb-6">
+        <ul className="grid list-none gap-5 border-t border-ink/15 p-0 pt-6 text-left sm:grid-cols-3 sm:gap-8">
+          <li>
+            <h2 className="font-display text-lg font-normal tracking-wide text-accent">{lessonCount} short lessons</h2>
+            <p className="mt-1 text-base text-ink-muted">Each with a picture you can play with and one quick question.</p>
+          </li>
+          <li>
+            <h2 className="font-display text-lg font-normal tracking-wide text-accent">Real-game tips</h2>
+            <p className="mt-1 text-base text-ink-muted">When each idea shows up in a game, and the mistakes to watch for.</p>
+          </li>
+          <li>
+            <h2 className="font-display text-lg font-normal tracking-wide text-accent">A coaching grade</h2>
+            <p className="mt-1 text-base text-ink-muted">Link your Riot ID and every game comes back with one thing to try next.</p>
+          </li>
+        </ul>
+        <p className="mt-6 flex justify-center">
+          <a
+            href="#rounds-title"
+            className="inline-flex min-h-12 items-center gap-2 rounded-control px-3 text-sm font-bold text-ink-muted no-underline hover:text-ink"
+          >
+            More below
+            <span aria-hidden="true" className="animate-cue inline-block">
+              <ArrowRightIcon size={16} className="rotate-90" />
+            </span>
+          </a>
         </p>
-      </div>
-    </Container>
+      </Container>
+    </section>
   );
 }
 
@@ -259,11 +240,19 @@ function Promises() {
   );
 }
 
+/** A gameplay clip dropped at public/hero/gameplay.mp4 replaces the art backdrop. */
+const VIDEO_FILE = path.join(process.cwd(), "public", "hero", "gameplay.mp4");
+
 export default function HomePage() {
   const lessons = getLessons("quick-start");
   return (
     <>
-      <Hero lessons={lessons} />
+      <Hero
+        lessonCount={lessons.length}
+        firstLessonId={lessons[0].id}
+        images={getShowcaseArt(12)}
+        videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
+      />
       <Rounds />
       <ExampleBoard />
       <Promises />

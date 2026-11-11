@@ -79,6 +79,10 @@
   --animate-pop: pop 520ms var(--ease-snap) both;
   --animate-flip-in: flip-in 640ms var(--ease-snap) both;
   --animate-chase: chase 1400ms linear 1 both;
+  /* The landing backdrop only: slow ambient drift. Reduced motion stops it. */
+  --animate-drift-left: drift-left 120s linear infinite;
+  --animate-drift-right: drift-right 140s linear infinite;
+  --animate-cue: cue 2.4s var(--ease-snap) infinite;
 
   @keyframes rise {
     from {
@@ -110,6 +114,33 @@
     }
     to {
       transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes drift-left {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes drift-right {
+    from {
+      transform: translateX(-50%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+  @keyframes cue {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.6;
+    }
+    50% {
+      transform: translateY(6px);
       opacity: 1;
     }
   }

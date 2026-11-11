@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost";
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "md" | "lg" | "xl";
 
 type CommonProps = {
   variant?: ButtonVariant;
@@ -28,12 +28,14 @@ type ButtonAsLink = CommonProps &
 export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
-  "inline-flex select-none items-center justify-center gap-2.5 rounded-control font-sans font-bold " +
+  "inline-flex select-none items-center justify-center gap-2.5 rounded-control " +
   "leading-tight text-center no-underline transition-[transform,box-shadow,background-color,color] duration-150 ease-out";
 
 const sizes: Record<ButtonSize, string> = {
-  md: "min-h-12 px-5 py-3 text-base",
-  lg: "min-h-14 px-5 py-4 text-lg sm:px-7",
+  md: "min-h-12 px-5 py-3 font-sans text-base font-bold",
+  lg: "min-h-14 px-5 py-4 font-sans text-lg font-bold sm:px-7",
+  /** The landing page's one big call to action: marquee type, extra tall. */
+  xl: "min-h-16 whitespace-nowrap px-7 py-5 font-display text-xl tracking-wide sm:min-h-20 sm:px-14 sm:text-3xl",
 };
 
 /** Resting look, plus hover/press feedback that is dropped when disabled. */

@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, Fraunces } from "next/font/google";
+import { Bricolage_Grotesque, Bungee } from "next/font/google";
 import "./globals.css";
 
-const display = Fraunces({
+/** Marquee voice: big headings, numbers and grade letters. */
+const marquee = Bungee({
   subsets: ["latin"],
-  axes: ["SOFT", "WONK", "opsz"],
-  style: ["normal", "italic"],
-  variable: "--font-display-face",
+  weight: "400",
+  variable: "--font-marquee",
   display: "swap",
 });
 
-const body = Atkinson_Hyperlegible_Next({
+/** Everything else. Variable optical size and width. */
+const body = Bricolage_Grotesque({
   subsets: ["latin"],
+  axes: ["opsz", "wdth"],
   variable: "--font-body",
   display: "swap",
 });
@@ -19,19 +21,19 @@ const body = Atkinson_Hyperlegible_Next({
 export const metadata: Metadata = {
   title: "Learning TFT",
   description:
-    "A calm, step-by-step way to learn Teamfight Tactics (TFT) if you have never played before.",
+    "Learn Teamfight Tactics (TFT) from your very first game: short lessons, then a private coaching grade for every game you play.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fbf7ef",
-  colorScheme: "light",
+  themeColor: "#160c2a",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    <html lang="en" className={`${marquee.variable} ${body.variable}`}>
       <body>{children}</body>
     </html>
   );

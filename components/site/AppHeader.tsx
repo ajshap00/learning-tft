@@ -6,8 +6,8 @@ import { NavLink } from "./NavLink";
 /** Header for player screens: wordmark home link plus lessons and games. */
 export function AppHeader() {
   return (
-    <header className="border-b border-line py-3 sm:py-4">
-      <Container width="narrow" className="flex items-center justify-between gap-3">
+    <header className="py-3 sm:py-4">
+      <Container className="flex items-center justify-between gap-3">
         <Link
           href="/"
           aria-label="Learning TFT, home"

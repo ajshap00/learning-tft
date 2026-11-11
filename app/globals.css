@@ -1,66 +1,83 @@
 @import "tailwindcss";
 
 /*
- * Learning TFT design tokens. See docs/design-system.md.
- * Default Tailwind colours are cleared on purpose: use the semantic names below.
- * Contrast (WCAG): ink on paper 13.9:1, ink-muted on paper 5.6:1,
- * on-primary on primary 6.2:1, correct on correct-tint 5.6:1, retry on retry-tint 5.3:1.
+ * Learning TFT design tokens: the "Studio Board" world, a TV quiz-show set at
+ * night. See docs/design-system.md. Default Tailwind colours are cleared on
+ * purpose: use the semantic names below. Token names describe roles, so the
+ * same names carry over from the first design (paper = page ground, surface =
+ * a lit tile, and so on).
+ *
+ * Fixed colour roles: lemon (accent) = headings, values, points, S grades;
+ * mint (correct) = live figures and right answers; coral (primary) = the one
+ * action on a screen and reveals; amber (retry) = try again. Never colour
+ * alone: always a word or icon too. Contrast is checked in tests/contrast.test.ts.
  */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  /* Surfaces */
-  --color-paper: #fbf7ef; /* page background */
-  --color-surface: #fffdf8; /* raised cards, inputs */
-  --color-sunken: #f3ede0; /* quiet bands, "coming soon" chips */
-  --color-line: #e4dcc8; /* hairlines, card borders, notebook rules */
-  --color-line-strong: #cfc4ae; /* secondary button border, dashed outlines */
+  /* Stage and tiles */
+  --color-paper: #160c2a; /* page ground: studio plum */
+  --color-surface: #26174d; /* lit tiles, cards, inputs */
+  --color-raised: #33206a; /* a tile in focus or hovered */
+  --color-sunken: #1d1239; /* recessed bands, empty slots */
+  --color-line: #3b2a6e; /* hairlines between tiles */
+  --color-line-strong: #5a479a; /* secondary button edge, dashed empty tiles */
 
   /* Text */
-  --color-ink: #1e2a26; /* body text and headings */
-  --color-ink-muted: #5a665f; /* supporting text (AA on paper, surface) */
+  --color-ink: #fff5ea; /* body text and headings: warm white */
+  --color-ink-muted: #bcaee0; /* supporting text: lilac */
 
-  /* Main action */
-  --color-primary: #0f6e5c;
-  --color-primary-strong: #0b5a4b; /* hover, pressed edge */
-  --color-primary-tint: #dcefe8; /* soft highlight behind primary content */
-  --color-on-primary: #ffffff;
+  /* The one action and reveals */
+  --color-primary: #ff5c6c;
+  --color-primary-strong: #e23e58;
+  --color-primary-tint: #3e1838;
+  --color-on-primary: #1a0b26;
 
-  /* Reward moments only (lesson complete, grade reveal, milestones) */
-  --color-accent: #f2b33d;
-  --color-accent-tint: #fcebc5;
-  --color-on-accent: #1e2a26;
+  /* Points, headings, S grades, earned moments */
+  --color-accent: #ffe04a;
+  --color-accent-tint: #3a3218;
+  --color-on-accent: #1a0b26;
 
-  /* Answer feedback: always pair with an icon and a text label */
-  --color-correct: #1f6b3a;
-  --color-correct-tint: #e1f2e4;
-  --color-retry: #a3401e;
-  --color-retry-tint: #fbe6dc;
+  /* Answer feedback: always with an icon and a word */
+  --color-correct: #6ef0a8;
+  --color-correct-tint: #12362f;
+  --color-retry: #ffb15c;
+  --color-retry-tint: #3c2614;
 
-  --color-focus: #0f6e5c;
+  /* Marquee bulbs */
+  --color-bulb: #fff2c4;
+  --color-bulb-off: #4a3a7a;
 
-  /* Type */
+  --color-focus: #ffe04a;
+
+  /* Type: Bungee is the marquee voice (big headings, numbers, grade letters);
+     Bricolage Grotesque carries everything else. */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
-  --text-display: clamp(2.6rem, 6vw + 1rem, 5.25rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.025em;
+  --font-display: var(--font-marquee), var(--font-body), ui-sans-serif, sans-serif;
+  --text-display: clamp(2.4rem, 5.2vw + 1rem, 5.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.01em;
 
   /* Shape */
-  --radius-control: 1rem; /* buttons, inputs, chips */
-  --radius-card: 1.5rem; /* cards and panels */
+  --radius-control: 0.875rem; /* buttons, inputs, chips */
+  --radius-card: 1.25rem; /* tiles and panels */
 
-  /* Depth: a hard "key edge" for pressable things, soft lift for surfaces */
-  --shadow-press: 0 4px 0 0 var(--color-primary-strong);
-  --shadow-press-quiet: 0 3px 0 0 var(--color-line-strong);
-  --shadow-card: 0 1px 0 0 var(--color-line), 0 18px 40px -24px rgb(30 42 38 / 0.28);
-  --shadow-lift: 0 2px 0 0 var(--color-line), 0 28px 60px -28px rgb(30 42 38 / 0.35);
+  /* Depth: tiles are lit from the top edge and cast a soft shadow into the
+     dark stage; pressable buttons keep a short key edge plus a soft glow. */
+  --shadow-press: 0 4px 0 0 var(--color-primary-strong), 0 14px 28px -12px rgb(255 92 108 / 0.55);
+  --shadow-press-quiet: 0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7);
+  --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75);
+  --shadow-lift: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85);
 
-  /* Motion: one-time only, never looping */
-  --animate-rise: rise 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Motion: snappy, played once. Reduced motion shortens all of it (below). */
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-rise: rise 560ms var(--ease-snap) both;
+  --animate-pop: pop 520ms var(--ease-snap) both;
+  --animate-flip-in: flip-in 640ms var(--ease-snap) both;
   --animate-draw: draw 900ms cubic-bezier(0.6, 0, 0.3, 1) 350ms both;
+  --animate-chase: chase 1400ms linear 1 both;
 
   @keyframes rise {
     from {
@@ -72,6 +89,29 @@
       transform: none;
     }
   }
+  @keyframes pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.82);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @keyframes flip-in {
+    from {
+      transform: rotateX(-92deg);
+      opacity: 0.2;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
   @keyframes draw {
     from {
       stroke-dashoffset: 1;
@@ -80,44 +120,50 @@
       stroke-dashoffset: 0;
     }
   }
-}
-
-/* Notebook ruling for index-card style surfaces. Pair with leading-8. */
-@utility ruled {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(2rem - 1px),
-    var(--color-line) calc(2rem - 1px),
-    var(--color-line) 2rem
-  );
+  @keyframes chase {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -96;
+    }
+  }
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    color-scheme: dark;
+    scrollbar-color: var(--color-line-strong) var(--color-paper);
   }
 
   body {
     margin: 0;
-    background-color: var(--color-paper);
+    /* A soft spotlight from above: content emerges from the dark stage. */
+    background:
+      radial-gradient(120% 60% at 50% -12%, rgb(255 92 108 / 0.13), transparent 60%),
+      radial-gradient(60% 50% at 100% 100%, rgb(110 240 168 / 0.05), transparent 70%),
+      var(--color-paper);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.125rem;
     line-height: 1.6;
+    font-variation-settings: "opsz" 14;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    caret-color: var(--color-accent);
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    font-variation-settings: "SOFT" 100, "WONK" 0;
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.015em;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    font-variation-settings: "opsz" 72, "wdth" 92;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
     text-wrap: balance;
     color: var(--color-ink);
   }
@@ -126,15 +172,41 @@
     text-wrap: pretty;
   }
 
+  a {
+    text-underline-offset: 0.2em;
+  }
+
   ::selection {
-    background-color: var(--color-primary-tint);
-    color: var(--color-ink);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
   }
+
+  input::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 0.8;
+  }
+}
+
+/* Numbers in tables, scores and timers line up. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3D flip helpers for tiles. */
+@utility perspective-stage {
+  perspective: 900px;
+}
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

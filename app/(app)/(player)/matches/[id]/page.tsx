@@ -34,7 +34,7 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
       <Link
         href="/matches"
-        className="inline-flex min-h-12 items-center gap-2 rounded-control font-bold text-primary no-underline hover:text-primary-strong hover:underline hover:underline-offset-4"
+        className="inline-flex min-h-12 items-center gap-2 rounded-control font-bold text-primary no-underline hover:text-ink hover:underline hover:underline-offset-4"
       >
         <ArrowLeftIcon size={20} />
         Your games
@@ -165,7 +165,7 @@ function GameHeading({ game }: { game: GameDetail }) {
           {ordinal(game.placement)} place
         </h1>
         {topFour && (
-          <span className="rounded-full bg-primary-tint px-3 py-1 text-sm font-bold text-primary-strong">
+          <span className="rounded-full bg-primary-tint px-3 py-1 text-sm font-bold text-primary">
             Top 4
           </span>
         )}
@@ -225,7 +225,7 @@ function GradeCard({ grade }: { grade: NonNullable<GameDetail["grade"]> }) {
         </div>
         {summary.nextTime && (
           <div className="flex gap-3">
-            <span aria-hidden="true" className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary-strong">
+            <span aria-hidden="true" className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
               <ArrowRightIcon size={18} />
             </span>
             <div>

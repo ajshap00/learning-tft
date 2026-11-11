@@ -2,18 +2,18 @@ import { LETTER_LABELS } from "@/content/grading";
 import type { GradeLetter } from "@/lib/rating/types";
 
 /**
- * The coaching grade letter on a tinted square. Never colour alone: the
- * letter is always visible, and screen readers hear "coaching grade A,
- * Strong" (or the caller hides it and says it in words nearby).
- * S is the one earned moment, so it alone uses the marigold accent.
+ * The coaching grade letter on a lit tile. Never colour alone: the letter is
+ * always visible, and screen readers hear "coaching grade A, Strong" (or the
+ * caller hides it and says it in words nearby). S is the earned moment, so it
+ * alone is lemon; C and D stay calm, never an alarm colour.
  */
 
 const tones: Record<GradeLetter, string> = {
-  S: "bg-accent-tint text-ink ring-2 ring-accent ring-inset",
-  A: "bg-primary-tint text-primary-strong",
-  B: "bg-primary-tint text-primary-strong",
+  S: "bg-accent text-on-accent shadow-[0_10px_26px_-10px_rgb(255_224_74/0.7)]",
+  A: "bg-correct-tint text-correct",
+  B: "bg-raised text-ink",
   C: "bg-sunken text-ink",
-  D: "bg-sunken text-ink",
+  D: "bg-sunken text-ink-muted",
 };
 
 const sizes = {
@@ -40,8 +40,8 @@ export function GradeTile({
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : label}
       aria-hidden={decorative ? true : undefined}
-      className={`inline-flex shrink-0 items-center justify-center font-display leading-none font-semibold ${
-        letter ? tones[letter] : "border-2 border-dashed border-line-strong bg-paper text-ink-muted"
+      className={`inline-flex shrink-0 items-center justify-center font-display leading-none ${
+        letter ? tones[letter] : "border-2 border-dashed border-line-strong bg-transparent text-ink-muted"
       } ${sizes[size]} ${className ?? ""}`}
     >
       {letter ?? "–"}

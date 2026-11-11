@@ -74,7 +74,7 @@ async function MatchesContent() {
         .{" "}
         <Link
           href="/link"
-          className="-my-3 inline-block rounded-sm py-3 font-bold text-primary underline underline-offset-4 hover:text-primary-strong"
+          className="-my-3 inline-block rounded-sm py-3 font-bold text-primary underline underline-offset-4 hover:text-ink"
         >
           Change<span className="sr-only"> Riot ID</span>
         </Link>

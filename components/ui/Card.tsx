@@ -5,7 +5,7 @@ type CardProps = HTMLAttributes<HTMLElement> & {
   as?: ElementType;
   /** "md" for compact cards, "lg" for a screen's main panel. */
   padding?: "none" | "md" | "lg";
-  /** "card" is the default resting surface; "lift" floats it a little more for a hero moment. */
+  /** "card" is a resting tile on the stage; "lift" floats it a little more for a hero moment. */
   elevation?: "card" | "lift";
   className?: string;
   children: ReactNode;
@@ -33,7 +33,7 @@ export function Card({
   return (
     <Tag
       {...rest}
-      className={`rounded-card border border-line bg-surface ${paddings[padding]} ${elevations[elevation]} ${className ?? ""}`}
+      className={`rounded-card bg-surface ${paddings[padding]} ${elevations[elevation]} ${className ?? ""}`}
     >
       {children}
     </Tag>

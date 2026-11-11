@@ -6,7 +6,8 @@ import { getCurrentPlayer } from "@/lib/player/session";
 /**
  * GET /api/matches
  * The current player's stored normal and ranked games, newest first, plus a
- * count of games from other modes. Grades arrive in milestone 3.
+ * count of games from other modes. Each game carries its coaching grade
+ * (letter and number), or null when it could not be graded.
  */
 export async function GET() {
   try {

@@ -3,6 +3,24 @@ import type { PlayerProfile } from "@/lib/matches/profile";
 import { AREA_KEYS } from "@/lib/rating/types";
 import { GradeTile } from "./GradeTile";
 
+/** Same colours as GradeTile, so a letter looks the same everywhere. */
+const LETTER_FILL: Record<string, string> = {
+  S: "var(--color-accent)",
+  A: "var(--color-correct-tint)",
+  B: "var(--color-raised)",
+  C: "var(--color-sunken)",
+  D: "var(--color-sunken)",
+  none: "var(--color-sunken)",
+};
+const LETTER_TEXT: Record<string, string> = {
+  S: "var(--color-on-accent)",
+  A: "var(--color-correct)",
+  B: "var(--color-ink)",
+  C: "var(--color-ink)",
+  D: "var(--color-ink-muted)",
+  none: "var(--color-ink-muted)",
+};
+
 const SIZE = 320;
 const CENTER = SIZE / 2;
 const RADIUS = 100;
@@ -79,19 +97,13 @@ export function ProfileRadar({ profile }: { profile: PlayerProfile }) {
                 >
                   {AREA_INFO[key].name}
                 </text>
-                <rect
-                  x={x - 15}
-                  y={y - 6}
-                  width={30}
-                  height={24}
-                  rx={6}
-                  fill={letter === "S" ? "var(--color-accent)" : "var(--color-raised)"}
-                />
+                <rect x={x - 15} y={y - 6} width={30} height={24} rx={6} fill={LETTER_FILL[letter ?? "none"]} />
                 <text
                   x={x}
                   y={y + 12}
                   textAnchor="middle"
-                  className={`font-display text-[15px] ${letter === "S" ? "fill-on-accent" : "fill-ink"}`}
+                  className="font-display text-[15px]"
+                  fill={LETTER_TEXT[letter ?? "none"]}
                 >
                   {letter ?? "–"}
                 </text>
@@ -131,8 +143,8 @@ export function ProfileRadar({ profile }: { profile: PlayerProfile }) {
           </ul>
           {profile.variety.games > 0 && (
             <p className="mt-4 text-sm text-ink-muted">
-              You built around {profile.variety.mainUnits} different main{" "}
-              {profile.variety.mainUnits === 1 ? "unit" : "units"} in {profile.variety.games} games.
+              Variety: you built around {profile.variety.mainUnits} different main{" "}
+              {profile.variety.mainUnits === 1 ? "unit" : "units"}.
             </p>
           )}
         </div>

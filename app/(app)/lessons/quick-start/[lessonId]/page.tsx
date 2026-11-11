@@ -70,57 +70,59 @@ async function LessonContent({ params }: LessonPageProps) {
     <Container className="pt-2 pb-12 sm:pt-4 sm:pb-16">
       <ProgressDots lessonIds={lessonIds} currentIndex={index} />
 
-      <div className="mt-6 grid items-start gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="lg:sticky lg:top-6">
-          <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} />
+      <article className="mt-6 grid items-start gap-8 sm:mt-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-x-12 lg:gap-y-8">
+        <header className="lg:col-start-2 lg:row-start-1">
+          <h1 className="flex items-baseline gap-4 text-4xl sm:text-5xl">
+            <span aria-hidden="true" className="font-display text-accent">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <span>
+              <span className="sr-only">Lesson {index + 1}: </span>
+              {lesson.title}
+            </span>
+          </h1>
+          <ul className="mt-6 list-none space-y-3 p-0 text-xl leading-relaxed">
+            {lesson.lines.map((line) => (
+              <li key={line} className="relative pl-6">
+                <span
+                  aria-hidden="true"
+                  className="absolute top-[0.72em] left-0 size-2.5 -translate-y-1/2 rounded-sm bg-accent"
+                />
+                {line}
+              </li>
+            ))}
+          </ul>
+        </header>
+
+        <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-stretch">
+          <div className="lg:sticky lg:top-6">
+            <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} />
+          </div>
         </div>
 
-        <div>
-          <article>
-            <h1 className="flex items-baseline gap-4 text-4xl sm:text-5xl">
-              <span aria-hidden="true" className="font-display text-accent">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span>
-                <span className="sr-only">Lesson {index + 1}: </span>
-                {lesson.title}
-              </span>
-            </h1>
-            <ul className="mt-6 list-none space-y-3 p-0 text-xl leading-relaxed">
-              {lesson.lines.map((line) => (
+        <div className="lg:col-start-2 lg:row-start-2">
+          <section aria-labelledby="in-game-heading" className="rounded-card bg-sunken p-5 sm:p-6">
+            <h2 id="in-game-heading" className="text-2xl">
+              In a real game
+            </h2>
+            <ul className="mt-3 list-none space-y-2.5 p-0 text-base">
+              {lesson.inGame.map((line) => (
                 <li key={line} className="relative pl-6">
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-[0.72em] left-0 size-2.5 -translate-y-1/2 rounded-sm bg-accent"
-                  />
+                  <span aria-hidden="true" className="absolute top-[0.55em] left-0 size-2 rounded-full bg-correct" />
                   {line}
                 </li>
               ))}
             </ul>
+          </section>
 
-            <section aria-labelledby="in-game-heading" className="mt-8 rounded-card bg-sunken p-5 sm:p-6">
-              <h2 id="in-game-heading" className="text-2xl">
-                In a real game
+          {lesson.mistake && (
+            <section aria-labelledby="mistake-heading" className="mt-4 rounded-card bg-retry-tint p-5 sm:p-6">
+              <h2 id="mistake-heading" className="text-xl text-retry">
+                Watch out for this
               </h2>
-              <ul className="mt-3 list-none space-y-2.5 p-0 text-base">
-                {lesson.inGame.map((line) => (
-                  <li key={line} className="relative pl-6">
-                    <span aria-hidden="true" className="absolute top-[0.55em] left-0 size-2 rounded-full bg-correct" />
-                    {line}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-2 text-base">{lesson.mistake}</p>
             </section>
-
-            {lesson.mistake && (
-              <section aria-labelledby="mistake-heading" className="mt-4 rounded-card bg-retry-tint p-5 sm:p-6">
-                <h2 id="mistake-heading" className="text-xl text-retry">
-                  A common beginner mistake
-                </h2>
-                <p className="mt-2 text-base">{lesson.mistake}</p>
-              </section>
-            )}
-          </article>
+          )}
 
           <LessonCheck
             key={lesson.id}
@@ -146,7 +148,7 @@ async function LessonContent({ params }: LessonPageProps) {
             </p>
           )}
         </div>
-      </div>
+      </article>
     </Container>
   );
 }

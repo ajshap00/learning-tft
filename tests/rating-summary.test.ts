@@ -65,7 +65,17 @@ describe("game summary", () => {
     );
     expect(summary.praise.area).toBe("items");
     expect(summary.nextTime?.area).toBe("execution");
-    expect(summary.nextTime?.text).toMatch(/put you at about 2nd of 8, but you finished 6th/);
+    expect(summary.nextTime?.text).toMatch(/put you at about 2nd of 8, and you finished 6th/);
+  });
+
+  it("never says 'but' when you finished where your team's strength put you", () => {
+    const summary = summarize([graded("execution", 75, { placement: 4, expectedPlacement: 4, boardsRanked: 8 })], {
+      level: 8,
+      unitCount: 8,
+      placement: 4,
+    });
+    expect(summary.nextTime?.text).toMatch(/right where your team's strength put you/);
+    expect(summary.nextTime?.text).not.toMatch(/but/);
   });
 
   it("breaks ties toward the area that counts for more", () => {

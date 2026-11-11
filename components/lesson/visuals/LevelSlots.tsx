@@ -8,7 +8,7 @@ const MAX_LEVEL = 10;
 
 /** Step your level up and down: board slots unlock one per level. */
 export function LevelSlots({ alt }: { alt: string }) {
-  const [level, setLevel] = useState(5);
+  const [level, setLevel] = useState(3);
   return (
     <Stage
       alt={alt}

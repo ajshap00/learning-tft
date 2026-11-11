@@ -69,8 +69,8 @@ export function AreaBoard({ tiles }: { tiles: AreaTileData[] }) {
               <span className="flex items-start justify-between gap-2">
                 <GradeTile letter={tile.letter} decorative />
                 {tile.focus && (
-                  <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">
-                    Try this next
+                  <span className="whitespace-nowrap rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-on-primary">
+                    Try next
                   </span>
                 )}
               </span>

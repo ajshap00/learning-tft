@@ -2,19 +2,11 @@ import Image from "next/image";
 import { CoinIcon, StarIcon } from "@/components/lesson/icons";
 import type { BoardItemView, BoardUnitView } from "@/lib/matches/detail-view";
 
-/** Cost colour strip, from tokens in globals.css. Always paired with the number. */
-const COST_STRIP: Record<number, string> = {
-  1: "bg-cost-1",
-  2: "bg-cost-2",
-  3: "bg-cost-3",
-  4: "bg-cost-4",
-  5: "bg-cost-5",
-};
-
 /**
  * The player's final team as a lineup of cards. Each card shows the unit's
  * wide picture from Riot's Data Dragon with its stars as icons, a gold chip
- * with its cost, a colour strip for the cost, a name plate and its items.
+ * with its cost, a name plate and its items. No per-cost colours: the game's
+ * own rarity colours would make this look like the game client.
  * Pictures only identify things; names are written and stars and cost are
  * said to screen readers, so pictures carry empty alt text.
  */
@@ -65,7 +57,6 @@ export function FinalBoard({ units }: { units: BoardUnitView[] }) {
               <h3 className="text-lg leading-tight text-ink">{unit.name}</h3>
             </div>
           </div>
-          <span aria-hidden="true" className={`h-1 w-full ${COST_STRIP[unit.cost] ?? "bg-line"}`} />
 
           <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3">
             {unit.items.length > 0 ? (

@@ -5,20 +5,23 @@ It explains the game one small idea at a time, in plain words, with a quick ques
 
 ## What exists today (milestones 1 to 3)
 
-The look is "Studio Board", a game-show world at night (`docs/design-system.md`).
+The look is "Studio Board", a game-show world at night on a near-black, graph-paper ground with
+four bright accents (`docs/design-system.md`).
 
 - A landing page laid out as a game-show board of lessons.
 - **Lessons** (`/lessons/quick-start`): a board of 9 short lessons you can open in any order. Each
-  has an interactive visual (play rounds, drag gold, buy copies of a real unit, combine real item
-  parts, move units), "In a real game" tips with stage timings, a common beginner mistake, and one
-  check question. Progress is saved on this device.
+  lesson is three short steps instead of one long page: the idea with an interactive visual (play
+  rounds, drag gold, buy copies of a real unit, combine real item parts, move units), "In a real
+  game" tips with stage timings and a common beginner mistake, then one check question. A strip of
+  numbered chips jumps to any lesson. Progress is saved on this device.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
-- **Your games** (`/matches`): a report card of your recent games (six subjects, one per lesson,
-  graded in red pen with a teacher's comment), then your normal and ranked games with placement and a private
-  **coaching grade** (S, A, B, C or D). A button loads new games from Riot (at most once every
+- **Your games** (`/matches`): a small report card of your recent games (six subjects, one per
+  lesson, graded in red pen; "Read the full report" opens the teacher's comments), then your normal
+  and ranked games as picture cards with placement, a private **coaching grade** (S, A, B, C or D)
+  and the subject to try next. A button loads new games from Riot (at most once every
   2 minutes).
 - **Game details** (`/matches/<game>`): placement, then the game marked like a test paper: the
-  coaching grade circled in red, the six subjects behind it (Gold, Levelling, Upgrades, Items,
+  coaching grade circled in red (with a note that your place isn't part of it), the six subjects behind it (Gold, Levelling, Upgrades, Items,
   Positioning, Scouting) as numbered questions with a grade each, and the teacher's comments (one
   thing that went well, one thing to try, a lesson button). Then your final team as picture cards,
   and what the grade can't see.

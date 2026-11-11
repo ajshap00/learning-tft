@@ -10,6 +10,7 @@ const CIRCLE = "M54 8 C82 7 95 26 93 48 C91 73 70 92 46 91 C21 90 5 71 7 47 C9 2
 const TILTS = ["-rotate-6", "rotate-3", "-rotate-2", "rotate-6", "-rotate-3", "rotate-2"];
 
 const sizes = {
+  sm: { box: "size-12", text: "text-3xl", star: 18 },
   md: { box: "size-[4.5rem]", text: "text-5xl", star: 24 },
   xl: { box: "size-28 sm:size-32", text: "text-6xl sm:text-7xl", star: 34 },
 };

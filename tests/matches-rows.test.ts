@@ -31,6 +31,8 @@ describe("toPlayerGames", () => {
       playedAt: "2026-11-03T00:00:00.000Z",
       queueLabel: "Normal",
       grade: null,
+      mainUnit: null,
+      tryNext: null,
     });
   });
 
@@ -40,6 +42,34 @@ describe("toPlayerGames", () => {
     const result = toPlayerGames([graded, odd], STANDARD, label);
     expect(result.games.find((g) => g.matchId === "A")?.grade).toEqual({ letter: "B", overall: 67.9 });
     expect(result.games.find((g) => g.matchId === "B")?.grade).toBeNull();
+  });
+
+  it("pictures each game with its most valuable unit", () => {
+    const info = {
+      cheap: { name: "Cheap", cost: 1, imageUrl: "https://example.test/cheap.png" },
+      rare: { name: "Rare", cost: 5, imageUrl: null },
+    };
+    const withTeam = {
+      ...game("A", 1100, 1),
+      match: { queueId: 1100, playedAt: new Date(Date.UTC(2026, 10, 1)), setNumber: 18 },
+      // A 2-star 1-cost (value 3) loses to a 1-star 5-cost (value 5); unknown units are skipped.
+      units: [{ characterId: "cheap", stars: 2 }, { characterId: "rare", stars: 1 }, { characterId: "mystery", stars: 3 }, "junk"],
+    };
+    const unitInfo = (set: number, id: string) => (set === 18 ? info[id as keyof typeof info] : undefined);
+    const [row] = toPlayerGames([withTeam], STANDARD, label, unitInfo).games;
+    expect(row.mainUnit).toEqual({ name: "Rare", imageUrl: null });
+    expect(toPlayerGames([withTeam], STANDARD, label).games[0].mainUnit).toBeNull();
+  });
+
+  it("names the subject to try next from the stored summary", () => {
+    const summary = { praise: { area: null, text: "x" }, nextTime: { area: "gold", text: "y" }, lessonId: "gold" };
+    const withFix = { ...game("A", 1100, 1), grade: { letter: "B", overall: 67.9, summary } };
+    const noFix = { ...game("B", 1100, 2), grade: { letter: "S", overall: 95, summary: { ...summary, nextTime: null } } };
+    const odd = { ...game("C", 1100, 3), grade: { letter: "A", overall: 80, summary: { nextTime: { area: "nonsense" } } } };
+    const rows = toPlayerGames([withFix, noFix, odd], STANDARD, label).games;
+    expect(rows.find((g) => g.matchId === "A")?.tryNext).toBe("Gold");
+    expect(rows.find((g) => g.matchId === "B")?.tryNext).toBeNull();
+    expect(rows.find((g) => g.matchId === "C")?.tryNext).toBeNull();
   });
 });
 

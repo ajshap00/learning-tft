@@ -1,5 +1,7 @@
+import { AREA_INFO } from "@/content/grading";
 import { formatWait } from "@/lib/riot/errors";
-import type { GradeLetter } from "@/lib/rating/types";
+import { unitValue } from "@/lib/rating/areas";
+import { AREA_KEYS, type AreaKey, type GradeLetter } from "@/lib/rating/types";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import type { SyncResult } from "./sync";
 
@@ -18,7 +20,19 @@ export type GameRow = {
   queueLabel: string;
   /** Null until the game is graded (or when its set data is missing). */
   grade: GradeBrief | null;
+  /** The most valuable unit on the final team, to picture the game. Null without set data. */
+  mainUnit: GameUnitBrief | null;
+  /** Name of the subject the game's "next time, try" line points at, if any. */
+  tryNext: string | null;
 };
+
+export type GameUnitBrief = { name: string; imageUrl: string | null };
+
+/** What the list needs to know about a unit: its name, cost and picture, from set data. */
+export type UnitInfoFor = (
+  setNumber: number,
+  characterId: string,
+) => { name: string; cost: number; imageUrl: string | null } | undefined;
 
 export type PlayerGames = {
   games: GameRow[];
@@ -31,8 +45,10 @@ export type StoredGame = {
   placement: number;
   level: number;
   lastRound: number;
-  match: { playedAt: Date; queueId: number };
-  grade?: { letter: string; overall: number } | null;
+  match: { playedAt: Date; queueId: number; setNumber?: number };
+  grade?: { letter: string; overall: number; summary?: unknown } | null;
+  /** The final team as stored (a JSON column, so checked before use). */
+  units?: unknown;
 };
 
 const LETTERS: readonly string[] = ["S", "A", "B", "C", "D"];
@@ -42,11 +58,39 @@ export function toGradeBrief(grade: { letter: string; overall: number } | null |
   return { letter: grade.letter as GradeLetter, overall: grade.overall };
 }
 
+/** The final team's most valuable unit (cost times star weight), as the grade's Scouting subject counts it. */
+export function mainUnitOf(units: unknown, setNumber: number | undefined, unitInfo: UnitInfoFor | undefined): GameUnitBrief | null {
+  if (!Array.isArray(units) || setNumber === undefined || !unitInfo) return null;
+  let best: { value: number; unit: GameUnitBrief } | null = null;
+  for (const raw of units) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const { characterId, stars } = raw as { characterId?: unknown; stars?: unknown };
+    if (typeof characterId !== "string" || typeof stars !== "number") continue;
+    const info = unitInfo(setNumber, characterId);
+    if (!info) continue;
+    const value = unitValue({ characterId, cost: info.cost, stars, items: [] });
+    if (!best || value > best.value) best = { value, unit: { name: info.name, imageUrl: info.imageUrl } };
+  }
+  return best?.unit ?? null;
+}
+
+/** The subject a stored grade summary says to try next, by name. */
+export function tryNextOf(summary: unknown): string | null {
+  if (typeof summary !== "object" || summary === null) return null;
+  const nextTime = (summary as { nextTime?: unknown }).nextTime;
+  if (typeof nextTime !== "object" || nextTime === null) return null;
+  const area = (nextTime as { area?: unknown }).area;
+  return typeof area === "string" && (AREA_KEYS as readonly string[]).includes(area)
+    ? AREA_INFO[area as AreaKey].name
+    : null;
+}
+
 /** Splits stored games into the standard ones shown (newest first) and a count of the rest. */
 export function toPlayerGames(
   stored: StoredGame[],
   standardQueueIds: ReadonlySet<number>,
   queueLabel: (queueId: number) => string,
+  unitInfo?: UnitInfoFor,
 ): PlayerGames {
   const standard = stored
     .filter((game) => standardQueueIds.has(game.match.queueId))
@@ -60,6 +104,8 @@ export function toPlayerGames(
       playedAt: game.match.playedAt.toISOString(),
       queueLabel: queueLabel(game.match.queueId),
       grade: toGradeBrief(game.grade),
+      mainUnit: mainUnitOf(game.units, game.match.setNumber, unitInfo),
+      tryNext: toGradeBrief(game.grade) ? tryNextOf(game.grade?.summary) : null,
     })),
     otherModeCount: stored.length - standard.length,
   };

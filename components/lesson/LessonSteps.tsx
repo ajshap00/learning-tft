@@ -1,0 +1,131 @@
+"use client";
+
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
+
+export type LessonStep = {
+  id: string;
+  /** Full name: "In a real game". */
+  label: string;
+  /** Short name for the tab on a phone: "In game". */
+  shortLabel: string;
+  content: ReactNode;
+};
+
+/**
+ * A lesson in three short steps instead of one long page: the idea (with its
+ * visual to play with), how it shows up in a real game, then the quick check.
+ * The steps are tabs, so the player can jump around; Next and Back buttons
+ * walk through them in order. Every step stays mounted, so a visual keeps
+ * its state while the player reads another step.
+ */
+export function LessonSteps({ steps }: { steps: LessonStep[] }) {
+  const baseId = useId();
+  const [active, setActive] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const topRef = useRef<HTMLDivElement | null>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  /** Opens a step from a Next or Back button: bring its top into view and move focus to it. */
+  function walkTo(index: number) {
+    setActive(index);
+    requestAnimationFrame(() => {
+      const top = topRef.current;
+      if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
+      panelRefs.current[index]?.focus({ preventScroll: true });
+    });
+  }
+
+  function onTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = steps.length - 1;
+    let next: number | null = null;
+    if (event.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    if (event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = last;
+    if (next === null) return;
+    event.preventDefault();
+    setActive(next);
+    tabRefs.current[next]?.focus();
+  }
+
+  return (
+    <div ref={topRef} className="scroll-mt-4">
+      <div
+        role="tablist"
+        aria-label="Steps in this lesson"
+        className="grid gap-1.5 rounded-card bg-sunken p-1.5"
+        style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+      >
+        {steps.map((step, i) => {
+          const selected = i === active;
+          return (
+            <button
+              key={step.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`${baseId}-tab-${step.id}`}
+              aria-selected={selected}
+              aria-controls={`${baseId}-panel-${step.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActive(i)}
+              onKeyDown={(event) => onTabKey(event, i)}
+              className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-1.5 text-sm leading-tight font-bold transition-colors duration-150 sm:gap-3 sm:px-2 sm:text-base ${
+                selected ? "bg-raised text-ink shadow-lift" : "bg-transparent text-ink-muted hover:bg-surface hover:text-ink"
+              }`}
+            >
+              <span className="whitespace-nowrap sm:hidden">{step.shortLabel}</span>
+              <span className="hidden sm:inline">{step.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {steps.map((step, i) => {
+        const previous = steps[i - 1];
+        const next = steps[i + 1];
+        return (
+          <div
+            key={step.id}
+            ref={(el) => {
+              panelRefs.current[i] = el;
+            }}
+            role="tabpanel"
+            id={`${baseId}-panel-${step.id}`}
+            aria-labelledby={`${baseId}-tab-${step.id}`}
+            tabIndex={-1}
+            hidden={i !== active}
+            className="pt-6 outline-none sm:pt-8"
+          >
+            <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
+
+            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {previous ? (
+                <button
+                  type="button"
+                  onClick={() => walkTo(i - 1)}
+                  className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink sm:justify-start"
+                >
+                  <ArrowLeftIcon size={18} />
+                  Back: {previous.label}
+                </button>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <Button size="lg" fullWidth className="sm:w-auto" onClick={() => walkTo(i + 1)}>
+                  Next: {next.label}
+                  <ArrowRightIcon />
+                </Button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

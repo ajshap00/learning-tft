@@ -17,9 +17,10 @@ The look is "Studio Board", a game-show world at night (`docs/design-system.md`)
   graded in red pen with a teacher's comment), then your normal and ranked games with placement and a private
   **coaching grade** (S, A, B, C or D). A button loads new games from Riot (at most once every
   2 minutes).
-- **Game details** (`/matches/<game>`): placement, the coaching grade sign, one thing that went
-  well, one thing to try next time with a lesson button, a board of the six subjects behind the
-  grade (Gold, Levelling, Upgrades, Items, Positioning, Scouting), your final team as picture cards,
+- **Game details** (`/matches/<game>`): placement, then the game marked like a test paper: the
+  coaching grade circled in red, the six subjects behind it (Gold, Levelling, Upgrades, Items,
+  Positioning, Scouting) as numbered questions with a grade each, and the teacher's comments (one
+  thing that went well, one thing to try, a lesson button). Then your final team as picture cards,
   and what the grade can't see.
 
 The coaching grade (version 3) is built only from end-of-game data (`docs/rating-spec.md`). It is private to

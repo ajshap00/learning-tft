@@ -17,6 +17,7 @@ Tokens live in `app/globals.css` (`@theme`), so each is a Tailwind utility (`bg-
 | `retry` / `retry-tint` | #FFB15C / #3C2614 | Amber: "try again", common mistakes, unbuilt item parts. Warm, never alarm red |
 | `card` / `card-ink` / `card-muted` / `card-rule` | #FFF7E6 / #241A3A / #5E5470 / #E7D9BC | The report card: paper, ink, faint ink, ruled lines |
 | `pen` | #C32940 | Red pen: report card grades and links |
+| `envelope` / `envelope-shade` | #DCB46A / #C0964C | The report card's envelope (decoration only, no text) |
 | `bulb` / `bulb-off` | #FFF2C4 / #4A3A7A | Marquee bulbs |
 
 Fixed colour roles: lemon = points and headings in signs, mint = correct and live figures, coral = the action and reveals, amber = try again. Never colour alone: always a word, letter or icon too.
@@ -26,6 +27,8 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 ## Type
 - **Bungee** (`font-display`, var `--font-marquee`): marquee capitals for big headings in signs, numbers, lesson numbers and grade letters. Short words only; never paragraphs.
 - **Bricolage Grotesque** (`font-sans`, var `--font-body`, variable opsz and width): everything else. Headings use weight 800, opsz 72, width 92. Body 18px, line height 1.6.
+- **Patrick Hand** (`font-hand`, var `--font-handwriting`): handwriting, on paper only (report card and test papers). Subject names in capitals; comments at 20px or larger.
+- **Permanent Marker** (`font-marker`, var `--font-red-pen`): the teacher's red marker, on paper only: grade letters, scores and short margin notes ("try this next!").
 
 ## Components
 - `ui/Button` — `variant: "primary" | "secondary" | "ghost"`, `size: "md" | "lg"` (48px / 56px), `fullWidth`, `href` renders a Link. One primary per screen.
@@ -37,9 +40,14 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 - Lesson tiles (landing board and `lesson/LessonIndexBoard`) — Bungee number in lemon, bold title, one-line teaser. The start / "Up next" tile is coral with `shadow-press`; done tiles carry a mint "Done" chip. Tiles flip in once, staggered.
 - Lesson player — interactive visual (`lesson/visuals/*`, framed by `Stage` with a live caption) beside the text on desktop; "In a real game" panel on `sunken`, "Watch out for this" on `retry-tint`; answer tiles that flip to mint on the right answer, amber "Tried" on a miss.
 - `grade/GradeTile` — the letter on a tile: S lemon (the earned moment), A mint on tint, B raised, C and D sunken (calm). Sizes `sm` 48px, `md` 56px, `lg` 80/112px. Always with the word label (`LETTER_LABELS`: Excellent, Strong, Solid, Getting there, Room to grow).
-- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`); grade sign (`Marquee` with a large `GradeTile`, "A, Strong", "Coaching grade · 84 of 100", a "Based on N of 5 areas" note when data was missing); summary panel (what went well, one thing to try, the lesson button); `grade/AreaBoard` (six subject tiles as tabs, arrow keys move, the chosen tile's numbers and lesson below, "Try next" on the fix area).
+- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`), then `grade/TestPaper`: the game's grade as a marked test. "Test results" in handwriting with a pen squiggle, the player's name, the overall grade circled big in red marker with its score and word ("Strong"), a "Marked on N of 6 subjects" note when data was missing, six numbered questions (subject, what the game showed, "Revise" link, red-marker grade and score; "try this next!" on the subject to fix), and a teacher's comments margin (what went well in ink with a gold star, one thing to try in red pen, then the lesson button). On phones the comments come before the questions, so feedback starts with what went well.
 - `matches/FinalBoard` — unit cards: wide Data Dragon picture, stars as icons top left, coin plus cost top right (no per-cost colours: the game's rarity colours would look like the client), name plate on a dark fade, items with icons and names.
-- `grade/ReportCard` — the player's report card on the games list: a paper sheet (`card` tokens) on the dark stage, "Report card" in Bungee, student and term, one row per subject with a red-pen circled grade (`pen`), a gold star sticker on S, the score, a teacher's comment and a "Revise" lesson link, then attendance and a teacher's note.
+- `paper/Sheet` — a sheet of paper on the stage: `card` background, a 2.5px ink outline with uneven `paper-edge` corners (cartoon pen drawing), slides up once (`animate-slide-out`), tilted under 1° on wider screens only. `envelope` tucks a manila envelope (`envelope` tokens) behind it.
+- `paper/MarkerGrade` — a grade letter in red marker with a hand-drawn circle; the letter pops in, then the circle draws itself (`animate-draw`); each grade in a column leans differently and is staggered; S gets a gold star sticker. Screen readers hear "A, Strong".
+- `paper/MarkedScore` — a grade column: `MarkerGrade`, its word ("Strong") in red handwriting, and the score ("89/100"). Every grade on paper carries its word. `reviseLinkClass` makes "Revise" links red pen for subjects that need work (B and below, or the focus subject) and quiet ink for the rest.
+- On paper the focus ring is ink, not lemon (lemon on cream is too faint).
+- `paper/Squiggle` — a wavy pen underline that draws itself under a handwritten heading.
+- `grade/ReportCard` — the report card on the games list, modelled on a school report card: a `Sheet` sliding out of its envelope, "REPORT CARD" in handwriting with a squiggle, student and term, one line per subject (name in handwritten capitals, teacher's comment, "Revise" lesson link, big red-marker grade and score), then attendance, a teacher's note in red pen and a "Parent's signature" line.
 - `matches/MatchList` — rows on one tile: placement tile (mint for top 4), title and tag, level and end stage, grade tile with its word.
 
 ## Rules for screens

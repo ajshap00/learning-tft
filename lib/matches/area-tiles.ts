@@ -8,6 +8,8 @@ export type AreaTileData = {
   area: AreaKey;
   name: string;
   letter: GradeLetter | null;
+  /** The subject's score (0 to 100), or null without enough data. */
+  score: number | null;
   /** Word label for the letter ("Strong"), or "Not enough data". */
   label: string;
   /** Short line on the tile: "67 of 100" or "Not enough data". */
@@ -41,6 +43,7 @@ export function toAreaTiles(areas: AreaResult[], focusArea: AreaKey | null): Are
       return {
         ...common,
         letter: null,
+        score: null,
         label: "Not enough data",
         short: "Not enough data",
         fact: notEnoughDataLine(area.reason, missing),
@@ -49,6 +52,7 @@ export function toAreaTiles(areas: AreaResult[], focusArea: AreaKey | null): Are
     return {
       ...common,
       letter: area.letter,
+      score: area.score,
       label: LETTER_LABELS[area.letter],
       short: `${wholeScore(area.score)} of 100`,
       fact: areaFactLine(area),

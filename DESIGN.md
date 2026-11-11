@@ -216,6 +216,7 @@ Confirmed visual rejections: anything that resembles TFT or the Riot client. Tha
 - Flat violet tiles with a lit top edge and a soft drop into the dark. Tiles have no outlines.
 - Four fixed colour roles (lemon, mint, coral, amber). Every coloured signal also has a word, letter or icon.
 - Bungee marquee capitals for short words and numbers. Bricolage Grotesque for everything else.
+- On paper only (report card, test papers): Patrick Hand handwriting and Permanent Marker red-pen grades.
 - Pressable things have a short "buzzer" key edge that sinks when pressed.
 - Entrances pop, flip in or chase once, staggered. Nothing loops.
 

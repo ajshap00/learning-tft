@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Bungee } from "next/font/google";
+import { Bricolage_Grotesque, Bungee, Patrick_Hand, Permanent_Marker } from "next/font/google";
 import "./globals.css";
 
 /** Marquee voice: big headings, numbers and grade letters. */
@@ -18,6 +18,22 @@ const body = Bricolage_Grotesque({
   display: "swap",
 });
 
+/** Handwriting on the report card and test papers. */
+const handwriting = Patrick_Hand({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-handwriting",
+  display: "swap",
+});
+
+/** The teacher's red marker: grades on the report card and test papers. */
+const marker = Permanent_Marker({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-red-pen",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Learning TFT",
   description:
@@ -33,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${marquee.variable} ${body.variable}`}>
+    <html lang="en" className={`${marquee.variable} ${body.variable} ${handwriting.variable} ${marker.variable}`}>
       <body>{children}</body>
     </html>
   );

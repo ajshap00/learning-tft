@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { AREA_INFO, GRADE_LIMITS, LETTER_LABELS } from "@/content/grading";
+import { areaFactLine, notEnoughDataLine } from "@/lib/rating/describe";
+import { gradeGame } from "@/lib/rating/grade";
+import type { GradedArea } from "@/lib/rating/types";
+import { components, finished, input, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
+
+const BANNED = /\b(bad|wrong|rank|ranked|ranking|rating|mmr|elo)\b/i;
+
+describe("detail screen wording", () => {
+  it("writes a fact line with a number for every graded area", () => {
+    const games = [
+      player({ placement: 1, goldLeft: 40, units: [unit(4, 2, finished(3)), ...units(7, 3, 2)], traits: [trait(4), trait(0)] }),
+      player({ placement: 6, goldLeft: 12, lastRound: roundOfStage(4, 2), level: 7, units: [unit(1, 1, components(1)), ...units(6, 2, 1)] }),
+    ];
+    for (const me of games) {
+      for (const area of gradeGame(input(me)).areas) {
+        if (area.status !== "graded") continue;
+        const line = areaFactLine(area as GradedArea);
+        expect(line).toMatch(/\d/);
+        expect(line).not.toMatch(BANNED);
+      }
+    }
+  });
+
+  it("explains every 'not enough data' reason", () => {
+    for (const reason of ["sparse-board", "no-lobby-data", "too-short"] as const) {
+      expect(notEnoughDataLine(reason)).toMatch(/left out/);
+    }
+  });
+
+  it("never uses banned words in area names, letter labels or limits", () => {
+    const text = [
+      ...Object.values(AREA_INFO).flatMap((a) => [a.name, a.measures]),
+      ...Object.values(LETTER_LABELS),
+      ...GRADE_LIMITS,
+    ].join(" ");
+    expect(text).not.toMatch(BANNED);
+  });
+});

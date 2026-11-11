@@ -2,20 +2,36 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 
-/** Header link that marks itself as the current page. Underline plus weight, not colour alone. */
-export function NavLink({
-  href,
-  match,
-  children,
-}: {
+type NavLinkProps = {
   href: string;
   /** Path prefix that counts as "this section". */
   match: string;
   children: React.ReactNode;
-}) {
+};
+
+/**
+ * Header link that marks itself as the current page. Underline plus weight,
+ * not colour alone. On pages with a dynamic address (like /matches/[id]) the
+ * address is only known at request time, so the link first renders unmarked
+ * inside Suspense and marks itself once the address is known.
+ */
+export function NavLink(props: NavLinkProps) {
+  return (
+    <Suspense fallback={<NavAnchor {...props} current={false} />}>
+      <CurrentNavLink {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentNavLink(props: NavLinkProps) {
   const pathname = usePathname();
-  const current = pathname === match || pathname.startsWith(`${match}/`);
+  const current = pathname === props.match || pathname.startsWith(`${props.match}/`);
+  return <NavAnchor {...props} current={current} />;
+}
+
+function NavAnchor({ href, children, current }: NavLinkProps & { current: boolean }) {
   return (
     <Link
       href={href}

@@ -21,7 +21,7 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   board: {
     name: "Team strength",
     measures:
-      "How strong your final team was (unit cost times star level), next to the top 4 teams in your game.",
+      "How strong your final team was, next to the top 4 teams in your game. Each unit adds its cost: times 3 at 2 stars, times 9 at 3 stars.",
     lessonId: "shop-and-upgrades",
   },
   items: {
@@ -54,3 +54,11 @@ export const LETTER_LABELS: Record<GradeLetter, string> = {
   C: "Getting there",
   D: "Room to grow",
 };
+
+/** "What this grade can't see": the known limits from docs/rating-spec.md, in plain words. */
+export const GRADE_LIMITS: string[] = [
+  "It only sees how the game ended. It can't see what you did during the game: when you spent gold, when you rerolled, where you placed units, or what you scouted.",
+  "Result and team strength move together. A weaker final team is often the effect of earlier choices, not the cause.",
+  "Games that end early give it less to go on, so their grades are rougher.",
+  "The numbers behind each grade are first guesses. They will be tuned once more games are stored.",
+];

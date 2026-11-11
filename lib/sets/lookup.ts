@@ -28,6 +28,8 @@ export type SetLookup = {
   isComponent(id: string): boolean;
   /** Every component in the item file. */
   componentIds(): string[];
+  /** Every unit in the champion file (all sets the file covers). */
+  allUnits(): SetUnit[];
 };
 
 export type SetFiles = {
@@ -84,5 +86,6 @@ export function createSetLookup(files: SetFiles): SetLookup {
     trait: (id) => traits.get(id),
     isComponent: isComponentId,
     componentIds: () => [...items.values()].filter((item) => item.isComponent).map((item) => item.id),
+    allUnits: () => [...units.values()],
   };
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ProfileRadar } from "@/components/grade/ProfileRadar";
+import { ReportCard } from "@/components/grade/ReportCard";
 import { MatchList } from "@/components/matches/MatchList";
 import { SyncButton } from "@/components/matches/SyncButton";
 import { Button } from "@/components/ui/Button";
@@ -104,7 +104,7 @@ async function MatchesContent() {
         <>
         {profile && (
           <div className="mt-10">
-            <ProfileRadar profile={profile} />
+            <ReportCard profile={profile} student={`${account.gameName}#${account.tagLine}`} />
           </div>
         )}
         <section aria-labelledby="games-heading" className="mt-10">

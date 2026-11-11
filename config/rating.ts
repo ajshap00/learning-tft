@@ -1,5 +1,5 @@
 /**
- * Every number the coaching grade uses (docs/rating-spec.md, version 2). This
+ * Every number the coaching grade uses (docs/rating-spec.md, version 3). This
  * is the only place they live. They are first guesses: plan a tuning pass once
  * 50 or more real games are stored.
  *
@@ -9,24 +9,24 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 6;
+export const RATING_CONFIG_VERSION = 7;
 
 /**
- * How much each area counts toward the overall grade. Sums to 100.
- * Version 2 (2026-11-11): five areas, a middle ground between the first six
- * and tactics.tools' Compositions / Economy / Items / Execution / Flexibility.
- * Placement is the outcome and is shown beside the grade, not inside it;
- * Execution rewards placing better than your team's strength predicted.
+ * How much each subject counts toward the overall grade. Sums to 100.
+ * Version 3 (2026-11-11): six "subjects", each matching one of our lessons, so
+ * the grade reads like a report card and every grade points at the lesson
+ * that teaches it. Placement is the outcome and is shown beside the grade.
  */
 export const AREA_WEIGHTS = {
-  team: 25,
-  economy: 20,
+  gold: 15,
+  levelling: 15,
+  upgrades: 20,
   items: 20,
-  execution: 25,
-  flexibility: 10,
+  positioning: 20,
+  scouting: 10,
 } as const;
 
-/** Lowest overall (or area) score for each letter, best first. Anything below the last is D. */
+/** Lowest overall (or subject) score for each letter, best first. Anything below the last is D. */
 export const LETTER_CUTOFFS = [
   { min: 90, letter: "S" },
   { min: 75, letter: "A" },
@@ -35,9 +35,9 @@ export const LETTER_CUTOFFS = [
 ] as const;
 
 /**
- * A game where this many areas had "not enough data" (or more) is graded on
+ * A game where this many subjects had "not enough data" (or more) is graded on
  * too little to earn the top letter: the letter stops at highestLetter. The
- * number is still shown as calculated, with "Based on N of 5 areas".
+ * number is still shown as calculated, with "Based on N of 6 subjects".
  */
 export const PARTIAL_GRADE = {
   capFromMissingAreas: 2,
@@ -50,44 +50,51 @@ export const LOBBY_SIZE = 8;
 /**
  * A final board with fewer units than (level − this) is not treated as a real
  * final board. Seen in live data for a few 1st and 2nd place games, where the
- * board was mostly empty in the last rounds. Areas that need the board are then
- * "not enough data", and the board is left out of every lobby comparison.
+ * board was mostly empty in the last rounds. Subjects that need the board are
+ * then "not enough data", and the board is left out of every lobby comparison.
  */
 export const SPARSE_BOARD_SLACK = 2;
 
-/** Team strength: final board value against the lobby's top 4. */
+/** Team strength, used by Positioning: board value against the lobby. */
 export const TEAM = {
   /** Unit value = cost × this, by star level (index 0 = 1 star). Higher stars use the last value. */
   starMultipliers: [1, 3, 9],
-  /** Players whose boards make up the comparison: placements 1 to this. */
+  /** Players whose boards make up the top-4 comparisons: placements 1 to this. */
   comparePlacements: 4,
-  /** Score for a board exactly equal to the top-4 median. */
-  matchMedianScore: 75,
 } as const;
 
-/** Economy: three parts, averaged by these shares over the parts that have data. */
-export const ECONOMY = {
-  shares: { gold: 0.4, level: 0.3, upgrades: 0.3 },
-  /** Gold left at the end → score. First band whose maxGold is not exceeded wins. */
-  goldBands: [
+/** Gold: gold left unspent when the game ended. */
+export const GOLD = {
+  /** First band whose maxGold is not exceeded wins. */
+  bands: [
     { maxGold: 9, score: 100 },
     { maxGold: 19, score: 80 },
     { maxGold: 29, score: 60 },
     { maxGold: 49, score: 35 },
   ],
   /** 50 gold or more. */
-  goldOverflowScore: 10,
+  overflowScore: 10,
   /** The winner is never penalised for leftover gold. */
-  winnerGoldScore: 100,
+  winnerScore: 100,
+} as const;
+
+/** Levelling: final level against the level expected for the stage reached. */
+export const LEVELLING = {
   /** Expected final level by stage reached. Stage 1 has no expectation. Later stages use the last value. */
   expectedLevelByStage: { 2: 4, 3: 5, 4: 7, 5: 8, 6: 8 } as Readonly<Record<number, number>>,
-  /** Level score by levels below expected: index 0 = at or above, 1 = one below… Beyond the end scores 0. */
-  levelScoreByLevelsBelow: [100, 65, 30],
-  /**
-   * Upgrades: star points = sum of (stars − 1) over the board (a 2-star is 1,
-   * a 3-star is 2), against the median of the lobby's top 4. Matching it scores this.
-   */
-  upgradesMatchScore: 75,
+  /** Score by levels below expected: index 0 = at or above, 1 = one below… Beyond the end scores 0. */
+  scoreByLevelsBelow: [100, 65, 30],
+} as const;
+
+/**
+ * Upgrades: star points = sum of (stars − 1) over the board (a 2-star is 1,
+ * a 3-star is 2), against the median of the lobby's top 4.
+ */
+export const UPGRADES = {
+  /** Score for star points exactly equal to the top-4 median. */
+  matchMedianScore: 75,
+  /** When the top 4 had no upgrades at all: any upgrade scores the first, none the second. */
+  noTopUpgrades: { some: 100, none: 75 },
 } as const;
 
 export const ITEMS = {
@@ -114,11 +121,12 @@ export const ITEM_COMPONENT_ID_PATTERN = /_Component_/;
 export const MIN_COMPONENTS_PER_SET = 8;
 
 /**
- * Execution: your team's strength ranked against the lobby's final boards
- * gives an expected place; finishing better than that scores higher.
+ * Positioning: your team's strength ranked against the lobby's final boards
+ * gives an expected place; finishing better than that means the fights went
+ * your way (placement, scouting, saving health).
  * score = matchScore + (expected place − actual place) × perPlace.
  */
-export const EXECUTION = {
+export const POSITIONING = {
   matchScore: 75,
   perPlace: 12.5,
   /** 1st place has no room to beat the prediction, so a win is full marks. */
@@ -126,18 +134,18 @@ export const EXECUTION = {
 } as const;
 
 /**
- * Flexibility (per game): how contested your core units were. Your core is
- * your coreSize most valuable units; another player contests you when their
- * board holds at least contestedFrom of those units.
+ * Scouting (one game): how many other players were building around your core
+ * units. Your core is your coreSize most valuable distinct units; another
+ * player contests you when their board holds at least contestedFrom of them.
  * Score by number of contesting players: index 0 = nobody, beyond the end the last value.
  */
-export const FLEXIBILITY = {
+export const SCOUTING = {
   coreSize: 3,
   contestedFrom: 2,
   scoreByContesters: [100, 75, 45, 20],
 } as const;
 
 export const SUMMARY = {
-  /** When the weakest area scores at least this, there is no "next time" line. */
+  /** When the weakest subject scores at least this, there is no "next time" line. */
   noNextTimeFrom: 90,
 } as const;

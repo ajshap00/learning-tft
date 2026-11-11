@@ -41,8 +41,8 @@ export function toProfile(games: ProfileGame[]): PlayerProfile | null {
   const mainUnits = new Set<string>();
   let withCore = 0;
   for (const g of graded) {
-    const flex = g.areas.find((a) => a.area === "flexibility");
-    if (flex && flex.status === "graded" && flex.area === "flexibility" && flex.facts.coreUnitIds[0]) {
+    const flex = g.areas.find((a) => a.area === "scouting");
+    if (flex && flex.status === "graded" && flex.area === "scouting" && flex.facts.coreUnitIds[0]) {
       mainUnits.add(flex.facts.coreUnitIds[0]);
       withCore++;
     }

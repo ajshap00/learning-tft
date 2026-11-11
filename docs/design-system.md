@@ -1,6 +1,6 @@
 # Design system: "Studio Board"
 
-A TV quiz-show set at night (redesign 2026-11-11, replacing the calm cream notebook after owner feedback that the site was bland). Concepts are tiles you flip; every game comes back as a board of five category tiles; the coaching grade lands like the studio sign lighting up. The direction contract lives in `.impeccable/surfaces/app-marketing-page-tsx.md`.
+A TV quiz-show set at night (redesign 2026-11-11, replacing the calm cream notebook after owner feedback that the site was bland). Concepts are tiles you flip; every game comes back as a board of six subject tiles, and your recent games make a report card; the coaching grade lands like the studio sign lighting up. The direction contract lives in `.impeccable/surfaces/app-marketing-page-tsx.md`.
 
 Tokens live in `app/globals.css` (`@theme`), so each is a Tailwind utility (`bg-paper`, `text-ink`, `rounded-card`, `shadow-press`, `font-display`). Default Tailwind colours are switched off: only these names exist. Token names describe roles, kept from the first design so components did not need renaming. `tests/contrast.test.ts` reads the tokens and checks every text/background pair against WCAG AA.
 
@@ -15,6 +15,8 @@ Tokens live in `app/globals.css` (`@theme`), so each is a Tailwind utility (`bg-
 | `accent` / `accent-tint` / `on-accent` | #FFE04A / #3A3218 / #1A0B26 | Lemon: big numbers, headings in signs, points, S grades, the focus ring |
 | `correct` / `correct-tint` | #6EF0A8 / #12362F | Mint: right answers, top 4, live figures, "done" |
 | `retry` / `retry-tint` | #FFB15C / #3C2614 | Amber: "try again", common mistakes, unbuilt item parts. Warm, never alarm red |
+| `card` / `card-ink` / `card-muted` / `card-rule` | #FFF7E6 / #241A3A / #5E5470 / #E7D9BC | The report card: paper, ink, faint ink, ruled lines |
+| `pen` | #C32940 | Red pen: report card grades and links |
 | `bulb` / `bulb-off` | #FFF2C4 / #4A3A7A | Marquee bulbs |
 
 Fixed colour roles: lemon = points and headings in signs, mint = correct and live figures, coral = the action and reveals, amber = try again. Never colour alone: always a word, letter or icon too.
@@ -35,9 +37,9 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 - Lesson tiles (landing board and `lesson/LessonIndexBoard`) — Bungee number in lemon, bold title, one-line teaser. The start / "Up next" tile is coral with `shadow-press`; done tiles carry a mint "Done" chip. Tiles flip in once, staggered.
 - Lesson player — interactive visual (`lesson/visuals/*`, framed by `Stage` with a live caption) beside the text on desktop; "In a real game" panel on `sunken`, "Watch out for this" on `retry-tint`; answer tiles that flip to mint on the right answer, amber "Tried" on a miss.
 - `grade/GradeTile` — the letter on a tile: S lemon (the earned moment), A mint on tint, B raised, C and D sunken (calm). Sizes `sm` 48px, `md` 56px, `lg` 80/112px. Always with the word label (`LETTER_LABELS`: Excellent, Strong, Solid, Getting there, Room to grow).
-- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`); grade sign (`Marquee` with a large `GradeTile`, "A, Strong", "Coaching grade · 84 of 100", a "Based on N of 5 areas" note when data was missing); summary panel (what went well, one thing to try, the lesson button); `grade/AreaBoard` (five category tiles as tabs, arrow keys move, the chosen tile's numbers and lesson below, "Try next" on the fix area).
+- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`); grade sign (`Marquee` with a large `GradeTile`, "A, Strong", "Coaching grade · 84 of 100", a "Based on N of 5 areas" note when data was missing); summary panel (what went well, one thing to try, the lesson button); `grade/AreaBoard` (six subject tiles as tabs, arrow keys move, the chosen tile's numbers and lesson below, "Try next" on the fix area).
 - `matches/FinalBoard` — unit cards: wide Data Dragon picture, stars as icons top left, coin plus cost top right (no per-cost colours: the game's rarity colours would look like the client), name plate on a dark fade, items with icons and names.
-- `grade/ProfileRadar` — five-point profile chart of recent averages with letters at each point, a word list beside it, games, average place and top-4 rate.
+- `grade/ReportCard` — the player's report card on the games list: a paper sheet (`card` tokens) on the dark stage, "Report card" in Bungee, student and term, one row per subject with a red-pen circled grade (`pen`), a gold star sticker on S, the score, a teacher's comment and a "Revise" lesson link, then attendance and a teacher's note.
 - `matches/MatchList` — rows on one tile: placement tile (mint for top 4), title and tag, level and end stage, grade tile with its word.
 
 ## Rules for screens

@@ -27,7 +27,7 @@ export const metadata: Metadata = { title: "Game details · Learning TFT" };
 
 /**
  * Match detail: one of the player's games. Scoreboard strip, then the grade
- * sign and summary beside the game's board of five area tiles, then the final
+ * sign and summary beside the game's board of six subject tiles, then the final
  * team as a lineup of cards. Reads the guest cookie, the database and the
  * route's ID, so the content streams in inside Suspense (Cache Components rule).
  */
@@ -92,7 +92,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
           <GradePanel grade={game.grade} />
           <section aria-labelledby="board-heading">
             <h2 id="board-heading" className="sr-only">
-              The five areas behind the grade
+              The six subjects behind the grade
             </h2>
             <AreaBoard tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)} />
           </section>
@@ -224,7 +224,7 @@ function GradePanel({ grade }: { grade: NonNullable<GameDetail["grade"]> }) {
         {missing > 0 && (
           <p className="mt-4 rounded-control bg-sunken px-4 py-3 text-base">
             <strong className="font-bold">
-              Based on {grade.areas.length - missing} of {grade.areas.length} areas.
+              Based on {grade.areas.length - missing} of {grade.areas.length} subjects.
             </strong>{" "}
             {capped
               ? `Some couldn't be judged from this game, so the grade stops at ${grade.letter}.`

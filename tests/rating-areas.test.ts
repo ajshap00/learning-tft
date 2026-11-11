@@ -6,11 +6,12 @@ import {
   expectedPlacement,
   isSparseBoard,
   median,
-  scoreEconomy,
-  scoreExecution,
-  scoreFlexibility,
+  scoreGold,
   scoreItems,
-  scoreTeam,
+  scoreLevelling,
+  scorePositioning,
+  scoreScouting,
+  scoreUpgrades,
   starPoints,
   unitValue,
 } from "@/lib/rating/areas";
@@ -56,76 +57,71 @@ describe("helpers", () => {
     ]);
   });
 
-  it("expects level 4, 5, 7, 8, 8 by stage 2 to 6, and none in stage 1", () => {
-    expect(expectedLevel(1)).toBeNull();
-    expect([2, 3, 4, 5, 6, 7].map(expectedLevel)).toEqual([4, 5, 7, 8, 8, 8]);
-  });
-
   it("treats fewer units than level − 2 as not a real final board", () => {
     expect(isSparseBoard({ level: 9, units: units(6, 1) })).toBe(true);
     expect(isSparseBoard({ level: 9, units: units(7, 1) })).toBe(false);
   });
 });
 
-describe("Team strength", () => {
-  it("scores 75 for a board equal to the top-4 median, clamped to 100", () => {
-    expect(score(scoreTeam(input(player({ placement: 6, units: units(8, 3, 1) }))))).toBe(75); // 24 vs 24
-    expect(score(scoreTeam(input(player({ placement: 6, units: units(6, 2, 1) }))))).toBe(37.5); // 12
-    expect(score(scoreTeam(input(player({ placement: 6, units: units(8, 5, 2) }))))).toBe(100);
-  });
-
-  it("includes the player's own board in the top-4 median when they placed top 4", () => {
-    const result = scoreTeam(input(player({ placement: 1, units: units(8, 4, 1) }))); // 32, others 24
-    expect(facts(result)?.top4Median).toBe(24);
-  });
-});
-
-describe("Economy", () => {
-  // Default player: stage 5, level 8 (on time), 8 two-star units (8 star points vs top-4 median 0).
+describe("Gold", () => {
   it.each([
     [0, 100],
     [9, 100],
     [10, 80],
+    [19, 80],
+    [20, 60],
     [29, 60],
     [30, 35],
+    [49, 35],
     [50, 10],
-  ])("%i gold left gives a gold part of %d", (goldLeft, gold) => {
-    const result = scoreEconomy(input(player({ placement: 3, goldLeft })));
-    expect((facts(result)?.parts as { gold: number }).gold).toBe(gold);
+    [120, 10],
+  ])("%i gold left scores %d", (goldLeft, expected) => {
+    expect(score(scoreGold(input(player({ placement: 3, goldLeft }))))).toBe(expected);
   });
 
-  it("never penalises the winner's leftover gold", () => {
-    const result = scoreEconomy(input(player({ placement: 1, goldLeft: 80 })));
-    expect((facts(result)?.parts as { gold: number }).gold).toBe(100);
+  it("never penalises the winner", () => {
+    expect(score(scoreGold(input(player({ placement: 1, goldLeft: 80 }))))).toBe(100);
+  });
+});
+
+describe("Levelling", () => {
+  it("expects level 4, 5, 7, 8, 8 by stage 2 to 6, and none in stage 1", () => {
+    expect(expectedLevel(1)).toBeNull();
+    expect([2, 3, 4, 5, 6, 7].map(expectedLevel)).toEqual([4, 5, 7, 8, 8, 8]);
   });
 
-  it("scores the level part 100, 65, 30, 0 for 0 to 3 levels below expected", () => {
-    const parts = [8, 7, 6, 5].map(
-      (level) =>
-        (facts(scoreEconomy(input(player({ level, units: units(level, 2, 2) }))))?.parts as { level: number }).level,
-    );
-    expect(parts).toEqual([100, 65, 30, 0]);
+  it.each([
+    [9, 100],
+    [8, 100],
+    [7, 65],
+    [6, 30],
+    [5, 0],
+  ])("level %i in stage 5 scores %d", (level, expected) => {
+    expect(score(scoreLevelling(input(player({ level, lastRound: roundOfStage(5, 2), units: units(level, 2) }))))).toBe(expected);
   });
 
-  it("scores upgrades against the top 4 and combines the parts 40/30/30", () => {
-    // Player: 4 star points; top 4 others: 8 two-star 1-cost units each = 8 star points; median 8 → 37.5.
-    const me = player({ placement: 6, goldLeft: 15, units: [...units(4, 3, 2), ...units(4, 3, 1)] });
-    const lobby: LobbyBoard[] = [
-      me,
-      ...[1, 2, 3, 4].map((placement) => ({ placement, level: 8, units: units(8, 1, 2) })),
-    ];
-    const result = scoreEconomy(input(me, lobby));
-    expect((facts(result)?.parts as { upgrades: number }).upgrades).toBe(37.5);
-    // 0.4 × 80 + 0.3 × 100 + 0.3 × 37.5 = 73.25
-    expect(score(result)).toBeCloseTo(73.25, 5);
+  it("has no expectation in stage 1", () => {
+    expect(scoreLevelling(input(player({ level: 2, lastRound: 3, units: units(2, 1) })))).toMatchObject({
+      status: "not-enough-data",
+      reason: "too-short",
+    });
+  });
+});
+
+describe("Upgrades", () => {
+  it("scores star points against the top-4 median: matching it is 75", () => {
+    const top4 = (n: number): LobbyBoard[] =>
+      [1, 2, 3, 4].map((placement) => ({ placement, level: 8, units: [...units(n, 1, 2), ...units(8 - n, 1, 1)] }));
+    const me = player({ placement: 6, units: [...units(4, 3, 2), ...units(4, 3, 1)] }); // 4 star points
+    expect(score(scoreUpgrades(input(me, [me, ...top4(4)])))).toBe(75);
+    expect(score(scoreUpgrades(input(me, [me, ...top4(8)])))).toBe(37.5);
+    expect(facts(scoreUpgrades(input(me, [me, ...top4(8)])))?.top4MedianStarPoints).toBe(8);
   });
 
-  it("leaves out parts without data and shares their weight", () => {
-    // Stage 1: no expected level. Sparse board: no upgrades. Only gold counts.
-    const me = player({ placement: 2, level: 6, lastRound: 3, goldLeft: 15, units: units(1, 1) });
-    const result = scoreEconomy(input(me));
-    expect(facts(result)?.parts).toEqual({ gold: 80, level: null, upgrades: null });
-    expect(score(result)).toBe(80);
+  it("when the top 4 had no upgrades, any upgrade scores 100 and none scores 75", () => {
+    // lobbyAround gives the other top-4 boards only 1-star units.
+    expect(score(scoreUpgrades(input(player({ placement: 6, units: units(8, 3, 2) }))))).toBe(100);
+    expect(score(scoreUpgrades(input(player({ placement: 6, units: units(8, 3, 1) }))))).toBe(75);
   });
 });
 
@@ -157,26 +153,23 @@ describe("Items", () => {
   });
 });
 
-describe("Execution", () => {
+describe("Positioning", () => {
   it("scores 75 when you finish where your team's strength put you", () => {
-    // Others: 24, 24, 24 (top 4) and 5, 5, 5, 5; the player's 4 is the weakest → expected 8th.
-    const me = player({ placement: 8, units: units(4, 1, 1), level: 6 });
-    expect(score(scoreExecution(input(me)))).toBe(75);
+    const me = player({ placement: 8, units: units(4, 1, 1), level: 6 }); // weakest board → expected 8th
+    expect(score(scorePositioning(input(me)))).toBe(75);
   });
 
   it("rewards finishing above your team's strength and marks finishing below", () => {
-    const strong = player({ placement: 5, units: units(8, 5, 2) }); // strongest board, 5th
-    expect(score(scoreExecution(input(strong)))).toBe(25); // 75 + (1 − 5) × 12.5
-    const weak = player({ placement: 2, units: units(4, 1, 1), level: 6 }); // weakest board, 2nd
-    expect(score(scoreExecution(input(weak)))).toBe(100);
+    expect(score(scorePositioning(input(player({ placement: 5, units: units(8, 5, 2) }))))).toBe(25); // 75 + (1 − 5) × 12.5
+    expect(score(scorePositioning(input(player({ placement: 2, units: units(4, 1, 1), level: 6 }))))).toBe(100);
   });
 
   it("gives a win full marks", () => {
-    expect(score(scoreExecution(input(player({ placement: 1, units: units(8, 1, 1) }))))).toBe(100);
+    expect(score(scorePositioning(input(player({ placement: 1, units: units(8, 1, 1) }))))).toBe(100);
   });
 });
 
-describe("Flexibility", () => {
+describe("Scouting", () => {
   const core = [named("x", 5, 2), named("y", 4, 2), named("z", 4, 1), ...units(5, 1, 1)];
 
   it.each([
@@ -195,7 +188,7 @@ describe("Flexibility", () => {
         units: i < count ? [named("x", 5), named("z", 4), ...units(6, 1)] : units(8, 1),
       })),
     ];
-    const result = scoreFlexibility(input(me, lobby));
+    const result = scoreScouting(input(me, lobby));
     expect(score(result)).toBe(expected);
     expect(facts(result)?.contesters).toBe(count);
   });
@@ -203,30 +196,17 @@ describe("Flexibility", () => {
   it("needs at least 2 of your 3 core units to count as contested", () => {
     const me = player({ placement: 6, units: core });
     const lobby: LobbyBoard[] = [me, { placement: 1, level: 8, units: [named("x", 5), ...units(7, 1)] }];
-    expect(facts(scoreFlexibility(input(me, lobby)))?.contesters).toBe(0);
+    expect(facts(scoreScouting(input(me, lobby)))?.contesters).toBe(0);
   });
 });
 
 describe("Sparse final boards", () => {
-  it("gives Team, Items, Execution and Flexibility 'not enough data'; Economy keeps gold and level", () => {
+  it("gives Upgrades, Items, Positioning and Scouting 'not enough data'; Gold and Levelling still grade", () => {
     const me = player({ placement: 2, level: 9, units: units(1, 5, 3) });
-    for (const area of [scoreTeam, scoreItems, scoreExecution, scoreFlexibility]) {
-      expect(area(input(me))).toMatchObject({ status: "not-enough-data", reason: "sparse-board" });
+    for (const subject of [scoreUpgrades, scoreItems, scorePositioning, scoreScouting]) {
+      expect(subject(input(me))).toMatchObject({ status: "not-enough-data", reason: "sparse-board" });
     }
-    const economy = scoreEconomy(input(me));
-    expect(economy.status).toBe("graded");
-    expect((facts(economy)?.parts as { upgrades: number | null }).upgrades).toBeNull();
-  });
-
-  it("leaves sparse boards out of the top-4 median", () => {
-    const me = player({ placement: 6, units: units(8, 3, 1) }); // 24
-    const lobby: LobbyBoard[] = [
-      me,
-      { placement: 1, level: 9, units: units(1, 5, 3) }, // sparse
-      { placement: 2, level: 8, units: units(8, 2, 1) }, // 16
-      { placement: 3, level: 8, units: units(8, 4, 1) }, // 32
-      { placement: 4, level: 8, units: units(8, 3, 1) }, // 24
-    ];
-    expect(facts(scoreTeam(input(me, lobby)))?.top4Median).toBe(24);
+    expect(scoreGold(input(me)).status).toBe("graded");
+    expect(scoreLevelling(input(me)).status).toBe("graded");
   });
 });

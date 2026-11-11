@@ -1,310 +1,252 @@
 import Link from "next/link";
+import { GradeTile } from "@/components/grade/GradeTile";
+import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
+import { Marquee } from "@/components/stage/Marquee";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
+import { getLessons, type Lesson } from "@/lib/lessons";
+import type { AreaKey, GradeLetter } from "@/lib/rating/types";
 
 const TUTORIAL_HREF = "/lessons/quick-start";
-const LINK_HREF = "/link";
+const LESSON_HREF = (id: string) => `/lessons/quick-start/${id}`;
 
-type Step = {
-  title: string;
-  detail: string;
-  ready: boolean;
-};
-
-const steps: Step[] = [
-  {
-    title: "Learn the basics",
-    detail:
-      "8 short lessons, about 10 minutes in total. One idea per screen, with a quick question after each so you know it stuck.",
-    ready: true,
-  },
-  {
-    title: "Play 3 games on your own",
-    detail:
-      "Play the real game at your own pace. If you want, keep a few written reminders open to read between rounds. Nothing watches your game or tells you what to do while you play.",
-    ready: false,
-  },
-  {
-    title: "Get your coaching grade",
-    detail:
-      "After those games, you get a private coaching grade and 2 or 3 specific things to work on next, each with the reason why.",
-    ready: false,
-  },
-  {
-    title: "Go deeper and see yourself improve",
-    detail:
-      "Unlock deeper lessons as you go, and watch your progress build up game by game.",
-    ready: false,
-  },
-];
-
-const promises = [
-  {
-    line: "One idea per screen.",
-    detail: "Each screen teaches one thing. Read it, answer one quick question, move on.",
-  },
-  {
-    line: "Every game word, explained.",
-    detail:
-      "When a new word shows up, its meaning is right there next to it. Nothing is left for you to look up.",
-  },
-  {
-    line: "We never mock a game that went poorly.",
-    detail:
-      "Everyone loses while they learn. Feedback is kind, specific, and always tells you why.",
-  },
-];
-
-function ArrowRight() {
+/** The marquee sign across the top of the stage. */
+function Sign({ lessonCount }: { lessonCount: number }) {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-function CheckMark() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      width="20"
-      height="20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}
-
-/** A hand-drawn stroke under a phrase. Drawn once on load. */
-function Scribble() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 300 16"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute -bottom-1 left-0 h-[0.32em] w-full overflow-visible text-primary"
-    >
-      <path
-        d="M3 11 C 60 4, 120 3, 175 6 S 262 13, 297 5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
-        strokeLinecap="round"
-        pathLength={1}
-        strokeDasharray="1"
-        className="animate-draw"
-      />
-    </svg>
-  );
-}
-
-function Hero() {
-  return (
-    <Container as="section" aria-labelledby="hero-title" className="pt-6 pb-16 sm:pt-12 sm:pb-24">
-      <div className="animate-rise">
-        <p className="mb-5 inline-flex items-center gap-2 text-base font-bold text-ink-muted">
-          <span aria-hidden="true" className="h-0.5 w-6 rounded-full bg-ink-muted" />
-          For people who have never played
-        </p>
-        <h1 id="hero-title" className="max-w-5xl text-display font-semibold">
-          New to Teamfight Tactics?{" "}
-          <span className="relative inline-block whitespace-nowrap italic">
-            Start here.
-            <Scribble />
-          </span>
+    <Marquee className="animate-pop">
+      <div className="px-2 py-2 text-center sm:px-6 sm:py-4">
+        <h1 className="font-display text-display font-normal tracking-normal">
+          New to TFT?
+          <span className="block text-accent">Start here.</span>
         </h1>
+        <p className="mx-auto mt-5 max-w-2xl text-lg text-ink-muted sm:text-xl">
+          Teamfight Tactics is a strategy game where eight players each build a team that fights on
+          its own. Learn it one tile at a time: {lessonCount} short lessons, each with a quick
+          question so you know it stuck.
+        </p>
       </div>
-      <div className="mt-8 grid items-start gap-12 lg:mt-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20">
-        <div className="animate-rise [animation-delay:80ms]">
-          <p className="max-w-xl text-lg leading-relaxed sm:text-xl">
-            Teamfight Tactics, or TFT, is a strategy game where eight players each build a team
-            that fights on its own. Learning TFT teaches you how it works, one small idea at a time,
-            in plain words.
-          </p>
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-            <Button href={TUTORIAL_HREF} size="lg" className="w-full sm:w-auto sm:shrink-0">
-              Start the 10-minute tutorial
-              <ArrowRight />
-            </Button>
-            <p className="text-base text-ink-muted sm:whitespace-nowrap">
-              No account needed. 8 short lessons.
-            </p>
-          </div>
-          <p className="mt-6 text-base text-ink-muted">
-            Already playing?{" "}
-            <Link
-              href={LINK_HREF}
-              className="rounded-sm font-bold text-primary underline underline-offset-4 hover:text-ink"
-            >
-              Link your Riot ID
-            </Link>{" "}
-            to see your games and a coaching grade for each one.
-          </p>
-        </div>
+    </Marquee>
+  );
+}
 
-        <IndexCard />
+/** The lesson board: the first tile is the start button, the rest open their lesson. */
+function LessonBoard({ lessons }: { lessons: Lesson[] }) {
+  return (
+    <ol className="perspective-stage mt-6 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 lg:grid-cols-4">
+      {lessons.map((lesson, i) => (
+        <li
+          key={lesson.id}
+          className="animate-flip-in"
+          style={{ animationDelay: `${180 + i * 55}ms` }}
+        >
+          {i === 0 ? <StartTile lesson={lesson} /> : <LessonTile lesson={lesson} index={i} />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function StartTile({ lesson }: { lesson: Lesson }) {
+  return (
+    <Link
+      href={TUTORIAL_HREF}
+      className="group flex h-full min-h-40 flex-col justify-between rounded-card bg-primary p-4 text-on-primary no-underline shadow-press transition-transform duration-200 ease-out hover:-translate-y-1 active:translate-y-0.5 sm:min-h-44 sm:p-5"
+    >
+      <span className="font-display text-3xl leading-none sm:text-4xl">01</span>
+      <span>
+        <span className="block text-lg leading-tight font-extrabold sm:text-xl">{lesson.title}</span>
+        <span className="mt-2 inline-flex items-center gap-2 font-display text-sm tracking-wide sm:text-base">
+          Start here
+          <ArrowRightIcon size={20} className="transition-transform group-hover:translate-x-1" />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+function LessonTile({ lesson, index }: { lesson: Lesson; index: number }) {
+  return (
+    <Link
+      href={LESSON_HREF(lesson.id)}
+      className="group flex h-full min-h-40 flex-col justify-between rounded-card bg-surface p-4 text-ink no-underline shadow-card transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 hover:bg-raised sm:min-h-44 sm:p-5"
+    >
+      <span className="font-display text-3xl leading-none text-accent sm:text-4xl">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <span>
+        <span className="block text-lg leading-tight font-extrabold sm:text-xl">{lesson.title}</span>
+        <span className="mt-1 hidden text-base leading-snug text-ink-muted sm:block">{lesson.teaser}</span>
+      </span>
+    </Link>
+  );
+}
+
+function Hero({ lessons }: { lessons: Lesson[] }) {
+  return (
+    <Container as="section" aria-label="Start learning" className="pt-2 pb-16 sm:pt-4 sm:pb-24">
+      <Sign lessonCount={lessons.length} />
+      <LessonBoard lessons={lessons} />
+      <div className="mt-6 flex flex-col gap-2 text-base text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>No account needed. About 15 minutes. Every game word is explained where you meet it.</p>
+        <p>
+          Already playing?{" "}
+          <Link href="/link" className="font-bold text-primary underline hover:text-ink">
+            Link your Riot ID
+          </Link>{" "}
+          to grade your games.
+        </p>
       </div>
     </Container>
   );
 }
 
-/** A sample of the teaching style: plain sentences, with game words explained in place. */
-function IndexCard() {
+const rounds = [
+  {
+    title: "Learn the basics",
+    detail: "Short lessons with a picture and a quick question each. One idea at a time.",
+    ready: true,
+  },
+  {
+    title: "Play real games",
+    detail: "Play TFT at your own pace. Nothing here watches your game or tells you what to do while you play.",
+    ready: true,
+  },
+  {
+    title: "Get your coaching grade",
+    detail: "Link your Riot ID. Every game comes back as a private grade with one thing to try next time.",
+    ready: true,
+  },
+  {
+    title: "Go deeper",
+    detail: "Deeper lessons unlock as you play, and a timeline shows your progress game by game.",
+    ready: false,
+  },
+];
+
+function Rounds() {
   return (
-    <div className="animate-rise [animation-delay:180ms] lg:-mt-6">
-      <Card
-        as="figure"
-        padding="none"
-        elevation="lift"
-        className="relative mx-auto max-w-md rotate-[-1.5deg] overflow-hidden"
-      >
-        <div className="border-b-2 border-line-strong px-6 pt-6 pb-4 sm:px-7">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-ink-muted">
-            A TFT game in four lines
-          </p>
-        </div>
-        <ol className="ruled list-none px-5 pb-5 text-base leading-8 sm:px-7 sm:text-[1.0625rem]">
-          <li>Eight players each build a team.</li>
-          <li>Teams then fight on their own.</li>
-          <li>
-            Lose a fight and you lose{" "}
-            <span className="underline decoration-primary decoration-dotted decoration-2 underline-offset-4">
-              health
-            </span>
-            .
-          </li>
-          <li>The last player standing wins.</li>
+    <section aria-labelledby="rounds-title" className="border-t border-line/60 py-16 sm:py-24">
+      <Container>
+        <h2 id="rounds-title" className="text-4xl sm:text-5xl">
+          How it works
+        </h2>
+        <ol className="mt-10 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-4">
+          {rounds.map((round, i) => (
+            <li
+              key={round.title}
+              className={`flex flex-col rounded-card p-5 sm:p-6 ${
+                round.ready ? "bg-surface shadow-card" : "border-2 border-dashed border-line-strong"
+              }`}
+            >
+              <p className="font-display text-sm tracking-widest text-accent">Round {i + 1}</p>
+              <h3 className={`mt-3 text-2xl ${round.ready ? "" : "text-ink-muted"}`}>{round.title}</h3>
+              <p className="mt-2 flex-1 text-base text-ink-muted">{round.detail}</p>
+              <p className="mt-4">
+                {round.ready ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-correct-tint px-3 py-1 text-sm font-bold text-correct">
+                    <CheckIcon size={16} />
+                    Ready now
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-sunken px-3 py-1 text-sm font-bold text-ink-muted">
+                    Coming soon
+                  </span>
+                )}
+              </p>
+            </li>
+          ))}
         </ol>
-        <figcaption className="mx-4 mb-4 rounded-control bg-primary-tint px-4 py-3 text-base leading-snug sm:mx-5 sm:mb-5">
-          <span className="font-bold text-primary">health:</span> your life total. It drops
-          when you lose a fight, and at zero you are out of the game.
-        </figcaption>
-      </Card>
-      <p className="mx-auto mt-5 max-w-md text-center text-base text-ink-muted lg:text-left">
-        Every game word is explained right where you meet it.
-      </p>
-    </div>
+      </Container>
+    </section>
   );
 }
 
-function HowItWorks() {
+/** A made-up example game, labelled as one, to show what a coaching grade looks like. */
+const exampleBoard: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
+  { area: "result", letter: "A", fact: "3rd of 8" },
+  { area: "board", letter: "B", fact: "Close to the top 4" },
+  { area: "items", letter: "S", fact: "3 items on the carry" },
+  { area: "traits", letter: "A", fact: "Traits switched on" },
+  { area: "economy", letter: "C", fact: "38 gold left over" },
+  { area: "levelling", letter: "A", fact: "Level 8 on time" },
+];
+
+function ExampleBoard() {
   return (
-    <section aria-labelledby="how-title" className="border-t border-line bg-surface/60 py-16 sm:py-24">
+    <section aria-labelledby="example-title" className="border-t border-line/60 py-16 sm:py-24">
       <Container>
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
-          <div className="lg:sticky lg:top-10 lg:self-start">
-            <h2 id="how-title" className="text-4xl sm:text-5xl">
-              How it works
+        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-14">
+          <div>
+            <h2 id="example-title" className="text-4xl sm:text-5xl">
+              After every game, your own board
             </h2>
-            <p className="mt-4 max-w-sm text-lg text-ink-muted">
-              Four steps, in order. The first one is ready today. The rest are on the way.
+            <p className="mt-4 max-w-prose text-lg text-ink-muted">
+              Six categories, each with a letter. Then one thing that went well, one thing to try
+              next time, and the lesson that teaches it. Private to you, never a public score.
             </p>
+            <div className="mt-6 rounded-card bg-sunken p-5">
+              <p className="text-base">
+                <span className="font-bold text-correct">What went well: </span>
+                You built your items well: one unit carried 3 finished items.
+              </p>
+              <p className="mt-3 text-base">
+                <span className="font-bold text-primary">One thing to try: </span>
+                Next time, try spending more of your gold before your game ends. You finished 3rd
+                holding 38 gold.
+              </p>
+            </div>
           </div>
 
-          <ol className="relative list-none">
-            {steps.map((step, i) => (
-              <li key={step.title} className="relative grid grid-cols-[3rem_1fr] gap-x-5 pb-10 last:pb-0 sm:gap-x-7">
-                {i < steps.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute top-14 bottom-2 left-6 -translate-x-1/2 border-l-2 ${
-                      step.ready ? "border-primary" : "border-dashed border-line-strong"
-                    }`}
-                  />
-                )}
-                <span
-                  aria-hidden="true"
-                  className={`flex size-12 items-center justify-center rounded-full font-display text-xl font-semibold ${
-                    step.ready
-                      ? "bg-primary text-on-primary shadow-press"
-                      : "border-2 border-dashed border-line-strong bg-paper text-ink-muted"
-                  }`}
-                >
-                  {i + 1}
-                </span>
-                <div className="pt-1.5">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <h3 className={`text-2xl sm:text-[1.75rem] ${step.ready ? "" : "text-ink-muted"}`}>
-                      <span className="sr-only">Step {i + 1}: </span>
-                      {step.title}
-                    </h3>
-                    {step.ready ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-tint px-3 py-1 text-sm font-bold text-primary">
-                        <CheckMark />
-                        Ready now
-                      </span>
-                    ) : (
-                      <span className="rounded-full border border-line-strong bg-sunken px-3 py-1 text-sm font-bold text-ink-muted">
-                        Coming soon
-                      </span>
-                    )}
-                  </div>
-                  <p className={`mt-2 max-w-xl ${step.ready ? "text-ink" : "text-ink-muted"}`}>
-                    {step.detail}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <figure className="m-0">
+            <ul className="perspective-stage grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
+              {exampleBoard.map((tile) => (
+                <li key={tile.area} className="flex items-center gap-3 rounded-card bg-surface p-4 shadow-card">
+                  <GradeTile letter={tile.letter} decorative />
+                  <span className="min-w-0">
+                    <span className="block font-extrabold leading-tight">{AREA_INFO[tile.area].name}</span>
+                    <span className="block text-sm text-ink-muted">{tile.fact}</span>
+                    <span className="sr-only">
+                      Grade {tile.letter}, {LETTER_LABELS[tile.letter]}.
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <figcaption className="mt-3 text-sm text-ink-muted">Example game, made up for this page.</figcaption>
+          </figure>
         </div>
       </Container>
     </section>
   );
 }
+
+const promises = [
+  { line: "One idea at a time.", detail: "Each lesson teaches one thing, shows it, and checks it with one question." },
+  { line: "Every game word, explained.", detail: "New words come with their meaning right next to them." },
+  { line: "Kind, specific feedback.", detail: "Everyone loses while they learn. Feedback names one real number and one thing to try." },
+];
 
 function Promises() {
   return (
-    <section aria-labelledby="promise-title" className="py-16 sm:py-24">
+    <section aria-labelledby="promise-title" className="border-t border-line/60 py-16 sm:py-24">
       <Container>
         <h2 id="promise-title" className="max-w-2xl text-4xl sm:text-5xl">
-          Made for nervous beginners.
+          Made for nervous beginners
         </h2>
-        <ul className="mt-10 list-none border-t-2 border-ink">
+        <ul className="mt-10 grid list-none gap-4 p-0 md:grid-cols-3">
           {promises.map((p) => (
-            <li
-              key={p.line}
-              className="grid gap-2 border-b border-line py-7 sm:grid-cols-[1.1fr_1fr] sm:gap-10 sm:py-9"
-            >
-              <p className="font-display text-[1.75rem] leading-tight font-semibold italic [font-variation-settings:'SOFT'_100] sm:text-4xl">
-                {p.line}
-              </p>
-              <p className="text-ink-muted sm:pt-1.5">{p.detail}</p>
+            <li key={p.line} className="rounded-card bg-surface p-6 shadow-card">
+              <p className="text-2xl leading-tight font-extrabold text-accent">{p.line}</p>
+              <p className="mt-2 text-base text-ink-muted">{p.detail}</p>
             </li>
           ))}
         </ul>
-      </Container>
-    </section>
-  );
-}
-
-function ClosingCall() {
-  return (
-    <section aria-labelledby="closing-title" className="pb-20 sm:pb-28">
-      <Container width="narrow" className="text-center">
-        <h2 id="closing-title" className="text-3xl sm:text-4xl">
-          Ten minutes from now, you will know how a game of TFT works.
-        </h2>
-        <div className="mt-8 flex justify-center">
-          <Button href={TUTORIAL_HREF} variant="secondary" size="md" className="w-full sm:w-auto">
-            Start the 10-minute tutorial
+        <div className="mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+          <Button href={TUTORIAL_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
+            Start the tutorial
           </Button>
+          <p className="text-base text-ink-muted">Your progress is saved on this device.</p>
         </div>
       </Container>
     </section>
@@ -312,12 +254,13 @@ function ClosingCall() {
 }
 
 export default function HomePage() {
+  const lessons = getLessons("quick-start");
   return (
     <>
-      <Hero />
-      <HowItWorks />
+      <Hero lessons={lessons} />
+      <Rounds />
+      <ExampleBoard />
       <Promises />
-      <ClosingCall />
     </>
   );
 }

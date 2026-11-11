@@ -3,6 +3,7 @@
   "track": "quick-start",
   "order": 2,
   "title": "The flow of a game",
+  "teaser": "Stages, rounds, monsters and the carousel.",
   "visual": "stage-timeline",
   "visualAlt": "A stage timeline with icons for player fights, monster rounds and carousel rounds.",
   "lines": [
@@ -11,12 +12,28 @@
     "Some rounds are against monsters. They drop items (gear for your fighters) and gold.",
     "On a carousel round every player grabs one unit (a fighter for your team) with an item from a shared circle. Players with the lowest health pick first."
   ],
+  "inGame": [
+    "Stage 1 is all monster rounds: free gold and item parts while you buy your first units.",
+    "From stage 2 on, every stage has a carousel in round {{carouselRound}} (2-{{carouselRound}}, 3-{{carouselRound}}...) and monsters in round {{monsterRound}}.",
+    "In most sets you also pick an augment, a strong one-time bonus, at {{augmentRounds}}.",
+    "Players talk in round numbers: \"level at 4-1\" means on round 1 of stage 4."
+  ],
+  "mistake": "Taking the flashiest unit on the carousel. The item it holds usually matters more, so grab the item your team needs.",
   "check": {
     "question": "Who picks first on the carousel?",
     "options": [
-      { "id": "a", "text": "The player in first place" },
-      { "id": "b", "text": "A random player" },
-      { "id": "c", "text": "The players with the lowest health" }
+      {
+        "id": "a",
+        "text": "The player in first place"
+      },
+      {
+        "id": "b",
+        "text": "A random player"
+      },
+      {
+        "id": "c",
+        "text": "The players with the lowest health"
+      }
     ],
     "correctOptionId": "c",
     "explanation": "The players with the lowest health pick first, which gives them a chance to catch up."

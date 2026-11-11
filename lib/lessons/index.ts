@@ -78,6 +78,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     fail(`"order" must be a positive whole number`);
   }
   const title = text(lesson.title, "title");
+  const teaser = text(lesson.teaser, "teaser");
   const visual = text(lesson.visual, "visual");
   const visualAlt = text(lesson.visualAlt, "visualAlt");
 
@@ -85,6 +86,12 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     fail(`"lines" must be a non-empty array`);
   }
   const lines = (lesson.lines as unknown[]).map((line, i) => text(line, `lines[${i}]`));
+
+  if (!Array.isArray(lesson.inGame) || lesson.inGame.length === 0) {
+    fail(`"inGame" must be a non-empty array`);
+  }
+  const inGame = (lesson.inGame as unknown[]).map((line, i) => text(line, `inGame[${i}]`));
+  const mistake = lesson.mistake === undefined ? undefined : text(lesson.mistake, "mistake");
 
   if (!isRecord(lesson.check)) fail(`"check" must be an object`);
   const check = lesson.check as Record<string, unknown>;
@@ -111,9 +118,12 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     track,
     order: order as number,
     title,
+    teaser,
     visual,
     visualAlt,
     lines,
+    inGame,
+    ...(mistake ? { mistake } : {}),
     check: { question, options, correctOptionId, explanation },
   };
 }

@@ -19,9 +19,16 @@ export interface Lesson {
   track: TrackId;
   order: number;
   title: string;
+  /** One short hook shown on lesson tiles. */
+  teaser: string;
   visual: string;
   visualAlt: string;
+  /** The idea itself, one sentence per line. */
   lines: string[];
+  /** "In a real game": when and how this shows up, with stage timings. */
+  inGame: string[];
+  /** One common beginner mistake and what to do instead. Optional. */
+  mistake?: string;
   check: LessonCheck;
 }
 

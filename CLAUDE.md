@@ -36,4 +36,5 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - npm run dev — start locally
 - npm test — unit tests
 - npm run typecheck
-- npm run fetch-set-data — download current set data (added in milestone 2)
+- npm run fetch-set-data -- <set> — download set data from Data Dragon into data/sets/<set>
+- npx prisma migrate dev --name <change> — change the database schema (uses DATABASE_URL_UNPOOLED)

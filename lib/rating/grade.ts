@@ -59,7 +59,11 @@ export function gradeGame(input: GradeInput): GameGrade {
     overall,
     letter: letterForGame(overall, areas),
     areas,
-    summary: summarize(areas, { level: input.player.level, unitCount: input.player.units.length }),
+    summary: summarize(areas, {
+      level: input.player.level,
+      unitCount: input.player.units.length,
+      placement: input.player.placement,
+    }),
     configVersion: RATING_CONFIG_VERSION,
   };
 }

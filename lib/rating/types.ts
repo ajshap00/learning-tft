@@ -4,8 +4,8 @@
  * the grading functions never read files, the database or the network.
  */
 
-/** The six skill areas, in the order the screen and the summary use. */
-export const AREA_KEYS = ["result", "board", "items", "traits", "economy", "levelling"] as const;
+/** The five skill areas (rating spec version 2), in the order the screen uses. */
+export const AREA_KEYS = ["team", "economy", "items", "execution", "flexibility"] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
 
 export type GradeLetter = "S" | "A" | "B" | "C" | "D";
@@ -56,8 +56,20 @@ export type GradeInput = {
 
 /** Numbers behind each area's score. The summary sentences quote them. */
 export type AreaFacts = {
-  result: { placement: number };
-  board: { boardValue: number; top4Median: number };
+  team: { boardValue: number; top4Median: number };
+  economy: {
+    goldLeft: number;
+    placement: number;
+    level: number;
+    /** Null in stage 1, where there is no expected level. */
+    expectedLevel: number | null;
+    stage: number;
+    /** Star points on the board (2-star = 1, 3-star = 2), or null for a sparse board. */
+    starPoints: number | null;
+    top4MedianStarPoints: number | null;
+    /** Each part's score, or null when it had no data. */
+    parts: { gold: number; level: number | null; upgrades: number | null };
+  };
   items: {
     looseComponents: number;
     unitsWithFinishedItems: number;
@@ -67,15 +79,19 @@ export type AreaFacts = {
     carryRuleApplies: boolean;
     penalties: { looseComponents: number; noFullCarry: number; spread: number };
   };
-  traits: {
-    level: number;
-    points: number;
-    expectedPoints: number;
-    inactiveTraits: number;
-    inactivePenalty: number;
+  execution: {
+    placement: number;
+    /** Where your team's strength ranked among the lobby's final boards (1 = strongest). */
+    expectedPlacement: number;
+    /** How many boards were ranked (sparse boards are left out). */
+    boardsRanked: number;
   };
-  economy: { goldLeft: number; placement: number };
-  levelling: { level: number; expectedLevel: number; stage: number };
+  flexibility: {
+    /** Other players whose board held at least FLEXIBILITY.contestedFrom of your core units. */
+    contesters: number;
+    /** Unit IDs of your core (most valuable units). */
+    coreUnitIds: string[];
+  };
 };
 
 export type GradedArea = {
@@ -120,7 +136,7 @@ export type GameGrade = {
   /** 0 to 100, rounded to one decimal. Weighted over the graded areas only. */
   overall: number;
   letter: GradeLetter;
-  /** All six areas, in AREA_KEYS order. */
+  /** All five areas, in AREA_KEYS order. */
   areas: AreaResult[];
   summary: GradeSummary;
   configVersion: number;

@@ -1,66 +1,56 @@
-# Rating Spec — Version 1
+# Rating Spec — Version 2
 
-Version 2 (planned for milestone 4b) grades each game against the comp the player was playing, using our own comp and item stats from high-ranked games. See "Comp stats" in `technical-spec.md`.
+Version 2 (2026-11-11) replaces the first six areas (Result, Board, Items, Traits, Economy, Levelling) with five, a middle ground between that simple model and tactics.tools' Compositions / Economy / Items / Execution / Flexibility. Milestone 4b will make Team strength, Items and Flexibility comp-aware using our own stats from high-ranked games (see "Comp stats" in `technical-spec.md`).
 
 ## What it is
 
 A private coaching grade for each game, built only from end-of-game match data. It shows the player where to improve. It is not a rank.
 
 Policy guard (Riot bans alternatives to its ranking system, including MMR and ELO calculators):
-- Call it "coaching grade" in the interface. Never "rating", "MMR", "ELO", or "rank".
+- Call it "coaching grade" in the interface. Never "rating", "MMR", "ELO", or "rank" (not even "ranked about…" in sentences).
 - Show letter grades first, numbers second.
 - Only the linked player sees it. No leaderboards, no comparing players.
 - It never predicts or replaces the official rank.
 
 ## Inputs (per game, from tft-match-v1)
 
-For the player: `placement`, `level`, `last_round`, `gold_left`, `traits`, `units` (cost, star level, items).
-For the lobby: the same fields for the other seven players, used only for after-game comparison.
-Static data: unit cost, which items are components versus completed.
+For the player: `placement`, `level`, `last_round`, `gold_left`, `units` (cost from set data, star level, items).
+For the lobby: placement, level and units of all eight players, used only for after-game comparison numbers. Names are never used.
+Static data: unit cost; item components (IDs matching `_Component_`).
+
+A board with fewer units than level − 2 is not a real final board: areas that need the board get "not enough data", and that board is left out of every lobby comparison.
 
 ## Skill areas
 
-Each area scores 0 to 100. All thresholds live in `config/rating.ts` and will need tuning against real games.
+Each area scores 0 to 100. All numbers live in `config/rating.ts`.
 
-### 1. Result (weight 40)
-`score = (8 - placement) / 7 * 100`
-1st = 100, 4th = 57, 8th = 0.
+### 1. Team strength (weight 25)
+- Unit value = cost × star multiplier (1-star 1, 2-star 3, 3-star 9). Board value = sum over fielded units.
+- `score = clamp(boardValue / medianBoardValueOfTop4 × 75, 0, 100)`. Matching the top-4 median scores 75.
+- Traits are no longer scored (2026-11-11, owner): strong comps can run few traits on purpose. Milestone 4b judges traits against the comp being played.
 
-### 2. Board strength (weight 20)
-- Unit value = cost × star multiplier (1-star 1, 2-star 3, 3-star 9).
-- Board value = sum over fielded units.
-- Compare with the lobby's top 4: `score = clamp(boardValue / medianBoardValueOfTop4 * 75, 0, 100)`.
-- Matching the top-4 median scores 75.
+### 2. Economy (weight 20)
+Three parts, averaged 40 / 30 / 30 over the parts that have data:
+- Gold left (40): 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100).
+- Level (30): expected level by stage reached: stage 2 → 4, 3 → 5, 4 → 7, 5 and later → 8; stage 1 has no expectation. At or above = 100, one below = 65, two below = 30, three or more = 0.
+- Upgrades (30): star points = Σ(stars − 1) on the board (2-star 1, 3-star 2). `clamp(starPoints / medianStarPointsOfTop4 × 75)`; if the top-4 median is 0, any upgrade scores 100 and none scores 75. Left out for a sparse board.
 
-### 3. Items (weight 15)
-Start at 100, then:
-- minus 15 for each component still sitting unbuilt on a unit
-- minus 20 if no unit holds 3 completed items (only when the game reached stage 4)
-- minus 10 if completed items are spread across more than 4 units
-- floor at 0
+### 3. Items (weight 20)
+Start at 100, then: minus 15 per component still unbuilt on a unit; minus 20 if no unit holds 3 finished items (only when the game reached stage 4); minus 10 if finished items are spread over more than 4 units; floor 0.
 
-### 4. Traits (weight 5)
-Lowered from 10 on 2026-11-11 (owner decision): some strong comps run few traits on purpose, and until milestone 4b can tell which comp a board is, a low trait count should cost little. The 5 points moved to Board strength.
-- Active trait points by Riot's `style` number, as seen in stored games (2026-11-11): 1 bronze = 1, 2 silver = 2, 3 a one-unit trait that is always on = 1, 4 gold = 3, 5 (presumably chromatic) = 4. Any other style counts 0.
-- `score = clamp(points / expectedPoints(level) * 75, 0, 100)`
-- Starting table for `expectedPoints`: below level 5 → 3, level 5 → 3, level 6 → 4, level 7 → 5, level 8 → 6, level 9 → 7, level 10 → 8.
-- Minus 5 for each trait with units on the board that is not active, beyond the first two.
+### 4. Execution (weight 25)
+- Expected place = where the player's board value ranks among the lobby's usable final boards (1 = strongest; ties share the average place).
+- `score = 75 + (expected place − actual place) × 12.5`, clamped. A win scores 100.
+- Measures the little things the board can't show: positioning, scouting, saving health. Rough guide: players knocked out early leave boards from earlier in the game.
 
-### 5. Economy (weight 10)
-Only end-of-game gold is known, so this measures unspent gold.
-- 1st place: no penalty, score 100.
-- Otherwise: 0 to 9 gold left = 100, 10 to 19 = 80, 20 to 29 = 60, 30 to 49 = 35, 50 or more = 10.
-
-### 6. Levelling (weight 10)
-Compare final level with the level expected for how long the game lasted.
-- Starting table by stage reached: stage 1 → no expectation ("not enough data"), stage 2 → 4, stage 3 → 5, stage 4 → 7, stage 5 → 8, stage 6 or later → 8.
-- At or above expected = 100. One below = 65. Two below = 30. Three or more below = 0.
+### 5. Flexibility (weight 10)
+- Core = the player's 3 most valuable distinct units. Another player contests the core when their board holds at least 2 of them.
+- Score by contesting players: 0 = 100, 1 = 75, 2 = 45, 3+ = 20.
+- The profile also shows variety: how many different main units the player built around across recent games.
 
 ## Overall grade
 
-`overall = sum(areaScore × weight) / sum(weights of graded areas)`
-
-Areas with "not enough data" are left out and the rest are scaled up. A board with fewer units than level − 2 is not treated as a real final board: Board strength, Items and Traits get "not enough data" and that board is also left out of the lobby top-4 median. When 3 or more areas have no data, the letter stops at A, and the screen says "Based on N of 6 areas".
+`overall = Σ(areaScore × weight) / Σ(weights of graded areas)`, one decimal. Placement is shown beside the grade, not inside it.
 
 | Overall | Grade |
 |---|---|
@@ -70,45 +60,30 @@ Areas with "not enough data" are left out and the rest are scaled up. A board wi
 | 45 to 59 | C |
 | below 45 | D |
 
-Each area also gets its own letter grade from the same table.
+Each area gets its own letter from the same table. When 2 or more areas have no data, the letter stops at A and the screen says "Based on N of 5 areas".
 
 ## Per-game summary
 
-Generated from templates, no AI needed in version 1:
-1. Best area: one sentence of praise with the number behind it.
-2. Weakest area (ignoring Result): one "next time, try" sentence with the number behind it.
-3. Link to the lesson for the weakest area.
+Templates, no AI:
+1. Something that went well: a top-4 finish first; otherwise the best-scoring area with its number.
+2. One "next time, try" sentence for the weakest area with its number (Economy names its weakest part). A near-empty final board overrides it: "try filling every slot your level allows", linked to the level lesson. No line when every area scores 90 or more.
+3. Link to the lesson for that area: Team → shop and upgrades, Economy → gold, Items → items, Execution → positioning, Flexibility → your first game plan.
 
-## First review (after 3 or more practice games)
+## Profile
 
-- Average each area across the games.
-- Pick the 2 or 3 lowest areas, ignoring Result.
-- For each: show the average grade, one example game, and the matching lesson.
-- Unlock the advanced lessons.
+The games list shows the average of each area over the last 20 graded games as a five-point chart with letters, plus games, average place, top-4 rate and main-unit variety. Needs 3 graded games.
 
-## Progress timeline
-
-- One point per game: overall score and each area score.
-- Show a rolling 5-game average line so one bad game does not dominate.
-- Also plot placement, top-4 rate over the last 10 games, and official rank if available.
-- Consistency (shown on the timeline only, not per game): spread of placements over the last 10 games.
-
-## Known limits (show these to the player in plain words)
+## Known limits (shown to the player in plain words)
 
 - The grade cannot see decisions during the game: when gold was spent, rerolls, positioning, scouting.
-- Board strength and Result move together. A weak board is often the effect of earlier decisions, not the cause.
-- Early eliminations give less data, so grades for those games are rougher.
+- Placement is shown beside the grade; Execution compares it with team strength instead.
+- Players knocked out early leave earlier boards, so team comparisons and Execution are rough.
+- It does not yet know which comps are strong this patch or which items suit each unit (milestone 4b).
 - Thresholds are first guesses. Plan a tuning pass once 50 or more real games are stored.
 
-## Tests to write first
+## Worked examples (tests in `tests/rating-grade.test.ts`)
 
-Worked examples using the formulas above:
-
-1. **Strong win.** 1st place, board value above the top-4 median by a third or more, 3 completed items on the carry and no loose components, trait points above expected by a third or more, final level at expected.
-   Areas: Result 100, Board 100, Items 100, Traits 100, Economy 100, Levelling 100. Overall 100 → S.
-2. **Rough loss.** 8th place, eliminated in stage 4 at level 5, 45 gold left, 3 loose components, no unit with 3 completed items, board value half the top-4 median, trait points 2 at level 5.
-   Areas: Result 0, Board 37.5, Items 35, Traits 50, Economy 35, Levelling 30.
-   Overall = 0 + 7.5 + 5.25 + 2.5 + 3.5 + 3 = 21.75 → 21.8 → D. Weakest: Levelling, then Economy and Items tied.
-3. **Average 4th.** 4th place, every other area at 75.
-   Overall = 57.1 × 0.4 + 75 × 0.6 = 67.9 → B.
-4. **Short game.** Game ended in stage 3 with no unit holding 3 completed items → the 20-point item penalty is not applied.
+1. **Strong win.** 1st, level 8 in stage 5, board a third above the top-4 median, more upgrades than the top 4, a carry with 3 items and nothing loose, nobody contesting. Every area 100 → 100, S.
+2. **Rough loss.** 8th, out in stage 4 at level 5 with 45 gold, 3 loose components, no full carry, board half the top-4 median and no upgrades (top 4 have 2 each), weakest board in the lobby, 2 players contesting. Team 37.5, Economy 23 (0.4×35 + 0.3×30 + 0.3×0), Items 35, Execution 75, Flexibility 45 → 44.2, D. Weakest: Economy (upgrades).
+3. **Average game.** Every area 75 → 75, A.
+4. **Short game.** Ended in stage 3 with no unit holding 3 finished items → the 20-point item penalty is not applied.

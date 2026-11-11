@@ -164,12 +164,11 @@ function Rounds() {
 
 /** A made-up example game, labelled as one, to show what a coaching grade looks like. */
 const exampleBoard: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
-  { area: "result", letter: "A", fact: "3rd of 8" },
-  { area: "board", letter: "B", fact: "Close to the top 4" },
-  { area: "items", letter: "S", fact: "3 items on the carry" },
-  { area: "traits", letter: "A", fact: "Traits switched on" },
+  { area: "team", letter: "B", fact: "Close to the top 4" },
   { area: "economy", letter: "C", fact: "38 gold left over" },
-  { area: "levelling", letter: "A", fact: "Level 8 on time" },
+  { area: "items", letter: "S", fact: "3 items on the carry" },
+  { area: "execution", letter: "A", fact: "Beat your team's odds" },
+  { area: "flexibility", letter: "A", fact: "Nobody copied your units" },
 ];
 
 function ExampleBoard() {
@@ -182,7 +181,7 @@ function ExampleBoard() {
               After every game, your own board
             </h2>
             <p className="mt-4 max-w-prose text-lg text-ink-muted">
-              Six categories, each with a letter. Then one thing that went well, one thing to try
+              Five categories, each with a letter. Then one thing that went well, one thing to try
               next time, and the lesson that teaches it. Private to you, never a public score.
             </p>
             <div className="mt-6 rounded-card bg-sunken p-5">

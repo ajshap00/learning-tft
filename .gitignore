@@ -48,3 +48,8 @@ next-env.d.ts
 # editor workspace files (Nimbalyst)
 nimbalyst-local/
 .nimbalyst/
+
+# impeccable: the design-review engine is a 21 MB program that
+# `npx impeccable install --no-hooks` downloads again. Per-developer config stays local.
+/.claude/skills/impeccable/scripts/bin/
+/.impeccable/config.local.json

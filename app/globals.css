@@ -2,14 +2,16 @@
 
 /*
  * Learning TFT design tokens: the "Studio Board" world, a TV quiz-show set at
- * night. See docs/design-system.md. Default Tailwind colours are cleared on
+ * night, on a near-black ground ruled like graph paper (palette 2026-11-11).
+ * See docs/design-system.md. Default Tailwind colours are cleared on
  * purpose: use the semantic names below. Token names describe roles, so the
  * same names carry over from the first design (paper = page ground, surface =
  * a lit tile, and so on).
  *
- * Fixed colour roles: lemon (accent) = headings, values, points, S grades;
- * mint (correct) = live figures and right answers; coral (primary) = the one
- * action on a screen and reveals; amber (retry) = try again. Never colour
+ * Fixed colour roles: yellow (accent) = headings, values, points, S grades;
+ * green (correct) = right answers and top-4 finishes; pink (primary) = the one
+ * action on a screen and reveals; orange (retry) = try again; sky = "in a real
+ * game" notes. The ground and tiles stay neutral so those five do the talking. Never colour
  * alone: always a word or icon too. Contrast is checked in tests/contrast.test.ts.
  */
 @theme {
@@ -18,38 +20,42 @@
   --color-current: currentColor;
 
   /* Stage and tiles */
-  --color-paper: #160c2a; /* page ground: studio plum */
-  --color-surface: #26174d; /* lit tiles, cards, inputs */
-  --color-raised: #33206a; /* a tile in focus or hovered */
-  --color-sunken: #1d1239; /* recessed bands, empty slots */
-  --color-line: #3b2a6e; /* hairlines between tiles */
-  --color-line-strong: #5a479a; /* secondary button edge, dashed empty tiles */
+  --color-paper: #121113; /* page ground: near-black, a little warm */
+  --color-surface: #1c1b1e; /* lit tiles, cards, inputs */
+  --color-raised: #29272b; /* a tile in focus or hovered */
+  --color-sunken: #0b0a0c; /* recessed bands, empty slots */
+  --color-line: #2f2d32; /* hairlines between tiles */
+  --color-line-strong: #5b575f; /* secondary button edge, dashed empty tiles */
 
   /* Text */
-  --color-ink: #fff5ea; /* body text and headings: warm white */
-  --color-ink-muted: #bcaee0; /* supporting text: lilac */
+  --color-ink: #f7ead8; /* body text and headings: cream */
+  --color-ink-muted: #b4aaa4; /* supporting text: warm grey */
 
   /* The one action and reveals */
-  --color-primary: #ff5c6c;
-  --color-primary-strong: #e23e58;
-  --color-primary-tint: #3e1838;
-  --color-on-primary: #1a0b26;
+  --color-primary: #ff4d73;
+  --color-primary-strong: #e8386a;
+  --color-primary-tint: #3b1423;
+  --color-on-primary: #17101a;
 
   /* Points, headings, S grades, earned moments */
-  --color-accent: #ffe04a;
-  --color-accent-tint: #3a3218;
-  --color-on-accent: #1a0b26;
+  --color-accent: #ffca2c;
+  --color-accent-tint: #35290c;
+  --color-on-accent: #17101a;
 
   /* Answer feedback: always with an icon and a word */
-  --color-correct: #6ef0a8;
-  --color-correct-tint: #12362f;
-  --color-retry: #ffb15c;
-  --color-retry-tint: #3c2614;
+  --color-correct: #27d17f;
+  --color-correct-tint: #0e2f20;
+  --color-retry: #ff9548;
+  --color-retry-tint: #3a200f;
+
+  /* "In a real game" notes and step markers */
+  --color-sky: #37b6e6;
+  --color-sky-tint: #0d2a38;
 
   /* The report card: a sheet of paper on the stage, graded in red pen */
   --color-card: #fff7e6;
-  --color-card-ink: #241a3a;
-  --color-card-muted: #5e5470;
+  --color-card-ink: #211b25;
+  --color-card-muted: #5f5762;
   --color-card-rule: #e7d9bc;
   --color-pen: #c32940;
   --color-envelope: #dcb46a; /* the report card's envelope (decoration only) */
@@ -57,9 +63,9 @@
 
   /* Marquee bulbs */
   --color-bulb: #fff2c4;
-  --color-bulb-off: #4a3a7a;
+  --color-bulb-off: #3b383f;
 
-  --color-focus: #ffe04a;
+  --color-focus: #ffca2c;
 
   /* Type: Bungee is the marquee voice (big headings, numbers, grade letters);
      Bricolage Grotesque carries everything else. */
@@ -76,14 +82,14 @@
   --radius-control: 0.875rem; /* buttons, inputs, chips */
   --radius-card: 1.25rem; /* tiles and panels */
 
-  /* Depth: tiles are lit from the top edge and cast a soft shadow into the
-     dark stage; pressable buttons keep a short key edge plus a soft glow. */
-  --shadow-press: 0 4px 0 0 var(--color-primary-strong), 0 14px 28px -12px rgb(255 92 108 / 0.55);
-  --shadow-press-quiet: 0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7);
-  --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75);
-  --shadow-lift: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85);
-  /* A lemon glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
-  --shadow-glow: 0 8px 22px -10px rgb(255 224 74 / 0.65);
+  /* Depth: tiles are drawn with a cream hairline (like cells ruled on the
+     page) and cast a soft shadow; pressable buttons keep a short key edge. */
+  --shadow-press: 0 4px 0 0 var(--color-primary-strong), 0 14px 28px -14px rgb(255 77 115 / 0.5);
+  --shadow-press-quiet: 0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8);
+  --shadow-card: inset 0 0 0 1px rgb(247 234 216 / 0.13), 0 20px 40px -28px rgb(0 0 0 / 0.9);
+  --shadow-lift: inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95);
+  /* A yellow glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
+  --shadow-glow: 0 8px 20px -12px rgb(255 202 44 / 0.55);
 
   /* Motion: snappy, played once. Reduced motion shortens all of it (below). */
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
@@ -197,12 +203,17 @@
 
   body {
     margin: 0;
-    /* A soft spotlight from above: content emerges from the dark stage. */
-    background:
-      radial-gradient(120% 60% at 50% -12%, rgb(255 92 108 / 0.13), transparent 60%),
-      radial-gradient(60% 50% at 100% 100%, rgb(110 240 168 / 0.05), transparent 70%),
-      var(--color-paper);
-    background-attachment: fixed;
+    /* The ground: near-black, ruled like graph paper, with a little film grain
+       so it never reads as a flat fill, and a faint light from above. */
+    background-color: var(--color-paper);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.97 0 0 0 0 0.92 0 0 0 0 0.85 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(110% 55% at 50% -15%, rgb(247 234 216 / 0.07), transparent 65%),
+      linear-gradient(to right, rgb(247 234 216 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(247 234 216 / 0.045) 1px, transparent 1px);
+    background-size: 180px 180px, 100% 100%, 44px 44px, 44px 44px;
+    background-position: 0 0, 0 0, center top, center top;
+    background-attachment: scroll, fixed, scroll, scroll;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 1.125rem;
@@ -252,6 +263,17 @@
 /* Numbers in tables, scores and timers line up. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* The four accents side by side: a thin brand stripe (decoration only). */
+@utility stripe {
+  background: linear-gradient(
+    to right,
+    var(--color-primary) 0 25%,
+    var(--color-accent) 25% 50%,
+    var(--color-correct) 50% 75%,
+    var(--color-sky) 75% 100%
+  );
 }
 
 /* A hand-drawn edge for paper: uneven corners, like a sheet outlined in pen. */

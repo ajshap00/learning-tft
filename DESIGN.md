@@ -2,28 +2,28 @@
 name: Learning TFT
 description: A game show you are coached through. Lessons are tiles you flip; every game comes back as a board with a private coaching grade.
 colors:
-  paper: "#160c2a"
-  surface: "#26174d"
-  raised: "#33206a"
-  sunken: "#1d1239"
-  line: "#3b2a6e"
-  line-strong: "#5a479a"
-  ink: "#fff5ea"
-  ink-muted: "#bcaee0"
-  primary: "#ff5c6c"
-  primary-strong: "#e23e58"
-  primary-tint: "#3e1838"
-  on-primary: "#1a0b26"
-  accent: "#ffe04a"
-  accent-tint: "#3a3218"
-  on-accent: "#1a0b26"
-  correct: "#6ef0a8"
-  correct-tint: "#12362f"
-  retry: "#ffb15c"
-  retry-tint: "#3c2614"
+  paper: "#121113"
+  surface: "#1c1b1e"
+  raised: "#29272b"
+  sunken: "#0b0a0c"
+  line: "#2f2d32"
+  line-strong: "#5b575f"
+  ink: "#f7ead8"
+  ink-muted: "#b4aaa4"
+  primary: "#ff4d73"
+  primary-strong: "#e8386a"
+  primary-tint: "#3b1423"
+  on-primary: "#17101a"
+  accent: "#ffca2c"
+  accent-tint: "#35290c"
+  on-accent: "#17101a"
+  correct: "#27d17f"
+  correct-tint: "#0e2f20"
+  retry: "#ff9548"
+  retry-tint: "#3a200f"
   bulb: "#fff2c4"
-  bulb-off: "#4a3a7a"
-  focus: "#ffe04a"
+  bulb-off: "#3b383f"
+  focus: "#ffca2c"
 typography:
   display:
     fontFamily: "Bungee, Bricolage Grotesque, ui-sans-serif, sans-serif"
@@ -225,27 +225,27 @@ Confirmed visual rejections: anything that resembles TFT or the Riot client. Tha
 A night-studio palette: deep plum and violet tiles, warm white text, and four bright signal colours that each own one job.
 
 ### Primary
-- **Buzzer Coral** (#ff5c6c): the one action on a screen (the primary button, the lit Start tile), reveals, and inline links. Text on it is **Studio Ink** (#1a0b26).
-- **Pressed Coral** (#e23e58): hover state of the primary button, and the key edge under it.
-- **Coral Shadow** (#3e1838): ghost-button hover ground, and the circle behind the "One thing to try" arrow.
+- **Buzzer Coral** (#ff4d73): the one action on a screen (the primary button, the lit Start tile), reveals, and inline links. Text on it is **Studio Ink** (#17101a).
+- **Pressed Coral** (#e8386a): hover state of the primary button, and the key edge under it.
+- **Coral Shadow** (#3b1423): ghost-button hover ground, and the circle behind the "One thing to try" arrow.
 
 ### Secondary
-- **Scoreboard Lemon** (#ffe04a): headings inside signs ("Start here."), tile numbers, top-4 placements, the S grade, the focus ring, text selection, and the caret. Text on it is **Studio Ink** (#1a0b26). **Lemon Shade** (#3a3218) is its tint.
+- **Scoreboard Lemon** (#ffca2c): headings inside signs ("Start here."), tile numbers, top-4 placements, the S grade, the focus ring, text selection, and the caret. Text on it is **Studio Ink** (#17101a). **Lemon Shade** (#35290c) is its tint.
 
 ### Tertiary
-- **Live Mint** (#6ef0a8): right answers, "Done", "Top 4", "Ready now", A grades, and live figures such as the profile radar shape. It sits on **Deep Mint** (#12362f) for chips and answer panels.
-- **Retry Amber** (#ffb15c): "Not quite", tried answers, "Watch out for this", unbuilt item parts, and input errors. It sits on **Ember Brown** (#3c2614). It is warm, never an alarm red.
+- **Live Mint** (#27d17f): right answers, "Done", "Top 4", "Ready now", A grades, and live figures such as the profile radar shape. It sits on **Deep Mint** (#0e2f20) for chips and answer panels.
+- **Retry Amber** (#ff9548): "Not quite", tried answers, "Watch out for this", unbuilt item parts, and input errors. It sits on **Ember Brown** (#3a200f). It is warm, never an alarm red.
 
 ### Neutral
-- **Studio Plum** (#160c2a): the page ground, the browser theme colour, and the backing behind name plates and badges on pictures.
-- **Lit Tile Violet** (#26174d): cards, tiles, inputs, the marquee sign, the secondary button.
-- **Spotlit Violet** (#33206a): a tile that is hovered or selected, and the B grade.
-- **Recessed Plum** (#1d1239): supporting panels ("In a real game", the area detail, captions), empty slots, skeletons, and C and D grades.
-- **Hairline Violet** (#3b2a6e): dividers between list rows and section rules, radar grid lines.
-- **Edge Violet** (#5a479a): secondary-button and input borders, dashed "empty" or "coming soon" tiles, empty progress dots, the scrollbar thumb.
-- **Warm White** (#fff5ea): body text and headings.
-- **Lilac** (#bcaee0): supporting text, meta lines, inactive nav links, placeholders.
-- **Bulb Glow** (#fff2c4) and **Bulb Off** (#4a3a7a): marquee bulbs only.
+- **Studio Plum** (#121113): the page ground, the browser theme colour, and the backing behind name plates and badges on pictures.
+- **Lit Tile Violet** (#1c1b1e): cards, tiles, inputs, the marquee sign, the secondary button.
+- **Spotlit Violet** (#29272b): a tile that is hovered or selected, and the B grade.
+- **Recessed Plum** (#0b0a0c): supporting panels ("In a real game", the area detail, captions), empty slots, skeletons, and C and D grades.
+- **Hairline Violet** (#2f2d32): dividers between list rows and section rules, radar grid lines.
+- **Edge Violet** (#5b575f): secondary-button and input borders, dashed "empty" or "coming soon" tiles, empty progress dots, the scrollbar thumb.
+- **Warm White** (#f7ead8): body text and headings.
+- **Lilac** (#b4aaa4): supporting text, meta lines, inactive nav links, placeholders.
+- **Bulb Glow** (#fff2c4) and **Bulb Off** (#3b383f): marquee bulbs only.
 
 ### Named Rules
 **The Fixed Roles Rule.** Lemon is points and earned moments. Mint is correct and live. Coral is the action and reveals. Amber is try again. A colour never borrows another colour's job.
@@ -298,7 +298,7 @@ The system is a hybrid: flat tiles with a lit top edge, set on a dark stage, plu
 ### Shadow Vocabulary
 - **Tile** (`box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75)`): every resting card and tile.
 - **Lift** (`box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85)`): hero moments. Used on the marquee sign, the lesson visual stage, the selected area tile and the picked answer.
-- **Buzzer** (`box-shadow: 0 4px 0 0 #e23e58, 0 14px 28px -12px rgb(255 92 108 / 0.55)`): the primary button and the coral Start or "Up next" tile.
+- **Buzzer** (`box-shadow: 0 4px 0 0 #e8386a, 0 14px 28px -12px rgb(255 92 108 / 0.55)`): the primary button and the coral Start or "Up next" tile.
 - **Quiet buzzer** (`box-shadow: 0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7)`): the secondary button.
 - **Earned glow** (`box-shadow: 0 8px 22px -10px rgb(255 224 74 / 0.65)`): the S grade tile and the wordmark's TFT tile only.
 

@@ -1,0 +1,12 @@
+{
+  "setNumber": 18,
+  "dataDragonVersion": "16.22.1",
+  "fetchedAt": "2026-11-11T05:51:16.077Z",
+  "files": [
+    "tft-champion.json",
+    "tft-trait.json",
+    "tft-item.json",
+    "tft-augments.json",
+    "tft-queues.json"
+  ]
+}

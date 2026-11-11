@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { CheckOption } from "@/lib/lessons/types";
-import { ArrowRightIcon, CheckIcon, RetryIcon } from "./icons";
+import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
 import { completeLesson } from "./useProgress";
 
 export type LessonCheckProps = {
@@ -83,9 +83,9 @@ export function LessonCheck({
           <span className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent font-display text-2xl text-on-accent"
+              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent"
             >
-              ?
+              <QuestionIcon size={24} />
             </span>
             <span className="block text-2xl leading-tight font-extrabold sm:text-[1.75rem]">
               <span className="sr-only">Quick check: </span>

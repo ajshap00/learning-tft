@@ -82,3 +82,21 @@ export function CoinIcon({ size = 16, className }: IconProps) {
     </svg>
   );
 }
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={3} {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Svg>
+  );
+}
+
+/** A question mark, for quiz prompts. */
+export function QuestionIcon(props: IconProps) {
+  return (
+    <Svg strokeWidth={2.75} {...props}>
+      <path d="M9 9.2a3 3 0 1 1 4.6 2.5c-.9.6-1.6 1.3-1.6 2.6" />
+      <path d="M12 18.2v.1" />
+    </Svg>
+  );
+}

@@ -9,7 +9,7 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 2;
+export const RATING_CONFIG_VERSION = 3;
 
 /** How much each area counts toward the overall grade. Sums to 100. */
 export const AREA_WEIGHTS = {
@@ -28,6 +28,16 @@ export const LETTER_CUTOFFS = [
   { min: 60, letter: "B" },
   { min: 45, letter: "C" },
 ] as const;
+
+/**
+ * A game where this many areas had "not enough data" (or more) is graded on
+ * too little to earn the top letter: the letter stops at highestLetter. The
+ * number is still shown as calculated, with "Based on N of 6 areas".
+ */
+export const PARTIAL_GRADE = {
+  capFromMissingAreas: 3,
+  highestLetter: "A",
+} as const;
 
 /** Players in a lobby. Result: 1st = 100, last = 0. */
 export const LOBBY_SIZE = 8;

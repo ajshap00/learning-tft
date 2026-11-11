@@ -135,7 +135,7 @@ export function LinkRiotIdForm({ replacing }: { replacing: boolean }) {
       <TextInput
         ref={inputRef}
         label="Your Riot ID"
-        hint="Your name, a #, then your tag. For example: Name#NA1."
+        hint="Your name, a #, then your tag, exactly as the Riot client shows it next to your name. For example: Name#1234."
         name="riotId"
         autoComplete="off"
         autoCapitalize="off"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AREA_INFO } from "@/content/grading";
+import { AREA_INFO, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
 import { gradeGame } from "@/lib/rating/grade";
 import { summarize } from "@/lib/rating/summary";
 import type { AreaResult, GameGrade } from "@/lib/rating/types";
@@ -113,7 +113,7 @@ describe("game summary", () => {
       graded("economy", 35, { goldLeft: 45, placement: 8 }),
     ]);
     expect(summary.nextTime?.area).toBe("items");
-    expect(summary.nextTime?.text).toMatch(/3 item components/);
+    expect(summary.nextTime?.text).toMatch(/3 item parts/);
   });
 
   it("does not praise and fix the same area", () => {
@@ -124,6 +124,35 @@ describe("game summary", () => {
     expect(summary.nextTime?.area).toBe("economy");
     expect(summary.praise.area).not.toBe("economy");
     expect(summary.praise.text.length).toBeGreaterThan(0);
+  });
+
+  it("praises a top-4 finish first", () => {
+    const summary = summarize([
+      graded("result", 71.4, { placement: 3 }),
+      graded("economy", 100, { goldLeft: 0, placement: 3 }),
+      graded("levelling", 65, { level: 7, expectedLevel: 8, stage: 5 }),
+    ]);
+    expect(summary.praise.area).toBe("result");
+    expect(summary.praise.text).toMatch(/3rd/);
+  });
+
+  it("makes a near-empty final board the thing to try, with the level lesson", () => {
+    const summary = summarize(
+      [
+        graded("result", 85.7, { placement: 2 }),
+        { area: "board", status: "not-enough-data", reason: "sparse-board" },
+        { area: "items", status: "not-enough-data", reason: "sparse-board" },
+        { area: "traits", status: "not-enough-data", reason: "sparse-board" },
+        graded("economy", 100, { goldLeft: 0, placement: 2 }),
+        graded("levelling", 100, { level: 8, expectedLevel: 8, stage: 6 }),
+      ],
+      { level: 8, unitCount: 1 },
+    );
+    expect(summary.nextTime?.text).toMatch(/^Next time, try filling every slot/);
+    expect(summary.nextTime?.text).toMatch(/1 unit/);
+    expect(summary.nextTime?.text).toMatch(/level 8/);
+    expect(summary.lessonId).toBe(SPARSE_BOARD_LESSON_ID);
+    expect(summary.praise.area).toBe("result");
   });
 
   it("has no 'next time' line when every area is strong", () => {

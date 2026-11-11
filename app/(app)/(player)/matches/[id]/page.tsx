@@ -17,6 +17,7 @@ import { getPrisma } from "@/lib/db/prisma";
 import { ordinal } from "@/lib/format";
 import { getLesson } from "@/lib/lessons";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
+import { isLetterCapped, missingAreaCount } from "@/lib/rating/grade";
 import type { GameDetail } from "@/lib/matches/detail-view";
 import { getCurrentPlayer } from "@/lib/player/session";
 
@@ -86,7 +87,8 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         <GradeCard grade={game.grade} />
       ) : (
         <StatusNotice tone="info" className="mt-8">
-          This game has no coaching grade. The game data for its set isn&apos;t available yet.
+          This game has no coaching grade, because the game data for its set isn&apos;t
+          downloaded. Its final team is below, and your other games are on the games list.
         </StatusNotice>
       )}
 
@@ -95,11 +97,11 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
           <h2 id="areas-heading" className="text-3xl">
             Where the grade comes from
           </h2>
-          <p className="mt-2 mb-5 text-base text-ink-muted">
-            Six areas, each scored out of 100. Result counts for {AREA_WEIGHTS.result} of every
-            100 points; the other five share the rest. Areas without enough data are left out.
+          <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">
+            Each area is scored out of 100. Where you finished counts most: {AREA_WEIGHTS.result}{" "}
+            of every 100 points.
           </p>
-          <AreaList areas={game.grade.areas} />
+          <AreaList areas={game.grade.areas} focusArea={game.grade.summary.nextTime?.area ?? null} />
         </section>
       )}
 
@@ -107,15 +109,18 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         <h2 id="board-heading" className="text-3xl">
           Your final team
         </h2>
-        <p className="mt-2 mb-5 text-base text-ink-muted">
-          {game.units.length === 1 ? "1 unit" : `${game.units.length} units`} on the board at level{" "}
-          {game.level}, strongest first.
+        <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">
+          {game.units.length === 1
+            ? `1 unit on the board at level ${game.level}.`
+            : `${game.units.length} units on the board at level ${game.level}, strongest first.`}
           {game.activeTraits.length > 0 && (
             <>
               {" "}
               Traits switched on:{" "}
               <span className="text-ink">
-                {game.activeTraits.map((t) => `${t.name} (${t.numUnits})`).join(", ")}
+                {game.activeTraits
+                  .map((t) => `${t.name} (${t.numUnits} ${t.numUnits === 1 ? "unit" : "units"})`)
+                  .join(", ")}
               </span>
               .
             </>
@@ -128,16 +133,25 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         )}
       </section>
 
-      <section aria-labelledby="limits-heading" className="mt-12">
-        <h2 id="limits-heading" className="text-3xl">
+      <section aria-labelledby="limits-heading" className="mt-12 rounded-card bg-sunken px-5 py-6 sm:px-7">
+        <h2 id="limits-heading" className="text-2xl">
           What this grade can&apos;t see
         </h2>
-        <ul className="mt-4 list-disc space-y-2 pl-6 text-base marker:text-ink-muted">
+        <ul className="mt-3 max-w-prose list-disc space-y-2 pl-5 text-base marker:text-ink-muted">
           {GRADE_LIMITS.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       </section>
+
+      <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+        <Button href="/matches" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+          Back to your games
+        </Button>
+        <p className="text-base text-ink-muted">
+          Every game you finish is practice. Play another, then check for new games.
+        </p>
+      </div>
     </article>
   );
 }
@@ -166,6 +180,8 @@ function GameHeading({ game }: { game: GameDetail }) {
 
 function GradeCard({ grade }: { grade: NonNullable<GameDetail["grade"]> }) {
   const { summary } = grade;
+  const missing = missingAreaCount(grade.areas);
+  const capped = isLetterCapped(grade);
   const lesson = summary.lessonId ? getLesson("quick-start", summary.lessonId) : undefined;
   return (
     <Card as="section" aria-labelledby="grade-heading" padding="lg" elevation="lift" className="mt-8 animate-rise">
@@ -183,6 +199,16 @@ function GradeCard({ grade }: { grade: NonNullable<GameDetail["grade"]> }) {
           </p>
         </div>
       </div>
+      {missing > 0 && (
+        <p className="mt-5 rounded-control bg-sunken px-4 py-3 text-base">
+          <strong className="font-bold">
+            Based on {grade.areas.length - missing} of {grade.areas.length} areas.
+          </strong>{" "}
+          {capped
+            ? `Some couldn't be judged from this game, so the grade stops at ${grade.letter}.`
+            : "Some couldn't be judged from this game."}
+        </p>
+      )}
       <p className="mt-5 text-base text-ink-muted">
         Private to you. It looks only at how the game ended, to show where to practise next.
       </p>

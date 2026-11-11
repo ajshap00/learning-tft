@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 
 const TUTORIAL_HREF = "/lessons/quick-start";
+const LINK_HREF = "/link";
 
 type Step = {
   title: string;
@@ -145,6 +147,16 @@ function Hero() {
               No account needed. 8 short lessons.
             </p>
           </div>
+          <p className="mt-6 text-base text-ink-muted">
+            Already playing?{" "}
+            <Link
+              href={LINK_HREF}
+              className="rounded-sm font-bold text-primary underline underline-offset-4 hover:text-primary-strong"
+            >
+              Link your Riot ID
+            </Link>{" "}
+            to see your games and a coaching grade for each one.
+          </p>
         </div>
 
         <IndexCard />

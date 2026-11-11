@@ -87,6 +87,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
             tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)}
             student={`${player.riotAccount.gameName}#${player.riotAccount.tagLine}`}
             queueLabel={game.queueLabel}
+            placement={game.placement}
           />
         </div>
       ) : (

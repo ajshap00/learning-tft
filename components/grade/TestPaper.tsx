@@ -3,8 +3,9 @@ import { MarkedScore, MarkerGrade, reviseLinkClass } from "@/components/paper/Ma
 import { Sheet } from "@/components/paper/Sheet";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { StarIcon } from "@/components/lesson/icons";
-import { Button } from "@/components/ui/Button";
+import { LOBBY_SIZE } from "@/config/rating";
 import { LETTER_LABELS } from "@/content/grading";
+import { ordinal } from "@/lib/format";
 import { getLesson } from "@/lib/lessons";
 import type { AreaTileData } from "@/lib/matches/area-tiles";
 import type { GameDetail } from "@/lib/matches/detail-view";
@@ -23,11 +24,14 @@ export function TestPaper({
   tiles,
   student,
   queueLabel,
+  placement,
 }: {
   grade: Grade;
   tiles: AreaTileData[];
   student: string;
   queueLabel: string;
+  /** Where the player finished, 1 to 8. Shown beside the grade, never inside it. */
+  placement: number;
 }) {
   const { summary } = grade;
   const missing = missingAreaCount(grade.areas);
@@ -49,6 +53,13 @@ export function TestPaper({
           <p className="mt-3 font-hand text-xl">
             <span className="text-card-muted">Name: </span>
             <span className="break-all">{student}</span>
+          </p>
+          <p className="mt-1 max-w-md font-hand text-xl leading-snug">
+            <span className="text-card-muted">Place: </span>
+            {ordinal(placement)} of {LOBBY_SIZE}.{" "}
+            <span className="text-card-muted">
+              A low place doesn&apos;t lower this grade on its own. It marks how you played with the team you had.
+            </span>
           </p>
         </div>
         <div aria-hidden="true" className="flex items-center gap-3 sm:flex-col sm:gap-0">
@@ -129,9 +140,12 @@ export function TestPaper({
           </div>
           {lesson && (
             <div className="mt-6">
-              <Button href={`/lessons/quick-start/${lesson.id}`} size="lg" fullWidth>
+              <Link
+                href={`/lessons/quick-start/${lesson.id}`}
+                className="flex min-h-14 items-center justify-center rounded-control bg-card-ink px-5 py-3 text-center text-lg leading-tight font-bold text-card no-underline transition-colors hover:bg-pen"
+              >
                 Open the lesson: {lesson.title}
-              </Button>
+              </Link>
             </div>
           )}
           <p className="mt-5 font-hand text-lg text-card-muted">Private to you. It looks only at how the game ended.</p>

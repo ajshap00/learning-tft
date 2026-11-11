@@ -77,7 +77,7 @@ export function LessonCheck({
   }
 
   return (
-    <section aria-labelledby={`${baseId}-question`} className="mt-10 sm:mt-12">
+    <section aria-labelledby={`${baseId}-question`}>
       <fieldset className="m-0 min-w-0 border-0 p-0">
         <legend id={`${baseId}-question`} className="mb-5 p-0">
           <span className="flex items-start gap-3">

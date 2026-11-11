@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { Wordmark } from "@/components/site/SiteHeader";
+import { Container } from "@/components/ui/Container";
+import { NavLink } from "./NavLink";
+
+/** Header for player screens: wordmark home link plus lessons and games. */
+export function AppHeader() {
+  return (
+    <header className="border-b border-line py-3 sm:py-4">
+      <Container width="narrow" className="flex items-center justify-between gap-3">
+        <Link
+          href="/"
+          aria-label="Learning TFT, home"
+          className="inline-flex min-h-12 shrink-0 items-center rounded-control text-ink no-underline"
+        >
+          <Wordmark />
+        </Link>
+        <nav aria-label="Main">
+          <ul className="flex list-none items-center gap-1 p-0 sm:gap-2">
+            <li>
+              <NavLink href="/lessons/quick-start" match="/lessons">
+                Lessons
+              </NavLink>
+            </li>
+            <li>
+              <NavLink href="/matches" match="/matches">
+                {/* Shorter label on narrow phones so the header fits on one line. */}
+                <span className="sm:hidden">Games</span>
+                <span className="hidden sm:inline">Your games</span>
+              </NavLink>
+            </li>
+          </ul>
+        </nav>
+      </Container>
+    </header>
+  );
+}

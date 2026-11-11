@@ -46,6 +46,13 @@
   --color-retry: #ffb15c;
   --color-retry-tint: #3c2614;
 
+  /* The report card: a sheet of paper on the stage, graded in red pen */
+  --color-card: #fff7e6;
+  --color-card-ink: #241a3a;
+  --color-card-muted: #5e5470;
+  --color-card-rule: #e7d9bc;
+  --color-pen: #c32940;
+
   /* Marquee bulbs */
   --color-bulb: #fff2c4;
   --color-bulb-off: #4a3a7a;

@@ -13,16 +13,16 @@ The look is "Studio Board", a game-show world at night (`docs/design-system.md`)
   parts, move units), "In a real game" tips with stage timings, a common beginner mistake, and one
   check question. Progress is saved on this device.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
-- **Your games** (`/matches`): a profile chart of your recent games (five areas with letters,
-  average place, top-4 rate), then your normal and ranked games with placement and a private
+- **Your games** (`/matches`): a report card of your recent games (six subjects, one per lesson,
+  graded in red pen with a teacher's comment), then your normal and ranked games with placement and a private
   **coaching grade** (S, A, B, C or D). A button loads new games from Riot (at most once every
   2 minutes).
 - **Game details** (`/matches/<game>`): placement, the coaching grade sign, one thing that went
-  well, one thing to try next time with a lesson button, a board of the five areas behind the
-  grade (Team strength, Economy, Items, Execution, Flexibility), your final team as picture cards,
+  well, one thing to try next time with a lesson button, a board of the six subjects behind the
+  grade (Gold, Levelling, Upgrades, Items, Positioning, Scouting), your final team as picture cards,
   and what the grade can't see.
 
-The coaching grade (version 2) is built only from end-of-game data (`docs/rating-spec.md`). It is private to
+The coaching grade (version 3) is built only from end-of-game data (`docs/rating-spec.md`). It is private to
 you and is never called a rank. Its numbers are first guesses in `config/rating.ts`; plan a tuning
 pass once 50 or more of your games are stored. After changing a number (or a summary sentence),
 raise `RATING_CONFIG_VERSION` in the same file and every stored game is re-graded the next time

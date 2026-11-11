@@ -4,7 +4,7 @@ import { gradeGame, isLetterCapped, letterFor, overallScore } from "@/lib/rating
 import type { AreaKey, GameGrade, GradeUnit, LobbyBoard } from "@/lib/rating/types";
 import { components, finished, input, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
 
-function areaScores(grade: GameGrade): Record<string, number | null> {
+function scores(grade: GameGrade): Record<string, number | null> {
   return Object.fromEntries(grade.areas.map((a) => [a.area, a.status === "graded" ? a.score : null]));
 }
 
@@ -13,8 +13,8 @@ function named(id: string, cost: number, stars = 1, items: GradeUnit["items"] = 
 }
 
 describe("weights", () => {
-  it("add up to 100 over five areas", () => {
-    expect(Object.keys(AREA_WEIGHTS)).toEqual(["team", "economy", "items", "execution", "flexibility"]);
+  it("add up to 100 over six subjects", () => {
+    expect(Object.keys(AREA_WEIGHTS)).toEqual(["gold", "levelling", "upgrades", "items", "positioning", "scouting"]);
     expect(Object.values(AREA_WEIGHTS).reduce((a, b) => a + b, 0)).toBe(100);
   });
 });
@@ -36,11 +36,9 @@ describe("letters", () => {
   });
 });
 
-// The worked examples in docs/rating-spec.md (version 2).
+// The worked examples in docs/rating-spec.md (version 3).
 describe("worked examples from the rating spec", () => {
-  it("1. strong win: every area 100, overall 100, S", () => {
-    // Others in the top 4: 24 units of 1-cost 1-star (value 24, 0 upgrades).
-    // Player: 1st, level 8 in stage 5, a carry with 3 items, value 12 + 8 × 3 = 36, 9 upgrades.
+  it("1. strong win: every subject 100, overall 100, S", () => {
     const me = player({
       placement: 1,
       level: 8,
@@ -50,65 +48,60 @@ describe("worked examples from the rating spec", () => {
       traits: [trait(4)],
     });
     const grade = gradeGame(input(me));
-    expect(areaScores(grade)).toEqual({ team: 100, economy: 100, items: 100, execution: 100, flexibility: 100 });
+    expect(scores(grade)).toEqual({ gold: 100, levelling: 100, upgrades: 100, items: 100, positioning: 100, scouting: 100 });
     expect(grade.overall).toBe(100);
     expect(grade.letter).toBe("S");
     expect(grade.configVersion).toBe(RATING_CONFIG_VERSION);
   });
 
-  it("2. rough loss: overall 44.2, D, Economy weakest", () => {
+  it("2. rough loss: overall 36.3, D, Upgrades weakest", () => {
     // 8th, out in stage 4 at level 5 with 45 gold, 3 loose parts, no full carry,
-    // board worth half the top-4 median and no upgrades (top 4 have 2 each),
-    // and 2 other players were building the same core.
+    // no upgrades (top 4 have 2 each), weakest board in the lobby, 2 players contesting.
     const me = player({
       placement: 8,
       level: 5,
       lastRound: roundOfStage(4, 3),
       goldLeft: 45,
-      units: [named("a", 1, 1, components(2)), named("b", 1, 1, components(1)), named("c", 1)], // value 3
+      units: [named("a", 1, 1, components(2)), named("b", 1, 1, components(1)), named("c", 1)],
     });
     const top4: LobbyBoard[] = [1, 2, 3, 4].map((placement) => ({
       placement,
       level: 4,
-      // value 6 = two 2-star 1-costs; 2 upgrades (level 4, so 2 units is a real board). Placements 1 and 2 hold "a" and "b": they contest.
       units: placement <= 2 ? [named("a", 1, 2), named("b", 1, 2)] : [named(`p${placement}`, 1, 2), named(`q${placement}`, 1, 2)],
     }));
     const others: LobbyBoard[] = [5, 6, 7].map((placement) => ({ placement, level: 5, units: units(4, 1) }));
     const grade = gradeGame(input(me, [me, ...top4, ...others]));
-    expect(areaScores(grade)).toEqual({ team: 37.5, economy: 23, items: 35, execution: 75, flexibility: 45 });
-    // 37.5 × 0.25 + 23 × 0.20 + 35 × 0.20 + 75 × 0.25 + 45 × 0.10 = 44.225
-    expect(grade.overall).toBe(44.2);
+    expect(scores(grade)).toEqual({ gold: 35, levelling: 30, upgrades: 0, items: 35, positioning: 75, scouting: 45 });
+    // 35 × .15 + 30 × .15 + 0 × .20 + 35 × .20 + 75 × .20 + 45 × .10 = 36.25
+    expect(grade.overall).toBe(36.3);
     expect(grade.letter).toBe("D");
-    expect(grade.summary.nextTime?.area).toBe("economy");
+    expect(grade.summary.nextTime?.area).toBe("upgrades");
   });
 
-  it("3. average game: every area 75 gives 75, A", () => {
-    const scores: Record<AreaKey, number> = { team: 75, economy: 75, items: 75, execution: 75, flexibility: 75 };
-    expect(overallScore(scores)).toBe(75);
-    expect(letterFor(overallScore(scores))).toBe("A");
+  it("3. average game: every subject 75 gives 75, A", () => {
+    const all75: Record<AreaKey, number> = { gold: 75, levelling: 75, upgrades: 75, items: 75, positioning: 75, scouting: 75 };
+    expect(overallScore(all75)).toBe(75);
+    expect(letterFor(overallScore(all75))).toBe("A");
   });
 
   it("4. short game: no 20-point item penalty when the game ended in stage 3", () => {
     const me = player({ placement: 7, level: 6, lastRound: roundOfStage(3, 5), units: [unit(2, 2, finished(2)), ...units(5, 2)] });
-    expect(areaScores(gradeGame(input(me))).items).toBe(100);
+    expect(scores(gradeGame(input(me))).items).toBe(100);
   });
 });
 
-describe("overall grade with missing areas", () => {
-  it("is weighted over the graded areas only", () => {
-    // Economy 20 × 50 + Execution 25 × 100 → 3500 / 45 = 77.8
-    expect(overallScore({ team: null, economy: 50, items: null, execution: 100, flexibility: null })).toBe(77.8);
+describe("overall grade with missing subjects", () => {
+  it("is weighted over the graded subjects only", () => {
+    // Gold 15 × 50 + Positioning 20 × 100 → 2750 / 35 = 78.6
+    expect(overallScore({ gold: 50, levelling: null, upgrades: null, items: null, positioning: 100, scouting: null })).toBe(78.6);
   });
 
   it("caps a sparse-board game at A and says so", () => {
     const me = player({ placement: 2, level: 9, lastRound: roundOfStage(6, 2), goldLeft: 5, units: [unit(5, 2, finished(3))] });
     const grade = gradeGame(input(me));
-    const scores = areaScores(grade);
-    expect(scores.team).toBeNull();
-    expect(scores.items).toBeNull();
-    expect(scores.execution).toBeNull();
-    expect(scores.flexibility).toBeNull();
-    expect(scores.economy).toBe(100); // gold 100 and level 100; no upgrades part
+    const s = scores(grade);
+    expect([s.upgrades, s.items, s.positioning, s.scouting]).toEqual([null, null, null, null]);
+    expect([s.gold, s.levelling]).toEqual([100, 100]);
     expect(grade.overall).toBe(100);
     expect(grade.letter).toBe("A");
     expect(isLetterCapped(grade)).toBe(true);

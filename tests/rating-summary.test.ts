@@ -12,44 +12,24 @@ function graded(area: AreaResult["area"], score: number, facts: object): AreaRes
   return { area, status: "graded", score, letter: "B", facts } as AreaResult;
 }
 
-const economyFacts = (over: object = {}) => ({
-  goldLeft: 38,
-  placement: 6,
-  level: 8,
-  expectedLevel: 8,
-  stage: 5,
-  starPoints: 4,
-  top4MedianStarPoints: 4,
-  parts: { gold: 35, level: 100, upgrades: 75 },
-  ...over,
-});
-
 describe("game summary", () => {
-  it("praises a top-4 finish first and suggests a fix for the weakest area", () => {
+  it("praises a top-4 finish first and suggests a fix for the weakest subject", () => {
     const summary = summarize(
       [
-        graded("team", 90, { boardValue: 40, top4Median: 30 }),
-        graded("economy", 50, economyFacts()),
-        graded("execution", 80, { placement: 3, expectedPlacement: 4, boardsRanked: 8 }),
+        graded("upgrades", 90, { starPoints: 6, top4MedianStarPoints: 5 }),
+        graded("gold", 35, { goldLeft: 38, placement: 3 }),
+        graded("positioning", 80, { placement: 3, expectedPlacement: 4, boardsRanked: 8 }),
       ],
       { level: 8, unitCount: 8, placement: 3 },
     );
     expect(summary.praise.text).toMatch(/3rd out of 8/);
-    expect(summary.nextTime?.area).toBe("economy");
+    expect(summary.nextTime?.area).toBe("gold");
     expect(summary.nextTime?.text).toMatch(/^Next time, try spending more of your gold/);
     expect(summary.nextTime?.text).toMatch(/38 gold/);
-    expect(summary.lessonId).toBe(AREA_INFO.economy.lessonId);
+    expect(summary.lessonId).toBe(AREA_INFO.gold.lessonId);
   });
 
-  it("picks the economy part that scored lowest for the fix", () => {
-    const summary = summarize([
-      graded("economy", 40, economyFacts({ parts: { gold: 100, level: 30, upgrades: 60 }, level: 6 })),
-    ]);
-    expect(summary.nextTime?.text).toMatch(/levelling up sooner/);
-    expect(summary.nextTime?.text).toMatch(/level 6/);
-  });
-
-  it("praises the best area outside the top 4, never the same area as the fix", () => {
+  it("praises the best subject outside the top 4, never the same subject as the fix", () => {
     const summary = summarize(
       [
         graded("items", 100, {
@@ -59,28 +39,28 @@ describe("game summary", () => {
           carryRuleApplies: true,
           penalties: { looseComponents: 0, noFullCarry: 0, spread: 0 },
         }),
-        graded("execution", 25, { placement: 6, expectedPlacement: 2, boardsRanked: 8 }),
+        graded("positioning", 25, { placement: 6, expectedPlacement: 2, boardsRanked: 8 }),
       ],
       { level: 8, unitCount: 8, placement: 6 },
     );
     expect(summary.praise.area).toBe("items");
-    expect(summary.nextTime?.area).toBe("execution");
+    expect(summary.nextTime?.area).toBe("positioning");
     expect(summary.nextTime?.text).toMatch(/put you at about 2nd of 8, and you finished 6th/);
   });
 
   it("never says 'but' when you finished where your team's strength put you", () => {
-    const summary = summarize([graded("execution", 75, { placement: 4, expectedPlacement: 4, boardsRanked: 8 })], {
+    const summary = summarize([graded("positioning", 75, { placement: 4, expectedPlacement: 4, boardsRanked: 8 })], {
       level: 8,
       unitCount: 8,
       placement: 4,
     });
     expect(summary.nextTime?.text).toMatch(/right where your team's strength put you/);
-    expect(summary.nextTime?.text).not.toMatch(/but/);
+    expect(summary.nextTime?.text).not.toMatch(/\bbut\b/);
   });
 
-  it("breaks ties toward the area that counts for more", () => {
+  it("breaks ties toward the subject that counts for more", () => {
     const summary = summarize([
-      graded("flexibility", 45, { contesters: 2, coreUnitIds: ["a"] }),
+      graded("scouting", 45, { contesters: 2, coreUnitIds: ["a"] }),
       graded("items", 45, {
         looseComponents: 2,
         unitsWithFinishedItems: 1,
@@ -93,12 +73,8 @@ describe("game summary", () => {
     expect(summary.nextTime?.text).toMatch(/2 item parts were/);
   });
 
-  it("has no 'next time' line when every area is strong", () => {
-    const summary = summarize([graded("team", 95, { boardValue: 40, top4Median: 30 })], {
-      level: 8,
-      unitCount: 8,
-      placement: 1,
-    });
+  it("has no 'next time' line when every subject is strong", () => {
+    const summary = summarize([graded("gold", 95, { goldLeft: 3, placement: 1 })], { level: 8, unitCount: 8, placement: 1 });
     expect(summary.nextTime).toBeNull();
     expect(summary.lessonId).toBeNull();
   });
@@ -106,8 +82,8 @@ describe("game summary", () => {
   it("makes a near-empty final board the thing to try, with the level lesson", () => {
     const summary = summarize(
       [
-        { area: "team", status: "not-enough-data", reason: "sparse-board" },
-        graded("economy", 100, economyFacts({ parts: { gold: 100, level: 100, upgrades: null } })),
+        { area: "upgrades", status: "not-enough-data", reason: "sparse-board" },
+        graded("gold", 100, { goldLeft: 0, placement: 2 }),
       ],
       { level: 8, unitCount: 1, placement: 2 },
     );
@@ -130,17 +106,20 @@ function manyGrades(): GameGrade[] {
       for (const level of [5, 8]) {
         for (const itemSet of [[finished(3)], [components(2)], []]) {
           for (const contested of [0, 3]) {
-            const me = player({
-              placement,
-              goldLeft,
-              level,
-              lastRound: roundOfStage(level === 5 ? 4 : 5, 2),
-              units: [...core, ...itemSet.map((items) => unit(3, 1, items)), ...units(level, 1, 1)],
-            });
-            const lobby: LobbyBoard[] = lobbyAround(me, [40]).map((b, i) =>
-              i > 0 && i <= contested ? { ...b, units: [...b.units, core[0], core[1]] } : b,
-            );
-            grades.push(gradeGame(input(me, lobby)));
+            for (const stars of [1, 2]) {
+              const me = player({
+                placement,
+                goldLeft,
+                level,
+                lastRound: roundOfStage(level === 5 ? 4 : 5, 2),
+                units: [...core, ...itemSet.map((items) => unit(3, 1, items)), ...units(level, 1, stars)],
+              });
+              const lobby: LobbyBoard[] = lobbyAround(me, [40]).map((b, i) => {
+                const withUpgrades = b.placement <= 4 && b !== me ? { ...b, units: b.units.map((u, j) => (j < 6 ? { ...u, stars: 2 } : u)) } : b;
+                return i > 0 && i <= contested ? { ...withUpgrades, units: [...withUpgrades.units, core[0], core[1]] } : withUpgrades;
+              });
+              grades.push(gradeGame(input(me, lobby)));
+            }
           }
         }
       }
@@ -152,12 +131,12 @@ function manyGrades(): GameGrade[] {
 describe("summary wording across many games", () => {
   const grades = manyGrades();
 
-  it("reaches every area's 'next time' sentence", () => {
-    const areas = new Set(grades.map((g) => g.summary.nextTime?.area).filter(Boolean));
-    expect([...areas].sort()).toEqual(["economy", "execution", "flexibility", "items", "team"]);
+  it("reaches every subject's 'next time' sentence", () => {
+    const subjects = new Set(grades.map((g) => g.summary.nextTime?.area).filter(Boolean));
+    expect([...subjects].sort()).toEqual(["gold", "items", "levelling", "positioning", "scouting", "upgrades"]);
   });
 
-  it("quotes a number in every area sentence and never uses banned words", () => {
+  it("quotes a number in every subject sentence and never uses banned words", () => {
     for (const grade of grades) {
       for (const line of [grade.summary.praise, grade.summary.nextTime]) {
         if (!line) continue;

@@ -26,20 +26,14 @@ export function placeText(place: number): string {
 
 export function areaFactLine(area: GradedArea): string {
   switch (area.area) {
-    case "team":
-      return `Your final team was ${strengthComparison(area.facts.boardValue, area.facts.top4Median)} a typical top-4 team in your game.`;
-    case "economy": {
-      const f = area.facts;
-      const parts = [
-        f.placement === 1 ? `${f.goldLeft} gold left (you won, so it doesn't count)` : `${f.goldLeft} gold left unspent`,
-        f.expectedLevel === null ? `level ${f.level}` : `level ${f.level} in stage ${f.stage} (goal ${f.expectedLevel})`,
-      ];
-      if (f.starPoints !== null && f.top4MedianStarPoints !== null) {
-        parts.push(`${plural(f.starPoints, "star upgrade", "star upgrades")} (top 4: about ${Math.round(f.top4MedianStarPoints)})`);
-      }
-      const text = parts.join(", ");
-      return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
-    }
+    case "gold":
+      return area.facts.placement === 1
+        ? `${area.facts.goldLeft} gold left. You won, so it doesn't count against you.`
+        : `${area.facts.goldLeft} gold left unspent when your game ended.`;
+    case "levelling":
+      return `Level ${area.facts.level} in stage ${area.facts.stage}. The goal by then is level ${area.facts.expectedLevel}.`;
+    case "upgrades":
+      return `${plural(area.facts.starPoints, "star upgrade", "star upgrades")} on your final team (a 2-star counts 1, a 3-star 2). The top-4 teams had about ${Math.round(area.facts.top4MedianStarPoints)}.`;
     case "items": {
       const f = area.facts;
       const parts = [
@@ -52,20 +46,20 @@ export function areaFactLine(area: GradedArea): string {
       const text = parts.join(", ");
       return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
     }
-    case "execution": {
+    case "positioning": {
       const f = area.facts;
       return `Your team's strength put you at about ${placeText(f.expectedPlacement)} of ${f.boardsRanked}. You finished ${ordinal(f.placement)}.`;
     }
-    case "flexibility":
+    case "scouting":
       return area.facts.contesters === 0
         ? "0 other players were building around your main units."
         : `${plural(area.facts.contesters, "other player was", "other players were")} building around your main units.`;
   }
 }
 
-/** Why areas were left out. `count` is how many areas share the reason. */
+/** Why subjects were left out. `count` is how many subjects share the reason. */
 export function notEnoughDataLine(reason: NotEnoughDataReason, count = 1): string {
-  const left = count === 1 ? "this area is left out of the grade" : "these areas are left out of the grade";
+  const left = count === 1 ? "this subject is left out of the grade" : "these subjects are left out of the grade";
   switch (reason) {
     case "sparse-board":
       return `Your final board had far fewer units than your level allows, so ${left}.`;

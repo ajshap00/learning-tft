@@ -7,7 +7,7 @@ import { GradeTile } from "./GradeTile";
 
 
 /**
- * The game's board: five category tiles. Tiles flip in once when the board
+ * The game's board: six subject tiles. Tiles flip in once when the board
  * appears; choosing a tile shows its detail underneath. Built as tabs, so
  * arrow keys move between tiles.
  */
@@ -40,7 +40,7 @@ export function AreaBoard({ tiles }: { tiles: AreaTileData[] }) {
     <div>
       <div
         role="tablist"
-        aria-label="The five areas of your coaching grade"
+        aria-label="The six subjects of your coaching grade"
         className="perspective-stage grid grid-cols-2 gap-3 sm:grid-cols-3"
       >
         {tiles.map((tile, i) => {

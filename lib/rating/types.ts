@@ -4,8 +4,11 @@
  * the grading functions never read files, the database or the network.
  */
 
-/** The five skill areas (rating spec version 2), in the order the screen uses. */
-export const AREA_KEYS = ["team", "economy", "items", "execution", "flexibility"] as const;
+/**
+ * The six subjects of the coaching grade (rating spec version 3), in report
+ * card order. Each matches one lesson.
+ */
+export const AREA_KEYS = ["gold", "levelling", "upgrades", "items", "positioning", "scouting"] as const;
 export type AreaKey = (typeof AREA_KEYS)[number];
 
 export type GradeLetter = "S" | "A" | "B" | "C" | "D";
@@ -54,21 +57,14 @@ export type GradeInput = {
   lobby: LobbyBoard[];
 };
 
-/** Numbers behind each area's score. The summary sentences quote them. */
+/** Numbers behind each subject's score. The summary sentences quote them. */
 export type AreaFacts = {
-  team: { boardValue: number; top4Median: number };
-  economy: {
-    goldLeft: number;
-    placement: number;
-    level: number;
-    /** Null in stage 1, where there is no expected level. */
-    expectedLevel: number | null;
-    stage: number;
-    /** Star points on the board (2-star = 1, 3-star = 2), or null for a sparse board. */
-    starPoints: number | null;
-    top4MedianStarPoints: number | null;
-    /** Each part's score, or null when it had no data. */
-    parts: { gold: number; level: number | null; upgrades: number | null };
+  gold: { goldLeft: number; placement: number };
+  levelling: { level: number; expectedLevel: number; stage: number };
+  upgrades: {
+    /** Star points on the board: a 2-star counts 1, a 3-star counts 2. */
+    starPoints: number;
+    top4MedianStarPoints: number;
   };
   items: {
     looseComponents: number;
@@ -79,15 +75,15 @@ export type AreaFacts = {
     carryRuleApplies: boolean;
     penalties: { looseComponents: number; noFullCarry: number; spread: number };
   };
-  execution: {
+  positioning: {
     placement: number;
     /** Where your team's strength ranked among the lobby's final boards (1 = strongest). */
     expectedPlacement: number;
     /** How many boards were ranked (sparse boards are left out). */
     boardsRanked: number;
   };
-  flexibility: {
-    /** Other players whose board held at least FLEXIBILITY.contestedFrom of your core units. */
+  scouting: {
+    /** Other players whose board held at least SCOUTING.contestedFrom of your core units. */
     contesters: number;
     /** Unit IDs of your core (most valuable units). */
     coreUnitIds: string[];
@@ -136,7 +132,7 @@ export type GameGrade = {
   /** 0 to 100, rounded to one decimal. Weighted over the graded areas only. */
   overall: number;
   letter: GradeLetter;
-  /** All five areas, in AREA_KEYS order. */
+  /** All six subjects, in AREA_KEYS order. */
   areas: AreaResult[];
   summary: GradeSummary;
   configVersion: number;

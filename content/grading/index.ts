@@ -13,34 +13,75 @@ export type AreaInfo = {
 };
 
 export const AREA_INFO: Record<AreaKey, AreaInfo> = {
-  team: {
-    name: "Team strength",
-    measures:
-      "How strong your final team was, next to the top 4 teams in your game. Expensive units and upgraded (2-star and 3-star) units count for much more.",
-    lessonId: "shop-and-upgrades",
-  },
-  economy: {
-    name: "Economy",
-    measures:
-      "How well you used your gold: how much was left unspent, whether your level kept up with the game, and how many units you upgraded, next to the top 4.",
+  gold: {
+    name: "Gold",
+    measures: "How much gold was left unspent when your game ended. Gold you still hold at the end buys nothing.",
     lessonId: "gold",
+  },
+  levelling: {
+    name: "Levelling",
+    measures: "Whether your level kept up with how long your game lasted, so your board had room for enough units.",
+    lessonId: "level-or-reroll",
+  },
+  upgrades: {
+    name: "Upgrades",
+    measures: "How many of your units were 2-star or 3-star, next to the top 4 teams in your game.",
+    lessonId: "shop-and-upgrades",
   },
   items: {
     name: "Items",
     measures: "Whether item parts were combined into finished items and given to a strong unit.",
     lessonId: "items",
   },
-  execution: {
-    name: "Execution",
+  positioning: {
+    name: "Positioning",
     measures:
-      "Where your team's strength said you would finish, against where you did. Finishing higher means the little things went well: positioning, looking at other boards, saving health.",
+      "Where your team's strength said you would finish, against where you did. Finishing higher means your fights went well: where you placed units, and how you saved health.",
     lessonId: "positioning",
   },
-  flexibility: {
-    name: "Flexibility",
+  scouting: {
+    name: "Scouting",
     measures:
-      "How many other players were building around the same main units as you. Fewer means more copies for you, so it pays to look at other boards and adapt.",
+      "How many other players were building around the same main units as you. Looking at other boards early helps you pick units nobody else wants.",
     lessonId: "first-game-plan",
+  },
+};
+
+/**
+ * Teacher's comments for the report card, by subject and how the average
+ * went: strong (S or A), steady (B), practice (C or D). Kind and specific,
+ * never "bad" or "wrong".
+ */
+export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; practice: string }> = {
+  gold: {
+    strong: "Spends gold well and rarely ends a game holding any.",
+    steady: "Usually spends gold, but some games end with gold left over.",
+    practice: "Often finishes with gold unspent. Spend it before the end.",
+  },
+  levelling: {
+    strong: "Keeps their level on pace with the game.",
+    steady: "Mostly on pace, sometimes a level behind.",
+    practice: "Often a level or two behind. Level up a little sooner.",
+  },
+  upgrades: {
+    strong: "Builds well-upgraded teams with plenty of 2-stars.",
+    steady: "Upgrades a fair number of units.",
+    practice: "Few 2-star units. Buy pairs early and finish the set of three.",
+  },
+  items: {
+    strong: "Builds items quickly and stacks them on one strong unit.",
+    steady: "Builds most items; sometimes spreads them thin.",
+    practice: "Leaves item parts unbuilt. Combine them early.",
+  },
+  positioning: {
+    strong: "Wins more fights than the team's strength suggests.",
+    steady: "Finishes about where the team's strength suggests.",
+    practice: "Finishes below the team's strength. Watch other boards and move units between rounds.",
+  },
+  scouting: {
+    strong: "Usually has their main units to themselves.",
+    steady: "Sometimes shares main units with another player.",
+    practice: "Often fights others for the same units. Look at other boards early.",
   },
 };
 
@@ -58,9 +99,9 @@ export const LETTER_LABELS: Record<GradeLetter, string> = {
 
 /** "What this grade can't see": the known limits from docs/rating-spec.md, in plain words. */
 export const GRADE_LIMITS: string[] = [
-  "It only sees how the game ended. It can't see what you did during the game: when you spent gold, when you rerolled (paid to refresh the shop), where you placed units, or what you looked at on other boards.",
-  "Your place is shown beside the grade, not inside it. Execution compares your place with your team's strength instead, so a strong game can still earn a good grade without a win.",
-  "Players knocked out early leave their teams from earlier in the game, so team comparisons and Execution are a rough guide, not an exact measure.",
+  "It only sees how the game ended. It can't see what you did during the game: when you spent gold, when you rerolled (paid to refresh the shop), where you placed units, or what you looked at on other boards. Positioning and Scouting are worked out from the end of the game, not watched.",
+  "Your place is shown beside the grade, not inside it. Positioning compares your place with your team's strength instead, so a strong game can still earn a good grade without a win.",
+  "Players knocked out early leave their teams from earlier in the game, so team comparisons and Positioning are a rough guide, not an exact measure.",
   "It doesn't yet know which team plans are strong this patch or which items suit each unit. That comes later.",
   "The numbers behind each grade are first guesses. They will be tuned once more games are stored.",
 ];

@@ -48,6 +48,9 @@ const BODY: [string, string][] = [
   ["primary", "primary-tint"],
   ["primary", "sunken"],
   ["correct", "paper"],
+  ["card-ink", "card"],
+  ["card-muted", "card"],
+  ["pen", "card"],
 ];
 
 describe("colour contrast", () => {

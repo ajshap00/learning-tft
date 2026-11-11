@@ -12,7 +12,7 @@ describe("gradeStoredGame", () => {
   it("grades the linked player's stored game", () => {
     const grade = gradeStoredGame({ raw, setNumber: raw.info.tft_set_number }, LINKED_PUUID, getSetLookup);
     expect(grade?.configVersion).toBe(RATING_CONFIG_VERSION);
-    expect(grade?.areas.find((a) => a.area === "economy")).toMatchObject({ status: "graded" });
+    expect(grade?.areas.find((a) => a.area === "gold")).toMatchObject({ status: "graded" });
   });
 
   it("skips games from a set whose files were never downloaded", () => {

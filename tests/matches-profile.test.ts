@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { toProfile } from "@/lib/matches/profile";
 import type { AreaResult } from "@/lib/rating/types";
 
-function areas(team: number | null, main: string): AreaResult[] {
+function areas(gold: number | null, main: string): AreaResult[] {
   return [
-    team === null
-      ? { area: "team", status: "not-enough-data", reason: "sparse-board" }
-      : { area: "team", status: "graded", score: team, letter: "B", facts: { boardValue: 1, top4Median: 1 } },
-    { area: "flexibility", status: "graded", score: 75, letter: "A", facts: { contesters: 1, coreUnitIds: [main, "z"] } },
+    gold === null
+      ? { area: "upgrades", status: "not-enough-data", reason: "sparse-board" }
+      : { area: "gold", status: "graded", score: gold, letter: "B", facts: { goldLeft: 5, placement: 3 } },
+    { area: "scouting", status: "graded", score: 75, letter: "A", facts: { contesters: 1, coreUnitIds: [main, "z"] } },
   ];
 }
 
@@ -23,9 +23,9 @@ describe("toProfile", () => {
       { placement: 3, areas: areas(null, "b") },
     ])!;
     expect(profile.games).toBe(3);
-    expect(profile.areas.team).toEqual({ average: 75, letter: "A" });
+    expect(profile.areas.gold).toEqual({ average: 75, letter: "A" });
     expect(profile.areas.items).toEqual({ average: null, letter: null });
-    expect(profile.areas.flexibility.average).toBe(75);
+    expect(profile.areas.scouting.average).toBe(75);
   });
 
   it("counts average place, top-4 rate and different main units", () => {

@@ -1,11 +1,13 @@
 import {
-  ECONOMY,
-  EXECUTION,
-  FLEXIBILITY,
+  GOLD,
   ITEMS,
   LETTER_CUTOFFS,
+  LEVELLING,
+  POSITIONING,
+  SCOUTING,
   SPARSE_BOARD_SLACK,
   TEAM,
+  UPGRADES,
 } from "@/config/rating";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import type {
@@ -20,7 +22,7 @@ import type {
 } from "./types";
 
 /**
- * The five skill areas of the coaching grade (docs/rating-spec.md, version 2).
+ * The six subjects of the coaching grade (docs/rating-spec.md, version 3).
  * Pure functions: every number comes from config/rating.ts.
  */
 
@@ -90,7 +92,7 @@ export function isSparseBoard(board: Pick<LobbyBoard, "level" | "units">): boole
 
 /** Level expected by a stage, or null when there is no expectation (stage 1). */
 export function expectedLevel(stage: number): number | null {
-  const table = ECONOMY.expectedLevelByStage;
+  const table = LEVELLING.expectedLevelByStage;
   const stages = Object.keys(table).map(Number).sort((a, b) => a - b);
   if (stage < stages[0]) return null;
   return table[Math.min(stage, stages[stages.length - 1])];
@@ -111,74 +113,50 @@ export function expectedPlacement(value: number, otherValues: number[]): number 
   return 1 + stronger + tied / 2;
 }
 
-/** The player's core: the most valuable units on the board, by unit ID. */
+/** The player's core: the most valuable distinct units on the board, by unit ID. */
 export function coreUnitIds(units: GradeUnit[]): string[] {
   const ids: string[] = [];
   for (const unit of [...units].sort((a, b) => unitValue(b) - unitValue(a))) {
     if (!ids.includes(unit.characterId)) ids.push(unit.characterId);
-    if (ids.length === FLEXIBILITY.coreSize) break;
+    if (ids.length === SCOUTING.coreSize) break;
   }
   return ids;
 }
 
-// ---------------------------------------------------------------- areas
+// ---------------------------------------------------------------- subjects
 
-/** Team strength: final board value against the median of the lobby's top-4 boards. */
-export function scoreTeam(input: GradeInput): AreaResult {
-  if (isSparseBoard(input.player)) return notEnoughData("team", "sparse-board");
-  const top4Median = median(topBoards(input).map((b) => boardValue(b.units)));
-  if (!(top4Median > 0)) return notEnoughData("team", "no-lobby-data");
-  const value = boardValue(input.player.units);
-  return graded("team", (value / top4Median) * TEAM.matchMedianScore, { boardValue: value, top4Median });
+/** Gold: gold left unspent when the game ended. The winner is never penalised. */
+export function scoreGold(input: GradeInput): AreaResult {
+  const { goldLeft, placement } = input.player;
+  const band = GOLD.bands.find((b) => goldLeft <= b.maxGold);
+  const score = placement === 1 ? GOLD.winnerScore : band ? band.score : GOLD.overflowScore;
+  return graded("gold", score, { goldLeft, placement });
 }
 
-/**
- * Economy: gold left unspent, level for the stage reached, and upgrades
- * (star points) against the top 4. Parts without data are left out and the
- * others share their weight.
- */
-export function scoreEconomy(input: GradeInput): AreaResult {
-  const { goldLeft, placement, level, units } = input.player;
+/** Levelling: final level against the level expected for the stage reached. */
+export function scoreLevelling(input: GradeInput): AreaResult {
   const stage = stageOf(input);
-
-  const goldBand = ECONOMY.goldBands.find((b) => goldLeft <= b.maxGold);
-  const gold = placement === 1 ? ECONOMY.winnerGoldScore : goldBand ? goldBand.score : ECONOMY.goldOverflowScore;
-
   const expected = expectedLevel(stage);
-  const levelScore =
-    expected === null ? null : (ECONOMY.levelScoreByLevelsBelow[Math.max(0, expected - level)] ?? 0);
+  if (expected === null) return notEnoughData("levelling", "too-short");
+  const { level } = input.player;
+  const score = LEVELLING.scoreByLevelsBelow[Math.max(0, expected - level)] ?? 0;
+  return graded("levelling", score, { level, expectedLevel: expected, stage });
+}
 
-  let points: number | null = null;
-  let top4Points: number | null = null;
-  let upgrades: number | null = null;
-  if (!isSparseBoard(input.player)) {
-    points = starPoints(units);
-    const tops = topBoards(input);
-    if (tops.length > 0) {
-      top4Points = median(tops.map((b) => starPoints(b.units)));
-      upgrades = top4Points > 0 ? clamp((points / top4Points) * ECONOMY.upgradesMatchScore) : points > 0 ? 100 : ECONOMY.upgradesMatchScore;
-    }
-  }
-
-  const parts = { gold, level: levelScore, upgrades };
-  let weighted = 0;
-  let shares = 0;
-  for (const key of ["gold", "level", "upgrades"] as const) {
-    const value = parts[key];
-    if (value === null) continue;
-    weighted += value * ECONOMY.shares[key];
-    shares += ECONOMY.shares[key];
-  }
-  return graded("economy", weighted / shares, {
-    goldLeft,
-    placement,
-    level,
-    expectedLevel: expected,
-    stage,
-    starPoints: points,
-    top4MedianStarPoints: top4Points,
-    parts,
-  });
+/** Upgrades: star points on the final board against the median of the lobby's top 4. */
+export function scoreUpgrades(input: GradeInput): AreaResult {
+  if (isSparseBoard(input.player)) return notEnoughData("upgrades", "sparse-board");
+  const tops = topBoards(input);
+  if (tops.length === 0) return notEnoughData("upgrades", "no-lobby-data");
+  const points = starPoints(input.player.units);
+  const top4 = median(tops.map((b) => starPoints(b.units)));
+  const score =
+    top4 > 0
+      ? (points / top4) * UPGRADES.matchMedianScore
+      : points > 0
+        ? UPGRADES.noTopUpgrades.some
+        : UPGRADES.noTopUpgrades.none;
+  return graded("upgrades", score, { starPoints: points, top4MedianStarPoints: top4 });
 }
 
 /** Items: loose components, a full carry, and how widely finished items are spread. */
@@ -207,45 +185,43 @@ export function scoreItems(input: GradeInput): AreaResult {
 }
 
 /**
- * Execution: the place your team's strength predicted (its rank among the
+ * Positioning: the place your team's strength predicted (its rank among the
  * lobby's final boards) against the place you got. Finishing above the
- * prediction means the little things went well: positioning, scouting, saving health.
+ * prediction means the fights went your way: placement, scouting, saving health.
  */
-export function scoreExecution(input: GradeInput): AreaResult {
-  if (isSparseBoard(input.player)) return notEnoughData("execution", "sparse-board");
+export function scorePositioning(input: GradeInput): AreaResult {
+  if (isSparseBoard(input.player)) return notEnoughData("positioning", "sparse-board");
   const others = input.lobby.filter((b) => b.placement !== input.player.placement && !isSparseBoard(b));
-  if (others.length < 3) return notEnoughData("execution", "no-lobby-data");
+  if (others.length < 3) return notEnoughData("positioning", "no-lobby-data");
   const expected = expectedPlacement(
     boardValue(input.player.units),
     others.map((b) => boardValue(b.units)),
   );
   const { placement } = input.player;
-  const score = placement === 1 ? EXECUTION.winnerScore : EXECUTION.matchScore + (expected - placement) * EXECUTION.perPlace;
-  return graded("execution", score, {
-    placement,
-    expectedPlacement: expected,
-    boardsRanked: others.length + 1,
-  });
+  const score =
+    placement === 1 ? POSITIONING.winnerScore : POSITIONING.matchScore + (expected - placement) * POSITIONING.perPlace;
+  return graded("positioning", score, { placement, expectedPlacement: expected, boardsRanked: others.length + 1 });
 }
 
-/** Flexibility (one game): how many other players were building around the same core units. */
-export function scoreFlexibility(input: GradeInput): AreaResult {
-  if (isSparseBoard(input.player)) return notEnoughData("flexibility", "sparse-board");
+/** Scouting (one game): how many other players were building around the same core units. */
+export function scoreScouting(input: GradeInput): AreaResult {
+  if (isSparseBoard(input.player)) return notEnoughData("scouting", "sparse-board");
   const core = coreUnitIds(input.player.units);
-  if (core.length === 0) return notEnoughData("flexibility", "sparse-board");
+  if (core.length === 0) return notEnoughData("scouting", "sparse-board");
   const contesters = input.lobby.filter((b) => {
     if (b.placement === input.player.placement) return false;
     const ids = new Set(b.units.map((u) => u.characterId));
-    return core.filter((id) => ids.has(id)).length >= FLEXIBILITY.contestedFrom;
+    return core.filter((id) => ids.has(id)).length >= SCOUTING.contestedFrom;
   }).length;
-  const table = FLEXIBILITY.scoreByContesters;
-  return graded("flexibility", table[Math.min(contesters, table.length - 1)], { contesters, coreUnitIds: core });
+  const table = SCOUTING.scoreByContesters;
+  return graded("scouting", table[Math.min(contesters, table.length - 1)], { contesters, coreUnitIds: core });
 }
 
 export const AREA_SCORERS: Record<AreaKey, (input: GradeInput) => AreaResult> = {
-  team: scoreTeam,
-  economy: scoreEconomy,
+  gold: scoreGold,
+  levelling: scoreLevelling,
+  upgrades: scoreUpgrades,
   items: scoreItems,
-  execution: scoreExecution,
-  flexibility: scoreFlexibility,
+  positioning: scorePositioning,
+  scouting: scoreScouting,
 };

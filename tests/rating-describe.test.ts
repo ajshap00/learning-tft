@@ -15,7 +15,7 @@ describe("detail screen wording", () => {
     ];
     for (const me of games) {
       const areas = gradeGame(input(me)).areas.filter((a): a is GradedArea => a.status === "graded");
-      expect(areas.length).toBe(5);
+      expect(areas.length).toBe(6);
       for (const area of areas) {
         const line = areaFactLine(area);
         expect(line).toMatch(/\d/);

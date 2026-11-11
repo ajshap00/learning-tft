@@ -3,15 +3,23 @@
 Learning TFT is a web app that teaches Teamfight Tactics to people who have never played.
 It explains the game one small idea at a time, in plain words, with a quick question after each idea.
 
-## What exists today (milestones 1 and 2)
+## What exists today (milestones 1 to 3)
 
 - A landing page that explains what the app is.
 - The quick-start tutorial: 8 short lessons, each with a picture and one check question.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
-- **Your games** (`/matches`): your recent normal and ranked games with placement, level and
-  the stage your game ended at. A button loads new games from Riot (at most once every 2 minutes).
+- **Your games** (`/matches`): your recent normal and ranked games with placement, level, the
+  stage your game ended at, and a private **coaching grade** (S, A, B, C or D). A button loads new
+  games from Riot (at most once every 2 minutes).
+- **Game details** (`/matches/<game>`): the coaching grade with its number, one thing that went
+  well, one thing to try next time with a lesson link, the six areas behind the grade, your final
+  team with pictures from Riot's Data Dragon, and what the grade can't see.
 
-Grades for each game arrive in milestone 3.
+The coaching grade is built only from end-of-game data (`docs/rating-spec.md`). It is private to
+you and is never called a rank. Its numbers are first guesses in `config/rating.ts`; plan a tuning
+pass once 50 or more of your games are stored. After changing a number (or a summary sentence),
+raise `RATING_CONFIG_VERSION` in the same file and every stored game is re-graded the next time
+you open your games.
 
 ## How to run it
 
@@ -31,6 +39,9 @@ Grades for each game arrive in milestone 3.
 - `npm run typecheck`: check the code for type mistakes.
 - `npm run lint`: check the code style.
 - `npm run build`: build the app the way it will run in production.
+- `npx impeccable install --no-hooks --providers=claude --scope=project -y`: restore the
+  impeccable design-review tool (its program is not stored in git). Then `/impeccable critique`
+  in Claude Code reviews a screen.
 - `npm run fetch-set-data -- 18`: download the game data (units, traits, items, modes) for set 18
   from Riot's Data Dragon into `data/sets/18/`. Run it with the new number when a new set starts.
 
@@ -40,7 +51,10 @@ Grades for each game arrive in milestone 3.
 - Game numbers (health, gold, costs): `data/rules.json`
 - Downloaded set data: `data/sets/{set}`
 - Riot API client, rate limiter and errors: `lib/riot`
-- Match sync and the match list: `lib/matches`
+- Match sync, the match list, game details and storing grades: `lib/matches`
+- Coaching grade formulas (pure functions, tested): `lib/rating`
+- Coaching grade numbers (thresholds, weights, tables): `config/rating.ts`
+- Grade words (area names, letter labels, lesson links, limits): `content/grading`
 - Database tables: `prisma/schema.prisma`
 - Limits and settings (rate limits, sync cooldown, which modes count as standard): `config/`
 - Design rules: `docs/design-system.md`
@@ -49,8 +63,9 @@ Grades for each game arrive in milestone 3.
 ## Privacy notes
 
 - The Riot key stays on the server and is never sent to the browser.
-- When a game is saved, the other seven players' Riot IDs are removed. Their numbers are kept
-  for comparing you with your lobby later; their names are never shown.
+- When a game is saved, the other seven players' Riot IDs are removed. Their numbers are used
+  only to compare your final team with the top 4 in that game; their names are never shown.
+- Only you can open your games: a game's address shows nothing to anyone else.
 - Until accounts arrive (milestone 4), the app remembers you with a cookie. Clearing cookies
   means linking your Riot ID again; saved games are reused.
 

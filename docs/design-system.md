@@ -30,6 +30,11 @@ Other tokens: `rounded-control` (1rem, buttons/chips), `rounded-card` (1.5rem); 
 - `ui/Container` — `width: "wide" | "narrow"` (72rem / 42rem; use narrow for lessons and reading), `as`, `className`. Handles side gutters.
 - `ui/Card` — raised surface. `as`, `padding: "none" | "md" | "lg"`, `elevation: "card" | "lift"`, `className`.
 - `site/SiteHeader` (text wordmark, links home; also exports `Wordmark`), `site/SiteFooter` (Riot notice; must appear on every public page).
+- `site/AppHeader` — header for player screens (`app/(app)/(player)`): wordmark plus "Lessons" and "Your games". The current section is marked with `aria-current`, a thick underline and dark text, not colour alone. Lessons keep `lesson/LessonHeader` (single "Leave" link).
+- `ui/TextInput` — labelled field, 56px tall, `label`, optional `hint`, optional `error`. Hint and error are linked with `aria-describedby`; an error turns the border `retry` and shows bold text under the field (never colour alone). Accepts `ref` and normal input props.
+- `ui/StatusNotice` — short message after an action. `tone: "info" | "success" | "problem"` → `sunken` / `correct-tint` / `retry-tint`, each with an icon and a bold label ("Note.", "Done.", "Something went wrong."). Problems use `role="alert"`, the others `role="status"`.
+- List row (`matches/MatchList`) — rows inside one `surface` card divided by `line` hairlines. Left: a 56px number tile (`primary-tint` for top 4, `sunken` otherwise; hidden from screen readers because the text repeats it). Middle: bold title plus a word tag ("Top 4"), muted detail line. Right: small label/value pairs in a `dl`. Grades join each row in milestone 3.
+- Dates on screen use `matches/LocalTime` so they show in the player's own timezone.
 
 ## Rules for new screens
 1. One `primary` button per screen. Any repeat or alternative is `secondary` or `ghost`.

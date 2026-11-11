@@ -43,14 +43,18 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#160c2a",
+  themeColor: "#121113",
   colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${marquee.variable} ${body.variable} ${handwriting.variable} ${marker.variable}`}>
-      <body>{children}</body>
+      <body>
+        {/* The four accents as a thin stripe across the top of every page. */}
+        <div aria-hidden="true" className="stripe h-1" />
+        {children}
+      </body>
     </html>
   );
 }

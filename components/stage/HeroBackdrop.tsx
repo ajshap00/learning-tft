@@ -25,7 +25,7 @@ export function HeroBackdrop({ images, videoSrc }: { images: string[]; videoSrc?
               {/* Each row twice, so the drift loops without a seam. */}
               {[...row, ...row].map((src, i) => (
                 <div key={`${src}-${i}`} className="relative aspect-[2/1] w-[22rem] shrink-0 overflow-hidden rounded-card sm:w-[30rem]">
-                  <Image src={src} alt="" fill sizes="480px" className="object-cover" priority={r === 1 && i < 3} />
+                  <Image src={src} alt="" fill sizes="480px" className="object-cover saturate-[0.7]" priority={r === 1 && i < 3} />
                 </div>
               ))}
             </div>
@@ -34,8 +34,8 @@ export function HeroBackdrop({ images, videoSrc }: { images: string[]; videoSrc?
       )}
       {/* The veil: darkest where the text sits, a coral spotlight from above. */}
       <div className="absolute inset-0 bg-paper/75" />
-      <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_45%,rgb(22_12_42/0.85),transparent_75%)]" />
-      <div className="absolute inset-0 bg-[radial-gradient(90%_50%_at_50%_-10%,rgb(255_92_108/0.22),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_45%,rgb(18_17_19/0.85),transparent_75%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(90%_50%_at_50%_-10%,rgb(255_77_115/0.16),transparent_60%)]" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-paper to-transparent" />
     </div>
   );

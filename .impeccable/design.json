@@ -9,13 +9,13 @@
         "displayName": "Studio Plum",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "surface": {
@@ -23,13 +23,13 @@
         "displayName": "Lit Tile Violet",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "raised": {
@@ -37,13 +37,13 @@
         "displayName": "Spotlit Violet",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "sunken": {
@@ -51,13 +51,13 @@
         "displayName": "Recessed Plum",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "line": {
@@ -65,13 +65,13 @@
         "displayName": "Hairline Violet",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "line-strong": {
@@ -79,13 +79,13 @@
         "displayName": "Edge Violet",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "ink": {
@@ -98,7 +98,7 @@
           "#c7b9aa",
           "#e6dacd",
           "#f5ebe0",
-          "#fff5ea",
+          "#f7ead8",
           "#fffbf6"
         ]
       },
@@ -107,24 +107,24 @@
         "displayName": "Lilac",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "primary": {
         "role": "primary",
         "displayName": "Buzzer Coral",
         "tonalRamp": [
-          "#3e1838",
+          "#3b1423",
           "#6a1c33",
           "#a82a43",
-          "#e23e58",
-          "#ff5c6c",
+          "#e8386a",
+          "#ff4d73",
           "#ff8590",
           "#ffb3b9",
           "#ffe0e2"
@@ -134,11 +134,11 @@
         "role": "primary",
         "displayName": "Pressed Coral",
         "tonalRamp": [
-          "#3e1838",
+          "#3b1423",
           "#6a1c33",
           "#a82a43",
-          "#e23e58",
-          "#ff5c6c",
+          "#e8386a",
+          "#ff4d73",
           "#ff8590",
           "#ffb3b9",
           "#ffe0e2"
@@ -148,11 +148,11 @@
         "role": "primary",
         "displayName": "Coral Shadow",
         "tonalRamp": [
-          "#3e1838",
+          "#3b1423",
           "#6a1c33",
           "#a82a43",
-          "#e23e58",
-          "#ff5c6c",
+          "#e8386a",
+          "#ff4d73",
           "#ff8590",
           "#ffb3b9",
           "#ffe0e2"
@@ -163,12 +163,12 @@
         "displayName": "Studio Ink",
         "tonalRamp": [
           "#0d0614",
-          "#1a0b26",
+          "#17101a",
           "#2b1740",
           "#3f2759",
-          "#5a479a",
+          "#5b575f",
           "#8a7cbf",
-          "#bcaee0",
+          "#b4aaa4",
           "#ece6fa"
         ]
       },
@@ -176,11 +176,11 @@
         "role": "secondary",
         "displayName": "Scoreboard Lemon",
         "tonalRamp": [
-          "#3a3218",
+          "#35290c",
           "#5c4f12",
           "#8a7510",
           "#bfa21a",
-          "#ffe04a",
+          "#ffca2c",
           "#ffe97a",
           "#fff2ad",
           "#fffadb"
@@ -190,11 +190,11 @@
         "role": "secondary",
         "displayName": "Lemon Shade",
         "tonalRamp": [
-          "#3a3218",
+          "#35290c",
           "#5c4f12",
           "#8a7510",
           "#bfa21a",
-          "#ffe04a",
+          "#ffca2c",
           "#ffe97a",
           "#fff2ad",
           "#fffadb"
@@ -205,12 +205,12 @@
         "displayName": "Studio Ink",
         "tonalRamp": [
           "#0d0614",
-          "#1a0b26",
+          "#17101a",
           "#2b1740",
           "#3f2759",
-          "#5a479a",
+          "#5b575f",
           "#8a7cbf",
-          "#bcaee0",
+          "#b4aaa4",
           "#ece6fa"
         ]
       },
@@ -218,11 +218,11 @@
         "role": "tertiary",
         "displayName": "Live Mint",
         "tonalRamp": [
-          "#12362f",
+          "#0e2f20",
           "#165447",
           "#1d7a62",
           "#35b083",
-          "#6ef0a8",
+          "#27d17f",
           "#97f4c0",
           "#c2f8d9",
           "#e8fdf1"
@@ -232,11 +232,11 @@
         "role": "tertiary",
         "displayName": "Deep Mint",
         "tonalRamp": [
-          "#12362f",
+          "#0e2f20",
           "#165447",
           "#1d7a62",
           "#35b083",
-          "#6ef0a8",
+          "#27d17f",
           "#97f4c0",
           "#c2f8d9",
           "#e8fdf1"
@@ -246,11 +246,11 @@
         "role": "tertiary",
         "displayName": "Retry Amber",
         "tonalRamp": [
-          "#3c2614",
+          "#3a200f",
           "#5e3a17",
           "#8f5719",
           "#c97d2a",
-          "#ffb15c",
+          "#ff9548",
           "#ffc685",
           "#ffdcb3",
           "#fff1e0"
@@ -260,11 +260,11 @@
         "role": "tertiary",
         "displayName": "Ember Brown",
         "tonalRamp": [
-          "#3c2614",
+          "#3a200f",
           "#5e3a17",
           "#8f5719",
           "#c97d2a",
-          "#ffb15c",
+          "#ff9548",
           "#ffc685",
           "#ffdcb3",
           "#fff1e0"
@@ -289,24 +289,24 @@
         "displayName": "Bulb Off",
         "tonalRamp": [
           "#0f081d",
-          "#160c2a",
-          "#1d1239",
-          "#26174d",
-          "#33206a",
-          "#3b2a6e",
-          "#5a479a",
-          "#bcaee0"
+          "#121113",
+          "#0b0a0c",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4"
         ]
       },
       "focus": {
         "role": "secondary",
         "displayName": "Focus Lemon",
         "tonalRamp": [
-          "#3a3218",
+          "#35290c",
           "#5c4f12",
           "#8a7510",
           "#bfa21a",
-          "#ffe04a",
+          "#ffca2c",
           "#ffe97a",
           "#fff2ad",
           "#fffadb"

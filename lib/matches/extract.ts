@@ -1,0 +1,104 @@
+import type { RiotMatchDto, RiotParticipantDto } from "@/lib/riot/types";
+
+/** Fields of the Match table, read from one raw Riot match. */
+export type MatchRecord = {
+  id: string;
+  region: string;
+  setNumber: number;
+  /** Riot no longer reports the patch (game_version is a placeholder), so this is usually null. */
+  patch: string | null;
+  queueId: number;
+  playedAt: Date;
+  raw: RiotMatchDto;
+};
+
+export type StoredUnit = {
+  characterId: string;
+  stars: number;
+  /** Riot's rarity number. Not the cost; read cost from set data. */
+  rarity: number;
+  items: string[];
+};
+
+export type StoredTrait = {
+  name: string;
+  numUnits: number;
+  style: number;
+  tierCurrent: number;
+  tierTotal: number;
+};
+
+/** Fields of the PlayerMatch table for one player in one match. */
+export type PlayerMatchRecord = {
+  placement: number;
+  level: number;
+  lastRound: number;
+  goldLeft: number;
+  damageToPlayers: number;
+  playersEliminated: number;
+  units: StoredUnit[];
+  traits: StoredTrait[];
+};
+
+export function toMatchRecord(raw: RiotMatchDto, region: string): MatchRecord {
+  return {
+    id: raw.metadata.match_id,
+    region,
+    setNumber: raw.info.tft_set_number,
+    patch: patchFromGameVersion(raw.info.game_version),
+    queueId: raw.info.queue_id,
+    playedAt: new Date(raw.info.game_datetime),
+    raw,
+  };
+}
+
+/**
+ * Reads "major.minor" from game_version. Riot currently sends the placeholder
+ * "TFT Unreal Version ?.?.?.?", which gives null.
+ */
+export function patchFromGameVersion(gameVersion: string | undefined): string | null {
+  const match = gameVersion?.match(/Version (\d+)\.(\d+)/);
+  return match ? `${match[1]}.${match[2]}` : null;
+}
+
+export function toPlayerMatchRecord(raw: RiotMatchDto, puuid: string): PlayerMatchRecord | null {
+  const player = raw.info.participants.find((p) => p.puuid === puuid);
+  if (!player) return null;
+  return {
+    placement: player.placement,
+    level: player.level,
+    lastRound: player.last_round,
+    goldLeft: player.gold_left ?? 0,
+    damageToPlayers: player.total_damage_to_players ?? 0,
+    playersEliminated: player.players_eliminated ?? 0,
+    units: player.units.map((unit) => ({
+      characterId: unit.character_id,
+      stars: unit.tier,
+      rarity: unit.rarity,
+      items: unit.itemNames ?? [],
+    })),
+    traits: player.traits.map((trait) => ({
+      name: trait.name,
+      numUnits: trait.num_units,
+      style: trait.style,
+      tierCurrent: trait.tier_current,
+      tierTotal: trait.tier_total,
+    })),
+  };
+}
+
+/**
+ * Returns a copy of the match without the Riot IDs of anyone except the
+ * linked player. Their numbers stay for lobby comparison; their names are
+ * never needed and must not be shown.
+ */
+export function removeOtherPlayersNames(raw: RiotMatchDto, keepPuuid: string): RiotMatchDto {
+  const copy = structuredClone(raw);
+  copy.info.participants = copy.info.participants.map((participant): RiotParticipantDto => {
+    if (participant.puuid === keepPuuid) return participant;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { riotIdGameName, riotIdTagline, ...rest } = participant;
+    return rest as RiotParticipantDto;
+  });
+  return copy;
+}

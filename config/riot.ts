@@ -1,0 +1,40 @@
+/**
+ * Riot API limits and sync settings. Change numbers here, not in lib/riot.
+ */
+
+/** Development and personal keys: 20 requests per second and 100 per 2 minutes, per region. */
+export const RATE_LIMIT_WINDOWS = [
+  { limit: 20, windowMs: 1_000 },
+  { limit: 100, windowMs: 120_000 },
+] as const;
+
+/**
+ * Longest a single request may wait for the rate limiter before giving up.
+ * A web request should not hang for minutes; the player is told to try later.
+ */
+export const MAX_LIMITER_WAIT_MS = 10_000;
+
+/** How many times to retry a request that Riot answered with 429. */
+export const MAX_RATE_LIMIT_RETRIES = 2;
+
+/** Wait used when a 429 response has no Retry-After header. */
+export const DEFAULT_RETRY_AFTER_SECONDS = 2;
+
+/** Number of most recent match IDs asked for on each sync. */
+export const SYNC_PAGE_SIZE = 20;
+
+/** A player can sync at most once per this period. */
+export const SYNC_COOLDOWN_MS = 120_000;
+
+/**
+ * Queues shown in the match list, by their name in Data Dragon's
+ * tft-queues.json. Matched by name, not queueType: queueType would let
+ * special modes that reuse NORMAL_TFT through.
+ */
+export const STANDARD_QUEUE_NAMES = ["NORMAL", "RANKED"] as const;
+
+/**
+ * Extra queue IDs to treat as standard, for queues that Data Dragon does not
+ * list yet. Add an ID here by hand once its mode is known.
+ */
+export const EXTRA_STANDARD_QUEUE_IDS: readonly number[] = [];

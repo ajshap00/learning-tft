@@ -1,5 +1,5 @@
 // Database tables for Learning TFT. See docs/technical-spec.md ("Data model").
-// Only the tables milestone 2 needs; Grade, LessonProgress, Review and
+// Only the tables milestones 2 and 3 need; LessonProgress, Review and
 // Milestone arrive with their milestones.
 
 generator client {
@@ -69,7 +69,25 @@ model PlayerMatch {
   playersEliminated Int
   units             Json
   traits            Json
+  grade             Grade?
 
   @@unique([userId, matchId])
   @@index([matchId])
+}
+
+/// The private coaching grade for one player's game (docs/rating-spec.md).
+/// Recomputed when configVersion is older than RATING_CONFIG_VERSION.
+model Grade {
+  id            String      @id @default(uuid()) @db.Uuid
+  playerMatchId String      @unique @db.Uuid
+  playerMatch   PlayerMatch @relation(fields: [playerMatchId], references: [id], onDelete: Cascade)
+  /// 0 to 100, one decimal.
+  overall       Float
+  /// S, A, B, C or D.
+  letter        String
+  /// Six areas: score, letter and the numbers behind each, or "not enough data".
+  areas         Json
+  /// Praise line, "next time, try" line and lesson link.
+  summary       Json
+  configVersion Int
 }

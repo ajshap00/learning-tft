@@ -2,6 +2,7 @@ import { getRiotRegion, RIOT_REGIONS, type RiotRegion } from "@/config/regions";
 import { errorResponse, failureResponse } from "@/lib/api/respond";
 import { getPrisma } from "@/lib/db/prisma";
 import { createPrismaStore } from "@/lib/db/store";
+import { ensureGrades } from "@/lib/matches/grades";
 import { describeSyncResult } from "@/lib/matches/rows";
 import { syncMatches } from "@/lib/matches/sync";
 import { readGuestUserId } from "@/lib/player/session";
@@ -11,8 +12,8 @@ import { standardQueueIds } from "@/lib/sets";
 /**
  * POST /api/matches/sync
  * Fetches the player's recent match IDs and stores any new games, reusing
- * matches already in the database. At most once per 2 minutes per player.
- * Grading arrives in milestone 3.
+ * matches already in the database, then grades any game without a coaching
+ * grade. At most once per 2 minutes per player.
  */
 export async function POST() {
   try {
@@ -41,6 +42,7 @@ export async function POST() {
     if (result.status === "cooldown") {
       return errorResponse("cooldown", summary.message, 429, result.retryAfterSeconds);
     }
+    await ensureGrades(prisma, account.userId);
     return Response.json({ result, ...summary });
   } catch (error) {
     return failureResponse(error, "matches/sync");

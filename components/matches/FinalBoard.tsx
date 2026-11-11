@@ -1,12 +1,22 @@
 import Image from "next/image";
-import { StarIcon } from "@/components/lesson/icons";
+import { CoinIcon, StarIcon } from "@/components/lesson/icons";
 import type { BoardItemView, BoardUnitView } from "@/lib/matches/detail-view";
+
+/** Cost colour strip, from tokens in globals.css. Always paired with the number. */
+const COST_STRIP: Record<number, string> = {
+  1: "bg-cost-1",
+  2: "bg-cost-2",
+  3: "bg-cost-3",
+  4: "bg-cost-4",
+  5: "bg-cost-5",
+};
 
 /**
  * The player's final team as a lineup of cards. Each card shows the unit's
- * wide picture from Riot's Data Dragon at a size it renders crisply, with a
- * name plate, stars, cost and items. Pictures only identify things; every
- * name is also written, so pictures carry empty alt text.
+ * wide picture from Riot's Data Dragon with its stars as icons, a gold chip
+ * with its cost, a colour strip for the cost, a name plate and its items.
+ * Pictures only identify things; names are written and stars and cost are
+ * said to screen readers, so pictures carry empty alt text.
  */
 export function FinalBoard({ units }: { units: BoardUnitView[] }) {
   return (
@@ -32,31 +42,40 @@ export function FinalBoard({ units }: { units: BoardUnitView[] }) {
                 {unit.name.charAt(0)}
               </span>
             )}
+
+            {/* Stars, top left: icons only on screen, words for screen readers. */}
+            <span className="absolute top-2 left-2 flex gap-0.5 rounded-full bg-paper/85 px-2 py-1 text-accent">
+              {Array.from({ length: unit.stars }, (_, s) => (
+                <StarIcon key={s} size={16} />
+              ))}
+              <span className="sr-only">{unit.stars} star</span>
+            </span>
+
+            {/* Cost, top right: a coin and the number. */}
+            {unit.cost > 0 && (
+              <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-paper/85 py-1 pr-2.5 pl-1.5 font-display text-sm text-ink">
+                <CoinIcon size={16} />
+                {unit.cost}
+                <span className="sr-only"> gold cost</span>
+              </span>
+            )}
+
             {/* Name plate: a dark fade so the name reads on any picture. */}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/80 to-transparent px-3 pt-8 pb-2">
               <h3 className="text-lg leading-tight text-ink">{unit.name}</h3>
             </div>
           </div>
-          <div className="flex flex-1 flex-col px-3 pt-2 pb-3">
-            <p className="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">
-              <span aria-hidden="true" className="flex text-accent">
-                {Array.from({ length: unit.stars }, (_, s) => (
-                  <StarIcon key={s} size={15} />
-                ))}
-              </span>
-              <span>
-                {unit.stars} star{unit.stars === 1 ? "" : "s"}
-                {unit.cost > 0 && ` · costs ${unit.cost}`}
-              </span>
-            </p>
+          <span aria-hidden="true" className={`h-1 w-full ${COST_STRIP[unit.cost] ?? "bg-line"}`} />
+
+          <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3">
             {unit.items.length > 0 ? (
-              <ul className="mt-2 list-none space-y-1.5 p-0">
+              <ul className="list-none space-y-1.5 p-0">
                 {unit.items.map((item, j) => (
                   <ItemLine key={`${item.id}-${j}`} item={item} />
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-ink-muted">No items</p>
+              <p className="text-sm text-ink-muted">No items</p>
             )}
           </div>
         </li>

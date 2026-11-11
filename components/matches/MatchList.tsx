@@ -12,7 +12,7 @@ import { LocalTime } from "./LocalTime";
  */
 export function MatchList({ games }: { games: GameRow[] }) {
   return (
-    <ol className="list-none divide-y divide-line overflow-hidden rounded-card border border-line bg-surface p-0 shadow-card">
+    <ol className="list-none divide-y divide-line overflow-hidden rounded-card bg-surface p-0 shadow-card">
       {games.map((game) => (
         <li key={game.matchId}>
           <MatchRow game={game} />
@@ -27,12 +27,12 @@ function MatchRow({ game }: { game: GameRow }) {
   return (
     <Link
       href={`/matches/${game.matchId}`}
-      className="group flex items-center gap-3 px-4 py-4 text-ink no-underline transition-colors hover:bg-paper focus-visible:bg-paper sm:gap-5 sm:px-6"
+      className="group flex items-center gap-3 px-4 py-4 text-ink no-underline transition-colors hover:bg-raised focus-visible:bg-raised sm:gap-5 sm:px-6"
     >
       <div
         aria-hidden="true"
         className={`flex size-14 shrink-0 flex-col items-center justify-center rounded-control ${
-          topFour ? "bg-primary-tint text-primary" : "bg-sunken text-ink"
+          topFour ? "bg-correct-tint text-correct" : "bg-sunken text-ink"
         }`}
       >
         <span className="font-display text-2xl leading-none font-semibold">{game.placement}</span>
@@ -47,7 +47,7 @@ function MatchRow({ game }: { game: GameRow }) {
             {ordinal(game.placement)} place
           </span>
           {topFour && (
-            <span className="rounded-full bg-primary-tint px-2 py-0.5 text-xs font-bold tracking-wide text-primary">
+            <span className="rounded-full bg-correct-tint px-2 py-0.5 text-xs font-bold tracking-wide text-correct">
               Top 4
             </span>
           )}

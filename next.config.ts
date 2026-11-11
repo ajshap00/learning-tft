@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     ],
     // Data Dragon may redirect; never follow it to an unchecked host.
     maximumRedirects: 0,
+    // 90 for unit and item pictures so game art stays crisp.
+    qualities: [75, 90],
   },
   turbopack: {
     rules: {

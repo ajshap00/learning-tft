@@ -1,6 +1,4 @@
-import { LOBBY_SIZE } from "@/config/rating";
 import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { ordinal } from "@/lib/format";
 import { getLesson } from "@/lib/lessons";
 import { areaFactLine, notEnoughDataLine } from "@/lib/rating/describe";
 import type { AreaKey, AreaResult, GradeLetter } from "@/lib/rating/types";
@@ -12,7 +10,7 @@ export type AreaTileData = {
   letter: GradeLetter | null;
   /** Word label for the letter ("Strong"), or "Not enough data". */
   label: string;
-  /** Short line on the tile: "67 of 100", "2nd of 8", "Not enough data". */
+  /** Short line on the tile: "67 of 100" or "Not enough data". */
   short: string;
   /** The number behind it, or why there was not enough data. */
   fact: string;
@@ -31,7 +29,7 @@ export function toAreaTiles(areas: AreaResult[], focusArea: AreaKey | null): Are
   const missing = areas.filter((a) => a.status !== "graded").length;
   return areas.map((area) => {
     const info = AREA_INFO[area.area];
-    const lesson = info.lessonId && area.area !== "result" ? getLesson("quick-start", info.lessonId) : undefined;
+    const lesson = info.lessonId ? getLesson("quick-start", info.lessonId) : undefined;
     const common = {
       area: area.area,
       name: info.name,
@@ -52,10 +50,7 @@ export function toAreaTiles(areas: AreaResult[], focusArea: AreaKey | null): Are
       ...common,
       letter: area.letter,
       label: LETTER_LABELS[area.letter],
-      short:
-        area.area === "result"
-          ? `${ordinal(area.facts.placement)} of ${LOBBY_SIZE}`
-          : `${wholeScore(area.score)} of 100`,
+      short: `${wholeScore(area.score)} of 100`,
       fact: areaFactLine(area),
     };
   });

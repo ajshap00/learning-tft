@@ -52,7 +52,7 @@ describe("buildGradeInput on the sample match", () => {
       const grade = gradeGame(buildGradeInput(match, participant.puuid, lookup)!);
       expect(grade.overall).toBeGreaterThanOrEqual(0);
       expect(grade.overall).toBeLessThanOrEqual(100);
-      expect(grade.areas).toHaveLength(6);
+      expect(grade.areas).toHaveLength(5);
     }
   });
 });

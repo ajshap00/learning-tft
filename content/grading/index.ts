@@ -13,37 +13,34 @@ export type AreaInfo = {
 };
 
 export const AREA_INFO: Record<AreaKey, AreaInfo> = {
-  result: {
-    name: "Result",
-    measures: "Where you finished out of 8 players.",
-    lessonId: "how-you-win",
-  },
-  board: {
+  team: {
     name: "Team strength",
     measures:
       "How strong your final team was, next to the top 4 teams in your game. Expensive units and upgraded (2-star and 3-star) units count for much more.",
     lessonId: "shop-and-upgrades",
+  },
+  economy: {
+    name: "Economy",
+    measures:
+      "How well you used your gold: how much was left unspent, whether your level kept up with the game, and how many units you upgraded, next to the top 4.",
+    lessonId: "gold",
   },
   items: {
     name: "Items",
     measures: "Whether item parts were combined into finished items and given to a strong unit.",
     lessonId: "items",
   },
-  traits: {
-    name: "Traits",
+  execution: {
+    name: "Execution",
     measures:
-      "How many trait bonuses your final team had switched on for its level. Each switched-on bonus adds points, and higher tiers add more.",
-    lessonId: "traits",
+      "Where your team's strength said you would finish, against where you did. Finishing higher means the little things went well: positioning, looking at other boards, saving health.",
+    lessonId: "positioning",
   },
-  economy: {
-    name: "Gold",
-    measures: "How much gold was left unspent when your game ended.",
-    lessonId: "gold",
-  },
-  levelling: {
-    name: "Levelling",
-    measures: "Whether your level kept up with how long your game lasted.",
-    lessonId: "level-or-reroll",
+  flexibility: {
+    name: "Flexibility",
+    measures:
+      "How many other players were building around the same main units as you. Fewer means more copies for you, so it pays to look at other boards and adapt.",
+    lessonId: "first-game-plan",
   },
 };
 
@@ -62,7 +59,8 @@ export const LETTER_LABELS: Record<GradeLetter, string> = {
 /** "What this grade can't see": the known limits from docs/rating-spec.md, in plain words. */
 export const GRADE_LIMITS: string[] = [
   "It only sees how the game ended. It can't see what you did during the game: when you spent gold, when you rerolled (paid to refresh the shop), where you placed units, or what you looked at on other boards.",
-  "Result and team strength move together. A weaker final team is often the effect of earlier choices, not the cause.",
-  "Games that end early give it less to go on, so their grades are rougher.",
+  "Your place is shown beside the grade, not inside it. Execution compares your place with your team's strength instead, so a strong game can still earn a good grade without a win.",
+  "Players knocked out early leave their teams from earlier in the game, so team comparisons and Execution are a rough guide, not an exact measure.",
+  "It doesn't yet know which team plans are strong this patch or which items suit each unit. That comes later.",
   "The numbers behind each grade are first guesses. They will be tuned once more games are stored.",
 ];

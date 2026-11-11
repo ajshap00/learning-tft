@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ProfileRadar } from "@/components/grade/ProfileRadar";
 import { MatchList } from "@/components/matches/MatchList";
 import { SyncButton } from "@/components/matches/SyncButton";
 import { Button } from "@/components/ui/Button";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Your games · Learning TFT" };
  */
 export default function MatchesPage() {
   return (
-    <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
+    <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <h1 className="text-4xl sm:text-5xl">Your games</h1>
       <Suspense fallback={<ListSkeleton />}>
         <MatchesContent />
@@ -61,7 +62,7 @@ async function MatchesContent() {
     );
   }
 
-  const { games, otherModeCount } = await listPlayerGames(getPrisma(), player.userId);
+  const { games, otherModeCount, profile } = await listPlayerGames(getPrisma(), player.userId);
   const now = new Date();
 
   return (
@@ -100,6 +101,12 @@ async function MatchesContent() {
           </p>
         </Card>
       ) : (
+        <>
+        {profile && (
+          <div className="mt-10">
+            <ProfileRadar profile={profile} />
+          </div>
+        )}
         <section aria-labelledby="games-heading" className="mt-10">
           <h2 id="games-heading" className="text-2xl">
             Recent games
@@ -116,6 +123,7 @@ async function MatchesContent() {
           </p>
           <MatchList games={games} />
         </section>
+        </>
       )}
 
       {otherModeCount > 0 && (

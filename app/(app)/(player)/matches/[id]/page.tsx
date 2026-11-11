@@ -92,7 +92,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
           <GradePanel grade={game.grade} />
           <section aria-labelledby="board-heading">
             <h2 id="board-heading" className="sr-only">
-              The six areas behind the grade
+              The five areas behind the grade
             </h2>
             <AreaBoard tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)} />
           </section>

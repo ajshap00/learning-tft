@@ -3,13 +3,21 @@ import "server-only";
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { getQueueLabel, standardQueueIds } from "@/lib/sets";
 import { ensureGrades } from "./grades";
+import type { AreaResult } from "@/lib/rating/types";
+import { toProfile, type PlayerProfile } from "./profile";
 import { toPlayerGames, type PlayerGames } from "./rows";
 
 /** Most games the list loads. Plenty for now; paging can come with the timeline. */
 const LIST_LIMIT = 200;
 
+/** Games the profile chart averages: the most recent graded ones. */
+const PROFILE_GAMES = 20;
+
 /** The player's stored games for the match list, each with its coaching grade. */
-export async function listPlayerGames(prisma: PrismaClient, userId: string): Promise<PlayerGames> {
+export async function listPlayerGames(
+  prisma: PrismaClient,
+  userId: string,
+): Promise<PlayerGames & { profile: PlayerProfile | null }> {
   await ensureGrades(prisma, userId);
   const stored = await prisma.playerMatch.findMany({
     where: { userId },
@@ -21,8 +29,15 @@ export async function listPlayerGames(prisma: PrismaClient, userId: string): Pro
       level: true,
       lastRound: true,
       match: { select: { playedAt: true, queueId: true } },
-      grade: { select: { letter: true, overall: true } },
+      grade: { select: { letter: true, overall: true, areas: true } },
     },
   });
-  return toPlayerGames(stored, standardQueueIds(), getQueueLabel);
+  const standard = standardQueueIds();
+  const profile = toProfile(
+    stored
+      .filter((g) => standard.has(g.match.queueId) && g.grade)
+      .slice(0, PROFILE_GAMES)
+      .map((g) => ({ placement: g.placement, areas: (g.grade?.areas as AreaResult[] | undefined) ?? null })),
+  );
+  return { ...toPlayerGames(stored, standard, getQueueLabel), profile };
 }

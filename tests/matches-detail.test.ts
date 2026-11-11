@@ -31,7 +31,7 @@ describe("toGameDetail", () => {
     expect(detail.lastStage).toMatch(/^\d-\d$/);
     expect(detail.queueLabel).toBe("Ranked");
     expect(detail.grade?.letter).toBe(grade.letter);
-    expect(detail.grade?.areas).toHaveLength(6);
+    expect(detail.grade?.areas).toHaveLength(5);
     expect(detail.units).toHaveLength(record.units.length);
   });
 

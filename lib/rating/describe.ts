@@ -1,4 +1,4 @@
-import { ITEMS, LOBBY_SIZE } from "@/config/rating";
+import { ITEMS } from "@/config/rating";
 import { ordinal } from "@/lib/format";
 import type { GradedArea, NotEnoughDataReason } from "./types";
 
@@ -18,12 +18,28 @@ export function strengthComparison(boardValue: number, top4Median: number): stri
   return `about ${percent}% as strong as`;
 }
 
+/** An expected place, which can fall between two places on a tie: 3 → "3rd", 3.5 → "3rd to 4th". */
+export function placeText(place: number): string {
+  if (Number.isInteger(place)) return ordinal(place);
+  return `${ordinal(Math.floor(place))} to ${ordinal(Math.ceil(place))}`;
+}
+
 export function areaFactLine(area: GradedArea): string {
   switch (area.area) {
-    case "result":
-      return `You finished ${ordinal(area.facts.placement)} of ${LOBBY_SIZE}.`;
-    case "board":
+    case "team":
       return `Your final team was ${strengthComparison(area.facts.boardValue, area.facts.top4Median)} a typical top-4 team in your game.`;
+    case "economy": {
+      const f = area.facts;
+      const parts = [
+        f.placement === 1 ? `${f.goldLeft} gold left (you won, so it doesn't count)` : `${f.goldLeft} gold left unspent`,
+        f.expectedLevel === null ? `level ${f.level}` : `level ${f.level} in stage ${f.stage} (goal ${f.expectedLevel})`,
+      ];
+      if (f.starPoints !== null && f.top4MedianStarPoints !== null) {
+        parts.push(`${plural(f.starPoints, "star upgrade", "star upgrades")} (top 4: about ${Math.round(f.top4MedianStarPoints)})`);
+      }
+      const text = parts.join(", ");
+      return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+    }
     case "items": {
       const f = area.facts;
       const parts = [
@@ -36,20 +52,14 @@ export function areaFactLine(area: GradedArea): string {
       const text = parts.join(", ");
       return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
     }
-    case "traits": {
+    case "execution": {
       const f = area.facts;
-      const off =
-        f.inactiveTraits > 0
-          ? ` ${plural(f.inactiveTraits, "trait had", "traits had")} units on your board but not enough to switch on.`
-          : "";
-      return `Your switched-on traits added up to ${plural(f.points, "point", "points")} at level ${f.level}; about ${f.expectedPoints} is typical.${off}`;
+      return `Your team's strength put you at about ${placeText(f.expectedPlacement)} of ${f.boardsRanked}. You finished ${ordinal(f.placement)}.`;
     }
-    case "economy":
-      return area.facts.placement === 1
-        ? `${area.facts.goldLeft} gold left. You won, so it doesn't count against you.`
-        : `${area.facts.goldLeft} gold left unspent when your game ended.`;
-    case "levelling":
-      return `Level ${area.facts.level} in stage ${area.facts.stage}. The goal by then is level ${area.facts.expectedLevel}.`;
+    case "flexibility":
+      return area.facts.contesters === 0
+        ? "0 other players were building around your main units."
+        : `${plural(area.facts.contesters, "other player was", "other players were")} building around your main units.`;
   }
 }
 
@@ -60,7 +70,7 @@ export function notEnoughDataLine(reason: NotEnoughDataReason, count = 1): strin
     case "sparse-board":
       return `Your final board had far fewer units than your level allows, so ${left}.`;
     case "no-lobby-data":
-      return `There weren't enough complete top-4 teams in this game to compare with, so ${left}.`;
+      return `There weren't enough complete teams in this game to compare with, so ${left}.`;
     case "too-short":
       return `The game ended too early to judge this, so ${left}.`;
   }

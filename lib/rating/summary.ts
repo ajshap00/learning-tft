@@ -109,7 +109,9 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
   },
 
   execution: ({ placement, expectedPlacement, boardsRanked }) =>
-    `Next time, try looking at other boards between rounds and moving your units to match. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, but you finished ${ordinal(placement)}.`,
+    placement > expectedPlacement
+      ? `Next time, try looking at other boards between rounds and moving your units to match. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`
+      : `Next time, try looking at other boards between rounds and moving your units to match. You finished ${ordinal(placement)}, right where your team's strength put you, so small moves could win you a place or two.`,
 
   flexibility: ({ contesters }) =>
     `Next time, try checking other boards early for players building the same units. ${plural(contesters, "other player was", "other players were")} after your main units, so copies were scarce.`,

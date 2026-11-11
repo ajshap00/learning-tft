@@ -21,7 +21,7 @@ export function ProgressDots({ lessonIds, currentIndex }: ProgressDotsProps) {
         {lessonIds.map((id, i) => {
           const current = i === currentIndex;
           const done = isCompleted(progress, id);
-          let look = "h-2.5 w-5 bg-sunken";
+          let look = "h-2.5 w-5 bg-line-strong";
           if (done) look = "h-2.5 w-5 bg-correct";
           if (current) look = "h-2.5 w-10 bg-accent";
           return (

@@ -7,7 +7,7 @@ import { Stage } from "./Stage";
 /** Drag the gold you are holding and watch your interest and next-round income change. */
 export function InterestCalculator({ alt }: { alt: string }) {
   const id = useId();
-  const [gold, setGold] = useState(34);
+  const [gold, setGold] = useState(12);
   const interest = Math.min(Math.floor(gold / rules.interestPerGold) * rules.interestPerStep, rules.maxInterest);
   const income = rules.baseIncome + interest;
   const max = rules.maxInterestGold + 30;

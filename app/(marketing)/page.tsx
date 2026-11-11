@@ -139,8 +139,15 @@ function Rounds() {
                 round.ready ? "bg-surface shadow-card" : "border-2 border-dashed border-line-strong"
               }`}
             >
-              <p className="font-display text-sm tracking-widest text-accent">Round {i + 1}</p>
-              <h3 className={`mt-3 text-2xl ${round.ready ? "" : "text-ink-muted"}`}>{round.title}</h3>
+              <h3 className={`flex items-baseline gap-3 text-2xl ${round.ready ? "" : "text-ink-muted"}`}>
+                <span aria-hidden="true" className="font-display text-3xl text-accent">
+                  {i + 1}
+                </span>
+                <span>
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {round.title}
+                </span>
+              </h3>
               <p className="mt-2 flex-1 text-base text-ink-muted">{round.detail}</p>
               <p className="mt-4">
                 {round.ready ? (

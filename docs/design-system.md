@@ -15,12 +15,11 @@ Tokens live in `app/globals.css` (`@theme`), so each is a Tailwind utility (`bg-
 | `accent` / `accent-tint` / `on-accent` | #FFE04A / #3A3218 / #1A0B26 | Lemon: big numbers, headings in signs, points, S grades, the focus ring |
 | `correct` / `correct-tint` | #6EF0A8 / #12362F | Mint: right answers, top 4, live figures, "done" |
 | `retry` / `retry-tint` | #FFB15C / #3C2614 | Amber: "try again", common mistakes, unbuilt item parts. Warm, never alarm red |
-| `cost-1` … `cost-5` | #A9B1C6, #6EF0A8, #62C6FF, #D68CFF, #FFE04A | Unit cost colour strip, always beside the number |
 | `bulb` / `bulb-off` | #FFF2C4 / #4A3A7A | Marquee bulbs |
 
 Fixed colour roles: lemon = points and headings in signs, mint = correct and live figures, coral = the action and reveals, amber = try again. Never colour alone: always a word, letter or icon too.
 
-Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-press` (short key edge plus soft coral glow under primary buttons), `shadow-press-quiet`, `shadow-card` and `shadow-lift` (lit top edge plus soft drop into the dark); `text-display` (fluid marquee size); motion `animate-rise`, `animate-pop`, `animate-flip-in`, `animate-chase` (bulbs, once); utilities `tabular`, `perspective-stage`, `preserve-3d`, `backface-hidden`.
+Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-press` (short key edge plus soft coral glow under primary buttons), `shadow-press-quiet`, `shadow-card` and `shadow-lift` (lit top edge plus soft drop into the dark), `shadow-glow` (lemon glow, only on the wordmark's TFT tile and S grades); `text-display` (fluid marquee size); motion `animate-rise`, `animate-pop`, `animate-flip-in`, `animate-chase` (bulbs, once); utilities `tabular`, `perspective-stage`, `preserve-3d`, `backface-hidden`.
 
 ## Type
 - **Bungee** (`font-display`, var `--font-marquee`): marquee capitals for big headings in signs, numbers, lesson numbers and grade letters. Short words only; never paragraphs.
@@ -32,10 +31,10 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 - `site/SiteHeader` (wordmark: "LEARNING" in Bungee plus a lemon "TFT" tile; Lessons and Your games links), `site/AppHeader` (player screens, current link underlined in lemon), `lesson/LessonHeader` (wordmark plus "All lessons"), `site/SiteFooter` (Riot notice, every page).
 - `stage/Marquee` — a lit sign framed by bulbs; every other bulb lit, the lit ones chase once on appear. Used for the landing headline and the grade sign.
 - Lesson tiles (landing board and `lesson/LessonIndexBoard`) — Bungee number in lemon, bold title, one-line teaser. The start / "Up next" tile is coral with `shadow-press`; done tiles carry a mint "Done" chip. Tiles flip in once, staggered.
-- Lesson player — interactive visual (`lesson/visuals/*`, framed by `Stage` with a live caption) beside the text on desktop; "In a real game" panel on `sunken`, "A common beginner mistake" on `retry-tint`; answer tiles that flip to mint on the right answer, amber "Tried" on a miss.
+- Lesson player — interactive visual (`lesson/visuals/*`, framed by `Stage` with a live caption) beside the text on desktop; "In a real game" panel on `sunken`, "Watch out for this" on `retry-tint`; answer tiles that flip to mint on the right answer, amber "Tried" on a miss.
 - `grade/GradeTile` — the letter on a tile: S lemon (the earned moment), A mint on tint, B raised, C and D sunken (calm). Sizes `sm` 48px, `md` 56px, `lg` 80/112px. Always with the word label (`LETTER_LABELS`: Excellent, Strong, Solid, Getting there, Room to grow).
-- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`); grade sign (`Marquee` with a large `GradeTile`, "A, Strong", "Coaching grade · 84 of 100", a "Based on N of 5 areas" note when data was missing); summary panel (what went well, one thing to try, the lesson button); `grade/AreaBoard` (five category tiles as tabs, arrow keys move, the chosen tile's numbers and lesson below, "Try this next" on the fix area).
-- `matches/FinalBoard` — unit cards: wide Data Dragon picture, stars as icons top left, coin plus cost top right, cost colour strip, name plate on a dark fade, items with icons and names.
+- Match detail — scoreboard strip (placement in Bungee, lemon for top 4, facts in a `dl`); grade sign (`Marquee` with a large `GradeTile`, "A, Strong", "Coaching grade · 84 of 100", a "Based on N of 5 areas" note when data was missing); summary panel (what went well, one thing to try, the lesson button); `grade/AreaBoard` (five category tiles as tabs, arrow keys move, the chosen tile's numbers and lesson below, "Try next" on the fix area).
+- `matches/FinalBoard` — unit cards: wide Data Dragon picture, stars as icons top left, coin plus cost top right (no per-cost colours: the game's rarity colours would look like the client), name plate on a dark fade, items with icons and names.
 - `grade/ProfileRadar` — five-point profile chart of recent averages with letters at each point, a word list beside it, games, average place and top-4 rate.
 - `matches/MatchList` — rows on one tile: placement tile (mint for top 4), title and tag, level and end stage, grade tile with its word.
 

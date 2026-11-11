@@ -5,8 +5,8 @@ import { Container } from "@/components/ui/Container";
 export function Wordmark() {
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="font-display text-xl leading-none tracking-wide text-ink sm:text-2xl">Learning</span>
-      <span className="rounded-md bg-accent px-1.5 py-1 font-display text-sm leading-none text-on-accent shadow-[0_6px_16px_-6px_rgb(255_224_74/0.6)]">
+      <span className="font-display text-base leading-none tracking-wide text-ink min-[400px]:text-xl sm:text-2xl">Learning</span>
+      <span className="rounded-md bg-accent px-1.5 py-1 font-display text-xs leading-none text-on-accent shadow-glow min-[400px]:text-sm">
         TFT
       </span>
     </span>
@@ -29,7 +29,7 @@ export function SiteHeader() {
             <li>
               <Link
                 href="/lessons/quick-start"
-                className="inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink"
+                className="inline-flex min-h-12 items-center rounded-control px-2 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink sm:px-3"
               >
                 Lessons
               </Link>
@@ -37,7 +37,7 @@ export function SiteHeader() {
             <li>
               <Link
                 href="/matches"
-                className="inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink"
+                className="inline-flex min-h-12 items-center rounded-control px-2 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink sm:px-3"
               >
                 <span className="sm:hidden">Games</span>
                 <span className="hidden sm:inline">Your games</span>

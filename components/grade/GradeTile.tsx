@@ -9,7 +9,7 @@ import type { GradeLetter } from "@/lib/rating/types";
  */
 
 const tones: Record<GradeLetter, string> = {
-  S: "bg-accent text-on-accent shadow-[0_10px_26px_-10px_rgb(255_224_74/0.7)]",
+  S: "bg-accent text-on-accent shadow-glow",
   A: "bg-correct-tint text-correct",
   B: "bg-raised text-ink",
   C: "bg-sunken text-ink",

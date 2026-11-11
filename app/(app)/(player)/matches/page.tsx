@@ -114,7 +114,8 @@ async function MatchesContent() {
           <p className="mt-2 mb-2 text-base text-ink-muted">
             The letter on the right is your private{" "}
             <strong className="text-ink">coaching grade</strong> for that game, from S (best) down
-            to D. Open a game to see what went well and one thing to try next time.
+            to D. It looks at how you played, not only where you finished, so a low place can still earn
+            a good grade. Open a game to see what went well and one thing to try next time.
           </p>
           <p className="mb-5 text-sm text-ink-muted">
             <strong className="text-ink">Level</strong> is how big your team could be at the end.{" "}

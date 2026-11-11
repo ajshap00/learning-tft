@@ -46,13 +46,6 @@
   --color-retry: #ffb15c;
   --color-retry-tint: #3c2614;
 
-  /* Unit cost (1 to 5 gold): a colour per cost, always shown with the number */
-  --color-cost-1: #a9b1c6;
-  --color-cost-2: #6ef0a8;
-  --color-cost-3: #62c6ff;
-  --color-cost-4: #d68cff;
-  --color-cost-5: #ffe04a;
-
   /* Marquee bulbs */
   --color-bulb: #fff2c4;
   --color-bulb-off: #4a3a7a;
@@ -77,6 +70,8 @@
   --shadow-press-quiet: 0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7);
   --shadow-card: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75);
   --shadow-lift: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85);
+  /* A lemon glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
+  --shadow-glow: 0 8px 22px -10px rgb(255 224 74 / 0.65);
 
   /* Motion: snappy, played once. Reduced motion shortens all of it (below). */
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);

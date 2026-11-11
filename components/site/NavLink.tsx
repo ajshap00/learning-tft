@@ -36,7 +36,7 @@ function NavAnchor({ href, children, current }: NavLinkProps & { current: boolea
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={`inline-flex min-h-12 items-center whitespace-nowrap rounded-control px-3 text-base font-bold underline-offset-[8px] hover:bg-surface ${
+      className={`inline-flex min-h-12 items-center whitespace-nowrap rounded-control px-2 text-base sm:px-3 font-bold underline-offset-[8px] hover:bg-surface ${
         current ? "text-ink underline decoration-accent decoration-[3px]" : "text-ink-muted hover:text-ink"
       }`}
     >

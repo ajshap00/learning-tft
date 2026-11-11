@@ -1,0 +1,25 @@
+{
+  "id": "level-or-reroll",
+  "track": "quick-start",
+  "order": 7,
+  "title": "Level up or reroll",
+  "visual": "level-bar",
+  "visualAlt": "At level 6, 6 board slots hold units and the next slots stay locked until you level up.",
+  "lines": [
+    "Your level sets how many units you can field. Level 6 means 6 units.",
+    "Higher levels also make expensive units appear more often in the shop.",
+    "Buying experience makes your board bigger. Rerolling helps you find copies to upgrade.",
+    "Beginner rule: in the early game, do not spend below {{beginnerGoldFloor}} gold unless you are losing a lot of health."
+  ],
+  "check": {
+    "question": "You are level 5. How many units can you put on the board?",
+    "options": [
+      { "id": "a", "text": "4" },
+      { "id": "b", "text": "6" },
+      { "id": "c", "text": "As many as you own" },
+      { "id": "d", "text": "5" }
+    ],
+    "correctOptionId": "d",
+    "explanation": "Your level is the number of units you can field, so level 5 means 5 units on the board."
+  }
+}

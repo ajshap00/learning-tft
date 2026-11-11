@@ -1,0 +1,24 @@
+{
+  "id": "items",
+  "track": "quick-start",
+  "order": 6,
+  "title": "Items",
+  "visual": "item-combine",
+  "visualAlt": "{{componentsPerItem}} item components combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",
+  "lines": [
+    "Item components drop from monster rounds and the carousel.",
+    "{{componentsPerItem}} components combine into a completed item.",
+    "A unit can hold {{itemsPerUnit}} items.",
+    "Items are strongest stacked on your main damage dealer (your \"carry\") and your main tank (a tough unit that soaks up damage)."
+  ],
+  "check": {
+    "question": "Which is usually better: {{itemsPerUnit}} items on your best unit, or 1 item each on {{itemsPerUnit}} units?",
+    "options": [
+      { "id": "a", "text": "{{itemsPerUnit}} items on your best unit" },
+      { "id": "b", "text": "1 item each on {{itemsPerUnit}} units" },
+      { "id": "c", "text": "It makes no difference" }
+    ],
+    "correctOptionId": "a",
+    "explanation": "Items are strongest stacked together, so loading up your best unit usually helps your board win more fights."
+  }
+}

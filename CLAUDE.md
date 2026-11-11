@@ -1,0 +1,39 @@
+# Learning TFT
+
+Web app that teaches Teamfight Tactics from day 1: quick tutorial, practice games with optional static stage tips, post-game coaching grades from Riot match data, advanced lessons, progress timeline.
+
+## Read first
+- docs/technical-spec.md — stack, layout, data model, routes, milestones. Source of truth.
+- docs/riot-api-reference.md — endpoints, limits, policy rules.
+- docs/rating-spec.md — grading formulas and test cases.
+- docs/lesson-content.md — lesson and tip text.
+
+## Stack
+Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts, Vitest, Playwright.
+
+## Hard rules
+- Riot API key is server-only. Never import it into client code or log it.
+- All Riot calls go through lib/riot with the shared rate limiter. Cache matches in the database.
+- No feature may read live game state or tell the player what to do during a game. Stage tips are static text.
+- The game score is a private "coaching grade". Never call it rank, MMR, or ELO. No leaderboards.
+- No set-specific names in code. Units, traits, items load from data/sets.
+- Rating thresholds live in config/rating.ts only.
+- Confirm Riot endpoints against the live API before relying on them. If a response differs from the docs, stop and report.
+
+## Working style
+- One milestone at a time, in the order in technical-spec.md.
+- Write tests for lib/rating and lib/riot before the screens that use them.
+- Run tests and the type check before every commit. Small commits with clear messages.
+- The owner is new to app development. Explain what you built in plain language at the end of each milestone, and say how to run it.
+- Ask before adding a dependency, service, or cost that is not in the spec.
+
+## Design
+- Read docs/design-resources.md before building or restyling a screen.
+- After finishing a screen, run /impeccable critique on it and fix the top issues. (impeccable is not installed yet; the owner must approve installing it first.)
+- The interface must not resemble TFT or the Riot client.
+
+## Commands
+- npm run dev — start locally
+- npm test — unit tests
+- npm run typecheck
+- npm run fetch-set-data — download current set data (added in milestone 2)

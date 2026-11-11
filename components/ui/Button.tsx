@@ -1,0 +1,126 @@
+import Link from "next/link";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost";
+export type ButtonSize = "md" | "lg";
+
+type CommonProps = {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Stretch to the width of the parent. Use for the main action on phone screens. */
+  fullWidth?: boolean;
+  className?: string;
+  children: ReactNode;
+};
+
+type ButtonAsButton = CommonProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonProps> & {
+    href?: undefined;
+  };
+
+type ButtonAsLink = CommonProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof CommonProps | "href"> & {
+    href: string;
+    /** A disabled link renders as inert text with aria-disabled. */
+    disabled?: boolean;
+  };
+
+export type ButtonProps = ButtonAsButton | ButtonAsLink;
+
+const base =
+  "inline-flex select-none items-center justify-center gap-2.5 rounded-control font-sans font-bold " +
+  "leading-tight text-center no-underline transition-[transform,box-shadow,background-color,color] duration-150 ease-out";
+
+const sizes: Record<ButtonSize, string> = {
+  md: "min-h-12 px-5 py-3 text-base",
+  lg: "min-h-14 px-5 py-4 text-lg sm:px-7",
+};
+
+/** Resting look, plus hover/press feedback that is dropped when disabled. */
+const variants: Record<ButtonVariant, { rest: string; interactive: string }> = {
+  primary: {
+    rest: "bg-primary text-on-primary shadow-press",
+    interactive: "cursor-pointer hover:bg-primary-strong active:translate-y-1 active:shadow-none",
+  },
+  secondary: {
+    rest: "border-2 border-line-strong bg-surface text-ink shadow-press-quiet",
+    interactive:
+      "cursor-pointer hover:border-ink-muted active:translate-y-[3px] active:shadow-none",
+  },
+  ghost: {
+    rest: "bg-transparent text-primary underline-offset-4",
+    interactive: "cursor-pointer hover:bg-primary-tint hover:underline",
+  },
+};
+
+const disabledStyles = "cursor-not-allowed opacity-50 shadow-none";
+
+function classes(
+  variant: ButtonVariant,
+  size: ButtonSize,
+  fullWidth: boolean,
+  disabled: boolean,
+  className?: string,
+) {
+  return [
+    base,
+    sizes[size],
+    variants[variant].rest,
+    disabled ? disabledStyles : variants[variant].interactive,
+    fullWidth ? "w-full" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function Button(props: ButtonProps) {
+  if (props.href !== undefined) {
+    const {
+      variant = "primary",
+      size = "md",
+      fullWidth = false,
+      disabled = false,
+      className,
+      children,
+      href,
+      ...rest
+    } = props;
+    const cls = classes(variant, size, fullWidth, disabled, className);
+
+    if (disabled) {
+      return (
+        <span role="link" aria-disabled="true" className={cls}>
+          {children}
+        </span>
+      );
+    }
+    return (
+      <Link href={href} className={cls} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+
+  const {
+    variant = "primary",
+    size = "md",
+    fullWidth = false,
+    className,
+    children,
+    type = "button",
+    disabled = false,
+    ...rest
+  } = props;
+
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      className={classes(variant, size, fullWidth, disabled, className)}
+      {...rest}
+    >
+      {children}
+    </button>
+  );
+}

@@ -1,0 +1,24 @@
+{
+  "id": "game-flow",
+  "track": "quick-start",
+  "order": 2,
+  "title": "The flow of a game",
+  "visual": "stage-timeline",
+  "visualAlt": "A stage timeline with icons for player fights, monster rounds and carousel rounds.",
+  "lines": [
+    "A game is split into stages (1, 2, 3...) and each stage into rounds (2-1, 2-2...).",
+    "Most rounds are fights against other players.",
+    "Some rounds are against monsters. They drop items (gear for your fighters) and gold.",
+    "On a carousel round every player grabs one unit (a fighter for your team) with an item from a shared circle. Players with the lowest health pick first."
+  ],
+  "check": {
+    "question": "Who picks first on the carousel?",
+    "options": [
+      { "id": "a", "text": "The player in first place" },
+      { "id": "b", "text": "A random player" },
+      { "id": "c", "text": "The players with the lowest health" }
+    ],
+    "correctOptionId": "c",
+    "explanation": "The players with the lowest health pick first, which gives them a chance to catch up."
+  }
+}

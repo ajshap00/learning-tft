@@ -1,0 +1,24 @@
+{
+  "id": "gold",
+  "track": "quick-start",
+  "order": 3,
+  "title": "Gold",
+  "visual": "gold-interest",
+  "visualAlt": "A bar of gold you are holding, marked every {{interestPerGold}} gold up to {{maxInterestGold}}, with the interest each mark pays, up to +{{maxInterest}}.",
+  "lines": [
+    "You earn gold every round.",
+    "Interest: +{{interestPerStep}} gold for every {{interestPerGold}} gold you are holding, up to +{{maxInterest}} at {{maxInterestGold}} gold.",
+    "Win streaks and loss streaks pay bonus gold.",
+    "Spend gold on units, rerolling the shop for new offers ({{rerollCost}} gold) and buying experience, which raises your level ({{xpCost}} gold)."
+  ],
+  "check": {
+    "question": "You have 34 gold at the end of the round. How much interest do you get?",
+    "options": [
+      { "id": "a", "text": "4" },
+      { "id": "b", "text": "3" },
+      { "id": "c", "text": "34" }
+    ],
+    "correctOptionId": "b",
+    "explanation": "Interest pays +{{interestPerStep}} for each full {{interestPerGold}} gold you hold, and 34 gold has three full {{interestPerGold}}s, so you get 3."
+  }
+}

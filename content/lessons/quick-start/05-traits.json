@@ -1,0 +1,23 @@
+{
+  "id": "traits",
+  "track": "quick-start",
+  "order": 5,
+  "title": "Traits",
+  "visual": "trait-tracker",
+  "visualAlt": "A board with 2 units that share a trait, so the trait is on (2 of 2). A third unit with the trait sits on the bench and does not count.",
+  "lines": [
+    "Every unit has traits (group labels), shown under its name.",
+    "Put enough units with the same trait on the board (where your team fights) and the trait turns on, giving a bonus.",
+    "More units with that trait make the bonus stronger (bronze, silver, gold).",
+    "A board of units that share traits beats a board of random strong units."
+  ],
+  "check": {
+    "question": "A trait needs 2 units to activate. You have 1 on the board and 1 on the bench. Is it active?",
+    "options": [
+      { "id": "a", "text": "Yes, you own 2 units with the trait" },
+      { "id": "b", "text": "No, bench units do not count" }
+    ],
+    "correctOptionId": "b",
+    "explanation": "Only units on the board count toward traits, so moving the second unit onto the board would turn the trait on."
+  }
+}

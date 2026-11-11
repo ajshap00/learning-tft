@@ -1,0 +1,118 @@
+# Riot API Reference (for the build)
+
+Researched 2026-11-10. Riot changes APIs and policies. Confirm every endpoint in the official API Reference (https://developer.riotgames.com/apis) before coding against it.
+
+## Keys
+
+| Key | Use | Limits | Notes |
+|---|---|---|---|
+| Development | Local tinkering | 20 requests / 1 s, 100 requests / 2 min | Expires every 24 hours. Not allowed for a public product. |
+| Personal | Small personal project, proof of concept for a production request | Same as development | Needs a registered product in the Developer Portal. Does not include RSO. |
+| Production | Public product | Starts at 500 requests / 10 s, 30,000 requests / 10 min | Needs Riot approval, usually with a working prototype. Required for RSO. One product per key. |
+
+Rate limits are enforced per region. A 429 response carries a `Retry-After` header: wait that long, then retry.
+
+Plan: build with a development key, register a personal key once the prototype runs, apply for production when it is ready for other players.
+
+## Routing
+
+- Platform hosts: `{platform}.api.riotgames.com`, for example `na1`, `euw1`, `kr`.
+- Regional hosts: `americas`, `europe`, `asia`, `sea` + `.api.riotgames.com`.
+- Account lookups and TFT match endpoints use regional hosts. League (rank) endpoints use platform hosts.
+- Version 1 supports NA only: platform `na1`, region `americas`. Keep both as config values so more regions can be added.
+
+## Endpoints needed for version 1
+
+All requests send the key in the `X-Riot-Token` header, from the server only.
+
+1. Riot ID to PUUID
+   `GET https://americas.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}`
+2. Match ID list
+   `GET https://americas.api.riotgames.com/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=20`
+3. Match detail
+   `GET https://americas.api.riotgames.com/tft/match/v1/matches/{matchId}`
+4. Current rank (optional, for the timeline)
+   `GET https://na1.api.riotgames.com/tft/league/v1/by-puuid/{puuid}` (confirm exact path in the API Reference)
+
+Cost per new player: 1 account call + 1 list call + 1 call per match. Twenty matches is 22 calls, which fits the development limit. Cache every match forever: finished matches never change.
+
+## Match data (tft-match-v1)
+
+`metadata`: `data_version`, `match_id`, `participants` (list of PUUIDs).
+
+`info`: game datetime, game length, game version (patch), `queue_id`, `tft_set_number`, `participants`.
+
+Each participant:
+
+| Field | Meaning |
+|---|---|
+| `puuid`, `riotIdGameName`, `riotIdTagline` | Who |
+| `placement` | 1 to 8 |
+| `level` | Player level at the end |
+| `last_round` | Round eliminated in, counted from the start of the game. Eliminated in stage 2-1 gives 5. |
+| `gold_left` | Gold when eliminated |
+| `players_eliminated` | Players this player knocked out |
+| `total_damage_to_players` | Damage dealt to other players |
+| `time_eliminated` | Seconds until eliminated |
+| `traits` | List: name, `num_units`, `style` (0 none, 1 bronze, 2 silver, 3 gold, 4 chromatic), `tier_current`, `tier_total` |
+| `units` | List: `character_id`, star level (`tier`), cost (`rarity`), item names |
+| `win` | Boolean |
+
+All eight players are in every match, so the app can compare the player with their own lobby after the game.
+
+Not available: round-by-round gold, shop contents, rerolls, when the player levelled, positioning. Check whether augments are present in the live response before designing around them.
+
+`last_round` to stage (verify against a real match from the live set):
+- Rounds 1 to 4 are stage 1.
+- For `last_round` r of 5 or more: stage = 2 + floor((r - 5) / 7), round = ((r - 5) mod 7) + 1.
+
+Filter matches to standard queues (ranked and normal). Read queue IDs from `tft-queues.json` in Data Dragon rather than hard-coding them.
+
+## Static game data
+
+- Data Dragon version list: `https://ddragon.leagueoflegends.com/api/versions.json`
+- TFT files per patch under `cdn/{version}/data/en_US/`: `tft-champion.json`, `tft-trait.json`, `tft-item.json`, `tft-augments.json`, `tft-queues.json`. Images under `cdn/{version}/img/tft-champion` and similar folders.
+- Data Dragon is updated by hand and can lag a patch.
+- Write a script that downloads these files per patch into `data/sets/{set}/`. Never hard-code unit, trait, or item names.
+
+## Riot Sign On (later, production key only)
+
+- Send the player to `https://auth.riotgames.com/authorize` with `client_id`, `redirect_uri`, `response_type=code`, `scope=openid offline_access`.
+- Exchange the code for tokens on the server, then call `GET /riot/account/v1/accounts/me` with `Authorization: Bearer {accessToken}`.
+- Riot starts RSO setup through Developer Portal messages after approving the production key.
+
+## Policy rules that affect features
+
+Source: Riot TFT developer policy.
+
+Allowed:
+- Post-game analysis and tools that build skill over time.
+- Training tools showing a player's own match history and stats.
+- Static, pre-game recommendations, even if visible for the whole game.
+- Highlighting important decisions and offering several options.
+
+Not allowed:
+- Real-time data that changes with the live game, or direct instructions on what to do.
+- Tracking or predicting opponents during a game, including lobby-wide stats.
+- Alternatives to the official ranking system, including MMR or ELO calculators.
+- Win rates for Legends or Legend-based Augments.
+- Exposing a player's past Riot IDs or identifying hidden players.
+- Betting or gambling features. API keys in client code.
+
+Consequences for this app:
+- **Game rating**: present it as a private coaching grade on skill areas. Never present it as a rank, MMR, or ELO. No leaderboards comparing players.
+- **In-game tips**: fixed tips per stage that the player steps through. Nothing reads the live game. An overlay drawn over the game counts as a production use that needs RSO, so version 1 uses a companion page on a second screen or phone instead.
+- **Lobby comparison**: only after the game ends, and only shown to the linked player.
+- Add the "not endorsed by Riot Games" notice from Riot's Legal Notices page to the site footer.
+
+## Timing note
+
+Set 18 (Enchanted Wilds) is live. Set 19 is scheduled for 2026-12-01 with patch 19.1. The app will launch into a new set, so all set-specific content must load from data files and be easy to swap.
+
+## Sources
+
+- https://developer.riotgames.com/docs/tft
+- https://support-developer.riotgames.com/hc/en-us/articles/22698732381587-Teamfight-Tactics
+- https://developer.riotgames.com/docs/portal
+- https://developer.riotgames.com/apis
+- https://support.riotgames.com/en-us/tft/events/patch-schedule-teamfight-tactics

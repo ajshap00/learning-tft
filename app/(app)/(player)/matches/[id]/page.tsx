@@ -2,33 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AreaBoard } from "@/components/grade/AreaBoard";
-import { GradeTile } from "@/components/grade/GradeTile";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, PlusIcon } from "@/components/lesson/icons";
+import { TestPaper } from "@/components/grade/TestPaper";
+import { ArrowLeftIcon, PlusIcon } from "@/components/lesson/icons";
 import { FinalBoard } from "@/components/matches/FinalBoard";
 import { LocalTime } from "@/components/matches/LocalTime";
-import { Marquee } from "@/components/stage/Marquee";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { LOBBY_SIZE } from "@/config/rating";
-import { GRADE_LIMITS, LETTER_LABELS } from "@/content/grading";
+import { GRADE_LIMITS } from "@/content/grading";
 import { getPrisma } from "@/lib/db/prisma";
 import { ordinal } from "@/lib/format";
-import { getLesson } from "@/lib/lessons";
 import { toAreaTiles } from "@/lib/matches/area-tiles";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
 import { getCurrentPlayer } from "@/lib/player/session";
-import { isLetterCapped, missingAreaCount } from "@/lib/rating/grade";
 
 export const metadata: Metadata = { title: "Game details · Learning TFT" };
 
 /**
- * Match detail: one of the player's games. Scoreboard strip, then the grade
- * sign and summary beside the game's board of six subject tiles, then the final
- * team as a lineup of cards. Reads the guest cookie, the database and the
+ * Match detail: one of the player's games. Scoreboard strip, then the coaching
+ * grade as a marked test paper (six subjects, teacher's comments), then the
+ * final team as a lineup of cards. Reads the guest cookie, the database and the
  * route's ID, so the content streams in inside Suspense (Cache Components rule).
  */
 export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) {
@@ -52,10 +48,7 @@ function DetailSkeleton() {
   return (
     <div aria-hidden="true" className="mt-3">
       <div className="h-24 rounded-card bg-surface/60" />
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="h-96 rounded-card bg-surface/60" />
-        <div className="h-96 rounded-card bg-surface/60" />
-      </div>
+      <div className="mt-6 h-[36rem] rounded-card bg-surface/60" />
       <p className="sr-only">Loading this game…</p>
     </div>
   );
@@ -88,14 +81,13 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
       <Scoreboard game={game} />
 
       {game.grade ? (
-        <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-6">
-          <GradePanel grade={game.grade} />
-          <section aria-labelledby="board-heading">
-            <h2 id="board-heading" className="sr-only">
-              The six subjects behind the grade
-            </h2>
-            <AreaBoard tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)} />
-          </section>
+        <div className="mt-6">
+          <TestPaper
+            grade={game.grade}
+            tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)}
+            student={`${player.riotAccount.gameName}#${player.riotAccount.tagLine}`}
+            queueLabel={game.queueLabel}
+          />
         </div>
       ) : (
         <StatusNotice tone="info" className="mt-6">
@@ -197,70 +189,5 @@ function Scoreboard({ game }: { game: GameDetail }) {
         </div>
       </dl>
     </header>
-  );
-}
-
-/** The grade sign, then what went well, one thing to try, and the lesson. */
-function GradePanel({ grade }: { grade: NonNullable<GameDetail["grade"]> }) {
-  const { summary } = grade;
-  const missing = missingAreaCount(grade.areas);
-  const capped = isLetterCapped(grade);
-  const lesson = summary.lessonId ? getLesson("quick-start", summary.lessonId) : undefined;
-
-  return (
-    <section aria-labelledby="grade-heading">
-      <Marquee>
-        <div className="flex items-center gap-5">
-          <GradeTile letter={grade.letter} size="lg" decorative className="animate-pop [animation-delay:250ms]" />
-          <div>
-            <h2 id="grade-heading" className="text-3xl sm:text-4xl">
-              {grade.letter}, {LETTER_LABELS[grade.letter]}
-            </h2>
-            <p className="mt-1 text-lg text-ink-muted">
-              Coaching grade · <span className="font-display text-ink tabular">{grade.overall}</span> of 100
-            </p>
-          </div>
-        </div>
-        {missing > 0 && (
-          <p className="mt-4 rounded-control bg-sunken px-4 py-3 text-base">
-            <strong className="font-bold">
-              Based on {grade.areas.length - missing} of {grade.areas.length} subjects.
-            </strong>{" "}
-            {capped
-              ? `Some couldn't be judged from this game, so the grade stops at ${grade.letter}.`
-              : "Some couldn't be judged from this game."}
-          </p>
-        )}
-        <p className="mt-4 text-sm text-ink-muted">Private to you. It looks only at how the game ended.</p>
-      </Marquee>
-
-      <div className="mt-4 space-y-4 rounded-card bg-surface p-5 shadow-card sm:p-6">
-        <div className="flex gap-3">
-          <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-correct-tint text-correct">
-            <CheckIcon size={18} />
-          </span>
-          <div>
-            <h3 className="text-lg">What went well</h3>
-            <p className="mt-1 text-base">{summary.praise.text}</p>
-          </div>
-        </div>
-        {summary.nextTime && (
-          <div className="flex gap-3">
-            <span aria-hidden="true" className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-primary-tint text-primary">
-              <ArrowRightIcon size={18} />
-            </span>
-            <div>
-              <h3 className="text-lg">One thing to try</h3>
-              <p className="mt-1 text-base">{summary.nextTime.text}</p>
-            </div>
-          </div>
-        )}
-        {lesson && (
-          <Button href={`/lessons/quick-start/${lesson.id}`} size="lg" fullWidth>
-            Open the lesson: {lesson.title}
-          </Button>
-        )}
-      </div>
-    </section>
   );
 }

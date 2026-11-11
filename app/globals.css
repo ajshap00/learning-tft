@@ -52,6 +52,8 @@
   --color-card-muted: #5e5470;
   --color-card-rule: #e7d9bc;
   --color-pen: #c32940;
+  --color-envelope: #dcb46a; /* the report card's envelope (decoration only) */
+  --color-envelope-shade: #c0964c;
 
   /* Marquee bulbs */
   --color-bulb: #fff2c4;
@@ -63,6 +65,9 @@
      Bricolage Grotesque carries everything else. */
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-marquee), var(--font-body), ui-sans-serif, sans-serif;
+  /* Paper only (report card, test papers): handwriting, and the teacher's red marker for grades. */
+  --font-hand: var(--font-handwriting), "Comic Sans MS", cursive;
+  --font-marker: var(--font-red-pen), var(--font-handwriting), cursive;
   --text-display: clamp(2.4rem, 5.2vw + 1rem, 5.5rem);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.01em;
@@ -86,6 +91,9 @@
   --animate-pop: pop 520ms var(--ease-snap) both;
   --animate-flip-in: flip-in 640ms var(--ease-snap) both;
   --animate-chase: chase 1400ms linear 1 both;
+  /* Paper: the sheet slides out, red pen draws circles and lines. */
+  --animate-slide-out: slide-out 700ms var(--ease-snap) both;
+  --animate-draw: draw 520ms ease-out both;
   /* The landing backdrop only: slow ambient drift. Reduced motion stops it. */
   --animate-drift-left: drift-left 120s linear infinite;
   --animate-drift-right: drift-right 140s linear infinite;
@@ -149,6 +157,24 @@
     50% {
       transform: translateY(6px);
       opacity: 1;
+    }
+  }
+  @keyframes slide-out {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
     }
   }
   @keyframes chase {
@@ -226,6 +252,11 @@
 /* Numbers in tables, scores and timers line up. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* A hand-drawn edge for paper: uneven corners, like a sheet outlined in pen. */
+@utility paper-edge {
+  border-radius: 22px 7px 26px 9px / 9px 24px 7px 22px;
 }
 
 /* 3D flip helpers for tiles. */

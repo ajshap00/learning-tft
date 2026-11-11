@@ -1,0 +1,72 @@
+/**
+ * Shapes of Riot API responses, as confirmed against the live API on
+ * 2026-11-11. Only the fields the app reads are typed; everything else is
+ * kept as-is inside the raw match.
+ */
+
+/** GET /riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine} */
+export type RiotAccountDto = {
+  puuid: string;
+  gameName: string;
+  tagLine: string;
+};
+
+export type RiotUnitDto = {
+  character_id: string;
+  /** Star level, 1 to 3. */
+  tier: number;
+  /** Not the unit cost. In the current set it is cost minus 1; read cost from set data. */
+  rarity: number;
+  itemNames?: string[];
+  /** Always empty in live data. Names come from set data. */
+  name?: string;
+};
+
+export type RiotTraitDto = {
+  name: string;
+  num_units: number;
+  /** 0 none, 1 bronze, 2 silver, 3 gold, 4 chromatic. Other values (6 seen) also occur. */
+  style: number;
+  tier_current: number;
+  tier_total: number;
+};
+
+export type RiotParticipantDto = {
+  puuid: string;
+  riotIdGameName?: string;
+  riotIdTagline?: string;
+  placement: number;
+  level: number;
+  last_round: number;
+  gold_left: number;
+  /** Always 0 in live data (2026-11). Stored, not displayed. */
+  players_eliminated: number;
+  /** Always 0 in live data (2026-11). Stored, not displayed. */
+  total_damage_to_players: number;
+  time_eliminated?: number;
+  units: RiotUnitDto[];
+  traits: RiotTraitDto[];
+  win?: boolean;
+  [extra: string]: unknown;
+};
+
+/** GET /tft/match/v1/matches/{matchId} */
+export type RiotMatchDto = {
+  metadata: {
+    data_version?: string;
+    match_id: string;
+    participants: string[];
+    [extra: string]: unknown;
+  };
+  info: {
+    /** Milliseconds since 1970. */
+    game_datetime: number;
+    game_length?: number;
+    /** Currently the literal text "TFT Unreal Version ?.?.?.?" — no patch inside. */
+    game_version?: string;
+    queue_id: number;
+    tft_set_number: number;
+    participants: RiotParticipantDto[];
+    [extra: string]: unknown;
+  };
+};

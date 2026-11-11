@@ -1,0 +1,41 @@
+import "server-only";
+
+import { getRiotRegion, type RiotRegion } from "@/config/regions";
+import { MAX_LIMITER_WAIT_MS, RATE_LIMIT_WINDOWS } from "@/config/riot";
+import { createRiotClient, type RiotClient } from "./client";
+import { RiotKeyError } from "./errors";
+import { RateLimiter } from "./rateLimiter";
+
+/**
+ * Server-only entry to the Riot API. This is the only file that reads
+ * RIOT_API_KEY. The limiter lives on globalThis so that dev-mode hot reload
+ * keeps one limiter per region instead of creating a fresh one each time.
+ *
+ * Note: "shared" means shared inside one server process. Several server
+ * copies (for example on Vercel) would each have their own limiter.
+ */
+
+type RiotGlobals = { limiters: Map<RiotRegion, RateLimiter> };
+
+const globals = globalThis as typeof globalThis & { __learningTftRiot?: RiotGlobals };
+
+function limiterFor(region: RiotRegion): RateLimiter {
+  globals.__learningTftRiot ??= { limiters: new Map() };
+  const { limiters } = globals.__learningTftRiot;
+  let limiter = limiters.get(region);
+  if (!limiter) {
+    limiter = new RateLimiter({ windows: RATE_LIMIT_WINDOWS, maxWaitMs: MAX_LIMITER_WAIT_MS });
+    limiters.set(region, limiter);
+  }
+  return limiter;
+}
+
+/** The Riot client for the configured region. Throws RiotKeyError when no key is set. */
+export function getRiotClient(region: RiotRegion = getRiotRegion()): RiotClient {
+  const apiKey = process.env.RIOT_API_KEY?.trim();
+  if (!apiKey) throw new RiotKeyError("RIOT_API_KEY is not set.");
+  return createRiotClient({ apiKey, region, limiter: limiterFor(region) });
+}
+
+export { publicRiotError, isRiotError } from "./errors";
+export type { RiotClient } from "./client";

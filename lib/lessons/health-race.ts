@@ -1,13 +1,15 @@
 import rules from "@/data/rules.json";
+import { lossDamage } from "@/lib/game/player-damage";
 
 /**
  * The made-up game behind the first lesson's player list: eight players lose
  * health round by round; a player at 0 is knocked out and finishes in the
  * place that is left (8th first, then 7th ...); the last one standing is 1st.
  * The player chooses whether they win or lose their own fight each round; the
- * other players' losses come from a fixed script. Every damage number is an
- * example, not the game's real damage. Players knocked out in the same round
- * are placed by the game's rule (`orderKnockouts`).
+ * other players' results come from a fixed script. The fights are made up,
+ * but what a loss costs follows the game's rule: the stage's base damage plus
+ * 1 per enemy unit left standing (`lossDamage`). Players knocked out in the
+ * same round are placed by the game's rule (`orderKnockouts`).
  */
 export type RacePlayer = {
   name: string;
@@ -32,28 +34,46 @@ export const YOU = "You";
 const OPPONENTS = ["Player 2", "Player 3", "Player 4", "Player 5", "Player 6", "Player 7", "Player 8"];
 
 /**
- * Health each other player loses in rounds 1 to 10 when they lose a fight
+ * The stage-round each race round stands for: two fights a stage from 2-1,
+ * so the example game reaches the late stages in a few presses. Stage 8's
+ * base damage knocks out anyone who loses, so the game is over by then.
+ */
+export const RACE_ROUNDS = ["2-1", "2-5", "3-2", "3-5", "4-2", "4-5", "5-2", "5-5", "6-2", "6-5", "7-2", "7-5", "7-6", "8-1", "8-2", "8-3", "8-5", "8-6"];
+
+/** The stage-round name and stage number of race round `round` (1 = first). */
+export function raceRound(round: number): { name: string; stage: number } {
+  const name = RACE_ROUNDS[Math.min(Math.max(round, 1), RACE_ROUNDS.length) - 1];
+  return { name, stage: Number(name.split("-")[0]) };
+}
+
+/**
+ * Enemy units left standing when each other player loses in rounds 1 to 12
  * (0 = they won), in the order of OPPONENTS. Ignored for your own opponent,
- * whose result is your fight's. Made up.
+ * whose result is your fight's. The fights are made up; the damage they cost
+ * follows the game's rule (`lossDamage`).
  */
 const SCRIPT: number[][] = [
-  [4, 0, 6, 0, 8, 10, 20],
-  [0, 8, 10, 12, 0, 15, 25],
-  [10, 14, 0, 18, 20, 0, 30],
-  [12, 0, 18, 0, 22, 25, 25],
-  [0, 16, 20, 25, 0, 30, 0],
-  [15, 18, 0, 20, 25, 20, 0],
-  [18, 0, 22, 25, 25, 0, 0],
-  [0, 20, 24, 0, 0, 0, 0],
-  [20, 24, 0, 0, 0, 0, 0],
-  [21, 0, 0, 0, 0, 0, 0],
+  [2, 0, 3, 0, 4, 5, 6],
+  [0, 3, 4, 4, 0, 5, 7],
+  [3, 4, 0, 5, 5, 0, 7],
+  [4, 0, 5, 0, 6, 6, 7],
+  [0, 4, 5, 6, 0, 7, 7],
+  [4, 5, 0, 6, 6, 6, 7],
+  [5, 0, 6, 6, 6, 0, 7],
+  [0, 6, 6, 0, 7, 7, 7],
+  [6, 6, 0, 7, 7, 7, 7],
+  [6, 0, 7, 7, 7, 7, 7],
+  [0, 7, 7, 7, 7, 7, 7],
+  [7, 7, 7, 7, 7, 7, 7],
 ];
-/** After the script: every other player still in loses this much a round, so the game always ends. */
-const LATE_HIT = 30;
+/** After the script: every other player still in loses with this many enemy units left, so the game always ends. */
+const LATE_SURVIVORS = 7;
+/** Units left standing on the winning side of your own fight (made up). */
+export const YOUR_FIGHT_SURVIVORS = 3;
 
-/** Health lost in one fight in round `round` (1 = first): grows as the game goes on. Made up. */
+/** Health lost in your own fight in round `round` (1 = first): the stage's base damage plus the units left standing. */
 export function fightHit(round: number): number {
-  return 6 + 2 * round;
+  return lossDamage(raceRound(round).stage, YOUR_FIGHT_SURVIVORS);
 }
 
 export type Knockout = { name: string; before: number; after: number };
@@ -100,7 +120,10 @@ export function playRound(state: RaceState, youWin: boolean): RaceState {
     let hit = 0;
     if (p.you) hit = youWin ? 0 : fightHit(round);
     else if (youIn && p.name === state.opponent) hit = youWin ? fightHit(round) : 0;
-    else hit = script ? (script[OPPONENTS.indexOf(p.name)] ?? 0) : LATE_HIT;
+    else {
+      const left = script ? (script[OPPONENTS.indexOf(p.name)] ?? 0) : LATE_SURVIVORS;
+      hit = left > 0 ? lossDamage(raceRound(round).stage, left) : 0;
+    }
     if (hit > 0) {
       raw[p.name] = hit;
       hits[p.name] = Math.min(hit, p.health);

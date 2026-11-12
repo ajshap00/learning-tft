@@ -4,6 +4,7 @@
 // {{level6Round}} and so on). Safe to import from server and client components.
 import { rawLessons, rawTracks } from "@/content/lessons";
 import rules from "@/data/rules.json";
+import { playerDamagePlaceholders } from "@/lib/game/player-damage";
 import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import {
   LESSON_LIMITS,
@@ -258,9 +259,9 @@ function validateTracks(raw: unknown, rulesData: Rules): Record<TrackId, Track> 
   return result;
 }
 
-/** Everything a lesson placeholder can name: rules.json plus the level timings. */
+/** Everything a lesson placeholder can name: rules.json, the level timings and the loss damage per stage. */
 export function lessonValues(): Rules {
-  return { ...rules, ...levelTimingPlaceholders(getLevelling()) };
+  return { ...rules, ...levelTimingPlaceholders(getLevelling()), ...playerDamagePlaceholders() };
 }
 
 // Loaded lazily on first use, then cached. Validation errors surface on the

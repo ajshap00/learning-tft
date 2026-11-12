@@ -72,7 +72,7 @@
     }
   ],
   "inGame": [
-    "At the first carousel, a part that makes strong items for many boards keeps your options open.",
+    "At the first carousel, at 2-{{carouselRound}}, a part that makes strong items for many boards keeps your options open.",
     "When your first augment is offered, ask which checklist your board matches.",
     "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
     "If you saved through stage 2, pick the round in stage 3 or 4 when you'll spend your gold."

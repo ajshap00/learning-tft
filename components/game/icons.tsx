@@ -2,6 +2,7 @@
 // panel, player list). Drawn here in simple strokes and shapes, not traced
 // from the game's art. Decorative: the picture's parts are named in text.
 import type { ReactNode } from "react";
+import { QuestionIcon } from "@/components/lesson/icons";
 import type { RoundKind } from "@/lib/game/stage-rounds";
 
 type GlyphProps = { size?: number; className?: string };
@@ -70,6 +71,8 @@ export function RoundIcon({ kind, ...props }: GlyphProps & { kind: RoundKind }) 
   if (kind === "carousel") return <CarouselIcon {...props} />;
   if (kind === "monster") return <MonsterIcon {...props} />;
   if (kind === "augment") return <AugmentIcon {...props} />;
+  // The opening encounter: a random event, so a question mark.
+  if (kind === "encounter") return <QuestionIcon size={props.size ?? 16} className={props.className} />;
   return <SwordsIcon {...props} />;
 }
 

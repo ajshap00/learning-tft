@@ -19,7 +19,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: pairs upgrade into 2-stars quickly, and early losses cost only a little health while you build.",
     steps: [
       "Buy units you can pair up, so they upgrade quickly.",
-      "Take the item part you need on the first carousel.",
+      "Pick up the item parts the monsters drop.",
       "Fill every slot your level allows.",
     ],
   },

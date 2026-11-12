@@ -56,13 +56,17 @@
       "meaning": "A round where every player picks a unit holding an item."
     },
     {
+      "term": "encounter",
+      "meaning": "A random event that opens the game."
+    },
+    {
       "term": "augment",
       "meaning": "A bonus you pick that lasts the rest of the game."
     }
   ],
   "inGame": [
-    "The game opens with a carousel where everyone picks at once. The rest of stage 1 is monster rounds, which hand you free gold and item parts while you buy your first units.",
-    "From stage 2 on, every stage has a carousel in round {{carouselRound}} (2-{{carouselRound}}, 3-{{carouselRound}} and so on) and monsters in round {{monsterRound}}.",
+    "The game opens at {{openingEncounterRound}} with an encounter, a random event that sets up something special for that game. The rest of stage 1 is monster rounds, which drop your first item parts and gold while you buy units.",
+    "There is no carousel in stage 1: the first one comes late in stage 2, at 2-{{carouselRound}}. From then on, every stage has a carousel in round {{carouselRound}} and monsters in round {{monsterRound}}.",
     "In most sets you also pick an augment at {{augmentRounds}}. You choose one of three, and you can usually reroll a card you don't want for another one.",
     "Players talk in round numbers, so if someone says \"level at 4-1\", they mean on round 1 of stage 4."
   ],

@@ -126,7 +126,7 @@ A paper student card left of the report card (above it on phones): the player's 
 
 ### The whole lobby (match page and games list, added 2026-11-12)
 The match page ends with "The whole lobby": all eight players of that one game in finishing order (place, tactician, name, level, round they went out, gold left, active traits, final units with stars and items), built by `lib/matches/lobby.ts` from the stored `Match.raw` with the same query as the page; the games list has a "Lobby" fold per game that fetches a small version (`GET /api/matches/[id]/lobby`) only when opened. No grade or score for anyone but the player; damage dealt and players knocked out are hidden while Riot reports 0 for everyone.
-Privacy: other players' Riot IDs are removed when a match is stored, so they appear as "Player N" by place (a game name, if a record ever had one, would show without its tag); nothing new is stored about them, no PUUIDs reach the browser, nothing links out.
+Names (owner, 2026-11-12): stored matches hold no names for the other players, only their PUUIDs. When a game is opened, their CURRENT game names are looked up with account-v1 by PUUID (`getAccountByPuuid` in `lib/riot`, through the shared rate limiter): at most 7 calls for a first open, none when the names are in the in-memory cache (`lib/riot/accountNames.ts`: 12 minutes, at most 500 names, per server process; failed lookups are not cached). The page shows "Player N" at once and each name streams in (Suspense); the fold's route waits for the names. The game name shows alone, with "#tag" only when two players in the lobby share a game name. A lookup that fails (no key, expired key, Riot down) leaves "Player N". Names are never written to the database or logs, and PUUIDs never reach the browser.
 
 ### Recommended boards (`/boards`, added 2026-11-12)
 The boards popular in the current patch, as a reference to read between games (never reads a live game, never ranks players). Owner's decision 2026-11-12: boards come from TFT Academy, MetaTFT and tactics.tools, keeping those shown on at least two of the three.
@@ -171,7 +171,7 @@ Notes:
 | `POST /api/matches/sync` | Fetch new match IDs, fetch and store missing matches, grade them |
 | `GET /api/matches` | List the player's games with grades |
 | `GET /api/matches/[id]` | One game with full grade detail |
-| `GET /api/matches/[id]/lobby` | Lobby peek for one of the player's games: places, names ("Player N"), first units |
+| `GET /api/matches/[id]/lobby` | Lobby peek for one of the player's games: places, current names (looked up, not stored; "Player N" when not found), first units |
 | `GET /api/review/latest` | Latest review, creating one when 3 ungraded-in-review games exist |
 | `GET /api/lessons` | Lesson list with lock and progress state |
 | `POST /api/lessons/[id]/complete` | Save progress |
@@ -251,5 +251,6 @@ UnitItemStat    setNumber, characterId, itemId, games, avgPlacement, placementDe
 
 - Store only what the features need.
 - Show only the linked player's own data. Do not build public profile pages.
-- Other players in a match: lobby comparison numbers, and the lobby view of a game the player was in (place, units, items, traits, tactician from Riot's match record). Their names are removed at storage and never displayed; they show as "Player N".
+- Other players in a match: lobby comparison numbers, and the lobby view of a game the player was in (place, units, items, traits, tactician from Riot's match record). Stored: their results and PUUIDs inside that match record, never their names (removed when the match is saved). Their current game names are looked up from Riot when the player opens that game, kept in server memory for 12 minutes, and shown only on that player's own match history.
+- A match is stored once and shared by every site user who played in it. Deleting an account (not built yet) must delete that user's PlayerMatch and Grade rows, then delete any Match no other user still links to.
 - Provide account deletion from day one.

@@ -1,4 +1,5 @@
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
+import { LossTable } from "@/components/guide/LossTable";
 import { SellTable } from "@/components/guide/SellTable";
 import rules from "@/data/rules.json";
 import { xpToNextLevel } from "@/lib/game/sandbox";
@@ -123,6 +124,7 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
             </div>
           )}
           <SellTable />
+          <LossTable />
         </div>
       </div>
     </section>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { fightHit, orderKnockouts, playRound, startRace, YOU, type RaceState } from "@/lib/lessons/health-race";
+import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
+import { fightHit, orderKnockouts, playRound, raceRound, startRace, YOU, YOUR_FIGHT_SURVIVORS, type RaceState } from "@/lib/lessons/health-race";
 
 function playOut(choose: (state: RaceState) => boolean): RaceState[] {
   const states = [startRace()];
@@ -62,6 +63,33 @@ describe("health race (lesson 1 player list)", () => {
     const states = playOut(() => true);
     const end = states[states.length - 1];
     expect(playRound(end, true)).toBe(end);
+  });
+});
+
+describe("loss damage in the example game follows the game's rule", () => {
+  it("costs the round's stage base plus 1 per enemy unit left", () => {
+    expect(raceRound(1)).toEqual({ name: "2-1", stage: 2 });
+    expect(fightHit(1)).toBe(stageBaseDamage(2) + YOUR_FIGHT_SURVIVORS);
+    // Round 7 is 5-2: a stage 5 loss with 3 units left costs 10 + 3 = 13.
+    expect(raceRound(7)).toEqual({ name: "5-2", stage: 5 });
+    expect(fightHit(7)).toBe(13);
+  });
+
+  it("charges every scripted loser the stage base plus its units left", () => {
+    const after = playRound(startRace(), true);
+    for (const [name, hit] of Object.entries(after.hits)) {
+      const left = hit - stageBaseDamage(2);
+      expect(left, name).toBeGreaterThanOrEqual(1);
+      expect(lossDamage(2, left)).toBe(hit);
+    }
+  });
+});
+
+describe("loss damage rule (data/rules.json)", () => {
+  it("uses the stage bases 0, 2, 6, 7, 10, 12, 17, 150 plus 1 per unit", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8].map(stageBaseDamage)).toEqual([0, 2, 6, 7, 10, 12, 17, 150]);
+    expect(lossDamage(5, 3)).toBe(13);
+    expect(lossDamage(9, 0)).toBe(150);
   });
 });
 

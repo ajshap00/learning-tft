@@ -41,5 +41,5 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - npm run dev — start locally
 - npm test — unit tests
 - npm run typecheck
-- npm run fetch-set-data -- <set> — download set data from Data Dragon into data/sets/<set>, plus set-details.json (unit traits, trait breakpoints, item recipes) from CommunityDragon
+- npm run fetch-set-data -- <set> — download set data from Data Dragon into data/sets/<set>, plus set-details.json (unit traits, trait breakpoints, item recipes, ability and trait text) from CommunityDragon, and square unit portraits into public/sets/<set>/units
 - npx prisma migrate dev --name <change> — change the database schema (uses DATABASE_URL_UNPOOLED)

@@ -21,6 +21,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { abilityText, traitText } from "./lib/tft-text.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -32,6 +33,7 @@ const FILES = [
 
 const DDRAGON = "https://ddragon.leagueoflegends.com";
 const CDRAGON_TFT = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json";
+const CDRAGON_GAME = "https://raw.communitydragon.org/latest/game/";
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -70,7 +72,7 @@ function buildSetDetails(cdragon, setNumber, saved) {
     if (!traitIds.has(trait.apiName)) continue;
     traitIdByName.set(trait.name, trait.apiName);
     const breakpoints = [...new Set((trait.effects ?? []).map((e) => e.minUnits).filter((n) => Number.isInteger(n) && n > 0))];
-    traits[trait.apiName] = { breakpoints: breakpoints.sort((a, b) => a - b) };
+    traits[trait.apiName] = { breakpoints: breakpoints.sort((a, b) => a - b), ...traitText(trait) };
   }
 
   const units = {};
@@ -79,7 +81,15 @@ function buildSetDetails(cdragon, setNumber, saved) {
     const ids = unit.traits.map((name) => traitIdByName.get(name)).filter(Boolean);
     // range: how many spaces away the unit attacks from (1 = melee).
     const range = Number.isFinite(unit.stats?.range) ? unit.stats.range : null;
-    if (ids.length > 0) units[unit.apiName] = { traits: ids, range };
+    if (ids.length === 0) continue;
+    units[unit.apiName] = {
+      traits: ids,
+      range,
+      mana: Number.isFinite(unit.stats?.mana) ? unit.stats.mana : null,
+      ability: abilityText(unit.ability),
+      // Replaced by true or false once the portrait is downloaded.
+      icon: typeof unit.squareIcon === "string" ? unit.squareIcon : null,
+    };
   }
 
   const byId = new Map(cdragon.items.map((item) => [item.apiName, item]));
@@ -128,6 +138,24 @@ async function main() {
   }
 
   const details = buildSetDetails(await getJson(CDRAGON_TFT), setNumber, saved);
+
+  // Square unit portraits (face centred) for boards. Saved into public/ so the
+  // site serves them itself; Data Dragon only has wide pictures at this size.
+  const portraits = path.join(root, "public", "sets", String(setNumber), "units");
+  await mkdir(portraits, { recursive: true });
+  let savedPortraits = 0;
+  for (const [id, unit] of Object.entries(details.units)) {
+    const source = unit.icon;
+    unit.icon = false;
+    if (!source || !/^[\w.-]+$/.test(id)) continue;
+    const url = CDRAGON_GAME + source.toLowerCase().replace(/\.(tex|dds)$/, ".png");
+    const response = await fetch(url);
+    if (!response.ok) continue;
+    await writeFile(path.join(portraits, `${id}.png`), Buffer.from(await response.arrayBuffer()));
+    unit.icon = true;
+    savedPortraits++;
+  }
+  console.log(`  saved ${savedPortraits} unit portraits into public/sets/${setNumber}/units/`);
   await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify(details)}\n`);
   console.log(
     `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes)`,

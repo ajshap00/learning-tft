@@ -1,3 +1,4 @@
+import { toDemoUnit, type DemoUnit } from "./demo-screen";
 import type { SetLookup } from "./lookup";
 
 /**
@@ -16,10 +17,13 @@ export type SheetTrait = {
   name: string;
   /** Unit counts at which the trait switches on or grows stronger. */
   breakpoints: number[];
+  /** What the trait does, and what each breakpoint gives. */
+  summary: string;
+  steps: { units: number; text: string }[];
   units: { id: string; name: string; cost: number }[];
 };
 
-export type SheetUnit = { id: string; name: string; imageUrl: string | null; traits: string[] };
+export type SheetUnit = DemoUnit;
 
 export type CheatSheet = {
   setNumber: number;
@@ -56,6 +60,8 @@ export function toCheatSheet(lookup: SetLookup): CheatSheet | null {
       id: trait.id,
       name: trait.name,
       breakpoints: trait.breakpoints,
+      summary: trait.summary,
+      steps: trait.steps,
       units: units.filter((u) => u.traits.includes(trait.id)).map((u) => ({ id: u.id, name: u.name, cost: u.cost })),
     }))
     .filter((trait) => trait.units.length > 0);
@@ -65,12 +71,7 @@ export function toCheatSheet(lookup: SetLookup): CheatSheet | null {
     cost,
     units: units
       .filter((u) => u.cost === cost)
-      .map((u) => ({
-        id: u.id,
-        name: u.name,
-        imageUrl: u.imageUrl,
-        traits: u.traits.map((id) => lookup.trait(id)?.name).filter((name): name is string => Boolean(name)),
-      })),
+      .map((u) => toDemoUnit(u, lookup)),
   }));
 
   return {

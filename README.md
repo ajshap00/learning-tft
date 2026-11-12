@@ -17,6 +17,8 @@ four bright accents (`docs/design-system.md`).
 - **Cheat sheet** (`/cheat-sheet`): a picture of the game screen drawn with real units (pick a part
   to see what it is for), every item recipe (pick a
   part to see what it makes), traits with how many units switch them on, and every unit by cost.
+- In the game pictures (cheat sheet and lessons), pointing at a unit or trait shows its card: a
+  unit's cost, traits and ability, or what a trait does and which units have it.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
 - **Your games** (`/matches`): a small report card of your recent games (six subjects, one per
   lesson, graded in red pen; "Read the full report" opens a write-up of each subject from your own

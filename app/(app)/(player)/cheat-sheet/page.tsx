@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { RecipePicker } from "@/components/guide/RecipePicker";
 import { GameScreen } from "@/components/game/GameScreen";
+import { HoverCard } from "@/components/game/HoverCard";
+import { UnitInfo } from "@/components/game/InfoCards";
 import { CoinIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -118,7 +120,18 @@ export default function CheatSheetPage() {
                       <span className="sr-only"> units</span>
                     </p>
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                  {trait.summary && <p className="mt-2 text-sm leading-snug text-ink-muted">{trait.summary}</p>}
+                  {trait.steps.length > 0 && (
+                    <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm leading-snug">
+                      {trait.steps.map((step, i) => (
+                        <li key={`${step.units}-${i}`} className="flex gap-2">
+                          <span className="font-display text-accent">{step.units}</span>
+                          <span className="text-ink-muted">{step.text}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <p className="mt-3 border-t border-line pt-3 text-sm leading-relaxed text-ink-muted">
                     {trait.units.map((unit, i) => (
                       <span key={unit.id}>
                         {i > 0 && ", "}
@@ -136,8 +149,8 @@ export default function CheatSheetPage() {
               Units
             </h2>
             <p className="mt-2 max-w-prose text-base text-ink-muted">
-              Every unit by what it costs in the shop, with its traits. Cheap units show up early and often; costly
-              ones appear as your level goes up.
+              Every unit by what it costs in the shop, with its traits. Point at a unit (or tab to it) to read its
+              ability. Cheap units show up early and often; costly ones appear as your level goes up.
             </p>
             {sheet.unitsByCost.map((group) => (
               <div key={group.cost} className="mt-7">
@@ -151,7 +164,13 @@ export default function CheatSheetPage() {
                 </h3>
                 <ul className="mt-3 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">
                   {group.units.map((unit) => (
-                    <li key={unit.id} className="overflow-hidden rounded-card bg-surface shadow-card">
+                    <li key={unit.id}>
+                      <HoverCard
+                        focusable
+                        label={unit.name}
+                        card={<UnitInfo unit={unit} />}
+                        className="h-full overflow-hidden rounded-card bg-surface shadow-card"
+                      >
                       <div className="relative aspect-[2/1] bg-sunken">
                         {unit.imageUrl && (
                           <Image
@@ -167,6 +186,7 @@ export default function CheatSheetPage() {
                         <p className="text-base leading-tight font-bold">{unit.name}</p>
                         <p className="mt-1 text-sm leading-snug text-ink-muted">{unit.traits.join(" · ")}</p>
                       </div>
+                      </HoverCard>
                     </li>
                   ))}
                 </ul>

@@ -54,12 +54,12 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * A picture of the game screen as it looks on a computer, drawn with the
  * current set's real units, traits and items and laid out like the real
  * screen: the stage tracker at the top, the item column at the far left
- * beside the trait list, the board with its team-size mark and unit bars,
- * the bench, the player list on the right, and the navy shop panel (level
+ * beside the trait list, the board with its team-size mark, the bench, the player list on the right, and the navy shop panel (level
  * and XP with Buy XP and Reroll, the shop odds for the level, the gold tab
  * with the streak, five shop cards). Parts live in their own files
- * (StageBar, ItemBar, TraitList, PlayerList, ShopPanel, TeamSizeMark,
- * UnitBars). Every part can be picked (on the picture or from the row of
+ * (StageBar, ItemBar, TraitList, PlayerList, ShopPanel, TeamSizeMark).
+ * Panels are drawn with the game-* tokens (lit navy panels, recessed slots,
+ * bevelled buttons). Every part can be picked (on the picture or from the row of
  * names) and is then outlined and explained. Pointing at a unit, a trait or
  * an item shows its card, as the game does. `highlight` starts on one part.
  *
@@ -295,7 +295,6 @@ export function GameScreen({
               </div>
               <HexBoard
                 pieces={boardPieces}
-                bars
                 onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
                 inviting={held !== null}
                 label={playing ? "Your board" : undefined}
@@ -314,9 +313,9 @@ export function GameScreen({
           {part(
             "bench",
             "col-start-3 row-start-3",
-            <div className="grid grid-cols-9 gap-1" role={playing ? "group" : undefined} aria-label={playing ? "Your bench" : undefined}>
+            <div className="grid grid-cols-9 gap-1.5" role={playing ? "group" : undefined} aria-label={playing ? "Your bench" : undefined}>
               {Array.from({ length: BENCH_SLOTS }, (_, i) => {
-                const slot = "relative aspect-square overflow-hidden rounded-sm bg-ink/[0.06] ring-1 ring-ink/10";
+                const slot = "relative aspect-square overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
                 if (!game) {
                   const unit = screen.bench[i];
                   if (!unit) return <span key={i} className={slot} />;
@@ -337,9 +336,9 @@ export function GameScreen({
                     aria-label={
                       piece ? `${describePiece(piece)}, bench slot ${i + 1}` : `Empty bench slot ${i + 1}${held ? ". Put it here" : ""}`
                     }
-                    className={`absolute inset-0 cursor-pointer rounded-sm ${on ? "ring-2 ring-accent" : ""} ${
-                      !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"
-                    }`}
+                    className={`absolute inset-0 cursor-pointer rounded-game focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                      on ? "ring-2 ring-accent ring-inset" : ""
+                    } ${!piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"}`}
                   >
                     {piece && <BenchPiece piece={piece} />}
                   </button>
@@ -358,7 +357,7 @@ export function GameScreen({
           )}
 
           {/* The shop panel: navy with gold trim, along the bottom from under the traits to the board's right edge. */}
-          <div className="col-span-2 col-start-2 row-start-4 mt-5 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-x border-t-2 border-game-trim/70 bg-game-navy px-2 pt-1 pb-2">
+          <div className="col-span-2 col-start-2 row-start-4 mt-5 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-x border-t-2 border-game-trim/70 game-panel px-2.5 pt-1.5 pb-2.5 shadow-game-panel">
             {part(
               "level",
               "col-start-1 row-span-2 row-start-1",
@@ -384,8 +383,8 @@ export function GameScreen({
                 <button
                   type="button"
                   onClick={onSell}
-                  className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 self-center rounded-sm px-3 text-sm font-bold ring-1 ${
-                    heldPiece ? "bg-retry text-on-accent ring-retry" : "bg-game-deep text-ink-muted ring-game-trim/40 hover:text-ink"
+                  className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 self-center rounded-game px-3 text-sm font-bold ring-1 transition-[color,box-shadow,transform] duration-150 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                    heldPiece ? "bg-retry text-on-accent shadow-game-button ring-retry" : "game-button text-ink-muted shadow-game-button ring-game-trim/40 hover:text-ink hover:ring-game-trim"
                   }`}
                 >
                   {heldPiece ? `Sell ${heldPiece.unit.name} for ${sellValue(heldPiece, kit.rules)}` : "Sell"}
@@ -414,7 +413,7 @@ export function GameScreen({
                           }
                         />
                       ) : (
-                        <span key={i} className="flex items-center justify-center rounded-sm bg-game-deep text-xs font-bold text-ink-muted">
+                        <span key={i} className="flex items-center justify-center rounded-game game-well text-xs font-bold text-ink-muted shadow-game-well">
                           Bought
                         </span>
                       ),
@@ -490,17 +489,17 @@ function BenchPiece({ piece }: { piece: Piece }) {
     <>
       <UnitPortrait unit={piece.unit} sizes="128px" className="absolute inset-0" />
       <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[piece.unit.cost] ?? "bg-cost-1"}`} />
-      {piece.stars > 1 && (
-        <span className="absolute inset-x-0 top-0.5 flex justify-center text-accent">
-          {Array.from({ length: piece.stars }, (_, i) => (
-            <StarIcon key={i} size={10} className="stroke-paper" />
+      <span className="absolute inset-x-0 top-0.5 flex justify-center">
+        <span className="flex rounded-full bg-game-deep/85 px-0.5 text-accent">
+          {Array.from({ length: Math.max(1, piece.stars) }, (_, i) => (
+            <StarIcon key={i} size={10} className="stroke-game-deep" />
           ))}
         </span>
-      )}
+      </span>
       {piece.items.length > 0 && (
         <span className="absolute right-0.5 bottom-1.5 flex gap-px">
           {piece.items.map((item, i) => (
-            <span key={`${item.id}-${i}`} className="block size-2 rounded-full bg-ink ring-1 ring-paper" />
+            <span key={`${item.id}-${i}`} className="block size-2 rounded-full bg-ink ring-1 ring-game-deep" />
           ))}
         </span>
       )}

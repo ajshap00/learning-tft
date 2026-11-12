@@ -48,7 +48,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
             <span
               style={{ clipPath: ARROW }}
               className={`py-1 pr-2 pl-4 font-display text-lg leading-none tabular ${
-                player.place === 1 ? "bg-game-trim text-game-deep" : "bg-game-deep text-ink"
+                player.place === 1 ? "bg-game-trim text-game-deep" : "game-panel text-ink"
               }`}
             >
               {value}
@@ -56,13 +56,13 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
             </span>
           ) : (
             <>
-              <span className={`max-w-24 truncate rounded-l-full bg-game-navy/75 py-0.5 pr-2 pl-3 text-xs font-bold text-ink ${out ? "line-through" : ""}`}>
+              <span className={`max-w-24 truncate rounded-l-full bg-gradient-to-r from-transparent to-game-navy py-0.5 pr-2 pl-3 text-xs font-bold text-ink ${out ? "line-through" : ""}`}>
                 {player.name}
               </span>
               <span className="relative">
                 <span
-                  className={`flex h-5 min-w-7 items-center justify-center rounded-sm px-1 text-xs font-bold tabular ${
-                    player.place === 1 ? "bg-game-trim text-game-deep" : "bg-game-deep text-ink"
+                  className={`flex h-5 min-w-7 items-center justify-center rounded-game-sm px-1 text-xs font-bold tabular ring-1 ${
+                    player.place === 1 ? "bg-game-trim text-game-deep ring-game-trim" : "game-well text-ink shadow-game-well ring-ink/10"
                   }`}
                 >
                   {value}
@@ -79,7 +79,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
           )}
           <span className={`relative shrink-0 ${player.you ? "size-12" : "size-9"}`}>
             <span
-              className={`block size-full overflow-hidden rounded-full bg-game-slate ring-2 ${
+              className={`block size-full overflow-hidden rounded-full bg-game-slate shadow-game-lift ring-2 ${
                 out ? "ring-game-slate" : player.you ? "ring-game-trim" : "ring-game-ring"
               }`}
             >
@@ -87,7 +87,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
                 <Image src={player.picture} alt="" width={96} height={96} className={`size-full object-cover ${out ? "grayscale" : ""}`} />
               )}
             </span>
-            <span className="absolute -right-1 -bottom-1 flex size-4.5 items-center justify-center rounded-full bg-game-deep text-xs leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular">
+            <span className="absolute -right-1 -bottom-1 flex size-4.5 items-center justify-center rounded-full game-button text-xs leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular">
               {player.level}
               <span className="sr-only">, level {player.level}</span>
             </span>

@@ -3,7 +3,6 @@ import { StarIcon } from "@/components/lesson/icons";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
 import { ItemIcon } from "./ItemIcon";
-import { UnitBars } from "./UnitBars";
 import { COST_FILL, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
 
 export { COST_FILL, UnitPortrait };
@@ -44,9 +43,9 @@ const ROW_STEP = H * 0.75;
  * stars above and items below. Pointing at a unit shows its card; pointing
  * at one of its items shows the item's card. With
  * `onHex` every space is a button (the positioning lesson moves units with
- * it); without, it is a still picture described by `label`. `bars` draws
- * the game's health and mana bar over each unit (stars at its left end)
- * instead of the row of stars, as the game-screen picture does.
+ * it); without, it is a still picture described by `label`. Spaces are lit
+ * a little more toward your side (the back row), and each unit casts a
+ * small shadow on its space.
  */
 export function HexBoard({
   pieces,
@@ -54,7 +53,6 @@ export function HexBoard({
   hexLabel,
   label,
   inviting = false,
-  bars = false,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -65,8 +63,6 @@ export function HexBoard({
   label?: string;
   /** Something is picked up: empty spaces light up as places to put it. */
   inviting?: boolean;
-  /** Health and mana bars over the units, with star pips. */
-  bars?: boolean;
   className?: string;
 }) {
   const cells = [];
@@ -81,7 +77,7 @@ export function HexBoard({
       };
       const inner = (
         <>
-          <Hex piece={piece} inviting={inviting} bars={bars} mana={((row * 3 + col * 5) % 7) / 14} />
+          <Hex piece={piece} inviting={inviting} row={row} />
           {onHex && (
             <button
               type="button"
@@ -110,7 +106,7 @@ export function HexBoard({
               onClick={onHex ? () => onHex(row, col) : undefined}
             >
               {items.map((item, i) => (
-                <ItemIcon key={`${item.id}-${i}`} item={item} size={18} className="rounded-[3px] ring-1 ring-paper" />
+                <ItemIcon key={`${item.id}-${i}`} item={item} size={18} className="rounded-game-sm shadow-game-lift ring-1 ring-game-deep" />
               ))}
             </span>
           )}
@@ -130,38 +126,48 @@ export function HexBoard({
   );
 }
 
-function Hex({ piece, inviting, bars, mana }: { piece: HexPiece | undefined; inviting: boolean; bars: boolean; mana: number }) {
+/** Empty-space light per row, front (0) to back (3): nearer your side reads a touch brighter. */
+const ROW_LIGHT = ["bg-ink/[0.05]", "bg-ink/[0.06]", "bg-ink/[0.075]", "bg-ink/[0.09]"];
+
+function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: boolean; row: number }) {
   if (!piece) {
     return (
-      <span
-        aria-hidden="true"
-        style={{ clipPath: HEX }}
-        className={`absolute inset-[5%] transition-colors duration-150 ${inviting ? "bg-ink/[0.18]" : "bg-ink/[0.07]"}`}
-      />
+      <span aria-hidden="true" className="absolute inset-[5%]">
+        {/* A lighter rim, then the face with a faint glow in its middle. */}
+        <span style={{ clipPath: HEX }} className={`absolute inset-0 transition-colors duration-150 ${inviting ? "bg-ink/30" : "bg-ink/[0.12]"}`} />
+        <span
+          style={{ clipPath: HEX }}
+          className={`absolute inset-[3%] bg-radial from-ink/[0.07] to-transparent to-75% transition-colors duration-150 ${
+            inviting ? "bg-ink/[0.16]" : (ROW_LIGHT[row] ?? ROW_LIGHT[0])
+          }`}
+        />
+      </span>
     );
   }
   const { unit, held, marked } = piece;
+  const stars = Math.max(1, unit.stars ?? 1);
   return (
     <span aria-hidden="true" className="absolute inset-0">
+      {/* The unit's shadow on its space. */}
+      <span className="absolute inset-x-[14%] -bottom-[3%] h-[16%] rounded-full bg-radial from-game-deep/80 to-transparent to-70%" />
       {marked && <span style={{ clipPath: HEX }} className="animate-pop absolute -inset-[4%] bg-accent" />}
       <span
         style={{ clipPath: HEX }}
         className={`absolute inset-[2%] ${held ? "bg-ink" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}
       />
-      <span style={{ clipPath: HEX }} className="absolute inset-[8%]">
+      {/* A thin dark line between the cost ring and the face keeps the ring crisp. */}
+      <span style={{ clipPath: HEX }} className="absolute inset-[6.5%] bg-game-deep" />
+      <span style={{ clipPath: HEX }} className="absolute inset-[8.5%]">
         <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
+        <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-transparent to-game-deep/35" />
       </span>
-      {bars ? (
-        <span className="absolute inset-x-[14%] -top-[9%] z-10 flex">
-          <UnitBars stars={unit.stars ?? 1} mana={mana} />
-        </span>
-      ) : (unit.stars ?? 1) > 1 && (
-        <span className="absolute inset-x-0 -top-[4%] flex justify-center text-accent">
-          {Array.from({ length: unit.stars ?? 1 }, (_, i) => (
-            <StarIcon key={i} size={11} className="stroke-paper" />
+      <span className="absolute inset-x-0 -top-[7%] flex justify-center">
+        <span className="flex items-center rounded-full bg-game-deep/85 px-1 py-px text-accent shadow-game-lift">
+          {Array.from({ length: stars }, (_, i) => (
+            <StarIcon key={i} size={10} className="stroke-game-deep" />
           ))}
         </span>
-      )}
+      </span>
     </span>
   );
 }

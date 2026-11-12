@@ -47,7 +47,7 @@ export function StageBar({
 }) {
   return (
     <div className="w-max">
-      <div style={{ clipPath: SLANT }} className="flex items-center gap-3 bg-game-navy px-6 py-1.5 text-sm font-bold text-ink">
+      <div style={{ clipPath: SLANT }} className="flex items-center gap-3 border-t border-game-trim/50 game-panel px-6 py-1.5 text-sm font-bold text-ink">
         <span className="flex items-center gap-1">
           <TacticianIcon size={14} className="text-ink-muted" />
           <span className="tabular">{stage}</span>
@@ -62,7 +62,7 @@ export function StageBar({
                 aria-pressed={round.when === "now"}
                 aria-label={roundLabel?.(round) ?? `Round ${round.name}`}
                 onClick={() => onPickRound(round)}
-                className="flex size-7 cursor-pointer items-center justify-center rounded-sm hover:bg-game-slate"
+                className="flex size-7 cursor-pointer items-center justify-center rounded-game-sm transition-colors duration-150 hover:bg-game-slate"
               >
                 <RoundIcon kind={round.kind} size={round.when === "now" ? 20 : 16} className={`transition-transform ${WHEN_TONE[round.when]}`} />
               </button>
@@ -88,8 +88,8 @@ export function StageBar({
           </span>
         )}
       </div>
-      <span aria-hidden="true" className="mx-3 block h-1 bg-game-deep">
-        <span className="ml-auto block h-full bg-game-timer" style={{ width: `${Math.round(timeLeft * 100)}%` }} />
+      <span aria-hidden="true" className="mx-4 mt-0.5 block h-1 overflow-hidden rounded-full game-well">
+        <span className="ml-auto block h-full rounded-full bg-game-timer shadow-[0_0_6px_var(--color-game-timer)]" style={{ width: `${Math.round(timeLeft * 100)}%` }} />
       </span>
     </div>
   );

@@ -335,6 +335,16 @@ function joinCopies(state: SandboxState, kit: SandboxKit): { state: SandboxState
   return { state: next, lines };
 }
 
+/**
+ * Buying this unit now would complete a star-up: you already own one fewer
+ * than `copiesToUpgrade` copies of it at 1 star (bench and board together).
+ * The shop shows the game's "upgrade available" glow on such a card.
+ */
+export function completesUpgrade(state: SandboxState, kit: SandboxKit, unitId: string): boolean {
+  const owned = allPieces(state).filter((p) => p.unit.id === unitId && p.stars === 1).length;
+  return owned >= kit.rules.copiesToUpgrade - 1;
+}
+
 export function buy(state: SandboxState, kit: SandboxKit, shopSlot: number): SandboxState {
   const unit = state.shop[shopSlot];
   if (!unit) return refuse(state, "That shop slot is empty. Reroll for new units.");

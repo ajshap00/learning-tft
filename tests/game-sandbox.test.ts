@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
 import {
+  completesUpgrade,
   activeTraitIds,
   buy,
   buyXp,
@@ -179,6 +180,16 @@ describe("joining copies", () => {
     expect(owned).toHaveLength(1);
     expect(owned[0]?.stars).toBe(3);
     expect(next.counts.upgrades).toBe(2);
+  });
+});
+
+describe("completesUpgrade", () => {
+  it("is true when buying one more copy would join copies into a star-up", () => {
+    const two = createSandbox(KIT, { gold: 10, level: 3, shop: [A, B, B, B, B], bench: [{ unit: A }, { unit: A }] }, rng());
+    expect(completesUpgrade(two, KIT, A.id)).toBe(true);
+    expect(completesUpgrade(two, KIT, B.id)).toBe(false);
+    const one = createSandbox(KIT, { gold: 10, level: 3, shop: [A, B, B, B, B], bench: [{ unit: A }, { unit: A, stars: 2 }] }, rng());
+    expect(completesUpgrade(one, KIT, A.id)).toBe(false);
   });
 });
 

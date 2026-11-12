@@ -88,6 +88,8 @@
   --shadow-press-quiet: 0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8);
   --shadow-card: inset 0 0 0 1px rgb(247 234 216 / 0.13), 0 20px 40px -28px rgb(0 0 0 / 0.9);
   --shadow-lift: inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95);
+  /* Paper sheets: a tight dark edge and a short drop, so the outline stays crisp. */
+  --shadow-paper: 0 1px 0 0 rgb(0 0 0 / 0.6), 0 16px 28px -18px rgb(0 0 0 / 0.95);
   /* A yellow glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
   --shadow-glow: 0 8px 20px -12px rgb(255 202 44 / 0.55);
 
@@ -276,9 +278,9 @@
   );
 }
 
-/* A hand-drawn edge for paper: uneven corners, like a sheet outlined in pen. */
+/* A hand-drawn edge for paper: slightly uneven corners, like a sheet outlined in pen. */
 @utility paper-edge {
-  border-radius: 22px 7px 26px 9px / 9px 24px 7px 22px;
+  border-radius: 14px 9px 15px 10px / 10px 14px 9px 15px;
 }
 
 /* 3D flip helpers for tiles. */

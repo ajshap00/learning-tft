@@ -16,7 +16,8 @@ four bright accents (`docs/design-system.md`).
   numbered chips jumps to any lesson. Progress is saved on this device.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
 - **Your games** (`/matches`): a small report card of your recent games (six subjects, one per
-  lesson, graded in red pen; "Read the full report" opens the teacher's comments), then your normal
+  lesson, graded in red pen; "Read the full report" opens a write-up of each subject from your own
+  numbers, with one thing to practise), then your normal
   and ranked games as picture cards with placement, a private **coaching grade** (S, A, B, C or D)
   and the subject to try next. A button loads new games from Riot (at most once every
   2 minutes).

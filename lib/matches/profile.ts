@@ -1,6 +1,7 @@
 import { LOBBY_SIZE } from "@/config/rating";
 import { letterFor, round1 } from "@/lib/rating/areas";
 import { AREA_KEYS, type AreaKey, type AreaResult, type GradeLetter } from "@/lib/rating/types";
+import { toSubjectDetail, type SubjectDetail } from "./subject-report";
 
 /**
  * The player's profile over their recent games: the average of each grade
@@ -12,11 +13,12 @@ export type PlayerProfile = {
   averagePlacement: number;
   /** Share of games finished in the top 4, 0 to 100. */
   top4Rate: number;
-  areas: Record<AreaKey, { average: number | null; letter: GradeLetter | null }>;
+  areas: Record<AreaKey, { average: number | null; letter: GradeLetter | null; detail: SubjectDetail | null }>;
   /** Different main units (the most valuable unit) across graded games. */
   variety: { mainUnits: number; games: number };
 };
 
+/** One game for the profile. Pass games newest first: the trend compares recent games with earlier ones. */
 export type ProfileGame = { placement: number; areas: AreaResult[] | null };
 
 /** The profile needs at least this many graded games to mean anything. */
@@ -32,9 +34,10 @@ export function toProfile(games: ProfileGame[]): PlayerProfile | null {
         const area = g.areas.find((a) => a.area === key);
         return area && area.status === "graded" ? [area.score] : [];
       });
-      if (scores.length === 0) return [key, { average: null, letter: null }];
+      const detail = toSubjectDetail(key, graded.flatMap((g) => g.areas.filter((a) => a.area === key)));
+      if (scores.length === 0) return [key, { average: null, letter: null, detail }];
       const average = round1(scores.reduce((a, b) => a + b, 0) / scores.length);
-      return [key, { average, letter: letterFor(average) }];
+      return [key, { average, letter: letterFor(average), detail }];
     }),
   ) as PlayerProfile["areas"];
 

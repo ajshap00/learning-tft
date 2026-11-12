@@ -85,6 +85,19 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
   },
 };
 
+/**
+ * One thing to practise for each subject, shown in the full report. Plain
+ * advice from the lesson; numbers stay in the lesson itself.
+ */
+export const REPORT_TIPS: Record<AreaKey, string> = {
+  gold: "Save while it pays interest, then spend what you hold before your last fights: refresh the shop for upgrades or buy experience.",
+  levelling: "Buy experience a little earlier each stage, so your board always has room for one more unit. The lesson gives a pace to follow.",
+  upgrades: "Buy a unit whenever you already own a copy of it. Three copies join into a 2-star, which is far stronger than three separate units.",
+  items: "Combine two item parts as soon as you hold them, and give finished items to one strong unit until it holds three.",
+  positioning: "Between rounds, look at the board you will fight next. Keep tough units in front and move your main damage dealer away from their strongest side.",
+  scouting: "Early on, look at every other board once. If two players already hold the units you want, pick a different team before you commit.",
+};
+
 /** Lesson for a near-empty final board: it teaches that your level is how many units you can field. */
 export const SPARSE_BOARD_LESSON_ID = "level-or-reroll";
 

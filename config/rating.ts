@@ -149,3 +149,15 @@ export const SUMMARY = {
   /** When the weakest subject scores at least this, there is no "next time" line. */
   noNextTimeFrom: 90,
 } as const;
+
+/**
+ * The report card's "getting better?" line for each subject: the average of
+ * the most recent trendRecentGames against the games before them. Needs
+ * trendMinGames graded games; a change smaller than trendMinChange points
+ * reads as steady. Display only: it never changes a grade.
+ */
+export const REPORT = {
+  trendRecentGames: 5,
+  trendMinGames: 8,
+  trendMinChange: 5,
+} as const;

@@ -73,6 +73,12 @@ Templates, no AI:
 
 The games list shows a report card for the last 20 graded games: each subject's average as a red-pen letter with its score, a teacher's comment (strong for S/A, steady for B, practice for C/D; text in `content/grading`), a "Revise" link to the lesson, attendance (games, average place, top-4 finishes, main units tried) and a teacher's note naming the strongest subject and the one to work on. Needs 3 graded games. It never compares the player with anyone else.
 
+Unfolded, each subject shows a deeper look built in `lib/matches/subject-report.ts` (display only, it never changes a grade):
+- sentences from the real numbers, for example average gold left and how many games ended with 9 or less; games on pace for level; star upgrades against the top 4; item parts left unbuilt and full carries in games that reached stage 4; places against team strength; games where nobody shared the strongest units;
+- how many games earned each letter, the best and lowest game;
+- a trend line once 8 games graded the subject: the average of the last 5 against the games before, "getting better" or "lower lately" when they differ by 5 points or more, otherwise "steady" (`REPORT` in `config/rating.ts`);
+- one thing to practise (`REPORT_TIPS` in `content/grading`) and the lesson.
+
 ## Known limits (shown to the player in plain words)
 
 - The grade cannot see decisions during the game: when gold was spent, rerolls, where units stood, what was scouted. Positioning and Scouting are worked out from the end of the game, not watched.

@@ -2,9 +2,9 @@
  * Turns the game's own description templates (from CommunityDragon) into
  * plain sentences. The templates carry markup (<row>, <br>, %i:icon%) and
  * @Placeholders@. Trait numbers can be filled in: their values sit beside the
- * text, keyed by name or by a hash of the name. Ability numbers are worked
- * out inside the game and are not in the file, so those placeholders are
- * written around ("for a short time") instead of leaving gaps.
+ * text, keyed by name or by a hash of the name. Numbers the file lacks are
+ * written around ("for a short time") instead of leaving gaps. Ability numbers
+ * per star level are read by ability-numbers.mjs, which shares these rules.
  */
 
 /** The game hashes variable names with 32-bit FNV-1a over the lower-cased name. */
@@ -31,10 +31,11 @@ function formatNumber(value) {
   return String(Math.round(value * 100) / 100);
 }
 
-const GAP = "\u0000";
+/** Stands in for a number the files do not give, until GAP_RULES write around it. */
+export const GAP = "\u0000";
 
 /** Words that read naturally where a number is missing. */
-const GAP_RULES = [
+export const GAP_RULES = [
   // "@A@ + @B@ missing Health" is one amount; "damage + @B@ for each attack" adds more.
   [new RegExp(`${GAP}%?\\s*\\+\\s*${GAP}`, "g"), GAP],
   [new RegExp(`\\+\\s*${GAP}%?`, "g"), "plus more"],
@@ -76,20 +77,34 @@ function capitalise(line) {
   return line.replace(/(^|[.!?:]\s+)([a-z])/g, (_m, lead, letter) => lead + letter.toUpperCase());
 }
 
+/** Line breaks as real ones and markup tags gone (their words kept). Icons are left for the caller. */
+export function stripMarkup(template) {
+  return (
+    String(template ?? "")
+      // Line breaks arrive as real ones, as the two characters "\n", or as <br>.
+      .replace(/\\r\\n|\r\n?|\\n/g, "\n")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      // Hooks for other game modes, such as "{Augment.Variant.Name.AbilityTooltip}".
+      .replace(/\{[A-Za-z][\w.]*\}/g, "")
+      .replace(/&nbsp;/g, " ")
+  );
+}
+
+/** Writes around every GAP, then tidies each line (spaces, stray punctuation, capitals) and drops empty ones. */
+export function finishText(text) {
+  let out = text;
+  for (const [pattern, words] of GAP_RULES) out = out.replace(pattern, words);
+  return tidyLines(out);
+}
+
 /**
  * One template to plain text. `variables` fills placeholders it knows;
  * `extra` adds fixed ones such as MinUnits.
  */
 export function cleanText(template, variables = {}, extra = {}) {
-  let text = String(template ?? "")
-    // Line breaks arrive as real ones, as the two characters "\n", or as <br>.
-    .replace(/\\r\\n|\r\n?|\\n/g, "\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
+  let text = stripMarkup(template)
     .replace(/%i:[^%\s]+%/g, "")
-    // Hooks for other game modes, such as "{Augment.Variant.Name.AbilityTooltip}".
-    .replace(/\{[A-Za-z][\w.]*\}/g, "")
-    .replace(/&nbsp;/g, " ")
     // An icon between a number and its word left two spaces; the rules below expect one.
     .replace(/[ \t]{2,}/g, " ");
 
@@ -100,8 +115,10 @@ export function cleanText(template, variables = {}, extra = {}) {
     return formatNumber(value * (factor ? Number(factor) || 1 : 1));
   });
 
-  for (const [pattern, words] of GAP_RULES) text = text.replace(pattern, words);
+  return finishText(text);
+}
 
+function tidyLines(text) {
   return text
     .split("\n")
     .map((line) =>

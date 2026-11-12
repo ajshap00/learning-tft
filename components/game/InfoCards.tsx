@@ -1,28 +1,40 @@
 import Image from "next/image";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { ItemRef, ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
+import type { AbilitySegment, UnitAbility, UnitStats } from "@/lib/sets/lookup";
 import { roleName } from "@/lib/sets/roles";
 import { UnitPortrait } from "./UnitPortrait";
 
 /**
- * What the game tells you when you point at a unit: name, cost, how it
- * fights, its role (marked when it is our estimate), its traits and its ability. Ability text comes from the game's own
- * files with the numbers left out (they change with star level and are not in
- * the files). A unit with other forms lists the traits those forms bring.
+ * What the game tells you when you point at a unit, in the order its own card
+ * uses: portrait, name and cost; role (marked when it is our estimate); traits
+ * with their icons; base stats; then the ability with its mana and, where the
+ * game files give them, its numbers for 1, 2 and 3 stars and what each scales
+ * with. Numbers the files lack are left out of the sentence, and the card says
+ * so. A unit with other forms lists the traits those forms bring.
  */
 export function UnitInfo({ unit }: { unit: UnitView }) {
   const own = new Set(unit.traits.map((t) => t.id));
   const formTraits = [
     ...new Map((unit.forms ?? []).flatMap((f) => f.traits).filter((t) => !own.has(t.id)).map((t) => [t.id, t.name])).values(),
   ];
+  const stats = unit.stats;
+  const startMana = stats?.startMana ?? null;
+  const maxMana = stats?.maxMana ?? unit.mana;
   return (
     <div>
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-lg leading-tight font-extrabold">{unit.name}</p>
-        <p className="flex shrink-0 items-center gap-2">
-          <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-bold text-ink-muted">
-            {unit.ranged ? "Ranged" : "Melee"}
-          </span>
+      <div className="flex items-center gap-3">
+        <UnitPortrait unit={unit} sizes="88px" edge className="size-11 shrink-0 rounded-lg" />
+        <div className="min-w-0 flex-1">
+          <p className="text-lg leading-tight font-extrabold">{unit.name}</p>
+          {unit.role && (
+            <p className="mt-0.5 text-xs font-bold text-ink-muted">
+              {roleName(unit.role)}
+              {unit.role.estimated && <span className="font-normal"> (our estimate)</span>}
+            </p>
+          )}
+        </div>
+        <p className="flex shrink-0 flex-col items-end gap-1">
           {unit.cost > 0 && (
             <span className="flex items-center gap-1 font-display text-accent">
               <CoinIcon size={14} />
@@ -30,24 +42,22 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
               <span className="sr-only"> gold</span>
             </span>
           )}
+          <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-bold text-ink-muted">
+            {unit.ranged ? "Ranged" : "Melee"}
+          </span>
         </p>
       </div>
-      {unit.role && (
-        <p className="mt-1.5 text-xs font-bold text-ink-muted">
-          <span className="text-ink">Role: </span>
-          {roleName(unit.role)}
-          {unit.role.estimated && (
-            <span className="font-normal" title="The game files name no role for this unit, so this is our estimate.">
-              {" "}
-              (our estimate)
-            </span>
-          )}
-        </p>
-      )}
       {unit.traits.length > 0 && (
-        <ul className="m-0 mt-2 list-none space-y-0.5 p-0 font-bold">
+        <ul className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0">
           {unit.traits.map((trait) => (
-            <li key={trait.id}>{trait.name}</li>
+            <li key={trait.id} className="flex items-center gap-1.5 rounded-full bg-surface py-0.5 pr-2.5 pl-1 text-xs font-bold">
+              {trait.iconUrl ? (
+                <Image src={trait.iconUrl} alt="" width={16} height={16} className="size-4 shrink-0" />
+              ) : (
+                <span aria-hidden="true" className="size-4 shrink-0" />
+              )}
+              {trait.name}
+            </li>
           ))}
         </ul>
       )}
@@ -57,23 +67,120 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
           {formTraits.join(", ")}
         </p>
       )}
+      {stats && <StatGrid stats={stats} />}
       {unit.ability && (
         <div className="mt-3 border-t border-line pt-3">
           <p className="flex items-baseline justify-between gap-3">
             <span className="font-extrabold">{unit.ability.name}</span>
-            {unit.mana !== null && unit.mana > 0 && (
-              <span className="shrink-0 text-xs font-bold text-sky">{unit.mana} mana</span>
+            {maxMana !== null && maxMana > 0 && (
+              <span className="shrink-0 text-xs font-bold text-sky tabular">
+                {startMana !== null ? `${startMana} / ${maxMana}` : maxMana} mana
+              </span>
             )}
           </p>
-          {unit.ability.text.split("\n").map((line, i) => (
-            <p key={i} className="mt-1.5 text-ink-muted">
-              {line}
-            </p>
-          ))}
-          <p className="mt-2 text-xs text-ink-muted">Exact numbers are shown in the game.</p>
+          <AbilityLines ability={unit.ability} />
         </div>
       )}
     </div>
+  );
+}
+
+/** Each stat's label, in the order the game lists them. */
+const STAT_ROWS: { key: keyof UnitStats; label: string }[] = [
+  { key: "health", label: "Health" },
+  { key: "attackDamage", label: "Attack damage" },
+  { key: "attackSpeed", label: "Attack speed" },
+  { key: "armor", label: "Armour" },
+  { key: "magicResist", label: "Magic resist" },
+  { key: "range", label: "Range" },
+];
+
+/** Base stats, two to a row, label then value. Health and attack damage grow with stars; only 1 star values are known. */
+function StatGrid({ stats }: { stats: UnitStats }) {
+  const cells = STAT_ROWS.flatMap(({ key, label }) => {
+    const value = stats[key];
+    if (value === null) return [];
+    return [{ key, label, value: key === "range" ? `${value} ${value === 1 ? "hex" : "hexes"}` : String(value), tone: "" }];
+  });
+  if (stats.maxMana !== null && stats.maxMana > 0) {
+    cells.push({ key: "maxMana", label: "Mana", value: `${stats.startMana ?? 0} / ${stats.maxMana}`, tone: "text-sky" });
+  }
+  if (cells.length === 0) return null;
+  return (
+    <div className="mt-3 border-t border-line pt-3">
+      <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1">
+        {cells.map(({ key, label, value, tone }) => (
+          <div key={key} className="flex min-w-0 items-baseline justify-between gap-2">
+            <dt className="text-xs text-ink-muted">{label}</dt>
+            <dd className={`m-0 font-bold tabular ${tone}`}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {(stats.health !== null || stats.attackDamage !== null) && (
+        <p className="mt-2 text-xs text-ink-muted">Health and attack damage at 1 star.</p>
+      )}
+    </div>
+  );
+}
+
+/** Colour of each scaling tag: what makes the number bigger. */
+const SCALE_TONE: Record<string, string> = {
+  AP: "text-sky",
+  AD: "text-retry",
+  Health: "text-correct",
+  Armour: "text-accent",
+  MR: "text-accent",
+};
+
+function AbilityNumber({ part }: { part: Exclude<AbilitySegment, string> }) {
+  const suffix = part.pct ? "%" : "";
+  const spoken = part.n.length === 3 ? `${part.n.join(suffix + ", ")}${suffix} at 1, 2 and 3 stars` : undefined;
+  return (
+    <span className="whitespace-nowrap">
+      <strong className="font-extrabold text-ink tabular" aria-label={spoken}>
+        {part.n.map((n) => `${n}${suffix}`).join("/")}
+      </strong>
+      {part.scale?.map((tag) => (
+        <span key={tag} className={`ml-1 rounded bg-surface px-1 text-xs font-bold ${SCALE_TONE[tag] ?? "text-ink-muted"}`}>
+          {tag}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The ability's lines: with per-star numbers highlighted where the fetch saved
+ * them, else the plain text. Says when the game alone shows some numbers.
+ */
+function AbilityLines({ ability }: { ability: UnitAbility }) {
+  if (!ability.lines) {
+    return (
+      <>
+        {ability.text.split("\n").map((line, i) => (
+          <p key={i} className="mt-1.5 text-ink-muted">
+            {line}
+          </p>
+        ))}
+        <p className="mt-2 text-xs text-ink-muted">Exact numbers are shown in the game.</p>
+      </>
+    );
+  }
+  const shown = ability.lines.flat().filter((part) => typeof part !== "string").length;
+  const gaps = ability.gaps ?? 0;
+  return (
+    <>
+      {ability.lines.map((line, i) => (
+        <p key={i} className="mt-1.5 text-ink-muted">
+          {line.map((part, j) => (typeof part === "string" ? part : <AbilityNumber key={j} part={part} />))}
+        </p>
+      ))}
+      {gaps > 0 && (
+        <p className="mt-2 text-xs text-ink-muted">
+          {shown > 0 ? "Some numbers are only shown in the game." : "Exact numbers are shown in the game."}
+        </p>
+      )}
+    </>
   );
 }
 

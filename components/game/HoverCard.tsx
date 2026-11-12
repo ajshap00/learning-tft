@@ -55,14 +55,20 @@ export function HoverCard({
   }
   const hide = () => setPlace(null);
 
-  // A long card can still run past the window: move it above the trigger, or pin it to the top.
+  // Once the card's height is known, keep it inside the window: below the trigger if it fits,
+  // else above it, else pinned to the window's edge (covering the trigger rather than running off).
   useLayoutEffect(() => {
     const shown = cardRef.current?.getBoundingClientRect();
     const box = ref.current?.getBoundingClientRect();
-    if (!place || !shown || !box || place.top === undefined) return;
-    if (shown.bottom <= window.innerHeight - EDGE) return;
-    const top = Math.max(EDGE, box.top - EDGE - shown.height);
-    if (top !== place.top) setPlace({ ...place, top });
+    if (!place || !shown || !box) return;
+    if (shown.top >= EDGE && shown.bottom <= window.innerHeight - EDGE) return;
+    const top =
+      box.bottom + EDGE + shown.height <= window.innerHeight - EDGE
+        ? box.bottom + EDGE
+        : box.top - EDGE - shown.height >= EDGE
+          ? box.top - EDGE - shown.height
+          : Math.max(EDGE, window.innerHeight - EDGE - shown.height);
+    if (place.top !== top) setPlace({ left: place.left, width: place.width, top });
   }, [place]);
 
   useEffect(() => {

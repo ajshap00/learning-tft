@@ -36,6 +36,7 @@
     {
       "heading": "A good finish",
       "lines": [
+        "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes first.",
         "Finishing in the top {{topPlacementCutoff}} counts as a good game, so you don't have to win to have played well.",
         "First place is still the goal to aim for."
       ]
@@ -56,12 +57,12 @@
     }
   ],
   "inGame": [
-    "Fights in stages 1 to 3 cost only a little health, but from stage 4 a lost fight costs much more.",
+    "Stage 1 has no fights against players, and early fights cost only a little health. Each new stage makes a lost fight cost more, so late losses hurt most.",
     "The more enemy units are still standing when a fight ends, the more health you lose, so a narrow loss costs less than a heavy one.",
-    "A game usually lasts 30 to 40 minutes and ends around stage 5 or 6.",
+    "A full game often lasts around half an hour, though you leave sooner if you're knocked out early.",
     "It helps to think of health as something you can spend: a few early losses are fine if your team gets stronger for later."
   ],
-  "mistake": "Panicking after a few early losses is easy to do, but those losses cost very little health. Keep building a strong team for stage 4 instead, because that is when losses start to cost much more.",
+  "mistake": "Panicking after a few early losses is easy to do, but those losses cost very little health. Keep building a strong team for the later stages instead, because each new stage makes a loss cost more.",
   "checks": [
     {
       "question": "You finish 3rd. Is that a good game?",

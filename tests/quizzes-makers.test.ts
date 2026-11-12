@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import levelOrRoll from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { QUIZ } from "@/config/quiz";
+import { damageFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { toQuizKit, validateScenarios } from "@/lib/quizzes/kit";
 import {
@@ -96,6 +97,30 @@ describe("who-holds-it", () => {
       expect(back.unit.ranged).toBe(true);
       expect(q.correctOptionId).toBe(q.picture.item.statKind === "defensive" ? "front" : "back");
     }
+  });
+
+  it("uses a tank in front and a back unit whose damage type suits an offensive item, so one answer is clear", () => {
+    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80);
+    for (const q of qs) {
+      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      const front = q.picture.board.find((p) => p.row === 0)!.unit;
+      const back = q.picture.board.find((p) => p.row === 3)!.unit;
+      expect(front.role?.job, q.key).toBe("tank");
+      expect(["marksman", "caster"], q.key).toContain(back.role?.job);
+      if (q.picture.item.statKind === "offensive") expect(damageFit(q.picture.item, back), q.key).toBe("fits");
+    }
+  });
+
+  it("damageFit matches attack items to Attack units and ability power to Magic units", () => {
+    const attack = { role: { damage: "attack" as const, job: "marksman" as const } };
+    const magic = { role: { damage: "magic" as const, job: "caster" as const } };
+    const hybrid = { role: { damage: "hybrid" as const, job: "fighter" as const } };
+    expect(damageFit({ statWords: ["attack damage"] }, attack)).toBe("fits");
+    expect(damageFit({ statWords: ["attack damage"] }, magic)).toBe("mismatch");
+    expect(damageFit({ statWords: ["ability power", "mana"] }, attack)).toBe("mismatch");
+    expect(damageFit({ statWords: ["ability power"] }, hybrid)).toBe("fits");
+    expect(damageFit({ statWords: ["attack speed"] }, magic)).toBe("fits");
+    expect(damageFit({ statWords: ["attack damage"] }, {})).toBe("unknown");
   });
 });
 

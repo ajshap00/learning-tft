@@ -1,4 +1,5 @@
 import { QUIZ } from "@/config/quiz";
+import { damageFit } from "@/lib/game/item-fit";
 import { seededRng, type Rng } from "@/lib/game/sandbox";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import {
@@ -90,12 +91,12 @@ export const makePartsMake: Maker = (kit, rng) => {
     key: `parts-make:${answer.id}`,
     kind: "parts-make",
     subject: "items",
-    prompt: same ? `Two ${a.name}s: what do they make?` : `${a.name} and ${b.name}: what do they make?`,
+    prompt: same ? `Two copies of ${a.name}: what do they make?` : `${a.name} and ${b.name}: what do they make?`,
     context: "You picked up two item parts.",
     picture: { type: "parts", parts: [a, b] },
     options,
     correctOptionId: answer.id,
-    explanation: `${a.name} + ${b.name} make ${answer.name}. In a game, right-click an item part to see what it makes.`,
+    explanation: `${a.name} + ${b.name} make ${answer.name}. In a game, point at an item part to see what it makes.`,
   };
 };
 
@@ -107,12 +108,32 @@ export function holdableItems(kit: QuizKit): ItemView[] {
   return kit.recipes.filter((item) => item.statKind && item.statWords && item.statWords.length > 0);
 }
 
+/** Prefer the units that pass `best`; fall back to the whole list when none do (a set without roles). */
+function preferred(units: UnitView[], best: (u: UnitView) => boolean): UnitView[] {
+  const top = units.filter(best);
+  return top.length > 0 ? top : units;
+}
+
+const BACK_JOBS = new Set(["marksman", "caster"]);
+
 export const makeWhoHoldsIt: Maker = (kit, rng) => {
   const parts = new Map(kit.components.map((c) => [c.id, c]));
   const item = pick(rng, holdableItems(kit));
-  const melee = pick(rng, kit.units.filter((u) => !u.ranged && u.cost <= CHEAP));
-  const ranged = pick(rng, kit.units.filter((u) => u.ranged && u.cost <= CHEAP));
-  if (!item || !melee || !ranged) return null;
+  if (!item) return null;
+  // One clear answer: the front unit is a tank, and the back unit is a marksman or
+  // caster whose damage type suits an offensive item (lesson "Know each unit's role").
+  const melee = pick(
+    rng,
+    preferred(kit.units.filter((u) => !u.ranged && u.cost <= CHEAP), (u) => u.role?.job === "tank"),
+  );
+  const ranged = pick(
+    rng,
+    preferred(
+      kit.units.filter((u) => u.ranged && u.cost <= CHEAP),
+      (u) => !!u.role && BACK_JOBS.has(u.role.job) && (item.statKind !== "offensive" || damageFit(item, u) === "fits"),
+    ),
+  );
+  if (!melee || !ranged) return null;
   const [a, b] = item.recipe!.map((p) => parts.get(p.id)!) as [ItemView, ItemView];
   const front: QuizOption = { id: "front", text: `${melee.name}, in the front row`, detail: "Melee: fights up close", unit: melee };
   const back: QuizOption = { id: "back", text: `${ranged.name}, in the back row`, detail: "Ranged: attacks from a distance", unit: ranged };

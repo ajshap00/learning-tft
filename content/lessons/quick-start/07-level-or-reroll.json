@@ -34,7 +34,7 @@
     {
       "heading": "A beginner rule",
       "lines": [
-        "Early on, try not to let your gold drop below {{beginnerGoldFloor}}, so your savings keep earning interest.",
+        "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it, so your savings keep earning the most interest.",
         "The exception is when you are losing a lot of health; then it's fine to spend more."
       ]
     }
@@ -54,8 +54,8 @@
     }
   ],
   "inGame": [
-    "You get {{passiveXpPerRound}} experience free every round, and buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more experience than the last.",
-    "A common pace is level 6 around 3-2, level 7 around 4-1, and level 8 in stage 5.",
+    "You get {{passiveXpPerRound}} experience free every round, and buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more experience than the last, up to level {{maxLevel}}.",
+    "A common pace is level 6 around 3-2, level 7 around 4-1, and level 8 somewhere between 4-2 and 5-1.",
     "There are two main plans: level up fast to find expensive units, or stay at a low level and reroll for 3-star cheap units.",
     "Rolling down usually comes right after you level up, so know which units you want before you start."
   ],

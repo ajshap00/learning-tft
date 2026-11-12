@@ -6,7 +6,7 @@
     "gold": 58,
     "level": 3,
     "pairs": 1,
-    "context": "Your board has room for only three units, and most players have four.",
+    "context": "Your board has room for only three units, and most players have more.",
     "answer": "level",
     "explanation": "You are a level behind for stage 2. Buying experience gives you one more unit in every fight. Stop once you level, so the rest of your gold keeps earning interest."
   },
@@ -41,7 +41,7 @@
     "pairs": 1,
     "context": "Stage 5, and your board is one unit smaller than most.",
     "answer": "level",
-    "explanation": "Level 8 in stage 5 is a common pace. Levelling gives you one more unit and makes expensive units show up more often."
+    "explanation": "Most players reach level 8 by early stage 5. Levelling gives you one more unit and makes expensive units show up more often."
   },
   {
     "id": "pairs-low-health-3-5",
@@ -96,7 +96,7 @@
     "pairs": 1,
     "context": "You won the last three fights.",
     "answer": "save",
-    "explanation": "You are winning and healthy. In the early game, keep building toward {{maxInterestGold}} gold rather than spending it."
+    "explanation": "You are winning and healthy. At this point of the game, keep building toward {{maxInterestGold}} gold rather than spending it."
   },
   {
     "id": "healthy-close-to-interest-2-6",

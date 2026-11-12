@@ -1,3 +1,4 @@
+import gameRules from "@/data/rules.json";
 import type { ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
 
 /**
@@ -108,9 +109,13 @@ export function xpToNextLevel(level: number, rules: Pick<SandboxRules, "xpPerBuy
   return rules.xpPerBuy * Math.max(1, level - 1);
 }
 
-/** The highest level: one per row of the game's shop odds, or 9 in the practice simplification. */
+/**
+ * The highest level: one per row of the game's shop odds (or 9 in the practice
+ * simplification), never above data/rules.json `maxLevel`. The game files hold
+ * an extra odds row that only special effects reach.
+ */
 export function maxLevel(rules: SandboxRules): number {
-  return rules.shopOdds?.length ?? 9;
+  return Math.min(rules.shopOdds?.length ?? 9, gameRules.maxLevel);
 }
 
 /** Practice simplification: a unit sells for what all its copies cost. */

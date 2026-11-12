@@ -61,7 +61,7 @@
     }
   ],
   "inGame": [
-    "Stage 1 is all monster rounds, which hand you free gold and item parts while you buy your first units.",
+    "The game opens with a carousel, and the rest of stage 1 is monster rounds, which hand you free gold and item parts while you buy your first units.",
     "From stage 2 on, every stage has a carousel in round {{carouselRound}} (2-{{carouselRound}}, 3-{{carouselRound}} and so on) and monsters in round {{monsterRound}}.",
     "In most sets you also pick an augment at {{augmentRounds}}. You choose one of three, and if none of them fit, you can reroll the choice.",
     "Players talk in round numbers, so if someone says \"level at 4-1\", they mean on round 1 of stage 4."

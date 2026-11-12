@@ -17,9 +17,9 @@
       ]
     },
     {
-      "heading": "Three kinds",
+      "heading": "Three broad kinds",
       "lines": [
-        "Economy augments give you more gold or units later, while combat augments make your fights stronger now.",
+        "Most augments fall into three broad kinds: economy augments give you gold, experience or units, while combat augments make your fights stronger now.",
         "Plan augments boost one trait or one kind of item."
       ]
     },
@@ -42,7 +42,7 @@
   "terms": [
     {
       "term": "economy augment",
-      "meaning": "An augment that gives more gold or units later."
+      "meaning": "An augment that gives gold, experience or units."
     },
     {
       "term": "combat augment",

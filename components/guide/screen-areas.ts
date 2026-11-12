@@ -54,7 +54,7 @@ export const SCREEN_AREAS = {
   odds: {
     label: "Shop odds",
     name: "Shop odds",
-    text: "The strip above the shop, beside your level. How often each unit cost (1 to 5 gold) shows up in the shop at your level. It changes when you level up.",
+    text: `The strip above the shop, beside your level. How often each unit cost (${rules.minUnitCost} to ${rules.maxUnitCost} gold) shows up in the shop at your level. It changes when you level up.`,
   },
 } as const;
 

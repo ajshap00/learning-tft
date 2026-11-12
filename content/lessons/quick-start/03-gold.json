@@ -12,8 +12,9 @@
     {
       "heading": "Where gold comes from",
       "lines": [
-        "Every round you get {{baseIncome}} gold to spend.",
-        "On top of that you earn interest on the gold you're holding, plus bonus gold for a streak, which is several wins or several losses in a row."
+        "Most rounds pay you {{baseIncome}} gold to spend, though the first few rounds pay a little less.",
+        "On top of that you earn interest on the gold you're holding, plus bonus gold for a streak, which is several wins or several losses in a row.",
+        "Winning a fight against another player also pays +{{pvpWinGold}} gold."
       ]
     },
     {
@@ -60,8 +61,8 @@
   "inGame": [
     "Interest is counted on the gold you hold when the round ends, so that is the number to watch.",
     "In stages 2 and 3, try to build up to {{maxInterestGold}} gold, because from then on you earn the full +{{maxInterest}} every round.",
-    "Health matters too. Dropping to about 30 gold for a big upgrade is fine now and then, but spend down to 0 only when you are about to be knocked out.",
-    "Streak gold keeps paying through monster rounds, so a streak is worth keeping. Even on a losing streak, still play your strongest team, because that saves health.",
+    "Health matters too: if you're losing a lot of health, spending some savings on a big upgrade is fine. Spend down to 0 only when you're about to be knocked out.",
+    "Streak gold grows to as much as +{{maxStreakGold}} a round and keeps paying through monster rounds, so a streak is worth keeping. Even on a losing streak, play your strongest team, because that saves health.",
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],
   "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",

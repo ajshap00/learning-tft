@@ -226,6 +226,12 @@ describe("buyXp", () => {
     const top = createSandbox(KIT, { gold: 20, level: maxLevel(RULES) }, rng());
     expect(buyXp(top, KIT).event).toEqual({ ok: false, text: "You are at level 6, the highest level." });
   });
+
+  it("never goes above the game's top level, even when the files hold an extra odds row", () => {
+    const rows = Array.from({ length: 11 }, () => [1, 0, 0, 0, 0]);
+    expect(maxLevel({ ...RULES, shopOdds: rows })).toBe(10);
+    expect(maxLevel({ ...RULES, shopOdds: null })).toBe(9);
+  });
 });
 
 describe("move", () => {

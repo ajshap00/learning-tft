@@ -12,7 +12,7 @@
     {
       "heading": "Item parts",
       "lines": [
-        "Item parts drop from monster rounds, and every unit on the carousel brings one with it too.",
+        "Item parts drop from monster rounds, and every unit on the carousel holds an item too, usually a part.",
         "Each part is half of a finished item."
       ]
     },
@@ -20,7 +20,8 @@
       "heading": "Combining",
       "lines": [
         "{{componentsPerItem}} parts combine into one finished item, and you make it by giving both parts to the same unit, where they join together.",
-        "A unit can hold {{itemsPerUnit}} items."
+        "A unit can hold {{itemsPerUnit}} items.",
+        "The cheat sheet on this site shows what every pair of parts makes."
       ]
     },
     {
@@ -57,7 +58,7 @@
     "Try not to hold more than 3 parts. If you have 4, combine some, even if the item isn't perfect.",
     "By stage 3, pick your carry and give it your best items. It won't lose them when it upgrades, because a unit keeps its items.",
     "An item on a unit stays there, but selling the unit puts its items back on your bench, so you don't lose them.",
-    "In the game, right-click an item part to see what it makes, or right-click a unit to see which items suit it."
+    "In the game, point at an item part to see what it makes, and right-click a unit to read its card."
   ],
   "mistake": "Leaving item parts unbuilt on the bench wastes them, because a part on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
   "checks": [
@@ -118,5 +119,9 @@
       "correctOptionId": "a",
       "explanation": "Parts on the bench do nothing, while an item you make now helps in every fight until you get a better one."
     }
-  ]
+  ],
+  "seeAlso": {
+    "label": "See every item recipe",
+    "href": "/cheat-sheet"
+  }
 }

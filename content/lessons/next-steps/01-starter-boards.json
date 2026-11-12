@@ -6,8 +6,8 @@
   "subtitle": "Why new players should play one or two boards over many games.",
   "goal": "pick one or two boards and learn to play them well.",
   "visual": "starter-boards",
-  "visualAlt": "Example boards from this set, each built around one trait with many cheap units: tanks in front, ranged units behind, and the traits each board switches on.",
-  "pictureTask": "Tap each example board. Find its main trait, its carry and its front line.",
+  "visualAlt": "Strong finished boards that other players are winning with in this set: every unit with its stars and items, the carry, the traits it switches on, the level it needs and its plan.",
+  "pictureTask": "Tap each board. Find its carry, its front line and the level it needs.",
   "sections": [
     {
       "heading": "Pick one or two boards",
@@ -38,10 +38,10 @@
     {
       "heading": "How to pick a board",
       "lines": [
-        "Look for one main trait with many members.",
-        "Pick cheap units, so you find copies and upgrade early.",
+        "A good first board has few traits to keep track of.",
+        "A cheaper carry is easier to find and upgrade.",
         "Look for a clear carry, and a clear front line to protect it.",
-        "The picture shows example boards like this from this set."
+        "The picture shows strong finished boards other players are winning with."
       ]
     },
     {
@@ -69,7 +69,7 @@
   ],
   "inGame": [
     "Try one board for {{practiceGames}} games or more before you judge it.",
-    "These example boards are easy to build. They are not a list of the strongest teams.",
+    "Pick one or two of the boards in the picture. Practise them over many games.",
     "No units for your board early on? Play the strongest units you have. The next lesson shows how to grow a board.",
     "Give items to the units that use them, as the item lessons show."
   ],

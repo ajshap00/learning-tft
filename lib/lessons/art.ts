@@ -1,5 +1,7 @@
 import "server-only";
 
+import { getRecommendedBoards, type BoardView } from "@/lib/boards";
+import { lessonBoards } from "@/lib/boards/derive";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type TraitView, type UnitView } from "@/lib/sets/catalog";
 import { toDemoScreen } from "@/lib/sets/demo-screen";
@@ -29,7 +31,9 @@ export type LessonArt = {
   } | null;
   /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
   shopOdds: number[][] | null;
-  /** Example boards that are easy to build, picked by data. */
+  /** Saved recommended final boards for the "Learn two boards well" picture (good first boards, then the most popular), or empty. */
+  recommendedBoards: BoardView[];
+  /** Fallback when no recommended boards are saved: example boards that are easy to build, picked by data. */
   starterBoards: StarterBoard[];
   /** One example board growing from early to late game, picked by data, or null. */
   boardStages: BoardStages | null;
@@ -55,11 +59,12 @@ export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup)
-    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, starterBoards: [], boardStages: null, statParts: [], handoutItems: [], slam: null, ...NO_TEAM };
+    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, recommendedBoards: [], starterBoards: [], boardStages: null, statParts: [], handoutItems: [], slam: null, ...NO_TEAM };
   const catalog = getCatalog(lookup);
   const demo = toDemoScreen(lookup);
   const extras = {
     shopOdds: lookup.shopOdds(),
+    recommendedBoards: lessonBoards(getRecommendedBoards(setNumber)?.boards ?? []),
     starterBoards: starterBoards(catalog),
     boardStages: boardStages(catalog),
     statParts: catalog.components.filter((c) => c.imageUrl && c.statWords && c.statWords.length > 0),

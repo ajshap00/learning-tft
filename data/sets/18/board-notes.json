@@ -82,7 +82,8 @@
     "da-18-alune: no entry in the notes.",
     "da-brambleback18: '7 Riftbeast in Stage 4' (the notes reach it with Riftbeast units not on our boards; the shown board reaches the 7-unit step only with Elder Dragon in Stage 5, which the card says there). Level 6 at 3-1 is the levelling guide's win-streak timing, since the notes play this board on a win streak.",
     "da-karma18: Leona is not in the notes' rolls (the notes roll for Karma and Yorick at 5 and the 2-cost 3-stars at 6); the card tells the player to keep buying Leona copies instead of listing it among the 2-cost rolls.",
-    "da-18-masteryi-ad: the Stage 4 roll for a 2-star Master Yi at 4-1 before the slow roll is from the levelling guide's 3-cost reroll timing ('find the carry at 2 stars to steady, then slow roll')."
+    "da-18-masteryi-ad: the Stage 4 roll for a 2-star Master Yi at 4-1 before the slow roll is from the levelling guide's 3-cost reroll timing ('find the carry at 2 stars to steady, then slow roll').",
+    "Cards show at most two 'Play this when' conditions (owner, 2026-11-12: shorter cards). da-18-ahri: 'plenty of items' left out (the Invoker Emblem and reaching level 9 say more). da-18-ahri-2: 'an item augment early' left out (the augment line ranks item augments already)."
   ],
   "boards": {
     "da-brambleback18": {
@@ -317,9 +318,6 @@
       "beginner": false,
       "playWhen": [
         {
-          "kind": "items"
-        },
-        {
           "kind": "emblem",
           "item": "DA_18_EmblemInvoker"
         },
@@ -404,10 +402,6 @@
       "pattern": "fast-8-9",
       "beginner": false,
       "playWhen": [
-        {
-          "kind": "augment",
-          "augment": "ITEMS"
-        },
         {
           "kind": "early-trait",
           "trait": "DA_18_Blossom"

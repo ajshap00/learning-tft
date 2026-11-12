@@ -2,9 +2,9 @@ import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type Tra
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { augmentPriorityLine, playWhenLines, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
-import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipNotes, type TipUnit } from "./tips";
+import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
-export type { PlayStep } from "./tips";
+export type { PlayStep, TextPart } from "./tips";
 
 /**
  * Everything the Recommended boards page says about a board beyond the raw
@@ -85,20 +85,24 @@ export type BoardView = {
   carry: HeldItems;
   tank: HeldItems | null;
   /**
-   * "How to play it": with hand-entered notes, Plan then Stages 1-2, Stage 3,
-   * Stage 4 and Stage 5 and later; without, Plan, Early, Middle and Late.
-   * Steps with nothing true to say are left out.
+   * "How to play it": the Plan (play style) line, then with a stage plan
+   * Stages 1-2, Stage 3, Stage 4 and Stage 5 and later; without one, Early,
+   * Middle and Late. Each block is a few short bullets (`sentences`, with
+   * glossary words marked in `parts`). Steps with nothing true to say are
+   * left out.
    */
   steps: PlayStep[];
   /** "Play this when" conditions (each finishes "Play this when ..."); empty without notes. */
   playWhen: string[];
-  /** Carousel and augment-kind lines, when the guide gives them. */
+  /** Carousel and augment-kind lines, when the guide gives them (at most two). */
   facts: string[];
+  /** The same lines with glossary words marked (`TextPart`), for a page that links them. */
+  factParts: TextPart[][];
   /** The source guide's difficulty, or null. */
   difficulty: Difficulty | null;
   /** What the steps were built from, for `checkTips`. */
   tipInput: TipInput;
-  /** Where the stage plan comes from: the hand-written notes, the usual timings, or none (Plan, Early, Middle, Late). */
+  /** Where the stage plan comes from: the hand-written notes, the usual timings, or none (Plan, Early, Middle, Late). Kept in the data, never shown. */
   planFrom: "notes" | "timings" | null;
 };
 
@@ -346,7 +350,7 @@ export function toBoardViews(
       return lookup.trait(id)?.name ?? id;
     };
     const augmentLine = note ? augmentPriorityLine(note.augmentPriority) : null;
-    const facts = factLines({
+    const lines = factLines({
       carousel: (guide?.carousel ?? []).flatMap((id) => {
         const item = lookup.item(id);
         return item ? [toItemView(item, lookup).name] : [];
@@ -354,12 +358,12 @@ export function toBoardViews(
       augmentKinds: guide?.augmentKinds ?? [],
       leftOut: guide?.leftOut.length ?? 0,
       augmentLine,
-      derivedPlan: tipNotes?.derived === true,
     });
     return {
       steps: playSteps(tipInput),
       playWhen: note ? playWhenLines(note.playWhen, nameOf) : [],
-      facts,
+      facts: lines.map((l) => l.text),
+      factParts: lines.map((l) => l.parts ?? [l.text]),
       difficulty: guide?.difficulty ?? null,
       tipInput,
       planFrom: tipNotes ? (tipNotes.derived ? "timings" : "notes") : null,

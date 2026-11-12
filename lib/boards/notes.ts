@@ -109,7 +109,8 @@ export type NotesCatalogue = {
 const ROUND = /^([1-9])-([1-7])$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_LEVEL = 10;
-const MAX_CONDITIONS = 3;
+/** Most "Play this when" conditions a card shows (lib/boards/tips `BUDGET.conditions`). */
+const MAX_CONDITIONS = 2;
 
 /** "4-2" as [stage, round], or null when not a round. */
 export function parseRound(text: string): [number, number] | null {
@@ -275,28 +276,28 @@ const AUGMENT_WORDS: Record<AugmentKind, string> = {
 /** "a Sword" / "an Emblem". */
 const article = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 
-/** "Play this when" lines, each finishing "Play this when ...". */
+/** "Play this when" lines, each finishing "Play this when ...": short (lib/boards/tips `BUDGET.conditionWords`). */
 export function playWhenLines(conditions: PlayWhen[], name: NameOf): string[] {
   return conditions.map((c) => {
     switch (c.kind) {
       case "item":
-        return `you've built ${name(c.item)} early, because the carry leans on it`;
+        return `you've built ${name(c.item)} early`;
       case "parts":
-        return `you keep picking up ${name(c.item)}s (an item part)`;
+        return `you keep picking up ${name(c.item)}s`;
       case "items":
         return "you've collected plenty of items";
       case "gold":
-        return "you've saved up a lot of gold, because this board spends a lot on rerolls";
+        return "you've saved plenty of gold to reroll";
       case "early-unit":
         return `you find ${name(c.unit)} early`;
       case "early-trait":
         return `your early units are mostly ${name(c.trait)}`;
       case "emblem":
-        return `you hold ${article(name(c.item))} (an item that adds a trait), which makes it much stronger`;
+        return `you hold ${article(name(c.item))}`;
       case "augment":
-        return `you've taken ${article(AUGMENT_WORDS[c.augment])} augment early`;
+        return `you took ${article(AUGMENT_WORDS[c.augment])} augment early`;
       case "level-9":
-        return "you expect to reach level 9, because it falls short if you get stuck at 8";
+        return "you expect to reach level 9";
     }
   });
 }
@@ -304,10 +305,10 @@ export function playWhenLines(conditions: PlayWhen[], name: NameOf): string[] {
 const listWords = (words: string[], joiner = "and") =>
   words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;
 
-/** The augment fact line in priority order ("item or emblem first, then economy, then combat"). */
+/** The augment fact line in priority order ("Augments, best first: item or emblem, then economy, then combat."). */
 export function augmentPriorityLine(groups: AugmentKind[][]): string | null {
   const words = groups.map((g) => listWords(g.map((k) => AUGMENT_WORDS[k]), "or")).filter(Boolean);
   if (words.length === 0) return null;
-  if (words.length === 1) return `Augment kinds that suit it: ${words[0]}.`;
-  return `Augment kinds that suit it, best first: ${words[0]}, then ${words.slice(1).join(", then ")}.`;
+  if (words.length === 1) return `Augments that suit it: ${words[0]}.`;
+  return `Augments, best first: ${words[0]}, then ${words.slice(1).join(", then ")}.`;
 }

@@ -16,6 +16,13 @@ export type RecommendedBoards = {
   setNumber: number;
   checkedOn: string;
   patch: string;
+  /**
+   * The one patch number the page shows: the hand-entered notes' when there
+   * are notes, else the fetched one; when the two use different numbering,
+   * the set-style one ("18.6", starting with the set number).
+   */
+  shownPatch: string;
+  /** The sites the boards were saved from: kept for the file's record and the page's "more detail" pointer, never as a credit. */
   sources: MetaBoardsFile["sources"];
   /** Where the hand-entered stage plans come from, or null when there are none. */
   notes: { source: string; patch: string; checkedOn: string } | null;
@@ -37,6 +44,12 @@ export function loadBoardNotes(setNumber: number, lookup: SetLookup, boards: Met
   return { notes: problems.length === 0 ? notes : null, problems };
 }
 
+/** The one patch number to show (see `RecommendedBoards.shownPatch`). */
+export function shownPatch(setNumber: number, fetched: string, notes: string | null): string {
+  const setStyle = [notes, fetched].find((p): p is string => !!p && p.startsWith(`${setNumber}.`));
+  return setStyle ?? notes ?? fetched;
+}
+
 /**
  * The Recommended boards page's data: data/sets/<set>/meta-boards.json
  * (saved by hand with `npm run fetch-meta-boards`) and board-notes.json
@@ -54,6 +67,7 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
     setNumber,
     checkedOn: data.checkedOn,
     patch: data.patch,
+    shownPatch: shownPatch(setNumber, data.patch, notes?.patch ?? null),
     sources: data.sources,
     notes: notes ? { source: notes.source, patch: notes.patch, checkedOn: notes.checkedOn } : null,
     boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal),

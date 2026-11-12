@@ -128,7 +128,7 @@ Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick
 
 Every lesson has its own visual (tested). The item, fight and augment pictures are made-up examples: units and items picked by data, round results and health are example numbers, augments are shown as kinds only.
 
-Softened: the role wording says "many unit cards" (the set data gives a role to only some units; on 2026-11-12 the current set's files named a role for 2 of 74 units, so the role chart lists only those and says so). The fighter bonus is described without numbers ("a small bonus that can change between sets"); the picture shows the game's own rule text. The streak picture's lengths where the bonus grows are made up and labelled so.
+Softened: the role wording says "many unit cards" (the set data gives a role to only some units; on 2026-11-12 the current set's files named a role for 2 of 74 units, so the role chart fills the rest with estimated roles from each unit's range, stats and ability, marked "est.", with a note on how often the estimate was right on older sets). The fighter bonus is described without numbers ("a small bonus that can change between sets"); the picture shows the game's own rule text. The streak picture's lengths where the bonus grows are made up and labelled so.
 
 ## Part 2: Stage tips for practice games (static)
 

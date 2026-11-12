@@ -132,7 +132,8 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
 
 function roleOf(unit: SetUnit): { role?: UnitRole } {
   const role = parseRole(unit.role);
-  return role === "unknown" ? {} : { role };
+  if (role === "unknown") return {};
+  return { role: unit.roleSource === "estimated" ? { ...role, estimated: true } : role };
 }
 
 /** Stand-in for a unit the set files do not know (an older set, or a missing file). */

@@ -35,6 +35,8 @@ export type SetUnit = {
   iconUrl: string | null;
   /** Raw role value from the game files ("ADTank"), or null when they give none. Read with lib/sets/roles. */
   role?: string | null;
+  /** "estimated" when the fetch script guessed the role because the game files name none. */
+  roleSource?: "game" | "estimated";
 };
 export type SetItem = {
   id: string;
@@ -73,6 +75,7 @@ export type SetDetails = {
       ability?: { name: string; text: string } | null;
       icon?: boolean;
       role?: string | null;
+      roleSource?: "game" | "estimated";
     }
   >;
   traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
@@ -159,6 +162,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     ability: details?.units[entry.id]?.ability ?? null,
     iconUrl: details?.units[entry.id]?.icon ? `/sets/${files.setNumber}/units/${entry.id}.png` : null,
     role: details?.units[entry.id]?.role ?? null,
+    ...(details?.units[entry.id]?.roleSource ? { roleSource: details.units[entry.id].roleSource } : {}),
   }));
   const items = byId(files.items, (entry) => ({
     id: entry.id,

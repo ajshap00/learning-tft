@@ -5,7 +5,8 @@
  * trait's breakpoints and text, the item recipes and each item's text (where the game files
  * carry one; a set's own copy of a standard item borrows the standard text when its
  * name and recipe match, plus the plain stats that standard item gives), the shop odds per level,
- * each unit's role and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
+ * each unit's role (estimated from its stats and ability, and marked so, when the game files name
+ * none) and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
  * from Data Dragon. It also saves data/companions.json (each tactician's
@@ -30,6 +31,7 @@ import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
 import { itemStats } from "./lib/item-stats.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
+import { estimateRole } from "./lib/estimate-role.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -87,6 +89,13 @@ async function fixtureItemIds() {
  * Dragon knows. `extraItemIds` adds items whose text should be kept even
  * when no recipe names them.
  */
+/** A unit's role and where it came from, or a null role when neither the files nor the estimate give one. */
+function roleFields(unit) {
+  if (typeof unit.role === "string" && unit.role) return { role: unit.role, roleSource: "game" };
+  const estimate = estimateRole(unit);
+  return estimate ? { role: estimate, roleSource: "estimated" } : { role: null };
+}
+
 function buildSetDetails(cdragon, setNumber, saved, extraItemIds = []) {
   const set = cdragon?.sets?.[String(setNumber)];
   if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !Array.isArray(cdragon.items)) {
@@ -116,8 +125,9 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = []) {
       traits: ids,
       range,
       mana: Number.isFinite(unit.stats?.mana) ? unit.stats.mana : null,
-      // The raw role value ("ADTank", "APCaster"), or null when the game files give none.
-      role: typeof unit.role === "string" && unit.role ? unit.role : null,
+      // The raw role value ("ADTank", "APCaster"). A role from the game files always wins;
+      // without one it is estimated from the unit's range, stats and ability (marked so).
+      ...roleFields(unit),
       ability: abilityText(unit.ability),
       // Replaced by true or false once the portrait is downloaded.
       icon: typeof unit.squareIcon === "string" ? unit.squareIcon : null,
@@ -253,8 +263,9 @@ async function main() {
   console.log(shopOdds ? `  read shop odds for ${shopOdds.levels.length} levels` : "  no shop odds found for this set");
   const roles = buildRoleRules(map, await getJson(CDRAGON_STRINGS));
   if (Object.keys(roles).length > 0) details.roles = roles;
-  const unitRoles = Object.values(details.units).filter((unit) => unit.role).length;
-  console.log(`  read ${Object.keys(roles).length} role rules; ${unitRoles} units name a role`);
+  const fromGame = Object.values(details.units).filter((unit) => unit.roleSource === "game").length;
+  const estimated = Object.values(details.units).filter((unit) => unit.roleSource === "estimated").length;
+  console.log(`  read ${Object.keys(roles).length} role rules; roles for ${fromGame} units from the game files, ${estimated} estimated`);
 
   const companions = buildCompanions(await getJson(CDRAGON_COMPANIONS));
   await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}

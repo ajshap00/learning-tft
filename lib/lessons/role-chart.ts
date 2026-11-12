@@ -5,6 +5,8 @@ import { jobRules, ROLE_JOBS, type RoleDamage, type RoleJob, type RoleRule } fro
  * The role chart picture: one row per job with its rule from the game files
  * and the set's units of that job, split by damage type and ordered by cost
  * then name. Units without a known role are left out (counted in `unknown`).
+ * A role from the game files counts in `game`; our estimate (marked on the
+ * unit as `role.estimated`) counts in `estimated`.
  */
 export type RoleChartRow = {
   job: RoleJob;
@@ -13,7 +15,7 @@ export type RoleChartRow = {
   units: Record<RoleDamage, UnitView[]>;
 };
 
-export type RoleChart = { rows: RoleChartRow[]; known: number; unknown: number };
+export type RoleChart = { rows: RoleChartRow[]; game: number; estimated: number; unknown: number };
 
 export function roleChart(units: readonly UnitView[], saved: Record<string, RoleRule>): RoleChart {
   const rules = jobRules(saved);
@@ -30,8 +32,9 @@ export function roleChart(units: readonly UnitView[], saved: Record<string, Role
       },
     };
   });
-  const known = units.filter((u) => u.role).length;
-  return { rows, known, unknown: units.length - known };
+  const estimated = units.filter((u) => u.role?.estimated).length;
+  const game = units.filter((u) => u.role && !u.role.estimated).length;
+  return { rows, game, estimated, unknown: units.length - game - estimated };
 }
 
 /**

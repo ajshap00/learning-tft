@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { ROLE_ESTIMATE_ACCURACY } from "@/config/roles";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
@@ -52,7 +53,10 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
     );
   }
 
-  const kind = DAMAGE.find((d) => d.id === damage) ?? DAMAGE[0];
+  // The Hybrid tab shows only when some unit in the set is hybrid.
+  const tabs = DAMAGE.filter((d) => d.id !== "hybrid" || chart.rows.some((r) => r.units.hybrid.length > 0));
+  const total = chart.game + chart.estimated + chart.unknown;
+  const kind = tabs.find((d) => d.id === damage) ?? tabs[0];
   const row = chart.rows.find((r) => r.job === picked) ?? chart.rows[0];
   const rule = row.rule ?? FALLBACK_RULE[row.job];
   const place = JOB_PLACE[row.job];
@@ -71,7 +75,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
       }
     >
       <div role="group" aria-label="Damage type" className="flex flex-wrap gap-2">
-        {DAMAGE.map((d) => {
+        {tabs.map((d) => {
           const on = d.id === damage;
           return (
             <button
@@ -107,7 +111,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         <ul className="m-0 mt-3 grid list-none gap-2 p-0" aria-label={`${kind.name} roles in this set`}>
           {chart.rows.map((r) => {
             const on = r.job === picked;
-            const units = r.units[damage];
+            const units = r.units[kind.id];
             const name = `${kind.name} ${JOB_NAME[r.job]}`;
             return (
               <li
@@ -134,14 +138,31 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
                   <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={`${name} units, cheapest first`}>
                     {units.map((unit) => (
                       <li key={unit.id}>
-                        <HoverCard card={<UnitInfo unit={unit} />} focusable label={`${unit.name}, costs ${unit.cost}`} className="rounded-sm">
+                        <HoverCard
+                          card={
+                            <>
+                              <UnitInfo unit={unit} />
+                              {unit.role?.estimated && (
+                                <p className="m-0 mt-2 text-xs text-ink-muted">Estimated role: the game&apos;s files name none for this unit.</p>
+                              )}
+                            </>
+                          }
+                          focusable
+                          label={`${unit.name}, costs ${unit.cost}${unit.role?.estimated ? ", estimated role" : ""}`}
+                          className="relative rounded-sm"
+                        >
                           <UnitPortrait unit={unit} sizes="80px" edge className="size-10 rounded-sm" />
+                          {unit.role?.estimated && (
+                            <span aria-hidden="true" className="absolute -right-1 -bottom-1 rounded-sm bg-game-deep px-0.5 text-[12px] leading-none font-bold text-ink">
+                              est.
+                            </span>
+                          )}
                         </HoverCard>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="m-0 px-1 text-xs text-ink-muted">No {name.toLowerCase()} units listed in this set&apos;s files.</p>
+                  <p className="m-0 px-1 text-xs text-ink-muted">No {name.toLowerCase()} units in this set&apos;s files.</p>
                 )}
               </li>
             );
@@ -149,10 +170,14 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         </ul>
       </div>
 
-      {chart.unknown > 0 && (
+      {chart.estimated + chart.unknown > 0 && (
         <p className="m-0 mt-3 text-xs text-ink-muted">
-          This set&apos;s game files name a role for {chart.known} of {chart.known + chart.unknown} units. The rest are left out until
-          they do; the rules above still apply.
+          The game&apos;s files name a role for {chart.game} of {total} units in this set.
+          {chart.estimated > 0 &&
+            ` The units marked est. are placed by our estimate from each unit's range, stats and ability (right about ${Math.round(
+              ROLE_ESTIMATE_ACCURACY * 10,
+            )} in 10 times on older sets).`}
+          {chart.unknown > 0 && ` ${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out.`} Check the unit&apos;s card in the game.
         </p>
       )}
     </Stage>

@@ -6,7 +6,7 @@ import { ArrowRightIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { LETTER_LABELS } from "@/content/grading";
 import type { GradeLetter } from "@/lib/rating/types";
-import { MarkerGrade } from "./MarkerGrade";
+import { LETTER_FILL, MarkerGrade } from "./MarkerGrade";
 import { Sheet } from "./Sheet";
 import { Squiggle } from "./Squiggle";
 
@@ -174,10 +174,11 @@ function SubjectRow({ subject, index, showAction }: { subject: SheetSubject; ind
   const score = subject.score === null ? null : Math.max(0, Math.min(100, subject.score));
   const note = subject.note ?? (score !== null ? `${Math.floor(score)}/100` : null);
   const bar = (
-    <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-sunken">
+    <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-sunken ring-1 ring-line">
       {score !== null && (
         <div
-          className="h-full origin-left animate-fill rounded-full bg-ink/60 [animation-delay:calc(var(--d)_+_250ms)]"
+          // The fill takes the grade's own colour (the site's yellow while a subject has no grade yet), so progress stands out.
+          className={`h-full origin-left animate-fill rounded-full ${subject.letter ? LETTER_FILL[subject.letter] : "bg-accent"} [animation-delay:calc(var(--d)_+_250ms)]`}
           style={{ width: `${Math.max(score, 4)}%` }}
         />
       )}

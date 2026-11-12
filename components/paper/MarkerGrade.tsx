@@ -18,6 +18,15 @@ const LETTER_INK: Record<GradeLetter, string> = {
   D: "text-marker",
 };
 
+/** The same colours as fills, for the progress bar beside a grade, so the bar and its letter match. */
+export const LETTER_FILL: Record<GradeLetter, string> = {
+  S: "bg-accent",
+  A: "bg-correct",
+  B: "bg-sky",
+  C: "bg-retry",
+  D: "bg-marker",
+};
+
 const sizes = {
   sm: { box: "size-12", text: "text-3xl", star: 16, stroke: 5 },
   lg: { box: "size-20 sm:size-24", text: "text-5xl sm:text-6xl", star: 24, stroke: 3.5 },

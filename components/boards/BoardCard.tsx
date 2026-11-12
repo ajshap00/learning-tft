@@ -2,7 +2,7 @@ import type { BoardView } from "@/lib/boards";
 import type { PlayStep } from "@/lib/boards/derive";
 import type { TextPart } from "@/lib/boards/tips";
 import { getGlossary } from "@/lib/glossary";
-import { BoardPicture, CarryBox, TraitChip } from "./BoardParts";
+import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
 
 /** Accent colour of each "How to play it" block, in game order: the same four colours on every card. */
 const STEP_DOT: Record<string, string> = {
@@ -15,7 +15,7 @@ const STEP_DOT: Record<string, string> = {
   "Stage 5 and later": "bg-primary",
 };
 
-export const DIFFICULTY_WORDS = { EASY: "Easy to play", MEDIUM: "Medium to play", HARD: "Hard to play" } as const;
+export const DIFFICULTY_WORDS = { EASY: "Difficulty: Easy", MEDIUM: "Difficulty: Medium", HARD: "Difficulty: Hard" } as const;
 
 const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
 
@@ -152,9 +152,9 @@ export function BoardCard({ board }: { board: BoardView }) {
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby={`${headingId}-carry`}>
             <h3 id={`${headingId}-carry`} className={`mb-2 ${LABEL}`}>
-              Carry
+              Items
             </h3>
-            <CarryBox board={board} />
+            <ItemHolders board={board} />
           </section>
           <section aria-labelledby={`${headingId}-traits`}>
             <h3 id={`${headingId}-traits`} className={`mb-2 ${LABEL}`}>

@@ -40,21 +40,19 @@ export function TraitChip({ trait }: { trait: DemoTrait }) {
 /** Only 3-star units get a star marker: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
 const SHOWN_STARS = 3;
 
-/** The board's units and items on the hex board (stars only on 3-star units), labelled as a picture of the game. */
+/** The board's units in their positions (stars only on 3-star units), labelled as a picture of the game. Items are shown by ItemHolders. */
 export function BoardPicture({
   board,
-  tag = "Picture of the game · your half of the board",
+  tag = null,
 }: {
   board: BoardView;
-  /** The picture tag's words; null leaves the tag out (the frame already has one). */
+  /** Optional words for a picture tag above the board; left out by default (owner, 2026-11-12: unneeded on board cards). */
   tag?: string | null;
 }) {
   const described = board.pieces
     .map(
       (p) =>
-        `${baseName(p.unit.name)}${(p.stars ?? 0) >= SHOWN_STARS ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}${
-          p.items.length > 0 ? ` holding ${p.items.map((i) => i.name).join(", ")}` : ""
-        }`,
+        `${baseName(p.unit.name)}${(p.stars ?? 0) >= SHOWN_STARS ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}`,
     )
     .join(", ");
   return (
@@ -71,7 +69,8 @@ export function BoardPicture({
           pieces={board.pieces.map((p) => ({
             row: p.row,
             col: p.col,
-            unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: p.items },
+            // Items are listed beside the board (ItemHolders), so the picture stays units, positions and 3-stars.
+            unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: [] },
             card: <UnitInfo unit={p.unit} items={p.items} />,
           }))}
         />
@@ -80,22 +79,47 @@ export function BoardPicture({
   );
 }
 
-/** The carry's picture, name and items, in a fixed three-slot strip so cards line up. */
-export function CarryBox({ board }: { board: BoardView }) {
-  const carryName = baseName(board.carry.unit.name);
+/**
+ * Every unit on the board that holds items, each with its picture, name and
+ * items in a fixed three-slot strip so rows line up. The carry comes first
+ * and is marked; the rest follow with the most items first.
+ */
+export function ItemHolders({ board }: { board: BoardView }) {
+  const carryId = board.carry.unit.id;
+  const holders = board.pieces
+    .filter((p) => p.items.length > 0)
+    .sort((a, b) => Number(b.unit.id === carryId) - Number(a.unit.id === carryId) || b.items.length - a.items.length);
+  // A board saved without items on its pieces still shows its carry.
+  const rows = holders.length > 0 ? holders.map((p) => ({ unit: p.unit, items: p.items })) : [board.carry];
   return (
-    <div className="flex items-center gap-3 rounded-control bg-sunken p-2">
-      <UnitPortrait unit={board.carry.unit} sizes="96px" edge className="size-12 shrink-0 rounded-md" />
-      <div className="min-w-0">
-        <p className="m-0 truncate font-bold">{carryName}</p>
-        <ul className="m-0 mt-1 grid w-fit list-none grid-cols-[repeat(3,1.75rem)] gap-1 p-0" aria-label={`Items on ${carryName}`}>
-          {board.carry.items.slice(0, 3).map((item, i) => (
-            <li key={`${item.id}-${i}`} className="flex">
-              <ItemIcon item={item} size={28} focusable className="ring-1 ring-game-deep" />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
+    <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+      {rows.map((row) => {
+        const name = baseName(row.unit.name);
+        const isCarry = row.unit.id === carryId;
+        return (
+          <li key={row.unit.id} className="flex items-center gap-3 rounded-control bg-sunken p-2">
+            <UnitPortrait unit={row.unit} sizes="96px" edge className="size-11 shrink-0 rounded-md" />
+            <div className="min-w-0 flex-1">
+              <p className="m-0 flex items-center gap-2">
+                <span className="truncate font-bold">{name}</span>
+                {isCarry && (
+                  <span className="shrink-0 rounded-full bg-accent-tint px-2 py-0.5 text-xs font-bold text-accent">Carry</span>
+                )}
+              </p>
+              <ul
+                className="m-0 mt-1 grid w-fit list-none grid-cols-[repeat(3,1.75rem)] gap-1 p-0"
+                aria-label={`Items on ${name}`}
+              >
+                {row.items.slice(0, 3).map((item, i) => (
+                  <li key={`${item.id}-${i}`} className="flex">
+                    <ItemIcon item={item} size={28} focusable className="ring-1 ring-game-deep" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

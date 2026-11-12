@@ -427,7 +427,11 @@ export function toBoardViews(
           board,
           carryName,
           carryCost: carry.view.cost,
-          traitNames: active.map((t) => t.name),
+          // A board is named after the traits most of its units share, so one-unit traits
+          // (drawn first in the trait list because they show as gold) never lead the name.
+          traitNames: [...active]
+            .sort((a, b) => Number(a.count <= 1) - Number(b.count <= 1) || b.count - a.count)
+            .map((t) => t.name),
           view: {
             id: board.id,
             popularity: board.popularity,

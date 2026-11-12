@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BoardPicture, CarryBox, TraitChip } from "@/components/boards/BoardParts";
+import { BoardPicture, ItemHolders, TraitChip } from "@/components/boards/BoardParts";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import rules from "@/data/rules.json";
@@ -28,7 +28,7 @@ function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClic
 /**
  * Strong final boards other players are winning with, from the saved
  * recommended boards (lib/boards): pick one to see the whole board with its
- * stars and items, the traits it switches on, its carry, the level it needs
+ * 3-stars, the units that hold items listed beside it, the traits it switches on, the level it needs
  * and the plan for playing it. Falls back to example boards picked from set
  * data when no recommended boards are saved.
  */
@@ -63,8 +63,8 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
         <BoardPicture board={board} tag={null} />
         <div className="flex min-w-0 flex-col gap-4">
           <div>
-            <h3 className="mb-2 text-sm font-bold text-ink-muted">Carry</h3>
-            <CarryBox board={board} />
+            <h3 className="mb-2 text-sm font-bold text-ink-muted">Items</h3>
+            <ItemHolders board={board} />
           </div>
           <div>
             <h3 className="mb-2 text-sm font-bold text-ink-muted">Traits it switches on</h3>

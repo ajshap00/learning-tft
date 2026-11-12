@@ -29,6 +29,21 @@
         "To find a particular unit, reroll at the level where its cost is most common.",
         "That way each reroll gives you the best chance of seeing it."
       ]
+    },
+    {
+      "heading": "One best level per cost",
+      "lines": [
+        "Each level is best for one band of costs, where those units show up most often.",
+        "That's why some plans stay at one level and roll there for cheap 3-stars, while others level up first and only roll once expensive units are common."
+      ]
+    },
+    {
+      "heading": "Copies others hold",
+      "lines": [
+        "The odds aren't the whole story, because every player buys from the same shared pool.",
+        "So every copy another player holds is a copy you can't find in your shop, however often you reroll.",
+        "That's why it pays to see who else collects your units before a big roll, as the scouting lesson shows."
+      ]
     }
   ],
   "terms": [
@@ -64,23 +79,23 @@
       "explanation": "Expensive units show up more often at high levels, so level up before you roll for them."
     },
     {
-      "question": "What does levelling up change, besides how many units you can field?",
+      "question": "Two other players hold copies of the unit you want. What does that mean for you?",
       "options": [
         {
           "id": "a",
-          "text": "How often each cost shows up in the shop"
+          "text": "Fewer copies are left for you to find"
         },
         {
           "id": "b",
-          "text": "The price of every unit"
+          "text": "The shop offers it to you more often"
         },
         {
           "id": "c",
-          "text": "How much interest you earn"
+          "text": "Nothing, because every player has their own pool"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Each level changes the shop odds, so levelling changes what you're offered."
+      "explanation": "Every player buys from the same shared pool, so each copy another player holds is one you can't find."
     },
     {
       "question": "You're collecting cheap units to make 3-stars. Where should you reroll?",

@@ -32,17 +32,19 @@
       ]
     },
     {
-      "heading": "Items stay until you sell",
+      "heading": "Build what's missing",
       "lines": [
-        "An item stays on a unit until you sell that unit, and selling it puts its items back on your bench.",
-        "A unit also keeps its items when it upgrades."
+        "Build what your board lacks, not more of what it already has: if a trait already gives plenty of one stat, items that add something else help more.",
+        "A tank wants a mix of health, armor and magic resist rather than three of one kind, because each kind makes the others count for more.",
+        "A melee carry needs something that keeps it alive and hitting, such as protection or healing, because it fights up close."
       ]
     },
     {
       "heading": "Use an item holder",
       "lines": [
         "An item holder is an early unit that carries items for now, until you move them to a stronger unit later.",
-        "A 2-star, or a pricier unit with the same job, makes a better holder."
+        "That works because an item stays on a unit until you sell it, and selling puts its items back on your bench.",
+        "A unit also keeps its items when it upgrades, and a 2-star, or a pricier unit with the same job, makes a better holder."
       ]
     },
     {
@@ -67,7 +69,8 @@
     "Early on, build items and give them to a holder, knowing you can move them later.",
     "By stage 3 or 4, pick your carry and move your best items to it.",
     "Point at a finished item to read what it does before you give it to anyone.",
-    "When a stronger unit with the same job arrives, sell the holder and pass the items on."
+    "When a stronger unit with the same job arrives, sell the holder and pass the items on.",
+    "Some items add a trait to the unit holding them, and they usually pay off most when your board already goes deep into that trait."
   ],
   "mistake": "Spreading items one each across many units wastes them, because items add up best on one unit, and parts left on the bench do nothing at all. Stack them on your carry and main tank instead.",
   "checks": [
@@ -91,23 +94,23 @@
       "explanation": "Health and armor are defensive stats, so they help the unit that takes the hits: your main tank."
     },
     {
-      "question": "You have {{itemsPerUnit}} damage items. What usually works best?",
+      "question": "Your main tank already holds two health items. What usually suits its third item best?",
       "options": [
         {
           "id": "a",
-          "text": "All {{itemsPerUnit}} on your carry"
+          "text": "One that adds armor or magic resist"
         },
         {
           "id": "b",
-          "text": "One each on {{itemsPerUnit}} different units"
+          "text": "A third health item"
         },
         {
           "id": "c",
-          "text": "Keep them on the bench for later"
+          "text": "A damage item for attack damage"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Items add up on one unit, so {{itemsPerUnit}} good items on your carry beat one each on {{itemsPerUnit}} units."
+      "explanation": "A tank wants a mix of health, armor and magic resist, because each kind makes the others count for more."
     },
     {
       "question": "Your item holder has two items, and a 2-star unit with the same job arrives. What can you do?",

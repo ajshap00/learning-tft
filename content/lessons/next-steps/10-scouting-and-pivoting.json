@@ -28,8 +28,9 @@
     {
       "heading": "When to scout",
       "lines": [
-        "Take a quick look every round or two.",
-        "Always scout before you spend a lot of gold on rerolls, and before the carousel too, so you know what others want."
+        "Take a quick look every round or two, and always before you spend a lot of gold on rerolls or reach the carousel, so you know what others want.",
+        "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4.",
+        "So if the players you could meet are about to get stronger, don't spend gold to protect a win streak you'll probably lose; keep it and earn interest instead."
       ]
     },
     {
@@ -44,7 +45,8 @@
       "heading": "How to pivot safely",
       "lines": [
         "Collect the new units on your bench first, then swap them in one or two at a time.",
-        "Sell the old item holder to get its items back for the new unit, and keep units with the same job, so your items still fit."
+        "Sell the old item holder to get its items back for the new unit, and keep units with the same job, so your items still fit.",
+        "It's easier with a fallback in mind, a second board you know, so when a plan fails you switch to it rather than forcing the first one."
       ]
     },
     {
@@ -61,12 +63,12 @@
       "meaning": "Looking at other players' boards."
     },
     {
-      "term": "contested",
-      "meaning": "Collected by other players too, so fewer copies are left."
-    },
-    {
       "term": "pivoting",
       "meaning": "Changing your team plan partway through a game."
+    },
+    {
+      "term": "fallback",
+      "meaning": "A second board you switch to if your plan fails."
     }
   ],
   "inGame": [
@@ -79,23 +81,23 @@
   "mistake": "Never looking at other boards means you can't tell when your units are contested, and changing plan every round is the opposite mistake. Scout often, and change plan only when you have a clear reason.",
   "checks": [
     {
-      "question": "When should you always scout?",
+      "question": "Your next possible opponents are about to reach their strong moment. Should you spend gold to protect your win streak?",
       "options": [
         {
           "id": "a",
-          "text": "Before you spend a lot of gold on rerolls"
+          "text": "Often not: keep the gold and earn interest instead"
         },
         {
           "id": "b",
-          "text": "Only after you lose a fight"
+          "text": "Yes, spend everything to keep the streak"
         },
         {
           "id": "c",
-          "text": "Never, because other boards do not affect you"
+          "text": "Sell your board so you lose faster"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Scouting before a big roll shows whether others hold your units, so you know whether copies are left."
+      "explanation": "If the players you could meet are about to get stronger, a streak is hard to protect, so keeping the gold for interest is often better."
     },
     {
       "question": "Two other players collect your units, and you can't find upgrades. What does the lesson suggest?",

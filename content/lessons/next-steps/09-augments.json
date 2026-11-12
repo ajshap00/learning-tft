@@ -19,16 +19,31 @@
     {
       "heading": "Three broad kinds",
       "lines": [
-        "Most augments fall into three broad kinds: economy augments give you gold, experience or units, while combat augments make your fights stronger now.",
-        "Plan augments boost one trait or one kind of item."
+        "Most augments fall into three broad kinds: economy augments give you gold, experience, units or rerolls, while combat augments make your fights stronger now.",
+        "Plan augments boost one trait or one kind of item, and some hand you items directly."
       ]
     },
     {
       "heading": "How to choose",
       "lines": [
-        "If you're low on health or losing, a combat augment helps most, because you need to win fights soon.",
-        "If you're healthy and ahead early, an economy augment can pay off.",
+        "Economy fits when you have health to spare: you're healthy and ahead, you start with lots of gold, or it's early and you have few upgrades anyway.",
+        "Combat helps most when you need fights won soon, either because your health is low or because you already have upgrades and can win now.",
+        "A trait augment fits when you already hold many units of that trait.",
         "Either way, pick ones that fit the board you already have."
+      ]
+    },
+    {
+      "heading": "Kinds of economy",
+      "lines": [
+        "Economy augments pay in different ways, and each suits a different spot.",
+        "Gold suits saving up, free units help a decent board get strong, free rerolls work best when your bench holds several pairs, and experience pushes you towards higher levels."
+      ]
+    },
+    {
+      "heading": "When you have no plan",
+      "lines": [
+        "Some augments hand you a direction, such as a set of units or an item that adds a trait.",
+        "They help most when you don't have a plan yet, and you can pass on them when you already have a strong one."
       ]
     },
     {
@@ -94,23 +109,23 @@
       "explanation": "When you're healthy and ahead, you can afford to invest, and an economy augment can pay off later."
     },
     {
-      "question": "Why is taking only economy augments risky?",
+      "question": "Your bench holds several pairs, and you're offered economy augments. Which kind suits you best?",
       "options": [
         {
           "id": "a",
-          "text": "Others reach the late game too, with stronger fights"
+          "text": "Free rerolls"
         },
         {
           "id": "b",
-          "text": "Economy augments stop working after stage 3"
+          "text": "Experience"
         },
         {
           "id": "c",
-          "text": "You can hold only one economy augment"
+          "text": "A trait you don't play"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "You may find all your units and still lose, because other players reach the late game too, with stronger fights."
+      "explanation": "Free rerolls work best when your bench holds several pairs, because each reroll is a chance to finish an upgrade."
     }
   ]
 }

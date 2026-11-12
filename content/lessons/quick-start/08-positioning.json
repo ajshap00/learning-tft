@@ -27,7 +27,16 @@
       "heading": "Guard your carry",
       "lines": [
         "Keep your carry away from the side the enemy attacks.",
+        "If your carry is melee, keep a tank right beside it, so enemies reach and hit the tank first.",
         "You can move units freely between fights, so you can change your layout every round."
+      ]
+    },
+    {
+      "heading": "Read the enemy board",
+      "lines": [
+        "Before a fight, look at where the enemy's carry and strongest units stand.",
+        "The side of their board with fewer or weaker units is called the weak side, and many players aim units that jump into the back row at it.",
+        "If your carry is good at hitting back-row enemies, many players put it on the same side as the enemy carry, so it reaches that carry sooner."
       ]
     }
   ],
@@ -47,6 +56,10 @@
     {
       "term": "ranged",
       "meaning": "A unit that attacks from far away."
+    },
+    {
+      "term": "weak side",
+      "meaning": "The side of an enemy board with fewer or weaker units."
     }
   ],
   "inGame": [
@@ -76,23 +89,23 @@
       "explanation": "The back row keeps it far from the enemy, which matters because units mostly attack the nearest enemy."
     },
     {
-      "question": "Why do tanks go in the front rows?",
+      "question": "Your carry is a melee unit. What helps it keep hitting?",
       "options": [
         {
           "id": "a",
-          "text": "Units attack the nearest enemy, so tanks take the first hits"
+          "text": "A tank right beside it, so enemies hit the tank first"
         },
         {
           "id": "b",
-          "text": "Tanks can only attack from the front"
+          "text": "Standing alone in a far corner"
         },
         {
           "id": "c",
-          "text": "Front-row units earn extra gold"
+          "text": "Waiting on the bench until the fight ends"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy, so tough units in front take those first hits while your damage dealers work."
+      "explanation": "Melee units fight up close, so a tank beside your melee carry takes the first hits while the carry deals damage."
     },
     {
       "question": "The enemy's strongest units attack your left side. Where should your carry go?",

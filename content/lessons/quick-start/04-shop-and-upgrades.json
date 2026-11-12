@@ -30,6 +30,13 @@
         "Your board is where your team fights, while spare units wait on your bench and don't fight.",
         "Selling a unit gives you gold back, so sell the ones you won't upgrade rather than keeping them around."
       ]
+    },
+    {
+      "heading": "One shared pool",
+      "lines": [
+        "All {{players}} players buy from one shared pool, and expensive units have fewer copies in it than cheap ones.",
+        "When other players collect the same unit as you, that unit is contested, which means its copies run out faster and you'll find fewer."
+      ]
     }
   ],
   "terms": [
@@ -52,10 +59,14 @@
     {
       "term": "shared pool",
       "meaning": "The one set of units that all players buy from."
+    },
+    {
+      "term": "contested",
+      "meaning": "Collected by other players too, so fewer copies are left."
     }
   ],
   "inGame": [
-    "All {{players}} players buy from one shared pool, and expensive units have fewer copies than cheap ones. So if someone else collects your unit, its copies run out.",
+    "Selling a unit puts its copies back in the shared pool, so other players can find them again.",
     "Units you already own light up in the shop when they appear again, which makes copies easy to spot.",
     "A cheap 2-star is often stronger than a pricier 1-star, so early on it pays to buy pairs of cheap units.",
     "You can lock the shop to keep its offers for the next round.",

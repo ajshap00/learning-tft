@@ -67,7 +67,7 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
           {formTraits.join(", ")}
         </p>
       )}
-      {stats && <StatGrid stats={stats} />}
+      {stats && <StatGrid stats={stats} showMana={!unit.ability} />}
       {unit.ability && (
         <div className="mt-3 border-t border-line pt-3">
           <p className="flex items-baseline justify-between gap-3">
@@ -99,7 +99,8 @@ const STAT_ROWS: { key: keyof UnitStats; label: string }[] = [
 ];
 
 /** Base stats, two to a row, label then value. Attack damage shows 1/2/3 stars when known; health only at 1 star. */
-function StatGrid({ stats }: { stats: UnitStats }) {
+/** Mana appears here only when the card has no ability section; otherwise it sits beside the ability name. */
+function StatGrid({ stats, showMana }: { stats: UnitStats; showMana: boolean }) {
   const cells = STAT_ROWS.flatMap(({ key, label }) => {
     const value = stats[key];
     if (value === null) return [];
@@ -111,7 +112,7 @@ function StatGrid({ stats }: { stats: UnitStats }) {
           : String(value);
     return [{ key, label, value: shown, tone: "", wide: key === "attackDamage" && shown.length > 6 }];
   });
-  if (stats.maxMana !== null && stats.maxMana > 0) {
+  if (showMana && stats.maxMana !== null && stats.maxMana > 0) {
     cells.push({ key: "maxMana", label: "Mana", value: `${stats.startMana ?? 0} / ${stats.maxMana}`, tone: "text-sky", wide: false });
   }
   if (cells.length === 0) return null;

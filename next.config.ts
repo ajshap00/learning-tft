@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Extra hosts allowed to open the dev server, such as a private Tailscale
+  // address for checking the site from another device. Comma-separated, set in
+  // .env.local (DEV_ORIGINS). Development only; production ignores it.
+  allowedDevOrigins: (process.env.DEV_ORIGINS ?? "")
+    .split(",")
+    .map((host) => host.trim())
+    .filter(Boolean),
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,

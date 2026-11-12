@@ -37,3 +37,19 @@ export const LEVEL_OR_ROLL_GUIDE = {
   /** This many pairs or more counts as "several pairs". */
   severalPairs: 2,
 } as const;
+
+/**
+ * Health bands for the "Spend or save?" lesson picture and the spend-or-save
+ * quiz (lib/lessons/spend-or-save.ts). A TEACHING SIMPLIFICATION, not a game
+ * rule: real players judge health against the lobby and the stage, so the
+ * picture always shows these as "about". They reuse the level-or-roll lines
+ * above so both quizzes agree.
+ */
+export const HEALTH_BANDS = {
+  /** About this much or more counts as high. */
+  high: LEVEL_OR_ROLL_GUIDE.healthy,
+  /** About this much or less counts as low; in between is medium. */
+  low: LEVEL_OR_ROLL_GUIDE.lowHealth,
+  /** Made-up health shown for each band in the picture and the quiz. */
+  example: { high: 82, medium: 51, low: 24 },
+} as const;

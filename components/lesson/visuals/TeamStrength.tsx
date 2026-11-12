@@ -1,0 +1,229 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { UnitPortrait } from "@/components/game/UnitPortrait";
+import {
+  CHECKLIST,
+  EXAMPLE_BOARD_TICKS,
+  EXAMPLE_ITEM_ADDS,
+  EXAMPLE_TANK,
+  TOUGH_KINDS,
+  TOUGH_WORDS,
+  barScale,
+  baseline,
+  buildVerdict,
+  toughness,
+  type Slots,
+  type ToughKind,
+} from "@/lib/lessons/team-strength";
+import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { Stage, StageButton } from "./Stage";
+import { Toggle } from "./Switches";
+
+const START: Slots = ["health", "health", "health"];
+const SCALE = barScale();
+
+/**
+ * Two parts. (a) Mix beats stack: fill a tank's three item slots with
+ * health, armour or magic resist items (real item pictures picked by their
+ * saved stats) and compare how much attack and magic damage it can take,
+ * worked out with the game's damage-reduction rule from labelled example
+ * numbers (lib/lessons/team-strength.ts). (b) The damage and tank checklists
+ * as tick boxes for a made-up board, with "baseline met" once every box that
+ * is not optional is ticked.
+ */
+export function TeamStrength({ alt, parts, tank }: { alt: string; parts: Record<ToughKind, ItemView> | null; tank: UnitView | null }) {
+  const [slots, setSlots] = useState<Slots>(START);
+  const [ticks, setTicks] = useState<Set<string>>(() => new Set(EXAMPLE_BOARD_TICKS));
+  const t = toughness(slots);
+  const full = slots.every((s) => s !== null);
+  const base = baseline(ticks);
+
+  const add = (kind: ToughKind) => {
+    const i = slots.indexOf(null);
+    if (i !== -1) setSlots(slots.map((s, n) => (n === i ? kind : s)));
+  };
+  const remove = (i: number) => setSlots(slots.map((s, n) => (n === i ? null : s)));
+  const flip = (id: string) =>
+    setTicks((now) => {
+      const next = new Set(now);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  return (
+    <div className="grid gap-4">
+      <Stage
+        alt={alt}
+        picture
+        caption={
+          <>
+            {full && (
+              <span className="font-bold">
+                Can take {t.vsAttack} attack damage and {t.vsMagic} magic damage.{" "}
+              </span>
+            )}
+            {buildVerdict(slots)}
+          </>
+        }
+        controls={
+          <div className="grid w-full gap-2">
+            <span className="text-sm font-bold text-ink-muted">{full ? "Slots full: tap a slot to empty it" : "Add an item"}</span>
+            <div role="group" aria-label="Add an item to the next empty slot" className="grid grid-cols-3 gap-2">
+              {TOUGH_KINDS.map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  disabled={full}
+                  onClick={() => add(kind)}
+                  className="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-control bg-sunken px-2 py-2 text-center text-sm leading-tight font-bold text-ink transition-[background-color,transform] duration-150 hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <KindPicture kind={kind} parts={parts} size={32} />
+                  {TOUGH_WORDS[kind]}
+                  <span className="text-xs font-normal text-ink-muted">+{EXAMPLE_ITEM_ADDS[kind]}</span>
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <StageButton tone="quiet" onClick={() => setSlots(["health", "armor", "magicResist"])}>
+                One of each
+              </StageButton>
+              <StageButton tone="quiet" onClick={() => setSlots([null, null, null])}>
+                Empty the slots
+              </StageButton>
+            </div>
+          </div>
+        }
+      >
+        <div className="rounded-control bg-game-deep/70 p-3">
+          <p className="m-0 text-sm font-bold text-ink">Mix beats stack</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <div className="flex flex-col items-center">
+              {tank ? (
+                <UnitPortrait unit={tank} sizes="112px" edge className="size-14 rounded-sm" />
+              ) : (
+                <span className="flex size-14 items-center justify-center rounded-sm bg-game-slate text-xs font-bold">Tank</span>
+              )}
+              <ul aria-label="The tank's item slots" className="-mt-2 flex list-none gap-1 p-0">
+                {slots.map((kind, i) => (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      disabled={kind === null}
+                      onClick={() => remove(i)}
+                      aria-label={kind ? `Slot ${i + 1}: ${TOUGH_WORDS[kind]}. Press to empty it.` : `Slot ${i + 1}: empty`}
+                      className="flex size-9 cursor-pointer items-center justify-center rounded-[4px] bg-game-deep ring-1 ring-game-slate disabled:cursor-default"
+                    >
+                      {kind && <KindPicture key={`${kind}-${i}`} kind={kind} parts={parts} size={30} pop />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <dl className="m-0 grid grid-cols-3 gap-x-3 text-xs text-ink-muted tabular">
+              <dt>Health</dt>
+              <dt>Armour</dt>
+              <dt>Magic resist</dt>
+              <dd className="m-0 font-display text-lg text-ink">{t.health}</dd>
+              <dd className="m-0 font-display text-lg text-ink">{t.armor}</dd>
+              <dd className="m-0 font-display text-lg text-ink">{t.magicResist}</dd>
+            </dl>
+          </div>
+
+          <div className="mt-4 grid gap-2">
+            <Bar label="Against attack damage" value={t.vsAttack} worst={full && t.vsAttack === t.worst && t.vsAttack !== t.vsMagic} />
+            <Bar label="Against magic damage" value={t.vsMagic} worst={full && t.vsMagic === t.worst && t.vsAttack !== t.vsMagic} />
+          </div>
+          <p className="mt-2 mb-0 text-xs text-ink-muted">
+            Example numbers, not the game&apos;s: the tank starts with {EXAMPLE_TANK.health} health, {EXAMPLE_TANK.armor} armour and{" "}
+            {EXAMPLE_TANK.magicResist} magic resist. Each bar is health × (100 + resistance) / 100, because the game multiplies damage taken by 100 /
+            (100 + resistance).
+          </p>
+        </div>
+      </Stage>
+      <Stage
+        alt="The damage and tank checklists as tick boxes for a made-up board."
+        caption={
+          <span className={`font-bold ${base.met ? "text-correct" : ""}`}>
+            {base.met
+              ? "Baseline met: every box that matters is ticked. Now push the scales higher."
+              : `${base.ticked} of ${base.needed} boxes ticked. Still missing: ${base.missing.map((m) => m.label.toLowerCase()).join(", ")}.`}
+          </span>
+        }
+      >
+        <div className="rounded-control bg-game-deep/70 p-3">
+          <p className="m-0 text-sm font-bold text-ink">The checklists, for a made-up board</p>
+          <p className="mt-1 mb-0 text-xs text-ink-muted">Tick what the board has. Boxes marked optional can be skipped on some boards.</p>
+          {(["damage", "tank"] as const).map((group) => (
+            <div key={group} role="group" aria-label={group === "damage" ? "Damage checklist" : "Tank checklist"} className="mt-3">
+              <p className="m-0 text-xs font-bold text-ink-muted">{group === "damage" ? "Damage" : "Staying alive"}</p>
+              <div className="mt-1 grid gap-2 sm:grid-cols-2">
+                {CHECKLIST.filter((c) => c.group === group).map((c) => (
+                  <Toggle key={c.id} on={ticks.has(c.id)} onFlip={() => flip(c.id)}>
+                    <span className="flex flex-col">
+                      <span>
+                        {c.label}
+                        <span className="ml-1.5 text-xs font-normal text-ink-muted">
+                          {c.kind === "yes-no" ? "yes or no" : "scale"}
+                          {c.optional ? " · optional" : ""}
+                        </span>
+                      </span>
+                      <span className="text-xs font-normal text-ink-muted">{c.hint}</span>
+                    </span>
+                  </Toggle>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Stage>
+    </div>
+  );
+}
+
+function KindPicture({
+  kind,
+  parts,
+  size,
+  pop = false,
+}: {
+  kind: ToughKind;
+  parts: Record<ToughKind, ItemView> | null;
+  size: number;
+  pop?: boolean;
+}) {
+  const item = parts?.[kind];
+  if (item?.imageUrl) return <Image src={item.imageUrl} alt="" width={size} height={size} className={`rounded-[3px] ${pop ? "animate-pop" : ""}`} />;
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: size }}
+      className="flex items-center justify-center rounded-[3px] bg-game-slate text-xs font-bold"
+    >
+      {TOUGH_WORDS[kind][0]}
+    </span>
+  );
+}
+
+function Bar({ label, value, worst }: { label: string; value: number; worst: boolean }) {
+  const pct = Math.round((value / SCALE) * 100);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="font-bold">
+          {label}
+          {worst && <span className="ml-1.5 text-xs font-bold text-retry">weak spot</span>}
+        </span>
+        <span className="font-display text-lg tabular">{value}</span>
+      </div>
+      <div className="mt-1 h-3 overflow-hidden rounded-full bg-game-navy" aria-hidden="true">
+        <div
+          className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${worst ? "bg-retry" : "bg-correct"}`}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </div>
+  );
+}

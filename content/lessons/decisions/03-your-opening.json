@@ -1,0 +1,139 @@
+{
+  "id": "your-opening",
+  "track": "decisions",
+  "order": 3,
+  "title": "Start strong: your first two stages",
+  "subtitle": "Finding a direction, your first item, and whether to play for wins.",
+  "goal": "read your opening and choose whether to play for wins or save and accept some losses.",
+  "visual": "opening-check",
+  "visualAlt": "A made-up opening drawn like the game: a small board with units, item parts on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save and accept some losses, shows with its reason and what each choice sets up.",
+  "pictureTask": "Flip the four switches and watch the answer, and what it sets up, change.",
+  "sections": [
+    {
+      "heading": "The opening is about direction",
+      "lines": [
+        "In stages 1 and 2 your main job is finding a direction: a plan for the team you'll build.",
+        "Play the strongest board the shop gives you, and commit when the game hands you a clear signal.",
+        "A clear signal is an early copy of a key unit plus an item it can use, or an augment that points one way."
+      ]
+    },
+    {
+      "heading": "Build an item early",
+      "lines": [
+        "Building an item early on an upgraded unit is the most reliable way to start winning.",
+        "An item you can use now also tells you what to play, because the carry that wants it becomes your plan.",
+        "If you can't make the exact item you wanted, one that does the same job is fine."
+      ]
+    },
+    {
+      "heading": "Mind the part you keep",
+      "lines": [
+        "When you build an item, look at which part you'll have left over.",
+        "Prefer leaving a part that many good items use, because the next part you pick up is then more likely to make something useful."
+      ]
+    },
+    {
+      "heading": "When to play for wins",
+      "lines": [
+        "Play for a win streak when you have an item on a 2-star unit, some upgrades, and an item or combat augment.",
+        "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
+      ]
+    },
+    {
+      "heading": "When to save instead",
+      "lines": [
+        "Saving and accepting some losses suits an opening with no clear direction, few upgrades and an economy augment.",
+        "Losing early gets you earlier carousel picks, so better parts, plus streak gold and interest.",
+        "The risk is real: you must be strong by stage 4, because from far behind there's no reliable way back."
+      ]
+    },
+    {
+      "heading": "Don't sit in the middle",
+      "lines": [
+        "Winning some and losing some pays least, because mixed results earn no streak gold and still cost health.",
+        "So pick one plan and stick to it for a few rounds, rather than changing your mind every round.",
+        "Use these checklists to look back at your openings after a game."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "opening",
+      "meaning": "The first two stages of a game."
+    },
+    {
+      "term": "direction",
+      "meaning": "The plan for the team you're building this game."
+    },
+    {
+      "term": "signal",
+      "meaning": "Something the game hands you that points to one plan."
+    }
+  ],
+  "inGame": [
+    "At the first carousel, a part that many items use keeps your options open.",
+    "When your first augment is offered, ask which checklist your board matches.",
+    "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
+    "If you saved through stage 2, pick the round in stage 3 or 4 when you'll spend your gold."
+  ],
+  "mistake": "Changing your plan every round, or holding every part for a perfect item while you keep losing, gives you the worst of both. You end up with mixed results, no streak gold and no items helping in fights. Pick one plan for a few rounds, and build a good-enough item when it fits.",
+  "checks": [
+    {
+      "question": "What counts as a clear signal in the opening?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An early copy of a key unit plus an item it can use"
+        },
+        {
+          "id": "b",
+          "text": "Losing your first fight"
+        },
+        {
+          "id": "c",
+          "text": "Having more gold than everyone else"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A key unit with an item it can use, or an augment that points one way, tells you which plan to commit to."
+    },
+    {
+      "question": "You just built an item. Which leftover part is best to keep?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One that many good items use"
+        },
+        {
+          "id": "b",
+          "text": "One that only one item uses"
+        },
+        {
+          "id": "c",
+          "text": "It makes no difference"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A part that many items use is more likely to make something useful with whatever you pick up next."
+    },
+    {
+      "question": "Why do mixed results pay least?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They earn no streak gold and still cost health"
+        },
+        {
+          "id": "b",
+          "text": "The carousel skips you"
+        },
+        {
+          "id": "c",
+          "text": "Your interest stops"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Winning some and losing some breaks every streak, so you get no bonus gold but still lose health."
+    }
+  ]
+}

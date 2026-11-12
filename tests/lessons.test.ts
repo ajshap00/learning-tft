@@ -111,7 +111,7 @@ describe("quick-start lessons", () => {
   });
 
   it("gives every lesson its track's sections and lines, and three questions of three options", () => {
-    for (const lesson of [...lessons, ...getLessons("next-steps")]) {
+    for (const lesson of [...lessons, ...getLessons("next-steps"), ...getLessons("decisions")]) {
       const shape = TRACK_SHAPE[lesson.track];
       expect(lesson.sections.length, lesson.id).toBeGreaterThanOrEqual(shape.sections.min);
       expect(lesson.sections.length, lesson.id).toBeLessThanOrEqual(shape.sections.max);
@@ -176,7 +176,7 @@ describe("next-steps lessons", () => {
   });
 
   it("teaches each new word once, in the first lesson that uses it", () => {
-    const terms = [...getLessons("quick-start"), ...lessons].flatMap((l) => (l.terms ?? []).map((t) => t.term.toLowerCase()));
+    const terms = [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")].flatMap((l) => (l.terms ?? []).map((t) => t.term.toLowerCase()));
     expect(new Set(terms).size).toBe(terms.length);
   });
 
@@ -192,7 +192,7 @@ describe("next-steps lessons", () => {
   });
 
   it("keeps every sentence to a natural length in every lesson, checks included", () => {
-    for (const lesson of [...getLessons("quick-start"), ...lessons]) {
+    for (const lesson of [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")]) {
       const texts = [
         ...lesson.sections.flatMap((s) => s.lines),
         ...lesson.inGame,
@@ -209,7 +209,7 @@ describe("next-steps lessons", () => {
 
   it("writes each section as a short paragraph of 2 to 4 sentences, and the mistake in 2 to 3", () => {
     const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean).length;
-    for (const lesson of [...getLessons("quick-start"), ...lessons]) {
+    for (const lesson of [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")]) {
       for (const section of lesson.sections) {
         const n = sentences(section.lines.join(" "));
         expect(n, `${lesson.id}: ${section.heading}`).toBeGreaterThanOrEqual(2);
@@ -223,14 +223,14 @@ describe("next-steps lessons", () => {
   });
 
   it("gives every lesson its own picture: no two lessons share a visual", () => {
-    const all = [...getLessons("quick-start"), ...lessons];
-    expect(all).toHaveLength(19);
+    const all = [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")];
+    expect(all).toHaveLength(22);
     const visuals = all.map((l) => l.visual);
     expect(new Set(visuals).size).toBe(visuals.length);
   });
 
   it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {
-    const ids = [...getLessons("quick-start"), ...lessons].map((l) => l.id);
+    const ids = [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 });

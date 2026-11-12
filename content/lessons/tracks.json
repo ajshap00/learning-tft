@@ -10,5 +10,11 @@
     "description": "Ten lessons for after your first few games, to help you plan a game rather than only play it.",
     "finishTitle": "You can plan a game now",
     "finishMessage": "You know how to plan a game now, not only play it. Play a few games with one idea in mind, then try a quiz to keep it fresh."
+  },
+  "decisions": {
+    "title": "Make better decisions",
+    "description": "Three lessons for after you've played a handful of games: when to spend, what makes a team strong, and how to open a game.",
+    "finishTitle": "You can weigh up a decision now",
+    "finishMessage": "You know how to let your health decide your spending, check what your team is missing, and read your opening. After your next game, look back at one decision and ask what the lessons would have said."
   }
 }

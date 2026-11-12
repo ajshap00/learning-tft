@@ -7,6 +7,7 @@
 // labelled as pictures of the game. Nothing reads a live game.
 import { GameScreen } from "@/components/game/GameScreen";
 import type { LessonArt } from "@/lib/lessons/art";
+import { toughParts } from "@/lib/lessons/team-strength";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { AugmentChoice } from "./visuals/AugmentChoice";
 import { BoardStages } from "./visuals/BoardStages";
@@ -17,14 +18,17 @@ import { InterestCalculator } from "./visuals/InterestCalculator";
 import { ItemCombine } from "./visuals/ItemCombine";
 import { ItemHandout } from "./visuals/ItemHandout";
 import { LevelSlots } from "./visuals/LevelSlots";
+import { OpeningCheck } from "./visuals/OpeningCheck";
 import { Positioning } from "./visuals/Positioning";
 import { RoleChart } from "./visuals/RoleChart";
 import { ShopOdds } from "./visuals/ShopOdds";
 import { SlamOrWait } from "./visuals/SlamOrWait";
+import { SpendOrSave } from "./visuals/SpendOrSave";
 import { Stage } from "./visuals/Stage";
 import { StageTimeline } from "./visuals/StageTimeline";
 import { StarterBoards } from "./visuals/StarterBoards";
 import { StreakTrack } from "./visuals/StreakTrack";
+import { TeamStrength } from "./visuals/TeamStrength";
 import { TraitTracker } from "./visuals/TraitTracker";
 import { UnitMerge } from "./visuals/UnitMerge";
 
@@ -74,6 +78,12 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
       return <FightReview alt={alt} units={art.team?.units ?? []} spare={art.team?.extra ?? []} />;
     case "augment-choice":
       return <AugmentChoice alt={alt} />;
+    case "spend-or-save":
+      return <SpendOrSave alt={alt} units={art.team ? [...art.team.units, ...art.team.extra] : []} />;
+    case "team-strength":
+      return <TeamStrength alt={alt} parts={toughParts(art.parts)} tank={art.positioning?.tank ?? null} />;
+    case "opening-check":
+      return <OpeningCheck alt={alt} units={art.team?.units ?? []} item={art.finished} parts={art.parts} />;
     case "look-around":
       return screen ? (
         <Stage alt={alt}>

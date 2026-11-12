@@ -1,16 +1,17 @@
 import type { ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
 
 /** Gradebook subjects, in the order the gradebook lists them. */
-export type QuizSubject = "items" | "traits" | "levelling" | "gold";
+export type QuizSubject = "items" | "traits" | "levelling" | "gold" | "decisions";
 
 export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; name: string; blurb: string }> = [
   { id: "items", name: "Items", blurb: "What parts make, and who should hold an item." },
   { id: "traits", name: "Traits", blurb: "Which unit switches a trait on." },
   { id: "levelling", name: "Levelling", blurb: "Buy experience, refresh the shop, or save." },
   { id: "gold", name: "Gold", blurb: "Spending without losing interest." },
+  { id: "decisions", name: "Decisions", blurb: "Spend or save, decided by your health." },
 ];
 
-export type QuizKind = "parts-make" | "who-holds-it" | "completes-trait" | "level-or-roll" | "keep-interest";
+export type QuizKind = "parts-make" | "who-holds-it" | "completes-trait" | "level-or-roll" | "keep-interest" | "spend-or-save";
 
 /** Which subject each kind of question counts toward. */
 export const KIND_SUBJECT: Record<QuizKind, QuizSubject> = {
@@ -19,6 +20,7 @@ export const KIND_SUBJECT: Record<QuizKind, QuizSubject> = {
   "completes-trait": "traits",
   "level-or-roll": "levelling",
   "keep-interest": "gold",
+  "spend-or-save": "decisions",
 };
 
 export type QuizOption = {

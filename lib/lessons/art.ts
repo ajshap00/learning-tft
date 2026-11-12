@@ -22,6 +22,8 @@ export type LessonArt = {
   unit: UnitView | null;
   /** Two item components from the current set, for the item visual. */
   components: ItemView[];
+  /** Every pictured item part of the set, for pictures that pick parts by their saved stats. */
+  parts: ItemView[];
   /** The finished item those two components make, when the set's recipes are known. */
   finished: ItemView | null;
   /** A tough melee unit and a ranged unit for the positioning board, when the set's details are known. */
@@ -60,10 +62,11 @@ export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup)
-    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, recommendedBoards: [], starterBoards: [], boardStages: null, roleChart: null, handoutItems: [], slam: null, ...NO_TEAM };
+    return { unit: null, components: [], parts: [], finished: null, positioning: null, shopOdds: null, recommendedBoards: [], starterBoards: [], boardStages: null, roleChart: null, handoutItems: [], slam: null, ...NO_TEAM };
   const catalog = getCatalog(lookup);
   const demo = toDemoScreen(lookup);
   const extras = {
+    parts: catalog.components.filter((c) => c.imageUrl),
     shopOdds: lookup.shopOdds(),
     recommendedBoards: lessonBoards(getRecommendedBoards(setNumber)?.boards ?? []),
     starterBoards: starterBoards(catalog),

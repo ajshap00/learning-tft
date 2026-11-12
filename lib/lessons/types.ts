@@ -1,7 +1,7 @@
-export type TrackId = "quick-start" | "next-steps";
+export type TrackId = "quick-start" | "next-steps" | "decisions";
 
 /** Tracks in the order the lessons board shows them. */
-export const TRACK_IDS: readonly TrackId[] = ["quick-start", "next-steps"];
+export const TRACK_IDS: readonly TrackId[] = ["quick-start", "next-steps", "decisions"];
 
 /** How many check questions a lesson may have. */
 export const MIN_CHECKS = 1;
@@ -34,11 +34,14 @@ export const LESSON_LIMITS = {
 /**
  * How many sections, and lines (sentences) per section, each track allows.
  * A section reads as one short paragraph of 2 to 4 sentences. Next steps
- * lessons go deeper with more sections, never longer paragraphs.
+ * and Decisions lessons go deeper with more sections, never longer paragraphs.
  */
-export const TRACK_SHAPE: Record<TrackId, { sections: { min: number; max: number }; linesPerSection: { min: number; max: number } }> = {
+type TrackShape = { sections: { min: number; max: number }; linesPerSection: { min: number; max: number } };
+const DEEP_SHAPE: TrackShape = { sections: { min: 2, max: 6 }, linesPerSection: { min: 2, max: 4 } };
+export const TRACK_SHAPE: Record<TrackId, TrackShape> = {
   "quick-start": { sections: { min: 2, max: 4 }, linesPerSection: { min: 2, max: 4 } },
-  "next-steps": { sections: { min: 2, max: 6 }, linesPerSection: { min: 2, max: 4 } },
+  "next-steps": DEEP_SHAPE,
+  decisions: DEEP_SHAPE,
 };
 
 export interface LessonSection {

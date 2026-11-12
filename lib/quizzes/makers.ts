@@ -1,6 +1,7 @@
-import { QUIZ } from "@/config/quiz";
+import { HEALTH_BANDS, QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { seededRng, type Rng } from "@/lib/game/sandbox";
+import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, situationKey } from "@/lib/lessons/spend-or-save";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import {
   KIND_SUBJECT,
@@ -276,6 +277,38 @@ export const makeKeepInterest: Maker = (kit, rng) => {
 };
 
 // ---------------------------------------------------------------------------
+// Decisions: spend or save, decided by health (the "Spend or save?" lesson's table)
+
+export const SPEND_OR_SAVE_OPTIONS: QuizOption[] = MOVES.map((move) => ({ id: move, text: MOVE_WORDS[move] }));
+
+export const makeSpendOrSave: Maker = (_kit, rng) => {
+  const s = pick(rng, allSituations());
+  if (!s) return null;
+  const { move, reason } = decide(s);
+  const health = HEALTH_BANDS.example[s.health];
+  return {
+    key: `spend-or-save:${situationKey(s)}`,
+    kind: "spend-or-save",
+    subject: "decisions",
+    prompt: "What is the best move?",
+    context: `${describeSituation(s)} Your health is ${health}.`,
+    picture: {
+      type: "facts",
+      facts: [
+        { label: "Health", value: String(health) },
+        { label: "Gold", value: s.gold === "lot" ? "A lot" : "A little" },
+        { label: "Pairs", value: s.pairs ? "Several" : "None" },
+        { label: "Unit waiting", value: s.unitReady ? "Yes" : "No" },
+        { label: "Win streak", value: s.winStreak ? "Long" : "No" },
+      ],
+    },
+    options: SPEND_OR_SAVE_OPTIONS.map((o) => ({ ...o })),
+    correctOptionId: move,
+    explanation: `${MOVE_WORDS[move]}. ${reason}`,
+  };
+};
+
+// ---------------------------------------------------------------------------
 // Runs
 
 export const MAKERS: Record<QuizKind, Maker> = {
@@ -284,6 +317,7 @@ export const MAKERS: Record<QuizKind, Maker> = {
   "completes-trait": makeCompletesTrait,
   "level-or-roll": makeLevelOrRoll,
   "keep-interest": makeKeepInterest,
+  "spend-or-save": makeSpendOrSave,
 };
 
 const KINDS = Object.keys(MAKERS) as QuizKind[];

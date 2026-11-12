@@ -16,8 +16,9 @@ import {
   type Gradebook,
 } from "@/lib/quizzes/gradebook";
 import type { StorageLike } from "@/lib/lessons/progress";
+import type { QuizSubject } from "@/lib/quizzes/types";
 
-function answers(book: Gradebook, subject: "items" | "traits" | "levelling" | "gold", list: boolean[]): Gradebook {
+function answers(book: Gradebook, subject: QuizSubject, list: boolean[]): Gradebook {
   return list.reduce((b, right) => recordAnswer(b, subject, right), book);
 }
 
@@ -53,8 +54,10 @@ describe("gradebook", () => {
     book = answers(book, "traits", full(4));
     book = answers(book, "levelling", full(2));
     book = answers(book, "gold", full(3));
+    expect(practiseNext(book)).toBe("decisions");
+    book = answers(book, "decisions", full(4));
     expect(practiseNext(book)).toBe("levelling");
-    expect(allGrades(book).map((g) => g.subject)).toEqual(["items", "traits", "levelling", "gold"]);
+    expect(allGrades(book).map((g) => g.subject)).toEqual(["items", "traits", "levelling", "gold", "decisions"]);
   });
 
   it("reports which subjects changed, with before and after", () => {

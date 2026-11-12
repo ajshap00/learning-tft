@@ -212,7 +212,7 @@ export function GameScreen({
   const traits: DemoTrait[] = game && kit ? traitRows(fieldedUnits(game), kit.traits, kit.units) : screen.traits;
   const gold = game ? game.gold : screen.gold;
   const level = game ? game.level : screen.level;
-  const xpNeed = game && kit ? xpToNextLevel(game.level, kit.rules) : 0;
+  const xpNeed = game && kit ? xpToNextLevel(game.level) : 0;
   const atTop = game && kit ? game.level >= maxLevel(kit.rules) : false;
   const xpShare = game ? (atTop ? 1 : game.xp / Math.max(1, xpNeed)) : screen.xp.have / Math.max(1, screen.xp.need);
   const storage = game ? game.items : screen.itemBench;

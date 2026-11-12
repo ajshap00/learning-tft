@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { parseRoundList, stageRounds } from "@/lib/game/stage-rounds";
+import { parseRoundList, stageRounds, withResults } from "@/lib/game/stage-rounds";
 
 describe("stage tracker rounds from data/rules.json", () => {
   it("reads the augment rounds list", () => {
@@ -20,6 +20,11 @@ describe("stage tracker rounds from data/rules.json", () => {
     const rounds = stageRounds("3-5", { carouselRound: 4, monsterRound: 7, augmentRounds: "2-1, 3-2 and 4-2" });
     expect(rounds.map((r) => r.kind)).toEqual(["fight", "augment", "fight", "carousel", "fight", "fight", "monster"]);
     expect(rounds.map((r) => r.when)).toEqual(["past", "past", "past", "past", "now", "next", "next"]);
+  });
+
+  it("marks played fights as won or lost, never the carousel or rounds still to come", () => {
+    const rounds = withResults(stageRounds("3-5"), { "3-1": "lost", "3-3": "won", "3-4": "won", "3-6": "won" });
+    expect(rounds.map((r) => r.result)).toEqual(["lost", undefined, "won", undefined, undefined, undefined, undefined]);
   });
 
   it("returns nothing for a malformed stage", () => {

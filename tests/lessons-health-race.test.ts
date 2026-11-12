@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { fightHit, playRound, startRace, YOU, type RaceState } from "@/lib/lessons/health-race";
+import { fightHit, orderKnockouts, playRound, startRace, YOU, type RaceState } from "@/lib/lessons/health-race";
 
 function playOut(choose: (state: RaceState) => boolean): RaceState[] {
   const states = [startRace()];
@@ -62,5 +62,22 @@ describe("health race (lesson 1 player list)", () => {
     const states = playOut(() => true);
     const end = states[states.length - 1];
     expect(playRound(end, true)).toBe(end);
+  });
+});
+
+describe("same-round knock-outs", () => {
+  it("places whoever fell less far below 0 higher, then whoever had more health before the round", () => {
+    const order = orderKnockouts([
+      { name: "A", before: 10, after: -2 },
+      { name: "B", before: 4, after: -8 },
+      { name: "C", before: 20, after: -2 },
+      { name: "D", before: 6, after: -1 },
+    ]).map((k) => k.name);
+    // Worst place first: B fell furthest, then A and C tie at -2 (A had less health before), D fell least far.
+    expect(order).toEqual(["B", "A", "C", "D"]);
+  });
+
+  it("a player with more health before the round can still place lower if they fell further", () => {
+    expect(orderKnockouts([{ name: "Healthy", before: 20, after: -15 }, { name: "Low", before: 5, after: -1 }]).map((k) => k.name)).toEqual(["Healthy", "Low"]);
   });
 });

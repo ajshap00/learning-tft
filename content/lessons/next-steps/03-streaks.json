@@ -6,14 +6,14 @@
   "subtitle": "Win and loss streaks: the bonus gold, the benefits and the costs.",
   "goal": "tell what a win streak and a loss streak give you, and what each costs.",
   "visual": "streak-track",
-  "visualAlt": "A row of recent rounds marked win or loss, the streak shown next to your gold as the game shows it, how big the streak gold is, and your health.",
+  "visualAlt": "A row of recent rounds marked win or loss, the streak shown next to your gold as the game shows it, the streak gold it pays, and your health.",
   "pictureTask": "Press Win and Lose to add rounds, and watch the streak and its gold change.",
   "sections": [
     {
       "heading": "What a streak pays",
       "lines": [
         "A streak is several wins in a row or several losses in a row, and both kinds pay bonus gold each round.",
-        "The longer the streak gets, the bigger that bonus grows, up to +{{maxStreakGold}} gold a round."
+        "It starts paying at {{streakStep1Length}} in a row with +{{streakStep1Gold}} gold a round, then {{streakStep2Length}} in a row pays +{{streakStep2Gold}}, and {{streakStep3Length}} or more pays +{{maxStreakGold}}."
       ]
     },
     {
@@ -118,23 +118,23 @@
       "explanation": "With less health than most, you need to win most of stage 4, which is why many players spend their gold a round earlier."
     },
     {
-      "question": "You'd like to keep a win streak going. What should you check first?",
+      "question": "You've won {{streakStep1Length}} fights in a row. What does the streak pay?",
       "options": [
         {
           "id": "a",
-          "text": "An item on an upgraded unit, and opponents who look beatable"
+          "text": "+{{streakStep1Gold}} gold a round"
         },
         {
           "id": "b",
-          "text": "That you hold more gold than anyone"
+          "text": "+{{maxStreakGold}} gold a round"
         },
         {
           "id": "c",
-          "text": "That your bench is empty"
+          "text": "Nothing yet"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Before you try to keep a win streak, check you have an item on an upgraded unit and that the players you'll meet look beatable."
+      "explanation": "A streak starts paying at {{streakStep1Length}} in a row, with +{{streakStep1Gold}} gold a round. It grows to +{{maxStreakGold}} at {{streakStep3Length}} or more."
     }
   ]
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildRoleRules, ruleLines } from "../scripts/lib/role-rules.mjs";
 import { JOB_PLACE, roleChart } from "@/lib/lessons/role-chart";
 import { unknownUnit, type UnitView } from "@/lib/sets/catalog";
-import { jobRules, parseRole, ROLE_JOBS } from "@/lib/sets/roles";
+import { jobRules, parseRole, ROLE_JOBS, tidyRuleCase } from "@/lib/sets/roles";
 
 const unit = (id: string, cost: number, role?: UnitView["role"]): UnitView => ({
   ...unknownUnit(id),
@@ -103,5 +103,14 @@ describe("roleChart", () => {
     expect([...rows("marksman")].every((r) => r >= 2)).toBe(true);
     expect([...rows("caster")].every((r) => r >= 2)).toBe(true);
     expect(JOB_PLACE.specialist.spaces).toEqual([]);
+  });
+});
+
+describe("tidyRuleCase", () => {
+  it("lower-cases capitalised words inside a sentence, keeping sentence starts", () => {
+    expect(tidyRuleCase("Gain 2 Mana Regen.")).toBe("Gain 2 mana regen.");
+    expect(tidyRuleCase("Gain 5-30% Attack Speed (based on Stage).")).toBe("Gain 5-30% attack speed (based on stage).");
+    expect(tidyRuleCase("Attacks grant 10 Mana. More likely to be targeted.")).toBe("Attacks grant 10 mana. More likely to be targeted.");
+    expect(tidyRuleCase("Specialists generate resources in a unique way.")).toBe("Specialists generate resources in a unique way.");
   });
 });

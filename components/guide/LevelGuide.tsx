@@ -1,5 +1,7 @@
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
 import { SellTable } from "@/components/guide/SellTable";
+import rules from "@/data/rules.json";
+import { xpToNextLevel } from "@/lib/game/sandbox";
 import type { Levelling } from "@/lib/levelling";
 
 const COLUMNS = [
@@ -11,7 +13,7 @@ const COLUMNS = [
 const percent = (share: number | undefined) => Math.round((share ?? 0) * 100);
 
 /**
- * The cheat sheet's "When to reach each level": a rough timing table from a
+ * The cheat sheet's "When to level up": a rough timing table from a
  * guide's rules of thumb (data/levelling.json, labelled as such), the reroll
  * plans, and the shop odds from the set's own game files beside it. The
  * sentence about the odds is built from those files, so it follows the set.
@@ -22,7 +24,7 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
   return (
     <section id="levels" aria-labelledby="levels-heading" className="mt-16 scroll-mt-20">
       <h2 id="levels-heading" className="text-2xl sm:text-3xl">
-        When to reach each level
+        When to level up
       </h2>
       <p className="mt-2 max-w-prose text-base text-ink-muted">
         Find your level, then read across to how your game is going. When you&apos;re winning a lot, push your levels
@@ -32,7 +34,7 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
       </p>
       <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-base">
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
-          <span className="font-extrabold text-accent">Save</span> when you plan to roll at a level you haven&apos;t
+          <span className="font-extrabold text-accent">Hold</span> your gold when you plan to roll at a level you haven&apos;t
           reached yet, or you&apos;re healthy and your board is already strong.
         </li>
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
@@ -66,6 +68,9 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
                       {c.label}
                     </th>
                   ))}
+                  <th scope="col" className="px-1 py-2 font-bold text-ink-muted">
+                    XP needed
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -79,11 +84,13 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
                         {row[c.key]}
                       </td>
                     ))}
+                    <td className="px-1 py-2 text-ink-muted">{xpToNextLevel(row.level - 1)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-2 text-sm text-ink-muted">{xpLine(levelling)}</p>
 
           <h3 className="mt-6 text-xl">Reroll plans</h3>
           <p className="mt-1 text-sm text-ink-muted">Staying at a low level to get cheap units to 3 stars.</p>
@@ -138,4 +145,16 @@ export function oddsSentence(odds: number[][]): string {
   return eight
     ? `${lead}; at level 8, 4-cost units fill ${percent(eight)}% of the shop, which is why fast 8 plans wait for it before rolling.`
     : `${lead}.`;
+}
+
+/**
+ * The experience needed for the levels the table leaves out, from data/rules.json:
+ * "XP needed is the experience from the level before. Level 2 takes 2 (given after the first round), ..."
+ */
+function xpLine(levelling: Levelling): string {
+  const shown = new Set(levelling.normal.map((row) => row.level));
+  const others = Array.from({ length: rules.maxLevel - 1 }, (_, i) => i + 2).filter((level) => !shown.has(level));
+  const list = others.map((level) => `level ${level} takes ${xpToNextLevel(level - 1)}${level === 2 ? " (given after the first round)" : ""}`);
+  const tail = list.length ? ` Of the others, ${list.slice(0, -1).join(", ")}${list.length > 1 ? " and " : ""}${list[list.length - 1]}.` : "";
+  return `XP needed is the experience from the level before, for this set.${tail}`;
 }

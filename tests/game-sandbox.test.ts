@@ -252,14 +252,18 @@ describe("reroll", () => {
 });
 
 describe("buyXp", () => {
-  it("adds experience and levels up at the practice threshold", () => {
-    expect(xpToNextLevel(3, RULES)).toBe(8);
+  it("follows the real experience table from data/rules.json", () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map((l) => xpToNextLevel(l))).toEqual([2, 2, 6, 10, 20, 36, 56, 68, 68]);
+    expect(xpToNextLevel(10)).toBe(0);
+  });
+
+  it("adds experience and levels up at the real threshold, carrying the rest over", () => {
     const s = createSandbox(KIT, { gold: 20, level: 3, xp: 0 }, rng());
     const once = buyXp(s, KIT);
     expect(once).toMatchObject({ gold: 16, level: 3, xp: 4 });
-    expect(once.event?.text).toBe("Bought 4 experience for 4 gold: 4 of 8 toward level 4.");
+    expect(once.event?.text).toBe("Bought 4 experience for 4 gold: 4 of 6 toward level 4.");
     const twice = buyXp(once, KIT);
-    expect(twice).toMatchObject({ gold: 12, level: 4, xp: 0 });
+    expect(twice).toMatchObject({ gold: 12, level: 4, xp: 2 });
     expect(twice.event?.text).toBe("Bought 4 experience for 4 gold. Level up! You are level 4, so 4 units can fight.");
     expect(twice.counts.levelUps).toBe(1);
   });

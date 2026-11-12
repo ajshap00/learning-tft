@@ -5,14 +5,14 @@ import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { JOB_PLACE, type RoleChart as Chart } from "@/lib/lessons/role-chart";
-import { ROLE_DAMAGE_NAME, ROLE_JOB_NAME as JOB_NAME, type RoleDamage, type RoleJob } from "@/lib/sets/roles";
+import { ROLE_DAMAGE_NAME, ROLE_JOB_NAME as JOB_NAME, tidyRuleCase, type RoleDamage, type RoleJob } from "@/lib/sets/roles";
 import { Stage } from "./Stage";
 import { Choice } from "./Switches";
 
 const DAMAGE: { id: RoleDamage; name: string; does: string; tone: string }[] = [
-  { id: "attack", name: ROLE_DAMAGE_NAME.attack, does: "Attack damage makes it stronger.", tone: "text-retry" },
-  { id: "magic", name: ROLE_DAMAGE_NAME.magic, does: "Ability power makes it stronger.", tone: "text-sky" },
-  { id: "hybrid", name: ROLE_DAMAGE_NAME.hybrid, does: "Both attack damage and ability power help.", tone: "text-correct" },
+  { id: "attack", name: ROLE_DAMAGE_NAME.attack, does: "Attack damage makes it stronger.", tone: "text-attack" },
+  { id: "magic", name: ROLE_DAMAGE_NAME.magic, does: "Ability power makes it stronger.", tone: "text-magic" },
+  { id: "hybrid", name: ROLE_DAMAGE_NAME.hybrid, does: "Both attack damage and ability power help.", tone: "text-ink" },
 ];
 
 /** Plain words for a job when the game's rule text was not downloaded. No numbers. */
@@ -51,7 +51,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
   const fromSite = chart.rows.flatMap((r) => [...r.units.attack, ...r.units.magic, ...r.units.hybrid]).filter((u) => u.role?.site);
   const kind = tabs.find((d) => d.id === damage) ?? tabs[0];
   const row = chart.rows.find((r) => r.job === picked) ?? chart.rows[0];
-  const rule = row.rule ?? FALLBACK_RULE[row.job];
+  const rule = (row.rule ?? FALLBACK_RULE[row.job]).map(tidyRuleCase);
   const place = JOB_PLACE[row.job];
 
   return (
@@ -122,7 +122,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
                   </span>
                   <span className="min-w-0">
                     <span className="block text-base leading-tight font-extrabold">{name}</span>
-                    <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{(r.rule ?? FALLBACK_RULE[r.job]).join(" ")}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{(r.rule ?? FALLBACK_RULE[r.job]).map(tidyRuleCase).join(" ")}</span>
                   </span>
                 </button>
                 {units.length > 0 ? (

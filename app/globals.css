@@ -68,6 +68,12 @@
   --color-game-timer: #3fd4f0;
   --color-game-ring: #d83a4a;
   --color-game-navy-hi: #1b2b45; /* the lit top of a navy panel */
+  --color-game-won: #4aa3ff; /* stage bar: a round you won (the game's blue) */
+  --color-game-lost: #ff5a5a; /* stage bar: a round you lost (the game's red) */
+
+  /* Damage types, the same on unit cards and in lesson pictures (always with a word). */
+  --color-attack: #ff7b6b;
+  --color-magic: #a48dff;
 
   /* "In a real game" notes and step markers */
   --color-sky: #37b6e6;

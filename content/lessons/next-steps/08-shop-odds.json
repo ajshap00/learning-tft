@@ -41,7 +41,8 @@
       "heading": "Copies others hold",
       "lines": [
         "The odds aren't the whole story, because every player buys from the same shared pool.",
-        "So every copy another player holds is a copy you can't find in your shop, however often you reroll.",
+        "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost, so expensive copies run out quickest.",
+        "Every copy another player holds is one you can't find, however often you reroll, which is why a contested unit is so hard to 3-star.",
         "That's why it pays to see who else collects your units before a big roll, as the scouting lesson shows."
       ]
     }

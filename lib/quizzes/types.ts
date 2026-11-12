@@ -6,7 +6,7 @@ export type QuizSubject = "items" | "traits" | "levelling" | "gold" | "decisions
 export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; name: string; blurb: string }> = [
   { id: "items", name: "Items", blurb: "What parts make, and who should hold an item." },
   { id: "traits", name: "Traits", blurb: "Which unit switches a trait on." },
-  { id: "levelling", name: "Levelling", blurb: "Buy experience, refresh the shop, or save." },
+  { id: "levelling", name: "Levelling", blurb: "Buy experience, refresh the shop, or hold." },
   { id: "gold", name: "Gold", blurb: "Spending without losing interest." },
   { id: "decisions", name: "Decisions", blurb: "Spend or save, decided by your health." },
 ];

@@ -133,7 +133,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
                 className={`flex w-full flex-col items-center gap-1 p-1.5 disabled:cursor-default disabled:opacity-30 ${pickLook(on)} ${on ? "-translate-y-1" : ""}`}
               >
                 <ItemIcon item={item} size={40} className="rounded-md ring-1 ring-game-trim/50" />
-                <span className={`text-xs leading-tight font-bold ${item.statKind === "defensive" ? "text-sky" : "text-retry"}`}>
+                <span className={`text-xs leading-tight font-bold ${item.statKind === "defensive" ? "text-ink-muted" : "text-ink"}`}>
                   {item.statKind ? KIND_WORDS[item.statKind] : "Item"}
                 </span>
               </button>

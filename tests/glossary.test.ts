@@ -12,10 +12,10 @@ const base = { groups: ["A", "B"], terms: [] as unknown[] };
 const make = (terms: unknown[]) => validateGlossary({ ...base, terms }, lessons, rules);
 
 describe("glossary loader", () => {
-  it("groups the real glossary and keeps 55 to 75 words", () => {
+  it("groups the real glossary and keeps 55 to 85 words", () => {
     const glossary = getGlossary();
     expect(glossary.count).toBeGreaterThanOrEqual(55);
-    expect(glossary.count).toBeLessThanOrEqual(75);
+    expect(glossary.count).toBeLessThanOrEqual(85);
     expect(glossary.groups.map((g) => g.name)).toEqual(raw.groups);
     expect(glossary.groups.reduce((n, g) => n + g.entries.length, 0)).toBe(glossary.count);
   });

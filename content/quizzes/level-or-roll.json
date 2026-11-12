@@ -85,7 +85,7 @@
     "pairs": 0,
     "context": "Your shop has nothing that pairs with your units.",
     "answer": "save",
-    "explanation": "You are healthy, at a fair level, and have little to buy. Buying experience would drop you below an interest step, so save: {{maxInterestGold}} gold pays the full +{{maxInterest}} each round."
+    "explanation": "You are healthy, at a fair level, and have little to buy. Buying experience would drop you below an interest step, so hold: {{maxInterestGold}} gold pays the full +{{maxInterest}} each round."
   },
   {
     "id": "healthy-winning-3-1",
@@ -107,6 +107,6 @@
     "pairs": 1,
     "context": "Two more gold and you reach full interest.",
     "answer": "save",
-    "explanation": "You are healthy and on pace. Saving gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
+    "explanation": "You are healthy and on pace. Holding gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
   }
 ]

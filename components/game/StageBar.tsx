@@ -10,12 +10,30 @@ const WHEN_TONE: Record<StageRound["when"], string> = {
   next: "text-ink-muted/60",
 };
 
+/** A played round with a known result: blue for a win, red for a loss, as the game shows them. */
+const RESULT_TONE: Record<NonNullable<StageRound["result"]>, string> = {
+  won: "text-game-won",
+  lost: "text-game-lost",
+};
+
+/** ". Won 3-2 and 3-3; lost 3-1." for a screen reader, or "" with no results. */
+function resultsSpoken(rounds: StageRound[]): string {
+  const list = (r: "won" | "lost") => rounds.filter((round) => round.result === r).map((round) => round.name);
+  const parts = (["won", "lost"] as const).flatMap((r) => (list(r).length ? [`${r} ${list(r).join(" and ")}`] : []));
+  return parts.length ? `. Rounds ${parts.join("; ")}.` : "";
+}
+
+function roundTone(round: StageRound): string {
+  return round.result ? RESULT_TONE[round.result] : WHEN_TONE[round.when];
+}
+
 /**
  * The stage tracker at the top of the game screen: a navy bar with the
  * tactician glyph and the stage-round, one icon per round of the stage
  * (crossed swords for a fight against a player, other glyphs for the
- * augment, carousel and monster rounds; played ones dim blue, the current
- * one gold and raised, later ones grey), the clock with the seconds left,
+ * augment, carousel and monster rounds; played fights blue if won and red
+ * if lost, other played rounds dim blue, the current one gold and raised,
+ * later ones grey), the clock with the seconds left,
  * and the cyan timer line under the bar, partly run down. With
  * `onPickRound` each round icon is a button (the stage lesson), named by
  * `roundLabel`; `clock={false}` leaves out the clock to save width.
@@ -51,7 +69,12 @@ export function StageBar({
         <span className="flex items-center gap-1">
           <TacticianIcon size={14} className="text-ink-muted" />
           <span className="tabular">{stage}</span>
-          {spoken && <span className="sr-only">: stage {stage.split("-")[0]}, round {stage.split("-")[1]}</span>}
+          {spoken && (
+            <span className="sr-only">
+              : stage {stage.split("-")[0]}, round {stage.split("-")[1]}
+              {resultsSpoken(rounds)}
+            </span>
+          )}
         </span>
         {onPickRound ? (
           <span className="flex items-center gap-0.5">
@@ -60,11 +83,11 @@ export function StageBar({
                 key={round.name}
                 type="button"
                 aria-pressed={round.when === "now"}
-                aria-label={roundLabel?.(round) ?? `Round ${round.name}`}
+                aria-label={roundLabel?.(round) ?? `Round ${round.name}${round.result ? `, ${round.result}` : ""}`}
                 onClick={() => onPickRound(round)}
                 className="flex size-7 cursor-pointer items-center justify-center rounded-game-sm transition-colors duration-150 hover:bg-game-slate"
               >
-                <RoundIcon kind={round.kind} size={round.when === "now" ? 20 : 16} className={`transition-transform ${WHEN_TONE[round.when]}`} />
+                <RoundIcon kind={round.kind} size={round.when === "now" ? 20 : 16} className={`transition-transform ${roundTone(round)}`} />
               </button>
             ))}
           </span>
@@ -75,7 +98,7 @@ export function StageBar({
                 key={round.name}
                 kind={round.kind}
                 size={round.when === "now" ? 20 : 16}
-                className={`transition-transform ${WHEN_TONE[round.when]}`}
+                className={`transition-transform ${roundTone(round)}`}
               />
             ))}
           </span>

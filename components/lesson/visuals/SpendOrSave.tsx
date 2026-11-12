@@ -9,12 +9,12 @@ import rules from "@/data/rules.json";
 import {
   HEALTH_BANDS_ORDER,
   HEALTH_WORDS,
+  MOVES,
   MOVE_WORDS,
   decide,
   whatWouldChange,
   type GoldAmount,
   type HealthBand,
-  type Move,
   type Situation,
 } from "@/lib/lessons/spend-or-save";
 import type { UnitView } from "@/lib/sets/catalog";
@@ -36,12 +36,6 @@ const BAND_HINT: Record<HealthBand, string> = {
   low: `about ${HEALTH_BANDS.low} or less`,
 };
 
-const MOVE_TONE: Record<Move, string> = {
-  hold: "bg-raised text-ink ring-line-strong",
-  level: "bg-correct-tint text-correct ring-correct",
-  roll: "bg-accent-tint text-accent ring-accent",
-  "level-roll": "bg-primary-tint text-primary ring-primary",
-};
 
 /**
  * Set a made-up moment with a few controls (health band, pairs, a strong unit
@@ -169,11 +163,26 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
           </p>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-4">
+        <div className="mt-4 border-t border-ink/10 pt-4">
           <span className="text-sm font-bold text-ink">Suggested move</span>
-          <span key={move} className={`animate-pop rounded-control px-4 py-2 font-display text-2xl ring-2 ${MOVE_TONE[move]}`}>
-            {MOVE_WORDS[move]}
-          </span>
+          {/* All four moves look the same; the suggested one is outlined and bold. No colour codes a move. */}
+          <ul className="m-0 mt-2 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-4">
+            {MOVES.map((m) => {
+              const on = m === move;
+              return (
+                <li
+                  key={on ? `${m}-on` : m}
+                  aria-current={on ? "true" : undefined}
+                  className={`rounded-control bg-raised px-3 py-2 text-center font-display transition-[box-shadow,color] duration-150 motion-reduce:transition-none ${
+                    on ? "animate-pop text-xl text-ink ring-2 ring-ink" : "text-base text-ink-muted ring-1 ring-line"
+                  }`}
+                >
+                  {MOVE_WORDS[m]}
+                  {on && <span className="sr-only"> (suggested)</span>}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </Scene>
     </Stage>

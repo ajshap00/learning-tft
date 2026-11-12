@@ -5,8 +5,9 @@ import rules from "@/data/rules.json";
  * health round by round; a player at 0 is knocked out and finishes in the
  * place that is left (8th first, then 7th ...); the last one standing is 1st.
  * The player chooses whether they win or lose their own fight each round; the
- * other players' losses come from a fixed script. Every number is an example,
- * not the game's real damage.
+ * other players' losses come from a fixed script. Every damage number is an
+ * example, not the game's real damage. Players knocked out in the same round
+ * are placed by the game's rule (`orderKnockouts`).
  */
 export type RacePlayer = {
   name: string;
@@ -55,6 +56,18 @@ export function fightHit(round: number): number {
   return 6 + 2 * round;
 }
 
+export type Knockout = { name: string; before: number; after: number };
+
+/**
+ * Players knocked out in the same round, worst place first (data/rules.json
+ * `knockoutTieOrder`): whoever ended further below 0 places lower; if that is
+ * equal, whoever had less health before the round; the game then picks at
+ * random, which this example replaces with list order.
+ */
+export function orderKnockouts(fallen: Knockout[]): Knockout[] {
+  return [...fallen].sort((a, b) => a.after - b.after || a.before - b.before);
+}
+
 function nextOpponent(players: RacePlayer[], round: number): string | null {
   const you = players.find((p) => p.you);
   const left = players.filter((p) => !p.you && p.place === null);
@@ -79,6 +92,8 @@ export function playRound(state: RaceState, youWin: boolean): RaceState {
   const script = SCRIPT[round - 1];
   const youIn = state.players.some((p) => p.you && p.place === null);
   const hits: Record<string, number> = {};
+  /** The full hit, which can take a player below 0 (shown hits stop at 0). */
+  const raw: Record<string, number> = {};
 
   for (const p of state.players) {
     if (p.place !== null) continue;
@@ -86,14 +101,18 @@ export function playRound(state: RaceState, youWin: boolean): RaceState {
     if (p.you) hit = youWin ? 0 : fightHit(round);
     else if (youIn && p.name === state.opponent) hit = youWin ? fightHit(round) : 0;
     else hit = script ? (script[OPPONENTS.indexOf(p.name)] ?? 0) : LATE_HIT;
-    if (hit > 0) hits[p.name] = Math.min(hit, p.health);
+    if (hit > 0) {
+      raw[p.name] = hit;
+      hits[p.name] = Math.min(hit, p.health);
+    }
   }
 
   const alive = state.players.filter((p) => p.place === null).length;
-  // Knocked out this round: lowest health before the round finishes lowest.
-  const fallen = state.players
-    .filter((p) => p.place === null && (hits[p.name] ?? 0) >= p.health)
-    .sort((a, b) => a.health - b.health);
+  const fallen = orderKnockouts(
+    state.players
+      .filter((p) => p.place === null && (raw[p.name] ?? 0) >= p.health)
+      .map((p) => ({ name: p.name, before: p.health, after: p.health - raw[p.name] })),
+  ).map((k) => state.players.find((p) => p.name === k.name)!);
   // If everyone left would fall at once, the healthiest survives with 1 health so there is a winner.
   if (fallen.length === alive) {
     const last = fallen.pop()!;

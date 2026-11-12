@@ -21,15 +21,16 @@
       "lines": [
         "Each round, your team fights another player's team.",
         "You don't control the fight: it plays out by itself while you watch.",
-        "If your team loses, you lose some of your health."
+        "If your team loses, you lose some of your health.",
+        "If time runs out before either team is wiped out, the fight counts as a loss for both players, so both lose health."
       ]
     },
     {
       "heading": "Your health",
       "lines": [
         "You start the game with {{startingHealth}} health, and every fight you lose takes some of it away.",
-        "Early on a loss only costs a little, so there is no need to panic over the first few.",
-        "Later in the game a single loss can take a big chunk, which is why you want a strong team by then.",
+        "A loss costs a base amount that grows with each stage, plus {{playerDamagePerUnit}} more for every enemy unit still standing when the fight ends.",
+        "So early losses only cost a little, while later in the game a single loss can take a big chunk, which is why you want a strong team by then.",
         "Once your health reaches {{eliminatedAtHealth}}, you're out of the game."
       ]
     },
@@ -37,6 +38,7 @@
       "heading": "A good finish",
       "lines": [
         "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes first.",
+        "If two players are knocked out in the same round, whoever fell less far below {{eliminatedAtHealth}} places higher; if that's equal, whoever had more health before the round does.",
         "Finishing in the top {{topPlacementCutoff}} counts as a good game, so you don't have to win to have played well.",
         "First place is still the goal to aim for."
       ]
@@ -58,7 +60,7 @@
   ],
   "inGame": [
     "Stage 1 has no fights against players, and early fights cost only a little health. Each new stage makes a lost fight cost more, so late losses hurt most.",
-    "The more enemy units are still standing when a fight ends, the more health you lose, so a narrow loss costs less than a heavy one.",
+    "Every enemy unit still standing when a fight ends adds to the health you lose, so a narrow loss costs less than a heavy one.",
     "A full game often lasts around half an hour, though you leave sooner if you're knocked out early.",
     "It helps to think of health as something you can spend: a few early losses are fine if your team gets stronger for later."
   ],
@@ -84,23 +86,23 @@
       "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so finishing 3rd is a solid result."
     },
     {
-      "question": "Your team loses a fight. What happens?",
+      "question": "Time runs out and both teams still have units standing. Who loses health?",
       "options": [
         {
           "id": "a",
-          "text": "You lose some of your health"
+          "text": "Both players"
         },
         {
           "id": "b",
-          "text": "You lose one of your units for good"
+          "text": "Neither player"
         },
         {
           "id": "c",
-          "text": "You are out of the game straight away"
+          "text": "Only the player with fewer units left"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A lost fight costs you some health, and you're only out of the game once your health reaches {{eliminatedAtHealth}}."
+      "explanation": "A fight that runs out of time counts as a loss for both players, so both of you lose health."
     },
     {
       "question": "You've lost two fights early in the game. What now?",

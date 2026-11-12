@@ -1,4 +1,5 @@
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
+import { SellTable } from "@/components/guide/SellTable";
 import type { Levelling } from "@/lib/levelling";
 
 const COLUMNS = [
@@ -19,15 +20,15 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
   const oddsLine = odds ? oddsSentence(odds) : null;
 
   return (
-    <section id="levels" aria-labelledby="levels-heading" className="mt-14 scroll-mt-6">
-      <h2 id="levels-heading" className="text-3xl">
+    <section id="levels" aria-labelledby="levels-heading" className="mt-16 scroll-mt-20">
+      <h2 id="levels-heading" className="text-2xl sm:text-3xl">
         When to reach each level
       </h2>
       <p className="mt-2 max-w-prose text-base text-ink-muted">
         Find your level, then read across to how your game is going. When you&apos;re winning a lot, push your levels
         early so you stay strong and keep the streak going. When you&apos;re losing a lot, save your gold, then roll a
         round earlier than everyone else in stage 4, because you need to win most of those fights to catch up. On a
-        reroll plan, stay at your low level until the 3-star units are done, and only then level up.
+        reroll plan, stay at your chosen level until most of your 3-star units are done, and only then level up.
       </p>
       <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-base">
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
@@ -102,17 +103,20 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
           <p className="mt-3 text-sm text-ink-muted">{levelling.pageNote}</p>
         </div>
 
-        {odds && (
-          <div>
-            <h3 className="text-xl">Shop odds by level</h3>
-            <p className="mt-1 max-w-prose text-sm text-ink-muted">
-              From this set&apos;s game files. {oddsLine}
-            </p>
-            <div className="mt-3">
-              <ShopOddsTable levels={odds} cost={null} />
+        <div className="grid content-start gap-8">
+          {odds && (
+            <div>
+              <h3 className="text-xl">Shop odds by level</h3>
+              <p className="mt-1 max-w-prose text-sm text-ink-muted">
+                From this set&apos;s game files. {oddsLine}
+              </p>
+              <div className="mt-3">
+                <ShopOddsTable levels={odds} cost={null} />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+          <SellTable />
+        </div>
       </div>
     </section>
   );

@@ -5,7 +5,8 @@ import { RoundIcon } from "@/components/game/icons";
 import { StageBar } from "@/components/game/StageBar";
 import rules from "@/data/rules.json";
 import { stageRounds, type RoundKind, type StageRound } from "@/lib/game/stage-rounds";
-import { Stage } from "./Stage";
+import { Scene, Stage } from "./Stage";
+import { pickLook } from "./Switches";
 
 const LABEL: Record<RoundKind, string> = {
   fight: "Fight a player",
@@ -59,25 +60,23 @@ export function StageTimeline({ alt }: { alt: string }) {
         </>
       }
       controls={
-        <div role="group" aria-label="Stage" className="flex w-full gap-1.5">
+        <div role="group" aria-label="Stage" className="flex w-full gap-2">
           {STAGES.map((stage) => (
             <button
               key={stage}
               type="button"
               aria-pressed={picked.stage === stage}
               onClick={() => setPicked({ stage, round: 1 })}
-              className={`flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center rounded-control font-display transition-colors duration-150 ${
-                picked.stage === stage ? "bg-raised text-ink ring-2 ring-accent" : "bg-sunken text-ink hover:bg-raised"
-              }`}
+              className={`flex flex-1 flex-col items-center justify-center py-1 ${pickLook(picked.stage === stage)}`}
             >
-              <span className="text-[10px] tracking-widest opacity-80">Stage</span>
-              <span className="text-lg leading-none">{stage}</span>
+              <span className="text-xs font-bold text-ink-muted">Stage</span>
+              <span className="font-display text-lg leading-none">{stage}</span>
             </button>
           ))}
         </div>
       }
     >
-      <div className="flex justify-center rounded-control bg-game-deep/70 px-1 py-4">
+      <Scene className="flex justify-center px-1 sm:px-2">
         <StageBar
           stage={`${picked.stage}-${picked.round}`}
           rounds={rounds}
@@ -86,7 +85,7 @@ export function StageTimeline({ alt }: { alt: string }) {
           onPickRound={(round) => setPicked({ stage: picked.stage, round: Number(round.name.split("-")[1]) })}
           roundLabel={(round) => `Round ${round.name}: ${LABEL[round.kind]}`}
         />
-      </div>
+      </Scene>
       <p className="mt-2 text-center text-xs text-ink-muted">Tap a round icon on the bar.</p>
       <ul className="mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-ink-muted">
         {(Object.keys(LABEL) as RoundKind[]).map((k) => (

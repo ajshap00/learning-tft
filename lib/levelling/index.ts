@@ -74,6 +74,15 @@ export function validateLevelling(data: unknown): Levelling {
   return { source: data.source, pageNote: data.pageNote, normal, reroll };
 }
 
+/**
+ * Lesson placeholders for the usual level timings, so lessons and the cheat
+ * sheet table share one source: {{level6Round}} is the "mixed results" cell
+ * for level 6 ("3-2"), and so on for every row.
+ */
+export function levelTimingPlaceholders(levelling: Levelling): Record<string, string> {
+  return Object.fromEntries(levelling.normal.map((row) => [`level${row.level}Round`, row.mixed]));
+}
+
 let cached: Levelling | null = null;
 
 export function getLevelling(): Levelling {

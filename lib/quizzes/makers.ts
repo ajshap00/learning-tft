@@ -1,7 +1,7 @@
 import { HEALTH_BANDS, QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { seededRng, type Rng } from "@/lib/game/sandbox";
-import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, situationKey } from "@/lib/lessons/spend-or-save";
+import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import {
   KIND_SUBJECT,
@@ -282,7 +282,8 @@ export const makeKeepInterest: Maker = (kit, rng) => {
 export const SPEND_OR_SAVE_OPTIONS: QuizOption[] = MOVES.map((move) => ({ id: move, text: MOVE_WORDS[move] }));
 
 export const makeSpendOrSave: Maker = (_kit, rng) => {
-  const s = pick(rng, allSituations());
+  // Only moments with one defensible answer (see isClearCut).
+  const s = pick(rng, allSituations().filter(isClearCut));
   if (!s) return null;
   const { move, reason } = decide(s);
   const health = HEALTH_BANDS.example[s.health];

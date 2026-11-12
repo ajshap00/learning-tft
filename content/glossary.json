@@ -24,7 +24,7 @@
         "player round",
         "monster round"
       ],
-      "meaning": "A PvP round is a fight against another player's board, and losing it costs you health. A PvE round is against monsters, which drop gold and items instead.",
+      "meaning": "A PvP round is a fight against another player's board, and losing it costs you health. A PvE round is against monsters, which drop gold and items.",
       "group": "The basics",
       "lessonId": "game-flow",
       "see": [
@@ -70,6 +70,16 @@
       "lessonId": "shop-and-upgrades",
       "see": [
         "board"
+      ]
+    },
+    {
+      "term": "pair",
+      "meaning": "Two copies of the same unit. One more copy makes a 2-star, which is why pairs are worth keeping on your bench.",
+      "group": "The basics",
+      "lessonId": "shop-and-upgrades",
+      "see": [
+        "2-star and 3-star",
+        "bench"
       ]
     },
     {
@@ -190,9 +200,9 @@
       "alsoCalled": [
         "interval"
       ],
-      "meaning": "Each {{interestPerGold}} gold mark where your interest goes up by one. Spending down to just above a step keeps your interest the same.",
+      "meaning": "Each {{interestPerGold}} gold mark where your interest goes up by one. Spending down to a step, but not below it, keeps your interest the same.",
       "group": "Gold and levels",
-      "lessonId": "gold",
+      "lessonId": "spend-or-save",
       "see": [
         "interest"
       ]
@@ -240,6 +250,7 @@
       "term": "slow roll",
       "meaning": "Rerolling each round with only the gold above {{maxInterestGold}}, so you keep earning the most interest while you look for copies.",
       "group": "Gold and levels",
+      "lessonId": "level-or-reroll",
       "see": [
         "reroll board",
         "interest"
@@ -332,7 +343,7 @@
       "alsoCalled": [
         "greedy"
       ],
-      "meaning": "Holding on to gold, health or items now for a bigger pay-off later, and accepting some losses in the meantime.",
+      "meaning": "Holding on to gold or item parts now for a bigger pay-off later, and accepting some losses in the meantime.",
       "group": "Gold and levels",
       "lessonId": "tempo-and-slamming",
       "see": [
@@ -505,7 +516,7 @@
       "term": "opener",
       "meaning": "Your early board in stages 1 and 2, before your real plan comes together.",
       "group": "Your board and plan",
-      "lessonId": "board-transitions",
+      "lessonId": "your-opening",
       "see": [
         "strongest board",
         "transition"
@@ -666,7 +677,7 @@
       ],
       "meaning": "When other players collect the same units as you, so you all find fewer copies. Uncontested means nobody else wants them.",
       "group": "How the game is going",
-      "lessonId": "scouting-and-pivoting",
+      "lessonId": "shop-and-upgrades",
       "see": [
         "shared pool",
         "pivot"
@@ -695,7 +706,7 @@
       "alsoCalled": [
         "bottom 4"
       ],
-      "meaning": "Finishing in the top half of the lobby, places 1 to {{topPlacementCutoff}}.",
+      "meaning": "Finishing in the top half of the lobby, places 1 to {{topPlacementCutoff}}. Bottom 4 is the lower half.",
       "group": "How the game is going",
       "lessonId": "how-you-win"
     },

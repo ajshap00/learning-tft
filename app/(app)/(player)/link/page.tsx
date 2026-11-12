@@ -4,6 +4,7 @@ import { LinkRiotIdForm } from "@/components/riot/LinkRiotIdForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getCurrentPlayer } from "@/lib/player/session";
 
 export const metadata: Metadata = { title: "Link your Riot ID · Learning TFT" };
@@ -16,12 +17,12 @@ export const metadata: Metadata = { title: "Link your Riot ID · Learning TFT" }
 export default function LinkPage() {
   return (
     <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <h1 className="text-4xl sm:text-5xl">Link your Riot ID</h1>
-      <p className="mt-4 text-lg leading-relaxed">
+      <PageHeader title="Link your Riot ID" />
+      <p className="mt-3 max-w-prose text-lg">
         Your <strong>Riot ID</strong> is the name you play under, followed by a short tag after a
         #. Linking it lets us load the games you have finished, so we can look at them together.
       </p>
-      <p className="mt-3 text-base text-ink-muted">
+      <p className="mt-3 max-w-prose text-base text-ink-muted">
         We only read finished games. Nothing here watches a game while you play, and other
         players&apos; names are never shown.
       </p>
@@ -34,7 +35,7 @@ export default function LinkPage() {
 
       <p className="mt-10 border-t border-line pt-6 text-base text-ink-muted">
         Not ready yet?{" "}
-        <Button href="/lessons/quick-start" variant="ghost" className="-ml-1 px-2">
+        <Button href="/lessons/quick-start" variant="ghost" className="-ml-3">
           Skip for now and keep learning
         </Button>
       </p>
@@ -67,12 +68,12 @@ async function LinkContent() {
           <span className="text-ink-muted">#{linked.tagLine}</span>
         </p>
         <p className="mt-2">
-          <Button href="/matches" variant="ghost" className="-ml-2 px-2">
+          <Button href="/matches" variant="ghost" className="-ml-5">
             Go to your games
           </Button>
         </p>
       </Card>
-      <h2 className="mt-10 text-2xl">Link a different Riot ID</h2>
+      <h2 className="mt-12 text-2xl">Link a different Riot ID</h2>
       <p className="mt-2 mb-6 text-base text-ink-muted">
         You can link one Riot ID at a time. Linking another one replaces this one.
       </p>

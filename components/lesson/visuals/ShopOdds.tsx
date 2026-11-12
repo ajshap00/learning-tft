@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
 import { Stage } from "./Stage";
+import { Choice } from "./Switches";
 
 /**
  * The real shop odds for the current set (from the game's files, saved by
@@ -39,21 +40,13 @@ export function ShopOdds({ alt, levels }: { alt: string; levels: number[][] | nu
       picture="Picture: the shop odds from this set's game files"
       caption={caption}
       controls={
-        <div role="group" aria-label="Unit cost" className="flex flex-wrap gap-2">
-          {[1, 2, 3, 4, 5].map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={cost === c}
-              onClick={() => setCost(cost === c ? null : c)}
-              className={`inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-control px-3 text-base font-bold transition-colors duration-150 ${
-                cost === c ? "bg-raised text-ink ring-2 ring-accent" : "bg-sunken text-ink hover:bg-raised"
-              }`}
-            >
-              {c} gold
-            </button>
-          ))}
-        </div>
+        <Choice
+          label="Unit cost"
+          showLabel={false}
+          value={cost}
+          options={[1, 2, 3, 4, 5].map((c) => ({ id: c, text: `${c}-cost` }))}
+          onPick={(c) => setCost(cost === c ? null : c)}
+        />
       }
     >
       <ShopOddsTable levels={levels} cost={cost} />

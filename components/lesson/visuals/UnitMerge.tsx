@@ -6,7 +6,7 @@ import { COST_FILL, UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import type { LessonArt } from "@/lib/lessons/art";
 import { StarIcon } from "../icons";
-import { Stage, StageButton } from "./Stage";
+import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
 type Copy = { stars: number; key: number };
 
@@ -38,7 +38,7 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
   const bench = combine(copies);
   const done = copies >= rules.copiesForThreeStar;
 
-  let caption = `${name} costs ${cost} gold. Tap the shop card to buy copies. ${rules.copiesToUpgrade} copies combine into a 2-star.`;
+  let caption = `${name} is a ${cost}-cost unit, so each copy costs ${cost} gold. Tap the shop card to buy copies. ${rules.copiesToUpgrade} copies combine into a 2-star.`;
   if (copies > 0) {
     const toNext = rules.copiesToUpgrade - (copies % rules.copiesToUpgrade);
     caption = `${copies} ${copies === 1 ? "copy" : "copies"} bought. ${toNext} more for the next upgrade.`;
@@ -63,8 +63,8 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
         ) : undefined
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
-        <p className="m-0 text-xs font-bold text-ink-muted">Your bench</p>
+      <Scene>
+        <SceneLabel>Your bench</SceneLabel>
         <div className="mt-1.5 grid grid-cols-9 gap-1">
           {Array.from({ length: BENCH_SLOTS }, (_, i) => {
             const c = bench[i];
@@ -87,7 +87,7 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
         </div>
         {bench.length === 0 && <p className="mt-1.5 mb-0 text-xs text-ink-muted">Empty. Buy a copy from the shop.</p>}
 
-        <div className="mt-3 rounded-sm border-t-2 border-game-trim/60 bg-game-navy p-2.5">
+        <div className="mt-3 rounded-b-sm border-t-2 border-game-trim/60 bg-game-navy p-2.5">
           <div className={`max-w-52 ${done ? "opacity-50" : ""}`}>
             {art.unit ? (
               <ShopCard
@@ -100,7 +100,7 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
           </div>
           <p className="mt-1.5 mb-0 text-xs text-ink-muted">{done ? "No more copies needed." : "Tap the shop card to buy a copy."}</p>
         </div>
-      </div>
+      </Scene>
     </Stage>
   );
 }

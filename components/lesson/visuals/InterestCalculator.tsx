@@ -5,7 +5,7 @@ import { GoldTab } from "@/components/game/ShopPanel";
 import rules from "@/data/rules.json";
 import { interestFor } from "@/lib/quizzes/makers";
 import { CoinIcon } from "../icons";
-import { Stage } from "./Stage";
+import { Scene, Stage } from "./Stage";
 
 /** A small pile of coins, one per interest step, like the piles beside your board in the game. */
 function CoinPile({ lit }: { lit: boolean }) {
@@ -47,7 +47,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
             } more for the next +${rules.interestPerStep}.`
       }
     >
-      <div className="flex items-stretch gap-4 rounded-control bg-game-deep/70 p-3">
+      <Scene className="flex items-stretch gap-4">
         <div className="flex flex-col-reverse items-center justify-start gap-1 rounded-sm bg-game-navy/80 px-1.5 py-2" role="img" aria-label={`${interest} of ${rules.maxInterest} interest piles lit`}>
           {Array.from({ length: rules.maxInterest }, (_, i) => (
             <CoinPile key={i} lit={i < interest} />
@@ -73,9 +73,9 @@ export function InterestCalculator({ alt }: { alt: string }) {
             <span className="font-display text-lg text-accent tabular">{income}</span>
           </p>
         </div>
-      </div>
+      </Scene>
 
-      <label htmlFor={id} className="mt-5 block text-sm font-bold text-ink-muted">
+      <label htmlFor={id} className="mt-4 block text-sm font-bold text-ink-muted">
         Gold you are holding
       </label>
       <input

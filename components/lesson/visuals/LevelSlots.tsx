@@ -8,7 +8,7 @@ import { TeamSizeMark } from "@/components/game/TeamSizeMark";
 import rules from "@/data/rules.json";
 import { oddsPercents, shopOddsFor, xpToNextLevel } from "@/lib/game/sandbox";
 import type { UnitView } from "@/lib/sets/catalog";
-import { Stage, StageButton } from "./Stage";
+import { Scene, Stage, StageButton } from "./Stage";
 
 /** Spaces filled as the level grows: the front row from the middle out, then the back row. */
 const SPOTS = [
@@ -25,7 +25,8 @@ const FALLBACK_TOP_LEVEL = 10;
  * from the current set, picked by data.
  */
 export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: number[][] | null; units?: UnitView[] }) {
-  const top = levels?.length ?? FALLBACK_TOP_LEVEL;
+  // The highest level is rules.maxLevel, never the number of odds rows.
+  const top = levels ? Math.min(levels.length, rules.maxLevel) : FALLBACK_TOP_LEVEL;
   const [level, setLevel] = useState(3);
   const [xp, setXp] = useState(0);
   const need = xpToNextLevel(level, rules);
@@ -76,14 +77,14 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
         </>
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
+      <Scene>
         <div className="relative">
           <span className="absolute inset-x-0 top-[38%] flex justify-center">
             <TeamSizeMark fielded={pieces.length} allowed={level} />
           </span>
           <HexBoard className="relative mx-auto max-w-md" pieces={pieces} label={`Your board at level ${level}: ${pieces.length} units.`} />
         </div>
-        <div className="mt-3 rounded-sm border-t-2 border-game-trim/60 bg-game-navy p-2.5">
+        <div className="mt-3 rounded-b-sm border-t-2 border-game-trim/60 bg-game-navy p-2.5">
           <OddsStrip percents={odds} level={level} spoken />
           <div className="mt-2 max-w-52">
             <LevelBox
@@ -96,7 +97,7 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
             />
           </div>
         </div>
-      </div>
+      </Scene>
     </Stage>
   );
 }

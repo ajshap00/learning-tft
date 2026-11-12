@@ -1,13 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import type { BoardStages as Stages, StageId } from "@/lib/lessons/board-stages";
 import type { ItemView } from "@/lib/sets/catalog";
 import { listWords } from "@/lib/quizzes/makers";
-import { Stage } from "./Stage";
+import { Scene, Stage } from "./Stage";
+import { Choice } from "./Switches";
+import { TraitChips } from "./TraitChips";
 
 const STEPS: { id: StageId; name: string; when: string }[] = [
   { id: "early", name: "Early", when: "Stage 2" },
@@ -76,46 +77,25 @@ export function BoardStages({ alt, stages, items }: { alt: string; stages: Stage
       picture
       caption={caption}
       controls={
-        <div role="group" aria-label="Point in the game" className="grid w-full grid-cols-3 gap-2">
-          {STEPS.map((s, i) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={i === index}
-              onClick={() => setIndex(i)}
-              className={`flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-control px-2 py-1 transition-[background-color,transform] duration-150 ${
-                i === index ? "-translate-y-0.5 bg-raised ring-2 ring-accent" : "bg-sunken hover:bg-raised"
-              }`}
-            >
-              <span className="text-base font-extrabold">{s.name}</span>
-              <span className="text-xs text-ink-muted">{s.when}</span>
-            </button>
-          ))}
-        </div>
+        <Choice
+          label="Point in the game"
+          showLabel={false}
+          value={step.id}
+          options={STEPS.map((s) => ({ id: s.id, text: s.name, hint: s.when }))}
+          onPick={(id) => setIndex(STEPS.findIndex((s) => s.id === id))}
+        />
       }
     >
-      <p className="mb-2 text-sm text-ink-muted">
+      <p className="mb-2 text-sm text-ink-muted tabular">
         {step.name} game · {stage.pieces.length} units{added.length > 0 ? ` · ${added.length} new, outlined` : ""}
       </p>
-      <div key={step.id} className="arena animate-rise rounded-control p-3 sm:p-4">
+      <Scene key={step.id} ground="arena" className="animate-rise">
         <HexBoard
           pieces={pieces}
           label={`${step.name} game board: ${names(stage.pieces.map((p) => p.unit))}.${added.length ? ` New at this step: ${names(added.map((p) => p.unit))}.` : ""}`}
         />
-      </div>
-      <h3 className="mt-4 text-base font-bold text-ink-muted">Traits switched on</h3>
-      <ul className="mt-2 flex list-none flex-wrap gap-2 p-0">
-        {stage.active.map((t) => (
-          <li key={t.id} className="inline-flex min-h-10 items-center gap-2 rounded-control bg-sunken px-3 text-base">
-            {t.iconUrl && <Image src={t.iconUrl} alt="" width={20} height={20} className="size-5" />}
-            <span className="font-bold">{t.name}</span>
-            <span className="text-ink-muted tabular">
-              {t.count}
-              <span className="sr-only"> units</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      </Scene>
+      <TraitChips heading="Traits switched on" traits={stage.active} />
     </Stage>
   );
 }

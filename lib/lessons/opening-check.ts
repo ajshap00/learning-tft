@@ -76,7 +76,7 @@ export function openingVerdict(c: OpeningCheck): OpeningVerdict {
       plan: "save",
       met,
       reason:
-        "You're halfway, which tends to give mixed results, and mixed results pay least. Save for now, and switch to winning once an item lands on an upgraded unit.",
+        "You're halfway, which tends to give mixed results, and mixed results pay least. Save for now, and play for wins once more boxes are ticked, scouting included.",
     };
   }
   return {

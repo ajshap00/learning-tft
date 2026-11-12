@@ -55,7 +55,7 @@ function Hero({
         <ul className="grid list-none gap-5 border-t border-ink/15 p-0 pt-6 text-left sm:grid-cols-3 sm:gap-8">
           <li>
             <h2 className="font-display text-lg font-normal tracking-wide text-accent">{lessonCount} short lessons</h2>
-            <p className="mt-1 text-base text-ink-muted">Each with a picture you can play with and one quick question.</p>
+            <p className="mt-1 text-base text-ink-muted">Each with a picture you can play with and a few quick questions.</p>
           </li>
           <li>
             <h2 className="font-display text-lg font-normal tracking-wide text-accent">Real-game tips</h2>
@@ -85,7 +85,7 @@ function Hero({
 const rounds = [
   {
     title: "Learn the basics",
-    detail: "Short lessons with a picture and a quick question each. One idea at a time.",
+    detail: "Short lessons, each with a picture and a few quick questions. One idea at a time.",
     ready: true,
   },
   {
@@ -100,8 +100,8 @@ const rounds = [
   },
   {
     title: "Go deeper",
-    detail: "Deeper lessons unlock as you play, and a timeline shows your progress game by game.",
-    ready: false,
+    detail: "Two deeper lesson tracks, and quizzes to keep it fresh, for after your first few games.",
+    ready: true,
   },
 ];
 
@@ -164,13 +164,13 @@ function ExampleBoard() {
   return (
     <section aria-labelledby="example-title" className="border-t border-line/60 py-16 sm:py-24">
       <Container>
-        <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.3fr] lg:gap-14">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
           <div>
             <h2 id="example-title" className="text-4xl sm:text-5xl">
               After every game, your own board
             </h2>
             <p className="mt-4 max-w-prose text-lg text-ink-muted">
-              Six subjects, one for each lesson, each with a letter. Then one thing that went well, one thing to try
+              Six subjects, each with a letter. Then one thing that went well, one thing to try
               next time, and the lesson that teaches it. Private to you, never a public score.
             </p>
             <div className="mt-6 rounded-card bg-sunken p-5">
@@ -187,9 +187,9 @@ function ExampleBoard() {
           </div>
 
           <figure className="m-0">
-            <ul className="perspective-stage grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
+            <ul className="perspective-stage grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-2">
               {exampleBoard.map((tile) => (
-                <li key={tile.area} className="flex flex-col items-start gap-2 rounded-card bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-3">
+                <li key={tile.area} className="flex flex-col items-start gap-2 rounded-card bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-4">
                   <GradeTile letter={tile.letter} decorative />
                   <span className="min-w-0">
                     <span className="block font-extrabold leading-tight">{AREA_INFO[tile.area].name}</span>
@@ -210,7 +210,7 @@ function ExampleBoard() {
 }
 
 const promises = [
-  { line: "One idea at a time.", detail: "Each lesson teaches one thing, shows it, and checks it with one question." },
+  { line: "One idea at a time.", detail: "Each lesson teaches one thing, shows it, and checks it with a few short questions." },
   { line: "Every game word, explained.", detail: "New words come with their meaning right next to them." },
   { line: "Kind, specific feedback.", detail: "Everyone loses while they learn. Feedback names one real number and one thing to try." },
 ];

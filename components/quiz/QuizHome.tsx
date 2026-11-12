@@ -86,7 +86,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
           <h2 id="pick-quiz" className="text-2xl">
             Pick a quiz
           </h2>
-          <p className="mt-2 max-w-prose text-lg text-ink-muted">
+          <p className="mt-2 max-w-prose text-base text-ink-muted">
             Five questions about moments from a real game, with this set&apos;s units and items.
           </p>
           <fieldset className="m-0 mt-5 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2">

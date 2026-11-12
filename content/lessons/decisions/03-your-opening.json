@@ -29,13 +29,13 @@
       "heading": "Mind the part you keep",
       "lines": [
         "When you build an item, look at which part you'll have left over.",
-        "Prefer leaving a part that many good items use, because the next part you pick up is then more likely to make something useful."
+        "Prefer leaving a part that makes strong items for many boards, because the next part you pick up is then more likely to finish something useful."
       ]
     },
     {
       "heading": "When to play for wins",
       "lines": [
-        "Play for a win streak when you have an item on a 2-star unit, some upgrades, and an item or combat augment.",
+        "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades, and an item or combat augment.",
         "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
       ]
     },
@@ -43,6 +43,7 @@
       "heading": "When to save instead",
       "lines": [
         "Saving and accepting some losses suits an opening with no clear direction, few upgrades and an economy augment.",
+        "Saving means holding your gold while you still play your strongest board, not losing on purpose.",
         "Losing early gets you earlier carousel picks, so better parts, plus streak gold and interest.",
         "The risk is real: you must be strong by stage 4, because from far behind there's no reliable way back."
       ]
@@ -71,7 +72,7 @@
     }
   ],
   "inGame": [
-    "At the first carousel, a part that many items use keeps your options open.",
+    "At the first carousel, a part that makes strong items for many boards keeps your options open.",
     "When your first augment is offered, ask which checklist your board matches.",
     "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
     "If you saved through stage 2, pick the round in stage 3 or 4 when you'll spend your gold."
@@ -102,11 +103,11 @@
       "options": [
         {
           "id": "a",
-          "text": "One that many good items use"
+          "text": "One that makes strong items for many boards"
         },
         {
           "id": "b",
-          "text": "One that only one item uses"
+          "text": "One that only suits a board you aren't playing"
         },
         {
           "id": "c",
@@ -114,7 +115,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A part that many items use is more likely to make something useful with whatever you pick up next."
+      "explanation": "A part that makes strong items for many boards is more likely to finish something useful with whatever you pick up next."
     },
     {
       "question": "Why do mixed results pay least?",

@@ -5,6 +5,7 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { CoinIcon, StarIcon } from "@/components/lesson/icons";
 import type { BoardUnit } from "@/lib/matches/detail-view";
 import type { ItemView } from "@/lib/sets/catalog";
+import { DotList } from "@/components/ui/DotList";
 
 /**
  * The player's final team as a lineup of cards. Each card shows the unit's
@@ -69,7 +70,7 @@ export function FinalBoard({ units }: { units: BoardUnit[] }) {
             {unit.traits.length > 0 && (
               <p className="mb-2 text-sm leading-snug text-ink-muted">
                 <span className="sr-only">Traits: </span>
-                {unit.traits.map((t) => t.name).join(" · ")}
+                <DotList items={unit.traits.map((t) => t.name)} />
               </p>
             )}
             {items.length > 0 ? (

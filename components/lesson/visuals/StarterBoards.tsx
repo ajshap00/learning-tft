@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { BoardPicture, CarryBox, TraitChip } from "@/components/boards/BoardParts";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
@@ -8,7 +7,9 @@ import { UnitInfo } from "@/components/game/InfoCards";
 import rules from "@/data/rules.json";
 import type { BoardView } from "@/lib/boards/derive";
 import { STARTER_MAX_COST, type StarterBoard } from "@/lib/lessons/starter-boards";
-import { Stage } from "./Stage";
+import { Scene, Stage } from "./Stage";
+import { pickLook } from "./Switches";
+import { TraitChips } from "./TraitChips";
 
 /** One "Board 1 / Board 2" button of the switch. */
 function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
@@ -17,9 +18,7 @@ function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClic
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-left text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
-        pressed ? "bg-raised text-ink ring-2 ring-accent" : "bg-sunken text-ink hover:bg-raised"
-      }`}
+      className={`flex max-w-full items-center gap-2 px-4 py-2 text-left text-base leading-tight font-bold ${pickLook(pressed)}`}
     >
       {children}
     </button>
@@ -51,7 +50,7 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
         </>
       }
       controls={
-        <div role="group" aria-label="Recommended boards" className="flex min-w-0 flex-wrap gap-2">
+        <div role="group" aria-label="Recommended boards" className="grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap">
           {boards.map((b, i) => (
             <SwitchButton key={b.id} pressed={i === index} onClick={() => setIndex(i)}>
               Board {i + 1}: {b.name}
@@ -64,11 +63,11 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
         <BoardPicture board={board} tag={null} />
         <div className="flex min-w-0 flex-col gap-4">
           <div>
-            <h3 className="mb-2 text-sm font-bold tracking-wide text-ink-muted uppercase">Carry</h3>
+            <h3 className="mb-2 text-sm font-bold text-ink-muted">Carry</h3>
             <CarryBox board={board} />
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-bold tracking-wide text-ink-muted uppercase">Traits it switches on</h3>
+            <h3 className="mb-2 text-sm font-bold text-ink-muted">Traits it switches on</h3>
             <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
               {active.map((trait) => (
                 <TraitChip key={trait.id} trait={trait} />
@@ -76,14 +75,14 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
             </ul>
           </div>
           <p className="m-0 inline-flex w-fit items-center gap-2 rounded-control bg-sunken px-3 py-2 text-base">
-            <span className="text-sm font-bold tracking-wide text-ink-muted uppercase">Level needed</span>
+            <span className="text-sm font-bold text-ink-muted">Level needed</span>
             <span className="font-display text-lg text-accent tabular">{board.level}</span>
           </p>
         </div>
       </div>
       {plan && (
         <p className="mt-4 mb-0 rounded-control bg-sunken px-3 py-2.5 text-base">
-          <span className="mr-1.5 text-sm font-bold tracking-wide text-ink-muted uppercase">Plan</span>
+          <span className="mr-1.5 text-sm font-bold text-ink-muted">Plan</span>
           {plan.text}
         </p>
       )}
@@ -118,12 +117,12 @@ function ExampleBoards({ alt, boards }: { alt: string; boards: StarterBoard[] })
       picture
       caption={
         <>
-          Built around <strong>{board.trait.name}</strong>: {board.pieces.length} units costing {rules.minUnitCost} to {STARTER_MAX_COST} gold, {front} in
+          Built around <strong>{board.trait.name}</strong>: {board.pieces.length} units from {rules.minUnitCost}-cost to {STARTER_MAX_COST}-cost, {front} in
           front and {back} behind. Easy to build, not a list of the strongest teams.
         </>
       }
       controls={
-        <div role="group" aria-label="Example boards" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Example boards" className="grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap">
           {boards.map((b, i) => (
             <SwitchButton key={b.trait.id} pressed={i === index} onClick={() => setIndex(i)}>
               Board {i + 1}: {b.trait.name}
@@ -133,22 +132,10 @@ function ExampleBoards({ alt, boards }: { alt: string; boards: StarterBoard[] })
       }
     >
       <p className="mb-2 text-sm text-ink-muted">Picture: an example board from this set, enemy side at the top</p>
-      <div className="arena rounded-control p-3 sm:p-4">
+      <Scene ground="arena">
         <HexBoard pieces={pieces} label={`Example board built around ${board.trait.name}: ${names}.`} />
-      </div>
-      <h3 className="mt-4 text-base font-bold text-ink-muted">Traits it switches on</h3>
-      <ul className="mt-2 flex list-none flex-wrap gap-2 p-0">
-        {board.active.map((t) => (
-          <li key={t.id} className="inline-flex min-h-10 items-center gap-2 rounded-control bg-sunken px-3 text-base">
-            {t.iconUrl && <Image src={t.iconUrl} alt="" width={20} height={20} className="size-5" />}
-            <span className="font-bold">{t.name}</span>
-            <span className="text-ink-muted tabular">
-              {t.count}
-              <span className="sr-only"> units</span>
-            </span>
-          </li>
-        ))}
-      </ul>
+      </Scene>
+      <TraitChips heading="Traits it switches on" traits={board.active} />
     </Stage>
   );
 }

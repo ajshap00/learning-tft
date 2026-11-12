@@ -5,14 +5,15 @@ import { AugmentIcon, ChevronsUpIcon, RerollIcon, SwordsIcon } from "@/component
 import { CoinIcon } from "@/components/lesson/icons";
 import rules from "@/data/rules.json";
 import { KINDS, SITUATIONS, augmentRoundList, cardFor, fitOf, type AugmentKind, type Fit, type SituationId } from "@/lib/lessons/augment-choice";
-import { Stage } from "./Stage";
+import { Scene, Stage, type Verdict } from "./Stage";
+import { Choice } from "./Switches";
 
 const ICONS: Record<AugmentKind, ReactNode> = {
   economy: <CoinIcon size={26} />,
   combat: <SwordsIcon size={26} />,
   plan: <ChevronsUpIcon size={26} />,
 };
-const FIT_TONE: Record<Fit, string> = { best: "text-correct", okay: "text-accent", poor: "text-retry" };
+const FIT_VERDICT: Record<Fit, Verdict> = { best: "good", okay: "okay", poor: "poor" };
 const FIT_RING: Record<Fit, string> = { best: "ring-correct", okay: "ring-accent", poor: "ring-retry" };
 
 /**
@@ -35,26 +36,20 @@ export function AugmentChoice({ alt }: { alt: string }) {
     <Stage
       alt={alt}
       picture
-      caption={fit && pickedCard ? <span className={`font-bold ${FIT_TONE[fit.fit]}`}>{fit.text}</span> : <>{now.text} Pick the augment that fits.</>}
+      verdict={fit && pickedCard ? FIT_VERDICT[fit.fit] : null}
+      caption={fit && pickedCard ? <span className="font-bold">{fit.text}</span> : <>{now.text} Pick the augment that fits.</>}
+      note="Kinds only, no real augments. Here a reroll swaps a card for another example of its kind."
       controls={
-        <div role="group" aria-label="Your situation" className="grid w-full grid-cols-3 gap-2">
-          {SITUATIONS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-pressed={s.id === situation}
-              onClick={() => {
-                setSituation(s.id);
-                setPicked(null);
-              }}
-              className={`min-h-12 cursor-pointer rounded-control px-2 py-1 text-sm font-bold leading-tight transition-[background-color,transform] duration-150 ${
-                s.id === situation ? "-translate-y-0.5 bg-raised ring-2 ring-accent" : "bg-sunken hover:bg-raised"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
+        <Choice
+          label="Your situation"
+          showLabel={false}
+          value={situation}
+          options={SITUATIONS.map((s) => ({ id: s.id, text: s.label }))}
+          onPick={(id) => {
+            setSituation(id);
+            setPicked(null);
+          }}
+        />
       }
     >
       {rounds.length > 0 && (
@@ -68,7 +63,7 @@ export function AugmentChoice({ alt }: { alt: string }) {
           ))}
         </p>
       )}
-      <div className="rounded-control bg-game-deep/70 p-3">
+      <Scene>
         <p className="m-0 rounded-sm bg-game-navy px-3 py-2 text-sm">
           <span className="text-xs font-bold text-ink-muted">Example situation · </span>
           {now.text}
@@ -110,8 +105,7 @@ export function AugmentChoice({ alt }: { alt: string }) {
             );
           })}
         </ul>
-        <p className="mt-3 mb-0 text-xs text-ink-muted">Kinds only, no real augments. Here a reroll swaps a card for another example of its kind.</p>
-      </div>
+      </Scene>
     </Stage>
   );
 }

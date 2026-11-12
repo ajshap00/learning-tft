@@ -37,6 +37,7 @@ import { itemStats } from "./lib/item-stats.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
 import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
 import { unitStats } from "./lib/unit-stats.mjs";
+import gameRules from "../data/rules.json" with { type: "json" };
 import { metaTftUnits, rawRoleFromSite, siteAbilityValues, siteStarAttackDamage } from "./lib/site-facts.mjs";
 
 const FILES = [
@@ -299,7 +300,9 @@ function buildShopOdds(map, setNumber) {
       : null;
   });
   if (levels.some((odds) => !odds || Math.abs(odds.reduce((a, b) => a + b, 0) - 1) > 0.02)) return null;
-  return { source: `${CDRAGON_MAP} (TFTSet${setNumber} > DropRateTables > Shop)`, levels };
+  // The game files carry one more row than the highest level a player can reach
+  // (an unused level 11), so keep only levels 1 to data/rules.json maxLevel.
+  return { source: `${CDRAGON_MAP} (TFTSet${setNumber} > DropRateTables > Shop)`, levels: levels.slice(0, gameRules.maxLevel) };
 }
 
 /**

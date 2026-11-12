@@ -18,7 +18,7 @@ import {
   type Situation,
 } from "@/lib/lessons/spend-or-save";
 import type { UnitView } from "@/lib/sets/catalog";
-import { Stage } from "./Stage";
+import { Scene, SceneLabel, Stage } from "./Stage";
 import { Choice, Toggle } from "./Switches";
 
 /** Made-up gold shown on the tab: below the top interest step, or above it. */
@@ -71,6 +71,7 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
     <Stage
       alt={alt}
       picture
+      note="Example numbers. The health bands are a rule of thumb for learning, not a game rule: judge your health against the other players."
       caption={
         <>
           <span className="font-bold">Suggested: {MOVE_WORDS[move]}.</span> {reason}
@@ -82,7 +83,7 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
         </>
       }
       controls={
-        <div className="grid w-full gap-3">
+        <div className="grid w-full gap-4">
           <Choice
             label="Health"
             value={s.health}
@@ -100,17 +101,17 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
               {
                 id: "little",
                 text: "A little",
-                hint: `under ${rules.maxInterestGold}`,
+                hint: `${rules.maxInterestGold} or less`,
               },
               {
                 id: "lot",
                 text: "A lot",
-                hint: `${rules.maxInterestGold} or more`,
+                hint: `more than ${rules.maxInterestGold}`,
               },
             ]}
             onPick={(gold: GoldAmount) => set({ gold })}
           />
-          <div role="group" aria-label="Your bench and streak" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div role="group" aria-label="Your bench and streak" className="grid grid-cols-1 gap-2 min-[440px]:grid-cols-3">
             <Toggle on={s.pairs} onFlip={() => set({ pairs: !s.pairs })}>
               Several pairs
             </Toggle>
@@ -124,7 +125,7 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
         </div>
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
+      <Scene>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <GoldTab gold={EXAMPLE_GOLD[s.gold]} streak={s.winStreak ? EXAMPLE_STREAK : undefined} streakKind="win" spoken />
           <div className="flex items-center gap-2">
@@ -145,19 +146,19 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
         </div>
 
         <div className="mt-4">
-          <p className="m-0 text-xs font-bold text-ink-muted">Bench</p>
-          <ul aria-label="Your bench" className="mt-1 flex min-h-14 list-none flex-wrap items-end gap-2 p-0">
+          <SceneLabel>Bench</SceneLabel>
+          <ul aria-label="Your bench" className="mt-1 flex min-h-14 list-none flex-wrap items-end gap-1.5 p-0 sm:gap-2">
             {cheap.map((u) =>
               (s.pairs ? [0, 1] : [0]).map((copy) => (
                 <li key={`${u.id}-${copy}`} className="flex flex-col items-center">
-                  <UnitPortrait unit={u} sizes="96px" edge className="size-11 rounded-sm" />
+                  <UnitPortrait unit={u} sizes="96px" edge className="size-10 rounded-sm sm:size-11" />
                   <span className="sr-only">{u.name}</span>
                 </li>
               )),
             )}
             {s.unitReady && strong && (
               <li className="flex animate-pop flex-col items-center">
-                <UnitPortrait unit={strong} sizes="96px" edge className="size-11 rounded-sm ring-offset-2 ring-offset-game-deep" />
+                <UnitPortrait unit={strong} sizes="96px" edge className="size-10 rounded-sm ring-offset-2 ring-offset-game-deep sm:size-11" />
                 <span className="mt-0.5 rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent">ready</span>
                 <span className="sr-only">{strong.name}, a strong unit waiting to go on the board</span>
               </li>
@@ -168,16 +169,13 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
           </p>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-ink/10 pt-4">
           <span className="text-sm font-bold text-ink">Suggested move</span>
           <span key={move} className={`animate-pop rounded-control px-4 py-2 font-display text-2xl ring-2 ${MOVE_TONE[move]}`}>
             {MOVE_WORDS[move]}
           </span>
         </div>
-        <p className="mt-3 mb-0 text-xs text-ink-muted">
-          Example numbers. The health bands are a rule of thumb for learning, not a game rule: judge your health against the other players.
-        </p>
-      </div>
+      </Scene>
     </Stage>
   );
 }

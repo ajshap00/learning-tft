@@ -1,8 +1,10 @@
 // Lesson loader. Pure and synchronous: reads the static registry in
 // content/lessons, validates every lesson, and fills {{placeholders}} from
-// data/rules.json. Safe to import from server and client components.
+// data/rules.json (plus the usual level timings from data/levelling.json as
+// {{level6Round}} and so on). Safe to import from server and client components.
 import { rawLessons, rawTracks } from "@/content/lessons";
 import rules from "@/data/rules.json";
+import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import {
   LESSON_LIMITS,
   MAX_CHECKS,
@@ -256,6 +258,11 @@ function validateTracks(raw: unknown, rulesData: Rules): Record<TrackId, Track> 
   return result;
 }
 
+/** Everything a lesson placeholder can name: rules.json plus the level timings. */
+export function lessonValues(): Rules {
+  return { ...rules, ...levelTimingPlaceholders(getLevelling()) };
+}
+
 // Loaded lazily on first use, then cached. Validation errors surface on the
 // first call rather than at import time.
 let cache: { lessons: Lesson[]; tracks: Record<TrackId, Track> } | undefined;
@@ -263,8 +270,8 @@ let cache: { lessons: Lesson[]; tracks: Record<TrackId, Track> } | undefined;
 function load() {
   if (!cache) {
     cache = {
-      lessons: validateLessons(rawLessons, rules),
-      tracks: validateTracks(rawTracks, rules),
+      lessons: validateLessons(rawLessons, lessonValues()),
+      tracks: validateTracks(rawTracks, lessonValues()),
     };
   }
   return cache;

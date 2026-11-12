@@ -6,7 +6,7 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import type { LessonArt } from "@/lib/lessons/art";
-import { Stage, StageButton } from "./Stage";
+import { Scene, Stage, StageButton } from "./Stage";
 
 /**
  * Two real item parts from the current set combine into the finished item
@@ -57,38 +57,38 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
         )
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
-        <div className="flex items-center justify-center gap-3">
+      <Scene>
+        <div className="flex items-start justify-center gap-3 sm:gap-4">
           <div className="flex items-start gap-2">
             {[first, second].map((part, i) => (
-              <div key={i} className={`flex w-16 flex-col items-center gap-1 transition-opacity duration-300 ${ready ? "opacity-30" : ""}`}>
+              <div key={i} className={`flex w-[4.5rem] flex-col items-center gap-1.5 transition-opacity duration-300 ${ready ? "opacity-30" : ""}`}>
                 {part ? (
-                  <ItemIcon item={part} size={48} focusable className="rounded-md ring-1 ring-game-trim/50" />
+                  <ItemIcon item={part} size={52} focusable className="rounded-md ring-1 ring-game-trim/50" />
                 ) : (
-                  <span className="size-12 rounded-md bg-game-slate" />
+                  <span className="size-[52px] rounded-md bg-game-slate" />
                 )}
-                <span className="w-full text-center text-[11px] leading-tight text-ink-muted">{part?.name ?? "Item part"}</span>
+                <span className="w-full text-center text-xs leading-tight text-ink-muted">{part?.name ?? "Item part"}</span>
               </div>
             ))}
           </div>
-          <span aria-hidden="true" className="font-display text-2xl text-game-trim">
+          <span aria-hidden="true" className="mt-3 font-display text-2xl text-game-trim">
             →
           </span>
-          <div className="flex w-20 flex-col items-center gap-1">
+          <div className="flex w-24 flex-col items-center gap-1.5">
             <span key={`${ready}-${onCarry}`} className={ready ? "animate-flip-in" : ""}>
               {ready && finished ? (
                 <ItemIcon item={finished} size={56} focusable className="rounded-md ring-2 ring-game-trim" />
               ) : (
-                <span className="flex size-14 items-center justify-center rounded-md border-2 border-dashed border-game-slate px-1 text-center text-[10px] leading-tight text-ink-muted">
+                <span className="flex size-14 items-center justify-center rounded-md border-2 border-dashed border-game-slate px-1 text-center text-xs leading-tight text-ink-muted">
                   Finished item
                 </span>
               )}
             </span>
-            {finished && <span className="w-full text-center text-[11px] leading-tight text-ink-muted">{finished.name}</span>}
+            {finished && <span className="w-full text-center text-xs leading-tight text-ink-muted">{finished.name}</span>}
           </div>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-sm bg-game-navy p-2.5">
+        <div className="mt-4 flex items-center gap-3 rounded-sm bg-game-navy px-3 pt-3 pb-2">
           <div className="flex flex-col items-center">
             {carry ? (
               <UnitPortrait unit={carry} sizes="112px" edge className="size-14 rounded-sm" />
@@ -110,7 +110,7 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
             <span className="block text-xs text-ink-muted">Your carry: up to {rules.itemsPerUnit} items, shown under the unit as in the game.</span>
           </p>
         </div>
-      </div>
+      </Scene>
     </Stage>
   );
 }

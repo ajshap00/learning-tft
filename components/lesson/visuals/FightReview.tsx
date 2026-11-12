@@ -5,7 +5,8 @@ import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { FIXES, fallenIn, fixVerdict, reviewBoard, type ReviewCase } from "@/lib/lessons/fight-review";
 import type { UnitView } from "@/lib/sets/catalog";
-import { Stage } from "./Stage";
+import { Scene, Stage } from "./Stage";
+import { Choice, pickLook } from "./Switches";
 
 const CASES: { id: ReviewCase; label: string; tells: string }[] = [
   {
@@ -59,40 +60,32 @@ export function FightReview({ alt, units, spare }: { alt: string; units: UnitVie
     <Stage
       alt={alt}
       picture
+      verdict={verdict ? (verdict.correct ? "good" : "poor") : null}
       caption={
         verdict ? (
-          <span className={`font-bold ${verdict.correct ? "text-correct" : "text-retry"}`}>{verdict.why}</span>
+          <span className="font-bold">{verdict.why}</span>
         ) : (
           <>
             {info.tells} What do you add?
           </>
         )
       }
-      controls={
-        <div role="group" aria-label="Which lost fight" className="grid w-full grid-cols-1 gap-2 min-[400px]:grid-cols-2">
-          {CASES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={c.id === which}
-              onClick={() => {
-                setWhich(c.id);
-                setChoice(null);
-              }}
-              className={`min-h-12 cursor-pointer rounded-control px-3 py-2 text-base font-bold transition-[background-color,transform] duration-150 ${
-                c.id === which ? "-translate-y-0.5 bg-raised ring-2 ring-accent" : "bg-sunken hover:bg-raised"
-              }`}
-            >
-              {c.label}
-            </button>
-          ))}
-        </div>
-      }
     >
-      <div key={which} className="arena animate-rise rounded-control p-3">
+      <Choice
+        label="Which lost fight"
+        showLabel={false}
+        stack
+        value={which}
+        options={CASES.map((c) => ({ id: c.id, text: c.label }))}
+        onPick={(id) => {
+          setWhich(id);
+          setChoice(null);
+        }}
+      />
+      <Scene key={which} ground="arena" className="mt-3 animate-rise">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
-          className="mx-auto mt-1 max-w-md"
+          className="mx-auto mt-3 max-w-md"
           pieces={pieces}
           label={`Your board after a lost fight. Fallen: ${fallenNames.join(", ")}. Still standing: ${board.pieces
             .filter((p) => !fallen.has(p.unit.id))
@@ -102,9 +95,9 @@ export function FightReview({ alt, units, spare }: { alt: string; units: UnitVie
         <p className="mt-2 mb-0 text-center text-xs text-ink-muted">
           Greyed: fell first{which === "back-fell" && board.enemy ? " · Outlined: the enemy that reached your carry" : ""}
         </p>
-      </div>
+      </Scene>
 
-      <h3 className="mt-4 text-base font-bold">What do you add?</h3>
+      <h3 className="mt-4 text-sm font-bold text-ink-muted">What do you add?</h3>
       <div role="group" aria-label="Pick the fix" className="mt-2 grid gap-2">
         {FIXES[which].map((fix) => {
           const on = choice === fix.id;
@@ -114,9 +107,7 @@ export function FightReview({ alt, units, spare }: { alt: string; units: UnitVie
               type="button"
               aria-pressed={on}
               onClick={() => setChoice(fix.id)}
-              className={`min-h-12 cursor-pointer rounded-control px-3 py-2 text-left text-base transition-[background-color] duration-150 ${
-                on ? (fix.correct ? "bg-correct-tint ring-2 ring-correct" : "bg-retry-tint ring-2 ring-retry") : "bg-sunken hover:bg-raised"
-              }`}
+              className={`px-4 py-2.5 text-left text-base leading-snug ${pickLook(on, fix.correct ? "good" : "poor")}`}
             >
               {fix.text}
             </button>

@@ -38,8 +38,7 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
           {unit.cost > 0 && (
             <span className="flex items-center gap-1 font-display text-accent">
               <CoinIcon size={14} />
-              {unit.cost}
-              <span className="sr-only"> gold</span>
+              {unit.cost}-cost
             </span>
           )}
           <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-bold text-ink-muted">
@@ -93,7 +92,7 @@ const STAT_ROWS: { key: keyof UnitStats; label: string }[] = [
   { key: "health", label: "Health" },
   { key: "attackDamage", label: "Attack damage" },
   { key: "attackSpeed", label: "Attack speed" },
-  { key: "armor", label: "Armour" },
+  { key: "armor", label: "Armor" },
   { key: "magicResist", label: "Magic resist" },
   { key: "range", label: "Range" },
 ];
@@ -288,12 +287,16 @@ export function ItemInfo({ item }: { item: ItemView }) {
       {item.recipe ? (
         <p className="mt-2.5 flex flex-wrap items-center gap-1.5 text-ink-muted">
           <span className="font-bold text-ink">Made from:</span>
-          <ItemPicture item={item.recipe[0]} size={20} />
-          {item.recipe[0].name}
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <ItemPicture item={item.recipe[0]} size={20} />
+            {item.recipe[0].name}
+          </span>
           <span aria-hidden="true">+</span>
           <span className="sr-only">and</span>
-          <ItemPicture item={item.recipe[1]} size={20} />
-          {item.recipe[1].name}
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <ItemPicture item={item.recipe[1]} size={20} />
+            {item.recipe[1].name}
+          </span>
         </p>
       ) : (
         item.isComponent && <p className="mt-2.5 font-bold text-retry">An item part</p>

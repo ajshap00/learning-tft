@@ -16,7 +16,7 @@ import {
   type OpeningPlan,
 } from "@/lib/lessons/opening-check";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
-import { Stage } from "./Stage";
+import { Scene, SceneLabel, Stage } from "./Stage";
 import { Toggle } from "./Switches";
 
 type AugmentCard = "economy" | "combat" | "item";
@@ -89,6 +89,7 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
     <Stage
       alt={alt}
       picture
+      note="A made-up opening to study between games, not advice for a game you are playing."
       caption={
         <>
           <span className="font-bold">
@@ -98,7 +99,7 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
         </>
       }
       controls={
-        <div role="group" aria-label="Win-streak checklist" className="grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
+        <div role="group" aria-label="Win-streak checklist" className="grid w-full grid-cols-1 gap-2 min-[440px]:grid-cols-2">
           {CHECK_ORDER.map((key) => (
             <Toggle key={key} on={check[key]} onFlip={() => setCheck((c) => ({ ...c, [key]: !c[key] }))}>
               {CHECK_WORDS[key]}
@@ -107,9 +108,9 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
         </div>
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
-        <p className="m-0 text-xs font-bold text-ink-muted">Your board in stage 2</p>
-        <div className="mx-auto mt-1 max-w-sm">
+      <Scene>
+        <SceneLabel>Your board in stage 2</SceneLabel>
+        <div className="mx-auto mt-3 max-w-sm">
           {pieces.length > 0 ? (
             <HexBoard pieces={pieces} label={`Your board: ${describe}.`} />
           ) : (
@@ -119,7 +120,7 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold text-ink-muted">Item parts on the bench</p>
+            <SceneLabel>Item parts on the bench</SceneLabel>
             <div className="mt-1 flex min-h-11 items-center gap-2">
               {bench.map((part) => (
                 <ItemIcon key={part.id} item={part} size={36} focusable className="rounded-md ring-1 ring-game-trim/50" />
@@ -127,7 +128,7 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
             </div>
           </div>
           <div className="min-w-0 flex-1 basis-56">
-            <p className="m-0 text-xs font-bold text-ink-muted">Augment you took</p>
+            <SceneLabel>Augment you took</SceneLabel>
             <ul className="mt-1 grid list-none grid-cols-3 gap-1.5 p-0">
               {AUGMENTS.map((a) => {
                 const picked = a.id === pickedAugment;
@@ -150,19 +151,19 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
             </ul>
           </div>
         </div>
-      </div>
+      </Scene>
 
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 grid gap-2 min-[440px]:grid-cols-2">
         {(["play-for-wins", "save"] as OpeningPlan[]).map((plan) => {
           const chosen = plan === verdict.plan;
           return (
             <div
               key={plan}
-              className={`rounded-control p-3 transition-[background-color,opacity] duration-200 ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-75"}`}
+              className={`rounded-control p-3 transition-[background-color,opacity,box-shadow] duration-200 ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-70"}`}
             >
-              <p className="m-0 flex items-center gap-2 text-base font-bold">
+              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight font-bold">
                 {PLAN_WORDS[plan]}
-                {chosen && <span className="rounded-full bg-accent px-2 text-xs font-bold text-on-accent">fits this opening</span>}
+                {chosen && <span className="animate-pop rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent">fits this opening</span>}
               </p>
               <p className="mt-1 mb-0 text-sm">
                 <span className="font-bold">Sets up:</span> {PLAN_SETS_UP[plan].gives}
@@ -174,7 +175,6 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
           );
         })}
       </div>
-      <p className="mt-3 mb-0 text-xs text-ink-muted">A made-up opening to study between games, not advice for a game you are playing.</p>
     </Stage>
   );
 }

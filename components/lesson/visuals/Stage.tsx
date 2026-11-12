@@ -3,15 +3,21 @@ import type { ReactNode } from "react";
 /**
  * Frame for an interactive lesson visual: a lit panel, the visual, then a
  * caption that updates as the player plays with it (read out politely).
- * `alt` describes the idea for anyone who cannot see the visual.
+ * `alt` describes the idea for anyone who cannot see the visual. `picture`
+ * adds the small label that marks a picture drawn to look like the game
+ * (a made-up example built from set data), so it is not mistaken for our
+ * own controls.
  */
 export function Stage({
   alt,
   caption,
   children,
   controls,
+  picture,
 }: {
   alt: string;
+  /** Label the visual as a picture of the game; a string replaces the default words. */
+  picture?: boolean | string;
   /** Live caption, updated by the visual. */
   caption?: ReactNode;
   children: ReactNode;
@@ -21,6 +27,7 @@ export function Stage({
   return (
     <figure className="m-0 rounded-card bg-surface p-4 shadow-lift sm:p-6">
       <p className="sr-only">{alt}</p>
+      {picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />}
       <div>{children}</div>
       {controls && <div className="mt-5 flex flex-wrap items-center gap-3">{controls}</div>}
       {caption && (
@@ -57,5 +64,15 @@ export function StageButton({
     >
       {children}
     </button>
+  );
+}
+
+/** "Picture of the game" tag over a game-look visual. */
+export function PictureLabel({ text = "Picture of the game · made-up example" }: { text?: string }) {
+  return (
+    <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-muted">
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-game-timer" />
+      {text}
+    </p>
   );
 }

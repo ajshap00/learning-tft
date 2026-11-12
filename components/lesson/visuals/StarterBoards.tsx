@@ -36,6 +36,7 @@ export function StarterBoards({ alt, boards }: { alt: string; boards: StarterBoa
   return (
     <Stage
       alt={alt}
+      picture
       caption={
         <>
           Built around <strong>{board.trait.name}</strong>: {board.pieces.length} units costing {rules.minUnitCost} to {STARTER_MAX_COST} gold, {front} in

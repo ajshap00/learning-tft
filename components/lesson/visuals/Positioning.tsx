@@ -59,7 +59,7 @@ export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
   }
 
   return (
-    <Stage alt={alt} caption={caption}>
+    <Stage alt={alt} picture caption={caption}>
       <div className="rounded-card arena px-3 pt-2 pb-4 sm:px-5">
         <p className="text-center text-sm font-bold text-primary">Enemy side</p>
         <HexBoard

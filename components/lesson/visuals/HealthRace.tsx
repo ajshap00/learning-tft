@@ -1,94 +1,94 @@
 "use client";
 
 import { useState } from "react";
+import { PlayerList } from "@/components/game/PlayerList";
 import rules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
+import { playRound, startRace, type RaceState } from "@/lib/lessons/health-race";
 import { Stage, StageButton } from "./Stage";
 
-/**
- * Eight players lose health round by round. The player ("You") is knocked out
- * third to last, finishing 3rd: a top-4 finish. A made-up example.
- */
-const START = rules.startingHealth;
-const PLAYERS: { name: string; health: number[] }[] = [
-  { name: "You", health: [START, 92, 78, 60, 44, 25, 9, 0] },
-  { name: "Player 2", health: [START, 90, 82, 70, 61, 50, 38, 20] },
-  { name: "Player 3", health: [START, 95, 80, 66, 52, 41, 30, 12] },
-  { name: "Player 4", health: [START, 85, 70, 52, 33, 15, 0, 0] },
-  { name: "Player 5", health: [START, 80, 61, 40, 18, 0, 0, 0] },
-  { name: "Player 6", health: [START, 82, 58, 30, 0, 0, 0, 0] },
-  { name: "Player 7", health: [START, 70, 41, 0, 0, 0, 0, 0] },
-  { name: "Player 8", health: [START, 55, 0, 0, 0, 0, 0, 0] },
-];
-const LAST = PLAYERS[0].health.length - 1;
+/** Each player's level at the start; everyone gains a level every two rounds (made up). */
+const START_LEVELS = [4, 4, 3, 4, 3, 3, 4, 3];
+const MAX_LEVEL = 9;
 
-/** Placement of a player once knocked out: 8 minus how many were out before them. */
-function placementAt(step: number): Map<string, number> {
-  const out = new Map<string, number>();
-  let remaining = PLAYERS.length;
-  for (let s = 1; s <= step; s++) {
-    const fallen = PLAYERS.filter((p) => p.health[s] <= 0 && p.health[s - 1] > 0);
-    for (const p of fallen) out.set(p.name, remaining);
-    remaining -= fallen.length;
+function caption(state: RaceState): string {
+  const top = rules.topPlacementCutoff;
+  const you = state.players.find((p) => p.you)!;
+  const rule = `Top ${top} counts as a win; the last one standing is 1st.`;
+  if (state.round === 0)
+    return `This is the player list from the side of the game screen. Everyone starts with ${rules.startingHealth} health. Lose a fight and your health drops. ${rule}`;
+  if (state.over) {
+    const winner = state.players.find((p) => p.place === 1)!;
+    return you.place === 1
+      ? `You are the last one standing: 1st place. ${rule}`
+      : `${winner.name} is the last one standing and finishes 1st. You finished ${ordinal(you.place!)}${
+          you.place! <= top ? `, a top ${top}: a win` : ""
+        }.`;
   }
-  return out;
+  if (you.place !== null)
+    return `You hit 0 health and are knocked out ${ordinal(you.place)}${
+      you.place <= top ? `: a top ${top} finish, so a win` : ""
+    }. The others play on until one is left.`;
+  const fallen = state.players.filter((p) => p.place !== null && state.hits[p.name] !== undefined);
+  if (fallen.length > 0)
+    return `${fallen.map((p) => `${p.name} hit 0 and finished ${ordinal(p.place!)}`).join("; ")}. Places are handed out from the bottom. ${rule}`;
+  const lost = state.hits[you.name];
+  return lost
+    ? `You lost your fight and ${lost} health (example numbers: real damage depends on the enemy's surviving units and the stage).`
+    : `You won your fight, so you kept your health. The red numbers show who lost health this round.`;
 }
 
-export function HealthRace({ alt }: { alt: string }) {
-  const [step, setStep] = useState(0);
-  const placements = placementAt(step);
-  const yourPlace = placements.get("You");
-
-  const caption =
-    step === 0
-      ? `Everyone starts with ${START} health. Press the button to play rounds.`
-      : yourPlace
-        ? `You were knocked out ${ordinal(yourPlace)}: a top-${rules.topPlacementCutoff} finish, so a good game.`
-        : `After ${step} ${step === 1 ? "round" : "rounds"}: every lost fight costs health.`;
+/**
+ * The game's player list for eight made-up players: tactician pictures,
+ * health, level and the crossed swords on the player you fight next. The
+ * player wins or loses their own fight each round; a player at 0 health is
+ * knocked out and greys out with their finishing place. Example numbers.
+ */
+export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (string | null)[] }) {
+  const [state, setState] = useState(startRace);
+  const youIn = state.players.some((p) => p.you && p.place === null);
+  const rows = state.players.map((p, i) => ({
+    name: p.name,
+    health: p.health,
+    you: p.you,
+    level: Math.min(MAX_LEVEL, (START_LEVELS[i] ?? 3) + Math.floor(state.round / 2)),
+    picture: pictures[i] ?? null,
+    next: p.name === state.opponent,
+    place: p.place,
+    hit: state.hits[p.name],
+  }));
 
   return (
     <Stage
       alt={alt}
-      caption={caption}
+      picture
+      caption={caption(state)}
       controls={
-        step < LAST ? (
-          <StageButton onClick={() => setStep(step + 1)}>Play the next round</StageButton>
-        ) : (
-          <StageButton tone="quiet" onClick={() => setStep(0)}>
-            Watch again
-          </StageButton>
-        )
+        <>
+          {!state.over && youIn && (
+            <>
+              <StageButton tone="quiet" onClick={() => setState(playRound(state, true))}>
+                Win a fight
+              </StageButton>
+              <StageButton onClick={() => setState(playRound(state, false))}>Lose a fight</StageButton>
+            </>
+          )}
+          {!state.over && !youIn && <StageButton onClick={() => setState(playRound(state, false))}>Next round</StageButton>}
+          {state.round > 0 && (
+            <StageButton tone="quiet" onClick={() => setState(startRace())}>
+              Start again
+            </StageButton>
+          )}
+        </>
       }
     >
-      <ul className="list-none space-y-2 p-0">
-        {PLAYERS.map((p) => {
-          const hp = Math.max(0, p.health[step]);
-          const place = placements.get(p.name);
-          const you = p.name === "You";
-          return (
-            <li key={p.name} className="grid grid-cols-[5.5rem_1fr_3rem] items-center gap-3 text-sm sm:grid-cols-[6.5rem_1fr_4rem]">
-              <span className={`truncate font-bold ${you ? "text-accent" : place ? "text-ink-muted" : ""}`}>{p.name}</span>
-              <span className="relative h-4 overflow-hidden rounded-full bg-sunken">
-                <span
-                  className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out ${
-                    you ? "bg-accent" : "bg-correct"
-                  } ${place ? "opacity-30" : ""}`}
-                  style={{ width: `${(hp / START) * 100}%` }}
-                />
-              </span>
-              <span className="text-right font-display tabular">
-                {place ? (
-                  <span className={place <= rules.topPlacementCutoff ? "text-correct" : "text-ink-muted"}>
-                    {ordinal(place)}
-                  </span>
-                ) : (
-                  hp
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="flex items-start justify-between gap-3 rounded-control bg-game-deep/70 px-3 py-4">
+        <p className="m-0 text-xs font-bold text-ink-muted tabular">
+          Round {state.round}
+          <span className="block font-normal">{state.players.filter((p) => p.place === null).length} players left</span>
+        </p>
+        <PlayerList players={rows} />
+      </div>
     </Stage>
   );
 }

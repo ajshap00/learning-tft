@@ -120,8 +120,8 @@ export function OddsStrip({ percents, level, spoken = false }: { percents: numbe
   );
 }
 
-/** The raised gold tab at the top of the panel and the streak pill beside it. */
-export function GoldTab({ gold, streak, spoken = false }: { gold: number; streak: number; spoken?: boolean }) {
+/** The raised gold tab at the top of the panel and the streak pill beside it (left out when `streak` is not given). */
+export function GoldTab({ gold, streak, spoken = false }: { gold: number; streak?: number; spoken?: boolean }) {
   return (
     <div className="flex items-end gap-2">
       <span
@@ -132,11 +132,13 @@ export function GoldTab({ gold, streak, spoken = false }: { gold: number; streak
         <span className="tabular">{gold}</span>
         {spoken && <span className="sr-only"> gold</span>}
       </span>
-      <span className="mb-0.5 flex items-center gap-1 rounded-full bg-game-deep py-0.5 pr-2.5 pl-1 text-sm font-bold text-ink ring-1 ring-game-trim/40">
-        <FlameIcon size={14} className="text-retry" />
-        <span className="tabular">{streak}</span>
-        <span className="sr-only"> wins in a row</span>
-      </span>
+      {streak !== undefined && (
+        <span className="mb-0.5 flex items-center gap-1 rounded-full bg-game-deep py-0.5 pr-2.5 pl-1 text-sm font-bold text-ink ring-1 ring-game-trim/40">
+          <FlameIcon size={14} className="text-retry" />
+          <span className="tabular">{streak}</span>
+          <span className="sr-only"> wins in a row</span>
+        </span>
+      )}
     </div>
   );
 }

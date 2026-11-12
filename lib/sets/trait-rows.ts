@@ -27,7 +27,7 @@ export type DemoTrait = TraitView & {
  * on traits first, then by count. Shared by the still picture and the
  * practice round, where it updates as units move.
  */
-export function traitRows(fielded: UnitView[], traits: TraitView[], units: UnitView[], limit = 7): DemoTrait[] {
+export function traitRows(fielded: UnitView[], traits: TraitView[], units: TraitMember[], limit = 7): DemoTrait[] {
   const onBoard = new Set(fielded.map((u) => u.id));
   const counts = new Map<string, number>();
   for (const id of onBoard) {

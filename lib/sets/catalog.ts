@@ -55,7 +55,7 @@ export type ItemView = ItemRef & {
 export type ItemStatKind = "defensive" | "offensive";
 
 /** Stat keys saved by the fetch script (scripts/lib/item-stats.mjs), with plain words. */
-export const STAT_WORDS: Record<string, { word: string; kind: ItemStatKind }> = {
+export const STAT_WORDS: Record<string, { word: string; kind: ItemStatKind | null }> = {
   Health: { word: "health", kind: "defensive" },
   Armor: { word: "armor", kind: "defensive" },
   MagicResist: { word: "magic resist", kind: "defensive" },
@@ -63,12 +63,16 @@ export const STAT_WORDS: Record<string, { word: string; kind: ItemStatKind }> = 
   AP: { word: "ability power", kind: "offensive" },
   AS: { word: "attack speed", kind: "offensive" },
   CritChance: { word: "critical strike chance", kind: "offensive" },
+  ManaRegen: { word: "mana", kind: null },
 };
 
-/** All defensive or all offensive stats: that kind. Mixed, unknown or none: undefined. */
+/**
+ * All defensive or all offensive stats: that kind. Mana is neither and does
+ * not count. Mixed, unknown or none (mana alone included): undefined.
+ */
 export function itemStatKind(stats: readonly string[]): ItemStatKind | undefined {
   if (stats.length === 0 || stats.some((key) => !STAT_WORDS[key])) return undefined;
-  const kinds = new Set(stats.map((key) => STAT_WORDS[key].kind));
+  const kinds = new Set(stats.map((key) => STAT_WORDS[key].kind).filter((kind) => kind !== null));
   return kinds.size === 1 ? [...kinds][0] : undefined;
 }
 
@@ -157,8 +161,9 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
 }
 
 function statFields(stats: readonly string[]): Pick<ItemView, "statKind" | "statWords"> {
+  if (stats.length === 0 || stats.some((key) => !STAT_WORDS[key])) return {};
   const statKind = itemStatKind(stats);
-  return statKind ? { statKind, statWords: stats.map((key) => STAT_WORDS[key].word) } : {};
+  return { ...(statKind ? { statKind } : {}), statWords: stats.map((key) => STAT_WORDS[key].word) };
 }
 
 /** Stand-in for an item the set files do not know. */

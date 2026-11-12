@@ -49,7 +49,7 @@ const JOBS: Job[] = [
     name: "Caster",
     does: "A magic carry: wins fights with its ability.",
     wants: ["Ability power", "Mana"],
-    stats: ["ability power"],
+    stats: ["ability power", "mana"],
   },
   {
     id: "specialist",

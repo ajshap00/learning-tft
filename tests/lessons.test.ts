@@ -313,6 +313,9 @@ describe("validator", () => {
     ["no questions", (r) => ({ ...r, checks: [] })],
     ["five questions", (r) => ({ ...r, checks: Array.from({ length: 5 }, () => r.checks[0]) })],
     ["the old single check", (r) => ({ ...r, checks: undefined, check: r.checks[0] })],
+    ["an outside seeAlso link", (r) => ({ ...r, seeAlso: { label: "Elsewhere", href: "https://example.com" } })],
+    ["a protocol-relative seeAlso link", (r) => ({ ...r, seeAlso: { label: "Elsewhere", href: "//example.com" } })],
+    ["a seeAlso link without a label", (r) => ({ ...r, seeAlso: { href: "/boards" } })],
   ];
 
   for (const [name, breakIt] of broken) {
@@ -320,6 +323,11 @@ describe("validator", () => {
       expect(() => validateLesson(breakIt(validRawLesson()), rules)).toThrow(/sample/);
     });
   }
+
+  it("accepts an internal seeAlso link", () => {
+    const lesson = validateLesson({ ...validRawLesson(), seeAlso: { label: "See the boards", href: "/boards" } }, rules);
+    expect(lesson.seeAlso).toEqual({ label: "See the boards", href: "/boards" });
+  });
 
   it("accepts six sections of four lines in next-steps, but not in quick-start", () => {
     const deep = { heading: "Deep part", lines: ["a", "b", "c", "d"] };

@@ -93,6 +93,15 @@ async function LessonContent({ params }: LessonPageProps) {
             </li>
           ))}
         </ol>
+        {lesson.seeAlso && (
+          <Link
+            href={lesson.seeAlso.href}
+            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-primary no-underline shadow-card transition-colors duration-150 hover:bg-raised hover:text-ink"
+          >
+            {lesson.seeAlso.label}
+            <span aria-hidden="true">&rarr;</span>
+          </Link>
+        )}
         {lesson.terms && (
           <section aria-labelledby="new-words" className="mt-6">
             <h2 id="new-words" className="text-base font-bold text-ink-muted">

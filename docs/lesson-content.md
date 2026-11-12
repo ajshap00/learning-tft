@@ -11,6 +11,7 @@ Shape (`lib/lessons/types.ts`, checked by the loader with `LESSON_LIMITS`):
 - `pictureTask`: one line telling the learner what to do with the picture ("Press Lose a fight and watch your health drop").
 - `sections`: 2 to 4, each a plain 2 to 5 word `heading` and 1 to 3 short `lines`. Order: what it is, how it works, what you do. Next steps lessons may use up to 6 sections of up to 4 lines (`TRACK_SHAPE`): depth comes from more small sections (what it is, why it matters, how to do it, when not to), never longer sentences.
 - `terms` (optional, "New words"): every game word the lesson teaches first, meaning under 12 words. A word appears only in the lesson that first teaches it (a test checks).
+- `seeAlso` (optional): `{ label, href }`, a link to another page of this site shown as a button at the end of "The idea". `href` must be a site path starting with one "/" (the loader rejects outside links). The label says where it goes ("See the recommended boards"); a lesson line should mention that page in plain words too.
 - Unchanged: `id`, `track`, `order`, `visual`, `visualAlt`, `inGame` (Read more tips), `mistake`, `checks`, `{{placeholders}}`. Ids never change: saved progress is keyed by them.
 
 Wording:

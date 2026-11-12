@@ -13,12 +13,13 @@ import {
   type Lesson,
   type LessonCheck,
   type LessonSection,
+  type LessonLink,
   type LessonTerm,
   type Track,
   type TrackId,
 } from "./types";
 
-export type { CheckOption, Lesson, LessonCheck, LessonSection, LessonTerm, Track, TrackId };
+export type { CheckOption, Lesson, LessonCheck, LessonLink, LessonSection, LessonTerm, Track, TrackId };
 export { TRACK_IDS, TRACK_SHAPE };
 
 type Rules = Record<string, unknown>;
@@ -132,6 +133,15 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const inGame = (lesson.inGame as unknown[]).map((line, i) => text(line, `inGame[${i}]`));
   const mistake = lesson.mistake === undefined ? undefined : text(lesson.mistake, "mistake");
 
+  let seeAlso: LessonLink | undefined;
+  if (lesson.seeAlso !== undefined) {
+    if (!isRecord(lesson.seeAlso)) fail(`"seeAlso" must be an object when present`);
+    const link = lesson.seeAlso as Record<string, unknown>;
+    const href = text(link.href, "seeAlso.href");
+    if (!/^\/(?!\/)[^\s\\]*$/.test(href)) fail(`"seeAlso.href" must be a path on this site, starting with one "/"`);
+    seeAlso = { label: text(link.label, "seeAlso.label"), href };
+  }
+
   if (!Array.isArray(lesson.checks) || lesson.checks.length < MIN_CHECKS || lesson.checks.length > MAX_CHECKS) {
     fail(`"checks" must be an array of ${MIN_CHECKS} to ${MAX_CHECKS} questions`);
   }
@@ -172,6 +182,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     ...(terms ? { terms } : {}),
     inGame,
     ...(mistake ? { mistake } : {}),
+    ...(seeAlso ? { seeAlso } : {}),
     checks,
   };
 }
@@ -256,6 +267,7 @@ function copyLesson(lesson: Lesson): Lesson {
     sections: lesson.sections.map((section) => ({ ...section, lines: [...section.lines] })),
     ...(lesson.terms ? { terms: lesson.terms.map((term) => ({ ...term })) } : {}),
     inGame: [...lesson.inGame],
+    ...(lesson.seeAlso ? { seeAlso: { ...lesson.seeAlso } } : {}),
     checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })) })),
   };
 }

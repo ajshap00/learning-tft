@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 /** The five sections, in order. Every page offers all five. */
 const SECTIONS = [
@@ -42,7 +42,20 @@ function NavView({ pathname }: { pathname: string | null }) {
   const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);
   const open = openOn !== undefined && openOn === pathname;
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
+
+  // A tap or click anywhere outside the panel and the button closes it. The tap still reaches what it hit.
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: PointerEvent) {
+      const target = event.target as Node | null;
+      if (target && (panel.current?.contains(target) || button.current?.contains(target))) return;
+      setOpenOn(undefined);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
 
   function close(refocus: boolean) {
     setOpenOn(undefined);
@@ -93,6 +106,7 @@ function NavView({ pathname }: { pathname: string | null }) {
           Menu
         </button>
         <div
+          ref={panel}
           id={panelId}
           hidden={!open}
           className="absolute inset-x-0 top-full z-40 px-5 pt-1 sm:px-8 motion-safe:animate-rise motion-safe:[animation-duration:180ms]"

@@ -472,8 +472,19 @@
     },
     {
       "term": "artifact",
-      "meaning": "A special item, stronger than usual, that comes from certain rewards rather than from joining two parts.",
-      "group": "Items"
+      "meaning": "A special item with stats and an unusual, strong effect. Like a radiant item, it comes from certain rewards rather than from joining two parts.",
+      "group": "Items",
+      "see": [
+        "radiant item"
+      ]
+    },
+    {
+      "term": "radiant item",
+      "meaning": "A much stronger version of a finished item. It can't be built from parts; it comes from certain rewards.",
+      "group": "Items",
+      "see": [
+        "artifact"
+      ]
     },
     {
       "term": "utility item",

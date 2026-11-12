@@ -103,19 +103,34 @@ export function finishText(text) {
  * `extra` adds fixed ones such as MinUnits.
  */
 export function cleanText(template, variables = {}, extra = {}) {
+  return fillTemplate(template, (name) => (name in extra ? extra[name] : variableValue(variables, name))).text;
+}
+
+/**
+ * One template to plain text, asking `valueOf(name)` for each placeholder's
+ * number (null or undefined when no source has it). Also says how many
+ * placeholders there were and how many had no number (written around).
+ */
+export function fillTemplate(template, valueOf) {
+  let placeholders = 0;
+  let gaps = 0;
   let text = stripMarkup(template)
     .replace(/%i:[^%\s]+%/g, "")
     // An icon between a number and its word left two spaces; the rules below expect one.
     .replace(/[ \t]{2,}/g, " ");
 
   text = text.replace(/@([^@\n]+)@/g, (_match, raw) => {
+    placeholders++;
     const [name, factor] = raw.split("*");
-    const value = name in extra ? extra[name] : variableValue(variables, name.trim());
-    if (typeof value !== "number" || !Number.isFinite(value)) return GAP;
+    const value = valueOf(name.trim());
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      gaps++;
+      return GAP;
+    }
     return formatNumber(value * (factor ? Number(factor) || 1 : 1));
   });
 
-  return finishText(text);
+  return { text: finishText(text), placeholders, gaps };
 }
 
 function tidyLines(text) {

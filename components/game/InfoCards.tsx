@@ -345,29 +345,58 @@ function listWords(words: string[]): string {
   return words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
+/** Words joined with commas: "a, b, c". */
+const commaList = (words: string[]) => words.join(", ");
+
 /**
- * What the game tells you when you point at an item: its picture and name
- * with one muted line (part or finished item, and the stats it gives), what
- * it does in the game's own words, then, under the card's one divider, what
- * it is made from with the parts' pictures and what kind of unit wants it
- * when its stats say.
+ * What the game tells you when you point at an item, in one shape for every
+ * kind: its picture and name with its kind under it (part, finished item,
+ * emblem, radiant item, artifact...), the stats it gives with their values,
+ * what it does in the game's own words with the numbers in them (an emblem:
+ * the trait the holder also counts as), then, under the card's one divider,
+ * how it is made (its two parts, or for a radiant item the item it upgrades),
+ * and who wants it when its stats say. Notes come last, one quiet line each,
+ * only when they apply.
  */
 export function ItemInfo({ item }: { item: ItemView }) {
-  const kind = item.isComponent ? "Item part" : item.recipe ? "Finished item" : null;
-  const gives = item.statWords && item.statWords.length > 0 ? `gives ${listWords(item.statWords)}` : null;
-  const sub = [kind, gives].filter(Boolean).join(" · ");
-  const wanted = item.statKind && !item.isComponent ? WANTED_BY[item.statKind] : null;
+  const kind = item.categoryLabel ?? (item.isComponent ? "Item part" : item.recipe ? "Finished item" : null);
+  const sub = [kind, item.unique ? "One per unit" : null].filter(Boolean).join(" · ");
+  const wanted = item.statKind && !item.isComponent && item.category !== "emblem" ? WANTED_BY[item.statKind] : null;
+  const lines = item.description ? item.description.split("\n") : [];
+  const notCraftable = item.category === "emblem" && !item.recipe;
   return (
     <div>
-      <CardHeader picture={<ItemPicture item={item} size={40} />} name={item.name} sub={sub ? sub.charAt(0).toUpperCase() + sub.slice(1) : undefined} />
-      <div className="mt-3">
-        {(item.description ?? "What it does is shown in the game.").split("\n").map((line, i) => (
-          <p key={i} className={`m-0 text-ink-muted ${i > 0 ? "mt-1" : ""}`}>
-            {line}
-          </p>
-        ))}
-      </div>
-      {(item.recipe || wanted) && (
+      <CardHeader picture={<ItemPicture item={item} size={40} />} name={item.name} sub={sub || undefined} />
+      {item.statLine && item.statLine.length > 0 && (
+        <p className="m-0 mt-2.5 text-sm font-semibold text-ink tabular">{commaList(item.statLine)}</p>
+      )}
+      {(item.trait || lines.length > 0 || item.combinesInto) && (
+        <div className="mt-2">
+          {item.trait && (
+            <p className="m-0 text-ink-muted">
+              The holder also counts as {/^[aeiou]/i.test(item.trait.name) ? "an" : "a"}{" "}
+              <span className="inline-flex items-center gap-1 align-bottom font-semibold whitespace-nowrap text-ink">
+                <TraitHex tier="inactive" iconUrl={item.trait.iconUrl} size={16} />
+                {item.trait.name}
+              </span>
+              .
+            </p>
+          )}
+          {item.combinesInto && (
+            <p className="m-0 text-ink-muted">Used to make {listWords(item.combinesInto)}.</p>
+          )}
+          {lines.length > 0 && (
+            <CardClamp>
+              {lines.map((line, i) => (
+                <p key={i} className={`m-0 text-ink-muted ${i > 0 || item.trait ? "mt-1" : ""}`}>
+                  {line}
+                </p>
+              ))}
+            </CardClamp>
+          )}
+        </div>
+      )}
+      {(item.recipe || item.radiantOf || notCraftable || wanted) && (
         <div className={`${DIVIDED} space-y-1.5 text-xs text-ink-muted`}>
           {item.recipe && (
             <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -384,14 +413,26 @@ export function ItemInfo({ item }: { item: ItemView }) {
               </span>
             </p>
           )}
+          {item.radiantOf && (
+            <p className="m-0 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              The upgraded form of
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-ink">
+                <ItemPicture item={item.radiantOf} size={20} />
+                {item.radiantOf.name}
+              </span>
+            </p>
+          )}
+          {notCraftable && <p className="m-0">Not made from parts.</p>}
           {wanted && <p className="m-0">{wanted}</p>}
         </div>
       )}
+      {item.missingNumbers && <p className="m-0 mt-3 text-xs text-ink-muted">{MISSING_NUMBERS}</p>}
     </div>
   );
 }
 
-function ItemPicture({ item, size }: { item: ItemRef; size: number }) {
+/** An item's picture at a size, or an empty tile without one. Shared by every item list. */
+export function ItemPicture({ item, size }: { item: ItemRef; size: number }) {
   const box = { width: size, height: size };
   return item.imageUrl ? (
     <Image src={item.imageUrl} alt="" width={size} height={size} quality={90} style={box} className="shrink-0 rounded-md ring-1 ring-game-deep" />

@@ -1,4 +1,4 @@
-import type { SetItem, SetLookup, SetTrait, SetUnit, UnitAbility, UnitStats } from "./lookup";
+import type { ItemCategory, ItemStat, SetItem, SetLookup, SetTrait, SetUnit, UnitAbility, UnitStats } from "./lookup";
 import { parseRole, type UnitRole } from "./roles";
 import type { ActiveTier } from "./tiers";
 
@@ -48,6 +48,22 @@ export type ItemRef = { id: string; name: string; imageUrl: string | null };
 
 export type ItemView = ItemRef & {
   isComponent: boolean;
+  /** Its kind ("finished", "emblem", "radiant"...), when known. */
+  category?: ItemCategory;
+  /** The kind as a short label for the card ("Finished item", "Emblem", "Radiant item"...). */
+  categoryLabel?: string;
+  /** The stats it gives, each as shown: "+35% attack damage". Empty when unknown. */
+  statLine?: string[];
+  /** For an emblem: the trait the holder also counts as. */
+  trait?: TraitRef;
+  /** For a radiant item: the ordinary item it is the upgraded form of. */
+  radiantOf?: ItemRef;
+  /** Only one per unit. */
+  unique?: boolean;
+  /** Some number in its text is given by no source (the sentence reads without it). */
+  missingNumbers?: boolean;
+  /** For a special part: the kinds of item it combines into ("emblems", "tactician's items"). */
+  combinesInto?: string[];
   /** The two parts that make it, or null (a part, or not made from parts). */
   recipe: [ItemRef, ItemRef] | null;
   /** "Part + Part", or null without a recipe. */
@@ -64,7 +80,7 @@ export type ItemView = ItemRef & {
 
 export type ItemStatKind = "defensive" | "offensive";
 
-/** Stat keys saved by the fetch script (scripts/lib/item-stats.mjs), with plain words. */
+/** Stat keys saved by the fetch script (scripts/lib/item-facts.mjs), with plain words. */
 export const STAT_WORDS: Record<string, { word: string; kind: ItemStatKind | null }> = {
   Health: { word: "health", kind: "defensive" },
   Armor: { word: "armor", kind: "defensive" },
@@ -73,7 +89,51 @@ export const STAT_WORDS: Record<string, { word: string; kind: ItemStatKind | nul
   AP: { word: "ability power", kind: "offensive" },
   AS: { word: "attack speed", kind: "offensive" },
   CritChance: { word: "critical strike chance", kind: "offensive" },
+  DamageAmp: { word: "damage amp", kind: "offensive" },
   ManaRegen: { word: "mana", kind: null },
+  Omnivamp: { word: "omnivamp", kind: null },
+};
+
+/** How each stat reads with its value: a percentage or a plain number, and its words. */
+const STAT_LABELS: Record<string, { pct: boolean; word: string }> = {
+  AD: { pct: true, word: "attack damage" },
+  AP: { pct: false, word: "ability power" },
+  AS: { pct: true, word: "attack speed" },
+  CritChance: { pct: true, word: "critical strike chance" },
+  Armor: { pct: false, word: "armor" },
+  MagicResist: { pct: false, word: "magic resist" },
+  Health: { pct: false, word: "health" },
+  ManaRegen: { pct: false, word: "mana regen" },
+  Omnivamp: { pct: true, word: "omnivamp" },
+  DamageAmp: { pct: true, word: "damage amp" },
+};
+
+/** One stat as shown: "+35% attack damage", "+150 health". Null for a key the app does not know. */
+export function statText(stat: ItemStat): string | null {
+  const label = STAT_LABELS[stat.key];
+  if (!label) return null;
+  const value = Math.round(stat.value * 100) / 100;
+  return `${value >= 0 ? "+" : ""}${value}${label.pct ? "%" : ""} ${label.word}`;
+}
+
+/** Each kind's label on a card. */
+export const CATEGORY_LABEL: Record<ItemCategory, string> = {
+  part: "Item part",
+  "special-part": "Special item part",
+  finished: "Finished item",
+  emblem: "Emblem",
+  tactician: "Tactician's item",
+  radiant: "Radiant item",
+  artifact: "Artifact",
+  support: "Support item",
+  other: "Item",
+};
+
+/** What a special part's recipes make, in words, plural. */
+const MAKES_WORD: Partial<Record<ItemCategory, string>> = {
+  emblem: "emblems",
+  tactician: "tactician's items",
+  finished: "finished items",
 };
 
 /**
@@ -102,6 +162,10 @@ export type TraitView = {
 
 export type Catalog = {
   setNumber: number;
+  /** The set's radiant items, by name. */
+  radiants: ItemView[];
+  /** The set's artifacts, by name. */
+  artifacts: ItemView[];
   /** This set's units, one per name, cheapest first. */
   units: UnitView[];
   /** This set's traits that have breakpoints, by name. */
@@ -187,9 +251,31 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
   const first = item.recipe ? lookup.item(item.recipe[0]) : undefined;
   const second = item.recipe ? lookup.item(item.recipe[1]) : undefined;
   const recipe: [ItemRef, ItemRef] | null = first && second ? [itemRef(first), itemRef(second)] : null;
+  const trait = item.trait ? traitRefs([item.trait], lookup)[0] : undefined;
+  const base = item.radiantOf ? lookup.item(item.radiantOf) : undefined;
+  const statLine = (item.statValues ?? []).map(statText).filter((t): t is string => t !== null);
+  const makes =
+    item.category === "special-part"
+      ? [
+          ...new Set(
+            lookup
+              .recipes()
+              .filter((r) => r.parts.some((p) => p.id === item.id))
+              .map((r) => (r.item.category ? MAKES_WORD[r.item.category] : undefined))
+              .filter((w): w is string => Boolean(w)),
+          ),
+        ]
+      : [];
   return {
     ...itemRef(item),
     isComponent: item.isComponent,
+    ...(item.category ? { category: item.category, categoryLabel: CATEGORY_LABEL[item.category] } : {}),
+    ...(statLine.length > 0 ? { statLine } : {}),
+    ...(trait ? { trait } : {}),
+    ...(base ? { radiantOf: itemRef(base) } : {}),
+    ...(item.unique ? { unique: true } : {}),
+    ...(item.gaps ? { missingNumbers: true } : {}),
+    ...(makes.length > 0 ? { combinesInto: makes } : {}),
     recipe,
     madeFromText: recipe ? `${recipe[0].name} + ${recipe[1].name}` : null,
     description: item.description,
@@ -286,6 +372,8 @@ export function getCatalog(lookup: SetLookup): Catalog {
 
   const catalog: Catalog = {
     setNumber: lookup.setNumber,
+    radiants: lookup.setItems("radiant").map((item) => toItemView(item, lookup)),
+    artifacts: lookup.setItems("artifact").map((item) => toItemView(item, lookup)),
     units,
     traits,
     components,

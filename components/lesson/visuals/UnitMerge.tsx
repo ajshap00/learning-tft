@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
+import { ShopCard } from "@/components/game/ShopPanel";
+import { COST_FILL, UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import type { LessonArt } from "@/lib/lessons/art";
 import { StarIcon } from "../icons";
@@ -23,15 +24,13 @@ function combine(copies: number): Copy[] {
   ].map((stars, key) => ({ stars, key }));
 }
 
-function UnitPicture({ art, sizes }: { art: LessonArt; sizes: string }) {
-  return art.unit?.splashUrl ? (
-    <Image src={art.unit.splashUrl} alt="" fill sizes={sizes} quality={90} className="object-cover" />
-  ) : (
-    <span className="absolute inset-0 bg-raised" />
-  );
-}
+const BENCH_SLOTS = 9;
 
-/** Buy copies of a real unit from the current set in the shop and watch them combine on the bench. */
+/**
+ * Buy copies of a real unit from the current set from a shop card as the
+ * game draws it, and watch them combine on the game's bench: three 1-stars
+ * become a 2-star (stars over the portrait), three 2-stars a 3-star.
+ */
 export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
   const [copies, setCopies] = useState(0);
   const name = art.unit?.name ?? "this unit";
@@ -54,6 +53,7 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
   return (
     <Stage
       alt={alt}
+      picture
       caption={caption}
       controls={
         copies > 0 ? (
@@ -63,44 +63,43 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
         ) : undefined
       }
     >
-      <p className="text-sm font-bold text-ink-muted">The shop</p>
-      <button
-        type="button"
-        onClick={() => setCopies((c) => Math.min(c + 1, rules.copiesForThreeStar))}
-        disabled={done}
-        className="group mt-2 block w-full max-w-xs cursor-pointer overflow-hidden rounded-card bg-sunken text-left shadow-card transition-transform duration-150 hover:-translate-y-1 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <span className="relative block aspect-[2/1]">
-          <UnitPicture art={art} sizes="320px" />
-        </span>
-        <span className="flex items-center justify-between gap-3 px-4 py-3">
-          <span className="font-extrabold">{name}</span>
-          <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-on-primary">
-            {done ? "Sold out" : `Buy · ${cost} gold`}
-          </span>
-        </span>
-      </button>
+      <div className="rounded-control bg-game-deep/70 p-3">
+        <p className="m-0 text-xs font-bold text-ink-muted">Your bench</p>
+        <div className="mt-1.5 grid grid-cols-9 gap-1">
+          {Array.from({ length: BENCH_SLOTS }, (_, i) => {
+            const c = bench[i];
+            const slot = "relative aspect-square overflow-hidden rounded-sm bg-ink/[0.06] ring-1 ring-ink/10";
+            if (!c || !art.unit) return <span key={i} className={slot} />;
+            return (
+              <span key={`${c.stars}-${c.key}-${copies}`} className={`${slot} animate-pop`} aria-label={`${name}, ${c.stars} star`} role="img">
+                <UnitPortrait unit={art.unit} sizes="96px" className="absolute inset-0" />
+                <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[cost] ?? "bg-cost-1"}`} />
+                {c.stars > 1 && (
+                  <span className="absolute inset-x-0 top-0.5 flex justify-center text-accent">
+                    {Array.from({ length: c.stars }, (_, s) => (
+                      <StarIcon key={s} size={c.stars === 3 ? 8 : 10} className="stroke-paper" />
+                    ))}
+                  </span>
+                )}
+              </span>
+            );
+          })}
+        </div>
+        {bench.length === 0 && <p className="mt-1.5 mb-0 text-xs text-ink-muted">Empty. Buy a copy from the shop.</p>}
 
-      <p className="mt-5 text-sm font-bold text-ink-muted">Your bench</p>
-      <div className="mt-2 flex min-h-24 flex-wrap items-end gap-3 rounded-card bg-sunken p-3">
-        {bench.length === 0 && <p className="self-center text-base text-ink-muted">Empty. Buy a copy.</p>}
-        {bench.map((c) => (
-          <div
-            key={`${c.stars}-${c.key}-${copies}`}
-            className={`animate-pop overflow-hidden rounded-control bg-surface ${
-              c.stars === 3 ? "w-40 ring-3 ring-accent" : c.stars === 2 ? "w-32 ring-2 ring-correct" : "w-20"
-            }`}
-          >
-            <span className="relative block aspect-[2/1]">
-              <UnitPicture art={art} sizes="160px" />
-            </span>
-            <span className="flex items-center justify-center gap-0.5 py-1 text-accent" aria-label={`${c.stars} star`}>
-              {Array.from({ length: c.stars }, (_, s) => (
-                <StarIcon key={s} size={14} />
-              ))}
-            </span>
+        <div className="mt-3 rounded-sm border-t-2 border-game-trim/60 bg-game-navy p-2.5">
+          <div className={`max-w-52 ${done ? "opacity-50" : ""}`}>
+            {art.unit ? (
+              <ShopCard
+                unit={art.unit}
+                traitIcons={art.traitIcons}
+                onClick={done ? undefined : () => setCopies((c) => Math.min(c + 1, rules.copiesForThreeStar))}
+                label={`Buy ${name} for ${cost} gold`}
+              />
+            ) : null}
           </div>
-        ))}
+          <p className="mt-1.5 mb-0 text-xs text-ink-muted">{done ? "No more copies needed." : "Tap the shop card to buy a copy."}</p>
+        </div>
       </div>
     </Stage>
   );

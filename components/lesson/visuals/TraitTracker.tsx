@@ -1,97 +1,94 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
+import { TraitList } from "@/components/game/TraitList";
+import { UnitPortrait } from "@/components/game/UnitPortrait";
+import type { LessonArt } from "@/lib/lessons/art";
+import { traitRows } from "@/lib/sets/trait-rows";
 import { Stage } from "./Stage";
 
-/** Example traits only: each set has its own traits and numbers. */
-const TRAITS = [
-  { id: "A", steps: [2, 4] },
-  { id: "B", steps: [2] },
-  { id: "C", steps: [3] },
-];
-const UNITS = [
-  { id: 1, traits: ["A", "B"] },
-  { id: 2, traits: ["A"] },
-  { id: 3, traits: ["A", "C"] },
-  { id: 4, traits: ["B", "C"] },
-  { id: 5, traits: ["A", "C"] },
-  { id: 6, traits: ["C"] },
-];
 const BOARD_SIZE = 4;
-const TIER_NAMES = ["bronze", "silver"];
+const TIER_NAMES = ["bronze", "silver", "gold", "prismatic"];
 
-/** Put example units on a 4-slot board and watch traits switch on. */
-export function TraitTracker({ alt }: { alt: string }) {
-  const [onBoard, setOnBoard] = useState<number[]>([1, 2]);
+/**
+ * Real units from the current set (the demo team, picked by shared traits)
+ * and the game's trait list beside them: tap units onto a 4-space board and
+ * watch each trait's count climb towards its breakpoints and switch on.
+ */
+export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team"] }) {
+  const units = team?.units ?? [];
+  const [onBoard, setOnBoard] = useState<string[]>(() => units.slice(0, 2).map((u) => u.id));
 
-  const counts = Object.fromEntries(
-    TRAITS.map((t) => [t.id, UNITS.filter((u) => onBoard.includes(u.id) && u.traits.includes(t.id)).length]),
-  );
-  const tierOf = (id: string) => TRAITS.find((t) => t.id === id)!.steps.filter((s) => counts[id] >= s).length;
-  const active = TRAITS.filter((t) => tierOf(t.id) > 0);
+  if (!team || units.length === 0) {
+    return (
+      <Stage alt={alt}>
+        <p className="text-base text-ink-muted">{alt}</p>
+      </Stage>
+    );
+  }
 
-  function toggle(id: number) {
+  const fielded = units.filter((u) => onBoard.includes(u.id));
+  const traits = traitRows(fielded, team.traits, team.members);
+  const active = traits.filter((t) => t.active);
+  const icons = Object.fromEntries(team.traits.map((t) => [t.id, t.iconUrl]));
+
+  function toggle(id: string) {
     setOnBoard((board) =>
       board.includes(id) ? board.filter((u) => u !== id) : board.length < BOARD_SIZE ? [...board, id] : board,
     );
   }
 
+  const tier = (t: (typeof traits)[number]) => TIER_NAMES[t.breakpoints.filter((n) => t.count >= n).length - 1] ?? "on";
+
   return (
     <Stage
       alt={alt}
+      picture
       caption={
         active.length === 0
-          ? "No traits are on yet. Add units that share a trait."
-          : `On: ${active.map((t) => `trait ${t.id} (${TIER_NAMES[tierOf(t.id) - 1]})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} slots.`
+          ? `No traits are on yet. Add units that share a trait. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
+          : `On: ${active.map((t) => `${t.name} (${t.count}, ${tier(t)})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
       }
     >
-      <p className="text-sm font-bold text-ink-muted">Tap units to put them on the board or take them off (example traits)</p>
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {UNITS.map((u) => {
-          const isOn = onBoard.includes(u.id);
-          const full = !isOn && onBoard.length >= BOARD_SIZE;
-          return (
-            <button
-              key={u.id}
-              type="button"
-              aria-pressed={isOn}
-              disabled={full}
-              onClick={() => toggle(u.id)}
-              className={`flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-control p-2 transition-[background-color,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
-                isOn ? "-translate-y-1 bg-raised ring-2 ring-accent" : "bg-sunken hover:bg-raised"
-              }`}
-            >
-              <span className="text-sm font-bold">Unit {u.id}</span>
-              <span className="flex gap-1">
-                {u.traits.map((t) => (
-                  <span key={t} className="rounded bg-paper px-1.5 font-display text-xs text-accent">
-                    {t}
+      <div className="grid gap-4 rounded-control bg-game-deep/70 p-3 sm:grid-cols-[13rem_minmax(0,1fr)]">
+        <div className="min-h-24">
+          <TraitList traits={traits} spoken emptyText="No units on the board yet." />
+        </div>
+        <div>
+          <p className="m-0 text-xs font-bold text-ink-muted">Tap units to put them on the board or take them off</p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {units.map((u) => {
+              const isOn = onBoard.includes(u.id);
+              const full = !isOn && onBoard.length >= BOARD_SIZE;
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  aria-pressed={isOn}
+                  disabled={full}
+                  aria-label={`${u.name}: ${u.traits.map((t) => t.name).join(", ")}. ${isOn ? "On the board" : "On the bench"}`}
+                  onClick={() => toggle(u.id)}
+                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
+                    isOn ? "-translate-y-0.5 bg-game-navy ring-2 ring-game-trim" : "bg-game-navy/50 hover:bg-game-navy"
+                  }`}
+                >
+                  <UnitPortrait unit={u} sizes="112px" edge dim={!isOn} className="size-12 rounded-sm" />
+                  <span className="w-full truncate text-center text-xs font-bold text-ink">{u.name}</span>
+                  <span className="flex gap-0.5" aria-hidden="true">
+                    {u.traits.slice(0, 3).map((t) =>
+                      icons[t.id] ? (
+                        <Image key={t.id} src={icons[t.id]!} alt="" width={14} height={14} className="opacity-80" />
+                      ) : null,
+                    )}
                   </span>
-                ))}
-              </span>
-              <span className="text-xs text-ink-muted">{isOn ? "On board" : "Bench"}</span>
-            </button>
-          );
-        })}
+                  <span className="text-[10px] text-ink-muted">{isOn ? "On board" : "Bench"}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
-      <ul className="mt-5 grid list-none gap-2 p-0 sm:grid-cols-3">
-        {TRAITS.map((t) => {
-          const tier = tierOf(t.id);
-          return (
-            <li
-              key={t.id}
-              className={`rounded-control px-3 py-2 transition-colors duration-300 ${
-                tier === 2 ? "bg-accent text-on-accent" : tier === 1 ? "bg-correct-tint text-correct" : "bg-sunken text-ink-muted"
-              }`}
-            >
-              <span className="font-display">Trait {t.id}</span>{" "}
-              <span className="text-sm font-bold">
-                {counts[t.id]} / {t.steps.join(" / ")} · {tier > 0 ? TIER_NAMES[tier - 1] : "off"}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
     </Stage>
   );
 }

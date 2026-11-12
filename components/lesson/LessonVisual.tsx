@@ -2,7 +2,9 @@
 // the player try the idea (play rounds, drag gold, buy copies, move units)
 // with a caption that explains what they see. Numbers come from
 // data/rules.json; unit and item pictures come from the current set's data.
-// Nothing reads a live game, and nothing resembles the game client.
+// Most are drawn the way the game shows the idea (player list, stage bar,
+// level box, trait list, bench, shop card) from components/game and are
+// labelled as pictures of the game. Nothing reads a live game.
 import { GameScreen } from "@/components/game/GameScreen";
 import type { LessonArt } from "@/lib/lessons/art";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
@@ -31,7 +33,7 @@ type LessonVisualProps = {
 export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
   switch (visual) {
     case "health-bars":
-      return <HealthRace alt={alt} />;
+      return <HealthRace alt={alt} pictures={screen?.players.map((p) => p.picture)} />;
     case "stage-timeline":
       return <StageTimeline alt={alt} />;
     case "gold-interest":
@@ -39,11 +41,11 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "unit-merge":
       return <UnitMerge alt={alt} art={art} />;
     case "trait-tracker":
-      return <TraitTracker alt={alt} />;
+      return <TraitTracker alt={alt} team={art.team} />;
     case "item-combine":
       return <ItemCombine alt={alt} art={art} />;
     case "level-bar":
-      return <LevelSlots alt={alt} />;
+      return <LevelSlots alt={alt} levels={art.shopOdds} units={art.team ? [...art.team.units, ...art.team.extra] : []} />;
     case "board-rows":
       return <Positioning alt={alt} art={art} />;
     case "game-plan":

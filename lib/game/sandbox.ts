@@ -104,7 +104,7 @@ export function practiceSimplifications(rules: SandboxRules): string[] {
 // Numbers
 
 /** Practice simplification: experience needed to go from `level` to the next. */
-export function xpToNextLevel(level: number, rules: SandboxRules): number {
+export function xpToNextLevel(level: number, rules: Pick<SandboxRules, "xpPerBuy">): number {
   return rules.xpPerBuy * Math.max(1, level - 1);
 }
 
@@ -124,7 +124,7 @@ export function oddsPercents(odds: number[]): number[] {
 }
 
 /** Chance of each cost (index 0 = cost 1) at a level. */
-export function shopOddsFor(level: number, rules: SandboxRules): number[] {
+export function shopOddsFor(level: number, rules: Pick<SandboxRules, "shopOdds">): number[] {
   if (rules.shopOdds && rules.shopOdds.length > 0) {
     return rules.shopOdds[Math.min(Math.max(level, 1), rules.shopOdds.length) - 1];
   }

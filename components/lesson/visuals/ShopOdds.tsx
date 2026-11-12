@@ -36,6 +36,7 @@ export function ShopOdds({ alt, levels }: { alt: string; levels: number[][] | nu
   return (
     <Stage
       alt={alt}
+      picture="Picture: the shop odds from this set's game files"
       caption={caption}
       controls={
         <div role="group" aria-label="Unit cost" className="flex flex-wrap gap-2">
@@ -55,7 +56,6 @@ export function ShopOdds({ alt, levels }: { alt: string; levels: number[][] | nu
         </div>
       }
     >
-      <p className="mb-2 text-sm text-ink-muted">Picture: the shop odds from this set&apos;s game files</p>
       <ShopOddsTable levels={levels} cost={cost} />
     </Stage>
   );

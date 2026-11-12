@@ -60,3 +60,22 @@ export function borrowItemText(target, standards) {
   }
   return { text: matches[0].text, textFrom: matches[0].id };
 }
+
+/**
+ * The standard item's spelling of a name when it is the same name written
+ * differently, apart from letter case ("Tacticians Crown" is the standard
+ * "Tactician's Crown"); null when no standard item has that name, the
+ * standard spellings disagree, or only letter case differs.
+ *
+ * @param {string} name
+ * @param {{ name: string }[]} standards
+ */
+export function standardSpelling(name, standards) {
+  const wanted = plainName(name);
+  if (!wanted) return null;
+  const spellings = new Set(standards.filter((s) => plainName(s.name) === wanted).map((s) => String(s.name).trim()));
+  if (spellings.size !== 1) return null;
+  const [spelling] = spellings;
+  // Letter case alone is left to the app's title tidying (lib/sets/lookup tidyName).
+  return spelling.toLowerCase() !== String(name).trim().toLowerCase() ? spelling : null;
+}

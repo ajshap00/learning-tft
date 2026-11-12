@@ -463,7 +463,7 @@
     },
     {
       "term": "emblem",
-      "meaning": "An item that gives the unit holding it an extra trait. It's made from a special item part and a normal one.",
+      "meaning": "An item that gives the unit holding it an extra trait, and some do a little more. It's made from a special item part and a normal one.",
       "group": "Items",
       "see": [
         "trait"

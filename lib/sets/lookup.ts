@@ -116,6 +116,8 @@ export type SetItem = {
   gaps?: number;
   /** One of the set's own items (radiant items, artifacts...), as listed for the set. */
   inSet?: boolean;
+  /** What it does beyond the trait it adds (an emblem), from item-effects.json, as a sentence. */
+  effect?: string;
   imageUrl: string | null;
   /** The two parts that combine into this item, or null (a part, or not craftable). */
   recipe: [string, string] | null;
@@ -164,6 +166,8 @@ export type SetDetails = {
   items?: Record<
     string,
     {
+      /** The standard item's spelling of the name, when Data Dragon's differs ("Tacticians" for "Tactician's"). */
+      name?: string;
       text?: string;
       textFrom?: string;
       stats?: string[];
@@ -213,6 +217,31 @@ export type UnitItemsFile = {
   units?: Record<string, string[]>;
   itemUsers?: Record<string, { units: string[]; fromBase?: string }>;
 };
+
+/**
+ * data/sets/<set>/item-effects.json, entered by hand: what an item does that
+ * the game files do not say (an emblem's effect beyond its trait, a team size
+ * item's whole text), with each number and the row that confirms it. Source
+ * and date stay in the file.
+ */
+export type ItemEffectsFile = {
+  source?: string;
+  checkedOn?: string;
+  items?: Record<
+    string,
+    {
+      recipe?: string[];
+      numbers?: Record<string, { value: number; row: string | null; raw: number | null }>;
+      /** An extra sentence after what the item already says (for an emblem, after the trait it adds). */
+      effect?: string;
+      /** The item's whole text, in place of what the fetch saved. */
+      text?: string;
+    }
+  >;
+};
+
+/** Units shown in "Best on" before the item's own holder list tops it up. */
+export const MIN_BEST_ON = 3;
 
 /** Longest recommended-items or best-holders list kept. */
 export const MAX_UNIT_ITEMS = 5;
@@ -275,6 +304,8 @@ export type SetFiles = {
   augments?: DataDragonFile<{ description?: string }>;
   /** unit-items.json (recommended items, best holders). Optional. */
   unitItems?: UnitItemsFile;
+  /** item-effects.json (hand-entered effects the game files lack). Optional. */
+  itemEffects?: ItemEffectsFile;
 };
 
 /** Short words English titles keep in lower case unless they start the name (or follow a colon). */
@@ -344,21 +375,24 @@ export function createSetLookup(files: SetFiles): SetLookup {
   });
   const items = byId(files.items, (entry): SetItem => {
     const saved = details?.items?.[entry.id];
+    const extra = files.itemEffects?.items?.[entry.id];
+    const text = extra?.text ?? saved?.text;
     return {
       id: entry.id,
-      name: tidyName(entry.name),
+      name: tidyName(saved?.name ?? entry.name),
       isComponent: isComponentId(entry.id),
       imageUrl: dataDragonImageUrl(version, entry.image),
       recipe: recipeFor(entry.id),
-      description: saved?.text || null,
-      descriptionFrom: (saved?.text && saved.textFrom) || null,
+      description: text || null,
+      descriptionFrom: (!extra?.text && saved?.text && saved.textFrom) || null,
+      ...(extra?.effect ? { effect: extra.effect } : {}),
       stats: saved?.stats ?? [],
       ...(saved?.category ? { category: saved.category } : {}),
       ...(saved?.statValues?.length ? { statValues: saved.statValues } : {}),
       ...(saved?.trait ? { trait: saved.trait } : {}),
       ...(saved?.radiantOf ? { radiantOf: saved.radiantOf } : {}),
       ...(saved?.unique ? { unique: true } : {}),
-      ...(saved?.gaps ? { gaps: saved.gaps } : {}),
+      ...(saved?.gaps && !extra?.text ? { gaps: saved.gaps } : {}),
       ...(saved?.inSet ? { inSet: true } : {}),
     };
   });
@@ -388,6 +422,34 @@ export function createSetLookup(files: SetFiles): SetLookup {
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
+  /**
+   * The units an item is best on, agreeing with each unit's recommended items:
+   * the units whose list holds the item, by its rank there (first first), then
+   * cost (dearest first), then name; topped up to MIN_BEST_ON from the item's
+   * own holder list in the file; five at most. A radiant item with no units of
+   * its own takes its base item's.
+   */
+  const setUnit = (id: string) => Boolean(units.get(id)?.traits.length);
+  const bestOn = (itemId: string, depth = 0): string[] => {
+    const item = items.get(itemId);
+    if (!item || item.isComponent) return [];
+    const ranked = Object.entries(files.unitItems?.units ?? {})
+      .filter(([unitId]) => setUnit(unitId))
+      .map(([unitId, ids]) => ({ unitId, rank: cleanIds(ids, (id) => items.has(id)).indexOf(itemId) }))
+      .filter((u) => u.rank >= 0)
+      .sort((a, b) => {
+        const ua = units.get(a.unitId)!;
+        const ub = units.get(b.unitId)!;
+        return a.rank - b.rank || ub.cost - ua.cost || byName(ua, ub);
+      })
+      .map((u) => u.unitId);
+    const own = cleanIds(files.unitItems?.itemUsers?.[itemId]?.units, setUnit);
+    const list = ranked.length >= MIN_BEST_ON ? ranked : [...ranked, ...own.filter((u) => !ranked.includes(u))];
+    const kept = list.slice(0, MAX_UNIT_ITEMS);
+    if (kept.length === 0 && item.radiantOf && depth === 0) return bestOn(item.radiantOf, 1);
+    return kept;
+  };
+
   return {
     setNumber: files.setNumber,
     unit: (id) => units.get(id),
@@ -404,10 +466,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     factSite: () => details?.factSite?.name ?? null,
     augment: (id) => augments.get(id),
     recommendedItems: (unitId) => cleanIds(files.unitItems?.units?.[unitId], (id) => items.has(id) && !items.get(id)?.isComponent),
-    itemUsers: (itemId) =>
-      items.get(itemId)?.isComponent
-        ? []
-        : cleanIds(files.unitItems?.itemUsers?.[itemId]?.units, (id) => Boolean(units.get(id)?.traits.length)),
+    itemUsers: (itemId) => bestOn(itemId),
     specialParts: () => details?.specialParts ?? {},
     setItems: (category) => [...items.values()].filter((item) => item.inSet && item.category === category).sort(byName),
     recipes: () =>

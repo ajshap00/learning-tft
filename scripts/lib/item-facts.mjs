@@ -298,7 +298,9 @@ export function gameTermCase(text) {
  * Plain digits written into a standard item's text ("to 4 enemies", "every
  * 3rd attack") are that standard item's balance too. Each becomes a
  * placeholder for the standard number with exactly that value, one the text
- * does not already place elsewhere (so the set
+ * does not already place elsewhere, or else "@__literalN@" (N counting from
+ * 0 in reading order; a hand-checked row may fill it, see the fetch script's
+ * review file) (so the set
  * item's own row can replace it), or, when no single standard number has it,
  * a number the text does not know (written around). Zero stays (a rule, not
  * a balance number), and so do digits in markup, icons, hooks and bracketed
@@ -312,6 +314,7 @@ export function markLiterals(template, standardEffects) {
     if (typeof v !== "number" || name.startsWith("{") || placed.has(name.toLowerCase())) continue;
     byValue.set(v, byValue.has(v) ? null : name);
   }
+  let literal = 0;
   return String(template ?? "")
     .replace(/(\d|@)-hex/gi, "$1 hex")
     .split(/(<[^>]*>|@[^@]*@|%i:[^%]*%|\{\{[^}]*\}\}|\[[^\]]*\])/)
@@ -322,7 +325,7 @@ export function markLiterals(template, standardEffects) {
             const value = Number(digits);
             if (value === 0) return digits;
             const name = byValue.get(value);
-            return name ? `@${name}@` : "@TFTUnitProperty@";
+            return name ? `@${name}@` : `@__literal${literal++}@`;
           }),
     )
     .join("");

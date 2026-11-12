@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GoldTab } from "@/components/game/ShopPanel";
 import rules from "@/data/rules.json";
 import { MAX_ROUNDS, STREAK_STEPS, addRound, healthAfter, stepLengths, streakGold, streakOf, type FightResult } from "@/lib/lessons/streaks";
+import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, Stage, StageButton } from "./Stage";
 
 /** Made-up gold on the tab; it is not counted. */
@@ -39,6 +40,7 @@ export function StreakTrack({ alt }: { alt: string }) {
   const health = healthAfter(results, rules.startingHealth);
   const full = results.length >= MAX_ROUNDS;
   const lit = STREAK_STEPS.findLastIndex((step) => streak.length >= step.from);
+  const healthChange = useChange(health);
 
   return (
     <Stage
@@ -65,20 +67,26 @@ export function StreakTrack({ alt }: { alt: string }) {
       <Scene>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <GoldTab gold={EXAMPLE_GOLD} streak={streak.length >= 2 ? streak.length : undefined} streakKind={streak.kind ?? "win"} spoken />
-          <p className="m-0 text-sm font-bold text-ink tabular">
-            Health <span className="font-display text-lg">{health}</span>
+          <p className="m-0 text-right text-sm font-bold text-ink tabular">
+            <span className="inline-flex items-center gap-1.5">
+              {healthChange.delta < 0 && <Delta key={healthChange.count} value={healthChange.delta} />}
+              Health <TickNumber value={health} className="font-display text-lg" />
+            </span>
             <span className="block text-xs font-normal text-ink-muted">example numbers</span>
           </p>
         </div>
+        <p className="m-0 mt-3 text-xs font-bold text-ink-muted tabular">
+          {results.length === 0 ? "No rounds yet" : `Round ${results.length} of ${MAX_ROUNDS}`}
+        </p>
 
-        <ol aria-label={`Rounds played: ${results.length} of ${MAX_ROUNDS}`} className="mt-4 grid list-none grid-cols-10 gap-1 p-0">
+        <ol aria-label={`Rounds played: ${results.length} of ${MAX_ROUNDS}`} className="mt-1.5 grid list-none grid-cols-10 gap-1 p-0">
           {Array.from({ length: MAX_ROUNDS }, (_, i) => {
             const r = results[i];
             const inStreak = streak.length >= 2 && i >= results.length - streak.length && i < results.length;
             return (
               <li
-                key={i}
-                className={`flex aspect-square items-center justify-center rounded-sm text-xs font-extrabold ${
+                key={r ? `${i}-${r}` : i}
+                className={`flex aspect-square items-center justify-center rounded-sm text-xs font-extrabold ${r ? "animate-pop" : ""} ${
                   r === "win" ? "bg-correct-tint text-correct" : r === "loss" ? "bg-primary-tint text-primary" : "bg-game-navy text-ink-muted/50"
                 } ${inStreak ? "animate-pop ring-2 ring-accent" : ""}`}
               >

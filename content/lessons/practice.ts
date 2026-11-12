@@ -39,6 +39,11 @@ export type PracticeTask = {
   done: (state: SandboxState | null, picked: ScreenAreaId | null, start: SandboxState | null) => boolean;
   /** Checklists only: checked live, so it can be undone (other items stay ticked once done). */
   live?: boolean;
+  /**
+   * A "press this part of the picture" task: the part that counts. The coach
+   * answers a press on any other part with "Not that one: that's the ...".
+   */
+  target?: ScreenAreaId;
 };
 
 export type PracticePlan = {
@@ -52,7 +57,13 @@ export type PracticePlan = {
   tasks: PracticeTask[];
 };
 
-export type PracticeContext = { kit: SandboxKit; screen: DemoScreen };
+/**
+ * `press` is the verb for pressing a part of the picture: "Click" with a
+ * mouse, "Tap" on a touch screen (components/lesson/usePressVerb). It
+ * defaults to "Click".
+ */
+export type PracticeContext = { kit: SandboxKit; screen: DemoScreen; press?: PressVerb };
+export type PressVerb = "Click" | "Tap";
 
 // ---------------------------------------------------------------------------
 // Picking things by data
@@ -94,38 +105,40 @@ const onBoardAt = (state: SandboxState | null, unitId: string) => state?.board.f
 // ---------------------------------------------------------------------------
 // Plans, by lesson id
 
-function howYouWin(): PracticePlan {
+function howYouWin({ press = "Click" }: PracticeContext): PracticePlan {
   return {
     mode: "look",
     highlight: "shop",
     tasks: [
       {
-        instruction: "Find the part of the screen that shows every player's health.",
+        instruction: `${press} the player list on the picture: the part that shows every player's health.`,
         why: `Everyone starts with ${rules.startingHealth} health, and you lose some each time you lose a fight.`,
-        hint: "Look down the right edge: one row per player, each with a number. Press it in the picture or in the row of parts above.",
-        praise: `That's the player list. Your row is the bright one. The last of the ${rules.players} players with health left wins.`,
+        hint: `Look down the right edge: one row per player, each with a number. ${press} it in the picture, or press Players in the row of buttons above.`,
+        praise: `Right, that's the player list. Your row is the bright one. The last of the ${rules.players} players with health left wins.`,
         done: (_s, picked) => picked === "players",
+        target: "players",
       },
     ],
   };
 }
 
-function gameFlow({ screen }: PracticeContext): PracticePlan {
+function gameFlow({ screen, press = "Click" }: PracticeContext): PracticePlan {
   return {
     mode: "look",
     highlight: "shop",
     tasks: [
       {
-        instruction: "Find the part of the screen that shows which round you are in.",
-        hint: `Look at the top middle. "${screen.stage}" means stage ${screen.stage.split("-")[0]}, round ${screen.stage.split("-")[1]}.`,
-        praise: "That's the stage tracker. Each icon is one round of this stage, and the gold one is now. Crossed swords mean a fight against another player.",
+        instruction: `${press} the stage tracker on the picture: the part that shows which round you are in.`,
+        hint: `Look at the top middle. "${screen.stage}" means stage ${screen.stage.split("-")[0]}, round ${screen.stage.split("-")[1]}. ${press} it in the picture, or press Stage in the row of buttons above.`,
+        praise: "Right, that's the stage tracker. Each icon is one round of this stage, and the gold one is now. Crossed swords mean a fight against another player.",
         done: (_s, picked) => picked === "stage",
+        target: "stage",
       },
     ],
   };
 }
 
-function gold({ kit }: PracticeContext): PracticePlan | null {
+function gold({ kit, press = "Click" }: PracticeContext): PracticePlan | null {
   const team = frontAndBack(kit);
   if (!team) return null;
   const used = [team.melee, team.ranged];
@@ -154,10 +167,11 @@ function gold({ kit }: PracticeContext): PracticePlan | null {
     },
     tasks: [
       {
-        instruction: "Find your gold on the screen.",
-        hint: "It's the number with a coin, in the middle just above the shop. Press it in the picture or press Gold in the row of parts.",
-        praise: "That's your gold. Everything you buy is paid from it.",
+        instruction: `${press} your gold on the picture.`,
+        hint: `It's the number with a coin, in the middle just above the shop. ${press} it in the picture, or press Gold in the row of buttons above.`,
+        praise: "Right, that's your gold. Everything you buy is paid from it.",
         done: (_s, picked) => picked === "gold",
+        target: "gold",
       },
       {
         instruction: "Buy one unit from the shop.",
@@ -353,7 +367,7 @@ function levelOrReroll({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
-function shopOdds({ kit }: PracticeContext): PracticePlan | null {
+function shopOdds({ kit, press = "Click" }: PracticeContext): PracticePlan | null {
   const team = frontAndBack(kit);
   if (!team) return null;
   const level = 4;
@@ -373,11 +387,12 @@ function shopOdds({ kit }: PracticeContext): PracticePlan | null {
     },
     tasks: [
       {
-        instruction: "Find the shop odds on the screen.",
+        instruction: `${press} the shop odds on the picture.`,
         why: "They tell you how often each unit cost shows up in your shop at your level.",
-        hint: "Look at the top of the shop panel, beside your level: five coloured shapes, each with a percentage. Press it in the picture or in the row of parts above.",
-        praise: "That's the shop odds strip. One entry per cost, from 1 gold (grey) to 5 gold (gold).",
+        hint: `Look at the top of the shop panel, beside your level: five coloured shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of buttons above.`,
+        praise: "Right, that's the shop odds strip. One entry per cost, from 1 gold (grey) to 5 gold (gold).",
         done: (_s, picked) => picked === "odds",
+        target: "odds",
       },
       {
         instruction: `Buy experience until you reach level ${level + 1}, and watch the odds change.`,

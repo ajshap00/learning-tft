@@ -7,7 +7,7 @@
   "goal": "scout other boards and decide when, and how, to change your plan.",
   "visual": "look-around",
   "visualAlt": "A picture of the game screen with the player list outlined: select a player there to see their board.",
-  "pictureTask": "Find the player list outlined on the screen. That's where you select a player to scout.",
+  "pictureTask": "Press the outlined player list, or any other part of the screen, to read what it shows. The player list is where you select a player to scout.",
   "sections": [
     {
       "heading": "What scouting is",

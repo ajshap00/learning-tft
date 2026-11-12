@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { practicePlan, type PracticePlan } from "@/content/lessons/practice";
 import { GameScreen } from "@/components/game/GameScreen";
-import type { ScreenAreaId } from "@/components/guide/screen-areas";
+import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
-import { CheckIcon, QuestionIcon } from "./icons";
+import { CheckIcon, QuestionIcon, RetryIcon } from "./icons";
 import { useStepReady } from "./LessonSteps";
+import { usePressVerb } from "./usePressVerb";
 
 /**
  * The lesson's "Try it" step: the practice round (or the look-around picture)
@@ -28,10 +29,14 @@ export function TryIt({
   /** Part outlined when the lesson has no practice plan. */
   fallbackArea?: ScreenAreaId;
 }) {
-  const plan = useMemo(() => practicePlan(lessonId, { kit, screen }), [lessonId, kit, screen]);
+  const press = usePressVerb();
+  const plan = useMemo(() => practicePlan(lessonId, { kit, screen, press }), [lessonId, kit, screen, press]);
   const [game, setGame] = useState<SandboxState | null>(null);
   const [first, setFirst] = useState<SandboxState | null>(null);
   const [picked, setPicked] = useState<ScreenAreaId | null>(null);
+  // Counts presses on the picture's parts, so pressing the same wrong part again still answers.
+  const [presses, setPresses] = useState(0);
+  const [asking, setAsking] = useState(false);
 
   function onState(state: SandboxState) {
     setGame(state);
@@ -47,8 +52,15 @@ export function TryIt({
   return (
     // The coach sits above the picture (the picture needs the full width) and stays in view while you play.
     <div className="space-y-5">
-      <Coach plan={plan} game={game} picked={picked} first={first} />
-      <div className="min-w-0">
+      <Coach plan={plan} game={game} picked={picked} presses={presses} first={first} onAsking={setAsking} />
+      <div
+        className={`min-w-0 rounded-card transition-shadow duration-200 ${asking ? "p-2 ring-2 ring-sky/70 ring-offset-4 ring-offset-paper sm:p-3" : ""}`}
+      >
+        {asking && (
+          <p className="m-0 mb-3 text-sm font-bold text-sky">
+            Every part of the picture can be pressed, and so can the buttons above it.
+          </p>
+        )}
         <GameScreen
           key={lessonId}
           screen={screen}
@@ -57,7 +69,10 @@ export function TryIt({
           setup={plan.setup}
           seed={plan.seed}
           highlight={plan.highlight}
-          onPick={setPicked}
+          onPick={(area) => {
+            setPicked(area);
+            setPresses((n) => n + 1);
+          }}
           onState={onState}
         />
       </div>
@@ -93,12 +108,17 @@ function Coach({
   plan,
   game,
   picked,
+  presses,
   first,
+  onAsking,
 }: {
   plan: PracticePlan;
   game: SandboxState | null;
   picked: ScreenAreaId | null;
+  presses: number;
   first: SandboxState | null;
+  /** Tells the picture whether a "press this part" task is waiting, so it can look pressable. */
+  onAsking: (asking: boolean) => void;
 }) {
   const setReady = useStepReady();
   const total = plan.tasks.length;
@@ -120,6 +140,12 @@ function Coach({
   }, [allDone, setReady]);
 
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
+  const asking = Boolean(task?.target);
+  useEffect(() => {
+    onAsking(asking);
+  }, [asking, onAsking]);
+  // A press on another part while a "press this part" task waits.
+  const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
 
   return (
     <aside
@@ -162,6 +188,15 @@ function Coach({
                 </p>
                 <p className="mt-1 text-xl leading-snug font-extrabold">{task.instruction}</p>
                 {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
+                {missed && (
+                  <p key={presses} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
+                    <RetryIcon size={20} className="mt-0.5 shrink-0 text-retry" />
+                    <span>
+                      <strong className="font-bold text-retry">Not that one: </strong>
+                      that&apos;s {/^(your|the) /i.test(missed) ? missed.toLowerCase() : `the ${missed.toLowerCase()}`}. Try again.
+                    </span>
+                  </p>
+                )}
               </div>
             )}
           </>

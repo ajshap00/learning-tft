@@ -5,6 +5,7 @@ import { GoldTab } from "@/components/game/ShopPanel";
 import rules from "@/data/rules.json";
 import { interestFor } from "@/lib/quizzes/makers";
 import { CoinIcon } from "../icons";
+import { Delta, useChange } from "./Change";
 import { Scene, Stage } from "./Stage";
 
 /** A small pile of coins, one per interest step, like the piles beside your board in the game. */
@@ -33,6 +34,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
   const [gold, setGold] = useState(12);
   const interest = interestFor(gold, rules);
   const income = rules.baseIncome + interest;
+  const interestChange = useChange(interest);
   const max = rules.maxInterestGold + 30;
 
   return (
@@ -71,6 +73,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
             </span>
             interest =
             <span className="font-display text-lg text-accent tabular">{income}</span>
+            <Delta key={interestChange.count} value={interestChange.delta} />
           </p>
         </div>
       </Scene>

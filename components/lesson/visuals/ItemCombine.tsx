@@ -48,7 +48,7 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
       controls={
         full ? (
           <StageButton tone="quiet" onClick={() => setOnCarry(0)}>
-            Start over
+            Start again
           </StageButton>
         ) : ready ? (
           <StageButton onClick={give}>Give it to your carry</StageButton>

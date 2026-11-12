@@ -18,6 +18,7 @@ import {
   type ToughKind,
 } from "@/lib/lessons/team-strength";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 import { pickLook, Toggle } from "./Switches";
 
@@ -213,6 +214,7 @@ function KindPicture({
 
 function Bar({ label, value, worst }: { label: string; value: number; worst: boolean }) {
   const pct = Math.round((value / SCALE) * 100);
+  const change = useChange(value);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 text-sm">
@@ -220,7 +222,10 @@ function Bar({ label, value, worst }: { label: string; value: number; worst: boo
           {label}
           {worst && <span className="ml-1.5 text-xs font-bold text-retry">weak spot</span>}
         </span>
-        <span className="font-display text-lg tabular">{value}</span>
+        <span className="inline-flex items-center gap-1.5">
+          <Delta key={change.count} value={change.delta} />
+          <TickNumber value={value} className="font-display text-lg" />
+        </span>
       </div>
       <div className="mt-1 h-3 overflow-hidden rounded-full bg-game-navy" aria-hidden="true">
         <div

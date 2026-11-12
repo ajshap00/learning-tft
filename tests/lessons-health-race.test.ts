@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
-import { fightHit, orderKnockouts, playRound, raceRound, startRace, YOU, YOUR_FIGHT_SURVIVORS, type RaceState } from "@/lib/lessons/health-race";
+import { fightHit, knockedOutThisRound, orderKnockouts, playRound, raceHeadline, raceRound, startRace, YOU, YOUR_FIGHT_SURVIVORS, type RaceState } from "@/lib/lessons/health-race";
 
 function playOut(choose: (state: RaceState) => boolean): RaceState[] {
   const states = [startRace()];
@@ -107,5 +107,24 @@ describe("same-round knock-outs", () => {
 
   it("a player with more health before the round can still place lower if they fell further", () => {
     expect(orderKnockouts([{ name: "Healthy", before: 20, after: -15 }, { name: "Low", before: 5, after: -1 }]).map((k) => k.name)).toEqual(["Healthy", "Low"]);
+  });
+
+  it("headline says what to press first, then what each press did", () => {
+    const start = startRace();
+    expect(raceHeadline(start)).toBe("Press Win a fight or Lose a fight to play the first round.");
+    const lost = playRound(start, false);
+    expect(raceHeadline(lost)).toContain(`you lost ${fightHit(1)} health.`);
+    expect(raceHeadline(lost)).toMatch(/Press Win or Lose for the next round\.$/);
+    expect(raceHeadline(playRound(start, true))).toContain("you won, no health lost.");
+  });
+
+  it("names each player knocked out this round with their place", () => {
+    const states = playOut(() => false);
+    const withOut = states.find((s) => knockedOutThisRound(s).length > 0)!;
+    const first = knockedOutThisRound(withOut)[0];
+    expect(first.place).toBe(rules.players);
+    expect(raceHeadline(withOut)).toContain(`out and finish${first.name === YOU ? "" : "es"} 8th.`);
+    const end = states[states.length - 1];
+    expect(raceHeadline(end)).toMatch(/^.*Game over: .* Press Start again to play another game\.$/);
   });
 });

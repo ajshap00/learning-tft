@@ -7,7 +7,7 @@
   "goal": "watch a lost fight and choose which side to strengthen.",
   "visual": "fight-review",
   "visualAlt": "Your board after a lost fight, in two cases: the front line fell first, or an enemy reached your carry first. Fallen units are greyed out.",
-  "pictureTask": "Switch between the two lost fights, and pick what to add for each.",
+  "pictureTask": "Press each lost fight, then pick what to add for it.",
   "sections": [
     {
       "heading": "Two halves",

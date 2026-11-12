@@ -1,0 +1,82 @@
+// "When to reach each level": rules of thumb from a hand-written guide,
+// stored in data/levelling.json with their source. Not game rules; the page
+// labels them as a rough guide. Pure and synchronous.
+import raw from "@/data/levelling.json";
+
+export type LevelRow = { level: number; winning: string; mixed: string; losing: string };
+export type RerollRow = { cost: number; stayAt: number; when: string };
+export type Levelling = { source: string; pageNote: string; normal: LevelRow[]; reroll: RerollRow[] };
+
+/** "3-2" or "2-5 or 3-1". */
+const ROUNDS = /^(\d)-(\d)( or (\d)-(\d))?$/;
+
+/** Stage and round as one sortable number (first round when a cell gives a range). */
+export function roundKey(cell: string): number {
+  const m = ROUNDS.exec(cell);
+  if (!m) throw new Error(`"${cell}" is not a stage-round like 3-2 or "2-5 or 3-1"`);
+  return Number(m[1]) * 10 + Number(m[2]);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Check the file: a source note; levels counting up by one; every cell a
+ * stage-round (a range must go forward); each column never earlier than the
+ * level before it; reroll rows with a known cost, a level to stay at and a line.
+ */
+export function validateLevelling(data: unknown): Levelling {
+  if (!isRecord(data)) throw new Error("Levelling: must be an object");
+  if (typeof data.source !== "string" || data.source.trim() === "") throw new Error("Levelling: needs a source note");
+  if (typeof data.pageNote !== "string" || data.pageNote.trim() === "") throw new Error("Levelling: needs a page note");
+  if (!Array.isArray(data.normal) || data.normal.length === 0) throw new Error("Levelling: needs normal rows");
+  if (!Array.isArray(data.reroll)) throw new Error("Levelling: needs reroll rows");
+
+  const columns = ["winning", "mixed", "losing"] as const;
+  const normal = data.normal.map((row, i): LevelRow => {
+    if (!isRecord(row) || typeof row.level !== "number") throw new Error(`Levelling: row ${i + 1} needs a level`);
+    for (const col of columns) {
+      const cell = row[col];
+      if (typeof cell !== "string") throw new Error(`Levelling: level ${row.level} needs "${col}"`);
+      const m = ROUNDS.exec(cell);
+      if (!m) throw new Error(`Levelling: level ${row.level} ${col}: "${cell}" is not a stage-round`);
+      if (m[3] && Number(m[4]) * 10 + Number(m[5]) <= roundKey(cell)) {
+        throw new Error(`Levelling: level ${row.level} ${col}: "${cell}" goes backwards`);
+      }
+    }
+    return { level: row.level, winning: row.winning as string, mixed: row.mixed as string, losing: row.losing as string };
+  });
+  normal.forEach((row, i) => {
+    if (i === 0) return;
+    const prev = normal[i - 1];
+    if (row.level !== prev.level + 1) throw new Error(`Levelling: level ${row.level} should follow ${prev.level}`);
+    for (const col of columns) {
+      if (roundKey(row[col]) < roundKey(prev[col])) {
+        throw new Error(`Levelling: level ${row.level} ${col} comes before level ${prev.level}`);
+      }
+    }
+  });
+
+  const reroll = data.reroll.map((row, i): RerollRow => {
+    if (
+      !isRecord(row) ||
+      typeof row.cost !== "number" ||
+      typeof row.stayAt !== "number" ||
+      typeof row.when !== "string" ||
+      row.when.trim() === ""
+    ) {
+      throw new Error(`Levelling: reroll row ${i + 1} needs cost, stayAt and when`);
+    }
+    return { cost: row.cost, stayAt: row.stayAt, when: row.when };
+  });
+
+  return { source: data.source, pageNote: data.pageNote, normal, reroll };
+}
+
+let cached: Levelling | null = null;
+
+export function getLevelling(): Levelling {
+  cached ??= validateLevelling(raw);
+  return cached;
+}

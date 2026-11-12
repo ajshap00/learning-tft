@@ -121,8 +121,6 @@ export type BoardView = {
   steps: PlayStep[];
   /** "Play it when" / "Skip it when" lines (./when): from the notes, or from the fetched facts without notes. */
   when: WhenBox;
-  /** What the box was built from, for `checkWhen`. Not enumerable (it holds functions), so it never reaches a client component. */
-  whenContext: WhenContext;
   /** The box's signals are hand-entered (board-notes.json). */
   whenFromNotes: boolean;
   /** Carousel and augment-kind lines, when the guide gives them (at most two). */
@@ -505,12 +503,19 @@ export function toBoardViews(
     // Two boards with the same short name get their second trait too.
     const clash = oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i]);
     const { whenContext, ...rest } = d.view;
-    const view = { ...rest, name: boardName(d.traitNames, d.carryName, clash), goodFirst: good.has(d.board.id) } as BoardView;
-    // whenContext holds lookup functions (for the checks in tests). It is kept off the view's
-    // enumerable fields, so a board can be handed to a client component (React cannot send functions).
-    Object.defineProperty(view, "whenContext", { value: whenContext, enumerable: false });
+    const view: BoardView = { ...rest, name: boardName(d.traitNames, d.carryName, clash), goodFirst: good.has(d.board.id) };
+    // The When box's inputs hold lookup functions, so they stay beside the view (whenContextOf), never in it:
+    // a board is a plain object that can be handed to a client component.
+    whenContexts.set(view, whenContext);
     return view;
   });
+}
+
+const whenContexts = new WeakMap<BoardView, WhenContext>();
+
+/** What a board's When box was built from, for `checkWhen` (kept out of the view: it holds functions). */
+export function whenContextOf(view: BoardView): WhenContext | undefined {
+  return whenContexts.get(view);
 }
 
 /**

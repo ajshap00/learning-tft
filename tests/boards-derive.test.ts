@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SHOWN_AUGMENTS, boardName, checkAugments, emblemTraits, shownAugments, lessonBoards, placeUnits, toBoardViews, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
+import { MAX_SHOWN_AUGMENTS, boardName, checkAugments, emblemTraits, shownAugments, lessonBoards, placeUnits, toBoardViews, unitEffects, whenContextOf, type MetaBoardsFile } from "@/lib/boards/derive";
 import { loadBoardNotes } from "@/lib/boards";
 import type { ItemView, TraitView } from "@/lib/sets/catalog";
 import { existsSync, readFileSync } from "node:fs";
@@ -213,7 +213,7 @@ describe("the saved boards' cards stay short", () => {
 
   it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, a checked When box", () => {
     for (const b of boards) {
-      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(b.whenContext, b.when, b.whenFromNotes)] }).toEqual({ board: b.id, problems: [] });
+      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(whenContextOf(b)!, b.when, b.whenFromNotes)] }).toEqual({ board: b.id, problems: [] });
       expect(b.when.play.length, b.id).toBeGreaterThan(0);
       expect(b.when.skip.length, b.id).toBeGreaterThan(0);
       const words = b.steps.reduce((n, s) => n + s.sentences.reduce((m, x) => m + wordCount(x.text), 0), 0);

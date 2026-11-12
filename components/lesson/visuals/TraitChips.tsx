@@ -13,7 +13,7 @@ export function TraitChips({ heading, traits }: { heading: string; traits: Start
       <ul className="mt-2 flex list-none flex-wrap gap-1.5 p-0">
         {traits.map((t) => (
           <li key={t.id} className="inline-flex min-h-9 animate-pop items-center rounded-full bg-sunken py-1 pr-3 pl-1.5 text-sm">
-            <TraitBadge name={t.name} iconUrl={t.iconUrl} tier={t.tier} count={t.count} breakpoints={t.breakpoints} tiers={t.tiers} steps size={22} />
+            <TraitBadge id={t.id} name={t.name} iconUrl={t.iconUrl} tier={t.tier} count={t.count} breakpoints={t.breakpoints} tiers={t.tiers} steps size={22} />
           </li>
         ))}
       </ul>

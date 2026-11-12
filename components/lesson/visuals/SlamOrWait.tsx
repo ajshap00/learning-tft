@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
@@ -130,7 +129,7 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
               )}
               <span className="-mt-2 flex gap-px" role="img" aria-label={onUnit ? `Your carry holds ${onUnit.name}` : "Your carry holds no item"}>
                 {onUnit?.imageUrl ? (
-                  <Image key={onUnit.id} src={onUnit.imageUrl} alt="" width={20} height={20} className="animate-pop rounded-[3px] ring-1 ring-paper" />
+                  <ItemIcon key={onUnit.id} item={onUnit} size={20} className="animate-pop rounded-[3px] ring-1 ring-paper" />
                 ) : (
                   <span className="size-5 rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
                 )}

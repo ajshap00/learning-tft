@@ -1,0 +1,135 @@
+{
+  "id": "starter-boards",
+  "track": "next-steps",
+  "order": 1,
+  "title": "Learn two boards well",
+  "subtitle": "Why new players should play one or two boards over many games.",
+  "goal": "pick one or two boards and learn to play them well.",
+  "visual": "starter-boards",
+  "visualAlt": "Example boards from this set, each built around one trait with many cheap units: tanks in front, ranged units behind, and the traits each board switches on.",
+  "pictureTask": "Tap each example board. Find its main trait, its carry and its front line.",
+  "sections": [
+    {
+      "heading": "Pick one or two boards",
+      "lines": [
+        "When you are new, pick one or two boards.",
+        "Here a board means a team plan: the units you aim to field.",
+        "Play the same ones for several games in a row."
+      ]
+    },
+    {
+      "heading": "What piloting means",
+      "lines": [
+        "Piloting a board means knowing what to do with it at each point.",
+        "You know which units to buy and which items it wants.",
+        "You know where to place each unit.",
+        "You know when the board is strong, and when it is weak."
+      ]
+    },
+    {
+      "heading": "Why repeating works",
+      "lines": [
+        "Each game you make the same choices a little faster.",
+        "Faster choices leave you time to notice more.",
+        "Switching boards every game means starting from zero each time."
+      ]
+    },
+    {
+      "heading": "How to pick a board",
+      "lines": [
+        "Look for one main trait with many members.",
+        "Pick cheap units, so you find copies and upgrade early.",
+        "Look for a clear carry, and a clear front line to protect it.",
+        "The picture shows example boards like this from this set."
+      ]
+    },
+    {
+      "heading": "Notes after each game",
+      "lines": [
+        "Write down where the board felt weak.",
+        "Note which items worked on your carry and your tank.",
+        "Next game, try one fix."
+      ]
+    },
+    {
+      "heading": "When to add another",
+      "lines": [
+        "Add a second board once the first feels easy to play.",
+        "Also add one if other players often collect the same units.",
+        "Then you can switch boards when a game calls for it."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "piloting",
+      "meaning": "Knowing what to do with a board at each point."
+    }
+  ],
+  "inGame": [
+    "Try one board for {{practiceGames}} games or more before you judge it.",
+    "These example boards are easy to build. They are not a list of the strongest teams.",
+    "No units for your board early on? Play the strongest units you have. The next lesson shows how to grow a board.",
+    "Give items to the units that use them, as the item lessons show."
+  ],
+  "mistake": "Copying a new board every game. You start from zero each time, so you never learn any of them well.",
+  "checks": [
+    {
+      "question": "What does piloting a board mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Knowing what to buy, which items it wants, where to place it and when it is strong"
+        },
+        {
+          "id": "b",
+          "text": "Copying the strongest team you can find each game"
+        },
+        {
+          "id": "c",
+          "text": "Letting the game place your units for you"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Piloting is knowing what to do with a board at each point of the game."
+    },
+    {
+      "question": "Why play the same board for several games?",
+      "options": [
+        {
+          "id": "a",
+          "text": "You make its choices faster and notice more each game"
+        },
+        {
+          "id": "b",
+          "text": "The shop offers its units more often"
+        },
+        {
+          "id": "c",
+          "text": "Other players cannot buy its units"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Repeating a board makes its choices quicker, which leaves you time to notice more."
+    },
+    {
+      "question": "When is a good time to add a second board?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Once the first one feels easy to play"
+        },
+        {
+          "id": "b",
+          "text": "After your very first game"
+        },
+        {
+          "id": "c",
+          "text": "Never: one board is all you need"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Add a second board once the first feels easy, or when others often collect your units."
+    }
+  ]
+}

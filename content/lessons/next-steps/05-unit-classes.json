@@ -1,0 +1,168 @@
+{
+  "id": "unit-classes",
+  "track": "next-steps",
+  "order": 5,
+  "title": "Match items to each unit's job",
+  "subtitle": "Unit roles, damage kinds, mana, and the item stats each role wants.",
+  "goal": "read a unit's role and pick item stats that suit it.",
+  "visual": "class-wants",
+  "visualAlt": "Six unit jobs (tank, fighter, assassin, marksman, caster, specialist), each with the stats it wants, and this set's item parts with the stat each gives.",
+  "pictureTask": "Tap each job. The item parts that suit it light up.",
+  "sections": [
+    {
+      "heading": "Every unit has a job",
+      "lines": [
+        "Each unit has a job, called its role.",
+        "Many unit cards name the role in two words, such as Magic Caster.",
+        "The first word is how it deals damage. The second is its job."
+      ]
+    },
+    {
+      "heading": "Two kinds of damage",
+      "lines": [
+        "Attack damage powers a unit's basic attacks.",
+        "Ability power makes abilities stronger.",
+        "Attack units want attack damage. Magic units want ability power."
+      ]
+    },
+    {
+      "heading": "How mana works",
+      "lines": [
+        "Every unit has a mana bar.",
+        "Attacking and taking hits fill it up.",
+        "When the bar is full, the unit casts its ability.",
+        "Items that give mana help a unit cast sooner."
+      ]
+    },
+    {
+      "heading": "What each job wants",
+      "lines": [
+        "Tanks take the hits. They want health, armor and magic resist.",
+        "Attack carries want attack damage, attack speed and critical strike.",
+        "Magic carries want ability power and mana.",
+        "Fighters want a mix of damage and staying power."
+      ]
+    },
+    {
+      "heading": "How to tell",
+      "lines": [
+        "Right-click a unit to read its card and ability text.",
+        "Damage from attacks? Attack items help.",
+        "Magic damage from its ability? Ability power helps.",
+        "No role on the card? The ability text still tells you."
+      ]
+    },
+    {
+      "heading": "Read the item parts",
+      "lines": [
+        "Most item parts give one stat.",
+        "So each part tells you which job it suits.",
+        "The picture shows this set's parts and the stat each gives."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "role",
+      "meaning": "A unit's job, shown in two words on many cards."
+    },
+    {
+      "term": "ability",
+      "meaning": "A unit's special move. It casts when mana is full."
+    },
+    {
+      "term": "mana",
+      "meaning": "Energy that fills up until the unit casts its ability."
+    },
+    {
+      "term": "attack damage",
+      "meaning": "How hard each basic attack hits."
+    },
+    {
+      "term": "ability power",
+      "meaning": "Makes abilities stronger."
+    },
+    {
+      "term": "armor",
+      "meaning": "Cuts the damage a unit takes from attacks."
+    },
+    {
+      "term": "magic resist",
+      "meaning": "Cuts the damage a unit takes from magic."
+    },
+    {
+      "term": "attack speed",
+      "meaning": "How often a unit attacks."
+    },
+    {
+      "term": "critical strike",
+      "meaning": "A hit that deals extra damage."
+    }
+  ],
+  "inGame": [
+    "Specialists are unusual units. Read their ability before you pick their items.",
+    "Point at an item part to see the stat it gives.",
+    "Your parts point to a job. Two attack speed parts suit an attack carry, not a tank.",
+    "A finished item keeps both parts' stats, so the same rule works."
+  ],
+  "mistake": "Putting damage items on a tank, or defensive items on your carry. Match the item's stats to the unit's job.",
+  "checks": [
+    {
+      "question": "A unit's card says Magic Caster. Which stats suit it best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ability power and mana"
+        },
+        {
+          "id": "b",
+          "text": "Armor and magic resist"
+        },
+        {
+          "id": "c",
+          "text": "Attack speed only"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Magic units cast with ability power, and casters want mana to cast more often."
+    },
+    {
+      "question": "The unit in your front row is a tank. What does it want?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Health, armor and magic resist"
+        },
+        {
+          "id": "b",
+          "text": "Ability power and mana"
+        },
+        {
+          "id": "c",
+          "text": "Critical strike"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Tanks take the hits, so they want health, armor and magic resist to stay standing longer."
+    },
+    {
+      "question": "What makes a unit cast its ability?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its mana bar fills up from attacking and taking hits"
+        },
+        {
+          "id": "b",
+          "text": "It casts only once, when the fight starts"
+        },
+        {
+          "id": "c",
+          "text": "You press a button during the fight"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Attacking and taking hits fill the mana bar. A full bar casts the ability."
+    }
+  ]
+}

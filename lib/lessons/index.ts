@@ -8,6 +8,7 @@ import {
   MAX_CHECKS,
   MIN_CHECKS,
   TRACK_IDS,
+  TRACK_SHAPE,
   type CheckOption,
   type Lesson,
   type LessonCheck,
@@ -18,7 +19,7 @@ import {
 } from "./types";
 
 export type { CheckOption, Lesson, LessonCheck, LessonSection, LessonTerm, Track, TrackId };
-export { TRACK_IDS };
+export { TRACK_IDS, TRACK_SHAPE };
 
 type Rules = Record<string, unknown>;
 
@@ -81,6 +82,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   }
   const words = (value: string) => value.trim().split(/\s+/).length;
   const L = LESSON_LIMITS;
+  const shape = TRACK_SHAPE[track];
 
   const title = text(lesson.title, "title");
   if (words(title) < L.titleWords.min || words(title) > L.titleWords.max || title.length > L.titleChars) {
@@ -96,8 +98,8 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const visualAlt = text(lesson.visualAlt, "visualAlt");
   const pictureTask = text(lesson.pictureTask, "pictureTask");
 
-  if (!Array.isArray(lesson.sections) || lesson.sections.length < L.sections.min || lesson.sections.length > L.sections.max) {
-    fail(`"sections" must be an array of ${L.sections.min} to ${L.sections.max} sections`);
+  if (!Array.isArray(lesson.sections) || lesson.sections.length < shape.sections.min || lesson.sections.length > shape.sections.max) {
+    fail(`"sections" must be an array of ${shape.sections.min} to ${shape.sections.max} sections`);
   }
   const sections = (lesson.sections as unknown[]).map((raw, n): LessonSection => {
     const at = `sections[${n}]`;
@@ -105,8 +107,8 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     const heading = text(raw.heading, `${at}.heading`);
     if (words(heading) > L.headingWords) fail(`"${at}.heading" must be at most ${L.headingWords} words`);
     const count = Array.isArray(raw.lines) ? raw.lines.length : 0;
-    if (count < L.linesPerSection.min || count > L.linesPerSection.max) {
-      fail(`"${at}.lines" must have ${L.linesPerSection.min} to ${L.linesPerSection.max} lines`);
+    if (count < shape.linesPerSection.min || count > shape.linesPerSection.max) {
+      fail(`"${at}.lines" must have ${shape.linesPerSection.min} to ${shape.linesPerSection.max} lines`);
     }
     return { heading, lines: (raw.lines as unknown[]).map((line, i) => text(line, `${at}.lines[${i}]`)) };
   });

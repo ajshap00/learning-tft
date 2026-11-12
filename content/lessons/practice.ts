@@ -526,8 +526,44 @@ function whoGetsTheItem({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
+/**
+ * Next steps, "Be strong now, not just later": two parts that make an item
+ * wait in storage. Slam them: give both to one unit on the board, so the
+ * finished item helps in every fight from now on.
+ */
+function tempoAndSlamming({ kit }: PracticeContext): PracticePlan | null {
+  const team = frontAndBack(kit);
+  const parts = partsAndItem(kit);
+  if (!team || !parts) return null;
+  const finishedOnBoard = (s: SandboxState | null) => (s?.board ?? []).some((p) => p.items.some((i) => !i.isComponent));
+  return {
+    mode: "play",
+    highlight: "items",
+    seed: 11,
+    setup: {
+      gold: 0,
+      level: 2,
+      items: [parts.first, parts.second],
+      board: [
+        { unit: team.melee, row: 0, col: 3 },
+        { unit: team.ranged, row: 3, col: 3 },
+      ],
+    },
+    tasks: [
+      {
+        instruction: "Slam an item: give both parts to one unit on the board.",
+        why: `Parts in storage help in no fights. ${parts.first.name} and ${parts.second.name} make ${parts.result.name} right now.`,
+        hint: `Press ${parts.first.name} in the item storage, then a unit. Then press ${parts.second.name} and the same unit.`,
+        praise: `${parts.result.name} is made. It helps in every fight from now on.`,
+        done: finishedOnBoard,
+      },
+    ],
+  };
+}
+
 export const PRACTICE: Record<string, (ctx: PracticeContext) => PracticePlan | null> = {
   "who-gets-the-item": whoGetsTheItem,
+  "tempo-and-slamming": tempoAndSlamming,
   "how-you-win": howYouWin,
   "game-flow": gameFlow,
   gold,

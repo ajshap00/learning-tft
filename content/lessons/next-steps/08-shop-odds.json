@@ -1,7 +1,7 @@
 {
   "id": "shop-odds",
   "track": "next-steps",
-  "order": 6,
+  "order": 8,
   "title": "Find units at the right level",
   "subtitle": "How your level changes which unit costs the shop offers.",
   "goal": "pick the right level to look for the units you need.",

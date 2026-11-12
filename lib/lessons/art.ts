@@ -4,6 +4,7 @@ import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type TraitView, type UnitView } from "@/lib/sets/catalog";
 import { toDemoScreen } from "@/lib/sets/demo-screen";
 import type { TraitMember } from "@/lib/sets/trait-rows";
+import { boardStages, type BoardStages } from "./board-stages";
 import { starterBoards, type StarterBoard } from "./starter-boards";
 
 /**
@@ -28,6 +29,10 @@ export type LessonArt = {
   shopOdds: number[][] | null;
   /** Example boards that are easy to build, picked by data. */
   starterBoards: StarterBoard[];
+  /** One example board growing from early to late game, picked by data, or null. */
+  boardStages: BoardStages | null;
+  /** Item parts with a picture and a saved stat (parts without one are left out). */
+  statParts: ItemView[];
   /** Trait icons by trait id, for the trait names on shop cards. */
   traitIcons: Record<string, string | null>;
   /**
@@ -43,12 +48,15 @@ const NO_TEAM = { traitIcons: {}, team: null };
 export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
-  if (!lookup) return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, starterBoards: [], ...NO_TEAM };
+  if (!lookup)
+    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, starterBoards: [], boardStages: null, statParts: [], ...NO_TEAM };
   const catalog = getCatalog(lookup);
   const demo = toDemoScreen(lookup);
   const extras = {
     shopOdds: lookup.shopOdds(),
     starterBoards: starterBoards(catalog),
+    boardStages: boardStages(catalog),
+    statParts: catalog.components.filter((c) => c.imageUrl && c.statWords && c.statWords.length > 0),
     traitIcons: Object.fromEntries(catalog.traits.map((t) => [t.id, t.iconUrl])),
     team: demo ? teamOf(demo.board.map((b) => b.unit), [...demo.bench, ...demo.shop], catalog) : null,
   };

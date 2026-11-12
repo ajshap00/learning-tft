@@ -9,7 +9,7 @@ Shape (`lib/lessons/types.ts`, checked by the loader with `LESSON_LIMITS`):
 - `subtitle`: one line under the title, at most 13 words and 80 characters. It says exactly what the lesson covers; it is not a second hook.
 - `goal`: finishes "After this lesson you can ..." (leave that lead-in out).
 - `pictureTask`: one line telling the learner what to do with the picture ("Press Lose a fight and watch your health drop").
-- `sections`: 2 to 4, each a plain 2 to 5 word `heading` and 1 to 3 short `lines`. Order: what it is, how it works, what you do.
+- `sections`: 2 to 4, each a plain 2 to 5 word `heading` and 1 to 3 short `lines`. Order: what it is, how it works, what you do. Next steps lessons may use up to 6 sections of up to 4 lines (`TRACK_SHAPE`): depth comes from more small sections (what it is, why it matters, how to do it, when not to), never longer sentences.
 - `terms` (optional, "New words"): every game word the lesson teaches first, meaning under 12 words. A word appears only in the lesson that first teaches it (a test checks).
 - Unchanged: `id`, `track`, `order`, `visual`, `visualAlt`, `inGame` (Read more tips), `mistake`, `checks`, `{{placeholders}}`. Ids never change: saved progress is keyed by them.
 
@@ -108,21 +108,24 @@ Check: "Where does a fragile ranged damage dealer go?" Answer: back row.
 ### Check questions (rules, 2026-11-12)
 Each lesson has 3 questions, asked one at a time (`checks` in the lesson JSON, 1 to 4 allowed). Each tests understanding of that lesson's own text (a short situation, "which of these", "what happens if"), never trivia, and never a fact the lesson did not teach. 3 options, one clearly best; the explanation restates the idea. A miss is "Not quite", never "wrong". The text lives in `content/lessons/*/*.json`.
 
-## Part 1b: Next steps (7 lessons, "For after your first few games")
+## Part 1b: Next steps (10 lessons, "Plan your games", reworked 2026-11-12)
 
-Files in `content/lessons/next-steps/`. Same shape as quick-start. No numbers except from `data/rules.json` or set data; no unit, trait, item or augment names (pictures pick them from the catalogue).
+Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick-start, deeper (4 to 6 sections, 3 to 5 `inGame` points, a `mistake`). No numbers except from `data/rules.json` or set data; no unit, trait, item or augment names (pictures pick them from the catalogue). Streak gold is described by size only ("the bonus grows as the streak gets longer").
 
-| # | Lesson | Idea | Visual | Try it |
+| # | Lesson (id) | Idea | Visual | Try it |
 |---|---|---|---|---|
-| 1 | Scouting and pivoting | Look at other boards early in stage 2 and after losses; change plan when two or more players want your units | look-around | none |
-| 2 | Unit classes | Attack or Magic plus a job; what each job wants | class-wants | none |
-| 3 | Who gets the item | An item helps most on a unit that uses its stats; build parts now | item-combine | give a defensive part to the front unit, an offensive part to the back unit |
-| 4 | Front line or back line | Watch how you lose; strengthen the side that gave way; balance | board-rows | none |
-| 5 | Choosing augments | Economy, combat, plan; choose by health and board; only economy is risky | stage-timeline | none |
-| 6 | Shop odds | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
-| 7 | Easy boards to start with | Example boards from set data; easy to build, not the strongest | starter-boards | none |
+| 1 | Learn two boards well (`starter-boards`) | Play one or two boards for several games; piloting; how to pick one; notes after a game; when to add another | starter-boards | none |
+| 2 | Grow your board through the game (`board-transitions`) | Early, mid, late; swap one or two units at a time; upgraded cheap units early; move items when the new carry is ready | board-stages | none |
+| 3 | Use streaks, win or lose (`streaks`) | Both streaks pay growing bonus gold; mixed results pay none; win streak keeps health; loss streak gets an earlier carousel pick but spends health; stabilise by stage 3 or 4 | streak-track | none |
+| 4 | Be strong now, not just later (`tempo-and-slamming`) | Tempo vs greedy; slamming; when to slam and when to wait | item-combine | slam two parts into an item on a board unit |
+| 5 | Match items to each unit's job (`unit-classes`) | Roles; attack damage vs ability power; mana; what each job wants; item parts give one stat each | class-wants (plus the set's parts and stats) | none |
+| 6 | Give items to the right unit (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-combine | give a defensive part to the front unit, an offensive part to the back unit |
+| 7 | Fix the side that keeps losing (`frontline-or-backline`) | Watch how you lose; strengthen the side that gave way; balance | board-rows | none |
+| 8 | Find units at the right level (`shop-odds`) | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
+| 9 | Pick augments that fit your game (`augments`) | Economy, combat, plan; choose by health and board; only economy is risky | stage-timeline | none |
+| 10 | See what others build, then adapt (`scouting-and-pivoting`) | How, when and what to scout; contested units; good reasons to pivot; how to pivot safely; when not to | look-around | none |
 
-Softened from the outline: the class wording says "many unit cards" (the set data gives a class to only 11 units); scouting looks at "where the strongest boards put their main damage dealer" rather than the next opponent's, since the next opponent is not always known before a fight.
+Softened: the role wording says "many unit cards" (the set data gives a role to only some units). The streak picture's lengths where the bonus grows are made up and labelled so.
 
 ## Part 2: Stage tips for practice games (static)
 

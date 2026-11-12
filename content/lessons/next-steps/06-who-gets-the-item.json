@@ -1,0 +1,138 @@
+{
+  "id": "who-gets-the-item",
+  "track": "next-steps",
+  "order": 6,
+  "title": "Give items to the right unit",
+  "subtitle": "Which units get items first, and how to move items later.",
+  "goal": "decide which unit holds each item, and when to move it.",
+  "visual": "item-combine",
+  "visualAlt": "{{componentsPerItem}} item parts combining into 1 finished item, which goes on a unit with {{itemsPerUnit}} item slots.",
+  "pictureTask": "Press Combine the two parts, then Give it to your carry. Fill all {{itemsPerUnit}} slots.",
+  "sections": [
+    {
+      "heading": "Two units come first",
+      "lines": [
+        "Your carry is your main damage dealer.",
+        "Your main tank is the front unit that takes the most hits.",
+        "These two get items before anyone else."
+      ]
+    },
+    {
+      "heading": "Stack items on one unit",
+      "lines": [
+        "A unit holds at most {{itemsPerUnit}} items.",
+        "{{itemsPerUnit}} good items on one carry beat one item each on {{itemsPerUnit}} units.",
+        "Items add up, so a stacked carry can win fights almost alone."
+      ]
+    },
+    {
+      "heading": "Match item and unit",
+      "lines": [
+        "Damage items go on your carry.",
+        "Defensive items go on your main tank.",
+        "Leftover and support items go on other units.",
+        "A matching item on a weaker unit beats a mismatched one on your best."
+      ]
+    },
+    {
+      "heading": "Items stay until you sell",
+      "lines": [
+        "An item stays on a unit until you sell that unit.",
+        "Selling it puts its items back on your bench.",
+        "A unit keeps its items when it upgrades."
+      ]
+    },
+    {
+      "heading": "Use an item holder",
+      "lines": [
+        "An item holder is an early unit that carries items for now.",
+        "Later, you move the items to a stronger unit.",
+        "A 2-star, or a pricier unit with the same job, is a better holder."
+      ]
+    },
+    {
+      "heading": "When two units want it",
+      "lines": [
+        "Two units could use the same finished item?",
+        "Ask which one stays alive and fighting the longest.",
+        "That unit gets the most from the item."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "main tank",
+      "meaning": "Your front unit that takes the most hits."
+    },
+    {
+      "term": "item holder",
+      "meaning": "An early unit that keeps items for a stronger unit."
+    }
+  ],
+  "inGame": [
+    "Early on, build items and give them to a holder. You can move them later.",
+    "By stage 3 or 4, pick your carry and move your best items.",
+    "Point at a finished item to read what it does before you give it.",
+    "A stronger unit of the same job arrives? Sell the holder and pass the items on."
+  ],
+  "mistake": "Spreading items one each across many units, or leaving parts unused on the bench. Stack them on your carry and main tank.",
+  "checks": [
+    {
+      "question": "You built an item that gives health and armor. Who should hold it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your main tank in the front row"
+        },
+        {
+          "id": "b",
+          "text": "Your ranged carry in the back"
+        },
+        {
+          "id": "c",
+          "text": "Nobody yet: keep it on the bench"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Health and armor are defensive stats. They help the unit that takes the hits, your main tank."
+    },
+    {
+      "question": "You have {{itemsPerUnit}} damage items. What usually works best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "All {{itemsPerUnit}} on your carry"
+        },
+        {
+          "id": "b",
+          "text": "One each on {{itemsPerUnit}} different units"
+        },
+        {
+          "id": "c",
+          "text": "Keep them on the bench for later"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Items add up on one unit. {{itemsPerUnit}} good items on your carry beat one each on {{itemsPerUnit}} units."
+    },
+    {
+      "question": "Your item holder has two items. A 2-star unit with the same job arrives. What can you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sell the holder and give its items to the 2-star"
+        },
+        {
+          "id": "b",
+          "text": "Leave the items where they are for the whole game"
+        },
+        {
+          "id": "c",
+          "text": "Nothing: items can never move"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Selling a unit puts its items back on your bench, so you can pass them to the stronger unit."
+    }
+  ]
+}

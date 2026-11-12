@@ -8,6 +8,7 @@
 import { GameScreen } from "@/components/game/GameScreen";
 import type { LessonArt } from "@/lib/lessons/art";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
+import { BoardStages } from "./visuals/BoardStages";
 import { ClassWants } from "./visuals/ClassWants";
 import { GamePlan } from "./visuals/GamePlan";
 import { HealthRace } from "./visuals/HealthRace";
@@ -19,6 +20,7 @@ import { ShopOdds } from "./visuals/ShopOdds";
 import { Stage } from "./visuals/Stage";
 import { StageTimeline } from "./visuals/StageTimeline";
 import { StarterBoards } from "./visuals/StarterBoards";
+import { StreakTrack } from "./visuals/StreakTrack";
 import { TraitTracker } from "./visuals/TraitTracker";
 import { UnitMerge } from "./visuals/UnitMerge";
 
@@ -53,9 +55,13 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "shop-odds":
       return <ShopOdds alt={alt} levels={art.shopOdds} />;
     case "class-wants":
-      return <ClassWants alt={alt} />;
+      return <ClassWants alt={alt} parts={art.statParts} />;
     case "starter-boards":
       return <StarterBoards alt={alt} boards={art.starterBoards} />;
+    case "board-stages":
+      return <BoardStages alt={alt} stages={art.boardStages} items={art.finished ? [art.finished] : art.components} />;
+    case "streak-track":
+      return <StreakTrack alt={alt} />;
     case "look-around":
       return screen ? (
         <Stage alt={alt}>

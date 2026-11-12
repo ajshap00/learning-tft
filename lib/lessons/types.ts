@@ -25,16 +25,23 @@ export const LESSON_LIMITS = {
   titleChars: 40,
   subtitleWords: 13,
   subtitleChars: 80,
-  sections: { min: 2, max: 4 },
   headingWords: 5,
-  linesPerSection: { min: 1, max: 3 },
   termMeaningWords: 11,
 } as const;
+
+/**
+ * How many sections, and lines per section, each track allows. Next steps
+ * lessons go deeper with more small sections, never longer sentences.
+ */
+export const TRACK_SHAPE: Record<TrackId, { sections: { min: number; max: number }; linesPerSection: { min: number; max: number } }> = {
+  "quick-start": { sections: { min: 2, max: 4 }, linesPerSection: { min: 1, max: 3 } },
+  "next-steps": { sections: { min: 2, max: 6 }, linesPerSection: { min: 1, max: 4 } },
+};
 
 export interface LessonSection {
   /** A plain 2-5 word heading: "What a trait is". */
   heading: string;
-  /** 1 to 3 short sentences, one idea each. */
+  /** 1 to 3 short sentences (4 in Next steps), one idea each. */
   lines: string[];
 }
 
@@ -58,7 +65,7 @@ export interface Lesson {
   visualAlt: string;
   /** One line telling the learner what to do with the picture: "Press ... and watch ...". */
   pictureTask: string;
-  /** The idea, in order: what it is, how it works, what you do. 2 to 4 sections. */
+  /** The idea, in order: what it is, how it works, what you do. 2 to 4 sections (6 in Next steps), see TRACK_SHAPE. */
   sections: LessonSection[];
   /** "New words": game words this lesson teaches first. Not repeated in later lessons. */
   terms?: LessonTerm[];

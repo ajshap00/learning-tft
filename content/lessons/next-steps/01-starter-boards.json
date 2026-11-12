@@ -14,7 +14,8 @@
       "lines": [
         "When you are new, pick one or two boards.",
         "Here a board means a team plan: the units you aim to field.",
-        "Play the same ones for several games in a row."
+        "Play the same ones for several games in a row.",
+        "The Boards page lists recommended boards to choose from."
       ]
     },
     {
@@ -72,6 +73,10 @@
     "No units for your board early on? Play the strongest units you have. The next lesson shows how to grow a board.",
     "Give items to the units that use them, as the item lessons show."
   ],
+  "seeAlso": {
+    "label": "See the recommended boards",
+    "href": "/boards"
+  },
   "mistake": "Copying a new board every game. You start from zero each time, so you never learn any of them well.",
   "checks": [
     {

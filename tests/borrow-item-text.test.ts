@@ -44,4 +44,12 @@ describe("borrowItemText", () => {
   it("borrows nothing when matching standard items disagree", () => {
     expect(borrowItemText({ id: "SET_Twin", name: "Twin", parts: null }, standards)).toBeNull();
   });
+
+  it("breaks a disagreement with the standard item whose ID ends the same way", () => {
+    expect(borrowItemText({ id: "SET_Twin2", name: "Twin", parts: null }, standards)).toEqual({ text: "Other text.", textFrom: "STD_Twin2" });
+  });
+
+  it("ignores letter case in names", () => {
+    expect(borrowItemText({ id: "SET_P", name: "part one", parts: null }, standards)).toEqual({ text: "A part.", textFrom: "STD_PartOne" });
+  });
 });

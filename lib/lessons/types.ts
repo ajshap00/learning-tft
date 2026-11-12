@@ -45,6 +45,12 @@ export interface LessonSection {
   lines: string[];
 }
 
+export interface LessonLink {
+  label: string;
+  /** A path on this site, starting with a single "/". */
+  href: string;
+}
+
 export interface LessonTerm {
   term: string;
   /** Under 12 words. */
@@ -73,6 +79,8 @@ export interface Lesson {
   inGame: string[];
   /** One common beginner mistake and what to do instead. Optional. */
   mistake?: string;
+  /** Optional link to another page of the site, shown at the end of "The idea". Internal hrefs only ("/boards"). */
+  seeAlso?: LessonLink;
   /** The quick check: 1 to 4 questions, asked one at a time. */
   checks: LessonCheck[];
 }

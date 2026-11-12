@@ -1,0 +1,146 @@
+{
+  "id": "scouting-and-pivoting",
+  "track": "next-steps",
+  "order": 10,
+  "title": "See what others build, then adapt",
+  "subtitle": "How to scout other boards, and when and how to change plan.",
+  "goal": "scout other boards and decide when, and how, to change your plan.",
+  "visual": "look-around",
+  "visualAlt": "A picture of the game screen with the player list outlined: select a player there to see their board.",
+  "pictureTask": "Find the player list outlined on the screen. You select a player there to scout.",
+  "sections": [
+    {
+      "heading": "What scouting is",
+      "lines": [
+        "Scouting means looking at other players' boards.",
+        "Select a player in the player list at the side of the screen.",
+        "You see their board, bench and items. Select your own row to come back.",
+        "Do it in the planning time between fights."
+      ]
+    },
+    {
+      "heading": "What to look for",
+      "lines": [
+        "Which traits and units each player collects.",
+        "Units others collect too are contested. Fewer copies are left for you.",
+        "Who looks strong, and who looks weak.",
+        "Your next opponent's layout, so you can move your carry away from threats."
+      ]
+    },
+    {
+      "heading": "When to scout",
+      "lines": [
+        "Take a quick look every round or two.",
+        "Always scout before you spend a lot of gold on rerolls.",
+        "Scout before the carousel too, so you know what others want."
+      ]
+    },
+    {
+      "heading": "Good reasons to pivot",
+      "lines": [
+        "Pivoting means changing your plan partway through a game.",
+        "Two or more players collect the same units as you.",
+        "The shop and your items keep pointing to something else.",
+        "You are not finding the upgrades you need."
+      ]
+    },
+    {
+      "heading": "How to pivot safely",
+      "lines": [
+        "Collect the new units on your bench first.",
+        "Swap them in one or two at a time.",
+        "Sell the old item holder to get its items back for the new unit.",
+        "Keep units with the same job, so your items still fit."
+      ]
+    },
+    {
+      "heading": "When not to pivot",
+      "lines": [
+        "Your health is low and you have no gold to rebuild.",
+        "It is late in the game and your board is nearly finished.",
+        "You had one unlucky shop. Give it a few rounds."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "scouting",
+      "meaning": "Looking at other players' boards."
+    },
+    {
+      "term": "contested",
+      "meaning": "Collected by other players too, so fewer copies are left."
+    },
+    {
+      "term": "pivoting",
+      "meaning": "Changing your team plan partway through a game."
+    }
+  ],
+  "inGame": [
+    "All {{players}} players buy from one shared pool. If two others collect your units, copies run out for all three of you.",
+    "Stage 2 is a good time to look around, before you pick a plan.",
+    "Before you roll a lot of gold, count how many players hold your units.",
+    "A pivot is easier early, while units are cheap and items are few.",
+    "Scouting takes a few seconds. You can do it any time a fight is not running."
+  ],
+  "mistake": "Never looking at other boards, or changing plan every round. Scout often, and change plan only for a clear reason.",
+  "checks": [
+    {
+      "question": "When should you always scout?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Before you spend a lot of gold on rerolls"
+        },
+        {
+          "id": "b",
+          "text": "Only after you lose a fight"
+        },
+        {
+          "id": "c",
+          "text": "Never: other boards do not affect you"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Scouting before a big roll shows whether others hold your units, so you know if copies are left."
+    },
+    {
+      "question": "Two other players collect your units, and you cannot find upgrades. What does the lesson suggest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Think about pivoting to a new plan"
+        },
+        {
+          "id": "b",
+          "text": "Buy every copy you see, whatever it costs"
+        },
+        {
+          "id": "c",
+          "text": "Stop scouting so it does not worry you"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "When your units are contested and upgrades do not come, a calm pivot often works out better."
+    },
+    {
+      "question": "You decide to pivot. What is the safe way?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Collect the new units on the bench, then swap a few at a time"
+        },
+        {
+          "id": "b",
+          "text": "Sell your whole board in one round"
+        },
+        {
+          "id": "c",
+          "text": "Leave your old items on the bench"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Swapping piece by piece keeps your board strong while you change plan."
+    }
+  ]
+}

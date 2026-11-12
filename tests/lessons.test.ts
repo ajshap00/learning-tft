@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
+import { TRACK_SHAPE } from "@/lib/lessons/types";
 import {
   getLesson,
   getLessons,
@@ -109,13 +110,14 @@ describe("quick-start lessons", () => {
     for (const text of Object.values(track)) expect(text).not.toContain("{{");
   });
 
-  it("gives every lesson 2-4 sections of 1-3 lines and three questions of three options", () => {
+  it("gives every lesson its track's sections and lines, and three questions of three options", () => {
     for (const lesson of [...lessons, ...getLessons("next-steps")]) {
-      expect(lesson.sections.length, lesson.id).toBeGreaterThanOrEqual(2);
-      expect(lesson.sections.length, lesson.id).toBeLessThanOrEqual(4);
+      const shape = TRACK_SHAPE[lesson.track];
+      expect(lesson.sections.length, lesson.id).toBeGreaterThanOrEqual(shape.sections.min);
+      expect(lesson.sections.length, lesson.id).toBeLessThanOrEqual(shape.sections.max);
       for (const section of lesson.sections) {
-        expect(section.lines.length, `${lesson.id}: ${section.heading}`).toBeGreaterThanOrEqual(1);
-        expect(section.lines.length, `${lesson.id}: ${section.heading}`).toBeLessThanOrEqual(3);
+        expect(section.lines.length, `${lesson.id}: ${section.heading}`).toBeGreaterThanOrEqual(shape.linesPerSection.min);
+        expect(section.lines.length, `${lesson.id}: ${section.heading}`).toBeLessThanOrEqual(shape.linesPerSection.max);
       }
       expect(lesson.checks.length, lesson.id).toBe(3);
       for (const check of lesson.checks) {
@@ -148,19 +150,22 @@ describe("quick-start lessons", () => {
 describe("next-steps lessons", () => {
   const lessons = getLessons("next-steps");
 
-  it("loads 7 lessons in order with unique ids and the new visuals", () => {
+  it("loads 10 lessons in order with unique ids and the new visuals", () => {
     expect(lessons.map((l) => l.id)).toEqual([
-      "scouting-and-pivoting",
+      "starter-boards",
+      "board-transitions",
+      "streaks",
+      "tempo-and-slamming",
       "unit-classes",
       "who-gets-the-item",
       "frontline-or-backline",
-      "augments",
       "shop-odds",
-      "starter-boards",
+      "augments",
+      "scouting-and-pivoting",
     ]);
-    expect(lessons.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(lessons.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(lessons.map((l) => l.visual)).toEqual(
-      expect.arrayContaining(["look-around", "class-wants", "shop-odds", "starter-boards"]),
+      expect.arrayContaining(["look-around", "class-wants", "shop-odds", "starter-boards", "board-stages", "streak-track"]),
     );
     expect(getTrack("next-steps").title).toBe("Plan your games");
   });
@@ -173,6 +178,27 @@ describe("next-steps lessons", () => {
   it("teaches each new word once, in the first lesson that uses it", () => {
     const terms = [...getLessons("quick-start"), ...lessons].flatMap((l) => (l.terms ?? []).map((t) => t.term.toLowerCase()));
     expect(new Set(terms).size).toBe(terms.length);
+  });
+
+  it("the deeper next-steps lessons use 4 to 6 sections, 3 to 5 tips and a mistake", () => {
+    const deep = ["starter-boards", "board-transitions", "streaks", "tempo-and-slamming", "unit-classes", "who-gets-the-item", "scouting-and-pivoting"];
+    for (const id of deep) {
+      const lesson = getLesson("next-steps", id)!;
+      expect(lesson.sections.length, id).toBeGreaterThanOrEqual(4);
+      expect(lesson.inGame.length, id).toBeGreaterThanOrEqual(3);
+      expect(lesson.inGame.length, id).toBeLessThanOrEqual(5);
+      expect(lesson.mistake, id).toBeTruthy();
+    }
+  });
+
+  it("keeps every sentence under 15 words in the deeper lessons", () => {
+    for (const lesson of lessons) {
+      for (const line of [...lesson.sections.flatMap((s) => s.lines), ...lesson.inGame, lesson.mistake ?? ""]) {
+        for (const sentence of line.split(/(?<=[.?!])\s+/)) {
+          expect(sentence.trim().split(/\s+/).length, `${lesson.id}: ${sentence}`).toBeLessThan(15);
+        }
+      }
+    }
   });
 
   it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {
@@ -260,6 +286,8 @@ describe("validator", () => {
     ["no sections", (r) => ({ ...r, sections: [] })],
     ["one section", (r) => ({ ...r, sections: [r.sections[0]] })],
     ["five sections", (r) => ({ ...r, sections: Array.from({ length: 5 }, () => r.sections[0]) })],
+    ["seven next-steps sections", (r) => ({ ...r, track: "next-steps", sections: Array.from({ length: 7 }, () => r.sections[0]) })],
+    ["a next-steps section with five lines", (r) => ({ ...r, track: "next-steps", sections: [{ heading: "Too long", lines: ["a", "b", "c", "d", "e"] }, r.sections[1]] })],
     ["a section with four lines", (r) => ({ ...r, sections: [{ heading: "Too long", lines: ["a", "b", "c", "d"] }, r.sections[1]] })],
     ["a section with no lines", (r) => ({ ...r, sections: [{ heading: "Empty", lines: [] }, r.sections[1]] })],
     ["a six-word heading", (r) => ({ ...r, sections: [{ ...r.sections[0], heading: "One two three four five six" }, r.sections[1]] })],
@@ -292,6 +320,13 @@ describe("validator", () => {
       expect(() => validateLesson(breakIt(validRawLesson()), rules)).toThrow(/sample/);
     });
   }
+
+  it("accepts six sections of four lines in next-steps, but not in quick-start", () => {
+    const deep = { heading: "Deep part", lines: ["a", "b", "c", "d"] };
+    const raw = { ...validRawLesson(), track: "next-steps", sections: Array.from({ length: 6 }, () => deep) };
+    expect(validateLesson(raw, rules).sections).toHaveLength(6);
+    expect(() => validateLesson({ ...raw, track: "quick-start" }, rules)).toThrow(/sample/);
+  });
 
   it("rejects duplicate lesson ids", () => {
     const a = validRawLesson();

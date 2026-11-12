@@ -1,0 +1,141 @@
+{
+  "id": "tempo-and-slamming",
+  "track": "next-steps",
+  "order": 4,
+  "title": "Be strong now, not just later",
+  "subtitle": "Tempo, slamming items early, and when waiting is worth it.",
+  "goal": "decide when to make an item now and when to wait.",
+  "visual": "item-combine",
+  "visualAlt": "{{componentsPerItem}} item parts on the bench combining into 1 finished item, which goes on a unit and helps in every fight.",
+  "pictureTask": "Press Combine the two parts, then Give it to your carry.",
+  "sections": [
+    {
+      "heading": "What tempo is",
+      "lines": [
+        "Tempo is how strong your board is right now.",
+        "It is compared with the other players at the same point in the game."
+      ]
+    },
+    {
+      "heading": "High tempo or greedy",
+      "lines": [
+        "High tempo means spending gold and items early to win fights now.",
+        "That saves health and can build a win streak.",
+        "Low tempo, or greedy, means saving for later and accepting losses now.",
+        "Health is something you spend. Greedy play spends it on purpose."
+      ]
+    },
+    {
+      "heading": "What slamming is",
+      "lines": [
+        "Slamming means making a finished item straight away.",
+        "You use the parts you have, instead of waiting for the perfect item."
+      ]
+    },
+    {
+      "heading": "Why slam",
+      "lines": [
+        "An item on a unit helps in every fight from now on.",
+        "Parts on the bench help in none.",
+        "The cost: your final items may be less perfect.",
+        "For a beginner, that is usually worth it."
+      ]
+    },
+    {
+      "heading": "When to slam",
+      "lines": [
+        "Early in the game.",
+        "When you are losing health.",
+        "When the two parts make an item that many units can use."
+      ]
+    },
+    {
+      "heading": "When to wait",
+      "lines": [
+        "One part is needed for your carry's most important item.",
+        "And you are healthy and winning anyway.",
+        "Then holding that one part can make sense."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "tempo",
+      "meaning": "How strong your board is now, compared with others."
+    },
+    {
+      "term": "greedy",
+      "meaning": "Saving for later and accepting some losses now."
+    },
+    {
+      "term": "slamming",
+      "meaning": "Making a finished item straight away from your parts."
+    }
+  ],
+  "inGame": [
+    "In stage 2, almost any finished item makes your board stronger.",
+    "Losing health fast? An item now is worth more than the perfect item later.",
+    "A slammed item can move later. Sell its holder to get it back.",
+    "Greedy play works best while your health is high. Low health means it is time for tempo."
+  ],
+  "mistake": "Holding a pile of parts on the bench, waiting for the perfect item. Slam them, so they help you win fights now.",
+  "checks": [
+    {
+      "question": "What does slamming an item mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Making a finished item straight away from the parts you have"
+        },
+        {
+          "id": "b",
+          "text": "Selling an item you no longer want"
+        },
+        {
+          "id": "c",
+          "text": "Waiting for the perfect item before you build anything"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Slamming is building an item now, so it helps in every fight from here on."
+    },
+    {
+      "question": "Stage 2: you are losing health and hold two parts. What does the lesson suggest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Slam them into an item now"
+        },
+        {
+          "id": "b",
+          "text": "Hold them for the perfect item"
+        },
+        {
+          "id": "c",
+          "text": "Keep them on the bench for the late game"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Early in the game and losing health are both times to slam. Parts on the bench help in no fights."
+    },
+    {
+      "question": "When can holding a part make sense?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is needed for your carry's key item, and you are healthy and winning"
+        },
+        {
+          "id": "b",
+          "text": "You are losing every fight"
+        },
+        {
+          "id": "c",
+          "text": "Always: the perfect item matters most"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Wait only when the part matters for your carry's key item and you are winning anyway."
+    }
+  ]
+}

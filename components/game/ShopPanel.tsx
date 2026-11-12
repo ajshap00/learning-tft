@@ -120,8 +120,21 @@ export function OddsStrip({ percents, level, spoken = false }: { percents: numbe
   );
 }
 
-/** The raised gold tab at the top of the panel and the streak pill beside it (left out when `streak` is not given). */
-export function GoldTab({ gold, streak, spoken = false }: { gold: number; streak?: number; spoken?: boolean }) {
+/**
+ * The raised gold tab at the top of the panel and the streak pill beside it
+ * (left out when `streak` is not given). A loss streak draws a cool flame.
+ */
+export function GoldTab({
+  gold,
+  streak,
+  streakKind = "win",
+  spoken = false,
+}: {
+  gold: number;
+  streak?: number;
+  streakKind?: "win" | "loss";
+  spoken?: boolean;
+}) {
   return (
     <div className="flex items-end gap-2">
       <span
@@ -134,9 +147,9 @@ export function GoldTab({ gold, streak, spoken = false }: { gold: number; streak
       </span>
       {streak !== undefined && (
         <span className="mb-0.5 flex items-center gap-1 rounded-full bg-game-deep py-0.5 pr-2.5 pl-1 text-sm font-bold text-ink ring-1 ring-game-trim/40">
-          <FlameIcon size={14} className="text-retry" />
+          <FlameIcon size={14} className={streakKind === "loss" ? "text-sky" : "text-retry"} />
           <span className="tabular">{streak}</span>
-          <span className="sr-only"> wins in a row</span>
+          <span className="sr-only">{streakKind === "loss" ? " losses in a row" : " wins in a row"}</span>
         </span>
       )}
     </div>

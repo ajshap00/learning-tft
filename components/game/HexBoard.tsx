@@ -23,6 +23,8 @@ export type HexPiece = {
   col: number;
   unit: HexUnit;
   held?: boolean;
+  /** Outlined in the accent colour (a lesson picture marking new units). */
+  marked?: boolean;
   /** Shown beside the unit while the pointer is over it. */
   card?: ReactNode;
 };
@@ -138,9 +140,10 @@ function Hex({ piece, inviting, bars, mana }: { piece: HexPiece | undefined; inv
       />
     );
   }
-  const { unit, held } = piece;
+  const { unit, held, marked } = piece;
   return (
     <span aria-hidden="true" className="absolute inset-0">
+      {marked && <span style={{ clipPath: HEX }} className="animate-pop absolute -inset-[4%] bg-accent" />}
       <span
         style={{ clipPath: HEX }}
         className={`absolute inset-[2%] ${held ? "bg-ink" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}

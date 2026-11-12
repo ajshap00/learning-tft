@@ -126,6 +126,19 @@ describe("practice plans for the quick-start lessons", () => {
     expect(progress(plan, s, null, s)).toBe(2);
   });
 
+  it("tempo and slamming: both parts on one unit makes a finished item", () => {
+    const plan = practicePlan("tempo-and-slamming", ctx)!;
+    expect(plan).not.toBeNull();
+    let s = start(plan);
+    expect(s.items).toHaveLength(2);
+    const back = s.board.find((p) => p.row === 3)!;
+    expect(progress(plan, s, null, s)).toBe(0);
+    s = giveItem(s, kit, 0, { at: "board", row: back.row, col: back.col });
+    expect(progress(plan, s, null, s)).toBe(0);
+    s = giveItem(s, kit, 0, { at: "board", row: back.row, col: back.col });
+    expect(progress(plan, s, null, s)).toBe(1);
+  });
+
   it("shop odds: find the strip, level up, then refresh at the new level", () => {
     const plan = practicePlan("shop-odds", ctx)!;
     expect(plan.highlight).toBe("odds");

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { boardName, emblemTraits, goodFirstBoardIds, lessonBoards, placeUnits, toBoardViews, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
+import { boardName, emblemTraits, lessonBoards, placeUnits, toBoardViews, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
+import { loadBoardNotes } from "@/lib/boards";
 import type { ItemView, TraitView } from "@/lib/sets/catalog";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -13,17 +14,6 @@ describe("board wording", () => {
     expect(boardName(["Alpha", "Beta"], "Hero")).toBe("Alpha with Hero");
     expect(boardName(["Alpha", "Beta"], "Hero", true)).toBe("Alpha and Beta with Hero");
     expect(boardName([], "Hero")).toBe("Built around Hero");
-  });
-
-  it("marks cheap-carry boards with the fewest traits as good first boards", () => {
-    const ids = goodFirstBoardIds([
-      { id: "a", carryCost: 4, activeTraitCount: 2 },
-      { id: "b", carryCost: 3, activeTraitCount: 4 },
-      { id: "c", carryCost: 1, activeTraitCount: 3 },
-      { id: "d", carryCost: 2, activeTraitCount: 3 },
-    ]);
-    expect([...ids].sort()).toEqual(["c", "d"]);
-    expect(goodFirstBoardIds([{ id: "a", carryCost: 5, activeTraitCount: 1 }]).size).toBe(0);
   });
 
   it("lays out a board: sturdiest melee centred in front, ranged carry in a back corner", () => {
@@ -155,15 +145,14 @@ describe("boards from the set catalogue", () => {
       expect(v.steps[0].label).toBe("Plan");
       expect(checkTips(v.tipInput, v.steps)).toEqual([]);
     }
-    // Without a guide: no style claim, no early step, the heuristic picks good first boards.
+    // Without a guide: no style claim, no early step. Without notes no board is a good first board.
     expect(views[0].steps.map((s) => s.label)).toEqual(["Plan", "Middle", "Late"]);
     expect(views[0].steps[0].text).toMatch(/^Build the board around /);
     expect(views[0].difficulty).toBeNull();
-    expect(views[0].goodFirst).toBe(true);
-    expect(views[1].goodFirst).toBe(false);
-    // With a guide: its difficulty decides, its facts give the steps and fact lines.
+    expect(views.some((v) => v.goodFirst)).toBe(false);
+    expect(views.every((v) => v.playWhen.length === 0)).toBe(true);
+    // With a guide: its difficulty is shown, its facts give the steps and fact lines.
     expect(views[2].difficulty).toBe("EASY");
-    expect(views[2].goodFirst).toBe(true);
     expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
     expect(views[2].steps[0].text).toMatch(/^This is a fast 9 board/);
     expect(views[2].facts).toEqual([
@@ -176,7 +165,13 @@ describe("boards from the set catalogue", () => {
 describe("the saved boards for the current set", () => {
   const lookup = getSetLookup(currentSetNumber())!;
   const file = path.join(process.cwd(), "data", "sets", String(currentSetNumber()), "meta-boards.json");
-  const views = existsSync(file) ? toBoardViews(JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile, lookup, getCatalog(lookup), rules) : [];
+  const saved = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile) : null;
+  const { notes, problems } = saved ? loadBoardNotes(currentSetNumber(), lookup, saved) : { notes: null, problems: [] };
+  const views = saved ? toBoardViews(saved, lookup, getCatalog(lookup), rules, notes) : [];
+
+  it("has a board-notes file without problems, so its stage plans are used", () => {
+    expect(problems).toEqual([]);
+  });
 
   it("has tips that pass every check, so a wrong tip cannot ship", () => {
     for (const v of views) {
@@ -186,6 +181,14 @@ describe("the saved boards for the current set", () => {
       expect(v.level).toBe(v.tipInput.board.reduce((sum, u) => sum + (u.slots ?? 1), 0));
       // No item placement: no step says which item goes where.
       for (const step of v.steps) for (const item of v.pieces.flatMap((p) => p.items)) expect(step.text).not.toContain(item.name);
+      // A board with notes walks the four stages after its Plan line; "Good first board" follows the notes' beginner flag.
+      const note = notes?.boards[v.id];
+      if (note) {
+        expect(v.steps.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
+        expect(v.steps[0].sentences).toHaveLength(1);
+        expect(v.playWhen.length).toBeGreaterThan(0);
+      }
+      expect(v.goodFirst).toBe(note?.beginner === true);
     }
   });
 

@@ -5,7 +5,9 @@ import path from "node:path";
 import rules from "@/data/rules.json";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
-import { toBoardViews, type BoardView, type MetaBoardsFile } from "./derive";
+import type { SetLookup } from "@/lib/sets/lookup";
+import { notesCatalogue, toBoardViews, type BoardView, type MetaBoardsFile } from "./derive";
+import { validateBoardNotes, type BoardNotesFile } from "./notes";
 
 export type { BoardView, MetaBoardsFile } from "./derive";
 
@@ -14,25 +16,45 @@ export type RecommendedBoards = {
   checkedOn: string;
   patch: string;
   sources: MetaBoardsFile["sources"];
+  /** Where the hand-entered stage plans come from, or null when there are none. */
+  notes: { source: string; patch: string; checkedOn: string } | null;
   boards: BoardView[];
 };
 
+const setFile = (setNumber: number, name: string) => path.join(process.cwd(), "data", "sets", String(setNumber), name);
+
+/**
+ * data/sets/<set>/board-notes.json, checked against the catalogue and the
+ * saved boards. A file with any problem is not used (the page falls back to
+ * the guide-only tips) and the problems are logged; the tests fail on them.
+ */
+export function loadBoardNotes(setNumber: number, lookup: SetLookup, boards: MetaBoardsFile): { notes: BoardNotesFile | null; problems: string[] } {
+  const file = setFile(setNumber, "board-notes.json");
+  if (!existsSync(file)) return { notes: null, problems: [] };
+  const notes = JSON.parse(readFileSync(file, "utf8")) as BoardNotesFile;
+  const problems = validateBoardNotes(notes, notesCatalogue(lookup, boards));
+  return { notes: problems.length === 0 ? notes : null, problems };
+}
+
 /**
  * The Recommended boards page's data: data/sets/<set>/meta-boards.json
- * (saved by hand with `npm run fetch-meta-boards`) turned into views from
- * the set catalogue. Read on the server only; null when the file or the
- * set's files are missing.
+ * (saved by hand with `npm run fetch-meta-boards`) and board-notes.json
+ * (entered by hand) turned into views from the set catalogue. Read on the
+ * server only; null when the boards file or the set's files are missing.
  */
 export function getRecommendedBoards(setNumber = currentSetNumber()): RecommendedBoards | null {
-  const file = path.join(process.cwd(), "data", "sets", String(setNumber), "meta-boards.json");
+  const file = setFile(setNumber, "meta-boards.json");
   const lookup = getSetLookup(setNumber);
   if (!lookup || !existsSync(file)) return null;
   const data = JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile;
+  const { notes, problems } = loadBoardNotes(setNumber, lookup, data);
+  if (problems.length > 0) console.error(`board-notes.json for set ${setNumber} has problems and is not used:\n${problems.join("\n")}`);
   return {
     setNumber,
     checkedOn: data.checkedOn,
     patch: data.patch,
     sources: data.sources,
-    boards: toBoardViews(data, lookup, getCatalog(lookup), rules),
+    notes: notes ? { source: notes.source, patch: notes.patch, checkedOn: notes.checkedOn } : null,
+    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes),
   };
 }

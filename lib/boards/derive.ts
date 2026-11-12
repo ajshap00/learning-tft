@@ -1,7 +1,8 @@
 import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
-import { factLines, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipUnit } from "./tips";
+import { augmentPriorityLine, playWhenLines, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { factLines, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep } from "./tips";
 
@@ -9,9 +10,10 @@ export type { PlayStep } from "./tips";
  * Everything the Recommended boards page says about a board beyond the raw
  * facts in data/sets/<set>/meta-boards.json (which units, which items, where
  * they stand, which sites show it, and the source guide's structured
- * fields) is worked out here and in ./tips from the set catalogue, in our
- * own words. So it stays right after a refresh and never copies a site's
- * text. Pure: the caller passes the file, the lookup and the rules.
+ * fields), plus the hand-entered stage plans in board-notes.json (./notes),
+ * is worked out here and in ./tips from the set catalogue, in our own words.
+ * So it stays right after a refresh and never copies a site's text. Pure:
+ * the caller passes the files, the lookup and the rules.
  */
 
 /** Shape of data/sets/<set>/meta-boards.json, written by `npm run fetch-meta-boards`. */
@@ -48,8 +50,6 @@ export type GuideFacts = {
 /** The rules the tips use (data/rules.json). */
 export type TipRules = { copiesForThreeStar?: number; maxInterestGold?: number };
 
-/** A "Good first board" has a carry costing this much or less. */
-export const GOOD_FIRST_MAX_CARRY_COST = 3;
 const COLS = 7;
 const ROWS = 4;
 /** Traits shown in a board's trait list. */
@@ -61,6 +61,7 @@ export type HeldItems = { unit: UnitView; items: ItemView[] };
 export type BoardView = {
   id: string;
   name: string;
+  /** "Good first board": the hand-written tier list names it a beginner board (board-notes.json `beginner`). */
   goodFirst: boolean;
   popularity: number;
   pieces: BoardPiece[];
@@ -72,8 +73,14 @@ export type BoardView = {
   level: number;
   carry: HeldItems;
   tank: HeldItems | null;
-  /** "How to play it": Plan, Early, Middle, Late (steps with nothing true to say are left out). */
+  /**
+   * "How to play it": with hand-entered notes, Plan then Stages 1-2, Stage 3,
+   * Stage 4 and Stage 5 and later; without, Plan, Early, Middle and Late.
+   * Steps with nothing true to say are left out.
+   */
   steps: PlayStep[];
+  /** "Play this when" conditions (each finishes "Play this when ..."); empty without notes. */
+  playWhen: string[];
   /** Carousel and augment-kind lines, when the guide gives them. */
   facts: string[];
   /** The source guide's difficulty, or null. */
@@ -87,19 +94,6 @@ export function boardName(traitNames: string[], carryName: string, useTwo = fals
   const [first, second] = traitNames;
   if (!first) return `Built around ${carryName}`;
   return useTwo && second ? `${first} and ${second} with ${carryName}` : `${first} with ${carryName}`;
-}
-
-/**
- * Fallback for boards without a source difficulty: which get the "Good
- * first board" mark: a carry costing GOOD_FIRST_MAX_CARRY_COST or less, and
- * the fewest switched-on traits to keep track of among those boards (ties
- * all get it).
- */
-export function goodFirstBoardIds(boards: { id: string; carryCost: number; activeTraitCount: number }[]): Set<string> {
-  const cheap = boards.filter((b) => b.carryCost > 0 && b.carryCost <= GOOD_FIRST_MAX_CARRY_COST);
-  if (cheap.length === 0) return new Set();
-  const fewest = Math.min(...cheap.map((b) => b.activeTraitCount));
-  return new Set(cheap.filter((b) => b.activeTraitCount === fewest).map((b) => b.id));
 }
 
 /**
@@ -215,13 +209,37 @@ export function emblemTraits(unit: { name: string; traits: TraitRef[] }, items: 
   return { gained, unread };
 }
 
-/** The page's view of every saved board whose units all resolve in the catalogue. */
-export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: Catalog, rules: TipRules = {}): BoardView[] {
+/** What `validateBoardNotes` needs from the set lookup and the saved boards. */
+export function notesCatalogue(lookup: SetLookup, file: MetaBoardsFile): NotesCatalogue {
+  return {
+    unit: (id) => lookup.unit(id) !== undefined,
+    item: (id) => {
+      const item = lookup.item(id);
+      return item ? { component: item.isComponent, emblem: EMBLEM.test(item.name) } : null;
+    },
+    trait: (id) => {
+      const trait = lookup.trait(id);
+      return trait ? { breakpoints: trait.breakpoints } : null;
+    },
+    boardIds: new Set(file.boards.map((b) => b.id)),
+  };
+}
+
+/** Words that mark a trait step as being about the shop. */
+const SHOP_WORDS = /\bshops?\b/i;
+
+/**
+ * The page's view of every saved board whose units all resolve in the
+ * catalogue. `notes`: the hand-entered stage plans (already validated), or
+ * null.
+ */
+export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: Catalog, rules: TipRules = {}, notes: BoardNotesFile | null = null): BoardView[] {
   const tipTraits = catalog.traits.map((t) => ({
     id: t.id,
     name: t.name,
     breakpoints: t.breakpoints,
     members: new Set(t.unitIds.map((id) => baseName(lookup.unit(id)?.name ?? id))).size,
+    shopSteps: t.steps.filter((step) => SHOP_WORDS.test(step.text)).map((step) => step.units),
   }));
   const tipUnit = (id: string, stars = 1, items: ItemView[] = []): TipUnit | null => {
     const set = lookup.unit(id);
@@ -245,9 +263,26 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
     views: { entry: { unit: string; stars?: number }; view: UnitView; items: ItemView[] }[],
     carryId: string,
     unread: string[],
+    note: BoardNote | undefined,
   ) => {
     const guide = board.guide;
     const known = <T,>(list: (T | null)[]) => list.filter((x): x is T => x !== null);
+    const noteUnits = (n: BoardNote) => {
+      const ids = new Set<string>();
+      for (const key of Object.keys(n.stages) as StageKey[]) {
+        for (const step of n.stages[key]) {
+          if (step.do === "roll") step.for.forEach((t) => ids.add(t.unit));
+          if (step.do === "trait") (step.for ?? []).forEach((id) => ids.add(id));
+          if (step.do === "backup") [step.unit, step.for].forEach((id) => ids.add(id));
+          if (step.do === "key") ids.add(step.unit);
+          if (step.do === "play" || step.do === "add") step.units.forEach((id) => ids.add(id));
+        }
+      }
+      return known([...ids].map((id) => tipUnit(id, views.find((v) => v.entry.unit === id)?.entry.stars ?? 1)));
+    };
+    const tipNotes: TipNotes | undefined = note
+      ? { pattern: note.pattern, stages: note.stages, holders: known(note.itemHolders.map((id) => tipUnit(id))), units: noteUnits(note) }
+      : undefined;
     const tipInput: TipInput = {
       board: known(views.map((v) => tipUnit(v.entry.unit, v.entry.stars ?? 1, v.items))),
       carryId,
@@ -272,17 +307,29 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
       copiesForThreeStar: rules.copiesForThreeStar ?? null,
       maxInterestGold: rules.maxInterestGold ?? null,
       ...(unread.length > 0 ? { unread } : {}),
+      ...(tipNotes ? { notes: tipNotes } : {}),
     };
+    const nameOf = (id: string) => {
+      const unit = lookup.unit(id);
+      if (unit) return baseName(toUnitView(unit, lookup).name);
+      const item = lookup.item(id);
+      if (item) return toItemView(item, lookup).name;
+      return lookup.trait(id)?.name ?? id;
+    };
+    const augmentLine = note ? augmentPriorityLine(note.augmentPriority) : null;
+    const facts = factLines({
+      carousel: (guide?.carousel ?? []).flatMap((id) => {
+        const item = lookup.item(id);
+        return item ? [toItemView(item, lookup).name] : [];
+      }),
+      augmentKinds: guide?.augmentKinds ?? [],
+      leftOut: guide?.leftOut.length ?? 0,
+      augmentLine,
+    });
     return {
       steps: playSteps(tipInput),
-      facts: factLines({
-        carousel: (guide?.carousel ?? []).flatMap((id) => {
-          const item = lookup.item(id);
-          return item ? [toItemView(item, lookup).name] : [];
-        }),
-        augmentKinds: guide?.augmentKinds ?? [],
-        leftOut: guide?.leftOut.length ?? 0,
-      }),
+      playWhen: note ? playWhenLines(note.playWhen, nameOf) : [],
+      facts,
       difficulty: guide?.difficulty ?? null,
       tipInput,
     };
@@ -355,17 +402,14 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
             level: spacesOf(views.map((v) => ({ id: v.entry.unit, slots: unitEffects(v.view, catalog.traits).slots }))),
             carry: { unit: carry.view, items: carry.items },
             tank: tankView ? { unit: tankView.view, items: tankView.items } : null,
-            ...guideParts(board, views, carry.view.id, unread),
+            ...guideParts(board, views, carry.view.id, unread, notes?.boards[board.id]),
           },
         },
       ];
     });
 
-  // The source's difficulty decides where there is one; the heuristic only for boards without.
-  const fallback = goodFirstBoardIds(
-    drafts.filter((d) => d.view.difficulty === null).map((d) => ({ id: d.board.id, carryCost: d.carryCost, activeTraitCount: d.view.activeTraitCount })),
-  );
-  const good = new Set(drafts.filter((d) => d.view.difficulty === "EASY" || fallback.has(d.board.id)).map((d) => d.board.id));
+  // "Good first board" only where the hand-written tier list names a beginner board.
+  const good = new Set(drafts.filter((d) => notes?.boards[d.board.id]?.beginner === true).map((d) => d.board.id));
   const oneTraitNames = drafts.map((d) => boardName(d.traitNames, d.carryName));
   return drafts.map((d, i) => {
     // Two boards with the same short name get their second trait too.

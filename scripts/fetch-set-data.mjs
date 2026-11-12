@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Downloads the TFT files from Riot's Data Dragon into data/sets/{set}/, plus
- * set-details.json: which traits each unit has, each trait's breakpoints and
+ * set-details.json: which traits each unit has, its attack range, each trait's breakpoints and
  * the item recipes. Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
@@ -77,7 +77,9 @@ function buildSetDetails(cdragon, setNumber, saved) {
   for (const unit of set.champions) {
     if (!unitIds.has(unit.apiName) || !Array.isArray(unit.traits) || unit.traits.length === 0) continue;
     const ids = unit.traits.map((name) => traitIdByName.get(name)).filter(Boolean);
-    if (ids.length > 0) units[unit.apiName] = { traits: ids };
+    // range: how many spaces away the unit attacks from (1 = melee).
+    const range = Number.isFinite(unit.stats?.range) ? unit.stats.range : null;
+    if (ids.length > 0) units[unit.apiName] = { traits: ids, range };
   }
 
   const byId = new Map(cdragon.items.map((item) => [item.apiName, item]));

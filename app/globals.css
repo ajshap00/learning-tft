@@ -48,6 +48,11 @@
   --color-retry: #ff9548;
   --color-retry-tint: #3a200f;
 
+  /* Game pictures only: the game outlines units by cost (1 grey, 2 green, 3 blue, 4 purple, 5 gold).
+     2, 3 and 5 reuse correct, sky and accent. */
+  --color-cost-1: #a3a9b3;
+  --color-cost-4: #c478ff;
+
   /* "In a real game" notes and step markers */
   --color-sky: #37b6e6;
   --color-sky-tint: #0d2a38;
@@ -265,6 +270,11 @@
 /* Numbers in tables, scores and timers line up. */
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* The dark arena behind game pictures (hex board, game screen). */
+@utility arena {
+  background: radial-gradient(90% 75% at 50% 32%, #2b2450 0%, #15132a 58%, #0b0a14 100%);
 }
 
 /* The four accents side by side: a thin brand stripe (decoration only). */

@@ -38,7 +38,7 @@ export function LessonVisual({ visual, alt, art }: LessonVisualProps) {
     case "level-bar":
       return <LevelSlots alt={alt} />;
     case "board-rows":
-      return <Positioning alt={alt} />;
+      return <Positioning alt={alt} art={art} />;
     case "game-plan":
       return <GamePlan alt={alt} />;
     default:

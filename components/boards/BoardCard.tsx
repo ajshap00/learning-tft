@@ -9,13 +9,16 @@ const STEP_DOT: Record<string, string> = {
   Late: "bg-accent",
 };
 
+export const DIFFICULTY_WORDS = { EASY: "Easy to play", MEDIUM: "Medium to play", HARD: "Hard to play" } as const;
+
 /**
  * One recommended board, as one wide card: a header line (popularity
- * number, our name for it, the "Good first board" mark), then from laptop
- * width the picture of the board on the left and the carry and traits on
- * the right, and under both "How to play it" as four small labelled steps.
- * Everything but the units, items and spaces is worked out by lib/boards
- * from the set catalogue.
+ * number, our name for it, the source's difficulty, the "Good first
+ * board" mark), then from laptop width the picture of the board on the
+ * left and the carry and traits on the right, and under both "How to play
+ * it" as up to four small labelled steps and the carousel and augment
+ * lines. The words are built by lib/boards from the saved guide facts and
+ * the set catalogue.
  */
 export function BoardCard({ board }: { board: BoardView }) {
   const headingId = `board-${board.id}`;
@@ -32,6 +35,11 @@ export function BoardCard({ board }: { board: BoardView }) {
           <span className="sr-only">Board {board.popularity}: </span>
           {board.name}
         </h2>
+        {board.difficulty && (
+          <p className="m-0 inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-sm font-bold text-ink-muted">
+            {DIFFICULTY_WORDS[board.difficulty]}
+          </p>
+        )}
         {board.goodFirst && (
           <p className="m-0 inline-flex items-center gap-1.5 rounded-full bg-correct-tint px-2.5 py-0.5 text-sm font-bold text-correct">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-correct" />
@@ -79,6 +87,16 @@ export function BoardCard({ board }: { board: BoardView }) {
               </li>
             ))}
           </ol>
+          {board.facts.length > 0 && (
+            <ul className="m-0 mt-3 list-none space-y-1 p-0 text-sm text-ink-muted">
+              {board.facts.map((line) => (
+                <li key={line} className="flex gap-2">
+                  <span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-ink-muted" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </article>

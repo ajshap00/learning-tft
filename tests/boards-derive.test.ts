@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { boardName, goodFirstBoardIds, lessonBoards, placeUnits, playSteps, toBoardViews, type MetaBoardsFile, type StepTrait, type StepUnit } from "@/lib/boards/derive";
+import { boardName, emblemTraits, goodFirstBoardIds, lessonBoards, placeUnits, toBoardViews, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
+import type { ItemView, TraitView } from "@/lib/sets/catalog";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import rules from "@/data/rules.json";
+import { checkTips } from "@/lib/boards/tips";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -8,67 +13,6 @@ describe("board wording", () => {
     expect(boardName(["Alpha", "Beta"], "Hero")).toBe("Alpha with Hero");
     expect(boardName(["Alpha", "Beta"], "Hero", true)).toBe("Alpha and Beta with Hero");
     expect(boardName([], "Hero")).toBe("Built around Hero");
-  });
-
-  const traits: StepTrait[] = [
-    { id: "t-pair", name: "Pairs", breakpoints: [2, 4, 6] },
-    { id: "t-trio", name: "Trios", breakpoints: [3, 5] },
-    { id: "t-solo", name: "Solo", breakpoints: [1] },
-    { id: "t-wide", name: "Wide", breakpoints: [2, 4] },
-  ];
-  const u = (id: string, cost: number, traitIds: string[], stars?: number): StepUnit => ({ id, name: id, cost, traitIds, ...(stars ? { stars } : {}) });
-  const board = (carryCost: number, carryStars?: number): StepUnit[] => [
-    u("A", 1, ["t-pair"]),
-    u("B", 1, ["t-pair", "t-wide"], 3),
-    u("C", 2, ["t-trio"]),
-    u("D", 2, ["t-pair"]),
-    u("E", 3, ["t-pair", "t-trio"]),
-    u("F", 3, ["t-wide"]),
-    u("G", 4, ["t-trio", "t-wide"]),
-    u("Carry", carryCost, ["t-pair", "t-wide"], carryStars),
-  ];
-
-  it("picks the plan by the carry's cost and stars", () => {
-    const cheap = playSteps({ units: board(1, 3), carryId: "Carry", traits });
-    expect(cheap.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
-    expect(cheap[0].text).toBe("Stay at a low level and save gold. Then reroll for 3-star Carry and B.");
-    expect(playSteps({ units: board(3, 3), carryId: "Carry", traits })[0].text).toMatch(/normal pace.*reroll for a 3-star Carry/);
-    expect(playSteps({ units: board(3), carryId: "Carry", traits })[0].text).toMatch(/a 2-star Carry/);
-    expect(playSteps({ units: board(5), carryId: "Carry", traits })[0].text).toBe(
-      "Keep your gold and level up quickly. Look for Carry once you reach level 8, where the whole board fits.",
-    );
-  });
-
-  it("walks early, middle and late with the trait steps they reach", () => {
-    const steps = playSteps({ units: board(5), carryId: "Carry", traits });
-    // Cheapest three: A, B (cost 1) and C; A and B switch on Pairs at 2.
-    expect(steps[1].text).toBe("Buy A, B and C first. Together they switch on Pairs.");
-    // Middle: D, E, F take Pairs to 4 (A, B, D, E).
-    expect(steps[2].text).toMatch(/^As you level, add D, E and F\. That takes Pairs to 4\./);
-    // Dear carry: the dearest cheaper unit sharing a trait stands in.
-    expect(steps[2].text).toMatch(/Until you find Carry, G can stand in its place\.$/);
-    // Late: G and the carry; Wide reaches 4 (B, F, G, Carry).
-    expect(steps[3].text).toBe("Finish with G and Carry. The full board needs level 8, and Wide reaches 4.");
-  });
-
-  it("says to bench the cheap units when they switch on nothing, and never names items or ranks", () => {
-    const loose = [u("A", 1, ["t-trio"]), u("B", 1, ["t-wide"]), u("C", 2, ["t-pair"]), u("D", 4, ["t-trio"]), u("Carry", 4, ["t-trio"])];
-    const steps = playSteps({ units: loose, carryId: "Carry", traits });
-    expect(steps[1].text).toMatch(/keep them on your bench.*strongest upgraded units/);
-    expect(steps[2].text).toMatch(/two stars.*Until you find Carry, A can stand in/);
-    expect(playSteps({ units: board(3), carryId: "Carry", traits }).map((s) => s.text).join(" ")).not.toMatch(/stand in/);
-    for (const cost of [1, 2, 3, 4, 5]) {
-      const text = playSteps({ units: board(cost), carryId: "Carry", traits }).map((s) => s.text).join(" ");
-      expect(text).not.toMatch(/\bput\b|\bitems?\b|\d+%|\brank|\bmmr|\belo\b/i);
-    }
-    expect(playSteps({ units: [], carryId: "X", traits })).toEqual([]);
-  });
-
-  it("keeps a dear carry in the late step even when dearer units fill it", () => {
-    const units = [u("A", 1, ["t-pair"]), u("B", 1, ["t-pair"]), u("C", 2, ["t-trio"]), u("D", 2, ["t-trio"]), u("Carry", 4, ["t-trio"]), u("E", 5, ["t-solo"]), u("F", 5, ["t-wide"])];
-    const steps = playSteps({ units, carryId: "Carry", traits });
-    expect(steps[2].text).toMatch(/^As you level, add D\./);
-    expect(steps[3].text).toMatch(/^Finish with Carry, E and F\./);
   });
 
   it("marks cheap-carry boards with the fewest traits as good first boards", () => {
@@ -115,6 +59,38 @@ describe("board wording", () => {
   });
 });
 
+
+describe("what a unit's own trait or an emblem changes", () => {
+  const trait = (id: string, name: string, summary: string, unitIds: string[], steps: TraitView["steps"] = []): TraitView => ({
+    id, name, iconUrl: null, breakpoints: [1], summary, steps, unitIds,
+  });
+  const traits = [
+    trait("big", "Huge", "Big One takes up 2 team slots and grants +2 to the Pack trait.", ["U1"]),
+    trait("pack", "Pack", "Pack units hunt together.", ["U1", "U2", "U3"]),
+    trait("odd", "Oddity", "Your team gains +1 max team size.", ["U4"]),
+  ];
+  const item = (name: string, description: string | null = null) => ({ id: name, name, description }) as unknown as ItemView;
+
+  it("reads extra spaces and a trait bonus from the unit's own trait text", () => {
+    expect(unitEffects({ name: "Big One", traits: [{ id: "big", name: "Huge" }, { id: "pack", name: "Pack" }] }, traits)).toEqual({ slots: 2, bonus: { pack: 2 }, unread: [] });
+    expect(unitEffects({ name: "Plain", traits: [{ id: "pack", name: "Pack" }] }, traits)).toEqual({ slots: 1, bonus: {}, unread: [] });
+  });
+
+  it("flags team-size text it cannot read instead of guessing", () => {
+    expect(unitEffects({ name: "Odd", traits: [{ id: "odd", name: "Oddity" }] }, traits).unread).toEqual(["Oddity's text on Odd"]);
+  });
+
+  it("an emblem adds its trait unless the holder has it; an unknown emblem or a team-size item is flagged", () => {
+    const holder = { name: "Holder", traits: [{ id: "pack", name: "Pack" }] };
+    expect(emblemTraits(holder, [item("Huge Emblem")], traits)).toEqual({ gained: [{ id: "big", name: "Huge", iconUrl: null }], unread: [] });
+    expect(emblemTraits(holder, [item("Pack Emblem")], traits)).toEqual({ gained: [], unread: [] });
+    expect(emblemTraits(holder, [item("Nobody Emblem"), item("Cape", "Your team gains +1 max team size.")], traits).unread).toEqual([
+      "Nobody Emblem on Holder",
+      "Cape on Holder",
+    ]);
+  });
+});
+
 describe("boards from the set catalogue", () => {
   const lookup = getSetLookup(currentSetNumber())!;
   const catalog = getCatalog(lookup);
@@ -143,12 +119,29 @@ describe("boards from the set catalogue", () => {
         popularity: 1,
       },
       { id: "broken", carry: "Nobody", units: [{ unit: "Nobody", items: [] }], seenOn: ["A", "B"], popularity: 3 },
+      {
+        id: "guided",
+        carry: dearCarry.id,
+        units: [dearCarry, ...others.slice(0, 4)].map((u) => ({ unit: u.id, items: [] })),
+        seenOn: ["A", "B"],
+        popularity: 4,
+        guide: {
+          from: "A",
+          style: { raw: "Fast 9", kind: "fast-level", level: 9 },
+          difficulty: "EASY",
+          early: [{ unit: others[0].id }],
+          lateUpgrades: [],
+          carousel: [item.id],
+          augmentKinds: ["ECON"],
+          leftOut: [],
+        },
+      },
     ],
   };
-  const views = toBoardViews(file, lookup, catalog);
+  const views = toBoardViews(file, lookup, catalog, { copiesForThreeStar: 9, maxInterestGold: 50 });
 
   it("keeps resolvable boards in popularity order, uses saved spaces, derives the rest", () => {
-    expect(views.map((v) => v.id)).toEqual(["cheap", "dear"]);
+    expect(views.map((v) => v.id)).toEqual(["cheap", "dear", "guided"]);
     expect(views[0].pieces.map((p) => [p.row, p.col])).toEqual([
       [0, 0],
       [0, 1],
@@ -159,10 +152,51 @@ describe("boards from the set catalogue", () => {
     expect(views[1].carry.items.map((i) => i.id)).toEqual([item.id]);
     for (const v of views) {
       expect(v.name).toContain(v.carry.unit.name.replace(/\s*\(.*\)$/, ""));
-      expect(v.steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
+      expect(v.steps[0].label).toBe("Plan");
+      expect(checkTips(v.tipInput, v.steps)).toEqual([]);
     }
+    // Without a guide: no style claim, no early step, the heuristic picks good first boards.
+    expect(views[0].steps.map((s) => s.label)).toEqual(["Plan", "Middle", "Late"]);
+    expect(views[0].steps[0].text).toMatch(/^Build the board around /);
+    expect(views[0].difficulty).toBeNull();
     expect(views[0].goodFirst).toBe(true);
     expect(views[1].goodFirst).toBe(false);
+    // With a guide: its difficulty decides, its facts give the steps and fact lines.
+    expect(views[2].difficulty).toBe("EASY");
+    expect(views[2].goodFirst).toBe(true);
+    expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
+    expect(views[2].steps[0].text).toMatch(/^This is a fast 9 board/);
+    expect(views[2].facts).toEqual([
+      `On the carousel, the round where everyone picks a unit carrying an item, look for ${item.name}, in that order.`,
+      "Augment kinds that suit it: economy.",
+    ]);
+  });
+});
+
+describe("the saved boards for the current set", () => {
+  const lookup = getSetLookup(currentSetNumber())!;
+  const file = path.join(process.cwd(), "data", "sets", String(currentSetNumber()), "meta-boards.json");
+  const views = existsSync(file) ? toBoardViews(JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile, lookup, getCatalog(lookup), rules) : [];
+
+  it("has tips that pass every check, so a wrong tip cannot ship", () => {
+    for (const v of views) {
+      expect({ board: v.id, problems: checkTips(v.tipInput, v.steps) }).toEqual({ board: v.id, problems: [] });
+      expect(v.steps.length).toBeGreaterThan(0);
+      // The level shown with the board is the team spaces its units fill.
+      expect(v.level).toBe(v.tipInput.board.reduce((sum, u) => sum + (u.slots ?? 1), 0));
+      // No item placement: no step says which item goes where.
+      for (const step of v.steps) for (const item of v.pieces.flatMap((p) => p.items)) expect(step.text).not.toContain(item.name);
+    }
+  });
+
+  it("shows each guide's own board: the carry is the guide's and every unit is on it", () => {
+    const data = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile) : { boards: [] };
+    for (const board of data.boards.filter((b) => b.guide)) {
+      const view = views.find((v) => v.id === board.id);
+      expect(view?.carry.unit.id).toBe(board.carry);
+      expect(view?.pieces).toHaveLength(board.units.length);
+      for (const left of board.guide!.leftOut) expect(lookup.unit(left)).toBeUndefined();
+    }
   });
 });
 

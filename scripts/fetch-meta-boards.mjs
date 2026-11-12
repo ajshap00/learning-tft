@@ -8,8 +8,11 @@
  * Run by hand when a patch lands; never on a schedule, at build time or
  * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
  * tactics.tools), using the data each page itself loads, and keeps only
- * facts: which units, which items on which unit, board positions, patch.
- * No text, guide names, pictures or tier labels are copied. Boards shown on
+ * facts: which units, which items on which unit, board positions, patch,
+ * and for a TFT Academy board the guide's structured fields (style,
+ * difficulty, early units, late upgrades, carousel items, augment kinds)
+ * plus MetaTFT's reroll level. No text (tips, titles, guide names),
+ * pictures or tier labels are copied. Boards shown on
  * at least two of the three sites are kept (rules in scripts/lib/meta-boards.mjs).
  *
  * Politeness: each site's robots.txt is read first and disallowed paths are
@@ -193,6 +196,10 @@ async function main() {
   const { boards, dropped, variants, groups, seenOnEnough } = mergeBoards(read.map(({ name, boards }) => ({ name, boards })), catalog);
   console.log(`${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${variants} skipped as another take on a kept board; ${boards.length} saved.`);
   for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
+  for (const b of boards) {
+    const g = b.guide;
+    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}`);
+  }
 
   const patch = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
     ?? manifest.dataDragonVersion.split(".").slice(0, 2).join(".");

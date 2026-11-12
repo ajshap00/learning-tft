@@ -45,8 +45,9 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
       picture="Picture of the game · a popular board"
       caption={
         <>
-          <strong>{board.name}</strong>: {board.pieces.length} units, so the full board needs level {board.pieces.length}.
-          {board.goodFirst && " A good first board: few traits to track and a cheaper carry."}
+          <strong>{board.name}</strong>: {board.pieces.length} units{board.level !== board.pieces.length ? ` filling ${board.level} spaces` : ""}, so the full board needs level {board.level}.
+          {board.difficulty && ` ${{ EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" }[board.difficulty]} to play.`}
+          {board.goodFirst && " A good first board."}
         </>
       }
       controls={
@@ -76,7 +77,7 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
           </div>
           <p className="m-0 inline-flex w-fit items-center gap-2 rounded-control bg-sunken px-3 py-2 text-base">
             <span className="text-sm font-bold tracking-wide text-ink-muted uppercase">Level needed</span>
-            <span className="font-display text-lg text-accent tabular">{board.pieces.length}</span>
+            <span className="font-display text-lg text-accent tabular">{board.level}</span>
           </p>
         </div>
       </div>

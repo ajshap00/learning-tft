@@ -31,7 +31,9 @@ All requests send the key in the `X-Riot-Token` header, from the server only.
    `GET https://americas.api.riotgames.com/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=20`
 3. Match detail
    `GET https://americas.api.riotgames.com/tft/match/v1/matches/{matchId}`
-4. Current rank (optional, for the timeline)
+4. Current Riot ID for a PUUID (names in a game's lobby)
+   `GET https://americas.api.riotgames.com/riot/account/v1/accounts/by-puuid/{puuid}`, response `{ puuid, gameName, tagLine }`. Checked live 2026-11-12 with one call: matched. PUUIDs are tied to the app that owns the API key, so a key from another app cannot look up stored PUUIDs (Riot answers 400); the lobby then shows "Player N". Counts against the same app rate limits as every call. Results are kept in memory for 12 minutes, never stored.
+5. Current rank (optional, for the timeline)
    `GET https://na1.api.riotgames.com/tft/league/v1/by-puuid/{puuid}` (confirm exact path in the API Reference)
 
 Cost per new player: 1 account call + 1 list call + 1 call per match. Twenty matches is 22 calls, which fits the development limit. Cache every match forever: finished matches never change.
@@ -62,7 +64,7 @@ Each participant:
 
 All eight players are in every match, so the app can compare the player with their own lobby after the game.
 
-Not available: round-by-round gold, shop contents, rerolls, when the player levelled, positioning. Augments are not in the live response (checked 47 stored set 18 matches, 2026-11-12). `units[].name` is always empty; `total_damage_to_players` and `players_eliminated` are 0 for every player. Stored matches keep `riotIdGameName` / `riotIdTagline` for the linked player only (removed for others at storage).
+Not available: round-by-round gold, shop contents, rerolls, when the player levelled, positioning. Augments are not in the live response (checked 47 stored set 18 matches, 2026-11-12). `units[].name` is always empty; `total_damage_to_players` and `players_eliminated` are 0 for every player. Stored matches keep `riotIdGameName` / `riotIdTagline` for the linked player only (removed for others at storage); every participant's `puuid` is kept.
 
 `last_round` to stage (verify against a real match from the live set):
 - Rounds 1 to 4 are stage 1.
@@ -113,6 +115,7 @@ Consequences for this app:
 - **Game rating**: present it as a private coaching grade on skill areas. Never present it as a rank, MMR, or ELO. No leaderboards comparing players.
 - **In-game tips**: fixed tips per stage that the player steps through. Nothing reads the live game. An overlay drawn over the game counts as a production use that needs RSO, so version 1 uses a companion page on a second screen or phone instead.
 - **Lobby comparison**: only after the game ends, and only shown to the linked player.
+- **Other players' names**: never stored. Only the CURRENT Riot ID from account-v1 is shown, looked up when the game is opened, so a past Riot ID is never shown. Players Riot returns without a name stay "Player N".
 - Add the "not endorsed by Riot Games" notice from Riot's Legal Notices page to the site footer.
 
 ## Timing note

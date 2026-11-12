@@ -1,3 +1,4 @@
+import type { CurrentName } from "@/lib/riot/accountNames";
 import { companionPicture, type CompanionPicture, type CompanionsFile } from "@/lib/player/companion";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import { toItemView, toUnitView, unknownItem, unknownUnit, type ItemView, type UnitView } from "@/lib/sets/catalog";
@@ -10,10 +11,12 @@ import { tidyName, type SetLookup } from "@/lib/sets/lookup";
  *
  * Only what Riot's match record already holds is shown: place, level, last
  * round, gold left, final units with items, active traits and the tactician.
- * Nothing is compared or scored beyond the game's own finishing order. Other
- * players' Riot IDs are removed when a match is stored (removeOtherPlayersNames),
- * so they are named "Player N" by place; a game name, when present, is shown
- * without its tag. PUUIDs are only used to find the viewer and never leave here.
+ * Nothing is compared or scored beyond the game's own finishing order. Stored
+ * matches carry no names for the other players, so they start as "Player N" by
+ * place; their CURRENT names are looked up when the game is opened
+ * (`lobbySeats`, `displayNames`, `withNames`) and never stored. PUUIDs are only
+ * used on the server to find the viewer and to look names up; they never reach
+ * a view.
  */
 
 export type LobbyUnit = {
@@ -257,5 +260,60 @@ export function toLobbyPeek(lobby: LobbyView, unitCount = PEEK_UNITS): LobbyPeek
       })),
       more: Math.max(0, p.units.length - unitCount),
     })),
+  };
+}
+
+/** Display names for the other players, by place. */
+export type LobbyNames = Record<number, string>;
+
+/** The other players' places and PUUIDs, for the name lookup. Server-only: never send this to the browser. */
+export function lobbySeats(raw: unknown, viewerPuuid: string): { placement: number; puuid: string }[] {
+  return list((raw as { info?: { participants?: unknown } } | null)?.info?.participants).flatMap((p, index) => {
+    const { puuid, placement } = (p ?? {}) as RawParticipant;
+    if (typeof puuid !== "string" || !puuid || puuid === viewerPuuid) return [];
+    return [{ placement: num(placement, index + 1), puuid }];
+  });
+}
+
+/** The viewer's own game name in the stored record (kept for the linked player), or null. */
+export function ownGameName(raw: unknown, viewerPuuid: string): string | null {
+  const own = list((raw as { info?: { participants?: unknown } } | null)?.info?.participants).find(
+    (p) => Boolean(viewerPuuid) && (p as RawParticipant | null)?.puuid === viewerPuuid,
+  ) as RawParticipant | undefined;
+  return typeof own?.riotIdGameName === "string" && own.riotIdGameName.trim() ? own.riotIdGameName : null;
+}
+
+/**
+ * Names to show: the game name alone, with "#tag" only when two players in
+ * the lobby (the viewer included) share a game name. Places with no name
+ * found are left out, so they stay "Player N".
+ */
+export function displayNames(
+  seats: { placement: number; current: CurrentName | null }[],
+  ownName: string | null,
+): LobbyNames {
+  const key = (name: string) => name.trim().toLocaleLowerCase();
+  const counts = new Map<string, number>();
+  for (const name of [ownName, ...seats.map((s) => s.current?.gameName)]) {
+    if (name?.trim()) counts.set(key(name), (counts.get(key(name)) ?? 0) + 1);
+  }
+  const names: LobbyNames = {};
+  for (const { placement, current } of seats) {
+    const gameName = current?.gameName.trim();
+    if (!gameName) continue;
+    const clash = (counts.get(key(gameName)) ?? 0) > 1;
+    names[placement] = clash && current?.tagLine ? `${gameName}#${current.tagLine}` : gameName;
+  }
+  return names;
+}
+
+/** The lobby with looked-up names filled in; the viewer's row and rows without a name are unchanged. */
+export function withNames<T extends { players: { placement: number; isYou: boolean; name: string }[] }>(
+  lobby: T,
+  names: LobbyNames,
+): T {
+  return {
+    ...lobby,
+    players: lobby.players.map((p) => (!p.isYou && names[p.placement] ? { ...p, name: names[p.placement] } : p)),
   };
 }

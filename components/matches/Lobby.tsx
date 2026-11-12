@@ -1,12 +1,12 @@
 import Image from "next/image";
-import { Fragment } from "react";
+import { Fragment, Suspense } from "react";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { StarIcon } from "@/components/lesson/icons";
 import { ordinal } from "@/lib/format";
-import type { LobbyPlayer, LobbyTrait, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
+import type { LobbyNames, LobbyPlayer, LobbyTrait, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
 
 /** Places that count as the good half of the lobby. */
 const TOP_HALF = 4;
@@ -32,9 +32,11 @@ const ROW_GRID =
  * finishing order is shown: no grade or score for anyone here. Units are
  * pictures of the game (portraits in cost colours, stars, item icons); the
  * rows around them are the site's own look. Riot's record has no positions,
- * so the units are a list, not a board.
+ * so the units are a list, not a board. Other players start as "Player N";
+ * `names` (their current names, looked up from Riot when the page opens)
+ * streams each name in without holding up the page.
  */
-export function Lobby({ lobby }: { lobby: LobbyView }) {
+export function Lobby({ lobby, names }: { lobby: LobbyView; names?: Promise<LobbyNames> }) {
   return (
     <ol className="m-0 mt-6 list-none space-y-2 p-0" aria-label="Players in finishing order">
       {lobby.players.map((player, i) => (
@@ -50,14 +52,14 @@ export function Lobby({ lobby }: { lobby: LobbyView }) {
               <span className="h-px flex-1 bg-line" />
             </p>
           )}
-          <PlayerRow player={player} lobby={lobby} />
+          <PlayerRow player={player} lobby={lobby} names={names} />
         </li>
       ))}
     </ol>
   );
 }
 
-function PlayerRow({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView }) {
+function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: LobbyView; names?: Promise<LobbyNames> }) {
   const topHalf = player.placement <= TOP_HALF;
   const headingId = `lobby-player-${player.placement}`;
   const shownTraits = player.traits.slice(0, TRAIT_CAP);
@@ -81,7 +83,15 @@ function PlayerRow({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView })
             <span className="sr-only">
               {ordinal(player.placement)} place{topHalf ? ", top 4" : ""}:{" "}
             </span>
-            <span className="min-w-0 truncate">{player.name}</span>
+            <span className="min-w-0 truncate">
+              {names && !player.isYou ? (
+                <Suspense fallback={player.name}>
+                  <LookedUpName names={names} placement={player.placement} fallback={player.name} />
+                </Suspense>
+              ) : (
+                player.name
+              )}
+            </span>
             {player.isYou && (
               <span className="shrink-0 rounded-full bg-accent px-2 py-px text-xs font-extrabold text-on-accent">You</span>
             )}
@@ -123,6 +133,11 @@ function PlayerRow({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView })
   );
 }
 
+/** A player's current name once the lookup is done, or the "Player N" it started with. */
+async function LookedUpName({ names, placement, fallback }: { names: Promise<LobbyNames>; placement: number; fallback: string }) {
+  return (await names)[placement] ?? fallback;
+}
+
 function Tactician({ player }: { player: LobbyPlayer }) {
   return (
     <span aria-hidden="true" className="relative size-10 shrink-0 overflow-hidden rounded-full bg-sunken">
@@ -130,7 +145,7 @@ function Tactician({ player }: { player: LobbyPlayer }) {
         <Image src={player.tactician.imageUrl} alt="" fill sizes="80px" className="object-cover" />
       ) : (
         <span className="flex size-full items-center justify-center font-display text-sm text-ink-muted">
-          {player.name.charAt(0)}
+          {player.placement}
         </span>
       )}
     </span>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { removeOtherPlayersNames } from "@/lib/matches/extract";
-import { nameFromId, PEEK_UNITS, toLobbyPeek, toLobbyView } from "@/lib/matches/lobby";
+import { displayNames, lobbySeats, nameFromId, ownGameName, PEEK_UNITS, toLobbyPeek, toLobbyView, withNames } from "@/lib/matches/lobby";
 import type { CompanionsFile } from "@/lib/player/companion";
 import { getSetLookup } from "@/lib/sets";
 import type { RiotMatchDto } from "@/lib/riot/types";
@@ -208,5 +208,42 @@ describe("nameFromId", () => {
     ["123", "123"],
   ])("%s → %s", (id, name) => {
     expect(nameFromId(id)).toBe(name);
+  });
+});
+
+describe("looked-up names", () => {
+  it("lists the other players' places and PUUIDs for the lookup, never the viewer", () => {
+    const seats = lobbySeats(stored, LINKED_PUUID);
+    expect(seats).toHaveLength(7);
+    expect(seats.map((s) => s.placement)).not.toContain(7);
+    expect(seats.every((s) => s.puuid.startsWith("fixture-puuid-other"))).toBe(true);
+  });
+
+  it("reads the viewer's own game name from the record", () => {
+    expect(ownGameName(stored, LINKED_PUUID)).toBe("Practice Player");
+    expect(ownGameName(stored, "nobody")).toBeNull();
+  });
+
+  it("shows the game name alone, adds the tag only on a clash, and leaves missing names out", () => {
+    const names = displayNames(
+      [
+        { placement: 1, current: { gameName: "Sam", tagLine: "NA1" } },
+        { placement: 2, current: { gameName: "sam", tagLine: "EUW" } },
+        { placement: 3, current: { gameName: "Robin", tagLine: "123" } },
+        { placement: 4, current: null },
+        { placement: 5, current: { gameName: "Practice Player", tagLine: "X" } },
+      ],
+      "Practice Player",
+    );
+    expect(names).toEqual({ 1: "Sam#NA1", 2: "sam#EUW", 3: "Robin", 5: "Practice Player#X" });
+  });
+
+  it("fills names into the lobby and peek, keeping Player N where none was found and the viewer's row as it is", () => {
+    const lobby = lobbyOf(stored)!;
+    const named = withNames(lobby, { 1: "Sam", 7: "Someone else" });
+    expect(named.players[0].name).toBe("Sam");
+    expect(named.players[1].name).toBe("Player 2");
+    expect(named.players.find((p) => p.isYou)?.name).toBe("Practice Player");
+    expect(withNames(toLobbyPeek(lobby), { 2: "Robin" }).players[1].name).toBe("Robin");
   });
 });

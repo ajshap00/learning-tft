@@ -1,0 +1,80 @@
+{
+  "id": "augments",
+  "track": "next-steps",
+  "order": 5,
+  "title": "Choosing augments",
+  "teaser": "Pick bonuses that fit your spot in the game.",
+  "visual": "stage-timeline",
+  "visualAlt": "A stage timeline with icons for player fights, monster rounds, carousel rounds and augment picks.",
+  "lines": [
+    "Augments are bonuses that last the whole game. In most sets you pick one of three at {{augmentRounds}}.",
+    "Three rough kinds: economy (more gold or units later), combat (stronger fights now), and ones that push a trait or item plan.",
+    "Low on health or losing? Combat helps most. Healthy and ahead early? Economy can pay off.",
+    "Pick ones that fit the board you already have."
+  ],
+  "inGame": [
+    "Taking only economy augments is risky: you may find all your units and still lose to teams that took combat augments.",
+    "If none of the three fit, you can reroll the choice.",
+    "Read the whole text before you pick: some augments only help one trait or one kind of item."
+  ],
+  "mistake": "Taking an augment for a trait you do not play because it sounds strong. One that fits your board helps more.",
+  "checks": [
+    {
+      "question": "You are low on health and losing fights. Which kind of augment suits you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Combat: stronger fights now"
+        },
+        {
+          "id": "b",
+          "text": "Economy: more gold later"
+        },
+        {
+          "id": "c",
+          "text": "One for a trait you do not play"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "When health is low you need to win fights soon, so a combat augment helps most."
+    },
+    {
+      "question": "You are healthy and winning early. Which kind can pay off?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Economy"
+        },
+        {
+          "id": "b",
+          "text": "One for a trait you do not play"
+        },
+        {
+          "id": "c",
+          "text": "One for an item plan you are not building"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Healthy and ahead, you can afford to invest: an economy augment can pay off later."
+    },
+    {
+      "question": "Why is taking only economy augments risky?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Others reach late game too, with combat augments that make their fights stronger"
+        },
+        {
+          "id": "b",
+          "text": "Economy augments stop working after stage 3"
+        },
+        {
+          "id": "c",
+          "text": "You can hold only one economy augment"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "You may find all your units and still lose, because other players reach the late game too, with stronger fights."
+    }
+  ]
+}

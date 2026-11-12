@@ -44,6 +44,8 @@ export type SetItem = {
   description: string | null;
   /** ID of the standard item the description was borrowed from (same name and recipe), or null. */
   descriptionFrom: string | null;
+  /** Plain stat keys the borrowed standard item gives ("Health", "AD"...), or empty when unknown. */
+  stats: string[];
 };
 export type SetTrait = {
   id: string;
@@ -66,7 +68,7 @@ export type SetDetails = {
   traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
   /** Item text by item ID, for items the game files describe. Optional: older downloads lack it. */
-  items?: Record<string, { text: string; textFrom?: string }>;
+  items?: Record<string, { text: string; textFrom?: string; stats?: string[] }>;
   /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
   shopOdds?: { source: string; levels: number[][] };
 };
@@ -151,6 +153,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     recipe: recipeFor(entry.id),
     description: details?.items?.[entry.id]?.text || null,
     descriptionFrom: (details?.items?.[entry.id]?.text && details.items[entry.id].textFrom) || null,
+    stats: details?.items?.[entry.id]?.stats ?? [],
   }));
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,

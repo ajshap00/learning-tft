@@ -20,23 +20,63 @@
     "Gold left when you are knocked out is wasted. Near the end, spend all of it."
   ],
   "mistake": "Spending every coin each round in the early game. Saving earns interest, and that extra gold adds up fast.",
-  "check": {
-    "question": "You have 34 gold at the end of the round. How much interest do you get?",
-    "options": [
-      {
-        "id": "a",
-        "text": "4"
-      },
-      {
-        "id": "b",
-        "text": "3"
-      },
-      {
-        "id": "c",
-        "text": "34"
-      }
-    ],
-    "correctOptionId": "b",
-    "explanation": "Interest pays +{{interestPerStep}} for each full {{interestPerGold}} gold you hold, and 34 gold has three full {{interestPerGold}}s, so you get 3."
-  }
+  "checks": [
+    {
+      "question": "You have 34 gold at the end of the round. How much interest do you get?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "3"
+        },
+        {
+          "id": "c",
+          "text": "34"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Interest pays +{{interestPerStep}} for each full {{interestPerGold}} gold you hold, and 34 gold has three full {{interestPerGold}}s, so you get 3."
+    },
+    {
+      "question": "You already hold more than {{maxInterestGold}} gold. Does saving more raise your interest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No, interest stops at +{{maxInterest}}"
+        },
+        {
+          "id": "b",
+          "text": "Yes, +{{interestPerStep}} for every {{interestPerGold}} more"
+        },
+        {
+          "id": "c",
+          "text": "Yes, it doubles"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Interest stops growing at {{maxInterestGold}} gold, where it pays +{{maxInterest}}. Gold above that earns nothing extra, so it is free to spend."
+    },
+    {
+      "question": "Why save gold early instead of spending every coin each round?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Saved gold earns interest, so you get more each round"
+        },
+        {
+          "id": "b",
+          "text": "Gold you hold makes your units stronger"
+        },
+        {
+          "id": "c",
+          "text": "The shop gets cheaper when you hold more"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Holding gold earns interest every round: +{{interestPerStep}} for every {{interestPerGold}} you hold. That extra gold adds up fast."
+    }
+  ]
 }

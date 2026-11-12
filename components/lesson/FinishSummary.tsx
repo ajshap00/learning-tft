@@ -18,8 +18,8 @@ export function FirstTryLine({ lessonIds }: { lessonIds: string[] }) {
   );
 }
 
-/** "Start again": clears saved progress and opens the first lesson. */
-export function StartAgainButton({ firstLessonHref }: { firstLessonHref: string }) {
+/** "Start again": clears this track's saved progress and opens its first lesson. */
+export function StartAgainButton({ firstLessonHref, lessonIds }: { firstLessonHref: string; lessonIds?: string[] }) {
   const router = useRouter();
   return (
     <Button
@@ -28,7 +28,7 @@ export function StartAgainButton({ firstLessonHref }: { firstLessonHref: string 
       fullWidth
       className="sm:w-auto"
       onClick={() => {
-        resetProgress();
+        resetProgress(lessonIds);
         router.push(firstLessonHref);
       }}
     >

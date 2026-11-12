@@ -10,7 +10,7 @@ export default function LessonNotFound() {
       </p>
       <div className="mt-8">
         <Button href="/lessons/quick-start" size="lg" fullWidth className="sm:w-auto">
-          Go to the tutorial
+          See all lessons
         </Button>
       </div>
     </Container>

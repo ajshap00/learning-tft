@@ -19,23 +19,63 @@
     "Losing is part of learning. Every game teaches something, even an 8th place."
   ],
   "mistake": "Changing your plan every round. Stick with one plan unless the game clearly hands you something better.",
-  "check": {
-    "question": "You are about to be knocked out and have 40 gold. What should you do?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Save it for interest"
-      },
-      {
-        "id": "b",
-        "text": "Spend it all to make your team stronger"
-      },
-      {
-        "id": "c",
-        "text": "Buy nothing and wait"
-      }
-    ],
-    "correctOptionId": "b",
-    "explanation": "Gold you still hold when you are knocked out is wasted. Spending it all might win the next fight and earn you a better place."
-  }
+  "checks": [
+    {
+      "question": "You are about to be knocked out and have 40 gold. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Save it for interest"
+        },
+        {
+          "id": "b",
+          "text": "Spend it all to make your team stronger"
+        },
+        {
+          "id": "c",
+          "text": "Buy nothing and wait"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Gold you still hold when you are knocked out is wasted. Spending it all might win the next fight and earn you a better place."
+    },
+    {
+      "question": "Middle of the game, and you are healthy. What does the plan say?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Save toward {{maxInterestGold}} gold and level at a steady pace"
+        },
+        {
+          "id": "b",
+          "text": "Spend all your gold every round"
+        },
+        {
+          "id": "c",
+          "text": "Stop buying experience until the end"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold for full interest and level at a steady pace."
+    },
+    {
+      "question": "Early in the game, what should you focus on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Units that pair up, combined items, your strongest board"
+        },
+        {
+          "id": "b",
+          "text": "Saving every coin and fielding as few units as you can"
+        },
+        {
+          "id": "c",
+          "text": "One copy of every unit you see"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Early on, buy units that pair up, combine items and play your strongest board."
+    }
+  ]
 }

@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import levelOrRoll from "@/content/quizzes/level-or-roll.json";
+import rules from "@/data/rules.json";
+import { QUIZ } from "@/config/quiz";
+import { seededRng } from "@/lib/game/sandbox";
+import { toQuizKit, validateScenarios } from "@/lib/quizzes/kit";
+import {
+  availableKinds,
+  holdableItems,
+  interestFor,
+  listWords,
+  makeCompletesTrait,
+  makeKeepInterest,
+  makePartsMake,
+  makeRun,
+  makeWhoHoldsIt,
+  spendableKeepingInterest,
+} from "@/lib/quizzes/makers";
+import type { QuizQuestion } from "@/lib/quizzes/types";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog } from "@/lib/sets/catalog";
+
+const catalog = getCatalog(getSetLookup(currentSetNumber())!);
+const kit = toQuizKit(catalog, validateScenarios(levelOrRoll, rules), rules);
+
+function many(make: (seed: number) => QuizQuestion | null, n = 40): QuizQuestion[] {
+  return Array.from({ length: n }, (_, i) => make(i + 1)).filter((q): q is QuizQuestion => q !== null);
+}
+
+function wellFormed(q: QuizQuestion) {
+  const ids = q.options.map((o) => o.id);
+  expect(new Set(ids).size, q.key).toBe(ids.length);
+  expect(ids, q.key).toContain(q.correctOptionId);
+  expect(new Set(q.options.map((o) => o.text)).size, q.key).toBe(ids.length);
+  expect(q.prompt.length).toBeGreaterThan(0);
+  expect(q.explanation.length).toBeGreaterThan(0);
+  expect(`${q.prompt} ${q.explanation} ${q.context ?? ""}`).not.toMatch(/\bwrong\b|\bbad\b/i);
+}
+
+describe("quiz kit", () => {
+  it("has units, traits, recipes with part pictures and the authored scenarios", () => {
+    expect(kit.units.length).toBeGreaterThan(10);
+    expect(kit.recipes.length).toBeGreaterThan(10);
+    for (const item of kit.recipes) {
+      for (const part of item.recipe!) expect(kit.components.some((c) => c.id === part.id)).toBe(true);
+    }
+    expect(kit.scenarios).toHaveLength(10);
+  });
+
+  it("every question kind can be made from the current set", () => {
+    expect(availableKinds(kit).sort()).toEqual(["completes-trait", "keep-interest", "level-or-roll", "parts-make", "who-holds-it"]);
+  });
+});
+
+describe("parts-make", () => {
+  const qs = many((s) => makePartsMake(kit, seededRng(s)));
+
+  it("shows two parts and four items, the answer being the item they make", () => {
+    expect(qs.length).toBe(40);
+    for (const q of qs) {
+      wellFormed(q);
+      expect(q.options).toHaveLength(4);
+      expect(q.picture.type).toBe("parts");
+      if (q.picture.type !== "parts") continue;
+      const answer = kit.recipes.find((r) => r.id === q.correctOptionId)!;
+      const want = q.picture.parts.map((p) => p.id).sort();
+      expect(answer.recipe!.map((p) => p.id).sort()).toEqual(want);
+      // No other option is made from the same two parts.
+      for (const o of q.options.filter((o) => o.id !== q.correctOptionId)) {
+        expect(o.item!.recipe!.map((p) => p.id).sort()).not.toEqual(want);
+      }
+    }
+  });
+
+  it("is seeded: same seed, same question", () => {
+    expect(makePartsMake(kit, seededRng(5))).toEqual(makePartsMake(kit, seededRng(5)));
+  });
+});
+
+describe("who-holds-it", () => {
+  it("uses only items whose saved stats are all defensive or all offensive", () => {
+    const items = holdableItems(kit);
+    expect(items.length).toBeGreaterThanOrEqual(6);
+    for (const item of items) expect(["defensive", "offensive"]).toContain(item.statKind);
+  });
+
+  it("defensive items go to the melee front unit, offensive ones to the ranged back unit", () => {
+    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)));
+    expect(qs.length).toBe(40);
+    for (const q of qs) {
+      wellFormed(q);
+      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      const front = q.picture.board.find((p) => p.row === 0)!;
+      const back = q.picture.board.find((p) => p.row === 3)!;
+      expect(front.unit.ranged).toBe(false);
+      expect(back.unit.ranged).toBe(true);
+      expect(q.correctOptionId).toBe(q.picture.item.statKind === "defensive" ? "front" : "back");
+    }
+  });
+});
+
+describe("completes-trait", () => {
+  it("the board is one short of the trait's first step and exactly one shop unit carries it", () => {
+    const qs = many((s) => makeCompletesTrait(kit, seededRng(s)));
+    expect(qs.length).toBe(40);
+    for (const q of qs) {
+      wellFormed(q);
+      expect(q.options).toHaveLength(5);
+      if (q.picture.type !== "trait") throw new Error("trait picture expected");
+      const { trait, board } = q.picture;
+      const has = (u: { traits: { id: string }[] }) => u.traits.some((t) => t.id === trait.id);
+      expect(board.filter((p) => has(p.unit))).toHaveLength(trait.breakpoint - 1);
+      expect(board).toHaveLength(trait.breakpoint - 1);
+      const carriers = q.options.filter((o) => has(o.unit!));
+      expect(carriers.map((o) => o.id)).toEqual([q.correctOptionId]);
+      expect(board.some((p) => p.unit.id === q.correctOptionId)).toBe(false);
+    }
+  });
+});
+
+describe("keep-interest", () => {
+  it("matches the interest rules from data/rules.json", () => {
+    const r = kit.rules;
+    expect(interestFor(34, r)).toBe(3);
+    expect(spendableKeepingInterest(34, r)).toBe(4);
+    expect(spendableKeepingInterest(r.maxInterestGold + 7, r)).toBe(7);
+    expect(spendableKeepingInterest(r.interestPerGold * 2, r)).toBe(0);
+    const qs = many((s) => makeKeepInterest(kit, seededRng(s)));
+    for (const q of qs) {
+      wellFormed(q);
+      if (q.picture.type !== "gold") throw new Error("gold picture expected");
+      const spend = spendableKeepingInterest(q.picture.gold, r);
+      expect(q.correctOptionId).toBe(`g${spend}`);
+      expect(spend).toBeGreaterThan(0);
+      expect(interestFor(q.picture.gold - spend, r)).toBe(interestFor(q.picture.gold, r));
+      expect(interestFor(q.picture.gold - spend - 1, r)).toBeLessThan(interestFor(q.picture.gold, r));
+    }
+  });
+});
+
+describe("runs", () => {
+  it("a mixed run has the configured number of different questions from several subjects", () => {
+    const run = makeRun(kit, "mixed", 42);
+    expect(run).toHaveLength(QUIZ.questionsPerRun);
+    expect(new Set(run.map((q) => q.key)).size).toBe(run.length);
+    expect(new Set(run.map((q) => q.subject)).size).toBeGreaterThan(1);
+    expect(makeRun(kit, "mixed", 42)).toEqual(run);
+  });
+
+  it("a subject run only asks that subject", () => {
+    for (const subject of ["items", "traits", "levelling", "gold"] as const) {
+      const run = makeRun(kit, subject, 7);
+      expect(run.length, subject).toBe(QUIZ.questionsPerRun);
+      expect(run.every((q) => q.subject === subject), subject).toBe(true);
+    }
+  });
+
+  it("lists words plainly", () => {
+    expect(listWords(["health"])).toBe("health");
+    expect(listWords(["health", "armor"])).toBe("health and armor");
+    expect(listWords(["a", "b", "c"])).toBe("a, b and c");
+  });
+});

@@ -1,0 +1,80 @@
+{
+  "id": "starter-boards",
+  "track": "next-steps",
+  "order": 7,
+  "title": "Easy boards to start with",
+  "teaser": "Example teams that are easy to build.",
+  "visual": "starter-boards",
+  "visualAlt": "Example boards from this set, each built around one trait with many cheap units: tanks in front, ranged units behind, and the traits each board switches on.",
+  "lines": [
+    "These example boards are easy to build: each one is built around one trait with many cheap units.",
+    "Cheap units show up in the shop often, so you can find copies and upgrade them early.",
+    "Tanks stand in front and ranged units behind, as in the positioning lesson.",
+    "They are picked because they are easy to build, not because they are the strongest teams right now."
+  ],
+  "inGame": [
+    "Look at your first few units. If they share one of these traits, that board is a good plan to follow.",
+    "Give items to the units that use them, as in Who gets the item.",
+    "If other players collect the same units, switch to another board, as in Scouting and pivoting."
+  ],
+  "mistake": "Building the same board every game, even when the shop offers something else. Use these as a starting point.",
+  "checks": [
+    {
+      "question": "Why are boards built from cheap units easy to play?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cheap units show up often, so you find copies and upgrade them early"
+        },
+        {
+          "id": "b",
+          "text": "Cheap units never lose a fight"
+        },
+        {
+          "id": "c",
+          "text": "Cheap units can hold more items"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Cheap units appear in the shop often, so collecting copies and upgrading them early is easier."
+    },
+    {
+      "question": "Where do the ranged units go on these boards?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Behind, in the back rows"
+        },
+        {
+          "id": "b",
+          "text": "In front, so they attack first"
+        },
+        {
+          "id": "c",
+          "text": "On the bench"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Tanks stand in front to take the hits; ranged units attack from the back, where they are safer."
+    },
+    {
+      "question": "Your first units share a trait with one of these boards, and nobody else collects them. What makes sense?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build toward that board"
+        },
+        {
+          "id": "b",
+          "text": "Sell them and start a different board"
+        },
+        {
+          "id": "c",
+          "text": "Keep one copy of every unit you see"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Your units already fit that plan and nobody is competing for them, so follow it."
+    }
+  ]
+}

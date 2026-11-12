@@ -19,27 +19,63 @@
     "\"Rolling down\" means spending a big pile of gold on rerolls at once, usually right after levelling. Know which units you are looking for before you start."
   ],
   "mistake": "Staying at a low level too long. Your board stays small and the shop rarely offers strong units.",
-  "check": {
-    "question": "You are level 5. How many units can you put on the board?",
-    "options": [
-      {
-        "id": "a",
-        "text": "4"
-      },
-      {
-        "id": "b",
-        "text": "6"
-      },
-      {
-        "id": "c",
-        "text": "As many as you own"
-      },
-      {
-        "id": "d",
-        "text": "5"
-      }
-    ],
-    "correctOptionId": "d",
-    "explanation": "Your level is the number of units you can field, so level 5 means 5 units on the board."
-  }
+  "checks": [
+    {
+      "question": "You are level 5. How many units can you put on the board?",
+      "options": [
+        {
+          "id": "a",
+          "text": "4"
+        },
+        {
+          "id": "b",
+          "text": "5"
+        },
+        {
+          "id": "c",
+          "text": "As many as you own"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Your level is the number of units you can field, so level 5 means 5 units on the board."
+    },
+    {
+      "question": "You want more copies of a unit you own, to upgrade it. Which helps most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rerolling the shop"
+        },
+        {
+          "id": "b",
+          "text": "Buying experience"
+        },
+        {
+          "id": "c",
+          "text": "Selling your bench"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Rerolling shows new units in the shop, which is how you find copies. Buying experience makes your board bigger instead."
+    },
+    {
+      "question": "Why does levelling up help you find expensive units?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Expensive units show up in the shop more often"
+        },
+        {
+          "id": "b",
+          "text": "Expensive units get cheaper"
+        },
+        {
+          "id": "c",
+          "text": "Each level gives you a free expensive unit"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Higher levels make expensive units appear in the shop more often, as well as letting you field one more unit."
+    }
+  ]
 }

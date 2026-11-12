@@ -1,0 +1,80 @@
+{
+  "id": "frontline-or-backline",
+  "track": "next-steps",
+  "order": 4,
+  "title": "Front line or back line",
+  "teaser": "Watch how you lose, then strengthen that side.",
+  "visual": "board-rows",
+  "visualAlt": "A board seen from behind, with the enemy ahead. Tanks stand in the front rows and damage dealers in the back rows.",
+  "lines": [
+    "Your front line is the tanks in the front rows. Your back line is the damage dealers behind them.",
+    "Watch how you lose a fight.",
+    "Front row falls fast and the enemy reaches your damage dealers? Put the next upgrade and items into the front.",
+    "Front row holds but the enemy does not fall? Put them into your damage."
+  ],
+  "inGame": [
+    "Watch a whole fight now and then. The side that gave way first tells you what to fix.",
+    "An upgrade can be a 2-star unit, a finished item, or one more unit in that row.",
+    "Balance beats stacking one side: a strong front with no damage cannot win, and great damage with no front falls fast."
+  ],
+  "mistake": "Giving every item to your damage dealers while your front line melts. Your carry needs time to deal its damage.",
+  "checks": [
+    {
+      "question": "Your tanks fall in seconds and the enemy reaches your back row. What gets the next items and upgrades?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your front line"
+        },
+        {
+          "id": "b",
+          "text": "Your back line"
+        },
+        {
+          "id": "c",
+          "text": "Neither: save the gold"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "When the front falls fast, your damage dealers never get time to work. Strengthen the front first."
+    },
+    {
+      "question": "Your tanks survive the whole fight, but the enemy team never falls. What do you strengthen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your damage dealers"
+        },
+        {
+          "id": "b",
+          "text": "Your tanks"
+        },
+        {
+          "id": "c",
+          "text": "Your bench"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The front is doing its job. You need more damage to finish the fight, so upgrade your back line."
+    },
+    {
+      "question": "Why not put everything into one side?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each side needs the other, so balance wins more fights"
+        },
+        {
+          "id": "b",
+          "text": "Items only work on the front line"
+        },
+        {
+          "id": "c",
+          "text": "The game does not let you"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Balance beats stacking one side: tanks buy time, and damage dealers use that time to win."
+    }
+  ]
+}

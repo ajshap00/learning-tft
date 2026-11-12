@@ -17,6 +17,10 @@ export type SheetSubject = {
   focus?: boolean;
   /** What the unfolded view says about this subject. */
   detail: ReactNode;
+  /** A small printed line under the grade word, such as "12 answers counted". */
+  note?: ReactNode;
+  /** Said instead of "Not enough data" when there is no letter yet. */
+  emptyLabel?: string;
 };
 
 /** Small printed-form label: crisp capitals in the body face. */
@@ -44,6 +48,7 @@ export function SubjectSheet({
   openLabel,
   closeLabel,
   envelope = false,
+  signature = true,
   className = "",
 }: {
   headingId: string;
@@ -61,9 +66,12 @@ export function SubjectSheet({
   teacher: ReactNode;
   /** One line of plain facts under the teacher's note. */
   footLine: ReactNode;
-  openLabel: string;
-  closeLabel: string;
+  /** Labels of the unfold button; leave both out for a sheet that does not unfold. */
+  openLabel?: string;
+  closeLabel?: string;
   envelope?: boolean;
+  /** The "Parent's signature" line at the foot (on by default). */
+  signature?: boolean;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -117,7 +125,7 @@ export function SubjectSheet({
 
       <ul
         id={listId}
-        className={`m-0 grid list-none px-5 sm:px-8 ${open ? "" : "grid-cols-3 gap-x-1 sm:grid-cols-2 sm:gap-x-10"}`}
+        className={`m-0 grid list-none px-5 sm:px-8 ${open ? "" : `${subjects.length % 3 === 0 ? "grid-cols-3" : "grid-cols-2"} gap-x-1 sm:grid-cols-2 sm:gap-x-10`}`}
       >
         {subjects.map((subject, i) =>
           open ? (
@@ -162,22 +170,26 @@ export function SubjectSheet({
             <h3 className={LABEL}>Teacher&apos;s note</h3>
             {teacher}
           </div>
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={listId}
-            onClick={toggle}
-            className="inline-flex min-h-12 cursor-pointer items-center rounded-md border-2 border-card-ink bg-transparent px-4 text-base font-bold text-card-ink transition-colors hover:bg-card-ink hover:text-card"
-          >
-            {open ? closeLabel : openLabel}
-          </button>
+          {openLabel && closeLabel && (
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={listId}
+              onClick={toggle}
+              className="inline-flex min-h-12 cursor-pointer items-center rounded-md border-2 border-card-ink bg-transparent px-4 text-base font-bold text-card-ink transition-colors hover:bg-card-ink hover:text-card"
+            >
+              {open ? closeLabel : openLabel}
+            </button>
+          )}
         </div>
 
         <p className="mt-3 border-t border-card-ink/20 pt-3 text-sm leading-snug text-card-muted">{footLine}</p>
-        <p aria-hidden="true" className={`mt-3 flex items-end gap-3 ${LABEL}`}>
-          Parent&apos;s signature
-          <span className="mb-1 h-px flex-1 bg-card-ink/40" />
-        </p>
+        {signature && (
+          <p aria-hidden="true" className={`mt-3 flex items-end gap-3 ${LABEL}`}>
+            Parent&apos;s signature
+            <span className="mb-1 h-px flex-1 bg-card-ink/40" />
+          </p>
+        )}
       </footer>
     </Sheet>
   );
@@ -185,18 +197,27 @@ export function SubjectSheet({
 
 /** The word for a grade ("Strong") in red, with the score when the sheet is unfolded. */
 function SubjectWord({ subject, withScore = false }: { subject: SheetSubject; withScore?: boolean }) {
+  const note = subject.note ? <p className="text-sm leading-tight text-card-muted">{subject.note}</p> : null;
   if (!subject.letter) {
-    return <p className="text-sm leading-tight text-card-muted">Not enough data</p>;
+    return (
+      <>
+        <p className="text-sm leading-tight text-card-muted">{subject.emptyLabel ?? "Not enough data"}</p>
+        {note}
+      </>
+    );
   }
   return (
-    <p className="text-sm leading-tight font-bold text-pen sm:text-base">
-      <span aria-hidden="true">{LETTER_LABELS[subject.letter]}</span>
-      {withScore && subject.score !== null && (
-        <span className="font-normal text-card-muted tabular">
-          <span aria-hidden="true"> · {Math.floor(subject.score)}/100</span>
-          <span className="sr-only">{Math.floor(subject.score)} out of 100</span>
-        </span>
-      )}
-    </p>
+    <>
+      <p className="text-sm leading-tight font-bold text-pen sm:text-base">
+        <span aria-hidden="true">{LETTER_LABELS[subject.letter]}</span>
+        {withScore && subject.score !== null && (
+          <span className="font-normal text-card-muted tabular">
+            <span aria-hidden="true"> · {Math.floor(subject.score)}/100</span>
+            <span className="sr-only">{Math.floor(subject.score)} out of 100</span>
+          </span>
+        )}
+      </p>
+      {note}
+    </>
   );
 }

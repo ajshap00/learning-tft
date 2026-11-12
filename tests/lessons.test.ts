@@ -46,9 +46,7 @@ function allText(lesson: Lesson): string[] {
     ...lesson.lines,
     ...lesson.inGame,
     ...(lesson.mistake ? [lesson.mistake] : []),
-    lesson.check.question,
-    ...lesson.check.options.map((o) => o.text),
-    lesson.check.explanation,
+    ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
   ];
 }
 
@@ -63,15 +61,17 @@ function validRawLesson() {
     visualAlt: "A sample visual.",
     lines: ["Start with {{startingHealth}} health.", "Line two.", "Line three."],
     inGame: ["In stage 2, this happens."],
-    check: {
-      question: "Pick one",
-      options: [
-        { id: "a", text: "A" },
-        { id: "b", text: "B" },
-      ],
-      correctOptionId: "a",
-      explanation: "Because A.",
-    },
+    checks: [
+      {
+        question: "Pick one",
+        options: [
+          { id: "a", text: "A" },
+          { id: "b", text: "B" },
+        ],
+        correctOptionId: "a",
+        explanation: "Because A.",
+      },
+    ],
   };
 }
 
@@ -96,16 +96,19 @@ describe("quick-start lessons", () => {
     for (const text of Object.values(track)) expect(text).not.toContain("{{");
   });
 
-  it("gives every lesson 3-4 lines and a valid check", () => {
-    for (const lesson of lessons) {
+  it("gives every lesson 3-4 lines and three questions of three options", () => {
+    for (const lesson of [...lessons, ...getLessons("next-steps")]) {
       expect(lesson.lines.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.lines.length, lesson.id).toBeLessThanOrEqual(4);
-      const ids = lesson.check.options.map((o) => o.id);
-      expect(ids.length, lesson.id).toBeGreaterThanOrEqual(2);
-      expect(ids.length, lesson.id).toBeLessThanOrEqual(4);
-      expect(new Set(ids).size, lesson.id).toBe(ids.length);
-      expect(ids, lesson.id).toContain(lesson.check.correctOptionId);
-      expect(lesson.check.explanation.length, lesson.id).toBeGreaterThan(0);
+      expect(lesson.checks.length, lesson.id).toBe(3);
+      for (const check of lesson.checks) {
+        const ids = check.options.map((o) => o.id);
+        expect(ids.length, `${lesson.id}: ${check.question}`).toBe(3);
+        expect(new Set(ids).size, lesson.id).toBe(ids.length);
+        expect(ids, lesson.id).toContain(check.correctOptionId);
+        expect(check.explanation.length, lesson.id).toBeGreaterThan(0);
+      }
+      expect(new Set(lesson.checks.map((c) => c.question)).size, lesson.id).toBe(lesson.checks.length);
     }
   });
 
@@ -125,10 +128,41 @@ describe("quick-start lessons", () => {
   });
 });
 
+describe("next-steps lessons", () => {
+  const lessons = getLessons("next-steps");
+
+  it("loads 7 lessons in order with unique ids and the new visuals", () => {
+    expect(lessons.map((l) => l.id)).toEqual([
+      "scouting-and-pivoting",
+      "unit-classes",
+      "who-gets-the-item",
+      "frontline-or-backline",
+      "augments",
+      "shop-odds",
+      "starter-boards",
+    ]);
+    expect(lessons.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(lessons.map((l) => l.visual)).toEqual(
+      expect.arrayContaining(["look-around", "class-wants", "shop-odds", "starter-boards"]),
+    );
+    expect(getTrack("next-steps").title).toBe("Next steps");
+  });
+
+  it("has no unresolved placeholders and fills the augment rounds from rules", () => {
+    for (const lesson of lessons) for (const text of allText(lesson)) expect(text, lesson.id).not.toMatch(/\{\{|\}\}/);
+    expect(getLesson("next-steps", "augments")!.lines.join(" ")).toContain(rules.augmentRounds);
+  });
+
+  it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {
+    const ids = [...getLessons("quick-start"), ...lessons].map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
 describe("hard-coded answers match data/rules.json", () => {
-  const correctText = (id: string) => {
-    const lesson = getLesson("quick-start", id)!;
-    return lesson.check.options.find((o) => o.id === lesson.check.correctOptionId)!.text;
+  const correctText = (id: string, n = 0) => {
+    const check = getLesson("quick-start", id)!.checks[n];
+    return check.options.find((o) => o.id === check.correctOptionId)!.text;
   };
 
   it("gold: 34 gold pays 3 interest", () => {
@@ -175,12 +209,14 @@ describe("navigation and answers", () => {
     expect(getNextLesson("quick-start", "nope")).toBeUndefined();
   });
 
-  it("isCorrect matches only the correct option", () => {
+  it("isCorrect matches only the correct option of the asked question", () => {
     const lesson = getLesson("quick-start", "how-you-win")!;
-    expect(isCorrect(lesson, lesson.check.correctOptionId)).toBe(true);
-    const wrong = lesson.check.options.find((o) => o.id !== lesson.check.correctOptionId)!;
-    expect(isCorrect(lesson, wrong.id)).toBe(false);
+    expect(isCorrect(lesson, lesson.checks[0].correctOptionId)).toBe(true);
+    const other = lesson.checks[0].options.find((o) => o.id !== lesson.checks[0].correctOptionId)!;
+    expect(isCorrect(lesson, other.id)).toBe(false);
     expect(isCorrect(lesson, "zzz")).toBe(false);
+    expect(isCorrect(lesson, lesson.checks[2].correctOptionId, 2)).toBe(true);
+    expect(isCorrect(lesson, "a", 9)).toBe(false);
   });
 
   it("returns copies so callers cannot mutate the cache", () => {
@@ -201,14 +237,17 @@ describe("validator", () => {
     ["empty title", (r) => ({ ...r, title: "  " })],
     ["empty lines", (r) => ({ ...r, lines: [] })],
     ["bad track", (r) => ({ ...r, track: "advanced" })],
-    ["correctOptionId not in options", (r) => ({ ...r, check: { ...r.check, correctOptionId: "z" } })],
+    ["correctOptionId not in options", (r) => ({ ...r, checks: [{ ...r.checks[0], correctOptionId: "z" }] })],
     [
       "duplicate option ids",
-      (r) => ({ ...r, check: { ...r.check, options: [{ id: "a", text: "A" }, { id: "a", text: "B" }] } }),
+      (r) => ({ ...r, checks: [{ ...r.checks[0], options: [{ id: "a", text: "A" }, { id: "a", text: "B" }] }] }),
     ],
-    ["fewer than 2 options", (r) => ({ ...r, check: { ...r.check, options: [{ id: "a", text: "A" }] } })],
+    ["fewer than 2 options", (r) => ({ ...r, checks: [{ ...r.checks[0], options: [{ id: "a", text: "A" }] }] })],
     ["unknown placeholder", (r) => ({ ...r, lines: ["{{notARule}}", "b", "c"] })],
-    ["missing check", (r) => ({ ...r, check: undefined })],
+    ["missing checks", (r) => ({ ...r, checks: undefined })],
+    ["no questions", (r) => ({ ...r, checks: [] })],
+    ["five questions", (r) => ({ ...r, checks: Array.from({ length: 5 }, () => r.checks[0]) })],
+    ["the old single check", (r) => ({ ...r, checks: undefined, check: r.checks[0] })],
   ];
 
   for (const [name, breakIt] of broken) {

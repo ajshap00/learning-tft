@@ -74,6 +74,13 @@ export function recordResult(
   };
 }
 
+/** Progress without the given lessons (start one track again, keep the other). */
+export function forgetLessons(progress: Progress, lessonIds: readonly string[]): Progress {
+  const completed = { ...progress.completed };
+  for (const id of lessonIds) delete completed[id];
+  return { version: 1, completed };
+}
+
 export function isCompleted(progress: Progress, lessonId: string): boolean {
   return Object.prototype.hasOwnProperty.call(progress.completed, lessonId);
 }

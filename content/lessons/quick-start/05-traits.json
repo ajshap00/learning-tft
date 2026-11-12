@@ -18,19 +18,63 @@
     "A few strong teams use very few traits on purpose, relying on a handful of very strong units. Learn traits first; the exceptions come later."
   ],
   "mistake": "Spreading units across many traits so that none of them turn on.",
-  "check": {
-    "question": "A trait needs 2 units to activate. You have 1 on the board and 1 on the bench. Is it active?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Yes, you own 2 units with the trait"
-      },
-      {
-        "id": "b",
-        "text": "No, bench units do not count"
-      }
-    ],
-    "correctOptionId": "b",
-    "explanation": "Only units on the board count toward traits, so moving the second unit onto the board would turn the trait on."
-  }
+  "checks": [
+    {
+      "question": "A trait needs 2 units to turn on. You have 1 on the board and 1 on the bench. Is it on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, you own 2 units with the trait"
+        },
+        {
+          "id": "b",
+          "text": "No, bench units do not count"
+        },
+        {
+          "id": "c",
+          "text": "Only once the fight starts"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Only units on the board count toward traits, so moving the second unit onto the board would turn the trait on."
+    },
+    {
+      "question": "How do you make a trait's bonus stronger?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put more units with that trait on the board"
+        },
+        {
+          "id": "b",
+          "text": "Hold more gold"
+        },
+        {
+          "id": "c",
+          "text": "Give your units more items"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "More units with the same trait on the board make its bonus stronger, step by step."
+    },
+    {
+      "question": "Which board is usually stronger?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Units that share traits, so several traits turn on"
+        },
+        {
+          "id": "b",
+          "text": "Strong units that share no traits"
+        },
+        {
+          "id": "c",
+          "text": "Units with as many different traits as possible"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Shared traits give bonuses. A board of units that share traits beats a board of random strong units where no trait turns on."
+    }
+  ]
 }

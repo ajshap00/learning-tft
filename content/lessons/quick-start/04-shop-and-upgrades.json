@@ -19,23 +19,63 @@
     "Your bench is small. Sell units you have stopped building toward."
   ],
   "mistake": "Holding one or two copies of lots of different units. Pick a few to upgrade and sell the rest.",
-  "check": {
-    "question": "How many copies of a unit make a 3-star?",
-    "options": [
-      {
-        "id": "a",
-        "text": "{{copiesToUpgrade}}"
-      },
-      {
-        "id": "b",
-        "text": "6"
-      },
-      {
-        "id": "c",
-        "text": "{{copiesForThreeStar}}"
-      }
-    ],
-    "correctOptionId": "c",
-    "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies, so {{copiesForThreeStar}} copies in total."
-  }
+  "checks": [
+    {
+      "question": "How many copies of a unit make a 3-star?",
+      "options": [
+        {
+          "id": "a",
+          "text": "{{copiesToUpgrade}}"
+        },
+        {
+          "id": "b",
+          "text": "6"
+        },
+        {
+          "id": "c",
+          "text": "{{copiesForThreeStar}}"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies, so {{copiesForThreeStar}} copies in total."
+    },
+    {
+      "question": "You own two copies of a unit and a third shows up in the shop. What happens if you buy it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The three combine into one stronger 2-star"
+        },
+        {
+          "id": "b",
+          "text": "You get three separate units on your bench"
+        },
+        {
+          "id": "c",
+          "text": "Your other two copies are sold"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "{{copiesToUpgrade}} copies of the same unit combine into a 2-star, which is much stronger than one copy."
+    },
+    {
+      "question": "Your bench holds one copy each of many different units. What helps most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Pick a few to upgrade and sell the rest"
+        },
+        {
+          "id": "b",
+          "text": "Keep them all in case more copies come"
+        },
+        {
+          "id": "c",
+          "text": "Buy one copy of every new unit you see"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Upgrades need {{copiesToUpgrade}} copies of the same unit, so pick a few to collect and sell the rest to free your bench."
+    }
+  ]
 }

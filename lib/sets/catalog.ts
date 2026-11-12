@@ -46,7 +46,31 @@ export type ItemView = ItemRef & {
   description: string | null;
   /** The description is the standard version's text (same name and recipe). */
   descriptionFromStandard: boolean;
+  /** Defensive or offensive by the plain stats it gives; absent when mixed or unknown. */
+  statKind?: ItemStatKind;
+  /** The plain stats it gives, in words ("health", "armor"), when known. */
+  statWords?: string[];
 };
+
+export type ItemStatKind = "defensive" | "offensive";
+
+/** Stat keys saved by the fetch script (scripts/lib/item-stats.mjs), with plain words. */
+export const STAT_WORDS: Record<string, { word: string; kind: ItemStatKind }> = {
+  Health: { word: "health", kind: "defensive" },
+  Armor: { word: "armor", kind: "defensive" },
+  MagicResist: { word: "magic resist", kind: "defensive" },
+  AD: { word: "attack damage", kind: "offensive" },
+  AP: { word: "ability power", kind: "offensive" },
+  AS: { word: "attack speed", kind: "offensive" },
+  CritChance: { word: "critical strike chance", kind: "offensive" },
+};
+
+/** All defensive or all offensive stats: that kind. Mixed, unknown or none: undefined. */
+export function itemStatKind(stats: readonly string[]): ItemStatKind | undefined {
+  if (stats.length === 0 || stats.some((key) => !STAT_WORDS[key])) return undefined;
+  const kinds = new Set(stats.map((key) => STAT_WORDS[key].kind));
+  return kinds.size === 1 ? [...kinds][0] : undefined;
+}
 
 export type TraitView = {
   id: string;
@@ -128,7 +152,13 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
     madeFromText: recipe ? `${recipe[0].name} + ${recipe[1].name}` : null,
     description: item.description,
     descriptionFromStandard: Boolean(item.description && item.descriptionFrom),
+    ...statFields(item.stats ?? []),
   };
+}
+
+function statFields(stats: readonly string[]): Pick<ItemView, "statKind" | "statWords"> {
+  const statKind = itemStatKind(stats);
+  return statKind ? { statKind, statWords: stats.map((key) => STAT_WORDS[key].word) } : {};
 }
 
 /** Stand-in for an item the set files do not know. */

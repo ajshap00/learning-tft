@@ -1,0 +1,80 @@
+{
+  "id": "unit-classes",
+  "track": "next-steps",
+  "order": 2,
+  "title": "Unit classes",
+  "teaser": "Attack or Magic, plus a job: what each one wants.",
+  "visual": "class-wants",
+  "visualAlt": "Six unit jobs (tank, fighter, assassin, marksman, caster, specialist), each with the stats it wants from items.",
+  "lines": [
+    "Many unit cards name a class in two words: how it deals damage (Attack or Magic) and its job, such as Tank or Caster.",
+    "Attack units hit with attack damage, so they want attack damage items. Magic units cast with ability power (it makes abilities stronger), so they want ability power items.",
+    "Tanks want health, armor (less damage from attacks) and magic resist (less damage from magic). Fighters want a mix of damage and staying power, such as healing or shields.",
+    "Marksmen want attack damage and attack speed. Casters want ability power and mana (it fills up to cast the ability). Assassins want burst damage and critical strikes (hits that deal extra damage)."
+  ],
+  "inGame": [
+    "Specialists are unusual units, so read their ability before you pick their items.",
+    "In the game, right-click a unit to see its card and which items suit it.",
+    "If a card names no class, read the ability: magic damage means ability power helps; damage from attacks means attack damage and attack speed help."
+  ],
+  "mistake": "Putting ability power items on a unit that mostly attacks. Match the item's stats to how the unit deals damage.",
+  "checks": [
+    {
+      "question": "A unit's card says Magic Caster. Which stats suit it best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ability power and mana"
+        },
+        {
+          "id": "b",
+          "text": "Armor and magic resist"
+        },
+        {
+          "id": "c",
+          "text": "Attack speed only"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Magic units cast with ability power, and casters want mana to cast more often."
+    },
+    {
+      "question": "The unit in your front row is a Tank. What does it want?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Health, armor and magic resist"
+        },
+        {
+          "id": "b",
+          "text": "Ability power and mana"
+        },
+        {
+          "id": "c",
+          "text": "Critical strikes"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Tanks take the hits, so they want health, armor and magic resist to stay standing longer."
+    },
+    {
+      "question": "An Attack Marksman stands in your back row. Which item stats help it most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attack damage and attack speed"
+        },
+        {
+          "id": "b",
+          "text": "Ability power"
+        },
+        {
+          "id": "c",
+          "text": "Health and armor"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Marksmen deal damage with attacks, so attack damage and attack speed make every hit count."
+    }
+  ]
+}

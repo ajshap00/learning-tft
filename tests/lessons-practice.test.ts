@@ -109,4 +109,20 @@ describe("practice plans for the quick-start lessons", () => {
     expect(s.board).toHaveLength(screen.board.length);
     expect(s.level).toBe(screen.level);
   });
+
+  it("who gets the item: the defensive part to the front unit, the offensive part to the back unit", () => {
+    const plan = practicePlan("who-gets-the-item", ctx)!;
+    expect(plan).not.toBeNull();
+    let s = start(plan);
+    const [guard, hit] = s.items;
+    expect(guard.statKind).toBe("defensive");
+    expect(hit.statKind).toBe("offensive");
+    const front = s.board.find((p) => p.row === 0)!;
+    const back = s.board.find((p) => p.row === 3)!;
+    expect(progress(plan, s, null, s)).toBe(0);
+    s = giveItem(s, kit, 0, { at: "board", row: front.row, col: front.col });
+    expect(progress(plan, s, null, s)).toBe(1);
+    s = giveItem(s, kit, 0, { at: "board", row: back.row, col: back.col });
+    expect(progress(plan, s, null, s)).toBe(2);
+  });
 });

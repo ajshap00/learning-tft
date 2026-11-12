@@ -3,6 +3,7 @@ import "server-only";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import { toDemoScreen } from "@/lib/sets/demo-screen";
+import { starterBoards, type StarterBoard } from "./starter-boards";
 
 /**
  * Real game pictures for lesson visuals, picked from the current set's
@@ -22,13 +23,18 @@ export type LessonArt = {
     carry: UnitView;
     carryItems: ItemView[];
   } | null;
+  /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
+  shopOdds: number[][] | null;
+  /** Example boards that are easy to build, picked by data. */
+  starterBoards: StarterBoard[];
 };
 
 export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
-  if (!lookup) return { unit: null, components: [], finished: null, positioning: null };
+  if (!lookup) return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, starterBoards: [] };
   const catalog = getCatalog(lookup);
+  const extras = { shopOdds: lookup.shopOdds(), starterBoards: starterBoards(catalog) };
 
   // The champion file covers several sets; the current set's pictures carry its number.
   const marker = `Set${setNumber}`;
@@ -50,9 +56,9 @@ export function getLessonArt(): LessonArt {
   const partView = (id: string) => catalog.components.find((c) => c.id === id);
   const parts = recipe?.recipe?.map((p) => partView(p.id)).filter((p): p is ItemView => Boolean(p)) ?? [];
   if (recipe && parts.length === 2) {
-    return { unit, components: parts, finished: recipe, positioning };
+    return { unit, components: parts, finished: recipe, positioning, ...extras };
   }
 
   const components = catalog.components.filter((item) => item.imageUrl).slice(0, 2);
-  return { unit, components, finished: null, positioning };
+  return { unit, components, finished: null, positioning, ...extras };
 }

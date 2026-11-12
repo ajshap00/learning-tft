@@ -13,9 +13,18 @@ four bright accents (`docs/design-system.md`).
   lesson walks you through in short steps: the idea with an interactive visual (play rounds, drag
   gold, buy copies of a real unit, combine real item parts, move units), then **Try it**: a practice
   round of the game screen with a coach beside it giving one small task at a time (with a "Show me
-  how" hint), then one check question. A fourth tab, "Read more", keeps the "In a real game" tips
+  how" hint), then three check questions. A fourth tab, "Read more", keeps the "In a real game" tips
   and the common beginner mistake. A strip of numbered chips jumps to any lesson. Progress is saved
   on this device.
+- **Next steps** (`/lessons/next-steps`): a second track of 7 lessons for after your first games
+  (scouting and pivoting, unit classes, who gets the item, front or back line, augments, shop odds
+  with the real table, easy boards to start with). Every lesson now ends with 3 check questions,
+  one at a time.
+- **Quizzes** (`/quizzes`): five questions at a time about moments from a game (what two item parts
+  make, who should hold an item, which unit switches a trait on, buy experience or refresh or save,
+  how much gold you can spend and keep your interest), built from the set's data. A **gradebook**
+  on paper keeps a letter per subject from your recent answers, on this device only. Quiz grades
+  are separate from the coaching grade on games.
 - **Cheat sheet** (`/cheat-sheet`): a picture of the game screen drawn with real units (pick a part
   to see what it is for; item storage sits under the traits, as in the game; switch to "Practice
   round" to buy, sell, reroll, buy experience, move units and give items yourself; a short note
@@ -75,7 +84,9 @@ you open your games.
 
 ## Where things live
 
-- Lesson text: `content/lessons`
+- Lesson text: `content/lessons` (tracks in `tracks.json`, Try it tasks in `practice.ts`)
+- Quiz makers and gradebook: `lib/quizzes`; authored "level or roll" moments: `content/quizzes`;
+  quiz numbers (questions per run, answers counted, letter cutoffs): `config/quiz.ts`
 - Game numbers (health, gold, costs): `data/rules.json`
 - Downloaded set data: `data/sets/{set}` (Data Dragon files, plus `set-details.json` with unit traits,
   trait breakpoints and item recipes from CommunityDragon)

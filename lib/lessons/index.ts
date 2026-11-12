@@ -4,6 +4,8 @@
 import { rawLessons, rawTracks } from "@/content/lessons";
 import rules from "@/data/rules.json";
 import {
+  MAX_CHECKS,
+  MIN_CHECKS,
   TRACK_IDS,
   type CheckOption,
   type Lesson,
@@ -13,6 +15,7 @@ import {
 } from "./types";
 
 export type { CheckOption, Lesson, LessonCheck, Track, TrackId };
+export { TRACK_IDS };
 
 type Rules = Record<string, unknown>;
 
@@ -38,10 +41,6 @@ export function resolvePlaceholders(text: string, rules: Rules): string {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isTrackId(value: unknown): value is TrackId {
-  return typeof value === "string" && (TRACK_IDS as readonly string[]).includes(value);
 }
 
 /**
@@ -93,25 +92,31 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const inGame = (lesson.inGame as unknown[]).map((line, i) => text(line, `inGame[${i}]`));
   const mistake = lesson.mistake === undefined ? undefined : text(lesson.mistake, "mistake");
 
-  if (!isRecord(lesson.check)) fail(`"check" must be an object`);
-  const check = lesson.check as Record<string, unknown>;
-  const question = text(check.question, "check.question");
-  if (!Array.isArray(check.options) || check.options.length < 2) {
-    fail(`"check.options" must have at least 2 options`);
+  if (!Array.isArray(lesson.checks) || lesson.checks.length < MIN_CHECKS || lesson.checks.length > MAX_CHECKS) {
+    fail(`"checks" must be an array of ${MIN_CHECKS} to ${MAX_CHECKS} questions`);
   }
-  const seen = new Set<string>();
-  const options: CheckOption[] = (check.options as unknown[]).map((option, i) => {
-    if (!isRecord(option)) return fail(`"check.options[${i}]" must be an object`);
-    const optionId = text(option.id, `check.options[${i}].id`);
-    if (seen.has(optionId)) fail(`duplicate option id "${optionId}"`);
-    seen.add(optionId);
-    return { id: optionId, text: text(option.text, `check.options[${i}].text`) };
+  const checks = (lesson.checks as unknown[]).map((raw, n): LessonCheck => {
+    const at = `checks[${n}]`;
+    if (!isRecord(raw)) return fail(`"${at}" must be an object`);
+    const question = text(raw.question, `${at}.question`);
+    if (!Array.isArray(raw.options) || raw.options.length < 2) {
+      fail(`"${at}.options" must have at least 2 options`);
+    }
+    const seen = new Set<string>();
+    const options: CheckOption[] = (raw.options as unknown[]).map((option, i) => {
+      if (!isRecord(option)) return fail(`"${at}.options[${i}]" must be an object`);
+      const optionId = text(option.id, `${at}.options[${i}].id`);
+      if (seen.has(optionId)) fail(`duplicate option id "${optionId}" in ${at}`);
+      seen.add(optionId);
+      return { id: optionId, text: text(option.text, `${at}.options[${i}].text`) };
+    });
+    const correctOptionId = text(raw.correctOptionId, `${at}.correctOptionId`);
+    if (!seen.has(correctOptionId)) {
+      fail(`"${at}.correctOptionId" "${correctOptionId}" is not one of the options`);
+    }
+    const explanation = text(raw.explanation, `${at}.explanation`);
+    return { question, options, correctOptionId, explanation };
   });
-  const correctOptionId = text(check.correctOptionId, "check.correctOptionId");
-  if (!seen.has(correctOptionId)) {
-    fail(`"check.correctOptionId" "${correctOptionId}" is not one of the options`);
-  }
-  const explanation = text(check.explanation, "check.explanation");
 
   return {
     id,
@@ -124,7 +129,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     lines,
     inGame,
     ...(mistake ? { mistake } : {}),
-    check: { question, options, correctOptionId, explanation },
+    checks,
   };
 }
 
@@ -206,7 +211,8 @@ function copyLesson(lesson: Lesson): Lesson {
   return {
     ...lesson,
     lines: [...lesson.lines],
-    check: { ...lesson.check, options: lesson.check.options.map((o) => ({ ...o })) },
+    inGame: [...lesson.inGame],
+    checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })) })),
   };
 }
 
@@ -235,6 +241,12 @@ export function getNextLesson(track: TrackId, lessonId: string): Lesson | undefi
   return index === -1 ? undefined : lessons[index + 1];
 }
 
-export function isCorrect(lesson: Lesson, optionId: string): boolean {
-  return lesson.check.correctOptionId === optionId;
+/** Whether optionId answers the lesson's question at `questionIndex` (the first by default). */
+export function isCorrect(lesson: Lesson, optionId: string, questionIndex = 0): boolean {
+  return lesson.checks[questionIndex]?.correctOptionId === optionId;
+}
+
+/** Whether a track id is known (for route params). */
+export function isTrackId(value: unknown): value is TrackId {
+  return typeof value === "string" && (TRACK_IDS as readonly string[]).includes(value);
 }

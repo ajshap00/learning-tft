@@ -5,6 +5,7 @@ import {
   emptyProgress,
   firstTrySentence,
   firstUncompletedLessonId,
+  forgetLessons,
   loadProgress,
   parseProgress,
   recordResult,
@@ -135,5 +136,22 @@ describe("storage wrappers", () => {
       expect(saveProgress(storage, p)).toBe(false);
       expect(clearProgress(storage)).toBe(false);
     }
+  });
+});
+
+describe("forgetLessons and stored progress from before checks became a list", () => {
+  it("forgets only the given lessons", () => {
+    let p = recordResult(emptyProgress(), "a", true);
+    p = recordResult(p, "b", false);
+    const next = forgetLessons(p, ["b", "zz"]);
+    expect(Object.keys(next.completed)).toEqual(["a"]);
+    expect(Object.keys(p.completed)).toEqual(["a", "b"]);
+  });
+
+  it("a lesson done with the old single check stays done", () => {
+    const old = JSON.stringify({ version: 1, completed: { gold: { firstTryCorrect: true } } });
+    const p = parseProgress(old);
+    expect(p.completed.gold).toEqual({ firstTryCorrect: true });
+    expect(recordResult(p, "gold", false)).toBe(p);
   });
 });

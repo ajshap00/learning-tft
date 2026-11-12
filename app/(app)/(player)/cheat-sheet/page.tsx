@@ -98,6 +98,9 @@ export default function CheatSheetPage() {
         <Button href="/lessons/quick-start" size="lg" fullWidth className="sm:w-auto">
           Back to the lessons
         </Button>
+        <Button href="/boards" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+          Recommended boards
+        </Button>
       </div>
     </Container>
   );

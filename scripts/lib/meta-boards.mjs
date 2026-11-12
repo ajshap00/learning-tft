@@ -1,0 +1,294 @@
+/**
+ * Pure helpers for `npm run fetch-meta-boards`: read each site's own data
+ * into one plain board shape, then merge the boards the sites agree on.
+ * No network and no files here, so tests can feed small made-up fixtures.
+ *
+ * A source board: { units: [{ unit, stars?, items, hex? }], carry, order }.
+ * `unit`, `carry` and item ids are the game's api names, the same ids the
+ * set catalogue (data/sets/<set>) uses. Only facts are read: which units,
+ * which items on which unit, board positions. No text, names or tier labels.
+ */
+
+/** @typedef {{ unit: string, stars?: number, items: string[], hex?: { row: number, col: number } }} SourceUnit */
+/** @typedef {{ order: number, carry: string, units: SourceUnit[] }} SourceBoard */
+/** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[] }} SourceRead */
+/** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number }} MergedBoard */
+/** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
+
+/** Two boards are the same when this share of their units (by unit name) overlap (Jaccard). */
+export const SAME_BOARD_OVERLAP = 0.6;
+/** A board is kept when at least this many sources show it. */
+export const MIN_SOURCES = 2;
+/** At most this many boards are saved. */
+export const MAX_BOARDS = 8;
+/** MetaTFT lists many small clusters; ignore those played in under this share of games. */
+export const METATFT_MIN_SHARE = 0.01;
+/** Most items a unit holds. */
+const MAX_ITEMS = 3;
+/** Board width in spaces (TFT Academy numbers spaces 0..27, row by row, front row first). */
+const BOARD_COLS = 7;
+const BOARD_ROWS = 4;
+
+/**
+ * SvelteKit's `__data.json` stores each page node as one flat array where
+ * objects and arrays hold indexes into that array (the "devalue" format).
+ * This rebuilds the plain value. Only plain JSON values are supported.
+ */
+export function unflattenDevalue(values) {
+  if (!Array.isArray(values) || values.length === 0) return undefined;
+  const done = new Map();
+  const hydrate = (index) => {
+    if (index === -1) return undefined;
+    if (index < 0) return null;
+    if (done.has(index)) return done.get(index);
+    const value = values[index];
+    if (value === null || typeof value !== "object") {
+      done.set(index, value);
+      return value;
+    }
+    if (Array.isArray(value)) {
+      // Typed values (dates, maps) start with a type name; keep them as they are.
+      if (typeof value[0] === "string") {
+        done.set(index, value);
+        return value;
+      }
+      const list = [];
+      done.set(index, list);
+      for (const i of value) list.push(hydrate(i));
+      return list;
+    }
+    const object = {};
+    done.set(index, object);
+    for (const [key, i] of Object.entries(value)) object[key] = hydrate(i);
+    return object;
+  };
+  return hydrate(0);
+}
+
+const unique = (list) => [...new Set(list)];
+const itemsOf = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === "string").slice(0, MAX_ITEMS) : []);
+
+/** TFT Academy guide order: their tier letter (not kept), then their own position. */
+const TIER_ORDER = ["S", "A", "B", "C", "D"];
+const tierIndex = (tier) => {
+  const i = TIER_ORDER.indexOf(tier);
+  return i === -1 ? TIER_ORDER.length : i;
+};
+
+/**
+ * TFT Academy: the comps page's `__data.json`. Each public guide has a
+ * `finalComp` (units with stars, items and a `boardIndex` 0..27) and a
+ * `mainChampion`. Returns { set, patch, boards }.
+ */
+/** @returns {SourceRead} */
+export function fromTftAcademy(dataJson) {
+  const nodes = (dataJson?.nodes ?? []).map((node) => (node?.type === "data" ? unflattenDevalue(node.data) : null));
+  const patch = nodes.find((n) => typeof n?.patch === "string")?.patch ?? null;
+  const guides = nodes.find((n) => Array.isArray(n?.guides))?.guides ?? [];
+  const sets = unique(guides.map((g) => g?.set).filter((s) => typeof s === "number"));
+  const boards = guides
+    .filter((g) => g && g.isPublic !== false && Array.isArray(g.finalComp) && g.mainChampion?.apiName)
+    .map((g, i) => ({ g, i }))
+    .sort((a, b) => tierIndex(a.g.tier) - tierIndex(b.g.tier) || (a.g.displayIndex ?? a.i) - (b.g.displayIndex ?? b.i))
+    .map(({ g }, order) => ({
+      order,
+      carry: g.mainChampion.apiName,
+      units: g.finalComp
+        .filter((u) => typeof u?.apiName === "string")
+        .map((u) => {
+          const index = Number.isInteger(u.boardIndex) ? u.boardIndex : null;
+          const hex =
+            index !== null && index >= 0 && index < BOARD_COLS * BOARD_ROWS
+              ? { row: Math.floor(index / BOARD_COLS), col: index % BOARD_COLS }
+              : undefined;
+          return {
+            unit: u.apiName,
+            ...(typeof u.stars === "number" && u.stars > 1 ? { stars: u.stars } : {}),
+            items: itemsOf(u.items),
+            ...(hex ? { hex } : {}),
+          };
+        }),
+    }));
+  return { sets, patch, boards };
+}
+
+/**
+ * MetaTFT: the `comps_data` JSON their comps page loads. Each cluster has
+ * `units_string`, its play count and average place, and `builds` (a unit
+ * with its most played items, most played first). Clusters under
+ * METATFT_MIN_SHARE of games are left out; the rest are ordered by average
+ * place, as the site orders them. The carry is the unit of the first build.
+ */
+/** @returns {SourceRead} */
+export function fromMetaTft(json) {
+  const data = json?.results?.data ?? {};
+  const set = String(data.tft_set ?? json?.tft_set ?? "");
+  const clusters = Object.values(data.cluster_details ?? {}).filter((c) => c && typeof c.units_string === "string");
+  const total = clusters.reduce((sum, c) => sum + (c.overall?.count ?? 0), 0);
+  const boards = clusters
+    .filter((c) => total > 0 && (c.overall?.count ?? 0) / total >= METATFT_MIN_SHARE)
+    .sort((a, b) => (a.overall?.avg ?? 9) - (b.overall?.avg ?? 9))
+    .flatMap((c) => {
+      const units = c.units_string.split(",").map((s) => s.trim()).filter(Boolean);
+      const builds = Array.isArray(c.builds) ? c.builds.filter((b) => units.includes(b?.unit)) : [];
+      if (units.length === 0 || builds.length === 0) return [];
+      const itemsFor = new Map();
+      for (const b of builds) if (!itemsFor.has(b.unit)) itemsFor.set(b.unit, itemsOf(b.buildName));
+      return [{ carry: builds[0].unit, units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })) }];
+    })
+    .map((board, order) => ({ order, ...board }));
+  return { sets: set ? [set] : [], patch: null, boards };
+}
+
+/**
+ * tactics.tools: the team compositions page's `__NEXT_DATA__`. Each group
+ * (and each of its sub-groups) has `comps` (the most played exact teams),
+ * `carryUnits` (most likely carry first) and `unitItems` (unit and item
+ * play counts). The board is the most played exact team, in the page's own
+ * order. Returns { sets, patch, boards }.
+ */
+/** @returns {SourceRead} */
+export function fromTacticsTools(nextData) {
+  const props = nextData?.props?.pageProps ?? {};
+  const rawPatch = props.aperture?.patch?._0;
+  // The page's patch number is like 16220 for patch 16.22.
+  const patch = typeof rawPatch === "number" ? `${Math.floor(rawPatch / 1000)}.${Math.floor((rawPatch % 1000) / 10)}` : null;
+  const groups = [];
+  for (const group of props.initialData?.groups ?? []) {
+    if (group?.full) groups.push(group.full);
+    for (const child of group?.children ?? []) if (child?.comps) groups.push(child);
+  }
+  const sets = unique(groups.map((g) => /TFTSet\d+/.exec(g.code ?? "")?.[0]).filter(Boolean));
+  const boards = groups
+    .flatMap((g) => {
+      const team = g.comps?.[0]?.units;
+      if (!Array.isArray(team) || team.length === 0) return [];
+      const carry = (g.carryUnits ?? []).map((c) => c?.[0]).find((id) => team.includes(id)) ?? null;
+      if (!carry) return [];
+      const itemsFor = new Map();
+      for (const entry of [...(g.unitItems ?? [])].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))) {
+        if (!team.includes(entry?.unitId) || typeof entry.itemId !== "string") continue;
+        const list = itemsFor.get(entry.unitId) ?? [];
+        if (list.length < MAX_ITEMS && !list.includes(entry.itemId)) list.push(entry.itemId);
+        itemsFor.set(entry.unitId, list);
+      }
+      return [{ carry, units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })) }];
+    })
+    .map((board, order) => ({ order, ...board }));
+  return { sets, patch, boards };
+}
+
+/** Share of two sets that overlap: |A and B| / |A or B|. */
+export function jaccard(a, b) {
+  const left = new Set(a);
+  const right = new Set(b);
+  if (left.size === 0 && right.size === 0) return 0;
+  let both = 0;
+  for (const x of left) if (right.has(x)) both++;
+  return both / (left.size + right.size - both);
+}
+
+/**
+ * Groups the boards the sources agree on. `sources` is a list of
+ * { name, boards } in priority order (the first source's version of a board
+ * is preferred: it carries board positions). `catalog` answers
+ * `unit(id)` -> { key, cost, melee } | undefined (key: the unit's name, so
+ * two forms of one unit match) and `item(id)` -> boolean.
+ *
+ * Rules: a board joins the group it overlaps most (SAME_BOARD_OVERLAP or
+ * more, against the group's first board), one board per source per group.
+ * Groups seen on MIN_SOURCES or more are kept, most sources first, then by
+ * the best position any source gives them, then by the sum of positions,
+ * MAX_BOARDS at most. Each kept group uses the first version (by source
+ * priority) whose units and items all resolve in the catalogue; a group
+ * with none is dropped and reported in `dropped`. Items stay only on the
+ * carry and one tank (the dearest melee unit with items). A kept group
+ * that overlaps an earlier kept one as much (two takes on one board from
+ * the same sources) is skipped and counted in `variants`.
+ */
+/**
+ * @param {{ name: string, boards: SourceBoard[] }[]} sources
+ * @param {BoardCatalog} catalog
+ * @param {{ overlap?: number, minSources?: number, max?: number }} [options]
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], variants: number, groups: number, seenOnEnough: number }}
+ */
+export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS } = {}) {
+  const keyOf = (id) => catalog.unit(id)?.key ?? id;
+  const groups = [];
+  for (const source of sources) {
+    for (const board of source.boards) {
+      const keys = unique(board.units.map((u) => keyOf(u.unit)));
+      let best = null;
+      let bestScore = 0;
+      for (const group of groups) {
+        if (group.versions.some((v) => v.source === source.name)) continue;
+        const score = jaccard(keys, group.keys);
+        if (score >= overlap && score > bestScore) {
+          best = group;
+          bestScore = score;
+        }
+      }
+      const version = { source: source.name, board };
+      if (best) best.versions.push(version);
+      else groups.push({ keys, versions: [version] });
+    }
+  }
+
+  const positions = (g) => g.versions.map((v) => v.board.order);
+  const kept = groups
+    .filter((g) => unique(g.versions.map((v) => v.source)).length >= minSources)
+    .sort(
+      (a, b) =>
+        b.versions.length - a.versions.length ||
+        Math.min(...positions(a)) - Math.min(...positions(b)) ||
+        positions(a).reduce((s, n) => s + n, 0) - positions(b).reduce((s, n) => s + n, 0),
+    );
+
+  const resolves = (board) =>
+    Boolean(catalog.unit(board.carry)) &&
+    board.units.some((u) => u.unit === board.carry) &&
+    board.units.every((u) => catalog.unit(u.unit) && u.items.every((id) => catalog.item(id)));
+
+  const boards = [];
+  const dropped = [];
+  const usedIds = new Set();
+  const keptKeys = [];
+  let variants = 0;
+  for (const group of kept) {
+    if (boards.length >= max) break;
+    // A source can list two takes on one board; the later take is the same board, so skip it.
+    if (keptKeys.some((keys) => jaccard(keys, group.keys) >= overlap)) {
+      variants++;
+      continue;
+    }
+    const seenOn = sources.map((s) => s.name).filter((name) => group.versions.some((v) => v.source === name));
+    const chosen = sources
+      .map((s) => group.versions.find((v) => v.source === s.name))
+      .find((v) => v && resolves(v.board));
+    if (!chosen) {
+      dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "a unit or item is not in the set catalogue" });
+      continue;
+    }
+    const board = chosen.board;
+    const tank = board.units
+      .filter((u) => u.unit !== board.carry && catalog.unit(u.unit)?.melee && u.items.length > 0)
+      .sort((a, b) => (catalog.unit(b.unit)?.cost ?? 0) - (catalog.unit(a.unit)?.cost ?? 0))[0]?.unit;
+    let id = board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    for (let n = 2; usedIds.has(id); n++) id = `${board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${n}`;
+    usedIds.add(id);
+    keptKeys.push(group.keys);
+    boards.push({
+      id,
+      units: board.units.map((u) => ({
+        unit: u.unit,
+        ...(u.stars ? { stars: u.stars } : {}),
+        items: u.unit === board.carry || u.unit === tank ? u.items : [],
+        ...(u.hex ? { hex: u.hex } : {}),
+      })),
+      carry: board.carry,
+      seenOn,
+      popularity: boards.length + 1,
+    });
+  }
+  return { boards, dropped, variants, groups: groups.length, seenOnEnough: kept.length };
+}

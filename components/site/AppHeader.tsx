@@ -3,7 +3,7 @@ import { Wordmark } from "@/components/site/SiteHeader";
 import { Container } from "@/components/ui/Container";
 import { NavLink } from "./NavLink";
 
-/** Header for player screens: wordmark home link plus lessons, games and (from tablet width) quizzes and the cheat sheet. */
+/** Header for player screens: wordmark home link plus lessons, games and (from tablet width) quizzes and the cheat sheet, and from laptop width the recommended boards. */
 export function AppHeader() {
   return (
     <header className="py-3 sm:py-4">
@@ -37,6 +37,12 @@ export function AppHeader() {
             <li className="hidden sm:block">
               <NavLink href="/cheat-sheet" match="/cheat-sheet">
                 Cheat sheet
+              </NavLink>
+            </li>
+            {/* From laptop width only: five links do not fit a tablet header. The cheat sheet links here too. */}
+            <li className="hidden lg:block">
+              <NavLink href="/boards" match="/boards">
+                Boards
               </NavLink>
             </li>
           </ul>

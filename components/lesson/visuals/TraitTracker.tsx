@@ -5,11 +5,11 @@ import { useState } from "react";
 import { TraitList } from "@/components/game/TraitList";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import type { LessonArt } from "@/lib/lessons/art";
+import { TIER_WORD } from "@/lib/sets/tiers";
 import { traitRows } from "@/lib/sets/trait-rows";
 import { Scene, SceneLabel, Stage } from "./Stage";
 
 const BOARD_SIZE = 4;
-const TIER_NAMES = ["bronze", "silver", "gold", "prismatic"];
 
 /**
  * Real units from the current set (the demo team, picked by shared traits)
@@ -39,8 +39,6 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
     );
   }
 
-  const tier = (t: (typeof traits)[number]) => TIER_NAMES[t.breakpoints.filter((n) => t.count >= n).length - 1] ?? "on";
-
   return (
     <Stage
       alt={alt}
@@ -48,7 +46,7 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
       caption={
         active.length === 0
           ? `No traits are on yet. Add units that share a trait. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
-          : `On: ${active.map((t) => `${t.name} (${t.count}, ${tier(t)})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
+          : `On: ${active.map((t) => `${t.name} (${t.count}, ${TIER_WORD[t.tier]})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
       }
     >
       <Scene className="grid gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">

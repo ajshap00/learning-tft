@@ -3,7 +3,7 @@
  * Downloads the TFT files from Riot's Data Dragon into data/sets/{set}/, plus
  * set-details.json: which traits each unit has, its attack range, mana, 1 star stats and
  * ability (text, and per-star numbers where the files carry them), each
- * trait's breakpoints and text, the item recipes and each item's text (where the game files
+ * trait's breakpoints, the colour (tier) of each step and its text, the item recipes and each item's text (where the game files
  * carry one; a set's own copy of a standard item borrows the standard text when its
  * name and recipe match, plus the plain stats that standard item gives), the shop odds per level,
  * each unit's role and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
@@ -16,7 +16,10 @@
  * name and picture path) so the games list can show the player's own one.
  * Nothing is fetched while the app runs.
  *
- *   npm run fetch-set-data -- <setNumber> [dataDragonVersion]
+ *   npm run fetch-set-data -- <setNumber> [dataDragonVersion] [--portraits]
+ *
+ * Unit portraits already in public/sets/<set>/units are kept; --portraits
+ * downloads them all again.
  *
  * Example: npm run fetch-set-data -- 18
  *
@@ -34,6 +37,7 @@ import { fileURLToPath } from "node:url";
 import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
 import { itemStats } from "./lib/item-stats.mjs";
+import { traitTiers } from "./lib/trait-tiers.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
 import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
 import { unitStats } from "./lib/unit-stats.mjs";
@@ -211,7 +215,11 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
     if (!traitIds.has(trait.apiName)) continue;
     traitIdByName.set(trait.name, trait.apiName);
     const breakpoints = [...new Set((trait.effects ?? []).map((e) => e.minUnits).filter((n) => Number.isInteger(n) && n > 0))];
-    traits[trait.apiName] = { breakpoints: breakpoints.sort((a, b) => a - b), ...traitText(trait) };
+    breakpoints.sort((a, b) => a - b);
+    // The colour of each step (bronze, silver, gold, prismatic, or unique), see scripts/lib/trait-tiers.mjs.
+    const tiers = traitTiers(trait.effects, breakpoints);
+    if (!tiers && breakpoints.length > 0) console.log(`  check: ${trait.apiName} has a step style this script does not know; no tiers saved`);
+    traits[trait.apiName] = { breakpoints, ...(tiers ? { tiers } : {}), ...traitText(trait) };
   }
 
   const units = {};
@@ -328,7 +336,9 @@ function buildCompanions(list) {
 }
 
 async function main() {
-  const [setArg, versionArg] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const refreshPortraits = args.includes("--portraits");
+  const [setArg, versionArg] = args.filter((a) => !a.startsWith("--"));
   const setNumber = Number(setArg);
   if (!Number.isInteger(setNumber) || setNumber < 1) {
     fail("give the live set number, for example: npm run fetch-set-data -- 18");
@@ -415,18 +425,26 @@ async function main() {
   const portraits = path.join(root, "public", "sets", String(setNumber), "units");
   await mkdir(portraits, { recursive: true });
   let savedPortraits = 0;
+  let keptPortraits = 0;
   for (const [id, unit] of Object.entries(details.units)) {
     const source = unit.icon;
     unit.icon = false;
     if (!source || !/^[\w.-]+$/.test(id)) continue;
+    // A portrait saved by an earlier run is kept (pass --portraits to download them all again).
+    const file = path.join(portraits, `${id}.png`);
+    if (!refreshPortraits && existsSync(file)) {
+      unit.icon = true;
+      keptPortraits++;
+      continue;
+    }
     const url = CDRAGON_GAME + source.toLowerCase().replace(/\.(tex|dds)$/, ".png");
     const response = await fetch(url);
     if (!response.ok) continue;
-    await writeFile(path.join(portraits, `${id}.png`), Buffer.from(await response.arrayBuffer()));
+    await writeFile(file, Buffer.from(await response.arrayBuffer()));
     unit.icon = true;
     savedPortraits++;
   }
-  console.log(`  saved ${savedPortraits} unit portraits into public/sets/${setNumber}/units/`);
+  console.log(`  saved ${savedPortraits} unit portraits into public/sets/${setNumber}/units/ (kept ${keptPortraits} already there)`);
   await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify(details)}\n`);
   console.log(
     `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes, ${Object.keys(details.items).length} item texts, ${borrowedTexts} borrowed from standard items)`,

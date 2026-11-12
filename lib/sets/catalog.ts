@@ -1,5 +1,6 @@
 import type { SetItem, SetLookup, SetTrait, SetUnit, UnitAbility, UnitStats } from "./lookup";
 import { parseRole, type UnitRole } from "./roles";
+import type { ActiveTier } from "./tiers";
 
 /**
  * The one catalogue of a set's units, traits and items, in the plain shapes
@@ -89,6 +90,8 @@ export type TraitView = {
   iconUrl: string | null;
   /** Unit counts at which the trait switches on or grows stronger, smallest first. */
   breakpoints: number[];
+  /** The colour of each breakpoint's badge, when downloaded (read with lib/sets/tiers). */
+  tiers?: ActiveTier[];
   summary: string;
   steps: { units: number; text: string }[];
   /** Units (one per name, see `getCatalog`) that carry the trait. */
@@ -204,6 +207,7 @@ export function toTraitView(trait: SetTrait, lookup: SetLookup): TraitView {
     name: trait.name,
     iconUrl: trait.imageUrl,
     breakpoints: trait.breakpoints,
+    ...(trait.tiers ? { tiers: trait.tiers } : {}),
     summary: trait.summary,
     steps: trait.steps,
     unitIds: lookup

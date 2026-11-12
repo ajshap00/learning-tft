@@ -4,7 +4,8 @@ import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import { StarIcon } from "@/components/lesson/icons";
+import { StarMark } from "@/components/game/StarMark";
+import { TraitBadge, traitLabel } from "@/components/game/TraitBadge";
 import { ordinal } from "@/lib/format";
 import type { LobbyNames, LobbyPlayer, LobbyTrait, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
 
@@ -110,7 +111,7 @@ function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: Lobby
               <li className="inline-flex items-center rounded-full px-2 py-1 text-sm text-ink-muted">
                 +{moreTraits} more
                 <span className="sr-only">
-                  : {player.traits.slice(TRAIT_CAP).map((t) => `${t.name} ${t.numUnits}`).join(", ")}
+                  : {player.traits.slice(TRAIT_CAP).map((t) => traitLabel(t.name, t.tier, t.numUnits)).join("; ")}
                 </span>
               </li>
             )}
@@ -120,7 +121,7 @@ function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: Lobby
           <p className="m-0 text-sm text-ink-muted">Augments: {player.augments.join(", ")}</p>
         )}
         {player.units.length > 0 ? (
-          <ul aria-label={`Units, ${player.units.length}`} className="m-0 flex list-none flex-wrap gap-x-1.5 gap-y-2 p-0">
+          <ul aria-label={`Units, ${player.units.length}`} className="m-0 flex list-none flex-wrap gap-x-1.5 gap-y-2.5 p-0">
             {player.units.map((unit, j) => (
               <UnitTile key={`${unit.unit.id}-${j}`} unit={unit} />
             ))}
@@ -173,80 +174,72 @@ function Facts({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView }) {
   );
 }
 
-/** A trait the player had on, in the Boards page's chip style: unit count, icon, name. */
+/** A trait the player had on: its badge in the tier Riot reports, the unit count and the name. */
 function TraitChip({ trait }: { trait: LobbyTrait }) {
   return (
-    <li className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-sunken py-0.5 pr-2.5 pl-0.5 text-sm text-ink ring-1 ring-line-strong sm:py-1 sm:pr-3 sm:pl-1">
-      <span className="sr-only">
-        {trait.name}, {trait.numUnits} {trait.numUnits === 1 ? "unit" : "units"}, step {trait.step} of {trait.steps}
-      </span>
-      <span
-        aria-hidden="true"
-        className="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent sm:size-6 text-xs font-bold tabular text-on-accent"
-      >
-        {trait.numUnits}
-      </span>
-      {trait.iconUrl && <Image src={trait.iconUrl} alt="" width={16} height={16} aria-hidden="true" />}
-      <span aria-hidden="true" className="truncate font-bold">
-        {trait.name}
-      </span>
+    <li className="inline-flex min-w-0 items-center rounded-full bg-sunken py-0.5 pr-2.5 pl-1 text-sm ring-1 ring-line-strong sm:py-1 sm:pr-3 sm:pl-1.5">
+      <TraitBadge name={trait.name} iconUrl={trait.iconUrl} tier={trait.tier} count={trait.numUnits} size={20} />
     </li>
   );
 }
 
 /**
- * One unit: a 48px portrait in its cost colour with up to three 16px item
- * icons under it, always in the same column width so rows line up. Stars sit
- * inside the portrait's bottom edge: 3-stars get the bright yellow marker the
- * rest of the site uses; 2-stars a small, dim one (this is a record of what
- * happened, and 2-stars tell boards apart). Screen readers hear every level.
+ * One unit in a fixed-width cell, so every row lines up whatever the units
+ * hold: a 48px portrait in its cost colour, a star mark on its top edge (a
+ * quiet silver one for 2 stars, a bright gold one for 3: this is a record
+ * of what happened, and 2-stars tell boards apart), and a three-slot item
+ * strip under it whose empty slots keep their width. Pointing at the cell
+ * opens the unit's card, which lists its items; each item opens its own
+ * card when tabbed to. Screen readers hear the whole unit in one phrase.
  */
 function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
   const known = unit.cost > 0;
   const pictured = Boolean(unit.portraitUrl || unit.splashUrl);
-  const label = `${unit.name}${known ? `, ${unit.cost}-cost` : ""}, ${stars}-star`;
-  const face = (
+  const holding = items.length > 0 ? `, holding ${items.map((i) => i.name).join(", ")}` : "";
+  const label = `${unit.name}${known ? `, ${unit.cost}-cost` : ""}, ${stars}-star${holding}`;
+  const cell = (
     <>
-      {pictured ? (
-        <UnitPortrait unit={unit} sizes="96px" edge={known} className="size-12 rounded-md" />
-      ) : (
-        <span className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-xs leading-tight font-bold text-ink ring-1 ring-line-strong">
-          <span className="line-clamp-3 break-words">{unit.name}</span>
-        </span>
-      )}
-      {stars >= 2 && (
-        <span className="absolute inset-x-0 bottom-0.5 flex justify-center">
-          <span
-            className={`flex items-center rounded-full px-0.5 ${
-              stars >= 3 ? "bg-paper/90 py-px text-accent" : "bg-paper/70 text-ink/70"
-            }`}
-          >
-            {Array.from({ length: Math.min(stars, 4) }, (_, s) => (
-              <StarIcon key={s} size={stars >= 3 ? 10 : 7} />
-            ))}
+      <span className="relative block">
+        {pictured ? (
+          <UnitPortrait unit={unit} sizes="96px" edge={known} className="size-12 rounded-md" />
+        ) : (
+          <span className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-xs leading-tight font-bold text-ink ring-1 ring-line-strong">
+            <span className="line-clamp-3 break-words">{unit.name}</span>
           </span>
-        </span>
-      )}
-    </>
-  );
-  return (
-    <li className="flex w-13 flex-col items-center gap-1">
-      {known ? (
-        <HoverCard card={<UnitInfo unit={unit} />} focusable label={label} className="relative rounded-md">
-          {face}
-        </HoverCard>
-      ) : (
-        <span role="group" aria-label={label} className="relative">
-          {face}
-        </span>
-      )}
-      <ul aria-label={items.length > 0 ? `Items on ${unit.name}` : undefined} aria-hidden={items.length === 0 || undefined} className="m-0 flex h-4 list-none justify-center gap-0.5 p-0">
-        {items.map((item, k) => (
+        )}
+        {stars >= 2 && (
+          <span
+            className="absolute inset-x-0 -top-1.5 flex justify-center"
+            style={{ fontSize: stars >= 3 ? 13 : 11 }}
+          >
+            <StarMark stars={stars} quiet />
+          </span>
+        )}
+      </span>
+      <ul
+        aria-label={items.length > 0 ? `Items on ${unit.name}` : undefined}
+        aria-hidden={items.length === 0 || undefined}
+        className="m-0 mt-1 grid list-none grid-cols-[repeat(3,1rem)] gap-0.5 p-0"
+      >
+        {items.slice(0, 3).map((item, k) => (
           <li key={`${item.id}-${k}`} className="flex">
-            <ItemIcon item={item} size={16} focusable />
+            <ItemIcon item={item} size={16} focusable className="rounded-game-sm ring-1 ring-game-deep" />
           </li>
         ))}
       </ul>
+    </>
+  );
+  return (
+    <li className="flex w-13">
+      {known ? (
+        <HoverCard card={<UnitInfo unit={unit} items={items} />} focusable label={label} className="flex flex-col items-center rounded-md">
+          {cell}
+        </HoverCard>
+      ) : (
+        <span role="group" aria-label={label} className="flex flex-col items-center">
+          {cell}
+        </span>
+      )}
     </li>
   );
 }

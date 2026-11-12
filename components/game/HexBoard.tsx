@@ -1,8 +1,8 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { StarIcon } from "@/components/lesson/icons";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
-import { ItemIcon } from "./ItemIcon";
+import { StarMark } from "./StarMark";
 import { COST_FILL, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
 
 export { COST_FILL, UnitPortrait };
@@ -39,11 +39,29 @@ const W = 100 / (COLS + 0.5);
 const H = 100 / ROWS_TALL;
 const ROW_STEP = H * 0.75;
 
+/*
+ * Marks on a unit are sized from the space's width (1em = one space across,
+ * via a container query on the board), so every board, from a phone lesson
+ * picture to the desktop game screen, draws them in the same proportion and
+ * nothing of one unit reaches a neighbour's space:
+ * - items: up to three squares a quarter of the space wide, centred, their
+ *   lower edge 21% above the space's bottom point, where the hex is still
+ *   wider than the three of them;
+ * - stars: one tight mark (2 stars silver, 3 gold) on the top edge, inside
+ *   the space's narrow top.
+ */
+const SPACE_EM = { fontSize: `calc(100cqw / ${COLS + 0.5})` };
+const ITEM_EM = 0.24;
+const ITEM_GAP_EM = 0.025;
+const STAR_EM = 0.16;
+
 /**
  * Your half of the game board as it looks in a game: four rows of six-sided
  * spaces, units shown by their real portraits with a cost-coloured outline,
- * stars above and items below. Pointing at a unit shows its card; pointing
- * at one of its items shows the item's card. With
+ * a star mark on 2- and 3-star units and held items tucked along the foot
+ * of the unit's own space, as the game draws them. Pointing at a unit shows
+ * its card (which lists its items: on a board the item squares are too
+ * small to point at one by one). With
  * `onHex` every space is a button (the positioning lesson moves units with
  * it); without, it is a still picture described by `label`. Spaces are lit
  * a little more toward your side (the back row), and each unit casts a
@@ -91,7 +109,6 @@ export function HexBoard({
           )}
         </>
       );
-      const items = piece?.unit.items ?? [];
       cells.push(
         <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""}`}>
           {piece?.card && !piece.held ? (
@@ -100,17 +117,6 @@ export function HexBoard({
             </HoverCard>
           ) : (
             inner
-          )}
-          {/* Items sit outside the unit's card area so each shows its own card. */}
-          {items.length > 0 && (
-            <span
-              className="absolute inset-x-0 -bottom-[2%] z-10 flex justify-center gap-px"
-              onClick={onHex ? () => onHex(row, col) : undefined}
-            >
-              {items.map((item, i) => (
-                <ItemIcon key={`${item.id}-${i}`} item={item} size={18} className="rounded-game-sm shadow-game-lift ring-1 ring-game-deep" />
-              ))}
-            </span>
           )}
         </div>,
       );
@@ -121,7 +127,7 @@ export function HexBoard({
       role={onHex ? "group" : "img"}
       aria-label={label}
       className={`relative w-full ${className}`}
-      style={{ aspectRatio: `${COLS + 0.5} / ${TALL * ROWS_TALL}` }}
+      style={{ aspectRatio: `${COLS + 0.5} / ${TALL * ROWS_TALL}`, containerType: "inline-size" }}
     >
       {cells}
     </div>
@@ -147,8 +153,9 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
     );
   }
   const { unit, held, marked } = piece;
-  // 0 hides the star marker (boards that only point out 3-star units).
+  // Stars below 2 draw no mark (callers pass 0 to hide a 2-star too, as boards that only point out 3-stars do).
   const stars = Math.max(0, unit.stars ?? 1);
+  const items = unit.items ?? [];
   return (
     <span aria-hidden="true" className="absolute inset-0">
       {/* The unit's shadow on its space. */}
@@ -164,15 +171,40 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
         <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
         <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-transparent to-game-deep/35" />
       </span>
-      {stars > 0 && (
-        <span className="absolute inset-x-0 -top-[7%] flex justify-center">
-          <span className="flex items-center rounded-full bg-game-deep/85 px-1 py-px text-accent shadow-game-lift">
-            {Array.from({ length: stars }, (_, i) => (
-              <StarIcon key={i} size={10} className="stroke-game-deep" />
-            ))}
-          </span>
+      {(stars >= 2 || items.length > 0) && (
+        <span style={SPACE_EM} className="absolute inset-0">
+          {stars >= 2 && (
+            <span className="absolute inset-x-0 top-[5%] flex justify-center" style={{ fontSize: `${STAR_EM}em` }}>
+              <StarMark stars={stars} />
+            </span>
+          )}
+          {items.length > 0 && (
+            <span className="absolute inset-x-0 bottom-[21%] flex justify-center" style={{ gap: `${ITEM_GAP_EM}em` }}>
+              {items.slice(0, 3).map((item, i) => (
+                <ItemSquare key={`${item.id}-${i}`} item={item} />
+              ))}
+            </span>
+          )}
         </span>
       )}
     </span>
+  );
+}
+
+/** A held item on the board: a small square with a thin dark outline, sized in em (see SPACE_EM). */
+function ItemSquare({ item }: { item: ItemView }) {
+  const box = { width: `${ITEM_EM}em`, height: `${ITEM_EM}em` };
+  return item.imageUrl ? (
+    <Image
+      src={item.imageUrl}
+      alt=""
+      width={48}
+      height={48}
+      quality={90}
+      style={box}
+      className="block rounded-[0.03em] shadow-game-lift ring-1 ring-game-deep"
+    />
+  ) : (
+    <span style={box} className="block rounded-[0.03em] bg-sunken ring-1 ring-game-deep" />
   );
 }

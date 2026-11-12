@@ -1,21 +1,41 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-const CARD_WIDTH = 304;
+/** One fixed width, so the card does not jump between units. */
+const CARD_WIDTH = 320;
 const EDGE = 8;
 /** Room a card usually needs below its trigger before it flips above. */
-const ROOM_BELOW = 300;
+const ROOM_BELOW = 320;
+/** Time to move the pointer from the trigger onto the card (to scroll a tall one) before it closes. */
+const CLOSE_DELAY = 120;
+
+/** Where the card goes for a trigger: centred under it, or above it when there is more room there. */
+function placeFor(trigger: HTMLElement | null): CSSProperties | null {
+  const box = trigger?.getBoundingClientRect();
+  if (!box) return null;
+  // clientWidth leaves out the scroll bar, which innerWidth counts.
+  const room = document.documentElement.clientWidth;
+  const width = Math.min(CARD_WIDTH, room - EDGE * 2);
+  const left = Math.max(EDGE, Math.min(box.left + box.width / 2 - width / 2, room - width - EDGE));
+  const below = window.innerHeight - box.bottom;
+  const maxHeight = window.innerHeight - EDGE * 2;
+  return below >= ROOM_BELOW || below >= box.top
+    ? { left, width, maxHeight, top: box.bottom + EDGE }
+    : { left, width, maxHeight, bottom: window.innerHeight - box.top + EDGE };
+}
 
 /**
  * Shows an information card beside whatever it wraps while the pointer is
- * over it (a tap does the same on a phone), the way the game explains a unit
- * or trait on hover. With `focusable` it also opens on keyboard focus and is
- * announced as the trigger's description. The card is placed against the
- * window and drawn at the end of the page, so scrolling or moving
- * (transformed) boxes around the trigger cannot cut it off or shift it, and
- * it closes on scroll or Escape.
+ * over it, the way the game explains a unit or trait on hover. A tap opens
+ * it on a phone and a tap anywhere else closes it. With `focusable` it also
+ * opens on keyboard focus (of the trigger itself, not of a focusable thing
+ * inside it) and is announced as the trigger's description. The card is
+ * placed against the window and drawn at the end of the page, so scrolling
+ * or moving (transformed) boxes around the trigger cannot cut it off; it is
+ * never taller than the window (a tall card scrolls inside), and it closes
+ * on page scroll or Escape.
  */
 export function HoverCard({
   card,
@@ -24,6 +44,7 @@ export function HoverCard({
   focusable = false,
   label,
   as: Tag = "div",
+  hover = true,
 }: {
   card: ReactNode;
   children: ReactNode;
@@ -33,27 +54,32 @@ export function HoverCard({
   label?: string;
   /** "span" inside a button or a line of text, where a div is not allowed. */
   as?: "div" | "span";
+  /** False: only keyboard focus opens it (a target too small to point at; see ItemIcon). */
+  hover?: boolean;
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const id = useId();
   const [place, setPlace] = useState<CSSProperties | null>(null);
 
-  function show() {
-    const box = ref.current?.getBoundingClientRect();
-    if (!box) return;
-    // clientWidth leaves out the scroll bar, which innerWidth counts.
-    const room = document.documentElement.clientWidth;
-    const width = Math.min(CARD_WIDTH, room - EDGE * 2);
-    const left = Math.max(EDGE, Math.min(box.left + box.width / 2 - width / 2, room - width - EDGE));
-    const below = window.innerHeight - box.bottom;
-    setPlace(
-      below >= ROOM_BELOW || below >= box.top
-        ? { left, width, top: box.bottom + EDGE }
-        : { left, width, bottom: window.innerHeight - box.top + EDGE },
-    );
+  function cancelClose() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
   }
-  const hide = () => setPlace(null);
+  function show() {
+    cancelClose();
+    const next = placeFor(ref.current);
+    if (next) setPlace(next);
+  }
+  const hide = () => {
+    cancelClose();
+    setPlace(null);
+  };
+  const hideSoon = () => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setPlace(null), CLOSE_DELAY);
+  };
 
   // Once the card's height is known, keep it inside the window: below the trigger if it fits,
   // else above it, else pinned to the window's edge (covering the trigger rather than running off).
@@ -68,7 +94,7 @@ export function HoverCard({
         : box.top - EDGE - shown.height >= EDGE
           ? box.top - EDGE - shown.height
           : Math.max(EDGE, window.innerHeight - EDGE - shown.height);
-    if (place.top !== top) setPlace({ left: place.left, width: place.width, top });
+    if (place.top !== top) setPlace({ left: place.left, width: place.width, maxHeight: place.maxHeight, top });
   }, [place]);
 
   useEffect(() => {
@@ -76,23 +102,45 @@ export function HoverCard({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setPlace(null);
     };
-    const onScroll = () => setPlace(null);
+    // Scrolling the page closes the card, except while the trigger has keyboard focus (focusing
+    // it may scroll it into view): then the card follows it. Scrolling inside a tall card does neither.
+    const onScroll = (event: Event) => {
+      if (cardRef.current?.contains(event.target as Node)) return;
+      const next = ref.current && document.activeElement === ref.current ? placeFor(ref.current) : null;
+      setPlace(next);
+    };
+    // A tap or click anywhere outside the trigger and the card closes it (phones have no pointer to move away).
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (!ref.current?.contains(target) && !cardRef.current?.contains(target)) setPlace(null);
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
+    document.addEventListener("pointerdown", onDown);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
+      document.removeEventListener("pointerdown", onDown);
     };
   }, [place]);
+
+  useEffect(() => cancelClose, []);
 
   return (
     <Tag
       ref={ref as never}
       className={className}
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onFocus={focusable ? show : undefined}
-      onBlur={focusable ? hide : undefined}
+      onMouseEnter={hover ? show : undefined}
+      onMouseLeave={hover ? hideSoon : undefined}
+      onPointerDown={
+        hover
+          ? (event: ReactPointerEvent) => {
+              if (event.pointerType !== "mouse") show();
+            }
+          : undefined
+      }
+      onFocus={focusable ? (event: FocusEvent) => event.target === event.currentTarget && show() : undefined}
+      onBlur={focusable ? (event: FocusEvent) => event.target === event.currentTarget && hide() : undefined}
       tabIndex={focusable ? 0 : undefined}
       role={focusable ? "group" : undefined}
       aria-label={focusable ? label : undefined}
@@ -106,7 +154,9 @@ export function HoverCard({
             id={id}
             role="tooltip"
             style={{ position: "fixed", ...place }}
-            className="pointer-events-none z-50 animate-rise rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong"
+            onMouseEnter={cancelClose}
+            onMouseLeave={hideSoon}
+            className="z-50 animate-rise overflow-y-auto overscroll-contain rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong motion-reduce:animate-none"
           >
             {card}
           </div>,

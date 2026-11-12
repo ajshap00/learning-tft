@@ -42,7 +42,7 @@ export function BoardStages({ alt, stages, items }: { alt: string; stages: Stage
     col: p.col,
     marked: p.added,
     unit: { ...p.unit, stars: p.stars, items: p.unit.id === stage.carryId ? items : [] },
-    card: <UnitInfo unit={p.unit} />,
+    card: <UnitInfo unit={p.unit} items={p.unit.id === stage.carryId ? items : []} />,
   }));
   const names = (list: { name: string }[]) => listWords(list.map((u) => u.name));
   const own = stage.active.find((t) => t.id === stages.trait.id);

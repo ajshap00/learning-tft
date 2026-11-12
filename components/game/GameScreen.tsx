@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import Image from "next/image";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
-import { CoinIcon, RetryIcon, StarIcon } from "@/components/lesson/icons";
+import { CoinIcon, RetryIcon } from "@/components/lesson/icons";
 import {
   buy,
   buyXp,
@@ -37,6 +38,7 @@ import { ItemBar } from "./ItemBar";
 import { PlayerList } from "./PlayerList";
 import { GoldTab, LevelBox, OddsStrip, ShopCard } from "./ShopPanel";
 import { StageBar } from "./StageBar";
+import { StarMark } from "./StarMark";
 import { TeamSizeMark } from "./TeamSizeMark";
 import { TraitList } from "./TraitList";
 import { COST_FILL, UnitPortrait } from "./UnitPortrait";
@@ -221,14 +223,14 @@ export function GameScreen({
     ? game.board.map((p) => ({
         row: p.row,
         col: p.col,
-        card: <UnitInfo unit={p.unit} />,
+        card: <UnitInfo unit={p.unit} items={p.items} />,
         held: held?.kind === "unit" && samePlace(held.place, { at: "board", row: p.row, col: p.col }),
         unit: { ...p.unit, stars: p.stars, items: p.items },
       }))
     : screen.board.map((b) => ({
         row: b.row,
         col: b.col,
-        card: <UnitInfo unit={b.unit} />,
+        card: <UnitInfo unit={b.unit} items={b.items} />,
         unit: { ...b.unit, stars: b.stars, items: b.items },
       }));
 
@@ -344,7 +346,7 @@ export function GameScreen({
                   </button>
                 );
                 return piece ? (
-                  <HoverCard key={i} card={<UnitInfo unit={piece.unit} />} className={`${slot} ${on ? "-translate-y-1" : ""}`}>
+                  <HoverCard key={i} card={<UnitInfo unit={piece.unit} items={piece.items} />} className={`${slot} ${on ? "-translate-y-1" : ""}`}>
                     {button}
                   </HoverCard>
                 ) : (
@@ -483,27 +485,41 @@ function describePiece(piece: Piece): string {
   return `${piece.unit.name}, ${piece.stars}-star${items}`;
 }
 
-/** A unit on the bench in the practice round: portrait, cost edge, stars and items. */
+/**
+ * A unit on the bench in the practice round: portrait, cost edge, a star
+ * mark on 2- and 3-star units and its items as small squares along the
+ * foot, all sized from the slot's width so they stay in proportion.
+ */
 function BenchPiece({ piece }: { piece: Piece }) {
   return (
-    <>
+    <span className="absolute inset-0" style={{ containerType: "inline-size" }}>
       <UnitPortrait unit={piece.unit} sizes="128px" className="absolute inset-0" />
       <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[piece.unit.cost] ?? "bg-cost-1"}`} />
-      <span className="absolute inset-x-0 top-0.5 flex justify-center">
-        <span className="flex rounded-full bg-game-deep/85 px-0.5 text-accent">
-          {Array.from({ length: Math.max(1, piece.stars) }, (_, i) => (
-            <StarIcon key={i} size={10} className="stroke-game-deep" />
-          ))}
-        </span>
-      </span>
-      {piece.items.length > 0 && (
-        <span className="absolute right-0.5 bottom-1.5 flex gap-px">
-          {piece.items.map((item, i) => (
-            <span key={`${item.id}-${i}`} className="block size-2 rounded-full bg-ink ring-1 ring-game-deep" />
-          ))}
+      {piece.stars >= 2 && (
+        <span className="absolute inset-x-0 top-[4%] flex justify-center" style={{ fontSize: "24cqw" }}>
+          <StarMark stars={piece.stars} />
         </span>
       )}
-    </>
+      {piece.items.length > 0 && (
+        <span className="absolute inset-x-0 bottom-[10%] flex justify-center gap-[3cqw]">
+          {piece.items.slice(0, 3).map((item, i) =>
+            item.imageUrl ? (
+              <Image
+                key={`${item.id}-${i}`}
+                src={item.imageUrl}
+                alt=""
+                width={32}
+                height={32}
+                style={{ width: "28cqw", height: "28cqw" }}
+                className="block rounded-[2px] ring-1 ring-game-deep"
+              />
+            ) : (
+              <span key={`${item.id}-${i}`} style={{ width: "28cqw", height: "28cqw" }} className="block rounded-[2px] bg-sunken ring-1 ring-game-deep" />
+            ),
+          )}
+        </span>
+      )}
+    </span>
   );
 }
 

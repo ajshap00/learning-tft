@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import { ArrowRightIcon, PlusIcon, StarIcon } from "@/components/lesson/icons";
+import { StarMark } from "@/components/game/StarMark";
+import { ArrowRightIcon, PlusIcon } from "@/components/lesson/icons";
 import { ordinal } from "@/lib/format";
 import type { LobbyPeek as LobbyPeekData } from "@/lib/matches/lobby";
 
@@ -89,7 +90,7 @@ function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
             </span>
             <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
               {p.units.map((u, j) => (
-                <span key={j} className="relative" title={u.name}>
+                <span key={j} className="relative w-6 shrink-0" title={u.name}>
                   {u.portraitUrl || u.splashUrl ? (
                     <UnitPortrait unit={u} sizes="48px" edge={u.cost > 0} className="size-6 rounded-sm" />
                   ) : (
@@ -97,11 +98,9 @@ function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
                       {u.name.charAt(0)}
                     </span>
                   )}
-                  {u.stars >= 3 && (
-                    <span className="absolute -top-1.5 left-1/2 flex -translate-x-1/2 text-accent">
-                      <StarIcon size={7} />
-                      <StarIcon size={7} />
-                      <StarIcon size={7} />
+                  {u.stars >= 2 && (
+                    <span className="absolute inset-x-0 -top-1 flex justify-center" style={{ fontSize: u.stars >= 3 ? 9 : 8 }}>
+                      <StarMark stars={u.stars} quiet />
                     </span>
                   )}
                 </span>

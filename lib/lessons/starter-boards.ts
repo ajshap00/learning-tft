@@ -1,4 +1,5 @@
 import type { Catalog, TraitView, UnitView } from "@/lib/sets/catalog";
+import { byTier, tierAt, type ActiveTier, type TraitTier } from "@/lib/sets/tiers";
 
 /**
  * Example boards that are easy to build, picked from the set's catalogue by
@@ -17,11 +18,21 @@ const BACK_ROW = 3;
 const MAX_UNITS = COLS;
 
 export type StarterPiece = { unit: UnitView; row: number; col: number };
-export type StarterTrait = { id: string; name: string; iconUrl: string | null; count: number; breakpoint: number };
+export type StarterTrait = {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  count: number;
+  breakpoint: number;
+  /** The badge colour at this count, and the trait's steps with theirs. */
+  tier: TraitTier;
+  breakpoints: number[];
+  tiers?: ActiveTier[];
+};
 export type StarterBoard = {
   trait: { id: string; name: string; iconUrl: string | null };
   pieces: StarterPiece[];
-  /** Traits the board switches on, most units first; the board's own trait among them. */
+  /** Traits the board switches on, brightest tier first (as the game orders them); the board's own trait among them. */
   active: StarterTrait[];
 };
 
@@ -44,9 +55,20 @@ export function activeTraits(units: UnitView[], traits: TraitView[]): StarterTra
       const count = counts.get(trait.id) ?? 0;
       const reached = trait.breakpoints.filter((b) => b <= count);
       if (reached.length === 0) return [];
-      return [{ id: trait.id, name: trait.name, iconUrl: trait.iconUrl, count, breakpoint: reached[reached.length - 1] }];
+      return [
+        {
+          id: trait.id,
+          name: trait.name,
+          iconUrl: trait.iconUrl,
+          count,
+          breakpoint: reached[reached.length - 1],
+          tier: tierAt(trait, count),
+          breakpoints: trait.breakpoints,
+          ...(trait.tiers ? { tiers: trait.tiers } : {}),
+        },
+      ];
     })
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    .sort(byTier);
 }
 
 function boardFor(trait: TraitView, catalog: Catalog): StarterBoard | null {

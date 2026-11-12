@@ -3,6 +3,7 @@ import { companionPicture, type CompanionPicture, type CompanionsFile } from "@/
 import { lastRoundToStage } from "@/lib/riot/stage";
 import { toItemView, toUnitView, unknownItem, unknownUnit, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import { tidyName, type SetLookup } from "@/lib/sets/lookup";
+import { tierFromRiotStyle, type ActiveTier, type TraitTier } from "@/lib/sets/tiers";
 
 /**
  * The whole lobby of one stored game: every player's result in finishing
@@ -33,6 +34,11 @@ export type LobbyTrait = {
   /** Which step of the trait was reached (1 = first) and how many steps it has. */
   step: number;
   steps: number;
+  /** The badge colour Riot reports for it (its `style`). */
+  tier: TraitTier;
+  /** The trait's breakpoints and their colours from the set files, when known. */
+  breakpoints: number[];
+  tiers?: ActiveTier[];
 };
 
 export type LobbyPlayer = {
@@ -182,6 +188,9 @@ export function toLobbyView({
             numUnits: num(t.num_units),
             step: num(t.tier_current),
             steps: Math.max(num(t.tier_total), num(t.tier_current)),
+            tier: tierFromRiotStyle(num(t.style)),
+            breakpoints: info?.breakpoints ?? [],
+            ...(info?.tiers ? { tiers: info.tiers } : {}),
           };
         });
 

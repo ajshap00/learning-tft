@@ -2,6 +2,7 @@ import { ITEM_COMPONENT_ID_PATTERN } from "@/config/rating";
 import gameRules from "@/data/rules.json";
 import { DATA_DRAGON_BASE_URL } from "@/config/riot";
 import type { RoleRule } from "./roles";
+import type { ActiveTier } from "./tiers";
 
 /**
  * Turns Riot IDs (like a unit's character_id) into names, costs and picture
@@ -97,6 +98,8 @@ export type SetTrait = {
   imageUrl: string | null;
   /** Unit counts at which the trait switches on or grows stronger, smallest first. Empty without set details. */
   breakpoints: number[];
+  /** The colour of each breakpoint's badge (same order), when downloaded. Read with lib/sets/tiers. */
+  tiers?: ActiveTier[];
   /** What the trait does, in one or two sentences. Empty without set details. */
   summary: string;
   /** What each breakpoint gives. */
@@ -121,7 +124,7 @@ export type SetDetails = {
       roleSite?: string;
     }
   >;
-  traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
+  traits: Record<string, { breakpoints: number[]; tiers?: ActiveTier[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
   /** Item text by item ID, for items the game files describe. Optional: older downloads lack it. */
   items?: Record<string, { text: string; textFrom?: string; stats?: string[] }>;
@@ -250,6 +253,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     name: tidyName(entry.name),
     imageUrl: dataDragonImageUrl(version, entry.image),
     breakpoints: details?.traits[entry.id]?.breakpoints ?? [],
+    ...(details?.traits[entry.id]?.tiers ? { tiers: details.traits[entry.id].tiers } : {}),
     summary: details?.traits[entry.id]?.summary ?? "",
     steps: details?.traits[entry.id]?.steps ?? [],
   }));

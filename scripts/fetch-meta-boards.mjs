@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+/**
+ * Saves the boards that are popular right now into
+ * data/sets/{set}/meta-boards.json, for the Recommended boards page.
+ *
+ *   npm run fetch-meta-boards -- <setNumber>
+ *
+ * Run by hand when a patch lands; never on a schedule, at build time or
+ * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
+ * tactics.tools), using the data each page itself loads, and keeps only
+ * facts: which units, which items on which unit, board positions, patch.
+ * No text, guide names, pictures or tier labels are copied. Boards shown on
+ * at least two of the three sites are kept (rules in scripts/lib/meta-boards.mjs).
+ *
+ * Politeness: each site's robots.txt is read first and disallowed paths are
+ * skipped; one request at a time with a pause between them; a plain
+ * User-Agent; raw responses are cached under .cache/meta-boards/ (gitignored),
+ * so a re-run the same day does not fetch again. Delete that folder to fetch
+ * fresh copies.
+ */
+
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CACHE_DIR = path.join(root, ".cache", "meta-boards");
+const USER_AGENT = "Mozilla/5.0 (compatible; meta-boards-fetch/1.0)";
+/** Pause between requests, in milliseconds. */
+const PAUSE_MS = 2500;
+/** A unit this many spaces away or more attacks from range (same rule as lib/sets/catalog.ts). */
+const RANGED_FROM = 2;
+
+/** Each site: the page people visit (linked from our page), and the data that page loads. */
+const SOURCES = [
+  {
+    name: "TFT Academy",
+    origin: "https://tftacademy.com",
+    page: "/tierlist/comps",
+    data: "/tierlist/comps/__data.json",
+    read: (text) => fromTftAcademy(JSON.parse(text)),
+  },
+  {
+    name: "MetaTFT",
+    origin: "https://www.metatft.com",
+    page: "/comps",
+    dataOrigin: "https://api-hc.metatft.com",
+    data: "/tft-comps-api/comps_data?queue=1100",
+    read: (text) => fromMetaTft(JSON.parse(text)),
+  },
+  {
+    name: "tactics.tools",
+    origin: "https://tactics.tools",
+    page: "/team-compositions",
+    data: "/team-compositions",
+    read: (text) => {
+      const match = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(text);
+      if (!match) throw new Error("the page no longer carries its data inline");
+      return fromTacticsTools(JSON.parse(match[1]));
+    },
+  },
+];
+
+function fail(message) {
+  console.error(`fetch-meta-boards: ${message}`);
+  process.exit(1);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let lastRequest = 0;
+
+async function politeGet(url) {
+  const wait = lastRequest + PAUSE_MS - Date.now();
+  if (wait > 0) await sleep(wait);
+  lastRequest = Date.now();
+  const response = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
+  return { status: response.status, text: await response.text() };
+}
+
+/** Today's cached copy of a URL, or a fresh fetch saved to the cache. */
+async function cachedGet(url) {
+  const day = new Date().toISOString().slice(0, 10);
+  const file = path.join(CACHE_DIR, `${day}-${url.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9.-]+/g, "_")}`);
+  if (existsSync(file)) return { status: 200, text: await readFile(file, "utf8"), cached: true };
+  const result = await politeGet(url);
+  if (result.status === 200) {
+    await mkdir(CACHE_DIR, { recursive: true });
+    await writeFile(file, result.text);
+  }
+  return { ...result, cached: false };
+}
+
+/** Disallow rules for all user agents (`User-agent: *`) in a robots.txt. */
+function disallowedPaths(robots) {
+  const rules = [];
+  let applies = false;
+  let inAgents = false;
+  for (const raw of robots.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    const [field, ...rest] = line.split(":");
+    const value = rest.join(":").trim();
+    if (!field) continue;
+    const key = field.toLowerCase();
+    if (key === "user-agent") {
+      if (!inAgents) applies = false;
+      inAgents = true;
+      if (value === "*") applies = true;
+    } else {
+      inAgents = false;
+      if (applies && key === "disallow" && value) rules.push(value);
+    }
+  }
+  return rules;
+}
+
+async function allowedBy(origin, pathname) {
+  const robots = await cachedGet(`${origin}/robots.txt`);
+  // No robots.txt (404) means no rules.
+  if (robots.status !== 200) return { allowed: true, note: `no robots.txt (${robots.status})` };
+  const blocked = disallowedPaths(robots.text).find((rule) => pathname.startsWith(rule.replace(/\*.*$/, "")));
+  return blocked ? { allowed: false, note: `robots.txt disallows ${blocked}` } : { allowed: true, note: "robots.txt allows it" };
+}
+
+async function readSource(source) {
+  const dataOrigin = source.dataOrigin ?? source.origin;
+  for (const [origin, pathname] of [
+    [source.origin, source.page],
+    [dataOrigin, source.data.split("?")[0]],
+  ]) {
+    const check = await allowedBy(origin, pathname);
+    console.log(`  ${origin}${pathname}: ${check.note}`);
+    if (!check.allowed) return { ...source, error: check.note };
+  }
+  const response = await cachedGet(`${dataOrigin}${source.data}`);
+  if (response.status !== 200) return { ...source, error: `the site answered ${response.status}` };
+  try {
+    return { ...source, ...source.read(response.text), cached: response.cached };
+  } catch (error) {
+    return { ...source, error: error.message };
+  }
+}
+
+async function readJson(file) {
+  return JSON.parse(await readFile(file, "utf8"));
+}
+
+async function loadCatalog(setDir) {
+  const champions = await readJson(path.join(setDir, "tft-champion.json"));
+  const items = await readJson(path.join(setDir, "tft-item.json"));
+  const details = await readJson(path.join(setDir, "set-details.json"));
+  const units = new Map();
+  for (const entry of Object.values(champions.data)) {
+    const info = details.units[entry.id];
+    // Only this set's own units (those with traits) count.
+    if (!info || !info.traits?.length || units.has(entry.id)) continue;
+    units.set(entry.id, {
+      key: entry.name.replace(/\s*\([^()]*\)\s*$/, "").trim() || entry.name,
+      cost: typeof entry.cost === "number" ? entry.cost : 0,
+      melee: (info.range ?? 1) < RANGED_FROM,
+    });
+  }
+  const itemIds = new Set(Object.values(items.data).map((entry) => entry.id));
+  return { unit: (id) => units.get(id), item: (id) => itemIds.has(id) };
+}
+
+async function main() {
+  const setNumber = Number(process.argv[2]);
+  if (!Number.isInteger(setNumber) || setNumber < 1) fail("give the set number, like: npm run fetch-meta-boards -- 18");
+  const setDir = path.join(root, "data", "sets", String(setNumber));
+  if (!existsSync(path.join(setDir, "set-details.json"))) fail(`no set files in data/sets/${setNumber}; run npm run fetch-set-data -- ${setNumber} first`);
+  const catalog = await loadCatalog(setDir);
+  const manifest = await readJson(path.join(setDir, "manifest.json"));
+
+  const read = [];
+  for (const source of SOURCES) {
+    console.log(`${source.name}:`);
+    const result = await readSource(source);
+    if (result.error) {
+      console.log(`  skipped: ${result.error}`);
+      continue;
+    }
+    const wrongSet = result.sets.find((s) => !new RegExp(`(^|\\D)${setNumber}$`).test(String(s)));
+    if (result.sets.length === 0 || wrongSet !== undefined) {
+      fail(`${source.name} is on set ${wrongSet ?? "unknown"}, not set ${setNumber}. Stopping so no boards from another set are saved.`);
+    }
+    console.log(`  ${result.boards.length} boards${result.cached ? " (from today's cache)" : ""}`);
+    read.push(result);
+  }
+  if (read.length < 2) fail(`only ${read.length} source(s) could be read; at least 2 are needed. Nothing saved.`);
+
+  const { boards, dropped, variants, groups, seenOnEnough } = mergeBoards(read.map(({ name, boards }) => ({ name, boards })), catalog);
+  console.log(`${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${variants} skipped as another take on a kept board; ${boards.length} saved.`);
+  for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
+
+  const patch = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
+    ?? manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
+  const out = {
+    checkedOn: new Date().toISOString().slice(0, 10),
+    patch,
+    sources: read.map((r) => ({ name: r.name, url: `${r.origin}${r.page}`, how: "fetched" })),
+    boards,
+  };
+  const file = path.join(setDir, "meta-boards.json");
+  await writeFile(file, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(`Saved ${boards.length} boards to ${path.relative(root, file)}`);
+}
+
+main().catch((error) => fail(error.stack ?? String(error)));

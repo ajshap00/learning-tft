@@ -56,3 +56,6 @@ nimbalyst-local/
 # Claude Code per-user permissions and session locks.
 /.claude/settings.local.json
 /.claude/scheduled_tasks.lock
+
+# Raw pages saved by npm run fetch-meta-boards (re-runs read these instead of fetching again).
+/.cache/

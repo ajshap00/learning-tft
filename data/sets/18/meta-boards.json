@@ -1,0 +1,642 @@
+{
+  "checkedOn": "2026-11-12",
+  "patch": "16.22",
+  "sources": [
+    {
+      "name": "TFT Academy",
+      "url": "https://tftacademy.com/tierlist/comps",
+      "how": "fetched"
+    },
+    {
+      "name": "MetaTFT",
+      "url": "https://www.metatft.com/comps",
+      "how": "fetched"
+    },
+    {
+      "name": "tactics.tools",
+      "url": "https://tactics.tools/team-compositions",
+      "how": "fetched"
+    }
+  ],
+  "boards": [
+    {
+      "id": "da-brambleback18",
+      "units": [
+        {
+          "unit": "DA_18_Sentry",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 1
+          }
+        },
+        {
+          "unit": "DA_Murkwolf18",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_Krug18",
+          "stars": 3,
+          "items": [
+            "DA_WarmogsArmor",
+            "DA_SpiritVisage",
+            "DA_GargoyleStoneplate"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_Sentinel18",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 5
+          }
+        },
+        {
+          "unit": "DA_Brambleback18",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_EdgeOfNight",
+            "DA_Quicksilver"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_GnarSmall",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_Taric18",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_18_ElderDragon",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 1
+          }
+        }
+      ],
+      "carry": "DA_Brambleback18",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 1
+    },
+    {
+      "id": "da-18-masteryi-ad",
+      "units": [
+        {
+          "unit": "DA_18_Yorick",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_Krug18",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_KogMaw18_AD",
+          "stars": 3,
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_MasterYi_AD",
+          "stars": 3,
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_EdgeOfNight",
+            "DA_TitansResolve"
+          ],
+          "hex": {
+            "row": 1,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_Vi18",
+          "stars": 3,
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 1
+          }
+        },
+        {
+          "unit": "DA_18_Sett",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_Nidalee18_AP",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_RabadonsDeathcap"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 1
+          }
+        }
+      ],
+      "carry": "DA_18_MasterYi_AD",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 2
+    },
+    {
+      "id": "da-18-alune",
+      "units": [
+        {
+          "unit": "DA_18_Rakan",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_18_Diana",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_Fiddlesticks18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Lillia",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_Morgana",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_Sentinel18",
+          "items": [
+            "DA_WarmogsArmor",
+            "DA_Crownguard",
+            "DA_ProtectorsVow"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_Taric18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_18_Ivern",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Alune",
+          "items": [
+            "DA_BlueBuff",
+            "DA_ArchangelsStaff",
+            "DA_JeweledGauntlet"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        }
+      ],
+      "carry": "DA_18_Alune",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 3
+    },
+    {
+      "id": "da-18-ahri",
+      "units": [
+        {
+          "unit": "DA_Karma18",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Sentry",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_Krug18",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_18_Sett",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_18_Morgana",
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_18_Ahri",
+          "items": [
+            "DA_JeweledGauntlet",
+            "DA_StrikersFlail",
+            "DA_SpearOfShojin"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_Sentinel18",
+          "items": [
+            "DA_DragonsClaw",
+            "DA_BrambleVest",
+            "DA_WarmogsArmor"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_Taric18",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 3
+          }
+        }
+      ],
+      "carry": "DA_18_Ahri",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 4
+    },
+    {
+      "id": "da-crimsonraptor18",
+      "units": [
+        {
+          "unit": "DA_18_Alistar",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Hecarim",
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_SpiritVisage",
+            "DA_WarmogsArmor"
+          ]
+        },
+        {
+          "unit": "DA_18_Xayah",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Zyra",
+          "items": []
+        },
+        {
+          "unit": "DA_CrimsonRaptor18",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_HextechGunblade",
+            "DA_TitansResolve"
+          ]
+        },
+        {
+          "unit": "DA_Krug18",
+          "items": []
+        },
+        {
+          "unit": "DA_Sentinel18",
+          "items": []
+        }
+      ],
+      "carry": "DA_CrimsonRaptor18",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 5
+    },
+    {
+      "id": "da-18-ahri-2",
+      "units": [
+        {
+          "unit": "DA_Taric18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_18_Rakan",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 5
+          }
+        },
+        {
+          "unit": "DA_Fiddlesticks18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_18_Lillia",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Ahri",
+          "items": [
+            "DA_JeweledGauntlet",
+            "DA_StrikersFlail",
+            "DA_SpearOfShojin"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_18_Sett",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_18_Zyra",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Yorick",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_GnarSmall",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 2
+          }
+        }
+      ],
+      "carry": "DA_18_Ahri",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT"
+      ],
+      "popularity": 6
+    },
+    {
+      "id": "da-karma18",
+      "units": [
+        {
+          "unit": "DA_18_Leona",
+          "stars": 3,
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 1
+          }
+        },
+        {
+          "unit": "DA_18_Yorick",
+          "stars": 3,
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_Karma18",
+          "stars": 3,
+          "items": [
+            "DA_BlueBuff",
+            "DA_RabadonsDeathcap",
+            "DA_JeweledGauntlet"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_Kayle",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_18_LeBlanc",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 5
+          }
+        },
+        {
+          "unit": "DA_18_Sejuani",
+          "stars": 3,
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_WarmogsArmor",
+            "DA_GargoyleStoneplate"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_18_Yunara",
+          "stars": 3,
+          "items": [],
+          "hex": {
+            "row": 2,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_Azir",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        }
+      ],
+      "carry": "DA_Karma18",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT"
+      ],
+      "popularity": 7
+    },
+    {
+      "id": "da-18-aphelios",
+      "units": [
+        {
+          "unit": "DA_18_Alistar",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Aphelios",
+          "items": [
+            "DA_18_EmblemElderwood",
+            "DA_GuinsoosRageblade",
+            "DA_KrakensFury"
+          ]
+        },
+        {
+          "unit": "DA_18_Diana",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Ezreal",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Hecarim",
+          "items": []
+        },
+        {
+          "unit": "DA_18_LeBlanc",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Lillia",
+          "items": [
+            "DA_Evenshroud",
+            "DA_ProtectorsVow",
+            "DA_SunfireCape"
+          ]
+        },
+        {
+          "unit": "DA_18_Ornn",
+          "items": []
+        },
+        {
+          "unit": "DA_18_Xayah",
+          "items": []
+        }
+      ],
+      "carry": "DA_18_Aphelios",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT"
+      ],
+      "popularity": 8
+    }
+  ]
+}

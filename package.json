@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "fetch-set-data": "node scripts/fetch-set-data.mjs",
+    "fetch-meta-boards": "node scripts/fetch-meta-boards.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

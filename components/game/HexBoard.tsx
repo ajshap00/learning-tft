@@ -24,6 +24,8 @@ export type HexPiece = {
   held?: boolean;
   /** Outlined in the accent colour (a lesson picture marking new units). */
   marked?: boolean;
+  /** Greyed out: a unit that fell in the fight (a lesson picture after a lost fight). */
+  fallen?: boolean;
   /** Shown beside the unit while the pointer is over it. */
   card?: ReactNode;
 };
@@ -91,7 +93,7 @@ export function HexBoard({
       );
       const items = piece?.unit.items ?? [];
       cells.push(
-        <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""}`}>
+        <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""}`}>
           {piece?.card && !piece.held ? (
             <HoverCard card={piece.card} className="absolute inset-0">
               {inner}

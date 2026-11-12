@@ -201,6 +201,13 @@ describe("next-steps lessons", () => {
     }
   });
 
+  it("gives every lesson its own picture: no two lessons share a visual", () => {
+    const all = [...getLessons("quick-start"), ...lessons];
+    expect(all).toHaveLength(19);
+    const visuals = all.map((l) => l.visual);
+    expect(new Set(visuals).size).toBe(visuals.length);
+  });
+
   it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {
     const ids = [...getLessons("quick-start"), ...lessons].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);

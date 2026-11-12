@@ -6,7 +6,7 @@ import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { getLessons } from "@/lib/lessons";
+import { TRACK_IDS, getLessons } from "@/lib/lessons";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 import type { AreaKey, GradeLetter } from "@/lib/rating/types";
 
@@ -16,11 +16,13 @@ const LESSON_HREF = (id: string) => `/lessons/quick-start/${id}`;
 /** The landing hero: full screen, game art behind, one big action and one quiet one. */
 function Hero({
   lessonCount,
+  trackCount,
   firstLessonId,
   images,
   videoSrc,
 }: {
   lessonCount: number;
+  trackCount: number;
   firstLessonId: string;
   images: string[];
   videoSrc?: string;
@@ -38,7 +40,8 @@ function Hero({
           <span className="block text-accent">Start here.</span>
         </h1>
         <p className="mt-6 max-w-xl animate-rise text-lg text-ink [animation-delay:120ms] sm:text-xl">
-          Learn Teamfight Tactics from your very first game, one short lesson at a time.
+          Learn Teamfight Tactics from your very first game: short lessons, quizzes, a cheat sheet, and a private
+          coaching grade for the games you play.
         </p>
         <div className="mt-10 flex w-full max-w-sm animate-rise flex-col items-stretch gap-4 [animation-delay:220ms] sm:w-auto sm:max-w-none sm:items-center">
           <Button href={LESSON_HREF(firstLessonId)} size="xl" className="group">
@@ -54,12 +57,14 @@ function Hero({
       <Container className="relative pb-6">
         <ul className="grid list-none gap-5 border-t border-ink/15 p-0 pt-6 text-left sm:grid-cols-3 sm:gap-8">
           <li>
-            <h2 className="font-display text-lg font-normal tracking-wide text-accent">{lessonCount} short lessons</h2>
-            <p className="mt-1 text-base text-ink-muted">Each with a picture you can play with and a few quick questions.</p>
+            <h2 className="font-display text-lg font-normal tracking-wide text-accent">
+              {lessonCount} lessons, {trackCount} tracks
+            </h2>
+            <p className="mt-1 text-base text-ink-muted">From your first game to better decisions, each with a picture to play with and quick questions.</p>
           </li>
           <li>
-            <h2 className="font-display text-lg font-normal tracking-wide text-accent">Real-game tips</h2>
-            <p className="mt-1 text-base text-ink-muted">When each idea shows up in a game, and the mistakes to watch for.</p>
+            <h2 className="font-display text-lg font-normal tracking-wide text-accent">Quizzes and a cheat sheet</h2>
+            <p className="mt-1 text-base text-ink-muted">Quizzes fill your gradebook. The cheat sheet has the screen, recipes, traits, units, levels and words.</p>
           </li>
           <li>
             <h2 className="font-display text-lg font-normal tracking-wide text-accent">A coaching grade</h2>
@@ -85,12 +90,12 @@ function Hero({
 const rounds = [
   {
     title: "Learn the basics",
-    detail: "Short lessons, each with a picture and a few quick questions. One idea at a time.",
+    detail: "Start with the quick-start track: one idea per lesson, a picture to play with, and a few quick questions.",
     ready: true,
   },
   {
     title: "Play real games",
-    detail: "Play TFT at your own pace. Nothing here watches your game or tells you what to do while you play.",
+    detail: "Play at your own pace. Between games, look things up on the cheat sheet. Nothing here watches your game while you play.",
     ready: true,
   },
   {
@@ -100,7 +105,7 @@ const rounds = [
   },
   {
     title: "Go deeper",
-    detail: "Two deeper lesson tracks, and quizzes to keep it fresh, for after your first few games.",
+    detail: "Two more lesson tracks, quizzes with a gradebook, and recommended boards to aim for once you know the basics.",
     ready: true,
   },
 ];
@@ -246,10 +251,12 @@ const VIDEO_FILE = path.join(process.cwd(), "public", "hero", "gameplay.mp4");
 
 export default function HomePage() {
   const lessons = getLessons("quick-start");
+  const total = TRACK_IDS.reduce((sum, id) => sum + getLessons(id).length, 0);
   return (
     <>
       <Hero
-        lessonCount={lessons.length}
+        lessonCount={total}
+        trackCount={TRACK_IDS.length}
         firstLessonId={lessons[0].id}
         images={getShowcaseArt(12)}
         videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}

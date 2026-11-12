@@ -15,11 +15,13 @@ import { getLevelling } from "@/lib/levelling";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
+import { getSetNotes, notesPatch } from "@/lib/sets/set-notes";
 
 export const metadata: Metadata = { title: "Cheat sheet · Learning TFT" };
 
 const SECTIONS = [
   { id: "screen", label: "The screen" },
+  { id: "new", label: "New in this set" },
   { id: "items", label: "Item recipes" },
   { id: "traits", label: "Traits" },
   { id: "units", label: "Units" },
@@ -28,7 +30,8 @@ const SECTIONS = [
 ];
 
 /**
- * The cheat sheet: a labelled map of the game screen, then the current set
+ * The cheat sheet: a labelled map of the game screen, what is new in this
+ * set (hand-written set notes, data/sets/<set>/set-notes.json), then the current set
  * looked up from the set's catalogue (item recipes, traits and their unit
  * counts, every unit by cost), the same source every other screen uses,
  * then a rough guide to when to level (with the set's shop odds) and a
@@ -42,8 +45,10 @@ export default function CheatSheetPage() {
   const kit = lookup && screen ? toSandboxKit(lookup) : null;
   // The game files hold one more odds row than the highest normal level; show up to that level.
   const odds = lookup?.shopOdds()?.slice(0, rules.maxLevel) ?? null;
+  const setNumber = currentSetNumber();
+  const notes = getSetNotes(setNumber);
   const glossary = getGlossary();
-  const shown = (id: string) => (id === "screen" ? screen : ["levels", "words"].includes(id) || sheet);
+  const shown = (id: string) => (id === "screen" ? screen : ["new", "levels", "words"].includes(id) || sheet);
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -51,7 +56,7 @@ export default function CheatSheetPage() {
         title="Cheat sheet"
         intro={
           <>
-            Things worth looking up between games: where everything is on the screen, what item parts make, and which
+            Things worth looking up between games: where everything is on the screen, what is new in this set, what item parts make, and which
             units share a trait{sheet ? ` in set ${sheet.setNumber}` : ""}, about when to level, and what the words
             players use mean.
           </>
@@ -71,6 +76,40 @@ export default function CheatSheetPage() {
           {kit && <ScreenPractice screen={screen} kit={kit} />}
         </section>
       )}
+
+      <section id="new" aria-labelledby="new-heading" className="mt-16 scroll-mt-20">
+        <SectionHeading
+          id="new-heading"
+          title="New in this set"
+          intro={
+            notes
+              ? `What set ${setNumber} adds to the usual rules${notesPatch(notes) ? `, as it was in patch ${notesPatch(notes)}` : ""}. Later patches can change the details.`
+              : undefined
+          }
+        />
+        {notes ? (
+          <Card padding="lg" className="mt-5 max-w-3xl">
+            <h3 className="text-xl text-accent">{notes.title}</h3>
+            <div className="mt-3 grid gap-3">
+              {notes.paragraphs.map((p) => (
+                <p key={p} className="max-w-prose text-base">
+                  {p}
+                </p>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-ink-muted">
+              Source: {notes.source}. Checked {notes.checkedOn}.
+            </p>
+          </Card>
+        ) : (
+          <Card padding="lg" className="mt-5">
+            <p className="max-w-prose text-base text-ink-muted">
+              No notes on set {setNumber}&apos;s own mechanic yet. The lessons and the rest of this page cover the rules
+              every set shares.
+            </p>
+          </Card>
+        )}
+      </section>
 
       {!sheet ? (
         <Card padding="lg" className="mt-16">

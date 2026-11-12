@@ -13,7 +13,9 @@
       "heading": "Item parts",
       "lines": [
         "Item parts drop from monster rounds, and every unit on the carousel holds an item too, usually a part.",
-        "Each part is half of a finished item."
+        "Each part is half of a finished item.",
+        "A few special parts work differently: one with a normal part makes an emblem, which gives the unit holding it an extra trait.",
+        "Two special parts together make an item that lets one more unit fight on your board."
       ]
     },
     {
@@ -51,6 +53,10 @@
     {
       "term": "tank",
       "meaning": "A tough unit that takes hits for your team."
+    },
+    {
+      "term": "emblem",
+      "meaning": "An item that gives the unit holding it an extra trait."
     }
   ],
   "inGame": [

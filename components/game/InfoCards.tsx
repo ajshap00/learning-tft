@@ -3,6 +3,7 @@ import { CoinIcon } from "@/components/lesson/icons";
 import type { ItemRef, ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
 import type { AbilitySegment, UnitAbility, UnitStats } from "@/lib/sets/lookup";
 import { roleName } from "@/lib/sets/roles";
+import { statsByStar } from "@/lib/sets/star-stats";
 import { UnitPortrait } from "./UnitPortrait";
 
 /**
@@ -28,7 +29,7 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
         <div className="min-w-0 flex-1">
           <p className="text-lg leading-tight font-extrabold">{unit.name}</p>
           {unit.role && (
-            <p className="mt-0.5 text-xs font-bold text-ink-muted">
+            <p className={`mt-0.5 text-xs font-bold ${DAMAGE_TONE[unit.role.damage] ?? "text-ink-muted"}`}>
               {roleName(unit.role)}
               {unit.role.estimated && <span className="font-normal"> (our estimate)</span>}
             </p>
@@ -97,24 +98,22 @@ const STAT_ROWS: { key: keyof UnitStats; label: string }[] = [
   { key: "range", label: "Range" },
 ];
 
-/** Base stats, two to a row, label then value. Attack damage shows 1/2/3 stars when known; health only at 1 star. */
+/** Base stats, two to a row, label then value. Health and attack damage show 1/2/3 stars. */
 /** Mana appears here only when the card has no ability section; otherwise it sits beside the ability name. */
 function StatGrid({ stats, showMana }: { stats: UnitStats; showMana: boolean }) {
+  const byStar = statsByStar(stats);
   const cells = STAT_ROWS.flatMap(({ key, label }) => {
     const value = stats[key];
     if (value === null) return [];
-    const shown =
-      key === "range"
-        ? `${value} ${value === 1 ? "hex" : "hexes"}`
-        : key === "attackDamage" && stats.attackDamageByStar
-          ? stats.attackDamageByStar.map(Math.round).join("/")
-          : String(value);
-    return [{ key, label, value: shown, tone: "", wide: key === "attackDamage" && shown.length > 6 }];
+    const stars = key === "health" ? byStar.health : key === "attackDamage" ? byStar.attackDamage : null;
+    const shown = key === "range" ? `${value} ${value === 1 ? "hex" : "hexes"}` : stars ? stars.join("/") : String(value);
+    return [{ key, label, value: shown, tone: "", wide: stars !== null && shown.length > 9 }];
   });
   if (showMana && stats.maxMana !== null && stats.maxMana > 0) {
     cells.push({ key: "maxMana", label: "Mana", value: `${stats.startMana ?? 0} / ${stats.maxMana}`, tone: "text-sky", wide: false });
   }
   if (cells.length === 0) return null;
+  const perStar = [byStar.health && "health", byStar.attackDamage && "attack damage"].filter(Boolean);
   return (
     <div className="mt-3 border-t border-line pt-3">
       <dl className="m-0 grid grid-flow-row-dense grid-cols-2 gap-x-4 gap-y-1">
@@ -125,21 +124,22 @@ function StatGrid({ stats, showMana }: { stats: UnitStats; showMana: boolean }) 
           </div>
         ))}
       </dl>
-      {stats.attackDamageByStar ? (
-        stats.health !== null && <p className="mt-2 text-xs text-ink-muted">Attack damage at 1/2/3 stars; health at 1 star.</p>
-      ) : (
-        (stats.health !== null || stats.attackDamage !== null) && (
-          <p className="mt-2 text-xs text-ink-muted">Health and attack damage at 1 star.</p>
-        )
+      {perStar.length > 0 && (
+        <p className="mt-2 text-xs text-ink-muted">
+          {perStar.join(" and ").replace(/^./, (c) => c.toUpperCase())} at 1/2/3 stars; other stats at 1 star.
+        </p>
       )}
     </div>
   );
 }
 
+/** A role's damage type in its colour, the same as in the role chart picture. */
+const DAMAGE_TONE: Record<string, string> = { attack: "text-attack", magic: "text-magic" };
+
 /** Colour of each scaling tag: what makes the number bigger. */
 const SCALE_TONE: Record<string, string> = {
-  AP: "text-sky",
-  AD: "text-retry",
+  AP: "text-magic",
+  AD: "text-attack",
   Health: "text-correct",
   Armour: "text-accent",
   MR: "text-accent",

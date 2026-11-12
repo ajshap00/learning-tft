@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { MAX_ROUNDS, addRound, exampleDamage, healthAfter, streakGold, streakOf, type FightResult } from "@/lib/lessons/streaks";
+import rules from "@/data/rules.json";
+import { MAX_ROUNDS, STREAK_STEPS, addRound, exampleDamage, healthAfter, stepLengths, streakGold, streakOf, type FightResult } from "@/lib/lessons/streaks";
 
 const W: FightResult = "win";
 const L: FightResult = "loss";
@@ -13,16 +14,13 @@ describe("streak picture logic", () => {
   });
 
   it("mixed results pay no streak gold", () => {
-    expect(streakGold(streakOf([W, L, W]).length)).toBe("none");
+    expect(streakGold(streakOf([W, L, W]).length)).toBe(0);
   });
 
-  it("streak gold grows with the streak and never shrinks as it gets longer", () => {
-    const order = ["none", "small", "bigger", "biggest"];
-    const sizes = Array.from({ length: 9 }, (_, n) => order.indexOf(streakGold(n)));
-    expect(sizes[0]).toBe(0);
-    expect(sizes[1]).toBe(0);
-    expect(sizes[8]).toBe(3);
-    for (let n = 1; n < sizes.length; n++) expect(sizes[n]).toBeGreaterThanOrEqual(sizes[n - 1]);
+  it("pays the real streak gold: 3 or 4 in a row +1, 5 +2, 6 or more +3", () => {
+    expect(Array.from({ length: 9 }, (_, n) => streakGold(n))).toEqual([0, 0, 0, 1, 1, 2, 3, 3, 3]);
+    expect(STREAK_STEPS[STREAK_STEPS.length - 1].gold).toBe(rules.maxStreakGold);
+    expect([0, 1, 2].map(stepLengths)).toEqual(["3-4 in a row", "5 in a row", "6+ in a row"]);
   });
 
   it("health drops only on losses, more in later rounds, never below 0", () => {

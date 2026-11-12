@@ -37,8 +37,9 @@
     {
       "heading": "One shared pool",
       "lines": [
-        "All {{players}} players buy from one shared pool, and expensive units have fewer copies in it than cheap ones.",
-        "When other players collect the same unit as you, that unit is contested, which means its copies run out faster and you'll find fewer."
+        "All {{players}} players buy from one shared pool, which holds a fixed number of copies of each unit.",
+        "There are {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and only {{poolCopiesCost5}} of each 5-cost.",
+        "When other players collect the same unit as you, that unit is contested, which means its copies run out faster and a 3-star, needing {{copiesForThreeStar}} copies, gets hard to finish."
       ]
     }
   ],
@@ -73,7 +74,8 @@
     "Units you already own light up in the shop when they appear again, which makes copies easy to spot.",
     "A cheap 2-star is often stronger than a pricier 1-star, so early on it pays to buy pairs of cheap units.",
     "You can lock the shop to keep its offers for the next round.",
-    "Your bench is small, so sell units you've stopped building towards."
+    "Your bench holds {{benchSize}} units. When it's full you can still buy the copy that finishes an upgrade, because the copies join straight away.",
+    "If your bench is full when you pick on the carousel, the unit goes onto your board and is sold when the buying time ends, unless you make room."
   ],
   "mistake": "Holding one or two copies of lots of different units fills your bench, but an upgrade needs {{copiesToUpgrade}} copies of the same unit. Pick a few units to upgrade instead, and sell the rest.",
   "checks": [

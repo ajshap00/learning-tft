@@ -33,7 +33,7 @@
     },
     {
       "term": "carousel",
-      "meaning": "A shared round where units holding items circle the middle and every player grabs one. The players with the least health pick first.",
+      "meaning": "A shared round where units holding items circle the middle and every player grabs one. The players with the least health pick first, {{carouselPickGroup}} at a time.",
       "group": "The basics",
       "lessonId": "game-flow"
     },
@@ -92,6 +92,20 @@
       ]
     },
     {
+      "term": "N-cost",
+      "alsoCalled": [
+        "1-cost",
+        "5-cost"
+      ],
+      "meaning": "How players name units: by the gold they cost in the shop. A 3-cost unit costs 3 gold, and a 2-star 3-cost is that unit upgraded once.",
+      "group": "The basics",
+      "lessonId": "shop-and-upgrades",
+      "see": [
+        "shared pool",
+        "2-star and 3-star"
+      ]
+    },
+    {
       "term": "2-star and 3-star",
       "alsoCalled": [
         "upgrade"
@@ -146,6 +160,41 @@
       "lessonId": "unit-classes",
       "see": [
         "AD"
+      ]
+    },
+    {
+      "term": "role",
+      "meaning": "A unit's damage type and job, such as Magic Tank. It tells you where it stands and how it gains mana.",
+      "group": "The basics",
+      "lessonId": "unit-classes",
+      "see": [
+        "mana",
+        "AD",
+        "AP"
+      ]
+    },
+    {
+      "term": "mana",
+      "meaning": "A bar on each unit that fills as it fights. When it's full, the unit casts its ability.",
+      "group": "The basics",
+      "lessonId": "unit-classes",
+      "see": [
+        "role"
+      ]
+    },
+    {
+      "term": "resistances",
+      "alsoCalled": [
+        "armor",
+        "magic resist",
+        "MR"
+      ],
+      "meaning": "Armor cuts the damage a unit takes from attacks, and magic resist cuts damage from magic. Tanks have lots of both.",
+      "group": "The basics",
+      "lessonId": "unit-classes",
+      "see": [
+        "shred and sunder",
+        "tank"
       ]
     },
     {
@@ -213,7 +262,7 @@
         "win streak",
         "loss streak"
       ],
-      "meaning": "Several wins in a row, or several losses in a row. Both kinds pay bonus gold each round, up to +{{maxStreakGold}}.",
+      "meaning": "Several wins in a row, or several losses in a row. From {{streakStep1Length}} in a row both kinds pay bonus gold each round, up to +{{maxStreakGold}} at {{streakStep3Length}} or more.",
       "group": "Gold and levels",
       "lessonId": "streaks",
       "see": [
@@ -299,7 +348,7 @@
     },
     {
       "term": "shop odds",
-      "meaning": "How often the shop offers units of each cost at your level. The table under \"When to reach each level\" shows this set's odds.",
+      "meaning": "How often the shop offers units of each cost at your level. The table under \"When to level up\" shows this set's odds.",
       "group": "Gold and levels",
       "lessonId": "shop-odds",
       "see": [
@@ -402,11 +451,12 @@
     },
     {
       "term": "emblem",
-      "meaning": "An item that gives the unit holding it an extra trait.",
+      "meaning": "An item that gives the unit holding it an extra trait. It's made from a special item part and a normal one.",
       "group": "Items",
       "see": [
         "trait"
-      ]
+      ],
+      "lessonId": "items"
     },
     {
       "term": "artifact",
@@ -709,6 +759,15 @@
       "meaning": "Finishing in the top half of the lobby, places 1 to {{topPlacementCutoff}}. Bottom 4 is the lower half.",
       "group": "How the game is going",
       "lessonId": "how-you-win"
+    },
+    {
+      "term": "time-out",
+      "meaning": "When a fight's time runs out before either team is wiped out. It counts as a loss for both players.",
+      "group": "How the game is going",
+      "lessonId": "how-you-win",
+      "see": [
+        "lives"
+      ]
     },
     {
       "term": "snowball",

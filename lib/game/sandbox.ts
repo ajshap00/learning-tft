@@ -95,7 +95,6 @@ export function practiceSimplifications(rules: SandboxRules): string[] {
     rules.shopOdds
       ? "Shop: which costs show up at each level follows the game's own odds, but every unit of a cost is equally likely (the shared pool of copies is not counted)."
       : "Shop: cheaper units show up more often. These odds are made up for practice.",
-    "Experience: each level needs one more Buy XP press than the last. The real amounts are shown in the game.",
     "No fights, rounds or income: gold only changes when you spend it or sell.",
   ];
 }
@@ -103,9 +102,13 @@ export function practiceSimplifications(rules: SandboxRules): string[] {
 // ---------------------------------------------------------------------------
 // Numbers
 
-/** Practice simplification: experience needed to go from `level` to the next. */
-export function xpToNextLevel(level: number, rules: Pick<SandboxRules, "xpPerBuy">): number {
-  return rules.xpPerBuy * Math.max(1, level - 1);
+/**
+ * Experience needed to go from `level` to the next: data/rules.json
+ * `xpToLevel2` to `xpToLevel10` (owner, 2026-11-12). 0 at or above the top level.
+ */
+export function xpToNextLevel(level: number): number {
+  const need = (gameRules as Record<string, unknown>)[`xpToLevel${level + 1}`];
+  return typeof need === "number" ? need : 0;
 }
 
 /**
@@ -390,8 +393,8 @@ export function buyXp(state: SandboxState, kit: SandboxKit): SandboxState {
   if (state.gold < xpCost) return refuse(state, `Experience costs ${xpCost} gold and you have ${state.gold}.`);
   let level = state.level;
   let xp = state.xp + xpPerBuy;
-  while (level < top && xp >= xpToNextLevel(level, kit.rules)) {
-    xp -= xpToNextLevel(level, kit.rules);
+  while (level < top && xp >= xpToNextLevel(level)) {
+    xp -= xpToNextLevel(level);
     level++;
   }
   if (level >= top) xp = 0;
@@ -399,7 +402,7 @@ export function buyXp(state: SandboxState, kit: SandboxKit): SandboxState {
   const text =
     up > 0
       ? `Bought ${xpPerBuy} experience for ${xpCost} gold. Level up! You are level ${level}, so ${level} units can fight.`
-      : `Bought ${xpPerBuy} experience for ${xpCost} gold: ${xp} of ${xpToNextLevel(level, kit.rules)} toward level ${level + 1}.`;
+      : `Bought ${xpPerBuy} experience for ${xpCost} gold: ${xp} of ${xpToNextLevel(level)} toward level ${level + 1}.`;
   return {
     ...state,
     gold: state.gold - xpCost,

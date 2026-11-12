@@ -1,0 +1,13 @@
+{
+  "_note": "Hand-written notes on what is new in this set, shown on the cheat sheet under \"New in this set\". Our own words, from the League of Legends wiki pages TFT:Enchanted_Wilds and TFT:Encounter (Set 18 tab), read 2026-11-12. Only what those pages state clearly. Checked by lib/sets/set-notes.ts.",
+  "title": "Wisps and opening encounters",
+  "source": "League wiki, read 2026-11-12, patch 18.1",
+  "checkedOn": "2026-11-12",
+  "paragraphs": [
+    "This set's twist is the Wisp, a one-use buy that turns up in your shop. One appears in every other shop, always in the right-most slot.",
+    "You can buy one Wisp a round, and only while you're buying units. Once the fight starts it disappears and shows the unit that was hidden behind it.",
+    "Wisps come in seven kinds, each with its own colour and icon: unit, combat, misc, shop, gold and experience, risky, and item. Most last one round, and later Wisps are stronger and cost more.",
+    "After stage 5, every other Wisp is a combat one. The Wisp a player bought shows next to their health, so you can spot it when you scout.",
+    "Each game also opens with one random event, called an encounter, picked from 20 with the same chance each. It might be a 2-star start, levels that need less experience, free items, better augments, free rerolls each stage, or nothing at all."
+  ]
+}

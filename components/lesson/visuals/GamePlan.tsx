@@ -11,10 +11,12 @@ import { pickLook } from "./Switches";
 const AT = levelTimingPlaceholders(getLevelling());
 
 /** A beginner's game plan, stage by stage. Advice for before the game, never read during one. */
-const PLAN: { stage: string; title: string; steps: string[] }[] = [
+/** `why` is the caption: the reason behind the stage's steps, from the lessons, so it adds to the heading rather than repeating it. */
+const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
   {
     stage: "1",
     title: "Get started",
+    why: "Why: pairs upgrade into 2-stars quickly, and early losses cost only a little health while you build.",
     steps: [
       "Buy units you can pair up, so they upgrade quickly.",
       "Take the item part you need on the first carousel.",
@@ -24,6 +26,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
   {
     stage: "2",
     title: "Build items, save gold",
+    why: "Why: gold saved early earns interest in every round still to come, and items help in every fight.",
     steps: [
       "Combine item parts into finished items.",
       `Start saving towards ${rules.maxInterestGold} gold for interest.`,
@@ -33,6 +36,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
   {
     stage: "3",
     title: "Level up steadily",
+    why: "Why: your level decides how many units fight and which unit costs the shop offers you.",
     steps: [
       `Reach level 6 around ${AT.level6Round}, and 7 around ${AT.level7Round}.`,
       "Choose your carry and move items onto it.",
@@ -42,6 +46,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
   {
     stage: "4",
     title: "Upgrade your team",
+    why: "Why: each stage makes a lost fight cost more, so this is where saved gold becomes a stronger team.",
     steps: [
       `Reach level 8 around ${AT.level8Round}, then spend saved gold on rerolls.`,
       "Aim to upgrade your strongest units to 2 stars.",
@@ -51,6 +56,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
   {
     stage: "5+",
     title: "Finish strong",
+    why: "Why: gold you still hold when you are knocked out is wasted, and every place higher counts.",
     steps: [
       "Level up again if your gold allows, for stronger units.",
       "About to be knocked out? Spend all your gold.",
@@ -64,7 +70,7 @@ export function GamePlan({ alt }: { alt: string }) {
   const step = PLAN[picked];
 
   return (
-    <Stage alt={alt} caption={`Stage ${step.stage}: ${step.title.toLowerCase()}.`}>
+    <Stage alt={alt} caption={step.why}>
       <div role="tablist" aria-label="Stages" className="flex gap-2">
         {PLAN.map((p, i) => (
           <button

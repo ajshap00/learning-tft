@@ -47,6 +47,15 @@ describe("demo game screen from the saved current set", () => {
     expect(screen.odds).toEqual(shopOddsFor(screen.level, toSandboxKit(lookup).rules));
   });
 
+  it("says which played fights were won or lost, ending in the win streak the gold tab shows", () => {
+    const played = screen.rounds.filter((r) => r.when === "past" && r.kind !== "carousel");
+    expect(played.length).toBeGreaterThan(0);
+    expect(played.every((r) => r.result === "won" || r.result === "lost")).toBe(true);
+    expect(screen.rounds.filter((r) => r.when !== "past" || r.kind === "carousel").every((r) => r.result === undefined)).toBe(true);
+    const tail = played.slice(-2).map((r) => r.result);
+    expect(tail).toEqual(["won", "won"]);
+  });
+
   it("gives every player a level and marks one opponent as next", () => {
     for (const player of screen.players) expect(player.level).toBeGreaterThan(0);
     expect(screen.players.filter((p) => p.next && !p.you)).toHaveLength(1);

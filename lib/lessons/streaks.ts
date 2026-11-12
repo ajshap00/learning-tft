@@ -1,25 +1,25 @@
+import rules from "@/data/rules.json";
+
 /**
  * The streak picture's logic: a list of made-up fight results, the streak
- * they make (the run of the same result at the end) and how big the streak
- * gold is, as a word, never an amount. Health drops on losses by example
- * numbers that grow later in the game. Nothing here reads a live game.
+ * they make (the run of the same result at the end) and the streak gold it
+ * pays, from data/rules.json (3 or 4 in a row +1, 5 +2, 6 or more +3).
+ * Health drops on losses by example numbers that grow later in the game.
+ * Nothing here reads a live game.
  */
 
 export type FightResult = "win" | "loss";
 
 export type Streak = { kind: FightResult | null; length: number };
 
-/** Streak gold as a size word; the game's amounts change between sets, so none are shown. */
-export type StreakGold = "none" | "small" | "bigger" | "biggest";
+/** A streak length where the bonus grows, and the gold it pays from there on. */
+export type StreakStep = { from: number; gold: number };
 
-/**
- * Example streak lengths where the bonus grows. Made up for the picture
- * (the picture says so): the real lengths and amounts change between sets.
- */
-export const STREAK_STEPS: { from: number; gold: StreakGold }[] = [
-  { from: 2, gold: "small" },
-  { from: 4, gold: "bigger" },
-  { from: 5, gold: "biggest" },
+/** The real steps, from data/rules.json; the last pays `maxStreakGold`. */
+export const STREAK_STEPS: StreakStep[] = [
+  { from: rules.streakStep1Length, gold: rules.streakStep1Gold },
+  { from: rules.streakStep2Length, gold: rules.streakStep2Gold },
+  { from: rules.streakStep3Length, gold: rules.maxStreakGold },
 ];
 
 /** Most rounds the picture plays before it asks to start again. */
@@ -34,11 +34,19 @@ export function streakOf(results: readonly FightResult[]): Streak {
   return { kind: last, length };
 }
 
-/** How big the streak bonus is for a streak this long. */
-export function streakGold(length: number): StreakGold {
-  let gold: StreakGold = "none";
+/** Bonus gold a round for a streak this long (0 below the first step). */
+export function streakGold(length: number): number {
+  let gold = 0;
   for (const step of STREAK_STEPS) if (length >= step.from) gold = step.gold;
   return gold;
+}
+
+/** "3-4 in a row", "5 in a row", "6+ in a row": the lengths each step covers. */
+export function stepLengths(i: number): string {
+  const from = STREAK_STEPS[i].from;
+  const next = STREAK_STEPS[i + 1]?.from;
+  if (next === undefined) return `${from}+ in a row`;
+  return next - 1 > from ? `${from}-${next - 1} in a row` : `${from} in a row`;
 }
 
 /** Example health lost in round `n` (1-based): small early, more later. */

@@ -9,7 +9,7 @@ export const SCREEN_AREAS = {
   stage: {
     label: "Stage",
     name: "Stage and round",
-    text: "Top of the screen. Shows the stage and round (3-5 is stage 3, round 5) and one icon per round of the stage: crossed swords for a fight against a player, other icons for the augment, carousel and monster rounds. The gold icon is now. The clock shows the seconds left.",
+    text: "Top of the screen. Shows the stage and round (3-5 is stage 3, round 5) and one icon per round of the stage: crossed swords for a fight against a player, other icons for the augment, carousel and monster rounds. Rounds already played show blue for a win and red for a loss, the gold icon is now, and later rounds are grey. The clock shows the seconds left.",
   },
   traits: {
     label: "Traits",

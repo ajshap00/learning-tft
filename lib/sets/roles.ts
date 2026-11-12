@@ -74,3 +74,15 @@ export function jobRules(saved: Record<string, RoleRule>): Partial<Record<RoleJo
   }
   return rules;
 }
+
+/**
+ * The game's role rule lines capitalise stat names mid-sentence ("Gain 2 Mana
+ * Regen."). For display, lower-case every capitalised word that does not
+ * start a sentence ("Gain 2 mana regen."). The saved text is not changed.
+ */
+export function tidyRuleCase(line: string): string {
+  return line
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/(?<=\S.*)\b[A-Z][a-z]+\b/g, (word) => word.toLowerCase()))
+    .join(" ");
+}

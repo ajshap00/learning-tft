@@ -17,7 +17,11 @@ export type StageRound = {
   kind: RoundKind;
   /** Already played, being played, or still to come. */
   when: "past" | "now" | "next";
+  /** For a played round with a fight: whether you won or lost it (the game colours it blue or red). */
+  result?: RoundResult;
 };
+
+export type RoundResult = "won" | "lost";
 
 export type RoundRules = { carouselRound: number; monsterRound: number; augmentRounds: string };
 
@@ -49,5 +53,16 @@ export function stageRounds(stage: string, roundRules: RoundRules = rules): Stag
             ? "augment"
             : "fight";
     return { name, kind, when: round < now ? "past" : round === now ? "now" : "next" };
+  });
+}
+
+/**
+ * Marks played rounds as won or lost from `results` ("3-1": "lost").
+ * Only past rounds take a result, and never the carousel, which has no fight.
+ */
+export function withResults(rounds: StageRound[], results: Readonly<Record<string, RoundResult>>): StageRound[] {
+  return rounds.map((round) => {
+    const result = results[round.name];
+    return result && round.when === "past" && round.kind !== "carousel" ? { ...round, result } : round;
   });
 }

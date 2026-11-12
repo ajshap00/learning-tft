@@ -1,6 +1,6 @@
 import rules from "@/data/rules.json";
 import { shopOddsFor, xpToNextLevel, type SandboxKit } from "@/lib/game/sandbox";
-import { stageRounds, type StageRound } from "@/lib/game/stage-rounds";
+import { stageRounds, withResults, type StageRound } from "@/lib/game/stage-rounds";
 import { tacticianPictures } from "@/lib/player/companion";
 import { companionsFile } from "@/lib/player/companions-file";
 import { getCatalog, RANGED_FROM, toUnitView, type ItemView, type UnitView } from "./catalog";
@@ -63,6 +63,8 @@ const SCENE = {
   xp: 12,
   gold: 32,
   winStreak: 2,
+  /** The stage's played fights, matching the win streak (the carousel at 3-4 has no fight, so it does not break it). */
+  results: { "3-1": "lost", "3-2": "won", "3-3": "won" },
   /** Health of the eight players, highest first; `youAt` is the player's place in that list. */
   health: [94, 88, 81, 72, 66, 51, 38, 17],
   youAt: 2,
@@ -199,10 +201,10 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
 
   return {
     stage: SCENE.stage,
-    rounds: stageRounds(SCENE.stage),
+    rounds: withResults(stageRounds(SCENE.stage), SCENE.results),
     seconds: SCENE.seconds,
     level: SCENE.level,
-    xp: { have: SCENE.xp, need: xpToNextLevel(SCENE.level, kit.rules) },
+    xp: { have: SCENE.xp, need: xpToNextLevel(SCENE.level) },
     odds: shopOddsFor(SCENE.level, kit.rules),
     gold: SCENE.gold,
     winStreak: SCENE.winStreak,

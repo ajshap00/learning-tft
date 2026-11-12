@@ -203,7 +203,7 @@ export const makeCompletesTrait: Maker = (kit, rng) => {
 export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
   { id: "level", text: "Buy experience" },
   { id: "roll", text: "Refresh the shop" },
-  { id: "save", text: "Save" },
+  { id: "save", text: "Hold" },
 ];
 
 export const makeLevelOrRoll: Maker = (kit, rng) => {

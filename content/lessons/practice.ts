@@ -320,7 +320,7 @@ function levelOrReroll({ kit }: PracticeContext): PracticePlan | null {
   const waiting = pickUnit(kit, used, (u) => u.cost <= 3);
   if (!waiting) return null;
   const level = 3;
-  const presses = Math.ceil(xpToNextLevel(level, kit.rules) / kit.rules.xpPerBuy);
+  const presses = Math.ceil(xpToNextLevel(level) / kit.rules.xpPerBuy);
   return {
     mode: "play",
     highlight: "level",
@@ -357,7 +357,7 @@ function shopOdds({ kit }: PracticeContext): PracticePlan | null {
   const team = frontAndBack(kit);
   if (!team) return null;
   const level = 4;
-  const presses = Math.ceil(xpToNextLevel(level, kit.rules) / kit.rules.xpPerBuy);
+  const presses = Math.ceil(xpToNextLevel(level) / kit.rules.xpPerBuy);
   return {
     mode: "play",
     highlight: "odds",

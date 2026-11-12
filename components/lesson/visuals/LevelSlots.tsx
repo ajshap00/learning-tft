@@ -29,7 +29,7 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
   const top = levels ? Math.min(levels.length, rules.maxLevel) : FALLBACK_TOP_LEVEL;
   const [level, setLevel] = useState(3);
   const [xp, setXp] = useState(0);
-  const need = xpToNextLevel(level, rules);
+  const need = xpToNextLevel(level);
   const odds = oddsPercents(shopOddsFor(level, { shopOdds: levels }));
 
   function jump(to: number) {
@@ -40,8 +40,8 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
   function buyXp() {
     let l = level;
     let x = xp + rules.xpPerBuy;
-    while (l < top && x >= xpToNextLevel(l, rules)) {
-      x -= xpToNextLevel(l, rules);
+    while (l < top && x >= xpToNextLevel(l)) {
+      x -= xpToNextLevel(l);
       l++;
     }
     setLevel(l);
@@ -63,8 +63,8 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
     <Stage
       alt={alt}
       picture
-      caption={`Level ${level}: up to ${level} units on the board. Buy XP costs ${rules.xpCost} gold for ${rules.xpPerBuy} experience, and each level needs more than the last${
-        level < top ? ` (${need} to reach level ${level + 1})` : ""
+      caption={`Level ${level}: up to ${level} units on the board. Buy XP costs ${rules.xpCost} gold for ${rules.xpPerBuy} experience${
+        level < top ? `, and level ${level + 1} needs ${need} more` : ""
       }. Shop odds at this level: ${shown}.`}
       controls={
         <>

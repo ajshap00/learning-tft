@@ -3,43 +3,34 @@
 import { useState } from "react";
 import { GoldTab } from "@/components/game/ShopPanel";
 import rules from "@/data/rules.json";
-import {
-  MAX_ROUNDS,
-  addRound,
-  healthAfter,
-  streakGold,
-  streakOf,
-  type FightResult,
-  type StreakGold,
-} from "@/lib/lessons/streaks";
+import { MAX_ROUNDS, STREAK_STEPS, addRound, healthAfter, stepLengths, streakGold, streakOf, type FightResult } from "@/lib/lessons/streaks";
 import { Scene, Stage, StageButton } from "./Stage";
 
-/** Made-up gold on the tab; it is not counted (the picture shows no gold amounts). */
+/** Made-up gold on the tab; it is not counted. */
 const EXAMPLE_GOLD = 30;
 
-const GOLD_WORDS: Record<StreakGold, string> = { none: "none", small: "small", bigger: "bigger", biggest: "biggest" };
-const GOLD_STEPS: StreakGold[] = ["none", "small", "bigger", "biggest"];
+const goldText = (gold: number) => (gold > 0 ? `+${gold} gold a round` : "none");
 
 function caption(results: FightResult[], health: number): string {
   const streak = streakOf(results);
   const gold = streakGold(streak.length);
   if (streak.kind === null) return "Add rounds with Win and Lose. Your streak shows next to your gold, as in the game.";
-  if (streak.length === 1) {
-    const broke = results.length > 1;
-    return broke
-      ? `The ${streak.kind === "win" ? "loss" : "win"} streak is broken. One result alone is not a streak, so no streak gold yet.`
-      : "One result is not a streak yet. Add another of the same to start one.";
+  const first = STREAK_STEPS[0].from;
+  if (streak.length === 1 && results.length > 1)
+    return `The ${streak.kind === "win" ? "loss" : "win"} streak is broken. Streak gold starts at ${first} in a row, so none for now.`;
+  if (gold === 0) {
+    const more = first - streak.length;
+    return `${streak.length === 1 ? "One result" : `${streak.length} in a row`}: no streak gold yet. ${more} more of the same and it starts paying.`;
   }
   if (streak.kind === "win")
-    return `A ${streak.length}-win streak: ${gold} streak gold, and your health stays at ${health}. Keep spending to stay the strongest.`;
-  return `A ${streak.length}-loss streak: ${gold} streak gold, but health is down to ${health}. Plan when you will spend the gold to stop the losses.`;
+    return `A ${streak.length}-win streak: +${gold} gold a round, and your health stays at ${health}. Keep spending to stay the strongest.`;
+  return `A ${streak.length}-loss streak: +${gold} gold a round, but health is down to ${health}. Plan when you will spend the gold to stop the losses.`;
 }
 
 /**
  * Recent rounds as win and loss markers, the streak drawn next to the gold
- * the way the game shows it, the streak gold as a size word (no amounts) and
- * health falling on losses. Example numbers; the lengths where the bonus
- * grows are made up too and change between sets.
+ * the way the game shows it, the streak gold it pays (the real steps from
+ * data/rules.json) and health falling on losses (example numbers).
  */
 export function StreakTrack({ alt }: { alt: string }) {
   const [results, setResults] = useState<FightResult[]>([]);
@@ -47,14 +38,14 @@ export function StreakTrack({ alt }: { alt: string }) {
   const gold = streakGold(streak.length);
   const health = healthAfter(results, rules.startingHealth);
   const full = results.length >= MAX_ROUNDS;
-  const lit = GOLD_STEPS.indexOf(gold);
+  const lit = STREAK_STEPS.findLastIndex((step) => streak.length >= step.from);
 
   return (
     <Stage
       alt={alt}
       picture
       caption={caption(results, health)}
-      note="Sizes only: the real amounts, and how long a streak must be, change between sets."
+      note="Streak gold as this set pays it, the same for wins and losses. Health numbers are examples."
       controls={
         <>
           {!full && (
@@ -100,17 +91,17 @@ export function StreakTrack({ alt }: { alt: string }) {
 
         <div className="mt-4">
           <p className="m-0 text-sm font-bold text-ink">
-            Streak gold: <span className="text-accent">{GOLD_WORDS[gold]}</span>
+            Streak gold: <span className="text-accent">{goldText(gold)}</span>
           </p>
-          <div aria-hidden="true" className="mt-2 grid grid-cols-4 gap-1">
-            {GOLD_STEPS.map((step, i) => (
+          <div aria-hidden="true" className="mt-2 grid grid-cols-3 gap-1">
+            {STREAK_STEPS.map((step, i) => (
               <span
-                key={step}
+                key={step.from}
                 className={`rounded-sm px-1 py-1.5 text-center text-xs font-bold transition-colors duration-200 ${
-                  i === lit ? (lit === 0 ? "bg-raised text-ink ring-1 ring-line-strong" : "bg-accent text-on-accent") : i > 0 && i < lit ? "bg-accent-tint text-accent" : "bg-game-navy text-ink-muted"
+                  i === lit ? "bg-accent text-on-accent" : i < lit ? "bg-accent-tint text-accent" : "bg-game-navy text-ink-muted"
                 }`}
               >
-                {GOLD_WORDS[step]}
+                {stepLengths(i)}: +{step.gold}
               </span>
             ))}
           </div>

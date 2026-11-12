@@ -61,7 +61,7 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "class-wants":
       return <ClassWants alt={alt} parts={art.statParts} />;
     case "starter-boards":
-      return <StarterBoards alt={alt} boards={art.starterBoards} />;
+      return <StarterBoards alt={alt} boards={art.recommendedBoards} fallback={art.starterBoards} />;
     case "board-stages":
       return <BoardStages alt={alt} stages={art.boardStages} items={art.finished ? [art.finished] : art.components} />;
     case "streak-track":

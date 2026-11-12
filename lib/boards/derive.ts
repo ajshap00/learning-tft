@@ -337,3 +337,15 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
     return { ...d.view, name: boardName(d.traitNames, d.carryName, clash), goodFirst: good.has(d.board.id) };
   });
 }
+
+/**
+ * The boards the "Learn two boards well" lesson shows: "Good first board"
+ * ones first, then the most popular (popularity 1 is the most played), up
+ * to `limit`. Pure; keeps each board as it is.
+ */
+export function lessonBoards<T extends { goodFirst: boolean; popularity: number }>(boards: T[], limit = 3): T[] {
+  return boards
+    .slice()
+    .sort((a, b) => Number(b.goodFirst) - Number(a.goodFirst) || a.popularity - b.popularity)
+    .slice(0, limit);
+}

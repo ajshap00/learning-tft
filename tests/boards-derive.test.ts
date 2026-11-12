@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardName, goodFirstBoardIds, placeUnits, playSteps, toBoardViews, type MetaBoardsFile, type StepTrait, type StepUnit } from "@/lib/boards/derive";
+import { boardName, goodFirstBoardIds, lessonBoards, placeUnits, playSteps, toBoardViews, type MetaBoardsFile, type StepTrait, type StepUnit } from "@/lib/boards/derive";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -163,5 +163,20 @@ describe("boards from the set catalogue", () => {
     }
     expect(views[0].goodFirst).toBe(true);
     expect(views[1].goodFirst).toBe(false);
+  });
+});
+
+describe("lesson boards", () => {
+  it("puts good first boards first, then the most popular, up to the limit", () => {
+    const boards = [
+      { id: "a", goodFirst: false, popularity: 1 },
+      { id: "b", goodFirst: true, popularity: 5 },
+      { id: "c", goodFirst: false, popularity: 2 },
+      { id: "d", goodFirst: true, popularity: 3 },
+      { id: "e", goodFirst: false, popularity: 4 },
+    ];
+    expect(lessonBoards(boards).map((b) => b.id)).toEqual(["d", "b", "a"]);
+    expect(lessonBoards(boards, 2).map((b) => b.id)).toEqual(["d", "b"]);
+    expect(lessonBoards([])).toEqual([]);
   });
 });

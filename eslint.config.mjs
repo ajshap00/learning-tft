@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "lib/generated/**",
     // Third-party tooling installed by `npx impeccable install` (not app code).
     ".claude/**",
+    // Raw downloads kept by the fetch scripts (gitignored, not app code).
+    ".cache/**",
   ]),
 ]);
 

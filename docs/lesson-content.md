@@ -9,14 +9,20 @@ Shape (`lib/lessons/types.ts`, checked by the loader with `LESSON_LIMITS`):
 - `subtitle`: one line under the title, at most 13 words and 80 characters. It says exactly what the lesson covers; it is not a second hook.
 - `goal`: finishes "After this lesson you can ..." (leave that lead-in out).
 - `pictureTask`: one line telling the learner what to do with the picture ("Press Lose a fight and watch your health drop").
-- `sections`: 2 to 4, each a plain 2 to 5 word `heading` and 1 to 3 short `lines`. Order: what it is, how it works, what you do. Next steps lessons may use up to 6 sections of up to 4 lines (`TRACK_SHAPE`): depth comes from more small sections (what it is, why it matters, how to do it, when not to), never longer sentences.
+- `sections`: 2 to 4, each a plain 2 to 5 word `heading` and 2 to 4 `lines`, one sentence each. The idea card shows a section's lines joined as one short paragraph. Order: what it is, how it works, what you do. Next steps lessons may use up to 6 sections (`TRACK_SHAPE`): depth comes from more sections (what it is, why it matters, how to do it, when not to), never longer paragraphs. No sentence over `LESSON_LIMITS.sentenceWords` (30) words in sections, `inGame` or `mistake` (the loader checks).
 - `terms` (optional, "New words"): every game word the lesson teaches first, meaning under 12 words. A word appears only in the lesson that first teaches it (a test checks).
 - `seeAlso` (optional): `{ label, href }`, a link to another page of this site shown as a button at the end of "The idea". `href` must be a site path starting with one "/" (the loader rejects outside links). The label says where it goes ("See the recommended boards"); a lesson line should mention that page in plain words too.
 - Unchanged: `id`, `track`, `order`, `visual`, `visualAlt`, `inGame` (Read more tips), `mistake`, `checks`, `{{placeholders}}`. Ids never change: saved progress is keyed by them.
 
-Wording:
+Wording (voice rules, 2026-11-12, replacing the old "under 15 words, one idea each" rule):
 - Title: engaging and concrete, says what the learner gets or does ("Make your gold earn gold", "Bigger team or stronger units?"). No bare topic nouns, no hype, no exclamation marks, no puns that hide the topic: a beginner scanning the board must still see which lesson covers gold, items or traits.
-- Body: about a 10-year-old reading level. Sentences under 15 words, one idea each. Say "you". Explain every game word the first time it appears. No idioms, no undefined jargon, no filler. British spelling, except game stat names as the game writes them ("armor").
+- Voice: a friendly coach talking to one new player. Say "you". Contractions are fine.
+- Connected sentences that carry the reason: what to do, why, what happens if you don't, and what to do instead. Use "because", "so", "which means", "otherwise", "instead". A reason must itself be a fact the lesson already teaches, a rule from `data/rules.json`, or a plain consequence of those; if unsure, leave the reason out.
+- Where it helps, one concrete moment ("Say you own two copies and a third shows up in the shop..."), with every number through a `{{placeholder}}` or phrased without a number.
+- Still plain: explain each game word the first time it appears; no undefined shorthand (econ, rolldown, cap, flex; pivot and tempo only once taught); everyday words; British spelling, except game stat names as the game writes them ("armor").
+- No hype or filler ("let's dive in", "pro tip", "simply", "just"), no exclamation marks, no emoji, no jokes at the reader's expense, never rank, MMR, ELO, climbing or ladder talk.
+- Natural sentence length, most between 10 and 25 words, none over about 30. A section is a short paragraph of 2 to 4 sentences. Do not pad: add the reason, not waffle.
+- `mistake`: 2 to 3 sentences: the mistake, why it hurts, what to do instead. `terms[].meaning` stays short (under 12 words). `visualAlt` stays factual.
 - Coverage: keep every fact the lesson teaches; fill gaps only with core rules that are stable across sets. Numbers only through `{{placeholders}}` from `data/rules.json`; if a fact needs a number that is not there, say it without the number. Never name a unit, trait, item or augment (pictures pick them from set data). Never tell the player what to do in a live game; this is study material.
 - Checks: each question is answerable from that lesson's own sections. A miss is "Not quite".
 - Never call anything rank, MMR or ELO.

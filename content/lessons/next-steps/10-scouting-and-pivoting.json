@@ -7,58 +7,51 @@
   "goal": "scout other boards and decide when, and how, to change your plan.",
   "visual": "look-around",
   "visualAlt": "A picture of the game screen with the player list outlined: select a player there to see their board.",
-  "pictureTask": "Find the player list outlined on the screen. You select a player there to scout.",
+  "pictureTask": "Find the player list outlined on the screen. That's where you select a player to scout.",
   "sections": [
     {
       "heading": "What scouting is",
       "lines": [
-        "Scouting means looking at other players' boards.",
-        "Select a player in the player list at the side of the screen.",
-        "You see their board, bench and items. Select your own row to come back.",
+        "Scouting means looking at other players' boards, and you do it by selecting a player in the player list at the side of the screen.",
+        "You'll see their board, bench and items, and selecting your own row brings you back.",
         "Do it in the planning time between fights."
       ]
     },
     {
       "heading": "What to look for",
       "lines": [
-        "Which traits and units each player collects.",
-        "Units others collect too are contested. Fewer copies are left for you.",
-        "Who looks strong, and who looks weak.",
-        "Your next opponent's layout, so you can move your carry away from threats."
+        "Look at which traits and units each player collects, and who looks strong or weak.",
+        "Units that others collect too are contested, which means fewer copies are left for you.",
+        "Check your next opponent's layout as well, so you can move your carry away from threats."
       ]
     },
     {
       "heading": "When to scout",
       "lines": [
         "Take a quick look every round or two.",
-        "Always scout before you spend a lot of gold on rerolls.",
-        "Scout before the carousel too, so you know what others want."
+        "Always scout before you spend a lot of gold on rerolls, and before the carousel too, so you know what others want."
       ]
     },
     {
       "heading": "Good reasons to pivot",
       "lines": [
-        "Pivoting means changing your plan partway through a game.",
-        "Two or more players collect the same units as you.",
-        "The shop and your items keep pointing to something else.",
-        "You are not finding the upgrades you need."
+        "Pivoting means changing your plan partway through a game, and there are three good reasons to do it.",
+        "Two or more players may be collecting the same units as you, or the shop and your items may keep pointing to something else.",
+        "The third is that you aren't finding the upgrades you need."
       ]
     },
     {
       "heading": "How to pivot safely",
       "lines": [
-        "Collect the new units on your bench first.",
-        "Swap them in one or two at a time.",
-        "Sell the old item holder to get its items back for the new unit.",
-        "Keep units with the same job, so your items still fit."
+        "Collect the new units on your bench first, then swap them in one or two at a time.",
+        "Sell the old item holder to get its items back for the new unit, and keep units with the same job, so your items still fit."
       ]
     },
     {
       "heading": "When not to pivot",
       "lines": [
-        "Your health is low and you have no gold to rebuild.",
-        "It is late in the game and your board is nearly finished.",
-        "You had one unlucky shop. Give it a few rounds."
+        "Don't pivot when your health is low and you have no gold to rebuild, or when it's late in the game and your board is nearly finished.",
+        "And if you've had one unlucky shop, give it a few rounds before you change anything."
       ]
     }
   ],
@@ -77,13 +70,13 @@
     }
   ],
   "inGame": [
-    "All {{players}} players buy from one shared pool. If two others collect your units, copies run out for all three of you.",
+    "All {{players}} players buy from one shared pool, so if two others collect your units, copies run out for all three of you.",
     "Stage 2 is a good time to look around, before you pick a plan.",
     "Before you roll a lot of gold, count how many players hold your units.",
     "A pivot is easier early, while units are cheap and items are few.",
-    "Scouting takes a few seconds. You can do it any time a fight is not running."
+    "Scouting takes a few seconds, and you can do it any time a fight isn't running."
   ],
-  "mistake": "Never looking at other boards, or changing plan every round. Scout often, and change plan only for a clear reason.",
+  "mistake": "Never looking at other boards means you can't tell when your units are contested, and changing plan every round is the opposite mistake. Scout often, and change plan only when you have a clear reason.",
   "checks": [
     {
       "question": "When should you always scout?",
@@ -98,14 +91,14 @@
         },
         {
           "id": "c",
-          "text": "Never: other boards do not affect you"
+          "text": "Never, because other boards do not affect you"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Scouting before a big roll shows whether others hold your units, so you know if copies are left."
+      "explanation": "Scouting before a big roll shows whether others hold your units, so you know whether copies are left."
     },
     {
-      "question": "Two other players collect your units, and you cannot find upgrades. What does the lesson suggest?",
+      "question": "Two other players collect your units, and you can't find upgrades. What does the lesson suggest?",
       "options": [
         {
           "id": "a",
@@ -121,7 +114,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When your units are contested and upgrades do not come, a calm pivot often works out better."
+      "explanation": "When your units are contested and the upgrades don't come, a calm pivot often works out better."
     },
     {
       "question": "You decide to pivot. What is the safe way?",

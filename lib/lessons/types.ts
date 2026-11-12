@@ -27,21 +27,24 @@ export const LESSON_LIMITS = {
   subtitleChars: 80,
   headingWords: 5,
   termMeaningWords: 11,
+  /** No sentence in sections, inGame or mistake may run longer than this. */
+  sentenceWords: 30,
 } as const;
 
 /**
- * How many sections, and lines per section, each track allows. Next steps
- * lessons go deeper with more small sections, never longer sentences.
+ * How many sections, and lines (sentences) per section, each track allows.
+ * A section reads as one short paragraph of 2 to 4 sentences. Next steps
+ * lessons go deeper with more sections, never longer paragraphs.
  */
 export const TRACK_SHAPE: Record<TrackId, { sections: { min: number; max: number }; linesPerSection: { min: number; max: number } }> = {
-  "quick-start": { sections: { min: 2, max: 4 }, linesPerSection: { min: 1, max: 3 } },
-  "next-steps": { sections: { min: 2, max: 6 }, linesPerSection: { min: 1, max: 4 } },
+  "quick-start": { sections: { min: 2, max: 4 }, linesPerSection: { min: 2, max: 4 } },
+  "next-steps": { sections: { min: 2, max: 6 }, linesPerSection: { min: 2, max: 4 } },
 };
 
 export interface LessonSection {
   /** A plain 2-5 word heading: "What a trait is". */
   heading: string;
-  /** 1 to 3 short sentences (4 in Next steps), one idea each. */
+  /** 2 to 4 connected sentences, one per entry, shown together as one paragraph. */
   lines: string[];
 }
 

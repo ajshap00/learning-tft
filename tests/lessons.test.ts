@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { TRACK_SHAPE } from "@/lib/lessons/types";
+import { LESSON_LIMITS, TRACK_SHAPE } from "@/lib/lessons/types";
 import {
   getLesson,
   getLessons,
@@ -71,7 +71,7 @@ function validRawLesson() {
     pictureTask: "Press the button.",
     sections: [
       { heading: "First part", lines: ["Start with {{startingHealth}} health.", "Line two."] },
-      { heading: "Second part", lines: ["Line three."] },
+      { heading: "Second part", lines: ["Line three.", "Line four."] },
     ],
     terms: [{ term: "sample", meaning: "A thing used in a test." }],
     inGame: ["In stage 2, this happens."],
@@ -191,12 +191,33 @@ describe("next-steps lessons", () => {
     }
   });
 
-  it("keeps every sentence under 15 words in the deeper lessons", () => {
-    for (const lesson of lessons) {
-      for (const line of [...lesson.sections.flatMap((s) => s.lines), ...lesson.inGame, lesson.mistake ?? ""]) {
+  it("keeps every sentence to a natural length in every lesson, checks included", () => {
+    for (const lesson of [...getLessons("quick-start"), ...lessons]) {
+      const texts = [
+        ...lesson.sections.flatMap((s) => s.lines),
+        ...lesson.inGame,
+        lesson.mistake ?? "",
+        ...lesson.checks.flatMap((c) => [c.question, c.explanation]),
+      ];
+      for (const line of texts) {
         for (const sentence of line.split(/(?<=[.?!])\s+/)) {
-          expect(sentence.trim().split(/\s+/).length, `${lesson.id}: ${sentence}`).toBeLessThan(15);
+          expect(sentence.trim().split(/\s+/).length, `${lesson.id}: ${sentence}`).toBeLessThanOrEqual(LESSON_LIMITS.sentenceWords);
         }
+      }
+    }
+  });
+
+  it("writes each section as a short paragraph of 2 to 4 sentences, and the mistake in 2 to 3", () => {
+    const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean).length;
+    for (const lesson of [...getLessons("quick-start"), ...lessons]) {
+      for (const section of lesson.sections) {
+        const n = sentences(section.lines.join(" "));
+        expect(n, `${lesson.id}: ${section.heading}`).toBeGreaterThanOrEqual(2);
+        expect(n, `${lesson.id}: ${section.heading}`).toBeLessThanOrEqual(4);
+      }
+      if (lesson.mistake) {
+        expect(sentences(lesson.mistake), lesson.id).toBeGreaterThanOrEqual(2);
+        expect(sentences(lesson.mistake), lesson.id).toBeLessThanOrEqual(3);
       }
     }
   });
@@ -295,7 +316,9 @@ describe("validator", () => {
     ["five sections", (r) => ({ ...r, sections: Array.from({ length: 5 }, () => r.sections[0]) })],
     ["seven next-steps sections", (r) => ({ ...r, track: "next-steps", sections: Array.from({ length: 7 }, () => r.sections[0]) })],
     ["a next-steps section with five lines", (r) => ({ ...r, track: "next-steps", sections: [{ heading: "Too long", lines: ["a", "b", "c", "d", "e"] }, r.sections[1]] })],
-    ["a section with four lines", (r) => ({ ...r, sections: [{ heading: "Too long", lines: ["a", "b", "c", "d"] }, r.sections[1]] })],
+    ["a section with five lines", (r) => ({ ...r, sections: [{ heading: "Too long", lines: ["a", "b", "c", "d", "e"] }, r.sections[1]] })],
+    ["a section with one line", (r) => ({ ...r, sections: [{ heading: "Too short", lines: ["a"] }, r.sections[1]] })],
+    ["a sentence over the word limit", (r) => ({ ...r, sections: [{ heading: "Rambling", lines: [Array.from({ length: 31 }, () => "word").join(" ") + ".", "b"] }, r.sections[1]] })],
     ["a section with no lines", (r) => ({ ...r, sections: [{ heading: "Empty", lines: [] }, r.sections[1]] })],
     ["a six-word heading", (r) => ({ ...r, sections: [{ ...r.sections[0], heading: "One two three four five six" }, r.sections[1]] })],
     ["the old lines field", (r) => ({ ...r, sections: undefined, lines: ["a", "b", "c"] })],

@@ -12,50 +12,43 @@
     {
       "heading": "Two units come first",
       "lines": [
-        "Your carry is your main damage dealer.",
-        "Your main tank is the front unit that takes the most hits.",
+        "Your carry is your main damage dealer, and your main tank is the front unit that takes the most hits.",
         "These two get items before anyone else."
       ]
     },
     {
       "heading": "Stack items on one unit",
       "lines": [
-        "A unit holds at most {{itemsPerUnit}} items.",
-        "{{itemsPerUnit}} good items on one carry beat one item each on {{itemsPerUnit}} units.",
-        "Items add up, so a stacked carry can win fights almost alone."
+        "A unit holds at most {{itemsPerUnit}} items, and {{itemsPerUnit}} good items on one carry beat one item each on {{itemsPerUnit}} units.",
+        "That's because items add up, so a stacked carry can win fights almost alone."
       ]
     },
     {
       "heading": "Match item and unit",
       "lines": [
-        "Damage items go on your carry.",
-        "Defensive items go on your main tank.",
-        "Leftover and support items go on other units.",
-        "A matching item on a weaker unit beats a mismatched one on your best."
+        "Damage items go on your carry, defensive items go on your main tank, and leftover or support items go on other units.",
+        "A matching item on a weaker unit even beats a mismatched one on your best unit."
       ]
     },
     {
       "heading": "Items stay until you sell",
       "lines": [
-        "An item stays on a unit until you sell that unit.",
-        "Selling it puts its items back on your bench.",
-        "A unit keeps its items when it upgrades."
+        "An item stays on a unit until you sell that unit, and selling it puts its items back on your bench.",
+        "A unit also keeps its items when it upgrades."
       ]
     },
     {
       "heading": "Use an item holder",
       "lines": [
-        "An item holder is an early unit that carries items for now.",
-        "Later, you move the items to a stronger unit.",
-        "A 2-star, or a pricier unit with the same job, is a better holder."
+        "An item holder is an early unit that carries items for now, until you move them to a stronger unit later.",
+        "A 2-star, or a pricier unit with the same job, makes a better holder."
       ]
     },
     {
       "heading": "When two units want it",
       "lines": [
-        "Two units could use the same finished item?",
-        "Ask which one stays alive and fighting the longest.",
-        "That unit gets the most from the item."
+        "If two units could use the same finished item, ask which one stays alive and fighting the longest.",
+        "That unit gets the most out of the item."
       ]
     }
   ],
@@ -70,12 +63,12 @@
     }
   ],
   "inGame": [
-    "Early on, build items and give them to a holder. You can move them later.",
-    "By stage 3 or 4, pick your carry and move your best items.",
-    "Point at a finished item to read what it does before you give it.",
-    "A stronger unit of the same job arrives? Sell the holder and pass the items on."
+    "Early on, build items and give them to a holder, knowing you can move them later.",
+    "By stage 3 or 4, pick your carry and move your best items to it.",
+    "Point at a finished item to read what it does before you give it to anyone.",
+    "When a stronger unit with the same job arrives, sell the holder and pass the items on."
   ],
-  "mistake": "Spreading items one each across many units, or leaving parts unused on the bench. Stack them on your carry and main tank.",
+  "mistake": "Spreading items one each across many units wastes them, because items add up best on one unit, and parts left on the bench do nothing at all. Stack them on your carry and main tank instead.",
   "checks": [
     {
       "question": "You built an item that gives health and armor. Who should hold it?",
@@ -90,11 +83,11 @@
         },
         {
           "id": "c",
-          "text": "Nobody yet: keep it on the bench"
+          "text": "Nobody yet, so keep it on the bench"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Health and armor are defensive stats. They help the unit that takes the hits, your main tank."
+      "explanation": "Health and armor are defensive stats, so they help the unit that takes the hits: your main tank."
     },
     {
       "question": "You have {{itemsPerUnit}} damage items. What usually works best?",
@@ -113,10 +106,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Items add up on one unit. {{itemsPerUnit}} good items on your carry beat one each on {{itemsPerUnit}} units."
+      "explanation": "Items add up on one unit, so {{itemsPerUnit}} good items on your carry beat one each on {{itemsPerUnit}} units."
     },
     {
-      "question": "Your item holder has two items. A 2-star unit with the same job arrives. What can you do?",
+      "question": "Your item holder has two items, and a 2-star unit with the same job arrives. What can you do?",
       "options": [
         {
           "id": "a",
@@ -128,7 +121,7 @@
         },
         {
           "id": "c",
-          "text": "Nothing: items can never move"
+          "text": "Nothing, because items can never move"
         }
       ],
       "correctOptionId": "a",

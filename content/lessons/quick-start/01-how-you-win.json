@@ -4,40 +4,40 @@
   "order": 1,
   "title": "Be the last one standing",
   "subtitle": "How fights cost health, and what counts as a good finish.",
-  "goal": "say how a game is won and what a good finish looks like.",
+  "goal": "say how a game is won and what counts as a good finish.",
   "visual": "health-bars",
   "visualAlt": "{{players}} players ranked from 1st down to last, each with a health bar. The top {{topPlacementCutoff}} are highlighted as a good game, and the last player is out.",
-  "pictureTask": "Press Lose a fight a few times and watch your health drop.",
+  "pictureTask": "Press Lose a fight a few times and watch how your health drops.",
   "sections": [
     {
       "heading": "The goal",
       "lines": [
-        "{{players}} players play in every game.",
-        "Each of you builds a team of fighters called units.",
-        "The last player left in the game wins."
+        "Every game has {{players}} players, and each of you builds a team of fighters called units.",
+        "The last player still left in the game is the winner."
       ]
     },
     {
       "heading": "How fights work",
       "lines": [
         "Each round, your team fights another player's team.",
-        "The fight plays out by itself. You only watch.",
-        "If your team loses, you lose some health."
+        "You don't control the fight: it plays out by itself while you watch.",
+        "If your team loses, you lose some of your health."
       ]
     },
     {
       "heading": "Your health",
       "lines": [
-        "Everyone starts with {{startingHealth}} health.",
-        "Early losses cost a little health. Later losses cost much more.",
-        "At {{eliminatedAtHealth}} health you are out of the game."
+        "You start the game with {{startingHealth}} health, and every fight you lose takes some of it away.",
+        "Early on a loss only costs a little, so there is no need to panic over the first few.",
+        "Later in the game a single loss can take a big chunk, which is why you want a strong team by then.",
+        "Once your health reaches {{eliminatedAtHealth}}, you're out of the game."
       ]
     },
     {
       "heading": "A good finish",
       "lines": [
-        "Finishing in the top {{topPlacementCutoff}} counts as a good game.",
-        "First place is the goal."
+        "Finishing in the top {{topPlacementCutoff}} counts as a good game, so you don't have to win to have played well.",
+        "First place is still the goal to aim for."
       ]
     }
   ],
@@ -52,16 +52,16 @@
     },
     {
       "term": "health",
-      "meaning": "Your life total. Lost fights make it go down."
+      "meaning": "Your life total, which goes down when you lose fights."
     }
   ],
   "inGame": [
-    "Fights in stages 1 to 3 cost only a little health. From stage 4, a lost fight costs much more.",
-    "The more enemy units still standing when a fight ends, the more health you lose.",
-    "A game usually lasts 30 to 40 minutes. It ends around stage 5 or 6.",
-    "Think of health as something you can spend. A few early losses are fine if your team gets stronger for later."
+    "Fights in stages 1 to 3 cost only a little health, but from stage 4 a lost fight costs much more.",
+    "The more enemy units are still standing when a fight ends, the more health you lose, so a narrow loss costs less than a heavy one.",
+    "A game usually lasts 30 to 40 minutes and ends around stage 5 or 6.",
+    "It helps to think of health as something you can spend: a few early losses are fine if your team gets stronger for later."
   ],
-  "mistake": "Panicking after a few early losses. They cost little health. Keep building a strong team for stage 4.",
+  "mistake": "Panicking after a few early losses is easy to do, but those losses cost very little health. Keep building a strong team for stage 4 instead, because that is when losses start to cost much more.",
   "checks": [
     {
       "question": "You finish 3rd. Is that a good game?",
@@ -80,7 +80,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so 3rd is a solid finish."
+      "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so finishing 3rd is a solid result."
     },
     {
       "question": "Your team loses a fight. What happens?",
@@ -99,14 +99,14 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A lost fight costs health. You are only out when your health reaches {{eliminatedAtHealth}}."
+      "explanation": "A lost fight costs you some health, and you're only out of the game once your health reaches {{eliminatedAtHealth}}."
     },
     {
-      "question": "You lost two fights early in the game. What now?",
+      "question": "You've lost two fights early in the game. What now?",
       "options": [
         {
           "id": "a",
-          "text": "Keep building: early losses cost only a little health"
+          "text": "Keep building, because early losses cost only a little health"
         },
         {
           "id": "b",
@@ -118,7 +118,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early losses cost only a little health. Keep building a strong team for later, when losses cost much more."
+      "explanation": "Early losses only cost a little health, so there's no reason to give up. Keep building a strong team for later, when losses cost much more."
     }
   ]
 }

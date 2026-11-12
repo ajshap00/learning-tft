@@ -12,25 +12,23 @@
     {
       "heading": "The shop",
       "lines": [
-        "The shop shows {{shopSize}} units each round.",
-        "Units cost {{minUnitCost}} to {{maxUnitCost}} gold. Pricier units are stronger.",
-        "You get new offers for free at the start of every round."
+        "The shop shows {{shopSize}} units each round, costing {{minUnitCost}} to {{maxUnitCost}} gold, and the pricier ones are stronger.",
+        "At the start of every round it fills with new offers for free, so you see fresh units even without paying for a reroll."
       ]
     },
     {
       "heading": "Upgrading",
       "lines": [
-        "Buy {{copiesToUpgrade}} copies of the same unit. They combine into one 2-star unit.",
-        "A 2-star is much stronger than one copy.",
-        "{{copiesToUpgrade}} 2-stars combine into a 3-star."
+        "If you buy {{copiesToUpgrade}} copies of the same unit, they combine into one 2-star unit, which is much stronger than a single copy.",
+        "Say you own two copies and a third shows up in the shop: buying it turns all three into a 2-star straight away.",
+        "Keep going and {{copiesToUpgrade}} 2-stars combine into a 3-star."
       ]
     },
     {
       "heading": "Bench and board",
       "lines": [
-        "Your board is where your team fights.",
-        "Spare units wait on your bench.",
-        "Sell units you will not upgrade. Selling gives you gold back."
+        "Your board is where your team fights, while spare units wait on your bench and don't fight.",
+        "Selling a unit gives you gold back, so sell the ones you won't upgrade rather than keeping them around."
       ]
     }
   ],
@@ -57,13 +55,13 @@
     }
   ],
   "inGame": [
-    "All {{players}} players buy from one shared pool. Expensive units have fewer copies than cheap ones. If someone else collects your unit, its copies run out.",
-    "Units you already own light up in the shop when they appear again.",
-    "A cheap 2-star is often stronger than a pricier 1-star. So early on, buy pairs of cheap units.",
+    "All {{players}} players buy from one shared pool, and expensive units have fewer copies than cheap ones. So if someone else collects your unit, its copies run out.",
+    "Units you already own light up in the shop when they appear again, which makes copies easy to spot.",
+    "A cheap 2-star is often stronger than a pricier 1-star, so early on it pays to buy pairs of cheap units.",
     "You can lock the shop to keep its offers for the next round.",
-    "Your bench is small. Sell units you have stopped building toward."
+    "Your bench is small, so sell units you've stopped building towards."
   ],
-  "mistake": "Holding one or two copies of lots of different units. Pick a few to upgrade and sell the rest.",
+  "mistake": "Holding one or two copies of lots of different units fills your bench, but an upgrade needs {{copiesToUpgrade}} copies of the same unit. Pick a few units to upgrade instead, and sell the rest.",
   "checks": [
     {
       "question": "How many copies of a unit make a 3-star?",
@@ -82,7 +80,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies. That is {{copiesForThreeStar}} copies in total."
+      "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies, so that's {{copiesForThreeStar}} copies in total."
     },
     {
       "question": "You own two copies of a unit and a third shows up in the shop. What happens if you buy it?",
@@ -101,7 +99,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "{{copiesToUpgrade}} copies of the same unit combine into a 2-star. It is much stronger than one copy."
+      "explanation": "{{copiesToUpgrade}} copies of the same unit combine into a 2-star, which is much stronger than a single copy."
     },
     {
       "question": "Your bench holds one copy each of many different units. What helps most?",
@@ -120,7 +118,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Upgrades need {{copiesToUpgrade}} copies of the same unit. Pick a few to collect, and sell the rest for gold."
+      "explanation": "Upgrades need {{copiesToUpgrade}} copies of the same unit, so pick a few to collect and sell the rest for gold."
     }
   ]
 }

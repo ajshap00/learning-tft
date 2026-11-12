@@ -19,24 +19,23 @@
     {
       "heading": "Three kinds",
       "lines": [
-        "Economy augments give more gold or units later.",
-        "Combat augments make your fights stronger now.",
+        "Economy augments give you more gold or units later, while combat augments make your fights stronger now.",
         "Plan augments boost one trait or one kind of item."
       ]
     },
     {
       "heading": "How to choose",
       "lines": [
-        "Low on health or losing? Combat helps most.",
-        "Healthy and ahead early? Economy can pay off.",
-        "Pick ones that fit the board you already have."
+        "If you're low on health or losing, a combat augment helps most, because you need to win fights soon.",
+        "If you're healthy and ahead early, an economy augment can pay off.",
+        "Either way, pick ones that fit the board you already have."
       ]
     },
     {
       "heading": "Mix them",
       "lines": [
-        "Taking only economy augments is risky.",
-        "Other players reach the late game too, with stronger fights."
+        "Taking only economy augments is risky, because other players reach the late game too, with stronger fights.",
+        "You may find all your units and still lose."
       ]
     }
   ],
@@ -52,20 +51,20 @@
   ],
   "inGame": [
     "If none of the three fit, you can reroll the choice.",
-    "Read the whole text before you pick. Some augments only help one trait or one kind of item."
+    "Read the whole text before you pick, because some augments only help one trait or one kind of item."
   ],
-  "mistake": "Taking an augment for a trait you do not play because it sounds strong. One that fits your board helps more.",
+  "mistake": "It's tempting to take an augment for a trait you don't play because it sounds strong, but it does little for the board you have. One that fits your board helps more.",
   "checks": [
     {
-      "question": "You are low on health and losing fights. Which kind of augment suits you?",
+      "question": "You're low on health and losing fights. Which kind of augment suits you?",
       "options": [
         {
           "id": "a",
-          "text": "Combat: stronger fights now"
+          "text": "Combat, for stronger fights now"
         },
         {
           "id": "b",
-          "text": "Economy: more gold later"
+          "text": "Economy, for more gold later"
         },
         {
           "id": "c",
@@ -73,10 +72,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When health is low you need to win fights soon, so a combat augment helps most."
+      "explanation": "When your health is low you need to win fights soon, so a combat augment helps most."
     },
     {
-      "question": "You are healthy and winning early. Which kind can pay off?",
+      "question": "You're healthy and winning early. Which kind can pay off?",
       "options": [
         {
           "id": "a",
@@ -92,7 +91,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Healthy and ahead, you can afford to invest. An economy augment can pay off later."
+      "explanation": "When you're healthy and ahead, you can afford to invest, and an economy augment can pay off later."
     },
     {
       "question": "Why is taking only economy augments risky?",
@@ -111,7 +110,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "You may find all your units and still lose. Other players reach the late game too, with stronger fights."
+      "explanation": "You may find all your units and still lose, because other players reach the late game too, with stronger fights."
     }
   ]
 }

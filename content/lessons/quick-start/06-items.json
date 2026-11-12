@@ -12,30 +12,29 @@
     {
       "heading": "Item parts",
       "lines": [
-        "Item parts drop from monster rounds.",
-        "Each carousel unit brings one too."
+        "Item parts drop from monster rounds, and every unit on the carousel brings one with it too.",
+        "Each part is half of a finished item."
       ]
     },
     {
       "heading": "Combining",
       "lines": [
-        "{{componentsPerItem}} parts combine into one finished item.",
-        "Give a unit two parts and they join together on it.",
+        "{{componentsPerItem}} parts combine into one finished item, and you make it by giving both parts to the same unit, where they join together.",
         "A unit can hold {{itemsPerUnit}} items."
       ]
     },
     {
       "heading": "Who holds them",
       "lines": [
-        "Items work best stacked on one unit.",
-        "Give them to your carry first. Your main tank comes next."
+        "Items work best stacked on one unit rather than spread around.",
+        "Give them to your carry first, the unit that deals most of your damage, and to your main tank next."
       ]
     },
     {
       "heading": "Build them now",
       "lines": [
-        "Parts left on the bench do nothing.",
-        "An item now helps in every fight until you get a better one."
+        "Parts left on the bench do nothing, so it pays to turn them into items.",
+        "An item you make now helps in every fight until you get a better one."
       ]
     }
   ],
@@ -54,13 +53,13 @@
     }
   ],
   "inGame": [
-    "Stage 1 monsters and the first carousel give your first item parts.",
-    "Try not to hold more than 3 parts. With 4, combine some, even if the item is not perfect.",
-    "By stage 3, pick your carry and give it your best items. A unit keeps its items when it upgrades.",
-    "An item on a unit stays there. Selling the unit puts its items back on your bench.",
-    "In the game, right-click an item part to see what it makes. Right-click a unit to see which items suit it."
+    "Your first item parts come from the stage 1 monsters and the first carousel.",
+    "Try not to hold more than 3 parts. If you have 4, combine some, even if the item isn't perfect.",
+    "By stage 3, pick your carry and give it your best items. It won't lose them when it upgrades, because a unit keeps its items.",
+    "An item on a unit stays there, but selling the unit puts its items back on your bench, so you don't lose them.",
+    "In the game, right-click an item part to see what it makes, or right-click a unit to see which items suit it."
   ],
-  "mistake": "Leaving item parts unbuilt on the bench. Combine them so they help you win fights now.",
+  "mistake": "Leaving item parts unbuilt on the bench wastes them, because a part on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
   "checks": [
     {
       "question": "Which is usually better: {{itemsPerUnit}} items on your best unit, or 1 item each on {{itemsPerUnit}} units?",
@@ -79,7 +78,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Items work best stacked together. Loading up your best unit usually wins more fights."
+      "explanation": "Items work best stacked together, so loading up your best unit usually wins more fights."
     },
     {
       "question": "Where do item parts come from?",
@@ -98,14 +97,14 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Item parts drop from monster rounds, and each carousel unit brings one."
+      "explanation": "Item parts drop from monster rounds, and every carousel unit brings one with it."
     },
     {
-      "question": "You hold four item parts on your bench. What should you do?",
+      "question": "You're holding four item parts on your bench. What should you do?",
       "options": [
         {
           "id": "a",
-          "text": "Combine some now, even if not perfect"
+          "text": "Combine some now, even if they're not perfect"
         },
         {
           "id": "b",
@@ -117,7 +116,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Parts on the bench do nothing. An item now helps in every fight until you get a better one."
+      "explanation": "Parts on the bench do nothing, while an item you make now helps in every fight until you get a better one."
     }
   ]
 }

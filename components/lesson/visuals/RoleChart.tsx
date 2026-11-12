@@ -6,23 +6,14 @@ import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { JOB_PLACE, type RoleChart as Chart } from "@/lib/lessons/role-chart";
-import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
+import { ROLE_DAMAGE_NAME, ROLE_JOB_NAME as JOB_NAME, type RoleDamage, type RoleJob } from "@/lib/sets/roles";
 import { Stage } from "./Stage";
 
 const DAMAGE: { id: RoleDamage; name: string; does: string; tone: string }[] = [
-  { id: "attack", name: "Attack", does: "Attack damage makes it stronger.", tone: "text-retry" },
-  { id: "magic", name: "Magic", does: "Ability power makes it stronger.", tone: "text-sky" },
-  { id: "hybrid", name: "Hybrid", does: "Both attack damage and ability power help.", tone: "text-correct" },
+  { id: "attack", name: ROLE_DAMAGE_NAME.attack, does: "Attack damage makes it stronger.", tone: "text-retry" },
+  { id: "magic", name: ROLE_DAMAGE_NAME.magic, does: "Ability power makes it stronger.", tone: "text-sky" },
+  { id: "hybrid", name: ROLE_DAMAGE_NAME.hybrid, does: "Both attack damage and ability power help.", tone: "text-correct" },
 ];
-
-const JOB_NAME: Record<RoleJob, string> = {
-  tank: "Tank",
-  fighter: "Fighter",
-  marksman: "Marksman",
-  caster: "Caster",
-  assassin: "Assassin",
-  specialist: "Specialist",
-};
 
 /** Plain words for a job when the game's rule text was not downloaded. No numbers. */
 const FALLBACK_RULE: Record<RoleJob, string[]> = {

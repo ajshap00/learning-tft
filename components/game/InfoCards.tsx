@@ -1,11 +1,12 @@
 import Image from "next/image";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { ItemRef, ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
+import { roleName } from "@/lib/sets/roles";
 import { UnitPortrait } from "./UnitPortrait";
 
 /**
  * What the game tells you when you point at a unit: name, cost, how it
- * fights, its traits and its ability. Ability text comes from the game's own
+ * fights, its role (marked when it is our estimate), its traits and its ability. Ability text comes from the game's own
  * files with the numbers left out (they change with star level and are not in
  * the files). A unit with other forms lists the traits those forms bring.
  */
@@ -31,6 +32,18 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
           )}
         </p>
       </div>
+      {unit.role && (
+        <p className="mt-1.5 text-xs font-bold text-ink-muted">
+          <span className="text-ink">Role: </span>
+          {roleName(unit.role)}
+          {unit.role.estimated && (
+            <span className="font-normal" title="The game files name no role for this unit, so this is our estimate.">
+              {" "}
+              (our estimate)
+            </span>
+          )}
+        </p>
+      )}
       {unit.traits.length > 0 && (
         <ul className="m-0 mt-2 list-none space-y-0.5 p-0 font-bold">
           {unit.traits.map((trait) => (

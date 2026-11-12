@@ -18,6 +18,22 @@ export type UnitRole = {
 /** Jobs in teaching order: front line, back line, then the unusual ones. */
 export const ROLE_JOBS: readonly RoleJob[] = ["tank", "fighter", "marksman", "caster", "assassin", "specialist"];
 
+/** The words shown for each half of a role. */
+export const ROLE_DAMAGE_NAME: Record<RoleDamage, string> = { attack: "Attack", magic: "Magic", hybrid: "Hybrid" };
+export const ROLE_JOB_NAME: Record<RoleJob, string> = {
+  tank: "Tank",
+  fighter: "Fighter",
+  marksman: "Marksman",
+  caster: "Caster",
+  assassin: "Assassin",
+  specialist: "Specialist",
+};
+
+/** A role as the game words it: "Magic Tank". */
+export function roleName(role: Pick<UnitRole, "damage" | "job">): string {
+  return `${ROLE_DAMAGE_NAME[role.damage]} ${ROLE_JOB_NAME[role.job]}`;
+}
+
 const DAMAGE: Record<string, RoleDamage> = { AD: "attack", AP: "magic", H: "hybrid" };
 const JOB: Record<string, RoleJob> = {
   Tank: "tank",

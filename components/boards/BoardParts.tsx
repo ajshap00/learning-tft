@@ -53,7 +53,10 @@ export function TraitChip({ trait }: { trait: DemoTrait }) {
   );
 }
 
-/** The board's units, stars and items on the hex board, labelled as a picture of the game. */
+/** Only 3-star units get a star marker: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
+const SHOWN_STARS = 3;
+
+/** The board's units and items on the hex board (stars only on 3-star units), labelled as a picture of the game. */
 export function BoardPicture({
   board,
   tag = "Picture of the game · your half of the board",
@@ -63,7 +66,7 @@ export function BoardPicture({
   tag?: string | null;
 }) {
   const described = board.pieces
-    .map((p) => `${baseName(p.unit.name)}${p.stars ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}`)
+    .map((p) => `${baseName(p.unit.name)}${(p.stars ?? 0) >= SHOWN_STARS ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}`)
     .join(", ");
   return (
     <figure className="m-0 min-w-0">
@@ -79,7 +82,7 @@ export function BoardPicture({
           pieces={board.pieces.map((p) => ({
             row: p.row,
             col: p.col,
-            unit: { ...p.unit, stars: p.stars, items: p.items },
+            unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: p.items },
             card: <UnitInfo unit={p.unit} />,
           }))}
         />

@@ -48,14 +48,17 @@ export function HexBoard({
   onHex,
   hexLabel,
   label,
+  inviting = false,
   className = "",
 }: {
   pieces: HexPiece[];
   onHex?: (row: number, col: number) => void;
   /** Spoken name of a space when it is a button. */
   hexLabel?: (row: number, col: number, piece: HexPiece | undefined) => string;
-  /** Description of the still picture. */
+  /** Description of the still picture, or the name of the group of spaces. */
   label?: string;
+  /** Something is picked up: empty spaces light up as places to put it. */
+  inviting?: boolean;
   className?: string;
 }) {
   const cells = [];
@@ -70,7 +73,7 @@ export function HexBoard({
       };
       const inner = (
         <>
-          <Hex piece={piece} />
+          <Hex piece={piece} inviting={inviting} />
           {onHex && (
             <button
               type="button"
@@ -119,9 +122,15 @@ export function HexBoard({
   );
 }
 
-function Hex({ piece }: { piece: HexPiece | undefined }) {
+function Hex({ piece, inviting }: { piece: HexPiece | undefined; inviting: boolean }) {
   if (!piece) {
-    return <span aria-hidden="true" style={{ clipPath: HEX }} className="absolute inset-[5%] bg-ink/[0.07]" />;
+    return (
+      <span
+        aria-hidden="true"
+        style={{ clipPath: HEX }}
+        className={`absolute inset-[5%] transition-colors duration-150 ${inviting ? "bg-ink/[0.18]" : "bg-ink/[0.07]"}`}
+      />
+    );
   }
   const { unit, held } = piece;
   return (

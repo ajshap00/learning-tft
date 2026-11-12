@@ -10,12 +10,16 @@ four bright accents (`docs/design-system.md`).
 
 - A landing page laid out as a game-show board of lessons.
 - **Lessons** (`/lessons/quick-start`): a board of 9 short lessons you can open in any order. Each
-  lesson is three short steps instead of one long page: the idea with an interactive visual (play
-  rounds, drag gold, buy copies of a real unit, combine real item parts, move units), "In a real
-  game" tips with stage timings and a common beginner mistake, then one check question. A strip of
-  numbered chips jumps to any lesson. Progress is saved on this device.
+  lesson walks you through in short steps: the idea with an interactive visual (play rounds, drag
+  gold, buy copies of a real unit, combine real item parts, move units), then **Try it**: a practice
+  round of the game screen with a coach beside it giving one small task at a time (with a "Show me
+  how" hint), then one check question. A fourth tab, "Read more", keeps the "In a real game" tips
+  and the common beginner mistake. A strip of numbered chips jumps to any lesson. Progress is saved
+  on this device.
 - **Cheat sheet** (`/cheat-sheet`): a picture of the game screen drawn with real units (pick a part
-  to see what it is for; item storage sits under the traits, as in the game), every item recipe
+  to see what it is for; item storage sits under the traits, as in the game; switch to "Practice
+  round" to buy, sell, reroll, buy experience, move units and give items yourself; a short note
+  under it lists which rules the practice round simplifies), every item recipe
   (pick a part to see what it makes), traits with how many units switch them on and their units as
   portraits (pick a trait to grey out every unit without it), and every unit by cost, one tile per
   unit with a sharp square portrait (forms of one unit share a tile).
@@ -24,7 +28,8 @@ four bright accents (`docs/design-system.md`).
   which units have it, or what an item is made from and what it does. All of it comes from one
   catalogue (`lib/sets/catalog.ts`).
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
-- **Your games** (`/matches`): a small report card of your recent games (six subjects, one per
+- **Your games** (`/matches`): a paper student card with your tactician picture (from your last
+  saved game), Riot ID, last game date and games graded, next to a small report card of your recent games (six subjects, one per
   lesson, graded in red pen; "Read the full report" opens a write-up of each subject from your own
   numbers, with one thing to practise), then your normal
   and ranked games as picture cards with placement, a private **coaching grade** (S, A, B, C or D)
@@ -64,8 +69,9 @@ you open your games.
   impeccable design-review tool (its program is not stored in git). Then `/impeccable critique`
   in Claude Code reviews a screen.
 - `npm run fetch-set-data -- 18`: download the game data (units, traits, items, modes) for set 18
-  from Riot's Data Dragon into `data/sets/18/`, plus unit traits, trait breakpoints and item recipes
-  from CommunityDragon. Run it with the new number when a new set starts.
+  from Riot's Data Dragon into `data/sets/18/`, plus unit traits, trait breakpoints, item recipes,
+  item text and shop odds from CommunityDragon, and `data/companions.json` (tactician names and
+  pictures). Run it with the new number when a new set starts.
 
 ## Where things live
 

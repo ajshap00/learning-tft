@@ -171,6 +171,9 @@ export function ItemInfo({ item }: { item: ItemView }) {
               {line}
             </p>
           ))}
+          {item.descriptionFromStandard && (
+            <p className="mt-2 text-xs text-ink-muted">From the standard version of this item.</p>
+          )}
         </div>
       ) : (
         <p className="mt-3 border-t border-line pt-3 text-xs text-ink-muted">What it does is shown in the game.</p>

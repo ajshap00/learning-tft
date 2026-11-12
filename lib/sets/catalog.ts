@@ -44,6 +44,8 @@ export type ItemView = ItemRef & {
   madeFromText: string | null;
   /** What it does, in the game's own words, or null when the game files carry none. */
   description: string | null;
+  /** The description is the standard version's text (same name and recipe). */
+  descriptionFromStandard: boolean;
 };
 
 export type TraitView = {
@@ -125,12 +127,22 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
     recipe,
     madeFromText: recipe ? `${recipe[0].name} + ${recipe[1].name}` : null,
     description: item.description,
+    descriptionFromStandard: Boolean(item.description && item.descriptionFrom),
   };
 }
 
 /** Stand-in for an item the set files do not know. */
 export function unknownItem(id: string, isComponent: boolean): ItemView {
-  return { id, name: "Unknown item", imageUrl: null, isComponent, recipe: null, madeFromText: null, description: null };
+  return {
+    id,
+    name: "Unknown item",
+    imageUrl: null,
+    isComponent,
+    recipe: null,
+    madeFromText: null,
+    description: null,
+    descriptionFromStandard: false,
+  };
 }
 
 /** A trait with every unit in the set that carries it (each form counted on its own). */

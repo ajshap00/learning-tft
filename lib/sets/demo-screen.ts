@@ -1,4 +1,5 @@
 import rules from "@/data/rules.json";
+import type { SandboxKit } from "@/lib/game/sandbox";
 import { getCatalog, RANGED_FROM, toUnitView, type ItemView, type TraitView, type UnitView } from "./catalog";
 import type { SetLookup, SetUnit } from "./lookup";
 
@@ -98,6 +99,64 @@ function pickTeam(lookup: SetLookup, size: number): SetUnit[] {
   return team;
 }
 
+/**
+ * The trait list for a board: each trait the fielded units carry, counting
+ * each different unit once, with how many more the next step needs. Switched
+ * on traits first, then by count. Shared by the still picture and the
+ * practice round, where it updates as units move.
+ */
+export function traitRows(fielded: UnitView[], traits: TraitView[], units: UnitView[], limit = 7): DemoTrait[] {
+  const onBoard = new Set(fielded.map((u) => u.id));
+  const counts = new Map<string, number>();
+  for (const id of onBoard) {
+    const unit = fielded.find((u) => u.id === id);
+    for (const trait of unit?.traits ?? []) counts.set(trait.id, (counts.get(trait.id) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([id, count]) => {
+      const trait = traits.find((t) => t.id === id);
+      if (!trait) return null;
+      const members = units
+        .filter((u) => trait.unitIds.includes(u.id))
+        .map(({ id: unitId, name, cost, portraitUrl, splashUrl }) => ({ id: unitId, name, cost, portraitUrl, splashUrl }));
+      return {
+        ...trait,
+        count,
+        nextAt: trait.breakpoints.find((n) => n > count) ?? null,
+        active: trait.breakpoints.length > 0 && count >= trait.breakpoints[0],
+        members,
+        onBoard: members.filter((m) => onBoard.has(m.id)).map((m) => m.id),
+      };
+    })
+    .filter((t): t is DemoTrait => t !== null)
+    .sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count || a.name.localeCompare(b.name))
+    .slice(0, limit);
+}
+
+/**
+ * What the practice round needs from the set (plain values for the browser):
+ * the units the shop can offer (pictured, cost 1 to 5), traits, recipes and
+ * parts, the rules from data/rules.json and the shop odds from the game files.
+ */
+export function toSandboxKit(lookup: SetLookup): SandboxKit {
+  const catalog = getCatalog(lookup);
+  return {
+    units: catalog.units.filter((u) => (u.portraitUrl || u.splashUrl) && u.cost >= rules.minUnitCost && u.cost <= rules.maxUnitCost),
+    traits: catalog.traits,
+    recipes: catalog.recipes.filter((item) => item.imageUrl),
+    components: catalog.components.filter((item) => item.imageUrl),
+    rules: {
+      rerollCost: rules.rerollCost,
+      xpCost: rules.xpCost,
+      xpPerBuy: rules.xpPerBuy,
+      shopSize: rules.shopSize,
+      itemsPerUnit: rules.itemsPerUnit,
+      copiesToUpgrade: rules.copiesToUpgrade,
+      shopOdds: lookup.shopOdds(),
+    },
+  };
+}
+
 /** Null when the set has no details file (no traits or ranges to build a believable board from). */
 export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
   const team = pickTeam(lookup, SCENE.level);
@@ -129,30 +188,11 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
 
   const onBoard = new Set(board.map((b) => b.unit.id));
   const shown = (id: string) => catalog.units.some((u) => u.id === id);
-  const counts = new Map<string, number>();
-  for (const unit of team) {
-    if (!onBoard.has(unit.id)) continue;
-    for (const id of unit.traits) counts.set(id, (counts.get(id) ?? 0) + 1);
-  }
-  const traits: DemoTrait[] = [...counts.entries()]
-    .map(([id, count]) => {
-      const trait = catalog.traits.find((t) => t.id === id);
-      if (!trait) return null;
-      const members = catalog.units
-        .filter((u) => trait.unitIds.includes(u.id))
-        .map(({ id: unitId, name, cost, portraitUrl, splashUrl }) => ({ id: unitId, name, cost, portraitUrl, splashUrl }));
-      return {
-        ...trait,
-        count,
-        nextAt: trait.breakpoints.find((n) => n > count) ?? null,
-        active: trait.breakpoints.length > 0 && count >= trait.breakpoints[0],
-        members,
-        onBoard: members.filter((m) => onBoard.has(m.id)).map((m) => m.id),
-      };
-    })
-    .filter((t): t is DemoTrait => t !== null)
-    .sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count || a.name.localeCompare(b.name))
-    .slice(0, 7);
+  const traits = traitRows(
+    board.map((b) => b.unit),
+    catalog.traits,
+    catalog.units,
+  );
 
   const spare = lookup.setUnits().filter((u) => shown(u.id) && u.imageUrl && !onBoard.has(u.id));
   const shop: UnitView[] = [];

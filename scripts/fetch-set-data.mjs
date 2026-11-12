@@ -3,10 +3,13 @@
  * Downloads the TFT files from Riot's Data Dragon into data/sets/{set}/, plus
  * set-details.json: which traits each unit has, its attack range, mana and ability text, each
  * trait's breakpoints and text, the item recipes and each item's text (where the game files
- * carry one). Data Dragon does not carry those, so they come from
+ * carry one; a set's own copy of a standard item borrows the standard text when its
+ * name and recipe match), and the shop odds per level. Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
- * from Data Dragon. Nothing is fetched while the app runs.
+ * from Data Dragon. It also saves data/companions.json (each tactician's
+ * name and picture path) so the games list can show the player's own one.
+ * Nothing is fetched while the app runs.
  *
  *   npm run fetch-set-data -- <setNumber> [dataDragonVersion]
  *
@@ -23,6 +26,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
+import { borrowItemText } from "./lib/borrow-item-text.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -35,6 +39,14 @@ const FILES = [
 const DDRAGON = "https://ddragon.leagueoflegends.com";
 const CDRAGON_TFT = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json";
 const CDRAGON_GAME = "https://raw.communitydragon.org/latest/game/";
+/** The TFT map's game data: each set's shop odds per level live here. */
+const CDRAGON_MAP = `${CDRAGON_GAME}data/maps/shipping/map22/map22.bin.json`;
+/** Every Little Legend (tactician) with its name and picture, keyed by the content ID matches carry. */
+const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/companions.json";
+/** Only pictures under this folder are kept (next.config.ts allows only this path). */
+const COMPANION_ICON_PREFIX = "/lol-game-data/assets/ASSETS/Loadouts/Companions/";
+/** Standard items (shared by every set) carry IDs like this; a set's own copies do not. */
+const STANDARD_ITEM_ID = /^TFT_Item_/;
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -119,13 +131,75 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = []) {
   // Items the game files leave undescribed get no entry rather than an empty one.
   const items = {};
   const described = new Set([...Object.keys(recipes), ...Object.values(recipes).flat(), ...extraItemIds]);
+  const nameOf = (id) => byId.get(id)?.name ?? null;
+  const partNames = (item) => {
+    const parts = (item?.composition ?? []).map(nameOf);
+    return parts.length === 2 && parts.every(Boolean) ? parts : null;
+  };
+  const standards = cdragon.items
+    .filter((item) => STANDARD_ITEM_ID.test(item.apiName ?? ""))
+    .map((item) => ({ id: item.apiName, name: item.name, parts: partNames(item), text: itemText(item) }));
   for (const id of described) {
     if (!itemIds.has(id)) continue;
-    const text = itemText(byId.get(id));
-    if (text) items[id] = { text };
+    const item = byId.get(id);
+    const text = itemText(item);
+    if (text) {
+      items[id] = { text };
+      continue;
+    }
+    // A set's own copy without text: borrow the standard item's text when it is
+    // the same item (same name and same recipe; same name for a part).
+    if (!item || STANDARD_ITEM_ID.test(id)) continue;
+    const parts = recipes[id] ? partNames(item) : null;
+    if (recipes[id] && !parts) continue;
+    const borrowed = borrowItemText({ id, name: item.name, parts }, standards);
+    if (borrowed) items[id] = borrowed;
   }
 
   return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes, items };
+}
+
+/**
+ * The shop's odds per player level for this set: for each level (1 first),
+ * the chance that a shop slot offers a unit of cost 1 to 5. Read from the
+ * set's own entry in the TFT map data (TFTSet{n} > DropRateTables > Shop).
+ * Null when the file does not have it in the expected shape.
+ */
+function buildShopOdds(map, setNumber) {
+  const set = map?.[`Maps/Shipping/Map22/Sets/TFTSet${setNumber}`];
+  const tableId = set?.DropRateTables?.Shop;
+  const rows = tableId ? map?.[tableId]?.mDropRatesByLevel : null;
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  const levels = rows.map((row) => {
+    const odds = Object.values(row ?? {}).find((v) => Array.isArray(v));
+    return Array.isArray(odds) && odds.length === 5 && odds.every((n) => typeof n === "number")
+      ? odds.map((n) => Math.round(n * 100) / 100)
+      : null;
+  });
+  if (levels.some((odds) => !odds || Math.abs(odds.reduce((a, b) => a + b, 0) - 1) > 0.02)) return null;
+  return { source: `${CDRAGON_MAP} (TFTSet${setNumber} > DropRateTables > Shop)`, levels };
+}
+
+/**
+ * A slim list of Little Legends (tacticians): content ID (as in a match's
+ * participant.companion.content_ID) to name and picture path. Only the
+ * picture path under Loadouts/Companions is kept, lower-cased, relative to
+ * CommunityDragon's plugins/rcp-be-lol-game-data/global/default/ folder
+ * (so it starts with "assets/loadouts/companions/").
+ */
+function buildCompanions(list) {
+  if (!Array.isArray(list)) throw new Error("companions.json had an unexpected shape");
+  const companions = {};
+  for (const entry of list) {
+    const icon = typeof entry?.loadoutsIcon === "string" ? entry.loadoutsIcon : "";
+    if (typeof entry?.contentId !== "string" || typeof entry.name !== "string") continue;
+    if (!icon.toLowerCase().startsWith(COMPANION_ICON_PREFIX.toLowerCase())) continue;
+    companions[entry.contentId] = {
+      name: entry.name,
+      icon: icon.slice("/lol-game-data/assets/".length).toLowerCase(),
+    };
+  }
+  return { source: CDRAGON_COMPANIONS, fetchedAt: new Date().toISOString(), companions };
 }
 
 async function main() {
@@ -161,6 +235,15 @@ async function main() {
   }
 
   const details = buildSetDetails(await getJson(CDRAGON_TFT), setNumber, saved, await fixtureItemIds());
+  const borrowedTexts = Object.values(details.items).filter((item) => item.textFrom).length;
+  const shopOdds = buildShopOdds(await getJson(CDRAGON_MAP), setNumber);
+  if (shopOdds) details.shopOdds = shopOdds;
+  console.log(shopOdds ? `  read shop odds for ${shopOdds.levels.length} levels` : "  no shop odds found for this set");
+
+  const companions = buildCompanions(await getJson(CDRAGON_COMPANIONS));
+  await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}
+`);
+  console.log(`  saved data/companions.json (${Object.keys(companions.companions).length} tacticians)`);
 
   // Square unit portraits (face centred) for boards. Saved into public/ so the
   // site serves them itself; Data Dragon only has wide pictures at this size.
@@ -181,7 +264,7 @@ async function main() {
   console.log(`  saved ${savedPortraits} unit portraits into public/sets/${setNumber}/units/`);
   await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify(details)}\n`);
   console.log(
-    `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes, ${Object.keys(details.items).length} item texts)`,
+    `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes, ${Object.keys(details.items).length} item texts, ${borrowedTexts} borrowed from standard items)`,
   );
 
   const manifest = {

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PlayerCard } from "@/components/grade/PlayerCard";
 import { ReportCard } from "@/components/grade/ReportCard";
 import { MatchList } from "@/components/matches/MatchList";
 import { SyncButton } from "@/components/matches/SyncButton";
@@ -10,6 +11,7 @@ import { Container } from "@/components/ui/Container";
 import { getPrisma } from "@/lib/db/prisma";
 import { timeAgo } from "@/lib/format";
 import { listPlayerGames } from "@/lib/matches/list";
+import { getPlayerCard } from "@/lib/player/card";
 import { getCurrentPlayer } from "@/lib/player/session";
 
 export const metadata: Metadata = { title: "Your games · Learning TFT" };
@@ -63,6 +65,7 @@ async function MatchesContent() {
   }
 
   const { games, otherModeCount, profile } = await listPlayerGames(getPrisma(), player.userId);
+  const card = games.length > 0 ? await getPlayerCard(getPrisma(), player.userId, account.puuid) : null;
   const now = new Date();
 
   return (
@@ -102,11 +105,19 @@ async function MatchesContent() {
         </Card>
       ) : (
         <>
-        {profile && (
-          <div className="mt-10">
-            <ReportCard profile={profile} student={`${account.gameName}#${account.tagLine}`} />
-          </div>
-        )}
+        {/* Student card left of the report card on wide screens, above it on narrow ones. */}
+        <div className={`mt-10 grid items-start gap-6 ${profile ? "lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8" : "max-w-md"}`}>
+          {card && (
+            <div className={profile ? "lg:mt-9" : undefined}>
+              <PlayerCard gameName={account.gameName} tagLine={account.tagLine} card={card} />
+            </div>
+          )}
+          {profile && (
+            <div className="min-w-0">
+              <ReportCard profile={profile} student={`${account.gameName}#${account.tagLine}`} />
+            </div>
+          )}
+        </div>
         <section aria-labelledby="games-heading" className="mt-10">
           <h2 id="games-heading" className="text-2xl">
             Recent games

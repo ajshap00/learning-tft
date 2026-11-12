@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { RecipePicker } from "@/components/guide/RecipePicker";
 import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
-import { GameScreen } from "@/components/game/GameScreen";
+import { ScreenPractice } from "@/components/guide/ScreenPractice";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
-import { toDemoScreen } from "@/lib/sets/demo-screen";
+import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
 export const metadata: Metadata = { title: "Cheat sheet · Learning TFT" };
 
@@ -28,6 +28,7 @@ export default function CheatSheetPage() {
   const lookup = getSetLookup(currentSetNumber());
   const sheet = lookup ? toCheatSheet(lookup) : null;
   const screen = lookup ? toDemoScreen(lookup) : null;
+  const kit = lookup && screen ? toSandboxKit(lookup) : null;
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -58,10 +59,11 @@ export default function CheatSheetPage() {
             The screen
           </h2>
           <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">
-            A game on a computer, with real units from the current set. Pick a part to see what it is for. On a
-            phone the same parts are there, packed tighter.
+            A game on a computer, with real units from the current set. Pick a part to see what it is for, or
+            switch to the practice round to buy, sell and move units yourself. On a phone the same parts are there,
+            packed tighter.
           </p>
-          <GameScreen screen={screen} />
+          {kit && <ScreenPractice screen={screen} kit={kit} />}
         </section>
       )}
 

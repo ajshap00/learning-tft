@@ -2,17 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-import { GameScreen } from "@/components/game/GameScreen";
+
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
+import { TryIt } from "@/components/lesson/TryIt";
 import { Container } from "@/components/ui/Container";
 import { getLesson, getLessons, getNextLesson } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { toDemoScreen } from "@/lib/sets/demo-screen";
+import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
 const BASE = "/lessons/quick-start";
 
@@ -77,35 +78,27 @@ async function LessonContent({ params }: LessonPageProps) {
         ))}
       </ul>
       <div>
-        <p className="mb-2 text-sm font-bold text-ink-muted">Try it</p>
+        <p className="mb-2 text-sm font-bold text-ink-muted">Play with it</p>
         <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} />
       </div>
     </div>
   );
 
-  /** Step 2: when it shows up in a real game, as tip tiles, with the common mistake last. */
-  const tipsEven = lesson.inGame.length % 2 === 0;
+  /** Step 2: try it on the practice round, with the coach giving one task at a time. */
   const screenArea = SCREEN_AREA_BY_LESSON[lesson.id];
   const setLookup = getSetLookup(currentSetNumber());
   const screen = setLookup ? toDemoScreen(setLookup) : null;
+  const kit = setLookup && screen ? toSandboxKit(setLookup) : null;
+  const tryIt =
+    screen && kit ? (
+      <TryIt key={lesson.id} lessonId={lesson.id} kit={kit} screen={screen} fallbackArea={screenArea} />
+    ) : null;
+
+  /** Optional step: when it shows up in a real game, as tip tiles, with the common mistake last. */
+  const tipsEven = lesson.inGame.length % 2 === 0;
   const inGame = (
     <>
-    {screenArea && screen && (
-      <section aria-labelledby="screen-heading" className="mb-8">
-        <h2 id="screen-heading" className="text-2xl">
-          Where it is on your screen
-        </h2>
-        <p className="mt-1 mb-4 max-w-prose text-base text-ink-muted">
-          The game screen on a computer, with real units from the current set. The outlined part is what this
-          lesson is about; pick any part to see what it is for.{" "}
-          <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
-            Open the cheat sheet
-          </Link>{" "}
-          for item recipes, traits and units.
-        </p>
-        <GameScreen key={lesson.id} screen={screen} highlight={screenArea} />
-      </section>
-    )}
+    <h2 className="mb-4 text-2xl">In a real game</h2>
     <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2">
       {lesson.inGame.map((line, i) => (
         <li key={line} className="flex gap-4 rounded-card bg-surface p-5 shadow-card">
@@ -122,6 +115,12 @@ async function LessonContent({ params }: LessonPageProps) {
         </li>
       )}
     </ol>
+    <p className="mt-6 max-w-prose text-base text-ink-muted">
+      <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+        Open the cheat sheet
+      </Link>{" "}
+      for the whole screen, item recipes, traits and units.
+    </p>
     </>
   );
 
@@ -159,8 +158,9 @@ async function LessonContent({ params }: LessonPageProps) {
           key={lesson.id}
           steps={[
             { id: "idea", label: "The idea", shortLabel: "Idea", content: idea },
-            { id: "in-game", label: "In a real game", shortLabel: "In game", content: inGame },
+            ...(tryIt ? [{ id: "try", label: "Try it", shortLabel: "Try it", content: tryIt, waitsForReady: true }] : []),
             { id: "check", label: "Quick check", shortLabel: "Check", content: check },
+            { id: "more", label: "Read more", shortLabel: "More", content: inGame, optional: true },
           ]}
         />
       </article>

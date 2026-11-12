@@ -67,6 +67,9 @@ Where this differs from `app-instructions.md`, this document wins.
 12. **Timeline**: overall and per-area lines, placement, milestones.
 13. **Settings**: Riot ID, tips default, delete account.
 
+### Cheat sheet (`/cheat-sheet`, added 2026-11-12)
+Reference to read between games, built from saved set files: a labelled map of the game screen, item recipes (pick a part, see what it makes), traits with the unit counts that switch them on, and every unit by cost with its traits. Static: it never reads a live game.
+
 ## Data model
 
 ```

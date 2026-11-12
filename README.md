@@ -14,6 +14,8 @@ four bright accents (`docs/design-system.md`).
   rounds, drag gold, buy copies of a real unit, combine real item parts, move units), "In a real
   game" tips with stage timings and a common beginner mistake, then one check question. A strip of
   numbered chips jumps to any lesson. Progress is saved on this device.
+- **Cheat sheet** (`/cheat-sheet`): a labelled map of the game screen, every item recipe (pick a
+  part to see what it makes), traits with how many units switch them on, and every unit by cost.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
 - **Your games** (`/matches`): a small report card of your recent games (six subjects, one per
   lesson, graded in red pen; "Read the full report" opens a write-up of each subject from your own
@@ -55,13 +57,15 @@ you open your games.
   impeccable design-review tool (its program is not stored in git). Then `/impeccable critique`
   in Claude Code reviews a screen.
 - `npm run fetch-set-data -- 18`: download the game data (units, traits, items, modes) for set 18
-  from Riot's Data Dragon into `data/sets/18/`. Run it with the new number when a new set starts.
+  from Riot's Data Dragon into `data/sets/18/`, plus unit traits, trait breakpoints and item recipes
+  from CommunityDragon. Run it with the new number when a new set starts.
 
 ## Where things live
 
 - Lesson text: `content/lessons`
 - Game numbers (health, gold, costs): `data/rules.json`
-- Downloaded set data: `data/sets/{set}`
+- Downloaded set data: `data/sets/{set}` (Data Dragon files, plus `set-details.json` with unit traits,
+  trait breakpoints and item recipes from CommunityDragon)
 - Riot API client, rate limiter and errors: `lib/riot`
 - Match sync, the match list, game details and storing grades: `lib/matches`
 - Coaching grade formulas (pure functions, tested): `lib/rating`

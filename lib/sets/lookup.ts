@@ -3,8 +3,10 @@ import { DATA_DRAGON_BASE_URL } from "@/config/riot";
 
 /**
  * Turns Riot IDs (like a unit's character_id) into names, costs and picture
- * addresses from the saved Data Dragon files. Pure: the caller passes the
- * file contents in, so tests can use the real files or small fakes.
+ * addresses from the saved Data Dragon files, plus each unit's traits, each
+ * trait's breakpoints and the item recipes from set-details.json when that
+ * file was downloaded. Pure: the caller passes the file contents in, so tests
+ * can use the real files or small fakes.
  */
 
 type DataDragonImage = { full: string; group: string };
@@ -15,9 +17,38 @@ export type DataDragonFile<Extra = object> = {
   data: Record<string, DataDragonEntry & Extra>;
 };
 
-export type SetUnit = { id: string; name: string; cost: number; imageUrl: string | null };
-export type SetItem = { id: string; name: string; isComponent: boolean; imageUrl: string | null };
-export type SetTrait = { id: string; name: string; imageUrl: string | null };
+export type SetUnit = {
+  id: string;
+  name: string;
+  cost: number;
+  imageUrl: string | null;
+  /** Trait IDs this unit has. Empty without set details. */
+  traits: string[];
+};
+export type SetItem = {
+  id: string;
+  name: string;
+  isComponent: boolean;
+  imageUrl: string | null;
+  /** The two parts that combine into this item, or null (a part, or not craftable). */
+  recipe: [string, string] | null;
+};
+export type SetTrait = {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+  /** Unit counts at which the trait switches on or grows stronger, smallest first. Empty without set details. */
+  breakpoints: number[];
+};
+
+/** Shape of set-details.json, written by `npm run fetch-set-data`. */
+export type SetDetails = {
+  units: Record<string, { traits: string[] }>;
+  traits: Record<string, { breakpoints: number[] }>;
+  recipes: Record<string, string[]>;
+};
+
+export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
 
 export type SetLookup = {
   setNumber: number;
@@ -30,6 +61,12 @@ export type SetLookup = {
   componentIds(): string[];
   /** Every unit in the champion file (all sets the file covers). */
   allUnits(): SetUnit[];
+  /** This set's own units (those with traits in the set details), cheapest first. */
+  setUnits(): SetUnit[];
+  /** This set's traits that have breakpoints, by name. */
+  setTraits(): SetTrait[];
+  /** Every recipe whose two parts are components of this set. */
+  recipes(): SetRecipe[];
 };
 
 export type SetFiles = {
@@ -38,6 +75,8 @@ export type SetFiles = {
   champions: DataDragonFile<{ cost?: number }>;
   items: DataDragonFile;
   traits: DataDragonFile;
+  /** Optional: sets downloaded before set-details.json existed work without it. */
+  details?: SetDetails;
 };
 
 /** Address of a Data Dragon picture, like …/cdn/16.22.1/img/tft-item/X.png. */
@@ -61,23 +100,35 @@ function byId<Extra, R>(file: DataDragonFile<Extra>, map: (entry: DataDragonEntr
 
 export function createSetLookup(files: SetFiles): SetLookup {
   const version = files.dataDragonVersion;
+  const details = files.details;
+  /** A recipe counts only when both parts are this set's components. */
+  const recipeFor = (id: string): [string, string] | null => {
+    const parts = details?.recipes[id];
+    if (!parts || parts.length !== 2 || !parts.every(isComponentId)) return null;
+    return [parts[0], parts[1]];
+  };
   const units = byId(files.champions, (entry) => ({
     id: entry.id,
     name: entry.name,
     cost: typeof entry.cost === "number" ? entry.cost : 0,
     imageUrl: dataDragonImageUrl(version, entry.image),
+    traits: details?.units[entry.id]?.traits ?? [],
   }));
   const items = byId(files.items, (entry) => ({
     id: entry.id,
     name: entry.name,
     isComponent: isComponentId(entry.id),
     imageUrl: dataDragonImageUrl(version, entry.image),
+    recipe: recipeFor(entry.id),
   }));
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,
     name: entry.name,
     imageUrl: dataDragonImageUrl(version, entry.image),
+    breakpoints: details?.traits[entry.id]?.breakpoints ?? [],
   }));
+
+  const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
   return {
     setNumber: files.setNumber,
@@ -87,5 +138,16 @@ export function createSetLookup(files: SetFiles): SetLookup {
     isComponent: isComponentId,
     componentIds: () => [...items.values()].filter((item) => item.isComponent).map((item) => item.id),
     allUnits: () => [...units.values()],
+    setUnits: () => [...units.values()].filter((u) => u.traits.length > 0).sort((a, b) => a.cost - b.cost || byName(a, b)),
+    setTraits: () => [...traits.values()].filter((t) => t.breakpoints.length > 0).sort(byName),
+    recipes: () =>
+      [...items.values()]
+        .flatMap((item): SetRecipe[] => {
+          if (!item.recipe) return [];
+          const first = items.get(item.recipe[0]);
+          const second = items.get(item.recipe[1]);
+          return first && second ? [{ item, parts: [first, second] }] : [];
+        })
+        .sort((a, b) => byName(a.item, b.item)),
   };
 }

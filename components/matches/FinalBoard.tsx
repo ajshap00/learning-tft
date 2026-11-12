@@ -59,6 +59,12 @@ export function FinalBoard({ units }: { units: BoardUnitView[] }) {
           </div>
 
           <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3">
+            {unit.traits.length > 0 && (
+              <p className="mb-2 text-sm leading-snug text-ink-muted">
+                <span className="sr-only">Traits: </span>
+                {unit.traits.join(" · ")}
+              </p>
+            )}
             {unit.items.length > 0 ? (
               <ul className="list-none space-y-1.5 p-0">
                 {unit.items.map((item, j) => (

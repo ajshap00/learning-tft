@@ -14,12 +14,20 @@ export function LessonHeader() {
         >
           <Wordmark />
         </Link>
-        <Link
-          href="/lessons/quick-start"
-          className="inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink"
-        >
-          All lessons
-        </Link>
+        <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
+          <Link
+            href="/cheat-sheet"
+            className="hidden min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink sm:inline-flex"
+          >
+            Cheat sheet
+          </Link>
+          <Link
+            href="/lessons/quick-start"
+            className="inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold text-ink-muted no-underline hover:bg-surface hover:text-ink"
+          >
+            All lessons
+          </Link>
+        </nav>
       </Container>
     </header>
   );

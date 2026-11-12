@@ -69,6 +69,7 @@ describe("createSetLookup", () => {
       name: "Unit A",
       cost: 3,
       imageUrl: "https://ddragon.leagueoflegends.com/cdn/1.2.3/img/tft-champion/a.png",
+      traits: [],
     });
     expect(lookup.unit("path/A")).toBeUndefined();
   });
@@ -82,5 +83,59 @@ describe("createSetLookup", () => {
     expect(lookup.componentIds()).toEqual(["Set_Component_Part"]);
     expect(lookup.isComponent("Other_Component_Thing")).toBe(true);
     expect(lookup.isComponent("Set_Finished")).toBe(false);
+  });
+});
+
+describe("set details (unit traits, trait breakpoints, item recipes)", () => {
+  const lookup = createSetLookup({
+    setNumber: 99,
+    dataDragonVersion: "1.2.3",
+    champions: {
+      data: {
+        a: { id: "A", name: "Unit A", cost: 3 },
+        b: { id: "B", name: "Unit B", cost: 1 },
+        old: { id: "Old", name: "Other set", cost: 2 },
+      },
+    },
+    items: {
+      data: {
+        p: { id: "Set_Component_P", name: "Part P" },
+        q: { id: "Set_Component_Q", name: "Part Q" },
+        f: { id: "Set_Finished", name: "Finished" },
+        g: { id: "Old_Finished", name: "From other parts" },
+      },
+    },
+    traits: { data: { t: { id: "T", name: "Trait T" }, u: { id: "U", name: "Unique" } } },
+    details: {
+      units: { A: { traits: ["T"] }, B: { traits: ["T", "U"] } },
+      traits: { T: { breakpoints: [2, 4] } },
+      recipes: { Set_Finished: ["Set_Component_P", "Set_Component_Q"], Old_Finished: ["Plain_A", "Plain_B"] },
+    },
+  });
+
+  it("gives units their traits and lists this set's units cheapest first", () => {
+    expect(lookup.unit("B")?.traits).toEqual(["T", "U"]);
+    expect(lookup.setUnits().map((u) => u.id)).toEqual(["B", "A"]);
+  });
+
+  it("lists traits that have breakpoints", () => {
+    expect(lookup.trait("T")?.breakpoints).toEqual([2, 4]);
+    expect(lookup.setTraits().map((t) => t.id)).toEqual(["T"]);
+  });
+
+  it("keeps only recipes made from this set's components", () => {
+    expect(lookup.item("Set_Finished")?.recipe).toEqual(["Set_Component_P", "Set_Component_Q"]);
+    expect(lookup.item("Old_Finished")?.recipe).toBeNull();
+    expect(lookup.recipes().map((r) => [r.item.id, r.parts.map((p) => p.name)])).toEqual([
+      ["Set_Finished", ["Part P", "Part Q"]],
+    ]);
+  });
+
+  it("the saved current set has every pair of components as a recipe", () => {
+    const real = getSetLookup(currentSetNumber())!;
+    const parts = real.componentIds().length;
+    expect(real.recipes().length).toBe((parts * (parts + 1)) / 2);
+    expect(real.setUnits().length).toBeGreaterThan(40);
+    expect(real.setTraits().length).toBeGreaterThan(10);
   });
 });

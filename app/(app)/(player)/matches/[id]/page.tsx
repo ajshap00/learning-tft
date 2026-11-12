@@ -115,6 +115,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
                 {t.name}{" "}
                 <span className="font-normal text-ink-muted">
                   {t.numUnits} {t.numUnits === 1 ? "unit" : "units"}
+                  {t.nextAt && `, next step at ${t.nextAt}`}
                 </span>
               </li>
             ))}

@@ -8,5 +8,8 @@ describe("lesson art from set data", () => {
     expect(art.unit?.imageUrl).toMatch(/^https:\/\/ddragon\.leagueoflegends\.com\//);
     expect(art.components).toHaveLength(2);
     for (const c of art.components) expect(c.imageUrl).toMatch(/tft-item/);
+    // The two parts are a real recipe, shown with the item they make.
+    expect(art.finished?.name).toBeTruthy();
+    expect(art.finished?.imageUrl).toMatch(/tft-item/);
   });
 });

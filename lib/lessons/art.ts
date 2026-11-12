@@ -8,12 +8,14 @@ export type LessonArt = {
   unit: { name: string; cost: number; imageUrl: string } | null;
   /** Two item components from the current set, for the item visual. */
   components: { name: string; imageUrl: string }[];
+  /** The finished item those two components make, when the set's recipes are known. */
+  finished: { name: string; imageUrl: string } | null;
 };
 
 export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
-  if (!lookup) return { unit: null, components: [] };
+  if (!lookup) return { unit: null, components: [], finished: null };
 
   // The champion file covers several sets; the current set's pictures carry its number.
   const marker = `Set${setNumber}`;
@@ -22,6 +24,18 @@ export function getLessonArt(): LessonArt {
       .allUnits()
       .filter((u) => u.cost === 1 && u.imageUrl?.includes(marker))
       .sort((a, b) => a.name.localeCompare(b.name))[0] ?? null;
+
+  // Prefer a real recipe: two different parts and the item they make, all with pictures.
+  const recipe = lookup
+    .recipes()
+    .find((r) => r.parts[0].id !== r.parts[1].id && r.item.imageUrl && r.parts.every((p) => p.imageUrl));
+  if (recipe) {
+    return {
+      unit: unit?.imageUrl ? { name: unit.name, cost: unit.cost, imageUrl: unit.imageUrl } : null,
+      components: recipe.parts.map((p) => ({ name: p.name, imageUrl: p.imageUrl as string })),
+      finished: { name: recipe.item.name, imageUrl: recipe.item.imageUrl as string },
+    };
+  }
 
   const components = lookup
     .componentIds()
@@ -34,5 +48,6 @@ export function getLessonArt(): LessonArt {
   return {
     unit: unit?.imageUrl ? { name: unit.name, cost: unit.cost, imageUrl: unit.imageUrl } : null,
     components,
+    finished: null,
   };
 }

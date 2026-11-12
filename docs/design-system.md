@@ -50,6 +50,9 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 - `paper/Squiggle` — a wavy pen underline that draws itself under a handwritten heading.
 - `grade/ReportCard` — the report card on the games list: a `SubjectSheet` sliding out of its envelope with the six subjects averaged over the last graded games, the teacher's note in red pen with the lesson link, one attendance line and a "Parent's signature" line. "Read the full report" unfolds a write-up per subject: the teacher's comment, two or three sentences built from the real numbers in those games, how the grades were spread, whether it is getting better, one thing to practise and the "Revise" link.
 - `matches/MatchList` — a wall of game cards (3 across on desktop, 9 at a time with "Show more"). Each card is pictured with the final team's most valuable unit, has the place as the big Bungee number (yellow plus a "Top 4" chip for top 4), the coaching grade on a tilted paper tag in red marker with its word, mode and date, level and end stage, "Try next: <subject>" and "Open".
+- `guide/ScreenMap` — a labelled map of the game screen as plain tiles in a 3-column grid (stage, traits, board, players, items, bench, gold, level, shop). Each part is a button; the chosen one is yellow and explained below. It must stay a schematic: no game art, no game colours. Shown on the cheat sheet and, with one part lit, in each lesson's "In a real game" step.
+- `guide/RecipePicker` — item recipes: a row of item-part buttons (picture plus name), then the ten items that part makes, each with the other part named.
+- Cheat sheet page — the screen map, recipes, trait tiles (name, breakpoints in Bungee yellow, member units) and unit tiles by cost (wide picture, name, traits).
 
 ## Rules for screens
 1. One `primary` button per screen. Repeats and alternatives are `secondary` or `ghost`.

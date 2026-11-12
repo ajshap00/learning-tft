@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { augmentWords, checkTips, factLines, namedTraits, playSteps, type PlayStep, type TipInput, type TipTrait, type TipUnit } from "@/lib/boards/tips";
+import {
+  BUDGET,
+  augmentWords,
+  checkCardLines,
+  checkTips,
+  factLines,
+  namedTraits,
+  playSteps,
+  splitTerms,
+  term,
+  type PlayStep,
+  type TipInput,
+  type TipTrait,
+  type TipUnit,
+} from "@/lib/boards/tips";
 
 /** Made-up set: shop odds for levels 1..9 (costs 1..5), traits and units. */
 const odds = [
@@ -50,57 +64,45 @@ const run = (input: TipInput) => {
   return steps;
 };
 
-describe("Plan", () => {
-  it("fast-level with a stated carry cost: the style in plain words, then reroll for the carry with the shop odds as the reason", () => {
+describe("Plan: the play style in one short line", () => {
+  it("fast-level: level first, roll later; the roll and its targets come in Middle, without shop-odds explanations", () => {
     const steps = run(base({ style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 } }));
-    expect(textOf(steps, "Plan")).toBe(
-      "This is a fast 8 board: you save gold early and spend it on levelling up rather than on rerolls (fresh shops). " +
-        "At level 8, spend your savings on rerolls to find Unit E, since 4-cost units fill 30 in 100 shop slots there, against 10 at level 7.",
-    );
+    expect(textOf(steps, "Plan")).toBe("A fast 8 board: level up first, roll later.");
+    expect(textOf(steps, "Middle")).toMatch(/^At level 8, roll for Unit E\./);
+    expect(steps.map((s) => s.text).join(" ")).not.toMatch(/shop slots|copies|fresh shops/);
   });
 
-  it("fast-level without a cost rerolls for the board's dearest units", () => {
+  it("fast-level without a cost rolls for the board's dearest units, which are not listed again to add", () => {
     const steps = run(base({ board: [A, B, C, D, E, G, H], style: { raw: "Fast 9", kind: "fast-level", level: 9 } }));
-    expect(textOf(steps, "Plan")).toMatch(/At level 9, spend your savings on rerolls to find Unit G and Unit H, since 5-cost units fill 20 in 100 shop slots there, against 5 at level 8\.$/);
-    // The roll targets are not listed again as units to add while levelling.
-    expect(textOf(steps, "Middle")).not.toMatch(/Unit G|Unit H/);
+    expect(textOf(steps, "Middle")).toBe("At level 9, roll for Unit G and Unit H. Add Unit A, Unit B, Unit D and Unit E as you find them. Keep buying Unit C: this board wants it at 3 stars.");
   });
 
-  it("reroll at the level where that cost shows up most names the odds; the 3-star units come from the board", () => {
+  it("reroll: stays at its reroll level, rolls for the 3-stars and levels up only when the board needs more spaces", () => {
     const steps = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" }));
-    expect(textOf(steps, "Plan")).toBe(
-      "This is a reroll board: you stay at level 6, where 2-cost units show up most (40 in 100 shop slots), and spend gold on rerolls (fresh shops), not levels. " +
-        "Each 3-star takes 9 copies, so keep rolling until Unit C reaches 3 stars, then level up to 7 to fit the full board.",
-    );
-    // The 3-star fact is said once: Middle does not repeat it.
-    expect(textOf(steps, "Middle")).not.toMatch(/3 stars/);
-    // The full board's level is said in Plan, so Late does not say it again.
-    expect(textOf(steps, "Late")).not.toMatch(/level 7/);
-  });
-
-  it("reroll whose board fits at the reroll level never says to level up afterwards", () => {
-    const steps = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" }));
-    expect(textOf(steps, "Plan")).toMatch(/keep rolling until Unit C reaches 3 stars\.$/);
-    expect(textOf(steps, "Plan")).not.toMatch(/level up/);
-  });
-
-  it("reroll at another level gives no odds reason; without a level it says a low level", () => {
-    expect(textOf(run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 5, carryId: "C" })), "Plan")).toMatch(
-      /^This is a reroll board: you stay at level 5 and spend gold/,
-    );
-    expect(textOf(run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, carryId: "C" })), "Plan")).toMatch(/stay at a low level/);
-  });
-
-  it("slow-roll uses the interest gold from the rules", () => {
-    expect(textOf(run(base({ style: { raw: "Slow Roll 7", kind: "slow-roll", level: 7 } })), "Plan")).toMatch(
-      /^This is a slow-roll board: at level 7 you reroll a little every round with only the gold above 50, so you still earn the most interest\./,
+    expect(textOf(steps, "Plan")).toBe("A reroll board: stay at level 6 and spend gold on rerolls.");
+    expect(textOf(steps, "Middle")).toMatch(/^Roll for 3-star Unit C, then level up to 7\./);
+    expect(textOf(steps, "Late")).not.toMatch(/level 7|up to 7/);
+    const fits = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" }));
+    expect(textOf(fits, "Middle")).toMatch(/^Roll for 3-star Unit C\./);
+    expect(fits.map((s) => s.text).join(" ")).not.toMatch(/level up/);
+    expect(textOf(run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, carryId: "C" })), "Plan")).toBe(
+      "A reroll board: stay at a low level and spend gold on rerolls.",
     );
   });
 
-  it("without a readable style it makes no style claim", () => {
+  it("slow-roll names its level; without a readable style it only names the carry", () => {
+    expect(textOf(run(base({ style: { raw: "Slow Roll 7", kind: "slow-roll", level: 7 } })), "Plan")).toBe("A slow-roll board: at level 7, roll a little every round.");
     const steps = run(base({ style: { raw: "Lose Streak", kind: "other" } }));
-    expect(textOf(steps, "Plan")).toBe("Build the board around Unit E, and aim to get Unit C to 3 stars, which takes 9 copies each.");
+    expect(textOf(steps, "Plan")).toBe("Build the board around Unit E.");
     expect(steps.map((s) => s.label)).toEqual(["Plan", "Middle", "Late"]);
+  });
+
+  it("marks the first use of a glossary word on a card, and only the first", () => {
+    const steps = run(base({ style: { raw: "Fast 8", kind: "fast-level", level: 8 } }));
+    expect(steps[0].sentences[0].parts).toEqual(["A ", { term: "fast 8", text: "fast 8" }, " board: level up first, roll later."]);
+    const seen = new Set<string>();
+    expect(splitTerms(`A ${term("streak", "win streak")}.`, seen).parts).toEqual(["A ", { term: "streak", text: "win streak" }, "."]);
+    expect(splitTerms(`Another ${term("streak", "win streak")}.`, seen)).toEqual({ text: "Another win streak." });
   });
 });
 
@@ -116,71 +118,88 @@ describe("Early, Middle and Late", () => {
   });
   const steps = run(guided);
 
-  it("starts with the early units and the trait they switch on, never a one-unit trait; names the item holder", () => {
-    expect(textOf(steps, "Early")).toBe(
-      "Early on, play Unit A, Unit B and Unit X when the shop offers them: together they switch on Pairs. " +
-        "Unit A holds your items until you find Unit E, so the items help you win fights in the meantime.",
-    );
+  it("starts with the early units and the item holder, with no trait recap", () => {
+    expect(textOf(steps, "Early")).toBe("Play Unit A, Unit B and Unit X early. Unit A holds items until you find Unit E.");
     expect(namedTraits([A], traits)).toEqual([]);
   });
 
-  it("adds the rest in cost order, says which early units leave, and asks for copies of the 3-star unit", () => {
-    expect(textOf(steps, "Middle")).toBe(
-      "As you level up, add Unit C, Unit D, Unit F and Unit G. Unit X is not on the full board, so swap it out as the full board's units arrive. " +
-        "If you see more copies of Unit C, keep buying them: this board wants it at 3 stars, which takes 9 copies.",
-    );
+  it("rolls, keeps buying the 3-star unit and adds the rest in cost order with the early units that leave", () => {
+    expect(textOf(steps, "Middle")).toBe("At level 8, roll for Unit E. Add Unit D, Unit F and Unit G; swap out Unit X. Keep buying Unit C: this board wants it at 3 stars.");
   });
 
-  it("gives the level only when Plan has not, the traits the full board reaches, swaps, and extra units only above the board size", () => {
-    expect(textOf(steps, "Late")).toBe(
-      "The full board has 7 units, so you need level 7. Once the board is full, Wide reaches its 4-unit step and Trios its 3-unit step. " +
-        "Unit H can stand in for Unit G. At level 8 you have room for one more unit, and Unit Y is a good pick.",
-    );
+  it("gives the level the board needs, swaps, and extra units only above the board size", () => {
+    expect(textOf(steps, "Late")).toBe("Level up to 7 for the full board. Unit H can replace Unit G. At level 8 there's room for Unit Y too.");
     const eight = run({ ...guided, board: [A, B, C, D, E, F, G, X] });
-    expect(textOf(eight, "Late")).toMatch(/^Once the board is full, /);
-    expect(textOf(eight, "Late")).not.toMatch(/level 8 you have room/);
+    expect(textOf(eight, "Late")).not.toMatch(/room for/);
   });
 
   it("says nothing about an item holder when the carry is in the early board", () => {
-    const steps2 = run({ ...guided, early: [{ ...A, holdsItems: true }, E] });
-    expect(textOf(steps2, "Early")).not.toMatch(/holds your items/);
+    expect(textOf(run({ ...guided, early: [{ ...A, holdsItems: true }, E] }), "Early")).not.toMatch(/holds items/);
   });
 });
 
-
-describe("what changes the level and trait counts", () => {
-  it("a unit taking two spaces and adding to a trait: the level is the spaces, the trait count includes the bonus, and both are explained", () => {
+describe("what changes the level", () => {
+  it("a unit taking two spaces: the level is the spaces, and the card says why", () => {
     const big = { ...G, slots: 2, bonus: { trio: 2 } };
     const steps = run(base({ board: [A, B, C, D, E, F, big], style: { raw: "Fast 9", kind: "fast-level", level: 8 } }));
-    // Trios: C, D, E = 3, plus 2 = 5.
-    expect(textOf(steps, "Late")).toBe(
-      "Unit G takes up 2 spaces and adds 2 to Trios, so these 7 units need level 8. Once the board is full, Trios reaches its 5-unit step and Wide its 4-unit step.",
-    );
+    expect(textOf(steps, "Late")).toBe("Unit G takes 2 spaces, so the board needs level 8.");
   });
 
   it("a fast board bigger than its level says to keep levelling", () => {
     const steps = run(base({ board: [A, B, C, D, E, F, G, X, H], style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 } }));
-    expect(textOf(steps, "Late")).toMatch(/^The full board has 9 units, so after level 8 keep levelling up to 9\./);
+    expect(textOf(steps, "Late")).toMatch(/^Keep levelling up to 9 for the full board\./);
   });
 
-  it("a trait count that needs an emblem in the picture says so, with the step without it", () => {
-    const holder = { ...E, traitIds: [...E.traitIds, "pair"], emblemTraitIds: ["pair"] };
-    const steps = run(base({ board: [A, B, C, D, holder, F, G] }));
-    // Pairs: A, B, F + emblem on E = 4; without it 3, so step 2.
-    expect(textOf(steps, "Late")).toContain("That Pairs count includes the emblem in the picture; without one, Pairs stops at its 2-unit step.");
-  });
-
-  it("a swap that removes a unit the Plan sends you looking for is written as a fallback", () => {
+  it("a swap that removes a unit the card sends you looking for is written as a fallback", () => {
     const steps = run(
       base({ board: [A, B, C, D, E, G, H], style: { raw: "Fast 9", kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: F, replaces: A }] }),
     );
-    expect(textOf(steps, "Late")).toContain("If you don't find Unit G, play Unit X instead. Unit F can stand in for Unit A.");
+    expect(textOf(steps, "Late")).toContain("Play Unit X if you miss Unit G; Unit F can replace Unit A.");
+  });
+});
+
+describe("the budget", () => {
+  it("keeps at most three bullets a block, dropping the least important first and naming any unit it drops in the fill line", () => {
+    const many = base({
+      style: { raw: "Fast 9", kind: "fast-level", level: 9 },
+      board: [A, B, C, D, E, G, H],
+      early: [{ ...A, holdsItems: true }, B],
+      upgrades: [{ unit: X, replaces: G }, { unit: F, replaces: A }, { unit: u("Y", 5, ["wide"]), atLevel: 9 }],
+    });
+    const steps = run(many);
+    for (const s of steps.filter((x) => x.label !== "Plan")) expect(s.sentences.length).toBeLessThanOrEqual(BUDGET.bullets);
+  });
+
+  it("fails a card that runs long, a block with too many bullets, a bullet of two sentences and a long Plan", () => {
+    const input = base({ style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, early: [A, B] });
+    const good = playSteps(input);
+    const long = structuredClone(good);
+    long[0].sentences[0].text = "A fast 8 board where you level up first and only roll much later once the board is fully built.";
+    expect(checkTips(input, long)).toEqual([expect.stringMatching(/Plan: 20 words, over 16/)]);
+    const crowded = structuredClone(good);
+    const middle = crowded.find((s) => s.label === "Middle")!;
+    middle.sentences.push({ text: "Watch the other boards.", facts: [] }, { text: "Keep your health up.", facts: [] }, { text: "Stay calm.", facts: [] });
+    expect(checkTips(input, crowded)).toEqual(expect.arrayContaining([expect.stringMatching(/Middle: \d bullets, over 3/)]));
+    const twice = structuredClone(good);
+    twice[1].sentences.push({ text: "Watch the other boards. Keep your health up.", facts: [] });
+    expect(checkTips(input, twice)).toEqual(expect.arrayContaining([expect.stringMatching(/more than one sentence/)]));
+    const wordy = structuredClone(good);
+    wordy[1].sentences.push({ text: "Watch the other boards every single round and keep your health up and your gold too, always and forever.", facts: [] });
+    expect(checkTips(input, wordy)).toEqual(expect.arrayContaining([expect.stringMatching(/over 18/)]));
+  });
+
+  it("checks the conditions and fact lines, and no source talk", () => {
+    expect(checkCardLines(["you find Unit A early"], ["Augments that suit it: combat."])).toEqual([]);
+    expect(checkCardLines(["a", "b", "c"], [])).toEqual([expect.stringMatching(/3 "Play this when" conditions/)]);
+    expect(checkCardLines(["you expect to reach level 9, because it falls short if stuck"], [])).toEqual([expect.stringMatching(/over 9/)]);
+    expect(checkCardLines([], ["No hand-written plan for this board yet."])).toEqual([expect.stringMatching(/where the data came from/)]);
   });
 });
 
 describe("checkTips", () => {
   const input = base({ style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, early: [A, B] });
   const good = playSteps(input);
+  const at = (steps: PlayStep[], label: string) => steps.find((s) => s.label === label)!;
   const tamper = (fn: (steps: PlayStep[]) => void) => {
     const steps = structuredClone(good);
     fn(steps);
@@ -191,74 +210,75 @@ describe("checkTips", () => {
     expect(checkTips(input, good)).toEqual([]);
   });
 
-  it("catches a unit not on any board, a wrong trait step, a wrong level, wrong odds and a repeated fact", () => {
-    expect(tamper((s) => s[0].sentences[1].facts.push({ kind: "unit", id: "Nobody" }))).toEqual([expect.stringMatching(/Nobody/)]);
-    expect(tamper((s) => s[1].sentences[0].facts.push({ kind: "trait", id: "pair", reaches: 4, over: "early" }))).toEqual(
+  it("catches a unit not on any board, a wrong trait step, a wrong level, wrong odds and a repeated sentence", () => {
+    expect(tamper((s) => at(s, "Middle").sentences[0].facts.push({ kind: "unit", id: "Nobody" }))).toEqual([expect.stringMatching(/Nobody/)]);
+    expect(tamper((s) => at(s, "Early").sentences[0].facts.push({ kind: "trait", id: "pair", reaches: 4, over: "early" }))).toEqual(
       expect.arrayContaining([expect.stringMatching(/pair reaches 2, not 4/)]),
     );
-    expect(tamper((s) => s[0].sentences[1].facts.push({ kind: "level", level: 9, is: "style" }))).toEqual(expect.arrayContaining([expect.stringMatching(/level 9/)]));
-    expect(tamper((s) => s[0].sentences[1].facts.push({ kind: "odds", level: 8, cost: 4, per100: 50 }))).toEqual(
-      expect.arrayContaining([expect.stringMatching(/odds/)]),
-    );
-    expect(tamper((s) => s.push({ ...s[0], label: "Late" }))).toEqual(expect.arrayContaining([expect.stringMatching(/repeated sentence/)]));
+    expect(tamper((s) => at(s, "Middle").sentences[0].facts.push({ kind: "level", level: 9, is: "style" }))).toEqual(expect.arrayContaining([expect.stringMatching(/level 9/)]));
+    expect(tamper((s) => at(s, "Middle").sentences[0].facts.push({ kind: "odds", level: 8, cost: 4, per100: 50 }))).toEqual(expect.arrayContaining([expect.stringMatching(/odds/)]));
+    expect(tamper((s) => at(s, "Late").sentences.push({ ...at(s, "Early").sentences[0] }))).toEqual(expect.arrayContaining([expect.stringMatching(/repeated sentence/)]));
   });
 
   it("catches a false 3-star claim, a 3-star never mentioned, a one-unit trait and banned words", () => {
-    expect(tamper((s) => s[0].sentences[1].facts.push({ kind: "three-star", id: "A" }))).toEqual(expect.arrayContaining([expect.stringMatching(/A is not 3-star/)]));
+    expect(tamper((s) => at(s, "Middle").sentences[0].facts.push({ kind: "three-star", id: "A" }))).toEqual(expect.arrayContaining([expect.stringMatching(/A is not 3-star/)]));
     expect(tamper((s) => s.forEach((st) => st.sentences.forEach((x) => (x.facts = x.facts.filter((f) => f.kind !== "three-star")))))).toEqual(
       expect.arrayContaining([expect.stringMatching(/3-star Unit C is never mentioned/)]),
     );
-    expect(tamper((s) => s[1].sentences.push({ text: "Unit A has Solo.", facts: [{ kind: "trait", id: "solo", reaches: 1, over: "early" }] }))).toEqual(
+    expect(tamper((s) => at(s, "Early").sentences.push({ text: "Unit A has Solo.", facts: [{ kind: "trait", id: "solo", reaches: 1, over: "early" }] }))).toEqual(
       expect.arrayContaining([expect.stringMatching(/one-unit trait/)]),
     );
-    expect(tamper((s) => s[1].sentences.push({ text: "Put it on Unit A!", facts: [] }))).toEqual(expect.arrayContaining([expect.stringMatching(/banned/)]));
+    expect(tamper((s) => at(s, "Early").sentences.push({ text: "Put it on Unit A!", facts: [] }))).toEqual(expect.arrayContaining([expect.stringMatching(/banned/)]));
   });
 
-  it("catches unread effects, a level from the unit count, a wrong swap, an unexplained 2-space unit, missing units and leavers", () => {
+  it("catches unread effects, a level from the unit count, a wrong swap, an unexplained 2-space unit, missing units, swap-only units and leavers", () => {
     expect(checkTips({ ...input, unread: ["Odd Emblem on Unit A"] }, good)).toEqual([expect.stringMatching(/could not read Odd Emblem/)]);
     const big = { ...input, board: input.board.map((x) => (x.id === "G" ? { ...x, slots: 2 } : x)) };
     expect(checkTips(big, good)).toEqual(
       expect.arrayContaining([expect.stringMatching(/level 7 \(board\) does not match/), expect.stringMatching(/Unit G takes 2 spaces, but no step says so/)]),
     );
     const swapped = { ...input, upgrades: [{ unit: H, replaces: G }] };
-    const backwards = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit G can stand in for Unit H.", facts: [{ kind: "swap" as const, in: "G", out: "H" }] }] }];
+    const backwards = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit G can replace Unit H.", facts: [{ kind: "swap" as const, in: "G", out: "H" }] }] }];
     expect(checkTips(swapped, [...good, ...backwards])).toEqual(
       expect.arrayContaining([expect.stringMatching(/no swap of H for G/), expect.stringMatching(/swapped-out H is not on the board/), expect.stringMatching(/already on the board/)]),
     );
     const searchedOut = { ...input, upgrades: [{ unit: H, replaces: E }] };
-    const plainSwap = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit H can stand in for Unit E.", facts: [{ kind: "swap" as const, in: "H", out: "E" }] }] }];
+    const plainSwap = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit H can replace Unit E.", facts: [{ kind: "swap" as const, in: "H", out: "E" }] }] }];
     expect(checkTips(searchedOut, [...good, ...plainSwap])).toEqual(expect.arrayContaining([expect.stringMatching(/sends the player looking for/)]));
     expect(tamper((s) => s.forEach((st) => st.sentences.forEach((x) => (x.facts = x.facts.filter((f) => !(f.kind === "unit" && f.id === "D"))))))).toEqual(
       expect.arrayContaining([expect.stringMatching(/Unit D is on the board but never named/)]),
     );
-    const withLeaver = { ...input, early: [A, B, X] };
-    expect(checkTips(withLeaver, good)).toEqual(expect.arrayContaining([expect.stringMatching(/leave the board without a word/)]));
-    expect(tamper((s) => s[1].sentences.push({ text: "Unit B holds items.", facts: [{ kind: "holds", id: "B" }] }))).toEqual(
+    const onlySwapped = { ...input, upgrades: [{ unit: H, replaces: D }] };
+    const dropD = structuredClone(good);
+    dropD.forEach((st) => st.sentences.forEach((x) => (x.facts = x.facts.filter((f) => !(f.kind === "unit" && f.id === "D")))));
+    dropD.push({ label: "Late", text: "", sentences: [{ text: "Unit H can replace Unit D.", facts: [{ kind: "unit", id: "D" }, { kind: "unit", id: "H" }, { kind: "swap", in: "H", out: "D" }] }] });
+    expect(checkTips(onlySwapped, dropD)).toEqual(expect.arrayContaining([expect.stringMatching(/Unit D is on the board but only named in a swap/)]));
+    expect(checkTips({ ...input, early: [A, B, X] }, good)).toEqual(expect.arrayContaining([expect.stringMatching(/leave the board without a word/)]));
+    expect(tamper((s) => at(s, "Early").sentences.push({ text: "Unit B holds items.", facts: [{ kind: "holds", id: "B" }] }))).toEqual(
       expect.arrayContaining([expect.stringMatching(/does not mark B as holding items/)]),
     );
   });
 
-  it("catches a reroll board told to level up when its board fits, and an early trait left unnamed", () => {
+  it("catches a reroll board told to level up when its board fits", () => {
     const reroll = base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" });
     const steps = playSteps(reroll);
-    steps[0].sentences[1] = { ...steps[0].sentences[1], text: steps[0].sentences[1].text.replace(/\.$/, ", then level up to fit the rest of the board.") };
-    expect(checkTips(reroll, steps)).toEqual([expect.stringMatching(/says to level up/)]);
-    const early = base({ early: [A, B, C, D] });
-    const quiet = playSteps(early);
-    const e = quiet.find((s) => s.label === "Early")!;
-    e.sentences[0].facts = e.sentences[0].facts.filter((f) => f.kind !== "trait");
-    expect(checkTips(early, quiet)).toEqual(expect.arrayContaining([expect.stringMatching(/switch on Pairs, but it is not named/)]));
+    const middle = steps.find((s) => s.label === "Middle")!;
+    middle.sentences[0] = { ...middle.sentences[0], text: middle.sentences[0].text.replace(/\.$/, ", then level up to 8.") };
+    expect(checkTips(reroll, steps)).toEqual(expect.arrayContaining([expect.stringMatching(/says to level up/)]));
   });
 });
 
 describe("fact lines", () => {
-  it("explains the carousel once and uses the augments lesson's words", () => {
+  it("names carousel picks best first, as many as fit, with the glossary word marked; augments in the lesson's words; at most two lines", () => {
     expect(augmentWords(["ECON", "ITEMS", "COMBAT", "EMBLEM", "ODD"])).toEqual(["economy", "item", "combat", "emblem"]);
     expect(factLines({ carousel: ["Sword", "Bow"], augmentKinds: ["COMBAT"] })).toEqual([
-      "On the carousel, the round where everyone picks a unit carrying an item, look for Sword and Bow, in that order.",
-      "Augment kinds that suit it: combat.",
+      { text: "Carousel, best first: Sword, Bow.", parts: [{ term: "carousel", text: "Carousel" }, ", best first: Sword, Bow."] },
+      { text: "Augments that suit it: combat." },
     ]);
+    const long = factLines({ carousel: ["One Two Three", "Four Five Six", "Seven Eight Nine", "Ten Eleven Twelve"], augmentKinds: [] });
+    expect(long[0].text).toBe("Carousel, best first: One Two Three, Four Five Six, Seven Eight Nine.");
     expect(factLines({ carousel: [], augmentKinds: [] })).toEqual([]);
-    expect(factLines({ carousel: [], augmentKinds: [], leftOut: 2 })).toEqual(["The full board also has 2 pieces you don't buy from the shop, so the picture leaves them out."]);
+    expect(factLines({ carousel: [], augmentKinds: [], leftOut: 2 })).toEqual([{ text: "The picture leaves out 2 pieces you don't buy from the shop." }]);
+    expect(factLines({ carousel: ["Sword"], augmentKinds: ["ECON"], leftOut: 2 })).toHaveLength(2);
   });
 });

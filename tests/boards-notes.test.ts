@@ -81,50 +81,37 @@ describe("the stage walk", () => {
 
   it("keeps only the Plan's style line, then walks the four stages in order", () => {
     expect(steps.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
-    expect(textOf(steps, "Plan")).toBe("This is a fast 8 board: you save gold early and spend it on levelling up rather than on rerolls (fresh shops).");
+    expect(textOf(steps, "Plan")).toBe("A fast 8 board: level up first, roll later.");
   });
 
-  it("says what to play, who holds items and what to do if it goes badly in Stages 1-2", () => {
-    expect(textOf(steps, "Stages 1-2")).toBe(
-      "Early on, play Unit A, Unit B and Unit X when the shop offers them: together they switch on Pairs. " +
-        "Try to win your early fights in a row: from 3 wins in a row, a win streak pays bonus gold every round it lasts. " +
-        "Unit A holds your items until you find Unit E, so the items help you win fights in the meantime. " +
-        "If your early items don't suit Unit E, play a different board rather than forcing this one.",
-    );
+  it("says what to play first in Stages 1-2, keeping three bullets: the missing-items fallback goes first", () => {
+    expect(textOf(steps, "Stages 1-2")).toBe("Play Unit A, Unit B and Unit X early. Aim for a win streak. Unit A holds items until you find Unit E.");
+    expect(steps[1].sentences[1].parts).toEqual(["Aim for a ", { term: "streak", text: "win streak" }, "."]);
   });
 
-  it("gives a trait goal with a shop reason, levels and a save in Stage 3", () => {
-    expect(textOf(steps, "Stage 3")).toBe(
-      "Get Trios to 3 if you can: at that step some shops fill up with Trios units, which helps you collect Unit D copies. " +
-        "Level to 7 at 3-5. Keep your health up and save gold for the roll at 4-2.",
-    );
+  it("gives a trait goal with a shop reason and the level in Stage 3; the save goes when the card runs long", () => {
+    expect(textOf(steps, "Stage 3")).toBe("Aim for 3 Trios: shops then offer more Trios units, like Unit D. Level to 7 at 3-5.");
   });
 
-  it("joins a level and a roll at the same round, with the odds as the reason, then adds the rest and the leavers in Stage 4", () => {
-    expect(textOf(steps, "Stage 4")).toBe(
-      "Level to 8 at 4-2, then roll for Unit E at 2 stars, since 4-cost units fill 30 in 100 shop slots there, against 10 at level 7. " +
-        "Don't spend gold on other upgrades until that's done. " +
-        "If you see more copies of Unit C, keep buying them: this board wants it at 3 stars, which takes 9 copies. " +
-        "Fill the rest of the board with Unit F as you find one. " +
-        "Unit X is not on the full board, so swap it out as the full board's units arrive.",
-    );
+  it("joins a level and a roll at the same round, with no other upgrades first, then 3-stars to keep buying, the rest and the leavers in Stage 4", () => {
+    expect(textOf(steps, "Stage 4")).toBe("Level to 8 at 4-2 and roll for 2-star Unit E first. Keep buying Unit C: this board wants it at 3 stars. Add Unit F; swap out Unit X.");
   });
 
-  it("finishes with the last level, the 5-costs and the swaps in Stage 5, and never says a fact twice", () => {
-    expect(textOf(steps, "Stage 5 and later")).toBe("Level to 9 at 5-2. Add Unit G when you find one. Once the board is full, Wide reaches its 4-unit step. If you don't find Unit G, play Unit H instead.");
+  it("finishes with the last level and the 5-costs, then the swaps, in Stage 5, and never says a fact twice", () => {
+    expect(textOf(steps, "Stage 5 and later")).toBe("Level to 9 at 5-2 and add Unit G when you find one. Play Unit H if you miss Unit G.");
   });
 
-  it("asks for 3-star copies once, beside the unit in an ordered list", () => {
+  it("rolls for upgrades in order, with each star level beside its unit", () => {
     const ordered = fastInput({}, {
       "4": [{ do: "level", to: 8, at: "4-2" }, { do: "roll", at: "4-2", level: 8, ordered: true, for: [{ unit: "C", stars: 3 }, { unit: "E", stars: 2 }] }],
       "3": [{ do: "level", to: 7, at: "3-5" }],
     });
     const out = playSteps(ordered);
     expect(checkTips(ordered, out)).toEqual([]);
-    expect(textOf(out, "Stage 4")).toMatch(/^Level to 8 at 4-2, then roll for upgrades: Unit C to 3 stars first \(a 3-star takes 9 copies\), then Unit E to 2 stars\./);
+    expect(textOf(out, "Stage 4")).toBe("Level to 8 at 4-2 and roll for 3-star Unit C, then 2-star Unit E. Add Unit D and Unit F; swap out Unit X.");
   });
 
-  it("explains a slow roll on a reroll board and backs up a missed 3-star", () => {
+  it("names a slow roll (linked to the glossary, not explained), a losing carry's fallback by a round and a save for a stage", () => {
     const reroll = fastInput({
       style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 },
       rollLevel: 6,
@@ -144,13 +131,11 @@ describe("the stage walk", () => {
     });
     const out = playSteps(reroll);
     expect(checkTips(reroll, out)).toEqual([]);
-    expect(textOf(out, "Stage 3")).toBe(
-      "Level to 6 at 3-2. If you're still losing fights with Unit C by 3-2, switch to a board built around 4-cost units instead. If you're winning, bank the gold for your Stage 4 rolls.",
-    );
-    expect(textOf(out, "Stage 4")).toMatch(
-      /^From here, slow roll at level 6: each round, reroll only with the gold above 50, so you keep the most interest\. Keep going until Unit C reaches 3 stars, which takes 9 copies\. 2-cost units show up most at level 6 \(40 in 100 shop slots\)\. If Unit C won't reach 3 stars, Unit D at 2 stars can do the damage instead\./,
-    );
-    expect(textOf(out, "Stage 5 and later")).toMatch(/^Once your 3-stars are done, level to 7 and add Unit B, Unit E and Unit G, so you can play 4 Wide units\./);
+    expect(textOf(out, "Plan")).toBe("A reroll board: spend gold on rerolls to get key units to 3 stars.");
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2. If Unit C is still losing at 3-2, play a 4-cost carry instead. If you're winning, save gold for Stage 4.");
+    expect(textOf(out, "Stage 4")).toBe("Slow roll at level 6 for 3-star Unit C. If Unit C misses 3 stars, a 2-star Unit D can do the damage instead. Add Unit F as you find one.");
+    expect(out.find((s) => s.label === "Stage 4")!.sentences[0].parts).toEqual([{ term: "slow roll", text: "Slow roll" }, " at level 6 for 3-star Unit C."]);
+    expect(textOf(out, "Stage 5 and later")).toMatch(/^With the 3-stars done, level to 7 and add Unit E and Unit G for 4 Wide\./);
   });
 });
 
@@ -203,7 +188,9 @@ describe("checkTips on the stage walk", () => {
     expect(run({}, { "4": [{ do: "level", to: 8, at: "4-2" }, { do: "roll", at: "4-2", level: 8, for: [{ unit: "X", stars: 2 }] }] })).toEqual(
       expect.arrayContaining([expect.stringMatching(/roll target X is not on the full board/)]),
     );
-    expect(run({}, { "4": [{ do: "level", to: 8, at: "4-2" }, { do: "roll", at: "4-5", level: 8, for: [{ unit: "E", stars: 2 }] }] })).toEqual(
+    expect(
+      run({}, { "3": [{ do: "level", to: 7, at: "3-5" }, { do: "save", for: "4-2" }], "4": [{ do: "level", to: 8, at: "4-2" }, { do: "roll", at: "4-5", level: 8, for: [{ unit: "E", stars: 2 }] }] }),
+    ).toEqual(
       expect.arrayContaining([expect.stringMatching(/saves for 4-2, but no roll follows/)]),
     );
     expect(run({}, { "3": [{ do: "trait", trait: "pair", count: 4, why: "shops" }, { do: "level", to: 7, at: "3-5" }, { do: "save", for: "4-2" }] })).toEqual(
@@ -265,8 +252,8 @@ describe("usual timings", () => {
     const out = playSteps(input);
     expect(checkTips(input, out)).toEqual([]);
     expect(out.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
-    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2 and to 7 at 3-5.");
-    expect(textOf(out, "Stage 4")).toMatch(/^Level to 8 at 4-2, then roll for Unit E, since 4-cost units fill 30 in 100 shop slots there, against 10 at level 7\./);
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2, 7 at 3-5.");
+    expect(textOf(out, "Stage 4")).toMatch(/^Level to 8 at 4-2 and roll for Unit E\./);
   });
 
   it("give a reroll board a roll for its carry at 2 stars, then a slow roll for its 3-stars, at its reroll level", () => {
@@ -275,7 +262,7 @@ describe("usual timings", () => {
     const input = { ...base, notes };
     const out = playSteps(input);
     expect(checkTips(input, out)).toEqual([]);
-    expect(textOf(out, "Stage 3")).toMatch(/^Level to 6 at 3-2, then roll for Unit C at 2 stars, since 2-cost units show up most at level 6 \(40 in 100 shop slots\)\. From here, slow roll at level 6/);
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2 and roll for 2-star Unit C. Then slow roll at level 6 for 3-star Unit C.");
     // No pattern timings, or no reroll level: no derived plan.
     expect(derivedNotes({ ...base, rollLevel: null }, timings)).toBeUndefined();
     expect(derivedNotes(base, {})).toBeUndefined();
@@ -320,6 +307,7 @@ describe("board-notes.json", () => {
     expect(bad("3", [{ do: "trait", trait: "pair", count: 3 }])).toEqual([expect.stringMatching(/3 is not a step of pair/)]);
     expect(bad("4", [{ do: "roll", level: 8, for: [{ unit: "B", stars: 4 }] }])).toEqual([expect.stringMatching(/4 stars is not 1 to 3/)]);
     expect(validateBoardNotes(file({ augmentPriority: [["ITEMS"], ["ITEMS"]] }), cat)).toEqual([expect.stringMatching(/listed twice/)]);
+    expect(validateBoardNotes(file({ playWhen: [{ kind: "items" }, { kind: "gold" }, { kind: "level-9" }] }), cat)).toEqual([expect.stringMatching(/playWhen needs 1 to 2 conditions/)]);
     expect(roundInStage("2-5", "1-2")).toBe(true);
     expect(roundInStage("6-1", "5+")).toBe(true);
     expect(roundInStage("4-1", "3")).toBe(false);
@@ -350,18 +338,18 @@ describe("card lines from notes", () => {
         name,
       ),
     ).toEqual([
-      "you've built Big Sword early, because the carry leans on it",
-      "you keep picking up Bows (an item part)",
-      "you hold an Invoker Emblem (an item that adds a trait), which makes it much stronger",
+      "you've built Big Sword early",
+      "you keep picking up Bows",
+      "you hold an Invoker Emblem",
       "you find Unit A early",
       "your early units are mostly Pairs",
-      "you've taken an item augment early",
+      "you took an item augment early",
     ]);
   });
 
   it("ranks augment kinds, with equal kinds joined by or", () => {
-    expect(augmentPriorityLine([["ITEMS", "EMBLEM"], ["ECON"], ["COMBAT"]])).toBe("Augment kinds that suit it, best first: item or emblem, then economy, then combat.");
-    expect(augmentPriorityLine([["COMBAT"]])).toBe("Augment kinds that suit it: combat.");
+    expect(augmentPriorityLine([["ITEMS", "EMBLEM"], ["ECON"], ["COMBAT"]])).toBe("Augments, best first: item or emblem, then economy, then combat.");
+    expect(augmentPriorityLine([["COMBAT"]])).toBe("Augments that suit it: combat.");
     expect(augmentPriorityLine([])).toBeNull();
   });
 });

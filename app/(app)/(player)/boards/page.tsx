@@ -19,87 +19,49 @@ function longDate(day: string): string {
     : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
-/** The hand-written tier list's name, shown as plain text: its site does not allow automated reading, so it is not linked. */
-const TIER_LIST_NAME = "BunnyMuffins tier list";
-
 /**
  * Which board a newcomer should pick, from the marks the boards really carry:
- * "Good first board" (the tier list names it a beginner board) when any board
- * has it, else the easiest difficulty shown.
+ * "Good first board" when any board has it, else the easiest difficulty
+ * shown. One short sentence.
  */
-function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">[]): string {
+function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): string {
   const first = boards.filter((b) => b.goodFirst);
-  if (first.length === 1) {
-    return `If you\u2019re new, start with ${first[0].name}, marked \u201cGood first board\u201d: the tier list names it as a board for beginners.`;
-  }
-  if (first.length > 1) {
-    return "If you\u2019re new, start with one marked \u201cGood first board\u201d: the tier list names them as boards for beginners.";
-  }
+  const repeat = "and play it several games in a row.";
+  if (first.length === 1) return `New? Start with the board marked \u201cGood first board\u201d ${repeat}`;
+  if (first.length > 1) return `New? Start with one marked \u201cGood first board\u201d ${repeat}`;
   const easiest = (["EASY", "MEDIUM", "HARD"] as const).find((d) => boards.some((b) => b.difficulty === d));
-  if (!easiest) return "Any of them works: they are all popular right now.";
-  const marked = `start with one marked \u201c${DIFFICULTY_WORDS[easiest]}\u201d`;
-  if (easiest === "EASY") return `If you\u2019re new, ${marked}.`;
-  const harder = boards.some((b) => b.difficulty && b.difficulty !== easiest);
-  return `None is marked easy right now, so if you\u2019re new, ${marked}${harder ? " rather than a harder one" : ""}.`;
+  if (!easiest) return `Pick one ${repeat}`;
+  return `New? Start with one marked \u201c${DIFFICULTY_WORDS[easiest]}\u201d ${repeat}`;
 }
 
 /**
- * Recommended boards: the boards popular right now, saved by hand from three
- * public sites with `npm run fetch-meta-boards` and read from
- * data/sets/<set>/meta-boards.json on the server, with stage plans entered by
- * hand from a tier list (board-notes.json). A reference to read between
- * games; it never reads a live game.
+ * Recommended boards: the boards popular right now, read on the server from
+ * data/sets/<set>/meta-boards.json and board-notes.json. A reference to read
+ * between games; it never reads a live game. No data-source credits (owner,
+ * 2026-11-12): one "checked on" line, and a plain pointer to the big stats
+ * sites at the bottom.
  */
 export default function BoardsPage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
   const data = getRecommendedBoards();
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader
-        title="Recommended boards"
-        intro={
-          data && data.boards.length > 0
-            ? "Popular boards right now. Which one you pick matters less than how well you play it: when you roll, when you save and where you place units. You rarely need the exact items in the picture; items that do a similar job are fine, unless a board says it needs one. The difficulty label tells you how hard a board is to play well."
-            : undefined
-        }
-      />
+      <PageHeader title="Recommended boards" intro={data && data.boards.length > 0 ? "Popular boards right now, each with a short plan to follow." : undefined} />
       {data && data.boards.length > 0 ? (
         <>
-          <p className="mt-3 max-w-prose text-base text-ink-muted">
-            Boards checked on {longDate(data.checkedOn)} (game patch {data.patch}) from{" "}
-            {data.sources.map((source, i) => (
-              <span key={source.name}>
-                {i > 0 && (i === data.sources.length - 1 ? " and " : ", ")}
-                <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4">
-                  {source.name}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </span>
-            ))}
-            .
-            {data.notes && (
-              <>
-                {" "}Stage plans and “Play this when” boxes are typed in by hand from the <span className="font-bold text-ink">{TIER_LIST_NAME}</span> (patch{" "}
-                {data.notes.patch}, entered {longDate(data.notes.checkedOn)}), so after a new patch they may lag behind. Boards that list doesn’t cover
-                follow the usual level timings for their play style.
-              </>
-            )}
+          <p className="mt-3 text-sm text-ink-muted">
+            Checked on {longDate(data.checkedOn)}, patch {data.shownPatch}.
           </p>
 
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
             <SectionHeading id="how-heading" title="How to use this" />
-            <ol className="mt-2 mb-0 list-decimal space-y-1 pl-5 text-base">
-              <li>Pick one board. {pickAdvice(data.boards)}</li>
-              <li>
-                {data.notes
-                  ? "If it has a \u201cPlay this when\u201d box, check it before you commit. Then play the board for several games in a row, following its stages, so you learn its units and timings."
-                  : "Play it for several games in a row, following its steps, so you learn its units and timings."}
-              </li>
-              <li>
-                Not sure what a carry or a trait is? The <Link href="/lessons/quick-start" className="font-bold text-ink underline decoration-accent underline-offset-4">Quick start lessons</Link>{" "}
-                explain the words used here.
-              </li>
-            </ol>
+            <p className="m-0 mt-2 text-base">
+              {pickAdvice(data.boards)} New words are in the{" "}
+              <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
+                cheat sheet
+              </Link>
+              .
+            </p>
           </section>
 
           <Suspense fallback={<BoardList boards={data.boards} firstOnly={false} />}>
@@ -120,6 +82,22 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
           Open the cheat sheet
         </Button>
       </div>
+
+      {data && data.sources.length > 0 && (
+        <p className="mt-6 max-w-prose text-sm text-ink-muted">
+          Want more detail?{" "}
+          {data.sources.map((source, i) => (
+            <span key={source.name}>
+              {i > 0 && (i === data.sources.length - 1 ? " and " : ", ")}
+              <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4">
+                {source.name}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </span>
+          ))}{" "}
+          have deeper stats.
+        </p>
+      )}
     </Container>
   );
 }

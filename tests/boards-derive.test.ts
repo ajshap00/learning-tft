@@ -5,7 +5,9 @@ import type { ItemView, TraitView } from "@/lib/sets/catalog";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import rules from "@/data/rules.json";
-import { checkTips } from "@/lib/boards/tips";
+import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
+import glossary from "@/content/glossary.json";
+import { getRecommendedBoards, shownPatch } from "@/lib/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -154,11 +156,9 @@ describe("boards from the set catalogue", () => {
     // With a guide: its difficulty is shown, its facts give the steps and fact lines.
     expect(views[2].difficulty).toBe("EASY");
     expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
-    expect(views[2].steps[0].text).toMatch(/^This is a fast 9 board/);
-    expect(views[2].facts).toEqual([
-      `On the carousel, the round where everyone picks a unit carrying an item, look for ${item.name}, in that order.`,
-      "Augment kinds that suit it: economy.",
-    ]);
+    expect(views[2].steps[0].text).toBe("A fast 9 board: level up first, roll later.");
+    expect(views[2].facts).toEqual([`Carousel, best first: ${item.name}.`, "Augments that suit it: economy."]);
+    expect(views[2].factParts[0][0]).toEqual({ term: "carousel", text: "Carousel" });
   });
 });
 
@@ -200,6 +200,76 @@ describe("the saved boards for the current set", () => {
       expect(view?.pieces).toHaveLength(board.units.length);
       for (const left of board.guide!.leftOut) expect(lookup.unit(left)).toBeUndefined();
     }
+  });
+});
+
+describe("the saved boards' cards stay short", () => {
+  const data = getRecommendedBoards();
+  const boards = data?.boards ?? [];
+  const lines = (steps: PlayStep[]) => steps.map((s) => `${s.label}: ${s.sentences.map((x) => x.text).join(" | ")}`);
+
+  it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, two short conditions", () => {
+    for (const b of boards) {
+      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.playWhen, b.facts)] }).toEqual({ board: b.id, problems: [] });
+      const words = b.steps.reduce((n, s) => n + s.sentences.reduce((m, x) => m + wordCount(x.text), 0), 0);
+      expect(words, b.id).toBeLessThanOrEqual(BUDGET.cardWords);
+      for (const s of b.steps.filter((x) => x.label !== "Plan")) {
+        expect(s.sentences.length, `${b.id} ${s.label}`).toBeLessThanOrEqual(BUDGET.bullets);
+        for (const x of s.sentences) expect(wordCount(x.text), x.text).toBeLessThanOrEqual(BUDGET.bulletWords);
+      }
+    }
+  });
+
+  it("marks only glossary words that exist, linking each term once per card", () => {
+    const terms = new Set(glossary.terms.map((t) => t.term));
+    for (const id of Object.values(GLOSSARY_TERMS)) expect(terms.has(id), id).toBe(true);
+    for (const b of boards) {
+      const marked = [...b.steps.flatMap((s) => s.sentences.flatMap((x) => x.parts ?? [])), ...b.factParts.flat()].flatMap((p) => (typeof p === "string" ? [] : [p.term]));
+      expect(new Set(marked).size, b.id).toBe(marked.length);
+    }
+  });
+
+  it("shows one patch number: the notes' when given, preferring the set-style one", () => {
+    expect(shownPatch(18, "16.22", "18.6")).toBe("18.6");
+    expect(shownPatch(18, "18.7", null)).toBe("18.7");
+    expect(shownPatch(18, "16.22", null)).toBe("16.22");
+    expect(shownPatch(18, "18.7", "18.6")).toBe("18.6");
+  });
+
+  it("says nothing about where the boards came from", () => {
+    for (const b of boards) {
+      const text = [...b.playWhen, ...b.steps.map((s) => s.text), ...b.facts].join(" ");
+      expect(text, b.id).not.toMatch(/hand-written|hand-entered|usual timings|may lag|tier list|TFT Academy|MetaTFT|tactics\.tools/i);
+    }
+  });
+
+  // Fixed text for two boards, so a future edit cannot quietly grow the card.
+  it("board 1 (a fast board with a stage plan) reads exactly so", () => {
+    const b = boards.find((x) => x.id === "da-brambleback18");
+    if (!b) return;
+    expect(b.playWhen).toEqual(["you've built Guinsoo's Rageblade early"]);
+    expect(lines(b.steps)).toEqual([
+      "Plan: A fast 9 board: level up first, roll later.",
+      "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early. | Murkwolf holds items until you find Brambleback. | Level to 4 at 2-1, 5 at 2-5.",
+      "Stage 3: Level to 6 at 3-1, 7 at 3-5. | Aim for 5 Riftbeast: shops then offer more Riftbeast units, like Krug.",
+      "Stage 4: Level to 8 at 4-2 and roll for 3-star Krug, then 2-star Sentinel. | Buy every Brambleback: at 2 stars it carries while you level. | Swap out Yorick and Scuttlecrab.",
+      "Stage 5 and later: Elder Dragon takes 2 spaces, so level to 9 at 5-2. | Then roll for Elder Dragon, Taric and Gnar. | Play Rakan if you miss Taric, Sett if you miss Gnar.",
+    ]);
+    expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Giant's Belt, Sparring Gloves.", "Augments, best first: item, then combat, then economy."]);
+  });
+
+  it("the good first board (a 3-cost reroll) reads exactly so", () => {
+    const b = boards.find((x) => x.id === "da-18-masteryi-ad");
+    if (!b) return;
+    expect(b.playWhen).toEqual(["you find Master Yi early", "you keep picking up Recurve Bows"]);
+    expect(lines(b.steps)).toEqual([
+      "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
+      "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 at 2-1, 5 at 2-5.",
+      "Stage 3: Level to 6 at 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for Stage 4.",
+      "Stage 4: Level to 7 at 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
+      "Stage 5 and later: With the 3-stars done, level to 8 and bring Gromp back for 4 Adaptor.",
+    ]);
+    expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Chain Vest, Recurve Bow.", "Augments, best first: item, then reroll, then economy, then combat."]);
   });
 });
 

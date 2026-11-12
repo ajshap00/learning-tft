@@ -8,7 +8,12 @@
  */
 export type RoleDamage = "attack" | "magic" | "hybrid";
 export type RoleJob = "tank" | "fighter" | "marksman" | "caster" | "assassin" | "specialist";
-export type UnitRole = { damage: RoleDamage; job: RoleJob };
+export type UnitRole = {
+  damage: RoleDamage;
+  job: RoleJob;
+  /** Our estimate from the unit's range, stats and ability: the game files name no role for it. */
+  estimated?: boolean;
+};
 
 /** Jobs in teaching order: front line, back line, then the unusual ones. */
 export const ROLE_JOBS: readonly RoleJob[] = ["tank", "fighter", "marksman", "caster", "assassin", "specialist"];

@@ -117,7 +117,7 @@ function gameFlow({ screen }: PracticeContext): PracticePlan {
       {
         instruction: "Find the part of the screen that shows which round you are in.",
         hint: `Look at the top middle. "${screen.stage}" means stage ${screen.stage.split("-")[0]}, round ${screen.stage.split("-")[1]}.`,
-        praise: "That's the stage tracker. Each dot is one round of this stage, and the bright one is now.",
+        praise: "That's the stage tracker. Each icon is one round of this stage, and the gold one is now. Crossed swords mean a fight against another player.",
         done: (_s, picked) => picked === "stage",
       },
     ],
@@ -352,6 +352,48 @@ function levelOrReroll({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
+function shopOdds({ kit }: PracticeContext): PracticePlan | null {
+  const team = frontAndBack(kit);
+  if (!team) return null;
+  const level = 4;
+  const presses = Math.ceil(xpToNextLevel(level, kit.rules) / kit.rules.xpPerBuy);
+  return {
+    mode: "play",
+    highlight: "odds",
+    seed: 5,
+    setup: {
+      // Room for one extra Buy XP press and two refreshes.
+      gold: rules.xpCost * (presses + 1) + rules.rerollCost * 2,
+      level,
+      board: [
+        { unit: team.melee, row: 0, col: 3 },
+        { unit: team.ranged, row: 3, col: 3 },
+      ],
+    },
+    tasks: [
+      {
+        instruction: "Find the shop odds on the screen.",
+        why: "They tell you how often each unit cost shows up in your shop at your level.",
+        hint: "Look at the top of the shop panel, beside your level: five coloured shapes, each with a percentage. Press it in the picture or in the row of parts above.",
+        praise: "That's the shop odds strip. One entry per cost, from 1 gold (grey) to 5 gold (gold).",
+        done: (_s, picked) => picked === "odds",
+      },
+      {
+        instruction: `Buy experience until you reach level ${level + 1}, and watch the odds change.`,
+        hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} XP for ${rules.xpCost} gold.`,
+        praise: "New level, new odds: cheap units show up a little less, costly ones a little more.",
+        done: (s) => (s?.level ?? 0) >= level + 1,
+      },
+      {
+        instruction: "Refresh the shop once at the new level.",
+        hint: "Press Reroll, under Buy XP.",
+        praise: "Each refresh draws five units using the odds for your level.",
+        done: (s, _p, start) => (s?.counts.rerolls ?? 0) > (start?.counts.rerolls ?? 0) && (s?.level ?? 0) >= level + 1,
+      },
+    ],
+  };
+}
+
 function positioning({ kit }: PracticeContext): PracticePlan | null {
   const team = frontAndBack(kit);
   if (!team) return null;
@@ -495,6 +537,7 @@ export const PRACTICE: Record<string, (ctx: PracticeContext) => PracticePlan | n
   "level-or-reroll": levelOrReroll,
   positioning,
   "first-game-plan": firstGamePlan,
+  "shop-odds": shopOdds,
 };
 
 /** The practice plan for a lesson, or null when the lesson has none or the set lacks what it needs. */

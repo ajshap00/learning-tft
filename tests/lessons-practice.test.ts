@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { freePlaySetup, practicePlan, type PracticePlan } from "@/content/lessons/practice";
-import { buy, buyXp, createSandbox, giveItem, move, sell, seededRng, type SandboxState } from "@/lib/game/sandbox";
+import { buy, buyXp, createSandbox, giveItem, move, reroll, sell, seededRng, type SandboxState } from "@/lib/game/sandbox";
 import { getLessons } from "@/lib/lessons";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
@@ -124,5 +124,19 @@ describe("practice plans for the quick-start lessons", () => {
     expect(progress(plan, s, null, s)).toBe(1);
     s = giveItem(s, kit, 0, { at: "board", row: back.row, col: back.col });
     expect(progress(plan, s, null, s)).toBe(2);
+  });
+
+  it("shop odds: find the strip, level up, then refresh at the new level", () => {
+    const plan = practicePlan("shop-odds", ctx)!;
+    expect(plan.highlight).toBe("odds");
+    const s0 = start(plan);
+    expect(progress(plan, s0, null, s0)).toBe(0);
+    expect(progress(plan, s0, "odds", s0)).toBe(1);
+    let s = s0;
+    while (s.level === s0.level && s.gold >= kit.rules.xpCost) s = buyXp(s, kit);
+    expect(s.level).toBe(s0.level + 1);
+    expect(progress(plan, s, "odds", s0)).toBe(2);
+    s = reroll(s, kit, seededRng(3));
+    expect(progress(plan, s, "odds", s0)).toBe(3);
   });
 });

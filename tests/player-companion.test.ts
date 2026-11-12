@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMPANION_ASSET_BASE, companionPicture, ownCompanionId } from "@/lib/player/companion";
+import { COMPANION_ASSET_BASE, companionPicture, ownCompanionId, tacticianPictures } from "@/lib/player/companion";
 
 const raw = {
   info: {
@@ -46,5 +46,27 @@ describe("companionPicture", () => {
     expect(companionPicture("my-id", null)).toBeNull();
     expect(companionPicture("odd-id", file)).toBeNull();
     expect(companionPicture("sneaky-id", file)).toBeNull();
+  });
+});
+
+describe("tacticianPictures", () => {
+  const many = {
+    companions: {
+      a1: { name: "A one", icon: "assets/loadouts/companions/tooltip_alpha_one_tier1.png" },
+      a2: { name: "A two", icon: "assets/loadouts/companions/tooltip_alpha_two_tier1.png" },
+      bad: { name: "Bad", icon: "characters/elsewhere.png" },
+      b1: { name: "B one", icon: "assets/loadouts/companions/tooltip_beta_one_tier1.png" },
+      c1: { name: "C one", icon: "assets/loadouts/companions/tooltip_gamma_one_tier1.png" },
+    },
+  };
+
+  it("takes the first usable pictures, one per kind of tactician, in file order", () => {
+    expect(tacticianPictures(many, 2).map((p) => p.name)).toEqual(["A one", "B one"]);
+    expect(tacticianPictures(many, 8).map((p) => p.name)).toEqual(["A one", "B one", "C one"]);
+    expect(tacticianPictures(many, 1)[0].imageUrl).toBe(`${COMPANION_ASSET_BASE}assets/loadouts/companions/tooltip_alpha_one_tier1.png`);
+  });
+
+  it("gives nothing without a file", () => {
+    expect(tacticianPictures(null, 8)).toEqual([]);
   });
 });

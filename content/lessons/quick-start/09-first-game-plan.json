@@ -33,7 +33,8 @@
     {
       "heading": "Late game",
       "lines": [
-        "Late in the game, spend your savings to upgrade your team.",
+        "Late in the game, spend your savings to upgrade your team, starting with the units it relies on most.",
+        "From stage 5, gold you keep saving does little for you, so spend it rather than sitting on it.",
         "If you're about to be knocked out, spend everything, because gold you still hold when you're out is wasted."
       ]
     }
@@ -51,6 +52,7 @@
   "inGame": [
     "Learn one or two team plans well before you try to adapt to every game, and branch out once they feel easy.",
     "Roll with a purpose: know which units you're looking for before you spend gold.",
+    "As a rule of thumb, the big spending moments come at the start of stage 3, the start of stage 4 and around 5-1, with saving in between.",
     "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching.",
     "Losing is part of learning, and every game teaches you something, even an 8th place."
   ],

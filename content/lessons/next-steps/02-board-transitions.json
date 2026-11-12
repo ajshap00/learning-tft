@@ -27,7 +27,9 @@
       "heading": "Late game: from stage 4",
       "lines": [
         "From stage 4, add the expensive units that finish your board.",
-        "They replace the early units that were holding your items, so move those items to your final carry and tank."
+        "They replace the early units that were holding your items, so move those items to your final carry and tank.",
+        "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
+        "By stage 5, saved gold does little for you, so spend it on upgrades rather than holding on to it."
       ]
     },
     {
@@ -68,6 +70,7 @@
   ],
   "inGame": [
     "Stage 2 is about saving health with whatever the shop gives you.",
+    "As a rule of thumb, the big spending moments come at the start of stage 3, the start of stage 4 and around 5-1.",
     "After you level up, the shop offers pricier units more often, which makes it a good time for a swap.",
     "Your bench is small, so keep only the pieces you plan to swap in.",
     "Check your traits after every swap, because a swap that turns a trait off can make you weaker."
@@ -75,23 +78,23 @@
   "mistake": "Selling your whole early board to start the final one in one go means losing fights while you rebuild. Swap one or two units at a time instead, so your board stays strong the whole way through.",
   "checks": [
     {
-      "question": "It's stage 2. Which board should you play?",
+      "question": "It's stage 4 and you have gold for one upgrade. Which usually comes first?",
       "options": [
         {
           "id": "a",
-          "text": "The strongest board the shop gives you"
+          "text": "A core unit, such as your carry"
         },
         {
           "id": "b",
-          "text": "Only units from your final board, even if they are weak"
+          "text": "A nice-to-have extra"
         },
         {
           "id": "c",
-          "text": "No board at all, so you save every coin"
+          "text": "A unit you plan to sell soon"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early on, play the strongest board you can, because it saves health while you build towards your plan."
+      "explanation": "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core."
     },
     {
       "question": "In the mid game, how do you move towards your planned board?",

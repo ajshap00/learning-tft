@@ -28,21 +28,24 @@
       "heading": "What slamming is",
       "lines": [
         "Slamming means making a finished item straight away from the parts you have.",
-        "You build it now instead of waiting for the parts of the perfect item."
+        "You build it now instead of waiting for the parts of the perfect item.",
+        "When you hold several parts, look at which one you'll have left after building, because that part decides what you can finish next."
       ]
     },
     {
       "heading": "Why slam",
       "lines": [
         "An item on a unit helps in every fight from then on, while parts on the bench help in none.",
-        "The cost is that your final items may be less perfect, but for a beginner that trade is usually worth it."
+        "The cost is that your final items may be less perfect, but for a beginner that trade is usually worth it.",
+        "If you can't make the exact item you wanted, one that does the same job, like a different damage item for your carry, is usually fine."
       ]
     },
     {
       "heading": "When to slam",
       "lines": [
-        "Slam early in the game, or when you're losing health.",
-        "It's also a good moment when the two parts make an item that many units can use."
+        "Your health decides most of it: when it's low, build now, and when it's high, you can afford to wait.",
+        "Slam early in the game too, because almost any finished item makes your board stronger then.",
+        "A finished item can't be split back into parts, so early on prefer items that many units can use."
       ]
     },
     {
@@ -76,23 +79,23 @@
   "mistake": "Holding a pile of parts on the bench while you wait for the perfect item means they help in no fights at all. Slam them instead, so they help you win fights now.",
   "checks": [
     {
-      "question": "What does slamming an item mean?",
+      "question": "Early in the game, why prefer items that many units can use?",
       "options": [
         {
           "id": "a",
-          "text": "Making a finished item straight away from the parts you have"
+          "text": "A finished item can't be split back into parts, so a flexible one stays useful"
         },
         {
           "id": "b",
-          "text": "Selling an item you no longer want"
+          "text": "They cost less gold to build"
         },
         {
           "id": "c",
-          "text": "Waiting for the perfect item before you build anything"
+          "text": "They turn the holder into a 2-star"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Slamming is building an item now, so it helps in every fight from here on."
+      "explanation": "A finished item can't be split back into parts, so early on an item many units can use keeps helping whatever your board becomes."
     },
     {
       "question": "It's stage 2, you're losing health and you hold two parts. What does the lesson suggest?",

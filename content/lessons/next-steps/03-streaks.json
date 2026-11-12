@@ -19,7 +19,7 @@
     {
       "heading": "The worst spot",
       "lines": [
-        "Mixed results, like win, lose, win, pay no streak gold at all, so you lose some health and get no bonus for it.",
+        "Mixed results, like win, lose, win, pay the least: no streak gold at all, so you lose some health and get no bonus for it.",
         "Monster rounds don't break a streak, whichever kind you're on."
       ]
     },
@@ -27,6 +27,7 @@
       "heading": "A win streak",
       "lines": [
         "On a win streak you get bonus gold and keep your health, and each win also takes health from another player.",
+        "Before you try to keep one going, check you have an item on an upgraded unit and that the players you'll meet look beatable.",
         "The cost is that you have to keep spending gold to stay the strongest."
       ]
     },
@@ -42,7 +43,9 @@
       "heading": "Turning it around",
       "lines": [
         "A loss streak has to end before your health runs out.",
-        "By about stage 3 or 4, spend your saved gold to get strong, which is called stabilising: getting strong enough to stop losing."
+        "By about stage 3 or 4, spend your saved gold to get strong, which is called stabilising: getting strong enough to stop losing.",
+        "After a long loss streak you'll have less health than most players, so you need to win most of stage 4.",
+        "That's why many players in that spot spend their gold a round earlier than the others, often around 4-1."
       ]
     },
     {
@@ -96,42 +99,42 @@
       "explanation": "Streak gold needs several wins or several losses in a row, so mixed results pay none."
     },
     {
-      "question": "Besides gold, what does a loss streak give you?",
+      "question": "You come out of a long loss streak with less health than most. What do you need from stage 4?",
       "options": [
         {
           "id": "a",
-          "text": "An earlier pick at the carousel"
+          "text": "To win most of its fights, so you spend a round earlier"
         },
         {
           "id": "b",
-          "text": "Extra health"
+          "text": "Nothing, because the streak gold is enough"
         },
         {
           "id": "c",
-          "text": "A free level"
+          "text": "More losses, for earlier carousel picks"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Players with the least health pick first at the carousel, so a loss streak gets you an earlier pick."
+      "explanation": "With less health than most, you need to win most of stage 4, which is why many players spend their gold a round earlier."
     },
     {
-      "question": "You're losing anyway in stage 2. What does the lesson suggest?",
+      "question": "You'd like to keep a win streak going. What should you check first?",
       "options": [
         {
           "id": "a",
-          "text": "Take the streak gold and plan when to spend it"
+          "text": "An item on an upgraded unit, and opponents who look beatable"
         },
         {
           "id": "b",
-          "text": "Sell your board so you lose faster"
+          "text": "That you hold more gold than anyone"
         },
         {
           "id": "c",
-          "text": "Stop buying units for the rest of the game"
+          "text": "That your bench is empty"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Take the bonus gold, then spend it by about stage 3 or 4 to stabilise."
+      "explanation": "Before you try to keep a win streak, check you have an item on an upgraded unit and that the players you'll meet look beatable."
     }
   ]
 }

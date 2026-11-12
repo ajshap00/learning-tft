@@ -14,7 +14,8 @@
       "lines": [
         "Here a board means a team plan: the units you aim to field.",
         "When you're new, pick one or two boards and play the same ones for several games in a row.",
-        "The Boards page lists recommended boards, so that's a good place to choose from."
+        "The Boards page lists recommended boards, so that's a good place to choose from.",
+        "Each board has a few core units it always needs, while the rest can change with what the shop gives you."
       ]
     },
     {
@@ -22,14 +23,16 @@
       "lines": [
         "Piloting a board means knowing what to do with it at each point of the game.",
         "You know which units to buy, which items it wants and where to place each unit.",
-        "You also know when the board is strong and when it's weak."
+        "You also know when the board is strong and when it's weak.",
+        "You rarely need a board's perfect items, because items that do a similar job are usually enough."
       ]
     },
     {
       "heading": "Why repeating works",
       "lines": [
         "Each time you play the same board, you make its choices a little faster, which leaves you time to notice more.",
-        "Switching boards every game means starting from zero each time, so you lose that head start."
+        "Switching boards every game means starting from zero each time, so you lose that head start.",
+        "Which board you pick matters less than how well you play it, which is why strong players do well with quite different boards."
       ]
     },
     {
@@ -59,6 +62,10 @@
     {
       "term": "piloting",
       "meaning": "Knowing what to do with a board at each point."
+    },
+    {
+      "term": "core units",
+      "meaning": "The units a board always needs; the rest can change."
     }
   ],
   "inGame": [
@@ -112,23 +119,23 @@
       "explanation": "Repeating a board makes its choices quicker, which leaves you time to notice more."
     },
     {
-      "question": "When is a good time to add a second board?",
+      "question": "Your board's perfect items aren't coming. What does the lesson suggest?",
       "options": [
         {
           "id": "a",
-          "text": "Once the first one feels easy to play"
+          "text": "Build items that do a similar job, because they're usually enough"
         },
         {
           "id": "b",
-          "text": "After your very first game"
+          "text": "Give up on the board straight away"
         },
         {
           "id": "c",
-          "text": "Never, because one board is all you need"
+          "text": "Hold your parts until the perfect items appear"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Add a second board once the first feels easy, or when other players often collect your units."
+      "explanation": "You rarely need a board's perfect items, because items that do a similar job are usually enough."
     }
   ]
 }

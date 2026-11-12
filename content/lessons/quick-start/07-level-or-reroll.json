@@ -12,8 +12,8 @@
     {
       "heading": "Your level",
       "lines": [
-        "Your level is how many units can fight on your board.",
-        "So at level 6, you can put 6 units on the board."
+        "Your level is how many units can fight on your board, so at level 6 you can put 6 units on the board.",
+        "Higher levels also show expensive units in the shop more often, so levelling up helps you find them."
       ]
     },
     {
@@ -25,16 +25,18 @@
       ]
     },
     {
-      "heading": "Higher levels",
+      "heading": "Level or roll?",
       "lines": [
-        "Levelling up does more than make room for another unit.",
-        "Higher levels also show expensive units in the shop more often, so levelling up helps you find them."
+        "Before you level, ask three questions: how much gold will be left, will you still be able to roll, and which units are you looking for?",
+        "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to turn a pair into a 2-star.",
+        "Levelling pays off when one more unit would switch on a trait, or when a good unit is already waiting on your bench."
       ]
     },
     {
       "heading": "A beginner rule",
       "lines": [
         "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it, so your savings keep earning the most interest.",
+        "Rerolling only with the gold you hold above {{maxInterestGold}} is called slow rolling: you keep looking for copies and still earn full interest.",
         "The exception is when you are losing a lot of health; then it's fine to spend more."
       ]
     }
@@ -51,15 +53,20 @@
     {
       "term": "rolling down",
       "meaning": "Spending a big pile of gold on rerolls at once."
+    },
+    {
+      "term": "slow rolling",
+      "meaning": "Rerolling each round only with the gold above {{maxInterestGold}}."
     }
   ],
   "inGame": [
     "You get {{passiveXpPerRound}} experience free every round, and buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more experience than the last, up to level {{maxLevel}}.",
-    "A common pace is level 6 around 3-2, level 7 around 4-1, and level 8 somewhere between 4-2 and 5-1.",
+    "A common pace is level 6 around 3-2, level 7 around 4-1, and level 8 somewhere between 4-2 and 5-1, and the cheat sheet has a fuller table.",
     "There are two main plans: level up fast to find expensive units, or stay at a low level and reroll for 3-star cheap units.",
+    "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep levelling at a steady pace.",
     "Rolling down usually comes right after you level up, so know which units you want before you start."
   ],
-  "mistake": "Staying at a low level for too long keeps your board small, and the shop rarely offers strong units at low levels. Keep levelling at a steady pace instead, so your team grows as the game goes on.",
+  "mistake": "Levelling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra place only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
   "checks": [
     {
       "question": "You are level 5. How many units can you put on the board?",
@@ -81,11 +88,11 @@
       "explanation": "Your level is how many units can fight, so at level 5 you can put 5 units on the board."
     },
     {
-      "question": "You want more copies of a unit you own, so you can upgrade it. Which helps most?",
+      "question": "Your bench holds several pairs, each one copy short of a 2-star. Which usually helps more?",
       "options": [
         {
           "id": "a",
-          "text": "Rerolling the shop"
+          "text": "Rerolling, so the pairs can become 2-stars"
         },
         {
           "id": "b",
@@ -93,30 +100,30 @@
         },
         {
           "id": "c",
-          "text": "Selling your bench"
+          "text": "Selling the pairs"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Rerolling shows you new units, which is how you find copies. Buying experience makes your board bigger instead."
+      "explanation": "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to finish an upgrade."
     },
     {
-      "question": "Why does levelling up help you find expensive units?",
+      "question": "You could level up, but nothing on your bench would add anything to your board. What's often the better buy?",
       "options": [
         {
           "id": "a",
-          "text": "Expensive units show up in the shop more often"
+          "text": "Rolling at your current level"
         },
         {
           "id": "b",
-          "text": "Expensive units get cheaper"
+          "text": "Levelling anyway, because it's the usual time"
         },
         {
           "id": "c",
-          "text": "Each level gives you a free expensive unit"
+          "text": "Selling your strongest unit"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Higher levels show expensive units in the shop more often, and they also let one more unit fight."
+      "explanation": "A bigger board only helps if the new unit adds something, so with nothing good to add, rolling at your current level is often better."
     }
   ]
 }

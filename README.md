@@ -47,8 +47,8 @@ four bright accents (`docs/design-system.md`).
 - **Game details** (`/matches/<game>`): placement, then the game marked like a test paper: the
   coaching grade circled in red (with a note that your place isn't part of it), the six subjects behind it (Gold, Levelling, Upgrades, Items,
   Positioning, Scouting) as numbered questions with a grade each, and the teacher's comments (one
-  thing that went well, one thing to try, a lesson button). Then your final team as picture cards,
-  and what the grade can't see.
+  thing that went well, one thing to try, a lesson button), what the grade can't see, and the
+  whole lobby: all 8 players in finishing order with their final units and items, your row marked.
 
 The coaching grade (version 3) is built only from end-of-game data (`docs/rating-spec.md`). It is private to
 you and is never called a rank. Its numbers are first guesses in `config/rating.ts`; plan a tuning

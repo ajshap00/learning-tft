@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TestPaper } from "@/components/grade/TestPaper";
 import { ArrowLeftIcon, PlusIcon } from "@/components/lesson/icons";
-import { FinalBoard } from "@/components/matches/FinalBoard";
+import { Lobby } from "@/components/matches/Lobby";
 import { LocalTime } from "@/components/matches/LocalTime";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -17,6 +17,7 @@ import { ordinal } from "@/lib/format";
 import { toAreaTiles } from "@/lib/matches/area-tiles";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
+import type { LobbyView } from "@/lib/matches/lobby";
 import { getCurrentPlayer } from "@/lib/player/session";
 import { SectionHeading } from "@/components/ui/PageHeader";
 
@@ -25,7 +26,8 @@ export const metadata: Metadata = { title: "Game details · Learning TFT" };
 /**
  * Match detail: one of the player's games. Scoreboard strip, then the coaching
  * grade as a marked test paper (six subjects, teacher's comments), then the
- * final team as a lineup of cards. Reads the guest cookie, the database and the
+ * whole lobby (all eight players in finishing order with their final units,
+ * from the stored match record; the player's own team is their row there). Reads the guest cookie, the database and the
  * route's ID, so the content streams in inside Suspense (Cache Components rule).
  */
 export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) {
@@ -74,7 +76,12 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
     );
   }
 
-  const game = await getPlayerGameDetail(getPrisma(), player.userId, decodeURIComponent(id));
+  const game = await getPlayerGameDetail(
+    getPrisma(),
+    player.userId,
+    decodeURIComponent(id),
+    player.riotAccount.puuid,
+  );
   if (!game) notFound();
 
   return (
@@ -94,43 +101,11 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
       ) : (
         <StatusNotice tone="info" className="mt-6">
           This game has no coaching grade, because the game data for its set isn&apos;t
-          downloaded. Its final team is below, and your other games are on the games list.
+          downloaded. Your team is in your row of the lobby below, and your other games are on the games list.
         </StatusNotice>
       )}
 
-      <section aria-labelledby="team-heading" className="mt-14">
-        <SectionHeading
-          id="team-heading"
-          title="Your final team"
-          aside={
-            game.units.length === 1
-              ? `1 unit at level ${game.level}`
-              : `${game.units.length} units at level ${game.level}, strongest first`
-          }
-        />
-        {game.activeTraits.length > 0 && (
-          <ul aria-label="Traits switched on" className="mt-4 flex list-none flex-wrap gap-2 p-0">
-            {game.activeTraits.map((t) => (
-              <li key={t.id} className="rounded-full bg-surface px-3 py-1 text-sm font-bold shadow-card">
-                {t.name}{" "}
-                <span className="font-normal text-ink-muted">
-                  {t.numUnits} {t.numUnits === 1 ? "unit" : "units"}
-                  {t.nextAt && `, next step at ${t.nextAt}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="mt-5">
-          {game.units.length > 0 ? (
-            <FinalBoard units={game.units} />
-          ) : (
-            <p className="text-base">No units were on the board at the end.</p>
-          )}
-        </div>
-      </section>
-
-      <details className="group mt-10 rounded-card bg-sunken">
+      <details className="group mt-6 rounded-card bg-sunken">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 text-lg font-extrabold sm:px-7 [&::-webkit-details-marker]:hidden">
           What this grade can&apos;t see
           <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
@@ -144,6 +119,8 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         </ul>
       </details>
 
+      {game.lobby && <LobbySection lobby={game.lobby} />}
+
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <Button href="/matches" variant="secondary" size="lg" fullWidth className="sm:w-auto">
           Back to your games
@@ -153,6 +130,33 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         </p>
       </div>
     </article>
+  );
+}
+
+/** Every player's result in this one game, in finishing order. Holds the player's own final team too. */
+function LobbySection({ lobby }: { lobby: LobbyView }) {
+  const unnamed = lobby.players.some((p) => !p.isYou && /^Player \d+$/.test(p.name));
+  return (
+    <section id="lobby" aria-labelledby="lobby-heading" className="mt-16 scroll-mt-6">
+      <SectionHeading
+        id="lobby-heading"
+        title="The whole lobby"
+        aside="Result of this one game"
+        intro={`Everyone in this game in the order they finished, with the team they ended on.${
+          unnamed ? " Other players are named by place, because we don't keep their names." : ""
+        }`}
+      />
+      <p className="mt-1 text-sm text-ink-muted">
+        Riot&apos;s match record lists each player&apos;s units and items, not where they stood.
+      </p>
+      {!lobby.setKnown && (
+        <StatusNotice tone="info" className="mt-4">
+          This game is from set {lobby.setNumber}. We don&apos;t have that set&apos;s pictures, so units, items
+          and traits are named from Riot&apos;s record.
+        </StatusNotice>
+      )}
+      <Lobby lobby={lobby} />
+    </section>
   );
 }
 

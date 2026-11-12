@@ -2,7 +2,7 @@ import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type Tra
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { augmentPriorityLine, playWhenLines, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
-import { factLines, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipNotes, type TipUnit } from "./tips";
+import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep } from "./tips";
 
@@ -50,6 +50,17 @@ export type GuideFacts = {
 /** The rules the tips use (data/rules.json). */
 export type TipRules = { copiesForThreeStar?: number; maxInterestGold?: number };
 
+/** The cheat sheet's level guide (data/levelling.json `normal`): rounds per level, "2-1 or 2-3" cells allowed. */
+export type LevelGuideRows = { level: number; winning: string; mixed: string; losing: string }[];
+
+/** Level guide rows as the rounds each level may be reached at. */
+export function levelGuideRounds(rows: LevelGuideRows | undefined): Record<number, string[]> | undefined {
+  if (!rows) return undefined;
+  return Object.fromEntries(
+    rows.map((r) => [r.level, [...new Set([r.winning, r.mixed, r.losing].flatMap((cell) => cell.split(/\s+or\s+/).map((x) => x.trim())))]]),
+  );
+}
+
 const COLS = 7;
 const ROWS = 4;
 /** Traits shown in a board's trait list. */
@@ -87,6 +98,8 @@ export type BoardView = {
   difficulty: Difficulty | null;
   /** What the steps were built from, for `checkTips`. */
   tipInput: TipInput;
+  /** Where the stage plan comes from: the hand-written notes, the usual timings, or none (Plan, Early, Middle, Late). */
+  planFrom: "notes" | "timings" | null;
 };
 
 /** The board's name: its top trait (or top two, to tell boards apart) and its carry. */
@@ -233,7 +246,15 @@ const SHOP_WORDS = /\bshops?\b/i;
  * catalogue. `notes`: the hand-entered stage plans (already validated), or
  * null.
  */
-export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: Catalog, rules: TipRules = {}, notes: BoardNotesFile | null = null): BoardView[] {
+export function toBoardViews(
+  file: MetaBoardsFile,
+  lookup: SetLookup,
+  catalog: Catalog,
+  rules: TipRules = {},
+  notes: BoardNotesFile | null = null,
+  levelGuide: LevelGuideRows | undefined = undefined,
+): BoardView[] {
+  const guideRounds = levelGuideRounds(levelGuide);
   const tipTraits = catalog.traits.map((t) => ({
     id: t.id,
     name: t.name,
@@ -280,8 +301,13 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
       }
       return known([...ids].map((id) => tipUnit(id, views.find((v) => v.entry.unit === id)?.entry.stars ?? 1)));
     };
-    const tipNotes: TipNotes | undefined = note
-      ? { pattern: note.pattern, stages: note.stages, holders: known(note.itemHolders.map((id) => tipUnit(id))), units: noteUnits(note) }
+    const handNotes: TipNotes | undefined = note
+      ? {
+          pattern: note.pattern,
+          stages: fillTimings(note.stages, notes?.timings?.[note.pattern]),
+          holders: known(note.itemHolders.map((id) => tipUnit(id))),
+          units: noteUnits(note),
+        }
       : undefined;
     const tipInput: TipInput = {
       board: known(views.map((v) => tipUnit(v.entry.unit, v.entry.stars ?? 1, v.items))),
@@ -307,8 +333,11 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
       copiesForThreeStar: rules.copiesForThreeStar ?? null,
       maxInterestGold: rules.maxInterestGold ?? null,
       ...(unread.length > 0 ? { unread } : {}),
-      ...(tipNotes ? { notes: tipNotes } : {}),
+      ...(guideRounds ? { levelGuide: guideRounds } : {}),
     };
+    // Without notes, a stage plan from the guide and the usual timings, when the style has a pattern.
+    const tipNotes = handNotes ?? (notes ? derivedNotes(tipInput, notes.timings) : undefined);
+    if (tipNotes) tipInput.notes = tipNotes;
     const nameOf = (id: string) => {
       const unit = lookup.unit(id);
       if (unit) return baseName(toUnitView(unit, lookup).name);
@@ -325,6 +354,7 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
       augmentKinds: guide?.augmentKinds ?? [],
       leftOut: guide?.leftOut.length ?? 0,
       augmentLine,
+      derivedPlan: tipNotes?.derived === true,
     });
     return {
       steps: playSteps(tipInput),
@@ -332,7 +362,8 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
       facts,
       difficulty: guide?.difficulty ?? null,
       tipInput,
-    };
+      planFrom: tipNotes ? (tipNotes.derived ? "timings" : "notes") : null,
+    } as const;
   };
 
   const drafts = file.boards

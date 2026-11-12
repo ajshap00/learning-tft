@@ -79,10 +79,19 @@ export type BoardNote = {
   augmentPriority: AugmentKind[][];
 };
 
+/** A usual level timing: reach `level` at round `at`. */
+export type Timing = { level: number; at: string };
+
 export type BoardNotesFile = {
   source: string;
   patch: string;
   checkedOn: string;
+  /**
+   * The same author's usual level timings per pattern (from the levelling
+   * guide), used where a board's notes give no level and for boards with no
+   * notes at all. Levels go up and rounds go forward.
+   */
+  timings?: Partial<Record<Pattern, Timing[]>>;
   /** What was left out of the notes and why (for the record; not shown). */
   dropped?: string[];
   boards: Record<string, BoardNote>;
@@ -136,6 +145,16 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
   if (!file.source) problems.push("source is missing");
   if (!file.patch) problems.push("patch is missing");
   if (!DAY.test(file.checkedOn ?? "")) problems.push(`checkedOn "${file.checkedOn}" is not a date`);
+  for (const [pattern, list] of Object.entries(file.timings ?? {})) {
+    if (!PATTERNS.includes(pattern as Pattern)) problems.push(`timings: pattern "${pattern}" is unknown`);
+    let last: Timing | null = null;
+    for (const t of list ?? []) {
+      if (!Number.isInteger(t.level) || t.level < 1 || t.level > MAX_LEVEL) problems.push(`timings ${pattern}: level ${t.level} is not 1 to ${MAX_LEVEL}`);
+      if (!parseRound(t.at)) problems.push(`timings ${pattern}: round "${t.at}" is not stage-round`);
+      if (last && (t.level <= last.level || roundOrder(t.at, last.at) <= 0)) problems.push(`timings ${pattern}: level ${t.level} at ${t.at} does not come after level ${last.level} at ${last.at}`);
+      last = t;
+    }
+  }
   for (const [boardId, note] of Object.entries(file.boards ?? {})) {
     const at = (what: string) => problems.push(`${boardId}: ${what}`);
     if (!cat.boardIds.has(boardId)) at("is not a saved board");
@@ -261,13 +280,13 @@ export function playWhenLines(conditions: PlayWhen[], name: NameOf): string[] {
   return conditions.map((c) => {
     switch (c.kind) {
       case "item":
-        return `you've built ${name(c.item)} early, because the board leans on it`;
+        return `you've built ${name(c.item)} early, because the carry leans on it`;
       case "parts":
-        return `you keep picking up ${name(c.item)} parts`;
+        return `you keep picking up ${name(c.item)}s (an item part)`;
       case "items":
         return "you've collected plenty of items";
       case "gold":
-        return "you hold a lot of gold, because this board spends a lot on rerolls";
+        return "you've saved up a lot of gold, because this board spends a lot on rerolls";
       case "early-unit":
         return `you find ${name(c.unit)} early`;
       case "early-trait":

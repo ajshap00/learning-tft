@@ -1,10 +1,42 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /** One fixed width, so the card does not jump between units. */
-const CARD_WIDTH = 320;
+const CARD_WIDTH = 304;
+
+/** True inside a card opened by keyboard focus: it cannot be scrolled, so nothing in it should be clipped. */
+const OpenedByFocus = createContext(false);
+
+/**
+ * Long text inside a card, clipped to about `lines` lines with a fade, and
+ * scrollable by wheel or touch. Shown in full when the card was opened by
+ * keyboard focus (which cannot scroll it). Screen readers always get it all.
+ */
+export function CardClamp({ lines = 6, children }: { lines?: number; children: ReactNode }) {
+  const byFocus = useContext(OpenedByFocus);
+  const box = useRef<HTMLDivElement | null>(null);
+  const [clipped, setClipped] = useState(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el) setClipped(el.scrollHeight > el.clientHeight + 1);
+  }, [byFocus]);
+  if (byFocus) return <>{children}</>;
+  return (
+    <div
+      ref={box}
+      onScroll={(event) => {
+        const el = event.currentTarget;
+        setClipped(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
+      }}
+      className={`overflow-y-auto overscroll-contain ${clipped ? "[mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]" : ""}`}
+      style={{ maxHeight: `calc(${lines} * 1.375em)` }}
+    >
+      {children}
+    </div>
+  );
+}
 const EDGE = 8;
 /** Room a card usually needs below its trigger before it flips above. */
 const ROOM_BELOW = 320;
@@ -62,12 +94,14 @@ export function HoverCard({
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const id = useId();
   const [place, setPlace] = useState<CSSProperties | null>(null);
+  const [byFocus, setByFocus] = useState(false);
 
   function cancelClose() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = null;
   }
-  function show() {
+  function show(focused = false) {
+    setByFocus(focused);
     cancelClose();
     const next = placeFor(ref.current);
     if (next) setPlace(next);
@@ -130,7 +164,7 @@ export function HoverCard({
     <Tag
       ref={ref as never}
       className={className}
-      onMouseEnter={hover ? show : undefined}
+      onMouseEnter={hover ? () => show() : undefined}
       onMouseLeave={hover ? hideSoon : undefined}
       onPointerDown={
         hover
@@ -139,7 +173,7 @@ export function HoverCard({
             }
           : undefined
       }
-      onFocus={focusable ? (event: FocusEvent) => event.target === event.currentTarget && show() : undefined}
+      onFocus={focusable ? (event: FocusEvent) => event.target === event.currentTarget && show(true) : undefined}
       onBlur={focusable ? (event: FocusEvent) => event.target === event.currentTarget && hide() : undefined}
       tabIndex={focusable ? 0 : undefined}
       role={focusable ? "group" : undefined}
@@ -158,7 +192,7 @@ export function HoverCard({
             onMouseLeave={hideSoon}
             className="z-50 animate-rise overflow-y-auto overscroll-contain rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong motion-reduce:animate-none"
           >
-            {card}
+            <OpenedByFocus.Provider value={byFocus}>{card}</OpenedByFocus.Provider>
           </div>,
           document.body,
         )}

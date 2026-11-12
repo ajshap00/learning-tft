@@ -33,6 +33,8 @@ export type UnitView = {
   ability: UnitAbility | null;
   /** Base stats at 1 star (health, attack damage, armour...), when downloaded. */
   stats?: UnitStats;
+  /** Ranged, and reaches further than most ranged units in the set (worth saying on its card). */
+  longRange?: boolean;
   /** Name of the site some of this card's numbers came from (ability numbers, attack damage per star), when any did. */
   numbersFrom?: string;
   /** Damage type and job, when the game files give a role the app understands. */
@@ -122,7 +124,22 @@ function traitRefs(ids: string[], lookup: SetLookup): TraitRef[] {
   });
 }
 
+const usualRanges = new WeakMap<SetLookup, number | null>();
+
+/** The range most of the set's ranged units share (the most common value), or null without ranged units. */
+export function usualRangedRange(lookup: SetLookup): number | null {
+  if (usualRanges.has(lookup)) return usualRanges.get(lookup) ?? null;
+  const counts = new Map<number, number>();
+  for (const u of lookup.setUnits()) {
+    if (u.range !== null && u.range >= RANGED_FROM) counts.set(u.range, (counts.get(u.range) ?? 0) + 1);
+  }
+  const usual = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? null;
+  usualRanges.set(lookup, usual);
+  return usual;
+}
+
 export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
+  const usual = usualRangedRange(lookup);
   return {
     id: unit.id,
     name: unit.name,
@@ -134,6 +151,7 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     mana: unit.mana,
     ability: unit.ability,
     ...(unit.stats ? { stats: unit.stats } : {}),
+    ...(usual !== null && unit.range !== null && unit.range > usual ? { longRange: true } : {}),
     ...(unit.abilitySource === "site" || unit.statsSource === "site" ? { numbersFrom: lookup.factSite() ?? "another site" } : {}),
     ...roleOf(unit),
   };

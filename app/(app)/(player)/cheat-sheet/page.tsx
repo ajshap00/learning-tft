@@ -98,7 +98,7 @@ export default function CheatSheetPage() {
               ))}
             </div>
             <p className="mt-4 text-sm text-ink-muted">
-              Source: {notes.source}. Checked {notes.checkedOn}.
+              Checked {notes.checkedOn}.
             </p>
           </Card>
         ) : (

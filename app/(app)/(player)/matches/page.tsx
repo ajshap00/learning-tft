@@ -108,11 +108,7 @@ async function MatchesContent() {
         <>
         {/* Student card left of the report card on wide screens, above it on narrow ones. */}
         <div className={`mt-10 grid items-start gap-6 ${profile ? "lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8" : "max-w-md"}`}>
-          {card && (
-            <div className={profile ? "lg:mt-9" : undefined}>
-              <PlayerCard gameName={account.gameName} tagLine={account.tagLine} card={card} />
-            </div>
-          )}
+          {card && <PlayerCard gameName={account.gameName} tagLine={account.tagLine} card={card} />}
           {profile && (
             <div className="min-w-0">
               <ReportCard profile={profile} student={`${account.gameName}#${account.tagLine}`} />

@@ -15,9 +15,10 @@ const sizes = {
 };
 
 /**
- * A grade written in the teacher's red marker and circled, as on a marked
+ * A grade written in the teacher's red marker (`marker`, as it reads on a
+ * dark tile) and circled, as on a marked
  * test. The letter lands first, then the circle is drawn around it; S also
- * gets a gold star sticker with an ink outline. `index` staggers the motion
+ * gets a gold star sticker with a dark outline. `index` staggers the motion
  * down a column. Screen readers hear "A, Strong" unless `label` is false
  * (say it nearby).
  */
@@ -36,7 +37,7 @@ export function MarkerGrade({
   if (!letter) {
     return (
       <span className={`inline-flex shrink-0 items-center justify-center ${s.box}`}>
-        <span aria-hidden="true" className={`font-marker leading-none text-card-muted ${s.text}`}>
+        <span aria-hidden="true" className={`font-marker leading-none text-ink-muted ${s.text}`}>
           –
         </span>
         {label && <span className="sr-only">No grade: not enough data</span>}
@@ -48,11 +49,11 @@ export function MarkerGrade({
     <span className={`relative inline-flex shrink-0 items-center justify-center ${s.box}`} style={delay}>
       <span
         aria-hidden="true"
-        className={`animate-pop font-marker leading-none text-pen [animation-delay:var(--d)] ${s.text} ${TILTS[index % TILTS.length]}`}
+        className={`animate-pop font-marker leading-none text-marker [animation-delay:var(--d)] ${s.text} ${TILTS[index % TILTS.length]}`}
       >
         {letter}
       </span>
-      <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible text-pen">
+      <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible text-marker">
         <path
           d={CIRCLE}
           pathLength={1}
@@ -69,7 +70,7 @@ export function MarkerGrade({
           aria-hidden="true"
           className="absolute -top-1.5 -right-2 grid rotate-12 animate-pop place-items-center [animation-delay:calc(var(--d)_+_500ms)]"
         >
-          <StarIcon size={s.star + 5} className="col-start-1 row-start-1 text-card-ink" />
+          <StarIcon size={s.star + 5} className="col-start-1 row-start-1 text-sunken" />
           <StarIcon size={s.star} className="col-start-1 row-start-1 text-accent" />
         </span>
       )}

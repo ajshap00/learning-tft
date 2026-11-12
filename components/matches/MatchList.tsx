@@ -19,7 +19,7 @@ const PAGE_SIZE = 9;
  * The player's finished games, newest first, as a wall of game cards. Each
  * card is pictured with the final team's most valuable unit, shows the place
  * as the big number ("Top 4" in words, not just colour), carries the coaching
- * grade on a paper tag in the teacher's red marker (the same mark as on the
+ * grade on a small tag in the teacher's red marker (the same mark as on the
  * game's test paper), and opens that game's details. Under it, a "Lobby"
  * fold shows how all eight players finished, loaded only when opened.
  */
@@ -139,7 +139,7 @@ function GameCard({ game }: { game: GameRow }) {
   );
 }
 
-/** The coaching grade on a paper tag: the red-marker letter and its word, as on the test paper. */
+/** The coaching grade on a small tag: the red-marker letter and its word, as on the test results. */
 function GradeTag({ game }: { game: GameRow }) {
   if (!game.grade) {
     return (
@@ -150,11 +150,11 @@ function GradeTag({ game }: { game: GameRow }) {
   }
   const { letter } = game.grade;
   return (
-    <span className="paper-edge absolute top-3 right-3 flex min-w-20 rotate-3 flex-col items-center border-2 border-card-ink bg-card px-2 pt-0.5 pb-1 text-center whitespace-nowrap shadow-card transition-transform duration-200 ease-out group-has-[>a:hover]:rotate-0">
-      <span aria-hidden="true" className="font-marker text-5xl leading-none text-pen">
+    <span className="ruled absolute top-3 right-3 flex min-w-20 rotate-3 flex-col items-center rounded-control bg-surface/95 px-2 pt-1 pb-1.5 text-center whitespace-nowrap shadow-lift transition-transform duration-200 ease-out group-has-[>a:hover]:rotate-0">
+      <span aria-hidden="true" className="font-marker text-5xl leading-none text-marker">
         {letter}
       </span>
-      <span aria-hidden="true" className="font-hand text-base leading-none text-pen">
+      <span aria-hidden="true" className="text-xs leading-none font-bold text-ink">
         {LETTER_LABELS[letter]}
       </span>
       <span className="sr-only">

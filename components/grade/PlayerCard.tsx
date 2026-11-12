@@ -1,15 +1,14 @@
 import Image from "next/image";
 import { Sheet } from "@/components/paper/Sheet";
+import { SHEET_LABEL as LABEL } from "@/components/paper/SubjectSheet";
 import type { PlayerCardData } from "@/lib/player/card";
-
-const LABEL = "text-xs font-bold tracking-[0.12em] text-card-muted uppercase";
 
 /**
  * The student card beside the report card: the player's tactician from their
  * most recent game (or the first letter of their name when there is no
  * picture), their Riot ID, the date of their last game and how many games
- * carry a coaching grade. Printed form on paper: crisp labels, the title and
- * name in handwriting.
+ * carry a coaching grade. The same school sheet as the report card: a small
+ * printed form in the site's own type.
  */
 export function PlayerCard({
   gameName,
@@ -26,13 +25,13 @@ export function PlayerCard({
     : "No games yet";
   return (
     <Sheet aria-labelledby="student-card-heading">
-      <div className="p-5">
-        <h2 id="student-card-heading" className="font-hand text-3xl leading-none font-normal tracking-wide text-card-ink uppercase">
+      <div className="p-5 sm:p-6">
+        <h2 id="student-card-heading" className="text-2xl">
           Student card
         </h2>
         <div className="mt-4 flex items-start gap-4 lg:flex-col">
           <figure className="m-0 shrink-0">
-            <div className="flex size-28 items-center justify-center overflow-hidden border-2 border-card-ink bg-card-rule/60 lg:size-36">
+            <div className="flex size-28 items-center justify-center overflow-hidden rounded-control bg-sunken ring-1 ring-ink/20 lg:size-36">
               {card.companion ? (
                 <Image
                   src={card.companion.imageUrl}
@@ -42,30 +41,30 @@ export function PlayerCard({
                   className="size-full object-cover"
                 />
               ) : (
-                <span aria-hidden="true" className="font-hand text-7xl leading-none text-card-ink">
+                <span aria-hidden="true" className="font-display text-6xl leading-none text-accent">
                   {initial}
                 </span>
               )}
             </div>
-            <figcaption className="mt-1.5 max-w-36 text-xs leading-snug text-card-muted">
+            <figcaption className="mt-1.5 max-w-36 text-xs leading-snug text-ink-muted">
               {card.companion ? card.companion.name : "No tactician picture yet"}
             </figcaption>
           </figure>
           <dl className="m-0 min-w-0 space-y-3">
             <div>
               <dt className={LABEL}>Name</dt>
-              <dd className="m-0 font-hand text-2xl leading-tight break-words text-card-ink">
+              <dd className="m-0 text-lg leading-tight font-extrabold break-words text-ink">
                 {gameName}
-                <span className="font-sans text-sm text-card-muted"> #{tagLine}</span>
+                <span className="text-sm font-normal text-ink-muted"> #{tagLine}</span>
               </dd>
             </div>
             <div>
               <dt className={LABEL}>Last game</dt>
-              <dd className="m-0 text-base text-card-ink">{lastGame}</dd>
+              <dd className="m-0 text-base text-ink">{lastGame}</dd>
             </div>
             <div>
               <dt className={LABEL}>Games graded</dt>
-              <dd className="m-0 text-base text-card-ink tabular">{card.gamesGraded}</dd>
+              <dd className="m-0 text-base text-ink tabular">{card.gamesGraded}</dd>
             </div>
           </dl>
         </div>

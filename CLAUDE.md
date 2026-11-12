@@ -26,6 +26,8 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - Run tests and the type check before every commit. Small commits with clear messages.
 - The owner is new to app development. Explain what you built in plain language at the end of each milestone, and say how to run it.
 - Ask before adding a dependency, service, or cost that is not in the spec.
+- This codebase is ours and we keep building on it. When a change touches code that repeats or has gone stale, tidy it as part of the work (share the common part, delete what is unused) instead of piling new code on top, and report problems you notice anywhere, not only next to your change.
+- Finish what was asked. Work through ordinary errors, timeouts and flaky tools yourself (diagnose, wait and retry, try another way) and stop only for a real blocker or a decision that is the owner's.
 
 ## Design
 - Read docs/design-resources.md before building or restyling a screen.

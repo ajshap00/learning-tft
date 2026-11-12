@@ -269,7 +269,7 @@ A night-studio palette: deep plum and violet tiles, warm white text, and four br
 - **Title** (Bricolage 800, 1.5rem to 1.875rem): app section headings, the area detail heading, the grade sign words ("A, Strong"). Tile titles use 1.125rem to 1.25rem at 800.
 - **Number** (Bungee 400, 1.875rem to 2.25rem, line height 1): lesson tile numbers ("01"), step numbers, placements (up to 3.75rem on the scoreboard), stat values, grade letters (1.5rem in a small tile, up to 4.5rem in the large tile).
 - **Body** (Bricolage 400, 1.125rem, line height 1.6): reading text, held to `max-w-prose` (65ch). Lesson key points run at 1.25rem.
-- **Body small** (Bricolage 400, 1rem): supporting text, teasers, notices, panel copy, mostly in Lilac.
+- **Body small** (Bricolage 400, 1rem): supporting text, subtitles, notices, panel copy, mostly in Lilac.
 - **Label** (Bricolage 700, 0.875rem, sentence case): chips, meta lines, stat labels. Badges inside tiles drop to 0.75rem.
 
 ### Named Rules
@@ -359,7 +359,7 @@ A Lit Tile Violet tile with the lift shadow, framed by a ring of bulbs. Every ot
 The coaching grade letter in Bungee on a tile: S on Scoreboard Lemon with the earned glow, A in mint on Deep Mint, B on Spotlit Violet, C on Recessed Plum, D on Recessed Plum with Lilac text. A missing grade shows a dashed empty tile with a dash. Sizes are 48px, 56px, and large (80px, rising to 112px, 20px radius). It always comes with its word (Excellent, Strong, Solid, Getting there, Room to grow) visibly nearby or in its accessible label. The radar and the area list reuse these exact pairings.
 
 ### Lesson Tiles and Boards (signature)
-Each tile shows a Bungee number in lemon at the top and a heavy title with a one-line Lilac teaser at the bottom. Tiles are at least 144px to 176px tall. The Start or "Up next" tile is solid coral with the buzzer shadow. Finished tiles carry a mint "Done" chip. Tiles rise 4px and turn Spotlit Violet on hover. Boards flip in once inside a 900px perspective (`flip-in`, 640ms), staggered 45ms to 70ms per tile.
+Each tile shows a Bungee number in lemon at the top and a heavy title with a one-line Lilac subtitle at the bottom. Tiles are at least 144px to 176px tall. The Start or "Up next" tile is solid coral with the buzzer shadow. Finished tiles carry a mint "Done" chip. Tiles rise 4px and turn Spotlit Violet on hover. Boards flip in once inside a 900px perspective (`flip-in`, 640ms), staggered 45ms to 70ms per tile.
 
 ### Area Board
 The five grade areas are tiles built as tabs, and arrow keys move between them. The selected tile is Spotlit Violet with the lift shadow and a 2px lemon ring. Below the tiles, a Recessed Plum panel shows the chosen area's letter and word, its fact, what it measures, and a coral lesson link.

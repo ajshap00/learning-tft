@@ -2,29 +2,73 @@
   "id": "how-you-win",
   "track": "quick-start",
   "order": 1,
-  "title": "How you win",
-  "teaser": "Outlast seven players. Top 4 is a good game.",
+  "title": "Be the last one standing",
+  "subtitle": "How fights cost health, and what counts as a good finish.",
+  "goal": "say how a game is won and what a good finish looks like.",
   "visual": "health-bars",
   "visualAlt": "{{players}} players ranked from 1st down to last, each with a health bar. The top {{topPlacementCutoff}} are highlighted as a good game, and the last player is out.",
-  "lines": [
-    "{{players}} players. Everyone starts with {{startingHealth}} health.",
-    "Your team fights another player's team automatically each round.",
-    "Lose a fight and you lose health. At {{eliminatedAtHealth}} you are out.",
-    "Finishing in the top {{topPlacementCutoff}} counts as a good game. First place is the goal."
+  "pictureTask": "Press Lose a fight a few times and watch your health drop.",
+  "sections": [
+    {
+      "heading": "The goal",
+      "lines": [
+        "{{players}} players play in every game.",
+        "Each of you builds a team of fighters called units.",
+        "The last player left in the game wins."
+      ]
+    },
+    {
+      "heading": "How fights work",
+      "lines": [
+        "Each round, your team fights another player's team.",
+        "The fight plays out by itself. You only watch.",
+        "If your team loses, you lose some health."
+      ]
+    },
+    {
+      "heading": "Your health",
+      "lines": [
+        "Everyone starts with {{startingHealth}} health.",
+        "Early losses cost a little health. Later losses cost much more.",
+        "At {{eliminatedAtHealth}} health you are out of the game."
+      ]
+    },
+    {
+      "heading": "A good finish",
+      "lines": [
+        "Finishing in the top {{topPlacementCutoff}} counts as a good game.",
+        "First place is the goal."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "unit",
+      "meaning": "A fighter you buy for your team."
+    },
+    {
+      "term": "round",
+      "meaning": "One turn of the game, usually with one fight."
+    },
+    {
+      "term": "health",
+      "meaning": "Your life total. Lost fights make it go down."
+    }
   ],
   "inGame": [
-    "Early fights, in stages 1 to 3, cost only a little health. Losing a fight in stage 4 or later costs much more.",
-    "A game usually lasts 30 to 40 minutes and ends around stage 5 or 6.",
-    "Your health is something you spend: a few early losses are fine if they help you build a strong team for later."
+    "Fights in stages 1 to 3 cost only a little health. From stage 4, a lost fight costs much more.",
+    "The more enemy units still standing when a fight ends, the more health you lose.",
+    "A game usually lasts 30 to 40 minutes. It ends around stage 5 or 6.",
+    "Think of health as something you can spend. A few early losses are fine if your team gets stronger for later."
   ],
-  "mistake": "Panicking after a few early losses. They are cheap. Keep building toward a strong team for stage 4.",
+  "mistake": "Panicking after a few early losses. They cost little health. Keep building a strong team for stage 4.",
   "checks": [
     {
       "question": "You finish 3rd. Is that a good game?",
       "options": [
         {
           "id": "a",
-          "text": "Yes, top {{topPlacementCutoff}} counts as a good game"
+          "text": "Yes, the top {{topPlacementCutoff}} counts as a good game"
         },
         {
           "id": "b",
@@ -36,7 +80,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Yes: anything in the top {{topPlacementCutoff}} counts as a good game, so 3rd is a solid finish."
+      "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so 3rd is a solid finish."
     },
     {
       "question": "Your team loses a fight. What happens?",
@@ -55,10 +99,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Losing a fight costs health. You are only out when your health reaches {{eliminatedAtHealth}}."
+      "explanation": "A lost fight costs health. You are only out when your health reaches {{eliminatedAtHealth}}."
     },
     {
-      "question": "You lost two fights early in stage 2. What now?",
+      "question": "You lost two fights early in the game. What now?",
       "options": [
         {
           "id": "a",
@@ -74,7 +118,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early fights cost only a little health. Keep building toward a strong team for stage 4, when losses cost much more."
+      "explanation": "Early losses cost only a little health. Keep building a strong team for later, when losses cost much more."
     }
   ]
 }

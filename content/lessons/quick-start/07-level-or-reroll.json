@@ -2,23 +2,62 @@
   "id": "level-or-reroll",
   "track": "quick-start",
   "order": 7,
-  "title": "Level up or reroll",
-  "teaser": "More board slots, or more copies?",
+  "title": "Bigger team or stronger units?",
+  "subtitle": "When to buy experience to level up, and when to reroll.",
+  "goal": "choose between levelling up and rerolling.",
   "visual": "level-bar",
   "visualAlt": "At level 6, 6 board slots hold units and the next slots stay locked until you level up.",
-  "lines": [
-    "Your level sets how many units you can field. Level 6 means 6 units.",
-    "Higher levels also make expensive units appear more often in the shop.",
-    "Buying experience makes your board bigger. Rerolling helps you find copies to upgrade.",
-    "Beginner rule: in the early game, do not spend below {{beginnerGoldFloor}} gold unless you are losing a lot of health."
+  "pictureTask": "Press Level up and watch new board slots open.",
+  "sections": [
+    {
+      "heading": "Your level",
+      "lines": [
+        "Your level is how many units can fight on your board.",
+        "Level 6 means 6 units."
+      ]
+    },
+    {
+      "heading": "Two ways to spend",
+      "lines": [
+        "Buying experience raises your level, so your board gets bigger.",
+        "Rerolling shows new units, so you find copies to upgrade."
+      ]
+    },
+    {
+      "heading": "Higher levels",
+      "lines": [
+        "Higher levels also show expensive units in the shop more often."
+      ]
+    },
+    {
+      "heading": "A beginner rule",
+      "lines": [
+        "Early on, try not to drop below {{beginnerGoldFloor}} gold.",
+        "Spend more only if you are losing a lot of health."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "level",
+      "meaning": "How many units you can put on the board."
+    },
+    {
+      "term": "experience",
+      "meaning": "Points that raise your level. Also called XP."
+    },
+    {
+      "term": "rolling down",
+      "meaning": "Spending a big pile of gold on rerolls at once."
+    }
   ],
   "inGame": [
-    "You get {{passiveXpPerRound}} experience for free every round. Buying more costs {{xpCost}} gold for {{xpPerBuy}} experience, and each level needs more than the last.",
-    "A common pace: level 6 around 3-2, level 7 around 4-1 and level 8 in stage 5.",
-    "Two main plans: level up fast to find expensive units, or stay low and reroll for 3-star cheap units.",
-    "\"Rolling down\" means spending a big pile of gold on rerolls at once, usually right after levelling. Know which units you are looking for before you start."
+    "You get {{passiveXpPerRound}} experience free every round. Buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more than the last.",
+    "A common pace: level 6 around 3-2, level 7 around 4-1, and level 8 in stage 5.",
+    "There are two main plans. Level up fast to find expensive units. Or stay low and reroll for 3-star cheap units.",
+    "Rolling down usually comes right after levelling. Know which units you want before you start."
   ],
-  "mistake": "Staying at a low level too long. Your board stays small and the shop rarely offers strong units.",
+  "mistake": "Staying at a low level too long. Your board stays small, and the shop rarely offers strong units.",
   "checks": [
     {
       "question": "You are level 5. How many units can you put on the board?",
@@ -37,7 +76,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Your level is the number of units you can field, so level 5 means 5 units on the board."
+      "explanation": "Your level is how many units can fight, so level 5 means 5 units on the board."
     },
     {
       "question": "You want more copies of a unit you own, to upgrade it. Which helps most?",
@@ -56,7 +95,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Rerolling shows new units in the shop, which is how you find copies. Buying experience makes your board bigger instead."
+      "explanation": "Rerolling shows new units, which is how you find copies. Buying experience makes your board bigger instead."
     },
     {
       "question": "Why does levelling up help you find expensive units?",
@@ -75,7 +114,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Higher levels make expensive units appear in the shop more often, as well as letting you field one more unit."
+      "explanation": "Higher levels show expensive units in the shop more often. They also let one more unit fight."
     }
   ]
 }

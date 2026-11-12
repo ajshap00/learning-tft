@@ -1,6 +1,26 @@
 # Lesson Content — First Draft
 
-> Update 2026-11-11: the live lesson text is in `content/lessons/quick-start/*.json`, which now has more than this draft. Each lesson adds a one-line `teaser`, `inGame` points ("In a real game", with stage timings), and an optional `mistake` (a common beginner mistake). Ideas from two beginner guides the owner shared were folded in (build items once you hold about 4 parts, health is a resource, streak gold keeps paying through monster rounds, learn one or two team plans first). A ninth lesson, "Your first game plan", was added. Visuals are interactive (`components/lesson/visuals/`). Edit the JSON files; this draft is history.
+> Update 2026-11-12 (wording rewrite): the live lesson text is in `content/lessons/*/*.json` and follows "Lesson shape and wording rules" just below. The drafts further down are history; edit the JSON files.
+
+## Lesson shape and wording rules (2026-11-12)
+
+Shape (`lib/lessons/types.ts`, checked by the loader with `LESSON_LIMITS`):
+- `title`: 2 to 6 words, at most 40 characters.
+- `subtitle`: one line under the title, at most 13 words and 80 characters. It says exactly what the lesson covers; it is not a second hook.
+- `goal`: finishes "After this lesson you can ..." (leave that lead-in out).
+- `pictureTask`: one line telling the learner what to do with the picture ("Press Lose a fight and watch your health drop").
+- `sections`: 2 to 4, each a plain 2 to 5 word `heading` and 1 to 3 short `lines`. Order: what it is, how it works, what you do.
+- `terms` (optional, "New words"): every game word the lesson teaches first, meaning under 12 words. A word appears only in the lesson that first teaches it (a test checks).
+- Unchanged: `id`, `track`, `order`, `visual`, `visualAlt`, `inGame` (Read more tips), `mistake`, `checks`, `{{placeholders}}`. Ids never change: saved progress is keyed by them.
+
+Wording:
+- Title: engaging and concrete, says what the learner gets or does ("Make your gold earn gold", "Bigger team or stronger units?"). No bare topic nouns, no hype, no exclamation marks, no puns that hide the topic: a beginner scanning the board must still see which lesson covers gold, items or traits.
+- Body: about a 10-year-old reading level. Sentences under 15 words, one idea each. Say "you". Explain every game word the first time it appears. No idioms, no undefined jargon, no filler. British spelling, except game stat names as the game writes them ("armor").
+- Coverage: keep every fact the lesson teaches; fill gaps only with core rules that are stable across sets. Numbers only through `{{placeholders}}` from `data/rules.json`; if a fact needs a number that is not there, say it without the number. Never name a unit, trait, item or augment (pictures pick them from set data). Never tell the player what to do in a live game; this is study material.
+- Checks: each question is answerable from that lesson's own sections. A miss is "Not quite".
+- Never call anything rank, MMR or ELO.
+
+Earlier update (2026-11-11): each lesson added a one-line teaser (now `subtitle`), `inGame` points and an optional `mistake`; ideas from two beginner guides were folded in; a ninth lesson, "Your first game plan", was added.
 
 All numbers below are core TFT rules that have been stable across sets, but each set can change them. Check every number against the live patch before shipping. Keep numbers in a data file (`data/rules.json`) so one edit updates every lesson.
 

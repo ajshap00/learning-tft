@@ -2,20 +2,41 @@
   "id": "who-gets-the-item",
   "track": "next-steps",
   "order": 3,
-  "title": "Who gets the item",
-  "teaser": "Give each item to the unit that uses it.",
+  "title": "Give items to the right unit",
+  "subtitle": "Choosing which unit holds an item, and when to build it.",
+  "goal": "decide which unit should hold each item you build.",
   "visual": "item-combine",
   "visualAlt": "{{componentsPerItem}} item parts combining into 1 finished item, which goes on a unit with {{itemsPerUnit}} item slots.",
-  "lines": [
-    "An item helps most on a unit that uses its stats.",
-    "A matching item on a less upgraded unit usually beats a mismatched item on your best unit.",
-    "An item left unbuilt gives nothing. Early on, build it and give it to a unit that can use it for now.",
-    "Ask three things: does this unit use the stat, will I keep this unit, do I need strength right now?"
+  "pictureTask": "Press Combine the two parts, then Give it to your carry.",
+  "sections": [
+    {
+      "heading": "Match the stats",
+      "lines": [
+        "An item helps most on a unit that uses its stats.",
+        "Tank items go on tanks. Damage items go on damage dealers.",
+        "A matching item on a weaker unit beats a mismatched one on your best."
+      ]
+    },
+    {
+      "heading": "Build it now",
+      "lines": [
+        "An unbuilt item gives nothing.",
+        "Early on, build it. Give it to a unit that can use it for now."
+      ]
+    },
+    {
+      "heading": "Three questions",
+      "lines": [
+        "Does this unit use the stat?",
+        "Will I keep this unit?",
+        "Do I need strength right now?"
+      ]
+    }
   ],
   "inGame": [
-    "A unit keeps its items when it upgrades, so items on a unit you will keep are never wasted.",
+    "A unit keeps its items when it upgrades. Items on a unit you will keep are never wasted.",
     "Tank items go to the unit in front that takes the hits. Damage items go to the unit behind that deals the damage.",
-    "Losing health quickly? An item now is worth more than the perfect item later."
+    "Losing health fast? An item now is worth more than the perfect item later."
   ],
   "mistake": "Holding parts for a unit you do not have yet. Build what helps now; better items can come later.",
   "checks": [
@@ -36,7 +57,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Health and armor help the unit that takes the hits, and that is the tank in front."
+      "explanation": "Health and armor are tank stats. They help the unit that takes the hits, and that is the tank in front."
     },
     {
       "question": "Your best unit is a tank. You just built an ability power item, and a 1-star caster could use it. Who gets it?",
@@ -55,7 +76,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A matching item on a less upgraded unit usually beats a mismatched one on your best unit. The tank does not use ability power."
+      "explanation": "A matching item on a weaker unit beats a mismatched one on your best. The tank does not use ability power."
     },
     {
       "question": "Stage 2: you hold two parts, and the carry you want has not shown up. What does the lesson suggest?",
@@ -74,7 +95,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An unbuilt item gives nothing. Build it now so it helps in every fight; it can move to your carry later."
+      "explanation": "An unbuilt item gives nothing. Build it now so it helps in every fight."
     }
   ]
 }

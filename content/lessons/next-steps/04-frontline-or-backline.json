@@ -2,20 +2,56 @@
   "id": "frontline-or-backline",
   "track": "next-steps",
   "order": 4,
-  "title": "Front line or back line",
-  "teaser": "Watch how you lose, then strengthen that side.",
+  "title": "Fix the side that keeps losing",
+  "subtitle": "Read how you lose a fight, then strengthen your front or back.",
+  "goal": "watch a lost fight and choose which side to strengthen.",
   "visual": "board-rows",
   "visualAlt": "A board seen from behind, with the enemy ahead. Tanks stand in the front rows and damage dealers in the back rows.",
-  "lines": [
-    "Your front line is the tanks in the front rows. Your back line is the damage dealers behind them.",
-    "Watch how you lose a fight.",
-    "Front row falls fast and the enemy reaches your damage dealers? Put the next upgrade and items into the front.",
-    "Front row holds but the enemy does not fall? Put them into your damage."
+  "pictureTask": "Pick a unit, then a space. Put the tank between the enemy and your carry.",
+  "sections": [
+    {
+      "heading": "Two halves",
+      "lines": [
+        "Your front line is the tanks in the front rows.",
+        "Your back line is the damage dealers behind them."
+      ]
+    },
+    {
+      "heading": "Watch how you lose",
+      "lines": [
+        "Watch a fight you lose, from start to end.",
+        "The side that gives way first tells you what to fix."
+      ]
+    },
+    {
+      "heading": "Fix that side",
+      "lines": [
+        "Front falls fast and the enemy reaches your back? Strengthen the front.",
+        "Front holds but the enemy never falls? Strengthen your damage."
+      ]
+    },
+    {
+      "heading": "Keep a balance",
+      "lines": [
+        "Tanks buy time. Damage dealers use that time to win.",
+        "So do not put everything into one side."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "front line",
+      "meaning": "Your tanks, standing in the front rows."
+    },
+    {
+      "term": "back line",
+      "meaning": "Your damage dealers, standing in the back rows."
+    }
   ],
   "inGame": [
-    "Watch a whole fight now and then. The side that gave way first tells you what to fix.",
+    "Watch a whole fight now and then, not just the result.",
     "An upgrade can be a 2-star unit, a finished item, or one more unit in that row.",
-    "Balance beats stacking one side: a strong front with no damage cannot win, and great damage with no front falls fast."
+    "A strong front with no damage cannot win. Great damage with no front falls fast."
   ],
   "mistake": "Giving every item to your damage dealers while your front line melts. Your carry needs time to deal its damage.",
   "checks": [
@@ -74,7 +110,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Balance beats stacking one side: tanks buy time, and damage dealers use that time to win."
+      "explanation": "Tanks buy time, and damage dealers use that time to win. Each side needs the other."
     }
   ]
 }

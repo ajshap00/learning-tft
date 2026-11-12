@@ -2,23 +2,59 @@
   "id": "first-game-plan",
   "track": "quick-start",
   "order": 9,
-  "title": "Your first game plan",
-  "teaser": "A simple plan to follow, stage by stage.",
+  "title": "Follow a simple first-game plan",
+  "subtitle": "A simple stage-by-stage plan for your first few games.",
+  "goal": "follow one simple plan from the first round to the last.",
   "visual": "game-plan",
   "visualAlt": "A stage-by-stage plan for your first games: what to focus on in stages 1 to 5.",
-  "lines": [
-    "Before the game, pick one team plan, from a guide or a player you watched, and try to build it.",
-    "Early on, buy units that pair up, combine items and play your strongest board.",
-    "In the middle of the game, save toward {{maxInterestGold}} gold and level at a steady pace.",
-    "Later, spend your savings to upgrade your team. About to be knocked out? Spend everything."
+  "pictureTask": "Tap each stage to read what to focus on.",
+  "sections": [
+    {
+      "heading": "Before the game",
+      "lines": [
+        "Pick one team plan to try.",
+        "Take it from a guide, or from a player you watched."
+      ]
+    },
+    {
+      "heading": "Early game",
+      "lines": [
+        "Buy units that pair up.",
+        "Combine items and play your strongest board."
+      ]
+    },
+    {
+      "heading": "Middle of the game",
+      "lines": [
+        "Save toward {{maxInterestGold}} gold.",
+        "Level up at a steady pace."
+      ]
+    },
+    {
+      "heading": "Late game",
+      "lines": [
+        "Spend your savings to upgrade your team.",
+        "About to be knocked out? Spend everything."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "team plan",
+      "meaning": "The units, traits and items you aim to collect."
+    },
+    {
+      "term": "knocked out",
+      "meaning": "Out of the game, because your health reached {{eliminatedAtHealth}}."
+    }
   ],
   "inGame": [
-    "Learn one or two team plans well before trying to adapt to every game. Branch out once they feel comfortable.",
-    "Roll with a purpose: know which units you are looking for before you spend gold.",
+    "Learn one or two team plans well before you try to adapt to every game. Branch out once they feel easy.",
+    "Roll with a purpose. Know which units you are looking for before you spend gold.",
     "Between rounds, look at other boards. If several players want the same units as you, think about switching.",
-    "Losing is part of learning. Every game teaches something, even an 8th place."
+    "Losing is part of learning. Every game teaches you something, even an 8th place."
   ],
-  "mistake": "Changing your plan every round. Stick with one plan unless the game clearly hands you something better.",
+  "mistake": "Changing your plan every round. Stick with one plan unless the game clearly offers something better.",
   "checks": [
     {
       "question": "You are about to be knocked out and have 40 gold. What should you do?",
@@ -37,10 +73,10 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Gold you still hold when you are knocked out is wasted. Spending it all might win the next fight and earn you a better place."
+      "explanation": "Gold you hold when you are knocked out is wasted. Spending it all might win the next fight and a better place."
     },
     {
-      "question": "Middle of the game, and you are healthy. What does the plan say?",
+      "question": "It is the middle of the game, and you are healthy. What does the plan say?",
       "options": [
         {
           "id": "a",
@@ -56,7 +92,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold for full interest and level at a steady pace."
+      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold for full interest, and level at a steady pace."
     },
     {
       "question": "Early in the game, what should you focus on?",

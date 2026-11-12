@@ -74,6 +74,7 @@ describe("createSetLookup", () => {
       mana: null,
       ability: null,
       iconUrl: null,
+      role: null,
     });
     expect(lookup.unit("path/A")).toBeUndefined();
   });

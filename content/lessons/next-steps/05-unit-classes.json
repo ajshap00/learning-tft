@@ -2,77 +2,80 @@
   "id": "unit-classes",
   "track": "next-steps",
   "order": 5,
-  "title": "Match items to each unit's job",
-  "subtitle": "Unit roles, damage kinds, mana, and the item stats each role wants.",
-  "goal": "read a unit's role and pick item stats that suit it.",
-  "visual": "class-wants",
-  "visualAlt": "Six unit jobs (tank, fighter, assassin, marksman, caster, specialist), each with the stats it wants, and this set's item parts with the stat each gives.",
-  "pictureTask": "Tap each job. The item parts that suit it light up.",
+  "title": "Know each unit's role",
+  "subtitle": "A role's two halves, and how each job gains mana and fights.",
+  "goal": "read a unit's role and know where it stands and how it casts.",
+  "visual": "role-chart",
+  "visualAlt": "A chart of this set's unit roles. Switch between attack, magic and hybrid. Each job's row shows how it gains mana, its extra effect and the set's units with that role. Picking a job lights up where it stands on a small board.",
+  "pictureTask": "Switch between Attack and Magic, then tap each job to see where it stands.",
   "sections": [
     {
-      "heading": "Every unit has a job",
+      "heading": "What a role is",
       "lines": [
-        "Each unit has a job, called its role.",
-        "Many unit cards name the role in two words, such as Magic Caster.",
-        "The first word is how it deals damage. The second is its job."
+        "Every unit has a role in two halves, such as Magic Tank.",
+        "The first half is its damage type. The second half is its job.",
+        "Many unit cards show the role. Right-click a unit to read its card.",
+        "Every unit has a mana bar. A full mana bar casts its ability."
       ]
     },
     {
-      "heading": "Two kinds of damage",
+      "heading": "Attack, Magic or Hybrid",
       "lines": [
-        "Attack damage powers a unit's basic attacks.",
-        "Ability power makes abilities stronger.",
-        "Attack units want attack damage. Magic units want ability power."
+        "Attack units grow stronger with attack damage.",
+        "Magic units grow stronger with ability power.",
+        "Hybrid units use both.",
+        "The role also hints at which items fit. The next lesson covers that."
       ]
     },
     {
-      "heading": "How mana works",
+      "heading": "Front line: tanks and fighters",
       "lines": [
-        "Every unit has a mana bar.",
-        "Attacking and taking hits fill it up.",
-        "When the bar is full, the unit casts its ability.",
-        "Items that give mana help a unit cast sooner."
+        "Tanks are tough, with lots of health, armor and magic resist.",
+        "They gain a little mana per attack, and more from taking damage.",
+        "Enemies are more likely to target a tank. That keeps hits off others.",
+        "Fighters gain mana per attack, plus a small bonus that can change between sets."
       ]
     },
     {
-      "heading": "What each job wants",
+      "heading": "Back line: marksmen and casters",
       "lines": [
-        "Tanks take the hits. They want health, armor and magic resist.",
-        "Attack carries want attack damage, attack speed and critical strike.",
-        "Magic carries want ability power and mana.",
-        "Fighters want a mix of damage and staying power."
+        "Marksmen gain mana from each attack. That is their whole rule.",
+        "They hit again and again from range.",
+        "Casters gain less mana per attack, but their mana also fills over time.",
+        "Casters win fights with their ability, so they stay safe at the back."
       ]
     },
     {
-      "heading": "How to tell",
+      "heading": "Assassins and specialists",
       "lines": [
-        "Right-click a unit to read its card and ability text.",
-        "Damage from attacks? Attack items help.",
-        "Magic damage from its ability? Ability power helps.",
-        "No role on the card? The ability text still tells you."
+        "Assassins gain mana from each attack.",
+        "They take less damage from enemies they are not hitting.",
+        "Specialists gain their mana in their own way.",
+        "Read a specialist's ability to see how it works."
       ]
     },
     {
-      "heading": "Read the item parts",
+      "heading": "Build a team from roles",
       "lines": [
-        "Most item parts give one stat.",
-        "So each part tells you which job it suits.",
-        "The picture shows this set's parts and the stat each gives."
+        "A board needs tanks and fighters in front, and damage dealers behind.",
+        "The role tells you where a unit stands and how fast it casts.",
+        "Without a front line, enemies reach your damage dealers at once.",
+        "The picture shows this set's units for each role."
       ]
     }
   ],
   "terms": [
     {
       "term": "role",
-      "meaning": "A unit's job, shown in two words on many cards."
-    },
-    {
-      "term": "ability",
-      "meaning": "A unit's special move. It casts when mana is full."
+      "meaning": "A unit's damage type and job, such as Magic Tank."
     },
     {
       "term": "mana",
       "meaning": "Energy that fills up until the unit casts its ability."
+    },
+    {
+      "term": "ability",
+      "meaning": "A unit's special move. It casts when mana is full."
     },
     {
       "term": "attack damage",
@@ -91,78 +94,90 @@
       "meaning": "Cuts the damage a unit takes from magic."
     },
     {
-      "term": "attack speed",
-      "meaning": "How often a unit attacks."
+      "term": "fighter",
+      "meaning": "A front-line unit that deals damage and takes some hits."
     },
     {
-      "term": "critical strike",
-      "meaning": "A hit that deals extra damage."
+      "term": "marksman",
+      "meaning": "A back-line unit that hits steadily from range."
+    },
+    {
+      "term": "caster",
+      "meaning": "A back-line unit whose mana also fills over time."
+    },
+    {
+      "term": "assassin",
+      "meaning": "A damage dealer hurt less by enemies it is not hitting."
+    },
+    {
+      "term": "specialist",
+      "meaning": "A unit that gains its mana in its own way."
     }
   ],
   "inGame": [
-    "Specialists are unusual units. Read their ability before you pick their items.",
-    "Point at an item part to see the stat it gives.",
-    "Your parts point to a job. Two attack speed parts suit an attack carry, not a tank.",
-    "A finished item keeps both parts' stats, so the same rule works."
+    "Right-click a unit in the shop to read its role before you buy it.",
+    "Count your front-line units. Tanks and fighters protect everyone behind them.",
+    "A caster can be slow to cast at the start of a fight. Its mana keeps filling.",
+    "Specialists are unusual. Read their ability before you place them."
   ],
-  "mistake": "Putting damage items on a tank, or defensive items on your carry. Match the item's stats to the unit's job.",
+  "mistake": "Filling your board with back-line units only. With nothing in front to take hits, your damage dealers fall first.",
   "checks": [
     {
-      "question": "A unit's card says Magic Caster. Which stats suit it best?",
+      "question": "A unit's card says Magic Tank. What does the word Magic tell you?",
       "options": [
         {
           "id": "a",
-          "text": "Ability power and mana"
+          "text": "Ability power makes it stronger"
         },
         {
           "id": "b",
-          "text": "Armor and magic resist"
+          "text": "It stands in the back row"
         },
         {
           "id": "c",
-          "text": "Attack speed only"
+          "text": "It never gains mana"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Magic units cast with ability power, and casters want mana to cast more often."
+      "explanation": "The first half of a role is the damage type. Magic units grow stronger with ability power."
     },
     {
-      "question": "The unit in your front row is a tank. What does it want?",
+      "question": "How does a tank fill its mana bar?",
       "options": [
         {
           "id": "a",
-          "text": "Health, armor and magic resist"
+          "text": "A little per attack, and more from taking damage"
         },
         {
           "id": "b",
-          "text": "Ability power and mana"
+          "text": "Only over time, without attacking"
         },
         {
           "id": "c",
-          "text": "Critical strike"
+          "text": "Only when an ally falls"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks take the hits, so they want health, armor and magic resist to stay standing longer."
+      "explanation": "Tanks gain a little mana per attack and more from taking damage, so taking hits helps them cast."
     },
     {
-      "question": "What makes a unit cast its ability?",
+      "question": "Your board has only marksmen and casters. What goes wrong?",
       "options": [
         {
           "id": "a",
-          "text": "Its mana bar fills up from attacking and taking hits"
+          "text": "Nothing in front takes the hits, so they fall fast"
         },
         {
           "id": "b",
-          "text": "It casts only once, when the fight starts"
+          "text": "They cannot cast their abilities"
         },
         {
           "id": "c",
-          "text": "You press a button during the fight"
+          "text": "They gain no mana at all"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Attacking and taking hits fill the mana bar. A full bar casts the ability."
+      "explanation": "Marksmen and casters are back-line jobs. Without tanks or fighters in front, enemies reach them at once."
     }
   ]
 }

@@ -4,7 +4,8 @@
  * set-details.json: which traits each unit has, its attack range, mana and ability text, each
  * trait's breakpoints and text, the item recipes and each item's text (where the game files
  * carry one; a set's own copy of a standard item borrows the standard text when its
- * name and recipe match, plus the plain stats that standard item gives), and the shop odds per level. Data Dragon does not carry those, so they come from
+ * name and recipe match, plus the plain stats that standard item gives), the shop odds per level,
+ * each unit's role and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
  * from Data Dragon. It also saves data/companions.json (each tactician's
@@ -28,6 +29,7 @@ import { fileURLToPath } from "node:url";
 import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
 import { itemStats } from "./lib/item-stats.mjs";
+import { buildRoleRules } from "./lib/role-rules.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -42,6 +44,8 @@ const CDRAGON_TFT = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.js
 const CDRAGON_GAME = "https://raw.communitydragon.org/latest/game/";
 /** The TFT map's game data: each set's shop odds per level live here. */
 const CDRAGON_MAP = `${CDRAGON_GAME}data/maps/shipping/map22/map22.bin.json`;
+/** The TFT string table: the role names and rule text the map's role entries point to. */
+const CDRAGON_STRINGS = `${CDRAGON_GAME}en_us/data/menu/en_us/tft.stringtable.json`;
 /** Every Little Legend (tactician) with its name and picture, keyed by the content ID matches carry. */
 const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/companions.json";
 /** Only pictures under this folder are kept (next.config.ts allows only this path). */
@@ -112,6 +116,8 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = []) {
       traits: ids,
       range,
       mana: Number.isFinite(unit.stats?.mana) ? unit.stats.mana : null,
+      // The raw role value ("ADTank", "APCaster"), or null when the game files give none.
+      role: typeof unit.role === "string" && unit.role ? unit.role : null,
       ability: abilityText(unit.ability),
       // Replaced by true or false once the portrait is downloaded.
       icon: typeof unit.squareIcon === "string" ? unit.squareIcon : null,
@@ -241,9 +247,14 @@ async function main() {
 
   const details = buildSetDetails(await getJson(CDRAGON_TFT), setNumber, saved, await fixtureItemIds());
   const borrowedTexts = Object.values(details.items).filter((item) => item.textFrom).length;
-  const shopOdds = buildShopOdds(await getJson(CDRAGON_MAP), setNumber);
+  const map = await getJson(CDRAGON_MAP);
+  const shopOdds = buildShopOdds(map, setNumber);
   if (shopOdds) details.shopOdds = shopOdds;
   console.log(shopOdds ? `  read shop odds for ${shopOdds.levels.length} levels` : "  no shop odds found for this set");
+  const roles = buildRoleRules(map, await getJson(CDRAGON_STRINGS));
+  if (Object.keys(roles).length > 0) details.roles = roles;
+  const unitRoles = Object.values(details.units).filter((unit) => unit.role).length;
+  console.log(`  read ${Object.keys(roles).length} role rules; ${unitRoles} units name a role`);
 
   const companions = buildCompanions(await getJson(CDRAGON_COMPANIONS));
   await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}

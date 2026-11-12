@@ -1,4 +1,5 @@
 import type { SetItem, SetLookup, SetTrait, SetUnit } from "./lookup";
+import { parseRole, type UnitRole } from "./roles";
 
 /**
  * The one catalogue of a set's units, traits and items, in the plain shapes
@@ -29,6 +30,8 @@ export type UnitView = {
   mana: number | null;
   /** The ability in plain words (numbers left out), or null. */
   ability: { name: string; text: string } | null;
+  /** Damage type and job, when the game files give a role the app understands. */
+  role?: UnitRole;
   /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
   forms?: { id: string; traits: TraitRef[] }[];
 };
@@ -123,7 +126,13 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     ranged: (unit.range ?? 1) >= RANGED_FROM,
     mana: unit.mana,
     ability: unit.ability,
+    ...roleOf(unit),
   };
+}
+
+function roleOf(unit: SetUnit): { role?: UnitRole } {
+  const role = parseRole(unit.role);
+  return role === "unknown" ? {} : { role };
 }
 
 /** Stand-in for a unit the set files do not know (an older set, or a missing file). */

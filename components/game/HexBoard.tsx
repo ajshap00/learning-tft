@@ -1,9 +1,12 @@
+"use client";
+
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
+import { ItemInfo, UnitInfo } from "./InfoCards";
 import { StarMark } from "./StarMark";
-import { COST_FILL, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
+import { COST_FILL, isUnitView, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
 
 export { COST_FILL, UnitPortrait };
 
@@ -26,7 +29,7 @@ export type HexPiece = {
   marked?: boolean;
   /** Greyed out: a unit that fell in the fight (a lesson picture after a lost fight). */
   fallen?: boolean;
-  /** Shown beside the unit while the pointer is over it. */
+  /** Shown beside the unit while the pointer is over it. Without it, a full catalogue unit gets its own card (with its items). */
   card?: ReactNode;
 };
 
@@ -59,9 +62,10 @@ const STAR_EM = 0.16;
  * Your half of the game board as it looks in a game: four rows of six-sided
  * spaces, units shown by their real portraits with a cost-coloured outline,
  * a star mark on 2- and 3-star units and held items tucked along the foot
- * of the unit's own space, as the game draws them. Pointing at a unit shows
- * its card (which lists its items: on a board the item squares are too
- * small to point at one by one). With
+ * of the unit's own space, as the game draws them. Pointing at a unit (or
+ * focusing it with the keyboard on a still picture) shows its card, which
+ * lists its items; pointing at one of the item squares shows that item's
+ * card, and moving back onto the unit hands the card back. With
  * `onHex` every space is a button (the positioning lesson moves units with
  * it); without, it is a still picture described by `label`. Spaces are lit
  * a little more toward your side (the back row), and each unit casts a
@@ -109,10 +113,17 @@ export function HexBoard({
           )}
         </>
       );
+      const card = piece && !piece.held ? cardFor(piece) : null;
       cells.push(
         <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""}`}>
-          {piece?.card && !piece.held ? (
-            <HoverCard card={piece.card} className="absolute inset-0">
+          {piece && card ? (
+            <HoverCard
+              card={card}
+              shy={!piece.card}
+              focusable={!onHex}
+              label={describe(piece)}
+              className="absolute inset-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
               {inner}
             </HoverCard>
           ) : (
@@ -124,7 +135,7 @@ export function HexBoard({
   }
   return (
     <div
-      role={onHex ? "group" : "img"}
+      role={onHex || pieces.some((p) => cardFor(p)) ? "group" : "img"}
       aria-label={label}
       className={`relative w-full ${className}`}
       style={{ aspectRatio: `${COLS + 0.5} / ${TALL * ROWS_TALL}`, containerType: "inline-size" }}
@@ -132,6 +143,19 @@ export function HexBoard({
       {cells}
     </div>
   );
+}
+
+/** The piece's card: the one given, else a full catalogue unit's own card with its items, else none. */
+function cardFor(piece: HexPiece): ReactNode | (() => ReactNode) | null {
+  if (piece.card) return piece.card;
+  const unit = piece.unit;
+  return isUnitView(unit) ? () => <UnitInfo unit={unit} items={piece.unit.items} /> : null;
+}
+
+/** "Krug, 3-star, holding Warmog's Armor and Spirit Visage": a unit on the board in words. */
+function describe(piece: HexPiece): string {
+  const { name, stars, items = [] } = piece.unit;
+  return `${name}${stars && stars >= 2 ? `, ${stars}-star` : ""}${items.length > 0 ? `, holding ${items.map((i) => i.name).join(" and ")}` : ""}`;
 }
 
 /** Empty-space light per row, front (0) to back (3): nearer your side reads a touch brighter. */
@@ -177,7 +201,7 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
       {/* A thin dark line between the cost ring and the face keeps the ring crisp. */}
       <span style={{ clipPath: HEX }} className="absolute inset-[6.5%] bg-game-deep" />
       <span style={{ clipPath: HEX }} className="absolute inset-[8.5%]">
-        <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
+        <UnitPortrait unit={unit} card={false} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
         <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-transparent to-game-deep/35" />
       </span>
       {(stars >= 2 || items.length > 0) && (
@@ -200,9 +224,25 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
   );
 }
 
-/** A held item on the board: a small square with a thin dark outline, sized in em (see SPACE_EM). */
+/**
+ * A held item on the board: a small square with a thin dark outline, sized in
+ * em (see SPACE_EM). Pointing at it (or tapping it) opens the item's card;
+ * its hit area reaches a little past the square, within the unit's space.
+ */
 function ItemSquare({ item }: { item: ItemView }) {
   const box = { width: `${ITEM_EM}em`, height: `${ITEM_EM}em` };
+  return (
+    <HoverCard
+      as="span"
+      card={() => <ItemInfo item={item} />}
+      className="relative block before:absolute before:-inset-[0.02em] before:content-['']"
+    >
+      <ItemPicture item={item} box={box} />
+    </HoverCard>
+  );
+}
+
+function ItemPicture({ item, box }: { item: ItemView; box: { width: string; height: string } }) {
   return item.imageUrl ? (
     <Image
       src={item.imageUrl}

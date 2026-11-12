@@ -1,6 +1,5 @@
 import { HexBoard, UnitPortrait } from "@/components/game/HexBoard";
 import { ItemIcon } from "@/components/game/ItemIcon";
-import { UnitInfo } from "@/components/game/InfoCards";
 import type { BoardView } from "@/lib/boards/derive";
 import { baseName } from "@/lib/sets/catalog";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
@@ -15,6 +14,7 @@ import { TraitBadge } from "@/components/game/TraitBadge";
 /**
  * One trait as a chip: its badge in the tier colour, the unit count, the
  * name and the steps (the one reached bright). Inactive traits are quieter.
+ * Pointing at it opens the trait's card with this board's units marked.
  */
 export function TraitChip({ trait }: { trait: DemoTrait }) {
   return (
@@ -24,6 +24,8 @@ export function TraitChip({ trait }: { trait: DemoTrait }) {
       }`}
     >
       <TraitBadge
+        id={trait.id}
+        onBoard={trait.onBoard}
         name={trait.name}
         iconUrl={trait.iconUrl}
         tier={trait.tier}
@@ -71,7 +73,6 @@ export function BoardPicture({
             col: p.col,
             // Items are listed beside the board (ItemHolders), so the picture stays units, positions and 3-stars.
             unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: [] },
-            card: <UnitInfo unit={p.unit} items={p.items} />,
           }))}
         />
       </div>
@@ -98,7 +99,7 @@ export function ItemHolders({ board }: { board: BoardView }) {
         const isCarry = row.unit.id === carryId;
         return (
           <li key={row.unit.id} className="flex items-center gap-3 rounded-control bg-sunken p-2">
-            <UnitPortrait unit={row.unit} sizes="96px" edge className="size-11 shrink-0 rounded-md" />
+            <UnitPortrait unit={row.unit} items={row.items} sizes="96px" edge className="size-11 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
               <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span className="leading-tight font-bold">{name}</span>

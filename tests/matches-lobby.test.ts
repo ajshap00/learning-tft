@@ -89,16 +89,31 @@ describe("toLobbyView", () => {
     }
   });
 
-  it("keeps only switched-on traits, strongest first, with their step", () => {
+  it("keeps every trait with units: switched-on ones first in the game's order, then the rest", () => {
     for (const player of lobby.players) {
       const raw = stored.info.participants.find((p) => p.placement === player.placement)!;
-      expect(player.traits).toHaveLength(raw.traits.filter((t) => t.tier_current > 0 && t.num_units > 0).length);
+      expect(player.traits).toHaveLength(raw.traits.filter((t) => t.num_units > 0).length);
+      const on = player.traits.filter((t) => t.active);
+      expect(on).toHaveLength(raw.traits.filter((t) => t.tier_current > 0 && t.num_units > 0).length);
+      // Active ones come first, and only they have a tier.
+      expect(player.traits.slice(0, on.length).every((t) => t.active)).toBe(true);
       for (const trait of player.traits) {
-        expect(trait.step).toBeGreaterThan(0);
-        expect(trait.step).toBeLessThanOrEqual(trait.steps);
         expect(trait.name).not.toMatch(/_/);
+        if (trait.active) {
+          expect(trait.step).toBeGreaterThan(0);
+          expect(trait.step).toBeLessThanOrEqual(trait.steps);
+          expect(trait.tier).not.toBe("inactive");
+        } else {
+          expect(trait.tier).toBe("inactive");
+          // An inactive trait says what it needs next: more units than it has.
+          if (trait.nextAt !== null) expect(trait.nextAt).toBeGreaterThan(trait.numUnits);
+        }
       }
     }
+  });
+
+  it("resolves augments to their name and picture", () => {
+    for (const player of lobby.players) for (const a of player.augments) expect(a.name).not.toMatch(/_/);
   });
 
   it("hides damage and knockouts while Riot reports 0 for everyone", () => {
@@ -168,7 +183,7 @@ describe("toLobbyView", () => {
   it("shows augments only when the catalogue knows them", () => {
     const knownItem = stored.info.participants.flatMap((p) => p.units.flatMap((u) => u.itemNames ?? []))[0];
     const aug = withParticipants((ps) => ps.map((p) => (p.placement === 1 ? { ...p, augments: [knownItem, "TFT_Augment_NotInFiles"] } : p)));
-    expect(lobbyOf(aug)!.players[0].augments).toEqual([lookup!.item(knownItem)!.name]);
+    expect(lobbyOf(aug)!.players[0].augments.map((a) => a.name)).toEqual([lookup!.item(knownItem)!.name]);
     expect(lobby.players[0].augments).toEqual([]);
   });
 

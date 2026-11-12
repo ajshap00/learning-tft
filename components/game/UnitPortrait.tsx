@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
-import type { UnitView } from "@/lib/sets/catalog";
+import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { HoverCard, useHoverScope } from "./HoverCard";
+import { UnitInfo } from "./InfoCards";
 
 /** The game outlines a unit by what it costs: 1 grey, 2 green, 3 blue, 4 purple, 5 gold. */
 export const COST_FILL: Record<number, string> = {
@@ -21,6 +25,12 @@ export const COST_RING: Record<number, string> = {
 
 export type PortraitUnit = Pick<UnitView, "cost" | "portraitUrl" | "splashUrl">;
 
+/** A full catalogue unit (enough for its card), as opposed to just a face. */
+export function isUnitView(unit: PortraitUnit): unit is UnitView {
+  const u = unit as Partial<UnitView>;
+  return typeof u.id === "string" && typeof u.name === "string" && Array.isArray(u.traits) && "ability" in u;
+}
+
 /**
  * A unit's face, used by every game picture and the cheat sheet: the square
  * portrait when the set has it (256px source), else the wide picture cropped
@@ -28,6 +38,13 @@ export type PortraitUnit = Pick<UnitView, "cost" | "portraitUrl" | "splashUrl">;
  * should be twice the box's CSS width so the picture stays sharp on 2x
  * screens (and on 1x screens the browser still picks a 2x file). `edge` adds
  * the cost-coloured outline; `dim` greys it out.
+ *
+ * Given a full catalogue unit, the portrait opens the unit's card (hover,
+ * keyboard focus, a tap) on its own, so no picture of a unit is dead. It
+ * stays plain where a card would not fit: inside something that already
+ * opens a card, inside an open card (it shows the name as a tooltip), inside
+ * a button or link, or with `card={false}`. `items` adds the held items to
+ * the card.
  */
 export function UnitPortrait({
   unit,
@@ -35,31 +52,58 @@ export function UnitPortrait({
   className = "",
   edge = false,
   dim = false,
+  card = true,
+  items,
+  label,
+  keyboard = true,
 }: {
+  /** False: the card opens on hover and tap only (a picture whose words are given elsewhere, hidden from screen readers). */
+  keyboard?: boolean;
+  /** Spoken name when it takes focus (default: name and cost). */
+  label?: string;
   unit: PortraitUnit;
   sizes: string;
   className?: string;
   edge?: boolean;
   dim?: boolean;
+  /** False keeps it a plain picture (the caller opens the card itself). */
+  card?: boolean;
+  items?: ItemView[];
 }) {
+  const scope = useHoverScope();
   const ring = edge ? `ring-2 ${COST_RING[unit.cost] ?? "ring-cost-1"}` : "";
   const src = unit.portraitUrl ?? unit.splashUrl;
   // The picture fills the box, so the box must be positioned; callers may place it absolutely.
   const position = className.split(/\s+/).includes("absolute") ? "" : "relative";
+  const box = `${position} block overflow-hidden bg-sunken ${ring} ${className}`;
+  const face = src && (
+    <Image
+      src={src}
+      alt=""
+      fill
+      sizes={sizes}
+      quality={90}
+      className={`object-cover transition-[filter] duration-200 ${unit.portraitUrl ? "" : "object-[76%_30%]"} ${dim ? "grayscale" : ""}`}
+    />
+  );
+  const view = card && isUnitView(unit) ? unit : null;
+  if (!view || scope !== "none") {
+    return (
+      <span className={box} title={scope === "card" && view ? view.name : undefined}>
+        {face}
+      </span>
+    );
+  }
   return (
-    <span className={`${position} block overflow-hidden bg-sunken ${ring} ${className}`}>
-      {src && (
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes={sizes}
-          quality={90}
-          className={`object-cover transition-[filter] duration-200 ${unit.portraitUrl ? "" : "object-[76%_30%]"} ${
-            dim ? "grayscale" : ""
-          }`}
-        />
-      )}
-    </span>
+    <HoverCard
+      as="span"
+      shy
+      focusable={keyboard ? "auto" : false}
+      label={label ?? (view.cost > 0 ? `${view.name}, ${view.cost}-cost` : view.name)}
+      className={box}
+      card={() => <UnitInfo unit={view} items={items} />}
+    >
+      {face}
+    </HoverCard>
   );
 }

@@ -2,7 +2,7 @@ import type { CurrentName } from "@/lib/riot/accountNames";
 import { companionPicture, type CompanionPicture, type CompanionsFile } from "@/lib/player/companion";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import { toItemView, toUnitView, unknownItem, unknownUnit, type ItemView, type UnitView } from "@/lib/sets/catalog";
-import { tidyName, type SetLookup } from "@/lib/sets/lookup";
+import { tidyName, type SetAugment, type SetLookup } from "@/lib/sets/lookup";
 import { tierFromRiotStyle, type ActiveTier, type TraitTier } from "@/lib/sets/tiers";
 
 /**
@@ -39,7 +39,14 @@ export type LobbyTrait = {
   /** The trait's breakpoints and their colours from the set files, when known. */
   breakpoints: number[];
   tiers?: ActiveTier[];
+  /** Switched on (Riot's `tier_current` above 0). */
+  active: boolean;
+  /** Units the next step needs, from the set files, or null (last step reached, or unknown). */
+  nextAt: number | null;
 };
+
+/** An augment the player took, resolved in the set files (left out when it does not resolve). */
+export type LobbyAugment = SetAugment;
 
 export type LobbyPlayer = {
   placement: number;
@@ -54,12 +61,16 @@ export type LobbyPlayer = {
   goldLeft: number;
   damageToPlayers: number;
   playersEliminated: number;
-  /** Traits that were switched on, strongest first. */
+  /**
+   * Every trait the player's record lists: switched-on ones first in the
+   * game's order (brightest tier, then more units), then those with units
+   * but not switched on, most units first.
+   */
   traits: LobbyTrait[];
   /** Final units: three-item units first, then by cost and stars, highest first. */
   units: LobbyUnit[];
-  /** Augment names the catalogue knows (left out when it does not). */
-  augments: string[];
+  /** Augments the set files know (left out when they do not), in the order taken. */
+  augments: LobbyAugment[];
 };
 
 export type LobbyView = {
@@ -175,8 +186,13 @@ export function toLobbyView({
 
       const traits = list(p.traits)
         .filter((t): t is RawTrait => typeof t === "object" && t !== null && typeof (t as RawTrait).name === "string")
-        .filter((t) => num(t.tier_current) > 0 && num(t.num_units) > 0)
-        .sort((a, b) => num(b.style) - num(a.style) || num(b.num_units) - num(a.num_units))
+        .filter((t) => num(t.num_units) > 0)
+        .sort(
+          (a, b) =>
+            Number(num(b.tier_current) > 0) - Number(num(a.tier_current) > 0) ||
+            num(b.style) - num(a.style) ||
+            num(b.num_units) - num(a.num_units),
+        )
         .map((t): LobbyTrait => {
           const id = t.name as string;
           const info = lookup?.trait(id);
@@ -188,15 +204,21 @@ export function toLobbyView({
             numUnits: num(t.num_units),
             step: num(t.tier_current),
             steps: Math.max(num(t.tier_total), num(t.tier_current)),
-            tier: tierFromRiotStyle(num(t.style)),
+            tier: num(t.tier_current) > 0 ? tierFromRiotStyle(num(t.style)) : "inactive",
             breakpoints: info?.breakpoints ?? [],
             ...(info?.tiers ? { tiers: info.tiers } : {}),
+            active: num(t.tier_current) > 0,
+            nextAt: info?.breakpoints.find((n) => n > num(t.num_units)) ?? null,
           };
         });
 
-      const augments = list(p.augments).flatMap((id) => {
-        const name = typeof id === "string" ? lookup?.item(id)?.name : undefined;
-        return name ? [name] : [];
+      const augments = list(p.augments).flatMap((id): LobbyAugment[] => {
+        if (typeof id !== "string" || !lookup) return [];
+        const augment = lookup.augment(id);
+        if (augment) return [augment];
+        // Augments the saved augment list lacks still have a name in the item file.
+        const item = lookup.item(id);
+        return item?.name ? [{ id, name: item.name, imageUrl: item.imageUrl, tier: null, description: null }] : [];
       });
 
       return {
@@ -240,7 +262,8 @@ export type LobbyPeekPlayer = {
   name: string;
   isYou: boolean;
   level: number;
-  units: { name: string; cost: number; stars: number; portraitUrl: string | null; splashUrl: string | null }[];
+  /** Each unit's catalogue view (for its card) plus its stars. */
+  units: { unit: UnitView; name: string; cost: number; stars: number; portraitUrl: string | null; splashUrl: string | null }[];
   /** Units on the board beyond the ones listed. */
   more: number;
 };
@@ -261,6 +284,7 @@ export function toLobbyPeek(lobby: LobbyView, unitCount = PEEK_UNITS): LobbyPeek
       isYou: p.isYou,
       level: p.level,
       units: p.units.slice(0, unitCount).map(({ unit, stars }) => ({
+        unit,
         name: unit.name,
         cost: unit.cost,
         stars,

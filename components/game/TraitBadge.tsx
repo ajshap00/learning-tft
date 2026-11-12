@@ -1,6 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { stepTiers, TIER_WORD, type ActiveTier, type TraitTier } from "@/lib/sets/tiers";
+import { HoverCard, useHoverScope } from "./HoverCard";
+import { TraitCardContent } from "./TraitCard";
 
 /** A six-sided plate, point up, like the game's trait badges. */
 const HEX = "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)";
@@ -87,7 +91,10 @@ export function StepHex({ units, tier, size = 22, faded = false }: { units: numb
  * `layout="stack"` puts the steps under the name (the game screen's trait
  * list); "row" keeps everything on one line (chips). Without `count` it is a
  * plain name badge (a unit's trait list). The whole badge is one phrase to
- * screen readers: "Riftbeast, 5 units, silver".
+ * screen readers: "Riftbeast, 5 units, silver". With `id` it opens the
+ * trait's card (what it does, each step, its units; the step this count
+ * reaches marked) on hover, focus or a tap, unless it sits inside something
+ * that already opens a card. An inactive trait with `nextAt` shows "1/2".
  */
 export function TraitBadge({
   name,
@@ -100,7 +107,16 @@ export function TraitBadge({
   layout = "row",
   size = 26,
   className = "",
+  id,
+  nextAt,
+  onBoard,
 }: {
+  /** The trait's id: the badge opens its card (resolved from the page's trait catalogue). */
+  id?: string;
+  /** Units the next step needs: an inactive badge shows "have/need". */
+  nextAt?: number | null;
+  /** Units of this trait in the picture, marked in its card. */
+  onBoard?: string[];
   name: string;
   iconUrl?: string | null;
   tier: TraitTier;
@@ -113,6 +129,7 @@ export function TraitBadge({
   size?: number;
   className?: string;
 }) {
+  const scope = useHoverScope();
   const lit = tier !== "inactive";
   // A one-step trait (unique ones) has no ladder worth showing.
   const ladder = steps && breakpoints && breakpoints.length > 1 ? breakpoints : null;
@@ -136,9 +153,10 @@ export function TraitBadge({
       ))}
     </span>
   );
-  return (
-    <span className={`inline-flex min-w-0 items-center gap-1.5 ${className}`}>
-      <span className="sr-only">{traitLabel(name, tier, count)}</span>
+  const label = `${traitLabel(name, tier, count)}${!lit && nextAt ? `, ${nextAt} switch it on` : ""}`;
+  const body = (
+    <>
+      <span className="sr-only">{label}</span>
       <TraitHex tier={tier} iconUrl={iconUrl} size={size} />
       {count !== undefined && (
         <span
@@ -148,6 +166,7 @@ export function TraitBadge({
           }`}
         >
           {count}
+          {!lit && nextAt ? <span className="font-bold opacity-70">/{nextAt}</span> : null}
         </span>
       )}
       {layout === "stack" ? (
@@ -163,6 +182,19 @@ export function TraitBadge({
           {stepLine && <span aria-hidden="true">{stepLine}</span>}
         </>
       )}
-    </span>
+    </>
+  );
+  const box = `inline-flex min-w-0 items-center gap-1.5 ${className}`;
+  if (!id || scope !== "none") return <span className={box}>{body}</span>;
+  return (
+    <HoverCard
+      as="span"
+      focusable="auto"
+      label={label}
+      className={`${box} rounded-sm`}
+      card={() => <TraitCardContent id={id} name={name} iconUrl={iconUrl ?? null} count={count} onBoard={onBoard} />}
+    >
+      {body}
+    </HoverCard>
   );
 }

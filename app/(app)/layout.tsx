@@ -1,5 +1,19 @@
+import { TraitCatalogProvider, type TraitCatalog } from "@/components/game/TraitCard";
 import { AppHeader } from "@/components/site/AppHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog } from "@/lib/sets/catalog";
+
+/** The current set's traits and their units' faces, once per page, so any trait badge can open its card. */
+function traitCatalog(): TraitCatalog {
+  const lookup = getSetLookup(currentSetNumber());
+  if (!lookup) return { traits: [], units: [] };
+  const catalog = getCatalog(lookup);
+  return {
+    traits: catalog.traits,
+    units: catalog.units.map(({ id, name, cost, portraitUrl, splashUrl }) => ({ id, name, cost, portraitUrl, splashUrl })),
+  };
+}
 
 /** Shared frame for app screens, lessons included: one header with all five sections, then the page. */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -14,7 +28,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </a>
       <AppHeader />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
-        {children}
+        <TraitCatalogProvider catalog={traitCatalog()}>{children}</TraitCatalogProvider>
       </main>
       <SiteFooter />
     </div>

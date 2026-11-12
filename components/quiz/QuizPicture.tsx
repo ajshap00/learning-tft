@@ -78,7 +78,8 @@ export function QuizPicture({ picture }: { picture: Picture }) {
 
 function GamePicture({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <figure className="m-0">
+    // data-no-cards: units in a quiz picture do not open their cards, which would show the answer.
+    <figure className="m-0" data-no-cards>
       <figcaption className="mb-2 text-sm text-ink-muted">{label}</figcaption>
       <div className="arena rounded-card p-4 sm:p-5">{children}</div>
     </figure>

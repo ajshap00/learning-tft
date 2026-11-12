@@ -90,16 +90,17 @@ function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
             </span>
             <span aria-hidden="true" className="flex shrink-0 items-center gap-1">
               {p.units.map((u, j) => (
-                <span key={j} className="relative w-6 shrink-0" title={u.name}>
+                <span key={j} className="relative w-6 shrink-0">
                   {u.portraitUrl || u.splashUrl ? (
-                    <UnitPortrait unit={u} sizes="48px" edge={u.cost > 0} className="size-6 rounded-sm" />
+                    // Opens the unit's card on hover or a tap; the row's words above already list the units for screen readers.
+                    <UnitPortrait unit={u.unit ?? u} keyboard={false} sizes="48px" edge={u.cost > 0} className="size-6 rounded-sm" />
                   ) : (
                     <span className="flex size-6 items-center justify-center rounded-sm bg-sunken text-xs font-bold">
                       {u.name.charAt(0)}
                     </span>
                   )}
                   {u.stars >= 2 && (
-                    <span className="absolute inset-x-0 -top-1 flex justify-center" style={{ fontSize: u.stars >= 3 ? 9 : 8 }}>
+                    <span className="pointer-events-none absolute inset-x-0 -top-1 flex justify-center" style={{ fontSize: u.stars >= 3 ? 9 : 8 }}>
                       <StarMark stars={u.stars} quiet />
                     </span>
                   )}

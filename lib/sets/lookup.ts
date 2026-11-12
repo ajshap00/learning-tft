@@ -42,6 +42,8 @@ export type SetItem = {
   recipe: [string, string] | null;
   /** What the item does in plain words, or null when the game files carry no text for it. */
   description: string | null;
+  /** ID of the standard item the description was borrowed from (same name and recipe), or null. */
+  descriptionFrom: string | null;
 };
 export type SetTrait = {
   id: string;
@@ -64,7 +66,9 @@ export type SetDetails = {
   traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
   /** Item text by item ID, for items the game files describe. Optional: older downloads lack it. */
-  items?: Record<string, { text: string }>;
+  items?: Record<string, { text: string; textFrom?: string }>;
+  /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
+  shopOdds?: { source: string; levels: number[][] };
 };
 
 export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
@@ -86,6 +90,8 @@ export type SetLookup = {
   setTraits(): SetTrait[];
   /** Every recipe whose two parts are components of this set. */
   recipes(): SetRecipe[];
+  /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
+  shopOdds(): number[][] | null;
 };
 
 export type SetFiles = {
@@ -144,6 +150,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     imageUrl: dataDragonImageUrl(version, entry.image),
     recipe: recipeFor(entry.id),
     description: details?.items?.[entry.id]?.text || null,
+    descriptionFrom: (details?.items?.[entry.id]?.text && details.items[entry.id].textFrom) || null,
   }));
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,
@@ -166,6 +173,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     allUnits: () => [...units.values()],
     setUnits: () => [...units.values()].filter((u) => u.traits.length > 0).sort((a, b) => a.cost - b.cost || byName(a, b)),
     setTraits: () => [...traits.values()].filter((t) => t.breakpoints.length > 0).sort(byName),
+    shopOdds: () => details?.shopOdds?.levels ?? null,
     recipes: () =>
       [...items.values()]
         .flatMap((item): SetRecipe[] => {

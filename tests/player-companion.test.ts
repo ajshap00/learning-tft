@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest";
+import { COMPANION_ASSET_BASE, companionPicture, ownCompanionId } from "@/lib/player/companion";
+
+const raw = {
+  info: {
+    participants: [
+      { puuid: "other", companion: { content_ID: "other-id" } },
+      { puuid: "me", companion: { content_ID: "my-id", item_ID: 1 } },
+    ],
+  },
+};
+
+const file = {
+  companions: {
+    "my-id": { name: "Little One", icon: "assets/loadouts/companions/tooltip_little_tier1.png" },
+    "odd-id": { name: "Odd", icon: "characters/elsewhere.png" },
+    "sneaky-id": { name: "Sneaky", icon: "assets/loadouts/companions/../../secret.png" },
+  },
+};
+
+describe("ownCompanionId", () => {
+  it("reads only the player's own participant", () => {
+    expect(ownCompanionId(raw, "me")).toBe("my-id");
+    expect(ownCompanionId(raw, "nobody")).toBeNull();
+  });
+
+  it("copes with missing or odd data", () => {
+    expect(ownCompanionId(null, "me")).toBeNull();
+    expect(ownCompanionId({ info: {} }, "me")).toBeNull();
+    expect(ownCompanionId({ info: { participants: [{ puuid: "me" }] } }, "me")).toBeNull();
+    expect(ownCompanionId(raw, "")).toBeNull();
+  });
+});
+
+describe("companionPicture", () => {
+  it("builds the picture address from the saved path", () => {
+    expect(companionPicture("my-id", file)).toEqual({
+      name: "Little One",
+      imageUrl: `${COMPANION_ASSET_BASE}assets/loadouts/companions/tooltip_little_tier1.png`,
+    });
+  });
+
+  it("returns null when unknown or outside the companions folder", () => {
+    expect(companionPicture("missing", file)).toBeNull();
+    expect(companionPicture(null, file)).toBeNull();
+    expect(companionPicture("my-id", null)).toBeNull();
+    expect(companionPicture("odd-id", file)).toBeNull();
+    expect(companionPicture("sneaky-id", file)).toBeNull();
+  });
+});

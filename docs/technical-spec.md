@@ -68,7 +68,21 @@ Where this differs from `app-instructions.md`, this document wins.
 13. **Settings**: Riot ID, tips default, delete account.
 
 ### Cheat sheet (`/cheat-sheet`, added 2026-11-12)
-Reference to read between games, built from saved set files: a labelled map of the game screen, item recipes (pick a part, see what it makes), traits with the unit counts that switch them on, and every unit by cost with its traits. Static: it never reads a live game.
+Reference to read between games, built from saved set files: a labelled map of the game screen, item recipes (pick a part, see what it makes), traits with the unit counts that switch them on, and every unit by cost with its traits. Static: it never reads a live game. A switch above the screen picture turns it into the practice round ("Look around" / "Practice round").
+
+### Practice round (added 2026-11-12)
+A made-up moment of a game the player can play with: buy, sell, reroll, buy experience, move units between bench and board, give items (two parts join into the finished item), three copies join into a higher star level. Pure logic in `lib/game/sandbox.ts` (tests in `tests/game-sandbox.test.ts`), drawn by `components/game/GameScreen` with `mode="play"`. It never reads or advises on a live game and says so under the picture.
+
+Numbers:
+- From `data/rules.json`: reroll cost, XP cost, XP per buy, shop size, items per unit, copies to upgrade. (That file's own note still says its values need checking against the live patch.)
+- Verified from the game files: shop odds per level, read by `npm run fetch-set-data` from `game/data/maps/shipping/map22/map22.bin.json` on CommunityDragon (`Maps/Shipping/Map22/Sets/TFTSet18` > `DropRateTables.Shop` > `mDropRatesByLevel`, 11 levels of 5 costs) and saved as `shopOdds` in set-details.json. The highest practice level is the number of rows.
+- Simplified, and labelled as such under the picture (`practiceSimplifications`): every unit of a cost is equally likely (the shared pool is not counted); XP needed for the next level is `xpPerBuy x (level - 1)`, at least `xpPerBuy` (the real table was not found in the game data: the only `ExperienceCurveData` there is League's); a unit sells for everything its copies cost; no fights, rounds or income. Without saved shop odds, practice odds are used and labelled made up.
+
+### Guided lessons (added 2026-11-12)
+Each quick-start lesson has four tabs: The idea, Try it, Quick check, and an optional Read more (the old "In a real game" tips and "Watch out for this"). Try it = the practice round (or the look-around picture) with a coach panel giving one task at a time. Tasks and starting moments live in `content/lessons/practice.ts`, keyed by lesson id, picked from the catalogue by data (cost, range, traits, recipes), never by name; tested in `tests/lessons-practice.test.ts`. Tasks never block Next.
+
+### Player card on the games list (added 2026-11-12)
+A paper student card left of the report card (above it on phones): the player's tactician picture, Riot ID, date of the last stored game and the number of graded normal and ranked games. The tactician is read from `info.participants[].companion.content_ID` of the player's own participant (by PUUID) in the most recent stored `Match.raw`; no Riot call, no schema change. `data/companions.json` (saved by `npm run fetch-set-data` from CommunityDragon's `companions.json`) maps the content ID to a name and picture path. Without a match or a mapping the card shows the name's first letter.
 
 ## Data model
 

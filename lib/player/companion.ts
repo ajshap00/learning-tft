@@ -1,0 +1,39 @@
+/**
+ * The player's tactician (Little Legend, "chibi") for their player card.
+ * Pure: reads only the player's OWN participant in a stored match (found by
+ * PUUID) and maps its companion content ID to a name and picture from
+ * data/companions.json (saved by `npm run fetch-set-data` from
+ * CommunityDragon). Other players' companions are never read.
+ */
+
+/** Where tactician pictures live (next.config.ts allows only this path on this host). */
+export const COMPANION_ASSET_BASE = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/";
+/** Only pictures under this folder are used. */
+export const COMPANION_ICON_FOLDER = "assets/loadouts/companions/";
+
+export type CompanionsFile = {
+  companions: Record<string, { name: string; icon: string }>;
+};
+
+export type CompanionPicture = { name: string; imageUrl: string };
+
+/** The content ID of the companion the player brought to this match, or null. */
+export function ownCompanionId(raw: unknown, puuid: string): string | null {
+  const participants = (raw as { info?: { participants?: unknown } } | null)?.info?.participants;
+  if (!Array.isArray(participants) || !puuid) return null;
+  const own = participants.find((p) => (p as { puuid?: unknown })?.puuid === puuid) as
+    | { companion?: { content_ID?: unknown } }
+    | undefined;
+  const id = own?.companion?.content_ID;
+  return typeof id === "string" && id.length > 0 ? id : null;
+}
+
+/** Name and picture address for a companion, or null when unknown or outside the allowed folder. */
+export function companionPicture(contentId: string | null, file: CompanionsFile | null): CompanionPicture | null {
+  if (!contentId || !file) return null;
+  const entry = file.companions[contentId];
+  if (!entry || typeof entry.icon !== "string") return null;
+  const icon = entry.icon.toLowerCase();
+  if (!icon.startsWith(COMPANION_ICON_FOLDER) || icon.includes("..") || !/^[a-z0-9_/.-]+\.png$/.test(icon)) return null;
+  return { name: entry.name, imageUrl: `${COMPANION_ASSET_BASE}${icon}` };
+}

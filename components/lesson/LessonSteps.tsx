@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
 
@@ -11,14 +11,27 @@ export type LessonStep = {
   /** Short name for the tab on a phone: "In game". */
   shortLabel: string;
   content: ReactNode;
+  /** Left out of the Next and Back walk; reached from its tab or the quiet link under the other steps. */
+  optional?: boolean;
+  /** The step reports when its work is done (see useStepReady); until then Next is quieter. */
+  waitsForReady?: boolean;
 };
 
+const StepReadyContext = createContext<(ready: boolean) => void>(() => {});
+
+/** For content inside a step: report that the step's work is done, which lights up its Next button. */
+export function useStepReady() {
+  return useContext(StepReadyContext);
+}
+
 /**
- * A lesson in three short steps instead of one long page: the idea (with its
- * visual to play with), how it shows up in a real game, then the quick check.
- * The steps are tabs, so the player can jump around; Next and Back buttons
- * walk through them in order. Every step stays mounted, so a visual keeps
- * its state while the player reads another step.
+ * A lesson in short steps instead of one long page: the idea (with its
+ * visual to play with), a guided try on the practice round, then the quick
+ * check, plus an optional "Read more". The steps are tabs, so the player can
+ * jump around; Next and Back buttons walk the steps that are not optional,
+ * and a quiet link under them opens the optional one. Every step stays
+ * mounted, so a visual or a practice round keeps its state while the player
+ * reads another step.
  */
 export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const baseId = useId();
@@ -26,6 +39,20 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const topRef = useRef<HTMLDivElement | null>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [ready, setReady] = useState<Record<string, boolean>>({});
+  const stepIds = steps.map((step) => step.id).join("|");
+  const readySetters = useMemo(
+    () =>
+      Object.fromEntries(
+        stepIds.split("|").map((id) => [
+          id,
+          (value: boolean) => setReady((prev) => (prev[id] === value ? prev : { ...prev, [id]: value })),
+        ]),
+      ) as Record<string, (value: boolean) => void>,
+    [stepIds],
+  );
+  const walk = steps.map((step, i) => ({ step, i })).filter(({ step }) => !step.optional);
+  const extra = steps.findIndex((step) => step.optional);
 
   /** Opens a step from a Next or Back button: bring its top into view and move focus to it. */
   function walkTo(index: number) {
@@ -86,8 +113,10 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
       </div>
 
       {steps.map((step, i) => {
-        const previous = steps[i - 1];
-        const next = steps[i + 1];
+        const at = walk.findIndex((w) => w.i === i);
+        const previous = step.optional ? walk[walk.length - 1] : at > 0 ? walk[at - 1] : undefined;
+        const next = step.optional || at < 0 ? undefined : walk[at + 1];
+        const lit = !step.waitsForReady || ready[step.id];
         return (
           <div
             key={step.id}
@@ -101,28 +130,48 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
             hidden={i !== active}
             className="pt-6 outline-none sm:pt-8"
           >
-            <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
+            <StepReadyContext.Provider value={readySetters[step.id]}>
+              <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
+            </StepReadyContext.Provider>
 
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               {previous ? (
                 <button
                   type="button"
-                  onClick={() => walkTo(i - 1)}
+                  onClick={() => walkTo(previous.i)}
                   className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink sm:justify-start"
                 >
                   <ArrowLeftIcon size={18} />
-                  Back: {previous.label}
+                  Back: {previous.step.label}
                 </button>
               ) : (
                 <span />
               )}
               {next && (
-                <Button size="lg" fullWidth className="sm:w-auto" onClick={() => walkTo(i + 1)}>
-                  Next: {next.label}
+                <Button
+                  key={lit ? "lit" : "quiet"}
+                  size="lg"
+                  variant={lit ? "primary" : "secondary"}
+                  fullWidth
+                  className={`sm:w-auto ${lit && step.waitsForReady ? "animate-pop" : ""}`}
+                  onClick={() => walkTo(next.i)}
+                >
+                  Next: {next.step.label}
                   <ArrowRightIcon />
                 </Button>
               )}
             </div>
+            {extra >= 0 && !step.optional && i > 0 && (
+              <p className="mt-4 text-center sm:text-right">
+                <button
+                  type="button"
+                  onClick={() => walkTo(extra)}
+                  className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-3 text-base text-ink-muted underline underline-offset-4 hover:text-ink"
+                >
+                  {steps[extra].label}: tips from real games
+                </button>
+              </p>
+            )}
           </div>
         );
       })}

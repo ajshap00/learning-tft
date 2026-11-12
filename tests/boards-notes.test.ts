@@ -13,7 +13,7 @@ import {
   type NoteStep,
   type StageKey,
 } from "@/lib/boards/notes";
-import { checkTips, itemHolders, playSteps, type PlayStep, type TipInput, type TipTrait, type TipUnit } from "@/lib/boards/tips";
+import { bestTraitCount, checkTips, derivedNotes, fillTimings, itemHolders, playSteps, type PlayStep, type TipInput, type TipTrait, type TipUnit } from "@/lib/boards/tips";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 
 /** Made-up set, as in boards-tips.test.ts. */
@@ -30,7 +30,7 @@ const odds = [
 ];
 const traits: TipTrait[] = [
   { id: "pair", name: "Pairs", breakpoints: [2, 4], members: 6 },
-  { id: "trio", name: "Trios", breakpoints: [3, 5], members: 6, shopSteps: [5] },
+  { id: "trio", name: "Trios", breakpoints: [3, 5], members: 6, shopSteps: [3, 5] },
   { id: "wide", name: "Wide", breakpoints: [2, 4, 6], members: 8 },
 ];
 const u = (id: string, cost: number, traitIds: string[], stars = 1): TipUnit => ({ id, name: `Unit ${id}`, cost, stars, traitIds });
@@ -46,7 +46,7 @@ const Y = u("Y", 1, ["trio"]);
 
 const stages = (over: Partial<Record<StageKey, NoteStep[]>> = {}): Record<StageKey, NoteStep[]> => ({
   "1-2": [{ do: "streak" }, { do: "holdItems" }, { do: "fallback", if: "items-missing", then: "other-board" }],
-  "3": [{ do: "trait", trait: "trio", count: 5, why: "shops", for: ["D"] }, { do: "level", to: 7, at: "3-5" }, { do: "save", for: "4-2" }],
+  "3": [{ do: "trait", trait: "trio", count: 3, why: "shops", for: ["D"] }, { do: "level", to: 7, at: "3-5" }, { do: "save", for: "4-2" }],
   "4": [
     { do: "level", to: 8, at: "4-2" },
     { do: "roll", at: "4-2", level: 8, for: [{ unit: "E", stars: 2 }] },
@@ -95,7 +95,7 @@ describe("the stage walk", () => {
 
   it("gives a trait goal with a shop reason, levels and a save in Stage 3", () => {
     expect(textOf(steps, "Stage 3")).toBe(
-      "Get Trios to 5 if you can: at that step some shops fill up with Trios units, which helps you collect Unit D copies. " +
+      "Get Trios to 3 if you can: at that step some shops fill up with Trios units, which helps you collect Unit D copies. " +
         "Level to 7 at 3-5. Keep your health up and save gold for the roll at 4-2.",
     );
   });
@@ -105,13 +105,13 @@ describe("the stage walk", () => {
       "Level to 8 at 4-2, then roll for Unit E at 2 stars, since 4-cost units fill 30 in 100 shop slots there, against 10 at level 7. " +
         "Don't spend gold on other upgrades until that's done. " +
         "If you see more copies of Unit C, keep buying them: this board wants it at 3 stars, which takes 9 copies. " +
-        "Fill the rest of the board with Unit C and Unit F as you find them. " +
-        "Unit X is not on the full board, so replace it as these units arrive.",
+        "Fill the rest of the board with Unit F as you find one. " +
+        "Unit X is not on the full board, so swap it out as the full board's units arrive.",
     );
   });
 
   it("finishes with the last level, the 5-costs and the swaps in Stage 5, and never says a fact twice", () => {
-    expect(textOf(steps, "Stage 5 and later")).toBe("Level to 9 at 5-2. Add Unit G when you find one. Unit H can take Unit G's place.");
+    expect(textOf(steps, "Stage 5 and later")).toBe("Level to 9 at 5-2. Add Unit G when you find one. Once the board is full, Wide reaches its 4-unit step. If you don't find Unit G, play Unit H instead.");
   });
 
   it("asks for 3-star copies once, beside the unit in an ordered list", () => {
@@ -145,12 +145,12 @@ describe("the stage walk", () => {
     const out = playSteps(reroll);
     expect(checkTips(reroll, out)).toEqual([]);
     expect(textOf(out, "Stage 3")).toBe(
-      "Level to 6 at 3-2. If Unit C still looks shaky by 3-2, switch to a board built around 4-cost units instead. If it's working, bank the gold for your Stage 4 rolls.",
+      "Level to 6 at 3-2. If you're still losing fights with Unit C by 3-2, switch to a board built around 4-cost units instead. If you're winning, bank the gold for your Stage 4 rolls.",
     );
     expect(textOf(out, "Stage 4")).toMatch(
-      /^From here, slow roll at level 6: each round, reroll only with the gold above 50, so you keep the most interest\. Keep going until Unit C reaches 3 stars, which takes 9 copies\. If Unit C won't reach 3 stars, Unit D at 2 stars can do the damage instead\./,
+      /^From here, slow roll at level 6: each round, reroll only with the gold above 50, so you keep the most interest\. Keep going until Unit C reaches 3 stars, which takes 9 copies\. 2-cost units show up most at level 6 \(40 in 100 shop slots\)\. If Unit C won't reach 3 stars, Unit D at 2 stars can do the damage instead\./,
     );
-    expect(textOf(out, "Stage 5 and later")).toMatch(/^Once your 3-stars are done, level to 7 so you can play 4 Wide units\./);
+    expect(textOf(out, "Stage 5 and later")).toMatch(/^Once your 3-stars are done, level to 7 and add Unit B, Unit E and Unit G, so you can play 4 Wide units\./);
   });
 });
 
@@ -209,7 +209,76 @@ describe("checkTips on the stage walk", () => {
     expect(run({}, { "3": [{ do: "trait", trait: "pair", count: 4, why: "shops" }, { do: "level", to: 7, at: "3-5" }, { do: "save", for: "4-2" }] })).toEqual(
       expect.arrayContaining([expect.stringMatching(/Pairs's 4-unit step is not about the shop/)]),
     );
-    expect(run({ traits: traits.map((t) => (t.id === "trio" ? { ...t, members: 4 } : t)) })).toEqual(expect.arrayContaining([expect.stringMatching(/Trios cannot reach 5/)]));
+    expect(run({ traits: traits.map((t) => (t.id === "trio" ? { ...t, members: 2 } : t)) })).toEqual(expect.arrayContaining([expect.stringMatching(/Trios cannot reach 3/)]));
+  });
+
+  it("catches a trait goal the card's units cannot reach at that level, counting 5-costs only from Stage 5", () => {
+    // Pairs on the card: A, B, F, X (four), but only three fit beside nothing else at level 3.
+    expect(run({}, { "3": [{ do: "level", to: 6, at: "3-2" }, { do: "trait", trait: "pair", count: 4 }, { do: "level", to: 7, at: "3-5" }, { do: "save", for: "4-2" }] })).toEqual([]);
+    expect(run({}, { "1-2": [{ do: "level", to: 3, at: "2-1" }, { do: "trait", trait: "pair", count: 4 }] })).toEqual(
+      expect.arrayContaining([expect.stringMatching(/the card's units reach 3 Pairs at level 3 in Stages 1-2, not 4/)]),
+    );
+    expect(bestTraitCount([G, B, C, E], "wide", 4, false)).toBe(3);
+    expect(bestTraitCount([G, B, C, E], "wide", 4, true)).toBe(4);
+    expect(bestTraitCount([{ ...G, slots: 2, bonus: { wide: 2 } }, B], "wide", 2, true)).toBe(3);
+  });
+
+  it("catches a fast board's level at a round the level guide does not give", () => {
+    const levelGuide = { 7: ["3-5", "4-1"], 8: ["4-2", "4-5", "4-1"] };
+    expect(run({ levelGuide })).toEqual([]);
+    expect(run({ levelGuide }, { "4": [{ do: "level", to: 8, at: "4-3" }, { do: "roll", at: "4-3", level: 8, for: [{ unit: "E", stars: 2 }] }] })).toEqual(
+      expect.arrayContaining([expect.stringMatching(/level 8 at 4-3 is not a round the level guide gives/)]),
+    );
+  });
+});
+
+describe("usual timings", () => {
+  const timings = {
+    "fast-8-9": [
+      { level: 4, at: "2-1" },
+      { level: 5, at: "2-5" },
+      { level: 6, at: "3-2" },
+      { level: 7, at: "3-5" },
+      { level: 8, at: "4-2" },
+      { level: 9, at: "5-2" },
+    ],
+    "reroll-2": [
+      { level: 4, at: "2-1" },
+      { level: 5, at: "2-5" },
+      { level: 6, at: "3-2" },
+      { level: 7, at: "4-5" },
+    ],
+  };
+
+  it("fill the levels below the notes' first level, in their stages, after the opening advice", () => {
+    const filled = fillTimings(stages(), timings["fast-8-9"]);
+    expect(filled["1-2"].map((s) => s.do)).toEqual(["streak", "holdItems", "level", "level", "fallback"]);
+    expect(filled["3"][0]).toEqual({ do: "level", to: 6, at: "3-2" });
+    expect(filled["4"]).toEqual(stages()["4"]);
+  });
+
+  it("give a board without notes a checked stage walk: a fast board levels on time and rolls at its style level", () => {
+    const base = fastInput({ notes: undefined });
+    const notes = derivedNotes(base, timings)!;
+    expect(notes.derived).toBe(true);
+    const input = { ...base, notes };
+    const out = playSteps(input);
+    expect(checkTips(input, out)).toEqual([]);
+    expect(out.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2 and to 7 at 3-5.");
+    expect(textOf(out, "Stage 4")).toMatch(/^Level to 8 at 4-2, then roll for Unit E, since 4-cost units fill 30 in 100 shop slots there, against 10 at level 7\./);
+  });
+
+  it("give a reroll board a roll for its carry at 2 stars, then a slow roll for its 3-stars, at its reroll level", () => {
+    const base = fastInput({ notes: undefined, style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" });
+    const notes = derivedNotes(base, timings)!;
+    const input = { ...base, notes };
+    const out = playSteps(input);
+    expect(checkTips(input, out)).toEqual([]);
+    expect(textOf(out, "Stage 3")).toMatch(/^Level to 6 at 3-2, then roll for Unit C at 2 stars, since 2-cost units show up most at level 6 \(40 in 100 shop slots\)\. From here, slow roll at level 6/);
+    // No pattern timings, or no reroll level: no derived plan.
+    expect(derivedNotes({ ...base, rollLevel: null }, timings)).toBeUndefined();
+    expect(derivedNotes(base, {})).toBeUndefined();
   });
 });
 
@@ -281,8 +350,8 @@ describe("card lines from notes", () => {
         name,
       ),
     ).toEqual([
-      "you've built Big Sword early, because the board leans on it",
-      "you keep picking up Bow parts",
+      "you've built Big Sword early, because the carry leans on it",
+      "you keep picking up Bows (an item part)",
       "you hold an Invoker Emblem (an item that adds a trait), which makes it much stronger",
       "you find Unit A early",
       "your early units are mostly Pairs",

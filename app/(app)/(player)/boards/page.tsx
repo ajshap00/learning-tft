@@ -27,9 +27,13 @@ const TIER_LIST_NAME = "BunnyMuffins tier list";
  * "Good first board" (the tier list names it a beginner board) when any board
  * has it, else the easiest difficulty shown.
  */
-function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): string {
-  if (boards.some((b) => b.goodFirst)) {
-    return "If you\u2019re new, start with one marked \u201cGood first board\u201d: the tier list names it as a board for beginners.";
+function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">[]): string {
+  const first = boards.filter((b) => b.goodFirst);
+  if (first.length === 1) {
+    return `If you\u2019re new, start with ${first[0].name}, marked \u201cGood first board\u201d: the tier list names it as a board for beginners.`;
+  }
+  if (first.length > 1) {
+    return "If you\u2019re new, start with one marked \u201cGood first board\u201d: the tier list names them as boards for beginners.";
   }
   const easiest = (["EASY", "MEDIUM", "HARD"] as const).find((d) => boards.some((b) => b.difficulty === d));
   if (!easiest) return "Any of them works: they are all popular right now.";
@@ -62,24 +66,24 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
       {data && data.boards.length > 0 ? (
         <>
           <p className="mt-3 max-w-prose text-base text-ink-muted">
-            Checked on {longDate(data.checkedOn)}, patch {data.patch}. Sources:{" "}
+            Boards checked on {longDate(data.checkedOn)} (game patch {data.patch}) from{" "}
             {data.sources.map((source, i) => (
               <span key={source.name}>
-                {i > 0 && (i === data.sources.length - 1 && !data.notes ? " and " : ", ")}
+                {i > 0 && (i === data.sources.length - 1 ? " and " : ", ")}
                 <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4">
                   {source.name}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </span>
             ))}
+            .
             {data.notes && (
               <>
-                {" "}and the hand-written <span className="font-bold text-ink">{TIER_LIST_NAME}</span> (patch {data.notes.patch}, entered on{" "}
-                {longDate(data.notes.checkedOn)})
+                {" "}Stage plans and “Play this when” boxes are typed in by hand from the <span className="font-bold text-ink">{TIER_LIST_NAME}</span> (patch{" "}
+                {data.notes.patch}, entered {longDate(data.notes.checkedOn)}), so after a new patch they may lag behind. Boards that list doesn’t cover
+                follow the usual level timings for their play style.
               </>
             )}
-            .
-            {data.notes && " The stage plans and \u201cPlay this when\u201d lines are typed in by hand from that list, so after a new patch they may lag behind."}
           </p>
 
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
@@ -88,8 +92,8 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
               <li>Pick one board. {pickAdvice(data.boards)}</li>
               <li>
                 {data.notes
-                  ? "Check its \u201cPlay this when\u201d line before you commit, then play it for several games in a row, following its stages, so you learn its units and timings."
-                  : "Play it for several games in a row, following its steps, so you learn its units and items."}
+                  ? "If it has a \u201cPlay this when\u201d box, check it before you commit. Then play the board for several games in a row, following its stages, so you learn its units and timings."
+                  : "Play it for several games in a row, following its steps, so you learn its units and timings."}
               </li>
               <li>
                 Not sure what a carry or a trait is? The <Link href="/lessons/quick-start" className="font-bold text-ink underline decoration-accent underline-offset-4">Quick start lessons</Link>{" "}
@@ -127,7 +131,7 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
  */
 function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnly: boolean }) {
   const firstCount = boards.filter((b) => b.goodFirst).length;
-  const firstOnly = asked && firstCount > 0;
+  const firstOnly = asked && firstCount > 1;
   const shown = firstOnly ? boards.filter((b) => b.goodFirst) : boards;
   const filters = [
     { href: "/boards", label: "All boards", on: !firstOnly, count: boards.length },
@@ -135,8 +139,33 @@ function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnl
   ];
   return (
     <>
-      {firstCount > 0 && (
-        <nav id="boards" aria-label="Which boards to show" className="mt-8 flex flex-wrap gap-2">
+      <nav aria-labelledby="index-heading" className="mt-10">
+        <h2 id="index-heading" className="mb-3 text-sm font-bold tracking-wide text-ink-muted uppercase">
+          Jump to a board
+        </h2>
+        <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
+          {shown.map((board) => (
+            <li key={board.id} className="min-w-0">
+              <a
+                href={`#${board.id}`}
+                className="flex h-full min-h-11 items-center gap-2.5 rounded-control bg-surface px-3 py-2 text-base font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
+              >
+                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-sm text-accent tabular">
+                  {board.popularity}
+                </span>
+                <span className="min-w-0 leading-tight">
+                  {board.name}
+                  {board.goodFirst && <span className="mt-0.5 block text-sm font-bold text-correct">Good first board</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      {/* The filter earns its place only when there are several good first boards to narrow down to. */}
+      {firstCount > 1 && (
+        <nav id="boards" aria-label="Which boards to show" className="mt-6 flex flex-wrap gap-2">
           {filters.map((f) => (
             <Link
               key={f.href}
@@ -154,7 +183,7 @@ function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnl
         </nav>
       )}
 
-      <ul className={`${firstCount > 0 ? "mt-5" : "mt-8"} grid list-none gap-6 p-0`} aria-label={firstOnly ? "Good first boards, most popular first" : "Boards, most popular first"}>
+      <ul className="mt-8 grid list-none gap-8 p-0" aria-label={firstOnly ? "Good first boards, most popular first" : "Boards, most popular first"}>
         {shown.map((board) => (
           <li key={board.id} className="min-w-0">
             <BoardCard board={board} />

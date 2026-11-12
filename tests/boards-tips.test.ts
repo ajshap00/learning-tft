@@ -126,7 +126,7 @@ describe("Early, Middle and Late", () => {
 
   it("adds the rest in cost order, says which early units leave, and asks for copies of the 3-star unit", () => {
     expect(textOf(steps, "Middle")).toBe(
-      "As you level up, add Unit C, Unit D, Unit F and Unit G. Unit X is not on the full board, so replace it as these units arrive. " +
+      "As you level up, add Unit C, Unit D, Unit F and Unit G. Unit X is not on the full board, so swap it out as the full board's units arrive. " +
         "If you see more copies of Unit C, keep buying them: this board wants it at 3 stars, which takes 9 copies.",
     );
   });
@@ -134,7 +134,7 @@ describe("Early, Middle and Late", () => {
   it("gives the level only when Plan has not, the traits the full board reaches, swaps, and extra units only above the board size", () => {
     expect(textOf(steps, "Late")).toBe(
       "The full board has 7 units, so you need level 7. Once the board is full, Wide reaches its 4-unit step and Trios its 3-unit step. " +
-        "Unit H can take Unit G's place. At level 8 you have room for one more unit, and Unit Y is a good pick.",
+        "Unit H can stand in for Unit G. At level 8 you have room for one more unit, and Unit Y is a good pick.",
     );
     const eight = run({ ...guided, board: [A, B, C, D, E, F, G, X] });
     expect(textOf(eight, "Late")).toMatch(/^Once the board is full, /);
@@ -174,7 +174,7 @@ describe("what changes the level and trait counts", () => {
     const steps = run(
       base({ board: [A, B, C, D, E, G, H], style: { raw: "Fast 9", kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: F, replaces: A }] }),
     );
-    expect(textOf(steps, "Late")).toContain("If you don't find Unit G, Unit X can take Unit G's place. Unit F can take Unit A's place.");
+    expect(textOf(steps, "Late")).toContain("If you don't find Unit G, play Unit X instead. Unit F can stand in for Unit A.");
   });
 });
 
@@ -221,12 +221,12 @@ describe("checkTips", () => {
       expect.arrayContaining([expect.stringMatching(/level 7 \(board\) does not match/), expect.stringMatching(/Unit G takes 2 spaces, but no step says so/)]),
     );
     const swapped = { ...input, upgrades: [{ unit: H, replaces: G }] };
-    const backwards = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit G can take Unit H's place.", facts: [{ kind: "swap" as const, in: "G", out: "H" }] }] }];
+    const backwards = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit G can stand in for Unit H.", facts: [{ kind: "swap" as const, in: "G", out: "H" }] }] }];
     expect(checkTips(swapped, [...good, ...backwards])).toEqual(
       expect.arrayContaining([expect.stringMatching(/no swap of H for G/), expect.stringMatching(/swapped-out H is not on the board/), expect.stringMatching(/already on the board/)]),
     );
     const searchedOut = { ...input, upgrades: [{ unit: H, replaces: E }] };
-    const plainSwap = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit H can take Unit E's place.", facts: [{ kind: "swap" as const, in: "H", out: "E" }] }] }];
+    const plainSwap = [{ label: "Late" as const, text: "", sentences: [{ text: "Unit H can stand in for Unit E.", facts: [{ kind: "swap" as const, in: "H", out: "E" }] }] }];
     expect(checkTips(searchedOut, [...good, ...plainSwap])).toEqual(expect.arrayContaining([expect.stringMatching(/sends the player looking for/)]));
     expect(tamper((s) => s.forEach((st) => st.sentences.forEach((x) => (x.facts = x.facts.filter((f) => !(f.kind === "unit" && f.id === "D"))))))).toEqual(
       expect.arrayContaining([expect.stringMatching(/Unit D is on the board but never named/)]),

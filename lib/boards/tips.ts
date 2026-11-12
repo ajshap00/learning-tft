@@ -16,7 +16,7 @@
  * that). Pure: no files, no names in code.
  */
 
-import { STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey } from "./notes";
+import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
 
 export type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
 /** A source style string read into a plain form (scripts/lib/meta-boards.mjs `parseStyle`). */
@@ -74,13 +74,20 @@ export type TipInput = {
    * `checkTips`, so a level or trait count cannot be silently wrong.
    */
   unread?: string[];
-  /** The board's hand-entered stage plan (./notes), with its units resolved. */
+  /** The board's stage plan (hand-entered in ./notes, or built by `derivedNotes`), with its units resolved. */
   notes?: TipNotes;
+  /**
+   * The cheat sheet's level guide (data/levelling.json): the rounds it gives
+   * for reaching each level. A fast board's level timings must be among them.
+   */
+  levelGuide?: Record<number, string[]>;
 };
 
 /** A board's notes as the tips need them. */
 export type TipNotes = {
   pattern: Pattern;
+  /** True when no notes exist and the plan was built from the guide and the usual timings (`derivedNotes`). */
+  derived?: true;
   stages: Record<StageKey, NoteStep[]>;
   /** Units the notes say hold items early; they may be named though they are on neither board. */
   holders: TipUnit[];
@@ -344,7 +351,7 @@ function leavingSentence(input: TipInput, boardIds: Set<string>): TipSentence | 
   const leaving = uniqueUnits(input.early).filter((u) => !boardIds.has(u.id));
   if (leaving.length === 0) return null;
   return {
-    text: `${names(leaving)} ${leaving.length > 1 ? "are" : "is"} not on the full board, so replace ${leaving.length > 1 ? "them" : "it"} as these units arrive.`,
+    text: `${names(leaving)} ${leaving.length > 1 ? "are" : "is"} not on the full board, so swap ${leaving.length > 1 ? "them" : "it"} out as the full board's units arrive.`,
     facts: [...unitFacts(leaving), { kind: "leaves", ids: leaving.map((u) => u.id) }],
   };
 }
@@ -373,14 +380,14 @@ function swapSentences(input: TipInput, searched: Set<string>): TipSentence[] {
   const swaps = input.upgrades.flatMap((u) => ("replaces" in u ? [u] : []));
   for (const s of swaps.filter((x) => searched.has(x.replaces.id))) {
     out.push({
-      text: `If you don't find ${s.replaces.name}, ${s.unit.name} can take ${s.replaces.name}'s place.`,
+      text: `If you don't find ${s.replaces.name}, play ${s.unit.name} instead.`,
       facts: [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id, ifMissing: true }],
     });
   }
   const plain = swaps.filter((x) => !searched.has(x.replaces.id));
   if (plain.length > 0) {
     out.push({
-      text: `${listWords(plain.map((s) => `${s.unit.name} can take ${s.replaces.name}'s place`))}.`,
+      text: `${listWords(plain.map((s) => `${s.unit.name} can stand in for ${s.replaces.name}`))}.`,
       facts: plain.flatMap((s) => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id } as TipFact]),
     });
   }
@@ -412,6 +419,84 @@ export function itemHolders(input: TipInput): TipUnit[] {
   const both = guide.filter((u) => notes.some((n) => n.id === u.id));
   const chosen = both.length > 0 ? both : guide.length > 0 ? guide : notes;
   return chosen.filter((u) => u.id !== input.carryId);
+}
+
+/** The stage block a round falls in. */
+export function stageOfRound(round: string): StageKey {
+  const r = parseRound(round);
+  const stage = r ? r[0] : 5;
+  return stage <= 2 ? "1-2" : stage === 3 ? "3" : stage === 4 ? "4" : "5+";
+}
+
+/** The levelling pattern a source style stands for, or null (a style with no pattern, like slow-roll or other). */
+export function patternOf(style: StyleFacts | null): Pattern | null {
+  if (style?.kind === "fast-level" && style.level) return "fast-8-9";
+  if (style?.kind === "reroll" && style.carryCost) {
+    const p = `reroll-${style.carryCost}` as Pattern;
+    return PATTERNS.includes(p) ? p : null;
+  }
+  return null;
+}
+
+/**
+ * Hand-entered stages with the usual timings added for every level below the
+ * first one the notes give (a board's notes often start at level 7), each in
+ * the stage its round falls in, ahead of that stage's own steps.
+ */
+export function fillTimings(stages: Record<StageKey, NoteStep[]>, timings: Timing[] | undefined): Record<StageKey, NoteStep[]> {
+  if (!timings || timings.length === 0) return stages;
+  const levels = STAGE_KEYS.flatMap((k) => stages[k] ?? []).flatMap((s) => (s.do === "level" ? [s.to] : []));
+  const first = levels.length > 0 ? Math.min(...levels) : Infinity;
+  const out = Object.fromEntries(STAGE_KEYS.map((k) => [k, [...(stages[k] ?? [])]])) as Record<StageKey, NoteStep[]>;
+  const fills = timings.filter((t) => t.level < first);
+  for (const key of STAGE_KEYS) {
+    const here = fills.filter((t) => stageOfRound(t.at) === key).map((t): NoteStep => ({ do: "level", to: t.level, at: t.at }));
+    // Stages 1-2 have no earlier levels to keep in order: their levels go after the opening advice, before any fallback.
+    const at = key === "1-2" ? (i => (i < 0 ? out[key].length : i))(out[key].findIndex((s) => s.do === "fallback")) : 0;
+    out[key] = [...out[key].slice(0, at), ...here, ...out[key].slice(at)];
+  }
+  return out;
+}
+
+/**
+ * A stage plan for a board with no hand-entered notes, built only from the
+ * source guide's play style, the shown board and the usual timings for that
+ * pattern: who holds items early; the levels at their usual rounds; on a
+ * fast board, the roll at its style level for its roll targets; on a reroll
+ * board, at its reroll level, a roll for the carry at 2 stars and then a slow
+ * roll for the 3-star units (the levelling guide's 3-cost plan), and the
+ * levels the rest of the board needs. Undefined when the style has no
+ * pattern, the pattern has no timings, or a reroll level is unknown.
+ */
+export function derivedNotes(input: TipInput, timings: Partial<Record<Pattern, Timing[]>> | undefined): TipNotes | undefined {
+  const style = input.style;
+  const pattern = patternOf(style);
+  const table = pattern ? timings?.[pattern] : undefined;
+  const carry = input.board.find((u) => u.id === input.carryId);
+  if (!pattern || !table || table.length === 0 || !carry || !style) return undefined;
+  const board = uniqueUnits(input.board);
+  const spaces = spacesOf(board);
+  const stages: Record<StageKey, NoteStep[]> = { "1-2": [{ do: "holdItems" }], "3": [], "4": [], "5+": [] };
+  const push = (round: string, step: NoteStep) => stages[stageOfRound(round)].push(step);
+  if (pattern === "fast-8-9") {
+    const top = Math.max(style.level ?? 0, spaces);
+    const targets = rollTargets(input, carry);
+    for (const t of table.filter((x) => x.level <= top)) {
+      push(t.at, { do: "level", to: t.level, at: t.at });
+      if (t.level === style.level && targets.length > 0) push(t.at, { do: "roll", level: t.level, at: t.at, for: targets.map((u) => ({ unit: u.id, stars: u.stars >= 3 ? 3 : 1 })) });
+    }
+    return { pattern, derived: true, stages, holders: [], units: [] };
+  }
+  const stay = input.rollLevel;
+  if (!stay || !table.some((t) => t.level === stay)) return undefined;
+  const threeStars = board.filter((u) => u.stars >= 3).sort(byCost);
+  for (const t of table.filter((x) => x.level <= Math.max(stay, spaces))) {
+    push(t.at, { do: "level", to: t.level, at: t.at });
+    if (t.level !== stay) continue;
+    if (carry.cost === style.carryCost) push(t.at, { do: "roll", level: stay, at: t.at, for: [{ unit: carry.id, stars: 2 }] });
+    if (threeStars.length > 0) push(t.at, { do: "roll", level: stay, slow: true, for: threeStars.map((u) => ({ unit: u.id, stars: 3 })) });
+  }
+  return { pattern, derived: true, stages, holders: [], units: [] };
 }
 
 /** Builds the steps. Steps with nothing true to say are left out. */
@@ -543,7 +628,10 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   const unitOf = (id: string): TipUnit => pool.find((u) => u.id === id) ?? { id, name: id, cost: 0, stars: 1, traitIds: [] };
   const fast = notes.pattern === "fast-8-9";
 
-  const plan = planStep(input, carry, threeStars).slice(0, 1);
+  // A reroll board's levels come from its stages, so its Plan names none.
+  const plan: TipSentence[] = notes.pattern.startsWith("reroll")
+    ? [{ text: "This is a reroll board: instead of racing to high levels, you spend gold on rerolls (fresh shops) to get your key units to 3 stars.", facts: [] }]
+    : planStep(input, carry, threeStars).slice(0, 1);
   const said = new Set(plan.flatMap((s) => s.facts).map(factKey));
   /** Units the notes' steps name (so the rest of the board is added once). */
   const named = new Set<string>();
@@ -555,7 +643,8 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   if (earlyLine) byStage.get("1-2")!.push(earlyLine);
 
   /** Odds reason for rolling at a level, when all targets cost the same and the odds are better there. */
-  const oddsReason = (units: TipUnit[], level: number): { text: string; facts: TipFact[] } | null => {
+  /** `text` follows the roll words (", since ..."); `alone` is the same reason as a sentence of its own. */
+  const oddsReason = (units: TipUnit[], level: number): { text: string; alone: string; facts: TipFact[] } | null => {
     const cost = units[0]?.cost;
     if (!cost || units.some((u) => u.cost !== cost)) return null;
     const now = per100(input.shopOdds, level, cost);
@@ -563,7 +652,11 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     if (!fast && bestLevelFor(input.shopOdds, cost) === level) {
       const fact: TipFact = { kind: "odds", level, cost, per100: now, best: true };
       if (said.has(factKey(fact))) return null;
-      return { text: `, since ${cost}-cost units show up most at level ${level} (${now} in 100 shop slots)`, facts: [fact] };
+      return {
+        text: `, since ${cost}-cost units show up most at level ${level} (${now} in 100 shop slots)`,
+        alone: ` ${cost}-cost units show up most at level ${level} (${now} in 100 shop slots).`,
+        facts: [fact],
+      };
     }
     const before = per100(input.shopOdds, level - 1, cost);
     if (!fast || before === null || now <= before) return null;
@@ -572,7 +665,11 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       { kind: "odds", level: level - 1, cost, per100: before },
     ];
     if (facts.some((f) => said.has(factKey(f)))) return null;
-    return { text: `, since ${cost}-cost units fill ${now} in 100 shop slots there, against ${before} at level ${level - 1}`, facts };
+    return {
+      text: `, since ${cost}-cost units fill ${now} in 100 shop slots there, against ${before} at level ${level - 1}`,
+      alone: ` At level ${level}, ${cost}-cost units fill ${now} in 100 shop slots, against ${before} at level ${level - 1}.`,
+      facts,
+    };
   };
 
   /** The copies a 3-star takes, said once per card, the first time a roll looks for a 3-star. */
@@ -603,6 +700,8 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     const out = byStage.get(stage)!;
     const steps = notes.stages[stage] ?? [];
     for (let i = 0; i < steps.length; i++) {
+      // Everything said so far counts as said (a merged sentence skips the update at the end of the loop).
+      for (const sentence of out) for (const f of sentence.facts) said.add(factKey(f));
       const step = steps[i];
       const next = steps[i + 1];
       const timing = (level: number, round?: string): TipFact => ({ kind: "timing", level, stage, ...(round ? { round } : {}) });
@@ -617,7 +716,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         out.push(holderSentence(holder, carry));
         named.add(holder.id);
       } else if (step.do === "fallback") {
-        const when = step.if === "items-missing" ? `If your early items don't suit ${carry.name}` : `If ${carry.name} still looks shaky${step.by ? ` by ${step.by}` : ""}`;
+        const when = step.if === "items-missing" ? `If your early items don't suit ${carry.name}` : `If you're still losing fights with ${carry.name}${step.by ? ` by ${step.by}` : ""}`;
         const then = step.then === "other-board" ? "play a different board rather than forcing this one" : "switch to a board built around 4-cost units instead";
         out.push({ text: `${when}, ${then}.`, facts: [{ kind: "unit", id: carry.id }, { kind: "fallback", stage, ...(step.by ? { round: step.by } : {}) }] });
       } else if (step.do === "trait") {
@@ -649,9 +748,20 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         if (!step.at && next?.do === "trait" && !next.why) {
           const t = input.traits.find((x) => x.id === next.trait);
           const lead = !fast && threeStars.length > 0 && stage === "5+" ? "Once your 3-stars are done, level" : "Level";
+          // Name the units that give the extra count: board units not yet named, then early units that left the board.
+          const carries = (u: TipUnit) => u.traitIds.includes(next.trait);
+          const onBoard = board.filter(carries);
+          // 3-star units are rolled for or kept buying elsewhere, so they are not "added" here.
+          const counted = onBoard.filter((u) => named.has(u.id) || u.stars >= 3);
+          const fresh = onBoard.filter((u) => !counted.includes(u)).slice(0, Math.max(0, next.count - (traitCounts(counted).get(next.trait) ?? 0)));
+          const short = Math.max(0, next.count - (traitCounts([...counted, ...fresh]).get(next.trait) ?? 0));
+          const back = uniqueUnits(input.early).filter((u) => carries(u) && !boardIds.has(u.id)).slice(0, short);
+          const adds = [...fresh, ...back];
+          adds.forEach((u) => named.add(u.id));
+          const addWords = [...(fresh.length > 0 ? [`add ${names(fresh)}`] : []), ...(back.length > 0 ? [`bring ${names(back)} back`] : [])];
           out.push({
-            text: `${lead} to ${step.to} so you can play ${next.count} ${t?.name ?? next.trait} units.`,
-            facts: [timing(step.to), { kind: "goal", traitId: next.trait, count: next.count }],
+            text: `${lead} to ${step.to}${addWords.length > 0 ? ` and ${listWords(addWords)}` : ""}, so you can play ${next.count} ${t?.name ?? next.trait} units.`,
+            facts: [timing(step.to), { kind: "goal", traitId: next.trait, count: next.count }, ...unitFacts(adds)],
           });
           i++;
           continue;
@@ -693,7 +803,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       } else if (step.do === "save") {
         const stageWords = STAGE_KEYS.includes(step.for as StageKey);
         out.push({
-          text: stageWords ? `If it's working, bank the gold for your Stage ${step.for} rolls.` : `Keep your health up and save gold for the roll at ${step.for}.`,
+          text: stageWords ? `If you're winning, bank the gold for your Stage ${step.for} rolls.` : `Keep your health up and save gold for the roll at ${step.for}.`,
           facts: [{ kind: "save", for: step.for }],
         });
       } else if (step.do === "backup") {
@@ -737,7 +847,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     step: Extract<NoteStep, { do: "roll" }>,
     units: TipUnit[],
     lead: string,
-    reason: { text: string; facts: TipFact[] } | null,
+    reason: { text: string; alone: string; facts: TipFact[] } | null,
     extra: TipFact[],
     copies: number | null,
     continued = false,
@@ -750,7 +860,8 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     // An ordered list says the copies beside its 3-star unit (targetWords).
     const tail = copies && !step.ordered ? `, which takes ${copies} copies${threes > 1 ? " each" : ""}` : "";
     return {
-      text: `${lead}${reason?.text ?? ""}${tail}.`,
+      // With the copies said, the reason gets its own sentence so the two clauses don't run together.
+      text: tail && reason ? `${lead}${tail}.${reason.alone}` : `${lead}${reason?.text ?? ""}${tail}.`,
       facts: [
         ...extra,
         ...(continued ? [] : [{ kind: "roll", level: step.level, stage: stageOf(step), ...(step.at ? { round: step.at } : {}) } as TipFact]),
@@ -768,6 +879,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
 
   // Stage 4: 3-star units no roll looked for, the rest of the board (5-costs wait for Stage 5 on a fast board), and the early units that leave.
   const keepBuying = threeStars.filter((u) => targets.get(u.id) !== 3);
+  keepBuying.forEach((u) => named.add(u.id));
   if (keepBuying.length > 0) {
     const copies = copiesSaid ? null : input.copiesForThreeStar;
     copiesSaid = copiesSaid || copies !== null;
@@ -786,10 +898,30 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   const leaving = leavingSentence(input, boardIds);
   if (leaving) byStage.get("4")!.push(leaving);
 
-  // Stage 5 and later: last 5-costs, what changes the level, swaps, extra units.
+  // Stage 5 and later: last 5-costs, what changes the level, the trait the full board reaches, swaps, extra units.
   const five = byStage.get("5+")!;
   if (late.length > 0) five.push({ text: `Add ${names(late)} when you find ${late.length > 1 ? "them" : "one"}.`, facts: unitFacts(late) });
   five.push(...bigUnitSentences(input, board, spaces));
+  const goals = [...byStage.values()].flat().flatMap((s) => s.facts.flatMap((f) => (f.kind === "goal" ? [f] : [])));
+  const earlySaid = new Set(namedTraits(uniqueUnits(input.early), input.traits).slice(0, TRAITS_PER_SENTENCE).map((t) => `${t.trait.id}:${t.reaches}`));
+  const top = namedTraits(board, input.traits)
+    // A trait already aimed at that step or higher is not said again (or contradicted).
+    // Only a step of 3 or more is worth a sentence here (a 2-unit step is on with any pair).
+    .filter((t) => t.reaches >= 3 && !goals.some((g) => g.traitId === t.trait.id && g.count >= t.reaches) && !earlySaid.has(`${t.trait.id}:${t.reaches}`))
+    .slice(0, 1);
+  for (const t of top) {
+    five.push({ text: `Once the board is full, ${stepWords([t])}.`, facts: [{ kind: "trait", id: t.trait.id, reaches: t.reaches, over: "board" }] });
+    const holders = board.filter((u) => u.emblemTraitIds?.includes(t.trait.id));
+    if (holders.length === 0) continue;
+    const without = reachedAt(
+      t.trait.breakpoints,
+      traitCounts(board.map((u) => (holders.includes(u) ? { ...u, traitIds: u.traitIds.filter((id) => id !== t.trait.id) } : u))).get(t.trait.id) ?? 0,
+    );
+    five.push({
+      text: `That ${t.trait.name} count includes the emblem in the picture; without one, ${t.trait.name} ${without > 0 ? `stops at its ${without}-unit step` : "is not switched on"}.`,
+      facts: [{ kind: "emblem", traitId: t.trait.id, with: t.reaches, without }],
+    });
+  }
   const allSaid = [...byStage.values()].flat().flatMap((s) => s.facts);
   const levelSaid =
     board.some((u) => (u.slots ?? 1) > 1) ||
@@ -798,10 +930,31 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   if (!levelSaid) {
     five.push({ text: `The full board has ${spaces} units, so keep levelling up to ${spaces}.`, facts: [{ kind: "level", level: spaces, is: "board" }] });
   }
-  const searched = new Set([...rollTargets(input, carry).map((u) => u.id), ...targets.keys()]);
+  // A swap for a unit the player was sent looking for (a roll target or a 5-cost to add) is a fallback.
+  const searched = new Set([...rollTargets(input, carry).map((u) => u.id), ...targets.keys(), ...late.map((u) => u.id)]);
   five.push(...swapSentences(input, searched), ...extraSentences(input, spaces));
 
   return finish([{ label: "Plan", sentences: plan }, ...STAGE_KEYS.map((k) => ({ label: STAGE_LABELS[k], sentences: byStage.get(k)! }))]);
+}
+
+/**
+ * The highest count of a trait that a choice of the given units reaches in
+ * `spaces` team spaces (counting wide units and trait bonuses), leaving out
+ * 5-cost units unless `fives`.
+ */
+export function bestTraitCount(units: TipUnit[], traitId: string, spaces: number, fives: boolean): number {
+  const pool = uniqueUnits(units).filter((u) => (fives || u.cost < 5) && (u.traitIds.includes(traitId) || (u.bonus?.[traitId] ?? 0) > 0));
+  let best = 0;
+  const walk = (i: number, room: number, count: number) => {
+    best = Math.max(best, count);
+    if (i >= pool.length) return;
+    const u = pool[i];
+    const size = u.slots ?? 1;
+    if (size <= room) walk(i + 1, room - size, count + (u.traitIds.includes(traitId) ? 1 : 0) + (u.bonus?.[traitId] ?? 0));
+    walk(i + 1, room, count);
+  };
+  walk(0, spaces, 0);
+  return best;
 }
 
 /** A fact's identity, for "no fact said twice". */
@@ -828,12 +981,15 @@ export function factLines({
   augmentKinds,
   leftOut = 0,
   augmentLine = null,
+  derivedPlan = false,
 }: {
   carousel: string[];
   augmentKinds: string[];
   leftOut?: number;
   /** The notes' ranked augment line, which replaces the unranked kinds. */
   augmentLine?: string | null;
+  /** The stage plan was built from the usual timings (no hand-written plan): say so. */
+  derivedPlan?: boolean;
 }): string[] {
   const lines: string[] = [];
   if (carousel.length > 0) {
@@ -847,6 +1003,7 @@ export function factLines({
       `The full board also has ${leftOut === 1 ? "1 piece" : `${leftOut} pieces`} you don't buy from the shop, so the picture leaves ${leftOut === 1 ? "it" : "them"} out.`,
     );
   }
+  if (derivedPlan) lines.push("No hand-written plan for this board yet, so its levels follow the usual timings for its play style.");
   return lines;
 }
 
@@ -887,8 +1044,12 @@ export function factLines({
  *   then, at 8 or more on a fast board and 7 or less on a reroll board;
  * - roll targets are on the full board, at no more stars than it shows
  *   (unmarked units count as 2 stars, the implied upgrade);
- * - a trait goal is a breakpoint the set's units can reach, and "fills some
+ * - a trait goal is a breakpoint the set's units can reach, the units the
+ *   card names (board, early board, upgrades) reach it in the spaces of the
+ *   level reached by then (5-costs only from Stage 5), and "fills some
  *   shops" only where that step's game text is about the shop;
+ * - a fast board's level rounds are rounds the cheat sheet's level guide
+ *   gives for that level;
  * - a save is followed by a roll at that round or stage; a backup covers a
  *   roll target with a unit on the board; "no other upgrades" follows a roll;
  *   room for a unit is within the board's spaces.
@@ -1002,6 +1163,9 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           if (!new RegExp(`\\bto ${f.level}\\b`).test(s.text)) problems.push(`${step.label}: level ${f.level} is claimed but not written`);
           round(f.round, f.stage);
           if (!fast && f.level >= 8 && f.stage !== "5+") problems.push(`${step.label}: a reroll board levels to ${f.level} before Stage 5`);
+          // A fast board's level timing agrees with the cheat sheet's level guide.
+          const guideRounds = input.levelGuide?.[f.level];
+          if (fast && f.round && guideRounds && !guideRounds.includes(f.round)) problems.push(`${step.label}: level ${f.level} at ${f.round} is not a round the level guide gives (${guideRounds.join(", ")})`);
         }
         if (f.kind === "roll") {
           if (reached > 0 && f.level !== reached) problems.push(`${step.label}: rolls at level ${f.level}, but the walk has reached level ${reached}`);
@@ -1030,6 +1194,12 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           else {
             if (!t.breakpoints.includes(f.count)) problems.push(`${step.label}: ${f.count} is not a step of ${t.name}`);
             if (f.count > t.members + bonus) problems.push(`${step.label}: ${t.name} cannot reach ${f.count}`);
+            // Reachable with the units the card names, in the spaces the walk has reached, 5-costs only from Stage 5.
+            else if (stageKey) {
+              const cardUnits = [...input.board, ...input.early, ...input.upgrades.flatMap((x) => ("replaces" in x ? [x.unit, x.replaces] : [x.unit]))];
+              const best = bestTraitCount(cardUnits, f.traitId, reached || spaces, stageKey === "5+");
+              if (best < f.count) problems.push(`${step.label}: the card's units reach ${best} ${t.name} at level ${reached || spaces} in ${step.label}, not ${f.count}`);
+            }
             if (f.shops && !(t.shopSteps ?? []).includes(f.count)) problems.push(`${step.label}: ${t.name}'s ${f.count}-unit step is not about the shop`);
             if (!s.text.includes(t.name) || !new RegExp(`\\b${f.count}\\b`).test(s.text)) problems.push(`${step.label}: the ${t.name} goal is claimed but not written`);
           }
@@ -1061,8 +1231,8 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           if (!source) problems.push(`${step.label}: the source has no swap of ${f.out} for ${f.in}`);
           if (!boardIds.has(f.out)) problems.push(`${step.label}: swapped-out ${f.out} is not on the board`);
           if (boardIds.has(f.in)) problems.push(`${step.label}: swapped-in ${f.in} is already on the board`);
-          if (inName && outName && !s.text.includes(`${inName} can take ${outName}'s place`)) {
-            problems.push(`${step.label}: the swap of ${outName} for ${inName} is not written incoming-first`);
+          if (inName && outName && !s.text.includes(f.ifMissing ? `If you don't find ${outName}, play ${inName} instead` : `${inName} can stand in for ${outName}`)) {
+            problems.push(`${step.label}: the swap of ${outName} for ${inName} is not written the right way round`);
           }
           if (searched.has(f.out) && !(f.ifMissing && outName && s.text.includes(`If you don't find ${outName}`))) {
             problems.push(`${step.label}: swaps out ${outName ?? f.out}, which the Plan sends the player looking for, without saying it is a fallback`);

@@ -56,6 +56,51 @@ export function TraitChip({ trait }: { trait: DemoTrait }) {
 /** Only 3-star units get a star marker: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
 const SHOWN_STARS = 3;
 
+/*
+ * The hex board's geometry (components/game/HexBoard: 7 spaces across, 4
+ * rows, odd rows half a space to the right, each row three quarters of a
+ * space below the last), so items can be drawn in a layer of their own.
+ */
+const COLS = 7;
+const ROWS_TALL = 1 + 3 * 0.75;
+const CELL_W = 100 / (COLS + 0.5);
+const CELL_H = 100 / ROWS_TALL;
+
+/**
+ * Items on top of every unit: drawn in one layer above the whole board, so a
+ * neighbour placed close by (the source's own spaces) never covers another
+ * unit's items. Each unit's items sit centred at the foot of its space,
+ * overlapping a little on phones so three fit a space's width.
+ */
+function ItemLayer({ pieces }: { pieces: BoardView["pieces"] }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-20">
+      {pieces
+        .filter((p) => p.items.length > 0)
+        .map((p) => (
+          <span
+            key={`${p.row}-${p.col}`}
+            className="absolute flex justify-center -space-x-1 sm:space-x-px"
+            style={{
+              left: `${(p.col + (p.row % 2 === 1 ? 0.5 : 0)) * CELL_W}%`,
+              width: `${CELL_W}%`,
+              top: `${p.row * CELL_H * 0.75 + CELL_H * 0.86}%`,
+            }}
+          >
+            {p.items.map((item, i) => (
+              <ItemIcon
+                key={`${item.id}-${i}`}
+                item={item}
+                size={16}
+                className="pointer-events-auto rounded-game-sm shadow-game-lift ring-1 ring-game-deep"
+              />
+            ))}
+          </span>
+        ))}
+    </div>
+  );
+}
+
 /** The board's units and items on the hex board (stars only on 3-star units), labelled as a picture of the game. */
 export function BoardPicture({
   board,
@@ -76,16 +121,19 @@ export function BoardPicture({
           {tag}
         </figcaption>
       )}
-      <div className="arena rounded-card px-2 pt-3 pb-4 sm:px-4">
-        <HexBoard
-          label={`Picture of the game board: ${described}.`}
-          pieces={board.pieces.map((p) => ({
-            row: p.row,
-            col: p.col,
-            unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: p.items },
-            card: <UnitInfo unit={p.unit} />,
-          }))}
-        />
+      <div className="arena rounded-card px-2 pt-3 pb-5 sm:px-4">
+        <div className="relative">
+          <HexBoard
+            label={`Picture of the game board: ${described}.`}
+            pieces={board.pieces.map((p) => ({
+              row: p.row,
+              col: p.col,
+              unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: [] },
+              card: <UnitInfo unit={p.unit} />,
+            }))}
+          />
+          <ItemLayer pieces={board.pieces} />
+        </div>
       </div>
     </figure>
   );

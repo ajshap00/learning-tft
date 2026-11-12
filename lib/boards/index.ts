@@ -2,6 +2,7 @@ import "server-only";
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import levelling from "@/data/levelling.json";
 import rules from "@/data/rules.json";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
@@ -55,6 +56,6 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
     patch: data.patch,
     sources: data.sources,
     notes: notes ? { source: notes.source, patch: notes.patch, checkedOn: notes.checkedOn } : null,
-    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes),
+    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal),
   };
 }

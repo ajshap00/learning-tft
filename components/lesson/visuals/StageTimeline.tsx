@@ -4,9 +4,10 @@ import { useState } from "react";
 import { RoundIcon } from "@/components/game/icons";
 import { StageBar } from "@/components/game/StageBar";
 import rules from "@/data/rules.json";
-import { stageRounds, type RoundKind, type StageRound } from "@/lib/game/stage-rounds";
-import { Scene, Stage } from "./Stage";
-import { pickLook } from "./Switches";
+import { stageRounds, type RoundKind } from "@/lib/game/stage-rounds";
+import { WALK_STAGES, WALK_START, isFirst, isLast, roundsInStage, stepRound, stepStage, type StagePosition } from "@/lib/lessons/stage-walk";
+import { ArrowLeftIcon, ArrowRightIcon } from "../icons";
+import { Scene, Stage, StageButton } from "./Stage";
 
 const LABEL: Record<RoundKind, string> = {
   fight: "Fight a player",
@@ -24,23 +25,20 @@ const DESCRIBE: Record<RoundKind, string> = {
   encounter: "The game opens with a random event that sets up something special for this game. There is no carousel in stage 1.",
 };
 
-const STAGES = [1, 2, 3, 4, 5];
-
-/** The rounds of a stage with `round` as the current one. Stage 1 opens with the encounter, then monsters. */
-function roundsOf(stage: number, round: number): StageRound[] {
-  return stageRounds(`${stage}-${round}`);
-}
-
 /**
  * The stage tracker from the top of the game screen: the stage-round number
- * and one icon per round (crossed swords for a fight, other glyphs for
- * monsters, the carousel and augments). Pick a stage, then tap a round icon
- * to see what happens in it.
+ * and one icon per round (crossed swords for a fight, other glyphs for the
+ * opening encounter, monsters, the carousel and augments). Next round walks
+ * through the game one round at a time from 1-1 (carrying on into the next
+ * stage after a stage's last round), Back steps back, and the separate stage
+ * buttons jump to round 1 of the next or previous stage. The round icons are
+ * buttons too. The caption says what happens in the round on screen.
  */
 export function StageTimeline({ alt }: { alt: string }) {
-  const [picked, setPicked] = useState({ stage: 2, round: rules.carouselRound });
-  const rounds = roundsOf(picked.stage, picked.round);
+  const [at, setAt] = useState<StagePosition>(WALK_START);
+  const rounds = stageRounds(`${at.stage}-${at.round}`);
   const kind = rounds.find((r) => r.when === "now")?.kind ?? "fight";
+  const end = isLast(at);
 
   return (
     <Stage
@@ -49,39 +47,56 @@ export function StageTimeline({ alt }: { alt: string }) {
       caption={
         <>
           <strong className="font-bold">
-            Round {picked.stage}-{picked.round}: {LABEL[kind]}.
+            Round {at.stage}-{at.round}: {LABEL[kind]}.
           </strong>{" "}
           {DESCRIBE[kind]}
         </>
       }
       controls={
-        <div role="group" aria-label="Stage" className="flex w-full gap-2">
-          {STAGES.map((stage) => (
-            <button
-              key={stage}
-              type="button"
-              aria-pressed={picked.stage === stage}
-              onClick={() => setPicked({ stage, round: 1 })}
-              className={`flex flex-1 flex-col items-center justify-center py-1 ${pickLook(picked.stage === stage)}`}
-            >
-              <span className="text-xs font-bold text-ink-muted">Stage</span>
-              <span className="font-display text-lg leading-none">{stage}</span>
+        <div className="grid w-full gap-2">
+          <div className="grid grid-cols-2 gap-2">
+            <StageButton tone="quiet" onClick={() => setAt(stepRound(at, -1))} disabled={isFirst(at)}>
+              <ArrowLeftIcon size={18} />
+              Back
+            </StageButton>
+            {end ? (
+              <StageButton onClick={() => setAt(WALK_START)}>Start again</StageButton>
+            ) : (
+              <StageButton onClick={() => setAt(stepRound(at, 1))}>
+                Next round
+                <ArrowRightIcon size={18} />
+              </StageButton>
+            )}
+          </div>
+          <div role="group" aria-label="Jump a whole stage" className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setAt(stepStage(at, -1))} disabled={at.stage === 1} className={STAGE_JUMP}>
+              <ArrowLeftIcon size={16} />
+              Previous stage
             </button>
-          ))}
+            <button type="button" onClick={() => setAt(stepStage(at, 1))} disabled={at.stage === WALK_STAGES} className={STAGE_JUMP}>
+              Next stage
+              <ArrowRightIcon size={16} />
+            </button>
+          </div>
         </div>
       }
     >
-      <Scene className="flex justify-center px-1 sm:px-2">
-        <StageBar
-          stage={`${picked.stage}-${picked.round}`}
-          rounds={rounds}
-          seconds={null}
-          clock={false}
-          onPickRound={(round) => setPicked({ stage: picked.stage, round: Number(round.name.split("-")[1]) })}
-          roundLabel={(round) => `Round ${round.name}: ${LABEL[round.kind]}`}
-        />
+      <Scene className="px-1 sm:px-2">
+        <p className="m-0 mb-3 text-center text-sm font-bold text-ink tabular">
+          Stage {at.stage}, round {at.round} of {roundsInStage(at.stage)}
+        </p>
+        <div className="flex justify-center">
+          <StageBar
+            stage={`${at.stage}-${at.round}`}
+            rounds={rounds}
+            seconds={null}
+            clock={false}
+            onPickRound={(round) => setAt({ stage: at.stage, round: Number(round.name.split("-")[1]) })}
+            roundLabel={(round) => `Round ${round.name}: ${LABEL[round.kind]}`}
+          />
+        </div>
       </Scene>
-      <p className="mt-2 text-center text-xs text-ink-muted">Tap a round icon on the bar.</p>
+      <p className="mt-2 text-center text-xs text-ink-muted">You can also press a round icon on the bar.</p>
       <ul className="mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-ink-muted">
         {(Object.keys(LABEL) as RoundKind[]).map((k) => (
           <li key={k} className="flex items-center gap-2">
@@ -95,3 +110,7 @@ export function StageTimeline({ alt }: { alt: string }) {
     </Stage>
   );
 }
+
+/** The stage jumps: smaller and outlined, so they read apart from Back and Next round. */
+const STAGE_JUMP =
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-colors duration-150 hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";

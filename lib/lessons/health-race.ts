@@ -1,5 +1,6 @@
 import rules from "@/data/rules.json";
 import { lossDamage } from "@/lib/game/player-damage";
+import { ordinal } from "@/lib/format";
 
 /**
  * The made-up game behind the first lesson's player list: eight players lose
@@ -152,4 +153,37 @@ export function playRound(state: RaceState, youWin: boolean): RaceState {
   if (over) players = players.map((p) => (p.place === null ? { ...p, place: 1 } : p));
 
   return { round, players, hits, opponent: over ? null : nextOpponent(players, round), over };
+}
+
+/** Players knocked out in the round just played, worst place first. */
+export function knockedOutThisRound(state: RaceState): { name: string; place: number }[] {
+  return state.players
+    .filter((p) => p.place !== null && p.health <= rules.eliminatedAtHealth && state.hits[p.name] !== undefined)
+    .map((p) => ({ name: p.name, place: p.place! }))
+    .sort((a, b) => b.place - a.place);
+}
+
+/**
+ * One plain line over the player list: what the last press did and what to
+ * press next. Before any press it says what to do.
+ */
+export function raceHeadline(state: RaceState): string {
+  const you = state.players.find((p) => p.you)!;
+  if (state.round === 0) return "Press Win a fight or Lose a fight to play the first round.";
+  const at = `Round ${raceRound(state.round).name}`;
+  const out = knockedOutThisRound(state);
+  const outLine = out.map((p) => `${p.name === YOU ? "You are" : `${p.name} is`} out and ${p.name === YOU ? "finish" : "finishes"} ${ordinal(p.place)}.`).join(" ");
+  if (state.over) {
+    const winner = state.players.find((p) => p.place === 1)!;
+    return `${outLine ? `${outLine} ` : ""}Game over: ${winner.name === YOU ? "you are" : `${winner.name} is`} the last one standing. Press Start again to play another game.`;
+  }
+  const others = Object.keys(state.hits).filter((name) => name !== YOU).length;
+  const othersLine = others === 0 ? "No one else lost health." : `${others} other ${others === 1 ? "player" : "players"} lost health.`;
+  if (you.place !== null) {
+    const justOut = out.some((p) => p.name === YOU);
+    return `${justOut ? "" : `${at}: `}${outLine || othersLine} Press Next round to see who wins.`;
+  }
+  const lost = state.hits[YOU];
+  const yours = lost ? `you lost ${lost} health.` : "you won, no health lost.";
+  return `${at}: ${yours} ${outLine || othersLine} Press Win or Lose for the next round.`;
 }

@@ -7,7 +7,7 @@
   "goal": "read your opening and choose whether to play for wins or save and accept some losses.",
   "visual": "opening-check",
   "visualAlt": "A made-up opening drawn like the game: a small board with units, item parts on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save and accept some losses, shows with its reason and what each choice sets up.",
-  "pictureTask": "Flip the four switches and watch the answer, and what it sets up, change.",
+  "pictureTask": "Tick and untick the four boxes, and watch the answer, and what it sets up, change.",
   "sections": [
     {
       "heading": "The opening is about direction",

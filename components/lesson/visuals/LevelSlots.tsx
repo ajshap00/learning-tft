@@ -8,7 +8,8 @@ import { TeamSizeMark } from "@/components/game/TeamSizeMark";
 import rules from "@/data/rules.json";
 import { oddsPercents, shopOddsFor, xpToNextLevel } from "@/lib/game/sandbox";
 import type { UnitView } from "@/lib/sets/catalog";
-import { Scene, Stage, StageButton } from "./Stage";
+import { Delta, useChange } from "./Change";
+import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
 /** Spaces filled as the level grows: the front row from the middle out, then the back row. */
 const SPOTS = [
@@ -48,6 +49,7 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
     setXp(l >= top ? 0 : x);
   }
 
+  const levelChange = useChange(level);
   const pieces: HexPiece[] = units.slice(0, Math.min(level, SPOTS.length)).map((unit, i) => ({
     ...SPOTS[i],
     unit,
@@ -78,6 +80,10 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
       }
     >
       <Scene>
+        <SceneLabel className="mb-1 flex items-center gap-1.5 tabular">
+          Units allowed on the board: {level}
+          <Delta key={levelChange.count} value={levelChange.delta} />
+        </SceneLabel>
         <div className="relative">
           <span className="absolute inset-x-0 top-[38%] flex justify-center">
             <TeamSizeMark fielded={pieces.length} allowed={level} />

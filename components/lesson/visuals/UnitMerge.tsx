@@ -58,7 +58,7 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
       controls={
         copies > 0 ? (
           <StageButton tone="quiet" onClick={() => setCopies(0)}>
-            Start over
+            Start again
           </StageButton>
         ) : undefined
       }

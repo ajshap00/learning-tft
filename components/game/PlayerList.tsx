@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { ordinal } from "@/lib/format";
 import type { DemoPlayer } from "@/lib/sets/demo-screen";
 import { SwordsIcon } from "./icons";
@@ -6,9 +7,12 @@ import { SwordsIcon } from "./icons";
 /**
  * A row of the list. `place` (optional) marks a knocked-out player: the row
  * greys out and shows their finishing place instead of health. `hit`
- * (optional) shows the health just lost beside the health box.
+ * (optional) shows the health just lost beside the health box. Lessons can
+ * pass `mark` to draw their own note in that spot instead (it is not greyed
+ * with the row) and `shown` to draw the health number themselves (a number
+ * that ticks down, say).
  */
-export type PlayerRow = DemoPlayer & { place?: number | null; hit?: number };
+export type PlayerRow = DemoPlayer & { place?: number | null; hit?: number; mark?: ReactNode; shown?: ReactNode };
 
 /** A tag pointing left, for your own health. */
 const ARROW = "polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%)";
@@ -37,13 +41,14 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
         const value = player.place != null ? ordinal(player.place) : player.health;
         const spoken = player.place != null ? (out ? " place, knocked out" : " place, last one standing") : " health";
         return (
-        <li key={player.name} className={`flex items-center justify-end gap-1 transition-opacity duration-300 ${out ? "opacity-55" : ""}`}>
-          {player.hit ? (
+        <li key={player.name} data-player={player.name} className="flex items-center justify-end gap-1">
+          {player.mark ?? (player.hit ? (
             <span key={`${player.health}-${player.hit}`} className="animate-pop text-xs font-bold text-game-ring tabular">
               −{player.hit}
               <span className="sr-only"> health lost</span>
             </span>
-          ) : null}
+          ) : null)}
+          <span className={`flex items-center justify-end gap-1 transition-opacity duration-300 ${out ? "opacity-55" : ""}`}>
           {player.you ? (
             <span
               style={{ clipPath: ARROW }}
@@ -51,7 +56,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
                 player.place === 1 ? "bg-game-trim text-game-deep" : "game-panel text-ink"
               }`}
             >
-              {value}
+              {player.place == null && player.shown != null ? player.shown : value}
               <span className="sr-only">{spoken}, you</span>
             </span>
           ) : (
@@ -65,7 +70,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
                     player.place === 1 ? "bg-game-trim text-game-deep ring-game-trim" : "game-well text-ink shadow-game-well ring-ink/10"
                   }`}
                 >
-                  {value}
+                  {player.place == null && player.shown != null ? player.shown : value}
                   <span className="sr-only">{spoken}</span>
                 </span>
                 {player.next && (
@@ -91,6 +96,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
               {player.level}
               <span className="sr-only">, level {player.level}</span>
             </span>
+          </span>
           </span>
         </li>
         );

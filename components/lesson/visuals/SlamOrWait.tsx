@@ -7,6 +7,7 @@ import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import { PART_ARRIVES_AFTER, ROUNDS, healthTrack, itemInRound, resultsOf, winsOf, type Path, type SlamExample } from "@/lib/lessons/slam-or-wait";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
 const PATH_WORDS: Record<Path, string> = { slam: "Slam now", wait: "Wait" };
@@ -155,12 +156,14 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
 
 function RoundRow({ path, played, health }: { path: Path; played: number; health: number }) {
   const results = resultsOf(path);
+  const change = useChange(health);
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2 text-sm">
         <span className="font-bold">{PATH_WORDS[path]}</span>
         <span className="tabular">
-          Health <span className="font-display text-lg">{health}</span>
+          {change.delta < 0 && <Delta key={change.count} value={change.delta} className="mr-1.5" />}
+          Health <TickNumber value={health} className="font-display text-lg" />
           <span className="text-xs text-ink-muted"> · {winsOf(path, played)} wins</span>
         </span>
       </div>

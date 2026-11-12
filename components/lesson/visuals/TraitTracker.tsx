@@ -7,6 +7,7 @@ import { UnitPortrait } from "@/components/game/UnitPortrait";
 import type { LessonArt } from "@/lib/lessons/art";
 import { TIER_WORD } from "@/lib/sets/tiers";
 import { traitRows } from "@/lib/sets/trait-rows";
+import { Delta } from "./Change";
 import { Scene, SceneLabel, Stage } from "./Stage";
 
 const BOARD_SIZE = 4;
@@ -19,6 +20,8 @@ const BOARD_SIZE = 4;
 export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team"] }) {
   const units = team?.units ?? [];
   const [onBoard, setOnBoard] = useState<string[]>(() => units.slice(0, 2).map((u) => u.id));
+  /** The last unit moved and how each of its traits' counts changed. */
+  const [last, setLast] = useState<{ key: number; name: string; on: boolean; changes: { name: string; to: number }[] } | null>(null);
 
   if (!team || units.length === 0) {
     return (
@@ -34,19 +37,32 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
   const icons = Object.fromEntries(team.traits.map((t) => [t.id, t.iconUrl]));
 
   function toggle(id: string) {
-    setOnBoard((board) =>
-      board.includes(id) ? board.filter((u) => u !== id) : board.length < BOARD_SIZE ? [...board, id] : board,
-    );
+    const unit = units.find((u) => u.id === id)!;
+    const on = !onBoard.includes(id);
+    if (on && onBoard.length >= BOARD_SIZE) return;
+    const next = on ? [...onBoard, id] : onBoard.filter((u) => u !== id);
+    const count = (traitId: string) => units.filter((u) => next.includes(u.id) && u.traits.some((t) => t.id === traitId)).length;
+    setOnBoard(next);
+    setLast((prev) => ({
+      key: (prev?.key ?? 0) + 1,
+      name: unit.name,
+      on,
+      changes: unit.traits.map((t) => ({ name: t.name, to: count(t.id) })),
+    }));
   }
+  const moved = last
+    ? `${last.name} went ${last.on ? "on the board" : "back to the bench"}: ${last.changes.map((c) => `${c.name} ${last.on ? "up" : "down"} to ${c.to}`).join(", ")}. `
+    : "";
 
   return (
     <Stage
       alt={alt}
       picture
       caption={
-        active.length === 0
+        moved +
+        (active.length === 0
           ? `No traits are on yet. Add units that share a trait. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
-          : `On: ${active.map((t) => `${t.name} (${t.count}, ${TIER_WORD[t.tier]})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
+          : `On: ${active.map((t) => `${t.name} (${t.count}, ${TIER_WORD[t.tier]})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`)
       }
     >
       <Scene className="grid gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
@@ -86,6 +102,20 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
             })}
           </div>
         </div>
+        {last && (
+          <p key={last.key} className="m-0 flex animate-rise flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted sm:col-span-2" aria-hidden="true">
+            <span className="font-bold text-ink">
+              {last.name} {last.on ? "on the board" : "to the bench"}
+            </span>
+            {last.changes.map((c) => (
+              <span key={c.name} className="inline-flex items-center gap-1">
+                {c.name}
+                <Delta value={last.on ? 1 : -1} tone={last.on ? "good" : "neutral"} />
+                <span className="tabular">{c.to}</span>
+              </span>
+            ))}
+          </p>
+        )}
       </Scene>
     </Stage>
   );

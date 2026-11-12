@@ -101,7 +101,7 @@ export function StageButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-4 py-2 text-base font-bold transition-[transform,background-color,box-shadow] duration-150 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${look}`}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-bold transition-[transform,background-color,box-shadow] duration-150 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${look}`}
     >
       {children}
     </button>

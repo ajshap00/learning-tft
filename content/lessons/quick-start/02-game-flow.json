@@ -6,8 +6,8 @@
   "subtitle": "Stages, rounds, monster rounds and the carousel.",
   "goal": "read a round number and know what kind of round it is.",
   "visual": "stage-timeline",
-  "visualAlt": "A stage timeline with icons for player fights, monster rounds and carousel rounds.",
-  "pictureTask": "Tap the round icons on the stage bar to see what each round is.",
+  "visualAlt": "The stage tracker from the top of the game screen, one icon per round: the opening encounter, monster rounds, fights against players, the carousel and augment rounds. Next round walks through the rounds one at a time; Next stage jumps to the next stage.",
+  "pictureTask": "Press Next round to walk through a stage one round at a time, and read what happens in each. Press Next stage to jump ahead.",
   "sections": [
     {
       "heading": "Stages and rounds",

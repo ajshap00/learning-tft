@@ -5,6 +5,7 @@ import { BoardCard } from "@/components/boards/BoardCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 
@@ -50,14 +51,16 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <h1 className="text-4xl sm:text-5xl">Recommended boards</h1>
+      <PageHeader
+        title="Recommended boards"
+        intro={
+          data && data.boards.length > 0
+            ? "Popular boards right now. Which one you pick matters less than how well you play it: when you roll, when you save and where you place units. You rarely need the exact items in the picture; items that do a similar job are fine, unless a board says it needs one. The difficulty label tells you how hard a board is to play well."
+            : undefined
+        }
+      />
       {data && data.boards.length > 0 ? (
         <>
-          <p className="mt-3 max-w-prose text-lg">
-            Popular boards right now. Which one you pick matters less than how well you play it: when you roll, when you save and where you
-            place units. You rarely need the exact items in the picture either; items that do a similar job are fine, unless a board says it
-            needs one. The difficulty label tells you how hard a board is to play well.
-          </p>
           <p className="mt-3 max-w-prose text-base text-ink-muted">
             Checked on {longDate(data.checkedOn)}, patch {data.patch}. Sources:{" "}
             {data.sources.map((source, i) => (
@@ -80,9 +83,7 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
           </p>
 
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
-            <h2 id="how-heading" className="text-xl">
-              How to use this
-            </h2>
+            <SectionHeading id="how-heading" title="How to use this" />
             <ol className="mt-2 mb-0 list-decimal space-y-1 pl-5 text-base">
               <li>Pick one board. {pickAdvice(data.boards)}</li>
               <li>

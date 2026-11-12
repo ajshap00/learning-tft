@@ -81,6 +81,9 @@ export function UnitInfo({ unit }: { unit: UnitView }) {
           <AbilityLines ability={unit.ability} />
         </div>
       )}
+      {unit.numbersFrom && (
+        <p className="mt-3 border-t border-line pt-2 text-xs text-ink-muted">Some numbers from {unit.numbersFrom}&apos;s unit data.</p>
+      )}
     </div>
   );
 }
@@ -95,29 +98,39 @@ const STAT_ROWS: { key: keyof UnitStats; label: string }[] = [
   { key: "range", label: "Range" },
 ];
 
-/** Base stats, two to a row, label then value. Health and attack damage grow with stars; only 1 star values are known. */
+/** Base stats, two to a row, label then value. Attack damage shows 1/2/3 stars when known; health only at 1 star. */
 function StatGrid({ stats }: { stats: UnitStats }) {
   const cells = STAT_ROWS.flatMap(({ key, label }) => {
     const value = stats[key];
     if (value === null) return [];
-    return [{ key, label, value: key === "range" ? `${value} ${value === 1 ? "hex" : "hexes"}` : String(value), tone: "" }];
+    const shown =
+      key === "range"
+        ? `${value} ${value === 1 ? "hex" : "hexes"}`
+        : key === "attackDamage" && stats.attackDamageByStar
+          ? stats.attackDamageByStar.map(Math.round).join("/")
+          : String(value);
+    return [{ key, label, value: shown, tone: "", wide: key === "attackDamage" && shown.length > 6 }];
   });
   if (stats.maxMana !== null && stats.maxMana > 0) {
-    cells.push({ key: "maxMana", label: "Mana", value: `${stats.startMana ?? 0} / ${stats.maxMana}`, tone: "text-sky" });
+    cells.push({ key: "maxMana", label: "Mana", value: `${stats.startMana ?? 0} / ${stats.maxMana}`, tone: "text-sky", wide: false });
   }
   if (cells.length === 0) return null;
   return (
     <div className="mt-3 border-t border-line pt-3">
-      <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-1">
-        {cells.map(({ key, label, value, tone }) => (
-          <div key={key} className="flex min-w-0 items-baseline justify-between gap-2">
+      <dl className="m-0 grid grid-flow-row-dense grid-cols-2 gap-x-4 gap-y-1">
+        {cells.map(({ key, label, value, tone, wide }) => (
+          <div key={key} className={`flex min-w-0 items-baseline justify-between gap-2 ${wide ? "col-span-2" : ""}`}>
             <dt className="text-xs text-ink-muted">{label}</dt>
             <dd className={`m-0 font-bold tabular ${tone}`}>{value}</dd>
           </div>
         ))}
       </dl>
-      {(stats.health !== null || stats.attackDamage !== null) && (
-        <p className="mt-2 text-xs text-ink-muted">Health and attack damage at 1 star.</p>
+      {stats.attackDamageByStar ? (
+        stats.health !== null && <p className="mt-2 text-xs text-ink-muted">Attack damage at 1/2/3 stars; health at 1 star.</p>
+      ) : (
+        (stats.health !== null || stats.attackDamage !== null) && (
+          <p className="mt-2 text-xs text-ink-muted">Health and attack damage at 1 star.</p>
+        )
       )}
     </div>
   );

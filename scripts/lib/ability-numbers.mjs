@@ -13,7 +13,13 @@
  * zero at every star level, is a gap: its number is dropped and the sentence is
  * written around it (same rules as the plain text), never guessed.
  *
- * Output: { name, lines, placeholders, resolved } where each line is a list of
+ * `fallback(name)` may supply numbers the files lack (another source of the
+ * same game facts, see site-ability.mjs): it returns { values: [one, two,
+ * three], format? } or null (see fallbackValues), and is asked only after the
+ * game files' variables, so a value from the files always wins.
+ *
+ * Output: { name, lines, placeholders, resolved, fromFallback } (fromFallback:
+ * how many of the shown numbers came from the fallback), where each line is a list of
  * segments, a segment being plain text or a number { n, pct?, scale? }: `n` the
  * values for 1, 2 and 3 stars (one value when they are all equal), `pct` that
  * a "%" follows, `scale` what makes it stronger ("AP", "AD", "Health"...).
@@ -58,8 +64,7 @@ export function starValues(variables, raw) {
   if (!Array.isArray(found) || found.length < 4) return null;
   const values = found.slice(1, 4);
   if (!values.every((v) => typeof v === "number" && Number.isFinite(v)) || values.every((v) => v === 0)) return null;
-  const rounded = values.map((v) => roundValue(v * factor));
-  return rounded.every((v) => v === rounded[0]) ? [rounded[0]] : rounded;
+  return shownValues(values.map((v) => v * factor));
 }
 
 /** The variables as { name: values[] }, skipping malformed entries. */
@@ -71,8 +76,32 @@ function variableMap(list) {
   );
 }
 
+/** The 1, 2 and 3 star numbers as shown: rounded, one value when all equal. */
+export function shownValues(values) {
+  const rounded = values.map(roundValue);
+  return rounded.every((v) => v === rounded[0]) ? [rounded[0]] : rounded;
+}
+
+/**
+ * Numbers from the fallback for one placeholder, or null. The fallback gives
+ * raw values and how the game formats them: none (as is), "percent" (x100,
+ * with %) or "percentMinusOne" ((v - 1) x 100, with %). Any other format, or a
+ * placeholder multiplier on top of a percent format, is not read.
+ */
+export function fallbackValues(found, factor) {
+  if (!found || !Array.isArray(found.values) || found.values.length !== 3) return null;
+  if (!found.values.every((v) => typeof v === "number" && Number.isFinite(v))) return null;
+  const format = found.format ? String(found.format).toLowerCase() : null;
+  if (format && factor !== 1) return null;
+  if (format === "percent") return { n: shownValues(found.values.map((v) => v * 100)), pct: true };
+  if (format === "percentminusone") return { n: shownValues(found.values.map((v) => (v - 1) * 100)), pct: true };
+  if (format) return null;
+  return { n: shownValues(found.values.map((v) => v * factor)) };
+}
+
 /** The ability with its numbers, or null when the file has no named ability. */
-export function resolveAbility(ability) {
+/** @param {(name: string) => ({ values: number[], format?: string } | null)} [fallback] */
+export function resolveAbility(ability, fallback = () => null) {
   if (!ability || typeof ability.name !== "string" || !ability.name.trim()) return null;
   const variables = variableMap(ability.variables);
   const numbers = [];
@@ -82,12 +111,24 @@ export function resolveAbility(ability) {
   const PLACEHOLDER = /@([^@\n]+)@(%(?!i:))?(?:[ \t]*\([ \t]*((?:%i:\w+%)+)[ \t]*\)|[ \t]*((?:%i:\w+%)+))?/g;
   let text = stripMarkup(ability.desc).replace(PLACEHOLDER, (_m, raw, pct, iconsInBrackets, icons) => {
     placeholders++;
-    const n = starValues(variables, raw);
+    let n = starValues(variables, raw);
+    let percent = Boolean(pct);
+    let other = false;
+    if (!n) {
+      const [name, rawFactor] = raw.split("*");
+      const factor = rawFactor === undefined ? 1 : Number(rawFactor);
+      const found = /^[A-Za-z_]\w*$/.test(name.trim()) && Number.isFinite(factor) ? fallbackValues(fallback(name.trim()), factor) : null;
+      if (found) {
+        n = found.n;
+        percent = percent || Boolean(found.pct);
+        other = true;
+      }
+    }
     if (!n) return GAP + (pct ?? "");
     const scale = [...String(iconsInBrackets ?? icons ?? "").matchAll(/%i:(\w+)%/g)]
       .map((m) => SCALE_TAGS[m[1]])
       .filter(Boolean);
-    numbers.push({ n, ...(pct ? { pct: true } : {}), ...(scale.length > 0 ? { scale: [...new Set(scale)] } : {}) });
+    numbers.push({ n, ...(percent ? { pct: true } : {}), ...(scale.length > 0 ? { scale: [...new Set(scale)] } : {}), other });
     return `${OPEN}${numbers.length - 1}${CLOSE}`;
   });
   text = text.replace(/%i:[^%\s]+%/g, "").replace(/[ \t]{2,}/g, " ");
@@ -99,7 +140,9 @@ export function resolveAbility(ability) {
       let last = 0;
       for (const match of line.matchAll(TOKEN)) {
         if (match.index > last) segments.push(line.slice(last, match.index));
-        segments.push(numbers[Number(match[1])]);
+        const number = { ...numbers[Number(match[1])] };
+        delete number.other;
+        segments.push(number);
         last = match.index + match[0].length;
       }
       if (last < line.length) segments.push(line.slice(last));
@@ -107,6 +150,13 @@ export function resolveAbility(ability) {
     })
     .filter((segments) => segments.length > 0);
   if (lines.length === 0) return null;
-  const resolved = lines.flat().filter((s) => typeof s !== "string").length;
-  return { name: ability.name.trim(), lines, placeholders, resolved };
+  // Count the numbers that survived the gap rules (a counter bracket can take one with it).
+  const kept = [...finishText(text).matchAll(TOKEN)].map((m) => numbers[Number(m[1])]);
+  return {
+    name: ability.name.trim(),
+    lines,
+    placeholders,
+    resolved: kept.length,
+    fromFallback: kept.filter((number) => number.other).length,
+  };
 }

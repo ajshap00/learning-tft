@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { baseName, resolveAbility, roundValue, starValues } from "../scripts/lib/ability-numbers.mjs";
-import { metaTftRoles, rawRoleFromSite } from "../scripts/lib/site-roles.mjs";
+import { baseName, fallbackValues, resolveAbility, roundValue, starValues } from "../scripts/lib/ability-numbers.mjs";
+import { curveAt, metaTftRoles, metaTftUnits, rawRoleFromSite, siteAbilityValues, siteStarAttackDamage } from "../scripts/lib/site-facts.mjs";
 import { unitStats } from "../scripts/lib/unit-stats.mjs";
 
 /** A variable as the files list it: value[1..3] are the 1, 2 and 3 star numbers. */
@@ -54,7 +54,23 @@ describe("resolveAbility", () => {
       ],
       placeholders: 3,
       resolved: 3,
+      fromFallback: 0,
     });
+  });
+
+  it("asks the fallback only for numbers the files lack, so the files always win", () => {
+    const asked: string[] = [];
+    const fallback = (name: string): { values: number[] } | null => {
+      asked.push(name);
+      return name === "MagicDamageCalc1" ? { values: [140, 175, 220] } : name === "Damage" ? { values: [1, 1, 1] } : null;
+    };
+    const result = resolveAbility(
+      { name: "Bash", desc: "Deal @MagicDamageCalc1@ %i:scaleAP% magic damage, then @Damage@ more over @Unknown@ seconds.", variables: [v("Damage", 30, 45, 70)] },
+      fallback,
+    );
+    expect(asked).toEqual(["MagicDamageCalc1", "Unknown"]);
+    expect(result?.lines).toEqual([["Deal ", { n: [140, 175, 220], scale: ["AP"] }, " magic damage, then ", { n: [30, 45, 70] }, " more over a short time."]]);
+    expect(result).toMatchObject({ placeholders: 3, resolved: 2, fromFallback: 1 });
   });
 
   it("drops a number it cannot fill and keeps the sentence readable", () => {
@@ -113,6 +129,84 @@ describe("resolveAbility", () => {
       ["Passive: For every ", { n: [1], pct: true }, " missing Health, gain ", { n: [2, 2, 2.5], pct: true, scale: ["AP"] }, " Attack Speed"],
       ["Active: Deal physical damage to the target, increased by ", { n: [50], pct: true }, " if they're a tank."],
     ]);
+  });
+});
+
+describe("fallbackValues", () => {
+  it("formats the site's numbers the way the game does", () => {
+    expect(fallbackValues({ values: [9, 9, 9] }, 1)).toEqual({ n: [9] });
+    expect(fallbackValues({ values: [0.2, 0.25, 0.3], format: "percent" }, 1)).toEqual({ n: [20, 25, 30], pct: true });
+    expect(fallbackValues({ values: [1.2, 1.3, 1.5], format: "percentMinusOne" }, 1)).toEqual({ n: [20, 30, 50], pct: true });
+    expect(fallbackValues({ values: [0.2, 0.2, 0.2] }, 100)).toEqual({ n: [20] });
+  });
+
+  it("reads nothing it cannot format with certainty", () => {
+    expect(fallbackValues({ values: [1, 2, 3], format: "p" }, 1)).toBeNull();
+    expect(fallbackValues({ values: [0.2, 0.2, 0.2], format: "percent" }, 100)).toBeNull();
+    expect(fallbackValues({ values: [1, 2] }, 1)).toBeNull();
+    expect(fallbackValues(null, 1)).toBeNull();
+  });
+});
+
+describe("site facts", () => {
+  // Made-up unit in the lookup's shape.
+  const unit = {
+    apiName: "Site_A",
+    assetNames: ["Ours_A"],
+    role: "DA_Role_MagicTank",
+    ability: {
+      desc: 'Heal <TFTAttribute attributeID="TFTCalculationAttributes.HealCalc"/> over <TFTCurveTable row="Duration"/> s, gaining <TFTCurveTable row="Bonus" format="percent"/>.',
+      attributeCalcs: {
+        "TFTCalculationAttributes.DamageCalc": {
+          terms: [
+            { op: "add", type: "scaled", scaling: "AttackDamage", coefficient: [100, 150, 250, 400] },
+            { op: "add", type: "scaled", scaling: "AbilityPower", coefficient: [10, 15, 25, 40] },
+          ],
+          values: [110, 165, 275, 440],
+          resolved: true,
+        },
+        "TFTCalculationAttributes.HealCalc": {
+          terms: [
+            { op: "add", type: "scaled", scaling: "AbilityPower", coefficient: [300, 350, 550, 595] },
+            { op: "add", type: "scaled", scaling: "HealthMax", coefficient: [0.07, 0.07, 0.07, 0.07] },
+          ],
+          values: [349, 399, 599, 644],
+          resolved: true,
+        },
+        "TFTCalculationAttributes.OpenCalc": { terms: [{ op: "add", type: "flat", coefficient: [1, 2, 3, 4] }], values: [1, 2, 3, 4], resolved: false },
+      },
+    },
+    curveTable: { Duration: [[0, 2], [12, 2]], Bonus: [[1, 0.1], [2, 0.15], [3, 0.2]], AutoAttackDamage: [[1, 50], [2, 75], [3, 112.5], [4, 168.75]] },
+  };
+
+  it("reads a curve row at each star level", () => {
+    expect(curveAt([[0, 300], [1, 300], [2, 350], [3, 550]], 2)).toBe(350);
+    expect(curveAt([[0, 2], [12, 2]], 3)).toBe(2);
+    expect(curveAt([[2, 5]], 1)).toBeNull();
+    expect(curveAt(undefined, 1)).toBeNull();
+  });
+
+  it("gives ability numbers built from flat amounts, ability power and attack damage, and curve rows with their format", () => {
+    const values = siteAbilityValues(unit);
+    expect(values("DamageCalc")).toEqual({ values: [110, 165, 275] });
+    expect(values("Duration")).toEqual({ values: [2, 2, 2] });
+    expect(values("Bonus")).toEqual({ values: [0.1, 0.15, 0.2], format: "percent" });
+  });
+
+  it("leaves out numbers that depend on star-level stats or that the site has not resolved", () => {
+    const values = siteAbilityValues(unit);
+    expect(values("HealCalc")).toBeNull();
+    expect(values("OpenCalc")).toBeNull();
+    expect(values("Missing")).toBeNull();
+  });
+
+  it("reads attack damage per star level", () => {
+    expect(siteStarAttackDamage(unit)).toEqual([50, 75, 112.5]);
+    expect(siteStarAttackDamage({})).toBeNull();
+  });
+
+  it("finds our unit by asset name", () => {
+    expect(metaTftUnits({ units: [unit] }, ["Ours_A", "Other"]).get("Ours_A")).toBe(unit);
   });
 });
 

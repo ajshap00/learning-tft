@@ -6,11 +6,13 @@
  * trait's breakpoints and text, the item recipes and each item's text (where the game files
  * carry one; a set's own copy of a standard item borrows the standard text when its
  * name and recipe match, plus the plain stats that standard item gives), the shop odds per level,
- * each unit's role (from MetaTFT's public set lookup when the game files name none, else
- * estimated from its stats and ability; each marked) and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
+ * each unit's role and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
- * from Data Dragon. It also saves data/companions.json (each tactician's
+ * from Data Dragon. Where the public game files lack a fact the game shows (a
+ * unit's role, its ability numbers, its attack damage per star level), it is
+ * taken from MetaTFT's public set lookup and marked with that source; a value
+ * from the game files always wins. It also saves data/companions.json (each tactician's
  * name and picture path) so the games list can show the player's own one.
  * Nothing is fetched while the app runs.
  *
@@ -33,10 +35,9 @@ import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
 import { itemStats } from "./lib/item-stats.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
-import { estimateRole } from "./lib/estimate-role.mjs";
-import { resolveAbility } from "./lib/ability-numbers.mjs";
+import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
 import { unitStats } from "./lib/unit-stats.mjs";
-import { metaTftRoles } from "./lib/site-roles.mjs";
+import { metaTftUnits, rawRoleFromSite, siteAbilityValues, siteStarAttackDamage } from "./lib/site-facts.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -62,11 +63,12 @@ const STANDARD_ITEM_ID = /^TFT_Item_/;
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /**
- * Where unit roles come from when the game files name none: MetaTFT's public
- * set lookup (only the role is read). Fetched politely: its robots.txt is read
- * first, one request each, a generic User-Agent, and a copy cached for the day.
+ * Where game facts the public game files lack come from: MetaTFT's public set
+ * lookup (roles and numbers only, no text or pictures). Fetched politely: its
+ * robots.txt is read first, one request each, a generic User-Agent, and a copy
+ * cached for the day.
  */
-const ROLE_SITE = {
+const FACT_SITE = {
   name: "MetaTFT",
   origin: "https://www.metatft.com",
   data: (setNumber) => `https://data.metatft.com/lookups/TFTSet${setNumber}_latest_en_us.json`,
@@ -128,51 +130,72 @@ async function robotsAllow(origin, pathname) {
   return true;
 }
 
-/** Raw roles by unit ID from the role site, or an empty map (with a note) when it cannot be read. */
-async function siteRoles(setNumber, unitIds) {
-  const url = ROLE_SITE.data(setNumber);
+/** The fact site's unit for each of our unit IDs, or an empty map (with a note) when it cannot be read. */
+async function siteUnits(setNumber, unitIds) {
+  const url = FACT_SITE.data(setNumber);
   try {
-    if (!(await robotsAllow(ROLE_SITE.origin, "/")) || !(await robotsAllow(new URL(url).origin, new URL(url).pathname))) {
-      console.log(`  ${ROLE_SITE.name}: robots.txt disallows reading its data; roles not taken from it`);
-      return { roles: new Map(), url };
+    if (!(await robotsAllow(FACT_SITE.origin, "/")) || !(await robotsAllow(new URL(url).origin, new URL(url).pathname))) {
+      console.log(`  ${FACT_SITE.name}: robots.txt disallows reading its data; nothing taken from it`);
+      return { units: new Map(), url };
     }
     const text = await cachedSiteGet(url);
     if (!text) throw new Error("no answer");
-    return { roles: metaTftRoles(JSON.parse(text), unitIds), url };
+    return { units: metaTftUnits(JSON.parse(text), unitIds), url };
   } catch (error) {
-    console.log(`  ${ROLE_SITE.name}: could not read roles (${error instanceof Error ? error.message : error}); estimating instead`);
-    return { roles: new Map(), url };
+    console.log(`  ${FACT_SITE.name}: could not be read (${error instanceof Error ? error.message : error}); only the game files are used`);
+    return { units: new Map(), url };
   }
 }
 
-/**
- * A unit's role and where it came from: the game files win, then the role
- * site, then our estimate (each marked). A null role when none gives one.
- */
-function roleFields(unit, siteRole) {
+/** A unit's role and where it came from: the game files win, then the fact site. A null role when neither gives one. */
+function roleFields(unit, siteUnit) {
   if (typeof unit.role === "string" && unit.role) return { role: unit.role, roleSource: "game" };
-  if (siteRole) return { role: siteRole, roleSource: "site", roleSite: ROLE_SITE.name };
-  const estimate = estimateRole(unit);
-  return estimate ? { role: estimate, roleSource: "estimated" } : { role: null };
+  const fromSite = rawRoleFromSite(siteUnit?.role);
+  return fromSite ? { role: fromSite, roleSource: "site", roleSite: FACT_SITE.name } : { role: null };
 }
 
-/** The ability's plain text (numbers it cannot fill left out) plus, where it can, the per-star numbers. */
-function abilityFields(ability) {
+/**
+ * The ability's plain text (numbers it cannot fill left out) plus the per-star
+ * numbers: from the game files' variables first, then the fact site's numbers
+ * for the same placeholders. `abilitySource` says whether any came from the site.
+ */
+function abilityFields(ability, siteUnit) {
   const text = abilityText(ability);
   if (!text) return null;
-  const numbers = resolveAbility(ability);
+  const numbers = resolveAbility(ability, siteUnit ? siteAbilityValues(siteUnit) : undefined);
   if (!numbers) return text;
-  return { ...text, lines: numbers.lines, placeholders: numbers.placeholders, gaps: numbers.placeholders - numbers.resolved };
+  return {
+    ...text,
+    lines: numbers.lines,
+    placeholders: numbers.placeholders,
+    gaps: numbers.placeholders - numbers.resolved,
+    source: numbers.fromFallback > 0 ? "site" : "game",
+  };
+}
+
+/** The ability without its source field, plus `abilitySource` beside it on the unit. */
+function abilityWithSource(fields) {
+  if (!fields?.source) return { ability: fields };
+  const { source, ...ability } = fields;
+  return { ability, abilitySource: source };
+}
+
+/** 1 star stats from the game files, plus attack damage per star from the fact site when its 1 star value agrees. */
+function statFields(unit, siteUnit) {
+  const stats = unitStats(unit.stats);
+  const byStar = siteUnit ? siteStarAttackDamage(siteUnit) : null;
+  if (!stats || !byStar || stats.attackDamage === null || Math.round(byStar[0]) !== stats.attackDamage) return { stats };
+  return { stats: { ...stats, attackDamageByStar: byStar.map((v) => Math.round(v * 10) / 10) }, statsSource: "site" };
 }
 
 /**
  * Builds set-details.json from CommunityDragon: unit traits, stats, roles and
  * abilities, trait breakpoints, two-part item recipes and item text, limited
  * to IDs Data Dragon knows. `extraItemIds` adds items whose text should be
- * kept even when no recipe names them. `rolesFromSite` maps unit ID to a raw
- * role for units the game files give none.
+ * kept even when no recipe names them. `fromSite` maps unit ID to the fact
+ * site's entry, read only for facts the game files lack.
  */
-function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], rolesFromSite = new Map()) {
+function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite = new Map()) {
   const set = cdragon?.sets?.[String(setNumber)];
   if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !Array.isArray(cdragon.items)) {
     throw new Error(`CommunityDragon has no usable data for set ${setNumber}`);
@@ -201,12 +224,12 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], rolesFrom
       traits: ids,
       range,
       mana: Number.isFinite(unit.stats?.mana) ? unit.stats.mana : null,
-      // Health, attack damage, armour, magic resist, attack speed, range and mana, at 1 star.
-      stats: unitStats(unit.stats),
-      // The raw role value ("ADTank", "APCaster"). A role from the game files always wins, then
-      // the role site's; without either it is estimated from range, stats and ability (marked so).
-      ...roleFields(unit, rolesFromSite.get(unit.apiName)),
-      ability: abilityFields(unit.ability),
+      // Health, attack damage, armour, magic resist, attack speed, range and mana, at 1 star
+      // (plus attack damage per star level from the fact site, marked by statsSource).
+      ...statFields(unit, fromSite.get(unit.apiName)),
+      // The raw role value ("ADTank", "APCaster"). A role from the game files always wins, then the fact site's.
+      ...roleFields(unit, fromSite.get(unit.apiName)),
+      ...abilityWithSource(abilityFields(unit.ability, fromSite.get(unit.apiName))),
       // Replaced by true or false once the portrait is downloaded.
       icon: typeof unit.squareIcon === "string" ? unit.squareIcon : null,
     };
@@ -334,22 +357,39 @@ async function main() {
   }
 
   const cdragon = await getJson(CDRAGON_TFT);
-  const site = await siteRoles(setNumber, [...idsOf(saved["tft-champion.json"])]);
-  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.roles);
-  if (site.roles.size > 0) details.roleSite = { name: ROLE_SITE.name, url: site.url };
-  // A role the game files name and the site's should agree; say so when they do not.
+  const site = await siteUnits(setNumber, [...idsOf(saved["tft-champion.json"])]);
+  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units);
+  if (site.units.size > 0) details.factSite = { name: FACT_SITE.name, url: site.url };
+  // Where the game files and the site both give a fact, they should agree; say so when they do not.
   for (const unit of cdragon.sets[String(setNumber)].champions) {
-    const fromSite = site.roles.get(unit.apiName);
-    if (details.units[unit.apiName] && unit.role && fromSite && unit.role !== fromSite) {
-      console.log(`  role check: ${unit.apiName} is ${unit.role} in the game files but ${fromSite} on ${ROLE_SITE.name}`);
+    const fromSite = site.units.get(unit.apiName);
+    if (!details.units[unit.apiName] || !fromSite) continue;
+    const siteRole = rawRoleFromSite(fromSite.role);
+    if (unit.role && siteRole && unit.role !== siteRole) {
+      console.log(`  check: ${unit.apiName} is ${unit.role} in the game files but ${siteRole} on ${FACT_SITE.name}`);
+    }
+    const siteValue = siteAbilityValues(fromSite);
+    for (const match of String(unit.ability?.desc ?? "").matchAll(/@([A-Za-z_]\w*)@/g)) {
+      const game = starValues(Object.fromEntries((unit.ability.variables ?? []).map((v) => [v.name, v.value])), match[1]);
+      const other = fallbackValues(siteValue(match[1]), 1);
+      if (game && other) {
+        const same = JSON.stringify(game) === JSON.stringify(other.n);
+        console.log(`  check: ${unit.apiName} ${match[1]} is ${game.join("/")} in the game files, ${other.n.join("/")} on ${FACT_SITE.name}${same ? " (same)" : " (DIFFERENT)"}`);
+      }
     }
   }
   const abilities = Object.values(details.units).map((unit) => unit.ability).filter((a) => a?.placeholders !== undefined);
   const placeholders = abilities.reduce((sum, a) => sum + a.placeholders, 0);
   const gaps = abilities.reduce((sum, a) => sum + a.gaps, 0);
   console.log(
-    `  ability numbers: ${placeholders - gaps} of ${placeholders} filled (${placeholders ? Math.round(((placeholders - gaps) / placeholders) * 100) : 0}%); ${abilities.filter((a) => a.gaps > 0).length} units have gaps`,
+    `  ability numbers: ${placeholders - gaps} of ${placeholders} filled (${placeholders ? Math.round(((placeholders - gaps) / placeholders) * 100) : 0}%), ${Object.values(details.units).filter((u) => u.abilitySource === "site").length} units using ${FACT_SITE.name}; gaps: ${
+      Object.entries(details.units)
+        .filter(([, u]) => u.ability?.gaps > 0)
+        .map(([id, u]) => `${id} (${u.ability.gaps})`)
+        .join(", ") || "none"
+    }`,
   );
+  console.log(`  attack damage per star from ${FACT_SITE.name} for ${Object.values(details.units).filter((u) => u.statsSource === "site").length} units`);
   const borrowedTexts = Object.values(details.items).filter((item) => item.textFrom).length;
   const map = await getJson(CDRAGON_MAP);
   const shopOdds = buildShopOdds(map, setNumber);
@@ -359,7 +399,7 @@ async function main() {
   if (Object.keys(roles).length > 0) details.roles = roles;
   const count = (source) => Object.values(details.units).filter((unit) => unit.roleSource === source).length;
   console.log(
-    `  read ${Object.keys(roles).length} role rules; roles for ${count("game")} units from the game files, ${count("site")} from ${ROLE_SITE.name}, ${count("estimated")} estimated`,
+    `  read ${Object.keys(roles).length} role rules; roles for ${count("game")} units from the game files, ${count("site")} from ${FACT_SITE.name}, ${Object.values(details.units).filter((u) => !u.role).length} unknown`,
   );
 
   const companions = buildCompanions(await getJson(CDRAGON_COMPANIONS));

@@ -38,9 +38,14 @@ export type UnitStats = {
   range: number | null;
   startMana: number | null;
   maxMana: number | null;
+  /** Attack damage at 1, 2 and 3 stars, when known (from the fact site, see `statsSource`). */
+  attackDamageByStar?: number[];
 };
 
-/** Where a unit's role came from: the game files, a site that lists it (named in `roleSite`), or our estimate. */
+/** Where a fact came from: the game files, or the site named in SetDetails.factSite. */
+export type FactSource = "game" | "site";
+
+/** Where a unit's role came from: the game files, a site that lists it (named in `roleSite`), or, in downloads made before 2026-11-12, our estimate. */
 export type RoleSource = "game" | "site" | "estimated";
 
 export type SetUnit = {
@@ -58,6 +63,10 @@ export type SetUnit = {
   ability: UnitAbility | null;
   /** Base stats at 1 star, or null when not downloaded. */
   stats?: UnitStats | null;
+  /** "site" when some ability numbers came from the fact site. */
+  abilitySource?: FactSource;
+  /** "site" when some stats (attack damage per star) came from the fact site. */
+  statsSource?: FactSource;
   /** Square portrait served by this site (face centred), or null when not downloaded. */
   iconUrl: string | null;
   /** Raw role value from the game files ("ADTank"), or null when they give none. Read with lib/sets/roles. */
@@ -103,6 +112,8 @@ export type SetDetails = {
       mana?: number | null;
       ability?: UnitAbility | null;
       stats?: UnitStats | null;
+      abilitySource?: FactSource;
+      statsSource?: FactSource;
       icon?: boolean;
       role?: string | null;
       roleSource?: RoleSource;
@@ -115,8 +126,8 @@ export type SetDetails = {
   items?: Record<string, { text: string; textFrom?: string; stats?: string[] }>;
   /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
   shopOdds?: { source: string; levels: number[][] };
-  /** The site unit roles came from when the game files name none. Optional. */
-  roleSite?: { name: string; url: string };
+  /** The site game facts the files lack (roles, ability numbers, attack damage per star) came from. Optional. */
+  factSite?: { name: string; url: string };
   /** Each role's name and rule (how it gains mana, its extra effect), keyed by raw role value. Optional. */
   roles?: Record<string, RoleRule>;
 };
@@ -144,6 +155,8 @@ export type SetLookup = {
   shopOdds(): number[][] | null;
   /** Saved role names and rules keyed by raw role value ("ADTank"); empty when not downloaded. */
   roleRules(): Record<string, RoleRule>;
+  /** Name of the site that supplied facts the game files lack, or null. */
+  factSite(): string | null;
 };
 
 export type SetFiles = {
@@ -155,6 +168,23 @@ export type SetFiles = {
   /** Optional: sets downloaded before set-details.json existed work without it. */
   details?: SetDetails;
 };
+
+/** Short words English titles keep in lower case unless they start the name (or follow a colon). */
+const MINOR_WORDS = new Set(["a", "an", "and", "at", "by", "for", "from", "in", "of", "on", "or", "the", "to", "with"]);
+
+/**
+ * A name as titles are written: Riot's files sometimes capitalise every word
+ * ("Tear Of The Goddess", "Hand Of Justice") where the game's own standard
+ * items read "Tear of the Goddess". Short joining words go to lower case
+ * except at the start, after a colon or at the end ("Unit A"); every other
+ * letter is left as is.
+ */
+export function tidyName(name: string): string {
+  return name.replace(/(^|:\s*|\s)([A-Z][a-z]*)(?=\s+\S)/g, (whole, lead: string, word: string) => {
+    const starts = lead === "" || lead.startsWith(":");
+    return !starts && MINOR_WORDS.has(word.toLowerCase()) ? lead + word.toLowerCase() : whole;
+  });
+}
 
 /** Address of a Data Dragon picture, like …/cdn/16.22.1/img/tft-item/X.png. */
 export function dataDragonImageUrl(version: string, image: DataDragonImage | undefined): string | null {
@@ -188,7 +218,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     const saved = details?.units[entry.id];
     return {
       id: entry.id,
-      name: entry.name,
+      name: tidyName(entry.name),
       cost: typeof entry.cost === "number" ? entry.cost : 0,
       imageUrl: dataDragonImageUrl(version, entry.image),
       traits: saved?.traits ?? [],
@@ -196,6 +226,8 @@ export function createSetLookup(files: SetFiles): SetLookup {
       mana: saved?.mana ?? null,
       ability: saved?.ability ?? null,
       ...(saved?.stats ? { stats: saved.stats } : {}),
+      ...(saved?.abilitySource ? { abilitySource: saved.abilitySource } : {}),
+      ...(saved?.statsSource ? { statsSource: saved.statsSource } : {}),
       iconUrl: saved?.icon ? `/sets/${files.setNumber}/units/${entry.id}.png` : null,
       role: saved?.role ?? null,
       ...(saved?.roleSource ? { roleSource: saved.roleSource } : {}),
@@ -204,7 +236,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
   });
   const items = byId(files.items, (entry) => ({
     id: entry.id,
-    name: entry.name,
+    name: tidyName(entry.name),
     isComponent: isComponentId(entry.id),
     imageUrl: dataDragonImageUrl(version, entry.image),
     recipe: recipeFor(entry.id),
@@ -214,7 +246,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
   }));
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,
-    name: entry.name,
+    name: tidyName(entry.name),
     imageUrl: dataDragonImageUrl(version, entry.image),
     breakpoints: details?.traits[entry.id]?.breakpoints ?? [],
     summary: details?.traits[entry.id]?.summary ?? "",
@@ -235,6 +267,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     setTraits: () => [...traits.values()].filter((t) => t.breakpoints.length > 0).sort(byName),
     shopOdds: () => details?.shopOdds?.levels ?? null,
     roleRules: () => details?.roles ?? {},
+    factSite: () => details?.factSite?.name ?? null,
     recipes: () =>
       [...items.values()]
         .flatMap((item): SetRecipe[] => {

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { estimateRole } from "../scripts/lib/estimate-role.mjs";
 import { buildRoleRules, ruleLines } from "../scripts/lib/role-rules.mjs";
 import { JOB_PLACE, roleChart } from "@/lib/lessons/role-chart";
 import { unknownUnit, type UnitView } from "@/lib/sets/catalog";
@@ -104,32 +103,5 @@ describe("roleChart", () => {
     expect([...rows("marksman")].every((r) => r >= 2)).toBe(true);
     expect([...rows("caster")].every((r) => r >= 2)).toBe(true);
     expect(JOB_PLACE.specialist.spaces).toEqual([]);
-  });
-});
-
-describe("estimateRole", () => {
-  const entry = (stats: Record<string, number>, desc = "") => ({ stats: { range: 1, attackSpeed: 0.75, mana: 60, ...stats }, ability: { desc } });
-
-  it("calls slow front units tanks and quicker ones fighters", () => {
-    expect(estimateRole(entry({ attackSpeed: 0.6 }, "Shield for %i:scaleAP% and stun."))).toBe("APTank");
-    expect(estimateRole(entry({ attackSpeed: 0.7, range: 2 }, "Slam for %i:scaleAD%."))).toBe("ADTank");
-    expect(estimateRole(entry({ attackSpeed: 0.8 }, "Dash for %i:scaleAD% and %i:scaleAP%."))).toBe("ADFighter");
-    expect(estimateRole(entry({ attackSpeed: 0.85 }, "Spin for %i:scaleAP%."))).toBe("APFighter");
-  });
-
-  it("splits ranged units into marksmen and casters", () => {
-    expect(estimateRole(entry({ range: 4 }, "Your next attacks deal %i:scaleAD% bonus damage."))).toBe("ADMarksman");
-    expect(estimateRole(entry({ range: 4 }, "Fire a bolt for %i:scaleAD%."))).toBe("ADCaster");
-    expect(estimateRole(entry({ range: 6 }, "Gain Attack Speed and deal %i:scaleAP%."))).toBe("APCaster");
-  });
-
-  it("treats an ability with no markers as attack", () => {
-    expect(estimateRole(entry({ range: 4 }, "Gain Attack Speed."))).toBe("ADMarksman");
-  });
-
-  it("gives nothing without mana, range or stats", () => {
-    expect(estimateRole(entry({ mana: 0 }))).toBeNull();
-    expect(estimateRole({ ability: { desc: "x" } })).toBeNull();
-    expect(estimateRole(null)).toBeNull();
   });
 });

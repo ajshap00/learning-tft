@@ -76,8 +76,8 @@ describe("toUnitView", () => {
     expect(toUnitView(lookup.unit("Set_C")!, lookup).ranged).toBe(false);
   });
 
-  it("marks only an estimated role; a role from a site reads like the game's", () => {
-    expect(toUnitView(lookup.unit("Set_A_Plain")!, lookup).role).toEqual({ damage: "magic", job: "tank" });
+  it("names the site a role came from and marks an old estimated one", () => {
+    expect(toUnitView(lookup.unit("Set_A_Plain")!, lookup).role).toEqual({ damage: "magic", job: "tank", site: "Some site" });
     expect(toUnitView(lookup.unit("Set_C")!, lookup).role).toEqual({ damage: "attack", job: "fighter", estimated: true });
   });
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MIN_COMPONENTS_PER_SET } from "@/config/rating";
 import { currentSetNumber, getSetLookup, getSetManifest } from "@/lib/sets";
-import { createSetLookup, dataDragonImageUrl } from "@/lib/sets/lookup";
+import { createSetLookup, dataDragonImageUrl, tidyName } from "@/lib/sets/lookup";
 import type { RiotMatchDto } from "@/lib/riot/types";
 import fixture from "./fixtures/match.json";
 
@@ -159,5 +159,34 @@ describe("set details (unit traits, trait breakpoints, item recipes)", () => {
     expect(real.recipes().length).toBe((parts * (parts + 1)) / 2);
     expect(real.setUnits().length).toBeGreaterThan(40);
     expect(real.setTraits().length).toBeGreaterThan(10);
+  });
+});
+
+describe("tidyName", () => {
+  it("writes short joining words in lower case, as the game's standard items do", () => {
+    expect(tidyName("Tear Of The Goddess")).toBe("Tear of the Goddess");
+    expect(tidyName("Hand Of Justice")).toBe("Hand of Justice");
+    expect(tidyName("Talisman Of Ascension")).toBe("Talisman of Ascension");
+  });
+
+  it("keeps the first word, a word after a colon and every other name as it is", () => {
+    expect(tidyName("On The Edge")).toBe("On the Edge");
+    expect(tidyName("4-cost: The Mighty Mech")).toBe("4-cost: The Mighty Mech");
+    expect(tidyName("The Tears of My Enemies")).toBe("The Tears of My Enemies");
+    expect(tidyName("Kog'Maw")).toBe("Kog'Maw");
+    expect(tidyName("B.F. Sword")).toBe("B.F. Sword");
+  });
+
+  it("is applied to item, trait and unit names the lookup gives", () => {
+    const lookup = createSetLookup({
+      setNumber: 9,
+      dataDragonVersion: "1.0.0",
+      champions: { data: { a: { id: "U", name: "Lord Of The Deep" } } },
+      items: { data: { t: { id: "Set_Component_Tear", name: "Tear Of The Goddess" } } },
+      traits: { data: { e: { id: "T", name: "On The Edge" } } },
+    });
+    expect(lookup.item("Set_Component_Tear")?.name).toBe("Tear of the Goddess");
+    expect(lookup.trait("T")?.name).toBe("On the Edge");
+    expect(lookup.unit("U")?.name).toBe("Lord of the Deep");
   });
 });

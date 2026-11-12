@@ -84,6 +84,11 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const words = (value: string) => value.trim().split(/\s+/).length;
   const L = LESSON_LIMITS;
   const shape = TRACK_SHAPE[track];
+  const checkSentences = (value: string, field: string) => {
+    for (const sentence of value.split(/(?<=[.?!])\s+/)) {
+      if (words(sentence) > L.sentenceWords) fail(`"${field}" has a sentence over ${L.sentenceWords} words`);
+    }
+  };
 
   const title = text(lesson.title, "title");
   if (words(title) < L.titleWords.min || words(title) > L.titleWords.max || title.length > L.titleChars) {
@@ -111,7 +116,9 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     if (count < shape.linesPerSection.min || count > shape.linesPerSection.max) {
       fail(`"${at}.lines" must have ${shape.linesPerSection.min} to ${shape.linesPerSection.max} lines`);
     }
-    return { heading, lines: (raw.lines as unknown[]).map((line, i) => text(line, `${at}.lines[${i}]`)) };
+    const lines = (raw.lines as unknown[]).map((line, i) => text(line, `${at}.lines[${i}]`));
+    lines.forEach((line, i) => checkSentences(line, `${at}.lines[${i}]`));
+    return { heading, lines };
   });
 
   let terms: LessonTerm[] | undefined;
@@ -131,7 +138,9 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     fail(`"inGame" must be a non-empty array`);
   }
   const inGame = (lesson.inGame as unknown[]).map((line, i) => text(line, `inGame[${i}]`));
+  inGame.forEach((line, i) => checkSentences(line, `inGame[${i}]`));
   const mistake = lesson.mistake === undefined ? undefined : text(lesson.mistake, "mistake");
+  if (mistake) checkSentences(mistake, "mistake");
 
   let seeAlso: LessonLink | undefined;
   if (lesson.seeAlso !== undefined) {

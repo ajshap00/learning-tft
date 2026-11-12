@@ -7,56 +7,48 @@
   "goal": "change your board a few units at a time as the game goes on.",
   "visual": "board-stages",
   "visualAlt": "Three example boards from this set: early with cheap units that share a trait, mid with some swapped for pricier units, and late with expensive units added.",
-  "pictureTask": "Press Early, Mid and Late. Watch which units are swapped in at each step.",
+  "pictureTask": "Press Early, Mid and Late, and watch which units are swapped in at each step.",
   "sections": [
     {
       "heading": "Early game: stage 2",
       "lines": [
-        "Play the strongest board the shop gives you.",
-        "Use cheap units, upgraded to 2-star if you can.",
-        "Any trait that turns on helps.",
-        "Keep pairs on the bench while you wait for a third copy."
+        "In stage 2, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
+        "Any trait that turns on helps, and pairs can wait on your bench while you look for the third copy."
       ]
     },
     {
       "heading": "Mid game: stages 3–4",
       "lines": [
-        "Now move toward your planned board.",
-        "Replace your weakest unit with a stronger one that shares a trait.",
-        "Make one or two swaps at a time."
+        "In stages 3 and 4, start moving towards your planned board.",
+        "Replace your weakest unit with a stronger one that shares a trait, and make only one or two swaps at a time."
       ]
     },
     {
       "heading": "Late game: from stage 4",
       "lines": [
-        "Add the expensive units that finish your board.",
-        "Replace the early units that held your items.",
-        "Move those items to your final carry and tank."
+        "From stage 4, add the expensive units that finish your board.",
+        "They replace the early units that were holding your items, so move those items to your final carry and tank."
       ]
     },
     {
       "heading": "One swap at a time",
       "lines": [
-        "Never sell your whole board at once.",
-        "You would lose fights while you rebuild.",
-        "Collect the next pieces on your bench before you swap.",
-        "Keep your traits turned on through each swap if you can."
+        "Never sell your whole board at once, because you would lose fights while you rebuild.",
+        "Instead, collect the next pieces on your bench before you swap, and try to keep your traits turned on through each swap."
       ]
     },
     {
       "heading": "Upgraded beats pricier early",
       "lines": [
-        "Early on, an upgraded cheap unit often beats a 1-star expensive one.",
-        "So do not swap out a 2-star too soon.",
-        "Swap it once the new unit is clearly stronger."
+        "Early on, an upgraded cheap unit often beats a 1-star expensive one, so don't swap out a 2-star too soon.",
+        "Wait until the new unit is clearly stronger, then make the swap."
       ]
     },
     {
       "heading": "Moving your items",
       "lines": [
-        "Wait until your new carry is on the board.",
-        "Then sell the old holder. Its items go back to your bench.",
-        "Give them to the new carry."
+        "Wait until your new carry is on the board before you move anything.",
+        "Then sell the old holder, which puts its items back on your bench, and give them to the new carry."
       ]
     }
   ],
@@ -67,7 +59,7 @@
     },
     {
       "term": "mid game",
-      "meaning": "Stages 3 and 4, when you build toward your plan."
+      "meaning": "Stages 3 and 4, when you build towards your plan."
     },
     {
       "term": "late game",
@@ -75,15 +67,15 @@
     }
   ],
   "inGame": [
-    "Stage 2 is about saving health with what the shop gives you.",
-    "After you level up, the shop offers pricier units more often. That is a good time for a swap.",
-    "Your bench is small. Keep only the pieces you plan to swap in.",
-    "Check your traits after every swap. A swap that turns a trait off can make you weaker."
+    "Stage 2 is about saving health with whatever the shop gives you.",
+    "After you level up, the shop offers pricier units more often, which makes it a good time for a swap.",
+    "Your bench is small, so keep only the pieces you plan to swap in.",
+    "Check your traits after every swap, because a swap that turns a trait off can make you weaker."
   ],
-  "mistake": "Selling your whole early board to start the final one at once. You lose fights while you rebuild. Swap one or two units at a time.",
+  "mistake": "Selling your whole early board to start the final one in one go means losing fights while you rebuild. Swap one or two units at a time instead, so your board stays strong the whole way through.",
   "checks": [
     {
-      "question": "Stage 2: which board should you play?",
+      "question": "It's stage 2. Which board should you play?",
       "options": [
         {
           "id": "a",
@@ -99,10 +91,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early on, play the strongest board you can. It saves health while you build toward your plan."
+      "explanation": "Early on, play the strongest board you can, because it saves health while you build towards your plan."
     },
     {
-      "question": "Mid game: how do you move toward your planned board?",
+      "question": "In the mid game, how do you move towards your planned board?",
       "options": [
         {
           "id": "a",
@@ -137,7 +129,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early on, an upgraded cheap unit often beats a 1-star expensive one, so do not swap it out too soon."
+      "explanation": "Early on, an upgraded cheap unit often beats a 1-star expensive one, so don't swap it out too soon."
     }
   ]
 }

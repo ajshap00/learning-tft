@@ -13,27 +13,29 @@
       "heading": "Your level",
       "lines": [
         "Your level is how many units can fight on your board.",
-        "Level 6 means 6 units."
+        "So at level 6, you can put 6 units on the board."
       ]
     },
     {
       "heading": "Two ways to spend",
       "lines": [
-        "Buying experience raises your level, so your board gets bigger.",
-        "Rerolling shows new units, so you find copies to upgrade."
+        "Buying experience raises your level, which makes your board bigger.",
+        "Rerolling shows you new units instead, which is how you find the copies you need to upgrade.",
+        "So the choice is between a bigger team and stronger units."
       ]
     },
     {
       "heading": "Higher levels",
       "lines": [
-        "Higher levels also show expensive units in the shop more often."
+        "Levelling up does more than make room for another unit.",
+        "Higher levels also show expensive units in the shop more often, so levelling up helps you find them."
       ]
     },
     {
       "heading": "A beginner rule",
       "lines": [
-        "Early on, try not to drop below {{beginnerGoldFloor}} gold.",
-        "Spend more only if you are losing a lot of health."
+        "Early on, try not to let your gold drop below {{beginnerGoldFloor}}, so your savings keep earning interest.",
+        "The exception is when you are losing a lot of health; then it's fine to spend more."
       ]
     }
   ],
@@ -52,12 +54,12 @@
     }
   ],
   "inGame": [
-    "You get {{passiveXpPerRound}} experience free every round. Buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more than the last.",
-    "A common pace: level 6 around 3-2, level 7 around 4-1, and level 8 in stage 5.",
-    "There are two main plans. Level up fast to find expensive units. Or stay low and reroll for 3-star cheap units.",
-    "Rolling down usually comes right after levelling. Know which units you want before you start."
+    "You get {{passiveXpPerRound}} experience free every round, and buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more experience than the last.",
+    "A common pace is level 6 around 3-2, level 7 around 4-1, and level 8 in stage 5.",
+    "There are two main plans: level up fast to find expensive units, or stay at a low level and reroll for 3-star cheap units.",
+    "Rolling down usually comes right after you level up, so know which units you want before you start."
   ],
-  "mistake": "Staying at a low level too long. Your board stays small, and the shop rarely offers strong units.",
+  "mistake": "Staying at a low level for too long keeps your board small, and the shop rarely offers strong units at low levels. Keep levelling at a steady pace instead, so your team grows as the game goes on.",
   "checks": [
     {
       "question": "You are level 5. How many units can you put on the board?",
@@ -76,10 +78,10 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Your level is how many units can fight, so level 5 means 5 units on the board."
+      "explanation": "Your level is how many units can fight, so at level 5 you can put 5 units on the board."
     },
     {
-      "question": "You want more copies of a unit you own, to upgrade it. Which helps most?",
+      "question": "You want more copies of a unit you own, so you can upgrade it. Which helps most?",
       "options": [
         {
           "id": "a",
@@ -95,7 +97,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Rerolling shows new units, which is how you find copies. Buying experience makes your board bigger instead."
+      "explanation": "Rerolling shows you new units, which is how you find copies. Buying experience makes your board bigger instead."
     },
     {
       "question": "Why does levelling up help you find expensive units?",
@@ -114,7 +116,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Higher levels show expensive units in the shop more often. They also let one more unit fight."
+      "explanation": "Higher levels show expensive units in the shop more often, and they also let one more unit fight."
     }
   ]
 }

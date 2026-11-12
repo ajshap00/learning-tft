@@ -12,22 +12,22 @@
     {
       "heading": "Odds change by level",
       "lines": [
-        "Each level changes how often each cost shows up in the shop.",
-        "These chances are called shop odds."
+        "Each level changes how often units of each cost show up in your shop, and these chances are called shop odds.",
+        "So levelling changes what the shop offers you, not only how big your board is."
       ]
     },
     {
       "heading": "Low and high levels",
       "lines": [
-        "At low levels the shop is mostly cheap units.",
-        "Expensive units show up at high levels."
+        "At low levels the shop is mostly cheap units, and expensive units show up at high levels.",
+        "That means at a low level you'll mostly see cheap units, however often you reroll."
       ]
     },
     {
       "heading": "Roll at the right level",
       "lines": [
-        "To find a unit, reroll at the level where its cost is most common.",
-        "Levelling changes what the shop offers, not just your board size."
+        "To find a particular unit, reroll at the level where its cost is most common.",
+        "That way each reroll gives you the best chance of seeing it."
       ]
     }
   ],
@@ -39,10 +39,10 @@
   ],
   "inGame": [
     "Each reroll costs {{rerollCost}} gold, so roll where the cost you need is common.",
-    "Looking for expensive units? Level up first, then roll.",
-    "Playing for 3-star cheap units? Stay at a level where that cost is still common, and roll there."
+    "If you're looking for expensive units, level up first and then roll.",
+    "If you're playing for 3-star cheap units, stay at a level where that cost is still common, and roll there."
   ],
-  "mistake": "Rolling for an expensive unit at a low level, where it rarely shows up. Level first.",
+  "mistake": "Rolling for an expensive unit at a low level wastes gold, because it rarely shows up there. Level up first, then roll.",
   "checks": [
     {
       "question": "You want copies of an expensive unit. When does the shop offer them most often?",
@@ -80,10 +80,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Each level changes the shop odds, so levelling changes what you are offered."
+      "explanation": "Each level changes the shop odds, so levelling changes what you're offered."
     },
     {
-      "question": "You are collecting cheap units to make 3-stars. Where should you reroll?",
+      "question": "You're collecting cheap units to make 3-stars. Where should you reroll?",
       "options": [
         {
           "id": "a",
@@ -95,11 +95,11 @@
         },
         {
           "id": "c",
-          "text": "Anywhere: the odds never change"
+          "text": "Anywhere, because the odds never change"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Reroll at the level where the cost you need is most common. For cheap units, that is a lower level."
+      "explanation": "Reroll at the level where the cost you need is most common, which for cheap units means a lower level."
     }
   ]
 }

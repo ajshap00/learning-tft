@@ -88,7 +88,7 @@ async function LessonContent({ params }: LessonPageProps) {
               </span>
               <div className="min-w-0">
                 <h2 className="text-xl leading-tight">{section.heading}</h2>
-                <p className="mt-1.5 text-lg leading-snug">{section.lines.join(" ")}</p>
+                <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
               </div>
             </li>
           ))}
@@ -147,13 +147,13 @@ async function LessonContent({ params }: LessonPageProps) {
           <span aria-hidden="true" className="font-display text-2xl leading-none text-sky">
             {i + 1}
           </span>
-          <p className="text-lg leading-snug">{line}</p>
+          <p className="text-lg leading-normal">{line}</p>
         </li>
       ))}
       {lesson.mistake && (
         <li className={`rounded-card bg-surface p-5 ring-2 ring-retry/60 ring-inset ${tipsEven ? "md:col-span-2" : ""}`}>
           <h2 className="text-xl text-retry">Watch out for this</h2>
-          <p className="mt-2 text-lg leading-snug">{lesson.mistake}</p>
+          <p className="mt-2 text-lg leading-normal">{lesson.mistake}</p>
         </li>
       )}
     </ol>

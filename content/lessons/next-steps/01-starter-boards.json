@@ -7,57 +7,51 @@
   "goal": "pick one or two boards and learn to play them well.",
   "visual": "starter-boards",
   "visualAlt": "Strong finished boards that other players are winning with in this set: every unit with its stars and items, the carry, the traits it switches on, the level it needs and its plan.",
-  "pictureTask": "Tap each board. Find its carry, its front line and the level it needs.",
+  "pictureTask": "Tap each board and find its carry, its front line and the level it needs.",
   "sections": [
     {
       "heading": "Pick one or two boards",
       "lines": [
-        "When you are new, pick one or two boards.",
         "Here a board means a team plan: the units you aim to field.",
-        "Play the same ones for several games in a row.",
-        "The Boards page lists recommended boards to choose from."
+        "When you're new, pick one or two boards and play the same ones for several games in a row.",
+        "The Boards page lists recommended boards, so that's a good place to choose from."
       ]
     },
     {
       "heading": "What piloting means",
       "lines": [
-        "Piloting a board means knowing what to do with it at each point.",
-        "You know which units to buy and which items it wants.",
-        "You know where to place each unit.",
-        "You know when the board is strong, and when it is weak."
+        "Piloting a board means knowing what to do with it at each point of the game.",
+        "You know which units to buy, which items it wants and where to place each unit.",
+        "You also know when the board is strong and when it's weak."
       ]
     },
     {
       "heading": "Why repeating works",
       "lines": [
-        "Each game you make the same choices a little faster.",
-        "Faster choices leave you time to notice more.",
-        "Switching boards every game means starting from zero each time."
+        "Each time you play the same board, you make its choices a little faster, which leaves you time to notice more.",
+        "Switching boards every game means starting from zero each time, so you lose that head start."
       ]
     },
     {
       "heading": "How to pick a board",
       "lines": [
-        "A good first board has few traits to keep track of.",
-        "A cheaper carry is easier to find and upgrade.",
-        "Look for a clear carry, and a clear front line to protect it.",
-        "The picture shows strong finished boards other players are winning with."
+        "A good first board has few traits to keep track of, and a cheaper carry, because a cheaper carry is easier to find and upgrade.",
+        "Look for a clear carry and a clear front line to protect it.",
+        "The picture shows strong finished boards that other players are winning with."
       ]
     },
     {
       "heading": "Notes after each game",
       "lines": [
-        "Write down where the board felt weak.",
-        "Note which items worked on your carry and your tank.",
-        "Next game, try one fix."
+        "After each game, write down where the board felt weak and which items worked on your carry and your tank.",
+        "Next game, try one fix, so you can tell whether it helped."
       ]
     },
     {
       "heading": "When to add another",
       "lines": [
-        "Add a second board once the first feels easy to play.",
-        "Also add one if other players often collect the same units.",
-        "Then you can switch boards when a game calls for it."
+        "Add a second board once the first feels easy to play, or if other players often collect the same units as you.",
+        "With two boards, you can switch when a game calls for it."
       ]
     }
   ],
@@ -68,23 +62,23 @@
     }
   ],
   "inGame": [
-    "Try one board for {{practiceGames}} games or more before you judge it.",
-    "Pick one or two of the boards in the picture. Practise them over many games.",
-    "No units for your board early on? Play the strongest units you have. The next lesson shows how to grow a board.",
+    "Give a board {{practiceGames}} games or more before you judge it.",
+    "Pick one or two of the boards in the picture and practise them over many games.",
+    "If the units for your board don't show up early on, play the strongest units you have. The next lesson shows how to grow a board from there.",
     "Give items to the units that use them, as the item lessons show."
   ],
   "seeAlso": {
     "label": "See the recommended boards",
     "href": "/boards"
   },
-  "mistake": "Copying a new board every game. You start from zero each time, so you never learn any of them well.",
+  "mistake": "Copying a new board every game means starting from zero each time, so you never learn any of them well. Pick one or two instead and stay with them for several games.",
   "checks": [
     {
       "question": "What does piloting a board mean?",
       "options": [
         {
           "id": "a",
-          "text": "Knowing what to buy, which items it wants, where to place it and when it is strong"
+          "text": "Knowing what to buy, which items it wants, where to place it and when it's strong"
         },
         {
           "id": "b",
@@ -96,7 +90,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Piloting is knowing what to do with a board at each point of the game."
+      "explanation": "Piloting means knowing what to do with a board at each point of the game."
     },
     {
       "question": "Why play the same board for several games?",
@@ -130,11 +124,11 @@
         },
         {
           "id": "c",
-          "text": "Never: one board is all you need"
+          "text": "Never, because one board is all you need"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Add a second board once the first feels easy, or when others often collect your units."
+      "explanation": "Add a second board once the first feels easy, or when other players often collect your units."
     }
   ]
 }

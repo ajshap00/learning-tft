@@ -7,55 +7,50 @@
   "goal": "tell what a win streak and a loss streak give you, and what each costs.",
   "visual": "streak-track",
   "visualAlt": "A row of recent rounds marked win or loss, the streak shown next to your gold as the game shows it, how big the streak gold is, and your health.",
-  "pictureTask": "Press Win and Lose to add rounds. Watch the streak and its gold change.",
+  "pictureTask": "Press Win and Lose to add rounds, and watch the streak and its gold change.",
   "sections": [
     {
       "heading": "What a streak pays",
       "lines": [
-        "A streak is several wins in a row, or several losses in a row.",
-        "Both kinds pay bonus gold each round.",
-        "The bonus grows as the streak gets longer."
+        "A streak is several wins in a row or several losses in a row, and both kinds pay bonus gold each round.",
+        "The longer the streak gets, the bigger that bonus grows."
       ]
     },
     {
       "heading": "The worst spot",
       "lines": [
-        "Mixed results, like win, lose, win, pay no streak gold.",
-        "You lose some health and get no bonus for it.",
-        "Monster rounds do not break a streak."
+        "Mixed results, like win, lose, win, pay no streak gold at all, so you lose some health and get no bonus for it.",
+        "Monster rounds don't break a streak, whichever kind you're on."
       ]
     },
     {
       "heading": "A win streak",
       "lines": [
-        "You get bonus gold and keep your health.",
-        "Each win also takes health from another player.",
-        "The cost: you must keep spending gold to stay the strongest."
+        "On a win streak you get bonus gold and keep your health, and each win also takes health from another player.",
+        "The cost is that you have to keep spending gold to stay the strongest."
       ]
     },
     {
       "heading": "A loss streak",
       "lines": [
-        "You get bonus gold too.",
-        "At the carousel, the players with the least health pick first.",
-        "So a loss streak gets you an earlier pick.",
-        "The cost: every loss spends your health."
+        "A loss streak pays bonus gold too.",
+        "At the carousel the players with the least health pick first, so a loss streak gets you an earlier pick.",
+        "The cost is that every loss spends some of your health."
       ]
     },
     {
       "heading": "Turning it around",
       "lines": [
         "A loss streak has to end before your health runs out.",
-        "By about stage 3 or 4, spend your saved gold to get strong.",
-        "Stopping the losses like this is called stabilising."
+        "By about stage 3 or 4, spend your saved gold to get strong, which is called stabilising: getting strong enough to stop losing."
       ]
     },
     {
       "heading": "What beginners should do",
       "lines": [
-        "Do not lose on purpose. Play your strongest board.",
-        "Losing anyway? Take the streak gold and plan when to spend it.",
-        "Winning? Keep spending enough to keep the streak alive."
+        "Don't lose on purpose; play your strongest board.",
+        "If you're losing anyway, take the streak gold and plan when you'll spend it.",
+        "If you're winning, keep spending enough to keep the streak alive."
       ]
     }
   ],
@@ -74,19 +69,19 @@
     }
   ],
   "inGame": [
-    "The game shows your streak next to your gold, with how long it is.",
-    "One win ends a loss streak. One loss ends a win streak.",
-    "Losses in stage 2 cost little health. Later losses cost much more.",
-    "On a loss streak, pick the round you will spend your gold."
+    "The game shows your streak next to your gold, along with how long it is.",
+    "A single win ends a loss streak, and a single loss ends a win streak.",
+    "Losses in stage 2 cost little health, but later losses cost much more.",
+    "On a loss streak, pick the round when you'll spend your gold."
   ],
-  "mistake": "Losing on purpose to build a loss streak. You may not stop losing in time. Play your strongest board every round.",
+  "mistake": "Losing on purpose to build a loss streak is risky, because you may not be able to stop losing in time. Play your strongest board every round instead.",
   "checks": [
     {
       "question": "Your last rounds went win, lose, win. How much streak gold do you get?",
       "options": [
         {
           "id": "a",
-          "text": "None: mixed results pay no streak gold"
+          "text": "None, because mixed results pay no streak gold"
         },
         {
           "id": "b",
@@ -98,7 +93,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Streak gold needs several wins or several losses in a row. Mixed results pay none."
+      "explanation": "Streak gold needs several wins or several losses in a row, so mixed results pay none."
     },
     {
       "question": "Besides gold, what does a loss streak give you?",
@@ -117,10 +112,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Players with the least health pick first at the carousel, so you pick earlier."
+      "explanation": "Players with the least health pick first at the carousel, so a loss streak gets you an earlier pick."
     },
     {
-      "question": "You are losing anyway in stage 2. What does the lesson suggest?",
+      "question": "You're losing anyway in stage 2. What does the lesson suggest?",
       "options": [
         {
           "id": "a",

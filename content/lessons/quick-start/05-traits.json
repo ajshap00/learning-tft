@@ -12,30 +12,29 @@
     {
       "heading": "What a trait is",
       "lines": [
-        "Every unit has traits. They are group labels under its name.",
-        "Units with the same trait belong to the same group."
+        "Every unit has traits, which are group labels shown under its name.",
+        "Units that share a trait belong to the same group."
       ]
     },
     {
       "heading": "Turning a trait on",
       "lines": [
-        "Put enough units with one trait on your board.",
-        "The trait turns on and gives your team a bonus.",
-        "Only units on the board count. Bench units do not."
+        "When you put enough units with one trait on your board, the trait turns on and gives your team a bonus.",
+        "Only units on the board count, so a unit sitting on your bench does nothing for your traits."
       ]
     },
     {
       "heading": "Stronger bonuses",
       "lines": [
-        "More units with that trait make the bonus stronger.",
-        "Each step has a colour: bronze, then silver, then gold."
+        "Adding more units with that trait makes the bonus stronger, one step at a time.",
+        "Each step has its own colour, going from bronze to silver to gold."
       ]
     },
     {
       "heading": "Why it matters",
       "lines": [
-        "A team that shares traits beats random strong units.",
-        "Pick one or two traits and build toward them."
+        "A team whose units share traits beats a team of random strong units, because shared traits switch on bonuses.",
+        "That's why it helps to pick one or two traits and build towards them."
       ]
     }
   ],
@@ -46,12 +45,12 @@
     }
   ],
   "inGame": [
-    "Look at your first few units. Pick one or two traits they share, and build toward those.",
-    "Two copies of the same unit count only once toward a trait.",
-    "Point at a trait in the trait list to read its bonus and each step.",
-    "A few strong teams use very few traits on purpose. They rely on a handful of very strong units. Learn traits first; the exceptions come later."
+    "Look at your first few units, pick one or two traits they share, and build towards those.",
+    "Two copies of the same unit count only once towards a trait, so you need different units to fill it.",
+    "Point at a trait in the trait list to read its bonus and each of its steps.",
+    "A few strong teams use very few traits on purpose, because they rely on a handful of very strong units. Learn traits first, and the exceptions can come later."
   ],
-  "mistake": "Spreading units across many traits, so none of them turn on.",
+  "mistake": "Spreading your units across many traits means none of them turn on, so your team gets no bonuses at all. Pick one or two traits instead, and put enough units on the board to switch them on.",
   "checks": [
     {
       "question": "A trait needs 2 units to turn on. You have 1 on the board and 1 on the bench. Is it on?",
@@ -70,7 +69,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Only units on the board count. Move the second unit onto the board and the trait turns on."
+      "explanation": "Only units on the board count towards a trait, so move the second unit onto the board and the trait turns on."
     },
     {
       "question": "How do you make a trait's bonus stronger?",
@@ -89,7 +88,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "More units with the same trait on the board make its bonus stronger, step by step."
+      "explanation": "Putting more units with the same trait on the board makes its bonus stronger, one step at a time."
     },
     {
       "question": "Which team is usually stronger?",
@@ -108,7 +107,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Shared traits give bonuses. A team that shares traits beats random strong units where no trait turns on."
+      "explanation": "Shared traits switch on bonuses, which is why a team that shares traits beats random strong units where no trait turns on."
     }
   ]
 }

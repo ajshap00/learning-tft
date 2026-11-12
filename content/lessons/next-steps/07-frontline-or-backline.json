@@ -12,29 +12,29 @@
     {
       "heading": "Two halves",
       "lines": [
-        "Your front line is the tanks in the front rows.",
-        "Your back line is the damage dealers behind them."
+        "Your board has two halves.",
+        "Your front line is the tanks in the front rows, and your back line is the damage dealers behind them."
       ]
     },
     {
       "heading": "Watch how you lose",
       "lines": [
-        "Watch a fight you lose, from start to end.",
+        "When you lose a fight, watch it from start to end rather than only looking at the result.",
         "The side that gives way first tells you what to fix."
       ]
     },
     {
       "heading": "Fix that side",
       "lines": [
-        "Front falls fast and the enemy reaches your back? Strengthen the front.",
-        "Front holds but the enemy never falls? Strengthen your damage."
+        "If your front falls fast and the enemy reaches your back line, strengthen the front.",
+        "If your front holds but the enemy never falls, strengthen your damage instead."
       ]
     },
     {
       "heading": "Keep a balance",
       "lines": [
-        "Tanks buy time. Damage dealers use that time to win.",
-        "So do not put everything into one side."
+        "Tanks buy time, and damage dealers use that time to win.",
+        "So don't put everything into one side, because each side needs the other."
       ]
     }
   ],
@@ -49,11 +49,11 @@
     }
   ],
   "inGame": [
-    "Watch a whole fight now and then, not just the result.",
-    "An upgrade can be a 2-star, a finished item or one more unit.",
-    "A strong front with no damage cannot win. Great damage with no front falls fast."
+    "Now and then, watch a whole fight, not only the result.",
+    "An upgrade can be a 2-star, a finished item or one more unit, so you have more than one way to strengthen a side.",
+    "A strong front with no damage can't win, and great damage with no front falls fast."
   ],
-  "mistake": "Giving every item to your damage dealers while your front line melts. Your carry needs time to deal its damage.",
+  "mistake": "Giving every item to your damage dealers while your front line falls in seconds doesn't work, because your carry needs time to deal its damage. If the front keeps giving way first, strengthen it instead.",
   "checks": [
     {
       "question": "Your tanks fall in seconds and the enemy reaches your back row. What gets the next items and upgrades?",
@@ -68,11 +68,11 @@
         },
         {
           "id": "c",
-          "text": "Neither: save the gold"
+          "text": "Neither, so save the gold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When the front falls fast, your damage dealers never get time to work. Strengthen the front first."
+      "explanation": "When the front falls fast, your damage dealers never get time to work, so strengthen the front first."
     },
     {
       "question": "Your tanks survive the whole fight, but the enemy team never falls. What do you strengthen?",
@@ -91,7 +91,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The front is doing its job. You need more damage to finish the fight, so upgrade your back line."
+      "explanation": "Your front is doing its job, so what you need is more damage to finish the fight. Upgrade your back line."
     },
     {
       "question": "Why not put everything into one side?",
@@ -110,7 +110,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks buy time, and damage dealers use that time to win. Each side needs the other."
+      "explanation": "Tanks buy time and damage dealers use that time to win, so each side needs the other."
     }
   ]
 }

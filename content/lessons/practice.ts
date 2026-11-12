@@ -100,7 +100,7 @@ function howYouWin(): PracticePlan {
     tasks: [
       {
         instruction: "Find the part of the screen that shows every player's health.",
-        why: `Everyone starts with ${rules.startingHealth} health. You lose some each time you lose a fight.`,
+        why: `Everyone starts with ${rules.startingHealth} health, and you lose some each time you lose a fight.`,
         hint: "Look down the right edge: one row per player, each with a number. Press it in the picture or in the row of parts above.",
         praise: `That's the player list. Your row is the bright one. The last of the ${rules.players} players with health left wins.`,
         done: (_s, picked) => picked === "players",
@@ -212,7 +212,7 @@ function shopAndUpgrades({ kit }: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Move your 2-star ${copy.name} onto the board so it fights.`,
-        why: "Units on the bench wait. Only units on the board fight.",
+        why: "Units on the bench only wait; it's the units on the board that fight.",
         hint: "Press it on the bench to pick it up, then press an empty space on the board.",
         praise: "Now it fights for you, and your bench has room again.",
         done: (s) => (onBoardAt(s, copy.id)?.stars ?? 0) >= 2,
@@ -455,25 +455,25 @@ function firstGamePlan({ kit }: PracticeContext): PracticePlan | null {
       {
         instruction: "Buy a unit.",
         hint: "Press a card in the shop. Reroll if you want different units.",
-        praise: "Bought.",
+        praise: "Bought. It's waiting on your bench until you put it on the board.",
         done: (s) => (s?.counts.bought ?? 0) >= 1,
       },
       {
         instruction: "Put a unit you bought onto the board.",
         hint: "Press it on the bench, then press an empty space on the board.",
-        praise: "It fights now.",
+        praise: "It's on the board now, so it fights for you.",
         done: (s, _p, start) => Boolean(s && start && s.board.some((p) => p.uid >= start.nextUid)),
       },
       {
         instruction: "Make a finished item from two parts.",
         hint: "Press a part in the storage, then a unit. Do it again with the second part on the same unit.",
-        praise: "Item made.",
+        praise: "Item made. It helps that unit in every fight from now on.",
         done: (s) => (s?.counts.itemsMade ?? 0) >= 1,
       },
       {
         instruction: `Finish with ${target} gold or more.`,
         hint: "Stop spending once you are close, or sell a unit you do not need.",
-        praise: "Gold saved for interest.",
+        praise: "In a real game, that saved gold would earn interest at the end of the round.",
         done: (s) => gotBoth(s) && (s?.gold ?? 0) >= target,
         live: true,
       },

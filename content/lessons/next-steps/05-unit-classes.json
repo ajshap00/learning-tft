@@ -12,35 +12,30 @@
     {
       "heading": "What a role is",
       "lines": [
-        "Every unit has a role in two halves, such as Magic Tank.",
-        "The first half is its damage type. The second half is its job.",
-        "Many unit cards show the role. Right-click a unit to read its card.",
-        "Every unit has a mana bar. A full mana bar casts its ability."
+        "Every unit has a role in two halves, such as Magic Tank: the first half is its damage type and the second is its job.",
+        "Many unit cards show the role, and you can right-click a unit to read its card.",
+        "Every unit also has a mana bar, and when the bar is full, the unit casts its ability."
       ]
     },
     {
       "heading": "Attack, Magic or Hybrid",
       "lines": [
-        "Attack units grow stronger with attack damage.",
-        "Magic units grow stronger with ability power.",
-        "Hybrid units use both.",
-        "The role also hints at which items fit. The next lesson covers that."
+        "Attack units grow stronger with attack damage, Magic units grow stronger with ability power, and Hybrid units use both.",
+        "The role also hints at which items fit, which the next lesson covers."
       ]
     },
     {
       "heading": "Front line: tanks and fighters",
       "lines": [
         "Tanks are tough, with lots of health, armor and magic resist.",
-        "They gain a little mana per attack, and more from taking damage.",
-        "Enemies are more likely to target a tank. That keeps hits off others.",
+        "They gain a little mana per attack and more from taking damage, and enemies are more likely to target them, which keeps hits off others.",
         "Fighters gain mana per attack, plus a small bonus that can change between sets."
       ]
     },
     {
       "heading": "Back line: marksmen and casters",
       "lines": [
-        "Marksmen gain mana from each attack. That is their whole rule.",
-        "They hit again and again from range.",
+        "Marksmen gain mana from each attack, and that is their whole rule; they hit again and again from range.",
         "Casters gain less mana per attack, but their mana also fills over time.",
         "Casters win fights with their ability, so they stay safe at the back."
       ]
@@ -48,18 +43,15 @@
     {
       "heading": "Assassins and specialists",
       "lines": [
-        "Assassins gain mana from each attack.",
-        "They take less damage from enemies they are not hitting.",
-        "Specialists gain their mana in their own way.",
-        "Read a specialist's ability to see how it works."
+        "Assassins gain mana from each attack, and they take less damage from enemies they aren't hitting.",
+        "Specialists gain their mana in their own way, so read a specialist's ability to see how it works."
       ]
     },
     {
       "heading": "Build a team from roles",
       "lines": [
-        "A board needs tanks and fighters in front, and damage dealers behind.",
+        "A board needs tanks and fighters in front and damage dealers behind, because without a front line, enemies reach your damage dealers at once.",
         "The role tells you where a unit stands and how fast it casts.",
-        "Without a front line, enemies reach your damage dealers at once.",
         "The picture shows this set's units for each role."
       ]
     }
@@ -116,11 +108,11 @@
   ],
   "inGame": [
     "Right-click a unit in the shop to read its role before you buy it.",
-    "Count your front-line units. Tanks and fighters protect everyone behind them.",
-    "A caster can be slow to cast at the start of a fight. Its mana keeps filling.",
-    "Specialists are unusual. Read their ability before you place them."
+    "Count your front-line units, because tanks and fighters protect everyone behind them.",
+    "A caster can be slow to cast at the start of a fight, but its mana keeps filling.",
+    "Specialists are unusual, so read their ability before you place them."
   ],
-  "mistake": "Filling your board with back-line units only. With nothing in front to take hits, your damage dealers fall first.",
+  "mistake": "Filling your board with back-line units only leaves nothing in front to take the hits, so your damage dealers fall first. Put tanks or fighters in front of them instead.",
   "checks": [
     {
       "question": "A unit's card says Magic Tank. What does the word Magic tell you?",
@@ -139,7 +131,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The first half of a role is the damage type. Magic units grow stronger with ability power."
+      "explanation": "The first half of a role is the damage type, and Magic units grow stronger with ability power."
     },
     {
       "question": "How does a tank fill its mana bar?",
@@ -177,7 +169,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Marksmen and casters are back-line jobs. Without tanks or fighters in front, enemies reach them at once."
+      "explanation": "Marksmen and casters are back-line jobs, so without tanks or fighters in front, enemies reach them at once."
     }
   ]
 }

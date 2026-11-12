@@ -12,23 +12,22 @@
     {
       "heading": "Who goes where",
       "lines": [
-        "Tanks go in the front rows.",
-        "Damage dealers go in the back rows."
+        "Your tanks go in the front rows, the ones nearest the enemy.",
+        "Your damage dealers go in the back rows, behind them."
       ]
     },
     {
       "heading": "Why it works",
       "lines": [
-        "Units mostly attack the nearest enemy.",
-        "So tanks in front take the first hits.",
-        "Melee units walk up to hit. Ranged units hit from far away."
+        "Units mostly attack the nearest enemy, so tanks standing in front take the first hits while your damage dealers work behind them.",
+        "Melee units have to walk up close to hit, while ranged units can hit from far away, so a ranged unit can do its job from the back."
       ]
     },
     {
       "heading": "Guard your carry",
       "lines": [
         "Keep your carry away from the side the enemy attacks.",
-        "You can move units freely between fights."
+        "You can move units freely between fights, so you can change your layout every round."
       ]
     }
   ],
@@ -51,11 +50,11 @@
     }
   ],
   "inGame": [
-    "Between rounds, click another player in the player list to see their board. Move your carry away from their strongest units.",
-    "Some enemy units jump straight to your back row. Put a tank next to your carry to protect it.",
-    "Moving units is free, so adjust every round."
+    "Between rounds, click another player in the player list to see their board, then move your carry away from their strongest units.",
+    "Some enemy units jump straight to your back row, so put a tank next to your carry to protect it.",
+    "Moving units is free, so it's worth adjusting your layout every round."
   ],
-  "mistake": "Leaving your carry in the front row. It is the first unit the enemy hits.",
+  "mistake": "Leaving your carry in the front row makes it the first unit the enemy hits, because units mostly attack the nearest enemy. Move it to the back row instead, behind your tanks.",
   "checks": [
     {
       "question": "Where does a fragile ranged damage dealer go?",
@@ -74,7 +73,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The back row keeps it far from the enemy, because units mostly attack the nearest enemy."
+      "explanation": "The back row keeps it far from the enemy, which matters because units mostly attack the nearest enemy."
     },
     {
       "question": "Why do tanks go in the front rows?",
@@ -93,7 +92,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy. Tough units in front take those first hits while your damage dealers work."
+      "explanation": "Units mostly attack the nearest enemy, so tough units in front take those first hits while your damage dealers work."
     },
     {
       "question": "The enemy's strongest units attack your left side. Where should your carry go?",
@@ -112,7 +111,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Keep your carry away from the side the enemy attacks. Moving units between fights is free."
+      "explanation": "Keep your carry away from the side the enemy attacks, and remember that moving units between fights is free."
     }
   ]
 }

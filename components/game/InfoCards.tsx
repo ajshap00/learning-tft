@@ -1,12 +1,12 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import type { ItemRef, ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
-import type { AbilitySegment, UnitAbility, UnitStats } from "@/lib/sets/lookup";
+import type { AbilitySegment, UnitAbility } from "@/lib/sets/lookup";
 import { roleName } from "@/lib/sets/roles";
-import { statsByStar } from "@/lib/sets/star-stats";
 import { stepTiers, tierAt, TIER_WORD } from "@/lib/sets/tiers";
 import { CardClamp } from "./HoverCard";
-import { StarMark } from "./StarMark";
+import { ItemFrame, ItemIcon } from "./ItemIcon";
+import { ItemStats } from "./ItemStats";
 import { StepHex, TraitHex } from "./TraitBadge";
 import { COST_RING, UnitPortrait } from "./UnitPortrait";
 
@@ -52,10 +52,11 @@ function Dotted({ parts }: { parts: ReactNode[] }) {
 /**
  * What the game tells you when you point at a unit, in three groups: who it
  * is (portrait framed in its cost colour, name, "3-cost · Magic Tank ·
- * Melee", its traits on small plates, the items it holds); its health and
- * attack damage at 1, 2 and 3 stars with its other stats on one quiet line;
- * then its ability with its mana. Notes (other forms, numbers only the game
- * shows) come last, one quiet line each, only when they apply.
+ * Melee", "long range" when it reaches further than most, its traits on
+ * small plates, the items it holds); the items recommended for it (up to
+ * five); then its ability with its mana. Its stats stay in the catalogue but
+ * are not shown. Notes (other forms, numbers only the game shows) come last,
+ * one quiet line each, only when they apply.
  */
 export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemView[] }) {
   const own = new Set(unit.traits.map((t) => t.id));
@@ -70,7 +71,7 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
   const facts: ReactNode[] = [];
   if (unit.cost > 0) facts.push(`${unit.cost}-cost`);
   if (unit.role) facts.push(`${roleName(unit.role)}${unit.role.estimated ? " (our estimate)" : ""}`);
-  facts.push(unit.ranged ? "Ranged" : "Melee");
+  facts.push(unit.ranged ? (unit.longRange ? "Ranged · long range" : "Ranged") : "Melee");
   return (
     <div>
       <CardHeader
@@ -107,7 +108,7 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
           </span>
         </p>
       )}
-      {stats && <StatBlock stats={stats} longRange={Boolean(unit.longRange)} />}
+      {unit.recommendedItems && unit.recommendedItems.length > 0 && <RecommendedItems items={unit.recommendedItems} />}
       {ability && (
         <section className={DIVIDED}>
           <p className="m-0 flex items-baseline justify-between gap-3">
@@ -133,72 +134,20 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
   );
 }
 
-/**
- * Health and attack damage as a two-row table, one column per star level
- * under a small star header; the stats that do not change with stars on one
- * quiet line under it (range only when it reaches further than most ranged
- * units: "Ranged" or "Melee" above already says the rest).
- */
-function StatBlock({ stats, longRange }: { stats: UnitStats; longRange: boolean }) {
-  const byStar = statsByStar(stats);
-  const perStar = [
-    { label: "Health", values: byStar.health },
-    { label: "Attack damage", values: byStar.attackDamage },
-  ].filter((row): row is { label: string; values: number[] } => row.values !== null);
-  const others = [
-    { label: "Attack speed", value: stats.attackSpeed },
-    { label: "Armor", value: stats.armor },
-    { label: "Magic resist", value: stats.magicResist },
-    ...(longRange ? [{ label: "Range", value: stats.range }] : []),
-  ].filter((s): s is { label: string; value: number } => s.value !== null && s.value !== undefined);
-  if (perStar.length === 0 && others.length === 0) return null;
+/** Items worth building on the unit, best first: up to five equal icons in one row, each named (a plain tooltip inside the card). */
+function RecommendedItems({ items }: { items: ItemView[] }) {
   return (
-    <div className="mt-4">
-      {perStar.length > 0 && (
-        <table className="w-full border-collapse text-sm tabular">
-          <thead>
-            <tr>
-              <th className="p-0 text-left">
-                <span className="sr-only">Stat</span>
-              </th>
-              {[1, 2, 3].map((n) => (
-                <th key={n} scope="col" className="w-16 p-0 pb-0.5 text-right font-normal">
-                  <span className="inline-flex justify-end" style={{ fontSize: 10 }}>
-                    <StarMark stars={n} plain />
-                  </span>
-                  <span className="sr-only">{n} star</span>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {perStar.map((row) => (
-              <tr key={row.label}>
-                <th scope="row" className="p-0 py-px text-left text-xs font-normal whitespace-nowrap text-ink-muted">
-                  {row.label}
-                </th>
-                {row.values.map((v, i) => (
-                  <td key={i} className="p-0 py-px text-right font-semibold whitespace-nowrap">
-                    {v}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {others.length > 0 && (
-        <p className="m-0 mt-1.5 text-xs text-ink-muted tabular">
-          <Dotted
-            parts={others.map((s) => (
-              <span key={s.label} className="whitespace-nowrap">
-                {s.label} <span className="text-ink">{s.value}</span>
-              </span>
-            ))}
-          />
-        </p>
-      )}
-    </div>
+    <section className="mt-3">
+      <h4 className="m-0 mb-1.5 text-xs font-normal text-ink-muted">Recommended items</h4>
+      <ul className="m-0 flex list-none gap-2 p-0">
+        {items.slice(0, 5).map((item) => (
+          <li key={item.id} className="flex">
+            <ItemIcon item={item} size={40} />
+            <span className="sr-only">{item.name}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -345,8 +294,6 @@ function listWords(words: string[]): string {
   return words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
-/** Words joined with commas: "a, b, c". */
-const commaList = (words: string[]) => words.join(", ");
 
 /**
  * What the game tells you when you point at an item, in one shape for every
@@ -367,9 +314,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
   return (
     <div>
       <CardHeader picture={<ItemPicture item={item} size={40} />} name={item.name} sub={sub || undefined} />
-      {item.statLine && item.statLine.length > 0 && (
-        <p className="m-0 mt-2.5 text-sm font-semibold text-ink tabular">{commaList(item.statLine)}</p>
-      )}
+      {item.stats && item.stats.length > 0 && <ItemStats stats={item.stats} className="mt-2.5" />}
       {(item.trait || lines.length > 0 || item.combinesInto) && (
         <div className="mt-2">
           {item.trait && (
@@ -394,6 +339,19 @@ export function ItemInfo({ item }: { item: ItemView }) {
               ))}
             </CardClamp>
           )}
+        </div>
+      )}
+      {item.bestOn && item.bestOn.length > 0 && (
+        <div className="mt-2.5 flex items-center gap-2">
+          <span className="text-xs text-ink-muted">Best on</span>
+          <ul className="m-0 flex list-none gap-1.5 p-0">
+            {item.bestOn.map((unit) => (
+              <li key={unit.id} title={unit.name} className="flex">
+                <UnitPortrait unit={unit} sizes="48px" edge className="size-6 rounded-md" />
+                <span className="sr-only">{unit.name}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {(item.recipe || item.radiantOf || notCraftable || wanted) && (
@@ -431,12 +389,17 @@ export function ItemInfo({ item }: { item: ItemView }) {
   );
 }
 
-/** An item's picture at a size, or an empty tile without one. Shared by every item list. */
-export function ItemPicture({ item, size }: { item: ItemRef; size: number }) {
+/** An item's picture at a size, or an empty tile without one, with an artifact's or radiant item's frame. Shared by every item list. */
+export function ItemPicture({ item, size }: { item: ItemRef & { category?: string }; size: number }) {
   const box = { width: size, height: size };
-  return item.imageUrl ? (
-    <Image src={item.imageUrl} alt="" width={size} height={size} quality={90} style={box} className="shrink-0 rounded-md ring-1 ring-game-deep" />
-  ) : (
-    <span aria-hidden="true" style={box} className="shrink-0 rounded-md bg-sunken" />
+  return (
+    <span style={box} className="relative inline-flex shrink-0 rounded-md">
+      {item.imageUrl ? (
+        <Image src={item.imageUrl} alt="" width={size} height={size} quality={90} style={box} className="shrink-0 rounded-md ring-1 ring-game-deep" />
+      ) : (
+        <span aria-hidden="true" style={box} className="shrink-0 rounded-md bg-sunken" />
+      )}
+      <ItemFrame category={item.category} size={size} />
+    </span>
   );
 }

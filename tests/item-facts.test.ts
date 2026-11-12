@@ -5,12 +5,17 @@ import {
   itemEffectText,
   itemNumber,
   keywordLines,
-  siteNumberFor,
+  markLiterals,
+  matchStandardToSite,
+  nameWords,
+  scaledLike,
   statsFromEffects,
   statsFromSite,
 } from "../scripts/lib/item-facts.mjs";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { getCatalog, statText, type ItemView } from "@/lib/sets/catalog";
+import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
+import { getCatalog, KNOWN_STAT_KEYS, statText, type ItemView } from "@/lib/sets/catalog";
+import { MAX_UNIT_ITEMS, type UnitItemsFile } from "@/lib/sets/lookup";
+import { STAT_ICONS } from "@/components/game/ItemStats";
 
 // Made-up items in the shapes CommunityDragon and MetaTFT use.
 const tags = (...t: string[]) => ({ itemTags: t.map((x) => `Item.Equippable.${x}`) });
@@ -70,22 +75,54 @@ describe("stats", () => {
 });
 
 describe("numbers for an item's text", () => {
-  const site = { curveTable: { AttackSpeedPerStack: [[1, 1.08]], Health: [[1, 500]], HPPercent: [[1, 0.2]] } };
-
-  it("scales the set item's row like the standard value, within four times it", () => {
-    expect(siteNumberFor(site, "AttackSpeedPerStack", 7)).toBeCloseTo(8);
-    expect(siteNumberFor(site, "Health", 200)).toBe(500);
-    expect(siteNumberFor(site, "HPPercent", 0.25)).toBeCloseTo(0.2);
-    expect(siteNumberFor(site, "Health", 1)).toBeNull();
-    expect(siteNumberFor(site, "Missing", 5)).toBeNull();
-    expect(siteNumberFor(site, "Health", undefined)).toBeNull();
+  it("splits names into meaningful words, with synonyms", () => {
+    expect([...nameWords("HPPercentageToProcAt")]).toEqual(["health", "percent", "proc"]);
+    expect([...nameWords("BuffDamageAmp")]).toEqual(["buff", "damageamp"]);
+    expect([...nameWords("DABuff")]).toEqual(["damageamp", "buff"]);
   });
 
-  it("prefers the item's own number, then the site's, then the standard item's", () => {
-    expect(itemNumber("Health", { ownEffects: { Health: 300 }, siteItem: site, standardEffects: { Health: 200 } })).toEqual({ value: 300, from: "game" });
-    expect(itemNumber("Health", { siteItem: site, standardEffects: { Health: 200 } })).toEqual({ value: 500, from: "site" });
-    expect(itemNumber("Duration", { siteItem: site, standardEffects: { Duration: 5 } })).toEqual({ value: 5, from: "standard" });
-    expect(itemNumber("Duration", {})).toBeNull();
+  it("scales a set row like the standard number: as is, share, percentage or multiplier, within four times", () => {
+    expect(scaledLike(0.4, 60)).toBe(40);
+    expect(scaledLike(1.08, 7)).toBe(8);
+    expect(scaledLike(0.95, 0.05)).toBeCloseTo(0.05);
+    expect(scaledLike(500, 200)).toBe(500);
+    expect(scaledLike(500, 1)).toBeNull();
+    expect(scaledLike(5, undefined)).toBeNull();
+  });
+
+  it("matches each standard number to the set item's row by shared words, and leaves out the unsure", () => {
+    const standard = { HealthThreshold: 60, ShieldHealthPercent: 25, ShieldDuration: 5, StackingAD: 0.02, StackingSP: 2, Mystery: 9, Pick: 15 };
+    const site = {
+      curveTable: {
+        HPThresholdToProcAt: [[1, 0.4]],
+        ShieldMaxHealthRatio: [[1, 0.3]],
+        Duration: [[1, 5]],
+        ADAPPerStack: [[1, 0.02]],
+        PickOne: [[1, 10]],
+        PickTwo: [[1, 12]],
+      },
+    };
+    const matches = matchStandardToSite(standard, site);
+    expect(Object.fromEntries([...matches].map(([k, v]) => [k, v.value]))).toEqual({
+      HealthThreshold: 40,
+      ShieldHealthPercent: 30,
+      ShieldDuration: 5,
+      StackingAD: 0.02,
+      StackingSP: 2,
+    });
+  });
+
+  it("takes the item's own number, else the matched set row, and never the standard item's", () => {
+    const siteMatches = new Map([["Health", { row: "HP", raw: 500, value: 500 }]]);
+    expect(itemNumber("Health", { ownEffects: { Health: 300 }, siteMatches })).toEqual({ value: 300, from: "game" });
+    expect(itemNumber("health", { siteMatches })).toEqual({ value: 500, from: "site", row: "HP", raw: 500 });
+    expect(itemNumber("Duration", { siteMatches })).toBeNull();
+  });
+
+  it("turns plain digits into the standard number they are, or a missing number", () => {
+    expect(markLiterals("Every 3rd attack hits 4 enemies within 1-hex if MR is 0. [Unique - only 1 per champion]", { NumTargets: 4, Damage: 30 })).toBe(
+      "Every @TFTUnitProperty@rd attack hits @NumTargets@ enemies within @TFTUnitProperty@ hex if MR is 0. [Unique - only 1 per champion]",
+    );
   });
 });
 
@@ -176,5 +213,84 @@ describe("saved item text for the current set", () => {
 
   it("links every radiant item to the item it upgrades", () => {
     expect(catalog?.radiants.filter((r) => !r.radiantOf).map((r) => r.name)).toEqual([]);
+  });
+});
+
+// Borrowed words must carry the set item's own numbers, never the standard item's.
+describe("numbers in borrowed item text for the current set", () => {
+  type SavedItem = { text?: string; textFrom?: string; inSet?: boolean; keywordText?: string[]; textNumbers?: { name: string; row: string; raw: number; shown: string }[] };
+  const details = loadSetFile<{ items: Record<string, SavedItem> }>("set-details.json");
+  const borrowed = Object.entries(details.items).filter(([, i]) => i.textFrom && i.inSet && i.text);
+
+  it("shows only numbers matched to the set item's own rows (keyword definition lines aside)", () => {
+    const stray: string[] = [];
+    for (const [id, item] of borrowed) {
+      const shown = new Set((item.textNumbers ?? []).map((n) => n.shown));
+      const lines = (item.text ?? "").split("\n").filter((line) => !(item.keywordText ?? []).includes(line));
+      for (const token of lines.join(" ").match(/\d+(?:\.\d+)?/g) ?? []) {
+        if (token !== "0" && !shown.has(token)) stray.push(`${id}: ${token}`);
+      }
+    }
+    expect(stray).toEqual([]);
+  });
+
+  it("writes each matched number as the set row's value", () => {
+    const wrong: string[] = [];
+    const round = (v: number) => Math.round(v * 100) / 100;
+    for (const [id, item] of borrowed) {
+      for (const n of item.textNumbers ?? []) {
+        const forms = [n.raw, n.raw * 100, n.raw / 100, (n.raw - 1) * 100, (1 - n.raw) * 100, n.raw - 1, 1 - n.raw];
+        const ok = forms.some((f) => [1, 100, 0.01].some((k) => round(f * k) === Number(n.shown)));
+        if (!ok) wrong.push(`${id}.${n.name}: shows ${n.shown}, row ${n.row} is ${n.raw}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});
+
+describe("item stat icons", () => {
+  it("has a glyph for every stat kind the saved items give", () => {
+    const details = loadSetFile<{ items: Record<string, { statValues?: { key: string }[] }> }>("set-details.json");
+    const kinds = new Set(Object.values(details.items).flatMap((i) => (i.statValues ?? []).map((s) => s.key)));
+    const FALLBACK_TO_WORDS: string[] = [];
+    expect([...kinds].filter((k) => !STAT_ICONS[k] && !FALLBACK_TO_WORDS.includes(k))).toEqual([]);
+    expect(KNOWN_STAT_KEYS.filter((k) => !STAT_ICONS[k])).toEqual([]);
+  });
+});
+
+// data/sets/<set>/unit-items.json, saved by `npm run fetch-meta-boards`.
+describe("recommended items and best holders for the current set", () => {
+  const lookup = getSetLookup(currentSetNumber())!;
+  const file = loadSetFile<UnitItemsFile>("unit-items.json");
+  const setUnit = (id: string) => Boolean(lookup.unit(id)?.traits.length);
+
+  it("lists only items of the set, whole items, without repeats, at most five", () => {
+    for (const [unitId, ids] of Object.entries(file.units ?? {})) {
+      expect(setUnit(unitId), unitId).toBe(true);
+      expect(ids.length).toBeLessThanOrEqual(MAX_UNIT_ITEMS);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) {
+        const item = lookup.item(id);
+        expect(item, `${unitId}: ${id}`).toBeDefined();
+        expect(["finished", "emblem", "tactician", "radiant", "artifact"]).toContain(item?.category);
+      }
+      expect(lookup.recommendedItems(unitId)).toEqual(ids);
+    }
+  });
+
+  it("lists only fieldable units of the set as holders, without repeats, at most five, and none for parts", () => {
+    for (const [itemId, { units }] of Object.entries(file.itemUsers ?? {})) {
+      expect(lookup.item(itemId)?.isComponent, itemId).toBe(false);
+      expect(units.length).toBeLessThanOrEqual(MAX_UNIT_ITEMS);
+      expect(new Set(units).size).toBe(units.length);
+      expect(units.filter((u) => !setUnit(u))).toEqual([]);
+      expect(lookup.itemUsers(itemId)).toEqual(units);
+    }
+  });
+
+  it("gives most units a list and the card its items", () => {
+    const catalog = getCatalog(lookup);
+    const withList = catalog.units.filter((u) => (u.recommendedItems?.length ?? 0) > 0);
+    expect(withList.length).toBeGreaterThan(catalog.units.length * 0.8);
   });
 });

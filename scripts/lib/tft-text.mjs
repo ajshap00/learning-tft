@@ -38,14 +38,21 @@ export const GAP = "\u0000";
 export const GAP_RULES = [
   // "@A@ + @B@ missing Health" is one amount; "damage + @B@ for each attack" adds more.
   [new RegExp(`${GAP}%?\\s*\\+\\s*${GAP}`, "g"), GAP],
+  // "Gain +@X@ Attack Range" -> "Gain Attack Range"; "plus @X@ is dealt" -> "is dealt".
+  [new RegExp(`\\+\\s*${GAP}%?\\s+(?=[A-Z])`, "g"), ""],
+  [new RegExp(`\\s+plus ${GAP}%?(?=\\s)`, "gi"), ""],
   [new RegExp(`\\+\\s*${GAP}%?`, "g"), "plus more"],
+  [new RegExp(`${GAP} effects\\b`, "g"), "these effects"],
+  [new RegExp(`\\bevery ${GAP} (\\w+?)s\\b`, "gi"), "every few $1s"],
+  [new RegExp(`\\bafter ${GAP}%? seconds? of combat`, "gi"), "after a short time in combat"],
   // "(minimum @X@.)" goes, but a full stop inside it stays.
   [new RegExp(`\\s*\\(minimum ${GAP}%?(\\.?)\\)`, "gi"), "$1"],
   // A bracket that is only a counter, such as "(Forge Power: @Stack@ / @Max@)".
   [new RegExp(`\\s*\\([^()\\n]*${GAP}[^()\\n]*\\)`, "g"), ""],
   // A line that is only a label and a counter, such as "Current bonus: @Stack@".
   [new RegExp(`(^|\\n)[^\\n:]*:\\s*${GAP}%?[ \\t]*(?=\\n|$)`, "g"), "$1"],
-  [new RegExp(`\\bevery ${GAP}(?:st|nd|rd|th) `, "gi"), "every so often a "],
+  [new RegExp(`\\bevery ${GAP}(?:st|nd|rd|th) (\\w)`, "gi"), (_m, next) => `every so often ${/[aeiou]/i.test(next) ? "an" : "a"} ${next}`],
+  [new RegExp(`\\bat ${GAP}%? (?:max )?Health`, "gi"), "at a Health threshold"],
   [new RegExp(`\\bbelow ${GAP}%? (?:max )?Health`, "gi"), "below a Health threshold"],
   [new RegExp(`\\bfor ${GAP}%? seconds?`, "gi"), "for a short time"],
   [new RegExp(`\\bover ${GAP}%? seconds?`, "gi"), "over a short time"],
@@ -66,7 +73,7 @@ export const GAP_RULES = [
     "",
   ],
   // "reduced by @X@ for each enemy" -> "reduced for each enemy"
-  [new RegExp(`\\s+(?:by|to|up to)\\s+${GAP}%?(?=\\s+(?:for|per|at|if|when)\\b)`, "gi"), ""],
+  [new RegExp(`\\s+(?:by|to|up to)\\s+${GAP}%?(?=\\s+(?:for|per|at|if|when|whenever)\\b)`, "gi"), ""],
   // "healing for @X@ of the damage" -> "healing for some of the damage"
   [new RegExp(`${GAP}%? of\\b`, "g"), "some of"],
   [new RegExp(`${GAP}%?`, "g"), ""],
@@ -114,6 +121,7 @@ export function cleanText(template, variables = {}, extra = {}) {
 export function fillTemplate(template, valueOf) {
   let placeholders = 0;
   let gaps = 0;
+  const shown = [];
   let text = stripMarkup(template)
     .replace(/%i:[^%\s]+%/g, "")
     // An icon between a number and its word left two spaces; the rules below expect one.
@@ -127,10 +135,12 @@ export function fillTemplate(template, valueOf) {
       gaps++;
       return GAP;
     }
-    return formatNumber(value * (factor ? Number(factor) || 1 : 1));
+    const written = formatNumber(value * (factor ? Number(factor) || 1 : 1));
+    shown.push({ name: name.trim(), text: written });
+    return written;
   });
 
-  return { text: finishText(text), placeholders, gaps };
+  return { text: finishText(text), placeholders, gaps, shown };
 }
 
 function tidyLines(text) {

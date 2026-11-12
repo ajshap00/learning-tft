@@ -15,14 +15,13 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
   const [picked, setPicked] = useState(components[0]?.id ?? "");
   const byId = new Map(components.map((c) => [c.id, c]));
   const first = byId.get(picked);
-  const made = recipes
-    .flatMap((item) => {
+  // Keeps the shared item order the recipes arrive in (lib/sets/item-order).
+  const made = recipes.flatMap((item) => {
       if (!item.recipe || !item.recipe.some((p) => p.id === picked)) return [];
       const otherId = item.recipe[0].id === picked ? item.recipe[1].id : item.recipe[0].id;
       const other = byId.get(otherId);
       return other ? [{ item, other }] : [];
-    })
-    .sort((a, b) => a.other.name.localeCompare(b.other.name));
+    });
 
   return (
     <div>

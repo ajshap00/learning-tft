@@ -38,7 +38,18 @@ import { fileURLToPath } from "node:url";
 import { abilityText, traitText } from "./lib/tft-text.mjs";
 import { buildAugments } from "./lib/augments.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
-import { itemCategory, itemEffectText, itemNumber, keywordLines, statsFromEffects, statsFromSite } from "./lib/item-facts.mjs";
+import {
+  itemCategory,
+  itemEffectText,
+  itemNumber,
+  keywordLines,
+  markLiterals,
+  matchStandardToSite,
+  rowAt,
+  scaledLike,
+  statsFromEffects,
+  statsFromSite,
+} from "./lib/item-facts.mjs";
 import { traitTiers } from "./lib/trait-tiers.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
 import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
@@ -67,6 +78,10 @@ const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-b
 const COMPANION_ICON_PREFIX = "/lol-game-data/assets/ASSETS/Loadouts/Companions/";
 /** Standard items (shared by sets, including radiant and artifact versions) carry IDs like this; a set's own copies do not. */
 const STANDARD_ITEM_ID = /^TFT\d*_Item_/;
+/** The two standard special parts (shared by every set), by the job they do in item lists. */
+const STANDARD_SPECIAL_PARTS = { TFT_Item_FryingPan: "pan", TFT_Item_Spatula: "spatula" };
+/** A name compared ignoring letter case and apostrophes. */
+const plainName = (name) => String(name ?? "").trim().toLowerCase().replace(/['’]/g, "");
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /**
@@ -213,7 +228,7 @@ function statFields(unit, siteUnit) {
  * site's entry and `siteItems` item ID to its item entry, read only for facts
  * the game files lack. `strings` is the TFT string table (keyword lines).
  */
-function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite = new Map(), siteItems = new Map(), strings = {}) {
+function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite = new Map(), siteItems = new Map(), strings = {}, review = {}) {
   const set = cdragon?.sets?.[String(setNumber)];
   if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !Array.isArray(cdragon.items)) {
     throw new Error(`CommunityDragon has no usable data for set ${setNumber}`);
@@ -303,22 +318,42 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
       ? borrowItemText({ id, name: item.name, parts }, standards)
       : null;
     const standard = borrowed ? byId.get(borrowed.textFrom) : null;
-    const from = { game: 0, site: 0, standard: 0 };
+    // Borrowed words keep none of the standard item's numbers: each number (placeholder or plain
+    // digits) is matched to the set item's own row for it, or left out (scripts/lib/item-facts.mjs).
+    const siteMatches = standard ? matchStandardToSite(standard.effects, site) : new Map();
+    for (const name of review.deny?.[id] ?? []) siteMatches.delete(name);
+    // A match checked by hand where the names share too little for the automatic one.
+    for (const [name, row] of Object.entries(review.map?.[id] ?? {})) {
+      const raw = site?.curveTable?.[row] ? rowAt(site.curveTable[row]) : null;
+      const value = raw === null ? null : scaledLike(raw, standard?.effects?.[name]);
+      if (value !== null) siteMatches.set(name, { row, raw, value });
+      else console.log(`  check: review map ${id} ${name} -> ${row} does not fit; left out`);
+    }
+    const from = { game: 0, site: 0 };
+    const textNumbers = [];
     const effect = itemEffectText(
-      ownTemplate ?? standard?.desc ?? "",
+      ownTemplate ?? markLiterals(standard?.desc ?? "", standard?.effects),
       (name) => {
-        const found = itemNumber(name, { ownEffects: item?.effects, siteItem: site, standardEffects: standard?.effects });
-        if (found) from[found.from]++;
-        return found?.value;
+        const found = itemNumber(name, { ownEffects: item?.effects, siteMatches });
+        if (!found) return null;
+        from[found.from]++;
+        if (found.row) textNumbers.push({ name, row: found.row, raw: found.raw });
+        return found.value;
       },
       strings,
       keywords,
     );
-    // The stats: the item's own, else the set item's numbers on the fact site, else the standard item's.
+    if (standard) {
+      // The shown digits of each matched number, so the item test can check every number in the text.
+      for (const shown of effect.shown) {
+        const entry = textNumbers.find((n) => n.name.toLowerCase() === shown.name.toLowerCase() && !n.shown);
+        if (entry) entry.shown = shown.text;
+      }
+    }
+    // The stats: the item's own, else the set item's numbers on the fact site (never the standard item's).
     let statValues = statsFromEffects(item?.effects);
     let statsSource = "game";
     if (statValues.length === 0 && site) [statValues, statsSource] = [statsFromSite(site), "site"];
-    if (statValues.length === 0 && standard) [statValues, statsSource] = [statsFromEffects(standard.effects), "standard"];
     const traitId =
       category === "emblem"
         ? [...(site?.associatedTraits ?? []), ...(item?.associatedTraits ?? [])].find((t) => traits[t]) ??
@@ -341,6 +376,8 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
       ...(effect.text && borrowed ? { textFrom: borrowed.textFrom } : {}),
       ...(effect.gaps > 0 ? { gaps: effect.gaps } : {}),
       ...(Object.keys(numbers).length > 0 ? { numbersFrom: numbers } : {}),
+      ...(textNumbers.length > 0 ? { textNumbers: textNumbers.filter((n) => n.shown) } : {}),
+      ...(effect.text && effect.keywordText.length > 0 ? { keywordText: effect.keywordText } : {}),
       // Stat keys (as quizzes read them) and their values.
       stats: statValues.map((s) => s.key),
       ...(statValues.length > 0 ? { statValues, statsSource } : {}),
@@ -353,7 +390,14 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
   }
 
   if (skipped.length > 0) console.log(`  no source describes ${skipped.length} items, left out: ${skipped.join(", ")}`);
-  return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes, items };
+  // Which special part is the frying pan and which the spatula: the standard item of the same name says so.
+  const specialParts = {};
+  for (const [id, entry] of Object.entries(items)) {
+    if (entry.category !== "special-part") continue;
+    const kind = standards.filter((s) => plainName(s.name) === plainName(nameOf(id))).map((s) => STANDARD_SPECIAL_PARTS[s.id]).find(Boolean);
+    if (kind && !specialParts[kind]) specialParts[kind] = id;
+  }
+  return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes, items, specialParts };
 }
 
 /**
@@ -438,7 +482,14 @@ async function main() {
   const cdragon = await getJson(CDRAGON_TFT);
   const site = await siteFacts(setNumber, [...idsOf(saved["tft-champion.json"])]);
   const strings = (await getJson(CDRAGON_STRINGS)).entries ?? {};
-  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings);
+  // Hand-checked corrections to the automatic matching of item numbers (data/sets/<set>/item-number-review.json).
+  let review = {};
+  try {
+    review = JSON.parse(await readFile(path.join(folder, "item-number-review.json"), "utf8"));
+  } catch {
+    review = {};
+  }
+  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings, review);
   if (site.units.size > 0) details.factSite = { name: FACT_SITE.name, url: site.url };
   // Where the game files and the site both give a fact, they should agree; say so when they do not.
   for (const unit of cdragon.sets[String(setNumber)].champions) {

@@ -1,0 +1,52 @@
+{
+  "_note": "Hand-checked matches for scripts/lib/item-facts.mjs matchStandardToSite, set 18, checked 2026-11-12 against MetaTFT's set lookup. map: a standard item's number (left) is the set item's row (right) where the names share too little for the automatic match; each was read by name and meaning (Edge of Night's health threshold is 'HP percentage to proc at'; Steadfast Heart's durability is the low/high health incoming damage rows; Nashor's Tooth's crit total is 'default crit bonus'; Luden's Tempest's base damage is 'bonus flat damage'; Flickerblades' attacks per bonus; Evenshroud's bonus resists are the battle-start armor and magic resist (the same number); Tactician's Cape's timer is 'delay to trigger'; Adaptive Helm's role bonuses; Talisman of Ascension's delay). deny: standard numbers whose automatic match is wrong (left out of the text).",
+  "deny": {},
+  "map": {
+    "DA_EdgeOfNight": {
+      "HealthThreshold": "HPPercentageToProcAt"
+    },
+    "DA_EdgeOfNightRadiant": {
+      "HealthThreshold": "HPPercentageToProcAt"
+    },
+    "DA_SteadfastHeart": {
+      "BaseDurability": "LowHealthIncDmgMod",
+      "EmpoweredDurability": "HighHealthIncomingDmgMod"
+    },
+    "DA_SteadfastHeartRadiant": {
+      "BaseDurability": "LowHealthIncDmgMod",
+      "EmpoweredDurability": "HighHealthIncDmgMod"
+    },
+    "DA_NashorsTooth": {
+      "ManaOnCrit": "Default_CritBonus"
+    },
+    "DA_NashorsToothRadiant": {
+      "ManaOnCrit": "Default_CritBonus"
+    },
+    "DA_Artifact_LudensTempest": {
+      "BaseDamage": "BonusFlatDamage"
+    },
+    "DA_Artifact_NavoriFlickerblade": {
+      "StacksPerBonus": "AttacksPerADAPBuff"
+    },
+    "DA_Evenshroud": {
+      "BonusResists": "ArmorOnBattleStart"
+    },
+    "DA_EvenshroudRadiant": {
+      "BonusResists": "ArmorOnBattleStart"
+    },
+    "DA_TacticiansCape": {
+      "Timer": "DelayToTrigger"
+    },
+    "DA_AdaptiveHelm": {
+      "FrontlineResists": "ArmorForTanksandFighters",
+      "BacklineADAP": "ADForOthers"
+    },
+    "DA_AdaptiveHelm_Radiant": {
+      "FrontlineResists": "ArmorForTanksAndFighters",
+      "BacklineADAP": "ADForOthers"
+    },
+    "DA_Item_Artifact_TalismanOfAscension": {
+      "Seconds": "DelayBeforeBuff"
+    }
+  }
+}

@@ -182,6 +182,8 @@ export type SetDetails = {
   shopOdds?: { source: string; levels: number[][] };
   /** The site game facts the files lack (roles, ability numbers, attack damage per star) came from. Optional. */
   factSite?: { name: string; url: string };
+  /** The set's special parts by job (item ids): the frying pan and the spatula. Optional. */
+  specialParts?: { pan?: string; spatula?: string };
   /** Each role's name and rule (how it gains mana, its extra effect), keyed by raw role value. Optional. */
   roles?: Record<string, RoleRule>;
   /** The set's augments (scripts/lib/augments.mjs): name, icon path, tier (1 silver, 2 gold, 3 prismatic) and text. Optional. */
@@ -199,6 +201,32 @@ export type SetAugment = {
 const AUGMENT_TIERS = { 1: "silver", 2: "gold", 3: "prismatic" } as const;
 
 export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
+
+/**
+ * data/sets/<set>/unit-items.json, saved by `npm run fetch-meta-boards`
+ * (scripts/lib/unit-items.mjs): each unit's recommended items and each item's
+ * best holders, ids in order. The source and date stay in the file.
+ */
+export type UnitItemsFile = {
+  checkedOn?: string;
+  source?: unknown;
+  units?: Record<string, string[]>;
+  itemUsers?: Record<string, { units: string[]; fromBase?: string }>;
+};
+
+/** Longest recommended-items or best-holders list kept. */
+export const MAX_UNIT_ITEMS = 5;
+
+/** Ids that pass `keep`, in order, without repeats, at most MAX_UNIT_ITEMS. */
+function cleanIds(ids: unknown, keep: (id: string) => boolean): string[] {
+  if (!Array.isArray(ids)) return [];
+  const out: string[] = [];
+  for (const id of ids) {
+    if (typeof id === "string" && keep(id) && !out.includes(id)) out.push(id);
+    if (out.length === MAX_UNIT_ITEMS) break;
+  }
+  return out;
+}
 
 export type SetLookup = {
   setNumber: number;
@@ -219,6 +247,12 @@ export type SetLookup = {
   recipes(): SetRecipe[];
   /** The set's own items of one kind (radiant items, artifacts...), by name. */
   setItems(category: ItemCategory): SetItem[];
+  /** A unit's recommended items (item ids that resolve, in order, at most five), or empty. */
+  recommendedItems(unitId: string): string[];
+  /** The units an item is best on (this set's unit ids, in order, at most five), or empty. Parts have none. */
+  itemUsers(itemId: string): string[];
+  /** The set's special parts by job (the frying pan and the spatula), for item list order. */
+  specialParts(): { pan?: string; spatula?: string };
   /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
   shopOdds(): number[][] | null;
   /** Saved role names and rules keyed by raw role value ("ADTank"); empty when not downloaded. */
@@ -239,6 +273,8 @@ export type SetFiles = {
   details?: SetDetails;
   /** tft-augments.json (pictures and resolved descriptions). Optional. */
   augments?: DataDragonFile<{ description?: string }>;
+  /** unit-items.json (recommended items, best holders). Optional. */
+  unitItems?: UnitItemsFile;
 };
 
 /** Short words English titles keep in lower case unless they start the name (or follow a colon). */
@@ -367,6 +403,12 @@ export function createSetLookup(files: SetFiles): SetLookup {
     roleRules: () => details?.roles ?? {},
     factSite: () => details?.factSite?.name ?? null,
     augment: (id) => augments.get(id),
+    recommendedItems: (unitId) => cleanIds(files.unitItems?.units?.[unitId], (id) => items.has(id) && !items.get(id)?.isComponent),
+    itemUsers: (itemId) =>
+      items.get(itemId)?.isComponent
+        ? []
+        : cleanIds(files.unitItems?.itemUsers?.[itemId]?.units, (id) => Boolean(units.get(id)?.traits.length)),
+    specialParts: () => details?.specialParts ?? {},
     setItems: (category) => [...items.values()].filter((item) => item.inSet && item.category === category).sort(byName),
     recipes: () =>
       [...items.values()]

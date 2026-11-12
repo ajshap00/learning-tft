@@ -1,11 +1,11 @@
-import { LessonHeader } from "@/components/lesson/LessonHeader";
+import { LessonBar } from "@/components/lesson/LessonBar";
 
-/** Lessons keep the quiet header with a single "Leave" link. */
+/** Lessons add their own row under the shared header: a way back to the list of lessons. */
 export default function LessonsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <LessonHeader />
-      <main className="flex-1">{children}</main>
+      <LessonBar />
+      {children}
     </>
   );
 }

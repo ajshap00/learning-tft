@@ -17,7 +17,7 @@ type LessonNavProps = {
  * chip per lesson, so any lesson is one click away; the lesson on screen is
  * yellow and finished lessons carry a check. On a phone, where bare numbers
  * say little and nine chips crowd the top, it is "Lesson 3 of 9" between
- * previous and next arrows ("All lessons" in the header lists them by name).
+ * previous and next arrows ("All lessons" above lists them by name).
  */
 export function LessonNav({ basePath, lessons, currentIndex }: LessonNavProps) {
   const { progress } = useProgress();

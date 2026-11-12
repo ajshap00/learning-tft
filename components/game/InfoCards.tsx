@@ -183,7 +183,7 @@ function StatBlock({ stats }: { stats: UnitStats }) {
               {[1, 2, 3].map((n) => (
                 <th key={n} scope="col" className="w-[4.25rem] p-0 pb-1 text-right text-xs font-bold">
                   <span className="inline-flex justify-end" style={{ fontSize: 11 }}>
-                    <StarMark stars={n} />
+                    <StarMark stars={n} plain />
                   </span>
                   <span className="sr-only">{n} star</span>
                 </th>

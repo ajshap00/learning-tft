@@ -161,6 +161,15 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
       {/* The unit's shadow on its space. */}
       <span className="absolute inset-x-[14%] -bottom-[3%] h-[16%] rounded-full bg-radial from-game-deep/80 to-transparent to-70%" />
       {marked && <span style={{ clipPath: HEX }} className="animate-pop absolute -inset-[4%] bg-accent" />}
+      {/* A 3-star unit wears a gold rim with a soft glow outside its cost ring, so it stands out at a glance. */}
+      {stars >= 3 && !marked && (
+        <span className="absolute -inset-[3.5%] [filter:drop-shadow(0_0_0.3rem_color-mix(in_srgb,var(--color-game-tier-gold)_60%,transparent))]">
+          <span
+            style={{ clipPath: HEX }}
+            className="absolute inset-0 bg-gradient-to-b from-game-tier-gold to-game-tier-gold-deep"
+          />
+        </span>
+      )}
       <span
         style={{ clipPath: HEX }}
         className={`absolute inset-[2%] ${held ? "bg-ink" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}

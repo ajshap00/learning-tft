@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
@@ -98,7 +97,7 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
             <span className="-mt-2 flex gap-px" role="img" aria-label={`${onCarry} of ${rules.itemsPerUnit} item slots used`}>
               {Array.from({ length: rules.itemsPerUnit }, (_, i) =>
                 i < onCarry && finished?.imageUrl ? (
-                  <Image key={i} src={finished.imageUrl} alt="" width={18} height={18} className="animate-pop rounded-[3px] ring-1 ring-paper" />
+                  <ItemIcon key={i} item={finished} size={18} className="animate-pop rounded-[3px] ring-1 ring-paper" />
                 ) : (
                   <span key={i} className={`size-[18px] rounded-[3px] ring-1 ${i < onCarry ? "animate-pop bg-accent ring-paper" : "bg-game-deep ring-game-slate"}`} />
                 ),

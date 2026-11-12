@@ -53,9 +53,8 @@ export function TryIt({
     // The coach sits above the picture (the picture needs the full width) and stays in view while you play.
     <div className="space-y-5">
       <Coach plan={plan} game={game} picked={picked} presses={presses} first={first} onAsking={setAsking} />
-      <div
-        className={`min-w-0 rounded-card transition-shadow duration-200 ${asking ? "p-2 ring-2 ring-sky/70 ring-offset-4 ring-offset-paper sm:p-3" : ""}`}
-      >
+      {/* While a "press the part" task waits, every part of the picture shows its own outline (GameScreen `asking`), the same for all, so none gives the answer away. */}
+      <div className="min-w-0">
         {asking && (
           <p className="m-0 mb-3 text-sm font-bold text-sky">
             Every part of the picture can be pressed, and so can the buttons above it.
@@ -74,6 +73,7 @@ export function TryIt({
             setPresses((n) => n + 1);
           }}
           onState={onState}
+          asking={asking}
         />
       </div>
     </div>

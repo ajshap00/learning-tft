@@ -1,4 +1,4 @@
-import type { SetItem, SetLookup, SetTrait, SetUnit } from "./lookup";
+import type { SetItem, SetLookup, SetTrait, SetUnit, UnitAbility, UnitStats } from "./lookup";
 import { parseRole, type UnitRole } from "./roles";
 
 /**
@@ -14,7 +14,7 @@ import { parseRole, type UnitRole } from "./roles";
 /** A unit this many spaces away or more attacks from range. */
 export const RANGED_FROM = 2;
 
-export type TraitRef = { id: string; name: string };
+export type TraitRef = { id: string; name: string; /** The trait's icon (a light glyph on transparent), when known. */ iconUrl?: string | null };
 
 export type UnitView = {
   id: string;
@@ -28,8 +28,10 @@ export type UnitView = {
   /** Attacks from a distance, so it belongs in the back rows. */
   ranged: boolean;
   mana: number | null;
-  /** The ability in plain words (numbers left out), or null. */
-  ability: { name: string; text: string } | null;
+  /** The ability: plain text, plus per-star numbers where the files give them (see UnitAbility), or null. */
+  ability: UnitAbility | null;
+  /** Base stats at 1 star (health, attack damage, armour...), when downloaded. */
+  stats?: UnitStats;
   /** Damage type and job, when the game files give a role the app understands. */
   role?: UnitRole;
   /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
@@ -110,8 +112,8 @@ export function baseName(name: string): string {
 
 function traitRefs(ids: string[], lookup: SetLookup): TraitRef[] {
   return ids.flatMap((id) => {
-    const name = lookup.trait(id)?.name;
-    return name ? [{ id, name }] : [];
+    const trait = lookup.trait(id);
+    return trait?.name ? [{ id, name: trait.name, iconUrl: trait.imageUrl }] : [];
   });
 }
 
@@ -126,6 +128,7 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     ranged: (unit.range ?? 1) >= RANGED_FROM,
     mana: unit.mana,
     ability: unit.ability,
+    ...(unit.stats ? { stats: unit.stats } : {}),
     ...roleOf(unit),
   };
 }

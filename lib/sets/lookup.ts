@@ -18,6 +18,31 @@ export type DataDragonFile<Extra = object> = {
   data: Record<string, DataDragonEntry & Extra>;
 };
 
+/** One piece of an ability line: plain words, or a number for 1, 2 and 3 stars (one value when equal). */
+export type AbilitySegment = string | { n: number[]; pct?: boolean; scale?: string[] };
+
+/**
+ * A unit's ability: plain text (numbers the files lack left out; lessons use
+ * this), and, when the fetch script saved them, the same lines with each
+ * star level's numbers (`lines`) and how many numbers it could not fill (`gaps`).
+ */
+export type UnitAbility = { name: string; text: string; lines?: AbilitySegment[][]; gaps?: number };
+
+/** A unit's base stats at 1 star, as the game shows them (range in hexes). Null where the files lack one. */
+export type UnitStats = {
+  health: number | null;
+  attackDamage: number | null;
+  armor: number | null;
+  magicResist: number | null;
+  attackSpeed: number | null;
+  range: number | null;
+  startMana: number | null;
+  maxMana: number | null;
+};
+
+/** Where a unit's role came from: the game files, a site that lists it (named in `roleSite`), or our estimate. */
+export type RoleSource = "game" | "site" | "estimated";
+
 export type SetUnit = {
   id: string;
   name: string;
@@ -29,14 +54,18 @@ export type SetUnit = {
   range: number | null;
   /** Mana needed to cast, or null when unknown. */
   mana: number | null;
-  /** The unit's ability in plain words (numbers left out), or null. */
-  ability: { name: string; text: string } | null;
+  /** The unit's ability, or null. */
+  ability: UnitAbility | null;
+  /** Base stats at 1 star, or null when not downloaded. */
+  stats?: UnitStats | null;
   /** Square portrait served by this site (face centred), or null when not downloaded. */
   iconUrl: string | null;
   /** Raw role value from the game files ("ADTank"), or null when they give none. Read with lib/sets/roles. */
   role?: string | null;
-  /** "estimated" when the fetch script guessed the role because the game files name none. */
-  roleSource?: "game" | "estimated";
+  /** Where the role came from; "estimated" when the fetch script guessed it. */
+  roleSource?: RoleSource;
+  /** The site's name when `roleSource` is "site". */
+  roleSite?: string;
 };
 export type SetItem = {
   id: string;
@@ -72,10 +101,12 @@ export type SetDetails = {
       traits: string[];
       range?: number | null;
       mana?: number | null;
-      ability?: { name: string; text: string } | null;
+      ability?: UnitAbility | null;
+      stats?: UnitStats | null;
       icon?: boolean;
       role?: string | null;
-      roleSource?: "game" | "estimated";
+      roleSource?: RoleSource;
+      roleSite?: string;
     }
   >;
   traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
@@ -84,6 +115,8 @@ export type SetDetails = {
   items?: Record<string, { text: string; textFrom?: string; stats?: string[] }>;
   /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
   shopOdds?: { source: string; levels: number[][] };
+  /** The site unit roles came from when the game files name none. Optional. */
+  roleSite?: { name: string; url: string };
   /** Each role's name and rule (how it gains mana, its extra effect), keyed by raw role value. Optional. */
   roles?: Record<string, RoleRule>;
 };
@@ -151,19 +184,24 @@ export function createSetLookup(files: SetFiles): SetLookup {
     if (!parts || parts.length !== 2 || !parts.every(isComponentId)) return null;
     return [parts[0], parts[1]];
   };
-  const units = byId(files.champions, (entry) => ({
-    id: entry.id,
-    name: entry.name,
-    cost: typeof entry.cost === "number" ? entry.cost : 0,
-    imageUrl: dataDragonImageUrl(version, entry.image),
-    traits: details?.units[entry.id]?.traits ?? [],
-    range: details?.units[entry.id]?.range ?? null,
-    mana: details?.units[entry.id]?.mana ?? null,
-    ability: details?.units[entry.id]?.ability ?? null,
-    iconUrl: details?.units[entry.id]?.icon ? `/sets/${files.setNumber}/units/${entry.id}.png` : null,
-    role: details?.units[entry.id]?.role ?? null,
-    ...(details?.units[entry.id]?.roleSource ? { roleSource: details.units[entry.id].roleSource } : {}),
-  }));
+  const units = byId(files.champions, (entry): SetUnit => {
+    const saved = details?.units[entry.id];
+    return {
+      id: entry.id,
+      name: entry.name,
+      cost: typeof entry.cost === "number" ? entry.cost : 0,
+      imageUrl: dataDragonImageUrl(version, entry.image),
+      traits: saved?.traits ?? [],
+      range: saved?.range ?? null,
+      mana: saved?.mana ?? null,
+      ability: saved?.ability ?? null,
+      ...(saved?.stats ? { stats: saved.stats } : {}),
+      iconUrl: saved?.icon ? `/sets/${files.setNumber}/units/${entry.id}.png` : null,
+      role: saved?.role ?? null,
+      ...(saved?.roleSource ? { roleSource: saved.roleSource } : {}),
+      ...(saved?.roleSite ? { roleSite: saved.roleSite } : {}),
+    };
+  });
   const items = byId(files.items, (entry) => ({
     id: entry.id,
     name: entry.name,

@@ -33,11 +33,18 @@ const lookup = createSetLookup({
   },
   details: {
     units: {
-      Set_B: { traits: ["T"], range: 4, mana: 50, ability: { name: "Zap", text: "Deal damage." }, icon: true },
-      Set_A_Plain: { traits: ["Own"], range: 1 },
+      Set_B: {
+        traits: ["T"],
+        range: 4,
+        mana: 50,
+        ability: { name: "Zap", text: "Deal damage.", lines: [["Deal ", { n: [100, 150, 225], scale: ["AP"] }, " damage."]], gaps: 0 },
+        stats: { health: 600, attackDamage: 40, armor: 20, magicResist: 20, attackSpeed: 0.7, range: 4, startMana: 10, maxMana: 50 },
+        icon: true,
+      },
+      Set_A_Plain: { traits: ["Own"], range: 1, role: "APTankManaless", roleSource: "site", roleSite: "Some site" },
       Set_A_Fire: { traits: ["Fire", "Own"], range: 1 },
       Set_A_Ice: { traits: ["Ice", "Own"], range: 1 },
-      Set_C: { traits: ["T", "Fire"], range: 1 },
+      Set_C: { traits: ["T", "Fire"], range: 1, role: "ADFighter", roleSource: "estimated" },
     },
     traits: {
       T: { breakpoints: [2, 4], summary: "Work together.", steps: [{ units: 2, text: "A bit" }] },
@@ -51,19 +58,27 @@ const lookup = createSetLookup({
 });
 
 describe("toUnitView", () => {
-  it("gives one plain shape with both pictures, named traits and range", () => {
+  it("gives one plain shape with both pictures, named traits with icons, range, stats and ability numbers", () => {
     expect(toUnitView(lookup.unit("Set_B")!, lookup)).toEqual({
       id: "Set_B",
       name: "Beta",
       cost: 2,
       portraitUrl: "/sets/5/units/Set_B.png",
       splashUrl: "https://ddragon.leagueoflegends.com/cdn/1.2.3/img/tft-champion/b.png",
-      traits: [{ id: "T", name: "Team" }],
+      traits: [{ id: "T", name: "Team", iconUrl: "https://ddragon.leagueoflegends.com/cdn/1.2.3/img/tft-trait/t.png" }],
       ranged: true,
       mana: 50,
-      ability: { name: "Zap", text: "Deal damage." },
+      ability: { name: "Zap", text: "Deal damage.", lines: [["Deal ", { n: [100, 150, 225], scale: ["AP"] }, " damage."]], gaps: 0 },
+      stats: { health: 600, attackDamage: 40, armor: 20, magicResist: 20, attackSpeed: 0.7, range: 4, startMana: 10, maxMana: 50 },
     });
+    // A unit saved before stats existed has no stats field at all.
+    expect(toUnitView(lookup.unit("Set_C")!, lookup)).not.toHaveProperty("stats");
     expect(toUnitView(lookup.unit("Set_C")!, lookup).ranged).toBe(false);
+  });
+
+  it("marks only an estimated role; a role from a site reads like the game's", () => {
+    expect(toUnitView(lookup.unit("Set_A_Plain")!, lookup).role).toEqual({ damage: "magic", job: "tank" });
+    expect(toUnitView(lookup.unit("Set_C")!, lookup).role).toEqual({ damage: "attack", job: "fighter", estimated: true });
   });
 
   it("has a plain stand-in for a unit the files do not know", () => {

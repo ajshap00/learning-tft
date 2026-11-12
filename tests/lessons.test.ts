@@ -165,7 +165,7 @@ describe("next-steps lessons", () => {
     ]);
     expect(lessons.map((l) => l.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(lessons.map((l) => l.visual)).toEqual(
-      expect.arrayContaining(["look-around", "class-wants", "shop-odds", "starter-boards", "board-stages", "streak-track"]),
+      expect.arrayContaining(["look-around", "role-chart", "shop-odds", "starter-boards", "board-stages", "streak-track"]),
     );
     expect(getTrack("next-steps").title).toBe("Plan your games");
   });

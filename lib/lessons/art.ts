@@ -8,6 +8,7 @@ import { toDemoScreen } from "@/lib/sets/demo-screen";
 import type { TraitMember } from "@/lib/sets/trait-rows";
 import { boardStages, type BoardStages } from "./board-stages";
 import { handoutItems } from "./item-handout";
+import { roleChart, type RoleChart } from "./role-chart";
 import { slamExample, type SlamExample } from "./slam-or-wait";
 import { starterBoards, type StarterBoard } from "./starter-boards";
 
@@ -37,8 +38,8 @@ export type LessonArt = {
   starterBoards: StarterBoard[];
   /** One example board growing from early to late game, picked by data, or null. */
   boardStages: BoardStages | null;
-  /** Item parts with a picture and a saved stat (parts without one are left out). */
-  statParts: ItemView[];
+  /** The set's units grouped by role, with each job's rule, for the role chart picture. */
+  roleChart: RoleChart | null;
   /** Finished items that are all offensive or all defensive, for the item hand-out picture. */
   handoutItems: ItemView[];
   /** Two parts to slam now, or a third part to wait for, for the slam-or-wait picture. */
@@ -59,7 +60,7 @@ export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup)
-    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, recommendedBoards: [], starterBoards: [], boardStages: null, statParts: [], handoutItems: [], slam: null, ...NO_TEAM };
+    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, recommendedBoards: [], starterBoards: [], boardStages: null, roleChart: null, handoutItems: [], slam: null, ...NO_TEAM };
   const catalog = getCatalog(lookup);
   const demo = toDemoScreen(lookup);
   const extras = {
@@ -67,7 +68,7 @@ export function getLessonArt(): LessonArt {
     recommendedBoards: lessonBoards(getRecommendedBoards(setNumber)?.boards ?? []),
     starterBoards: starterBoards(catalog),
     boardStages: boardStages(catalog),
-    statParts: catalog.components.filter((c) => c.imageUrl && c.statWords && c.statWords.length > 0),
+    roleChart: roleChart(catalog.units, lookup.roleRules()),
     handoutItems: handoutItems(catalog.recipes),
     slam: slamExample(catalog.components, catalog.recipes),
     traitIcons: Object.fromEntries(catalog.traits.map((t) => [t.id, t.iconUrl])),

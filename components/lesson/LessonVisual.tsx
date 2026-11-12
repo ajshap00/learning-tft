@@ -10,7 +10,6 @@ import type { LessonArt } from "@/lib/lessons/art";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { AugmentChoice } from "./visuals/AugmentChoice";
 import { BoardStages } from "./visuals/BoardStages";
-import { ClassWants } from "./visuals/ClassWants";
 import { FightReview } from "./visuals/FightReview";
 import { GamePlan } from "./visuals/GamePlan";
 import { HealthRace } from "./visuals/HealthRace";
@@ -19,6 +18,7 @@ import { ItemCombine } from "./visuals/ItemCombine";
 import { ItemHandout } from "./visuals/ItemHandout";
 import { LevelSlots } from "./visuals/LevelSlots";
 import { Positioning } from "./visuals/Positioning";
+import { RoleChart } from "./visuals/RoleChart";
 import { ShopOdds } from "./visuals/ShopOdds";
 import { SlamOrWait } from "./visuals/SlamOrWait";
 import { Stage } from "./visuals/Stage";
@@ -58,8 +58,8 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
       return <GamePlan alt={alt} />;
     case "shop-odds":
       return <ShopOdds alt={alt} levels={art.shopOdds} />;
-    case "class-wants":
-      return <ClassWants alt={alt} parts={art.statParts} />;
+    case "role-chart":
+      return <RoleChart alt={alt} chart={art.roleChart} />;
     case "starter-boards":
       return <StarterBoards alt={alt} boards={art.recommendedBoards} fallback={art.starterBoards} />;
     case "board-stages":

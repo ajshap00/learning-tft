@@ -1,5 +1,6 @@
 import { ITEM_COMPONENT_ID_PATTERN } from "@/config/rating";
 import { DATA_DRAGON_BASE_URL } from "@/config/riot";
+import type { RoleRule } from "./roles";
 
 /**
  * Turns Riot IDs (like a unit's character_id) into names, costs and picture
@@ -32,6 +33,8 @@ export type SetUnit = {
   ability: { name: string; text: string } | null;
   /** Square portrait served by this site (face centred), or null when not downloaded. */
   iconUrl: string | null;
+  /** Raw role value from the game files ("ADTank"), or null when they give none. Read with lib/sets/roles. */
+  role?: string | null;
 };
 export type SetItem = {
   id: string;
@@ -63,7 +66,14 @@ export type SetTrait = {
 export type SetDetails = {
   units: Record<
     string,
-    { traits: string[]; range?: number | null; mana?: number | null; ability?: { name: string; text: string } | null; icon?: boolean }
+    {
+      traits: string[];
+      range?: number | null;
+      mana?: number | null;
+      ability?: { name: string; text: string } | null;
+      icon?: boolean;
+      role?: string | null;
+    }
   >;
   traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
@@ -71,6 +81,8 @@ export type SetDetails = {
   items?: Record<string, { text: string; textFrom?: string; stats?: string[] }>;
   /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
   shopOdds?: { source: string; levels: number[][] };
+  /** Each role's name and rule (how it gains mana, its extra effect), keyed by raw role value. Optional. */
+  roles?: Record<string, RoleRule>;
 };
 
 export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
@@ -94,6 +106,8 @@ export type SetLookup = {
   recipes(): SetRecipe[];
   /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
   shopOdds(): number[][] | null;
+  /** Saved role names and rules keyed by raw role value ("ADTank"); empty when not downloaded. */
+  roleRules(): Record<string, RoleRule>;
 };
 
 export type SetFiles = {
@@ -144,6 +158,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     mana: details?.units[entry.id]?.mana ?? null,
     ability: details?.units[entry.id]?.ability ?? null,
     iconUrl: details?.units[entry.id]?.icon ? `/sets/${files.setNumber}/units/${entry.id}.png` : null,
+    role: details?.units[entry.id]?.role ?? null,
   }));
   const items = byId(files.items, (entry) => ({
     id: entry.id,
@@ -177,6 +192,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     setUnits: () => [...units.values()].filter((u) => u.traits.length > 0).sort((a, b) => a.cost - b.cost || byName(a, b)),
     setTraits: () => [...traits.values()].filter((t) => t.breakpoints.length > 0).sort(byName),
     shopOdds: () => details?.shopOdds?.levels ?? null,
+    roleRules: () => details?.roles ?? {},
     recipes: () =>
       [...items.values()]
         .flatMap((item): SetRecipe[] => {

@@ -14,10 +14,12 @@ import {
   makeKeepInterest,
   makePartsMake,
   makeRun,
+  makeSpendOrSave,
   makeWhoHoldsIt,
   spendableKeepingInterest,
 } from "@/lib/quizzes/makers";
 import type { QuizQuestion } from "@/lib/quizzes/types";
+import { MOVE_WORDS, allSituations, decide, situationKey } from "@/lib/lessons/spend-or-save";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -49,7 +51,7 @@ describe("quiz kit", () => {
   });
 
   it("every question kind can be made from the current set", () => {
-    expect(availableKinds(kit).sort()).toEqual(["completes-trait", "keep-interest", "level-or-roll", "parts-make", "who-holds-it"]);
+    expect(availableKinds(kit).sort()).toEqual(["completes-trait", "keep-interest", "level-or-roll", "parts-make", "spend-or-save", "who-holds-it"]);
   });
 });
 
@@ -163,6 +165,37 @@ describe("keep-interest", () => {
   });
 });
 
+describe("spend-or-save", () => {
+  const qs = many((s) => makeSpendOrSave(kit, seededRng(s)), 80);
+  const byKey = new Map(allSituations().map((s) => [`spend-or-save:${situationKey(s)}`, s]));
+
+  it("asks for the best move with the four moves, exactly one correct by the decision table", () => {
+    expect(qs.length).toBe(80);
+    for (const q of qs) {
+      wellFormed(q);
+      expect(q.subject).toBe("decisions");
+      expect(q.prompt).toBe("What is the best move?");
+      expect(q.options.map((o) => o.text)).toEqual(["Hold", "Level up", "Roll", "Level and roll"]);
+      const situation = byKey.get(q.key)!;
+      expect(situation, q.key).toBeDefined();
+      expect(q.correctOptionId).toBe(decide(situation).move);
+      expect(q.options.filter((o) => o.id === q.correctOptionId)).toHaveLength(1);
+      expect(q.explanation.startsWith(MOVE_WORDS[decide(situation).move])).toBe(true);
+    }
+  });
+
+  it("is stable for a seed and varies across seeds", () => {
+    expect(makeSpendOrSave(kit, seededRng(5))).toEqual(makeSpendOrSave(kit, seededRng(5)));
+    expect(new Set(qs.map((q) => q.key)).size).toBeGreaterThan(20);
+    expect(new Set(qs.map((q) => q.correctOptionId)).size).toBe(4);
+  });
+
+  it("mixed runs can include it", () => {
+    const kinds = new Set(Array.from({ length: 30 }, (_, i) => makeRun(kit, "mixed", i + 1)).flat().map((q) => q.kind));
+    expect(kinds.has("spend-or-save")).toBe(true);
+  });
+});
+
 describe("runs", () => {
   it("a mixed run has the configured number of different questions from several subjects", () => {
     const run = makeRun(kit, "mixed", 42);
@@ -173,7 +206,7 @@ describe("runs", () => {
   });
 
   it("a subject run only asks that subject", () => {
-    for (const subject of ["items", "traits", "levelling", "gold"] as const) {
+    for (const subject of ["items", "traits", "levelling", "gold", "decisions"] as const) {
       const run = makeRun(kit, subject, 7);
       expect(run.length, subject).toBe(QUIZ.questionsPerRun);
       expect(run.every((q) => q.subject === subject), subject).toBe(true);

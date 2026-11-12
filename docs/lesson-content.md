@@ -136,6 +136,10 @@ Every lesson has its own visual (tested). The item, fight and augment pictures a
 
 Softened: the role wording says "many unit cards" (the set data gives a role to only some units; on 2026-11-12 the current set's files named a role for 2 of 74 units, so the role chart fills the rest with estimated roles from each unit's range, stats and ability, marked "est.", with a note on how often the estimate was right on older sets). The fighter bonus is described without numbers ("a small bonus that can change between sets"); the picture shows the game's own rule text. The streak picture's lengths where the bonus grows are made up and labelled so.
 
+## Part 1c: Make better decisions (3 lessons, added 2026-11-12)
+
+Files in `content/lessons/decisions/`, for after a handful of games, same shape and voice rules as Next steps: "Spend or save? Let health decide" (`spend-or-save`), "What makes a team strong" (`team-strength`) and "Start strong: your first two stages" (`your-opening`). Ideas come from the owner's notes on a hand-written guide, rewritten in our own words; no unit, trait, item or augment names, and the health bands are described in words only (their "about" numbers live in `config/quiz.ts` as a teaching simplification). Left out on purpose: patch-specific level timings by round, exact decision rounds, and the guide's item and augment rankings.
+
 ## Part 2: Stage tips for practice games (static)
 
 Shown on the companion page. The player taps to move to the next stage. Tips never change based on the live game. Each tip names a decision and gives options, not an order.
@@ -175,6 +179,11 @@ Each maps to a rating skill area so the review can recommend it.
 | The current set mechanic | Set-specific |
 | Scouting and positioning against threats | Positioning (no rating data) |
 | Reading the lobby and contested compositions | Consistency |
+
+## Sources of teaching ideas
+
+- 2026-11-12: ideas from hand-written guides the owner pasted (bunnymuffins.lol: fundamentals, levelling and economy, items, augments, tier list, openers) were folded into the existing lessons in our own words. Notes: `.cache/reference/bunnymuffins/`. The site blocks AI fetching: never fetch it.
+- Kept out of lesson text: the guides' set-specific level timings, pool sizes, odds tables, tier opinions and names. Numbers stay in `data/rules.json`; stage-round labels appear only as rules of thumb.
 
 ## Feedback wording rules
 

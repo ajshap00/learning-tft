@@ -29,7 +29,7 @@ export type SubjectGrade = {
 const SUBJECT_IDS = QUIZ_SUBJECTS.map((s) => s.id);
 
 export function emptyGradebook(): Gradebook {
-  return { version: 1, answers: { items: [], traits: [], levelling: [], gold: [] } };
+  return { version: 1, answers: { items: [], traits: [], levelling: [], gold: [], decisions: [] } };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

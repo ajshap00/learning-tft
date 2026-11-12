@@ -1,0 +1,150 @@
+{
+  "id": "team-strength",
+  "track": "decisions",
+  "order": 2,
+  "title": "What makes a team strong",
+  "subtitle": "Damage and tank checklists, mixing stats, and units that earn their place.",
+  "goal": "check a team against the damage and tank checklists and spot what it's missing.",
+  "visual": "team-strength",
+  "visualAlt": "Part one: a tank's three item slots, each filled with a health, armour or magic resist item, and two bars for how much attack and magic damage it can take, with example numbers. Part two: the damage and tank checklists as tick boxes for a made-up board.",
+  "pictureTask": "Fill the tank's slots with different mixes and compare the two bars, then tick the checklists until the baseline is met.",
+  "sections": [
+    {
+      "heading": "Stats and multipliers",
+      "lines": [
+        "Bigger raw numbers, like more health or more attack damage, win fights more often than smaller ones.",
+        "But some things multiply what you already have, and those often decide a close fight.",
+        "A strong team ticks most boxes on two checklists: one for dealing damage and one for staying alive."
+      ]
+    },
+    {
+      "heading": "The damage checklist",
+      "lines": [
+        "Your carry needs a damage stat, attack damage or ability power, plus attack speed or mana so it attacks or casts often.",
+        "Critical strike makes some hits bigger, and damage amplification makes all of them bigger.",
+        "Lowering enemy resistances and adding anti-heal make every hit count for more.",
+        "Last, your carry must be able to deal damage at all: it has range, or something protects it while it hits."
+      ]
+    },
+    {
+      "heading": "The tank checklist",
+      "lines": [
+        "To stay alive, your front line needs health and resistances.",
+        "Healing on your damage dealer keeps it working for longer.",
+        "Ways to stop enemy damage count too: a stun, weakening effects, or units that reach the enemy back line."
+      ]
+    },
+    {
+      "heading": "Yes-or-no and scale",
+      "lines": [
+        "Some boxes are yes or no: you either have anti-heal or you don't.",
+        "Others are a scale, because you can always add a bit more attack damage or health.",
+        "Aim to tick most boxes by the mid game, and every box that applies to your board by the late game."
+      ]
+    },
+    {
+      "heading": "Don't stack one stat",
+      "lines": [
+        "Health and resistances multiply each other, so a tank with some of each lasts longer than one with a pile of just one.",
+        "Three armour items make a tank great against attacks and soft against magic, and the enemy only needs the other kind.",
+        "Damage works the same way: a damage stat mixed with attack speed beats a pile of only one."
+      ]
+    },
+    {
+      "heading": "Every unit earns its place",
+      "lines": [
+        "Every unit on your board should add to a trait that helps your carry, or bring something from the checklists.",
+        "A costlier unit isn't automatically better, so ask what it adds before you put it in.",
+        "A melee carry needs protection or healing to keep hitting, while a ranged carry stands back and keeps hitting anyway."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "multiplier",
+      "meaning": "Something that makes your other stats count for more."
+    },
+    {
+      "term": "resistances",
+      "meaning": "Armour and magic resist together; both cut the damage taken."
+    },
+    {
+      "term": "anti-heal",
+      "meaning": "An effect that cuts how much enemies can heal."
+    },
+    {
+      "term": "stun",
+      "meaning": "An effect that stops a unit acting for a moment."
+    },
+    {
+      "term": "damage amplification",
+      "meaning": "A bonus that makes all of a unit's damage bigger."
+    }
+  ],
+  "inGame": [
+    "Point at an item or a trait to read what it gives, then tick it off in your head.",
+    "When a fight goes badly, look for the missing box: often anti-heal, resistances, or a carry that never got to hit.",
+    "Scout enemy boards, because if they barely heal, anti-heal can wait.",
+    "In the late game, before adding a new unit, ask what it brings from the checklists."
+  ],
+  "mistake": "Putting three of the same defensive item on your tank, or adding a late unit only because it costs more, leaves boxes unticked. The tank turns soft against one kind of damage, and the expensive unit may add nothing your board needs. Mix health with both resistances, and pick units by what they add.",
+  "checks": [
+    {
+      "question": "Why does a tank with health and resistances last longer than one with only health?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Health and resistances multiply each other"
+        },
+        {
+          "id": "b",
+          "text": "Health stops working after a few items"
+        },
+        {
+          "id": "c",
+          "text": "Resistances heal the tank over time"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Resistances cut the damage each hit does, so every point of health lasts longer. Some of each beats a pile of one."
+    },
+    {
+      "question": "Which box on the damage checklist is a yes-or-no one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anti-heal"
+        },
+        {
+          "id": "b",
+          "text": "Attack damage"
+        },
+        {
+          "id": "c",
+          "text": "Attack speed"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "You either have anti-heal or you don't. Attack damage and attack speed are scales: you can always add a bit more."
+    },
+    {
+      "question": "You're adding a unit late in the game. What should you ask first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "What it adds to the checklists or to my carry's trait"
+        },
+        {
+          "id": "b",
+          "text": "Whether it's the most expensive unit in the shop"
+        },
+        {
+          "id": "c",
+          "text": "Whether it has the most health"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Every unit must earn its place, and a costlier unit isn't automatically better."
+    }
+  ]
+}

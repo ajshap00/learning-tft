@@ -20,6 +20,9 @@ import frontlineOrBackline from "./next-steps/07-frontline-or-backline.json";
 import shopOdds from "./next-steps/08-shop-odds.json";
 import augments from "./next-steps/09-augments.json";
 import scoutingAndPivoting from "./next-steps/10-scouting-and-pivoting.json";
+import spendOrSave from "./decisions/01-spend-or-save.json";
+import teamStrength from "./decisions/02-team-strength.json";
+import yourOpening from "./decisions/03-your-opening.json";
 import tracks from "./tracks.json";
 
 // Typed as unknown on purpose: lib/lessons validates every file before use.
@@ -43,6 +46,9 @@ export const rawLessons: unknown[] = [
   shopOdds,
   augments,
   scoutingAndPivoting,
+  spendOrSave,
+  teamStrength,
+  yourOpening,
 ];
 
 export const rawTracks: unknown = tracks;

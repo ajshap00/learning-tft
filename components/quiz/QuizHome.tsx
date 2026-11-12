@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { GradeTile } from "@/components/grade/GradeTile";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
+import { MarkerGrade } from "@/components/paper/MarkerGrade";
 import { Button } from "@/components/ui/Button";
+import { SectionHeading } from "@/components/ui/PageHeader";
 import { LETTER_LABELS } from "@/content/grading";
 import { gradebookChanges, type Gradebook } from "@/lib/quizzes/gradebook";
 import { availableKinds, makeRun, type RunChoice } from "@/lib/quizzes/makers";
@@ -83,12 +84,11 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
 
       <div className={`grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-12 ${run?.done ? "mt-12" : ""}`}>
         <section aria-labelledby="pick-quiz">
-          <h2 id="pick-quiz" className="text-2xl">
-            Pick a quiz
-          </h2>
-          <p className="mt-2 max-w-prose text-base text-ink-muted">
-            Five questions about moments from a real game, with this set&apos;s units and items.
-          </p>
+          <SectionHeading
+            id="pick-quiz"
+            title="Pick a quiz"
+            intro={<>Five questions about moments from a real game, with this set&apos;s units and items.</>}
+          />
           <fieldset className="m-0 mt-5 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2">
             <legend className="sr-only">Quiz subject</legend>
             {[{ id: "mixed" as const, name: "Mixed", blurb: "A bit of everything." }, ...subjects].map((s) => {
@@ -173,9 +173,9 @@ function RunSummary({ run, after, onAgain, onDone }: { run: Run; after: Gradeboo
         <>
           <h3 className="mt-6 text-lg">Your gradebook</h3>
           <ul className="mt-3 grid list-none gap-3 p-0 sm:grid-cols-2">
-            {changes.map(({ before, after: now }) => (
+            {changes.map(({ before, after: now }, i) => (
               <li key={now.subject} className="flex items-center gap-4 rounded-control bg-sunken p-4">
-                <GradeTile letter={now.letter} decorative />
+                <MarkerGrade letter={now.letter} index={i} label={false} />
                 <div>
                   <p className="text-lg font-extrabold">{subjectName(now.subject)}</p>
                   <p className="text-base text-ink-muted">

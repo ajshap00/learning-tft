@@ -51,6 +51,9 @@ const BODY: [string, string][] = [
   ["card-ink", "card"],
   ["card-muted", "card"],
   ["pen", "card"],
+  ["marker", "surface"],
+  ["marker", "sunken"],
+  ["marker", "raised"],
   ["sky", "paper"],
   ["sky", "surface"],
   ["sky", "sky-tint"],
@@ -95,6 +98,36 @@ describe("colour contrast", () => {
 
   it.each(BODY)("%s on %s is at least 4.5:1", (fg, bg) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Trait badges: the glyph (and step numbers) are drawn in game-deep on every lit plate, top and
+  // bottom of its gradient, and in cream on the dark "off" plate.
+  const TIER_PLATES = [
+    "game-tier-bronze",
+    "game-tier-bronze-deep",
+    "game-tier-silver",
+    "game-tier-silver-deep",
+    "game-tier-gold",
+    "game-tier-gold-deep",
+    "game-tier-unique",
+    "game-tier-unique-deep",
+    "game-tier-prism-a",
+    "game-tier-prism-b",
+    "game-tier-prism-c",
+    "game-tier-prism-deep",
+  ];
+  it.each(TIER_PLATES)("trait glyphs and numbers read on %s (4.5:1)", (plate) => {
+    expect(tokens[plate], plate).toMatch(/^#/);
+    expect(ratio("game-deep", plate)).toBeGreaterThanOrEqual(4.5);
+  });
+  it("an inactive trait's glyph reads on the off plate, and the plates stand out from the board", () => {
+    expect(ratio("ink", "game-tier-off")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("ink", "game-tier-off-deep")).toBeGreaterThanOrEqual(4.5);
+    // Each lit plate is clearly brighter than the navy it sits on (3:1 for graphics).
+    for (const plate of ["game-tier-bronze", "game-tier-silver", "game-tier-gold", "game-tier-unique", "game-tier-prism-deep"]) {
+      expect(ratio(plate, "game-navy"), plate).toBeGreaterThanOrEqual(3);
+      expect(ratio(plate, "surface"), plate).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it("dashed empty-tile edges are visible (3:1 for non-text)", () => {

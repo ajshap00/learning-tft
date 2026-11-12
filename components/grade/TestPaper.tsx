@@ -43,10 +43,11 @@ export function TestPaper({
     letter: tile.letter,
     score: tile.score,
     focus: tile.focus,
+    action: tile.lesson ? { label: "Lesson", srLabel: `Revise ${tile.name}: ${tile.lesson.title}`, href: tile.lesson.href } : undefined,
     detail: (
       <>
         <p className="font-bold">{tile.fact}</p>
-        <p className="mt-1 text-card-muted">{tile.measures}</p>
+        <p className="mt-1 text-ink-muted">{tile.measures}</p>
         {tile.lesson && (
           <Link
             href={tile.lesson.href}
@@ -65,7 +66,7 @@ export function TestPaper({
       headingId="grade-heading"
       title="Test results"
       kicker={`${queueLabel} game · private to you`}
-      meta={<span className="font-bold break-all text-card-ink">{student}</span>}
+      meta={<span className="font-bold break-all text-ink">{student}</span>}
       overall={{ letter: grade.letter, score: grade.overall }}
       notice={
         missing > 0 ? (
@@ -84,14 +85,14 @@ export function TestPaper({
       closeLabel="Fold the test"
       teacher={
         <>
-          <p className={`${TEACHER_HAND} text-card-ink`}>
+          <p className={`${TEACHER_HAND} mt-1 text-ink`}>
             <span aria-hidden="true" className="mr-1.5 inline-grid translate-y-0.5 place-items-center">
-              <StarIcon size={25} className="col-start-1 row-start-1 text-card-ink" />
+              <StarIcon size={25} className="col-start-1 row-start-1 text-sunken" />
               <StarIcon size={20} className="col-start-1 row-start-1 text-accent" />
             </span>
             {summary.praise.text}
           </p>
-          {summary.nextTime && <p className={`${TEACHER_HAND} mt-1 text-pen`}>{summary.nextTime.text}</p>}
+          {summary.nextTime && <p className={`${TEACHER_HAND} mt-1 text-marker`}>{summary.nextTime.text}</p>}
           {lesson && (
             <Link href={`/lessons/quick-start/${lesson.id}`} className={paperLinkClass(true)}>
               Open the lesson: {lesson.title}

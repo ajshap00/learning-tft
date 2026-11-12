@@ -8,8 +8,8 @@ import { allGrades, practiseNext, type Gradebook } from "@/lib/quizzes/gradebook
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 
 /**
- * The gradebook on the shared paper sheet: one row per quiz subject with its
- * red-marker letter, the word and how many answers count, then the teacher's
+ * The gradebook on the shared school sheet: one row per quiz subject with its
+ * red-marker letter, the word, how many answers count and a Quiz link, then the teacher's
  * note naming the subject to practise next with a Start link. Private, on
  * this device; separate from the coaching grade on games; never a rank.
  */
@@ -40,6 +40,7 @@ export function GradebookSheet({
       detail: null,
       emptyLabel: needed > 0 ? `${needed} more ${needed === 1 ? "answer" : "answers"} for a grade` : undefined,
       note: `${g.correct} of ${g.answered} right`,
+      action: { label: "Quiz", srLabel: `Start a quiz: ${name}`, onClick: () => onStart(g.subject) },
     };
   });
 
@@ -54,7 +55,7 @@ export function GradebookSheet({
       className={className}
       teacher={
         <div>
-          <p className={`mt-1 text-card-ink ${TEACHER_HAND}`}>
+          <p className={`mt-1 text-ink ${TEACHER_HAND}`}>
             {total === 0 ? (
               <>Start anywhere. Practise {nextName} first?</>
             ) : grades.find((g) => g.subject === next)?.letter ? (

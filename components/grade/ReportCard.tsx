@@ -32,8 +32,7 @@ function trendLine(trend: NonNullable<SubjectDetail["trend"]>): string {
 }
 
 /**
- * The player's report card: the shared paper sheet sliding out of its
- * envelope, with the six subjects (each matching a lesson) averaged over the
+ * The player's report card: the shared school sheet, with the six subjects (each matching a lesson) averaged over the
  * last graded games. Unfolded, each subject gets a full write-up: the
  * teacher's comment, sentences from the real numbers in those games, how the
  * grades were spread, whether it is getting better, one thing to practise and
@@ -58,21 +57,24 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
       letter: area.letter,
       score: area.average,
       focus: key === focus,
+      action: lesson
+        ? { label: "Lesson", srLabel: `Revise ${info.name}: ${lesson.title}`, href: `/lessons/quick-start/${lesson.id}` }
+        : undefined,
       detail: (
         <>
           {area.letter ? (
             <p className="font-bold">{REPORT_COMMENTS[key][band(area.letter)]}</p>
           ) : (
-            <p className="text-card-muted">No game has had enough data to grade this yet. {info.measures}</p>
+            <p className="text-ink-muted">No game has had enough data to grade this yet. {info.measures}</p>
           )}
           {detail && (
             <>
-              <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-card-muted">
+              <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-ink-muted">
                 {detail.facts.map((fact) => (
                   <li key={fact}>{fact}</li>
                 ))}
               </ul>
-              <p className="mt-2 text-card-muted">
+              <p className="mt-2 text-ink-muted">
                 {detail.trend ? `${trendLine(detail.trend)} ` : ""}
                 Grades: {tally(detail.letters)}. Best game {Math.floor(detail.best)}, lowest {Math.floor(detail.lowest)}.
               </p>
@@ -94,18 +96,17 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
 
   return (
     <SubjectSheet
-      envelope
       className="mx-auto max-w-3xl"
       headingId="report-heading"
       title="Report card"
       kicker={`Your last ${profile.games} games · private to you`}
-      meta={<span className="font-bold break-all text-card-ink">{student}</span>}
+      meta={<span className="font-bold break-all text-ink">{student}</span>}
       subjects={subjects}
       openLabel="Read the full report"
       closeLabel="Fold the report"
       teacher={
         <>
-          <p className={`${TEACHER_HAND} text-pen`}>
+          <p className={`${TEACHER_HAND} mt-1 text-marker`}>
             {best ? `Best subject: ${AREA_INFO[best].name}! ` : ""}
             {focus ? `This term, work on ${AREA_INFO[focus].name.toLowerCase()}.` : "Keep playing to fill in your report."}
           </p>

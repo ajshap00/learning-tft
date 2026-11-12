@@ -1,7 +1,7 @@
 {
   "_note": "About when to reach each level. Rules of thumb, not game rules: checked by lib/levelling. Rounds are stage-round. 'or' cells give a range.",
   "source": "Rule of thumb from a hand-written guide for set 18, pasted by the owner 2026-11-12 (notes in .cache/reference/bunnymuffins, section 1 'Usual level timings').",
-  "pageNote": "A rule of thumb from an experienced player's hand-written guide for set 18, not a rule of the game.",
+  "pageNote": "A rough guide for set 18, not a rule of the game.",
   "normal": [
     { "level": 4, "winning": "2-1", "mixed": "2-1 or 2-3", "losing": "2-3" },
     { "level": 5, "winning": "2-5", "mixed": "2-5 or 3-1", "losing": "2-7" },

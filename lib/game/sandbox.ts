@@ -118,12 +118,17 @@ export function sellValue(piece: Piece, rules: SandboxRules): number {
   return piece.unit.cost * rules.copiesToUpgrade ** (piece.stars - 1);
 }
 
+/** Odds as whole percentages for the shop's odds strip: [0.55, 0.3, 0.15, 0, 0] -> [55, 30, 15, 0, 0]. */
+export function oddsPercents(odds: number[]): number[] {
+  return odds.map((share) => Math.round(share * 100));
+}
+
 /** Chance of each cost (index 0 = cost 1) at a level. */
 export function shopOddsFor(level: number, rules: SandboxRules): number[] {
   if (rules.shopOdds && rules.shopOdds.length > 0) {
     return rules.shopOdds[Math.min(Math.max(level, 1), rules.shopOdds.length) - 1];
   }
-  // Practice odds: cheaper units more often; one more cost tier opens every two levels.
+  // Practice odds (no saved odds): cheaper units more often; one more cost tier opens every two levels.
   const open = Math.min(5, 1 + Math.floor(level / 2));
   const weights = [5, 4, 3, 2, 1].map((w, i) => (i < open ? w : 0));
   const total = weights.reduce((a, b) => a + b, 0);

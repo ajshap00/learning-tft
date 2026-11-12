@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import { CoinIcon, RetryIcon, StarIcon } from "@/components/lesson/icons";
@@ -12,6 +11,7 @@ import {
   giveItem,
   maxLevel,
   move,
+  oddsPercents,
   pieceAt,
   practiceSimplifications,
   reroll,
@@ -19,6 +19,7 @@ import {
   seededRng,
   sell,
   sellValue,
+  shopOddsFor,
   xpToNextLevel,
   BENCH_SLOTS,
   type Piece,
@@ -27,18 +28,20 @@ import {
   type SandboxSetup,
   type SandboxState,
 } from "@/lib/game/sandbox";
-import type { UnitView } from "@/lib/sets/catalog";
-import { traitRows, type DemoScreen, type DemoTrait } from "@/lib/sets/demo-screen";
+import type { DemoScreen } from "@/lib/sets/demo-screen";
+import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { HexBoard, type HexPiece } from "./HexBoard";
 import { HoverCard } from "./HoverCard";
-import { TraitInfo, UnitInfo } from "./InfoCards";
-import { ItemIcon } from "./ItemIcon";
+import { UnitInfo } from "./InfoCards";
+import { ItemBar } from "./ItemBar";
+import { PlayerList } from "./PlayerList";
+import { GoldTab, LevelBox, OddsStrip, ShopCard } from "./ShopPanel";
+import { StageBar } from "./StageBar";
+import { TeamSizeMark } from "./TeamSizeMark";
+import { TraitList } from "./TraitList";
 import { COST_FILL, UnitPortrait } from "./UnitPortrait";
 
-/** Slots in the item storage menu under the traits (two columns). */
-const ITEM_SLOTS = 8;
-
-const ORDER: ScreenAreaId[] = ["stage", "traits", "board", "players", "items", "bench", "gold", "level", "shop"];
+const ORDER: ScreenAreaId[] = ["stage", "items", "traits", "board", "players", "bench", "gold", "level", "odds", "shop"];
 
 export type GameScreenMode = "look" | "play";
 
@@ -49,9 +52,14 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
 
 /**
  * A picture of the game screen as it looks on a computer, drawn with the
- * current set's real units, traits and items: stage tracker, trait list with
- * the item storage under it, board, bench, player list, gold, level buttons
- * and shop. Every part can be picked (on the picture or from the row of
+ * current set's real units, traits and items and laid out like the real
+ * screen: the stage tracker at the top, the item column at the far left
+ * beside the trait list, the board with its team-size mark and unit bars,
+ * the bench, the player list on the right, and the navy shop panel (level
+ * and XP with Buy XP and Reroll, the shop odds for the level, the gold tab
+ * with the streak, five shop cards). Parts live in their own files
+ * (StageBar, ItemBar, TraitList, PlayerList, ShopPanel, TeamSizeMark,
+ * UnitBars). Every part can be picked (on the picture or from the row of
  * names) and is then outlined and explained. Pointing at a unit, a trait or
  * an item shows its card, as the game does. `highlight` starts on one part.
  *
@@ -206,7 +214,7 @@ export function GameScreen({
   const level = game ? game.level : screen.level;
   const xpNeed = game && kit ? xpToNextLevel(game.level, kit.rules) : 0;
   const atTop = game && kit ? game.level >= maxLevel(kit.rules) : false;
-  const xpShare = game ? (atTop ? 1 : game.xp / Math.max(1, xpNeed)) : 0.4;
+  const xpShare = game ? (atTop ? 1 : game.xp / Math.max(1, xpNeed)) : screen.xp.have / Math.max(1, screen.xp.need);
   const storage = game ? game.items : screen.itemBench;
 
   const boardPieces: HexPiece[] = game
@@ -223,6 +231,10 @@ export function GameScreen({
         card: <UnitInfo unit={b.unit} />,
         unit: { ...b.unit, stars: b.stars, items: b.items },
       }));
+
+  const odds = oddsPercents(game && kit ? shopOddsFor(game.level, kit.rules) : screen.odds);
+  const xpText = game ? (atTop ? "max" : `${game.xp}/${xpNeed}`) : `${screen.xp.have}/${screen.xp.need}`;
+  const fieldedCount = game ? game.board.length : screen.board.length;
 
   return (
     <div>
@@ -254,114 +266,36 @@ export function GameScreen({
           role={playing ? "group" : undefined}
           aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
           onKeyDown={playing ? onKey : undefined}
-          className={`arena grid grid-cols-[10rem_minmax(0,1fr)_9.5rem] gap-x-3 gap-y-2 p-3 text-ink ${
-            playing ? "min-w-[52rem]" : "min-w-[46rem]"
-          }`}
+          className="arena grid min-w-[56rem] grid-cols-[3.5rem_12.5rem_minmax(0,1fr)_10.5rem] gap-x-3 gap-y-2 p-3 pb-0 text-ink"
         >
-          <div className="col-start-1 row-start-1 row-span-3 flex flex-col gap-3 self-start">
-            {part(
-              "traits",
-              "",
-              <ul className="m-0 list-none space-y-1.5 p-0" aria-label={playing ? "Your traits" : undefined}>
-                {traits.length === 0 && playing && (
-                  <li className="text-xs text-ink-muted">No units on the board yet.</li>
-                )}
-                {traits.map((trait) => (
-                  <li key={trait.id}>
-                    <HoverCard
-                      card={<TraitInfo trait={trait} members={trait.members} count={trait.count} nextAt={trait.nextAt} onBoard={trait.onBoard} />}
-                      className="flex items-center gap-2 rounded-md hover:bg-ink/10"
-                    >
-                      <span
-                        className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
-                          trait.active ? "bg-accent" : "bg-ink/10"
-                        }`}
-                      >
-                        {trait.iconUrl && (
-                          <Image
-                            src={trait.iconUrl}
-                            alt=""
-                            width={20}
-                            height={20}
-                            className={trait.active ? "brightness-0" : "opacity-60"}
-                          />
-                        )}
-                      </span>
-                      <span className={`min-w-0 leading-tight ${trait.active ? "" : "text-ink-muted"}`}>
-                        <span className="block truncate text-sm font-bold">{trait.name}</span>
-                        <span className="block text-xs tabular">
-                          {trait.count}
-                          {trait.nextAt ? ` / ${trait.nextAt}` : ""}
-                          {playing && <span className="sr-only">{trait.active ? ", switched on" : ", not on yet"}</span>}
-                        </span>
-                      </span>
-                    </HoverCard>
-                  </li>
-                ))}
-              </ul>,
-            )}
-            {part(
-              "items",
-              "self-start",
-              <div className="grid grid-cols-2 gap-1 rounded-md bg-paper/70 p-1" aria-label={playing ? "Item storage" : undefined} role={playing ? "group" : undefined}>
-                {Array.from({ length: ITEM_SLOTS }, (_, i) => {
-                  const item = storage[i];
-                  if (!playing) {
-                    return item ? (
-                      <ItemIcon key={i} item={item} size={32} />
-                    ) : (
-                      <span key={i} className="size-8 rounded-md bg-ink/[0.08]" />
-                    );
-                  }
-                  if (!item) return <span key={i} className="size-12 rounded-md bg-ink/[0.08]" />;
-                  const on = held?.kind === "item" && held.index === i;
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => onItem(i)}
-                      aria-pressed={on}
-                      aria-label={`${item.name}${item.isComponent ? ", an item part" : ""}. ${on ? "Picked up" : "Pick up"}`}
-                      className={`flex size-12 cursor-pointer items-center justify-center rounded-md bg-ink/[0.08] ${
-                        on ? "ring-2 ring-accent" : "hover:bg-ink/15"
-                      }`}
-                    >
-                      <ItemIcon item={item} size={40} />
-                    </button>
-                  );
-                })}
-              </div>,
-            )}
-          </div>
-
           {part(
             "stage",
-            "col-start-2 row-start-1 justify-self-center",
-            <div className="flex items-center gap-3 rounded-full bg-paper/80 px-4 py-1.5 text-sm font-bold">
-              <span className="font-display text-accent">{screen.stage}</span>
-              <span className="flex gap-1.5">
-                {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                  <span key={i} className={`size-2.5 rounded-full ${i < 4 ? "bg-ink-muted" : i === 4 ? "bg-accent" : "bg-ink/20"}`} />
-                ))}
-              </span>
-              <span className="text-ink-muted tabular">{playing ? "practice" : "0:21"}</span>
-            </div>,
+            "col-span-4 row-start-1 justify-self-center",
+            <StageBar stage={screen.stage} rounds={screen.rounds} seconds={playing ? null : screen.seconds} spoken={playing} />,
+          )}
+
+          {part(
+            "items",
+            "col-start-1 row-start-2 row-span-3 self-start",
+            <ItemBar items={storage} held={held?.kind === "item" ? held.index : null} onItem={playing ? onItem : undefined} />,
+          )}
+
+          {part(
+            "traits",
+            "col-start-2 row-start-2 row-span-2 self-start",
+            <TraitList traits={traits} spoken={playing} emptyText={playing ? "No units on the board yet." : undefined} />,
           )}
 
           {part(
             "board",
-            "col-start-2 row-start-2",
-            <div className="px-2 pt-1 pb-2">
-              <p className="mb-1 text-center text-xs font-bold text-ink-muted">
-                enemy side
-                {game && (
-                  <span className="ml-2 tabular">
-                    · {game.board.length} of {game.level} units fighting
-                  </span>
-                )}
-              </p>
+            "col-start-3 row-start-2",
+            <div className="px-2 pb-2">
+              <div className="flex justify-center pb-3">
+                <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} />
+              </div>
               <HexBoard
                 pieces={boardPieces}
+                bars
                 onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
                 inviting={held !== null}
                 label={playing ? "Your board" : undefined}
@@ -375,36 +309,14 @@ export function GameScreen({
             </div>,
           )}
 
-          {part(
-            "players",
-            "col-start-3 row-start-1 row-span-3 self-start",
-            <ol className="m-0 list-none space-y-1.5 p-0">
-              {screen.players.map((player) => (
-                <li
-                  key={player.name}
-                  className={`flex items-center justify-between gap-2 rounded-full py-1 pr-1 pl-3 text-sm ${
-                    player.you ? "bg-accent font-bold text-on-accent" : "bg-paper/70"
-                  }`}
-                >
-                  <span className="truncate">{player.name}</span>
-                  <span
-                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular ${
-                      player.you ? "bg-on-accent text-accent" : player.health < 40 ? "bg-primary text-on-primary" : "bg-correct text-on-accent"
-                    }`}
-                  >
-                    {player.health}
-                  </span>
-                </li>
-              ))}
-            </ol>,
-          )}
+          {part("players", "col-start-4 row-start-2 row-span-2 self-start", <PlayerList players={screen.players} />)}
 
           {part(
             "bench",
-            "col-start-2 row-start-3",
+            "col-start-3 row-start-3",
             <div className="grid grid-cols-9 gap-1" role={playing ? "group" : undefined} aria-label={playing ? "Your bench" : undefined}>
               {Array.from({ length: BENCH_SLOTS }, (_, i) => {
-                const slot = "relative aspect-square overflow-hidden rounded-md bg-ink/[0.08]";
+                const slot = "relative aspect-square overflow-hidden rounded-sm bg-ink/[0.06] ring-1 ring-ink/10";
                 if (!game) {
                   const unit = screen.bench[i];
                   if (!unit) return <span key={i} className={slot} />;
@@ -425,7 +337,7 @@ export function GameScreen({
                     aria-label={
                       piece ? `${describePiece(piece)}, bench slot ${i + 1}` : `Empty bench slot ${i + 1}${held ? ". Put it here" : ""}`
                     }
-                    className={`absolute inset-0 cursor-pointer rounded-md ${on ? "ring-2 ring-accent" : ""} ${
+                    className={`absolute inset-0 cursor-pointer rounded-sm ${on ? "ring-2 ring-accent" : ""} ${
                       !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"
                     }`}
                   >
@@ -445,86 +357,44 @@ export function GameScreen({
             </div>,
           )}
 
-          <div className="col-span-3 row-start-4 grid grid-cols-[10rem_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-            {part(
-              "gold",
-              "col-start-2 row-start-1 justify-self-center",
-              <div className="flex items-center gap-3 text-sm font-bold">
-                <span className="flex items-center gap-1.5 rounded-full bg-paper/80 px-3 py-1 font-display text-base text-accent">
-                  <CoinIcon size={16} />
-                  {gold}
-                  {playing && <span className="sr-only"> gold</span>}
-                </span>
-                {playing && kit ? (
-                  <button
-                    type="button"
-                    onClick={onSell}
-                    className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full px-4 font-bold ${
-                      heldPiece ? "bg-retry text-on-accent" : "bg-paper/80 text-ink-muted hover:text-ink"
-                    }`}
-                  >
-                    {heldPiece ? `Sell ${heldPiece.unit.name} for ${sellValue(heldPiece, kit.rules)}` : "Sell"}
-                    {heldPiece && <CoinIcon size={14} />}
-                  </button>
-                ) : (
-                  <span className="rounded-full bg-paper/80 px-3 py-1 text-retry">{screen.winStreak} wins in a row</span>
-                )}
-              </div>,
-            )}
+          {/* The shop panel: navy with gold trim, along the bottom from under the traits to the board's right edge. */}
+          <div className="col-span-2 col-start-2 row-start-4 mt-5 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-x border-t-2 border-game-trim/70 bg-game-navy px-2 pt-1 pb-2">
             {part(
               "level",
-              "col-start-1 row-start-2",
-              <div className="flex h-full flex-col gap-1.5">
-                <div className="rounded-md bg-paper/80 px-2.5 py-1">
-                  <p className="flex items-baseline justify-between text-sm font-bold">
-                    Lvl. {level}
-                    {game && (
-                      <span className="text-xs font-bold text-ink-muted tabular">
-                        {atTop ? "max" : `${game.xp}/${xpNeed}`}
-                        <span className="sr-only"> experience</span>
-                      </span>
-                    )}
-                  </p>
-                  <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-ink/15">
-                    <span
-                      className="block h-full rounded-full bg-sky transition-[width] duration-300"
-                      style={{ width: `${Math.round(xpShare * 100)}%` }}
-                    />
-                  </span>
-                </div>
-                {playing && game && kit ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => apply(buyXp(game, kit))}
-                      className="flex min-h-12 flex-1 cursor-pointer items-center justify-between rounded-md bg-sky-tint px-2.5 py-1.5 text-sm font-bold text-ink ring-1 ring-sky/50 hover:ring-sky"
-                    >
-                      Buy XP
-                      <Cost value={kit.rules.xpCost} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => apply(reroll(game, kit, rng.current))}
-                      className="flex min-h-12 flex-1 cursor-pointer items-center justify-between rounded-md bg-accent-tint px-2.5 py-1.5 text-sm font-bold text-ink ring-1 ring-accent/50 hover:ring-accent"
-                    >
-                      Reroll
-                      <Cost value={kit.rules.rerollCost} />
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <span className="flex flex-1 items-center justify-between rounded-md bg-sky-tint px-2.5 py-1.5 text-sm font-bold ring-1 ring-sky/50">
-                      Buy XP
-                      <Cost value={screen.costs.xp} />
-                    </span>
-                    <span className="flex flex-1 items-center justify-between rounded-md bg-accent-tint px-2.5 py-1.5 text-sm font-bold ring-1 ring-accent/50">
-                      Reroll
-                      <Cost value={screen.costs.reroll} />
-                    </span>
-                  </>
-                )}
-              </div>,
+              "col-start-1 row-span-2 row-start-1",
+              <LevelBox
+                level={level}
+                xpText={xpText}
+                xpShare={xpShare}
+                xpCost={kit ? kit.rules.xpCost : screen.costs.xp}
+                rerollCost={kit ? kit.rules.rerollCost : screen.costs.reroll}
+                onBuyXp={playing && game && kit ? () => apply(buyXp(game, kit)) : undefined}
+                onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
+              />,
             )}
+            <div className="col-start-2 row-start-1 flex items-end justify-between gap-3">
+              {part("odds", "self-center", <OddsStrip percents={odds} level={level} spoken={playing} />)}
+              {part(
+                "gold",
+                "-top-5 self-end",
+                <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} />,
+              )}
+              {/* Practice round: in the game you drag a unit onto the shop to sell it; here a button does it. */}
+              {playing && kit ? (
+                <button
+                  type="button"
+                  onClick={onSell}
+                  className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 self-center rounded-sm px-3 text-sm font-bold ring-1 ${
+                    heldPiece ? "bg-retry text-on-accent ring-retry" : "bg-game-deep text-ink-muted ring-game-trim/40 hover:text-ink"
+                  }`}
+                >
+                  {heldPiece ? `Sell ${heldPiece.unit.name} for ${sellValue(heldPiece, kit.rules)}` : "Sell"}
+                  {heldPiece && <CoinIcon size={14} />}
+                </button>
+              ) : (
+                <span aria-hidden="true" className="w-6" />
+              )}
+            </div>
             {part(
               "shop",
               "col-start-2 row-start-2",
@@ -535,6 +405,7 @@ export function GameScreen({
                         <ShopCard
                           key={i}
                           unit={unit}
+                          traitIcons={screen.traitIcons}
                           onClick={() => onShop(i)}
                           label={
                             heldPiece
@@ -543,12 +414,12 @@ export function GameScreen({
                           }
                         />
                       ) : (
-                        <span key={i} className="flex items-center justify-center rounded-md bg-paper/60 text-xs font-bold text-ink-muted">
+                        <span key={i} className="flex items-center justify-center rounded-sm bg-game-deep text-xs font-bold text-ink-muted">
                           Bought
                         </span>
                       ),
                     )
-                  : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} />)}
+                  : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
               </div>,
             )}
           </div>
@@ -673,57 +544,5 @@ function Part({
       )}
       {children}
     </div>
-  );
-}
-
-function Cost({ value }: { value: number }) {
-  return (
-    <span className="flex items-center gap-1 font-display text-accent">
-      <CoinIcon size={13} />
-      {value}
-      <span className="sr-only"> gold</span>
-    </span>
-  );
-}
-
-/**
- * A unit as the shop offers it: picture, traits, name and cost, edged in its
- * cost colour. With `onClick` it is a button (the practice round).
- */
-function ShopCard({ unit, onClick, label }: { unit: UnitView; onClick?: () => void; label?: string }) {
-  const body = (
-    <>
-      <span className="relative block aspect-[16/10]">
-        {unit.splashUrl && (
-          <Image src={unit.splashUrl} alt="" fill sizes="256px" quality={90} className="object-cover object-[70%_20%]" />
-        )}
-        <span className="absolute inset-0 bg-gradient-to-r from-paper/85 via-paper/20 to-transparent" />
-        <span className="absolute top-1 left-1.5 text-left text-[0.6875rem] leading-tight font-bold">
-          {unit.traits.slice(0, 3).map((trait) => (
-            <span key={trait.id} className="block">
-              {trait.name}
-            </span>
-          ))}
-        </span>
-      </span>
-      <span className={`flex items-center justify-between gap-1 px-1.5 py-0.5 text-xs font-bold text-on-accent ${COST_FILL[unit.cost] ?? "bg-cost-1"}`}>
-        <span className="truncate">{unit.name}</span>
-        <span className="flex shrink-0 items-center gap-0.5">
-          <CoinIcon size={11} />
-          {unit.cost}
-        </span>
-      </span>
-    </>
-  );
-  return (
-    <HoverCard card={<UnitInfo unit={unit} />} className="relative overflow-hidden rounded-md bg-paper">
-      {onClick ? (
-        <button type="button" onClick={onClick} aria-label={label} className="block w-full cursor-pointer text-ink transition-transform duration-150 hover:-translate-y-0.5">
-          {body}
-        </button>
-      ) : (
-        body
-      )}
-    </HoverCard>
   );
 }

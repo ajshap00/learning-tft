@@ -3,6 +3,7 @@ import { StarIcon } from "@/components/lesson/icons";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
 import { ItemIcon } from "./ItemIcon";
+import { UnitBars } from "./UnitBars";
 import { COST_FILL, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
 
 export { COST_FILL, UnitPortrait };
@@ -41,7 +42,9 @@ const ROW_STEP = H * 0.75;
  * stars above and items below. Pointing at a unit shows its card; pointing
  * at one of its items shows the item's card. With
  * `onHex` every space is a button (the positioning lesson moves units with
- * it); without, it is a still picture described by `label`.
+ * it); without, it is a still picture described by `label`. `bars` draws
+ * the game's health and mana bar over each unit (stars at its left end)
+ * instead of the row of stars, as the game-screen picture does.
  */
 export function HexBoard({
   pieces,
@@ -49,6 +52,7 @@ export function HexBoard({
   hexLabel,
   label,
   inviting = false,
+  bars = false,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -59,6 +63,8 @@ export function HexBoard({
   label?: string;
   /** Something is picked up: empty spaces light up as places to put it. */
   inviting?: boolean;
+  /** Health and mana bars over the units, with star pips. */
+  bars?: boolean;
   className?: string;
 }) {
   const cells = [];
@@ -73,7 +79,7 @@ export function HexBoard({
       };
       const inner = (
         <>
-          <Hex piece={piece} inviting={inviting} />
+          <Hex piece={piece} inviting={inviting} bars={bars} mana={((row * 3 + col * 5) % 7) / 14} />
           {onHex && (
             <button
               type="button"
@@ -122,7 +128,7 @@ export function HexBoard({
   );
 }
 
-function Hex({ piece, inviting }: { piece: HexPiece | undefined; inviting: boolean }) {
+function Hex({ piece, inviting, bars, mana }: { piece: HexPiece | undefined; inviting: boolean; bars: boolean; mana: number }) {
   if (!piece) {
     return (
       <span
@@ -142,7 +148,11 @@ function Hex({ piece, inviting }: { piece: HexPiece | undefined; inviting: boole
       <span style={{ clipPath: HEX }} className="absolute inset-[8%]">
         <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
       </span>
-      {(unit.stars ?? 1) > 1 && (
+      {bars ? (
+        <span className="absolute inset-x-[14%] -top-[9%] z-10 flex">
+          <UnitBars stars={unit.stars ?? 1} mana={mana} />
+        </span>
+      ) : (unit.stars ?? 1) > 1 && (
         <span className="absolute inset-x-0 -top-[4%] flex justify-center text-accent">
           {Array.from({ length: unit.stars ?? 1 }, (_, i) => (
             <StarIcon key={i} size={11} className="stroke-paper" />

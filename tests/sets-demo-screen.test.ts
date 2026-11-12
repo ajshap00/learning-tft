@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { toDemoScreen } from "@/lib/sets/demo-screen";
+import { oddsPercents, shopOddsFor } from "@/lib/game/sandbox";
+import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
 describe("demo game screen from the saved current set", () => {
   const lookup = getSetLookup(currentSetNumber())!;
@@ -38,5 +39,35 @@ describe("demo game screen from the saved current set", () => {
     for (const unit of screen.shop) expect(onBoard.has(unit.id)).toBe(false);
     expect(screen.players).toHaveLength(8);
     expect(screen.players.filter((p) => p.you)).toHaveLength(1);
+  });
+
+  it("shows the stage's rounds with the current one marked, and the XP and odds for the level", () => {
+    expect(screen.rounds.filter((r) => r.when === "now").map((r) => r.name)).toEqual([screen.stage]);
+    expect(screen.xp.have).toBeLessThan(screen.xp.need);
+    expect(screen.odds).toEqual(shopOddsFor(screen.level, toSandboxKit(lookup).rules));
+  });
+
+  it("gives every player a level and marks one opponent as next", () => {
+    for (const player of screen.players) expect(player.level).toBeGreaterThan(0);
+    expect(screen.players.filter((p) => p.next && !p.you)).toHaveLength(1);
+    expect(screen.players.find((p) => p.you)?.name).toBe("You");
+  });
+});
+
+describe("shop odds for the odds strip", () => {
+  const rules = toSandboxKit(getSetLookup(currentSetNumber())!).rules;
+
+  it("rounds shares to whole percentages", () => {
+    expect(oddsPercents([0.55, 0.3, 0.15, 0, 0])).toEqual([55, 30, 15, 0, 0]);
+  });
+
+  it("uses the set's saved odds for each level, one row per level, each adding up to about 100", () => {
+    expect(rules.shopOdds).not.toBeNull();
+    rules.shopOdds!.forEach((row, i) => {
+      expect(shopOddsFor(i + 1, rules)).toEqual(row);
+      const total = oddsPercents(row).reduce((a, b) => a + b, 0);
+      expect(Math.abs(total - 100)).toBeLessThanOrEqual(2);
+    });
+    expect(shopOddsFor(99, rules)).toEqual(rules.shopOdds![rules.shopOdds!.length - 1]);
   });
 });

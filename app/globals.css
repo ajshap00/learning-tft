@@ -52,6 +52,21 @@
      2, 3 and 5 reuse correct, sky and accent. */
   --color-cost-1: #a3a9b3;
   --color-cost-4: #c478ff;
+  /* Deep cost shades behind cream names on shop cards (1 to 5). */
+  --color-cost-1-deep: #4a5262;
+  --color-cost-2-deep: #1d6644;
+  --color-cost-3-deep: #1d4c8c;
+  --color-cost-4-deep: #62308f;
+  --color-cost-5-deep: #7d5a0e;
+  /* The game's own interface colours, for the game-screen picture (components/game/*) only:
+     navy panels, gold trim, bronze trait badges, the cyan round timer, red tactician rings. */
+  --color-game-navy: #0f1a2b;
+  --color-game-deep: #070d18;
+  --color-game-slate: #353b47;
+  --color-game-trim: #c8aa6e;
+  --color-game-bronze: #b07a45;
+  --color-game-timer: #3fd4f0;
+  --color-game-ring: #d83a4a;
 
   /* "In a real game" notes and step markers */
   --color-sky: #37b6e6;

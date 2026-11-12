@@ -28,6 +28,29 @@ export function ownCompanionId(raw: unknown, puuid: string): string | null {
   return typeof id === "string" && id.length > 0 ? id : null;
 }
 
+/**
+ * Generic tactician pictures for the made-up players in the game pictures:
+ * the first usable entries of the companions file, one per kind of tactician
+ * (the word after "tooltip_" in the file name), so the eight look different.
+ * Deterministic: the same file always gives the same pictures. Empty when
+ * there is no file.
+ */
+export function tacticianPictures(file: CompanionsFile | null, count: number): CompanionPicture[] {
+  if (!file) return [];
+  const seen = new Set<string>();
+  const pictures: CompanionPicture[] = [];
+  for (const id of Object.keys(file.companions)) {
+    if (pictures.length >= count) break;
+    const picture = companionPicture(id, file);
+    if (!picture) continue;
+    const kind = (file.companions[id].icon.toLowerCase().split("/").pop() ?? "").replace(/^tooltip_/, "").split("_")[0];
+    if (seen.has(kind)) continue;
+    seen.add(kind);
+    pictures.push(picture);
+  }
+  return pictures;
+}
+
 /** Name and picture address for a companion, or null when unknown or outside the allowed folder. */
 export function companionPicture(contentId: string | null, file: CompanionsFile | null): CompanionPicture | null {
   if (!contentId || !file) return null;

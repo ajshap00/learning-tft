@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(path.join(process.cwd(), "app", "globals.css"), "utf8");
 const tokens = Object.fromEntries(
-  [...css.matchAll(/--color-([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
+  [...css.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
 );
 
 function luminance(hex: string): number {
@@ -57,6 +57,24 @@ const BODY: [string, string][] = [
   ["ink", "sky-tint"],
   ["ink-muted", "raised"],
   ["primary", "raised"],
+  // Game-screen picture only (components/game/*).
+  ["ink", "game-navy"],
+  ["ink", "game-deep"],
+  ["ink", "game-slate"],
+  ["ink-muted", "game-navy"],
+  ["ink-muted", "game-deep"],
+  ["accent", "game-navy"],
+  ["accent", "game-deep"],
+  ["game-trim", "game-navy"],
+  ["cost-1", "game-navy"],
+  ["correct", "game-navy"],
+  ["sky", "game-navy"],
+  ["cost-4", "game-navy"],
+  ["ink", "cost-1-deep"],
+  ["ink", "cost-2-deep"],
+  ["ink", "cost-3-deep"],
+  ["ink", "cost-4-deep"],
+  ["ink", "cost-5-deep"],
 ];
 
 describe("colour contrast", () => {

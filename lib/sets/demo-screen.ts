@@ -1,10 +1,13 @@
 import rules from "@/data/rules.json";
-import type { SandboxKit } from "@/lib/game/sandbox";
-import { getCatalog, RANGED_FROM, toUnitView, type ItemView, type TraitView, type UnitView } from "./catalog";
+import { shopOddsFor, xpToNextLevel, type SandboxKit } from "@/lib/game/sandbox";
+import { stageRounds, type StageRound } from "@/lib/game/stage-rounds";
+import { tacticianPictures } from "@/lib/player/companion";
+import { companionsFile } from "@/lib/player/companions-file";
+import { getCatalog, RANGED_FROM, toUnitView, type ItemView, type UnitView } from "./catalog";
 import type { SetLookup, SetUnit } from "./lookup";
+import { traitRows, type DemoTrait } from "./trait-rows";
 
-/** A unit in a trait's member list (the same fields as the trait card's). */
-type TraitMember = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
+export { traitRows, type DemoTrait };
 
 /**
  * A made-up moment of a game, built from the current set's real units, traits
@@ -16,42 +19,55 @@ type TraitMember = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "spla
  */
 export type DemoBoardUnit = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[] };
 
-export type DemoTrait = TraitView & {
-  count: number;
-  /** Units needed for the next step, or null at the last step. */
-  nextAt: number | null;
-  /** Switched on: the count reached the first breakpoint. */
-  active: boolean;
-  /** Every unit in the set with this trait (one per name). */
-  members: TraitMember[];
-  /** IDs of the members in the picture. */
-  onBoard: string[];
+export type DemoPlayer = {
+  name: string;
+  health: number;
+  you: boolean;
+  level: number;
+  /** A generic tactician picture (data/companions.json), or null: a plain ringed circle. */
+  picture: string | null;
+  /** The player you fight next (crossed swords under their health). */
+  next: boolean;
 };
 
 export type DemoScreen = {
   stage: string;
+  /** One entry per round of the shown stage, from data/rules.json. */
+  rounds: StageRound[];
+  /** Seconds left on the round's clock. */
+  seconds: number;
   level: number;
+  /** Experience towards the next level. */
+  xp: { have: number; need: number };
+  /** Shop odds at this level, one share per cost (index 0 = cost 1), from the set's saved odds. */
+  odds: number[];
   gold: number;
   winStreak: number;
   board: DemoBoardUnit[];
   bench: UnitView[];
   shop: UnitView[];
   traits: DemoTrait[];
-  /** What waits in the item storage, under the traits. */
+  /** What waits in the item storage, the column at the far left. */
   itemBench: ItemView[];
-  players: { name: string; health: number; you: boolean }[];
+  /** Trait icons by trait id, for the trait names on shop cards. */
+  traitIcons: Record<string, string | null>;
+  players: DemoPlayer[];
   costs: { xp: number; reroll: number };
 };
 
 /** The pretend numbers on the picture. Nothing reads them but the drawing. */
 const SCENE = {
   stage: "3-5",
+  seconds: 21,
   level: 6,
+  xp: 12,
   gold: 32,
   winStreak: 2,
   /** Health of the eight players, highest first; `youAt` is the player's place in that list. */
   health: [94, 88, 81, 72, 66, 51, 38, 17],
   youAt: 2,
+  /** Each player's level, in the same order. */
+  levels: [7, 6, 6, 6, 5, 6, 5, 4],
   /** Front row (nearest the enemy) and back row columns, filled in this order. */
   frontCols: [3, 2, 4, 1, 5],
   backCols: [0, 6, 3, 1, 5],
@@ -97,40 +113,6 @@ function pickTeam(lookup: SetLookup, size: number): SetUnit[] {
     if (!team.includes(unit)) team.push(unit);
   }
   return team;
-}
-
-/**
- * The trait list for a board: each trait the fielded units carry, counting
- * each different unit once, with how many more the next step needs. Switched
- * on traits first, then by count. Shared by the still picture and the
- * practice round, where it updates as units move.
- */
-export function traitRows(fielded: UnitView[], traits: TraitView[], units: UnitView[], limit = 7): DemoTrait[] {
-  const onBoard = new Set(fielded.map((u) => u.id));
-  const counts = new Map<string, number>();
-  for (const id of onBoard) {
-    const unit = fielded.find((u) => u.id === id);
-    for (const trait of unit?.traits ?? []) counts.set(trait.id, (counts.get(trait.id) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([id, count]) => {
-      const trait = traits.find((t) => t.id === id);
-      if (!trait) return null;
-      const members = units
-        .filter((u) => trait.unitIds.includes(u.id))
-        .map(({ id: unitId, name, cost, portraitUrl, splashUrl }) => ({ id: unitId, name, cost, portraitUrl, splashUrl }));
-      return {
-        ...trait,
-        count,
-        nextAt: trait.breakpoints.find((n) => n > count) ?? null,
-        active: trait.breakpoints.length > 0 && count >= trait.breakpoints[0],
-        members,
-        onBoard: members.filter((m) => onBoard.has(m.id)).map((m) => m.id),
-      };
-    })
-    .filter((t): t is DemoTrait => t !== null)
-    .sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count || a.name.localeCompare(b.name))
-    .slice(0, limit);
 }
 
 /**
@@ -212,9 +194,16 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
     ...finished.filter((item) => !held.has(item.id)).slice(0, 1),
   ];
 
+  const kit = toSandboxKit(lookup);
+  const pictures = tacticianPictures(companionsFile(), SCENE.health.length);
+
   return {
     stage: SCENE.stage,
+    rounds: stageRounds(SCENE.stage),
+    seconds: SCENE.seconds,
     level: SCENE.level,
+    xp: { have: SCENE.xp, need: xpToNextLevel(SCENE.level, kit.rules) },
+    odds: shopOddsFor(SCENE.level, kit.rules),
     gold: SCENE.gold,
     winStreak: SCENE.winStreak,
     board,
@@ -222,10 +211,14 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
     shop,
     traits,
     itemBench,
+    traitIcons: Object.fromEntries(catalog.traits.map((t) => [t.id, t.iconUrl])),
     players: SCENE.health.map((health, i) => ({
-      name: i === SCENE.youAt ? "You" : `Player ${i < SCENE.youAt ? i + 1 : i}`,
+      name: i === SCENE.youAt ? "You" : `Player ${i < SCENE.youAt ? i + 2 : i + 1}`,
       health,
       you: i === SCENE.youAt,
+      level: SCENE.levels[i] ?? SCENE.level,
+      picture: pictures[i]?.imageUrl ?? null,
+      next: i === SCENE.youAt + 1,
     })),
     costs: { xp: rules.xpCost, reroll: rules.rerollCost },
   };

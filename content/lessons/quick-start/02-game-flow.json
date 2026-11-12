@@ -2,23 +2,73 @@
   "id": "game-flow",
   "track": "quick-start",
   "order": 2,
-  "title": "The flow of a game",
-  "teaser": "Stages, rounds, monsters and the carousel.",
+  "title": "Know what each round brings",
+  "subtitle": "Stages, rounds, monster rounds and the carousel.",
+  "goal": "read a round number and know what kind of round it is.",
   "visual": "stage-timeline",
   "visualAlt": "A stage timeline with icons for player fights, monster rounds and carousel rounds.",
-  "lines": [
-    "A game is split into stages (1, 2, 3...) and each stage into rounds (2-1, 2-2...).",
-    "Most rounds are fights against other players.",
-    "Some rounds are against monsters. They drop items (gear for your fighters) and gold.",
-    "On a carousel round every player grabs one unit (a fighter for your team) with an item from a shared circle. Players with the lowest health pick first."
+  "pictureTask": "Tap the round icons on the stage bar to see what each round is.",
+  "sections": [
+    {
+      "heading": "Stages and rounds",
+      "lines": [
+        "A game is split into stages: 1, 2, 3 and so on.",
+        "Each stage is split into rounds.",
+        "\"3-2\" means stage 3, round 2."
+      ]
+    },
+    {
+      "heading": "Inside a round",
+      "lines": [
+        "First you get a short time to buy and move units.",
+        "Then the fight starts and plays out by itself.",
+        "Most fights are against other players."
+      ]
+    },
+    {
+      "heading": "Monster rounds",
+      "lines": [
+        "Some rounds are against monsters instead of players.",
+        "Monsters drop gold and items. Items make a unit stronger."
+      ]
+    },
+    {
+      "heading": "The carousel",
+      "lines": [
+        "On a carousel round, units holding items circle in the middle.",
+        "Every player grabs one. Players with the lowest health pick first."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "stage",
+      "meaning": "A group of rounds. Stages count up: 1, 2, 3."
+    },
+    {
+      "term": "monster round",
+      "meaning": "A round against monsters that drop gold and items."
+    },
+    {
+      "term": "item",
+      "meaning": "Gear you give a unit to make it stronger."
+    },
+    {
+      "term": "carousel",
+      "meaning": "A round where every player picks a unit holding an item."
+    },
+    {
+      "term": "augment",
+      "meaning": "A strong bonus you pick that lasts the whole game."
+    }
   ],
   "inGame": [
-    "Stage 1 is all monster rounds: free gold and item parts while you buy your first units.",
-    "From stage 2 on, every stage has a carousel in round {{carouselRound}} (2-{{carouselRound}}, 3-{{carouselRound}}...) and monsters in round {{monsterRound}}.",
-    "In most sets you pick an augment, a strong one-time bonus, at {{augmentRounds}}. If none of the three fit, you can reroll the choice.",
-    "Players talk in round numbers: \"level at 4-1\" means on round 1 of stage 4."
+    "Stage 1 is all monster rounds. They give free gold and item parts while you buy your first units.",
+    "From stage 2, every stage has a carousel in round {{carouselRound}} (2-{{carouselRound}}, 3-{{carouselRound}} and so on) and monsters in round {{monsterRound}}.",
+    "In most sets you pick an augment at {{augmentRounds}}. You choose one of three. If none fit, you can reroll the choice.",
+    "Players talk in round numbers. \"Level at 4-1\" means on round 1 of stage 4."
   ],
-  "mistake": "Taking the flashiest unit on the carousel. The item it holds usually matters more, so grab the item your team needs.",
+  "mistake": "Grabbing the flashiest unit on the carousel. The item it holds usually matters more, so pick the item your team needs.",
   "checks": [
     {
       "question": "Who picks first on the carousel?",
@@ -37,7 +87,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The players with the lowest health pick first, which gives them a chance to catch up."
+      "explanation": "The players with the lowest health pick first. It gives them a chance to catch up."
     },
     {
       "question": "What do monster rounds give you?",
@@ -56,7 +106,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Monsters drop items (gear for your fighters) and gold, so monster rounds help you build your team."
+      "explanation": "Monsters drop items and gold, so monster rounds help you build your team."
     },
     {
       "question": "Someone says \"round 3-2\". What do they mean?",
@@ -75,7 +125,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The first number is the stage and the second is the round in that stage, so 3-2 is round 2 of stage 3."
+      "explanation": "The first number is the stage. The second is the round in that stage. So 3-2 is round 2 of stage 3."
     }
   ]
 }

@@ -11,6 +11,8 @@ export type LessonStep = {
   /** Short name for the tab on a phone: "In game". */
   shortLabel: string;
   content: ReactNode;
+  /** What to do on this step right now, shown in the strip that opens it: "Read the cards below, then ...". */
+  instruction: string;
   /** Left out of the Next and Back walk; reached from its tab or the quiet link under the other steps. */
   optional?: boolean;
   /** The step reports when its work is done (see useStepReady); until then Next is quieter. */
@@ -31,7 +33,8 @@ export function useStepReady() {
  * jump around; Next and Back buttons walk the steps that are not optional,
  * and a quiet link under them opens the optional one. Every step stays
  * mounted, so a visual or a practice round keeps its state while the player
- * reads another step.
+ * reads another step. Each step opens with a strip that says where the player
+ * is ("Step 1 of 3"), what to do now, and what comes next.
  */
 export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const baseId = useId();
@@ -130,6 +133,15 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
             hidden={i !== active}
             className="pt-6 outline-none sm:pt-8"
           >
+            <div className="mb-6 flex flex-col gap-2 rounded-card bg-accent-tint px-4 py-3 sm:mb-8 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+              <p className="shrink-0 font-display text-base text-accent">
+                {step.optional ? "Optional extra" : `Step ${at + 1} of ${walk.length}`}
+              </p>
+              <p className="text-lg leading-snug text-ink">
+                {step.instruction}
+                {next && <span className="text-ink-muted"> Up next: {next.step.label}.</span>}
+              </p>
+            </div>
             <StepReadyContext.Provider value={readySetters[step.id]}>
               <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
             </StepReadyContext.Provider>

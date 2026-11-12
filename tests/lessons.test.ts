@@ -40,14 +40,21 @@ function allText(lesson: Lesson): string[] {
   return [
     lesson.id,
     lesson.title,
-    lesson.teaser,
+    lesson.subtitle,
+    lesson.goal,
     lesson.visual,
     lesson.visualAlt,
-    ...lesson.lines,
+    lesson.pictureTask,
+    ...lesson.sections.flatMap((s) => [s.heading, ...s.lines]),
+    ...(lesson.terms ?? []).flatMap((t) => [t.term, t.meaning]),
     ...lesson.inGame,
     ...(lesson.mistake ? [lesson.mistake] : []),
     ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
   ];
+}
+
+function body(lesson: Lesson): string {
+  return lesson.sections.flatMap((s) => s.lines).join(" ");
 }
 
 function validRawLesson() {
@@ -55,11 +62,17 @@ function validRawLesson() {
     id: "sample",
     track: "quick-start",
     order: 1,
-    title: "Sample",
-    teaser: "A sample hook.",
+    title: "Sample lesson",
+    subtitle: "A sample subtitle.",
+    goal: "pass the sample test.",
     visual: "health-bars",
     visualAlt: "A sample visual.",
-    lines: ["Start with {{startingHealth}} health.", "Line two.", "Line three."],
+    pictureTask: "Press the button.",
+    sections: [
+      { heading: "First part", lines: ["Start with {{startingHealth}} health.", "Line two."] },
+      { heading: "Second part", lines: ["Line three."] },
+    ],
+    terms: [{ term: "sample", meaning: "A thing used in a test." }],
     inGame: ["In stage 2, this happens."],
     checks: [
       {
@@ -96,10 +109,14 @@ describe("quick-start lessons", () => {
     for (const text of Object.values(track)) expect(text).not.toContain("{{");
   });
 
-  it("gives every lesson 3-4 lines and three questions of three options", () => {
+  it("gives every lesson 2-4 sections of 1-3 lines and three questions of three options", () => {
     for (const lesson of [...lessons, ...getLessons("next-steps")]) {
-      expect(lesson.lines.length, lesson.id).toBeGreaterThanOrEqual(3);
-      expect(lesson.lines.length, lesson.id).toBeLessThanOrEqual(4);
+      expect(lesson.sections.length, lesson.id).toBeGreaterThanOrEqual(2);
+      expect(lesson.sections.length, lesson.id).toBeLessThanOrEqual(4);
+      for (const section of lesson.sections) {
+        expect(section.lines.length, `${lesson.id}: ${section.heading}`).toBeGreaterThanOrEqual(1);
+        expect(section.lines.length, `${lesson.id}: ${section.heading}`).toBeLessThanOrEqual(3);
+      }
       expect(lesson.checks.length, lesson.id).toBe(3);
       for (const check of lesson.checks) {
         const ids = check.options.map((o) => o.id);
@@ -114,10 +131,10 @@ describe("quick-start lessons", () => {
 
   it("fills rule values into the text", () => {
     const first = getLesson("quick-start", "how-you-win")!;
-    expect(first.lines.join(" ")).toContain(String(rules.startingHealth));
-    expect(first.lines.join(" ")).toContain("100");
+    expect(body(first)).toContain(`${rules.startingHealth} health`);
+    expect(body(first)).toContain("100");
     const gold = getLesson("quick-start", "gold")!;
-    expect(gold.lines.join(" ")).toContain(`(${rules.rerollCost} gold)`);
+    expect(body(gold)).toContain(`costs ${rules.rerollCost} gold`);
     expect(getTrack("quick-start").finishMessage).toContain(
       `play ${rules.practiceGames} games`,
     );
@@ -145,12 +162,17 @@ describe("next-steps lessons", () => {
     expect(lessons.map((l) => l.visual)).toEqual(
       expect.arrayContaining(["look-around", "class-wants", "shop-odds", "starter-boards"]),
     );
-    expect(getTrack("next-steps").title).toBe("Next steps");
+    expect(getTrack("next-steps").title).toBe("Plan your games");
   });
 
   it("has no unresolved placeholders and fills the augment rounds from rules", () => {
     for (const lesson of lessons) for (const text of allText(lesson)) expect(text, lesson.id).not.toMatch(/\{\{|\}\}/);
-    expect(getLesson("next-steps", "augments")!.lines.join(" ")).toContain(rules.augmentRounds);
+    expect(body(getLesson("next-steps", "augments")!)).toContain(rules.augmentRounds);
+  });
+
+  it("teaches each new word once, in the first lesson that uses it", () => {
+    const terms = [...getLessons("quick-start"), ...lessons].flatMap((l) => (l.terms ?? []).map((t) => t.term.toLowerCase()));
+    expect(new Set(terms).size).toBe(terms.length);
   });
 
   it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {
@@ -221,21 +243,36 @@ describe("navigation and answers", () => {
 
   it("returns copies so callers cannot mutate the cache", () => {
     const a = getLesson("quick-start", "gold")!;
-    a.lines.push("extra");
-    expect(getLesson("quick-start", "gold")!.lines).not.toContain("extra");
+    a.sections[0].lines.push("extra");
+    expect(getLesson("quick-start", "gold")!.sections[0].lines).not.toContain("extra");
   });
 });
 
 describe("validator", () => {
   it("accepts a valid lesson and resolves its placeholders", () => {
     const lesson = validateLesson(validRawLesson(), rules);
-    expect(lesson.lines[0]).toBe(`Start with ${rules.startingHealth} health.`);
+    expect(lesson.sections[0].lines[0]).toBe(`Start with ${rules.startingHealth} health.`);
   });
 
   const broken: Array<[string, (raw: ReturnType<typeof validRawLesson>) => unknown]> = [
     ["missing title", (r) => ({ ...r, title: undefined })],
     ["empty title", (r) => ({ ...r, title: "  " })],
-    ["empty lines", (r) => ({ ...r, lines: [] })],
+    ["no sections", (r) => ({ ...r, sections: [] })],
+    ["one section", (r) => ({ ...r, sections: [r.sections[0]] })],
+    ["five sections", (r) => ({ ...r, sections: Array.from({ length: 5 }, () => r.sections[0]) })],
+    ["a section with four lines", (r) => ({ ...r, sections: [{ heading: "Too long", lines: ["a", "b", "c", "d"] }, r.sections[1]] })],
+    ["a section with no lines", (r) => ({ ...r, sections: [{ heading: "Empty", lines: [] }, r.sections[1]] })],
+    ["a six-word heading", (r) => ({ ...r, sections: [{ ...r.sections[0], heading: "One two three four five six" }, r.sections[1]] })],
+    ["the old lines field", (r) => ({ ...r, sections: undefined, lines: ["a", "b", "c"] })],
+    ["the old teaser field", (r) => ({ ...r, subtitle: undefined, teaser: "A hook." })],
+    ["a one-word title", (r) => ({ ...r, title: "Gold" })],
+    ["a seven-word title", (r) => ({ ...r, title: "One two three four five six seven" })],
+    ["a long subtitle", (r) => ({ ...r, subtitle: "One two three four five six seven eight nine ten eleven twelve thirteen fourteen" })],
+    ["a missing goal", (r) => ({ ...r, goal: undefined })],
+    ["a goal that repeats the lead-in", (r) => ({ ...r, goal: "After this lesson you can pass." })],
+    ["a missing picture task", (r) => ({ ...r, pictureTask: undefined })],
+    ["a long term meaning", (r) => ({ ...r, terms: [{ term: "x", meaning: "one two three four five six seven eight nine ten eleven twelve" }] })],
+    ["empty terms", (r) => ({ ...r, terms: [] })],
     ["bad track", (r) => ({ ...r, track: "advanced" })],
     ["correctOptionId not in options", (r) => ({ ...r, checks: [{ ...r.checks[0], correctOptionId: "z" }] })],
     [
@@ -243,7 +280,7 @@ describe("validator", () => {
       (r) => ({ ...r, checks: [{ ...r.checks[0], options: [{ id: "a", text: "A" }, { id: "a", text: "B" }] }] }),
     ],
     ["fewer than 2 options", (r) => ({ ...r, checks: [{ ...r.checks[0], options: [{ id: "a", text: "A" }] }] })],
-    ["unknown placeholder", (r) => ({ ...r, lines: ["{{notARule}}", "b", "c"] })],
+    ["unknown placeholder", (r) => ({ ...r, sections: [{ heading: "Bad", lines: ["{{notARule}}"] }, r.sections[1]] })],
     ["missing checks", (r) => ({ ...r, checks: undefined })],
     ["no questions", (r) => ({ ...r, checks: [] })],
     ["five questions", (r) => ({ ...r, checks: Array.from({ length: 5 }, () => r.checks[0]) })],

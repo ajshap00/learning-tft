@@ -217,6 +217,9 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
           <p className="leading-snug">
             <strong className="block text-lg text-correct">Correct</strong>
             {explanation}
+            {isLast && (
+              <strong className="mt-2 block text-ink">Lesson done. Press the button below to keep going.</strong>
+            )}
           </p>
         </div>
       )}

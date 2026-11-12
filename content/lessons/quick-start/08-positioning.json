@@ -2,22 +2,60 @@
   "id": "positioning",
   "track": "quick-start",
   "order": 8,
-  "title": "Positioning",
-  "teaser": "Tanks in front, damage dealers behind.",
+  "title": "Place tanks in front, damage behind",
+  "subtitle": "Where to stand each unit on the board, and why.",
+  "goal": "set up your board so tanks protect your damage dealers.",
   "visual": "board-rows",
   "visualAlt": "A board seen from behind, with the enemy ahead. Tanks stand in the front rows and damage dealers in the back rows.",
-  "lines": [
-    "Tanks go in the front rows. Damage dealers go in the back.",
-    "Units mostly attack the nearest enemy.",
-    "Keep your carry away from the corner the enemy is attacking.",
-    "You can move units freely between fights."
+  "pictureTask": "Pick a unit, then a space. Put the tank in front of your carry.",
+  "sections": [
+    {
+      "heading": "Who goes where",
+      "lines": [
+        "Tanks go in the front rows.",
+        "Damage dealers go in the back rows."
+      ]
+    },
+    {
+      "heading": "Why it works",
+      "lines": [
+        "Units mostly attack the nearest enemy.",
+        "So tanks in front take the first hits.",
+        "Melee units walk up to hit. Ranged units hit from far away."
+      ]
+    },
+    {
+      "heading": "Guard your carry",
+      "lines": [
+        "Keep your carry away from the side the enemy attacks.",
+        "You can move units freely between fights."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "front row",
+      "meaning": "The row of your board nearest the enemy."
+    },
+    {
+      "term": "back row",
+      "meaning": "The row of your board furthest from the enemy."
+    },
+    {
+      "term": "melee",
+      "meaning": "A unit that must walk up close to hit."
+    },
+    {
+      "term": "ranged",
+      "meaning": "A unit that attacks from far away."
+    }
   ],
   "inGame": [
-    "Between rounds, click another player's portrait to see their board, and move your carry away from their strongest units.",
+    "Between rounds, click another player in the player list to see their board. Move your carry away from their strongest units.",
     "Some enemy units jump straight to your back row. Put a tank next to your carry to protect it.",
     "Moving units is free, so adjust every round."
   ],
-  "mistake": "Leaving your carry in the front row, where it is the first unit the enemy hits.",
+  "mistake": "Leaving your carry in the front row. It is the first unit the enemy hits.",
   "checks": [
     {
       "question": "Where does a fragile ranged damage dealer go?",
@@ -36,7 +74,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The back row keeps it far from the enemy, since units mostly attack whoever is nearest."
+      "explanation": "The back row keeps it far from the enemy, because units mostly attack the nearest enemy."
     },
     {
       "question": "Why do tanks go in the front rows?",
@@ -55,7 +93,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy. Tough units in front soak up those first hits while your damage dealers work."
+      "explanation": "Units mostly attack the nearest enemy. Tough units in front take those first hits while your damage dealers work."
     },
     {
       "question": "The enemy's strongest units attack your left side. Where should your carry go?",
@@ -74,7 +112,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Keep your carry away from the corner the enemy is attacking. Moving units between fights is free."
+      "explanation": "Keep your carry away from the side the enemy attacks. Moving units between fights is free."
     }
   ]
 }

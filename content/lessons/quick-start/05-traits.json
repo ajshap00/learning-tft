@@ -2,22 +2,56 @@
   "id": "traits",
   "track": "quick-start",
   "order": 5,
-  "title": "Traits",
-  "teaser": "Units that share a trait power each other up.",
+  "title": "Build a team that works together",
+  "subtitle": "How traits turn on, and why shared traits beat random units.",
+  "goal": "spot the traits your units share and turn them on.",
   "visual": "trait-tracker",
   "visualAlt": "A board with 2 units that share a trait, so the trait is on (2 of 2). A third unit with the trait sits on the bench and does not count.",
-  "lines": [
-    "Every unit has traits (group labels), shown under its name.",
-    "Put enough units with the same trait on the board (where your team fights) and the trait turns on, giving a bonus.",
-    "More units with that trait make the bonus stronger (bronze, silver, gold).",
-    "A board of units that share traits beats a board of random strong units."
+  "pictureTask": "Tap units to move them between bench and board, and watch the traits.",
+  "sections": [
+    {
+      "heading": "What a trait is",
+      "lines": [
+        "Every unit has traits. They are group labels under its name.",
+        "Units with the same trait belong to the same group."
+      ]
+    },
+    {
+      "heading": "Turning a trait on",
+      "lines": [
+        "Put enough units with one trait on your board.",
+        "The trait turns on and gives your team a bonus.",
+        "Only units on the board count. Bench units do not."
+      ]
+    },
+    {
+      "heading": "Stronger bonuses",
+      "lines": [
+        "More units with that trait make the bonus stronger.",
+        "Each step has a colour: bronze, then silver, then gold."
+      ]
+    },
+    {
+      "heading": "Why it matters",
+      "lines": [
+        "A team that shares traits beats random strong units.",
+        "Pick one or two traits and build toward them."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "trait",
+      "meaning": "A group label. Enough units sharing one give a bonus."
+    }
   ],
   "inGame": [
-    "Look at your first few units and pick one or two traits they share. Build toward those.",
-    "Bench units do not count. Only units on the board turn traits on.",
-    "A few strong teams use very few traits on purpose, relying on a handful of very strong units. Learn traits first; the exceptions come later."
+    "Look at your first few units. Pick one or two traits they share, and build toward those.",
+    "Two copies of the same unit count only once toward a trait.",
+    "Point at a trait in the trait list to read its bonus and each step.",
+    "A few strong teams use very few traits on purpose. They rely on a handful of very strong units. Learn traits first; the exceptions come later."
   ],
-  "mistake": "Spreading units across many traits so that none of them turn on.",
+  "mistake": "Spreading units across many traits, so none of them turn on.",
   "checks": [
     {
       "question": "A trait needs 2 units to turn on. You have 1 on the board and 1 on the bench. Is it on?",
@@ -36,7 +70,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Only units on the board count toward traits, so moving the second unit onto the board would turn the trait on."
+      "explanation": "Only units on the board count. Move the second unit onto the board and the trait turns on."
     },
     {
       "question": "How do you make a trait's bonus stronger?",
@@ -58,7 +92,7 @@
       "explanation": "More units with the same trait on the board make its bonus stronger, step by step."
     },
     {
-      "question": "Which board is usually stronger?",
+      "question": "Which team is usually stronger?",
       "options": [
         {
           "id": "a",
@@ -74,7 +108,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Shared traits give bonuses. A board of units that share traits beats a board of random strong units where no trait turns on."
+      "explanation": "Shared traits give bonuses. A team that shares traits beats random strong units where no trait turns on."
     }
   ]
 }

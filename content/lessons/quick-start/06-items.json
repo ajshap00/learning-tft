@@ -2,21 +2,63 @@
   "id": "items",
   "track": "quick-start",
   "order": 6,
-  "title": "Items",
-  "teaser": "Combine two parts into one finished item.",
+  "title": "Combine parts into finished items",
+  "subtitle": "Where item parts come from, how they combine, and who holds them.",
+  "goal": "combine item parts and choose which unit holds them.",
   "visual": "item-combine",
   "visualAlt": "{{componentsPerItem}} item components combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",
-  "lines": [
-    "Item components drop from monster rounds and the carousel.",
-    "{{componentsPerItem}} components combine into a completed item.",
-    "A unit can hold {{itemsPerUnit}} items.",
-    "Items are strongest stacked on your main damage dealer (your \"carry\") and your main tank (a tough unit that soaks up damage)."
+  "pictureTask": "Press Combine the two parts, then Give it to your carry.",
+  "sections": [
+    {
+      "heading": "Item parts",
+      "lines": [
+        "Item parts drop from monster rounds.",
+        "Each carousel unit brings one too."
+      ]
+    },
+    {
+      "heading": "Combining",
+      "lines": [
+        "{{componentsPerItem}} parts combine into one finished item.",
+        "Give a unit two parts and they join together on it.",
+        "A unit can hold {{itemsPerUnit}} items."
+      ]
+    },
+    {
+      "heading": "Who holds them",
+      "lines": [
+        "Items work best stacked on one unit.",
+        "Give them to your carry first. Your main tank comes next."
+      ]
+    },
+    {
+      "heading": "Build them now",
+      "lines": [
+        "Parts left on the bench do nothing.",
+        "An item now helps in every fight until you get a better one."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "item part",
+      "meaning": "Half an item. Also called a component."
+    },
+    {
+      "term": "carry",
+      "meaning": "Your main damage dealer. It gets your best items."
+    },
+    {
+      "term": "tank",
+      "meaning": "A tough unit that takes hits for your team."
+    }
   ],
   "inGame": [
     "Stage 1 monsters and the first carousel give your first item parts.",
-    "Try not to hold more than 3 parts. With 4, combine some, even if it is not the perfect item: an item now saves health in every fight until you get a better one.",
+    "Try not to hold more than 3 parts. With 4, combine some, even if the item is not perfect.",
     "By stage 3, pick your carry and give it your best items. A unit keeps its items when it upgrades.",
-    "In the game, right-click an item part to see what it makes, and right-click a unit to see which items suit it."
+    "An item on a unit stays there. Selling the unit puts its items back on your bench.",
+    "In the game, right-click an item part to see what it makes. Right-click a unit to see which items suit it."
   ],
   "mistake": "Leaving item parts unbuilt on the bench. Combine them so they help you win fights now.",
   "checks": [
@@ -37,7 +79,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Items are strongest stacked together, so loading up your best unit usually helps your board win more fights."
+      "explanation": "Items work best stacked together. Loading up your best unit usually wins more fights."
     },
     {
       "question": "Where do item parts come from?",
@@ -56,7 +98,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Item components drop from monster rounds and come with units on the carousel."
+      "explanation": "Item parts drop from monster rounds, and each carousel unit brings one."
     },
     {
       "question": "You hold four item parts on your bench. What should you do?",
@@ -75,7 +117,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An item now helps in every fight until you get a better one. Parts left on the bench do nothing."
+      "explanation": "Parts on the bench do nothing. An item now helps in every fight until you get a better one."
     }
   ]
 }

@@ -2,20 +2,45 @@
   "id": "starter-boards",
   "track": "next-steps",
   "order": 7,
-  "title": "Easy boards to start with",
-  "teaser": "Example teams that are easy to build.",
+  "title": "Start with an easy team",
+  "subtitle": "Example boards from this set that are simple to build.",
+  "goal": "pick an easy example board that fits your first units.",
   "visual": "starter-boards",
   "visualAlt": "Example boards from this set, each built around one trait with many cheap units: tanks in front, ranged units behind, and the traits each board switches on.",
-  "lines": [
-    "These example boards are easy to build: each one is built around one trait with many cheap units.",
-    "Cheap units show up in the shop often, so you can find copies and upgrade them early.",
-    "Tanks stand in front and ranged units behind, as in the positioning lesson.",
-    "They are picked because they are easy to build, not because they are the strongest teams right now."
+  "pictureTask": "Tap each example board to see its units and traits.",
+  "sections": [
+    {
+      "heading": "Why they are easy",
+      "lines": [
+        "Each board is built around one trait.",
+        "It uses many cheap units.",
+        "Cheap units show up often, so you find copies and upgrade early."
+      ]
+    },
+    {
+      "heading": "How they stand",
+      "lines": [
+        "Tanks stand in front. Ranged units stand behind."
+      ]
+    },
+    {
+      "heading": "Easy, not strongest",
+      "lines": [
+        "They are picked because they are easy to build.",
+        "They are not the strongest teams right now."
+      ]
+    },
+    {
+      "heading": "When to use one",
+      "lines": [
+        "Look at your first few units.",
+        "If they share a board's trait and nobody else collects them, build that board."
+      ]
+    }
   ],
   "inGame": [
-    "Look at your first few units. If they share one of these traits, that board is a good plan to follow.",
-    "Give items to the units that use them, as in Who gets the item.",
-    "If other players collect the same units, switch to another board, as in Scouting and pivoting."
+    "Give items to the units that use them, as the item lesson shows.",
+    "If other players collect the same units, switch to another board, as the scouting lesson shows."
   ],
   "mistake": "Building the same board every game, even when the shop offers something else. Use these as a starting point.",
   "checks": [
@@ -24,7 +49,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Cheap units show up often, so you find copies and upgrade them early"
+          "text": "Cheap units show up often, so you find copies and upgrade early"
         },
         {
           "id": "b",
@@ -36,7 +61,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Cheap units appear in the shop often, so collecting copies and upgrading them early is easier."
+      "explanation": "Cheap units appear in the shop often, so collecting copies and upgrading early is easier."
     },
     {
       "question": "Where do the ranged units go on these boards?",
@@ -55,7 +80,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks stand in front to take the hits; ranged units attack from the back, where they are safer."
+      "explanation": "Tanks stand in front to take the hits. Ranged units attack from behind, where they are safer."
     },
     {
       "question": "Your first units share a trait with one of these boards, and nobody else collects them. What makes sense?",
@@ -74,7 +99,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your units already fit that plan and nobody is competing for them, so follow it."
+      "explanation": "Your units already fit that board and nobody is competing for them, so build it."
     }
   ]
 }

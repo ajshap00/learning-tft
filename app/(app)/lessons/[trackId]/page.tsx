@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: TrackPageProps): Promise<Meta
 }
 
 /**
- * A track's board: every lesson as a tile you can open in any order, with a
+ * A track's board: every lesson as a tile (title and subtitle), with a
  * Continue button for the next unfinished one, then the other track's tiles
  * underneath (so the Quick start board shows both tracks, Quick start first).
  * Prerendered per track; the params read sits in Suspense (Cache Components).
@@ -31,7 +31,7 @@ export default function TrackPage({ params }: TrackPageProps) {
   );
 }
 
-const tiles = (id: TrackId) => getLessons(id).map(({ id: lessonId, title, teaser }) => ({ id: lessonId, title, teaser }));
+const tiles = (id: TrackId) => getLessons(id).map(({ id: lessonId, title, subtitle }) => ({ id: lessonId, title, subtitle }));
 
 async function TrackBoard({ params }: TrackPageProps) {
   const { trackId } = await params;

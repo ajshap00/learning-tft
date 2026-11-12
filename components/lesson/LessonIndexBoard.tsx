@@ -6,12 +6,13 @@ import { firstUncompletedLessonId, isCompleted } from "@/lib/lessons/progress";
 import { ArrowRightIcon, CheckIcon } from "./icons";
 import { useProgress } from "./useProgress";
 
-type LessonTile = { id: string; title: string; teaser: string };
+type LessonTile = { id: string; title: string; subtitle: string };
 
 /**
- * Every lesson as a tile you can open in any order. Finished lessons show a
- * check; the next unfinished one is lit as "Up next", and a Continue button
- * opens it. Progress is read from this device after hydration.
+ * Every lesson as a tile with its title and subtitle. Finished lessons show
+ * "Done"; the first unfinished one is the single lit tile, "Start here" before
+ * any lesson is done and "Up next" after, and a Continue button opens it.
+ * Progress is read from this device after hydration.
  */
 export function LessonIndexBoard({
   basePath,
@@ -49,7 +50,7 @@ export function LessonIndexBoard({
           </Button>
         )}
         <p className="text-base text-ink-muted" aria-live="polite">
-          {doneCount} of {lessons.length} lessons done. Open any lesson below, in any order.
+          Do them in order, one at a time. {doneCount} of {lessons.length} done.
         </p>
       </div>
       )}
@@ -77,12 +78,14 @@ export function LessonIndexBoard({
                     </span>
                   )}
                   {upNext && !done && (
-                    <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-on-accent">Up next</span>
+                    <span className="rounded-full bg-accent px-2.5 py-1 text-sm font-bold text-on-accent">
+                      {doneCount === 0 ? "Start here" : "Up next"}
+                    </span>
                   )}
                 </span>
                 <span className="mt-4 block">
                   <span className="block text-xl leading-tight font-extrabold">{lesson.title}</span>
-                  <span className="mt-1 block text-base leading-snug text-ink-muted">{lesson.teaser}</span>
+                  <span className="mt-1 block text-base leading-snug text-ink-muted">{lesson.subtitle}</span>
                 </span>
               </Link>
             </li>

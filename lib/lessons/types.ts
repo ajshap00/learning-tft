@@ -19,17 +19,49 @@ export interface LessonCheck {
   explanation: string;
 }
 
+/** Limits the loader checks, so every lesson reads the same way (docs/lesson-content.md). */
+export const LESSON_LIMITS = {
+  titleWords: { min: 2, max: 6 },
+  titleChars: 40,
+  subtitleWords: 13,
+  subtitleChars: 80,
+  sections: { min: 2, max: 4 },
+  headingWords: 5,
+  linesPerSection: { min: 1, max: 3 },
+  termMeaningWords: 11,
+} as const;
+
+export interface LessonSection {
+  /** A plain 2-5 word heading: "What a trait is". */
+  heading: string;
+  /** 1 to 3 short sentences, one idea each. */
+  lines: string[];
+}
+
+export interface LessonTerm {
+  term: string;
+  /** Under 12 words. */
+  meaning: string;
+}
+
 export interface Lesson {
   id: string;
   track: TrackId;
   order: number;
+  /** Engaging and concrete, 2 to 6 words: "Make your gold earn gold". */
   title: string;
-  /** One short hook shown on lesson tiles. */
-  teaser: string;
+  /** One line under the title that says exactly what the lesson covers. */
+  subtitle: string;
+  /** Finishes "After this lesson you can ...". */
+  goal: string;
   visual: string;
   visualAlt: string;
-  /** The idea itself, one sentence per line. */
-  lines: string[];
+  /** One line telling the learner what to do with the picture: "Press ... and watch ...". */
+  pictureTask: string;
+  /** The idea, in order: what it is, how it works, what you do. 2 to 4 sections. */
+  sections: LessonSection[];
+  /** "New words": game words this lesson teaches first. Not repeated in later lessons. */
+  terms?: LessonTerm[];
   /** "In a real game": when and how this shows up, with stage timings. */
   inGame: string[];
   /** One common beginner mistake and what to do instead. Optional. */

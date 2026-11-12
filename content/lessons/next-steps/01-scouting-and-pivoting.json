@@ -2,21 +2,59 @@
   "id": "scouting-and-pivoting",
   "track": "next-steps",
   "order": 1,
-  "title": "Scouting and pivoting",
-  "teaser": "Look at other boards, and change plan when you need to.",
+  "title": "See what others build, then adapt",
+  "subtitle": "Scouting other players, and when to switch to a new plan.",
+  "goal": "check other boards and decide when to change your plan.",
   "visual": "look-around",
   "visualAlt": "A picture of the game screen with the player list outlined: click a player there to see their board.",
-  "lines": [
-    "Scouting means looking at other players' boards. Click a player's portrait in the list to see their board.",
-    "Scout early in stage 2, before you commit to a plan, and again after a few losses.",
-    "Look for three things: who holds the units you want, which boards are strongest, and where those boards put their main damage dealer.",
-    "Pivoting means changing your plan. Think about it when two or more players want your units, or the shop keeps not offering them."
+  "pictureTask": "Find the player list outlined on the screen. You click there to scout.",
+  "sections": [
+    {
+      "heading": "What scouting is",
+      "lines": [
+        "Scouting means looking at other players' boards.",
+        "Click a player in the player list to see their board."
+      ]
+    },
+    {
+      "heading": "When to scout",
+      "lines": [
+        "Scout early in stage 2, before you settle on a plan.",
+        "Scout again after a few losses."
+      ]
+    },
+    {
+      "heading": "What to look for",
+      "lines": [
+        "Who holds the units you want.",
+        "Which boards are the strongest.",
+        "Where those boards put their main damage dealer."
+      ]
+    },
+    {
+      "heading": "When to pivot",
+      "lines": [
+        "Pivoting means changing your plan.",
+        "Think about it when two or more players want your units.",
+        "Keep units that fit several teams. Change the rest."
+      ]
+    }
+  ],
+  "terms": [
+    {
+      "term": "scouting",
+      "meaning": "Looking at other players' boards."
+    },
+    {
+      "term": "pivoting",
+      "meaning": "Changing your team plan partway through a game."
+    }
   ],
   "inGame": [
     "All {{players}} players buy from one shared pool. If two others collect your units, copies run out for all three of you.",
-    "Units that share traits with several teams make a pivot cheap: you keep them and change the rest.",
-    "Before a fight, see where the strongest boards put their main damage dealer, and move your own carry away from that side.",
-    "Scouting takes a few seconds between rounds. You can do it any time the fight is not running."
+    "If the shop keeps not offering your units, that is another sign to pivot.",
+    "Before a fight, see where the strongest boards put their main damage dealer. Move your own carry away from that side.",
+    "Scouting takes a few seconds. You can do it any time a fight is not running."
   ],
   "mistake": "Staying on a plan while two other players collect the same units. Copies run out, so a calm switch often works out better.",
   "checks": [
@@ -25,7 +63,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Early in stage 2, before you commit to a plan"
+          "text": "Early in stage 2, before you settle on a plan"
         },
         {
           "id": "b",
@@ -37,7 +75,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Scouting early in stage 2 shows you what others are building before you commit, so you can pick a plan that is open."
+      "explanation": "Scouting early in stage 2 shows what others are building before you settle, so you can pick a plan that is open."
     },
     {
       "question": "Two other players are collecting the same units as you. What does the lesson suggest?",
@@ -63,7 +101,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Units that share traits with several teams"
+          "text": "Units that fit several teams"
         },
         {
           "id": "b",
@@ -75,7 +113,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units that fit several teams can stay on your board when you change plan, so you only replace the rest."
+      "explanation": "Units that fit several teams can stay on your board when you change plan. You only replace the rest."
     }
   ]
 }

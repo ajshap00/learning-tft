@@ -4,17 +4,20 @@
 import { rawLessons, rawTracks } from "@/content/lessons";
 import rules from "@/data/rules.json";
 import {
+  LESSON_LIMITS,
   MAX_CHECKS,
   MIN_CHECKS,
   TRACK_IDS,
   type CheckOption,
   type Lesson,
   type LessonCheck,
+  type LessonSection,
+  type LessonTerm,
   type Track,
   type TrackId,
 } from "./types";
 
-export type { CheckOption, Lesson, LessonCheck, Track, TrackId };
+export type { CheckOption, Lesson, LessonCheck, LessonSection, LessonTerm, Track, TrackId };
 export { TRACK_IDS };
 
 type Rules = Record<string, unknown>;
@@ -76,15 +79,50 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   if (typeof order !== "number" || !Number.isInteger(order) || order < 1) {
     fail(`"order" must be a positive whole number`);
   }
+  const words = (value: string) => value.trim().split(/\s+/).length;
+  const L = LESSON_LIMITS;
+
   const title = text(lesson.title, "title");
-  const teaser = text(lesson.teaser, "teaser");
+  if (words(title) < L.titleWords.min || words(title) > L.titleWords.max || title.length > L.titleChars) {
+    fail(`"title" must be ${L.titleWords.min} to ${L.titleWords.max} words and at most ${L.titleChars} characters`);
+  }
+  const subtitle = text(lesson.subtitle, "subtitle");
+  if (words(subtitle) > L.subtitleWords || subtitle.length > L.subtitleChars) {
+    fail(`"subtitle" must be at most ${L.subtitleWords} words and ${L.subtitleChars} characters`);
+  }
+  const goal = text(lesson.goal, "goal");
+  if (/^after\b/i.test(goal)) fail(`"goal" finishes "After this lesson you can ...", so leave that part out`);
   const visual = text(lesson.visual, "visual");
   const visualAlt = text(lesson.visualAlt, "visualAlt");
+  const pictureTask = text(lesson.pictureTask, "pictureTask");
 
-  if (!Array.isArray(lesson.lines) || lesson.lines.length === 0) {
-    fail(`"lines" must be a non-empty array`);
+  if (!Array.isArray(lesson.sections) || lesson.sections.length < L.sections.min || lesson.sections.length > L.sections.max) {
+    fail(`"sections" must be an array of ${L.sections.min} to ${L.sections.max} sections`);
   }
-  const lines = (lesson.lines as unknown[]).map((line, i) => text(line, `lines[${i}]`));
+  const sections = (lesson.sections as unknown[]).map((raw, n): LessonSection => {
+    const at = `sections[${n}]`;
+    if (!isRecord(raw)) return fail(`"${at}" must be an object`);
+    const heading = text(raw.heading, `${at}.heading`);
+    if (words(heading) > L.headingWords) fail(`"${at}.heading" must be at most ${L.headingWords} words`);
+    const count = Array.isArray(raw.lines) ? raw.lines.length : 0;
+    if (count < L.linesPerSection.min || count > L.linesPerSection.max) {
+      fail(`"${at}.lines" must have ${L.linesPerSection.min} to ${L.linesPerSection.max} lines`);
+    }
+    return { heading, lines: (raw.lines as unknown[]).map((line, i) => text(line, `${at}.lines[${i}]`)) };
+  });
+
+  let terms: LessonTerm[] | undefined;
+  if (lesson.terms !== undefined) {
+    if (!Array.isArray(lesson.terms) || lesson.terms.length === 0) fail(`"terms" must be a non-empty array when present`);
+    terms = (lesson.terms as unknown[]).map((raw, n): LessonTerm => {
+      const at = `terms[${n}]`;
+      if (!isRecord(raw)) return fail(`"${at}" must be an object`);
+      const term = text(raw.term, `${at}.term`);
+      const meaning = text(raw.meaning, `${at}.meaning`);
+      if (words(meaning) > L.termMeaningWords) fail(`"${at}.meaning" must be under ${L.termMeaningWords + 1} words`);
+      return { term, meaning };
+    });
+  }
 
   if (!Array.isArray(lesson.inGame) || lesson.inGame.length === 0) {
     fail(`"inGame" must be a non-empty array`);
@@ -123,10 +161,13 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     track,
     order: order as number,
     title,
-    teaser,
+    subtitle,
+    goal,
     visual,
     visualAlt,
-    lines,
+    pictureTask,
+    sections,
+    ...(terms ? { terms } : {}),
     inGame,
     ...(mistake ? { mistake } : {}),
     checks,
@@ -210,7 +251,8 @@ function load() {
 function copyLesson(lesson: Lesson): Lesson {
   return {
     ...lesson,
-    lines: [...lesson.lines],
+    sections: lesson.sections.map((section) => ({ ...section, lines: [...section.lines] })),
+    ...(lesson.terms ? { terms: lesson.terms.map((term) => ({ ...term })) } : {}),
     inGame: [...lesson.inGame],
     checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })) })),
   };

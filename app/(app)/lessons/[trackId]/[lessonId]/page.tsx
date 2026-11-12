@@ -41,6 +41,9 @@ export default function LessonPage({ params }: LessonPageProps) {
   );
 }
 
+const COUNT_WORDS = ["Zero", "One", "Two", "Three", "Four"];
+const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
+
 function LessonSkeleton() {
   return (
     <Container className="pt-2 pb-12 sm:pt-4 sm:pb-16">
@@ -69,19 +72,47 @@ async function LessonContent({ params }: LessonPageProps) {
   const setLookup = getSetLookup(currentSetNumber());
   const screen = setLookup ? toDemoScreen(setLookup) : null;
 
-  /** Step 1: the idea in a few lines, beside a visual to play with. */
+  /**
+   * Step 1: the idea as small numbered cards in reading order (what it is, how
+   * it works, what you do), the new words, then the picture with one line
+   * saying what to do with it.
+   */
   const idea = (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
-      <ul className="m-0 list-none space-y-4 p-0 text-xl leading-relaxed lg:pt-2">
-        {lesson.lines.map((line) => (
-          <li key={line} className="relative pl-7">
-            <span aria-hidden="true" className="absolute top-[0.72em] left-0 size-3 -translate-y-1/2 rounded-sm bg-accent" />
-            {line}
-          </li>
-        ))}
-      </ul>
-      <div>
-        <p className="mb-2 text-sm font-bold text-ink-muted">Play with it</p>
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
+      <div className="min-w-0">
+        <ol className="m-0 grid list-none gap-3 p-0">
+          {lesson.sections.map((section, i) => (
+            <li key={section.heading} className="flex gap-4 rounded-card bg-surface p-4 shadow-card sm:p-5">
+              <span aria-hidden="true" className="font-display text-2xl leading-none text-accent">
+                {i + 1}
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-xl leading-tight">{section.heading}</h2>
+                <p className="mt-1.5 text-lg leading-snug">{section.lines.join(" ")}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {lesson.terms && (
+          <section aria-labelledby="new-words" className="mt-6">
+            <h2 id="new-words" className="text-base font-bold text-ink-muted">
+              New words
+            </h2>
+            <dl className="m-0 mt-2 grid gap-x-4 gap-y-1.5 text-base sm:grid-cols-[max-content_minmax(0,1fr)]">
+              {lesson.terms.map((term) => (
+                <div key={term.term} className="contents">
+                  <dt className="font-bold text-sky">{term.term}</dt>
+                  <dd className="m-0 mb-1.5 text-ink sm:mb-0">{term.meaning}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="mb-3 text-lg leading-snug">
+          <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
+        </p>
         <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
       </div>
     </div>
@@ -133,7 +164,7 @@ async function LessonContent({ params }: LessonPageProps) {
         lessonId={lesson.id}
         checks={lesson.checks}
         nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
-        nextLabel={next ? `Next lesson: ${next.title}` : "Finish"}
+        nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
       />
     </div>
   );
@@ -150,16 +181,49 @@ async function LessonContent({ params }: LessonPageProps) {
             </span>
             {lesson.title}
           </h1>
-          <p className="mt-2 max-w-prose text-lg text-ink-muted">{lesson.teaser}</p>
+          <p className="mt-2 max-w-prose text-xl leading-snug text-ink">{lesson.subtitle}</p>
+          <p className="mt-3 max-w-prose text-base text-ink-muted">
+            <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
+          </p>
         </header>
 
         <LessonSteps
           key={lesson.id}
           steps={[
-            { id: "idea", label: "The idea", shortLabel: "Idea", content: idea },
-            ...(tryIt ? [{ id: "try", label: "Try it", shortLabel: "Try it", content: tryIt, waitsForReady: true }] : []),
-            { id: "check", label: "Quick check", shortLabel: "Check", content: check },
-            { id: "more", label: "Read more", shortLabel: "More", content: inGame, optional: true },
+            {
+              id: "idea",
+              label: "The idea",
+              shortLabel: "Idea",
+              content: idea,
+              instruction: `Read the ${countWord(lesson.sections.length).toLowerCase()} cards in order, then play with the picture. Press Next when you are ready.`,
+            },
+            ...(tryIt
+              ? [
+                  {
+                    id: "try",
+                    label: "Try it",
+                    shortLabel: "Try it",
+                    content: tryIt,
+                    waitsForReady: true,
+                    instruction: "Your turn. Follow the coach's tasks on the practice round, one at a time.",
+                  },
+                ]
+              : []),
+            {
+              id: "check",
+              label: "Quick check",
+              shortLabel: "Check",
+              content: check,
+              instruction: `${countWord(lesson.checks.length)} quick ${lesson.checks.length === 1 ? "question" : "questions"} to check it stuck. Answer them to finish the lesson.`,
+            },
+            {
+              id: "more",
+              label: "Read more",
+              shortLabel: "More",
+              content: inGame,
+              optional: true,
+              instruction: "Tips for when you play a real game. Read them now or come back later.",
+            },
           ]}
         />
       </article>

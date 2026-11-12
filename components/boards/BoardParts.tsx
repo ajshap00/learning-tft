@@ -100,8 +100,8 @@ export function ItemHolders({ board }: { board: BoardView }) {
           <li key={row.unit.id} className="flex items-center gap-3 rounded-control bg-sunken p-2">
             <UnitPortrait unit={row.unit} sizes="96px" edge className="size-11 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
-              <p className="m-0 flex items-center gap-2">
-                <span className="truncate font-bold">{name}</span>
+              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="leading-tight font-bold">{name}</span>
                 {isCarry && (
                   <span className="shrink-0 rounded-full bg-accent-tint px-2 py-0.5 text-xs font-bold text-accent">Carry</span>
                 )}

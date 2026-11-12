@@ -190,3 +190,36 @@ describe("tidyName", () => {
     expect(lookup.unit("U")?.name).toBe("Lord of the Deep");
   });
 });
+
+describe("augments", () => {
+  const empty = { data: {} };
+  const lookup = createSetLookup({
+    setNumber: 99,
+    dataDragonVersion: "1.2.3",
+    champions: empty,
+    items: empty,
+    traits: empty,
+    augments: { data: { a: { id: "Aug_A", name: "Bright Idea", description: "Gain 2 gold.", image: { full: "A.png", group: "tft-augment" } } } },
+    details: {
+      units: {},
+      traits: {},
+      recipes: {},
+      augments: { Aug_A: { name: "Bright Idea", icon: null, tier: 3, text: "Gain @Gold@ gold." }, Aug_B: { name: "Plain One", icon: null } },
+    },
+  });
+
+  it("resolves a saved augment with its Data Dragon picture, filled-in text and tier", () => {
+    expect(lookup.augment("Aug_A")).toEqual({ id: "Aug_A", name: "Bright Idea", imageUrl: dataDragonImageUrl("1.2.3", { full: "A.png", group: "tft-augment" }), tier: "prismatic", description: "Gain 2 gold." });
+    expect(lookup.augment("Aug_B")).toMatchObject({ name: "Plain One", imageUrl: null, tier: null, description: null });
+    expect(lookup.augment("Nope")).toBeUndefined();
+  });
+
+  it("the current set has augments with names and tiers", () => {
+    const real = getSetLookup(currentSetNumber())!;
+    const known = real.augment("DA_SpeedyDoubleKill");
+    if (!known) return;
+    expect(known.name).toBe("Speedy Double Kill");
+    expect(known.imageUrl).toMatch(/^https:\/\/ddragon\.leagueoflegends\.com\/cdn\/.+\/img\/tft-augment\//);
+    expect(known.tier).toBe("gold");
+  });
+});

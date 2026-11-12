@@ -1,7 +1,8 @@
 import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
-import type { SetLookup } from "@/lib/sets/lookup";
+import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
-import { augmentPriorityLine, playWhenLines, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { AUGMENT_KINDS, augmentPriorityLine, type AugmentKind, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { derivedWhen, whenLines, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep, TextPart } from "./tips";
@@ -43,12 +44,38 @@ export type GuideFacts = {
   lateUpgrades: ({ unit: string; replaces: string } | { unit: string; atLevel: number })[];
   carousel: string[];
   augmentKinds: string[];
+  /** Example augments (set augment ids, the guide's main one first), at most five. */
+  augments?: string[];
   /** Units of the source's board left off ours (not in the catalogue, like summons). */
   leftOut: string[];
 };
 
+/** Most example augments a card shows. */
+export const MAX_SHOWN_AUGMENTS = 5;
+
+/** The example augments to show: best ones first, then the guide's, once each, only those the set data knows, at most five. */
+export function shownAugments(best: string[], guide: string[], resolve: (id: string) => SetAugment | undefined): SetAugment[] {
+  return [...new Set([...best, ...guide])].flatMap((id) => {
+    const a = resolve(id);
+    return a ? [a] : [];
+  }).slice(0, MAX_SHOWN_AUGMENTS);
+}
+
+/** Problems with a card's augments: unknown ids, more than five, or one listed twice. */
+export function checkAugments(augments: { id: string }[], resolve: (id: string) => unknown): string[] {
+  const problems: string[] = [];
+  if (augments.length > MAX_SHOWN_AUGMENTS) problems.push(`${augments.length} augments, over ${MAX_SHOWN_AUGMENTS}`);
+  const seen = new Set<string>();
+  for (const a of augments) {
+    if (!resolve(a.id)) problems.push(`augment ${a.id} is not in the set data`);
+    if (seen.has(a.id)) problems.push(`augment ${a.id} is listed twice`);
+    seen.add(a.id);
+  }
+  return problems;
+}
+
 /** The rules the tips use (data/rules.json). */
-export type TipRules = { copiesForThreeStar?: number; maxInterestGold?: number };
+export type TipRules = { copiesForThreeStar?: number; maxInterestGold?: number; augmentRounds?: string; carouselRound?: number };
 
 /** The cheat sheet's level guide (data/levelling.json `normal`): rounds per level, "2-1 or 2-3" cells allowed. */
 export type LevelGuideRows = { level: number; winning: string; mixed: string; losing: string }[];
@@ -92,12 +119,18 @@ export type BoardView = {
    * left out.
    */
   steps: PlayStep[];
-  /** "Play this when" conditions (each finishes "Play this when ..."); empty without notes. */
-  playWhen: string[];
+  /** "Play it when" / "Skip it when" lines (./when): from the notes, or from the fetched facts without notes. */
+  when: WhenBox;
+  /** What the box was built from, for `checkWhen`. */
+  whenContext: WhenContext;
+  /** The box's signals are hand-entered (board-notes.json). */
+  whenFromNotes: boolean;
   /** Carousel and augment-kind lines, when the guide gives them (at most two). */
   facts: string[];
   /** The same lines with glossary words marked (`TextPart`), for a page that links them. */
   factParts: TextPart[][];
+  /** Example augments that suit the board: the notes' best ones first, then the guide's, each resolved in the set data, at most `MAX_SHOWN_AUGMENTS`. */
+  augments: SetAugment[];
   /** The source guide's difficulty, or null. */
   difficulty: Difficulty | null;
   /** What the steps were built from, for `checkTips`. */
@@ -238,6 +271,7 @@ export function notesCatalogue(lookup: SetLookup, file: MetaBoardsFile): NotesCa
       const trait = lookup.trait(id);
       return trait ? { breakpoints: trait.breakpoints } : null;
     },
+    augment: (id) => lookup.augment(id) !== undefined,
     boardIds: new Set(file.boards.map((b) => b.id)),
   };
 }
@@ -342,13 +376,6 @@ export function toBoardViews(
     // Without notes, a stage plan from the guide and the usual timings, when the style has a pattern.
     const tipNotes = handNotes ?? (notes ? derivedNotes(tipInput, notes.timings) : undefined);
     if (tipNotes) tipInput.notes = tipNotes;
-    const nameOf = (id: string) => {
-      const unit = lookup.unit(id);
-      if (unit) return baseName(toUnitView(unit, lookup).name);
-      const item = lookup.item(id);
-      if (item) return toItemView(item, lookup).name;
-      return lookup.trait(id)?.name ?? id;
-    };
     const augmentLine = note ? augmentPriorityLine(note.augmentPriority) : null;
     const lines = factLines({
       carousel: (guide?.carousel ?? []).flatMap((id) => {
@@ -359,11 +386,35 @@ export function toBoardViews(
       leftOut: guide?.leftOut.length ?? 0,
       augmentLine,
     });
+    const whenContext: WhenContext = {
+      tipInput,
+      item: (id) => {
+        const item = lookup.item(id);
+        if (!item) return null;
+        const view = toItemView(item, lookup);
+        const m = EMBLEM.exec(view.name);
+        const emblemTrait = m ? catalog.traits.find((t) => t.name.toLowerCase() === m[1].trim().toLowerCase()) : undefined;
+        return { id, name: view.name, component: item.isComponent, parts: item.recipe ? [...item.recipe] : [], ...(emblemTrait ? { emblemTraitId: emblemTrait.id } : {}) };
+      },
+      trait: (id) => {
+        const t = lookup.trait(id);
+        return t ? { name: t.name, breakpoints: t.breakpoints } : null;
+      },
+      carryItems: views.find((v) => v.entry.unit === carryId)?.items.map((i) => i.id) ?? [],
+      augmentRounds: String(rules.augmentRounds ?? "").split(/,\s*|\s+and\s+/).map((x) => x.trim()).filter(Boolean),
+      augmentGroups: note ? note.augmentPriority : [(guide?.augmentKinds ?? []).filter((k): k is AugmentKind => (AUGMENT_KINDS as readonly string[]).includes(k))],
+      carousel: guide?.carousel ?? [],
+      carouselRound: rules.carouselRound ?? 4,
+      ...(tipNotes && notes?.timings?.[tipNotes.pattern] ? { timings: notes.timings[tipNotes.pattern] } : {}),
+    };
     return {
       steps: playSteps(tipInput),
-      playWhen: note ? playWhenLines(note.playWhen, nameOf) : [],
+      when: whenLines(whenContext, note ? note.when : derivedWhen(whenContext)),
+      whenContext,
+      whenFromNotes: !!note,
       facts: lines.map((l) => l.text),
       factParts: lines.map((l) => l.parts ?? [l.text]),
+      augments: shownAugments(note?.bestAugments ?? [], guide?.augments ?? [], (id) => lookup.augment(id)),
       difficulty: guide?.difficulty ?? null,
       tipInput,
       planFrom: tipNotes ? (tipNotes.derived ? "timings" : "notes") : null,

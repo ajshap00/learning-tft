@@ -10,7 +10,8 @@
  * tactics.tools), using the data each page itself loads, and keeps only
  * facts: which units, which items on which unit, board positions, patch,
  * and for a TFT Academy board the guide's structured fields (style,
- * difficulty, early units, late upgrades, carousel items, augment kinds)
+ * difficulty, early units, late upgrades, carousel items, augment kinds,
+ * up to five example augments that resolve in the set data)
  * plus MetaTFT's reroll level. No text (tips, titles, guide names),
  * pictures or tier labels are copied. Boards shown on
  * at least two of the three sites are kept (rules in scripts/lib/meta-boards.mjs).
@@ -165,7 +166,8 @@ async function loadCatalog(setDir) {
     });
   }
   const itemIds = new Set(Object.values(items.data).map((entry) => entry.id));
-  return { unit: (id) => units.get(id), item: (id) => itemIds.has(id) };
+  const augmentIds = new Set(Object.keys(details.augments ?? {}));
+  return { unit: (id) => units.get(id), item: (id) => itemIds.has(id), augment: (id) => augmentIds.has(id) };
 }
 
 async function main() {
@@ -193,9 +195,10 @@ async function main() {
   }
   if (read.length < 2) fail(`only ${read.length} source(s) could be read; at least 2 are needed. Nothing saved.`);
 
-  const { boards, dropped, variants, groups, seenOnEnough } = mergeBoards(read.map(({ name, boards }) => ({ name, boards })), catalog);
+  const { boards, dropped, variants, groups, seenOnEnough, droppedAugments } = mergeBoards(read.map(({ name, boards }) => ({ name, boards })), catalog);
   console.log(`${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${variants} skipped as another take on a kept board; ${boards.length} saved.`);
   for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
+  console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
   for (const b of boards) {
     const g = b.guide;
     console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}`);

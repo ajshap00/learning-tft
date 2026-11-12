@@ -2,6 +2,7 @@ import type { BoardView } from "@/lib/boards";
 import type { PlayStep } from "@/lib/boards/derive";
 import type { TextPart } from "@/lib/boards/tips";
 import { getGlossary } from "@/lib/glossary";
+import { AugmentChips } from "./AugmentChips";
 import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
 
 /** Accent colour of each "How to play it" block, in game order: the same four colours on every card. */
@@ -70,6 +71,30 @@ function Sentences({ step }: { step: PlayStep }) {
   );
 }
 
+/** One half of the "When to play it" box: a heading with its mark, then short lines with glossary words linked. */
+function WhenList({ title, lines, tone }: { title: string; lines: BoardView["when"]["play"]; tone: "play" | "skip" }) {
+  if (lines.length === 0) return null;
+  const mark = tone === "play" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry";
+  return (
+    <div className="min-w-0">
+      <p className={`m-0 mb-1.5 flex items-center gap-2 text-sm font-bold tracking-wide uppercase ${tone === "play" ? "text-correct" : "text-retry"}`}>
+        <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full text-xs leading-none ${mark}`}>
+          {tone === "play" ? "\u2713" : "\u2715"}
+        </span>
+        {title}
+      </p>
+      <ul className="m-0 list-none space-y-1 p-0 text-base leading-snug">
+        {lines.map((line) => (
+          <li key={line.text} className="flex gap-2">
+            <span aria-hidden="true" className={`mt-[0.55em] size-1.5 shrink-0 rounded-full ${tone === "play" ? "bg-correct" : "bg-retry"}`} />
+            <span className="min-w-0">{line.parts ? <Parts parts={line.parts} /> : line.text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function BlockLabel({ step }: { step: PlayStep }) {
   return (
     <span className="flex items-center gap-2 text-sm font-bold tracking-wide text-ink uppercase">
@@ -82,8 +107,8 @@ function BlockLabel({ step }: { step: PlayStep }) {
 /**
  * One recommended board, as one wide card: a header line (popularity
  * number, our name for it, the source's difficulty, the "Good first board"
- * mark), "Play this when" (when the hand-entered notes give conditions), the
- * picture of the board beside the carry and traits (side by side from laptop
+ * mark), "When to play it" (play and skip signals, side by side from tablet width), the
+ * board picture under "Positioning" with example augments under it ("Good augments"), beside the carry and traits (side by side from laptop
  * width), then "How to play it": the Plan line and four blocks, one per
  * stage, each at most three short lines (one column on phones, two balanced
  * columns from tablet width), with glossary words linked to the cheat sheet.
@@ -130,24 +155,35 @@ export function BoardCard({ board }: { board: BoardView }) {
         </div>
       </header>
 
-      {board.playWhen.length > 0 && (
+      {(board.when.play.length > 0 || board.when.skip.length > 0) && (
         <section aria-labelledby={`${headingId}-when`} className="rounded-control border border-line bg-sunken/60 px-4 py-3">
-          <h3 id={`${headingId}-when`} className="m-0 text-sm font-bold tracking-wide text-accent uppercase">
-            Play this when
+          <h3 id={`${headingId}-when`} className={`m-0 ${LABEL}`}>
+            When to play it
           </h3>
-          <ul className="m-0 mt-1.5 list-none space-y-1 p-0 text-base">
-            {board.playWhen.map((line) => (
-              <li key={line} className="flex gap-2">
-                <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-accent" />
-                <span className="min-w-0">{line}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-2 grid gap-3 md:grid-cols-2 md:gap-5">
+            <WhenList title="Play it when" lines={board.when.play} tone="play" />
+            <WhenList title="Skip it when" lines={board.when.skip} tone="skip" />
+          </div>
         </section>
       )}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-6">
-        <BoardPicture board={board} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <section aria-labelledby={`${headingId}-positioning`}>
+            <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
+              Positioning
+            </h3>
+            <BoardPicture board={board} />
+          </section>
+          {board.augments.length > 0 && (
+            <section aria-labelledby={`${headingId}-augments`}>
+              <h3 id={`${headingId}-augments`} className={`mb-2 ${LABEL}`}>
+                Good augments
+              </h3>
+              <AugmentChips augments={board.augments} labelId={`${headingId}-augments`} />
+            </section>
+          )}
+        </div>
 
         <div className="flex min-w-0 flex-col gap-5">
           <section aria-labelledby={`${headingId}-carry`}>

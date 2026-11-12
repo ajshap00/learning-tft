@@ -21,26 +21,57 @@ export type StageKey = (typeof STAGE_KEYS)[number];
 export const AUGMENT_KINDS = ["ECON", "ITEMS", "COMBAT", "EMBLEM", "REROLL", "TRAIT"] as const;
 export type AugmentKind = (typeof AUGMENT_KINDS)[number];
 
-/** A condition for choosing the board ("Play this when"). */
-export type PlayWhen =
-  /** A finished item built early (a required item; naming it is a condition, not placement). */
-  | { kind: "item"; item: string }
-  /** Many copies of one item part. */
-  | { kind: "parts"; item: string }
-  /** Plenty of items in general. */
-  | { kind: "items" }
-  /** Lots of gold. */
-  | { kind: "gold" }
-  /** An early copy of a unit. */
-  | { kind: "early-unit"; unit: string }
-  /** Early units of a trait. */
-  | { kind: "early-trait"; trait: string }
-  /** An emblem (an item that adds a trait). */
-  | { kind: "emblem"; item: string }
-  /** An augment of a kind taken early. */
-  | { kind: "augment"; augment: AugmentKind }
-  /** Able to reach level 9. */
-  | { kind: "level-9" };
+/**
+ * A go / no-go signal for choosing a board ("Play it when" / "Skip it when"):
+ * something the player can check on their own screen at a stated round.
+ * Units and items are catalogue ids; `by` / `at` are rounds ("2-5"). `why`
+ * picks one of our fixed reasons (lib/boards/when `WHY`) instead of the
+ * kind's default. lib/boards/when writes the sentence and checks it.
+ */
+export type WhenSignal =
+  /** You hold a unit (a 2-star, or some copies) by a round. */
+  | { kind: "unit"; unit: string; by: string; stars?: 2; copies?: number; why?: WhyKey }
+  /** You hold pairs of these units by a round (`any`: of any one of them). */
+  | { kind: "pairs"; units: string[]; by: string; any?: true; why?: WhyKey }
+  /** You hold two of the guide's early units by a round (built from the guide, never entered). */
+  | { kind: "early"; units: string[]; by: string; why?: WhyKey }
+  /** You have a finished item, or both its parts, by a round. */
+  | { kind: "item"; item: string; by: string; why?: WhyKey }
+  /** You hold an item part (`count` or more of it) by a round. */
+  | { kind: "part"; item: string; count?: number; by: string; why?: WhyKey }
+  /** You hold an emblem by a round. */
+  | { kind: "emblem"; item: string; by: string; why?: WhyKey }
+  /** You have `count` units of a trait by a round. */
+  | { kind: "trait"; trait: string; count: number; by: string; why?: WhyKey }
+  /** You are offered an augment of these kinds at an augment round. */
+  | { kind: "augment"; kinds: AugmentKind[]; at: string; why?: WhyKey }
+  /** You are on a win streak by a round. */
+  | { kind: "streak"; by: string; why?: WhyKey }
+  /** You can save gold through a stage (a fast board). */
+  | { kind: "save"; through: number; why?: WhyKey }
+  /** You have this much gold by a round. */
+  | { kind: "gold"; gold: number; by: string; why?: WhyKey }
+  /** You expect to reach level 9 by a round. */
+  | { kind: "level-9"; by: string }
+  /** Nobody else collects these units when you scout at a round. */
+  | { kind: "open"; units: string[]; at: string; why?: WhyKey }
+  /** Skip: another player collects these units when you scout at a round. */
+  | { kind: "contested"; units: string[]; at: string; why?: WhyKey }
+  /** Skip: neither the item nor its parts by a round. */
+  | { kind: "no-item"; item: string; by: string }
+  /** Skip: still losing at a round with no 2-star carry (the stage plan's fallback). */
+  | { kind: "losing"; by: string; then: "other-board" | "four-cost-board" }
+  /** Skip: already low on health at a round. */
+  | { kind: "low-health"; by: string; why?: WhyKey };
+
+/** Our fixed reasons a signal may pick (wording in lib/boards/when). */
+export const WHY_KEYS = ["three-star", "carry-needs", "carry-uses", "carry-items", "much-stronger", "item-hungry", "early-lead", "economy", "opening", "levels", "rolling", "weak-behind", "needs-time", "carry", "suits"] as const;
+export type WhyKey = (typeof WHY_KEYS)[number];
+export const PLAY_KINDS = ["unit", "pairs", "early", "item", "part", "emblem", "trait", "augment", "streak", "save", "gold", "level-9", "open"] as const;
+export const SKIP_KINDS = ["contested", "no-item", "losing", "low-health"] as const;
+/** Lines in the box: play and skip. */
+export const WHEN_LIMITS = { play: [1, 3], skip: [1, 2], notesPlay: [2, 3], words: 16 } as const;
+export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[] };
 
 /** One step of a stage, as entered. Units are catalogue ids. */
 export type NoteStep =
@@ -72,11 +103,14 @@ export type NoteStep =
 export type BoardNote = {
   pattern: Pattern;
   beginner: boolean;
-  playWhen: PlayWhen[];
+  /** "Play it when" / "Skip it when" signals. */
+  when: BoardWhen;
   itemHolders: string[];
   stages: Record<StageKey, NoteStep[]>;
   /** Augment kinds, best first; kinds in one group are equal. */
   augmentPriority: AugmentKind[][];
+  /** Augments the notes name as best for the board (catalogue ids), shown first among the example augments. */
+  bestAugments?: string[];
 };
 
 /** A usual level timing: reach `level` at round `at`. */
@@ -103,14 +137,14 @@ export type NotesCatalogue = {
   /** Item kind, or null when unknown. */
   item(id: string): { component: boolean; emblem: boolean } | null;
   trait(id: string): { breakpoints: number[] } | null;
+  /** Whether an augment id is in the set data. Optional: without it augment ids are not checked. */
+  augment?(id: string): boolean;
   boardIds: Set<string>;
 };
 
 const ROUND = /^([1-9])-([1-7])$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_LEVEL = 10;
-/** Most "Play this when" conditions a card shows (lib/boards/tips `BUDGET.conditions`). */
-const MAX_CONDITIONS = 2;
 
 /** "4-2" as [stage, round], or null when not a round. */
 export function parseRound(text: string): [number, number] | null {
@@ -173,22 +207,36 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
       if (!Number.isInteger(n) || n < 1 || n > MAX_LEVEL) at(`${where}: level ${n} is not 1 to ${MAX_LEVEL}`);
     };
 
-    if (!Array.isArray(note.playWhen) || note.playWhen.length === 0 || note.playWhen.length > MAX_CONDITIONS) at(`playWhen needs 1 to ${MAX_CONDITIONS} conditions`);
-    for (const c of note.playWhen ?? []) {
-      const where = `playWhen ${c.kind}`;
-      if (c.kind === "item" || c.kind === "parts" || c.kind === "emblem") {
+    const when = note.when ?? { play: [], skip: [] };
+    const [minPlay, maxPlay] = WHEN_LIMITS.notesPlay;
+    const [minSkip, maxSkip] = WHEN_LIMITS.skip;
+    if (!Array.isArray(when.play) || when.play.length < minPlay || when.play.length > maxPlay) at(`when.play needs ${minPlay} to ${maxPlay} signals`);
+    if (!Array.isArray(when.skip) || when.skip.length < minSkip || when.skip.length > maxSkip) at(`when.skip needs ${minSkip} to ${maxSkip} signals`);
+    const signal = (c: WhenSignal, list: "play" | "skip") => {
+      const where = `when.${list} ${c.kind}`;
+      const kinds: readonly string[] = list === "play" ? PLAY_KINDS : SKIP_KINDS;
+      if (!kinds.includes(c.kind)) return at(`${where}: not a ${list} signal`);
+      if ("why" in c && c.why !== undefined && !WHY_KEYS.includes(c.why)) at(`${where}: reason ${c.why} is unknown`);
+      for (const r of ["by" in c ? c.by : undefined, "at" in c ? c.at : undefined]) if (r !== undefined) round(r, null, where);
+      if ("unit" in c) unit(c.unit, where);
+      if ("units" in c) for (const id of c.units) unit(id, where);
+      if ("trait" in c) {
+        const t = trait(c.trait, where);
+        if (t && !t.breakpoints.includes(c.count)) at(`${where}: ${c.count} is not a step of ${c.trait}`);
+      }
+      if ("item" in c) {
         const item = cat.item(c.item);
         if (!item) at(`${where}: item ${c.item} is not in the catalogue`);
-        else if (c.kind === "parts" && !item.component) at(`${where}: ${c.item} is not an item part`);
-        else if (c.kind === "item" && (item.component || item.emblem)) at(`${where}: ${c.item} is not a finished item`);
+        else if (c.kind === "part" && !item.component) at(`${where}: ${c.item} is not an item part`);
+        else if ((c.kind === "item" || c.kind === "no-item") && (item.component || item.emblem)) at(`${where}: ${c.item} is not a finished item`);
         else if (c.kind === "emblem" && !item.emblem) at(`${where}: ${c.item} is not an emblem`);
-      } else if (c.kind === "early-unit") unit(c.unit, where);
-      else if (c.kind === "early-trait") trait(c.trait, where);
-      else if (c.kind === "augment") {
-        if (!AUGMENT_KINDS.includes(c.augment)) at(`${where}: augment kind ${c.augment} is unknown`);
-      } else if (!["items", "gold", "level-9"].includes((c as { kind: string }).kind)) at(`condition kind ${(c as { kind: string }).kind} is unknown`);
-    }
+      }
+      if (c.kind === "augment") for (const k of c.kinds) if (!AUGMENT_KINDS.includes(k)) at(`${where}: augment kind ${k} is unknown`);
+    };
+    for (const c of when.play ?? []) signal(c, "play");
+    for (const c of when.skip ?? []) signal(c, "skip");
     for (const id of note.itemHolders ?? []) unit(id, "itemHolders");
+    for (const id of note.bestAugments ?? []) if (cat.augment && !cat.augment(id)) at(`bestAugments: augment ${id} is not in the set data`);
 
     let lastLevel = 0;
     let lastRound = "";
@@ -264,7 +312,7 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
 /** Names the condition lines need, looked up by the caller. */
 export type NameOf = (id: string) => string;
 
-const AUGMENT_WORDS: Record<AugmentKind, string> = {
+export const AUGMENT_WORDS: Record<AugmentKind, string> = {
   ECON: "economy",
   ITEMS: "item",
   COMBAT: "combat",
@@ -272,35 +320,6 @@ const AUGMENT_WORDS: Record<AugmentKind, string> = {
   REROLL: "reroll",
   TRAIT: "trait",
 };
-
-/** "a Sword" / "an Emblem". */
-const article = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
-
-/** "Play this when" lines, each finishing "Play this when ...": short (lib/boards/tips `BUDGET.conditionWords`). */
-export function playWhenLines(conditions: PlayWhen[], name: NameOf): string[] {
-  return conditions.map((c) => {
-    switch (c.kind) {
-      case "item":
-        return `you've built ${name(c.item)} early`;
-      case "parts":
-        return `you keep picking up ${name(c.item)}s`;
-      case "items":
-        return "you've collected plenty of items";
-      case "gold":
-        return "you've saved plenty of gold to reroll";
-      case "early-unit":
-        return `you find ${name(c.unit)} early`;
-      case "early-trait":
-        return `your early units are mostly ${name(c.trait)}`;
-      case "emblem":
-        return `you hold ${article(name(c.item))}`;
-      case "augment":
-        return `you took ${article(AUGMENT_WORDS[c.augment])} augment early`;
-      case "level-9":
-        return "you expect to reach level 9";
-    }
-  });
-}
 
 const listWords = (words: string[], joiner = "and") =>
   words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;

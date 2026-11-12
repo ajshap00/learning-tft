@@ -78,6 +78,9 @@ export function getSetLookup(setNumber: number): SetLookup | null {
       champions: loadSetFile<DataDragonFile<{ cost?: number }>>("tft-champion.json", setNumber),
       items: loadSetFile<DataDragonFile>("tft-item.json", setNumber),
       traits: loadSetFile<DataDragonFile>("tft-trait.json", setNumber),
+      ...(existsSync(path.join(SETS_DIR, String(setNumber), "tft-augments.json"))
+        ? { augments: loadSetFile<DataDragonFile<{ description?: string }>>("tft-augments.json", setNumber) }
+        : {}),
       details: existsSync(path.join(SETS_DIR, String(setNumber), "set-details.json"))
         ? loadSetFile<SetDetails>("set-details.json", setNumber)
         : undefined,

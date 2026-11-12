@@ -134,7 +134,19 @@ export type SetDetails = {
   factSite?: { name: string; url: string };
   /** Each role's name and rule (how it gains mana, its extra effect), keyed by raw role value. Optional. */
   roles?: Record<string, RoleRule>;
+  /** The set's augments (scripts/lib/augments.mjs): name, icon path, tier (1 silver, 2 gold, 3 prismatic) and text. Optional. */
+  augments?: Record<string, { name: string; icon: string | null; tier?: 1 | 2 | 3; text?: string }>;
 };
+
+/** An augment: name, Data Dragon picture, tier when known, and what it does. */
+export type SetAugment = {
+  id: string;
+  name: string;
+  imageUrl: string | null;
+  tier: "silver" | "gold" | "prismatic" | null;
+  description: string | null;
+};
+const AUGMENT_TIERS = { 1: "silver", 2: "gold", 3: "prismatic" } as const;
 
 export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
 
@@ -161,6 +173,8 @@ export type SetLookup = {
   roleRules(): Record<string, RoleRule>;
   /** Name of the site that supplied facts the game files lack, or null. */
   factSite(): string | null;
+  /** An augment saved in the set details, or undefined (an id that does not resolve). */
+  augment(id: string): SetAugment | undefined;
 };
 
 export type SetFiles = {
@@ -171,6 +185,8 @@ export type SetFiles = {
   traits: DataDragonFile;
   /** Optional: sets downloaded before set-details.json existed work without it. */
   details?: SetDetails;
+  /** tft-augments.json (pictures and resolved descriptions). Optional. */
+  augments?: DataDragonFile<{ description?: string }>;
 };
 
 /** Short words English titles keep in lower case unless they start the name (or follow a colon). */
@@ -258,6 +274,20 @@ export function createSetLookup(files: SetFiles): SetLookup {
     steps: details?.traits[entry.id]?.steps ?? [],
   }));
 
+  const augmentFiles = files.augments ? byId(files.augments, (entry) => entry) : new Map<string, DataDragonEntry & { description?: string }>();
+  const augments = new Map<string, SetAugment>();
+  for (const [id, saved] of Object.entries(details?.augments ?? {})) {
+    const entry = augmentFiles.get(id);
+    augments.set(id, {
+      id,
+      name: tidyName(entry?.name ?? saved.name),
+      imageUrl: dataDragonImageUrl(version, entry?.image),
+      tier: saved.tier ? AUGMENT_TIERS[saved.tier] : null,
+      // Data Dragon's text has its numbers filled in; the saved text is the fallback.
+      description: entry?.description?.trim() || saved.text || null,
+    });
+  }
+
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
 
   return {
@@ -274,6 +304,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     shopOdds: () => details?.shopOdds?.levels.slice(0, gameRules.maxLevel) ?? null,
     roleRules: () => details?.roles ?? {},
     factSite: () => details?.factSite?.name ?? null,
+    augment: (id) => augments.get(id),
     recipes: () =>
       [...items.values()]
         .flatMap((item): SetRecipe[] => {

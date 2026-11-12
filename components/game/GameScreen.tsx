@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
-import { CoinIcon, RetryIcon } from "@/components/lesson/icons";
+import { RetryIcon } from "@/components/lesson/icons";
 import {
   buy,
   buyXp,
+  completesUpgrade,
   createSandbox,
   fieldedUnits,
   giveItem,
@@ -36,7 +37,7 @@ import { HoverCard } from "./HoverCard";
 import { UnitInfo } from "./InfoCards";
 import { ItemBar } from "./ItemBar";
 import { PlayerList } from "./PlayerList";
-import { GoldTab, LevelBox, OddsStrip, ShopCard } from "./ShopPanel";
+import { EmptyShopSlot, GoldTab, LevelBox, OddsStrip, SellZone, ShopCard } from "./ShopPanel";
 import { StageBar } from "./StageBar";
 import { StarMark } from "./StarMark";
 import { TeamSizeMark } from "./TeamSizeMark";
@@ -365,8 +366,16 @@ export function GameScreen({
             </div>,
           )}
 
-          {/* The shop panel: navy with gold trim, along the bottom from under the traits to the board's right edge. */}
-          <div className="col-span-2 col-start-2 row-start-4 mt-5 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-x border-t-2 border-game-trim/70 game-panel px-2.5 pt-1.5 pb-2.5 shadow-game-panel">
+          {/*
+            The shop bar: a dark panel with a thin trim along the bottom, from under the traits to the board's
+            right edge. The gold tab sits centred on its top edge; the level box at left; the odds above the cards.
+          */}
+          <div className="relative col-span-2 col-start-2 row-start-4 mt-6 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-t-game border-x border-t border-game-trim/80 bg-gradient-to-b from-game-navy-hi/95 via-game-navy/95 to-game-deep/95 px-2.5 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.08),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-10px_24px_-14px_rgb(0_0_0/0.8)]">
+            {part(
+              "gold",
+              "absolute -top-6 left-1/2 z-10 -translate-x-1/2",
+              <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} />,
+            )}
             {part(
               "level",
               "col-start-1 row-span-2 row-start-1",
@@ -376,58 +385,49 @@ export function GameScreen({
                 xpShare={xpShare}
                 xpCost={kit ? kit.rules.xpCost : screen.costs.xp}
                 rerollCost={kit ? kit.rules.rerollCost : screen.costs.reroll}
+                gold={gold}
+                atTop={atTop}
                 onBuyXp={playing && game && kit ? () => apply(buyXp(game, kit)) : undefined}
                 onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
               />,
             )}
-            <div className="col-start-2 row-start-1 flex items-end justify-between gap-3">
-              {part("odds", "self-center", <OddsStrip percents={odds} level={level} spoken={playing} />)}
-              {part(
-                "gold",
-                "-top-5 self-end",
-                <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} />,
-              )}
-              {/* Practice round: in the game you drag a unit onto the shop to sell it; here a button does it. */}
-              {playing && kit ? (
-                <button
-                  type="button"
-                  onClick={onSell}
-                  className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 self-center rounded-game px-3 text-sm font-bold ring-1 transition-[color,box-shadow,transform] duration-150 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-                    heldPiece ? "bg-retry text-on-accent shadow-game-button ring-retry" : "game-button text-ink-muted shadow-game-button ring-game-trim/40 hover:text-ink hover:ring-game-trim"
-                  }`}
-                >
-                  {heldPiece ? `Sell ${heldPiece.unit.name} for ${sellValue(heldPiece, kit.rules)}` : "Sell"}
-                  {heldPiece && <CoinIcon size={14} />}
-                </button>
-              ) : (
-                <span aria-hidden="true" className="w-6" />
-              )}
+            <div className="col-start-2 row-start-1 flex min-h-7 items-center">
+              {part("odds", "", <OddsStrip percents={odds} level={level} spoken={playing} />)}
             </div>
             {part(
               "shop",
               "col-start-2 row-start-2",
-              <div className="grid grid-cols-5 gap-1.5" role={playing ? "group" : undefined} aria-label={playing ? "The shop" : undefined}>
-                {game
-                  ? game.shop.map((unit, i) =>
-                      unit ? (
-                        <ShopCard
-                          key={i}
-                          unit={unit}
-                          traitIcons={screen.traitIcons}
-                          onClick={() => onShop(i)}
-                          label={
-                            heldPiece
-                              ? `Sell ${heldPiece.unit.name} here`
-                              : `Buy ${unit.name}, ${unit.cost} gold. ${unit.traits.map((t) => t.name).join(", ")}`
-                          }
-                        />
-                      ) : (
-                        <span key={i} className="flex items-center justify-center rounded-game game-well text-xs font-bold text-ink-muted shadow-game-well">
-                          Bought
-                        </span>
-                      ),
-                    )
-                  : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
+              <div className="relative">
+                <div
+                  key={game ? game.counts.rerolls : 0}
+                  className="grid grid-cols-5 gap-1.5"
+                  role={playing ? "group" : undefined}
+                  aria-label={playing ? "The shop" : undefined}
+                  aria-hidden={heldPiece ? true : undefined}
+                >
+                  {game && kit
+                    ? game.shop.map((unit, i) =>
+                        unit ? (
+                          <ShopCard
+                            key={`${i}-${unit.id}`}
+                            unit={unit}
+                            traitIcons={screen.traitIcons}
+                            onClick={() => onShop(i)}
+                            short={gold < unit.cost}
+                            upgrade={completesUpgrade(game, kit, unit.id)}
+                            deal={game.counts.rerolls > 0 ? i : undefined}
+                            label={`Buy ${unit.name}, ${unit.cost}-cost, costs ${unit.cost} gold${
+                              gold < unit.cost ? " (not enough gold)" : ""
+                            }${completesUpgrade(game, kit, unit.id) ? ", buying it makes a 2-star" : ""}. ${unit.traits.map((t) => t.name).join(", ")}`}
+                          />
+                        ) : (
+                          <EmptyShopSlot key={`${i}-empty`} />
+                        ),
+                      )
+                    : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
+                </div>
+                {/* Holding a unit turns the shop into the sell zone, as dragging one onto the shop does in the game. */}
+                {heldPiece && kit && <SellZone name={heldPiece.unit.name} value={sellValue(heldPiece, kit.rules)} onSell={onSell} />}
               </div>,
             )}
           </div>
@@ -570,7 +570,7 @@ function Part({
             }
           : undefined
       }
-      className={`relative cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
+      className={`${/\babsolute\b/.test(className) ? "" : "relative"} cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
         on
           ? "bg-accent/10 ring-2 ring-accent"
           : asking

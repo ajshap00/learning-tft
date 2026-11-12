@@ -1,51 +1,75 @@
+"use client";
+
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { UnitView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
 import { ChevronsUpIcon, CostShape, FlameIcon, RerollIcon } from "./icons";
 import { UnitInfo } from "./InfoCards";
+import { TraitHex } from "./TraitBadge";
 import { COST_RING } from "./UnitPortrait";
 
-/**
- * The parts of the shop panel at the bottom of the game screen: the level
- * box with Buy XP and Reroll, the shop odds strip, the gold tab with the
- * streak, and the shop cards. GameScreen lays them out on the navy panel and
- * makes each one a pickable part.
+/*
+ * The parts of the shop bar at the bottom of the game screen picture, drawn
+ * the way the game draws them (a picture of the game, so the game's look is
+ * the point here): the level box with Buy XP (teal) and Reroll (amber), the
+ * shop odds pips, the gold tab with the streak, and five unit cards with
+ * their art, traits and a name bar in the cost colour. GameScreen lays them
+ * out on the panel and makes each one a pickable part; lesson pictures reuse
+ * the level box, the odds and single cards.
  */
 
-/** Text colour per cost for the odds strip (1 grey, 2 green, 3 blue, 4 purple, 5 gold). */
-const COST_TEXT: Record<number, string> = {
-  1: "text-cost-1",
-  2: "text-correct",
-  3: "text-sky",
-  4: "text-cost-4",
-  5: "text-accent",
-};
+/** Cost colours as text (1 grey, 2 green, 3 blue, 4 purple, 5 gold), for the odds pips. */
+const COST_TEXT: Record<number, string> = { 1: "text-cost-1", 2: "text-correct", 3: "text-sky", 4: "text-cost-4", 5: "text-accent" };
 
-/** Deep cost shades behind the name on a shop card. */
+/** Deep cost shades behind the name on a shop card (cream text stays readable on all five). */
 const COST_DEEP: Record<number, string> = {
-  1: "bg-cost-1-deep",
-  2: "bg-cost-2-deep",
-  3: "bg-cost-3-deep",
-  4: "bg-cost-4-deep",
-  5: "bg-cost-5-deep",
+  1: "from-cost-1-deep",
+  2: "from-cost-2-deep",
+  3: "from-cost-3-deep",
+  4: "from-cost-4-deep",
+  5: "from-cost-5-deep",
 };
 
 /** Raised tab shape: slanted sides, wider at the bottom. */
-const TAB = "polygon(0.6rem 0, calc(100% - 0.6rem) 0, 100% 100%, 0 100%)";
+const TAB = "polygon(0.7rem 0, calc(100% - 0.7rem) 0, 100% 100%, 0 100%)";
 
-function Price({ value }: { value: number }) {
+/** A number that gives a small pop when it changes (gold, experience). Still under reduced motion. */
+function Ticker({ value, className = "" }: { value: string | number; className?: string }) {
+  const [shown, setShown] = useState(value);
+  const [tick, setTick] = useState(0);
+  if (shown !== value) {
+    setShown(value);
+    setTick((t) => t + 1);
+  }
   return (
-    <span className="flex items-center gap-1 text-xs font-bold text-accent tabular">
-      <CoinIcon size={12} />
+    <span key={tick} className={`inline-block tabular ${tick > 0 ? "animate-shop-tick motion-reduce:animate-none" : ""} ${className}`}>
       {value}
-      <span className="sr-only"> gold</span>
     </span>
   );
 }
 
-/** "Lvl. 6" with the XP as "12/20" and the XP line, then Buy XP and Reroll. */
+/** A gold price: coin and number, red-pink when you cannot pay it. */
+function Price({ value, short = false }: { value: number; short?: boolean }) {
+  return (
+    <span
+      className={`flex items-center gap-1 text-xs font-extrabold tabular ${short ? "-mx-1 rounded-full bg-game-deep px-1 text-game-short" : "text-accent"}`}
+    >
+      <CoinIcon size={12} />
+      {value}
+      <span className="sr-only"> gold{short ? ", not enough gold" : ""}</span>
+    </span>
+  );
+}
+
+/**
+ * The level box: "Lvl 6" with the experience as "12/20" and a slim bar, then
+ * Buy XP (teal, with the experience glyph) and Reroll (amber, with the
+ * refresh glyph), each with its gold cost. With `gold` the costs turn
+ * red-pink and the buttons switch off when you cannot pay; `atTop` switches
+ * Buy XP off at the highest level.
+ */
 export function LevelBox({
   level,
   xpText,
@@ -54,6 +78,8 @@ export function LevelBox({
   rerollCost,
   onBuyXp,
   onReroll,
+  gold,
+  atTop = false,
 }: {
   level: number;
   /** "12/20", or "max" at the top level. */
@@ -63,59 +89,114 @@ export function LevelBox({
   rerollCost: number;
   onBuyXp?: () => void;
   onReroll?: () => void;
+  /** Gold in hand, to show what you cannot afford. */
+  gold?: number;
+  atTop?: boolean;
 }) {
   return (
     <div className="flex h-full flex-col gap-1.5">
-      <div>
-        <p className="flex items-baseline justify-between text-base font-bold text-ink tabular">
-          Lvl. {level}
-          <span className="text-xs font-bold text-ink-muted tabular">
-            {xpText}
+      <div className="rounded-game game-well px-2 pt-1 pb-1.5 shadow-game-well ring-1 ring-ink/[0.06]">
+        <p className="m-0 flex items-baseline justify-between gap-2 leading-none">
+          <span className="font-display text-lg text-ink">
+            Lvl <Ticker value={level} />
+          </span>
+          <span className="text-xs font-bold text-ink-muted">
+            <Ticker value={xpText} />
             <span className="sr-only"> experience</span>
           </span>
         </p>
-        <span className="mt-1 block h-1.5 overflow-hidden rounded-full game-well shadow-game-well">
-          <span className="block h-full rounded-full bg-gradient-to-b from-sky to-cost-3-deep transition-[width] duration-300" style={{ width: `${Math.round(xpShare * 100)}%` }} />
+        <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-game-deep ring-1 ring-ink/10">
+          <span
+            className="block h-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp transition-[width] duration-300 motion-reduce:transition-none"
+            style={{ width: `${Math.round(xpShare * 100)}%` }}
+          />
         </span>
       </div>
-      <PanelButton label="Buy XP" cost={xpCost} glyph={<ChevronsUpIcon size={26} className="text-sky" />} onClick={onBuyXp} />
-      <PanelButton label="Reroll" cost={rerollCost} glyph={<RerollIcon size={24} className="text-game-trim" />} onClick={onReroll} />
+      <PanelButton
+        label="Buy XP"
+        tone="xp"
+        cost={xpCost}
+        short={gold !== undefined && gold < xpCost}
+        off={atTop}
+        offText="Highest level"
+        glyph={<ChevronsUpIcon size={24} />}
+        onClick={onBuyXp}
+      />
+      <PanelButton
+        label="Reroll"
+        tone="reroll"
+        cost={rerollCost}
+        short={gold !== undefined && gold < rerollCost}
+        glyph={<RerollIcon size={22} />}
+        onClick={onReroll}
+      />
     </div>
   );
 }
 
-function PanelButton({ label, cost, glyph, onClick }: { label: string; cost: number; glyph: ReactNode; onClick?: () => void }) {
+const TONES = {
+  xp: "from-game-xp-deep/90 to-game-deep ring-game-xp/55 hover:ring-game-xp [&_svg]:text-game-xp",
+  reroll: "from-game-reroll-deep/90 to-game-deep ring-game-reroll/55 hover:ring-game-reroll [&_svg]:text-game-reroll",
+} as const;
+
+function PanelButton({
+  label,
+  tone,
+  cost,
+  short,
+  off = false,
+  offText,
+  glyph,
+  onClick,
+}: {
+  label: string;
+  tone: keyof typeof TONES;
+  cost: number;
+  short: boolean;
+  off?: boolean;
+  offText?: string;
+  glyph: ReactNode;
+  onClick?: () => void;
+}) {
   const body = (
     <>
       <span className="flex flex-col items-start leading-tight">
-        <span className="text-sm font-bold text-ink">{label}</span>
-        <Price value={cost} />
+        <span className="text-sm font-extrabold text-ink">{label}</span>
+        {off ? <span className="text-xs font-bold text-ink-muted">{offText}</span> : <Price value={cost} short={short} />}
       </span>
-      {glyph}
+      <span aria-hidden="true" className="drop-shadow-[0_1px_0_rgb(0_0_0/0.6)]">
+        {glyph}
+      </span>
     </>
   );
-  const box = "flex min-h-12 flex-1 items-center justify-between rounded-game game-button px-2.5 py-1 shadow-game-button ring-1 ring-game-trim/45";
-  return onClick ? (
+  const box = `flex min-h-11 flex-1 items-center justify-between rounded-game bg-gradient-to-b px-2.5 py-1 shadow-game-button ring-1 ${TONES[tone]}`;
+  if (!onClick) return <span className={box}>{body}</span>;
+  // Not enough gold still lets you press it (the round explains why it did not work); the highest level switches it off.
+  return (
     <button
       type="button"
       onClick={onClick}
-      className={`${box} cursor-pointer transition-[box-shadow,filter,transform] duration-150 hover:ring-game-trim hover:brightness-125 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50`}
+      disabled={off}
+      className={`${box} cursor-pointer transition-[box-shadow,filter,transform] duration-150 hover:brightness-115 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 ${
+        short ? "saturate-50" : ""
+      }`}
     >
       {body}
     </button>
-  ) : (
-    <span className={box}>{body}</span>
   );
 }
 
-/** The shop odds for the current level: a coloured shape and a percentage per cost. */
+/** The shop odds for the current level: a small cost-coloured pip and a percentage per cost. */
 export function OddsStrip({ percents, level, spoken = false }: { percents: number[]; level: number; spoken?: boolean }) {
   return (
-    <p className="flex items-center gap-2.5 text-xs font-bold tabular">
+    <p className="m-0 flex items-center gap-1 text-xs font-extrabold tabular">
       {spoken && <span className="sr-only">Shop odds at level {level}: </span>}
       {percents.map((percent, i) => (
-        <span key={i} className={`flex items-center gap-1 ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-60" : ""}`}>
-          <CostShape cost={i + 1} size={9} />
+        <span
+          key={i}
+          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-50" : ""}`}
+        >
+          <CostShape cost={i + 1} size={8} />
           <span className="sr-only">{i + 1}-cost units </span>
           {percent}%
         </span>
@@ -125,7 +206,7 @@ export function OddsStrip({ percents, level, spoken = false }: { percents: numbe
 }
 
 /**
- * The raised gold tab at the top of the panel and the streak pill beside it
+ * The raised gold tab on the panel's top edge and the streak pill beside it
  * (left out when `streak` is not given). A loss streak draws a cool flame.
  */
 export function GoldTab({
@@ -143,10 +224,10 @@ export function GoldTab({
     <div className="flex items-end gap-2">
       <span
         style={{ clipPath: TAB }}
-        className="flex items-center gap-1.5 border-t-2 border-game-trim/70 game-panel px-6 pt-1.5 pb-1 font-display text-lg leading-none text-ink"
+        className="flex items-center gap-1.5 border-t-2 border-game-trim bg-gradient-to-b from-game-navy-hi to-game-deep px-7 pt-1.5 pb-1 font-display text-xl leading-none text-ink shadow-game-panel"
       >
-        <CoinIcon size={15} />
-        <span className="tabular">{gold}</span>
+        <CoinIcon size={16} />
+        <Ticker value={gold} />
         {spoken && <span className="sr-only"> gold</span>}
       </span>
       {streak !== undefined && (
@@ -161,69 +242,134 @@ export function GoldTab({
 }
 
 /**
- * A unit as the shop offers it: its wide art filling the card, its traits
- * down the left (glyph and name), a name bar along the bottom in a deep
- * shade of its cost colour with the cost at the right, and a thin frame in
- * the cost colour. With `onClick` it is a button (the practice round).
+ * A unit as the shop offers it, drawn like the game's card: the unit's wide
+ * art fills it (cropped toward the face; the square portrait when there is
+ * no wide art), its traits as small plates with names in the lower left
+ * over a dark fade (hidden on cards too small to read them: the unit's card
+ * lists them), a subtle sheen, and a name bar in its cost colour with the
+ * name at left and the cost at right. `short` dims it and turns the cost
+ * red-pink (not enough gold); `upgrade` adds the game's gold glow (buying it
+ * completes a star-up); `deal` staggers its entrance after a reroll. With
+ * `onClick` it is a button labelled `label`.
  */
 export function ShopCard({
   unit,
   traitIcons,
   onClick,
   label,
+  short = false,
+  upgrade = false,
+  deal,
 }: {
   unit: UnitView;
   traitIcons: Record<string, string | null>;
   onClick?: () => void;
   label?: string;
+  short?: boolean;
+  upgrade?: boolean;
+  /** Position in a freshly dealt row (0 to 4): the card slides in, a little after the one before. */
+  deal?: number;
 }) {
+  const art = unit.splashUrl ?? unit.portraitUrl;
   const body = (
-    <>
-      <span className="relative block aspect-[16/10]">
-        {unit.splashUrl && (
-          <Image src={unit.splashUrl} alt="" fill sizes="256px" quality={90} className="object-cover object-[70%_20%]" />
+    <span className="@container relative flex h-full flex-col">
+      <span className="relative block aspect-[16/10] overflow-hidden">
+        {art && (
+          <Image
+            src={art}
+            alt=""
+            fill
+            sizes="256px"
+            quality={90}
+            className={`object-cover transition-[filter,transform] duration-200 ${unit.splashUrl ? "object-[72%_22%]" : "object-center"} ${short ? "grayscale-[60%] brightness-75" : ""}`}
+          />
         )}
-        <span className="absolute inset-0 bg-gradient-to-r from-game-deep/90 via-game-deep/30 to-transparent" />
-        <span className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-game-deep/80 to-transparent" />
-        <span className="absolute top-1.5 left-1.5 space-y-0.5 text-left text-xs leading-tight font-bold text-ink [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">
+        {/* Fade to dark at the lower left, where the traits sit; a soft sheen across the top. */}
+        <span className="absolute inset-0 bg-gradient-to-tr from-game-deep/95 via-game-deep/25 via-45% to-transparent" />
+        <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-ink/10 to-transparent" />
+        <span className="absolute bottom-1 left-1.5 hidden space-y-0.5 text-left text-xs leading-tight font-bold text-ink [text-shadow:0_1px_2px_rgb(0_0_0/0.9)] @[6.5rem]:block">
           {unit.traits.slice(0, 3).map((trait) => (
             <span key={trait.id} className="flex items-center gap-1">
-              {traitIcons[trait.id] ? (
-                <Image src={traitIcons[trait.id]!} alt="" width={12} height={12} className="opacity-90" />
-              ) : null}
+              <TraitHex tier="inactive" iconUrl={traitIcons[trait.id] ?? trait.iconUrl} size={13} />
               <span className="truncate">{trait.name}</span>
             </span>
           ))}
         </span>
+        {upgrade && (
+          <span className="absolute top-1 right-1 rounded-full bg-game-deep/85 px-1.5 py-px text-xs font-extrabold text-game-tier-gold ring-1 ring-game-tier-gold/70">
+            Star up
+          </span>
+        )}
       </span>
       <span
-        className={`flex items-center justify-between gap-1 border-t border-ink/15 px-1.5 py-1 text-sm leading-tight font-bold text-ink ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
+        className={`flex items-center justify-between gap-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1.5 py-1 text-xs leading-tight font-extrabold text-ink @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
       >
         <span className="truncate">{unit.name}</span>
-        <span className="flex shrink-0 items-center gap-0.5 text-xs tabular">
+        <span className={`flex shrink-0 items-center gap-0.5 text-xs tabular ${short ? "rounded-full bg-game-deep px-1 text-game-short" : ""}`}>
           <CoinIcon size={12} />
           {unit.cost}
         </span>
       </span>
-    </>
+    </span>
   );
+  const frame = `relative h-full overflow-hidden rounded-game bg-game-deep ring-2 shadow-game-panel transition-[transform,box-shadow,opacity] duration-150 ${
+    COST_RING[unit.cost] ?? COST_RING[1]
+  } ${upgrade ? "shadow-[0_0_0_2px_var(--color-game-tier-gold),0_0_14px_2px_color-mix(in_srgb,var(--color-game-tier-gold)_55%,transparent)]" : ""} ${
+    short ? "opacity-80" : "hover:-translate-y-1 hover:shadow-game-lift has-focus-visible:-translate-y-1"
+  }`;
   return (
-    <HoverCard
-      card={<UnitInfo unit={unit} />}
-      className={`relative overflow-hidden rounded-game bg-game-deep shadow-game-panel ring-2 transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-game-lift has-focus-visible:-translate-y-0.5 ${COST_RING[unit.cost] ?? COST_RING[1]}`}
-    >
-      {onClick ? (
-        <button
-          type="button"
-          onClick={onClick}
-          aria-label={label}
-          className="block w-full cursor-pointer text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-        >
-          {body}
-        </button>
-      ) : (
-        body
-      )}
+    <HoverCard card={() => <UnitInfo unit={unit} />} className={frame}>
+      <span
+        style={deal !== undefined ? { animationDelay: `${deal * 30}ms` } : undefined}
+        className={`block h-full ${deal !== undefined ? "animate-shop-deal motion-reduce:animate-none" : ""}`}
+      >
+        {onClick ? (
+          <button
+            type="button"
+            onClick={onClick}
+            aria-label={label}
+            className="block h-full w-full cursor-pointer text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+          >
+            {body}
+          </button>
+        ) : (
+          body
+        )}
+      </span>
     </HoverCard>
+  );
+}
+
+/** A bought slot: an empty recessed well the size of a card, popping in as the card leaves. */
+export function EmptyShopSlot() {
+  return (
+    <span className="flex h-full animate-shop-pop flex-col overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] motion-reduce:animate-none">
+      {/* The same boxes as a card (art, then a name bar's height), so the row keeps its height. */}
+      <span aria-hidden="true" className="block aspect-[16/10]" />
+      <span aria-hidden="true" className="block py-1 text-sm leading-tight">&nbsp;</span>
+      <span className="sr-only">Empty shop slot</span>
+    </span>
+  );
+}
+
+/**
+ * The game's sell zone: while a unit is picked up, the shop turns into one
+ * wide target ("Sell Ahri for 4"), like dragging a unit onto the shop. It
+ * covers the cards (place it in the row's relative box), so the row keeps
+ * its height.
+ */
+export function SellZone({ name, value, onSell }: { name: string; value: number; onSell: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onSell}
+      className="absolute inset-0 z-10 flex w-full animate-shop-pop cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell bg-game-sell-tint text-lg font-extrabold text-ink shadow-game-well transition-colors duration-150 hover:bg-game-sell/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:animate-none"
+    >
+      <span>Sell {name} for</span>
+      <span className="flex items-center gap-1.5 text-accent tabular">
+        <CoinIcon size={20} />
+        {value}
+      </span>
+    </button>
   );
 }

@@ -25,7 +25,8 @@ export const TIER_WORD: Record<TraitTier, string> = {
   silver: "silver",
   gold: "gold",
   prismatic: "prismatic",
-  unique: "unique",
+  // A one-unit trait is drawn and read out as gold, the way the game shows it.
+  unique: "gold",
 };
 
 /** Used only for downloads made before tiers were saved: the usual order of steps. */

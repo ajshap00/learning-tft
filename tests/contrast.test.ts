@@ -54,6 +54,16 @@ const BODY: [string, string][] = [
   ["marker", "surface"],
   ["marker", "sunken"],
   ["marker", "raised"],
+  // Grade marks are coloured by letter and sit on the dark report-card surfaces.
+  ["accent", "surface"],
+  ["accent", "sunken"],
+  ["accent", "raised"],
+  ["correct", "sunken"],
+  ["correct", "raised"],
+  ["sky", "sunken"],
+  ["sky", "raised"],
+  ["retry", "sunken"],
+  ["retry", "raised"],
   ["sky", "paper"],
   ["sky", "surface"],
   ["sky", "sky-tint"],
@@ -109,8 +119,6 @@ describe("colour contrast", () => {
     "game-tier-silver-deep",
     "game-tier-gold",
     "game-tier-gold-deep",
-    "game-tier-unique",
-    "game-tier-unique-deep",
     "game-tier-prism-a",
     "game-tier-prism-b",
     "game-tier-prism-c",
@@ -124,7 +132,7 @@ describe("colour contrast", () => {
     expect(ratio("ink", "game-tier-off")).toBeGreaterThanOrEqual(4.5);
     expect(ratio("ink", "game-tier-off-deep")).toBeGreaterThanOrEqual(4.5);
     // Each lit plate is clearly brighter than the navy it sits on (3:1 for graphics).
-    for (const plate of ["game-tier-bronze", "game-tier-silver", "game-tier-gold", "game-tier-unique", "game-tier-prism-deep"]) {
+    for (const plate of ["game-tier-bronze", "game-tier-silver", "game-tier-gold", "game-tier-prism-deep"]) {
       expect(ratio(plate, "game-navy"), plate).toBeGreaterThanOrEqual(3);
       expect(ratio(plate, "surface"), plate).toBeGreaterThanOrEqual(3);
     }

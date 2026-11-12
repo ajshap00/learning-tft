@@ -71,7 +71,7 @@
   --color-game-won: #4aa3ff; /* stage bar: a round you won (the game's blue) */
   --color-game-lost: #ff5a5a; /* stage bar: a round you lost (the game's red) */
   /* Trait badge plates by tier (components/game/TraitBadge), light top to deeper bottom, with the
-     trait's glyph drawn dark on them. Prismatic is a sheen of three tints over a violet base; unique is
+     trait's glyph drawn dark on them. Prismatic is a sheen of three tints over a violet base; one-unit traits use the gold plate; unique was
      a rose ember for one-unit traits (kept well apart from bronze); "off" is the dark plate of a trait not yet active. */
   --color-game-tier-bronze: #c48a5e;
   --color-game-tier-bronze-deep: #a86c42;
@@ -79,8 +79,6 @@
   --color-game-tier-silver-deep: #98a2b2;
   --color-game-tier-gold: #f4cd52;
   --color-game-tier-gold-deep: #c18f22;
-  --color-game-tier-unique: #ff8fa3;
-  --color-game-tier-unique-deep: #e65c78;
   --color-game-tier-prism-a: #ffb0ec;
   --color-game-tier-prism-b: #a8ecff;
   --color-game-tier-prism-c: #fff2b0;

@@ -35,10 +35,10 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
+import { abilityText, traitText } from "./lib/tft-text.mjs";
 import { buildAugments } from "./lib/augments.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
-import { itemStats } from "./lib/item-stats.mjs";
+import { itemCategory, itemEffectText, itemNumber, keywordLines, statsFromEffects, statsFromSite } from "./lib/item-facts.mjs";
 import { traitTiers } from "./lib/trait-tiers.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
 import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
@@ -65,8 +65,8 @@ const CDRAGON_STRINGS = `${CDRAGON_GAME}en_us/data/menu/en_us/tft.stringtable.js
 const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/companions.json";
 /** Only pictures under this folder are kept (next.config.ts allows only this path). */
 const COMPANION_ICON_PREFIX = "/lol-game-data/assets/ASSETS/Loadouts/Companions/";
-/** Standard items (shared by every set) carry IDs like this; a set's own copies do not. */
-const STANDARD_ITEM_ID = /^TFT_Item_/;
+/** Standard items (shared by sets, including radiant and artifact versions) carry IDs like this; a set's own copies do not. */
+const STANDARD_ITEM_ID = /^TFT\d*_Item_/;
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /**
@@ -88,10 +88,14 @@ function fail(message) {
   process.exit(1);
 }
 
+/** A JSON download, tried up to three times (the mirrors sometimes answer 5xx for a moment). */
 async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-  return response.json();
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url);
+    if (response.ok) return response.json();
+    if (attempt === 3 || response.status < 500) throw new Error(`${url} answered ${response.status}`);
+    await new Promise((resolve) => setTimeout(resolve, 5000 * attempt));
+  }
 }
 
 /** IDs present in a saved Data Dragon file (it is keyed by path, so read each entry's id). */
@@ -137,20 +141,26 @@ async function robotsAllow(origin, pathname) {
   return true;
 }
 
-/** The fact site's unit for each of our unit IDs, or an empty map (with a note) when it cannot be read. */
-async function siteUnits(setNumber, unitIds) {
+/**
+ * The fact site's unit for each of our unit IDs and its item entries by item
+ * ID, or empty maps (with a note) when it cannot be read.
+ */
+async function siteFacts(setNumber, unitIds) {
   const url = FACT_SITE.data(setNumber);
+  const none = { units: new Map(), items: new Map(), url };
   try {
     if (!(await robotsAllow(FACT_SITE.origin, "/")) || !(await robotsAllow(new URL(url).origin, new URL(url).pathname))) {
       console.log(`  ${FACT_SITE.name}: robots.txt disallows reading its data; nothing taken from it`);
-      return { units: new Map(), url };
+      return none;
     }
     const text = await cachedSiteGet(url);
     if (!text) throw new Error("no answer");
-    return { units: metaTftUnits(JSON.parse(text), unitIds), url };
+    const lookup = JSON.parse(text);
+    const items = new Map((Array.isArray(lookup.items) ? lookup.items : []).filter((i) => typeof i?.apiName === "string").map((i) => [i.apiName, i]));
+    return { units: metaTftUnits(lookup, unitIds), items, url };
   } catch (error) {
     console.log(`  ${FACT_SITE.name}: could not be read (${error instanceof Error ? error.message : error}); only the game files are used`);
-    return { units: new Map(), url };
+    return none;
   }
 }
 
@@ -200,9 +210,10 @@ function statFields(unit, siteUnit) {
  * abilities, trait breakpoints, two-part item recipes and item text, limited
  * to IDs Data Dragon knows. `extraItemIds` adds items whose text should be
  * kept even when no recipe names them. `fromSite` maps unit ID to the fact
- * site's entry, read only for facts the game files lack.
+ * site's entry and `siteItems` item ID to its item entry, read only for facts
+ * the game files lack. `strings` is the TFT string table (keyword lines).
  */
-function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite = new Map()) {
+function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite = new Map(), siteItems = new Map(), strings = {}) {
   const set = cdragon?.sets?.[String(setNumber)];
   if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !Array.isArray(cdragon.items)) {
     throw new Error(`CommunityDragon has no usable data for set ${setNumber}`);
@@ -256,39 +267,92 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
     if (plain) recipes[item.apiName] = parts;
   }
 
-  // Text for every item a recipe names (the item and its parts) plus the extra IDs.
-  // Items the game files leave undescribed get no entry rather than an empty one.
+  // Every item a recipe names (the item and its parts), every set item the fact site lists,
+  // plus the extra IDs: its kind, stats with values, what it does, and for an emblem its trait,
+  // for a radiant item the item it upgrades (scripts/lib/item-facts.mjs).
   const items = {};
-  const described = new Set([...Object.keys(recipes), ...Object.values(recipes).flat(), ...extraItemIds]);
+  const skipped = [];
+  const described = new Set([
+    ...Object.keys(recipes),
+    ...Object.values(recipes).flat(),
+    ...[...siteItems.keys()].filter((id) => byId.has(id)),
+    ...extraItemIds,
+  ]);
   const nameOf = (id) => byId.get(id)?.name ?? null;
   const partNames = (item) => {
     const parts = (item?.composition ?? []).map(nameOf);
     return parts.length === 2 && parts.every(Boolean) ? parts : null;
   };
   const standards = cdragon.items
-    .filter((item) => STANDARD_ITEM_ID.test(item.apiName ?? ""))
-    .map((item) => ({ id: item.apiName, name: item.name, parts: partNames(item), text: itemText(item) }));
+    .filter((item) => STANDARD_ITEM_ID.test(item.apiName ?? "") && typeof item.desc === "string" && item.desc.trim())
+    .map((item) => ({ id: item.apiName, name: item.name, parts: partNames(item), text: item.desc }));
+  const traitIdByItemName = new Map(Object.keys(traits).map((id) => [`${set.traits.find((t) => t.apiName === id)?.name} emblem`.toLowerCase(), id]));
+  const keywords = keywordLines(strings);
+  const itemIdByName = new Map([...described].filter((id) => itemIds.has(id)).map((id) => [String(nameOf(id) ?? "").toLowerCase(), id]));
   for (const id of described) {
     if (!itemIds.has(id)) continue;
     const item = byId.get(id);
-    const text = itemText(item);
-    if (text) {
-      items[id] = { text };
+    const site = siteItems.get(id);
+    let category = itemCategory(site, item);
+    if (category === "other" && recipes[id]) category = "finished";
+    // The words: the item's own text, else the standard item of the same name (and recipe).
+    // Not for emblems: an older set's emblem of the same name gives that set's trait bonus.
+    const parts = recipes[id] ? partNames(item) : null;
+    const ownTemplate = typeof item?.desc === "string" && item.desc.trim() ? item.desc : null;
+    const borrowed = !ownTemplate && item && category !== "emblem" && !STANDARD_ITEM_ID.test(id) && (!recipes[id] || parts)
+      ? borrowItemText({ id, name: item.name, parts }, standards)
+      : null;
+    const standard = borrowed ? byId.get(borrowed.textFrom) : null;
+    const from = { game: 0, site: 0, standard: 0 };
+    const effect = itemEffectText(
+      ownTemplate ?? standard?.desc ?? "",
+      (name) => {
+        const found = itemNumber(name, { ownEffects: item?.effects, siteItem: site, standardEffects: standard?.effects });
+        if (found) from[found.from]++;
+        return found?.value;
+      },
+      strings,
+      keywords,
+    );
+    // The stats: the item's own, else the set item's numbers on the fact site, else the standard item's.
+    let statValues = statsFromEffects(item?.effects);
+    let statsSource = "game";
+    if (statValues.length === 0 && site) [statValues, statsSource] = [statsFromSite(site), "site"];
+    if (statValues.length === 0 && standard) [statValues, statsSource] = [statsFromEffects(standard.effects), "standard"];
+    const traitId =
+      category === "emblem"
+        ? [...(site?.associatedTraits ?? []), ...(item?.associatedTraits ?? [])].find((t) => traits[t]) ??
+          traitIdByItemName.get(String(item?.name ?? "").toLowerCase())
+        : undefined;
+    const radiantOf =
+      category === "radiant"
+        ? [site?.from].find((f) => typeof f === "string" && itemIds.has(f)) ??
+          itemIdByName.get(String(item?.name ?? "").replace(/^Radiant\s+/i, "").toLowerCase())
+        : undefined;
+    const numbers = Object.fromEntries(Object.entries(from).filter(([, n]) => n > 0));
+    // Nothing any source says about it (no words, stats or trait) and in no recipe: nothing to show.
+    if (!effect.text && statValues.length === 0 && !traitId && !recipes[id] && !Object.values(recipes).flat().includes(id)) {
+      skipped.push(id);
       continue;
     }
-    // A set's own copy without text: borrow the standard item's text when it is
-    // the same item (same name and same recipe; same name for a part).
-    if (!item || STANDARD_ITEM_ID.test(id)) continue;
-    const parts = recipes[id] ? partNames(item) : null;
-    if (recipes[id] && !parts) continue;
-    const borrowed = borrowItemText({ id, name: item.name, parts }, standards);
-    if (!borrowed) continue;
-    // Which plain stats the standard item gives (health, armor, attack damage...),
-    // so quizzes can tell a defensive item from an offensive one.
-    const stats = itemStats(byId.get(borrowed.textFrom)?.effects);
-    items[id] = stats.length > 0 ? { ...borrowed, stats } : borrowed;
+    items[id] = {
+      category,
+      ...(effect.text ? { text: effect.text } : {}),
+      ...(effect.text && borrowed ? { textFrom: borrowed.textFrom } : {}),
+      ...(effect.gaps > 0 ? { gaps: effect.gaps } : {}),
+      ...(Object.keys(numbers).length > 0 ? { numbersFrom: numbers } : {}),
+      // Stat keys (as quizzes read them) and their values.
+      stats: statValues.map((s) => s.key),
+      ...(statValues.length > 0 ? { statValues, statsSource } : {}),
+      ...(traitId ? { trait: traitId } : {}),
+      ...(radiantOf && radiantOf !== id ? { radiantOf } : {}),
+      ...(site?.unique || item?.unique || (effect.text && effect.unique) ? { unique: true } : {}),
+      // Listed for this set by the fact site (the set's own radiant items, artifacts and so on).
+      ...(site ? { inSet: true } : {}),
+    };
   }
 
+  if (skipped.length > 0) console.log(`  no source describes ${skipped.length} items, left out: ${skipped.join(", ")}`);
   return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes, items };
 }
 
@@ -372,8 +436,9 @@ async function main() {
   }
 
   const cdragon = await getJson(CDRAGON_TFT);
-  const site = await siteUnits(setNumber, [...idsOf(saved["tft-champion.json"])]);
-  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units);
+  const site = await siteFacts(setNumber, [...idsOf(saved["tft-champion.json"])]);
+  const strings = (await getJson(CDRAGON_STRINGS)).entries ?? {};
+  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings);
   if (site.units.size > 0) details.factSite = { name: FACT_SITE.name, url: site.url };
   // Where the game files and the site both give a fact, they should agree; say so when they do not.
   for (const unit of cdragon.sets[String(setNumber)].champions) {
@@ -406,6 +471,14 @@ async function main() {
   );
   console.log(`  attack damage per star from ${FACT_SITE.name} for ${Object.values(details.units).filter((u) => u.statsSource === "site").length} units`);
   const borrowedTexts = Object.values(details.items).filter((item) => item.textFrom).length;
+  const itemList = Object.values(details.items);
+  const byKind = {};
+  for (const item of itemList) byKind[item.category] = (byKind[item.category] ?? 0) + 1;
+  console.log(
+    `  items: ${itemList.length} (${Object.entries(byKind).map(([k, n]) => `${n} ${k}`).join(", ")}); ${itemList.filter((i) => i.gaps).length} with a number no source gives: ${
+      Object.entries(details.items).filter(([, i]) => i.gaps).map(([id]) => id).join(", ") || "none"
+    }`,
+  );
   // Augments Data Dragon lists for the set, with name, icon, tier and text from CommunityDragon (scripts/lib/augments.mjs).
   const { augments, missing } = buildAugments(cdragon.items, idsOf(saved["tft-augments.json"]));
   details.augments = augments;
@@ -415,7 +488,7 @@ async function main() {
   const shopOdds = buildShopOdds(map, setNumber);
   if (shopOdds) details.shopOdds = shopOdds;
   console.log(shopOdds ? `  read shop odds for ${shopOdds.levels.length} levels` : "  no shop odds found for this set");
-  const roles = buildRoleRules(map, await getJson(CDRAGON_STRINGS));
+  const roles = buildRoleRules(map, { entries: strings });
   if (Object.keys(roles).length > 0) details.roles = roles;
   const count = (source) => Object.values(details.units).filter((unit) => unit.roleSource === source).length;
   console.log(

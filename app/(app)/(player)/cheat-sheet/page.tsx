@@ -5,6 +5,7 @@ import { GlossaryList } from "@/components/guide/GlossaryList";
 import { LevelGuide } from "@/components/guide/LevelGuide";
 import { ScreenPractice } from "@/components/guide/ScreenPractice";
 import { SectionNav } from "@/components/guide/SectionNav";
+import { SpecialItems } from "@/components/guide/SpecialItems";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -23,6 +24,8 @@ const SECTIONS = [
   { id: "screen", label: "The screen" },
   { id: "new", label: "New in this set" },
   { id: "items", label: "Item recipes" },
+  { id: "radiant", label: "Radiant items" },
+  { id: "artifacts", label: "Artifacts" },
   { id: "traits", label: "Traits" },
   { id: "units", label: "Units" },
   { id: "levels", label: "When to level" },
@@ -48,7 +51,14 @@ export default function CheatSheetPage() {
   const setNumber = currentSetNumber();
   const notes = getSetNotes(setNumber);
   const glossary = getGlossary();
-  const shown = (id: string) => (id === "screen" ? screen : ["new", "levels", "words"].includes(id) || sheet);
+  const shown = (id: string) =>
+    id === "screen"
+      ? screen
+      : id === "radiant"
+        ? (sheet?.radiants.length ?? 0) > 0
+        : id === "artifacts"
+          ? (sheet?.artifacts.length ?? 0) > 0
+          : ["new", "levels", "words"].includes(id) || sheet;
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -56,7 +66,8 @@ export default function CheatSheetPage() {
         title="Cheat sheet"
         intro={
           <>
-            Things worth looking up between games: where everything is on the screen, what is new in this set, what item parts make, and which
+            Things worth looking up between games: where everything is on the screen, what is new in this set, what item parts make, the
+            special items you can&apos;t build, which
             units share a trait{sheet ? ` in set ${sheet.setNumber}` : ""}, about when to level, and what the words
             players use mean.
           </>
@@ -131,6 +142,32 @@ export default function CheatSheetPage() {
               <RecipePicker components={sheet.components} recipes={sheet.recipes} />
             </div>
           </section>
+
+          {sheet.radiants.length > 0 && (
+            <section id="radiant" aria-labelledby="radiant-heading" className="mt-16 scroll-mt-20">
+              <SectionHeading
+                id="radiant-heading"
+                title="Radiant items"
+                intro="Radiant items are much stronger versions of finished items. You can't build them from parts: they come from certain rewards during a game."
+              />
+              <div className="mt-5">
+                <SpecialItems items={sheet.radiants} label="Radiant items" />
+              </div>
+            </section>
+          )}
+
+          {sheet.artifacts.length > 0 && (
+            <section id="artifacts" aria-labelledby="artifacts-heading" className="mt-16 scroll-mt-20">
+              <SectionHeading
+                id="artifacts-heading"
+                title="Artifacts"
+                intro="Artifacts are special items with stats and an unusual, strong effect. Like radiant items, they aren't built from parts: they come from certain rewards."
+              />
+              <div className="mt-5">
+                <SpecialItems items={sheet.artifacts} label="Artifacts" />
+              </div>
+            </section>
+          )}
 
           <TraitsAndUnits traits={sheet.traits} units={sheet.units} />
         </>

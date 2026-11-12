@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { HoverCard } from "@/components/game/HoverCard";
-import { ItemInfo } from "@/components/game/InfoCards";
-import type { ItemRef, ItemView } from "@/lib/sets/catalog";
+import { ItemInfo, ItemPicture } from "@/components/game/InfoCards";
+import type { ItemView } from "@/lib/sets/catalog";
 
 /**
  * Item recipes: pick one item part and see what it makes with each other
@@ -80,14 +79,5 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
         ))}
       </ul>
     </div>
-  );
-}
-
-function ItemPicture({ item, size }: { item: ItemRef; size: number }) {
-  const box = { width: size, height: size };
-  return item.imageUrl ? (
-    <Image src={item.imageUrl} alt="" width={size} height={size} quality={90} style={box} className="shrink-0 rounded-md" />
-  ) : (
-    <span aria-hidden="true" style={box} className="shrink-0 rounded-md bg-sunken" />
   );
 }

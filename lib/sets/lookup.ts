@@ -78,10 +78,44 @@ export type SetUnit = {
   /** The site's name when `roleSource` is "site". */
   roleSite?: string;
 };
+/**
+ * An item's kind, saved by the fetch script (scripts/lib/item-facts.mjs):
+ * a plain part, a special part (makes emblems and tactician's items), a
+ * finished item, an emblem, a tactician's item (adds team size), a radiant
+ * item, an artifact, a support item, or other.
+ */
+export type ItemCategory =
+  | "part"
+  | "special-part"
+  | "finished"
+  | "emblem"
+  | "tactician"
+  | "radiant"
+  | "artifact"
+  | "support"
+  | "other";
+
+/** A stat an item gives: key ("AD", "Armor"... see STAT_LABELS in lib/sets/catalog) and value in shown units. */
+export type ItemStat = { key: string; value: number };
+
 export type SetItem = {
   id: string;
   name: string;
   isComponent: boolean;
+  /** Its kind, when downloaded. */
+  category?: ItemCategory;
+  /** The stats it gives with their values, when known. */
+  statValues?: ItemStat[];
+  /** For an emblem: the trait the holder also counts as. */
+  trait?: string;
+  /** For a radiant item: the ordinary item it is the upgraded form of. */
+  radiantOf?: string;
+  /** Only one per unit. */
+  unique?: boolean;
+  /** How many numbers in its text no source gives (written around). */
+  gaps?: number;
+  /** One of the set's own items (radiant items, artifacts...), as listed for the set. */
+  inSet?: boolean;
   imageUrl: string | null;
   /** The two parts that combine into this item, or null (a part, or not craftable). */
   recipe: [string, string] | null;
@@ -126,8 +160,24 @@ export type SetDetails = {
   >;
   traits: Record<string, { breakpoints: number[]; tiers?: ActiveTier[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
-  /** Item text by item ID, for items the game files describe. Optional: older downloads lack it. */
-  items?: Record<string, { text: string; textFrom?: string; stats?: string[] }>;
+  /** Item facts by item ID (scripts/lib/item-facts.mjs). Optional: older downloads lack it. */
+  items?: Record<
+    string,
+    {
+      text?: string;
+      textFrom?: string;
+      stats?: string[];
+      category?: ItemCategory;
+      statValues?: ItemStat[];
+      statsSource?: "game" | "site" | "standard";
+      numbersFrom?: Partial<Record<"game" | "site" | "standard", number>>;
+      gaps?: number;
+      trait?: string;
+      radiantOf?: string;
+      unique?: boolean;
+      inSet?: boolean;
+    }
+  >;
   /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
   shopOdds?: { source: string; levels: number[][] };
   /** The site game facts the files lack (roles, ability numbers, attack damage per star) came from. Optional. */
@@ -167,6 +217,8 @@ export type SetLookup = {
   setTraits(): SetTrait[];
   /** Every recipe whose two parts are components of this set. */
   recipes(): SetRecipe[];
+  /** The set's own items of one kind (radiant items, artifacts...), by name. */
+  setItems(category: ItemCategory): SetItem[];
   /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
   shopOdds(): number[][] | null;
   /** Saved role names and rules keyed by raw role value ("ADTank"); empty when not downloaded. */
@@ -254,16 +306,26 @@ export function createSetLookup(files: SetFiles): SetLookup {
       ...(saved?.roleSite ? { roleSite: saved.roleSite } : {}),
     };
   });
-  const items = byId(files.items, (entry) => ({
-    id: entry.id,
-    name: tidyName(entry.name),
-    isComponent: isComponentId(entry.id),
-    imageUrl: dataDragonImageUrl(version, entry.image),
-    recipe: recipeFor(entry.id),
-    description: details?.items?.[entry.id]?.text || null,
-    descriptionFrom: (details?.items?.[entry.id]?.text && details.items[entry.id].textFrom) || null,
-    stats: details?.items?.[entry.id]?.stats ?? [],
-  }));
+  const items = byId(files.items, (entry): SetItem => {
+    const saved = details?.items?.[entry.id];
+    return {
+      id: entry.id,
+      name: tidyName(entry.name),
+      isComponent: isComponentId(entry.id),
+      imageUrl: dataDragonImageUrl(version, entry.image),
+      recipe: recipeFor(entry.id),
+      description: saved?.text || null,
+      descriptionFrom: (saved?.text && saved.textFrom) || null,
+      stats: saved?.stats ?? [],
+      ...(saved?.category ? { category: saved.category } : {}),
+      ...(saved?.statValues?.length ? { statValues: saved.statValues } : {}),
+      ...(saved?.trait ? { trait: saved.trait } : {}),
+      ...(saved?.radiantOf ? { radiantOf: saved.radiantOf } : {}),
+      ...(saved?.unique ? { unique: true } : {}),
+      ...(saved?.gaps ? { gaps: saved.gaps } : {}),
+      ...(saved?.inSet ? { inSet: true } : {}),
+    };
+  });
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,
     name: tidyName(entry.name),
@@ -305,6 +367,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     roleRules: () => details?.roles ?? {},
     factSite: () => details?.factSite?.name ?? null,
     augment: (id) => augments.get(id),
+    setItems: (category) => [...items.values()].filter((item) => item.inSet && item.category === category).sort(byName),
     recipes: () =>
       [...items.values()]
         .flatMap((item): SetRecipe[] => {

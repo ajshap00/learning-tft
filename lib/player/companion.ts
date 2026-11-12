@@ -3,7 +3,8 @@
  * Pure: reads only the player's OWN participant in a stored match (found by
  * PUUID) and maps its companion content ID to a name and picture from
  * data/companions.json (saved by `npm run fetch-set-data` from
- * CommunityDragon). Other players' companions are never read.
+ * CommunityDragon). The lobby view (lib/matches/lobby.ts) uses
+ * `companionPicture` for every player's tactician in a game's record.
  */
 
 /** Where tactician pictures live (next.config.ts allows only this path on this host). */

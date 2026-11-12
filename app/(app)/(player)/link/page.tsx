@@ -23,8 +23,8 @@ export default function LinkPage() {
         #. Linking it lets us load the games you have finished, so we can look at them together.
       </p>
       <p className="mt-3 max-w-prose text-base text-ink-muted">
-        We only read finished games. Nothing here watches a game while you play, and other
-        players&apos; names are never shown.
+        We only read finished games. Nothing here watches a game while you play, and we never
+        keep other players&apos; names: we look them up from Riot when you open a game.
       </p>
 
       <div className="mt-8 sm:mt-10">

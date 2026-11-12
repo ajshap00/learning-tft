@@ -11,6 +11,13 @@ export type RiotAccountDto = {
   tagLine: string;
 };
 
+/** GET /riot/account/v1/accounts/by-puuid/{puuid}: the current Riot ID. Fields can be missing. */
+export type RiotAccountNameDto = {
+  puuid: string;
+  gameName: string | null;
+  tagLine: string | null;
+};
+
 export type RiotUnitDto = {
   character_id: string;
   /** Star level, 1 to 3. */

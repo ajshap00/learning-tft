@@ -89,8 +89,10 @@ export function toPlayerMatchRecord(raw: RiotMatchDto, puuid: string): PlayerMat
 
 /**
  * Returns a copy of the match without the Riot IDs of anyone except the
- * linked player. Their numbers stay for lobby comparison; their names are
- * never needed and must not be shown.
+ * linked player, so no other player's name is ever stored. Their results and
+ * PUUIDs stay: the lobby shows the results and looks up each player's CURRENT
+ * name by PUUID when the game is opened (lib/matches/detail.ts), without
+ * storing it.
  */
 export function removeOtherPlayersNames(raw: RiotMatchDto, keepPuuid: string): RiotMatchDto {
   const copy = structuredClone(raw);

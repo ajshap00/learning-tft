@@ -17,7 +17,7 @@ import { ordinal } from "@/lib/format";
 import { toAreaTiles } from "@/lib/matches/area-tiles";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
-import type { LobbyView } from "@/lib/matches/lobby";
+import type { LobbyNames, LobbyView } from "@/lib/matches/lobby";
 import { getCurrentPlayer } from "@/lib/player/session";
 import { SectionHeading } from "@/components/ui/PageHeader";
 
@@ -119,7 +119,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         </ul>
       </details>
 
-      {game.lobby && <LobbySection lobby={game.lobby} />}
+      {game.lobby && <LobbySection lobby={game.lobby} names={game.lobbyNames} />}
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <Button href="/matches" variant="secondary" size="lg" fullWidth className="sm:w-auto">
@@ -134,17 +134,14 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
 }
 
 /** Every player's result in this one game, in finishing order. Holds the player's own final team too. */
-function LobbySection({ lobby }: { lobby: LobbyView }) {
-  const unnamed = lobby.players.some((p) => !p.isYou && /^Player \d+$/.test(p.name));
+function LobbySection({ lobby, names }: { lobby: LobbyView; names?: Promise<LobbyNames> }) {
   return (
     <section id="lobby" aria-labelledby="lobby-heading" className="mt-16 scroll-mt-6">
       <SectionHeading
         id="lobby-heading"
         title="The whole lobby"
         aside="Result of this one game"
-        intro={`Everyone in this game in the order they finished, with the team they ended on.${
-          unnamed ? " Other players are named by place, because we don't keep their names." : ""
-        }`}
+        intro="Everyone in this game in the order they finished, with the team they ended on. We look up players' names from Riot when you open a game and don't keep them. If a name can't be found, that player is shown by place."
       />
       <p className="mt-1 text-sm text-ink-muted">
         Riot&apos;s match record lists each player&apos;s units and items, not where they stood.
@@ -155,7 +152,7 @@ function LobbySection({ lobby }: { lobby: LobbyView }) {
           and traits are named from Riot&apos;s record.
         </StatusNotice>
       )}
-      <Lobby lobby={lobby} />
+      <Lobby lobby={lobby} names={names} />
     </section>
   );
 }

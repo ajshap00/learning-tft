@@ -86,6 +86,28 @@ describe("createRiotClient", () => {
     expect(calls[0].url).toContain("/by-riot-id/a%2Fb%3Fc/t%231");
   });
 
+  it("looks up the current Riot ID for a PUUID", async () => {
+    const { client, calls } = setup([() => json(account)]);
+    await expect(client.getAccountByPuuid("puuid/1")).resolves.toEqual(account);
+    expect(calls[0].url).toBe("https://americas.api.riotgames.com/riot/account/v1/accounts/by-puuid/puuid%2F1");
+    expect(new Headers(calls[0].init?.headers).get("X-Riot-Token")).toBe(API_KEY);
+  });
+
+  it("gives null name and tag when Riot leaves them out", async () => {
+    const { client } = setup([() => json({ puuid: "puuid-1", gameName: "", tagLine: null })]);
+    await expect(client.getAccountByPuuid("puuid-1")).resolves.toEqual({ puuid: "puuid-1", gameName: null, tagLine: null });
+  });
+
+  it("rejects an account answer without a PUUID, and an expired key without retrying", async () => {
+    const bad = setup([() => json({ gameName: "x" })]);
+    expect(await catchError(bad.client.getAccountByPuuid("p"))).toBeInstanceOf(RiotResponseError);
+    const expired = setup([() => riotError(403, "Forbidden")]);
+    const error = await catchError(expired.client.getAccountByPuuid("p"));
+    expect(error).toBeInstanceOf(RiotKeyError);
+    expect(expired.calls).toHaveLength(1);
+    expectNoKey(error);
+  });
+
   it("asks for a page of match IDs", async () => {
     const { client, calls } = setup([() => json(["NA1_1", "NA1_2"])]);
     await expect(client.getMatchIds("puuid-1", { start: 0, count: 20 })).resolves.toEqual([

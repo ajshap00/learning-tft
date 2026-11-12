@@ -8,10 +8,12 @@ import {
   RiotUnavailableError,
 } from "./errors";
 import type { RateLimiter } from "./rateLimiter";
-import type { RiotAccountDto, RiotMatchDto } from "./types";
+import type { RiotAccountDto, RiotAccountNameDto, RiotMatchDto } from "./types";
 
 export type RiotClient = {
   getAccountByRiotId(gameName: string, tagLine: string): Promise<RiotAccountDto>;
+  /** The account's CURRENT Riot ID. Name and tag are null when Riot leaves them out. */
+  getAccountByPuuid(puuid: string): Promise<RiotAccountNameDto>;
   getMatchIds(puuid: string, page: { start: number; count: number }): Promise<string[]>;
   getMatch(matchId: string): Promise<RiotMatchDto>;
 };
@@ -97,6 +99,15 @@ export function createRiotClient({
       );
       if (!isAccount(body)) throw new RiotResponseError("Account response has an unexpected shape.");
       return { puuid: body.puuid, gameName: body.gameName, tagLine: body.tagLine };
+    },
+
+    async getAccountByPuuid(puuid) {
+      const body = await request(`/riot/account/v1/accounts/by-puuid/${encodeURIComponent(puuid)}`);
+      if (!isRecord(body) || typeof body.puuid !== "string") {
+        throw new RiotResponseError("Account response has an unexpected shape.");
+      }
+      const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : null);
+      return { puuid: body.puuid, gameName: text(body.gameName), tagLine: text(body.tagLine) };
     },
 
     async getMatchIds(puuid, { start, count }) {

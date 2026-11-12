@@ -53,6 +53,9 @@ export function createFakeRiot(options: {
       calls.account++;
       return { puuid: LINKED_PUUID, gameName, tagLine };
     },
+    async getAccountByPuuid(puuid) {
+      return { puuid, gameName: null, tagLine: null };
+    },
     async getMatchIds(_puuid, { count }) {
       calls.ids++;
       return (options.ids ?? [...byId.keys()]).slice(0, count);

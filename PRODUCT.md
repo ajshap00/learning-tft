@@ -24,7 +24,7 @@ Built for complete beginners, not ranked grinders: one idea per screen, every ga
 - Riot policy: nothing may read live game state or tell the player what to do during a game.
 - The per-game score is a private "coaching grade" (letter first, number second). Never called rank, rating, MMR or ELO. No leaderboards or comparing players.
 - Other players in a match are used only for lobby comparison numbers; their names are never shown.
-- Unit and item pictures only from Riot's official Data Dragon, used to identify things in match history.
+- Unit and item pictures from Riot's official Data Dragon, used to identify things in match history. The one addition: square unit portraits for the board pictures are downloaded from CommunityDragon (the public mirror of the game's files) by `npm run fetch-set-data` and served by this site.
 - No set-specific names in code; units, traits and items load from downloaded set data.
 - The interface must not resemble TFT or the Riot client. One exception (owner, 2026-11-12): pictures inside lessons and the cheat sheet show the game as it looks (hex board, shop, trait list, cost colours) with real units, so beginners recognise it. They are labelled as pictures and built from set data; the site's own screens, menus and buttons stay our own look.
 - Free. Accounts arrive in milestone 4; until then a player is a guest.

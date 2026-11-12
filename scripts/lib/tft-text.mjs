@@ -1,0 +1,152 @@
+/**
+ * Turns the game's own description templates (from CommunityDragon) into
+ * plain sentences. The templates carry markup (<row>, <br>, %i:icon%) and
+ * @Placeholders@. Trait numbers can be filled in: their values sit beside the
+ * text, keyed by name or by a hash of the name. Ability numbers are worked
+ * out inside the game and are not in the file, so those placeholders are
+ * written around ("for a short time") instead of leaving gaps.
+ */
+
+/** The game hashes variable names with 32-bit FNV-1a over the lower-cased name. */
+export function fnv1a(name) {
+  let hash = 0x811c9dc5;
+  for (const byte of Buffer.from(name.toLowerCase(), "utf8")) {
+    hash ^= byte;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return `{${hash.toString(16).padStart(8, "0")}}`;
+}
+
+/** Looks a placeholder up by name, any letter case, or by its hash. */
+export function variableValue(variables, name) {
+  if (!variables) return undefined;
+  const wanted = name.toLowerCase();
+  for (const [key, value] of Object.entries(variables)) {
+    if (key.toLowerCase() === wanted) return value;
+  }
+  return variables[fnv1a(name)];
+}
+
+function formatNumber(value) {
+  return String(Math.round(value * 100) / 100);
+}
+
+const GAP = "\u0000";
+
+/** Words that read naturally where a number is missing. */
+const GAP_RULES = [
+  // "@A@ + @B@ missing Health" is one amount; "damage + @B@ for each attack" adds more.
+  [new RegExp(`${GAP}%?\\s*\\+\\s*${GAP}`, "g"), GAP],
+  [new RegExp(`\\+\\s*${GAP}%?`, "g"), "plus more"],
+  // "(minimum @X@.)" goes, but a full stop inside it stays.
+  [new RegExp(`\\s*\\(minimum ${GAP}%?(\\.?)\\)`, "gi"), "$1"],
+  // A bracket that is only a counter, such as "(Forge Power: @Stack@ / @Max@)".
+  [new RegExp(`\\s*\\([^()\\n]*${GAP}[^()\\n]*\\)`, "g"), ""],
+  // A line that is only a label and a counter, such as "Current bonus: @Stack@".
+  [new RegExp(`(^|\\n)[^\\n:]*:\\s*${GAP}%?[ \\t]*(?=\\n|$)`, "g"), "$1"],
+  [new RegExp(`\\bevery ${GAP}(?:st|nd|rd|th) `, "gi"), "every so often a "],
+  [new RegExp(`\\bbelow ${GAP}%? (?:max )?Health`, "gi"), "below a Health threshold"],
+  [new RegExp(`\\bfor ${GAP}%? seconds?`, "gi"), "for a short time"],
+  [new RegExp(`\\bover ${GAP}%? seconds?`, "gi"), "over a short time"],
+  [new RegExp(`\\bafter ${GAP}%? seconds?`, "gi"), "after a short delay"],
+  [new RegExp(`\\bevery ${GAP}%? seconds?`, "gi"), "every few seconds"],
+  [new RegExp(`\\bwithin ${GAP}%? seconds?`, "gi"), "within a short time"],
+  [new RegExp(`\\bwithin (?:a )?${GAP}%? hex(?:es)?(?: radius)?`, "gi"), "nearby"],
+  [new RegExp(`\\bin a ${GAP}%?[- ]hex(?: radius)?`, "gi"), "nearby"],
+  // "spawn a @Size@ Hex zone" -> "spawn a zone"
+  [new RegExp(`\\ba ${GAP}%?[- ]hex(?:es)?\\b`, "gi"), "a"],
+  [new RegExp(`${GAP}%? seconds?`, "gi"), "a few seconds"],
+  [new RegExp(`${GAP}%? hex(?:es)?`, "gi"), "a few hexes"],
+  [new RegExp(`${GAP}%? times`, "gi"), "several times"],
+  [new RegExp(`\\bthe next ${GAP}%? `, "gi"), "the next few "],
+  // A number that ended a phrase takes its lead-in word with it: "reduce it by ." -> "reduce it."
+  [
+    new RegExp(`\\s+(?:to up to|up to|by|to|of|for)\\s+${GAP}%?(?=\\s*(?:[.,;]|based\\b|before\\b|$))`, "gi"),
+    "",
+  ],
+  // "reduced by @X@ for each enemy" -> "reduced for each enemy"
+  [new RegExp(`\\s+(?:by|to|up to)\\s+${GAP}%?(?=\\s+(?:for|per|at|if|when)\\b)`, "gi"), ""],
+  // "healing for @X@ of the damage" -> "healing for some of the damage"
+  [new RegExp(`${GAP}%? of\\b`, "g"), "some of"],
+  [new RegExp(`${GAP}%?`, "g"), ""],
+];
+
+/** Capital letter at the start of a line and after a full stop or label colon (a rule above may have lower-cased one). */
+function capitalise(line) {
+  return line.replace(/(^|[.!?:]\s+)([a-z])/g, (_m, lead, letter) => lead + letter.toUpperCase());
+}
+
+/**
+ * One template to plain text. `variables` fills placeholders it knows;
+ * `extra` adds fixed ones such as MinUnits.
+ */
+export function cleanText(template, variables = {}, extra = {}) {
+  let text = String(template ?? "")
+    // Line breaks arrive as real ones, as the two characters "\n", or as <br>.
+    .replace(/\\r\\n|\r\n?|\\n/g, "\n")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/%i:[^%\s]+%/g, "")
+    // Hooks for other game modes, such as "{Augment.Variant.Name.AbilityTooltip}".
+    .replace(/\{[A-Za-z][\w.]*\}/g, "")
+    .replace(/&nbsp;/g, " ")
+    // An icon between a number and its word left two spaces; the rules below expect one.
+    .replace(/[ \t]{2,}/g, " ");
+
+  text = text.replace(/@([^@\n]+)@/g, (_match, raw) => {
+    const [name, factor] = raw.split("*");
+    const value = name in extra ? extra[name] : variableValue(variables, name.trim());
+    if (typeof value !== "number" || !Number.isFinite(value)) return GAP;
+    return formatNumber(value * (factor ? Number(factor) || 1 : 1));
+  });
+
+  for (const [pattern, words] of GAP_RULES) text = text.replace(pattern, words);
+
+  return text
+    .split("\n")
+    .map((line) =>
+      line
+        .replace(/\(\s*\)/g, "")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/ ([.,;:!?])/g, "$1")
+        .replace(/^[\s:;,.-]+/, "")
+        .trim(),
+    )
+    .map(capitalise)
+    .filter((line) => line.length > 0)
+    .join("\n");
+}
+
+/** A unit's ability as { name, text }, or null when the file has none. */
+export function abilityText(ability) {
+  if (!ability || typeof ability.name !== "string" || !ability.name.trim()) return null;
+  const variables = Object.fromEntries(
+    (ability.variables ?? [])
+      .filter((v) => v && typeof v.name === "string" && Array.isArray(v.value))
+      .map((v) => [v.name, v.value[1]]),
+  );
+  const text = cleanText(ability.desc, variables);
+  return text ? { name: ability.name.trim(), text } : null;
+}
+
+/**
+ * A trait as { summary, steps }: the general sentence, then what each
+ * breakpoint gives. The template lists one <row> per breakpoint, in order.
+ */
+export function traitText(trait) {
+  const effects = Array.isArray(trait?.effects) ? trait.effects : [];
+  const parts = String(trait?.desc ?? "").split(/<row>/i);
+  const summary = cleanText(parts[0], effects[0]?.variables ?? {}, { MinUnits: effects[0]?.minUnits });
+  const steps = [];
+  parts.slice(1).forEach((row, i) => {
+    const effect = effects[i];
+    if (!effect || !Number.isInteger(effect.minUnits)) return;
+    const body = row.split(/<\/row>/i)[0];
+    const text = cleanText(body, effect.variables ?? {}, { MinUnits: effect.minUnits }).replace(
+      new RegExp(`^\\(?${effect.minUnits}\\)?\\s*`),
+      "",
+    );
+    if (text) steps.push({ units: effect.minUnits, text: text.replace(/\n+/g, " ") });
+  });
+  return { summary: summary.replace(/\n+/g, " "), steps };
+}

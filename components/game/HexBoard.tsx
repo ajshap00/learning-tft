@@ -1,5 +1,7 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { StarIcon } from "@/components/lesson/icons";
+import { HoverCard } from "./HoverCard";
 
 /** A six-sided space, point up, like the spaces on the game's board. */
 const HEX = "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)";
@@ -16,14 +18,23 @@ export const COST_FILL: Record<number, string> = {
 export type HexUnit = {
   name: string;
   cost: number;
+  /** Square portrait, face centred. Preferred. */
+  iconUrl?: string | null;
+  /** Wide picture, used when there is no portrait. */
   imageUrl: string | null;
   stars?: number;
   items?: { name: string; imageUrl: string | null }[];
 };
 
-export type HexPiece = { row: number; col: number; unit: HexUnit; held?: boolean };
+export type HexPiece = {
+  row: number;
+  col: number;
+  unit: HexUnit;
+  held?: boolean;
+  /** Shown beside the unit while the pointer is over it. */
+  card?: ReactNode;
+};
 
-/** Hex sizes as shares of the board: 7 across with odd rows shifted half a space, rows interlocking. */
 const COLS = 7;
 const ROWS = 4;
 /** A point-up hex is 1.1547 times as tall as it is wide; each row starts three quarters of a hex below the last. */
@@ -35,10 +46,10 @@ const ROW_STEP = H * 0.75;
 
 /**
  * Your half of the game board as it looks in a game: four rows of six-sided
- * spaces, units shown by their real pictures with a cost-coloured outline,
- * stars above and items below. With `onHex` every space is a button (the
- * positioning lesson moves units with it); without, it is a still picture
- * described by `label`.
+ * spaces, units shown by their real portraits with a cost-coloured outline,
+ * stars above and items below. Pointing at a unit shows its card. With
+ * `onHex` every space is a button (the positioning lesson moves units with
+ * it); without, it is a still picture described by `label`.
  */
 export function HexBoard({
   pieces,
@@ -65,8 +76,8 @@ export function HexBoard({
         width: `${W}%`,
         height: `${H}%`,
       };
-      cells.push(
-        <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""}`}>
+      const inner = (
+        <>
           <Hex piece={piece} />
           {onHex && (
             <button
@@ -76,6 +87,17 @@ export function HexBoard({
               aria-pressed={piece ? Boolean(piece.held) : undefined}
               className="absolute inset-[6%] cursor-pointer rounded-full bg-transparent"
             />
+          )}
+        </>
+      );
+      cells.push(
+        <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""}`}>
+          {piece?.card && !piece.held ? (
+            <HoverCard card={piece.card} className="absolute inset-0">
+              {inner}
+            </HoverCard>
+          ) : (
+            inner
           )}
         </div>,
       );
@@ -93,6 +115,17 @@ export function HexBoard({
   );
 }
 
+/** A unit's portrait: the square one when the set has it, else the wide picture cropped toward the face. */
+export function UnitPortrait({ unit, sizes }: { unit: { iconUrl?: string | null; imageUrl: string | null }; sizes: string }) {
+  if (unit.iconUrl) {
+    return <Image src={unit.iconUrl} alt="" fill sizes={sizes} quality={90} className="object-cover" />;
+  }
+  if (unit.imageUrl) {
+    return <Image src={unit.imageUrl} alt="" fill sizes={sizes} quality={90} className="object-cover object-[76%_30%]" />;
+  }
+  return null;
+}
+
 function Hex({ piece }: { piece: HexPiece | undefined }) {
   if (!piece) {
     return <span aria-hidden="true" style={{ clipPath: HEX }} className="absolute inset-[5%] bg-ink/[0.07]" />;
@@ -105,14 +138,12 @@ function Hex({ piece }: { piece: HexPiece | undefined }) {
         className={`absolute inset-[2%] ${held ? "bg-ink" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}
       />
       <span style={{ clipPath: HEX }} className="absolute inset-[8%] bg-sunken">
-        {unit.imageUrl && (
-          <Image src={unit.imageUrl} alt="" fill sizes="256px" quality={90} className="object-cover object-[76%_30%]" />
-        )}
+        <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" />
       </span>
       {(unit.stars ?? 1) > 1 && (
-        <span className="absolute inset-x-0 -top-[4%] flex justify-center text-accent drop-shadow-[0_1px_0_rgb(0_0_0/0.9)]">
+        <span className="absolute inset-x-0 -top-[4%] flex justify-center text-accent">
           {Array.from({ length: unit.stars ?? 1 }, (_, i) => (
-            <StarIcon key={i} size={11} />
+            <StarIcon key={i} size={11} className="stroke-paper" />
           ))}
         </span>
       )}
@@ -124,8 +155,9 @@ function Hex({ piece }: { piece: HexPiece | undefined }) {
                 key={i}
                 src={item.imageUrl}
                 alt=""
-                width={18}
-                height={18}
+                width={40}
+                height={40}
+                quality={90}
                 className="w-[26%] max-w-5 rounded-[3px] ring-1 ring-paper"
               />
             ) : null,

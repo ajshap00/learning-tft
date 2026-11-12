@@ -5,7 +5,9 @@ import { useState, type ReactNode } from "react";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { DemoScreen, DemoUnit } from "@/lib/sets/demo-screen";
-import { COST_FILL, HexBoard } from "./HexBoard";
+import { COST_FILL, HexBoard, UnitPortrait } from "./HexBoard";
+import { HoverCard } from "./HoverCard";
+import { TraitInfo, UnitInfo } from "./InfoCards";
 
 const ORDER: ScreenAreaId[] = ["stage", "traits", "board", "players", "items", "bench", "gold", "level", "shop"];
 
@@ -14,8 +16,10 @@ const ORDER: ScreenAreaId[] = ["stage", "traits", "board", "players", "items", "
  * current set's real units, traits and items: stage tracker, trait list,
  * board, bench, item parts, player list, gold, level buttons and shop. Every
  * part can be picked (on the picture or from the row of names) and is then
- * outlined and explained. `highlight` starts on one part, for a lesson about
- * it. A made-up moment for teaching: it never shows a live game.
+ * outlined and explained. Pointing at a unit or a trait shows its card, as
+ * the game does. `highlight` starts on one part, for a lesson about it (give
+ * the component a `key` per lesson so it starts fresh on each).
+ * A made-up moment for teaching: it never shows a live game.
  */
 export function GameScreen({ screen, highlight }: { screen: DemoScreen; highlight?: ScreenAreaId }) {
   const [picked, setPicked] = useState<ScreenAreaId>(highlight ?? "shop");
@@ -53,36 +57,38 @@ export function GameScreen({ screen, highlight }: { screen: DemoScreen; highligh
       <div className="mt-3 overflow-x-auto rounded-card shadow-lift">
         <div
           aria-hidden="true"
-          className="grid min-w-[46rem] grid-cols-[10rem_minmax(0,1fr)_9.5rem] gap-x-3 gap-y-2 arena p-3 text-ink"
+          className="arena grid min-w-[46rem] grid-cols-[10rem_minmax(0,1fr)_9.5rem] gap-x-3 gap-y-2 p-3 text-ink"
         >
           {part(
             "traits",
             "col-start-1 row-start-1 row-span-3 self-start",
             <ul className="m-0 list-none space-y-1.5 p-0">
               {screen.traits.map((trait) => (
-                <li key={trait.id} className="flex items-center gap-2">
-                  <span
-                    className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
-                      trait.active ? "bg-accent" : "bg-ink/10"
-                    }`}
-                  >
-                    {trait.imageUrl && (
-                      <Image
-                        src={trait.imageUrl}
-                        alt=""
-                        width={20}
-                        height={20}
-                        className={trait.active ? "brightness-0" : "opacity-60"}
-                      />
-                    )}
-                  </span>
-                  <span className={`min-w-0 leading-tight ${trait.active ? "" : "text-ink-muted"}`}>
-                    <span className="block truncate text-sm font-bold">{trait.name}</span>
-                    <span className="block text-xs tabular">
-                      {trait.count}
-                      {trait.nextAt ? ` / ${trait.nextAt}` : ""}
+                <li key={trait.id}>
+                  <HoverCard card={<TraitInfo trait={trait} />} className="flex items-center gap-2 rounded-md hover:bg-ink/10">
+                    <span
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
+                        trait.active ? "bg-accent" : "bg-ink/10"
+                      }`}
+                    >
+                      {trait.imageUrl && (
+                        <Image
+                          src={trait.imageUrl}
+                          alt=""
+                          width={20}
+                          height={20}
+                          className={trait.active ? "brightness-0" : "opacity-60"}
+                        />
+                      )}
                     </span>
-                  </span>
+                    <span className={`min-w-0 leading-tight ${trait.active ? "" : "text-ink-muted"}`}>
+                      <span className="block truncate text-sm font-bold">{trait.name}</span>
+                      <span className="block text-xs tabular">
+                        {trait.count}
+                        {trait.nextAt ? ` / ${trait.nextAt}` : ""}
+                      </span>
+                    </span>
+                  </HoverCard>
                 </li>
               ))}
             </ul>,
@@ -111,7 +117,15 @@ export function GameScreen({ screen, highlight }: { screen: DemoScreen; highligh
                 pieces={screen.board.map((b) => ({
                   row: b.row,
                   col: b.col,
-                  unit: { name: b.unit.name, cost: b.unit.cost, imageUrl: b.unit.imageUrl, stars: b.stars, items: b.items },
+                  card: <UnitInfo unit={b.unit} />,
+                  unit: {
+                    name: b.unit.name,
+                    cost: b.unit.cost,
+                    iconUrl: b.unit.iconUrl,
+                    imageUrl: b.unit.imageUrl,
+                    stars: b.stars,
+                    items: b.items,
+                  },
                 }))}
               />
             </div>,
@@ -148,7 +162,7 @@ export function GameScreen({ screen, highlight }: { screen: DemoScreen; highligh
               <div className="flex gap-1">
                 {screen.itemBench.map((item) =>
                   item.imageUrl ? (
-                    <Image key={item.name} src={item.imageUrl} alt="" width={30} height={30} className="rounded-md" />
+                    <Image key={item.name} src={item.imageUrl} alt="" width={60} height={60} quality={90} className="size-[1.875rem] rounded-md" />
                   ) : null,
                 )}
               </div>,
@@ -159,15 +173,13 @@ export function GameScreen({ screen, highlight }: { screen: DemoScreen; highligh
               <div className="grid grid-cols-9 gap-1">
                 {Array.from({ length: 9 }, (_, i) => {
                   const unit = screen.bench[i];
+                  const slot = "relative aspect-square overflow-hidden rounded-md bg-ink/[0.08]";
+                  if (!unit) return <span key={i} className={slot} />;
                   return (
-                    <span key={i} className="relative aspect-square overflow-hidden rounded-md bg-ink/[0.08]">
-                      {unit?.imageUrl && (
-                        <>
-                          <Image src={unit.imageUrl} alt="" fill sizes="128px" quality={90} className="object-cover object-[76%_30%]" />
-                          <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[unit.cost] ?? "bg-cost-1"}`} />
-                        </>
-                      )}
-                    </span>
+                    <HoverCard key={i} card={<UnitInfo unit={unit} />} className={slot}>
+                      <UnitPortrait unit={unit} sizes="96px" />
+                      <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[unit.cost] ?? "bg-cost-1"}`} />
+                    </HoverCard>
                   );
                 })}
               </div>,
@@ -219,8 +231,7 @@ export function GameScreen({ screen, highlight }: { screen: DemoScreen; highligh
         </div>
       </div>
       <p className="mt-2 text-sm text-ink-muted">
-        A made-up moment, drawn with real units from the current set. A real game looks busier, but every part is in
-        the same place.
+        A made-up moment, drawn with real units from the current set. Point at a unit or a trait to read about it.
       </p>
     </div>
   );
@@ -244,7 +255,7 @@ function Part({
   return (
     <div
       onClick={() => onPick(id)}
-      className={`relative cursor-pointer rounded-lg p-1.5 transition-[opacity,box-shadow] duration-200 ${className} ${
+      className={`relative cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 ${className} ${
         on ? "bg-accent/10 ring-2 ring-accent" : "hover:ring-1 hover:ring-ink/40"
       }`}
     >
@@ -270,9 +281,11 @@ function Cost({ value }: { value: number }) {
 /** A unit as the shop offers it: picture, traits, name and cost, edged in its cost colour. */
 function ShopCard({ unit }: { unit: DemoUnit }) {
   return (
-    <span className="relative block overflow-hidden rounded-md bg-paper">
+    <HoverCard card={<UnitInfo unit={unit} />} className="relative overflow-hidden rounded-md bg-paper">
       <span className="relative block aspect-[16/10]">
-        {unit.imageUrl && <Image src={unit.imageUrl} alt="" fill sizes="256px" quality={90} className="object-cover object-[70%_20%]" />}
+        {unit.imageUrl && (
+          <Image src={unit.imageUrl} alt="" fill sizes="256px" quality={90} className="object-cover object-[70%_20%]" />
+        )}
         <span className="absolute inset-0 bg-gradient-to-r from-paper/85 via-paper/20 to-transparent" />
         <span className="absolute top-1 left-1.5 text-[0.6875rem] leading-tight font-bold">
           {unit.traits.slice(0, 3).map((trait) => (
@@ -289,6 +302,6 @@ function ShopCard({ unit }: { unit: DemoUnit }) {
           {unit.cost}
         </span>
       </span>
-    </span>
+    </HoverCard>
   );
 }

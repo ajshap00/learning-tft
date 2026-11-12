@@ -71,6 +71,9 @@ describe("createSetLookup", () => {
       imageUrl: "https://ddragon.leagueoflegends.com/cdn/1.2.3/img/tft-champion/a.png",
       traits: [],
       range: null,
+      mana: null,
+      ability: null,
+      iconUrl: null,
     });
     expect(lookup.unit("path/A")).toBeUndefined();
   });
@@ -117,6 +120,23 @@ describe("set details (unit traits, trait breakpoints, item recipes)", () => {
   it("gives units their traits and lists this set's units cheapest first", () => {
     expect(lookup.unit("B")?.traits).toEqual(["T", "U"]);
     expect(lookup.setUnits().map((u) => u.id)).toEqual(["B", "A"]);
+  });
+
+  it("carries ability text, mana and a portrait address when the details have them", () => {
+    const rich = createSetLookup({
+      setNumber: 7,
+      dataDragonVersion: "1.2.3",
+      champions: { data: { a: { id: "A", name: "Unit A", cost: 3 } } },
+      items: { data: {} },
+      traits: { data: { t: { id: "T", name: "Trait T" } } },
+      details: {
+        units: { A: { traits: ["T"], range: 4, mana: 60, ability: { name: "Zap", text: "Deal magic damage." }, icon: true } },
+        traits: { T: { breakpoints: [2], summary: "Hits harder.", steps: [{ units: 2, text: "10% more" }] } },
+        recipes: {},
+      },
+    });
+    expect(rich.unit("A")).toMatchObject({ mana: 60, ability: { name: "Zap" }, iconUrl: "/sets/7/units/A.png", range: 4 });
+    expect(rich.trait("T")).toMatchObject({ summary: "Hits harder.", steps: [{ units: 2, text: "10% more" }] });
   });
 
   it("lists traits that have breakpoints", () => {

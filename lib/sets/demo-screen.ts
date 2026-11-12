@@ -16,10 +16,14 @@ export type DemoUnit = {
   name: string;
   cost: number;
   imageUrl: string | null;
+  /** Square portrait, face centred, when downloaded. */
+  iconUrl: string | null;
   /** Trait names. */
   traits: string[];
   /** Attacks from a distance, so it belongs in the back rows. */
   ranged: boolean;
+  mana: number | null;
+  ability: { name: string; text: string } | null;
 };
 
 export type DemoBoardUnit = { unit: DemoUnit; row: number; col: number; stars: number; items: DemoItem[] };
@@ -33,6 +37,11 @@ export type DemoTrait = {
   nextAt: number | null;
   /** Switched on: the count reached the first breakpoint. */
   active: boolean;
+  /** What the trait does. */
+  summary: string;
+  steps: { units: number; text: string }[];
+  /** Every unit in the set with this trait; `onBoard` marks the ones in the picture. */
+  members: { name: string; iconUrl: string | null; onBoard: boolean }[];
 };
 
 export type DemoScreen = {
@@ -69,14 +78,17 @@ const SCENE = {
   shopCosts: [1, 1, 2, 2, 3],
 } as const;
 
-function toDemoUnit(unit: SetUnit, lookup: SetLookup): DemoUnit {
+export function toDemoUnit(unit: SetUnit, lookup: SetLookup): DemoUnit {
   return {
     id: unit.id,
     name: unit.name,
     cost: unit.cost,
     imageUrl: unit.imageUrl,
+    iconUrl: unit.iconUrl,
     traits: unit.traits.map((id) => lookup.trait(id)?.name).filter((n): n is string => Boolean(n)),
     ranged: (unit.range ?? 1) >= SCENE.rangedFrom,
+    mana: unit.mana,
+    ability: unit.ability,
   };
 }
 
@@ -164,6 +176,12 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
         count,
         nextAt: breakpoints.find((n) => n > count) ?? null,
         active: breakpoints.length > 0 && count >= breakpoints[0],
+        summary: trait?.summary ?? "",
+        steps: trait?.steps ?? [],
+        members: lookup
+          .setUnits()
+          .filter((u) => u.traits.includes(id))
+          .map((u) => ({ name: u.name, iconUrl: u.iconUrl, onBoard: onBoard.has(u.id) })),
       };
     })
     .filter((t) => t.name)

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
+import { UnitInfo } from "@/components/game/InfoCards";
 import type { LessonArt } from "@/lib/lessons/art";
 import { Stage } from "./Stage";
 
@@ -39,6 +40,7 @@ export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
   const pieces: HexPiece[] = (Object.keys(spots) as Piece[]).map((piece) => ({
     ...spots[piece],
     held: holding === piece,
+    card: units ? <UnitInfo unit={units[piece]} /> : undefined,
     unit: units
       ? { ...units[piece], stars: 2, items: piece === "carry" ? units.carryItems : [] }
       : { name: NAMES[piece], cost: piece === "carry" ? 4 : 2, imageUrl: null },

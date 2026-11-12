@@ -1,7 +1,7 @@
 import "server-only";
 
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { toDemoScreen } from "@/lib/sets/demo-screen";
+import { toDemoScreen, type DemoUnit } from "@/lib/sets/demo-screen";
 
 /** Real game pictures for lesson visuals, picked from the current set's data (never named in code). */
 export type LessonArt = {
@@ -13,8 +13,8 @@ export type LessonArt = {
   finished: { name: string; imageUrl: string } | null;
   /** A tough melee unit and a ranged unit for the positioning board, when the set's details are known. */
   positioning: {
-    tank: { name: string; cost: number; imageUrl: string | null };
-    carry: { name: string; cost: number; imageUrl: string | null };
+    tank: DemoUnit;
+    carry: DemoUnit;
     carryItems: { name: string; imageUrl: string | null }[];
   } | null;
 };
@@ -36,8 +36,7 @@ export function getLessonArt(): LessonArt {
   const demo = toDemoScreen(lookup);
   const tank = demo?.board.find((b) => !b.unit.ranged);
   const carry = demo?.board.find((b) => b.unit.ranged);
-  const slim = (u: { name: string; cost: number; imageUrl: string | null }) => ({ name: u.name, cost: u.cost, imageUrl: u.imageUrl });
-  const positioning = tank && carry ? { tank: slim(tank.unit), carry: slim(carry.unit), carryItems: carry.items } : null;
+  const positioning = tank && carry ? { tank: tank.unit, carry: carry.unit, carryItems: carry.items } : null;
 
   // Prefer a real recipe: two different parts and the item they make, all with pictures.
   const recipe = lookup

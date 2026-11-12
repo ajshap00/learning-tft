@@ -90,6 +90,22 @@ async function LessonContent({ params }: LessonPageProps) {
   const screen = setLookup ? toDemoScreen(setLookup) : null;
   const inGame = (
     <>
+    {screenArea && screen && (
+      <section aria-labelledby="screen-heading" className="mb-8">
+        <h2 id="screen-heading" className="text-2xl">
+          Where it is on your screen
+        </h2>
+        <p className="mt-1 mb-4 max-w-prose text-base text-ink-muted">
+          The game screen on a computer, with real units from the current set. The outlined part is what this
+          lesson is about; pick any part to see what it is for.{" "}
+          <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+            Open the cheat sheet
+          </Link>{" "}
+          for item recipes, traits and units.
+        </p>
+        <GameScreen key={lesson.id} screen={screen} highlight={screenArea} />
+      </section>
+    )}
     <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2">
       {lesson.inGame.map((line, i) => (
         <li key={line} className="flex gap-4 rounded-card bg-surface p-5 shadow-card">
@@ -106,22 +122,6 @@ async function LessonContent({ params }: LessonPageProps) {
         </li>
       )}
     </ol>
-    {screenArea && screen && (
-      <section aria-labelledby="screen-heading" className="mt-8">
-        <h2 id="screen-heading" className="text-2xl">
-          Where it is on your screen
-        </h2>
-        <p className="mt-1 mb-4 max-w-prose text-base text-ink-muted">
-          The game screen on a computer, with real units from the current set. The outlined part is what this
-          lesson is about; pick any part to see what it is for.{" "}
-          <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
-            Open the cheat sheet
-          </Link>{" "}
-          for item recipes, traits and units.
-        </p>
-        <GameScreen key={lesson.id} screen={screen} highlight={screenArea} />
-      </section>
-    )}
     </>
   );
 

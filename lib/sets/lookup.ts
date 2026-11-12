@@ -26,6 +26,12 @@ export type SetUnit = {
   traits: string[];
   /** Spaces away it attacks from (1 = melee), or null when unknown. */
   range: number | null;
+  /** Mana needed to cast, or null when unknown. */
+  mana: number | null;
+  /** The unit's ability in plain words (numbers left out), or null. */
+  ability: { name: string; text: string } | null;
+  /** Square portrait served by this site (face centred), or null when not downloaded. */
+  iconUrl: string | null;
 };
 export type SetItem = {
   id: string;
@@ -41,12 +47,19 @@ export type SetTrait = {
   imageUrl: string | null;
   /** Unit counts at which the trait switches on or grows stronger, smallest first. Empty without set details. */
   breakpoints: number[];
+  /** What the trait does, in one or two sentences. Empty without set details. */
+  summary: string;
+  /** What each breakpoint gives. */
+  steps: { units: number; text: string }[];
 };
 
 /** Shape of set-details.json, written by `npm run fetch-set-data`. */
 export type SetDetails = {
-  units: Record<string, { traits: string[]; range?: number | null }>;
-  traits: Record<string, { breakpoints: number[] }>;
+  units: Record<
+    string,
+    { traits: string[]; range?: number | null; mana?: number | null; ability?: { name: string; text: string } | null; icon?: boolean }
+  >;
+  traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
 };
 
@@ -116,6 +129,9 @@ export function createSetLookup(files: SetFiles): SetLookup {
     imageUrl: dataDragonImageUrl(version, entry.image),
     traits: details?.units[entry.id]?.traits ?? [],
     range: details?.units[entry.id]?.range ?? null,
+    mana: details?.units[entry.id]?.mana ?? null,
+    ability: details?.units[entry.id]?.ability ?? null,
+    iconUrl: details?.units[entry.id]?.icon ? `/sets/${files.setNumber}/units/${entry.id}.png` : null,
   }));
   const items = byId(files.items, (entry) => ({
     id: entry.id,
@@ -129,6 +145,8 @@ export function createSetLookup(files: SetFiles): SetLookup {
     name: entry.name,
     imageUrl: dataDragonImageUrl(version, entry.image),
     breakpoints: details?.traits[entry.id]?.breakpoints ?? [],
+    summary: details?.traits[entry.id]?.summary ?? "",
+    steps: details?.traits[entry.id]?.steps ?? [],
   }));
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);

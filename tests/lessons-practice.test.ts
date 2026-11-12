@@ -152,4 +152,26 @@ describe("practice plans for the quick-start lessons", () => {
     s = reroll(s, kit, seededRng(3));
     expect(progress(plan, s, "odds", s0)).toBe(3);
   });
+
+  it("tasks that ask for a part of the picture name the action and the part, with the right verb", () => {
+    const cases = [
+      ["how-you-win", "players"],
+      ["game-flow", "stage"],
+      ["gold", "gold"],
+      ["shop-odds", "odds"],
+    ] as const;
+    for (const [id, area] of cases) {
+      for (const press of ["Click", "Tap"] as const) {
+        const task = practicePlan(id, { ...ctx, press })!.tasks.find((t) => t.target)!;
+        expect(task.target, id).toBe(area);
+        expect(task.instruction.startsWith(`${press} `), id).toBe(true);
+        expect(task.instruction).not.toMatch(/^Find /);
+        expect(task.done(null, area, null)).toBe(true);
+        expect(task.done(null, "shop", null)).toBe(false);
+      }
+    }
+    // No verb given: "Click".
+    expect(practicePlan("gold", ctx)!.tasks[0].instruction).toMatch(/^Click /);
+  });
 });
+

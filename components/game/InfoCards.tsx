@@ -277,8 +277,13 @@ export function TraitInfo({
     if (count !== undefined && count >= n) reached = i;
   });
   const byCost = [...members].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
-  const status =
-    count === undefined ? undefined : `${count}${nextAt ? ` of ${nextAt}` : ""} on board · ${tier === "inactive" ? "not active yet" : `active, ${TIER_WORD[tier]}`}`;
+  const units = (n: number) => `${n} ${n === 1 ? "unit" : "units"}`;
+  let status: string | undefined;
+  if (count !== undefined) {
+    if (tier !== "inactive") status = `${units(count)}: ${TIER_WORD[tier]}${nextAt ? ` · next step at ${nextAt}` : ""}`;
+    else if (nextAt) status = `${units(count)}: ${nextAt - count} more ${nextAt - count === 1 ? "switches" : "switch"} it on`;
+    else status = units(count);
+  }
   return (
     <div>
       <CardHeader picture={<TraitHex tier={tier} iconUrl={trait.iconUrl} size={34} />} name={trait.name} sub={status} />

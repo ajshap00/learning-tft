@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+/**
+ * Renders every page against a running dev server and fails when one shows a
+ * server error inside a 200 page (React's "Functions cannot be passed directly
+ * to Client Components", Next's "Application error", or an error digest),
+ * which status codes alone do not catch.
+ *
+ *   npm run dev            (in another terminal)
+ *   npm run check-pages    [base URL, default http://localhost:3000]
+ *
+ * Pages: /, /cheat-sheet, /boards, /quizzes, /matches, /link, every lesson in
+ * content/lessons, and the first stored game page when /matches lists one.
+ * A guest cookie is sent when LTFT_GUEST is set (matches pages need a player).
+ */
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
+const headers = process.env.LTFT_GUEST ? { cookie: `ltft_guest=${process.env.LTFT_GUEST}` } : {};
+
+const BAD = [
+  "Functions cannot be passed directly to Client Components",
+  "Application error",
+  "Unhandled Runtime Error",
+  'digest":"',
+  "data-next-error-digest",
+  "NEXT_HTTP_ERROR",
+];
+
+function lessonPaths() {
+  const dir = path.join(root, "content", "lessons");
+  const tracks = Object.keys(JSON.parse(readFileSync(path.join(dir, "tracks.json"), "utf8")));
+  return tracks.flatMap((track) => {
+    let files = [];
+    try {
+      files = readdirSync(path.join(dir, track)).filter((f) => f.endsWith(".json"));
+    } catch {
+      return [];
+    }
+    return files.map((f) => `/lessons/${track}/${JSON.parse(readFileSync(path.join(dir, track, f), "utf8")).id}`);
+  });
+}
+
+async function check(route) {
+  const response = await fetch(base + route, { headers, redirect: "follow" });
+  const html = await response.text();
+  const found = BAD.filter((marker) => html.includes(marker));
+  return { route, status: response.status, found, html };
+}
+
+const routes = ["/", "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", ...lessonPaths()];
+let failed = 0;
+for (const route of routes) {
+  const result = await check(route);
+  if (route === "/matches") {
+    const match = /href="(\/matches\/[A-Za-z0-9_]+)"/.exec(result.html)?.[1];
+    if (match) routes.push(match);
+  }
+  const bad = result.status >= 500 || result.found.length > 0;
+  if (bad) failed++;
+  console.log(`${bad ? "FAIL" : "ok  "} ${result.status} ${route}${result.found.length ? `  (${result.found.join("; ")})` : ""}`);
+}
+console.log(failed ? `\n${failed} of ${routes.length} pages show an error.` : `\nAll ${routes.length} pages render.`);
+process.exit(failed ? 1 : 0);

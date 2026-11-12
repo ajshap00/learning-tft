@@ -1,19 +1,15 @@
 import Image from "next/image";
 import { Fragment, Suspense } from "react";
-import { HoverCard } from "@/components/game/HoverCard";
-import { UnitInfo } from "@/components/game/InfoCards";
+import { AugmentCard, AugmentIcon } from "@/components/game/AugmentCard";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { StarMark } from "@/components/game/StarMark";
-import { TraitBadge, traitLabel } from "@/components/game/TraitBadge";
 import { ordinal } from "@/lib/format";
-import type { LobbyNames, LobbyPlayer, LobbyTrait, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
+import type { LobbyNames, LobbyPlayer, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
+import { LobbyTraits } from "./LobbyTraits";
 
 /** Places that count as the good half of the lobby. */
 const TOP_HALF = 4;
-
-/** Trait chips shown per player before "+N more". */
-const TRAIT_CAP = 4;
 
 /**
  * One grid for every row, so place, name, traits and the first unit start at
@@ -63,8 +59,6 @@ export function Lobby({ lobby, names }: { lobby: LobbyView; names?: Promise<Lobb
 function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: LobbyView; names?: Promise<LobbyNames> }) {
   const topHalf = player.placement <= TOP_HALF;
   const headingId = `lobby-player-${player.placement}`;
-  const shownTraits = player.traits.slice(0, TRAIT_CAP);
-  const moreTraits = player.traits.length - shownTraits.length;
   return (
     <article
       aria-labelledby={headingId}
@@ -102,23 +96,17 @@ function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: Lobby
       </div>
 
       <div className="col-span-2 min-w-0 space-y-2.5 lg:col-span-1">
-        {shownTraits.length > 0 && (
-          <ul aria-label="Traits switched on" className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {shownTraits.map((trait) => (
-              <TraitChip key={trait.id} trait={trait} />
-            ))}
-            {moreTraits > 0 && (
-              <li className="inline-flex items-center rounded-full px-2 py-1 text-sm text-ink-muted">
-                +{moreTraits} more
-                <span className="sr-only">
-                  : {player.traits.slice(TRAIT_CAP).map((t) => traitLabel(t.name, t.tier, t.numUnits)).join("; ")}
-                </span>
-              </li>
-            )}
-          </ul>
-        )}
+        {player.traits.length > 0 && <LobbyTraits traits={player.traits} placement={player.placement} />}
         {player.augments.length > 0 && (
-          <p className="m-0 text-sm text-ink-muted">Augments: {player.augments.join(", ")}</p>
+          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
+            <span>Augments:</span>
+            {player.augments.map((augment, k) => (
+              <AugmentCard key={`${augment.id}-${k}`} augment={augment} className="inline-flex items-center gap-1.5 rounded-full">
+                <AugmentIcon augment={augment} size={20} />
+                <span className="text-ink">{augment.name}</span>
+              </AugmentCard>
+            ))}
+          </p>
         )}
         {player.units.length > 0 ? (
           <ul aria-label={`Units, ${player.units.length}`} className="m-0 flex list-none flex-wrap gap-x-1.5 gap-y-2.5 p-0">
@@ -174,44 +162,32 @@ function Facts({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView }) {
   );
 }
 
-/** A trait the player had on: its badge in the tier Riot reports, the unit count and the name. */
-function TraitChip({ trait }: { trait: LobbyTrait }) {
-  return (
-    <li className="inline-flex min-w-0 items-center rounded-full bg-sunken py-0.5 pr-2.5 pl-1 text-sm ring-1 ring-line-strong sm:py-1 sm:pr-3 sm:pl-1.5">
-      <TraitBadge name={trait.name} iconUrl={trait.iconUrl} tier={trait.tier} count={trait.numUnits} size={20} />
-    </li>
-  );
-}
-
 /**
  * One unit in a fixed-width cell, so every row lines up whatever the units
  * hold: a 48px portrait in its cost colour, a star mark on its top edge (a
  * quiet silver one for 2 stars, a bright gold one for 3: this is a record
  * of what happened, and 2-stars tell boards apart), and a three-slot item
- * strip under it whose empty slots keep their width. Pointing at the cell
- * opens the unit's card, which lists its items; each item opens its own
- * card when tabbed to. Screen readers hear the whole unit in one phrase.
+ * strip under it whose empty slots keep their width. The portrait opens the
+ * unit's card (which lists its items) and each item opens its own card, on
+ * hover, keyboard focus or a tap. The portrait is spoken as the whole unit.
  */
 function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
   const known = unit.cost > 0;
   const pictured = Boolean(unit.portraitUrl || unit.splashUrl);
   const holding = items.length > 0 ? `, holding ${items.map((i) => i.name).join(", ")}` : "";
   const label = `${unit.name}${known ? `, ${unit.cost}-cost` : ""}, ${stars}-star${holding}`;
-  const cell = (
-    <>
+  return (
+    <li className="flex w-13 flex-col items-center">
       <span className="relative block">
         {pictured ? (
-          <UnitPortrait unit={unit} sizes="96px" edge={known} className="size-12 rounded-md" />
+          <UnitPortrait unit={unit} items={items} label={label} card={known} sizes="96px" edge={known} className="size-12 rounded-md" />
         ) : (
-          <span className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-xs leading-tight font-bold text-ink ring-1 ring-line-strong">
-            <span className="line-clamp-3 break-words">{unit.name}</span>
+          <span role="img" aria-label={label} className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-xs leading-tight font-bold text-ink ring-1 ring-line-strong">
+            <span aria-hidden="true" className="line-clamp-3 break-words">{unit.name}</span>
           </span>
         )}
         {stars >= 2 && (
-          <span
-            className="absolute inset-x-0 -top-1.5 flex justify-center"
-            style={{ fontSize: stars >= 3 ? 13 : 11 }}
-          >
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-1.5 flex justify-center" style={{ fontSize: stars >= 3 ? 13 : 11 }}>
             <StarMark stars={stars} quiet />
           </span>
         )}
@@ -227,19 +203,6 @@ function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
           </li>
         ))}
       </ul>
-    </>
-  );
-  return (
-    <li className="flex w-13">
-      {known ? (
-        <HoverCard card={<UnitInfo unit={unit} items={items} />} focusable label={label} className="flex flex-col items-center rounded-md">
-          {cell}
-        </HoverCard>
-      ) : (
-        <span role="group" aria-label={label} className="flex flex-col items-center">
-          {cell}
-        </span>
-      )}
     </li>
   );
 }

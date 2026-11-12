@@ -1,13 +1,46 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 
 /** One fixed width, so the card does not jump between units. */
 const CARD_WIDTH = 304;
+const EDGE = 8;
+/** Room a card usually needs below its trigger before it flips above. */
+const ROOM_BELOW = 320;
+/** Pause before a card opens, so sweeping the pointer across a row does not flash cards. */
+const OPEN_DELAY = 150;
+/** Time to move the pointer from the trigger onto the card (to scroll a tall one) before it closes. */
+const CLOSE_DELAY = 120;
 
 /** True inside a card opened by keyboard focus: it cannot be scrolled, so nothing in it should be clipped. */
 const OpenedByFocus = createContext(false);
+
+/**
+ * Where an element sits relative to hover cards: "none" (free), "trigger"
+ * (inside something that already opens a card) or "card" (inside an open
+ * card). Shared parts (unit portraits, item icons, trait badges) open their
+ * own card only where it makes sense: never inside a card (no cards in
+ * cards: they show their name as a plain tooltip instead), and portraits and
+ * badges not inside a trigger that already opens the same card.
+ */
+export type HoverScope = "none" | "trigger" | "card";
+const Scope = createContext<HoverScope>("none");
+export function useHoverScope(): HoverScope {
+  return useContext(Scope);
+}
 
 /**
  * Long text inside a card, clipped to about `lines` lines with a fade, and
@@ -37,11 +70,6 @@ export function CardClamp({ lines = 6, children }: { lines?: number; children: R
     </div>
   );
 }
-const EDGE = 8;
-/** Room a card usually needs below its trigger before it flips above. */
-const ROOM_BELOW = 320;
-/** Time to move the pointer from the trigger onto the card (to scroll a tall one) before it closes. */
-const CLOSE_DELAY = 120;
 
 /** Where the card goes for a trigger: centred under it, or above it when there is more room there. */
 function placeFor(trigger: HTMLElement | null): CSSProperties | null {
@@ -58,16 +86,78 @@ function placeFor(trigger: HTMLElement | null): CSSProperties | null {
     : { left, width, maxHeight, bottom: window.innerHeight - box.top + EDGE };
 }
 
+/*
+ * One card open at a time across the page. Triggers the pointer is over are
+ * kept in the order it entered them (a trigger inside another, like an item
+ * on a unit's space, comes after its outer one), and the card belongs to the
+ * last of them: leaving an inner trigger hands the card back to the outer
+ * one. The first card opens after OPEN_DELAY; while one is open, moving to a
+ * neighbour switches at once.
+ */
+type Entry = { show: (byFocus: boolean) => void; hide: () => void };
+const hovered: Entry[] = [];
+let active: Entry | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function clearTimer() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+}
+function activate(entry: Entry | null, byFocus = false) {
+  clearTimer();
+  if (active && active !== entry) active.hide();
+  active = entry;
+  entry?.show(byFocus);
+}
+function settle(delay: number) {
+  clearTimer();
+  timer = setTimeout(() => {
+    timer = null;
+    const top = hovered[hovered.length - 1] ?? null;
+    if (top !== active) activate(top);
+  }, delay);
+}
+const store = {
+  enter(entry: Entry) {
+    if (!hovered.includes(entry)) hovered.push(entry);
+    settle(active ? 0 : OPEN_DELAY);
+  },
+  leave(entry: Entry) {
+    const at = hovered.indexOf(entry);
+    if (at >= 0) hovered.splice(at, 1);
+    settle(CLOSE_DELAY);
+  },
+  /** The pointer reached the open card: keep it. */
+  holdCard() {
+    clearTimer();
+  },
+  open(entry: Entry, byFocus: boolean) {
+    activate(entry, byFocus);
+  },
+  close(entry: Entry) {
+    const at = hovered.indexOf(entry);
+    if (at >= 0) hovered.splice(at, 1);
+    if (active === entry) activate(null);
+  },
+  closeAll() {
+    hovered.length = 0;
+    activate(null);
+  },
+  isActive(entry: Entry) {
+    return active === entry;
+  },
+};
+
 /**
- * Shows an information card beside whatever it wraps while the pointer is
- * over it, the way the game explains a unit or trait on hover. A tap opens
- * it on a phone and a tap anywhere else closes it. With `focusable` it also
- * opens on keyboard focus (of the trigger itself, not of a focusable thing
- * inside it) and is announced as the trigger's description. The card is
- * placed against the window and drawn at the end of the page, so scrolling
- * or moving (transformed) boxes around the trigger cannot cut it off; it is
- * never taller than the window (a tall card scrolls inside), and it closes
- * on page scroll or Escape.
+ * Shows an information card beside whatever it wraps, the way the game
+ * explains a unit, trait or item: when the pointer rests on it (after a
+ * short pause, so sweeping across a row does not flash cards), on keyboard
+ * focus with `focusable`, and on a tap on touch screens (a second tap or a
+ * tap elsewhere closes it). One card is open at a time. The card is placed
+ * against the window and drawn at the end of the page, never runs off
+ * screen (a tall card scrolls inside), and closes on Escape or page scroll.
+ * `card` can be a function so its content is only built while it is open
+ * (pages with hundreds of units would otherwise carry hundreds of cards).
  */
 export function HoverCard({
   card,
@@ -77,43 +167,58 @@ export function HoverCard({
   label,
   as: Tag = "div",
   hover = true,
+  title,
+  shy = false,
 }: {
-  card: ReactNode;
+  card: ReactNode | (() => ReactNode);
   children: ReactNode;
   className?: string;
-  focusable?: boolean;
+  /** Opens on keyboard focus. "auto": only when not inside a button or link (which already takes focus). */
+  focusable?: boolean | "auto";
   /** Spoken name of the trigger when it can take focus. */
   label?: string;
   /** "span" inside a button or a line of text, where a div is not allowed. */
   as?: "div" | "span";
-  /** False: only keyboard focus opens it (a target too small to point at; see ItemIcon). */
+  /** False: only keyboard focus opens it. */
   hover?: boolean;
+  /** Plain tooltip text (used where a card cannot open, see useHoverScope). */
+  title?: string;
+  /**
+   * For cards added automatically (a portrait or badge that opens its own
+   * card): stay off inside a button or link, which has a job of its own, and
+   * inside anything marked `data-no-cards` (a quiz answer must not show the
+   * answer).
+   */
+  shy?: boolean;
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const id = useId();
   const [place, setPlace] = useState<CSSProperties | null>(null);
   const [byFocus, setByFocus] = useState(false);
+  const [canFocus, setCanFocus] = useState(focusable === true);
+  const [blocked, setBlocked] = useState(false);
+  // This trigger's handle in the page-wide store (made once; the callbacks only read refs and set state).
+  const [me] = useState<Entry>(() => ({
+    show: (focused) => {
+      const next = placeFor(ref.current);
+      if (!next) return;
+      setByFocus(focused);
+      setPlace(next);
+    },
+    hide: () => setPlace(null),
+  }));
 
-  function cancelClose() {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    closeTimer.current = null;
-  }
-  function show(focused = false) {
-    setByFocus(focused);
-    cancelClose();
-    const next = placeFor(ref.current);
-    if (next) setPlace(next);
-  }
-  const hide = () => {
-    cancelClose();
-    setPlace(null);
-  };
-  const hideSoon = () => {
-    cancelClose();
-    closeTimer.current = setTimeout(() => setPlace(null), CLOSE_DELAY);
-  };
+  // "auto": take focus only where no button or link around it already does. `shy`: no card at all there.
+  useEffect(() => {
+    const around = ref.current?.parentElement;
+    const off = shy && Boolean(around?.closest("button, a, [data-no-cards]"));
+    setBlocked(off);
+    if (off) setCanFocus(false);
+    else if (focusable === "auto") setCanFocus(!around?.closest("button, a[href], [tabindex]:not([tabindex=\"-1\"])"));
+    else setCanFocus(focusable);
+  }, [focusable, shy]);
+  const pointing = hover && !blocked;
 
   // Once the card's height is known, keep it inside the window: below the trigger if it fits,
   // else above it, else pinned to the window's edge (covering the trigger rather than running off).
@@ -134,19 +239,19 @@ export function HoverCard({
   useEffect(() => {
     if (!place) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPlace(null);
+      if (event.key === "Escape") store.closeAll();
     };
     // Scrolling the page closes the card, except while the trigger has keyboard focus (focusing
     // it may scroll it into view): then the card follows it. Scrolling inside a tall card does neither.
     const onScroll = (event: Event) => {
       if (cardRef.current?.contains(event.target as Node)) return;
-      const next = ref.current && document.activeElement === ref.current ? placeFor(ref.current) : null;
-      setPlace(next);
+      if (ref.current && document.activeElement === ref.current) setPlace(placeFor(ref.current));
+      else store.close(me);
     };
-    // A tap or click anywhere outside the trigger and the card closes it (phones have no pointer to move away).
+    // A tap or click anywhere outside the trigger and the card closes it.
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node;
-      if (!ref.current?.contains(target) && !cardRef.current?.contains(target)) setPlace(null);
+      if (!ref.current?.contains(target) && !cardRef.current?.contains(target)) store.close(me);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
@@ -156,31 +261,37 @@ export function HoverCard({
       window.removeEventListener("scroll", onScroll, true);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [place]);
+  }, [place, me]);
 
-  useEffect(() => cancelClose, []);
+  useEffect(() => () => store.close(me), [me]);
 
+  const content = place ? (typeof card === "function" ? card() : card) : null;
   return (
     <Tag
       ref={ref as never}
       className={className}
-      onMouseEnter={hover ? () => show() : undefined}
-      onMouseLeave={hover ? hideSoon : undefined}
+      title={title}
+      onMouseEnter={pointing ? () => store.enter(me) : undefined}
+      onMouseLeave={pointing ? () => store.leave(me) : undefined}
       onPointerDown={
-        hover
+        pointing
           ? (event: ReactPointerEvent) => {
-              if (event.pointerType !== "mouse") show();
+              if (event.pointerType === "mouse" || cardRef.current?.contains(event.target as Node)) return;
+              // Touch: a tap toggles this card; an inner trigger's tap wins over its outer one.
+              event.stopPropagation();
+              if (store.isActive(me)) store.close(me);
+              else store.open(me, false);
             }
           : undefined
       }
-      onFocus={focusable ? (event: FocusEvent) => event.target === event.currentTarget && show(true) : undefined}
-      onBlur={focusable ? (event: FocusEvent) => event.target === event.currentTarget && hide() : undefined}
-      tabIndex={focusable ? 0 : undefined}
-      role={focusable ? "group" : undefined}
-      aria-label={focusable ? label : undefined}
-      aria-describedby={focusable && place ? id : undefined}
+      onFocus={canFocus ? (event: FocusEvent) => event.target === event.currentTarget && store.open(me, true) : undefined}
+      onBlur={canFocus ? (event: FocusEvent) => event.target === event.currentTarget && store.close(me) : undefined}
+      tabIndex={canFocus ? 0 : undefined}
+      role={canFocus ? "group" : undefined}
+      aria-label={canFocus ? label : undefined}
+      aria-describedby={place ? id : undefined}
     >
-      {children}
+      <Scope.Provider value="trigger">{children}</Scope.Provider>
       {place &&
         createPortal(
           <div
@@ -188,11 +299,13 @@ export function HoverCard({
             id={id}
             role="tooltip"
             style={{ position: "fixed", ...place }}
-            onMouseEnter={cancelClose}
-            onMouseLeave={hideSoon}
+            onMouseEnter={() => store.holdCard()}
+            onMouseLeave={() => store.leave(me)}
             className="z-50 animate-rise overflow-y-auto overscroll-contain rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong motion-reduce:animate-none"
           >
-            <OpenedByFocus.Provider value={byFocus}>{card}</OpenedByFocus.Provider>
+            <Scope.Provider value="card">
+              <OpenedByFocus.Provider value={byFocus}>{content}</OpenedByFocus.Provider>
+            </Scope.Provider>
           </div>,
           document.body,
         )}

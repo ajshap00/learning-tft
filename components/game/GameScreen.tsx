@@ -85,6 +85,7 @@ export function GameScreen({
   seed = 1,
   onPick,
   onState,
+  asking = false,
 }: {
   screen: DemoScreen;
   highlight?: ScreenAreaId;
@@ -98,6 +99,12 @@ export function GameScreen({
   onPick?: (area: ScreenAreaId) => void;
   /** Play mode: called with every new state (and the first). */
   onState?: (state: SandboxState) => void;
+  /**
+   * A "press the part" task is waiting: every part of the picture looks
+   * pressable (an outline on hover and focus), is reached with Tab and is
+   * picked with Enter or Space.
+   */
+  asking?: boolean;
 }) {
   const [picked, setPicked] = useState<ScreenAreaId>(highlight ?? "shop");
   const area = SCREEN_AREAS[picked];
@@ -204,7 +211,7 @@ export function GameScreen({
   }
 
   const part = (id: ScreenAreaId, className: string, children: ReactNode) => (
-    <Part id={id} picked={picked} onPick={pick} className={className} playing={playing}>
+    <Part id={id} picked={picked} onPick={pick} className={className} playing={playing} asking={asking}>
       {children}
     </Part>
   );
@@ -264,8 +271,8 @@ export function GameScreen({
       {/* The picture. It keeps a readable size and scrolls sideways on a phone. */}
       <div className="mt-3 overflow-x-auto rounded-card shadow-lift">
         <div
-          aria-hidden={playing ? undefined : true}
-          role={playing ? "group" : undefined}
+          aria-hidden={playing || asking ? undefined : true}
+          role={playing || asking ? "group" : undefined}
           aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
           onKeyDown={playing ? onKey : undefined}
           className="arena grid min-w-[56rem] grid-cols-[3.5rem_12.5rem_minmax(0,1fr)_10.5rem] gap-x-3 gap-y-2 p-3 pb-0 text-ink"
@@ -530,6 +537,7 @@ function Part({
   onPick,
   className,
   playing,
+  asking,
   children,
 }: {
   id: ScreenAreaId;
@@ -537,6 +545,7 @@ function Part({
   onPick: (id: ScreenAreaId) => void;
   className: string;
   playing: boolean;
+  asking: boolean;
   children: ReactNode;
 }) {
   const on = id === picked;
@@ -548,8 +557,25 @@ function Part({
   return (
     <div
       onClick={onClick}
-      className={`relative cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 ${className} ${
-        on ? "bg-accent/10 ring-2 ring-accent" : "hover:ring-1 hover:ring-ink/40"
+      tabIndex={asking ? 0 : undefined}
+      role={asking ? "button" : undefined}
+      aria-pressed={asking ? on : undefined}
+      aria-label={asking ? SCREEN_AREAS[id].label : undefined}
+      onKeyDown={
+        asking
+          ? (event) => {
+              if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+              event.preventDefault();
+              onPick(id);
+            }
+          : undefined
+      }
+      className={`relative cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
+        on
+          ? "bg-accent/10 ring-2 ring-accent"
+          : asking
+            ? "ring-1 ring-sky/40 hover:bg-sky/10 hover:ring-2 hover:ring-sky"
+            : "hover:ring-1 hover:ring-ink/40"
       }`}
     >
       {on && (

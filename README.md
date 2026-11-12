@@ -74,6 +74,9 @@ you open your games.
 - `npm run typecheck`: check the code for type mistakes.
 - `npm run lint`: check the code style.
 - `npm run build`: build the app the way it will run in production.
+- `npm run check-pages`: with `npm run dev` running, open every page (lessons included) and fail if
+  one shows a server error inside the page, which a working status code can hide. Set `LTFT_GUEST`
+  to a guest player id to include the games pages.
 - `npx impeccable install --no-hooks --providers=claude --scope=project -y`: restore the
   impeccable design-review tool (its program is not stored in git). Then `/impeccable critique`
   in Claude Code reviews a screen.

@@ -1,0 +1,741 @@
+{
+  "_note": "TFT words for the cheat sheet glossary, written in our own words (2026-11-12). Ideas for which words to include came from the owner's pasted notes in .cache/reference/bunnymuffins; no definition is copied. Numbers go through {{placeholders}} from data/rules.json, like the lessons. No unit, trait, item or augment names. lessonId = a lesson that teaches the word; see = related terms in this file. Checked by lib/glossary.",
+  "groups": [
+    "The basics",
+    "Gold and levels",
+    "Items",
+    "Your board and plan",
+    "How the game is going"
+  ],
+  "terms": [
+    {
+      "term": "stage and round",
+      "alsoCalled": [
+        "4-1",
+        "3-2"
+      ],
+      "meaning": "Rounds are counted as stage, then round. So 4-1 means stage 4, round 1: the first round of stage 4.",
+      "group": "The basics",
+      "lessonId": "game-flow"
+    },
+    {
+      "term": "PvP and PvE rounds",
+      "alsoCalled": [
+        "player round",
+        "monster round"
+      ],
+      "meaning": "A PvP round is a fight against another player's board, and losing it costs you health. A PvE round is against monsters, which drop gold and items instead.",
+      "group": "The basics",
+      "lessonId": "game-flow",
+      "see": [
+        "carousel"
+      ]
+    },
+    {
+      "term": "carousel",
+      "meaning": "A shared round where units holding items circle the middle and every player grabs one. The players with the least health pick first.",
+      "group": "The basics",
+      "lessonId": "game-flow"
+    },
+    {
+      "term": "augment",
+      "meaning": "A bonus you pick from three choices that lasts for the rest of the game.",
+      "group": "The basics",
+      "lessonId": "augments"
+    },
+    {
+      "term": "trait",
+      "meaning": "A label that units share. Put enough different units with the same trait on your board and they get its bonus.",
+      "group": "The basics",
+      "lessonId": "traits",
+      "see": [
+        "vertical",
+        "hanging trait"
+      ]
+    },
+    {
+      "term": "board",
+      "meaning": "The space where your team stands and fights. Your level decides how many units can stand on it.",
+      "group": "The basics",
+      "lessonId": "shop-and-upgrades",
+      "see": [
+        "bench",
+        "level"
+      ]
+    },
+    {
+      "term": "bench",
+      "meaning": "The row where spare units wait. Units on the bench don't fight, so it's where you keep pairs until the next copy turns up.",
+      "group": "The basics",
+      "lessonId": "shop-and-upgrades",
+      "see": [
+        "board"
+      ]
+    },
+    {
+      "term": "shared pool",
+      "meaning": "The one set of unit copies that every player buys from. When someone buys a unit, there are fewer copies of it left for everyone else.",
+      "group": "The basics",
+      "lessonId": "shop-and-upgrades",
+      "see": [
+        "contested"
+      ]
+    },
+    {
+      "term": "2-star and 3-star",
+      "alsoCalled": [
+        "upgrade"
+      ],
+      "meaning": "{{copiesToUpgrade}} copies of a unit join into a 2-star, and {{copiesToUpgrade}} 2-stars ({{copiesForThreeStar}} copies in all) join into a 3-star. Each star makes the unit a lot stronger.",
+      "group": "The basics",
+      "lessonId": "shop-and-upgrades",
+      "see": [
+        "natural"
+      ]
+    },
+    {
+      "term": "natural",
+      "meaning": "Getting a unit or an upgrade without rerolling for it, like the copy you needed turning up in your free shop.",
+      "group": "The basics",
+      "see": [
+        "2-star and 3-star",
+        "high roll and low roll"
+      ]
+    },
+    {
+      "term": "scouting",
+      "alsoCalled": [
+        "scout"
+      ],
+      "meaning": "Looking at other players' boards between fights to see what they're building and who looks strong.",
+      "group": "The basics",
+      "lessonId": "scouting-and-pivoting",
+      "see": [
+        "contested"
+      ]
+    },
+    {
+      "term": "AD",
+      "alsoCalled": [
+        "attack damage"
+      ],
+      "meaning": "How hard a unit's basic attacks hit. An AD carry deals most of its damage with those attacks.",
+      "group": "The basics",
+      "lessonId": "unit-classes",
+      "see": [
+        "AP"
+      ]
+    },
+    {
+      "term": "AP",
+      "alsoCalled": [
+        "ability power"
+      ],
+      "meaning": "Makes abilities stronger. An AP carry deals most of its damage with its ability.",
+      "group": "The basics",
+      "lessonId": "unit-classes",
+      "see": [
+        "AD"
+      ]
+    },
+    {
+      "term": "melee and ranged",
+      "meaning": "Melee units have to walk up close to hit, while ranged units attack from far away, which is why they usually stand at the back.",
+      "group": "The basics",
+      "lessonId": "positioning",
+      "see": [
+        "front line and back line"
+      ]
+    },
+    {
+      "term": "meta",
+      "meaning": "The boards and plans that are strongest in the current patch, so they're the ones you'll meet most often.",
+      "group": "The basics",
+      "see": [
+        "buff and nerf"
+      ]
+    },
+    {
+      "term": "buff and nerf",
+      "meaning": "A buff is a patch change that makes a unit, trait or item stronger; a nerf makes one weaker.",
+      "group": "The basics",
+      "see": [
+        "meta"
+      ]
+    },
+    {
+      "term": "econ",
+      "alsoCalled": [
+        "economy"
+      ],
+      "meaning": "Your economy: the gold you're holding and the interest and streak gold it earns you. \"Good econ\" means you're saving well.",
+      "group": "Gold and levels",
+      "lessonId": "gold",
+      "see": [
+        "interest",
+        "streak"
+      ]
+    },
+    {
+      "term": "interest",
+      "meaning": "Free gold each round for saving: +{{interestPerStep}} for every {{interestPerGold}} gold you hold, up to +{{maxInterest}} once you hold {{maxInterestGold}}.",
+      "group": "Gold and levels",
+      "lessonId": "gold",
+      "see": [
+        "interest step"
+      ]
+    },
+    {
+      "term": "interest step",
+      "alsoCalled": [
+        "interval"
+      ],
+      "meaning": "Each {{interestPerGold}} gold mark where your interest goes up by one. Spending down to just above a step keeps your interest the same.",
+      "group": "Gold and levels",
+      "lessonId": "gold",
+      "see": [
+        "interest"
+      ]
+    },
+    {
+      "term": "streak",
+      "alsoCalled": [
+        "win streak",
+        "loss streak"
+      ],
+      "meaning": "Several wins in a row, or several losses in a row. Both kinds pay bonus gold each round, up to +{{maxStreakGold}}.",
+      "group": "Gold and levels",
+      "lessonId": "streaks",
+      "see": [
+        "econ"
+      ]
+    },
+    {
+      "term": "reroll",
+      "alsoCalled": [
+        "roll"
+      ],
+      "meaning": "Paying {{rerollCost}} gold to fill the shop with {{shopSize}} new units.",
+      "group": "Gold and levels",
+      "lessonId": "gold",
+      "see": [
+        "roll down",
+        "slow roll"
+      ]
+    },
+    {
+      "term": "roll down",
+      "alsoCalled": [
+        "rolldown"
+      ],
+      "meaning": "Spending a big pile of gold on rerolls in one go, usually to finish your board at the level you've just reached.",
+      "group": "Gold and levels",
+      "lessonId": "level-or-reroll",
+      "see": [
+        "slow roll",
+        "all in"
+      ]
+    },
+    {
+      "term": "slow roll",
+      "meaning": "Rerolling each round with only the gold above {{maxInterestGold}}, so you keep earning the most interest while you look for copies.",
+      "group": "Gold and levels",
+      "see": [
+        "reroll board",
+        "interest"
+      ]
+    },
+    {
+      "term": "all in",
+      "alsoCalled": [
+        "send it"
+      ],
+      "meaning": "Spending everything you have right now on levels and rerolls to get as strong as possible this round.",
+      "group": "Gold and levels",
+      "see": [
+        "roll down"
+      ]
+    },
+    {
+      "term": "level",
+      "meaning": "How many units can fight on your board. Higher levels also show expensive units in the shop more often.",
+      "group": "Gold and levels",
+      "lessonId": "level-or-reroll",
+      "see": [
+        "XP",
+        "shop odds"
+      ]
+    },
+    {
+      "term": "XP",
+      "alsoCalled": [
+        "experience"
+      ],
+      "meaning": "Points that raise your level. You get {{passiveXpPerRound}} free each round, and you can buy {{xpPerBuy}} more for {{xpCost}} gold.",
+      "group": "Gold and levels",
+      "lessonId": "level-or-reroll",
+      "see": [
+        "pre-level"
+      ]
+    },
+    {
+      "term": "pre-level",
+      "meaning": "Buying experience now so the free experience at the start of next round tips you into the next level.",
+      "group": "Gold and levels",
+      "see": [
+        "XP"
+      ]
+    },
+    {
+      "term": "shop odds",
+      "meaning": "How often the shop offers units of each cost at your level. The table under \"When to reach each level\" shows this set's odds.",
+      "group": "Gold and levels",
+      "lessonId": "shop-odds",
+      "see": [
+        "level"
+      ]
+    },
+    {
+      "term": "fast 8",
+      "alsoCalled": [
+        "fast 9"
+      ],
+      "meaning": "A plan where you level quickly to 8 (or 9) before rolling, to find the expensive units your board is built around.",
+      "group": "Gold and levels",
+      "see": [
+        "reroll board"
+      ]
+    },
+    {
+      "term": "reroll board",
+      "alsoCalled": [
+        "reroll comp"
+      ],
+      "meaning": "A plan that stays at a low level and rolls for 3-star copies of cheap units, instead of levelling up for expensive ones.",
+      "group": "Gold and levels",
+      "see": [
+        "slow roll",
+        "hyper roll",
+        "fast 8"
+      ]
+    },
+    {
+      "term": "hyper roll",
+      "meaning": "A cheap reroll plan pushed hard: you skip levelling and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast.",
+      "group": "Gold and levels",
+      "see": [
+        "reroll board"
+      ]
+    },
+    {
+      "term": "greed",
+      "alsoCalled": [
+        "greedy"
+      ],
+      "meaning": "Holding on to gold, health or items now for a bigger pay-off later, and accepting some losses in the meantime.",
+      "group": "Gold and levels",
+      "lessonId": "tempo-and-slamming",
+      "see": [
+        "tempo"
+      ]
+    },
+    {
+      "term": "item",
+      "meaning": "Gear you give a unit to make it stronger. One unit can hold up to {{itemsPerUnit}}.",
+      "group": "Items",
+      "lessonId": "game-flow",
+      "see": [
+        "item part"
+      ]
+    },
+    {
+      "term": "item part",
+      "alsoCalled": [
+        "component"
+      ],
+      "meaning": "One of the {{componentsPerItem}} pieces a finished item is made from. Put a second part on a unit holding one and they join.",
+      "group": "Items",
+      "lessonId": "items",
+      "see": [
+        "slam"
+      ]
+    },
+    {
+      "term": "slam",
+      "meaning": "Building a finished item right away from the parts you have, instead of waiting for the perfect one.",
+      "group": "Items",
+      "lessonId": "tempo-and-slamming",
+      "see": [
+        "BIS"
+      ]
+    },
+    {
+      "term": "BIS",
+      "alsoCalled": [
+        "best in slot"
+      ],
+      "meaning": "The ideal set of items for a particular unit.",
+      "group": "Items",
+      "see": [
+        "slam"
+      ]
+    },
+    {
+      "term": "item holder",
+      "meaning": "An early unit that keeps your items until the unit they're really meant for arrives.",
+      "group": "Items",
+      "lessonId": "who-gets-the-item",
+      "see": [
+        "carry"
+      ]
+    },
+    {
+      "term": "emblem",
+      "meaning": "An item that gives the unit holding it an extra trait.",
+      "group": "Items",
+      "see": [
+        "trait"
+      ]
+    },
+    {
+      "term": "artifact",
+      "meaning": "A special item, stronger than usual, that comes from certain rewards rather than from joining two parts.",
+      "group": "Items"
+    },
+    {
+      "term": "utility item",
+      "meaning": "An item taken for what it does to the fight, such as lowering enemy resistances or cutting their healing, rather than for raw stats.",
+      "group": "Items",
+      "see": [
+        "shred and sunder",
+        "anti-heal"
+      ]
+    },
+    {
+      "term": "shred and sunder",
+      "meaning": "Shred lowers an enemy's magic resist and sunder lowers its armor, so your team's damage hits harder.",
+      "group": "Items",
+      "see": [
+        "utility item"
+      ]
+    },
+    {
+      "term": "anti-heal",
+      "meaning": "An effect that cuts how much the enemy can heal.",
+      "group": "Items",
+      "see": [
+        "utility item"
+      ]
+    },
+    {
+      "term": "comp",
+      "alsoCalled": [
+        "composition",
+        "build"
+      ],
+      "meaning": "The set of units, traits and items you're aiming to finish with: your team plan.",
+      "group": "Your board and plan",
+      "lessonId": "first-game-plan",
+      "see": [
+        "line",
+        "meta"
+      ]
+    },
+    {
+      "term": "carry",
+      "meaning": "Your main damage dealer, the unit that gets your best items.",
+      "group": "Your board and plan",
+      "lessonId": "items",
+      "see": [
+        "secondary carry",
+        "item holder"
+      ]
+    },
+    {
+      "term": "secondary carry",
+      "alsoCalled": [
+        "duo carry"
+      ],
+      "meaning": "A second damage dealer that shares the work with your carry, so the fight isn't lost the moment one of them goes down.",
+      "group": "Your board and plan",
+      "see": [
+        "carry"
+      ]
+    },
+    {
+      "term": "tank",
+      "meaning": "A tough unit that takes hits for your team.",
+      "group": "Your board and plan",
+      "lessonId": "items",
+      "see": [
+        "main tank"
+      ]
+    },
+    {
+      "term": "main tank",
+      "alsoCalled": [
+        "solo front line"
+      ],
+      "meaning": "Your front unit that takes the most hits, so it's the one that gets your tank items.",
+      "group": "Your board and plan",
+      "lessonId": "who-gets-the-item",
+      "see": [
+        "tank",
+        "front line and back line"
+      ]
+    },
+    {
+      "term": "front line and back line",
+      "meaning": "Your front line is the tanks standing in the front rows; your back line is the damage dealers behind them.",
+      "group": "Your board and plan",
+      "lessonId": "frontline-or-backline",
+      "see": [
+        "weak side"
+      ]
+    },
+    {
+      "term": "weak side",
+      "meaning": "The side of an enemy board with fewer or weaker units on it.",
+      "group": "Your board and plan",
+      "see": [
+        "front line and back line"
+      ]
+    },
+    {
+      "term": "opener",
+      "meaning": "Your early board in stages 1 and 2, before your real plan comes together.",
+      "group": "Your board and plan",
+      "lessonId": "board-transitions",
+      "see": [
+        "strongest board",
+        "transition"
+      ]
+    },
+    {
+      "term": "strongest board",
+      "meaning": "The best board your units and items allow right now, even if it isn't the one you plan to finish with.",
+      "group": "Your board and plan",
+      "lessonId": "board-transitions",
+      "see": [
+        "opener"
+      ]
+    },
+    {
+      "term": "line",
+      "alsoCalled": [
+        "angle"
+      ],
+      "meaning": "A plan you're leaning towards. \"Playing for that line\" means heading for that board if the game allows it.",
+      "group": "Your board and plan",
+      "see": [
+        "comp",
+        "flex"
+      ]
+    },
+    {
+      "term": "flex",
+      "alsoCalled": [
+        "adapt"
+      ],
+      "meaning": "Swapping units or items to fit what the game hands you, instead of sticking to one exact board.",
+      "group": "Your board and plan",
+      "see": [
+        "force",
+        "pivot"
+      ]
+    },
+    {
+      "term": "force",
+      "meaning": "Committing to one comp no matter what your shops, items and augments point to.",
+      "group": "Your board and plan",
+      "see": [
+        "flex"
+      ]
+    },
+    {
+      "term": "pivot",
+      "meaning": "Changing your plan partway through a game, usually because your units are contested or the game keeps offering something else.",
+      "group": "Your board and plan",
+      "lessonId": "scouting-and-pivoting",
+      "see": [
+        "flex",
+        "contested"
+      ]
+    },
+    {
+      "term": "transition",
+      "meaning": "Swapping your early units for stronger ones as the game goes on, a piece or two at a time.",
+      "group": "Your board and plan",
+      "lessonId": "board-transitions",
+      "see": [
+        "opener"
+      ]
+    },
+    {
+      "term": "splash",
+      "meaning": "Adding one unit mainly for the trait bonus it brings to the rest of the team.",
+      "group": "Your board and plan",
+      "see": [
+        "trait bot"
+      ]
+    },
+    {
+      "term": "trait bot",
+      "meaning": "A unit on your board for its trait, not because it's strong on its own.",
+      "group": "Your board and plan",
+      "see": [
+        "hanging trait",
+        "splash"
+      ]
+    },
+    {
+      "term": "hanging trait",
+      "meaning": "A trait that's one unit short of its next bonus.",
+      "group": "Your board and plan",
+      "see": [
+        "trait"
+      ]
+    },
+    {
+      "term": "vertical",
+      "alsoCalled": [
+        "vertical comp"
+      ],
+      "meaning": "A board built mostly from one trait, taking it to a big number. The opposite spreads its units across several traits.",
+      "group": "Your board and plan",
+      "see": [
+        "trait"
+      ]
+    },
+    {
+      "term": "cap",
+      "alsoCalled": [
+        "max cap",
+        "cap out"
+      ],
+      "meaning": "The strongest finished version a board can reach. \"Capping out\" means getting there.",
+      "group": "Your board and plan",
+      "see": [
+        "tempo window"
+      ]
+    },
+    {
+      "term": "tempo window",
+      "meaning": "The stage when a board is at its strongest compared with the rest of the lobby.",
+      "group": "Your board and plan",
+      "see": [
+        "tempo",
+        "spike"
+      ]
+    },
+    {
+      "term": "tempo",
+      "meaning": "How strong your board is right now compared with the other players, not how good it might become later.",
+      "group": "How the game is going",
+      "lessonId": "tempo-and-slamming",
+      "see": [
+        "greed",
+        "tempo window"
+      ]
+    },
+    {
+      "term": "spike",
+      "meaning": "A sudden jump in strength, often from an upgrade or a new level.",
+      "group": "How the game is going",
+      "see": [
+        "tempo window"
+      ]
+    },
+    {
+      "term": "stabilise",
+      "alsoCalled": [
+        "stable"
+      ],
+      "meaning": "Getting strong enough to stop losing fights and health.",
+      "group": "How the game is going",
+      "lessonId": "streaks",
+      "see": [
+        "streak"
+      ]
+    },
+    {
+      "term": "contested",
+      "alsoCalled": [
+        "uncontested",
+        "holding hands"
+      ],
+      "meaning": "When other players collect the same units as you, so you all find fewer copies. Uncontested means nobody else wants them.",
+      "group": "How the game is going",
+      "lessonId": "scouting-and-pivoting",
+      "see": [
+        "shared pool",
+        "pivot"
+      ]
+    },
+    {
+      "term": "high roll and low roll",
+      "meaning": "A high roll is a run of lucky shops, items or augments; a low roll is the unlucky opposite.",
+      "group": "How the game is going",
+      "see": [
+        "natural"
+      ]
+    },
+    {
+      "term": "lives",
+      "meaning": "Roughly how many more fights you can lose before you're knocked out, judged from your health.",
+      "group": "How the game is going"
+    },
+    {
+      "term": "ghost",
+      "meaning": "A copy of a player's board that you fight when an odd number of players is left. Losing to it doesn't change anything for the player it was copied from.",
+      "group": "How the game is going"
+    },
+    {
+      "term": "top 4",
+      "alsoCalled": [
+        "bottom 4"
+      ],
+      "meaning": "Finishing in the top half of the lobby, places 1 to {{topPlacementCutoff}}.",
+      "group": "How the game is going",
+      "lessonId": "how-you-win"
+    },
+    {
+      "term": "snowball",
+      "meaning": "An early lead that keeps growing, because winning brings in gold and saves health that make you stronger still.",
+      "group": "How the game is going",
+      "see": [
+        "streak"
+      ]
+    },
+    {
+      "term": "sac a stage",
+      "alsoCalled": [
+        "sack"
+      ],
+      "meaning": "Accepting losses for a whole stage on purpose to save up for a big level or roll later.",
+      "group": "How the game is going",
+      "lessonId": "streaks",
+      "see": [
+        "open fort",
+        "greed"
+      ]
+    },
+    {
+      "term": "open fort",
+      "meaning": "Putting few or no units on the board early on, so you lose on purpose and build a loss streak.",
+      "group": "How the game is going",
+      "see": [
+        "sac a stage",
+        "streak"
+      ]
+    },
+    {
+      "term": "first or eighth",
+      "alsoCalled": [
+        "high variance"
+      ],
+      "meaning": "A risky plan that tends to win the game or finish last, with little in between.",
+      "group": "How the game is going"
+    }
+  ]
+}

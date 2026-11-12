@@ -1,0 +1,30 @@
+{
+  "_note": "About when to reach each level. Rules of thumb, not game rules: checked by lib/levelling. Rounds are stage-round. 'or' cells give a range.",
+  "source": "Rule of thumb from a hand-written guide for set 18, pasted by the owner 2026-11-12 (notes in .cache/reference/bunnymuffins, section 1 'Usual level timings').",
+  "pageNote": "A rule of thumb from an experienced player's hand-written guide for set 18, not a rule of the game.",
+  "normal": [
+    { "level": 4, "winning": "2-1", "mixed": "2-1 or 2-3", "losing": "2-3" },
+    { "level": 5, "winning": "2-5", "mixed": "2-5 or 3-1", "losing": "2-7" },
+    { "level": 6, "winning": "3-1", "mixed": "3-2", "losing": "3-2" },
+    { "level": 7, "winning": "3-5", "mixed": "3-5 or 4-1", "losing": "3-5" },
+    { "level": 8, "winning": "4-2", "mixed": "4-2 or 4-5", "losing": "4-1" },
+    { "level": 9, "winning": "5-2", "mixed": "5-2 or 5-5", "losing": "5-2" }
+  ],
+  "reroll": [
+    {
+      "cost": 1,
+      "stayAt": 4,
+      "when": "Roll from 3-1 and don't buy levels until the 1-cost units are 3-star."
+    },
+    {
+      "cost": 2,
+      "stayAt": 6,
+      "when": "Reach 6 around 3-2 and roll there, then slow roll; level to 7 near 4-5 and 8 near 5-2."
+    },
+    {
+      "cost": 3,
+      "stayAt": 7,
+      "when": "Reach 7 around 4-1, find your carry at 2 stars, then slow roll for the 3-stars."
+    }
+  ]
+}

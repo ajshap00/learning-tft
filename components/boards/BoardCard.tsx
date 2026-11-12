@@ -1,5 +1,7 @@
 import type { BoardView } from "@/lib/boards";
 import type { PlayStep } from "@/lib/boards/derive";
+import type { TextPart } from "@/lib/boards/tips";
+import { getGlossary } from "@/lib/glossary";
 import { BoardPicture, CarryBox, TraitChip } from "./BoardParts";
 
 /** Accent colour of each "How to play it" block, in game order: the same four colours on every card. */
@@ -17,14 +19,51 @@ export const DIFFICULTY_WORDS = { EASY: "Easy to play", MEDIUM: "Medium to play"
 
 const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
 
-/** A block's sentences as a short list, one idea per line, so a long stage is easy to scan. */
+/** Glossary anchors by every name a word goes by (its term and the names it is also called), lower case. */
+let anchors: Map<string, string> | null = null;
+function anchorFor(term: string): string | null {
+  if (!anchors) {
+    anchors = new Map();
+    for (const group of getGlossary().groups) {
+      for (const entry of group.entries) {
+        for (const name of [entry.term, ...entry.alsoCalled]) anchors.set(name.toLowerCase(), entry.anchor);
+      }
+    }
+  }
+  return anchors.get(term.toLowerCase()) ?? null;
+}
+
+/** Words with glossary terms linked to their meaning on the cheat sheet (plain text when the word is not in the glossary). */
+function Parts({ parts }: { parts: TextPart[] }) {
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (typeof part === "string") return part;
+        const anchor = anchorFor(part.term);
+        return anchor ? (
+          <a
+            key={i}
+            href={`/cheat-sheet#${anchor}`}
+            className="rounded-sm text-inherit underline decoration-ink-muted decoration-dotted decoration-1 underline-offset-[0.2em] hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {part.text}
+          </a>
+        ) : (
+          part.text
+        );
+      })}
+    </>
+  );
+}
+
+/** A block's sentences as a short list, one idea per line. */
 function Sentences({ step }: { step: PlayStep }) {
   return (
-    <ul className="m-0 list-none space-y-1.5 p-0 text-base">
+    <ul className="m-0 list-none space-y-1 p-0 text-base leading-snug">
       {step.sentences.map((s) => (
         <li key={s.text} className="flex gap-2">
-          <span aria-hidden="true" className="mt-[0.6em] size-1 shrink-0 rounded-full bg-ink-muted" />
-          <span className="min-w-0">{s.text}</span>
+          <span aria-hidden="true" className="mt-[0.55em] size-1 shrink-0 rounded-full bg-ink-muted" />
+          <span className="min-w-0">{s.parts ? <Parts parts={s.parts} /> : s.text}</span>
         </li>
       ))}
     </ul>
@@ -46,10 +85,9 @@ function BlockLabel({ step }: { step: PlayStep }) {
  * mark), "Play this when" (when the hand-entered notes give conditions), the
  * picture of the board beside the carry and traits (side by side from laptop
  * width), then "How to play it": the Plan line and four blocks, one per
- * stage, each a short list. On phones the blocks fold (the first open) so a
- * long card stays easy to scan; from tablet width they flow down two
- * columns. Then the
- * carousel and augment lines. The words are built by lib/boards from the
+ * stage, each at most three short lines (one column on phones, two balanced
+ * columns from tablet width), with glossary words linked to the cheat sheet.
+ * Then the carousel and augment lines. The words are built by lib/boards from the
  * saved guide facts, the notes and the set catalogue.
  */
 export function BoardCard({ board }: { board: BoardView }) {
@@ -138,28 +176,11 @@ export function BoardCard({ board }: { board: BoardView }) {
           </h3>
           {plan && <p className="m-0 mb-4 max-w-prose text-lg leading-snug">{plan.text}</p>}
 
-          {/* Phones: each stage folds, the first open. */}
-          <div className="grid gap-2 md:hidden">
-            {blocks.map((step, i) => (
-              <details key={step.label} open={i === 0} className="group rounded-control bg-sunken">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
-                  <BlockLabel step={step} />
-                  <span aria-hidden="true" className="text-lg leading-none text-ink-muted transition-transform duration-150 group-open:rotate-45 motion-reduce:transition-none">
-                    +
-                  </span>
-                </summary>
-                <div className="px-3 pb-3">
-                  <Sentences step={step} />
-                </div>
-              </details>
-            ))}
-          </div>
-
-          {/* Tablet and wider: the four stages in two columns, read down then across, so a short stage never leaves an empty box beside a long one. */}
-          <ol className="m-0 hidden list-none gap-3 p-0 md:block md:columns-2" aria-label="Stage by stage">
+          {/* The four stages: one column on phones (each is at most three short lines, so nothing needs folding), two balanced columns from tablet width. */}
+          <ol className="m-0 grid list-none gap-2 p-0 md:grid-cols-2 md:gap-3" aria-label="Stage by stage">
             {blocks.map((step) => (
-              <li key={step.label} className="mb-3 min-w-0 break-inside-avoid rounded-control bg-sunken px-4 py-3 last:mb-0">
-                <p className="m-0 mb-2">
+              <li key={step.label} className="min-w-0 rounded-control bg-sunken px-3.5 py-2.5">
+                <p className="m-0 mb-1.5">
                   <BlockLabel step={step} />
                 </p>
                 <Sentences step={step} />
@@ -169,10 +190,10 @@ export function BoardCard({ board }: { board: BoardView }) {
 
           {board.facts.length > 0 && (
             <ul className="m-0 mt-4 list-none space-y-1 p-0 text-sm text-ink-muted">
-              {board.facts.map((line) => (
+              {board.facts.map((line, i) => (
                 <li key={line} className="flex gap-2">
                   <span aria-hidden="true" className="mt-[0.6em] size-1 shrink-0 rounded-full bg-ink-muted" />
-                  <span className="max-w-prose">{line}</span>
+                  <span className="max-w-prose">{board.factParts[i] ? <Parts parts={board.factParts[i]} /> : line}</span>
                 </li>
               ))}
             </ul>

@@ -8,7 +8,9 @@ import { CoinIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { DotList } from "@/components/ui/DotList";
 import { SectionHeading } from "@/components/ui/PageHeader";
+import { StepHex, TraitHex } from "@/components/game/TraitBadge";
 import type { TraitView, UnitView } from "@/lib/sets/catalog";
+import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
 
 /**
  * The cheat sheet's Traits and Units sections. Each trait tile is a toggle:
@@ -38,6 +40,7 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {traits.map((trait) => {
             const on = trait.id === picked;
+            const tiers = stepTiers(trait);
             const traitUnits = trait.unitIds.map((id) => byId.get(id)).filter((u): u is UnitView => Boolean(u));
             return (
               <li
@@ -46,8 +49,9 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                   on ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
                 }`}
               >
-                <div className="flex flex-wrap items-center justify-between gap-x-3">
-                  <h3 className="text-xl">
+                <div className="flex items-center gap-3">
+                  <TraitHex tier="inactive" iconUrl={trait.iconUrl} size={30} />
+                  <h3 className="min-w-0 flex-1 text-xl">
                     {/* The whole tile is this button's click area (the ::after layer). */}
                     <button
                       type="button"
@@ -58,31 +62,35 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                       {trait.name}
                     </button>
                   </h3>
-                  <p className="flex items-center gap-1 font-display text-base text-accent">
-                    {on && <span className="mr-1.5 font-sans text-xs font-bold text-ink">Picked</span>}
-                    <span className="sr-only">Switches on at </span>
-                    {trait.breakpoints.map((n, i) => (
-                      <span key={n} className="flex items-center gap-1">
-                        {i > 0 && (
-                          <span aria-hidden="true" className="text-ink-muted">
-                            ·
-                          </span>
-                        )}
-                        {n}
-                      </span>
-                    ))}
-                    <span className="sr-only"> units</span>
-                  </p>
+                  {on && <span className="shrink-0 text-xs font-bold text-accent">Picked</span>}
                 </div>
-                {trait.summary && <p className="mt-1 text-sm leading-snug text-ink-muted">{trait.summary}</p>}
-                {trait.steps.length > 0 && (
-                  <ul className="m-0 mt-2 list-none space-y-1 p-0 text-sm leading-snug">
-                    {trait.steps.map((step, i) => (
-                      <li key={`${step.units}-${i}`} className="flex gap-2">
-                        <span className="font-display text-accent">{step.units}</span>
-                        <span className="text-ink-muted">{step.text}</span>
-                      </li>
+                {trait.steps.length === 0 && (
+                  <p className="m-0 mt-2 flex flex-wrap items-center gap-1">
+                    <span className="sr-only">
+                      Steps: {trait.breakpoints.map((n, i) => `${n} units ${TIER_WORD[tiers[i]]}`).join(", ")}
+                    </span>
+                    {trait.breakpoints.map((n, i) => (
+                      <StepHex key={n} units={n} tier={tiers[i]} size={22} />
                     ))}
+                  </p>
+                )}
+                {trait.summary && <p className="mt-2 text-sm leading-snug text-ink-muted">{trait.summary}</p>}
+                {trait.steps.length > 0 && (
+                  <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-sm leading-snug">
+                    {trait.steps.map((step, i) => {
+                      const at = trait.breakpoints.indexOf(step.units);
+                      return (
+                        <li key={`${step.units}-${i}`} className="flex items-start gap-2">
+                          <StepHex units={step.units} tier={tiers[at] ?? tiers[0] ?? "bronze"} size={20} />
+                          <span className="text-ink-muted">
+                            <span className="sr-only">
+                              {step.units} units, {TIER_WORD[tiers[at] ?? tiers[0] ?? "bronze"]}:{" "}
+                            </span>
+                            {step.text}
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
                 <ul

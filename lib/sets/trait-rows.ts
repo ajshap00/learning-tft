@@ -1,4 +1,5 @@
 import type { TraitView, UnitView } from "./catalog";
+import { byTier, tierAt, type TraitTier } from "./tiers";
 
 /**
  * The trait list of a game picture. Kept apart from demo-screen.ts so the
@@ -15,6 +16,8 @@ export type DemoTrait = TraitView & {
   nextAt: number | null;
   /** Switched on: the count reached the first breakpoint. */
   active: boolean;
+  /** The badge colour at this count ("inactive" below the first breakpoint). */
+  tier: TraitTier;
   /** Every unit in the set with this trait (one per name). */
   members: TraitMember[];
   /** IDs of the members in the picture. */
@@ -23,8 +26,8 @@ export type DemoTrait = TraitView & {
 
 /**
  * The trait list for a board: each trait the fielded units carry, counting
- * each different unit once, with how many more the next step needs. Switched
- * on traits first, then by count. Shared by the still picture and the
+ * each different unit once, with how many more the next step needs. In the
+ * game's order: brightest tier first, then by count (inactive traits last). Shared by the still picture and the
  * practice round, where it updates as units move.
  */
 export function traitRows(fielded: UnitView[], traits: TraitView[], units: TraitMember[], limit = 7): DemoTrait[] {
@@ -46,12 +49,13 @@ export function traitRows(fielded: UnitView[], traits: TraitView[], units: Trait
         count,
         nextAt: trait.breakpoints.find((n) => n > count) ?? null,
         active: trait.breakpoints.length > 0 && count >= trait.breakpoints[0],
+        tier: tierAt(trait, count),
         members,
         onBoard: members.filter((m) => onBoard.has(m.id)).map((m) => m.id),
       };
     })
     .filter((t): t is DemoTrait => t !== null)
-    .sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count || a.name.localeCompare(b.name))
+    .sort(byTier)
     .slice(0, limit);
 }
 

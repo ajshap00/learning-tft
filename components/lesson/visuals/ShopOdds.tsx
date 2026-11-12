@@ -37,7 +37,7 @@ export function ShopOdds({ alt, levels }: { alt: string; levels: number[][] | nu
   return (
     <Stage
       alt={alt}
-      picture="Picture: the shop odds from this set's game files"
+      picture="Picture: the shop odds in this set"
       caption={caption}
       controls={
         <Choice

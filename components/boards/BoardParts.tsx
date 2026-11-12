@@ -1,10 +1,10 @@
-import Image from "next/image";
 import { HexBoard, UnitPortrait } from "@/components/game/HexBoard";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitInfo } from "@/components/game/InfoCards";
 import type { BoardView } from "@/lib/boards/derive";
 import { baseName } from "@/lib/sets/catalog";
-import { reachedStep, type DemoTrait } from "@/lib/sets/trait-rows";
+import type { DemoTrait } from "@/lib/sets/trait-rows";
+import { TraitBadge } from "@/components/game/TraitBadge";
 
 /**
  * Presentational pieces of a recommended board, shared by the Boards page
@@ -12,94 +12,33 @@ import { reachedStep, type DemoTrait } from "@/lib/sets/trait-rows";
  * work in server and client components alike.
  */
 
-/** One trait as a compact chip: count, name, and its steps (the reached one bright) or have / need. */
+/**
+ * One trait as a chip: its badge in the tier colour, the unit count, the
+ * name and the steps (the one reached bright). Inactive traits are quieter.
+ */
 export function TraitChip({ trait }: { trait: DemoTrait }) {
-  const reached = reachedStep(trait.breakpoints, trait.count);
-  const spoken = trait.active
-    ? `${trait.name}: ${trait.count} ${trait.count === 1 ? "unit" : "units"}, switched on (steps ${trait.breakpoints.join(", ")})`
-    : `${trait.name}: ${trait.count} of ${trait.nextAt ?? trait.breakpoints[0] ?? "?"} units, not switched on`;
   return (
     <li
-      className={`inline-flex min-w-0 items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-sm ${
-        trait.active ? "bg-sunken text-ink ring-1 ring-line-strong" : "bg-sunken/50 text-ink-muted"
+      className={`inline-flex min-w-0 items-center rounded-full py-1 pr-3 pl-1.5 text-sm ${
+        trait.active ? "bg-sunken ring-1 ring-line-strong" : "bg-sunken/50"
       }`}
     >
-      <span className="sr-only">{spoken}</span>
-      <span
-        aria-hidden="true"
-        className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular ${
-          trait.active ? "bg-accent text-on-accent" : "bg-raised text-ink-muted"
-        }`}
-      >
-        {trait.count}
-      </span>
-      {trait.iconUrl && (
-        <Image src={trait.iconUrl} alt="" width={16} height={16} aria-hidden="true" className={trait.active ? "" : "opacity-50"} />
-      )}
-      <span aria-hidden="true" className="truncate font-bold">
-        {trait.name}
-      </span>
-      <span aria-hidden="true" className="text-xs whitespace-nowrap tabular text-ink-muted">
-        {trait.active
-          ? trait.breakpoints.map((n, i) => (
-              <span key={n} className={i === reached ? "font-bold text-ink" : ""}>
-                {i > 0 && <span className="px-0.5 opacity-60">›</span>}
-                {n}
-              </span>
-            ))
-          : `${trait.count} / ${trait.nextAt ?? trait.breakpoints[0] ?? "?"}`}
-      </span>
+      <TraitBadge
+        name={trait.name}
+        iconUrl={trait.iconUrl}
+        tier={trait.tier}
+        count={trait.count}
+        breakpoints={trait.breakpoints}
+        tiers={trait.tiers}
+        steps
+        size={22}
+      />
     </li>
   );
 }
 
 /** Only 3-star units get a star marker: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
 const SHOWN_STARS = 3;
-
-/*
- * The hex board's geometry (components/game/HexBoard: 7 spaces across, 4
- * rows, odd rows half a space to the right, each row three quarters of a
- * space below the last), so items can be drawn in a layer of their own.
- */
-const COLS = 7;
-const ROWS_TALL = 1 + 3 * 0.75;
-const CELL_W = 100 / (COLS + 0.5);
-const CELL_H = 100 / ROWS_TALL;
-
-/**
- * Items on top of every unit: drawn in one layer above the whole board, so a
- * neighbour placed close by (the source's own spaces) never covers another
- * unit's items. Each unit's items sit centred at the foot of its space,
- * overlapping a little on phones so three fit a space's width.
- */
-function ItemLayer({ pieces }: { pieces: BoardView["pieces"] }) {
-  return (
-    <div className="pointer-events-none absolute inset-0 z-20">
-      {pieces
-        .filter((p) => p.items.length > 0)
-        .map((p) => (
-          <span
-            key={`${p.row}-${p.col}`}
-            className="absolute flex justify-center -space-x-1 sm:space-x-px"
-            style={{
-              left: `${(p.col + (p.row % 2 === 1 ? 0.5 : 0)) * CELL_W}%`,
-              width: `${CELL_W}%`,
-              top: `${p.row * CELL_H * 0.75 + CELL_H * 0.86}%`,
-            }}
-          >
-            {p.items.map((item, i) => (
-              <ItemIcon
-                key={`${item.id}-${i}`}
-                item={item}
-                size={16}
-                className="pointer-events-auto rounded-game-sm shadow-game-lift ring-1 ring-game-deep"
-              />
-            ))}
-          </span>
-        ))}
-    </div>
-  );
-}
 
 /** The board's units and items on the hex board (stars only on 3-star units), labelled as a picture of the game. */
 export function BoardPicture({
@@ -111,7 +50,12 @@ export function BoardPicture({
   tag?: string | null;
 }) {
   const described = board.pieces
-    .map((p) => `${baseName(p.unit.name)}${(p.stars ?? 0) >= SHOWN_STARS ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}`)
+    .map(
+      (p) =>
+        `${baseName(p.unit.name)}${(p.stars ?? 0) >= SHOWN_STARS ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}${
+          p.items.length > 0 ? ` holding ${p.items.map((i) => i.name).join(", ")}` : ""
+        }`,
+    )
     .join(", ");
   return (
     <figure className="m-0 min-w-0">
@@ -122,24 +66,21 @@ export function BoardPicture({
         </figcaption>
       )}
       <div className="arena rounded-card px-2 pt-3 pb-5 sm:px-4">
-        <div className="relative">
-          <HexBoard
-            label={`Picture of the game board: ${described}.`}
-            pieces={board.pieces.map((p) => ({
-              row: p.row,
-              col: p.col,
-              unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: [] },
-              card: <UnitInfo unit={p.unit} />,
-            }))}
-          />
-          <ItemLayer pieces={board.pieces} />
-        </div>
+        <HexBoard
+          label={`Picture of the game board: ${described}.`}
+          pieces={board.pieces.map((p) => ({
+            row: p.row,
+            col: p.col,
+            unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: p.items },
+            card: <UnitInfo unit={p.unit} items={p.items} />,
+          }))}
+        />
       </div>
     </figure>
   );
 }
 
-/** The carry's picture, name and items. */
+/** The carry's picture, name and items, in a fixed three-slot strip so cards line up. */
 export function CarryBox({ board }: { board: BoardView }) {
   const carryName = baseName(board.carry.unit.name);
   return (
@@ -147,11 +88,13 @@ export function CarryBox({ board }: { board: BoardView }) {
       <UnitPortrait unit={board.carry.unit} sizes="96px" edge className="size-12 shrink-0 rounded-md" />
       <div className="min-w-0">
         <p className="m-0 truncate font-bold">{carryName}</p>
-        <p className="m-0 mt-1 flex flex-wrap gap-1" aria-label={`Items on ${carryName}`}>
-          {board.carry.items.map((item, i) => (
-            <ItemIcon key={`${item.id}-${i}`} item={item} size={26} focusable />
+        <ul className="m-0 mt-1 grid w-fit list-none grid-cols-[repeat(3,1.75rem)] gap-1 p-0" aria-label={`Items on ${carryName}`}>
+          {board.carry.items.slice(0, 3).map((item, i) => (
+            <li key={`${item.id}-${i}`} className="flex">
+              <ItemIcon item={item} size={28} focusable className="ring-1 ring-game-deep" />
+            </li>
           ))}
-        </p>
+        </ul>
       </div>
     </div>
   );

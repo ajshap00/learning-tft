@@ -1,0 +1,167 @@
+import Image from "next/image";
+import type { CSSProperties } from "react";
+import { stepTiers, TIER_WORD, type ActiveTier, type TraitTier } from "@/lib/sets/tiers";
+
+/** A six-sided plate, point up, like the game's trait badges. */
+const HEX = "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)";
+
+/** Each tier's plate: a lit top fading to a deeper bottom; prismatic is a sheen of three tints. */
+const PLATE: Record<TraitTier, string> = {
+  inactive: "linear-gradient(to bottom, var(--color-game-tier-off), var(--color-game-tier-off-deep))",
+  bronze: "linear-gradient(to bottom, var(--color-game-tier-bronze), var(--color-game-tier-bronze-deep))",
+  silver: "linear-gradient(to bottom, var(--color-game-tier-silver), var(--color-game-tier-silver-deep))",
+  gold: "linear-gradient(to bottom, var(--color-game-tier-gold), var(--color-game-tier-gold-deep))",
+  unique: "linear-gradient(to bottom, var(--color-game-tier-unique), var(--color-game-tier-unique-deep))",
+  prismatic:
+    "linear-gradient(135deg, var(--color-game-tier-prism-a) 0%, var(--color-game-tier-prism-b) 38%, var(--color-game-tier-prism-c) 62%, var(--color-game-tier-prism-deep) 100%)",
+};
+
+/** "Riftbeast, 5 units, silver": what a badge says to a screen reader. */
+export function traitLabel(name: string, tier: TraitTier, count?: number): string {
+  const units = count === undefined ? "" : `, ${count} ${count === 1 ? "unit" : "units"}`;
+  return `${name}${units}, ${TIER_WORD[tier]}`;
+}
+
+/**
+ * The trait's glyph on a hexagonal plate in its tier's colour: dark glyph on
+ * a lit plate, a light glyph on the dark plate of an inactive trait. A thin
+ * dark rim keeps the plate's edge crisp on any ground. Decorative: the
+ * caller says the tier in words.
+ */
+export function TraitHex({
+  tier,
+  iconUrl,
+  size = 28,
+  className = "",
+}: {
+  tier: TraitTier;
+  iconUrl?: string | null;
+  size?: number;
+  className?: string;
+}) {
+  const lit = tier !== "inactive";
+  const icon = Math.round(size * 0.58);
+  return (
+    <span
+      aria-hidden="true"
+      style={{ width: size, height: Math.round(size * 1.1547), clipPath: HEX }}
+      className={`relative flex shrink-0 items-center justify-center bg-game-deep ${className}`}
+    >
+      <span style={{ clipPath: HEX, backgroundImage: PLATE[tier] }} className="absolute inset-[7%]" />
+      {tier === "prismatic" && (
+        <span style={{ clipPath: HEX }} className="absolute inset-[7%] bg-gradient-to-b from-ink/45 via-transparent to-transparent" />
+      )}
+      {iconUrl && (
+        <Image
+          src={iconUrl}
+          alt=""
+          width={icon}
+          height={icon}
+          style={{ width: icon, height: icon }}
+          className={`relative ${lit ? "brightness-0" : "opacity-75"}`}
+        />
+      )}
+    </span>
+  );
+}
+
+/** A breakpoint number on a small plate in its tier's colour (trait cards and cheat sheet tiles). */
+export function StepHex({ units, tier, size = 22, faded = false }: { units: number; tier: ActiveTier; size?: number; faded?: boolean }) {
+  const style: CSSProperties = { width: size, height: Math.round(size * 1.1547), clipPath: HEX, backgroundImage: PLATE[tier] };
+  return (
+    <span
+      aria-hidden="true"
+      style={style}
+      className={`flex shrink-0 items-center justify-center text-xs font-extrabold text-game-deep tabular ${faded ? "opacity-55" : ""}`}
+    >
+      {units}
+    </span>
+  );
+}
+
+/**
+ * One trait as the game shows it, used everywhere a trait appears: the
+ * plate in its tier colour, the unit count in a small dark box, the name,
+ * and optionally the breakpoints ("3 › 5 › 7", the one reached bright).
+ * `layout="stack"` puts the steps under the name (the game screen's trait
+ * list); "row" keeps everything on one line (chips). Without `count` it is a
+ * plain name badge (a unit's trait list). The whole badge is one phrase to
+ * screen readers: "Riftbeast, 5 units, silver".
+ */
+export function TraitBadge({
+  name,
+  iconUrl,
+  tier,
+  count,
+  breakpoints,
+  tiers,
+  steps = false,
+  layout = "row",
+  size = 26,
+  className = "",
+}: {
+  name: string;
+  iconUrl?: string | null;
+  tier: TraitTier;
+  count?: number;
+  breakpoints?: number[];
+  tiers?: ActiveTier[];
+  /** Show the breakpoints beside or under the name. */
+  steps?: boolean;
+  layout?: "row" | "stack";
+  size?: number;
+  className?: string;
+}) {
+  const lit = tier !== "inactive";
+  // A one-step trait (unique ones) has no ladder worth showing.
+  const ladder = steps && breakpoints && breakpoints.length > 1 ? breakpoints : null;
+  const colours = ladder ? stepTiers({ breakpoints: ladder, tiers }) : [];
+  let reached = -1;
+  ladder?.forEach((n, i) => {
+    if (count !== undefined && count >= n) reached = i;
+  });
+  const stepLine = ladder && (
+    <span className="flex items-center text-xs whitespace-nowrap tabular text-ink-muted">
+      {ladder.map((n, i) => (
+        <span key={n} className="flex items-center">
+          {i > 0 && <span className="px-0.5 opacity-60">›</span>}
+          <span
+            className={i === reached ? "font-extrabold text-ink underline decoration-2 underline-offset-2" : ""}
+            style={i === reached ? { textDecorationColor: `var(--color-game-tier-${colours[i] === "prismatic" ? "prism-b" : colours[i]})` } : undefined}
+          >
+            {n}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <span className={`inline-flex min-w-0 items-center gap-1.5 ${className}`}>
+      <span className="sr-only">{traitLabel(name, tier, count)}</span>
+      <TraitHex tier={tier} iconUrl={iconUrl} size={size} />
+      {count !== undefined && (
+        <span
+          aria-hidden="true"
+          className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-game-sm bg-game-deep px-1 text-xs font-extrabold tabular ring-1 ring-ink/15 ${
+            lit ? "text-ink" : "text-ink-muted"
+          }`}
+        >
+          {count}
+        </span>
+      )}
+      {layout === "stack" ? (
+        <span aria-hidden="true" className="min-w-0 leading-tight">
+          <span className={`block truncate text-sm font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>{name}</span>
+          {stepLine}
+        </span>
+      ) : (
+        <>
+          <span aria-hidden="true" className={`min-w-0 truncate font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>
+            {name}
+          </span>
+          {stepLine && <span aria-hidden="true">{stepLine}</span>}
+        </>
+      )}
+    </span>
+  );
+}

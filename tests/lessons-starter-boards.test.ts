@@ -52,7 +52,7 @@ describe("starter boards from set data", () => {
     });
     expect(activeTraits([unit("a")], [trait])).toEqual([]);
     expect(activeTraits([unit("a"), unit("b"), unit("c")], [trait])).toEqual([
-      { id: "T", name: "T", iconUrl: null, count: 3, breakpoint: 2 },
+      { id: "T", name: "T", iconUrl: null, count: 3, breakpoint: 2, tier: "bronze", breakpoints: [2, 4] },
     ]);
   });
 });

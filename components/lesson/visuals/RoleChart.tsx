@@ -46,9 +46,6 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
 
   // The Hybrid tab shows only when some unit in the set is hybrid.
   const tabs = DAMAGE.filter((d) => d.id !== "hybrid" || chart.rows.some((r) => r.units.hybrid.length > 0));
-  const total = chart.game + chart.estimated + chart.unknown;
-  // Roles the game files lack come from a site that lists them, named on the unit's role.
-  const fromSite = chart.rows.flatMap((r) => [...r.units.attack, ...r.units.magic, ...r.units.hybrid]).filter((u) => u.role?.site);
   const kind = tabs.find((d) => d.id === damage) ?? tabs[0];
   const row = chart.rows.find((r) => r.job === picked) ?? chart.rows[0];
   const rule = (row.rule ?? FALLBACK_RULE[row.job]).map(tidyRuleCase);
@@ -57,15 +54,11 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
   return (
     <Stage
       alt={alt}
-      picture="Picture of the game · roles from set data"
+      picture="Picture of the game · unit roles"
       note={
-        fromSite.length > 0 || chart.unknown > 0 ? (
-          <>
-          The game&apos;s files name a role for {total - fromSite.length - chart.unknown} of {total} units in this set
-          {fromSite.length > 0 ? `; the other ${fromSite.length} roles come from ${fromSite[0].role?.site}'s unit data.` : "."}
-          {chart.unknown > 0 && ` ${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out; check its card in the game.`}
-          </>
-        ) : undefined
+        chart.unknown > 0
+          ? `${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out; check ${chart.unknown === 1 ? "its" : "their"} card in the game.`
+          : undefined
       }
       caption={
         <>
@@ -141,7 +134,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
                     ))}
                   </ul>
                 ) : (
-                  <p className="m-0 px-1 text-xs text-ink-muted">No {name.toLowerCase()} units in this set&apos;s files.</p>
+                  <p className="m-0 px-1 text-xs text-ink-muted">No {name.toLowerCase()} units in this set.</p>
                 )}
               </li>
             );

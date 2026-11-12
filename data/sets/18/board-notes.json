@@ -1,0 +1,127 @@
+{
+  "_note": "Hand-entered stage plans for the Recommended boards page, keyed by meta-boards.json board id. Entered by hand from our own-words notes on a hand-written tier list (never fetched); only structured fields, no source sentences. Rounds and levels for steps the notes give without a round come from the same author's usual level timings for the board's pattern. Refreshed only when the owner pastes a new version; npm run fetch-meta-boards and fetch-set-data never touch this file. Shape: lib/boards/notes.ts.",
+  "source": "hand-written tier list for patch 18.6, pasted by the owner 2026-11-12",
+  "patch": "18.6",
+  "checkedOn": "2026-11-12",
+  "dropped": [
+    "da-brambleback18: the carry's second required item (described only as a spell-shield item) matches no single item in the catalogue. Camille and Akali are kept as itemHolders but not shown: the saved guide's holder, Murkwolf, is on the shown board, so the card names Murkwolf.",
+    "da-18-masteryi-ad: Rengar (not on the shown board) as an early boost, second carry and roll target.",
+    "da-18-ahri: the named augment that lifts the board (augments are not in our catalogue); Gnar in the final board (not on the shown board); advice on which side to place Ahri; augment timing at 2-1 and 3-2 (augment rounds are unverified for this set).",
+    "da-18-ahri-2: Krug as a stand-in until Gnar (on neither the early nor the shown board); Ashe at level 9 (the saved guide and the shown board use Alune); Yorick giving way to 5-costs (Yorick stays on the shown board).",
+    "da-karma18: adding Azir at level 6 in Stage 3 (the notes add Azir again at level 8, which fits the 8-space board).",
+    "da-crimsonraptor18: not matched. The notes flag the Elderwood entry as doubtful; its carry is Ezreal, and the shown board is a 3-cost reroll around Mama Beak with no Ezreal.",
+    "da-18-aphelios: not matched. The notes' Aphelios entry is built on Sentinel, Nidalee and Brambleback, none of which is on the shown Elderwood board; the Elderwood entry's carry is Ezreal, not Aphelios.",
+    "da-18-alune: no entry in the notes."
+  ],
+  "boards": {
+    "da-brambleback18": {
+      "pattern": "fast-8-9",
+      "beginner": false,
+      "playWhen": [{ "kind": "item", "item": "DA_GuinsoosRageblade" }],
+      "itemHolders": ["DA_18_Camille", "DA_18_Akali_AD"],
+      "stages": {
+        "1-2": [{ "do": "streak" }, { "do": "holdItems" }, { "do": "fallback", "if": "items-missing", "then": "other-board" }],
+        "3": [
+          { "do": "trait", "trait": "DA_Riftbeast18", "count": 5, "why": "shops", "for": ["DA_Krug18"] },
+          { "do": "level", "to": 7, "at": "3-5" }
+        ],
+        "4": [
+          { "do": "level", "to": 8, "at": "4-2" },
+          { "do": "roll", "at": "4-2", "level": 8, "ordered": true, "for": [{ "unit": "DA_Krug18", "stars": 3 }, { "unit": "DA_Sentinel18", "stars": 2 }] },
+          { "do": "trait", "trait": "DA_Riftbeast18", "count": 7 },
+          { "do": "key", "unit": "DA_Brambleback18", "stars": 2 }
+        ],
+        "5+": [{ "do": "level", "to": 9, "at": "5-2" }, { "do": "roll", "level": 9, "for": [{ "unit": "DA_18_ElderDragon", "stars": 1 }, { "unit": "DA_Taric18", "stars": 1 }] }]
+      },
+      "augmentPriority": [["ITEMS"], ["COMBAT"], ["ECON"]]
+    },
+    "da-18-masteryi-ad": {
+      "pattern": "reroll-3",
+      "beginner": true,
+      "playWhen": [
+        { "kind": "early-unit", "unit": "DA_18_MasterYi_AD" },
+        { "kind": "parts", "item": "DA_Component_RecurveBow" }
+      ],
+      "itemHolders": ["DA_18_MasterYi_AD", "DA_KogMaw18_AD"],
+      "stages": {
+        "1-2": [{ "do": "level", "to": 4, "at": "2-1" }, { "do": "level", "to": 5, "at": "2-5" }],
+        "3": [
+          { "do": "level", "to": 6, "at": "3-2" },
+          { "do": "fallback", "if": "shaky", "by": "3-2", "then": "four-cost-board" },
+          { "do": "save", "for": "4" }
+        ],
+        "4": [
+          { "do": "level", "to": 7, "at": "4-1" },
+          { "do": "roll", "level": 7, "slow": true, "for": [{ "unit": "DA_18_MasterYi_AD", "stars": 3 }, { "unit": "DA_KogMaw18_AD", "stars": 3 }, { "unit": "DA_Vi18", "stars": 3 }] },
+          { "do": "backup", "unit": "DA_Nidalee18_AP", "stars": 2, "for": "DA_KogMaw18_AD" }
+        ],
+        "5+": [{ "do": "level", "to": 8 }, { "do": "trait", "trait": "DA_18_Adaptor", "count": 4 }]
+      },
+      "augmentPriority": [["ITEMS"], ["REROLL"], ["ECON"], ["COMBAT"]]
+    },
+    "da-18-ahri": {
+      "pattern": "fast-8-9",
+      "beginner": false,
+      "playWhen": [
+        { "kind": "items" },
+        { "kind": "emblem", "item": "DA_18_EmblemInvoker" },
+        { "kind": "level-9" }
+      ],
+      "itemHolders": ["DA_Karma18", "DA_18_Sentry"],
+      "stages": {
+        "1-2": [{ "do": "holdItems" }, { "do": "fallback", "if": "items-missing", "then": "other-board" }],
+        "3": [{ "do": "level", "to": 7, "at": "3-5" }, { "do": "save", "for": "4-2" }],
+        "4": [
+          { "do": "level", "to": 8, "at": "4-2" },
+          { "do": "roll", "at": "4-2", "level": 8, "for": [{ "unit": "DA_18_Ahri", "stars": 2 }, { "unit": "DA_18_Morgana", "stars": 2 }, { "unit": "DA_Sentinel18", "stars": 2 }] }
+        ],
+        "5+": [{ "do": "level", "to": 9, "at": "5-2" }]
+      },
+      "augmentPriority": [["ITEMS", "EMBLEM"], ["ECON"], ["COMBAT"]]
+    },
+    "da-18-ahri-2": {
+      "pattern": "fast-8-9",
+      "beginner": false,
+      "playWhen": [
+        { "kind": "augment", "augment": "ITEMS" },
+        { "kind": "early-trait", "trait": "DA_18_Blossom" },
+        { "kind": "level-9" }
+      ],
+      "itemHolders": ["DA_Karma18", "DA_18_Yorick"],
+      "stages": {
+        "1-2": [{ "do": "holdItems" }],
+        "3": [{ "do": "trait", "trait": "DA_18_Blossom", "count": 5 }, { "do": "level", "to": 7, "at": "3-5" }],
+        "4": [
+          { "do": "level", "to": 8, "at": "4-2" },
+          { "do": "roll", "at": "4-2", "level": 8, "for": [{ "unit": "DA_18_Ahri", "stars": 2 }, { "unit": "DA_18_Sett", "stars": 2 }] },
+          { "do": "skipLuxury" }
+        ],
+        "5+": [{ "do": "level", "to": 9, "at": "5-2" }, { "do": "roll", "level": 9, "for": [{ "unit": "DA_18_GnarSmall", "stars": 1 }, { "unit": "DA_Taric18", "stars": 1 }] }]
+      },
+      "augmentPriority": [["ECON", "ITEMS"], ["COMBAT"]]
+    },
+    "da-karma18": {
+      "pattern": "reroll-2",
+      "beginner": false,
+      "playWhen": [{ "kind": "gold" }, { "kind": "items" }],
+      "itemHolders": ["DA_18_LeBlanc", "DA_18_Yunara", "DA_Karma18"],
+      "stages": {
+        "1-2": [{ "do": "level", "to": 4, "at": "2-1", "ifWinning": true }, { "do": "level", "to": 5, "at": "2-5" }],
+        "3": [
+          { "do": "play", "units": ["DA_18_Sejuani"] },
+          { "do": "roll", "level": 5, "for": [{ "unit": "DA_Karma18", "stars": 3 }, { "unit": "DA_18_Yorick", "stars": 3 }] }
+        ],
+        "4": [
+          { "do": "level", "to": 6, "at": "4-1" },
+          { "do": "roll", "level": 6, "for": [{ "unit": "DA_18_Yunara", "stars": 3 }, { "unit": "DA_18_Sejuani", "stars": 3 }, { "unit": "DA_18_Leona", "stars": 3 }] }
+        ],
+        "5+": [
+          { "do": "level", "to": 7 },
+          { "do": "trait", "trait": "DA_18_Solar", "count": 3 },
+          { "do": "add", "units": ["DA_18_Azir"], "atLevel": 8 }
+        ]
+      },
+      "augmentPriority": [["ECON", "ITEMS"], ["COMBAT"]]
+    }
+  }
+}

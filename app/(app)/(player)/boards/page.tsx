@@ -18,12 +18,18 @@ function longDate(day: string): string {
     : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
+/** The hand-written tier list's name, shown as plain text: its site does not allow automated reading, so it is not linked. */
+const TIER_LIST_NAME = "BunnyMuffins tier list";
+
 /**
  * Which board a newcomer should pick, from the marks the boards really carry:
- * "Good first board" when any board has it, else the easiest difficulty shown.
+ * "Good first board" (the tier list names it a beginner board) when any board
+ * has it, else the easiest difficulty shown.
  */
 function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): string {
-  if (boards.some((b) => b.goodFirst)) return "If you\u2019re new, start with one marked \u201cGood first board\u201d.";
+  if (boards.some((b) => b.goodFirst)) {
+    return "If you\u2019re new, start with one marked \u201cGood first board\u201d: the tier list names it as a board for beginners.";
+  }
   const easiest = (["EASY", "MEDIUM", "HARD"] as const).find((d) => boards.some((b) => b.difficulty === d));
   if (!easiest) return "Any of them works: they are all popular right now.";
   const marked = `start with one marked \u201c${DIFFICULTY_WORDS[easiest]}\u201d`;
@@ -35,8 +41,9 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): stri
 /**
  * Recommended boards: the boards popular right now, saved by hand from three
  * public sites with `npm run fetch-meta-boards` and read from
- * data/sets/<set>/meta-boards.json on the server. A reference to read
- * between games; it never reads a live game.
+ * data/sets/<set>/meta-boards.json on the server, with stage plans entered by
+ * hand from a tier list (board-notes.json). A reference to read between
+ * games; it never reads a live game.
  */
 export default function BoardsPage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
   const data = getRecommendedBoards();
@@ -46,18 +53,30 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
       <h1 className="text-4xl sm:text-5xl">Recommended boards</h1>
       {data && data.boards.length > 0 ? (
         <>
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            Popular boards right now. Checked on {longDate(data.checkedOn)}, patch {data.patch}. Sources:{" "}
+          <p className="mt-3 max-w-prose text-lg">
+            Popular boards right now. Which one you pick matters less than how well you play it: when you roll, when you save and where you
+            place units. You rarely need the exact items in the picture either; items that do a similar job are fine, unless a board says it
+            needs one. The difficulty label tells you how hard a board is to play well.
+          </p>
+          <p className="mt-3 max-w-prose text-base text-ink-muted">
+            Checked on {longDate(data.checkedOn)}, patch {data.patch}. Sources:{" "}
             {data.sources.map((source, i) => (
               <span key={source.name}>
-                {i > 0 && (i === data.sources.length - 1 ? " and " : ", ")}
+                {i > 0 && (i === data.sources.length - 1 && !data.notes ? " and " : ", ")}
                 <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4">
                   {source.name}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
               </span>
             ))}
+            {data.notes && (
+              <>
+                {" "}and the hand-written <span className="font-bold text-ink">{TIER_LIST_NAME}</span> (patch {data.notes.patch}, entered on{" "}
+                {longDate(data.notes.checkedOn)})
+              </>
+            )}
             .
+            {data.notes && " The stage plans and \u201cPlay this when\u201d lines are typed in by hand from that list, so after a new patch they may lag behind."}
           </p>
 
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
@@ -66,7 +85,11 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
             </h2>
             <ol className="mt-2 mb-0 list-decimal space-y-1 pl-5 text-base">
               <li>Pick one board. {pickAdvice(data.boards)}</li>
-              <li>Play it for several games in a row, following its steps, so you learn its units and items.</li>
+              <li>
+                {data.notes
+                  ? "Check its \u201cPlay this when\u201d line before you commit, then play it for several games in a row, following its stages, so you learn its units and timings."
+                  : "Play it for several games in a row, following its steps, so you learn its units and items."}
+              </li>
               <li>
                 Not sure what a carry or a trait is? The <Link href="/lessons/quick-start" className="font-bold text-ink underline decoration-accent underline-offset-4">Quick start lessons</Link>{" "}
                 explain the words used here.

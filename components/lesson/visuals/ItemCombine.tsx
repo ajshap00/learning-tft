@@ -7,20 +7,24 @@ import type { LessonArt } from "@/lib/lessons/art";
 import { Stage, StageButton } from "./Stage";
 
 /**
- * Two real item parts from the current set combine into a finished item, and
- * finished items go on your carry (up to 3). Recipes differ per pair, so the
- * finished item is shown as a generic tile, never a claimed recipe.
+ * Two real item parts from the current set combine into the finished item
+ * that pair really makes (from the set's recipes), and finished items go on
+ * your carry (up to 3). Without recipe data the finished item is a plain tile.
  */
 export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
   const [ready, setReady] = useState(false);
   const [onCarry, setOnCarry] = useState(0);
   const [first, second] = art.components;
+  const finished = art.finished;
   const full = onCarry >= rules.itemsPerUnit;
 
   let caption = first && second
-    ? `${first.name} and ${second.name} are item parts. Two parts make one finished item.`
+    ? finished
+      ? `${first.name} and ${second.name} are item parts. Together they make ${finished.name}.`
+      : `${first.name} and ${second.name} are item parts. Two parts make one finished item.`
     : "Two item parts make one finished item.";
-  if (ready) caption = "A finished item is ready. Give it to your carry, your main damage dealer.";
+  if (ready)
+    caption = `${finished ? finished.name : "A finished item"} is ready. Give it to your carry, your main damage dealer.`;
   else if (full)
     caption = `Your carry is full: ${rules.itemsPerUnit} items. That is usually stronger than 1 item each on ${rules.itemsPerUnit} units.`;
   else if (onCarry > 0)
@@ -65,17 +69,18 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
         <span aria-hidden="true" className="text-center font-display text-3xl text-accent">
           =
         </span>
-        <div className="flex justify-center">
+        <div className="flex flex-col items-center gap-1">
           <div
             key={`${ready}-${onCarry}`}
-            className={`flex size-20 items-center justify-center rounded-card px-2 text-center font-display text-xs leading-tight ${
+            className={`relative flex size-20 items-center justify-center overflow-hidden rounded-card px-2 text-center font-display text-xs leading-tight ${
               ready
                 ? "animate-flip-in bg-accent text-on-accent shadow-card"
                 : "border-2 border-dashed border-line-strong text-ink-muted"
             }`}
           >
-            Finished item
+            {ready && finished ? <Image src={finished.imageUrl} alt="" fill sizes="80px" quality={90} /> : "Finished item"}
           </div>
+          {finished && <span className="max-w-28 text-center text-xs text-ink-muted">{finished.name}</span>}
         </div>
       </div>
 

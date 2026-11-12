@@ -73,6 +73,7 @@ Filter matches to standard queues (ranked and normal). Read queue IDs from `tft-
 - Data Dragon version list: `https://ddragon.leagueoflegends.com/api/versions.json`
 - TFT files per patch under `cdn/{version}/data/en_US/`: `tft-champion.json`, `tft-trait.json`, `tft-item.json`, `tft-augments.json`, `tft-queues.json`. Images under `cdn/{version}/img/tft-champion` and similar folders.
 - Data Dragon is updated by hand and can lag a patch.
+- Data Dragon has no unit traits, trait breakpoints or item recipes. Those come from CommunityDragon, the public mirror of the game's files: `https://raw.communitydragon.org/latest/cdragon/tft/en_us.json` (checked 2026-11-12: `sets["18"]` has `champions` with `traits`, `traits` with `effects[].minUnits`; top-level `items` have `composition`). It is downloaded once by `npm run fetch-set-data`, never while the app runs.
 - Write a script that downloads these files per patch into `data/sets/{set}/`. Never hard-code unit, trait, or item names.
 
 ## Riot Sign On (later, production key only)

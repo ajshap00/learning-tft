@@ -1,6 +1,11 @@
 #!/usr/bin/env node
 /**
- * Downloads the TFT files from Riot's Data Dragon into data/sets/{set}/.
+ * Downloads the TFT files from Riot's Data Dragon into data/sets/{set}/, plus
+ * set-details.json: which traits each unit has, each trait's breakpoints and
+ * the item recipes. Data Dragon does not carry those, so they come from
+ * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
+ * own files. Only IDs and numbers are kept; names and pictures still come
+ * from Data Dragon. Nothing is fetched while the app runs.
  *
  *   npm run fetch-set-data -- <setNumber> [dataDragonVersion]
  *
@@ -26,6 +31,8 @@ const FILES = [
 ];
 
 const DDRAGON = "https://ddragon.leagueoflegends.com";
+const CDRAGON_TFT = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json";
+const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function fail(message) {
@@ -37,6 +44,53 @@ async function getJson(url) {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.json();
+}
+
+/** IDs present in a saved Data Dragon file (it is keyed by path, so read each entry's id). */
+function idsOf(file) {
+  return new Set(Object.values(file.data).map((entry) => entry.id));
+}
+
+/**
+ * Builds set-details.json from CommunityDragon: unit traits, trait
+ * breakpoints and two-part item recipes, limited to IDs Data Dragon knows.
+ */
+function buildSetDetails(cdragon, setNumber, saved) {
+  const set = cdragon?.sets?.[String(setNumber)];
+  if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !Array.isArray(cdragon.items)) {
+    throw new Error(`CommunityDragon has no usable data for set ${setNumber}`);
+  }
+  const unitIds = idsOf(saved["tft-champion.json"]);
+  const traitIds = idsOf(saved["tft-trait.json"]);
+  const itemIds = idsOf(saved["tft-item.json"]);
+
+  const traitIdByName = new Map();
+  const traits = {};
+  for (const trait of set.traits) {
+    if (!traitIds.has(trait.apiName)) continue;
+    traitIdByName.set(trait.name, trait.apiName);
+    const breakpoints = [...new Set((trait.effects ?? []).map((e) => e.minUnits).filter((n) => Number.isInteger(n) && n > 0))];
+    traits[trait.apiName] = { breakpoints: breakpoints.sort((a, b) => a - b) };
+  }
+
+  const units = {};
+  for (const unit of set.champions) {
+    if (!unitIds.has(unit.apiName) || !Array.isArray(unit.traits) || unit.traits.length === 0) continue;
+    const ids = unit.traits.map((name) => traitIdByName.get(name)).filter(Boolean);
+    if (ids.length > 0) units[unit.apiName] = { traits: ids };
+  }
+
+  const byId = new Map(cdragon.items.map((item) => [item.apiName, item]));
+  const recipes = {};
+  for (const item of cdragon.items) {
+    const parts = item.composition;
+    if (!itemIds.has(item.apiName) || !Array.isArray(parts) || parts.length !== 2) continue;
+    // A recipe is two plain parts: both known, neither itself built from parts.
+    const plain = parts.every((p) => itemIds.has(p) && (byId.get(p)?.composition ?? []).length === 0);
+    if (plain) recipes[item.apiName] = parts;
+  }
+
+  return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes };
 }
 
 async function main() {
@@ -59,9 +113,11 @@ async function main() {
   const folder = path.join(root, "data", "sets", String(setNumber));
   await mkdir(folder, { recursive: true });
 
+  const saved = {};
   for (const file of FILES) {
     const url = `${DDRAGON}/cdn/${version}/data/en_US/${file}`;
     const body = await getJson(url);
+    saved[file] = body;
     if (typeof body !== "object" || body === null || typeof body.data !== "object") {
       fail(`${file} had an unexpected shape`);
     }
@@ -69,11 +125,17 @@ async function main() {
     console.log(`  saved ${file} (${Object.keys(body.data).length} entries)`);
   }
 
+  const details = buildSetDetails(await getJson(CDRAGON_TFT), setNumber, saved);
+  await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify(details)}\n`);
+  console.log(
+    `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes)`,
+  );
+
   const manifest = {
     setNumber,
     dataDragonVersion: version,
     fetchedAt: new Date().toISOString(),
-    files: FILES,
+    files: [...FILES, DETAILS_FILE],
   };
   await writeFile(path.join(folder, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   await writeFile(

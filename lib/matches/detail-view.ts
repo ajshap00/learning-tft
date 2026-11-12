@@ -29,10 +29,18 @@ export type BoardUnitView = {
   cost: number;
   stars: number;
   imageUrl: string | null;
+  /** Names of the unit's traits. Empty without set details. */
+  traits: string[];
   items: BoardItemView[];
 };
 
-export type TraitView = { id: string; name: string; numUnits: number };
+export type TraitView = {
+  id: string;
+  name: string;
+  numUnits: number;
+  /** Units needed for the next step of this trait, or null when it is at its last step (or unknown). */
+  nextAt: number | null;
+};
 
 export type StoredDetailRow = {
   matchId: string;
@@ -62,6 +70,9 @@ export function toGameDetail(
         cost: info?.cost ?? 0,
         stars: unit.stars,
         imageUrl: info?.imageUrl ?? null,
+        traits: (info?.traits ?? [])
+          .map((id) => lookup?.trait(id)?.name)
+          .filter((name): name is string => Boolean(name)),
         items: unit.items.map((id) => {
           const item = lookup?.item(id);
           return {
@@ -79,11 +90,15 @@ export function toGameDetail(
   const activeTraits = row.traits
     .filter((trait) => trait.tierCurrent > 0 && trait.numUnits > 0)
     .sort((a, b) => b.style - a.style || b.numUnits - a.numUnits)
-    .map((trait) => ({
-      id: trait.name,
-      name: lookup?.trait(trait.name)?.name ?? "Unknown trait",
-      numUnits: trait.numUnits,
-    }));
+    .map((trait) => {
+      const info = lookup?.trait(trait.name);
+      return {
+        id: trait.name,
+        name: info?.name ?? "Unknown trait",
+        numUnits: trait.numUnits,
+        nextAt: info?.breakpoints.find((n) => n > trait.numUnits) ?? null,
+      };
+    });
 
   return {
     matchId: row.matchId,

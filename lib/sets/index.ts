@@ -3,10 +3,10 @@ import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { EXTRA_STANDARD_QUEUE_IDS, STANDARD_QUEUE_NAMES } from "@/config/riot";
-import { createSetLookup, type DataDragonFile, type SetLookup } from "./lookup";
+import { createSetLookup, type DataDragonFile, type SetDetails, type SetLookup } from "./lookup";
 import { queueLabel, resolveStandardQueueIds, type QueuesFile } from "./queues";
 
-export type { SetItem, SetLookup, SetTrait, SetUnit } from "./lookup";
+export type { SetItem, SetLookup, SetRecipe, SetTrait, SetUnit } from "./lookup";
 
 /**
  * Loads the Data Dragon files saved by `npm run fetch-set-data` from
@@ -78,6 +78,9 @@ export function getSetLookup(setNumber: number): SetLookup | null {
       champions: loadSetFile<DataDragonFile<{ cost?: number }>>("tft-champion.json", setNumber),
       items: loadSetFile<DataDragonFile>("tft-item.json", setNumber),
       traits: loadSetFile<DataDragonFile>("tft-trait.json", setNumber),
+      details: existsSync(path.join(SETS_DIR, String(setNumber), "set-details.json"))
+        ? loadSetFile<SetDetails>("set-details.json", setNumber)
+        : undefined,
     });
     lookups.set(setNumber, lookup);
   }

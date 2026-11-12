@@ -48,6 +48,15 @@ Chosen from the owner's reference list on 2026-11-10. Only five entries were ope
 - Dark is allowed (owner, 2026-11-11). The current world is "Studio Board" (`docs/design-system.md`).
 - Grades use letter plus color plus label, never color alone.
 
+## Game references (owner, 2026-11-12)
+
+What the owner pointed at, and how each is used. None of them is copied.
+
+- `tactics.tools/info/units` and `tftacademy.com/learn/new-set`: what a set reference shows (units by cost with traits, trait breakpoints, item recipes). We do not scrape them. The same facts come from the game's own files: names, costs and pictures from Riot's Data Dragon, and unit traits, trait breakpoints and item recipes from CommunityDragon (`raw.communitydragon.org`), saved by `npm run fetch-set-data` into `data/sets/{set}/set-details.json`. Only IDs and numbers are kept from CommunityDragon. Ability, item and trait descriptions there are templates with placeholders, so they are not shown.
+- Behance "Teamfight Tactics UI Design" (desktop, 2021) and `interfaceingame.com` (mobile, current): where things sit on the game screen. Used only to draw the labelled screen map (`components/guide/ScreenMap`): plain boxes in our own style that teach where the shop, gold, bench and so on are. Our interface must still not resemble the game.
+
+Where the set details show up: the cheat sheet (`/cheat-sheet`: screen map, item recipes, traits, units by cost), the game page (each unit's traits; "next step at N" on active traits), the Items lesson (a real recipe) and "Where it is on your screen" in each lesson.
+
 ## Line to add to CLAUDE.md
 
 ```

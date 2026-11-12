@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ROLE_ESTIMATE_ACCURACY } from "@/config/roles";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
@@ -47,6 +46,8 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
   // The Hybrid tab shows only when some unit in the set is hybrid.
   const tabs = DAMAGE.filter((d) => d.id !== "hybrid" || chart.rows.some((r) => r.units.hybrid.length > 0));
   const total = chart.game + chart.estimated + chart.unknown;
+  // Roles the game files lack come from a site that lists them, named on the unit's role.
+  const fromSite = chart.rows.flatMap((r) => [...r.units.attack, ...r.units.magic, ...r.units.hybrid]).filter((u) => u.role?.site);
   const kind = tabs.find((d) => d.id === damage) ?? tabs[0];
   const row = chart.rows.find((r) => r.job === picked) ?? chart.rows[0];
   const rule = row.rule ?? FALLBACK_RULE[row.job];
@@ -130,24 +131,12 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
                     {units.map((unit) => (
                       <li key={unit.id}>
                         <HoverCard
-                          card={
-                            <>
-                              <UnitInfo unit={unit} />
-                              {unit.role?.estimated && (
-                                <p className="m-0 mt-2 text-xs text-ink-muted">Estimated role: the game&apos;s files name none for this unit.</p>
-                              )}
-                            </>
-                          }
+                          card={<UnitInfo unit={unit} />}
                           focusable
-                          label={`${unit.name}, costs ${unit.cost}${unit.role?.estimated ? ", estimated role" : ""}`}
+                          label={`${unit.name}, costs ${unit.cost}`}
                           className="relative rounded-sm"
                         >
                           <UnitPortrait unit={unit} sizes="80px" edge className="size-10 rounded-sm" />
-                          {unit.role?.estimated && (
-                            <span aria-hidden="true" className="absolute -right-1 -bottom-1 rounded-sm bg-game-deep px-0.5 text-[12px] leading-none font-bold text-ink">
-                              est.
-                            </span>
-                          )}
                         </HoverCard>
                       </li>
                     ))}
@@ -161,14 +150,11 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         </ul>
       </div>
 
-      {chart.estimated + chart.unknown > 0 && (
+      {(fromSite.length > 0 || chart.unknown > 0) && (
         <p className="m-0 mt-3 text-xs text-ink-muted">
-          The game&apos;s files name a role for {chart.game} of {total} units in this set.
-          {chart.estimated > 0 &&
-            ` The units marked est. are placed by our estimate from each unit's range, stats and ability (right about ${Math.round(
-              ROLE_ESTIMATE_ACCURACY * 10,
-            )} in 10 times on older sets).`}
-          {chart.unknown > 0 && ` ${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out.`} Check the unit&apos;s card in the game.
+          The game&apos;s files name a role for {total - fromSite.length - chart.unknown} of {total} units in this set
+          {fromSite.length > 0 ? `; the other ${fromSite.length} roles come from ${fromSite[0].role?.site}'s unit data.` : "."}
+          {chart.unknown > 0 && ` ${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out; check its card in the game.`}
         </p>
       )}
     </Stage>

@@ -32,6 +32,8 @@ export type UnitView = {
   ability: UnitAbility | null;
   /** Base stats at 1 star (health, attack damage, armour...), when downloaded. */
   stats?: UnitStats;
+  /** Name of the site some of this card's numbers came from (ability numbers, attack damage per star), when any did. */
+  numbersFrom?: string;
   /** Damage type and job, when the game files give a role the app understands. */
   role?: UnitRole;
   /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
@@ -129,6 +131,7 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     mana: unit.mana,
     ability: unit.ability,
     ...(unit.stats ? { stats: unit.stats } : {}),
+    ...(unit.abilitySource === "site" || unit.statsSource === "site" ? { numbersFrom: lookup.factSite() ?? "another site" } : {}),
     ...roleOf(unit),
   };
 }
@@ -136,6 +139,7 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
 function roleOf(unit: SetUnit): { role?: UnitRole } {
   const role = parseRole(unit.role);
   if (role === "unknown") return {};
+  if (unit.roleSource === "site") return { role: { ...role, site: unit.roleSite ?? "another site" } };
   return { role: unit.roleSource === "estimated" ? { ...role, estimated: true } : role };
 }
 

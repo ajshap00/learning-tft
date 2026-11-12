@@ -11,8 +11,10 @@ export type RoleJob = "tank" | "fighter" | "marksman" | "caster" | "assassin" | 
 export type UnitRole = {
   damage: RoleDamage;
   job: RoleJob;
-  /** Our estimate from the unit's range, stats and ability: the game files name no role for it. */
+  /** Set only by downloads made before 2026-11-12, when roles the game files lacked were estimated. */
   estimated?: boolean;
+  /** The site the role came from, when the game files name none for this unit. */
+  site?: string;
 };
 
 /** Jobs in teaching order: front line, back line, then the unusual ones. */

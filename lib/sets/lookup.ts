@@ -40,6 +40,8 @@ export type SetItem = {
   imageUrl: string | null;
   /** The two parts that combine into this item, or null (a part, or not craftable). */
   recipe: [string, string] | null;
+  /** What the item does in plain words, or null when the game files carry no text for it. */
+  description: string | null;
 };
 export type SetTrait = {
   id: string;
@@ -61,6 +63,8 @@ export type SetDetails = {
   >;
   traits: Record<string, { breakpoints: number[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
+  /** Item text by item ID, for items the game files describe. Optional: older downloads lack it. */
+  items?: Record<string, { text: string }>;
 };
 
 export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
@@ -139,6 +143,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     isComponent: isComponentId(entry.id),
     imageUrl: dataDragonImageUrl(version, entry.image),
     recipe: recipeFor(entry.id),
+    description: details?.items?.[entry.id]?.text || null,
   }));
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,

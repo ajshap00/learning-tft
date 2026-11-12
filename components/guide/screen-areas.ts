@@ -34,7 +34,7 @@ export const SCREEN_AREAS = {
   items: {
     label: "Items",
     name: "Item parts",
-    text: "Beside your board. Item parts and finished items wait here until you drag one onto a unit.",
+    text: "On the left, under your traits. Item parts and finished items wait here until you drag one onto a unit.",
   },
   gold: {
     label: "Gold",

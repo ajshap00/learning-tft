@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { abilityText, cleanText, fnv1a, traitText, variableValue } from "../scripts/lib/tft-text.mjs";
+import { abilityText, cleanText, fnv1a, itemText, traitText, variableValue } from "../scripts/lib/tft-text.mjs";
 
 describe("fnv1a and variableValue", () => {
   it("hashes names the way the game files do", () => {
@@ -102,5 +102,42 @@ describe("traitText", () => {
       summary: "Choose a bounty.",
       steps: [],
     });
+  });
+});
+
+describe("itemText", () => {
+  it("fills an item's numbers from its effects, scaling the ones marked *100", () => {
+    expect(itemText({ desc: "%i:scaleAP% +@AP@ Ability Power", effects: { AP: 10 } })).toBe("+10 Ability Power");
+    expect(itemText({ desc: "%i:scaleAD% +@AD*100@% Attack Damage", effects: { AD: 0.10000000149011612 } })).toBe(
+      "+10% Attack Damage",
+    );
+  });
+
+  it("keeps each line of what the item does", () => {
+    expect(
+      itemText({
+        desc: "The holder gains the Team trait.<br>Gain @Ratio*100@% of Armor as Attack Damage.",
+        effects: { Ratio: 0.15000000596046448 },
+      }),
+    ).toBe("The holder gains the Team trait.\nGain 15% of Armor as Attack Damage.");
+  });
+
+  it("turns bullets into lines and keeps rule lines when the item says what it does", () => {
+    expect(itemText({ desc: "Gain 2 effects:<li>@A@ Armor.<li>@B@ Health.", effects: { A: 20, B: 150 } })).toBe(
+      "Gain 2 effects:\n20 Armor.\n150 Health.",
+    );
+    expect(
+      itemText({
+        desc: "Deal <TFTKeyword>Burn</TFTKeyword>.<br><br><tftitemrules><tftbold>Burn</tftbold>: Deals true damage</tftitemrules><br>@TFTUnitProperty.:TFT_X@<br>{{TFT_Keyword_Y}}",
+        effects: {},
+      }),
+    ).toBe("Deal Burn.\nBurn: Deals true damage");
+  });
+
+  it("gives null for flavour alone, for a hole the game fills in, or for no text", () => {
+    expect(itemText({ desc: "<tftitemrules>...why else would it be here?</tftitemrules>", effects: {} })).toBeNull();
+    expect(itemText({ desc: "On cast, enter {{TFT_Keyword_Z}} for @T@ seconds.", effects: { T: 2 } })).toBeNull();
+    expect(itemText({ desc: null, effects: {} })).toBeNull();
+    expect(itemText(undefined)).toBeNull();
   });
 });

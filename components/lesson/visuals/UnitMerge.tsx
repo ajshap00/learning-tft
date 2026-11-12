@@ -24,8 +24,8 @@ function combine(copies: number): Copy[] {
 }
 
 function UnitPicture({ art, sizes }: { art: LessonArt; sizes: string }) {
-  return art.unit ? (
-    <Image src={art.unit.imageUrl} alt="" fill sizes={sizes} quality={90} className="object-cover" />
+  return art.unit?.splashUrl ? (
+    <Image src={art.unit.splashUrl} alt="" fill sizes={sizes} quality={90} className="object-cover" />
   ) : (
     <span className="absolute inset-0 bg-raised" />
   );

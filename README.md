@@ -15,10 +15,14 @@ four bright accents (`docs/design-system.md`).
   game" tips with stage timings and a common beginner mistake, then one check question. A strip of
   numbered chips jumps to any lesson. Progress is saved on this device.
 - **Cheat sheet** (`/cheat-sheet`): a picture of the game screen drawn with real units (pick a part
-  to see what it is for), every item recipe (pick a
-  part to see what it makes), traits with how many units switch them on, and every unit by cost.
-- In the game pictures (cheat sheet and lessons), pointing at a unit or trait shows its card: a
-  unit's cost, traits and ability, or what a trait does and which units have it.
+  to see what it is for; item storage sits under the traits, as in the game), every item recipe
+  (pick a part to see what it makes), traits with how many units switch them on and their units as
+  portraits (pick a trait to grey out every unit without it), and every unit by cost, one tile per
+  unit with a sharp square portrait (forms of one unit share a tile).
+- Everywhere a unit, trait or item is pictured (cheat sheet, lessons, a game's final team, the games
+  list), pointing at it shows the same card: a unit's cost, traits and ability, what a trait does and
+  which units have it, or what an item is made from and what it does. All of it comes from one
+  catalogue (`lib/sets/catalog.ts`).
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
 - **Your games** (`/matches`): a small report card of your recent games (six subjects, one per
   lesson, graded in red pen; "Read the full report" opens a write-up of each subject from your own

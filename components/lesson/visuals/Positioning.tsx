@@ -43,7 +43,7 @@ export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
     card: units ? <UnitInfo unit={units[piece]} /> : undefined,
     unit: units
       ? { ...units[piece], stars: 2, items: piece === "carry" ? units.carryItems : [] }
-      : { name: NAMES[piece], cost: piece === "carry" ? 4 : 2, imageUrl: null },
+      : { name: NAMES[piece], cost: piece === "carry" ? 4 : 2, portraitUrl: null, splashUrl: null },
   }));
   const pieceAt = (row: number, col: number) =>
     (Object.keys(spots) as Piece[]).find((p) => spots[p].row === row && spots[p].col === col);

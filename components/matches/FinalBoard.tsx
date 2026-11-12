@@ -1,6 +1,10 @@
 import Image from "next/image";
+import { HoverCard } from "@/components/game/HoverCard";
+import { UnitInfo } from "@/components/game/InfoCards";
+import { ItemIcon } from "@/components/game/ItemIcon";
 import { CoinIcon, StarIcon } from "@/components/lesson/icons";
-import type { BoardItemView, BoardUnitView } from "@/lib/matches/detail-view";
+import type { BoardUnit } from "@/lib/matches/detail-view";
+import type { ItemView } from "@/lib/sets/catalog";
 
 /**
  * The player's final team as a lineup of cards. Each card shows the unit's
@@ -8,21 +12,24 @@ import type { BoardItemView, BoardUnitView } from "@/lib/matches/detail-view";
  * with its cost, a name plate and its items. No per-cost colours: the game's
  * own rarity colours would make this look like the game client.
  * Pictures only identify things; names are written and stars and cost are
- * said to screen readers, so pictures carry empty alt text.
+ * said to screen readers, so pictures carry empty alt text. Unit and item
+ * data come from the set's catalogue; pointing at the picture shows the
+ * unit's card and pointing at an item shows the item's card, as on the
+ * cheat sheet.
  */
-export function FinalBoard({ units }: { units: BoardUnitView[] }) {
+export function FinalBoard({ units }: { units: BoardUnit[] }) {
   return (
     <ul className="grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-      {units.map((unit, i) => (
+      {units.map(({ unit, stars, items }, i) => (
         <li
-          key={`${unit.characterId}-${i}`}
+          key={`${unit.id}-${i}`}
           className="animate-rise flex flex-col overflow-hidden rounded-card bg-surface shadow-card"
           style={{ animationDelay: `${i * 40}ms` }}
         >
-          <div className="relative aspect-[2/1] bg-sunken">
-            {unit.imageUrl ? (
+          <HoverCard card={<UnitInfo unit={unit} />} className="relative aspect-[2/1] bg-sunken">
+            {unit.splashUrl ? (
               <Image
-                src={unit.imageUrl}
+                src={unit.splashUrl}
                 alt=""
                 fill
                 quality={90}
@@ -37,10 +44,10 @@ export function FinalBoard({ units }: { units: BoardUnitView[] }) {
 
             {/* Stars, top left: icons only on screen, words for screen readers. */}
             <span className="absolute top-2 left-2 flex gap-0.5 rounded-full bg-paper/85 px-2 py-1 text-accent">
-              {Array.from({ length: unit.stars }, (_, s) => (
+              {Array.from({ length: stars }, (_, s) => (
                 <StarIcon key={s} size={16} />
               ))}
-              <span className="sr-only">{unit.stars} star</span>
+              <span className="sr-only">{stars} star</span>
             </span>
 
             {/* Cost, top right: a coin and the number. */}
@@ -56,18 +63,18 @@ export function FinalBoard({ units }: { units: BoardUnitView[] }) {
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-paper via-paper/80 to-transparent px-3 pt-8 pb-2">
               <h3 className="text-lg leading-tight text-ink">{unit.name}</h3>
             </div>
-          </div>
+          </HoverCard>
 
           <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3">
             {unit.traits.length > 0 && (
               <p className="mb-2 text-sm leading-snug text-ink-muted">
                 <span className="sr-only">Traits: </span>
-                {unit.traits.join(" · ")}
+                {unit.traits.map((t) => t.name).join(" · ")}
               </p>
             )}
-            {unit.items.length > 0 ? (
+            {items.length > 0 ? (
               <ul className="list-none space-y-1.5 p-0">
-                {unit.items.map((item, j) => (
+                {items.map((item, j) => (
                   <ItemLine key={`${item.id}-${j}`} item={item} />
                 ))}
               </ul>
@@ -81,14 +88,10 @@ export function FinalBoard({ units }: { units: BoardUnitView[] }) {
   );
 }
 
-function ItemLine({ item }: { item: BoardItemView }) {
+function ItemLine({ item }: { item: ItemView }) {
   return (
     <li className="flex items-center gap-2 text-sm leading-tight">
-      {item.imageUrl ? (
-        <Image src={item.imageUrl} alt="" width={28} height={28} quality={90} className="size-7 shrink-0 rounded-md" />
-      ) : (
-        <span aria-hidden="true" className="size-7 shrink-0 rounded-md bg-sunken" />
-      )}
+      <ItemIcon item={item} size={28} />
       <span className="min-w-0">
         {item.name}
         {item.isComponent && (

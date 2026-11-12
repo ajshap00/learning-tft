@@ -1,5 +1,9 @@
 import rules from "@/data/rules.json";
+import { getCatalog, RANGED_FROM, toUnitView, type ItemView, type TraitView, type UnitView } from "./catalog";
 import type { SetLookup, SetUnit } from "./lookup";
+
+/** A unit in a trait's member list (the same fields as the trait card's). */
+type TraitMember = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
 
 /**
  * A made-up moment of a game, built from the current set's real units, traits
@@ -9,39 +13,18 @@ import type { SetLookup, SetUnit } from "./lookup";
  * the saved set files, never by name, so a new set needs no code change.
  * It is an illustration: it never comes from a live game.
  */
-export type DemoItem = { name: string; imageUrl: string | null };
+export type DemoBoardUnit = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[] };
 
-export type DemoUnit = {
-  id: string;
-  name: string;
-  cost: number;
-  imageUrl: string | null;
-  /** Square portrait, face centred, when downloaded. */
-  iconUrl: string | null;
-  /** Trait names. */
-  traits: string[];
-  /** Attacks from a distance, so it belongs in the back rows. */
-  ranged: boolean;
-  mana: number | null;
-  ability: { name: string; text: string } | null;
-};
-
-export type DemoBoardUnit = { unit: DemoUnit; row: number; col: number; stars: number; items: DemoItem[] };
-
-export type DemoTrait = {
-  id: string;
-  name: string;
-  imageUrl: string | null;
+export type DemoTrait = TraitView & {
   count: number;
   /** Units needed for the next step, or null at the last step. */
   nextAt: number | null;
   /** Switched on: the count reached the first breakpoint. */
   active: boolean;
-  /** What the trait does. */
-  summary: string;
-  steps: { units: number; text: string }[];
-  /** Every unit in the set with this trait; `onBoard` marks the ones in the picture. */
-  members: { name: string; iconUrl: string | null; onBoard: boolean }[];
+  /** Every unit in the set with this trait (one per name). */
+  members: TraitMember[];
+  /** IDs of the members in the picture. */
+  onBoard: string[];
 };
 
 export type DemoScreen = {
@@ -50,10 +33,11 @@ export type DemoScreen = {
   gold: number;
   winStreak: number;
   board: DemoBoardUnit[];
-  bench: DemoUnit[];
-  shop: DemoUnit[];
+  bench: UnitView[];
+  shop: UnitView[];
   traits: DemoTrait[];
-  itemBench: DemoItem[];
+  /** What waits in the item storage, under the traits. */
+  itemBench: ItemView[];
   players: { name: string; health: number; you: boolean }[];
   costs: { xp: number; reroll: number };
 };
@@ -72,25 +56,9 @@ const SCENE = {
   backCols: [0, 6, 3, 1, 5],
   frontRow: 0,
   backRow: 3,
-  /** A unit this many spaces away or more attacks from range. */
-  rangedFrom: 2,
   maxCost: 4,
   shopCosts: [1, 1, 2, 2, 3],
 } as const;
-
-export function toDemoUnit(unit: SetUnit, lookup: SetLookup): DemoUnit {
-  return {
-    id: unit.id,
-    name: unit.name,
-    cost: unit.cost,
-    imageUrl: unit.imageUrl,
-    iconUrl: unit.iconUrl,
-    traits: unit.traits.map((id) => lookup.trait(id)?.name).filter((n): n is string => Boolean(n)),
-    ranged: (unit.range ?? 1) >= SCENE.rangedFrom,
-    mana: unit.mana,
-    ability: unit.ability,
-  };
-}
 
 /**
  * Picks the team: the trait whose members give the most balanced line-up
@@ -98,8 +66,10 @@ export function toDemoUnit(unit: SetUnit, lookup: SetLookup): DemoUnit {
  * that share a trait with it.
  */
 function pickTeam(lookup: SetLookup, size: number): SetUnit[] {
-  const pool = lookup.setUnits().filter((u) => u.cost <= SCENE.maxCost && u.imageUrl);
-  const isRanged = (u: SetUnit) => (u.range ?? 1) >= SCENE.rangedFrom;
+  // One form per unit, so the same unit never stands twice under different forms.
+  const shown = new Set(getCatalog(lookup).units.map((u) => u.id));
+  const pool = lookup.setUnits().filter((u) => shown.has(u.id) && u.cost <= SCENE.maxCost && u.imageUrl);
+  const isRanged = (u: SetUnit) => (u.range ?? 1) >= RANGED_FROM;
   let best: SetUnit[] = [];
   let bestScore = -1;
   for (const trait of lookup.setTraits()) {
@@ -133,25 +103,23 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
   const team = pickTeam(lookup, SCENE.level);
   if (team.length < 2) return null;
 
-  const front = team.filter((u) => (u.range ?? 1) < SCENE.rangedFrom).sort((a, b) => b.cost - a.cost);
-  const back = team.filter((u) => (u.range ?? 1) >= SCENE.rangedFrom).sort((a, b) => b.cost - a.cost);
-  const finished = lookup
-    .recipes()
-    .filter((r) => r.item.imageUrl)
-    .map((r) => ({ name: r.item.name, imageUrl: r.item.imageUrl }));
+  const catalog = getCatalog(lookup);
+  const front = team.filter((u) => (u.range ?? 1) < RANGED_FROM).sort((a, b) => b.cost - a.cost);
+  const back = team.filter((u) => (u.range ?? 1) >= RANGED_FROM).sort((a, b) => b.cost - a.cost);
+  const finished = catalog.recipes.filter((item) => item.imageUrl);
   const carryItems = finished.slice(0, rules.itemsPerUnit);
   const tankItems = finished.slice(rules.itemsPerUnit, rules.itemsPerUnit + 1);
 
   const board: DemoBoardUnit[] = [
     ...front.slice(0, SCENE.frontCols.length).map((unit, i) => ({
-      unit: toDemoUnit(unit, lookup),
+      unit: toUnitView(unit, lookup),
       row: SCENE.frontRow,
       col: SCENE.frontCols[i],
       stars: i === 0 ? 2 : 1,
       items: i === 0 ? tankItems : [],
     })),
     ...back.slice(0, SCENE.backCols.length).map((unit, i) => ({
-      unit: toDemoUnit(unit, lookup),
+      unit: toUnitView(unit, lookup),
       row: SCENE.backRow,
       col: SCENE.backCols[i],
       stars: i === 0 ? 2 : 1,
@@ -160,6 +128,7 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
   ];
 
   const onBoard = new Set(board.map((b) => b.unit.id));
+  const shown = (id: string) => catalog.units.some((u) => u.id === id);
   const counts = new Map<string, number>();
   for (const unit of team) {
     if (!onBoard.has(unit.id)) continue;
@@ -167,44 +136,41 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
   }
   const traits: DemoTrait[] = [...counts.entries()]
     .map(([id, count]) => {
-      const trait = lookup.trait(id);
-      const breakpoints = trait?.breakpoints ?? [];
+      const trait = catalog.traits.find((t) => t.id === id);
+      if (!trait) return null;
+      const members = catalog.units
+        .filter((u) => trait.unitIds.includes(u.id))
+        .map(({ id: unitId, name, cost, portraitUrl, splashUrl }) => ({ id: unitId, name, cost, portraitUrl, splashUrl }));
       return {
-        id,
-        name: trait?.name ?? "",
-        imageUrl: trait?.imageUrl ?? null,
+        ...trait,
         count,
-        nextAt: breakpoints.find((n) => n > count) ?? null,
-        active: breakpoints.length > 0 && count >= breakpoints[0],
-        summary: trait?.summary ?? "",
-        steps: trait?.steps ?? [],
-        members: lookup
-          .setUnits()
-          .filter((u) => u.traits.includes(id))
-          .map((u) => ({ name: u.name, iconUrl: u.iconUrl, onBoard: onBoard.has(u.id) })),
+        nextAt: trait.breakpoints.find((n) => n > count) ?? null,
+        active: trait.breakpoints.length > 0 && count >= trait.breakpoints[0],
+        members,
+        onBoard: members.filter((m) => onBoard.has(m.id)).map((m) => m.id),
       };
     })
-    .filter((t) => t.name)
+    .filter((t): t is DemoTrait => t !== null)
     .sort((a, b) => Number(b.active) - Number(a.active) || b.count - a.count || a.name.localeCompare(b.name))
     .slice(0, 7);
 
-  const spare = lookup.setUnits().filter((u) => u.imageUrl && !onBoard.has(u.id));
-  const shop: DemoUnit[] = [];
+  const spare = lookup.setUnits().filter((u) => shown(u.id) && u.imageUrl && !onBoard.has(u.id));
+  const shop: UnitView[] = [];
   for (const cost of SCENE.shopCosts) {
     const pick = spare.find((u) => u.cost === cost && !shop.some((s) => s.id === u.id));
-    if (pick) shop.push(toDemoUnit(pick, lookup));
+    if (pick) shop.push(toUnitView(pick, lookup));
   }
   // The bench holds a second copy of a unit on the board (on its way to an upgrade) and one spare.
-  const bench = [board[1]?.unit, shop.length > 0 ? toDemoUnit(spare[spare.length - 1], lookup) : undefined].filter(
-    (u): u is DemoUnit => Boolean(u),
+  const bench = [board[1]?.unit, shop.length > 0 ? toUnitView(spare[spare.length - 1], lookup) : undefined].filter(
+    (u): u is UnitView => Boolean(u),
   );
 
-  const itemBench = lookup
-    .componentIds()
-    .map((id) => lookup.item(id))
-    .filter((item): item is NonNullable<typeof item> => Boolean(item?.imageUrl))
-    .slice(0, 2)
-    .map((item) => ({ name: item.name, imageUrl: item.imageUrl }));
+  // Item storage: two parts and one finished item not already on a unit.
+  const held = new Set(board.flatMap((b) => b.items.map((i) => i.id)));
+  const itemBench = [
+    ...catalog.components.filter((item) => item.imageUrl).slice(0, 2),
+    ...finished.filter((item) => !held.has(item.id)).slice(0, 1),
+  ];
 
   return {
     stage: SCENE.stage,

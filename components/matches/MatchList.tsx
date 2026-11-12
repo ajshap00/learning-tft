@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { HoverCard } from "@/components/game/HoverCard";
+import { UnitInfo } from "@/components/game/InfoCards";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { LETTER_LABELS } from "@/content/grading";
 import { ordinal } from "@/lib/format";
@@ -67,19 +69,21 @@ function GameCard({ game }: { game: GameRow }) {
     >
       {/* The picture: the team's most valuable unit, faded into the card. */}
       <div className="relative aspect-[5/2] overflow-hidden bg-sunken">
-        {game.mainUnit?.imageUrl && (
-          <Image
-            src={game.mainUnit.imageUrl}
-            alt=""
-            fill
-            quality={90}
-            sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-hover:scale-105"
-          />
+        {game.mainUnit?.splashUrl && (
+          <HoverCard card={<UnitInfo unit={game.mainUnit} />} className="absolute inset-0">
+            <Image
+              src={game.mainUnit.splashUrl}
+              alt=""
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+              className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+          </HoverCard>
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-surface via-surface/55 to-transparent transition-colors group-hover:from-raised"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface via-surface/55 to-transparent transition-colors group-hover:from-raised"
         />
 
         <p className="absolute bottom-1 left-4 flex items-baseline gap-1.5">

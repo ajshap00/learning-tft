@@ -1,29 +1,20 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { StarIcon } from "@/components/lesson/icons";
+import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
+import { ItemIcon } from "./ItemIcon";
+import { COST_FILL, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
+
+export { COST_FILL, UnitPortrait };
 
 /** A six-sided space, point up, like the spaces on the game's board. */
 const HEX = "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)";
 
-/** The game outlines a unit by what it costs: 1 grey, 2 green, 3 blue, 4 purple, 5 gold. */
-export const COST_FILL: Record<number, string> = {
-  1: "bg-cost-1",
-  2: "bg-correct",
-  3: "bg-sky",
-  4: "bg-cost-4",
-  5: "bg-accent",
-};
-
-export type HexUnit = {
+/** A unit on the board: the catalogue's picture fields plus stars and held items. */
+export type HexUnit = PortraitUnit & {
   name: string;
-  cost: number;
-  /** Square portrait, face centred. Preferred. */
-  iconUrl?: string | null;
-  /** Wide picture, used when there is no portrait. */
-  imageUrl: string | null;
   stars?: number;
-  items?: { name: string; imageUrl: string | null }[];
+  items?: ItemView[];
 };
 
 export type HexPiece = {
@@ -47,7 +38,8 @@ const ROW_STEP = H * 0.75;
 /**
  * Your half of the game board as it looks in a game: four rows of six-sided
  * spaces, units shown by their real portraits with a cost-coloured outline,
- * stars above and items below. Pointing at a unit shows its card. With
+ * stars above and items below. Pointing at a unit shows its card; pointing
+ * at one of its items shows the item's card. With
  * `onHex` every space is a button (the positioning lesson moves units with
  * it); without, it is a still picture described by `label`.
  */
@@ -90,6 +82,7 @@ export function HexBoard({
           )}
         </>
       );
+      const items = piece?.unit.items ?? [];
       cells.push(
         <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""}`}>
           {piece?.card && !piece.held ? (
@@ -98,6 +91,17 @@ export function HexBoard({
             </HoverCard>
           ) : (
             inner
+          )}
+          {/* Items sit outside the unit's card area so each shows its own card. */}
+          {items.length > 0 && (
+            <span
+              className="absolute inset-x-0 -bottom-[2%] z-10 flex justify-center gap-px"
+              onClick={onHex ? () => onHex(row, col) : undefined}
+            >
+              {items.map((item, i) => (
+                <ItemIcon key={`${item.id}-${i}`} item={item} size={18} className="rounded-[3px] ring-1 ring-paper" />
+              ))}
+            </span>
           )}
         </div>,
       );
@@ -115,17 +119,6 @@ export function HexBoard({
   );
 }
 
-/** A unit's portrait: the square one when the set has it, else the wide picture cropped toward the face. */
-export function UnitPortrait({ unit, sizes }: { unit: { iconUrl?: string | null; imageUrl: string | null }; sizes: string }) {
-  if (unit.iconUrl) {
-    return <Image src={unit.iconUrl} alt="" fill sizes={sizes} quality={90} className="object-cover" />;
-  }
-  if (unit.imageUrl) {
-    return <Image src={unit.imageUrl} alt="" fill sizes={sizes} quality={90} className="object-cover object-[76%_30%]" />;
-  }
-  return null;
-}
-
 function Hex({ piece }: { piece: HexPiece | undefined }) {
   if (!piece) {
     return <span aria-hidden="true" style={{ clipPath: HEX }} className="absolute inset-[5%] bg-ink/[0.07]" />;
@@ -137,31 +130,14 @@ function Hex({ piece }: { piece: HexPiece | undefined }) {
         style={{ clipPath: HEX }}
         className={`absolute inset-[2%] ${held ? "bg-ink" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}
       />
-      <span style={{ clipPath: HEX }} className="absolute inset-[8%] bg-sunken">
-        <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" />
+      <span style={{ clipPath: HEX }} className="absolute inset-[8%]">
+        <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
       </span>
       {(unit.stars ?? 1) > 1 && (
         <span className="absolute inset-x-0 -top-[4%] flex justify-center text-accent">
           {Array.from({ length: unit.stars ?? 1 }, (_, i) => (
             <StarIcon key={i} size={11} className="stroke-paper" />
           ))}
-        </span>
-      )}
-      {unit.items && unit.items.length > 0 && (
-        <span className="absolute inset-x-0 -bottom-[2%] flex justify-center gap-px">
-          {unit.items.map((item, i) =>
-            item.imageUrl ? (
-              <Image
-                key={i}
-                src={item.imageUrl}
-                alt=""
-                width={40}
-                height={40}
-                quality={90}
-                className="w-[26%] max-w-5 rounded-[3px] ring-1 ring-paper"
-              />
-            ) : null,
-          )}
         </span>
       )}
     </span>

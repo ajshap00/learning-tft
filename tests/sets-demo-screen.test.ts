@@ -8,7 +8,7 @@ describe("demo game screen from the saved current set", () => {
 
   it("fields a team as big as the level, with pictures", () => {
     expect(screen.board).toHaveLength(screen.level);
-    for (const piece of screen.board) expect(piece.unit.imageUrl).toMatch(/^https:\/\/ddragon\./);
+    for (const piece of screen.board) expect(piece.unit.splashUrl).toMatch(/^https:\/\/ddragon\./);
   });
 
   it("puts melee units in the front row and ranged units in the back row, never on the same space", () => {

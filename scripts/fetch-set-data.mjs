@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * Downloads the TFT files from Riot's Data Dragon into data/sets/{set}/, plus
- * set-details.json: which traits each unit has, its attack range, each trait's breakpoints and
- * the item recipes. Data Dragon does not carry those, so they come from
+ * set-details.json: which traits each unit has, its attack range, mana and ability text, each
+ * trait's breakpoints and text, the item recipes and each item's text (where the game files
+ * carry one). Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
  * from Data Dragon. Nothing is fetched while the app runs.
@@ -18,10 +19,10 @@
  * pointed at this set.
  */
 
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { abilityText, traitText } from "./lib/tft-text.mjs";
+import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -53,11 +54,23 @@ function idsOf(file) {
   return new Set(Object.values(file.data).map((entry) => entry.id));
 }
 
+/** Item IDs in the sample match the tests use, so their text is saved too. */
+async function fixtureItemIds() {
+  try {
+    const match = JSON.parse(await readFile(path.join(root, "tests", "fixtures", "match.json"), "utf8"));
+    return (match?.info?.participants ?? []).flatMap((p) => (p.units ?? []).flatMap((u) => u.itemNames ?? []));
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Builds set-details.json from CommunityDragon: unit traits, trait
- * breakpoints and two-part item recipes, limited to IDs Data Dragon knows.
+ * breakpoints, two-part item recipes and item text, limited to IDs Data
+ * Dragon knows. `extraItemIds` adds items whose text should be kept even
+ * when no recipe names them.
  */
-function buildSetDetails(cdragon, setNumber, saved) {
+function buildSetDetails(cdragon, setNumber, saved, extraItemIds = []) {
   const set = cdragon?.sets?.[String(setNumber)];
   if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !Array.isArray(cdragon.items)) {
     throw new Error(`CommunityDragon has no usable data for set ${setNumber}`);
@@ -102,7 +115,17 @@ function buildSetDetails(cdragon, setNumber, saved) {
     if (plain) recipes[item.apiName] = parts;
   }
 
-  return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes };
+  // Text for every item a recipe names (the item and its parts) plus the extra IDs.
+  // Items the game files leave undescribed get no entry rather than an empty one.
+  const items = {};
+  const described = new Set([...Object.keys(recipes), ...Object.values(recipes).flat(), ...extraItemIds]);
+  for (const id of described) {
+    if (!itemIds.has(id)) continue;
+    const text = itemText(byId.get(id));
+    if (text) items[id] = { text };
+  }
+
+  return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes, items };
 }
 
 async function main() {
@@ -137,7 +160,7 @@ async function main() {
     console.log(`  saved ${file} (${Object.keys(body.data).length} entries)`);
   }
 
-  const details = buildSetDetails(await getJson(CDRAGON_TFT), setNumber, saved);
+  const details = buildSetDetails(await getJson(CDRAGON_TFT), setNumber, saved, await fixtureItemIds());
 
   // Square unit portraits (face centred) for boards. Saved into public/ so the
   // site serves them itself; Data Dragon only has wide pictures at this size.
@@ -158,7 +181,7 @@ async function main() {
   console.log(`  saved ${savedPortraits} unit portraits into public/sets/${setNumber}/units/`);
   await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify(details)}\n`);
   console.log(
-    `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes)`,
+    `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes, ${Object.keys(details.items).length} item texts)`,
   );
 
   const manifest = {

@@ -23,6 +23,7 @@ export function HoverCard({
   className = "",
   focusable = false,
   label,
+  as: Tag = "div",
 }: {
   card: ReactNode;
   children: ReactNode;
@@ -30,8 +31,10 @@ export function HoverCard({
   focusable?: boolean;
   /** Spoken name of the trigger when it can take focus. */
   label?: string;
+  /** "span" inside a button or a line of text, where a div is not allowed. */
+  as?: "div" | "span";
 }) {
-  const ref = useRef<HTMLDivElement | null>(null);
+  const ref = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
   const id = useId();
   const [place, setPlace] = useState<CSSProperties | null>(null);
@@ -77,8 +80,8 @@ export function HoverCard({
   }, [place]);
 
   return (
-    <div
-      ref={ref}
+    <Tag
+      ref={ref as never}
       className={className}
       onMouseEnter={show}
       onMouseLeave={hide}
@@ -103,6 +106,6 @@ export function HoverCard({
           </div>,
           document.body,
         )}
-    </div>
+    </Tag>
   );
 }

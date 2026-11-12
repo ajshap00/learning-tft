@@ -175,9 +175,6 @@ export const BUDGET = {
   /** Carousel / augment lines under the steps. */
   factLines: 2,
   factWords: 14,
-  /** "Play this when" conditions. */
-  conditions: 2,
-  conditionWords: 9,
 } as const;
 
 /** Glossary terms the cards mark (terms in content/glossary.json; a test checks they exist). */
@@ -999,14 +996,12 @@ export function factLines({
   return raw.slice(0, BUDGET.factLines).map((line) => splitTerms(line, seen));
 }
 
-/** Budget problems in a card's "Play this when" conditions and fact lines (`BUDGET`). */
-export function checkCardLines(playWhen: string[], facts: string[]): string[] {
+/** Budget problems in a card's fact lines (`BUDGET`), and no source talk. The "When to play it" box is checked by ./when `checkWhen`. */
+export function checkCardLines(facts: string[]): string[] {
   const problems: string[] = [];
-  if (playWhen.length > BUDGET.conditions) problems.push(`${playWhen.length} "Play this when" conditions, over ${BUDGET.conditions}`);
-  for (const line of playWhen) if (wordCount(line) > BUDGET.conditionWords) problems.push(`"Play this when ${line}" has ${wordCount(line)} words, over ${BUDGET.conditionWords}`);
   if (facts.length > BUDGET.factLines) problems.push(`${facts.length} fact lines, over ${BUDGET.factLines}`);
   for (const line of facts) if (wordCount(line) > BUDGET.factWords) problems.push(`fact line "${line}" has ${wordCount(line)} words, over ${BUDGET.factWords}`);
-  for (const line of [...playWhen, ...facts]) if (/hand-written|hand-entered|may lag|tier list|tactics\.tools|metatft|tft academy/i.test(line)) problems.push(`"${line}" talks about where the data came from`);
+  for (const line of facts) if (/hand-written|hand-entered|may lag|tier list|tactics\.tools|metatft|tft academy/i.test(line)) problems.push(`"${line}" talks about where the data came from`);
   return problems;
 }
 

@@ -6,7 +6,8 @@
  * trait's breakpoints, the colour (tier) of each step and its text, the item recipes and each item's text (where the game files
  * carry one; a set's own copy of a standard item borrows the standard text when its
  * name and recipe match, plus the plain stats that standard item gives), the shop odds per level,
- * each unit's role and each role's rule (how it gains mana and its extra effect). Data Dragon does not carry those, so they come from
+ * each unit's role and each role's rule (how it gains mana and its extra effect), and the set's augments (name, icon path, silver /
+ * gold / prismatic tier and text; scripts/lib/augments.mjs). Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
  * from Data Dragon. Where the public game files lack a fact the game shows (a
@@ -35,6 +36,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
+import { buildAugments } from "./lib/augments.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
 import { itemStats } from "./lib/item-stats.mjs";
 import { traitTiers } from "./lib/trait-tiers.mjs";
@@ -404,6 +406,11 @@ async function main() {
   );
   console.log(`  attack damage per star from ${FACT_SITE.name} for ${Object.values(details.units).filter((u) => u.statsSource === "site").length} units`);
   const borrowedTexts = Object.values(details.items).filter((item) => item.textFrom).length;
+  // Augments Data Dragon lists for the set, with name, icon, tier and text from CommunityDragon (scripts/lib/augments.mjs).
+  const { augments, missing } = buildAugments(cdragon.items, idsOf(saved["tft-augments.json"]));
+  details.augments = augments;
+  const tiered = Object.values(augments).filter((a) => a.tier).length;
+  console.log(`  saved ${Object.keys(augments).length} augments (${tiered} with a tier); ${missing.length} Data Dragon augments not in CommunityDragon${missing.length ? `: ${missing.slice(0, 10).join(", ")}${missing.length > 10 ? ", ..." : ""}` : ""}`);
   const map = await getJson(CDRAGON_MAP);
   const shopOdds = buildShopOdds(map, setNumber);
   if (shopOdds) details.shopOdds = shopOdds;

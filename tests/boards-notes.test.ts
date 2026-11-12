@@ -4,7 +4,6 @@ import path from "node:path";
 import { notesCatalogue, type MetaBoardsFile } from "@/lib/boards/derive";
 import {
   augmentPriorityLine,
-  playWhenLines,
   roundInStage,
   validateBoardNotes,
   type BoardNote,
@@ -279,7 +278,7 @@ describe("board-notes.json", () => {
   const note: BoardNote = {
     pattern: "fast-8-9",
     beginner: false,
-    playWhen: [{ kind: "item", item: "sword" }],
+    when: { play: [{ kind: "item", item: "sword", by: "2-5" }, { kind: "streak", by: "2-5" }], skip: [{ kind: "no-item", item: "sword", by: "3-1" }] },
     itemHolders: ["A"],
     stages: {
       "1-2": [{ do: "streak" }],
@@ -298,8 +297,13 @@ describe("board-notes.json", () => {
   it("rejects unknown ids, kinds of item, bad rounds, falling levels, wrong steps and repeated augment kinds", () => {
     expect(validateBoardNotes(file({}, "nope"), cat)).toEqual([expect.stringMatching(/not a saved board/)]);
     expect(validateBoardNotes(file({ itemHolders: ["Z"] }), cat)).toEqual([expect.stringMatching(/unit Z is not in the catalogue/)]);
-    expect(validateBoardNotes(file({ playWhen: [{ kind: "parts", item: "sword" }] }), cat)).toEqual([expect.stringMatching(/not an item part/)]);
-    expect(validateBoardNotes(file({ playWhen: [{ kind: "emblem", item: "sword" }] }), cat)).toEqual([expect.stringMatching(/not an emblem/)]);
+    const when = (play: BoardNote["when"]["play"], skip: BoardNote["when"]["skip"] = note.when.skip) => validateBoardNotes(file({ when: { play, skip } }), cat);
+    expect(when([{ kind: "part", item: "sword", by: "2-5" }, { kind: "streak", by: "2-5" }])).toEqual([expect.stringMatching(/not an item part/)]);
+    expect(when([{ kind: "emblem", item: "sword", by: "2-5" }, { kind: "streak", by: "2-5" }])).toEqual([expect.stringMatching(/not an emblem/)]);
+    expect(when([{ kind: "streak", by: "2-9" }, { kind: "unit", unit: "Z", by: "3-2" }])).toEqual([expect.stringMatching(/not stage-round/), expect.stringMatching(/unit Z/)]);
+    expect(when([{ kind: "streak", by: "2-5" }, { kind: "contested", units: ["A"], at: "3-2" }])).toEqual([expect.stringMatching(/not a play signal/)]);
+    expect(when([{ kind: "streak", by: "2-5" }])).toEqual([expect.stringMatching(/when.play needs 2 to 3 signals/)]);
+    expect(when(note.when.play, [])).toEqual([expect.stringMatching(/when.skip needs 1 to 2 signals/)]);
     const bad = (stage: StageKey, steps: NoteStep[]) => validateBoardNotes(file({ stages: { ...note.stages, [stage]: steps } }), cat);
     expect(bad("3", [{ do: "level", to: 7, at: "3-9" }])).toEqual([expect.stringMatching(/not stage-round/)]);
     expect(bad("3", [{ do: "level", to: 7, at: "4-1" }])).toEqual(expect.arrayContaining([expect.stringMatching(/not in stage 3/)]));
@@ -307,7 +311,6 @@ describe("board-notes.json", () => {
     expect(bad("3", [{ do: "trait", trait: "pair", count: 3 }])).toEqual([expect.stringMatching(/3 is not a step of pair/)]);
     expect(bad("4", [{ do: "roll", level: 8, for: [{ unit: "B", stars: 4 }] }])).toEqual([expect.stringMatching(/4 stars is not 1 to 3/)]);
     expect(validateBoardNotes(file({ augmentPriority: [["ITEMS"], ["ITEMS"]] }), cat)).toEqual([expect.stringMatching(/listed twice/)]);
-    expect(validateBoardNotes(file({ playWhen: [{ kind: "items" }, { kind: "gold" }, { kind: "level-9" }] }), cat)).toEqual([expect.stringMatching(/playWhen needs 1 to 2 conditions/)]);
     expect(roundInStage("2-5", "1-2")).toBe(true);
     expect(roundInStage("6-1", "5+")).toBe(true);
     expect(roundInStage("4-1", "3")).toBe(false);
@@ -323,30 +326,6 @@ describe("board-notes.json", () => {
 });
 
 describe("card lines from notes", () => {
-  it("writes conditions in our words, with a or an", () => {
-    const name = (id: string) => ({ sword: "Big Sword", part: "Bow", badge: "Invoker Emblem", A: "Unit A", pair: "Pairs" })[id] ?? id;
-    expect(
-      playWhenLines(
-        [
-          { kind: "item", item: "sword" },
-          { kind: "parts", item: "part" },
-          { kind: "emblem", item: "badge" },
-          { kind: "early-unit", unit: "A" },
-          { kind: "early-trait", trait: "pair" },
-          { kind: "augment", augment: "ITEMS" },
-        ],
-        name,
-      ),
-    ).toEqual([
-      "you've built Big Sword early",
-      "you keep picking up Bows",
-      "you hold an Invoker Emblem",
-      "you find Unit A early",
-      "your early units are mostly Pairs",
-      "you took an item augment early",
-    ]);
-  });
-
   it("ranks augment kinds, with equal kinds joined by or", () => {
     expect(augmentPriorityLine([["ITEMS", "EMBLEM"], ["ECON"], ["COMBAT"]])).toBe("Augments, best first: item or emblem, then economy, then combat.");
     expect(augmentPriorityLine([["COMBAT"]])).toBe("Augments that suit it: combat.");

@@ -151,6 +151,13 @@
           "ITEMS",
           "COMBAT"
         ],
+        "augments": [
+          "DA_18_RiftbeastTraitAugment",
+          "DA_BodyguardTraining",
+          "DA_SpeedyDoubleKill",
+          "DA_VerticalityII",
+          "DA_VerticalityIII"
+        ],
         "leftOut": []
       }
     },
@@ -272,6 +279,13 @@
           "ECON",
           "ITEMS",
           "COMBAT"
+        ],
+        "augments": [
+          "DA_PortableForge",
+          "DA_LatentForge",
+          "DA_ForgedInStrength",
+          "DA_LivingForge",
+          "DA_NestingAnvils"
         ],
         "leftOut": []
       },
@@ -425,6 +439,13 @@
           "ITEMS",
           "COMBAT"
         ],
+        "augments": [
+          "DA_BirthdayReunion",
+          "DA_UpwardMobility",
+          "DA_LuxurySubscription",
+          "DA_LateGameSpecialist",
+          "DA_LateGameScaling"
+        ],
         "leftOut": []
       }
     },
@@ -563,6 +584,13 @@
           "ITEMS",
           "COMBAT"
         ],
+        "augments": [
+          "DA_JeweledLotus_I",
+          "DA_JeweledLotus_II",
+          "DA_GlassCannon_Silver",
+          "DA_GlassCannon_Gold",
+          "DA_18_FOURcing"
+        ],
         "leftOut": []
       }
     },
@@ -690,6 +718,13 @@
           "ITEMS",
           "ECON",
           "COMBAT"
+        ],
+        "augments": [
+          "DA_SpeedyDoubleKill",
+          "DA_HeroicGrabBagPlusPlus",
+          "DA_GoldenGamble",
+          "DA_ShimmerscaleEssence",
+          "DA_ChampDeliveryPlus"
         ],
         "leftOut": [
           "DA_Elderwood18_Lifeblossom",
@@ -848,6 +883,13 @@
           "ITEMS",
           "COMBAT"
         ],
+        "augments": [
+          "DA_BronzeForLifeII",
+          "DA_JeweledLotus_I",
+          "DA_JeweledLotus_II",
+          "DA_GlassCannon_Silver",
+          "DA_Staffsmith"
+        ],
         "leftOut": []
       }
     },
@@ -989,6 +1031,13 @@
           "ECON",
           "ITEMS",
           "COMBAT"
+        ],
+        "augments": [
+          "DA_SwordOverflow",
+          "DA_HeroicGrabBag",
+          "DA_SoloPlate",
+          "DA_PandorasBench",
+          "DA_PrismaticTicket"
         ],
         "leftOut": []
       },
@@ -1139,6 +1188,13 @@
           "ITEMS",
           "ECON",
           "COMBAT"
+        ],
+        "augments": [
+          "DA_BackupBows",
+          "DA_OneBuffTwoBuff",
+          "DA_Swordsmith",
+          "DA_Replication",
+          "DA_BlackthornTraitAugment"
         ],
         "leftOut": [
           "DA_Elderwood18_Protector",

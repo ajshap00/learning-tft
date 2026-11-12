@@ -188,11 +188,10 @@ describe("the budget", () => {
     expect(checkTips(input, wordy)).toEqual(expect.arrayContaining([expect.stringMatching(/over 18/)]));
   });
 
-  it("checks the conditions and fact lines, and no source talk", () => {
-    expect(checkCardLines(["you find Unit A early"], ["Augments that suit it: combat."])).toEqual([]);
-    expect(checkCardLines(["a", "b", "c"], [])).toEqual([expect.stringMatching(/3 "Play this when" conditions/)]);
-    expect(checkCardLines(["you expect to reach level 9, because it falls short if stuck"], [])).toEqual([expect.stringMatching(/over 9/)]);
-    expect(checkCardLines([], ["No hand-written plan for this board yet."])).toEqual([expect.stringMatching(/where the data came from/)]);
+  it("checks the fact lines, and no source talk", () => {
+    expect(checkCardLines(["Augments that suit it: combat."])).toEqual([]);
+    expect(checkCardLines(["a", "b", "c"])).toEqual([expect.stringMatching(/3 fact lines/)]);
+    expect(checkCardLines(["No hand-written plan for this board yet."])).toEqual([expect.stringMatching(/where the data came from/)]);
   });
 });
 

@@ -13,15 +13,15 @@
 /**
  * A guide's structured facts (TFT Academy only), raw as the source gives them:
  * style string, difficulty word, early units (with whether they hold items),
- * late upgrades (unit and what it replaces), carousel items, augment kinds.
- * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[] }} RawGuide
+ * late upgrades (unit and what it replaces), carousel items, augment kinds, example augments (api ids, the main one first).
+ * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[], augments?: string[] }} RawGuide
  */
 /** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string }} SourceBoard */
 /** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[] }} SourceRead */
 /** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * A kept board's guide facts, every unit and item resolved in the catalogue.
- * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], leftOut: string[] }} SavedGuide
+ * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
  */
 /** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string } }} MergedBoard */
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
@@ -36,6 +36,8 @@ export const MAX_BOARDS = 8;
 export const METATFT_MIN_SHARE = 0.01;
 /** Most items a unit holds. */
 const MAX_ITEMS = 3;
+/** Example augments saved per board. */
+export const MAX_AUGMENTS = 5;
 /** Board width in spaces (TFT Academy numbers spaces 0..27, row by row, front row first). */
 const BOARD_COLS = 7;
 const BOARD_ROWS = 4;
@@ -161,6 +163,12 @@ export function fromTftAcademy(dataJson) {
           .map((u) => ({ unit: u.apiName, predecessors: Array.isArray(u.predecessors) ? u.predecessors.filter((x) => typeof x === "string") : [] })),
         carousel: (Array.isArray(g.carousel) ? g.carousel : []).map((c) => c?.apiName).filter((id) => typeof id === "string"),
         augmentKinds: (Array.isArray(g.augmentTypes) ? g.augmentTypes : []).filter((k) => typeof k === "string"),
+        // Example augments: the main one first, then the guide's order, leaving out disabled ones.
+        augments: unique(
+          [g.mainAugment, ...(Array.isArray(g.augments) ? g.augments : [])]
+            .filter((a) => a && typeof a.apiName === "string" && a.disabled !== true)
+            .map((a) => a.apiName),
+        ),
       },
     }));
   return { sets, patch, boards };
@@ -258,9 +266,10 @@ export function jaccard(a, b) {
  * @param {string[]} leftOut ids left off the board (not in the catalogue)
  * @param {string} from source name
  * @param {BoardCatalog} catalog
+ * @param {(id: string) => void} [onDroppedAugment] called with each augment id the set data does not know
  * @returns {SavedGuide}
  */
-export function resolveGuide(raw, boardUnits, leftOut, from, catalog) {
+export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedAugment = () => {}) {
   const seen = new Set();
   const early = raw.early
     .filter((u) => catalog.unit(u.unit) && !seen.has(u.unit) && seen.add(u.unit))
@@ -273,6 +282,12 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog) {
     if (flex) return [{ unit: u.unit, atLevel: Number(flex[1]) }];
     return boardUnits.includes(first) ? [{ unit: u.unit, replaces: first }] : [];
   });
+  // Augments the set data knows, the first MAX_AUGMENTS; an unknown id is dropped and reported.
+  const augments = (raw.augments ?? []).filter((id) => {
+    const known = typeof catalog.augment === "function" && catalog.augment(id);
+    if (!known) onDroppedAugment(id);
+    return known;
+  }).slice(0, MAX_AUGMENTS);
   const difficulty = DIFFICULTIES.includes(raw.difficulty) ? /** @type {"EASY" | "MEDIUM" | "HARD"} */ (raw.difficulty) : null;
   return {
     from,
@@ -282,6 +297,7 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog) {
     lateUpgrades,
     carousel: raw.carousel.filter((id) => catalog.item(id)),
     augmentKinds: unique(raw.augmentKinds),
+    ...(augments.length > 0 ? { augments } : {}),
     leftOut,
   };
 }
@@ -313,11 +329,13 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog) {
  * @param {{ name: string, boards: SourceBoard[] }[]} sources
  * @param {BoardCatalog} catalog
  * @param {{ overlap?: number, minSources?: number, max?: number }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], variants: number, groups: number, seenOnEnough: number }}
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], variants: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
  */
 export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS } = {}) {
   const keyOf = (id) => catalog.unit(id)?.key ?? id;
   const groups = [];
+  /** Guide augment ids the set data does not know (dropped). */
+  const droppedAugments = [];
   for (const source of sources) {
     for (const board of source.boards) {
       const keys = unique(board.units.map((u) => keyOf(u.unit)));
@@ -394,9 +412,9 @@ export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, mi
       carry: board.carry,
       seenOn,
       popularity: boards.length + 1,
-      ...(board.guide ? { guide: resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog) } : {}),
+      ...(board.guide ? { guide: resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog, (aug) => droppedAugments.push(aug)) } : {}),
       ...(rollLevel ? { rollLevel: { level: rollLevel.level, from: rollLevel.source } } : {}),
     });
   }
-  return { boards, dropped, variants, groups: groups.length, seenOnEnough: kept.length };
+  return { boards, dropped, variants, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
 }

@@ -135,6 +135,15 @@ describe("mergeBoards", () => {
     });
   });
 
+  it("keeps up to five example augments the set data knows, reporting the rest", () => {
+    const raw = { style: "", difficulty: "", early: [], late: [], carousel: [], augmentKinds: [], augments: ["A1", "Nope", "A2", "A3", "A4", "A5", "A6"] };
+    const dropped: string[] = [];
+    const withAugments = { ...catalog, augment: (id: string) => /^A\d$/.test(id) };
+    expect(resolveGuide(raw, ["U1"], [], "X", withAugments, (id: string) => void dropped.push(id)).augments).toEqual(["A1", "A2", "A3", "A4", "A5"]);
+    expect(dropped).toEqual(["Nope"]);
+    expect(resolveGuide({ ...raw, augments: ["Nope"] }, ["U1"], [], "X", withAugments)).not.toHaveProperty("augments");
+  });
+
   it("drops an unknown difficulty and reads MetaTFT's reroll tag only when it names a level", () => {
     const raw = { style: "", difficulty: "CONDITIONAL", early: [], late: [], carousel: [], augmentKinds: [] };
     expect(resolveGuide(raw, ["U1"], [], "X", catalog)).toMatchObject({ style: null, difficulty: null });
@@ -196,6 +205,8 @@ describe("source readers", () => {
       maxCap: [{ apiName: "U6", predecessors: [carry] }],
       carousel: [{ apiName: "I1" }],
       augmentTypes: ["ECON"],
+      mainAugment: { apiName: "A3", disabled: false },
+      augments: [{ apiName: "A1", disabled: false }, { apiName: "A2", disabled: true }, { apiName: "A3", disabled: false }],
       tips: [{ stage: "Stage 2", tip: "prose that must not be read" }],
     });
     /** Encodes a value the way SvelteKit does: every object and array holds indexes. */
@@ -233,6 +244,8 @@ describe("source readers", () => {
       late: [{ unit: "U6", predecessors: ["U1"] }],
       carousel: ["I1"],
       augmentKinds: ["ECON"],
+      // The main augment first, then the guide's order; disabled ones left out.
+      augments: ["A3", "A1"],
     });
     expect(JSON.stringify(result)).not.toContain("prose");
   });

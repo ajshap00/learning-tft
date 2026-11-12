@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boardName, emblemTraits, lessonBoards, placeUnits, toBoardViews, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
+import { MAX_SHOWN_AUGMENTS, boardName, checkAugments, emblemTraits, shownAugments, lessonBoards, placeUnits, toBoardViews, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
 import { loadBoardNotes } from "@/lib/boards";
 import type { ItemView, TraitView } from "@/lib/sets/catalog";
 import { existsSync, readFileSync } from "node:fs";
@@ -8,6 +8,7 @@ import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards, shownPatch } from "@/lib/boards";
+import { checkWhen } from "@/lib/boards/when";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -152,7 +153,7 @@ describe("boards from the set catalogue", () => {
     expect(views[0].steps[0].text).toMatch(/^Build the board around /);
     expect(views[0].difficulty).toBeNull();
     expect(views.some((v) => v.goodFirst)).toBe(false);
-    expect(views.every((v) => v.playWhen.length === 0)).toBe(true);
+    expect(views.every((v) => !v.whenFromNotes)).toBe(true);
     // With a guide: its difficulty is shown, its facts give the steps and fact lines.
     expect(views[2].difficulty).toBe("EASY");
     expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
@@ -186,7 +187,8 @@ describe("the saved boards for the current set", () => {
       if (note) {
         expect(v.steps.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
         expect(v.steps[0].sentences).toHaveLength(1);
-        expect(v.playWhen.length).toBeGreaterThan(0);
+        expect(v.when.play.length).toBeGreaterThanOrEqual(2);
+        expect(v.when.skip.length).toBeGreaterThanOrEqual(1);
       }
       expect(v.goodFirst).toBe(note?.beginner === true);
     }
@@ -206,11 +208,14 @@ describe("the saved boards for the current set", () => {
 describe("the saved boards' cards stay short", () => {
   const data = getRecommendedBoards();
   const boards = data?.boards ?? [];
+  const box = (b: (typeof boards)[number]) => [...b.when.play.map((l) => `PLAY ${l.text}`), ...b.when.skip.map((l) => `SKIP ${l.text}`)];
   const lines = (steps: PlayStep[]) => steps.map((s) => `${s.label}: ${s.sentences.map((x) => x.text).join(" | ")}`);
 
-  it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, two short conditions", () => {
+  it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, a checked When box", () => {
     for (const b of boards) {
-      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.playWhen, b.facts)] }).toEqual({ board: b.id, problems: [] });
+      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(b.whenContext, b.when, b.whenFromNotes)] }).toEqual({ board: b.id, problems: [] });
+      expect(b.when.play.length, b.id).toBeGreaterThan(0);
+      expect(b.when.skip.length, b.id).toBeGreaterThan(0);
       const words = b.steps.reduce((n, s) => n + s.sentences.reduce((m, x) => m + wordCount(x.text), 0), 0);
       expect(words, b.id).toBeLessThanOrEqual(BUDGET.cardWords);
       for (const s of b.steps.filter((x) => x.label !== "Plan")) {
@@ -238,7 +243,7 @@ describe("the saved boards' cards stay short", () => {
 
   it("says nothing about where the boards came from", () => {
     for (const b of boards) {
-      const text = [...b.playWhen, ...b.steps.map((s) => s.text), ...b.facts].join(" ");
+      const text = [...b.when.play, ...b.when.skip].map((l) => l.text).concat(b.steps.map((s) => s.text), b.facts).join(" ");
       expect(text, b.id).not.toMatch(/hand-written|hand-entered|usual timings|may lag|tier list|TFT Academy|MetaTFT|tactics\.tools/i);
     }
   });
@@ -247,7 +252,13 @@ describe("the saved boards' cards stay short", () => {
   it("board 1 (a fast board with a stage plan) reads exactly so", () => {
     const b = boards.find((x) => x.id === "da-brambleback18");
     if (!b) return;
-    expect(b.playWhen).toEqual(["you've built Guinsoo's Rageblade early"]);
+    expect(box(b)).toEqual([
+      "PLAY You have Guinsoo's Rageblade or both its parts by 2-5: Brambleback needs it.",
+      "PLAY You are on a win streak by 2-5: this board wants an early lead.",
+      "PLAY You are offered an item or combat augment at 2-1: both suit this board.",
+      "SKIP You have neither Guinsoo's Rageblade nor its parts by 3-1: play another board.",
+      "SKIP Another player is collecting Krug when you scout at 4-1: it needs 3 stars.",
+    ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: level up first, roll later.",
       "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early. | Murkwolf holds items until you find Brambleback. | Level to 4 at 2-1, 5 at 2-5.",
@@ -261,7 +272,13 @@ describe("the saved boards' cards stay short", () => {
   it("the good first board (a 3-cost reroll) reads exactly so", () => {
     const b = boards.find((x) => x.id === "da-18-masteryi-ad");
     if (!b) return;
-    expect(b.playWhen).toEqual(["you find Master Yi early", "you keep picking up Recurve Bows"]);
+    expect(box(b)).toEqual([
+      "PLAY You hold a 2-star Master Yi by 3-2: it needs 3 stars.",
+      "PLAY You hold 2 or more Recurve Bows by 2-5: Master Yi's items are built from them.",
+      "PLAY Nobody else collects Master Yi or Vi when you scout at 3-2: both need 3 stars.",
+      "SKIP You are still losing at 3-2 with no 2-star Master Yi: switch to a 4-cost carry.",
+      "SKIP You are already low on health at 4-1: this board is weak from behind.",
+    ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
       "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 at 2-1, 5 at 2-5.",
@@ -270,6 +287,32 @@ describe("the saved boards' cards stay short", () => {
       "Stage 5 and later: With the 3-stars done, level to 8 and bring Gromp back for 4 Adaptor.",
     ]);
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Chain Vest, Recurve Bow.", "Augments, best first: item, then reroll, then economy, then combat."]);
+  });
+});
+
+describe("example augments", () => {
+  const known: Record<string, { id: string; name: string; imageUrl: null; tier: null; description: null }> = Object.fromEntries(
+    ["A", "B", "C", "D", "E", "F", "G"].map((id) => [id, { id, name: `Aug ${id}`, imageUrl: null, tier: null, description: null }]),
+  );
+  const resolve = (id: string) => known[id];
+
+  it("puts the notes' best augments first, keeps each once, drops ids the set data lacks and stops at five", () => {
+    expect(shownAugments(["C", "Nope"], ["A", "C", "B", "Gone", "D", "E", "F"], resolve).map((a) => a.id)).toEqual(["C", "A", "B", "D", "E"]);
+    expect(shownAugments([], [], resolve)).toEqual([]);
+    expect(MAX_SHOWN_AUGMENTS).toBe(5);
+  });
+
+  it("checkAugments catches unknown ids, more than five and repeats", () => {
+    expect(checkAugments([known.A, known.B], resolve)).toEqual([]);
+    expect(checkAugments([{ id: "Nope" }, known.A, known.A], resolve)).toEqual([expect.stringMatching(/Nope is not in the set data/), expect.stringMatching(/A is listed twice/)]);
+    expect(checkAugments(Object.values(known).slice(0, 6), resolve)).toEqual([expect.stringMatching(/6 augments, over 5/)]);
+  });
+
+  it("every saved board's augments resolve in the set data, at most five, none twice", () => {
+    const lookup = getSetLookup(currentSetNumber())!;
+    for (const b of getRecommendedBoards()?.boards ?? []) {
+      expect({ board: b.id, problems: checkAugments(b.augments, (id) => lookup.augment(id)) }).toEqual({ board: b.id, problems: [] });
+    }
   });
 });
 

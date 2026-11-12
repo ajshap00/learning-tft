@@ -18,4 +18,13 @@ describe("health and attack damage per star", () => {
     expect(statsByStar({ health: null, attackDamage: 40 }).attackDamage).toEqual([40, 60, 90]);
     expect(statsByStar({ health: null, attackDamage: null })).toEqual({ health: null, attackDamage: null });
   });
+
+  it("works out attack damage when saved per-star values disagree with the multipliers", () => {
+    expect(statsByStar({ health: 650, attackDamage: 30, attackDamageByStar: [30, 45, 45] }).attackDamage).toEqual([30, 45, 68]);
+    expect(statsByStar({ health: null, attackDamage: 50, attackDamageByStar: [50, 75, 112.5] }).attackDamage).toEqual([50, 75, 113]);
+  });
+
+  it("shows a 700-health unit as 700 / 1260 / 2268", () => {
+    expect(statsByStar({ health: 700, attackDamage: null }).health).toEqual([700, 1260, 2268]);
+  });
 });

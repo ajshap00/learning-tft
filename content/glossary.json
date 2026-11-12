@@ -227,7 +227,7 @@
       "alsoCalled": [
         "economy"
       ],
-      "meaning": "Your economy: the gold you're holding and the interest and streak gold it earns you. \"Good econ\" means you're saving well.",
+      "meaning": "Your economy: the gold you're holding, plus the interest it earns and any streak gold coming in. \"Good econ\" means you're saving well.",
       "group": "Gold and levels",
       "lessonId": "gold",
       "see": [

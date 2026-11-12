@@ -16,6 +16,7 @@
  * that). Pure: no files, no names in code.
  */
 
+import rules from "@/data/rules.json";
 import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
 
 export type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
@@ -707,7 +708,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       const timing = (level: number, round?: string): TipFact => ({ kind: "timing", level, stage, ...(round ? { round } : {}) });
 
       if (step.do === "streak") {
-        out.push({ text: "Try to win your early fights in a row: that's a win streak, and it pays bonus gold for every round it lasts.", facts: [{ kind: "streak" }] });
+        out.push({ text: `Try to win your early fights in a row: from ${rules.streakStep1Length} wins in a row, a win streak pays bonus gold every round it lasts.`, facts: [{ kind: "streak" }] });
       } else if (step.do === "holdItems") {
         if (input.early.some((u) => u.id === carry.id)) continue;
         const holders = itemHolders(input);

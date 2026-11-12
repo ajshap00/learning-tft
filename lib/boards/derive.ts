@@ -121,7 +121,7 @@ export type BoardView = {
   steps: PlayStep[];
   /** "Play it when" / "Skip it when" lines (./when): from the notes, or from the fetched facts without notes. */
   when: WhenBox;
-  /** What the box was built from, for `checkWhen`. */
+  /** What the box was built from, for `checkWhen`. Not enumerable (it holds functions), so it never reaches a client component. */
   whenContext: WhenContext;
   /** The box's signals are hand-entered (board-notes.json). */
   whenFromNotes: boolean;
@@ -504,7 +504,12 @@ export function toBoardViews(
   return drafts.map((d, i) => {
     // Two boards with the same short name get their second trait too.
     const clash = oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i]);
-    return { ...d.view, name: boardName(d.traitNames, d.carryName, clash), goodFirst: good.has(d.board.id) };
+    const { whenContext, ...rest } = d.view;
+    const view = { ...rest, name: boardName(d.traitNames, d.carryName, clash), goodFirst: good.has(d.board.id) } as BoardView;
+    // whenContext holds lookup functions (for the checks in tests). It is kept off the view's
+    // enumerable fields, so a board can be handed to a client component (React cannot send functions).
+    Object.defineProperty(view, "whenContext", { value: whenContext, enumerable: false });
+    return view;
   });
 }
 

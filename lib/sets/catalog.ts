@@ -1,0 +1,210 @@
+import type { SetItem, SetLookup, SetTrait, SetUnit } from "./lookup";
+
+/**
+ * The one catalogue of a set's units, traits and items, in the plain shapes
+ * every screen shows (cheat sheet, lesson pictures, the game screen picture,
+ * a game's final team, the games list). Built from a SetLookup only, so the
+ * name, pictures, traits, ability and item text of a thing are worked out in
+ * one place and every screen shows the same. Plain values, safe to send to
+ * the browser. Screens wrap these with their own extras (board space, stars,
+ * held items) instead of copying fields.
+ */
+
+/** A unit this many spaces away or more attacks from range. */
+export const RANGED_FROM = 2;
+
+export type TraitRef = { id: string; name: string };
+
+export type UnitView = {
+  id: string;
+  name: string;
+  cost: number;
+  /** Square portrait served by this site (face centred), or null when not downloaded. */
+  portraitUrl: string | null;
+  /** Wide Data Dragon picture, or null. */
+  splashUrl: string | null;
+  traits: TraitRef[];
+  /** Attacks from a distance, so it belongs in the back rows. */
+  ranged: boolean;
+  mana: number | null;
+  /** The ability in plain words (numbers left out), or null. */
+  ability: { name: string; text: string } | null;
+  /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
+  forms?: { id: string; traits: TraitRef[] }[];
+};
+
+/** Enough of an item to picture and name it. */
+export type ItemRef = { id: string; name: string; imageUrl: string | null };
+
+export type ItemView = ItemRef & {
+  isComponent: boolean;
+  /** The two parts that make it, or null (a part, or not made from parts). */
+  recipe: [ItemRef, ItemRef] | null;
+  /** "Part + Part", or null without a recipe. */
+  madeFromText: string | null;
+  /** What it does, in the game's own words, or null when the game files carry none. */
+  description: string | null;
+};
+
+export type TraitView = {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  /** Unit counts at which the trait switches on or grows stronger, smallest first. */
+  breakpoints: number[];
+  summary: string;
+  steps: { units: number; text: string }[];
+  /** Units (one per name, see `getCatalog`) that carry the trait. */
+  unitIds: string[];
+};
+
+export type Catalog = {
+  setNumber: number;
+  /** This set's units, one per name, cheapest first. */
+  units: UnitView[];
+  /** This set's traits that have breakpoints, by name. */
+  traits: TraitView[];
+  /** Item parts used in this set's recipes, by name. */
+  components: ItemView[];
+  /** Items made from two of this set's parts, by name. */
+  recipes: ItemView[];
+};
+
+/** A unit's name without a bracketed form, as in "Name (Form)". */
+export function baseName(name: string): string {
+  return name.replace(/\s*\([^()]*\)\s*$/, "").trim() || name;
+}
+
+function traitRefs(ids: string[], lookup: SetLookup): TraitRef[] {
+  return ids.flatMap((id) => {
+    const name = lookup.trait(id)?.name;
+    return name ? [{ id, name }] : [];
+  });
+}
+
+export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
+  return {
+    id: unit.id,
+    name: unit.name,
+    cost: unit.cost,
+    portraitUrl: unit.iconUrl,
+    splashUrl: unit.imageUrl,
+    traits: traitRefs(unit.traits, lookup),
+    ranged: (unit.range ?? 1) >= RANGED_FROM,
+    mana: unit.mana,
+    ability: unit.ability,
+  };
+}
+
+/** Stand-in for a unit the set files do not know (an older set, or a missing file). */
+export function unknownUnit(id: string): UnitView {
+  return {
+    id,
+    name: "Unknown unit",
+    cost: 0,
+    portraitUrl: null,
+    splashUrl: null,
+    traits: [],
+    ranged: false,
+    mana: null,
+    ability: null,
+  };
+}
+
+function itemRef(item: SetItem): ItemRef {
+  return { id: item.id, name: item.name, imageUrl: item.imageUrl };
+}
+
+export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
+  const first = item.recipe ? lookup.item(item.recipe[0]) : undefined;
+  const second = item.recipe ? lookup.item(item.recipe[1]) : undefined;
+  const recipe: [ItemRef, ItemRef] | null = first && second ? [itemRef(first), itemRef(second)] : null;
+  return {
+    ...itemRef(item),
+    isComponent: item.isComponent,
+    recipe,
+    madeFromText: recipe ? `${recipe[0].name} + ${recipe[1].name}` : null,
+    description: item.description,
+  };
+}
+
+/** Stand-in for an item the set files do not know. */
+export function unknownItem(id: string, isComponent: boolean): ItemView {
+  return { id, name: "Unknown item", imageUrl: null, isComponent, recipe: null, madeFromText: null, description: null };
+}
+
+/** A trait with every unit in the set that carries it (each form counted on its own). */
+export function toTraitView(trait: SetTrait, lookup: SetLookup): TraitView {
+  return {
+    id: trait.id,
+    name: trait.name,
+    iconUrl: trait.imageUrl,
+    breakpoints: trait.breakpoints,
+    summary: trait.summary,
+    steps: trait.steps,
+    unitIds: lookup
+      .setUnits()
+      .filter((u) => u.traits.includes(trait.id))
+      .map((u) => u.id),
+  };
+}
+
+const catalogs = new WeakMap<SetLookup, Catalog>();
+
+/**
+ * The whole set. Units that share a name before a bracket ("Name" and
+ * "Name (Form)") are forms of one unit and show once: the form named plainly,
+ * or else the first by ID, with the others listed in `forms`. A trait counts
+ * that unit when any of its forms carries the trait.
+ */
+export function getCatalog(lookup: SetLookup): Catalog {
+  const cached = catalogs.get(lookup);
+  if (cached) return cached;
+
+  const groups = new Map<string, SetUnit[]>();
+  for (const unit of [...lookup.setUnits()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    const key = baseName(unit.name);
+    groups.set(key, [...(groups.get(key) ?? []), unit]);
+  }
+  const shown = new Map<string, SetUnit[]>();
+  for (const [key, members] of groups) {
+    const main = members.find((u) => u.name === key) ?? members[0];
+    shown.set(main.id, [main, ...members.filter((u) => u !== main)]);
+  }
+
+  const units = lookup
+    .setUnits()
+    .filter((u) => shown.has(u.id))
+    .map((unit) => {
+      const [, ...others] = shown.get(unit.id) ?? [];
+      const view = toUnitView(unit, lookup);
+      return others.length > 0 ? { ...view, forms: others.map((f) => ({ id: f.id, traits: traitRefs(f.traits, lookup) })) } : view;
+    });
+
+  const traits = lookup.setTraits().map((trait) => ({
+    ...toTraitView(trait, lookup),
+    unitIds: units
+      .filter((u) => (shown.get(u.id) ?? []).some((form) => form.traits.includes(trait.id)))
+      .map((u) => u.id),
+  }));
+
+  const recipes = lookup.recipes();
+  const usedParts = new Set(recipes.flatMap((r) => r.parts.map((p) => p.id)));
+  const components = lookup
+    .componentIds()
+    .filter((id) => usedParts.has(id))
+    .map((id) => lookup.item(id))
+    .filter((item): item is SetItem => Boolean(item))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((item) => toItemView(item, lookup));
+
+  const catalog: Catalog = {
+    setNumber: lookup.setNumber,
+    units,
+    traits,
+    components,
+    recipes: recipes.map((r) => toItemView(r.item, lookup)),
+  };
+  catalogs.set(lookup, catalog);
+  return catalog;
+}

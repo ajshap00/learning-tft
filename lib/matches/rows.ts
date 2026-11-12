@@ -3,6 +3,7 @@ import { formatWait } from "@/lib/riot/errors";
 import { unitValue } from "@/lib/rating/areas";
 import { AREA_KEYS, type AreaKey, type GradeLetter } from "@/lib/rating/types";
 import { lastRoundToStage } from "@/lib/riot/stage";
+import type { UnitView } from "@/lib/sets/catalog";
 import type { SyncResult } from "./sync";
 
 /** The short form of a coaching grade, as the list shows it. */
@@ -21,18 +22,13 @@ export type GameRow = {
   /** Null until the game is graded (or when its set data is missing). */
   grade: GradeBrief | null;
   /** The most valuable unit on the final team, to picture the game. Null without set data. */
-  mainUnit: GameUnitBrief | null;
+  mainUnit: UnitView | null;
   /** Name of the subject the game's "next time, try" line points at, if any. */
   tryNext: string | null;
 };
 
-export type GameUnitBrief = { name: string; imageUrl: string | null };
-
-/** What the list needs to know about a unit: its name, cost and picture, from set data. */
-export type UnitInfoFor = (
-  setNumber: number,
-  characterId: string,
-) => { name: string; cost: number; imageUrl: string | null } | undefined;
+/** A unit as the set's catalogue shows it, or undefined when its set data is missing. */
+export type UnitInfoFor = (setNumber: number, characterId: string) => UnitView | undefined;
 
 export type PlayerGames = {
   games: GameRow[];
@@ -59,9 +55,9 @@ export function toGradeBrief(grade: { letter: string; overall: number } | null |
 }
 
 /** The final team's most valuable unit (cost times star weight), as the grade's Scouting subject counts it. */
-export function mainUnitOf(units: unknown, setNumber: number | undefined, unitInfo: UnitInfoFor | undefined): GameUnitBrief | null {
+export function mainUnitOf(units: unknown, setNumber: number | undefined, unitInfo: UnitInfoFor | undefined): UnitView | null {
   if (!Array.isArray(units) || setNumber === undefined || !unitInfo) return null;
-  let best: { value: number; unit: GameUnitBrief } | null = null;
+  let best: { value: number; unit: UnitView } | null = null;
   for (const raw of units) {
     if (typeof raw !== "object" || raw === null) continue;
     const { characterId, stars } = raw as { characterId?: unknown; stars?: unknown };
@@ -69,7 +65,7 @@ export function mainUnitOf(units: unknown, setNumber: number | undefined, unitIn
     const info = unitInfo(setNumber, characterId);
     if (!info) continue;
     const value = unitValue({ characterId, cost: info.cost, stars, items: [] });
-    if (!best || value > best.value) best = { value, unit: { name: info.name, imageUrl: info.imageUrl } };
+    if (!best || value > best.value) best = { value, unit: info };
   }
   return best?.unit ?? null;
 }

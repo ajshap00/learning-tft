@@ -60,7 +60,7 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
                   ready ? "opacity-30" : ""
                 }`}
               >
-                {part && <Image src={part.imageUrl} alt="" fill sizes="64px" quality={90} />}
+                {part?.imageUrl && <Image src={part.imageUrl} alt="" fill sizes="64px" quality={90} />}
               </div>
               <span className="max-w-24 text-center text-xs text-ink-muted">{part?.name ?? "Item part"}</span>
             </div>
@@ -78,7 +78,7 @@ export function ItemCombine({ alt, art }: { alt: string; art: LessonArt }) {
                 : "border-2 border-dashed border-line-strong text-ink-muted"
             }`}
           >
-            {ready && finished ? <Image src={finished.imageUrl} alt="" fill sizes="80px" quality={90} /> : "Finished item"}
+            {ready && finished?.imageUrl ? <Image src={finished.imageUrl} alt="" fill sizes="80px" quality={90} /> : "Finished item"}
           </div>
           {finished && <span className="max-w-28 text-center text-xs text-ink-muted">{finished.name}</span>}
         </div>

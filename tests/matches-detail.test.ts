@@ -36,15 +36,18 @@ describe("toGameDetail", () => {
   });
 
   it("names every unit and item from set data, with pictures", () => {
-    for (const unit of detail.units) {
+    for (const { unit } of detail.units) {
       expect(unit.name).not.toBe("Unknown unit");
-      expect(unit.imageUrl).toMatch(/^https:\/\/ddragon\.leagueoflegends\.com\//);
-      for (const item of unit.items) expect(item.name).not.toBe("Unknown item");
+      expect(unit.splashUrl).toMatch(/^https:\/\/ddragon\.leagueoflegends\.com\//);
+      expect(unit.portraitUrl).toMatch(/^\/sets\/\d+\/units\//);
+    }
+    for (const { items } of detail.units) {
+      for (const item of items) expect(item.name).not.toBe("Unknown item");
     }
   });
 
   it("lists the strongest units first and only switched-on traits", () => {
-    const order = detail.units.map((u) => u.stars * 10 + u.cost);
+    const order = detail.units.map((u) => u.stars * 10 + u.unit.cost);
     expect(order).toEqual([...order].sort((a, b) => b - a));
     const active = record.traits.filter((t) => t.tierCurrent > 0 && t.numUnits > 0);
     expect(detail.activeTraits).toHaveLength(active.length);
@@ -56,8 +59,8 @@ describe("toGameDetail", () => {
 
   it("uses plain labels when the set's files are missing", () => {
     const bare = toGameDetail(row(), null, () => "Ranked");
-    expect(bare.units[0].name).toBe("Unknown unit");
-    expect(bare.units[0].imageUrl).toBeNull();
+    expect(bare.units[0].unit.name).toBe("Unknown unit");
+    expect(bare.units[0].unit.splashUrl).toBeNull();
   });
 
   it("never includes other players' names", () => {

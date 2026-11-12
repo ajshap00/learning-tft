@@ -2,6 +2,7 @@ import "server-only";
 
 import type { PrismaClient } from "@/lib/generated/prisma/client";
 import { getQueueLabel, getSetLookup, standardQueueIds } from "@/lib/sets";
+import { toUnitView } from "@/lib/sets/catalog";
 import { ensureGrades } from "./grades";
 import type { AreaResult } from "@/lib/rating/types";
 import { toProfile, type PlayerProfile } from "./profile";
@@ -40,6 +41,10 @@ export async function listPlayerGames(
       .slice(0, PROFILE_GAMES)
       .map((g) => ({ placement: g.placement, areas: (g.grade?.areas as AreaResult[] | undefined) ?? null })),
   );
-  const unitInfo = (setNumber: number, characterId: string) => getSetLookup(setNumber)?.unit(characterId);
+  const unitInfo = (setNumber: number, characterId: string) => {
+    const lookup = getSetLookup(setNumber);
+    const unit = lookup?.unit(characterId);
+    return lookup && unit ? toUnitView(unit, lookup) : undefined;
+  };
   return { ...toPlayerGames(stored, standard, getQueueLabel, unitInfo), profile };
 }

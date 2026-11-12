@@ -1,5 +1,6 @@
 import type { AreaResult, GradeSummary } from "@/lib/rating/types";
 import { lastRoundToStage } from "@/lib/riot/stage";
+import { toItemView, toUnitView, unknownItem, unknownUnit, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import type { StoredTrait, StoredUnit } from "./extract";
 import { toGradeBrief, type GradeBrief } from "./rows";
@@ -16,25 +17,15 @@ export type GameDetail = {
   playedAt: string;
   queueLabel: string;
   grade: (GradeBrief & { areas: AreaResult[]; summary: GradeSummary }) | null;
-  units: BoardUnitView[];
+  units: BoardUnit[];
   /** Traits that were switched on, strongest first. */
-  activeTraits: TraitView[];
+  activeTraits: ActiveTraitView[];
 };
 
-export type BoardItemView = { id: string; name: string; imageUrl: string | null; isComponent: boolean };
+/** A unit on the final board: the catalogue's unit with the game's stars and items. */
+export type BoardUnit = { unit: UnitView; stars: number; items: ItemView[] };
 
-export type BoardUnitView = {
-  characterId: string;
-  name: string;
-  cost: number;
-  stars: number;
-  imageUrl: string | null;
-  /** Names of the unit's traits. Empty without set details. */
-  traits: string[];
-  items: BoardItemView[];
-};
-
-export type TraitView = {
+export type ActiveTraitView = {
   id: string;
   name: string;
   numUnits: number;
@@ -62,30 +53,19 @@ export function toGameDetail(
 ): GameDetail {
   const brief = toGradeBrief(row.grade);
   const units = row.units
-    .map((unit): BoardUnitView => {
-      const info = lookup?.unit(unit.characterId);
+    .map((stored): BoardUnit => {
+      const info = lookup?.unit(stored.characterId);
       return {
-        characterId: unit.characterId,
-        name: info?.name ?? "Unknown unit",
-        cost: info?.cost ?? 0,
-        stars: unit.stars,
-        imageUrl: info?.imageUrl ?? null,
-        traits: (info?.traits ?? [])
-          .map((id) => lookup?.trait(id)?.name)
-          .filter((name): name is string => Boolean(name)),
-        items: unit.items.map((id) => {
+        unit: info && lookup ? toUnitView(info, lookup) : unknownUnit(stored.characterId),
+        stars: stored.stars,
+        items: stored.items.map((id) => {
           const item = lookup?.item(id);
-          return {
-            id,
-            name: item?.name ?? "Unknown item",
-            imageUrl: item?.imageUrl ?? null,
-            isComponent: lookup ? lookup.isComponent(id) : false,
-          };
+          return item && lookup ? toItemView(item, lookup) : unknownItem(id, lookup ? lookup.isComponent(id) : false);
         }),
       };
     })
     // Strongest units first: more stars, then higher cost.
-    .sort((a, b) => b.stars - a.stars || b.cost - a.cost);
+    .sort((a, b) => b.stars - a.stars || b.unit.cost - a.unit.cost);
 
   const activeTraits = row.traits
     .filter((trait) => trait.tierCurrent > 0 && trait.numUnits > 0)

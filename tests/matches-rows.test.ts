@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { describeSyncResult, toPlayerGames, type StoredGame } from "@/lib/matches/rows";
+import { unknownUnit } from "@/lib/sets/catalog";
 
 const STANDARD = new Set([1090, 1100]);
 const label = (id: number) => (id === 1100 ? "Ranked" : id === 1090 ? "Normal" : "Other mode");
@@ -46,8 +47,8 @@ describe("toPlayerGames", () => {
 
   it("pictures each game with its most valuable unit", () => {
     const info = {
-      cheap: { name: "Cheap", cost: 1, imageUrl: "https://example.test/cheap.png" },
-      rare: { name: "Rare", cost: 5, imageUrl: null },
+      cheap: { ...unknownUnit("cheap"), name: "Cheap", cost: 1, splashUrl: "https://example.test/cheap.png" },
+      rare: { ...unknownUnit("rare"), name: "Rare", cost: 5 },
     };
     const withTeam = {
       ...game("A", 1100, 1),
@@ -57,7 +58,7 @@ describe("toPlayerGames", () => {
     };
     const unitInfo = (set: number, id: string) => (set === 18 ? info[id as keyof typeof info] : undefined);
     const [row] = toPlayerGames([withTeam], STANDARD, label, unitInfo).games;
-    expect(row.mainUnit).toEqual({ name: "Rare", imageUrl: null });
+    expect(row.mainUnit).toEqual(info.rare);
     expect(toPlayerGames([withTeam], STANDARD, label).games[0].mainUnit).toBeNull();
   });
 

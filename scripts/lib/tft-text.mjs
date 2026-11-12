@@ -117,6 +117,27 @@ export function cleanText(template, variables = {}, extra = {}) {
     .join("\n");
 }
 
+/**
+ * What an item does, in plain words, or null when nothing usable is left.
+ * Item numbers sit in `effects`, keyed by name or by a hash of the name.
+ * <li> bullets become lines. The grey <tftitemrules> lines (keyword
+ * definitions such as "Burn: ...", or flavour such as "This humble hat...")
+ * are kept only when the item also says what it does. Hooks into other
+ * systems go: @TFTUnitProperty...@ and a {{Keyword}} on its own line. A
+ * {{Keyword}} inside a sentence names something only the game fills in, so
+ * the text is dropped rather than shown with a hole.
+ */
+export function itemText(item) {
+  const template = String(item?.desc ?? "")
+    .replace(/<li>/gi, "<br>")
+    .replace(/@TFTUnitProperty[^@]*@/g, "")
+    .replace(/(^|<br\s*\/?>)\s*\{\{[^{}]*\}\}\s*(?=<br|$)/gi, "$1");
+  if (/\{\{/.test(template)) return null;
+  const effects = item?.effects && typeof item.effects === "object" ? item.effects : {};
+  const main = cleanText(template.replace(/<tftitemrules>[\s\S]*?<\/tftitemrules>/gi, ""), effects);
+  return main ? cleanText(template, effects) : null;
+}
+
 /** A unit's ability as { name, text }, or null when the file has none. */
 export function abilityText(ability) {
   if (!ability || typeof ability.name !== "string" || !ability.name.trim()) return null;

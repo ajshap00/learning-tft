@@ -189,7 +189,7 @@ function ExampleBoard() {
           <figure className="m-0">
             <ul className="perspective-stage grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3">
               {exampleBoard.map((tile) => (
-                <li key={tile.area} className="flex items-center gap-3 rounded-card bg-surface p-4 shadow-card">
+                <li key={tile.area} className="flex flex-col items-start gap-2 rounded-card bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-3">
                   <GradeTile letter={tile.letter} decorative />
                   <span className="min-w-0">
                     <span className="block font-extrabold leading-tight">{AREA_INFO[tile.area].name}</span>

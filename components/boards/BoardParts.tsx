@@ -16,7 +16,7 @@ import { reachedStep, type DemoTrait } from "@/lib/sets/trait-rows";
 export function TraitChip({ trait }: { trait: DemoTrait }) {
   const reached = reachedStep(trait.breakpoints, trait.count);
   const spoken = trait.active
-    ? `${trait.name}: ${trait.count} units, switched on (steps ${trait.breakpoints.join(", ")})`
+    ? `${trait.name}: ${trait.count} ${trait.count === 1 ? "unit" : "units"}, switched on (steps ${trait.breakpoints.join(", ")})`
     : `${trait.name}: ${trait.count} of ${trait.nextAt ?? trait.breakpoints[0] ?? "?"} units, not switched on`;
   return (
     <li

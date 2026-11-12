@@ -10,9 +10,20 @@
  */
 
 /** @typedef {{ unit: string, stars?: number, items: string[], hex?: { row: number, col: number } }} SourceUnit */
-/** @typedef {{ order: number, carry: string, units: SourceUnit[] }} SourceBoard */
+/**
+ * A guide's structured facts (TFT Academy only), raw as the source gives them:
+ * style string, difficulty word, early units (with whether they hold items),
+ * late upgrades (unit and what it replaces), carousel items, augment kinds.
+ * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[] }} RawGuide
+ */
+/** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string }} SourceBoard */
 /** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[] }} SourceRead */
-/** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number }} MergedBoard */
+/** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
+/**
+ * A kept board's guide facts, every unit and item resolved in the catalogue.
+ * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], leftOut: string[] }} SavedGuide
+ */
+/** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string } }} MergedBoard */
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
 
 /** Two boards are the same when this share of their units (by unit name) overlap (Jaccard). */
@@ -68,6 +79,37 @@ export function unflattenDevalue(values) {
 const unique = (list) => [...new Set(list)];
 const itemsOf = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === "string").slice(0, MAX_ITEMS) : []);
 
+/**
+ * Reads a TFT Academy style string into a plain form. Known shapes:
+ * "4-Cost Fast 8" and "Fast 9" (save gold, level up early, reroll at that
+ * level: fast-level), "2-Cost Reroll" (stay low and reroll for 3-stars:
+ * reroll), "Slow Roll 7" / "3-Cost Slow Roll" (slow-roll). Anything else
+ * ("Lose Streak", "") is kind "other"; null for an empty string.
+ * @param {unknown} raw
+ * @returns {ParsedStyle | null}
+ */
+export function parseStyle(raw) {
+  if (typeof raw !== "string" || raw.trim() === "") return null;
+  const text = raw.trim();
+  const cost = /^(\d)-Cost\s+/i.exec(text);
+  const rest = cost ? text.slice(cost[0].length) : text;
+  const carryCost = cost ? { carryCost: Number(cost[1]) } : {};
+  let m;
+  if ((m = /^Fast\s+(\d+)$/i.exec(rest))) return { raw: text, kind: "fast-level", level: Number(m[1]), ...carryCost };
+  if (/^Reroll$/i.test(rest)) return { raw: text, kind: "reroll", ...carryCost };
+  if ((m = /^Slow\s*Roll(?:\s+(\d+))?$/i.exec(rest))) return { raw: text, kind: "slow-roll", ...(m[1] ? { level: Number(m[1]) } : {}), ...carryCost };
+  return { raw: text, kind: "other" };
+}
+
+/** MetaTFT's `levelling` tag: "lvl 7" is the level the comp rerolls at; "Fast 8" and "Standard" give no reroll level. */
+export function rerollLevelOf(levelling) {
+  const m = /^lvl\s+(\d+)$/i.exec(typeof levelling === "string" ? levelling.trim() : "");
+  return m ? Number(m[1]) : null;
+}
+
+const DIFFICULTIES = ["EASY", "MEDIUM", "HARD"];
+const FLEX = /^TFT_Flex_Lv(\d+)$/;
+
 /** TFT Academy guide order: their tier letter (not kept), then their own position. */
 const TIER_ORDER = ["S", "A", "B", "C", "D"];
 const tierIndex = (tier) => {
@@ -108,6 +150,18 @@ export function fromTftAcademy(dataJson) {
             ...(hex ? { hex } : {}),
           };
         }),
+      guide: {
+        style: typeof g.style === "string" ? g.style : "",
+        difficulty: typeof g.difficulty === "string" ? g.difficulty : "",
+        early: (Array.isArray(g.earlyComp) ? g.earlyComp : [])
+          .filter((u) => typeof u?.apiName === "string")
+          .map((u) => ({ unit: u.apiName, holdsItems: Array.isArray(u.items) && u.items.length > 0 })),
+        late: (Array.isArray(g.maxCap) ? g.maxCap : [])
+          .filter((u) => typeof u?.apiName === "string")
+          .map((u) => ({ unit: u.apiName, predecessors: Array.isArray(u.predecessors) ? u.predecessors.filter((x) => typeof x === "string") : [] })),
+        carousel: (Array.isArray(g.carousel) ? g.carousel : []).map((c) => c?.apiName).filter((id) => typeof id === "string"),
+        augmentKinds: (Array.isArray(g.augmentTypes) ? g.augmentTypes : []).filter((k) => typeof k === "string"),
+      },
     }));
   return { sets, patch, boards };
 }
@@ -134,7 +188,13 @@ export function fromMetaTft(json) {
       if (units.length === 0 || builds.length === 0) return [];
       const itemsFor = new Map();
       for (const b of builds) if (!itemsFor.has(b.unit)) itemsFor.set(b.unit, itemsOf(b.buildName));
-      return [{ carry: builds[0].unit, units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })) }];
+      return [
+        {
+          carry: builds[0].unit,
+          units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
+          ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
+        },
+      ];
     })
     .map((board, order) => ({ order, ...board }));
   return { sets: set ? [set] : [], patch: null, boards };
@@ -189,6 +249,44 @@ export function jaccard(a, b) {
 }
 
 /**
+ * A guide's facts with every unit and item checked against the catalogue
+ * and the shown board: early units that exist; late upgrades whose unit
+ * exists and that replace a unit on the board (or fill a spot from a level,
+ * "TFT_Flex_Lv9"); carousel items that exist. Unknown values are dropped.
+ * @param {RawGuide} raw
+ * @param {string[]} boardUnits ids on the shown board
+ * @param {string[]} leftOut ids left off the board (not in the catalogue)
+ * @param {string} from source name
+ * @param {BoardCatalog} catalog
+ * @returns {SavedGuide}
+ */
+export function resolveGuide(raw, boardUnits, leftOut, from, catalog) {
+  const seen = new Set();
+  const early = raw.early
+    .filter((u) => catalog.unit(u.unit) && !seen.has(u.unit) && seen.add(u.unit))
+    .map((u) => ({ unit: u.unit, ...(u.holdsItems ? { holdsItems: /** @type {true} */ (true) } : {}) }));
+  const lateUpgrades = raw.late.flatMap((u) => {
+    if (!catalog.unit(u.unit) || boardUnits.includes(u.unit)) return [];
+    const [first] = u.predecessors;
+    if (u.predecessors.length !== 1 || !first) return [];
+    const flex = FLEX.exec(first);
+    if (flex) return [{ unit: u.unit, atLevel: Number(flex[1]) }];
+    return boardUnits.includes(first) ? [{ unit: u.unit, replaces: first }] : [];
+  });
+  const difficulty = DIFFICULTIES.includes(raw.difficulty) ? /** @type {"EASY" | "MEDIUM" | "HARD"} */ (raw.difficulty) : null;
+  return {
+    from,
+    style: parseStyle(raw.style),
+    difficulty,
+    early,
+    lateUpgrades,
+    carousel: raw.carousel.filter((id) => catalog.item(id)),
+    augmentKinds: unique(raw.augmentKinds),
+    leftOut,
+  };
+}
+
+/**
  * Groups the boards the sources agree on. `sources` is a list of
  * { name, boards } in priority order (the first source's version of a board
  * is preferred: it carries board positions). `catalog` answers
@@ -200,9 +298,14 @@ export function jaccard(a, b) {
  * Groups seen on MIN_SOURCES or more are kept, most sources first, then by
  * the best position any source gives them, then by the sum of positions,
  * MAX_BOARDS at most. Each kept group uses the first version (by source
- * priority) whose units and items all resolve in the catalogue; a group
- * with none is dropped and reported in `dropped`. Items stay only on the
- * carry and one tank (the dearest melee unit with items). A kept group
+ * priority) whose carry resolves in the catalogue; units not in the
+ * catalogue (summons) are left off and listed in the guide's `leftOut`,
+ * unknown items are dropped. A group with no usable version is dropped and
+ * reported in `dropped`. A version with a guide (TFT Academy) keeps every
+ * unit's items, so the picture matches the guide, and saves the guide's
+ * facts (resolveGuide); another version keeps items only on the carry and
+ * one tank (the dearest melee unit with items). The reroll level comes from
+ * the group's MetaTFT version when it gives one ("lvl 7"). A kept group
  * that overlaps an earlier kept one as much (two takes on one board from
  * the same sources) is skipped and counted in `variants`.
  */
@@ -244,11 +347,7 @@ export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, mi
         positions(a).reduce((s, n) => s + n, 0) - positions(b).reduce((s, n) => s + n, 0),
     );
 
-  const resolves = (board) =>
-    Boolean(catalog.unit(board.carry)) &&
-    board.units.some((u) => u.unit === board.carry) &&
-    board.units.every((u) => catalog.unit(u.unit) && u.items.every((id) => catalog.item(id)));
-
+  const usable = (board) => Boolean(catalog.unit(board.carry)) && board.units.some((u) => u.unit === board.carry);
   const boards = [];
   const dropped = [];
   const usedIds = new Set();
@@ -264,30 +363,39 @@ export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, mi
     const seenOn = sources.map((s) => s.name).filter((name) => group.versions.some((v) => v.source === name));
     const chosen = sources
       .map((s) => group.versions.find((v) => v.source === s.name))
-      .find((v) => v && resolves(v.board));
+      .find((v) => v && usable(v.board));
     if (!chosen) {
-      dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "a unit or item is not in the set catalogue" });
+      dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "the carry is not in the set catalogue" });
       continue;
     }
-    const board = chosen.board;
+    const source = chosen.board;
+    const leftOut = unique(source.units.filter((u) => !catalog.unit(u.unit)).map((u) => u.unit));
+    const board = {
+      ...source,
+      units: source.units.filter((u) => catalog.unit(u.unit)).map((u) => ({ ...u, items: u.items.filter((id) => catalog.item(id)) })),
+    };
     const tank = board.units
       .filter((u) => u.unit !== board.carry && catalog.unit(u.unit)?.melee && u.items.length > 0)
       .sort((a, b) => (catalog.unit(b.unit)?.cost ?? 0) - (catalog.unit(a.unit)?.cost ?? 0))[0]?.unit;
+    const keepItems = (unit) => Boolean(board.guide) || unit === board.carry || unit === tank;
     let id = board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     for (let n = 2; usedIds.has(id); n++) id = `${board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${n}`;
     usedIds.add(id);
     keptKeys.push(group.keys);
+    const rollLevel = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
     boards.push({
       id,
       units: board.units.map((u) => ({
         unit: u.unit,
         ...(u.stars ? { stars: u.stars } : {}),
-        items: u.unit === board.carry || u.unit === tank ? u.items : [],
+        items: keepItems(u.unit) ? u.items : [],
         ...(u.hex ? { hex: u.hex } : {}),
       })),
       carry: board.carry,
       seenOn,
       popularity: boards.length + 1,
+      ...(board.guide ? { guide: resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog) } : {}),
+      ...(rollLevel ? { rollLevel: { level: rollLevel.level, from: rollLevel.source } } : {}),
     });
   }
   return { boards, dropped, variants, groups: groups.length, seenOnEnough: kept.length };

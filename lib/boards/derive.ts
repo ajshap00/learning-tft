@@ -1,13 +1,17 @@
-import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
+import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
+import { factLines, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipUnit } from "./tips";
+
+export type { PlayStep } from "./tips";
 
 /**
  * Everything the Recommended boards page says about a board beyond the raw
  * facts in data/sets/<set>/meta-boards.json (which units, which items, where
- * they stand, which sites show it) is worked out here from the set
- * catalogue, in our own words. So it stays right after a refresh and never
- * copies a site's text. Pure: the caller passes the file and the lookup.
+ * they stand, which sites show it, and the source guide's structured
+ * fields) is worked out here and in ./tips from the set catalogue, in our
+ * own words. So it stays right after a refresh and never copies a site's
+ * text. Pure: the caller passes the file, the lookup and the rules.
  */
 
 /** Shape of data/sets/<set>/meta-boards.json, written by `npm run fetch-meta-boards`. */
@@ -21,8 +25,28 @@ export type MetaBoardsFile = {
     carry: string;
     seenOn: string[];
     popularity: number;
+    /** The source guide's structured facts (scripts/lib/meta-boards.mjs `resolveGuide`). */
+    guide?: GuideFacts;
+    /** The level the board rerolls at, from another source's tag. */
+    rollLevel?: { level: number; from: string };
   }[];
 };
+
+export type Difficulty = "EASY" | "MEDIUM" | "HARD";
+export type GuideFacts = {
+  from: string;
+  style: StyleFacts | null;
+  difficulty: Difficulty | null;
+  early: { unit: string; holdsItems?: true }[];
+  lateUpgrades: ({ unit: string; replaces: string } | { unit: string; atLevel: number })[];
+  carousel: string[];
+  augmentKinds: string[];
+  /** Units of the source's board left off ours (not in the catalogue, like summons). */
+  leftOut: string[];
+};
+
+/** The rules the tips use (data/rules.json). */
+export type TipRules = { copiesForThreeStar?: number; maxInterestGold?: number };
 
 /** A "Good first board" has a carry costing this much or less. */
 export const GOOD_FIRST_MAX_CARRY_COST = 3;
@@ -44,10 +68,18 @@ export type BoardView = {
   traits: DemoTrait[];
   /** How many traits are switched on: what a player has to keep track of. */
   activeTraitCount: number;
+  /** The level the full board needs: team spaces its units fill (a unit can take more than one). */
+  level: number;
   carry: HeldItems;
   tank: HeldItems | null;
-  /** "How to play it": Plan, Early, Middle, Late. */
+  /** "How to play it": Plan, Early, Middle, Late (steps with nothing true to say are left out). */
   steps: PlayStep[];
+  /** Carousel and augment-kind lines, when the guide gives them. */
+  facts: string[];
+  /** The source guide's difficulty, or null. */
+  difficulty: Difficulty | null;
+  /** What the steps were built from, for `checkTips`. */
+  tipInput: TipInput;
 };
 
 /** The board's name: its top trait (or top two, to tell boards apart) and its carry. */
@@ -57,138 +89,11 @@ export function boardName(traitNames: string[], carryName: string, useTwo = fals
   return useTwo && second ? `${first} and ${second} with ${carryName}` : `${first} with ${carryName}`;
 }
 
-const listWords = (words: string[]) =>
-  words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
-
-/** One step of "How to play it", in the order a game goes. */
-export type PlayStep = { label: "Plan" | "Early" | "Middle" | "Late"; text: string };
-
-/** What the steps need to know about a unit on the board. */
-export type StepUnit = { id: string; name: string; cost: number; stars?: number; ranged?: boolean; traitIds: string[] };
-/** What the steps need to know about a trait. */
-export type StepTrait = { id: string; name: string; breakpoints: number[] };
-
-/** Units per trait, counting each different unit once. */
-function traitCounts(units: StepUnit[]): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const unit of new Map(units.map((u) => [u.id, u])).values()) {
-    for (const id of unit.traitIds) counts.set(id, (counts.get(id) ?? 0) + 1);
-  }
-  return counts;
-}
-
-/** Highest breakpoint the count reaches, or 0. */
-const reachedAt = (breakpoints: number[], count: number) => breakpoints.filter((n) => n <= count).pop() ?? 0;
-
 /**
- * The trait step that adding `added` to `before` newly reaches: the trait
- * among the added units' traits whose reached breakpoint goes up, picking the
- * highest breakpoint (then the name). Null when nothing new switches on.
- */
-function newStep(before: StepUnit[], added: StepUnit[], traits: StepTrait[]): { name: string; at: number } | null {
-  const was = traitCounts(before);
-  const now = traitCounts([...before, ...added]);
-  const touched = new Set(added.flatMap((u) => u.traitIds));
-  const gains = traits
-    .filter((t) => touched.has(t.id))
-    .map((t) => ({ name: t.name, was: reachedAt(t.breakpoints, was.get(t.id) ?? 0), at: reachedAt(t.breakpoints, now.get(t.id) ?? 0) }))
-    .filter((g) => g.at > g.was);
-  gains.sort((a, b) => b.at - a.at || a.name.localeCompare(b.name));
-  return gains[0] ? { name: gains[0].name, at: gains[0].at } : null;
-}
-
-/**
- * "How to play it": four short steps (Plan, Early, Middle, Late) worked out
- * from the board's units and the trait breakpoints alone, so they stay right
- * after a refresh and never copy a site's words. The carry's cost picks the
- * plan; the units split into cheapest first, middle, and the dearest that
- * finish the board, each naming the trait step it reaches. A dear carry gets
- * a cheaper stand-in that shares a trait with it (one that fights from
- * the same distance if there is one). Never says which item goes
- * where: the picture shows that. Pure.
- */
-export function playSteps({ units, carryId, traits }: { units: StepUnit[]; carryId: string; traits: StepTrait[] }): PlayStep[] {
-  const carry = units.find((u) => u.id === carryId);
-  if (!carry || units.length === 0) return [];
-  const names = (list: StepUnit[]) => listWords(list.map((u) => u.name));
-
-  // Plan, by the carry's cost and stars.
-  let plan: string;
-  if (carry.cost <= 2) {
-    const cheapCore = units.filter((u) => u.id !== carry.id && u.cost <= 2);
-    const starred = cheapCore.filter((u) => (u.stars ?? 0) >= 3);
-    const core = [carry, ...(starred.length > 0 ? starred : cheapCore).slice(0, 2)];
-    plan = `Stay at a low level and save gold. Then reroll for 3-star ${names(core)}.`;
-  } else if (carry.cost === 3) {
-    const goal = (carry.stars ?? 0) >= 3 ? "a 3-star" : "a 2-star";
-    plan = `Level at the normal pace. In the middle of the game, reroll for ${goal} ${carry.name}.`;
-  } else {
-    plan = `Keep your gold and level up quickly. Look for ${carry.name} once you reach level ${units.length}, where the whole board fits.`;
-  }
-
-  // Split: the cheapest three first, the dearest two (three on a big board) last, the rest between.
-  // Ties by cost put the carry later, so it is in the step where you look for it.
-  const ordered = units
-    .slice()
-    .sort((a, b) => a.cost - b.cost || Number(a.id === carry.id) - Number(b.id === carry.id) || a.name.localeCompare(b.name));
-  const earlyCount = Math.min(3, Math.max(1, ordered.length - 2));
-  const early = ordered.slice(0, earlyCount);
-  const rest = ordered.slice(earlyCount);
-  const late = rest.slice(-Math.min(rest.length, ordered.length >= 9 ? 3 : 2));
-  // A dear carry always comes last: it is the unit you are levelling to find.
-  if (carry.cost >= 4 && rest.includes(carry) && !late.includes(carry)) late.unshift(carry);
-  const middle = rest.filter((u) => !late.includes(u));
-
-  // Early: the lowest first breakpoint the cheap units switch on together.
-  const earlyCounts = traitCounts(early);
-  const earlyTrait = traits
-    .filter((t) => t.breakpoints.length > 0 && (earlyCounts.get(t.id) ?? 0) >= t.breakpoints[0])
-    .sort((a, b) => a.breakpoints[0] - b.breakpoints[0] || (earlyCounts.get(b.id) ?? 0) - (earlyCounts.get(a.id) ?? 0) || a.name.localeCompare(b.name))[0];
-  const earlyText = earlyTrait
-    ? `Buy ${names(early)} first. Together they switch on ${earlyTrait.name}.`
-    : `Buy ${names(early)} and keep them on your bench. Until they fit, play your strongest upgraded units.`;
-
-  // Middle: what to add as you level, and the trait step it reaches.
-  let middleText: string;
-  if (middle.length > 0) {
-    const step = newStep(early, middle, traits);
-    middleText = `As you level, add ${names(middle)}.${step ? ` That takes ${step.name} to ${step.at}.` : ""}`;
-  } else {
-    middleText = `As you level, keep buying copies to get your units to two stars.`;
-  }
-  if (carry.cost >= 4) {
-    const shares = (u: StepUnit) => u.traitIds.filter((id) => carry.traitIds.includes(id)).length;
-    const standIn = units
-      .filter((u) => u.id !== carry.id && u.cost < carry.cost && shares(u) > 0)
-      .sort(
-        (a, b) =>
-          Number(b.ranged === carry.ranged) - Number(a.ranged === carry.ranged) ||
-          b.cost - a.cost ||
-          shares(b) - shares(a) ||
-          a.name.localeCompare(b.name),
-      )[0];
-    if (standIn) middleText += ` Until you find ${carry.name}, ${standIn.name} can stand in its place.`;
-  }
-
-  // Late: the dearest units, the level the full board needs, and what it reaches.
-  const lateStep = newStep([...early, ...middle], late, traits);
-  const lateText =
-    late.length > 0
-      ? `Finish with ${names(late)}. The full board needs level ${units.length}${lateStep ? `, and ${lateStep.name} reaches ${lateStep.at}` : ""}.`
-      : `The full board needs level ${units.length}.`;
-
-  return [
-    { label: "Plan", text: plan },
-    { label: "Early", text: earlyText },
-    { label: "Middle", text: middleText },
-    { label: "Late", text: lateText },
-  ];
-}
-
-/**
- * Which boards get the "Good first board" mark: a carry costing
- * GOOD_FIRST_MAX_CARRY_COST or less, and the fewest switched-on traits to
- * keep track of among those boards (ties all get it).
+ * Fallback for boards without a source difficulty: which get the "Good
+ * first board" mark: a carry costing GOOD_FIRST_MAX_CARRY_COST or less, and
+ * the fewest switched-on traits to keep track of among those boards (ties
+ * all get it).
  */
 export function goodFirstBoardIds(boards: { id: string; carryCost: number; activeTraitCount: number }[]): Set<string> {
   const cheap = boards.filter((b) => b.carryCost > 0 && b.carryCost <= GOOD_FIRST_MAX_CARRY_COST);
@@ -256,8 +161,133 @@ export function placeUnits<T extends { ranged: boolean; cost?: number; carry?: b
 const onBoard = (hex: { row: number; col: number } | undefined) =>
   hex !== undefined && hex.row >= 0 && hex.row < ROWS && hex.col >= 0 && hex.col < COLS;
 
+/** Words in game text that mean a unit, trait step or item changes team size or slots. */
+const TEAM_SIZE_WORDS = /team slot|team size/i;
+const SLOTS = /takes up (\d+) team slots?/i;
+const TRAIT_BONUS = /grants \+(\d+) to the (.+?) trait/i;
+const EMBLEM = /^(.+) Emblem$/;
+
+/**
+ * What a unit's own trait changes, read from the game's trait text (a trait
+ * only that unit carries): the team spaces it takes ("takes up 2 team
+ * slots") and extra count it adds to another trait ("grants +2 to the X
+ * trait"). Text about slots or team size that does not read is returned in
+ * `unread`, so `checkTips` fails rather than a level being wrong.
+ */
+export function unitEffects(
+  unit: { name: string; traits: TraitRef[] },
+  traits: Catalog["traits"],
+): { slots: number; bonus: Record<string, number>; unread: string[] } {
+  let slots = 1;
+  const bonus: Record<string, number> = {};
+  const unread: string[] = [];
+  for (const ref of unit.traits) {
+    const trait = traits.find((t) => t.id === ref.id);
+    if (!trait || trait.unitIds.length !== 1) continue;
+    const text = trait.summary ?? "";
+    const wide = SLOTS.exec(text);
+    if (wide) slots = Number(wide[1]);
+    const extra = TRAIT_BONUS.exec(text);
+    const target = extra ? traits.find((t) => t.name.toLowerCase() === extra[2].trim().toLowerCase()) : undefined;
+    if (extra && target) bonus[target.id] = (bonus[target.id] ?? 0) + Number(extra[1]);
+    if ((TEAM_SIZE_WORDS.test(text) && !wide) || (extra && !target)) unread.push(`${trait.name}'s text on ${baseName(unit.name)}`);
+  }
+  return { slots, bonus, unread };
+}
+
+/**
+ * Traits a unit gains from the emblems it holds ("<Trait> Emblem", by the
+ * item's catalogue name), unless it has the trait already. Items that look
+ * like emblems but match no trait, or that change team size, are returned in
+ * `unread`.
+ */
+export function emblemTraits(unit: { name: string; traits: TraitRef[] }, items: ItemView[], traits: Catalog["traits"]): { gained: TraitRef[]; unread: string[] } {
+  const gained: TraitRef[] = [];
+  const unread: string[] = [];
+  for (const item of items) {
+    if (TEAM_SIZE_WORDS.test(item.description ?? "")) unread.push(`${item.name} on ${baseName(unit.name)}`);
+    const m = EMBLEM.exec(item.name);
+    if (!m) continue;
+    const trait = traits.find((t) => t.name.toLowerCase() === m[1].trim().toLowerCase());
+    if (!trait) unread.push(`${item.name} on ${baseName(unit.name)}`);
+    else if (!unit.traits.some((t) => t.id === trait.id) && !gained.some((t) => t.id === trait.id)) gained.push({ id: trait.id, name: trait.name, iconUrl: trait.iconUrl });
+  }
+  return { gained, unread };
+}
+
 /** The page's view of every saved board whose units all resolve in the catalogue. */
-export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: Catalog): BoardView[] {
+export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: Catalog, rules: TipRules = {}): BoardView[] {
+  const tipTraits = catalog.traits.map((t) => ({
+    id: t.id,
+    name: t.name,
+    breakpoints: t.breakpoints,
+    members: new Set(t.unitIds.map((id) => baseName(lookup.unit(id)?.name ?? id))).size,
+  }));
+  const tipUnit = (id: string, stars = 1, items: ItemView[] = []): TipUnit | null => {
+    const set = lookup.unit(id);
+    if (!set) return null;
+    const view = toUnitView(set, lookup);
+    const { slots, bonus } = unitEffects(view, catalog.traits);
+    const { gained } = emblemTraits(view, items, catalog.traits);
+    return {
+      id,
+      name: baseName(view.name),
+      cost: view.cost,
+      stars,
+      traitIds: [...view.traits, ...gained].map((t) => t.id),
+      ...(slots > 1 ? { slots } : {}),
+      ...(Object.keys(bonus).length > 0 ? { bonus } : {}),
+      ...(gained.length > 0 ? { emblemTraitIds: gained.map((t) => t.id) } : {}),
+    };
+  };
+  const guideParts = (
+    board: MetaBoardsFile["boards"][number],
+    views: { entry: { unit: string; stars?: number }; view: UnitView; items: ItemView[] }[],
+    carryId: string,
+    unread: string[],
+  ) => {
+    const guide = board.guide;
+    const known = <T,>(list: (T | null)[]) => list.filter((x): x is T => x !== null);
+    const tipInput: TipInput = {
+      board: known(views.map((v) => tipUnit(v.entry.unit, v.entry.stars ?? 1, v.items))),
+      carryId,
+      style: guide?.style ?? null,
+      rollLevel: board.rollLevel?.level ?? null,
+      early: known((guide?.early ?? []).map((e) => {
+        const u = tipUnit(e.unit);
+        return u ? { ...u, ...(e.holdsItems ? { holdsItems: true } : {}) } : null;
+      })),
+      upgrades: known(
+        (guide?.lateUpgrades ?? []).map((up) => {
+          const u = tipUnit(up.unit);
+          if (!u) return null;
+          if ("atLevel" in up) return { unit: u, atLevel: up.atLevel };
+          const was = views.find((v) => v.entry.unit === up.replaces);
+          const replaces = was ? tipUnit(up.replaces, was.entry.stars ?? 1) : null;
+          return replaces ? { unit: u, replaces } : null;
+        }),
+      ),
+      traits: tipTraits,
+      shopOdds: lookup.shopOdds(),
+      copiesForThreeStar: rules.copiesForThreeStar ?? null,
+      maxInterestGold: rules.maxInterestGold ?? null,
+      ...(unread.length > 0 ? { unread } : {}),
+    };
+    return {
+      steps: playSteps(tipInput),
+      facts: factLines({
+        carousel: (guide?.carousel ?? []).flatMap((id) => {
+          const item = lookup.item(id);
+          return item ? [toItemView(item, lookup).name] : [];
+        }),
+        augmentKinds: guide?.augmentKinds ?? [],
+        leftOut: guide?.leftOut.length ?? 0,
+      }),
+      difficulty: guide?.difficulty ?? null,
+      tipInput,
+    };
+  };
+
   const drafts = file.boards
     .slice()
     .sort((a, b) => a.popularity - b.popularity)
@@ -287,12 +317,26 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
         items: v.items,
       }));
 
-      const traits = traitRows(
-        views.map((v) => v.view),
-        catalog.traits,
-        catalog.units,
-        TRAIT_LIMIT,
-      );
+      // The trait list counts what the picture really gives: emblem traits, and a unit's own
+      // trait bonus (traitRows counts each listed trait once per unit, so a bonus of 2 is listed twice more).
+      const unread: string[] = [];
+      const counted = views.map((v) => {
+        const effects = unitEffects(v.view, catalog.traits);
+        const emblems = emblemTraits(v.view, v.items, catalog.traits);
+        unread.push(...effects.unread, ...emblems.unread);
+        const extra = Object.entries(effects.bonus).flatMap(([id, n]) => {
+          const ref = v.view.traits.find((t) => t.id === id) ?? catalog.traits.find((t) => t.id === id);
+          return ref ? Array.from({ length: n }, () => ({ id: ref.id, name: ref.name, iconUrl: ref.iconUrl })) : [];
+        });
+        return { ...v.view, traits: [...v.view.traits, ...emblems.gained, ...extra] };
+      });
+      const traits = traitRows(counted, catalog.traits, catalog.units, TRAIT_LIMIT);
+      // A trait step that changes team size would change the level the board needs.
+      const counts = traitCounts(counted.map((u) => ({ id: u.id, traitIds: u.traits.map((t) => t.id) })));
+      for (const t of catalog.traits) {
+        const n = counts.get(t.id) ?? 0;
+        if (t.steps.some((step) => step.units <= n && TEAM_SIZE_WORDS.test(step.text))) unread.push(`${t.name}'s team size step`);
+      }
       const active = traits.filter((t) => t.active);
       const tankView = views.find((v) => v !== carry && v.items.length > 0 && !v.view.ranged) ?? null;
       const carryName = baseName(carry.view.name);
@@ -308,28 +352,20 @@ export function toBoardViews(file: MetaBoardsFile, lookup: SetLookup, catalog: C
             pieces,
             traits,
             activeTraitCount: active.length,
+            level: spacesOf(views.map((v) => ({ id: v.entry.unit, slots: unitEffects(v.view, catalog.traits).slots }))),
             carry: { unit: carry.view, items: carry.items },
             tank: tankView ? { unit: tankView.view, items: tankView.items } : null,
-            steps: playSteps({
-              units: views.map((v) => ({
-                id: v.view.id,
-                name: baseName(v.view.name),
-                cost: v.view.cost,
-                ranged: v.view.ranged,
-                ...(v.entry.stars ? { stars: v.entry.stars } : {}),
-                traitIds: v.view.traits.map((t) => t.id),
-              })),
-              carryId: carry.view.id,
-              traits: catalog.traits,
-            }),
+            ...guideParts(board, views, carry.view.id, unread),
           },
         },
       ];
     });
 
-  const good = goodFirstBoardIds(
-    drafts.map((d) => ({ id: d.board.id, carryCost: d.carryCost, activeTraitCount: d.view.activeTraitCount })),
+  // The source's difficulty decides where there is one; the heuristic only for boards without.
+  const fallback = goodFirstBoardIds(
+    drafts.filter((d) => d.view.difficulty === null).map((d) => ({ id: d.board.id, carryCost: d.carryCost, activeTraitCount: d.view.activeTraitCount })),
   );
+  const good = new Set(drafts.filter((d) => d.view.difficulty === "EASY" || fallback.has(d.board.id)).map((d) => d.board.id));
   const oneTraitNames = drafts.map((d) => boardName(d.traitNames, d.carryName));
   return drafts.map((d, i) => {
     // Two boards with the same short name get their second trait too.

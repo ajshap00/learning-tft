@@ -5,6 +5,9 @@ import {
   fromTftAcademy,
   jaccard,
   mergeBoards,
+  parseStyle,
+  rerollLevelOf,
+  resolveGuide,
   SAME_BOARD_OVERLAP,
   unflattenDevalue,
 } from "../scripts/lib/meta-boards.mjs";
@@ -76,18 +79,69 @@ describe("mergeBoards", () => {
     expect(apart.boards).toHaveLength(0);
   });
 
-  it("falls back to another source's version when one does not resolve, and drops a board none resolves", () => {
+  it("leaves units outside the catalogue off the board, drops unknown items, and drops a board whose carry is unknown", () => {
     const { boards, dropped } = mergeBoards(
       [
-        { name: "A", boards: [board(0, "U3", ["U1", "U2", "U3", "Summon"]), board(1, "U6", ["U5", "U6", "U7", "Nope"])] },
-        { name: "B", boards: [board(0, "U3", ["U1", "U2", "U3"]), board(1, "U6", ["U5", "U6", "U7"], { U6: ["Bad"] })] },
+        { name: "A", boards: [board(0, "U3", ["U1", "U2", "U3", "Summon"], { U3: ["I1", "Bad"] }), board(1, "Nope", ["U5", "U6", "U7", "Nope"])] },
+        { name: "B", boards: [board(0, "U3", ["U1", "U2", "U3"]), board(1, "Nope", ["U5", "U6", "U7", "Nope"])] },
       ],
       catalog,
     );
     expect(boards).toHaveLength(1);
     expect(boards[0].units.map((u) => u.unit)).toEqual(["U1", "U2", "U3"]);
+    expect(boards[0].units.find((u) => u.unit === "U3")?.items).toEqual(["I1"]);
     expect(dropped).toHaveLength(1);
-    expect(dropped[0].carry).toBe("U6");
+    expect(dropped[0].carry).toBe("Nope");
+  });
+
+  it("keeps a guide board whole (items on every unit), saves its facts and takes the reroll level from MetaTFT", () => {
+    const guide = {
+      style: "3-Cost Reroll",
+      difficulty: "EASY",
+      early: [{ unit: "U1", holdsItems: true }, { unit: "Ghost", holdsItems: false }, { unit: "U2", holdsItems: false }],
+      late: [
+        { unit: "U4", predecessors: ["U2"] },
+        { unit: "U6", predecessors: ["TFT_Flex_Lv9"] },
+        { unit: "U7", predecessors: [] },
+        { unit: "U5", predecessors: ["U9"] },
+      ],
+      carousel: ["I2", "Bad", "I1"],
+      augmentKinds: ["ECON", "COMBAT", "ECON"],
+    };
+    const ta = { ...board(0, "U3", ["U1", "U2", "U3", "Summon"], { U1: ["I3"], U3: ["I1"] }), guide };
+    const mt = { ...board(0, "U3", ["U1", "U2", "U3"]), levelling: "lvl 7" };
+    const { boards } = mergeBoards(
+      [
+        { name: "TFT Academy", boards: [ta] },
+        { name: "MetaTFT", boards: [mt] },
+      ],
+      catalog,
+    );
+    expect(boards[0].units.find((u) => u.unit === "U1")?.items).toEqual(["I3"]);
+    expect(boards[0].rollLevel).toEqual({ level: 7, from: "MetaTFT" });
+    expect(boards[0].guide).toEqual({
+      from: "TFT Academy",
+      style: { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 },
+      difficulty: "EASY",
+      early: [{ unit: "U1", holdsItems: true }, { unit: "U2" }],
+      // U7 has no predecessor and U5 replaces a unit not on the board: both dropped.
+      lateUpgrades: [
+        { unit: "U4", replaces: "U2" },
+        { unit: "U6", atLevel: 9 },
+      ],
+      carousel: ["I2", "I1"],
+      augmentKinds: ["ECON", "COMBAT"],
+      leftOut: ["Summon"],
+    });
+  });
+
+  it("drops an unknown difficulty and reads MetaTFT's reroll tag only when it names a level", () => {
+    const raw = { style: "", difficulty: "CONDITIONAL", early: [], late: [], carousel: [], augmentKinds: [] };
+    expect(resolveGuide(raw, ["U1"], [], "X", catalog)).toMatchObject({ style: null, difficulty: null });
+    expect(rerollLevelOf("lvl 5")).toBe(5);
+    expect(rerollLevelOf("Fast 8")).toBeNull();
+    expect(rerollLevelOf("Standard")).toBeNull();
+    expect(rerollLevelOf(undefined)).toBeNull();
   });
 
   it("skips a second take on a kept board and caps the list", () => {
@@ -99,6 +153,27 @@ describe("mergeBoards", () => {
     expect(result.boards).toHaveLength(1);
     expect(result.variants).toBe(1);
     expect(mergeBoards(sources, catalog, { max: 0 }).boards).toHaveLength(0);
+  });
+});
+
+describe("parseStyle", () => {
+  // Every style string in the cached TFT Academy data on 2026-11-12.
+  it.each([
+    ["4-Cost Fast 8", { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }],
+    ["Fast 9", { raw: "Fast 9", kind: "fast-level", level: 9 }],
+    ["2-Cost Reroll", { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }],
+    ["3-Cost Reroll", { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }],
+    ["1-Cost Reroll", { raw: "1-Cost Reroll", kind: "reroll", carryCost: 1 }],
+    ["Lose Streak", { raw: "Lose Streak", kind: "other" }],
+  ])("reads %s", (raw, parsed) => {
+    expect(parseStyle(raw)).toEqual(parsed);
+  });
+
+  it("reads slow-roll shapes and returns null for an empty style", () => {
+    expect(parseStyle("Slow Roll 7")).toEqual({ raw: "Slow Roll 7", kind: "slow-roll", level: 7 });
+    expect(parseStyle("3-Cost Slow Roll")).toEqual({ raw: "3-Cost Slow Roll", kind: "slow-roll", carryCost: 3 });
+    expect(parseStyle("")).toBeNull();
+    expect(parseStyle(undefined)).toBeNull();
   });
 });
 
@@ -115,6 +190,13 @@ describe("source readers", () => {
       set: 18,
       mainChampion: { apiName: carry },
       finalComp: [{ apiName: carry, boardIndex: 22, items: ["I1"], stars: 2 }],
+      style: "Fast 9",
+      difficulty: "HARD",
+      earlyComp: [{ apiName: "U5", items: ["I2"] }, { apiName: "U7", items: [] }],
+      maxCap: [{ apiName: "U6", predecessors: [carry] }],
+      carousel: [{ apiName: "I1" }],
+      augmentTypes: ["ECON"],
+      tips: [{ stage: "Stage 2", tip: "prose that must not be read" }],
     });
     /** Encodes a value the way SvelteKit does: every object and array holds indexes. */
     const encode = (value: unknown, out: unknown[]): number => {
@@ -141,6 +223,18 @@ describe("source readers", () => {
     expect(result.sets).toEqual([18]);
     expect(result.boards.map((b) => b.carry)).toEqual(["U1", "U2"]);
     expect(result.boards[0].units[0]).toEqual({ unit: "U1", stars: 2, items: ["I1"], hex: { row: 3, col: 1 } });
+    expect(result.boards[0].guide).toEqual({
+      style: "Fast 9",
+      difficulty: "HARD",
+      early: [
+        { unit: "U5", holdsItems: true },
+        { unit: "U7", holdsItems: false },
+      ],
+      late: [{ unit: "U6", predecessors: ["U1"] }],
+      carousel: ["I1"],
+      augmentKinds: ["ECON"],
+    });
+    expect(JSON.stringify(result)).not.toContain("prose");
   });
 
   it("reads MetaTFT clusters by average place and drops rare ones", () => {

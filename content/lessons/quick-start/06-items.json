@@ -60,7 +60,7 @@
     }
   ],
   "inGame": [
-    "Your first item parts come from the stage 1 monsters and the first carousel.",
+    "Your first item parts drop from the stage 1 monsters, and the first carousel, at 2-{{carouselRound}}, adds another.",
     "Try not to hold more than 3 parts. If you have 4, combine some, even if the item isn't perfect.",
     "By stage 3, pick your carry and give it your best items. It won't lose them when it upgrades, because a unit keeps its items.",
     "An item on a unit stays there, but selling the unit puts its items back on your bench, so you don't lose them.",

@@ -33,9 +33,21 @@
     },
     {
       "term": "carousel",
-      "meaning": "A shared round where units holding items circle the middle and every player grabs one. The players with the least health pick first, {{carouselPickGroup}} at a time.",
+      "meaning": "A shared round where units holding items circle the middle and every player grabs one. The first is at 2-{{carouselRound}}. The players with the least health pick first, {{carouselPickGroup}} at a time.",
       "group": "The basics",
       "lessonId": "game-flow"
+    },
+    {
+      "term": "encounter",
+      "alsoCalled": [
+        "opening encounter"
+      ],
+      "meaning": "The random event that opens every game at {{openingEncounterRound}} and sets up something special for that game. It's shown on the carousel stage, so it can look like a carousel.",
+      "group": "The basics",
+      "lessonId": "game-flow",
+      "see": [
+        "carousel"
+      ]
     },
     {
       "term": "augment",

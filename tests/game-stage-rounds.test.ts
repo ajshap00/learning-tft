@@ -30,4 +30,17 @@ describe("stage tracker rounds from data/rules.json", () => {
   it("returns nothing for a malformed stage", () => {
     expect(stageRounds("soon")).toEqual([]);
   });
+
+  it("opens stage 1 with the encounter, then monster rounds, and no carousel", () => {
+    const rounds = stageRounds("1-2");
+    expect(rounds.map((r) => r.kind)).toEqual(["encounter", "monster", "monster", "monster"]);
+    expect(rounds.map((r) => r.name)).toEqual(["1-1", "1-2", "1-3", "1-4"]);
+    expect(rounds.map((r) => r.when)).toEqual(["past", "now", "next", "next"]);
+    expect(rules.openingEncounterRound).toBe("1-1");
+  });
+
+  it("puts the first carousel at 2-4", () => {
+    expect(stageRounds("2-1").find((r) => r.kind === "carousel")?.name).toBe(`2-${rules.carouselRound}`);
+    expect(withResults(stageRounds("1-3"), { "1-1": "won" })[0].result).toBeUndefined();
+  });
 });

@@ -13,27 +13,22 @@ const LABEL: Record<RoundKind, string> = {
   monster: "Monsters",
   carousel: "Carousel",
   augment: "Augment, then fight",
+  encounter: "Opening encounter",
 };
 
 const DESCRIBE: Record<RoundKind, string> = {
   fight: "Your team fights another player's team on its own. Lose and you lose health.",
   monster: "Monsters fight your team. Beat them to collect gold and item parts.",
-  carousel:
-    "Everyone grabs one unit holding an item from a shared circle. Players with the lowest health pick first.",
+  carousel: `Everyone grabs one unit holding an item from a shared circle. The players with the least health pick first, ${rules.carouselPickGroup} at a time.`,
   augment: "Pick one of three augments, a strong bonus for the rest of the game. Then the round's fight starts.",
+  encounter: "The game opens with a random event that sets up something special for this game. There is no carousel in stage 1.",
 };
 
-const STAGE_ONE_ROUNDS = 4;
 const STAGES = [1, 2, 3, 4, 5];
 
-/** The rounds of a stage with `round` as the current one. Stage 1 opens with a carousel, then monsters. */
+/** The rounds of a stage with `round` as the current one. Stage 1 opens with the encounter, then monsters. */
 function roundsOf(stage: number, round: number): StageRound[] {
-  if (stage > 1) return stageRounds(`${stage}-${round}`);
-  return Array.from({ length: STAGE_ONE_ROUNDS }, (_, i) => ({
-    name: `1-${i + 1}`,
-    kind: i === 0 ? "carousel" : "monster",
-    when: i + 1 < round ? "past" : i + 1 === round ? "now" : "next",
-  }));
+  return stageRounds(`${stage}-${round}`);
 }
 
 /**

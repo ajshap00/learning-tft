@@ -5,11 +5,11 @@ import rules from "@/data/rules.json";
  * round rules in data/rules.json (which round of a stage is the carousel,
  * which is the monster round, which rounds offer an augment), never typed in
  * as a pattern. Every other round is a fight against another player. A
- * stage ends with its monster round. Stage 1 is different in the real game
- * (a carousel, then three monster rounds, per the set 18 game files); the
- * stage-timeline picture draws it on its own.
+ * stage ends with its monster round. Stage 1 is different: the opening
+ * encounter at 1-1, then monster rounds up to 1-`stageOneRounds`, with no
+ * carousel (data/rules.json; owner, 2026-11-12).
  */
-export type RoundKind = "fight" | "augment" | "carousel" | "monster";
+export type RoundKind = "fight" | "augment" | "carousel" | "monster" | "encounter";
 
 export type StageRound = {
   /** "3-4": stage 3, round 4. */
@@ -23,7 +23,7 @@ export type StageRound = {
 
 export type RoundResult = "won" | "lost";
 
-export type RoundRules = { carouselRound: number; monsterRound: number; augmentRounds: string };
+export type RoundRules = { carouselRound: number; monsterRound: number; augmentRounds: string; stageOneRounds?: number };
 
 /** "2-1, 3-2 and 4-2" -> ["2-1", "3-2", "4-2"]. Anything that is not a stage-round pair is skipped. */
 export function parseRoundList(text: string): string[] {
@@ -39,6 +39,15 @@ export function stageRounds(stage: string, roundRules: RoundRules = rules): Stag
   if (!match) return [];
   const stageNumber = Number(match[1]);
   const now = Number(match[2]);
+  const when = (round: number): StageRound["when"] => (round < now ? "past" : round === now ? "now" : "next");
+  if (stageNumber === 1) {
+    const count = Math.max(roundRules.stageOneRounds ?? rules.stageOneRounds, now);
+    return Array.from({ length: count }, (_, i) => ({
+      name: `1-${i + 1}`,
+      kind: i === 0 ? "encounter" : "monster",
+      when: when(i + 1),
+    }));
+  }
   const augments = new Set(parseRoundList(roundRules.augmentRounds));
   const count = Math.max(roundRules.monsterRound, roundRules.carouselRound, now);
   return Array.from({ length: count }, (_, i) => {
@@ -52,17 +61,17 @@ export function stageRounds(stage: string, roundRules: RoundRules = rules): Stag
           : augments.has(name)
             ? "augment"
             : "fight";
-    return { name, kind, when: round < now ? "past" : round === now ? "now" : "next" };
+    return { name, kind, when: when(round) };
   });
 }
 
 /**
  * Marks played rounds as won or lost from `results` ("3-1": "lost").
- * Only past rounds take a result, and never the carousel, which has no fight.
+ * Only past rounds take a result, and never the carousel or the opening encounter, which have no fight.
  */
 export function withResults(rounds: StageRound[], results: Readonly<Record<string, RoundResult>>): StageRound[] {
   return rounds.map((round) => {
     const result = results[round.name];
-    return result && round.when === "past" && round.kind !== "carousel" ? { ...round, result } : round;
+    return result && round.when === "past" && round.kind !== "carousel" && round.kind !== "encounter" ? { ...round, result } : round;
   });
 }

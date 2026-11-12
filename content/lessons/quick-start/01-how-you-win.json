@@ -29,9 +29,9 @@
       "heading": "Your health",
       "lines": [
         "You start the game with {{startingHealth}} health, and every fight you lose takes some of it away.",
-        "A loss costs a base amount that grows with each stage, plus {{playerDamagePerUnit}} more for every enemy unit still standing when the fight ends.",
-        "So early losses only cost a little, while later in the game a single loss can take a big chunk, which is why you want a strong team by then.",
-        "Once your health reaches {{eliminatedAtHealth}}, you're out of the game."
+        "A loss costs a base amount that grows every stage, plus {{playerDamagePerUnit}} for each enemy unit still standing when the fight ends.",
+        "So a stage 2 loss with 2 enemy units left costs just {{lossStage2With2Units}}, but a stage 5 loss with 3 left costs {{lossStage5With3Units}}.",
+        "Once your health reaches {{eliminatedAtHealth}}, you're out, and from stage {{knockoutStage}} the base alone is {{knockoutDamage}}, so a single loss there ends your game."
       ]
     },
     {
@@ -121,7 +121,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early losses only cost a little health, so there's no reason to give up. Keep building a strong team for later, when losses cost much more."
+      "explanation": "A stage 2 loss costs {{damageStage2}} plus {{playerDamagePerUnit}} for each enemy unit left, a small part of your {{startingHealth}} health. Keep building a strong team for later, when losses cost much more."
     }
   ]
 }

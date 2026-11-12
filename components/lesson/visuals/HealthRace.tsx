@@ -4,7 +4,8 @@ import { useState } from "react";
 import { PlayerList } from "@/components/game/PlayerList";
 import rules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
-import { playRound, startRace, type RaceState } from "@/lib/lessons/health-race";
+import { YOUR_FIGHT_SURVIVORS, playRound, raceRound, startRace, type RaceState } from "@/lib/lessons/health-race";
+import { stageBaseDamage } from "@/lib/game/player-damage";
 import { Scene, Stage, StageButton } from "./Stage";
 
 /** Each player's level at the start; everyone gains a level every two rounds (made up). */
@@ -34,7 +35,7 @@ function caption(state: RaceState): string {
     return `${fallen.map((p) => `${p.name} hit 0 and finished ${ordinal(p.place!)}`).join("; ")}. Places are handed out from the bottom. ${rule}`;
   const lost = state.hits[you.name];
   return lost
-    ? `You lost your fight and ${lost} health (example numbers: real damage depends on the enemy's surviving units and the stage).`
+    ? `You lost your fight at ${raceRound(state.round).name}: ${lost} health, the stage ${raceRound(state.round).stage} base of ${stageBaseDamage(raceRound(state.round).stage)} plus ${rules.playerDamagePerUnit} for each of the ${YOUR_FIGHT_SURVIVORS} enemy units left standing.`
     : `You won your fight, so you kept your health. The red numbers show who lost health this round.`;
 }
 
@@ -42,7 +43,8 @@ function caption(state: RaceState): string {
  * The game's player list for eight made-up players: tactician pictures,
  * health, level and the crossed swords on the player you fight next. The
  * player wins or loses their own fight each round; a player at 0 health is
- * knocked out and greys out with their finishing place. Example numbers.
+ * knocked out and greys out with their finishing place. The fights are an
+ * example game; each loss costs what the game's rule says (lib/game/player-damage).
  */
 export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (string | null)[] }) {
   const [state, setState] = useState(startRace);
@@ -63,6 +65,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
       alt={alt}
       picture
       caption={caption(state)}
+      note={`An example game: the fights are made up, but each loss costs what the game charges, the stage's base damage plus ${rules.playerDamagePerUnit} per enemy unit left standing.`}
       controls={
         <>
           {!state.over && youIn && (
@@ -85,7 +88,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
       <Scene className="mx-auto max-w-md">
         <div className="flex items-start justify-between gap-3">
         <p className="m-0 text-sm font-bold text-ink tabular">
-          Round {state.round}
+          {state.round === 0 ? "Before 2-1" : `Round ${raceRound(state.round).name}`}
           <span className="block text-xs font-normal text-ink-muted">{state.players.filter((p) => p.place === null).length} players left</span>
         </p>
         <PlayerList players={rows} />

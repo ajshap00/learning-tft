@@ -5,6 +5,8 @@ import { getCatalog, type ItemView, type TraitView, type UnitView } from "@/lib/
 import { toDemoScreen } from "@/lib/sets/demo-screen";
 import type { TraitMember } from "@/lib/sets/trait-rows";
 import { boardStages, type BoardStages } from "./board-stages";
+import { handoutItems } from "./item-handout";
+import { slamExample, type SlamExample } from "./slam-or-wait";
 import { starterBoards, type StarterBoard } from "./starter-boards";
 
 /**
@@ -33,6 +35,10 @@ export type LessonArt = {
   boardStages: BoardStages | null;
   /** Item parts with a picture and a saved stat (parts without one are left out). */
   statParts: ItemView[];
+  /** Finished items that are all offensive or all defensive, for the item hand-out picture. */
+  handoutItems: ItemView[];
+  /** Two parts to slam now, or a third part to wait for, for the slam-or-wait picture. */
+  slam: SlamExample | null;
   /** Trait icons by trait id, for the trait names on shop cards. */
   traitIcons: Record<string, string | null>;
   /**
@@ -49,7 +55,7 @@ export function getLessonArt(): LessonArt {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup)
-    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, starterBoards: [], boardStages: null, statParts: [], ...NO_TEAM };
+    return { unit: null, components: [], finished: null, positioning: null, shopOdds: null, starterBoards: [], boardStages: null, statParts: [], handoutItems: [], slam: null, ...NO_TEAM };
   const catalog = getCatalog(lookup);
   const demo = toDemoScreen(lookup);
   const extras = {
@@ -57,6 +63,8 @@ export function getLessonArt(): LessonArt {
     starterBoards: starterBoards(catalog),
     boardStages: boardStages(catalog),
     statParts: catalog.components.filter((c) => c.imageUrl && c.statWords && c.statWords.length > 0),
+    handoutItems: handoutItems(catalog.recipes),
+    slam: slamExample(catalog.components, catalog.recipes),
     traitIcons: Object.fromEntries(catalog.traits.map((t) => [t.id, t.iconUrl])),
     team: demo ? teamOf(demo.board.map((b) => b.unit), [...demo.bench, ...demo.shop], catalog) : null,
   };

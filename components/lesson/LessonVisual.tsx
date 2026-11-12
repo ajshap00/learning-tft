@@ -8,15 +8,19 @@
 import { GameScreen } from "@/components/game/GameScreen";
 import type { LessonArt } from "@/lib/lessons/art";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
+import { AugmentChoice } from "./visuals/AugmentChoice";
 import { BoardStages } from "./visuals/BoardStages";
 import { ClassWants } from "./visuals/ClassWants";
+import { FightReview } from "./visuals/FightReview";
 import { GamePlan } from "./visuals/GamePlan";
 import { HealthRace } from "./visuals/HealthRace";
 import { InterestCalculator } from "./visuals/InterestCalculator";
 import { ItemCombine } from "./visuals/ItemCombine";
+import { ItemHandout } from "./visuals/ItemHandout";
 import { LevelSlots } from "./visuals/LevelSlots";
 import { Positioning } from "./visuals/Positioning";
 import { ShopOdds } from "./visuals/ShopOdds";
+import { SlamOrWait } from "./visuals/SlamOrWait";
 import { Stage } from "./visuals/Stage";
 import { StageTimeline } from "./visuals/StageTimeline";
 import { StarterBoards } from "./visuals/StarterBoards";
@@ -62,6 +66,14 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
       return <BoardStages alt={alt} stages={art.boardStages} items={art.finished ? [art.finished] : art.components} />;
     case "streak-track":
       return <StreakTrack alt={alt} />;
+    case "item-handout":
+      return <ItemHandout alt={alt} units={art.team?.units ?? []} items={art.handoutItems} />;
+    case "slam-or-wait":
+      return <SlamOrWait alt={alt} example={art.slam} carry={art.positioning?.carry ?? null} />;
+    case "fight-review":
+      return <FightReview alt={alt} units={art.team?.units ?? []} spare={art.team?.extra ?? []} />;
+    case "augment-choice":
+      return <AugmentChoice alt={alt} />;
     case "look-around":
       return screen ? (
         <Stage alt={alt}>

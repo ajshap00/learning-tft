@@ -5,9 +5,9 @@
   "title": "Be strong now, not just later",
   "subtitle": "Tempo, slamming items early, and when waiting is worth it.",
   "goal": "decide when to make an item now and when to wait.",
-  "visual": "item-combine",
-  "visualAlt": "{{componentsPerItem}} item parts on the bench combining into 1 finished item, which goes on a unit and helps in every fight.",
-  "pictureTask": "Press Combine the two parts, then Give it to your carry.",
+  "visual": "slam-or-wait",
+  "visualAlt": "Two item parts on the bench beside a carry. Slam them into an item now, or wait for a better part, then play a few rounds and compare health.",
+  "pictureTask": "Choose Slam now or Wait, then press Next round to the end. Then try the other choice.",
   "sections": [
     {
       "heading": "What tempo is",

@@ -5,9 +5,9 @@
   "title": "Fix the side that keeps losing",
   "subtitle": "Read how you lose a fight, then strengthen your front or back.",
   "goal": "watch a lost fight and choose which side to strengthen.",
-  "visual": "board-rows",
-  "visualAlt": "A board seen from behind, with the enemy ahead. Tanks stand in the front rows and damage dealers in the back rows.",
-  "pictureTask": "Pick a unit, then a space. Put the tank between the enemy and your carry.",
+  "visual": "fight-review",
+  "visualAlt": "Your board after a lost fight, in two cases: the front line fell first, or an enemy reached your carry first. Fallen units are greyed out.",
+  "pictureTask": "Switch between the two lost fights, and pick what to add for each.",
   "sections": [
     {
       "heading": "Two halves",

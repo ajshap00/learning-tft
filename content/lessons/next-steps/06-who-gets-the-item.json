@@ -5,9 +5,9 @@
   "title": "Give items to the right unit",
   "subtitle": "Which units get items first, and how to move items later.",
   "goal": "decide which unit holds each item, and when to move it.",
-  "visual": "item-combine",
-  "visualAlt": "{{componentsPerItem}} item parts combining into 1 finished item, which goes on a unit with {{itemsPerUnit}} item slots.",
-  "pictureTask": "Press Combine the two parts, then Give it to your carry. Fill all {{itemsPerUnit}} slots.",
+  "visual": "item-handout",
+  "visualAlt": "A small board with a carry, a main tank and a few others, and a bench of damage and defensive items. A unit holds up to {{itemsPerUnit}} items.",
+  "pictureTask": "Pick an item, then a unit. Damage items suit your carry, defensive items your main tank.",
   "sections": [
     {
       "heading": "Two units come first",

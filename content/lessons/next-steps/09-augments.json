@@ -5,9 +5,9 @@
   "title": "Pick augments that fit your game",
   "subtitle": "The kinds of augments, and how to choose between them.",
   "goal": "choose an augment that suits your health and your board.",
-  "visual": "stage-timeline",
-  "visualAlt": "A stage timeline with icons for player fights, monster rounds, carousel rounds and augment picks.",
-  "pictureTask": "Tap the round icons to find the rounds where you pick an augment.",
+  "visual": "augment-choice",
+  "visualAlt": "Three augment cards to choose from, one economy, one combat and one plan, each with a reroll, under a made-up situation.",
+  "pictureTask": "Pick a situation, then the card that fits it. Try a reroll too.",
   "sections": [
     {
       "heading": "What augments are",

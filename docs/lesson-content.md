@@ -118,13 +118,15 @@ Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick
 | 1 | Learn two boards well (`starter-boards`) | Play one or two boards for several games; piloting; how to pick one; notes after a game; when to add another | starter-boards | none |
 | 2 | Grow your board through the game (`board-transitions`) | Early, mid, late; swap one or two units at a time; upgraded cheap units early; move items when the new carry is ready | board-stages | none |
 | 3 | Use streaks, win or lose (`streaks`) | Both streaks pay growing bonus gold; mixed results pay none; win streak keeps health; loss streak gets an earlier carousel pick but spends health; stabilise by stage 3 or 4 | streak-track | none |
-| 4 | Be strong now, not just later (`tempo-and-slamming`) | Tempo vs greedy; slamming; when to slam and when to wait | item-combine | slam two parts into an item on a board unit |
+| 4 | Be strong now, not just later (`tempo-and-slamming`) | Tempo vs greedy; slamming; when to slam and when to wait | slam-or-wait | slam two parts into an item on a board unit |
 | 5 | Match items to each unit's job (`unit-classes`) | Roles; attack damage vs ability power; mana; what each job wants; item parts give one stat each | class-wants (plus the set's parts and stats) | none |
-| 6 | Give items to the right unit (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-combine | give a defensive part to the front unit, an offensive part to the back unit |
-| 7 | Fix the side that keeps losing (`frontline-or-backline`) | Watch how you lose; strengthen the side that gave way; balance | board-rows | none |
+| 6 | Give items to the right unit (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-handout | give a defensive part to the front unit, an offensive part to the back unit |
+| 7 | Fix the side that keeps losing (`frontline-or-backline`) | Watch how you lose; strengthen the side that gave way; balance | fight-review | none |
 | 8 | Find units at the right level (`shop-odds`) | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
-| 9 | Pick augments that fit your game (`augments`) | Economy, combat, plan; choose by health and board; only economy is risky | stage-timeline | none |
+| 9 | Pick augments that fit your game (`augments`) | Economy, combat, plan; choose by health and board; only economy is risky | augment-choice | none |
 | 10 | See what others build, then adapt (`scouting-and-pivoting`) | How, when and what to scout; contested units; good reasons to pivot; how to pivot safely; when not to | look-around | none |
+
+Every lesson has its own visual (tested). The item, fight and augment pictures are made-up examples: units and items picked by data, round results and health are example numbers, augments are shown as kinds only.
 
 Softened: the role wording says "many unit cards" (the set data gives a role to only some units). The streak picture's lengths where the bonus grows are made up and labelled so.
 

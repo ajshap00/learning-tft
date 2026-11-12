@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /**
  * Saves the boards that are popular right now into
- * data/sets/{set}/meta-boards.json, for the Recommended boards page.
+ * data/sets/{set}/meta-boards.json, for the Recommended boards page, and
+ * each unit's recommended items and each item's best holders into
+ * data/sets/{set}/unit-items.json, for the unit and item cards (MetaTFT's
+ * per-unit item data, scripts/lib/unit-items.mjs).
  *
- *   npm run fetch-meta-boards -- <setNumber>
+ *   npm run fetch-meta-boards -- <setNumber> [--unit-items-only]
+ *
+ * --unit-items-only refreshes unit-items.json and leaves the boards alone.
  *
  * Run by hand when a patch lands; never on a schedule, at build time or
  * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
@@ -28,6 +33,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
+import { buildUnitItems } from "./lib/unit-items.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = path.join(root, ".cache", "meta-boards");
@@ -170,11 +176,62 @@ async function loadCatalog(setDir) {
   return { unit: (id) => units.get(id), item: (id) => itemIds.has(id), augment: (id) => augmentIds.has(id) };
 }
 
+/** The per-unit item data: where people read it, and the data that page loads. */
+const UNIT_ITEMS_SOURCE = {
+  name: "MetaTFT",
+  origin: "https://www.metatft.com",
+  page: "/units",
+  dataOrigin: "https://api-hc.metatft.com",
+  data: "/tft-comps-api/unit_items_processed",
+};
+
+/** Saves data/sets/{set}/unit-items.json from MetaTFT's per-unit item data. */
+async function saveUnitItems(setNumber, setDir) {
+  const source = UNIT_ITEMS_SOURCE;
+  console.log(`${source.name} (unit items):`);
+  for (const [origin, pathname] of [
+    [source.origin, source.page],
+    [source.dataOrigin, source.data],
+  ]) {
+    const check = await allowedBy(origin, pathname);
+    console.log(`  ${origin}${pathname}: ${check.note}`);
+    if (!check.allowed) return console.log(`  skipped: ${check.note}; unit-items.json not changed`);
+  }
+  const response = await cachedGet(`${source.dataOrigin}${source.data}`);
+  if (response.status !== 200) return console.log(`  skipped: the site answered ${response.status}; unit-items.json not changed`);
+  const raw = JSON.parse(response.text);
+  if (raw.tft_set !== `TFTSet${setNumber}`) fail(`${source.name}'s unit items are for ${raw.tft_set}, not set ${setNumber}. Nothing saved.`);
+  const details = await readJson(path.join(setDir, "set-details.json"));
+  const unitIds = new Set(Object.entries(details.units).filter(([, u]) => u.traits?.length).map(([id]) => id));
+  const items = new Map(Object.entries(details.items ?? {}));
+  const { units, itemUsers, dropped } = buildUnitItems(raw, { unitIds, items });
+  const out = {
+    checkedOn: new Date().toISOString().slice(0, 10),
+    source: {
+      name: source.name,
+      url: `${source.dataOrigin}${source.data}`,
+      page: `${source.origin}${source.page}`,
+      updated: typeof raw.updated === "number" ? new Date(raw.updated).toISOString() : null,
+      fields: "units[unit].items (each unit's items, in order); itemNames[item].units (each item's holders, in order)",
+    },
+    units,
+    itemUsers,
+  };
+  const file = path.join(setDir, "unit-items.json");
+  await writeFile(file, `${JSON.stringify(out, null, 2)}\n`);
+  console.log(
+    `  ${Object.keys(units).length} units with items, ${Object.keys(itemUsers).length} items with holders (${Object.values(itemUsers).filter((u) => u.fromBase).length} radiant items from their base item); dropped ids not in the set: ${[...dropped.units, ...dropped.items].join(", ") || "none"}`,
+  );
+  console.log(`Saved ${path.relative(root, file)}`);
+}
+
 async function main() {
   const setNumber = Number(process.argv[2]);
   if (!Number.isInteger(setNumber) || setNumber < 1) fail("give the set number, like: npm run fetch-meta-boards -- 18");
   const setDir = path.join(root, "data", "sets", String(setNumber));
   if (!existsSync(path.join(setDir, "set-details.json"))) fail(`no set files in data/sets/${setNumber}; run npm run fetch-set-data -- ${setNumber} first`);
+  await saveUnitItems(setNumber, setDir);
+  if (process.argv.includes("--unit-items-only")) return;
   const catalog = await loadCatalog(setDir);
   const manifest = await readJson(path.join(setDir, "manifest.json"));
 

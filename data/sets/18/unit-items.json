@@ -1,0 +1,1576 @@
+{
+  "checkedOn": "2026-11-12",
+  "source": {
+    "name": "MetaTFT",
+    "url": "https://api-hc.metatft.com/tft-comps-api/unit_items_processed",
+    "page": "https://www.metatft.com/units",
+    "updated": "2026-11-12T22:49:22.539Z",
+    "fields": "units[unit].items (each unit's items, in order); itemNames[item].units (each item's holders, in order)"
+  },
+  "units": {
+    "DA_Sentinel18": [
+      "DA_ProtectorsVow",
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_AdaptiveHelm"
+    ],
+    "DA_Taric18": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_ProtectorsVow",
+      "DA_ThiefsGloves"
+    ],
+    "DA_Amumu18": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_ProtectorsVow",
+      "DA_Crownguard"
+    ],
+    "DA_Fiddlesticks18": [
+      "DA_ThiefsGloves",
+      "DA_GargoyleStoneplate",
+      "DA_IonicSpark",
+      "DA_WarmogsArmor",
+      "DA_SunfireCape"
+    ],
+    "DA_18_Ivern": [
+      "DA_SpearOfShojin",
+      "DA_GuinsoosRageblade",
+      "DA_AdaptiveHelm",
+      "DA_BlueBuff",
+      "DA_ArchangelsStaff"
+    ],
+    "DA_18_Maokai": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_ProtectorsVow",
+      "DA_Crownguard"
+    ],
+    "DA_18_Kennen": [
+      "DA_ThiefsGloves",
+      "DA_EdgeOfNight",
+      "DA_HandOfJustice",
+      "DA_JeweledGauntlet",
+      "DA_RabadonsDeathcap"
+    ],
+    "DA_18_Yorick": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SunfireCape",
+      "DA_ThiefsGloves",
+      "DA_SpiritVisage"
+    ],
+    "DA_18_Lillia": [
+      "DA_ProtectorsVow",
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_AdaptiveHelm",
+      "DA_SpiritVisage"
+    ],
+    "DA_18_Alistar": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_SunfireCape",
+      "DA_Crownguard"
+    ],
+    "DA_18_Diana": [
+      "DA_ThiefsGloves",
+      "DA_GargoyleStoneplate",
+      "DA_IonicSpark",
+      "DA_WarmogsArmor",
+      "DA_HandOfJustice"
+    ],
+    "DA_Krug18": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_Evenshroud",
+      "DA_SunfireCape"
+    ],
+    "DA_18_Rakan": [
+      "DA_GargoyleStoneplate",
+      "DA_ProtectorsVow",
+      "DA_SpiritVisage",
+      "DA_WarmogsArmor",
+      "DA_AdaptiveHelm"
+    ],
+    "DA_18_ElderDragon": [
+      "DA_InfinityEdge",
+      "DA_LastWhisper",
+      "DA_Deathblade",
+      "DA_SteraksGage",
+      "DA_StrikersFlail"
+    ],
+    "DA_18_Hecarim": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_ProtectorsVow",
+      "DA_SunfireCape"
+    ],
+    "DA_18_Sett": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_DragonsClaw",
+      "DA_SteadfastHeart"
+    ],
+    "DA_18_LeBlanc": [
+      "DA_VoidStaff",
+      "DA_SpearOfShojin",
+      "DA_Morellonomicon",
+      "DA_JeweledGauntlet",
+      "DA_RedBuff"
+    ],
+    "DA_Vi18": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_Evenshroud",
+      "DA_SunfireCape"
+    ],
+    "DA_18_Ornn": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_Crownguard",
+      "DA_DragonsClaw"
+    ],
+    "DA_18_Morgana": [
+      "DA_VoidStaff",
+      "DA_Morellonomicon",
+      "DA_RedBuff",
+      "DA_HextechGunblade",
+      "DA_RabadonsDeathcap"
+    ],
+    "DA_Draven18": [
+      "DA_GuinsoosRageblade",
+      "DA_KrakensFury",
+      "DA_InfinityEdge",
+      "DA_Deathblade",
+      "DA_LastWhisper"
+    ],
+    "DA_18_Ezreal": [
+      "DA_SpearOfShojin",
+      "DA_LastWhisper",
+      "DA_InfinityEdge",
+      "DA_Deathblade",
+      "DA_StrikersFlail"
+    ],
+    "DA_18_Alune": [
+      "DA_JeweledGauntlet",
+      "DA_SpearOfShojin",
+      "DA_BlueBuff",
+      "DA_ArchangelsStaff",
+      "DA_RabadonsDeathcap"
+    ],
+    "DA_18_Sejuani": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_Crownguard",
+      "DA_SunfireCape"
+    ],
+    "DA_Nidalee18_AP": [
+      "DA_InfinityEdge",
+      "DA_SteraksGage",
+      "DA_SpearOfShojin",
+      "DA_EdgeOfNight",
+      "DA_GuinsoosRageblade"
+    ],
+    "DA_18_Ahri": [
+      "DA_JeweledGauntlet",
+      "DA_SpearOfShojin",
+      "DA_StrikersFlail",
+      "DA_RabadonsDeathcap",
+      "DA_18_EmblemInvoker"
+    ],
+    "DA_KogMaw18_AD": [
+      "DA_RedBuff",
+      "DA_SpearOfShojin",
+      "DA_GuinsoosRageblade",
+      "DA_GiantSlayer",
+      "DA_Morellonomicon"
+    ],
+    "DA_Lux18_Base": [
+      "DA_SpearOfShojin",
+      "DA_JeweledGauntlet",
+      "DA_RabadonsDeathcap",
+      "DA_VoidStaff",
+      "DA_BlueBuff"
+    ],
+    "DA_18_Leona": [
+      "DA_GargoyleStoneplate",
+      "DA_ThiefsGloves",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_SunfireCape"
+    ],
+    "DA_18_Zyra": [
+      "DA_VoidStaff",
+      "DA_SpearOfShojin",
+      "DA_ArchangelsStaff",
+      "DA_Morellonomicon",
+      "DA_HextechGunblade"
+    ],
+    "DA_18_Sentry": [
+      "DA_BlueBuff",
+      "DA_JeweledGauntlet",
+      "DA_ArchangelsStaff",
+      "DA_RabadonsDeathcap",
+      "DA_VoidStaff"
+    ],
+    "DA_Karma18": [
+      "DA_JeweledGauntlet",
+      "DA_BlueBuff",
+      "DA_RabadonsDeathcap",
+      "DA_18_EmblemExecutioner",
+      "DA_SpearOfShojin"
+    ],
+    "DA_18_Sivir": [
+      "DA_InfinityEdge",
+      "DA_SpearOfShojin",
+      "DA_LastWhisper",
+      "DA_Deathblade",
+      "DA_RedBuff"
+    ],
+    "DA_18_Aphelios": [
+      "DA_GuinsoosRageblade",
+      "DA_KrakensFury",
+      "DA_InfinityEdge",
+      "DA_Deathblade",
+      "DA_18_EmblemElderwood"
+    ],
+    "DA_18_Soraka": [
+      "DA_SpearOfShojin",
+      "DA_RabadonsDeathcap",
+      "DA_JeweledGauntlet",
+      "DA_ArchangelsStaff",
+      "DA_VoidStaff"
+    ],
+    "DA_Brambleback18": [
+      "DA_GuinsoosRageblade",
+      "DA_EdgeOfNight",
+      "DA_Quicksilver",
+      "DA_HandOfJustice",
+      "DA_SteraksGage"
+    ],
+    "DA_18_Kayle": [
+      "DA_GuinsoosRageblade",
+      "DA_JeweledGauntlet",
+      "DA_RedBuff",
+      "DA_RabadonsDeathcap",
+      "DA_HextechGunblade"
+    ],
+    "DA_18_Veigar": [
+      "DA_JeweledGauntlet",
+      "DA_BlueBuff",
+      "DA_HextechGunblade",
+      "DA_Artifact_Dawncore",
+      "DA_Artifact_LudensTempest"
+    ],
+    "DA_18_Xayah": [
+      "DA_GuinsoosRageblade",
+      "DA_InfinityEdge",
+      "DA_KrakensFury",
+      "DA_Deathblade",
+      "DA_LastWhisper"
+    ],
+    "DA_18_Azir": [
+      "DA_GuinsoosRageblade",
+      "DA_HextechGunblade",
+      "DA_RabadonsDeathcap",
+      "DA_JeweledGauntlet",
+      "DA_ArchangelsStaff"
+    ],
+    "DA_18_Cassiopeia": [
+      "DA_HextechGunblade",
+      "DA_ArchangelsStaff",
+      "DA_SpearOfShojin",
+      "DA_VoidStaff",
+      "DA_JeweledGauntlet"
+    ],
+    "DA_Murkwolf18": [
+      "DA_InfinityEdge",
+      "DA_HandOfJustice",
+      "DA_EdgeOfNight",
+      "DA_LastWhisper",
+      "DA_ThiefsGloves"
+    ],
+    "DA_18_Yunara": [
+      "DA_SpearOfShojin",
+      "DA_LastWhisper",
+      "DA_Deathblade",
+      "DA_InfinityEdge",
+      "DA_RedBuff"
+    ],
+    "DA_Scuttlecrab18": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_SunfireCape",
+      "DA_Evenshroud"
+    ],
+    "DA_18_Shen": [
+      "DA_GargoyleStoneplate",
+      "DA_ThiefsGloves",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_ProtectorsVow"
+    ],
+    "DA_18_Ashe": [
+      "DA_SpearOfShojin",
+      "DA_RedBuff",
+      "DA_LastWhisper",
+      "DA_InfinityEdge",
+      "DA_GuinsoosRageblade"
+    ],
+    "DA_18_Rammus": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_Crownguard",
+      "DA_SteadfastHeart"
+    ],
+    "DA_18_RekSai": [
+      "DA_GargoyleStoneplate",
+      "DA_ThiefsGloves",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage",
+      "DA_SunfireCape"
+    ],
+    "DA_18_Varus": [
+      "DA_SpearOfShojin",
+      "DA_LastWhisper",
+      "DA_InfinityEdge",
+      "DA_GuinsoosRageblade",
+      "DA_Deathblade"
+    ],
+    "DA_18_Elise": [
+      "DA_GargoyleStoneplate",
+      "DA_GuinsoosRageblade",
+      "DA_TitansResolve",
+      "DA_WarmogsArmor",
+      "DA_SpiritVisage"
+    ],
+    "DA_18_Teemo": [
+      "DA_JeweledGauntlet",
+      "DA_SpearOfShojin",
+      "DA_StrikersFlail",
+      "DA_RabadonsDeathcap",
+      "DA_BlueBuff"
+    ],
+    "DA_18_Malphite": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_Crownguard",
+      "DA_SpiritVisage",
+      "DA_DragonsClaw"
+    ],
+    "DA_18_MasterYi_AD": [
+      "DA_GuinsoosRageblade",
+      "DA_EdgeOfNight",
+      "DA_18_EmblemBrawler",
+      "DA_TitansResolve",
+      "DA_Quicksilver"
+    ],
+    "DA_18_Tristana": [
+      "DA_GuinsoosRageblade",
+      "DA_HextechGunblade",
+      "DA_InfinityEdge",
+      "DA_KrakensFury",
+      "DA_LastWhisper"
+    ],
+    "DA_18_Rengar": [
+      "DA_GuinsoosRageblade",
+      "DA_EdgeOfNight",
+      "DA_TitansResolve",
+      "DA_Quicksilver",
+      "DA_SteraksGage"
+    ],
+    "DA_18_Kobuko": [
+      "DA_GargoyleStoneplate",
+      "DA_WarmogsArmor",
+      "DA_ThiefsGloves",
+      "DA_SpiritVisage",
+      "DA_SunfireCape"
+    ],
+    "DA_CrimsonRaptor18": [
+      "DA_GuinsoosRageblade",
+      "DA_HextechGunblade",
+      "DA_TitansResolve",
+      "DA_LastWhisper",
+      "DA_InfinityEdge"
+    ],
+    "DA_Cinderling18": [
+      "DA_InfinityEdge",
+      "DA_LastWhisper",
+      "DA_SpearOfShojin",
+      "DA_Deathblade",
+      "DA_RedBuff"
+    ],
+    "DA_18_Camille": [
+      "DA_SteraksGage",
+      "DA_InfinityEdge",
+      "DA_EdgeOfNight",
+      "DA_HandOfJustice",
+      "DA_Bloodthirster"
+    ],
+    "DA_18_Akali_AD": [
+      "DA_HandOfJustice",
+      "DA_EdgeOfNight",
+      "DA_JeweledGauntlet",
+      "DA_InfinityEdge",
+      "DA_RabadonsDeathcap"
+    ],
+    "DA_Gromp18_AP": [
+      "DA_SpearOfShojin",
+      "DA_LastWhisper",
+      "DA_InfinityEdge",
+      "DA_JeweledGauntlet",
+      "DA_RedBuff"
+    ],
+    "DA_18_Caitlyn": [
+      "DA_GuinsoosRageblade",
+      "DA_KrakensFury",
+      "DA_HextechGunblade",
+      "DA_InfinityEdge",
+      "DA_Deathblade"
+    ],
+    "DA_18_GnarSmall": [
+      "DA_ThiefsGloves",
+      "DA_SteraksGage",
+      "DA_Bloodthirster",
+      "DA_HandOfJustice",
+      "DA_TitansResolve"
+    ],
+    "DA_18_KhaZix": [
+      "DA_HandOfJustice",
+      "DA_EdgeOfNight",
+      "DA_RabadonsDeathcap",
+      "DA_JeweledGauntlet",
+      "DA_NashorsTooth"
+    ],
+    "DA_18_Warwick": [
+      "DA_SpearOfShojin",
+      "DA_TitansResolve",
+      "DA_SteraksGage",
+      "DA_Quicksilver",
+      "DA_EdgeOfNight"
+    ]
+  },
+  "itemUsers": {
+    "DA_GargoyleStoneplate": {
+      "units": [
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_Sentinel18",
+        "DA_18_Sett",
+        "DA_18_Sejuani"
+      ]
+    },
+    "DA_GuinsoosRageblade": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_Brambleback18",
+        "DA_18_MasterYi_AD",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_WarmogsArmor": {
+      "units": [
+        "DA_18_Maokai",
+        "DA_Amumu18",
+        "DA_Sentinel18",
+        "DA_18_Sett",
+        "DA_Taric18"
+      ]
+    },
+    "DA_SpearOfShojin": {
+      "units": [
+        "DA_18_Ezreal",
+        "DA_18_Ahri",
+        "DA_18_Alune",
+        "DA_Lux18_Base",
+        "DA_18_Zyra"
+      ]
+    },
+    "DA_SpiritVisage": {
+      "units": [
+        "DA_18_Maokai",
+        "DA_Amumu18",
+        "DA_Sentinel18",
+        "DA_Krug18",
+        "DA_Taric18"
+      ]
+    },
+    "DA_InfinityEdge": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_18_Sivir",
+        "DA_Draven18",
+        "DA_18_Ezreal",
+        "DA_Nidalee18_AP"
+      ]
+    },
+    "DA_JeweledGauntlet": {
+      "units": [
+        "DA_18_Ahri",
+        "DA_18_Alune",
+        "DA_18_Veigar",
+        "DA_Karma18",
+        "DA_Lux18_Base"
+      ]
+    },
+    "DA_ProtectorsVow": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Lillia",
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_Taric18"
+      ]
+    },
+    "DA_ThiefsGloves": {
+      "units": [
+        "DA_18_Kennen",
+        "DA_Sentinel18",
+        "DA_Taric18",
+        "DA_Fiddlesticks18",
+        "DA_18_Lillia"
+      ]
+    },
+    "DA_VoidStaff": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Zyra",
+        "DA_18_LeBlanc",
+        "DA_18_Alune",
+        "DA_Lux18_Base"
+      ]
+    },
+    "DA_LastWhisper": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_18_Ezreal",
+        "DA_18_Yunara",
+        "DA_18_Sivir",
+        "DA_Draven18"
+      ]
+    },
+    "DA_BlueBuff": {
+      "units": [
+        "DA_Karma18",
+        "DA_18_Veigar",
+        "DA_18_Alune",
+        "DA_18_Sivir",
+        "DA_18_Ahri"
+      ]
+    },
+    "DA_Deathblade": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Draven18",
+        "DA_18_Ezreal",
+        "DA_18_Sivir",
+        "DA_18_Yunara"
+      ]
+    },
+    "DA_AdaptiveHelm": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Lillia",
+        "DA_18_Alune",
+        "DA_18_Morgana",
+        "DA_18_Ivern"
+      ]
+    },
+    "DA_RedBuff": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Ashe",
+        "DA_18_Sivir",
+        "DA_18_Ezreal",
+        "DA_18_Zyra"
+      ]
+    },
+    "DA_RabadonsDeathcap": {
+      "units": [
+        "DA_Karma18",
+        "DA_18_Ahri",
+        "DA_18_Soraka",
+        "DA_18_Morgana",
+        "DA_18_Alune"
+      ]
+    },
+    "DA_Crownguard": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_18_Lillia",
+        "DA_Taric18"
+      ]
+    },
+    "DA_HextechGunblade": {
+      "units": [
+        "DA_18_Zyra",
+        "DA_18_Morgana",
+        "DA_18_Azir",
+        "DA_18_Cassiopeia",
+        "DA_18_Veigar"
+      ]
+    },
+    "DA_EdgeOfNight": {
+      "units": [
+        "DA_Brambleback18",
+        "DA_18_MasterYi_AD",
+        "DA_Nidalee18_AP",
+        "DA_18_Rengar",
+        "DA_18_Kennen"
+      ]
+    },
+    "DA_GiantSlayer": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Draven18",
+        "DA_18_Ezreal",
+        "DA_18_Aphelios",
+        "DA_18_Sivir"
+      ]
+    },
+    "DA_StrikersFlail": {
+      "units": [
+        "DA_18_Ahri",
+        "DA_18_ElderDragon",
+        "DA_18_Ezreal",
+        "DA_18_Sivir",
+        "DA_18_Teemo"
+      ]
+    },
+    "DA_Morellonomicon": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Zyra",
+        "DA_18_LeBlanc",
+        "DA_18_Kennen",
+        "DA_Lux18_Base"
+      ]
+    },
+    "DA_SunfireCape": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_Amumu18",
+        "DA_18_Hecarim",
+        "DA_18_Maokai",
+        "DA_Taric18"
+      ]
+    },
+    "DA_DragonsClaw": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_18_Sett",
+        "DA_Taric18"
+      ]
+    },
+    "DA_KrakensFury": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_18_Xayah",
+        "DA_18_Tristana",
+        "DA_18_Sivir"
+      ]
+    },
+    "DA_SteraksGage": {
+      "units": [
+        "DA_Nidalee18_AP",
+        "DA_18_ElderDragon",
+        "DA_18_Sett",
+        "DA_18_Camille",
+        "DA_Brambleback18"
+      ]
+    },
+    "DA_ArchangelsStaff": {
+      "units": [
+        "DA_18_Zyra",
+        "DA_18_Alune",
+        "DA_18_Cassiopeia",
+        "DA_18_Soraka",
+        "DA_Lux18_Base"
+      ]
+    },
+    "DA_SteadfastHeart": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_Amumu18",
+        "DA_18_Sett",
+        "DA_18_Maokai",
+        "DA_Taric18"
+      ]
+    },
+    "DA_Evenshroud": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_Taric18",
+        "DA_Krug18"
+      ]
+    },
+    "DA_HandOfJustice": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Brambleback18",
+        "DA_18_Kennen",
+        "DA_Nidalee18_AP",
+        "DA_18_Akali_AD"
+      ]
+    },
+    "DA_BrambleVest": {
+      "units": [
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_Sentinel18",
+        "DA_18_Sett",
+        "DA_Taric18"
+      ]
+    },
+    "DA_Quicksilver": {
+      "units": [
+        "DA_Brambleback18",
+        "DA_18_MasterYi_AD",
+        "DA_18_Rengar",
+        "DA_18_ElderDragon",
+        "DA_Nidalee18_AP"
+      ]
+    },
+    "DA_NashorsTooth": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_18_Soraka",
+        "DA_Lux18_Base",
+        "DA_18_Ivern"
+      ]
+    },
+    "DA_TitansResolve": {
+      "units": [
+        "DA_18_Rengar",
+        "DA_18_MasterYi_AD",
+        "DA_18_Elise",
+        "DA_CrimsonRaptor18",
+        "DA_18_ElderDragon"
+      ]
+    },
+    "DA_IonicSpark": {
+      "units": [
+        "DA_Fiddlesticks18",
+        "DA_Sentinel18",
+        "DA_18_Kennen",
+        "DA_18_Sett",
+        "DA_18_Lillia"
+      ]
+    },
+    "DA_Bloodthirster": {
+      "units": [
+        "DA_Nidalee18_AP",
+        "DA_18_ElderDragon",
+        "DA_18_Kennen",
+        "DA_Brambleback18",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_18_EmblemExecutioner": {
+      "units": [
+        "DA_Karma18",
+        "DA_18_Zyra",
+        "DA_Draven18",
+        "DA_18_Ahri",
+        "DA_18_Aphelios"
+      ]
+    },
+    "DA_18_EmblemElderwood": {
+      "units": [
+        "DA_18_Aphelios",
+        "DA_18_Soraka",
+        "DA_18_Lillia",
+        "DA_18_Kennen",
+        "DA_Fiddlesticks18"
+      ]
+    },
+    "DA_18_EmblemInvoker": {
+      "units": [
+        "DA_18_Ahri",
+        "DA_18_Alune",
+        "DA_18_Ivern",
+        "DA_Lux18_Base",
+        "DA_18_LeBlanc"
+      ]
+    },
+    "DA_18_EmblemBrawler": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_Sentinel18",
+        "DA_Vi18",
+        "DA_18_Maokai",
+        "DA_18_Lillia"
+      ]
+    },
+    "DA_18_EmblemFae": {
+      "units": [
+        "DA_18_Sivir",
+        "DA_18_Rengar",
+        "DA_18_Kayle",
+        "DA_18_Aphelios",
+        "DA_CrimsonRaptor18"
+      ]
+    },
+    "DA_18_EmblemVanguard": {
+      "units": [
+        "DA_18_Lillia",
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_18_Sett",
+        "DA_18_Morgana"
+      ]
+    },
+    "DA_18_EmblemLunar": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Kayle",
+        "DA_18_Ivern",
+        "DA_Lux18_Base",
+        "DA_18_Varus"
+      ]
+    },
+    "DA_18_EmblemInferno": {
+      "units": [
+        "DA_18_Ashe",
+        "DA_Draven18",
+        "DA_18_Sivir",
+        "DA_18_Ivern",
+        "DA_18_ElderDragon"
+      ]
+    },
+    "DA_18_EmblemSpellweaver": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Soraka",
+        "DA_Lux18_Base",
+        "DA_18_Lillia",
+        "DA_18_Zyra"
+      ]
+    },
+    "DA_18_EmblemHunter": {
+      "units": [
+        "DA_Nidalee18_AP",
+        "DA_18_ElderDragon",
+        "DA_Vi18",
+        "DA_KogMaw18_AD",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_18_EmblemRapidfire": {
+      "units": [
+        "DA_Brambleback18",
+        "DA_18_Ezreal",
+        "DA_18_Zyra",
+        "DA_Nidalee18_AP",
+        "DA_Draven18"
+      ]
+    },
+    "DA_18_EmblemJuggernaut": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Kennen",
+        "DA_Taric18",
+        "DA_18_Lillia",
+        "DA_18_Sett"
+      ]
+    },
+    "DA_18_EmblemDefender": {
+      "units": [
+        "DA_18_Rengar",
+        "DA_Amumu18",
+        "DA_Sentinel18",
+        "DA_18_Hecarim",
+        "DA_Taric18"
+      ]
+    },
+    "DA_18_EmblemBlossom": {
+      "units": [
+        "DA_18_Sivir",
+        "DA_18_Morgana",
+        "DA_18_Zyra",
+        "DA_18_Alune",
+        "DA_18_Kennen"
+      ]
+    },
+    "DA_18_EmblemSlayer": {
+      "units": [
+        "DA_Nidalee18_AP",
+        "DA_18_ElderDragon",
+        "DA_18_Elise",
+        "DA_18_Morgana",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_18_EmblemBlackthorn": {
+      "units": [
+        "DA_18_Zyra",
+        "DA_18_Soraka",
+        "DA_18_Yunara",
+        "DA_Murkwolf18",
+        "DA_18_Kennen"
+      ]
+    },
+    "DA_Artifact_Dawncore": {
+      "units": [
+        "DA_18_Veigar",
+        "DA_18_Alune",
+        "DA_18_Soraka",
+        "DA_18_Cassiopeia",
+        "DA_18_Ezreal"
+      ]
+    },
+    "DA_18_EmblemFloraFatalis": {
+      "units": [
+        "DA_18_Zyra",
+        "DA_18_Alune",
+        "DA_18_Veigar",
+        "DA_18_Cassiopeia",
+        "DA_18_Ezreal"
+      ]
+    },
+    "DA_18_EmblemPrimal": {
+      "units": [
+        "DA_18_Ashe",
+        "DA_KogMaw18_AD",
+        "DA_18_Tristana",
+        "DA_18_Aphelios",
+        "DA_18_Kennen"
+      ]
+    },
+    "DA_Artifact_Manazane": {
+      "units": [
+        "DA_18_Veigar",
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_18_Soraka",
+        "DA_Karma18"
+      ]
+    },
+    "DA_18_EmblemSprykin": {
+      "units": [
+        "DA_18_Rengar",
+        "DA_18_Lillia",
+        "DA_Fiddlesticks18",
+        "DA_18_Alistar",
+        "DA_18_RekSai"
+      ]
+    },
+    "DA_Artifact_NavoriFlickerblade": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_MasterYi_AD",
+        "DA_18_Aphelios",
+        "DA_18_Kayle",
+        "DA_18_Azir"
+      ]
+    },
+    "DA_Artifact_LightshieldCrest": {
+      "units": [
+        "DA_18_Ornn",
+        "DA_18_Alistar",
+        "DA_Sentinel18",
+        "DA_Amumu18",
+        "DA_18_Maokai"
+      ]
+    },
+    "DA_Artifact_TheIndomitable": {
+      "units": [
+        "DA_18_Ornn",
+        "DA_18_Alistar",
+        "DA_18_Maokai",
+        "DA_Sentinel18",
+        "DA_Amumu18"
+      ]
+    },
+    "DA_Artifact_LudensTempest": {
+      "units": [
+        "DA_18_Veigar",
+        "DA_18_Ahri",
+        "DA_18_Akali_AD",
+        "DA_18_Alune",
+        "DA_Karma18"
+      ]
+    },
+    "DA_GuinsoosRagebladeRadiant": {
+      "units": [
+        "DA_Draven18",
+        "DA_CrimsonRaptor18",
+        "DA_18_Caitlyn",
+        "DA_18_Aphelios",
+        "DA_Brambleback18"
+      ]
+    },
+    "DA_Artifact_EternalPact": {
+      "units": [
+        "DA_18_Veigar",
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_Karma18",
+        "DA_18_Soraka"
+      ]
+    },
+    "DA_ThiefsGlovesRadiant": {
+      "units": [
+        "DA_18_Kennen",
+        "DA_18_ElderDragon",
+        "DA_Taric18",
+        "DA_Sentinel18",
+        "DA_18_Morgana"
+      ]
+    },
+    "DA_Artifact_Fishbones": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_18_Veigar",
+        "DA_18_Akali_AD",
+        "DA_18_MasterYi_AD"
+      ]
+    },
+    "DA_Artifact_RapidFireCannon": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_18_Akali_AD",
+        "DA_Draven18",
+        "DA_Brambleback18",
+        "DA_18_Aphelios"
+      ]
+    },
+    "DA_Artifact_BlightingJewel": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Cassiopeia",
+        "DA_18_Zyra",
+        "DA_18_LeBlanc",
+        "DA_18_Alune"
+      ]
+    },
+    "DA_18_EmblemCoven": {
+      "units": [
+        "DA_18_Diana",
+        "DA_Sentinel18",
+        "DA_Taric18",
+        "DA_Fiddlesticks18",
+        "DA_18_Hecarim"
+      ]
+    },
+    "DA_18_EmblemFloraFatalisAugment": {
+      "units": [
+        "DA_18_Veigar",
+        "DA_18_Cassiopeia",
+        "DA_18_Zyra",
+        "DA_18_Ahri",
+        "DA_18_Alune"
+      ]
+    },
+    "DA_Artifact_AegisOfDawn": {
+      "units": [
+        "DA_18_Ornn",
+        "DA_Amumu18",
+        "DA_18_Maokai",
+        "DA_18_Alistar",
+        "DA_Sentinel18"
+      ]
+    },
+    "DA_Artifact_MogulsMail": {
+      "units": [
+        "DA_18_Maokai",
+        "DA_Amumu18",
+        "DA_Sentinel18",
+        "DA_18_Ornn",
+        "DA_18_Sejuani"
+      ]
+    },
+    "DA_Artifact_AegisOfDusk": {
+      "units": [
+        "DA_18_Ornn",
+        "DA_18_Alistar",
+        "DA_Sentinel18",
+        "DA_18_Sett",
+        "DA_18_Sejuani"
+      ]
+    },
+    "DA_RabadonsDeathcap_Radiant": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_18_Morgana",
+        "DA_Karma18",
+        "DA_Lux18_Base"
+      ]
+    },
+    "DA_JeweledGauntletRadiant": {
+      "units": [
+        "DA_18_Ahri",
+        "DA_18_Alune",
+        "DA_Lux18_Base",
+        "DA_18_Veigar",
+        "DA_Karma18"
+      ]
+    },
+    "DA_Artifact_SilvermereDawn": {
+      "units": [
+        "DA_Nidalee18_AP",
+        "DA_18_ElderDragon",
+        "DA_18_Camille",
+        "DA_18_Yunara",
+        "DA_18_Ezreal"
+      ]
+    },
+    "DA_Artifact_Mittens": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_18_Camille",
+        "DA_Brambleback18",
+        "DA_18_ElderDragon",
+        "DA_Nidalee18_AP"
+      ]
+    },
+    "DA_Artifact_ForbiddenIdol": {
+      "units": [
+        "DA_18_Ornn",
+        "DA_Sentinel18",
+        "DA_18_Sejuani",
+        "DA_18_Malphite",
+        "DA_18_Rammus"
+      ]
+    },
+    "DA_Artifact_SeekersArmguard": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Veigar",
+        "DA_18_Akali_AD",
+        "DA_18_Kayle",
+        "DA_18_MasterYi_AD"
+      ]
+    },
+    "DA_Artifact_HellfireHatchet": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_18_ElderDragon",
+        "DA_18_Camille",
+        "DA_Brambleback18",
+        "DA_Nidalee18_AP"
+      ]
+    },
+    "DA_Artifact_GoldCollector": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Ezreal",
+        "DA_18_Sivir",
+        "DA_18_Aphelios",
+        "DA_18_ElderDragon"
+      ]
+    },
+    "DA_Artifact_WitsEnd": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_18_Kayle",
+        "DA_18_Akali_AD",
+        "DA_18_Azir",
+        "DA_Draven18"
+      ]
+    },
+    "DA_BlueBuffRadiant": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Veigar",
+        "DA_18_Ahri",
+        "DA_Karma18",
+        "DA_Lux18_Base"
+      ]
+    },
+    "DA_Artifact_VoidGauntlet": {
+      "units": [
+        "DA_18_Alistar",
+        "DA_18_Ornn",
+        "DA_18_Sett",
+        "DA_18_Maokai",
+        "DA_Sentinel18"
+      ]
+    },
+    "DA_Artifact_InfinityForce": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_18_Camille",
+        "DA_Nidalee18_AP",
+        "DA_Brambleback18",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_Artifact_LichBane": {
+      "units": [
+        "DA_18_Akali_AD",
+        "DA_18_Veigar",
+        "DA_18_Soraka",
+        "DA_18_LeBlanc",
+        "DA_18_Alune"
+      ]
+    },
+    "DA_Artifact_Hullcrusher": {
+      "units": [
+        "DA_18_Ornn",
+        "DA_18_Alistar",
+        "DA_18_Sett",
+        "DA_18_Sejuani",
+        "DA_Amumu18"
+      ]
+    },
+    "DA_Artifact_GamblersBlade": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_18_Ivern",
+        "DA_18_Sivir",
+        "DA_18_Tristana"
+      ]
+    },
+    "DA_GargoyleStoneplate_Radiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Maokai",
+        "DA_18_Sejuani",
+        "DA_Amumu18",
+        "DA_Taric18"
+      ]
+    },
+    "DA_Item_Artifact_TalismanOfAscension": {
+      "units": [
+        "DA_18_Veigar",
+        "DA_18_Zyra",
+        "DA_18_Kayle",
+        "DA_18_Cassiopeia",
+        "DA_18_ElderDragon"
+      ]
+    },
+    "DA_Artifact_ZhonyasParadox": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Akali_AD",
+        "DA_18_Kennen",
+        "DA_18_Veigar",
+        "DA_18_Alune"
+      ]
+    },
+    "DA_InfinityEdgeRadiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_18_Sivir",
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_18_Ezreal"
+      ]
+    },
+    "DA_Artifact_TitanicHydra": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_18_ElderDragon",
+        "DA_18_Camille",
+        "DA_Brambleback18",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_DeathbladeRadiant": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_ElderDragon",
+        "DA_18_Ezreal",
+        "DA_18_Sivir",
+        "DA_18_Aphelios"
+      ]
+    },
+    "DA_WarmogsArmorRadiant": {
+      "units": [
+        "DA_18_Maokai",
+        "DA_Sentinel18",
+        "DA_Taric18",
+        "DA_Amumu18",
+        "DA_18_Sett"
+      ]
+    },
+    "DA_Artifact_HorizonFocus": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Lillia",
+        "DA_18_RekSai",
+        "DA_18_Alistar",
+        "DA_18_Hecarim"
+      ]
+    },
+    "DA_Artifact_StatikkShiv": {
+      "units": [
+        "DA_18_Kayle",
+        "DA_18_Azir",
+        "DA_Nidalee18_AP",
+        "DA_18_LeBlanc",
+        "DA_18_MasterYi_AD"
+      ]
+    },
+    "DA_GiantSlayer_Radiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_18_Sivir",
+        "DA_18_Morgana"
+      ]
+    },
+    "DA_SpearOfShojinRadiant": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_18_Ezreal",
+        "DA_18_Yunara",
+        "DA_18_Sivir"
+      ]
+    },
+    "DA_AdaptiveHelm_Radiant": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_18_Veigar",
+        "DA_Lux18_Base",
+        "DA_18_Morgana"
+      ]
+    },
+    "DA_SpiritVisage_Radiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Maokai",
+        "DA_Taric18",
+        "DA_Amumu18",
+        "DA_18_Sett"
+      ]
+    },
+    "DA_StrikersFlailRadiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_18_Ahri",
+        "DA_18_Sivir",
+        "DA_18_Ezreal",
+        "DA_18_Alune"
+      ]
+    },
+    "DA_KrakensFury_Radiant": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Aphelios",
+        "DA_18_Caitlyn",
+        "DA_CrimsonRaptor18",
+        "DA_18_Tristana"
+      ]
+    },
+    "DA_HandOfJusticeRadiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Brambleback18",
+        "DA_18_Akali_AD",
+        "DA_18_KhaZix",
+        "DA_Nidalee18_AP"
+      ]
+    },
+    "DA_HextechGunbladeRadiant": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Cassiopeia",
+        "DA_18_Azir",
+        "DA_18_Veigar",
+        "DA_18_Zyra"
+      ]
+    },
+    "DA_EdgeOfNightRadiant": {
+      "units": [
+        "DA_Brambleback18",
+        "DA_18_MasterYi_AD",
+        "DA_18_ElderDragon",
+        "DA_Nidalee18_AP",
+        "DA_18_Akali_AD"
+      ]
+    },
+    "DA_SteraksGageRadiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Nidalee18_AP",
+        "DA_Brambleback18",
+        "DA_18_Camille",
+        "DA_18_Warwick"
+      ]
+    },
+    "DA_ProtectorsVowRadiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Lillia",
+        "DA_Taric18",
+        "DA_18_Maokai",
+        "DA_Amumu18"
+      ]
+    },
+    "DA_LastWhisperRadiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Draven18",
+        "DA_18_Ezreal",
+        "DA_18_Sivir",
+        "DA_18_Aphelios"
+      ]
+    },
+    "DA_ArchangelsStaffRadiant": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Zyra",
+        "DA_18_Cassiopeia",
+        "DA_Karma18",
+        "DA_18_Ahri"
+      ]
+    },
+    "DA_NashorsToothRadiant": {
+      "units": [
+        "DA_18_Alune",
+        "DA_18_Ahri",
+        "DA_Lux18_Base",
+        "DA_18_Teemo",
+        "DA_Karma18"
+      ]
+    },
+    "DA_VoidStaffRadiant": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Alune",
+        "DA_18_Zyra",
+        "DA_Lux18_Base",
+        "DA_18_Cassiopeia"
+      ]
+    },
+    "DA_RedBuffRadiant": {
+      "units": [
+        "DA_Draven18",
+        "DA_18_Ashe",
+        "DA_18_Sivir",
+        "DA_18_Morgana",
+        "DA_18_Aphelios"
+      ]
+    },
+    "DA_TitansResolve_Radiant": {
+      "units": [
+        "DA_18_MasterYi_AD",
+        "DA_18_Rengar",
+        "DA_Brambleback18",
+        "DA_18_ElderDragon",
+        "DA_18_Warwick"
+      ]
+    },
+    "DA_QuicksilverRadiant": {
+      "units": [
+        "DA_Brambleback18",
+        "DA_18_MasterYi_AD",
+        "DA_18_ElderDragon",
+        "DA_18_Rengar",
+        "DA_Draven18"
+      ]
+    },
+    "DA_MorellonomiconRadiant": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_18_Zyra",
+        "DA_18_Alune",
+        "DA_Lux18_Base",
+        "DA_18_Cassiopeia"
+      ]
+    },
+    "DA_DragonsClawRadiant": {
+      "units": [
+        "DA_18_Maokai",
+        "DA_Sentinel18",
+        "DA_Taric18",
+        "DA_Amumu18",
+        "DA_18_Sett"
+      ]
+    },
+    "DA_BloodthirsterRadiant": {
+      "units": [
+        "DA_18_ElderDragon",
+        "DA_Nidalee18_AP",
+        "DA_Brambleback18",
+        "DA_18_Morgana",
+        "DA_18_Rengar"
+      ]
+    },
+    "DA_BrambleVestRadiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Maokai",
+        "DA_Amumu18",
+        "DA_18_Sett",
+        "DA_Taric18"
+      ]
+    },
+    "DA_SteadfastHeartRadiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Maokai",
+        "DA_Taric18",
+        "DA_Amumu18",
+        "DA_18_Sett"
+      ]
+    },
+    "DA_CrownguardRadiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_Taric18",
+        "DA_18_Malphite",
+        "DA_18_Rammus",
+        "DA_18_Ornn"
+      ]
+    },
+    "DA_SunfireCape_Radiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Maokai",
+        "DA_Taric18",
+        "DA_Amumu18",
+        "DA_18_Sejuani"
+      ]
+    },
+    "DA_IonicSparkRadiant": {
+      "units": [
+        "DA_18_Morgana",
+        "DA_Sentinel18",
+        "DA_Taric18",
+        "DA_18_Kennen",
+        "DA_Fiddlesticks18"
+      ]
+    },
+    "DA_EvenshroudRadiant": {
+      "units": [
+        "DA_Sentinel18",
+        "DA_18_Maokai",
+        "DA_Amumu18",
+        "DA_Taric18",
+        "DA_Krug18"
+      ]
+    }
+  }
+}

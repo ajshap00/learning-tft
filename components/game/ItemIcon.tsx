@@ -5,6 +5,28 @@ import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard, useHoverScope } from "./HoverCard";
 import { ItemInfo } from "./InfoCards";
 
+/** The frame colour the game bakes into some artifact and radiant icons and not others, drawn on all of them. */
+const FRAME: Partial<Record<string, string>> = { artifact: "var(--color-game-artifact)", radiant: "var(--color-game-radiant)" };
+
+/**
+ * The thin frame an artifact or radiant item wears in the game, laid inside
+ * the icon's edge so it sits exactly over a frame baked into the picture
+ * (about 4.5% of the icon, as in the game art: 1px at 16px, 1.5px at 28px,
+ * 2px at 40px and up). Decoration only; nothing for other kinds.
+ */
+export function ItemFrame({ category, size }: { category?: string; size: number }) {
+  const colour = category ? FRAME[category] : undefined;
+  if (!colour) return null;
+  const width = Math.max(1, Math.round(size * 0.045 * 2) / 2);
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 rounded-[inherit]"
+      style={{ boxShadow: `inset 0 0 0 ${width}px ${colour}` }}
+    />
+  );
+}
+
 /** Icons smaller than this get an invisible margin around them, so they are still easy to point at. */
 const COMFORTABLE = 24;
 
@@ -37,8 +59,9 @@ export function ItemIcon({
   );
   if (scope === "card") {
     return (
-      <span title={item.name} className={`inline-flex shrink-0 rounded-md ${className}`}>
+      <span title={item.name} className={`relative inline-flex shrink-0 rounded-md ${className}`}>
         {picture}
+        <ItemFrame category={item.category} size={size} />
       </span>
     );
   }
@@ -50,9 +73,10 @@ export function ItemIcon({
       card={() => <ItemInfo item={item} />}
       focusable={focusable}
       label={item.name}
-      className={`inline-flex shrink-0 rounded-md ${reach} ${className}`}
+      className={`relative inline-flex shrink-0 rounded-md ${reach} ${className}`}
     >
       {picture}
+      <ItemFrame category={item.category} size={size} />
     </HoverCard>
   );
 }

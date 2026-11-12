@@ -3,7 +3,7 @@ import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { EXTRA_STANDARD_QUEUE_IDS, STANDARD_QUEUE_NAMES } from "@/config/riot";
-import { createSetLookup, type DataDragonFile, type SetDetails, type SetLookup } from "./lookup";
+import { createSetLookup, type DataDragonFile, type SetDetails, type SetLookup, type UnitItemsFile } from "./lookup";
 import { queueLabel, resolveStandardQueueIds, type QueuesFile } from "./queues";
 
 export type { SetItem, SetLookup, SetRecipe, SetTrait, SetUnit } from "./lookup";
@@ -84,6 +84,9 @@ export function getSetLookup(setNumber: number): SetLookup | null {
       details: existsSync(path.join(SETS_DIR, String(setNumber), "set-details.json"))
         ? loadSetFile<SetDetails>("set-details.json", setNumber)
         : undefined,
+      ...(existsSync(path.join(SETS_DIR, String(setNumber), "unit-items.json"))
+        ? { unitItems: loadSetFile<UnitItemsFile>("unit-items.json", setNumber) }
+        : {}),
     });
     lookups.set(setNumber, lookup);
   }

@@ -1,4 +1,5 @@
 import type { ItemCategory, ItemStat, SetItem, SetLookup, SetTrait, SetUnit, UnitAbility, UnitStats } from "./lookup";
+import { sortItems, sortParts, type SpecialParts } from "./item-order";
 import { parseRole, type UnitRole } from "./roles";
 import type { ActiveTier } from "./tiers";
 
@@ -41,7 +42,12 @@ export type UnitView = {
   role?: UnitRole;
   /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
   forms?: { id: string; traits: TraitRef[] }[];
+  /** Items worth building on it, best first (at most five), when the set's unit-items file has them. */
+  recommendedItems?: ItemView[];
 };
+
+/** Enough of a unit to picture and name it (an item's best holders). */
+export type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
 
 /** Enough of an item to picture and name it. */
 export type ItemRef = { id: string; name: string; imageUrl: string | null };
@@ -54,6 +60,8 @@ export type ItemView = ItemRef & {
   categoryLabel?: string;
   /** The stats it gives, each as shown: "+35% attack damage". Empty when unknown. */
   statLine?: string[];
+  /** The same stats as values, for the icon row (components/game/ItemStats). */
+  stats?: ItemStat[];
   /** For an emblem: the trait the holder also counts as. */
   trait?: TraitRef;
   /** For a radiant item: the ordinary item it is the upgraded form of. */
@@ -64,6 +72,8 @@ export type ItemView = ItemRef & {
   missingNumbers?: boolean;
   /** For a special part: the kinds of item it combines into ("emblems", "tactician's items"). */
   combinesInto?: string[];
+  /** The units it is best on, best first (at most five), when the set's unit-items file has them. */
+  bestOn?: UnitRef[];
   /** The two parts that make it, or null (a part, or not made from parts). */
   recipe: [ItemRef, ItemRef] | null;
   /** "Part + Part", or null without a recipe. */
@@ -107,6 +117,14 @@ const STAT_LABELS: Record<string, { pct: boolean; word: string }> = {
   Omnivamp: { pct: true, word: "omnivamp" },
   DamageAmp: { pct: true, word: "damage amp" },
 };
+
+/** A stat's words ("attack damage"), or null for a key the app does not know. */
+export function statWord(key: string): string | null {
+  return STAT_LABELS[key]?.word ?? null;
+}
+
+/** Stat keys with words (and so a glyph in components/game/ItemStats), for the data test. */
+export const KNOWN_STAT_KEYS = Object.keys(STAT_LABELS);
 
 /** One stat as shown: "+35% attack damage", "+150 health". Null for a key the app does not know. */
 export function statText(stat: ItemStat): string | null {
@@ -162,6 +180,8 @@ export type TraitView = {
 
 export type Catalog = {
   setNumber: number;
+  /** The set's special parts by job, for the shared item order (lib/sets/item-order). */
+  specialParts: SpecialParts;
   /** The set's radiant items, by name. */
   radiants: ItemView[];
   /** The set's artifacts, by name. */
@@ -170,9 +190,9 @@ export type Catalog = {
   units: UnitView[];
   /** This set's traits that have breakpoints, by name. */
   traits: TraitView[];
-  /** Item parts used in this set's recipes, by name. */
+  /** Item parts used in this set's recipes, A to Z with the frying pan and the spatula last. */
   components: ItemView[];
-  /** Items made from two of this set's parts, by name. */
+  /** Items made from two of this set's parts, in the shared item order. */
   recipes: ItemView[];
 };
 
@@ -202,8 +222,26 @@ export function usualRangedRange(lookup: SetLookup): number | null {
   return usual;
 }
 
+/** A unit's recommended item ids: its own list, else the list of another form of the same unit. */
+function recommendedIds(unit: SetUnit, lookup: SetLookup): string[] {
+  const own = lookup.recommendedItems(unit.id);
+  if (own.length > 0) return own;
+  const base = baseName(unit.name);
+  for (const form of lookup.setUnits()) {
+    if (form.id !== unit.id && baseName(form.name) === base) {
+      const list = lookup.recommendedItems(form.id);
+      if (list.length > 0) return list;
+    }
+  }
+  return [];
+}
+
 export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
   const usual = usualRangedRange(lookup);
+  const recommended = recommendedIds(unit, lookup)
+    .map((id) => lookup.item(id))
+    .filter((item): item is SetItem => Boolean(item))
+    .map((item) => toItemView(item, lookup));
   return {
     id: unit.id,
     name: unit.name,
@@ -218,6 +256,7 @@ export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     ...(usual !== null && unit.range !== null && unit.range > usual ? { longRange: true } : {}),
     ...(unit.abilitySource === "site" || unit.statsSource === "site" ? { numbersFrom: lookup.factSite() ?? "another site" } : {}),
     ...roleOf(unit),
+    ...(recommended.length > 0 ? { recommendedItems: recommended } : {}),
   };
 }
 
@@ -254,6 +293,11 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
   const trait = item.trait ? traitRefs([item.trait], lookup)[0] : undefined;
   const base = item.radiantOf ? lookup.item(item.radiantOf) : undefined;
   const statLine = (item.statValues ?? []).map(statText).filter((t): t is string => t !== null);
+  const bestOn = lookup
+    .itemUsers(item.id)
+    .map((id) => lookup.unit(id))
+    .filter((u): u is SetUnit => Boolean(u))
+    .map((u) => ({ id: u.id, name: u.name, cost: u.cost, portraitUrl: u.iconUrl, splashUrl: u.imageUrl }));
   const makes =
     item.category === "special-part"
       ? [
@@ -276,6 +320,8 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
     ...(item.unique ? { unique: true } : {}),
     ...(item.gaps ? { missingNumbers: true } : {}),
     ...(makes.length > 0 ? { combinesInto: makes } : {}),
+    ...(bestOn.length > 0 ? { bestOn } : {}),
+    ...(item.statValues?.length ? { stats: item.statValues } : {}),
     recipe,
     madeFromText: recipe ? `${recipe[0].name} + ${recipe[1].name}` : null,
     description: item.description,
@@ -362,22 +408,26 @@ export function getCatalog(lookup: SetLookup): Catalog {
 
   const recipes = lookup.recipes();
   const usedParts = new Set(recipes.flatMap((r) => r.parts.map((p) => p.id)));
-  const components = lookup
-    .componentIds()
-    .filter((id) => usedParts.has(id))
-    .map((id) => lookup.item(id))
-    .filter((item): item is SetItem => Boolean(item))
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((item) => toItemView(item, lookup));
+  const special = lookup.specialParts();
+  const components = sortParts(
+    lookup
+      .componentIds()
+      .filter((id) => usedParts.has(id))
+      .map((id) => lookup.item(id))
+      .filter((item): item is SetItem => Boolean(item))
+      .map((item) => toItemView(item, lookup)),
+    special,
+  );
 
   const catalog: Catalog = {
     setNumber: lookup.setNumber,
-    radiants: lookup.setItems("radiant").map((item) => toItemView(item, lookup)),
-    artifacts: lookup.setItems("artifact").map((item) => toItemView(item, lookup)),
+    specialParts: special,
+    radiants: sortItems(lookup.setItems("radiant").map((item) => toItemView(item, lookup)), special),
+    artifacts: sortItems(lookup.setItems("artifact").map((item) => toItemView(item, lookup)), special),
     units,
     traits,
     components,
-    recipes: recipes.map((r) => toItemView(r.item, lookup)),
+    recipes: sortItems(recipes.map((r) => toItemView(r.item, lookup)), special),
   };
   catalogs.set(lookup, catalog);
   return catalog;

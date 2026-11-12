@@ -159,3 +159,103 @@ export function CostShape({ cost, size = 10, className }: GlyphProps & { cost: n
     </Glyph>
   );
 }
+
+/*
+ * Stat glyphs for item stats (components/game/ItemStats). Drawn here, one per
+ * stat an item can give; the stat's name is spoken and shown as a tooltip by
+ * the caller.
+ */
+
+/** A blade: attack damage. */
+export function AttackDamageIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M19 5l-9.5 9.5M19 5v4M19 5h-4M7 13l4 4M5.5 18.5l3-3" />
+    </Glyph>
+  );
+}
+
+/** A four-point sparkle: ability power. */
+export function AbilityPowerIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 3c.8 4.6 2.4 6.2 7 7-4.6.8-6.2 2.4-7 7-.8-4.6-2.4-6.2-7-7 4.6-.8 6.2-2.4 7-7z" />
+      <path d="M19 17v4M17 19h4" />
+    </Glyph>
+  );
+}
+
+/** Two chevrons pointing on: attack speed. */
+export function AttackSpeedIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M5 6l6 6-6 6M12 6l6 6-6 6" />
+    </Glyph>
+  );
+}
+
+/** A crosshair: critical strike chance. */
+export function CritChanceIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <circle cx="12" cy="12" r="7" />
+      <path d="M12 2v5M12 17v5M2 12h5M17 12h5" />
+    </Glyph>
+  );
+}
+
+/** A shield: armor. */
+export function ArmorIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+    </Glyph>
+  );
+}
+
+/** A shield with a star inside: magic resist. */
+export function MagicResistIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
+      <path d="M12 8.5l1 2.3 2.5.2-1.9 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.9-1.6 2.5-.2z" strokeWidth={1.6} />
+    </Glyph>
+  );
+}
+
+/** A heart: health. */
+export function HealthIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </Glyph>
+  );
+}
+
+/** A drop: mana regen. */
+export function ManaIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z" />
+    </Glyph>
+  );
+}
+
+/** A heart with a plus: omnivamp (healing from damage dealt). */
+export function OmnivampIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+      <path d="M12 9.5v5M9.5 12h5" strokeWidth={1.8} />
+    </Glyph>
+  );
+}
+
+/** An arrow rising from a bar: damage amp. */
+export function DamageAmpIcon(props: GlyphProps) {
+  return (
+    <Glyph {...props}>
+      <path d="M12 19V5M6 11l6-6 6 6M5 21h14" />
+    </Glyph>
+  );
+}

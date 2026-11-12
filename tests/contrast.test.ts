@@ -138,6 +138,25 @@ describe("colour contrast", () => {
     }
   });
 
+  it("the shop bar's words read on their grounds (4.5:1)", () => {
+    // A price you cannot pay sits on a small game-deep pill; button labels on their deep tones; the sell zone's words on its tint.
+    for (const [fg, bg] of [
+      ["game-short", "game-deep"],
+      ["ink", "game-xp-deep"],
+      ["ink", "game-reroll-deep"],
+      ["accent", "game-xp-deep"],
+      ["accent", "game-reroll-deep"],
+      ["ink", "game-sell-tint"],
+      ["accent", "game-sell-tint"],
+    ] as const) {
+      expect(tokens[fg], fg).toMatch(/^#/);
+      expect(tokens[bg], bg).toMatch(/^#/);
+      expect(ratio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+    // The buttons' glyphs and the sell zone's edge stand out from the dark panel (3:1 for graphics).
+    for (const fg of ["game-xp", "game-reroll", "game-sell"]) expect(ratio(fg, "game-deep"), fg).toBeGreaterThanOrEqual(3);
+  });
+
   it("dashed empty-tile edges are visible (3:1 for non-text)", () => {
     expect(ratio("line-strong", "paper")).toBeGreaterThanOrEqual(1.8);
     expect(ratio("bulb", "paper")).toBeGreaterThanOrEqual(3);

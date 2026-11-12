@@ -70,9 +70,20 @@
   --color-game-navy-hi: #1b2b45; /* the lit top of a navy panel */
   --color-game-won: #4aa3ff; /* stage bar: a round you won (the game's blue) */
   --color-game-lost: #ff5a5a; /* stage bar: a round you lost (the game's red) */
+  --color-game-artifact: #a3391e; /* the red frame baked into most artifact icons (sampled from 21 of them), drawn on the rest */
+  --color-game-radiant: #ddaf34; /* the gold frame baked into radiant item icons (sampled from 35 of them), drawn on the rest */
   /* Trait badge plates by tier (components/game/TraitBadge), light top to deeper bottom, with the
      trait's glyph drawn dark on them. Prismatic is a sheen of three tints over a violet base; one-unit traits use the gold plate; unique was
      a rose ember for one-unit traits (kept well apart from bronze); "off" is the dark plate of a trait not yet active. */
+  /* The shop bar (components/game/ShopPanel): Buy XP's teal and Reroll's amber with their deep shades,
+     the red-pink of a price you cannot pay, and the sell zone's red. */
+  --color-game-xp: #3cc8e8;
+  --color-game-xp-deep: #145a73;
+  --color-game-reroll: #f0b445;
+  --color-game-reroll-deep: #7a4f14;
+  --color-game-short: #ff7a98;
+  --color-game-sell: #ff5a6e;
+  --color-game-sell-tint: #3a121c;
   --color-game-tier-bronze: #c48a5e;
   --color-game-tier-bronze-deep: #a86c42;
   --color-game-tier-silver: #dfe5ec;
@@ -163,6 +174,37 @@
   --animate-drift-left: drift-left 120s linear infinite;
   --animate-drift-right: drift-right 140s linear infinite;
   --animate-cue: cue 2.4s var(--ease-snap) infinite;
+  /* The shop bar: cards slide in after a reroll, a bought slot pops in, gold and experience tick. */
+  --animate-shop-deal: shop-deal 180ms var(--ease-snap) both;
+  --animate-shop-pop: shop-pop 200ms var(--ease-snap) both;
+  --animate-shop-tick: shop-tick 260ms var(--ease-snap);
+
+  @keyframes shop-deal {
+    from {
+      opacity: 0;
+      transform: translateY(-10%) rotateX(35deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shop-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes shop-tick {
+    40% {
+      transform: scale(1.18);
+      color: var(--color-accent);
+    }
+  }
 
   @keyframes rise {
     from {

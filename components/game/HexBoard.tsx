@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
 import { ItemInfo, UnitInfo } from "./InfoCards";
+import { ItemFrame } from "./ItemIcon";
 import { StarMark } from "./StarMark";
 import { COST_FILL, isUnitView, UnitPortrait, type PortraitUnit } from "./UnitPortrait";
 
@@ -243,17 +244,23 @@ function ItemSquare({ item }: { item: ItemView }) {
 }
 
 function ItemPicture({ item, box }: { item: ItemView; box: { width: string; height: string } }) {
-  return item.imageUrl ? (
-    <Image
-      src={item.imageUrl}
-      alt=""
-      width={48}
-      height={48}
-      quality={90}
-      style={box}
-      className="block rounded-[0.03em] shadow-game-lift ring-1 ring-game-deep"
-    />
-  ) : (
-    <span style={box} className="block rounded-[0.03em] bg-sunken ring-1 ring-game-deep" />
+  return (
+    <span style={box} className="relative block rounded-[0.03em]">
+      {item.imageUrl ? (
+        <Image
+          src={item.imageUrl}
+          alt=""
+          width={48}
+          height={48}
+          quality={90}
+          style={box}
+          className="block rounded-[0.03em] shadow-game-lift ring-1 ring-game-deep"
+        />
+      ) : (
+        <span style={box} className="block rounded-[0.03em] bg-sunken ring-1 ring-game-deep" />
+      )}
+      {/* Board items are about 16px on screen: a 1px frame. */}
+      <ItemFrame category={item.category} size={16} />
+    </span>
   );
 }

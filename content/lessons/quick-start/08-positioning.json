@@ -18,23 +18,63 @@
     "Moving units is free, so adjust every round."
   ],
   "mistake": "Leaving your carry in the front row, where it is the first unit the enemy hits.",
-  "check": {
-    "question": "Where does a fragile ranged damage dealer go?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Front row"
-      },
-      {
-        "id": "b",
-        "text": "Back row"
-      },
-      {
-        "id": "c",
-        "text": "On the bench"
-      }
-    ],
-    "correctOptionId": "b",
-    "explanation": "The back row keeps it far from the enemy, since units mostly attack whoever is nearest."
-  }
+  "checks": [
+    {
+      "question": "Where does a fragile ranged damage dealer go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Front row"
+        },
+        {
+          "id": "b",
+          "text": "Back row"
+        },
+        {
+          "id": "c",
+          "text": "On the bench"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The back row keeps it far from the enemy, since units mostly attack whoever is nearest."
+    },
+    {
+      "question": "Why do tanks go in the front rows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Units attack the nearest enemy, so tanks take the first hits"
+        },
+        {
+          "id": "b",
+          "text": "Tanks can only attack from the front"
+        },
+        {
+          "id": "c",
+          "text": "Front-row units earn extra gold"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Units mostly attack the nearest enemy. Tough units in front soak up those first hits while your damage dealers work."
+    },
+    {
+      "question": "The enemy's strongest units attack your left side. Where should your carry go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The back corner on the right, away from them"
+        },
+        {
+          "id": "b",
+          "text": "The back corner on the left"
+        },
+        {
+          "id": "c",
+          "text": "The front row, so it attacks first"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Keep your carry away from the corner the enemy is attacking. Moving units between fights is free."
+    }
+  ]
 }

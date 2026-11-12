@@ -13,7 +13,16 @@ type LessonTile = { id: string; title: string; teaser: string };
  * check; the next unfinished one is lit as "Up next", and a Continue button
  * opens it. Progress is read from this device after hydration.
  */
-export function LessonIndexBoard({ basePath, lessons }: { basePath: string; lessons: LessonTile[] }) {
+export function LessonIndexBoard({
+  basePath,
+  lessons,
+  compact = false,
+}: {
+  basePath: string;
+  lessons: LessonTile[];
+  /** A second track on the same page: tiles and a count, no Continue button (one primary per screen). */
+  compact?: boolean;
+}) {
   const { progress, ready } = useProgress();
   const ids = lessons.map((l) => l.id);
   const nextId = ready ? firstUncompletedLessonId(progress, ids) : ids[0];
@@ -22,6 +31,11 @@ export function LessonIndexBoard({ basePath, lessons }: { basePath: string; less
 
   return (
     <>
+      {compact ? (
+        <p className="mt-3 text-base text-ink-muted">
+          {doneCount} of {lessons.length} lessons done.
+        </p>
+      ) : (
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         {next ? (
           <Button href={`${basePath}/${next.id}`} size="lg" className="w-full sm:w-auto">
@@ -38,11 +52,12 @@ export function LessonIndexBoard({ basePath, lessons }: { basePath: string; less
           {doneCount} of {lessons.length} lessons done. Open any lesson below, in any order.
         </p>
       </div>
+      )}
 
       <ol className="perspective-stage mt-8 grid list-none grid-cols-1 gap-3 p-0 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
         {lessons.map((lesson, i) => {
           const done = isCompleted(progress, lesson.id);
-          const upNext = lesson.id === nextId;
+          const upNext = !compact && lesson.id === nextId;
           return (
             <li key={lesson.id} className="animate-flip-in" style={{ animationDelay: `${100 + i * 45}ms` }}>
               <Link

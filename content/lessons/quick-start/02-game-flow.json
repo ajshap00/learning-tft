@@ -19,23 +19,63 @@
     "Players talk in round numbers: \"level at 4-1\" means on round 1 of stage 4."
   ],
   "mistake": "Taking the flashiest unit on the carousel. The item it holds usually matters more, so grab the item your team needs.",
-  "check": {
-    "question": "Who picks first on the carousel?",
-    "options": [
-      {
-        "id": "a",
-        "text": "The player in first place"
-      },
-      {
-        "id": "b",
-        "text": "A random player"
-      },
-      {
-        "id": "c",
-        "text": "The players with the lowest health"
-      }
-    ],
-    "correctOptionId": "c",
-    "explanation": "The players with the lowest health pick first, which gives them a chance to catch up."
-  }
+  "checks": [
+    {
+      "question": "Who picks first on the carousel?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The player in first place"
+        },
+        {
+          "id": "b",
+          "text": "A random player"
+        },
+        {
+          "id": "c",
+          "text": "The players with the lowest health"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The players with the lowest health pick first, which gives them a chance to catch up."
+    },
+    {
+      "question": "What do monster rounds give you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Items and gold"
+        },
+        {
+          "id": "b",
+          "text": "Extra health"
+        },
+        {
+          "id": "c",
+          "text": "A free level"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Monsters drop items (gear for your fighters) and gold, so monster rounds help you build your team."
+    },
+    {
+      "question": "Someone says \"round 3-2\". What do they mean?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stage 3, round 2"
+        },
+        {
+          "id": "b",
+          "text": "Stage 2, round 3"
+        },
+        {
+          "id": "c",
+          "text": "3 wins and 2 losses"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The first number is the stage and the second is the round in that stage, so 3-2 is round 2 of stage 3."
+    }
+  ]
 }

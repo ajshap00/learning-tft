@@ -85,6 +85,25 @@ Check: "Where does a fragile ranged damage dealer go?" Answer: back row.
 ### Finish screen
 "That is enough to play. Go play 3 games. Do not worry about winning. Come back and we will look at them together."
 
+### Check questions (rules, 2026-11-12)
+Each lesson has 3 questions, asked one at a time (`checks` in the lesson JSON, 1 to 4 allowed). Each tests understanding of that lesson's own text (a short situation, "which of these", "what happens if"), never trivia, and never a fact the lesson did not teach. 3 options, one clearly best; the explanation restates the idea. A miss is "Not quite", never "wrong". The text lives in `content/lessons/*/*.json`.
+
+## Part 1b: Next steps (7 lessons, "For after your first few games")
+
+Files in `content/lessons/next-steps/`. Same shape as quick-start. No numbers except from `data/rules.json` or set data; no unit, trait, item or augment names (pictures pick them from the catalogue).
+
+| # | Lesson | Idea | Visual | Try it |
+|---|---|---|---|---|
+| 1 | Scouting and pivoting | Look at other boards early in stage 2 and after losses; change plan when two or more players want your units | look-around | none |
+| 2 | Unit classes | Attack or Magic plus a job; what each job wants | class-wants | none |
+| 3 | Who gets the item | An item helps most on a unit that uses its stats; build parts now | item-combine | give a defensive part to the front unit, an offensive part to the back unit |
+| 4 | Front line or back line | Watch how you lose; strengthen the side that gave way; balance | board-rows | none |
+| 5 | Choosing augments | Economy, combat, plan; choose by health and board; only economy is risky | stage-timeline | none |
+| 6 | Shop odds | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
+| 7 | Easy boards to start with | Example boards from set data; easy to build, not the strongest | starter-boards | none |
+
+Softened from the outline: the class wording says "many unit cards" (the set data gives a class to only 11 units); scouting looks at "where the strongest boards put their main damage dealer" rather than the next opponent's, since the next opponent is not always known before a fight.
+
 ## Part 2: Stage tips for practice games (static)
 
 Shown on the companion page. The player taps to move to the next stage. Tips never change based on the live game. Each tip names a decision and gives options, not an order.

@@ -439,7 +439,53 @@ function firstGamePlan({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
+/**
+ * Next steps, "Who gets the item": one defensive part and one offensive part
+ * (told apart by the stats the fetch script saved), a melee unit in front and
+ * a ranged unit behind. Give each part to the unit that uses it.
+ */
+function whoGetsTheItem({ kit }: PracticeContext): PracticePlan | null {
+  const team = frontAndBack(kit);
+  const guard = kit.components.find((c) => c.statKind === "defensive" && c.statWords?.length);
+  const hit = kit.components.find((c) => c.statKind === "offensive" && c.statWords?.length);
+  if (!team || !guard || !hit) return null;
+  const { melee, ranged } = team;
+  const holds = (s: SandboxState | null, unitId: string, itemId: string) =>
+    (onBoardAt(s, unitId)?.items ?? []).some((i) => i.id === itemId || (i.recipe ?? []).some((p) => p.id === itemId));
+  return {
+    mode: "play",
+    highlight: "items",
+    seed: 10,
+    setup: {
+      gold: 0,
+      level: 2,
+      items: [guard, hit],
+      board: [
+        { unit: melee, row: 0, col: 3 },
+        { unit: ranged, row: 3, col: 3 },
+      ],
+    },
+    tasks: [
+      {
+        instruction: `Give ${guard.name} to the unit that takes the hits.`,
+        why: `${guard.name} gives ${guard.statWords!.join(" and ")}, which helps a unit stay standing.`,
+        hint: `Press ${guard.name} in the item storage, then press ${melee.name} in the front row.`,
+        praise: `${melee.name} stands in front, so it uses that the most.`,
+        done: (s) => holds(s, melee.id, guard.id),
+      },
+      {
+        instruction: `Give ${hit.name} to your damage dealer.`,
+        why: `${hit.name} gives ${hit.statWords!.join(" and ")}, which adds damage.`,
+        hint: `Press ${hit.name} in the item storage, then press ${ranged.name} in the back row.`,
+        praise: `${ranged.name} deals the damage from the back, so it uses that the most.`,
+        done: (s) => holds(s, ranged.id, hit.id),
+      },
+    ],
+  };
+}
+
 export const PRACTICE: Record<string, (ctx: PracticeContext) => PracticePlan | null> = {
+  "who-gets-the-item": whoGetsTheItem,
   "how-you-win": howYouWin,
   "game-flow": gameFlow,
   gold,

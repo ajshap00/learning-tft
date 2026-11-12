@@ -18,19 +18,63 @@
     "Your health is something you spend: a few early losses are fine if they help you build a strong team for later."
   ],
   "mistake": "Panicking after a few early losses. They are cheap. Keep building toward a strong team for stage 4.",
-  "check": {
-    "question": "You finish 3rd. Is that a good game?",
-    "options": [
-      {
-        "id": "a",
-        "text": "Yes, top {{topPlacementCutoff}} counts as a good game"
-      },
-      {
-        "id": "b",
-        "text": "No, only 1st place counts"
-      }
-    ],
-    "correctOptionId": "a",
-    "explanation": "Yes: anything in the top {{topPlacementCutoff}} counts as a good game, so 3rd is a solid finish."
-  }
+  "checks": [
+    {
+      "question": "You finish 3rd. Is that a good game?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes, top {{topPlacementCutoff}} counts as a good game"
+        },
+        {
+          "id": "b",
+          "text": "No, only 1st place counts"
+        },
+        {
+          "id": "c",
+          "text": "Only if you never lost a fight"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Yes: anything in the top {{topPlacementCutoff}} counts as a good game, so 3rd is a solid finish."
+    },
+    {
+      "question": "Your team loses a fight. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "You lose some of your health"
+        },
+        {
+          "id": "b",
+          "text": "You lose one of your units for good"
+        },
+        {
+          "id": "c",
+          "text": "You are out of the game straight away"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Losing a fight costs health. You are only out when your health reaches {{eliminatedAtHealth}}."
+    },
+    {
+      "question": "You lost two fights early in stage 2. What now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep building: early losses cost only a little health"
+        },
+        {
+          "id": "b",
+          "text": "Stop buying units, the game is lost"
+        },
+        {
+          "id": "c",
+          "text": "Sell your whole team and start again"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Early fights cost only a little health. Keep building toward a strong team for stage 4, when losses cost much more."
+    }
+  ]
 }

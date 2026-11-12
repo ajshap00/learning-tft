@@ -9,6 +9,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import {
   PROGRESS_KEY,
   clearProgress,
+  forgetLessons,
   loadProgress,
   parseProgress,
   recordResult,
@@ -71,9 +72,18 @@ export function completeLesson(lessonId: string, firstTryCorrect: boolean) {
   notify();
 }
 
-export function resetProgress() {
-  memoryRaw = null;
-  clearProgress(getStorage());
+/** Forget saved progress: only the given lessons, or everything when none are given. */
+export function resetProgress(lessonIds?: readonly string[]) {
+  if (!lessonIds) {
+    memoryRaw = null;
+    clearProgress(getStorage());
+    notify();
+    return;
+  }
+  const current = useMemory ? parseProgress(memoryRaw) : loadProgress(getStorage());
+  const next = forgetLessons(current, lessonIds);
+  memoryRaw = serializeProgress(next);
+  if (!saveProgress(getStorage(), next)) useMemory = true;
   notify();
 }
 

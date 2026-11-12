@@ -1,6 +1,11 @@
-export type TrackId = "quick-start";
+export type TrackId = "quick-start" | "next-steps";
 
-export const TRACK_IDS: readonly TrackId[] = ["quick-start"];
+/** Tracks in the order the lessons board shows them. */
+export const TRACK_IDS: readonly TrackId[] = ["quick-start", "next-steps"];
+
+/** How many check questions a lesson may have. */
+export const MIN_CHECKS = 1;
+export const MAX_CHECKS = 4;
 
 export interface CheckOption {
   id: string;
@@ -29,7 +34,8 @@ export interface Lesson {
   inGame: string[];
   /** One common beginner mistake and what to do instead. Optional. */
   mistake?: string;
-  check: LessonCheck;
+  /** The quick check: 1 to 4 questions, asked one at a time. */
+  checks: LessonCheck[];
 }
 
 export interface Track {

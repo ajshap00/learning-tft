@@ -1,0 +1,80 @@
+{
+  "id": "shop-odds",
+  "track": "next-steps",
+  "order": 6,
+  "title": "Shop odds",
+  "teaser": "Your level changes what the shop offers.",
+  "visual": "shop-odds",
+  "visualAlt": "A table from the game's files: for each level, how often the shop offers units of each cost. Each row adds up to 100%.",
+  "lines": [
+    "Each level changes how often each cost appears in the shop.",
+    "At low levels the shop is mostly cheap units. Costly units show up at high levels.",
+    "To find a unit, refresh the shop at the level where its cost is most common.",
+    "Levelling changes what the shop offers, not just how many units you can field."
+  ],
+  "inGame": [
+    "Each refresh costs {{rerollCost}} gold, so roll where the cost you need is common.",
+    "Looking for costly units? Level up first, then roll.",
+    "Playing for 3-star cheap units? Stay at a level where that cost is still common, and roll there."
+  ],
+  "mistake": "Rolling for a costly unit at a low level, where it rarely shows up. Level first.",
+  "checks": [
+    {
+      "question": "You want copies of a costly unit. When does the shop offer them most often?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At a high level"
+        },
+        {
+          "id": "b",
+          "text": "At level 1"
+        },
+        {
+          "id": "c",
+          "text": "It does not depend on level"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Costly units show up more often at high levels, so level up before you roll for them."
+    },
+    {
+      "question": "What does levelling up change, besides how many units you can field?",
+      "options": [
+        {
+          "id": "a",
+          "text": "How often each cost shows up in the shop"
+        },
+        {
+          "id": "b",
+          "text": "The price of every unit"
+        },
+        {
+          "id": "c",
+          "text": "How much interest you earn"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Each level changes the shop's odds, so levelling changes what you are offered."
+    },
+    {
+      "question": "You are collecting cheap units to make 3-stars. Where should you refresh the shop?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At a level where cheap units are still common"
+        },
+        {
+          "id": "b",
+          "text": "At the highest level you can reach"
+        },
+        {
+          "id": "c",
+          "text": "Anywhere: the odds never change"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Refresh at the level where the cost you need is most common. For cheap units, that is a lower level."
+    }
+  ]
+}

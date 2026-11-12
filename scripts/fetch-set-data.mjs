@@ -4,7 +4,7 @@
  * set-details.json: which traits each unit has, its attack range, mana and ability text, each
  * trait's breakpoints and text, the item recipes and each item's text (where the game files
  * carry one; a set's own copy of a standard item borrows the standard text when its
- * name and recipe match), and the shop odds per level. Data Dragon does not carry those, so they come from
+ * name and recipe match, plus the plain stats that standard item gives), and the shop odds per level. Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
  * from Data Dragon. It also saves data/companions.json (each tactician's
@@ -27,6 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { abilityText, itemText, traitText } from "./lib/tft-text.mjs";
 import { borrowItemText } from "./lib/borrow-item-text.mjs";
+import { itemStats } from "./lib/item-stats.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -153,7 +154,11 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = []) {
     const parts = recipes[id] ? partNames(item) : null;
     if (recipes[id] && !parts) continue;
     const borrowed = borrowItemText({ id, name: item.name, parts }, standards);
-    if (borrowed) items[id] = borrowed;
+    if (!borrowed) continue;
+    // Which plain stats the standard item gives (health, armor, attack damage...),
+    // so quizzes can tell a defensive item from an offensive one.
+    const stats = itemStats(byId.get(borrowed.textFrom)?.effects);
+    items[id] = stats.length > 0 ? { ...borrowed, stats } : borrowed;
   }
 
   return { setNumber, source: CDRAGON_TFT, fetchedAt: new Date().toISOString(), units, traits, recipes, items };

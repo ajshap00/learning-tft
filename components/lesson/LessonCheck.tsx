@@ -3,16 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import type { CheckOption } from "@/lib/lessons/types";
+import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
 import { completeLesson } from "./useProgress";
 
 export type LessonCheckProps = {
   lessonId: string;
-  question: string;
-  options: CheckOption[];
-  correctOptionId: string;
-  explanation: string;
+  /** The lesson's questions, asked one at a time. */
+  checks: LessonCheckData[];
   nextHref: string;
   /** "Next lesson", or "Finish" on the last lesson. */
   nextLabel: string;
@@ -21,27 +19,28 @@ export type LessonCheckProps = {
 type Feedback = "none" | "retry" | "correct";
 
 /**
- * The check question: pick an option, press Check, see kind feedback.
- * A "not quite" pick is marked as tried and the player picks again; the
- * answer is only shown once they find it.
+ * The quick check: one question at a time ("Question 1 of 3"). Pick an
+ * option, press Check, see kind feedback. A "not quite" pick is marked as
+ * tried and the player picks again; the answer is only shown once they find
+ * it. After the last question the lesson is marked done (first try counts
+ * only when every question was right the first time).
  */
-export function LessonCheck({
-  lessonId,
-  question,
-  options,
-  correctOptionId,
-  explanation,
-  nextHref,
-  nextLabel,
-}: LessonCheckProps) {
+export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonCheckProps) {
   const router = useRouter();
   const baseId = useId();
+  const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [tried, setTried] = useState<string[]>([]);
   const [feedback, setFeedback] = useState<Feedback>("none");
   const [announcement, setAnnouncement] = useState("");
+  const [allFirstTry, setAllFirstTry] = useState(true);
   const optionRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const questionRef = useRef<HTMLSpanElement | null>(null);
 
+  const check = checks[index];
+  const { question, options, correctOptionId, explanation } = check;
+  const total = checks.length;
+  const isLast = index === total - 1;
   const solved = feedback === "correct";
 
   useEffect(() => {
@@ -50,7 +49,16 @@ export function LessonCheck({
 
   function handleCheck() {
     if (solved) {
-      router.push(nextHref);
+      if (isLast) {
+        router.push(nextHref);
+        return;
+      }
+      setIndex(index + 1);
+      setSelected(null);
+      setTried([]);
+      setFeedback("none");
+      setAnnouncement(`Question ${index + 2} of ${total}.`);
+      requestAnimationFrame(() => questionRef.current?.focus());
       return;
     }
     if (!selected) return;
@@ -58,14 +66,15 @@ export function LessonCheck({
     if (selected === correctOptionId) {
       setFeedback("correct");
       setAnnouncement(`Correct. ${explanation}`);
-      completeLesson(lessonId, tried.length === 0);
-      // Focus stays on the main button, which now reads "Next lesson".
+      if (isLast) completeLesson(lessonId, allFirstTry && tried.length === 0);
+      // Focus stays on the main button, which now reads "Next question" or "Next lesson".
       return;
     }
 
     const pickedText = options.find((o) => o.id === selected)?.text ?? "";
     const nextTried = [...tried, selected];
     setTried(nextTried);
+    setAllFirstTry(false);
     setSelected(null);
     setFeedback("retry");
     setAnnouncement(
@@ -78,7 +87,22 @@ export function LessonCheck({
 
   return (
     <section aria-labelledby={`${baseId}-question`}>
-      <fieldset className="m-0 min-w-0 border-0 p-0">
+      {total > 1 && (
+        <div className="mb-4 flex items-center gap-3">
+          <p className="text-base font-bold text-sky">
+            Question {index + 1} of {total}
+          </p>
+          <span aria-hidden="true" className="flex gap-1.5">
+            {checks.map((_, i) => (
+              <span
+                key={i}
+                className={`h-2 w-8 rounded-full ${i < index || (i === index && solved) ? "bg-correct" : i === index ? "bg-sky" : "bg-sunken"}`}
+              />
+            ))}
+          </span>
+        </div>
+      )}
+      <fieldset key={index} className="m-0 min-w-0 border-0 p-0">
         <legend id={`${baseId}-question`} className="mb-5 p-0">
           <span className="flex items-start gap-3">
             <span
@@ -87,8 +111,14 @@ export function LessonCheck({
             >
               <QuestionIcon size={24} />
             </span>
-            <span className="block text-2xl leading-tight font-extrabold sm:text-[1.75rem]">
-              <span className="sr-only">Quick check: </span>
+            <span
+              ref={questionRef}
+              tabIndex={-1}
+              className="block text-2xl leading-tight font-extrabold outline-none sm:text-[1.75rem]"
+            >
+              <span className="sr-only">
+                Quick check{total > 1 ? `, question ${index + 1} of ${total}` : ""}:{" "}
+              </span>
               {question}
             </span>
           </span>
@@ -117,7 +147,7 @@ export function LessonCheck({
                     optionRefs.current[option.id] = el;
                   }}
                   type="radio"
-                  name={`${baseId}-option`}
+                  name={`${baseId}-option-${index}`}
                   value={option.id}
                   checked={isPicked || isAnswer}
                   disabled={locked}
@@ -201,7 +231,7 @@ export function LessonCheck({
         >
           {solved ? (
             <>
-              {nextLabel}
+              {isLast ? nextLabel : "Next question"}
               <ArrowRightIcon />
             </>
           ) : (

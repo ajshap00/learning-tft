@@ -4,5 +4,11 @@
     "description": "Nine short lessons that teach you enough to play your first game.",
     "finishTitle": "You are ready to play",
     "finishMessage": "That is enough to play. Go play {{practiceGames}} games. Do not worry about winning. Come back and we will look at them together."
+  },
+  "next-steps": {
+    "title": "Next steps",
+    "description": "For after your first few games.",
+    "finishTitle": "Next steps done",
+    "finishMessage": "You can now plan a game, not just play it. Play a few games with one idea in mind, then try a quiz to keep it fresh."
   }
 }

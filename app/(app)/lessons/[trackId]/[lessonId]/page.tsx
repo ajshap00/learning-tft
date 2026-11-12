@@ -10,22 +10,21 @@ import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
 import { TryIt } from "@/components/lesson/TryIt";
 import { Container } from "@/components/ui/Container";
-import { getLesson, getLessons, getNextLesson } from "@/lib/lessons";
+import { PRACTICE } from "@/content/lessons/practice";
+import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
-const BASE = "/lessons/quick-start";
-
-type LessonPageProps = { params: Promise<{ lessonId: string }> };
+type LessonPageProps = { params: Promise<{ trackId: string; lessonId: string }> };
 
 export function generateStaticParams() {
-  return getLessons("quick-start").map((lesson) => ({ lessonId: lesson.id }));
+  return TRACK_IDS.flatMap((trackId) => getLessons(trackId).map((lesson) => ({ trackId, lessonId: lesson.id })));
 }
 
 export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
-  const { lessonId } = await params;
-  const lesson = getLesson("quick-start", lessonId);
+  const { trackId, lessonId } = await params;
+  const lesson = isTrackId(trackId) ? getLesson(trackId, lessonId) : undefined;
   return { title: lesson ? `${lesson.title} · Learning TFT` : "Lesson not found · Learning TFT" };
 }
 
@@ -57,14 +56,18 @@ function LessonSkeleton() {
 }
 
 async function LessonContent({ params }: LessonPageProps) {
-  const { lessonId } = await params;
-  const lesson = getLesson("quick-start", lessonId);
+  const { trackId, lessonId } = await params;
+  if (!isTrackId(trackId)) notFound();
+  const lesson = getLesson(trackId, lessonId);
   if (!lesson) notFound();
 
-  const lessons = getLessons("quick-start");
+  const BASE = `/lessons/${trackId}`;
+  const lessons = getLessons(trackId);
   const index = lessons.findIndex((l) => l.id === lesson.id);
-  const next = getNextLesson("quick-start", lesson.id);
+  const next = getNextLesson(trackId, lesson.id);
   const art = getLessonArt();
+  const setLookup = getSetLookup(currentSetNumber());
+  const screen = setLookup ? toDemoScreen(setLookup) : null;
 
   /** Step 1: the idea in a few lines, beside a visual to play with. */
   const idea = (
@@ -79,16 +82,15 @@ async function LessonContent({ params }: LessonPageProps) {
       </ul>
       <div>
         <p className="mb-2 text-sm font-bold text-ink-muted">Play with it</p>
-        <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} />
+        <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
       </div>
     </div>
   );
 
-  /** Step 2: try it on the practice round, with the coach giving one task at a time. */
+  /** Step 2: try it on the practice round, with the coach giving one task at a time. Left out when the lesson has nothing to do there. */
   const screenArea = SCREEN_AREA_BY_LESSON[lesson.id];
-  const setLookup = getSetLookup(currentSetNumber());
-  const screen = setLookup ? toDemoScreen(setLookup) : null;
-  const kit = setLookup && screen ? toSandboxKit(setLookup) : null;
+  const hasPractice = Object.prototype.hasOwnProperty.call(PRACTICE, lesson.id);
+  const kit = setLookup && screen && hasPractice ? toSandboxKit(setLookup) : null;
   const tryIt =
     screen && kit ? (
       <TryIt key={lesson.id} lessonId={lesson.id} kit={kit} screen={screen} fallbackArea={screenArea} />
@@ -129,10 +131,7 @@ async function LessonContent({ params }: LessonPageProps) {
       <LessonCheck
         key={lesson.id}
         lessonId={lesson.id}
-        question={lesson.check.question}
-        options={lesson.check.options}
-        correctOptionId={lesson.check.correctOptionId}
-        explanation={lesson.check.explanation}
+        checks={lesson.checks}
         nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
         nextLabel={next ? `Next lesson: ${next.title}` : "Finish"}
       />

@@ -1,0 +1,103 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { FirstTryLine, StartAgainButton } from "@/components/lesson/FinishSummary";
+import { StarIcon } from "@/components/lesson/icons";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Container } from "@/components/ui/Container";
+import { TRACK_IDS, getLessons, getTrack, isTrackId } from "@/lib/lessons";
+
+type DonePageProps = { params: Promise<{ trackId: string }> };
+
+export function generateStaticParams() {
+  return TRACK_IDS.map((trackId) => ({ trackId }));
+}
+
+export async function generateMetadata({ params }: DonePageProps): Promise<Metadata> {
+  const { trackId } = await params;
+  return { title: isTrackId(trackId) ? `${getTrack(trackId).finishTitle} · Learning TFT` : "Lessons · Learning TFT" };
+}
+
+export default function TrackDonePage({ params }: DonePageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-96" />}>
+      <TrackDone params={params} />
+    </Suspense>
+  );
+}
+
+async function TrackDone({ params }: DonePageProps) {
+  const { trackId } = await params;
+  if (!isTrackId(trackId)) notFound();
+  const track = getTrack(trackId);
+  const lessons = getLessons(trackId);
+  const lessonIds = lessons.map((lesson) => lesson.id);
+  const first = lessons[0];
+  const nextTrack = TRACK_IDS[TRACK_IDS.indexOf(trackId) + 1];
+  const base = `/lessons/${trackId}`;
+
+  return (
+    <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
+      <Card padding="lg" elevation="lift" className="animate-rise text-center">
+        {/* The one lemon reward moment of the track. */}
+        <div
+          aria-hidden="true"
+          className="mx-auto flex size-20 items-center justify-center rounded-full bg-accent text-on-accent shadow-glow"
+        >
+          <StarIcon size={40} />
+        </div>
+        <h1 className="mt-6 text-4xl sm:text-5xl">
+          <span className="sr-only">{track.title} complete: </span>
+          {track.finishTitle}
+        </h1>
+        <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">{track.finishMessage}</p>
+        <FirstTryLine lessonIds={lessonIds} />
+      </Card>
+
+      {trackId === "quick-start" ? (
+        <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
+          After a game, link your Riot ID to see each game you finish, with a private coaching grade and one thing
+          to try next time.
+        </p>
+      ) : (
+        <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
+          Quizzes ask about real moments from a game, with this set&apos;s units and items. Your grades stay on this
+          device.
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
+        {trackId === "quick-start" ? (
+          <Button href="/link" size="lg" fullWidth className="sm:w-auto">
+            Link your Riot ID
+          </Button>
+        ) : (
+          <Button href="/quizzes" size="lg" fullWidth className="sm:w-auto">
+            Take a quiz
+          </Button>
+        )}
+        {nextTrack ? (
+          <Button href={`/lessons/${nextTrack}`} variant="secondary" size="lg" fullWidth className="sm:w-auto">
+            {getTrack(nextTrack).title}
+          </Button>
+        ) : (
+          <Button href="/" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+            Back to home
+          </Button>
+        )}
+        {first && <StartAgainButton firstLessonHref={`${base}/${first.id}`} lessonIds={lessonIds} />}
+      </div>
+      {trackId === "quick-start" && (
+        <p className="mt-6 text-center text-base text-ink-muted">
+          Want to check what stuck?{" "}
+          <Link href="/quizzes" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+            Take a quiz
+          </Link>
+          .
+        </p>
+      )}
+    </Container>
+  );
+}

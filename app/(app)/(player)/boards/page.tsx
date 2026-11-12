@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { BoardCard } from "@/components/boards/BoardCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
-import { getRecommendedBoards } from "@/lib/boards";
+import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
 
@@ -22,7 +23,7 @@ function longDate(day: string): string {
  * data/sets/<set>/meta-boards.json on the server. A reference to read
  * between games; it never reads a live game.
  */
-export default function BoardsPage() {
+export default function BoardsPage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
   const data = getRecommendedBoards();
 
   return (
@@ -50,7 +51,7 @@ export default function BoardsPage() {
             </h2>
             <ol className="mt-2 mb-0 list-decimal space-y-1 pl-5 text-base">
               <li>Pick one board, ideally one marked &ldquo;Good first board&rdquo;.</li>
-              <li>Play it for several games in a row, so you learn its units and items.</li>
+              <li>Play it for several games in a row, following its four steps, so you learn its units and items.</li>
               <li>
                 Not sure what a carry or a tank is? The <Link href="/lessons/next-steps" className="font-bold text-ink underline decoration-accent underline-offset-4">Next steps lessons</Link>{" "}
                 explain it.
@@ -58,13 +59,9 @@ export default function BoardsPage() {
             </ol>
           </section>
 
-          <ul className="mt-8 grid list-none gap-5 p-0 lg:grid-cols-2" aria-label="Boards, most popular first">
-            {data.boards.map((board) => (
-              <li key={board.id} className="min-w-0">
-                <BoardCard board={board} />
-              </li>
-            ))}
-          </ul>
+          <Suspense fallback={<BoardList boards={data.boards} firstOnly={false} />}>
+            <FilteredBoards boards={data.boards} searchParams={searchParams} />
+          </Suspense>
         </>
       ) : (
         <Card padding="lg" className="mt-8">
@@ -82,4 +79,47 @@ export default function BoardsPage() {
       </div>
     </Container>
   );
+}
+
+/** The filter ("All boards" / "Good first boards", from `?show=first`) and the cards. */
+function BoardList({ boards, firstOnly }: { boards: BoardView[]; firstOnly: boolean }) {
+  const shown = firstOnly ? boards.filter((b) => b.goodFirst) : boards;
+  const filters = [
+    { href: "/boards", label: "All boards", on: !firstOnly, count: boards.length },
+    { href: "/boards?show=first", label: "Good first boards", on: firstOnly, count: boards.filter((b) => b.goodFirst).length },
+  ];
+  return (
+    <>
+      <nav id="boards" aria-label="Which boards to show" className="mt-8 flex flex-wrap gap-2">
+        {filters.map((f) => (
+          <Link
+            key={f.href}
+            href={f.href}
+            scroll={false}
+            aria-current={f.on ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
+              f.on ? "bg-ink text-surface" : "bg-sunken text-ink hover:bg-raised"
+            }`}
+          >
+            {f.label}
+            <span className={`tabular text-sm ${f.on ? "opacity-70" : "text-ink-muted"}`}>{f.count}</span>
+          </Link>
+        ))}
+      </nav>
+
+      <ul className="mt-5 grid list-none gap-6 p-0" aria-label={firstOnly ? "Good first boards, most popular first" : "Boards, most popular first"}>
+        {shown.map((board) => (
+          <li key={board.id} className="min-w-0">
+            <BoardCard board={board} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Reads the filter from the address; waits inside Suspense so the rest of the page stays static. */
+async function FilteredBoards({ boards, searchParams }: { boards: BoardView[]; searchParams: Promise<{ show?: string | string[] }> }) {
+  const firstOnly = (await searchParams).show === "first";
+  return <BoardList boards={boards} firstOnly={firstOnly} />;
 }

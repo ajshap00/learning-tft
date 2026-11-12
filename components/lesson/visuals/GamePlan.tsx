@@ -2,8 +2,13 @@
 
 import { useState } from "react";
 import rules from "@/data/rules.json";
+import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import { CheckIcon } from "../icons";
 import { Stage } from "./Stage";
+import { pickLook } from "./Switches";
+
+/** Usual level timings, the same "mixed results" cells the cheat sheet table shows. */
+const AT = levelTimingPlaceholders(getLevelling());
 
 /** A beginner's game plan, stage by stage. Advice for before the game, never read during one. */
 const PLAN: { stage: string; title: string; steps: string[] }[] = [
@@ -21,7 +26,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
     title: "Build items, save gold",
     steps: [
       "Combine item parts into finished items.",
-      `Start saving toward ${rules.maxInterestGold} gold for interest.`,
+      `Start saving towards ${rules.maxInterestGold} gold for interest.`,
       `Pick an augment at ${rules.augmentRounds.split(",")[0]}.`,
     ],
   },
@@ -29,7 +34,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
     stage: "3",
     title: "Level up steadily",
     steps: [
-      "Reach level 6 around 3-2.",
+      `Reach level 6 around ${AT.level6Round}, and 7 around ${AT.level7Round}.`,
       "Choose your carry and move items onto it.",
       "Look at other boards: who wants the same units?",
     ],
@@ -38,7 +43,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
     stage: "4",
     title: "Upgrade your team",
     steps: [
-      "Level to 7 around 4-1, then spend saved gold on rerolls.",
+      `Reach level 8 around ${AT.level8Round}, then spend saved gold on rerolls.`,
       "Aim to upgrade your strongest units to 2 stars.",
       "Protect your carry with a tank beside it.",
     ],
@@ -47,7 +52,7 @@ const PLAN: { stage: string; title: string; steps: string[] }[] = [
     stage: "5+",
     title: "Finish strong",
     steps: [
-      "Push to level 8 for stronger units.",
+      "Level up again if your gold allows, for stronger units.",
       "About to be knocked out? Spend all your gold.",
       "Move units to beat the player you face next.",
     ],
@@ -68,17 +73,15 @@ export function GamePlan({ alt }: { alt: string }) {
             role="tab"
             aria-selected={i === picked}
             onClick={() => setPicked(i)}
-            className={`flex min-h-12 flex-1 cursor-pointer flex-col items-center justify-center rounded-control font-display transition-[background-color,transform] duration-150 ${
-              i === picked ? "-translate-y-0.5 bg-accent text-on-accent" : "bg-sunken text-ink hover:bg-raised"
-            }`}
+            className={`flex flex-1 flex-col items-center justify-center py-1 ${pickLook(i === picked)}`}
           >
-            <span className="text-[10px] tracking-widest opacity-80">Stage</span>
-            <span className="text-lg leading-none">{p.stage}</span>
+            <span className="text-xs font-bold text-ink-muted">Stage</span>
+            <span className="font-display text-lg leading-none">{p.stage}</span>
           </button>
         ))}
       </div>
-      <div role="tabpanel" key={picked} className="animate-rise mt-5">
-        <h3 className="text-2xl">{step.title}</h3>
+      <div role="tabpanel" key={picked} className="mt-4 animate-rise">
+        <h3 className="text-xl">{step.title}</h3>
         <ul className="mt-3 list-none space-y-2 p-0">
           {step.steps.map((s) => (
             <li key={s} className="flex items-start gap-3 rounded-control bg-sunken px-3 py-2.5 text-base">

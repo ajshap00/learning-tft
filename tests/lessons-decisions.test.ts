@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HEALTH_BANDS } from "@/config/quiz";
 import { TRACK_IDS, getLessons, getTrack, type Lesson } from "@/lib/lessons";
 import { CHECK_ORDER, OPENING_UNITS, openingBoard, openingVerdict, type OpeningCheck } from "@/lib/lessons/opening-check";
-import { MOVES, allSituations, decide, situationKey, whatWouldChange, type Situation } from "@/lib/lessons/spend-or-save";
+import { MOVES, allSituations, decide, isClearCut, situationKey, whatWouldChange, type Situation } from "@/lib/lessons/spend-or-save";
 import {
   CHECKLIST,
   EXAMPLE_BOARD_TICKS,
@@ -107,7 +107,26 @@ describe("spend-or-save decision table", () => {
     for (const s of find({ health: "high", winStreak: false })) {
       expect(decide(s).move, situationKey(s)).toBe(s.unitReady && s.gold === "lot" ? "level" : "hold");
     }
-    for (const s of find({ health: "high", winStreak: true })) expect(decide(s).move).not.toBe("hold");
+    for (const s of find({ health: "high", winStreak: true })) {
+      // The lesson: spend to keep the streak, but rolling works best with pairs and levelling needs a unit to add.
+      const expected = s.unitReady ? "level" : s.pairs || s.gold === "lot" ? "roll" : "hold";
+      expect(decide(s).move, situationKey(s)).toBe(expected);
+    }
+  });
+
+  it("high health on a win streak with no unit waiting rolls for pairs, rolls spare gold, or holds", () => {
+    expect(decide({ health: "high", winStreak: true, unitReady: false, pairs: true, gold: "little" }).move).toBe("roll");
+    expect(decide({ health: "high", winStreak: true, unitReady: false, pairs: false, gold: "lot" }).move).toBe("roll");
+    expect(decide({ health: "high", winStreak: true, unitReady: false, pairs: false, gold: "little" }).move).toBe("hold");
+  });
+
+  it("the quiz uses only clear-cut moments: pairs plus a waiting unit only when the answer is level and roll", () => {
+    const clear = all.filter(isClearCut);
+    expect(clear.length).toBeGreaterThan(all.length / 2);
+    for (const s of all.filter((s) => s.pairs && s.unitReady)) {
+      expect(isClearCut(s), situationKey(s)).toBe(decide(s).move === "level-roll");
+    }
+    expect(all.filter((s) => !(s.pairs && s.unitReady)).every(isClearCut)).toBe(true);
   });
 
   it("never levels with nothing to add unless health is low or a streak is on the line", () => {
@@ -180,6 +199,13 @@ describe("opening check", () => {
     }
     return out;
   };
+
+  it("the halfway reason does not name a box that may already be ticked", () => {
+    const v = openingVerdict({ itemOnUpgrade: true, upgrades: true, strongAugment: false, scouted: false });
+    expect(v.plan).toBe("save");
+    expect(v.reason).not.toMatch(/once an item lands/);
+    expect(v.reason).toMatch(/scouting/);
+  });
 
   it("plays for wins only with three or more boxes ticked, scouting among them", () => {
     for (const c of every()) {

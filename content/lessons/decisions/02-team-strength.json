@@ -6,7 +6,7 @@
   "subtitle": "Damage and tank checklists, mixing stats, and units that earn their place.",
   "goal": "check a team against the damage and tank checklists and spot what it's missing.",
   "visual": "team-strength",
-  "visualAlt": "Part one: a tank's three item slots, each filled with a health, armour or magic resist item, and two bars for how much attack and magic damage it can take, with example numbers. Part two: the damage and tank checklists as tick boxes for a made-up board.",
+  "visualAlt": "Part one: a tank's three item slots, each filled with a health, armor or magic resist item, and two bars for how much attack and magic damage it can take, with example numbers. Part two: the damage and tank checklists as tick boxes for a made-up board.",
   "pictureTask": "Fill the tank's slots with different mixes and compare the two bars, then tick the checklists until the baseline is met.",
   "sections": [
     {
@@ -22,7 +22,7 @@
       "lines": [
         "Your carry needs a damage stat, attack damage or ability power, plus attack speed or mana so it attacks or casts often.",
         "Critical strike makes some hits bigger, and damage amplification makes all of them bigger.",
-        "Lowering enemy resistances and adding anti-heal make every hit count for more.",
+        "Lowering enemy resistances makes every hit count for more, and anti-heal stops enemies healing that damage back.",
         "Last, your carry must be able to deal damage at all: it has range, or something protects it while it hits."
       ]
     },
@@ -46,7 +46,7 @@
       "heading": "Don't stack one stat",
       "lines": [
         "Health and resistances multiply each other, so a tank with some of each lasts longer than one with a pile of just one.",
-        "Three armour items make a tank great against attacks and soft against magic, and the enemy only needs the other kind.",
+        "Three armor items make a tank great against attacks and soft against magic, and the enemy only needs the other kind.",
         "Damage works the same way: a damage stat mixed with attack speed beats a pile of only one."
       ]
     },
@@ -66,7 +66,7 @@
     },
     {
       "term": "resistances",
-      "meaning": "Armour and magic resist together; both cut the damage taken."
+      "meaning": "Armor and magic resist together; both cut the damage taken."
     },
     {
       "term": "anti-heal",

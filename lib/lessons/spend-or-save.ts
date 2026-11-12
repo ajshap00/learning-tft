@@ -14,8 +14,10 @@
  *   waits and you have a lot of gold); level when a unit waits; otherwise hold
  *   and let pairs arrive.
  * - High health: hold, unless you are keeping a long win streak alive (level
- *   when a unit waits, otherwise roll for upgrades) or a unit waits and you
- *   have gold above the top interest step to spend on experience.
+ *   when a unit waits; roll when you hold pairs or have gold above the top
+ *   interest step; with none of these a roll or level buys little, so hold)
+ *   or a unit waits and you have gold above the top interest step to spend on
+ *   experience.
  */
 
 export type HealthBand = "high" | "medium" | "low";
@@ -57,6 +59,8 @@ type RuleId =
   | "mid-level"
   | "mid-wait"
   | "high-streak-roll"
+  | "high-streak-spare"
+  | "high-streak-hold"
   | "high-streak-level"
   | "high-spare-xp"
   | "high-hold";
@@ -78,7 +82,11 @@ const REASONS: Record<RuleId, string> = {
   "mid-wait":
     "With medium health, no pairs and nothing to add, a roll or a level would buy little, so hold and let pairs arrive from the shop.",
   "high-streak-roll":
-    "Your health is high, but a long win streak is worth keeping, and with nothing waiting to add, a few rolls for upgrades help more than a level.",
+    "Your health is high, but a long win streak is worth keeping, and with pairs on the bench and nothing to add, a few rolls for upgrades help more than a level.",
+  "high-streak-spare":
+    "Your health is high, but a long win streak is worth keeping, so roll a little with the gold above the top interest step and your interest stays at its most.",
+  "high-streak-hold":
+    "You're on a long win streak, but with no pairs, nothing to add and no spare gold, a roll or a level would buy little. Your high health can pay if the streak ends.",
   "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit that's waiting.",
   "high-spare-xp":
     "Your health is high and you have gold above the top interest step, so spend that spare on experience and add the unit that's waiting.",
@@ -97,7 +105,11 @@ function ruleFor(s: Situation): RuleId {
     if (s.pairs) return "mid-roll";
     return s.unitReady ? "mid-level" : "mid-wait";
   }
-  if (s.winStreak) return s.unitReady ? "high-streak-level" : "high-streak-roll";
+  if (s.winStreak) {
+    if (s.unitReady) return "high-streak-level";
+    if (s.pairs) return "high-streak-roll";
+    return s.gold === "lot" ? "high-streak-spare" : "high-streak-hold";
+  }
   return s.unitReady && s.gold === "lot" ? "high-spare-xp" : "high-hold";
 }
 
@@ -111,6 +123,8 @@ const RULE_MOVE: Record<RuleId, Move> = {
   "mid-level": "level",
   "mid-wait": "hold",
   "high-streak-roll": "roll",
+  "high-streak-spare": "roll",
+  "high-streak-hold": "hold",
   "high-streak-level": "level",
   "high-spare-xp": "level",
   "high-hold": "hold",
@@ -121,6 +135,16 @@ export type Decision = { move: Move; reason: string };
 export function decide(s: Situation): Decision {
   const rule = ruleFor(s);
   return { move: RULE_MOVE[rule], reason: REASONS[rule] };
+}
+
+/**
+ * True when the lesson gives one clear answer. With both pairs and a strong
+ * unit waiting, levelling and rolling are both defensible unless the table
+ * says to do both, so the quiz leaves those moments out (the picture still
+ * shows them with the table's suggestion).
+ */
+export function isClearCut(s: Situation): boolean {
+  return !(s.pairs && s.unitReady) || decide(s).move === "level-roll";
 }
 
 /** Every made-up moment the controls can set, in a fixed order. */

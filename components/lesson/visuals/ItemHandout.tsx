@@ -9,15 +9,17 @@ import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import { give, handoutTeam, summarise, verdictFor, type Handout, type HandoutRole, type Verdict } from "@/lib/lessons/item-handout";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
-import { Stage, StageButton } from "./Stage";
+import { Scene, Stage, StageButton, type Verdict as Tone } from "./Stage";
+import { pickLook } from "./Switches";
 
 const ROLE_WORDS: Record<HandoutRole, string> = { carry: "Carry", tank: "Main tank", other: "Other" };
 const KIND_WORDS = { offensive: "Damage", defensive: "Defensive" } as const;
-const TONE: Record<Verdict["tone"], string> = {
-  good: "text-correct",
-  okay: "text-accent",
-  poor: "text-retry",
-  full: "text-primary",
+/** A unit that is already full is a "not this one", like a poor fit. */
+const TONE: Record<Verdict["tone"], Tone> = {
+  good: "good",
+  okay: "okay",
+  poor: "poor",
+  full: "poor",
 };
 
 /**
@@ -71,7 +73,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
   else if (verdict)
     caption = (
       <>
-        <span className={`font-bold ${TONE[verdict.tone]}`}>{verdict.text}</span>
+        <span className="font-bold">{verdict.text}</span>
         {allGiven && (
           <span className="mt-1 block">
             All handed out: {sum.stacked} on your carry and main tank, {sum.spread} spread on others. {sum.stacked > sum.spread ? "Stacked items add up." : "Stack more on your carry and tank next time."}
@@ -94,6 +96,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
       alt={alt}
       picture
       caption={caption}
+      verdict={verdict ? TONE[verdict.tone] : null}
       controls={
         sum.given > 0 || picked ? (
           <StageButton tone="quiet" onClick={reset}>
@@ -102,22 +105,22 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
         ) : undefined
       }
     >
-      <div className="arena rounded-control p-3">
+      <Scene ground="arena">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
-          className="mx-auto mt-1 max-w-md"
+          className="mx-auto mt-3 max-w-md"
           pieces={pieces}
           label={`Your board: ${team.map((m) => `${m.unit.name} (${ROLE_WORDS[m.role].toLowerCase()})`).join(", ")}.`}
         />
-      </div>
+      </Scene>
 
-      <h3 className="mt-4 text-base font-bold">Item bench</h3>
+      <h3 className="mt-4 text-sm font-bold text-ink-muted">Item bench</h3>
       <ul className="mt-2 flex list-none flex-wrap gap-2 p-0" aria-label="Finished items to hand out">
         {items.map((item) => {
           const used = given.has(item.id);
           const on = picked === item.id;
           return (
-            <li key={item.id} className="w-[3.75rem]">
+            <li key={item.id} className="w-16">
               <button
                 type="button"
                 disabled={used}
@@ -127,12 +130,10 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
                   setPicked(on ? null : item.id);
                   setVerdict(null);
                 }}
-                className={`flex w-full cursor-pointer flex-col items-center gap-1 rounded-control p-1 transition-[transform,opacity,background-color] duration-150 disabled:cursor-default disabled:opacity-30 ${
-                  on ? "-translate-y-0.5 bg-raised ring-2 ring-accent" : "bg-sunken hover:bg-raised"
-                }`}
+                className={`flex w-full flex-col items-center gap-1 p-1.5 disabled:cursor-default disabled:opacity-30 ${pickLook(on)} ${on ? "-translate-y-1" : ""}`}
               >
                 <ItemIcon item={item} size={40} className="rounded-md ring-1 ring-game-trim/50" />
-                <span className={`text-[11px] font-bold leading-tight ${item.statKind === "defensive" ? "text-sky" : "text-retry"}`}>
+                <span className={`text-xs leading-tight font-bold ${item.statKind === "defensive" ? "text-sky" : "text-retry"}`}>
                   {item.statKind ? KIND_WORDS[item.statKind] : "Item"}
                 </span>
               </button>
@@ -141,7 +142,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
         })}
       </ul>
 
-      <h3 className="mt-4 text-base font-bold">Give it to</h3>
+      <h3 className="mt-4 text-sm font-bold text-ink-muted">Give it to</h3>
       <div role="group" aria-label="Units on your board" className="mt-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
         {team.map((m) => {
           const held = itemsOf(m.unit.id);
@@ -152,7 +153,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
               disabled={!pickedItem}
               onClick={() => handTo(m.unit.id)}
               aria-label={`${m.unit.name}, ${ROLE_WORDS[m.role].toLowerCase()}, holds ${held.length} of ${cap} items${held.length ? `: ${held.map((i) => i.name).join(", ")}` : ""}.${pickedItem ? ` Give ${pickedItem.name}.` : ""}`}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2 py-1.5 text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${
+              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1.5 text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${
                 pickedItem ? "bg-raised ring-2 ring-accent/60 hover:ring-accent" : "bg-sunken"
               }`}
             >

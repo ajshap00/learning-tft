@@ -4,7 +4,7 @@ import type { ItemView } from "@/lib/sets/catalog";
  * The "What makes a team strong" picture's logic.
  *
  * (a) Mix beats stack: a tank with three item slots, each filled with one of
- * three kinds (health, armour, magic resist). Toughness against each damage
+ * three kinds (health, armor, magic resist). Toughness against each damage
  * type uses the game's damage-reduction rule: damage taken is multiplied by
  * 100 / (100 + resistance), so a unit survives health x (100 + resistance) / 100
  * worth of raw damage. The base numbers and what each item adds are made-up
@@ -16,7 +16,7 @@ import type { ItemView } from "@/lib/sets/catalog";
 
 export type ToughKind = "health" | "armor" | "magicResist";
 export const TOUGH_KINDS: readonly ToughKind[] = ["health", "armor", "magicResist"];
-export const TOUGH_WORDS: Record<ToughKind, string> = { health: "Health", armor: "Armour", magicResist: "Magic resist" };
+export const TOUGH_WORDS: Record<ToughKind, string> = { health: "Health", armor: "Armor", magicResist: "Magic resist" };
 
 /** Made-up example numbers for the tank and what one item of each kind adds. */
 export const EXAMPLE_TANK = { health: 800, armor: 20, magicResist: 20 } as const;
@@ -37,7 +37,7 @@ export type Toughness = {
   worst: number;
 };
 
-/** Damage taken is multiplied by this, for a given resistance (armour or magic resist). */
+/** Damage taken is multiplied by this, for a given resistance (armor or magic resist). */
 export function damageTakenMultiplier(resistance: number): number {
   return 100 / (100 + resistance);
 }
@@ -83,7 +83,7 @@ export function buildVerdict(slots: Slots): string {
   if (kinds.size === 1) {
     const only = filled[0];
     return only === "health"
-      ? "Three health items: even, but with low resistances each point of health counts for little. Health and resistances multiply each other, so try one of each."
+      ? "Three health items: even, but with low resistances each point of health goes less far. Health and resistances multiply each other, so try one of each."
       : `Three ${TOUGH_WORDS[only].toLowerCase()} items: very tough against one damage type, weak against the other. A smart enemy just hits it with the other kind.`;
   }
   if (t.worst === best) return "A mix: neither bar is the highest it can go, but the weaker one is as high as it gets, so no kind of damage finds a soft spot.";
@@ -123,12 +123,12 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   { id: "damage-stat", group: "damage", label: "Damage stat", hint: "Attack damage or ability power on the carry.", kind: "scale" },
   { id: "speed", group: "damage", label: "Attack speed or mana", hint: "So the carry attacks or casts more often.", kind: "scale" },
   { id: "crit", group: "damage", label: "Critical strike", hint: "Some hits do extra damage. Not every board can get it.", kind: "scale", optional: true },
-  { id: "shred", group: "damage", label: "Lower enemy resistances", hint: "Cuts the armour or magic resist of the enemies you hit.", kind: "yes-no" },
+  { id: "shred", group: "damage", label: "Lower enemy resistances", hint: "Cuts the armor or magic resist of the enemies you hit.", kind: "yes-no" },
   { id: "anti-heal", group: "damage", label: "Anti-heal", hint: "Cuts enemy healing. Skip it if the enemies barely heal.", kind: "yes-no", optional: true },
   { id: "amp", group: "damage", label: "Damage amplification", hint: "A bonus that makes all of a unit's damage bigger.", kind: "scale" },
   { id: "able", group: "damage", label: "Able to deal damage", hint: "Range, or protection so a melee carry keeps hitting.", kind: "yes-no" },
   { id: "health", group: "tank", label: "Health", hint: "More hits before your front line falls.", kind: "scale" },
-  { id: "resists", group: "tank", label: "Resistances", hint: "Armour and magic resist, both.", kind: "scale" },
+  { id: "resists", group: "tank", label: "Resistances", hint: "Armor and magic resist, both.", kind: "scale" },
   { id: "healing", group: "tank", label: "Healing on the damage dealer", hint: "Keeps the carry alive while it works.", kind: "yes-no" },
   { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, weakening effects, or reaching their back line.", kind: "yes-no" },
 ];

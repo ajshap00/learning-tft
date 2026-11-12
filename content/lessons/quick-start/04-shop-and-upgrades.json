@@ -13,6 +13,7 @@
       "heading": "The shop",
       "lines": [
         "The shop shows {{shopSize}} units each round, costing {{minUnitCost}} to {{maxUnitCost}} gold, and the pricier ones are stronger.",
+        "Players name units by that price, so a unit that costs 3 gold is called a 3-cost unit.",
         "At the start of every round it fills with new offers for free, so you see fresh units even without paying for a reroll."
       ]
     },
@@ -28,7 +29,9 @@
       "heading": "Bench and board",
       "lines": [
         "Your board is where your team fights, while spare units wait on your bench and don't fight.",
-        "Selling a unit gives you gold back, so sell the ones you won't upgrade rather than keeping them around."
+        "Selling a 1-star unit gives back all the gold you paid, so sell the units you won't upgrade rather than keeping them around.",
+        "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so a 2-star 3-cost unit takes 9 gold to make and sells for 8.",
+        "The exception is {{fullSellBackCost}}-cost units, which always give back everything their copies cost."
       ]
     },
     {

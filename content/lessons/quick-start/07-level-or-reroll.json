@@ -61,7 +61,7 @@
   ],
   "inGame": [
     "You get {{passiveXpPerRound}} experience free every round, and buying more costs {{xpCost}} gold for {{xpPerBuy}} experience. Each level needs more experience than the last, up to level {{maxLevel}}.",
-    "A common pace is level 6 around 3-2, level 7 around 4-1, and level 8 somewhere between 4-2 and 5-1, and the cheat sheet has a fuller table.",
+    "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}}, and level 8 around {{level8Round}}. The cheat sheet has a fuller table.",
     "There are two main plans: level up fast to find expensive units, or stay at a low level and reroll for 3-star cheap units.",
     "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep levelling at a steady pace.",
     "Rolling down usually comes right after you level up, so know which units you want before you start."

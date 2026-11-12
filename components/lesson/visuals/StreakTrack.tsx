@@ -12,7 +12,7 @@ import {
   type FightResult,
   type StreakGold,
 } from "@/lib/lessons/streaks";
-import { Stage, StageButton } from "./Stage";
+import { Scene, Stage, StageButton } from "./Stage";
 
 /** Made-up gold on the tab; it is not counted (the picture shows no gold amounts). */
 const EXAMPLE_GOLD = 30;
@@ -54,6 +54,7 @@ export function StreakTrack({ alt }: { alt: string }) {
       alt={alt}
       picture
       caption={caption(results, health)}
+      note="Sizes only: the real amounts, and how long a streak must be, change between sets."
       controls={
         <>
           {!full && (
@@ -70,7 +71,7 @@ export function StreakTrack({ alt }: { alt: string }) {
         </>
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
+      <Scene>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <GoldTab gold={EXAMPLE_GOLD} streak={streak.length >= 2 ? streak.length : undefined} streakKind={streak.kind ?? "win"} spoken />
           <p className="m-0 text-sm font-bold text-ink tabular">
@@ -105,7 +106,7 @@ export function StreakTrack({ alt }: { alt: string }) {
             {GOLD_STEPS.map((step, i) => (
               <span
                 key={step}
-                className={`rounded-sm px-1 py-1 text-center text-[11px] font-bold transition-colors duration-200 ${
+                className={`rounded-sm px-1 py-1.5 text-center text-xs font-bold transition-colors duration-200 ${
                   i === lit ? (lit === 0 ? "bg-raised text-ink ring-1 ring-line-strong" : "bg-accent text-on-accent") : i > 0 && i < lit ? "bg-accent-tint text-accent" : "bg-game-navy text-ink-muted"
                 }`}
               >
@@ -113,9 +114,8 @@ export function StreakTrack({ alt }: { alt: string }) {
               </span>
             ))}
           </div>
-          <p className="mt-2 mb-0 text-xs text-ink-muted">Sizes only: the real amounts, and how long a streak must be, change between sets.</p>
         </div>
-      </div>
+      </Scene>
     </Stage>
   );
 }

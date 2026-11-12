@@ -5,7 +5,7 @@ import { PlayerList } from "@/components/game/PlayerList";
 import rules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
 import { playRound, startRace, type RaceState } from "@/lib/lessons/health-race";
-import { Stage, StageButton } from "./Stage";
+import { Scene, Stage, StageButton } from "./Stage";
 
 /** Each player's level at the start; everyone gains a level every two rounds (made up). */
 const START_LEVELS = [4, 4, 3, 4, 3, 3, 4, 3];
@@ -82,13 +82,15 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
         </>
       }
     >
-      <div className="flex items-start justify-between gap-3 rounded-control bg-game-deep/70 px-3 py-4">
-        <p className="m-0 text-xs font-bold text-ink-muted tabular">
+      <Scene className="mx-auto max-w-md">
+        <div className="flex items-start justify-between gap-3">
+        <p className="m-0 text-sm font-bold text-ink tabular">
           Round {state.round}
-          <span className="block font-normal">{state.players.filter((p) => p.place === null).length} players left</span>
+          <span className="block text-xs font-normal text-ink-muted">{state.players.filter((p) => p.place === null).length} players left</span>
         </p>
         <PlayerList players={rows} />
-      </div>
+        </div>
+      </Scene>
     </Stage>
   );
 }

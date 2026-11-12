@@ -7,7 +7,7 @@ import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import { PART_ARRIVES_AFTER, ROUNDS, healthTrack, itemInRound, resultsOf, winsOf, type Path, type SlamExample } from "@/lib/lessons/slam-or-wait";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
-import { Stage, StageButton } from "./Stage";
+import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
 const PATH_WORDS: Record<Path, string> = { slam: "Slam now", wait: "Wait" };
 
@@ -85,6 +85,7 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
       alt={alt}
       picture
       caption={caption}
+      note="Example numbers: a made-up run of rounds, the same every time."
       controls={
         path === null ? (
           <>
@@ -103,17 +104,17 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
         )
       }
     >
-      <div className="rounded-control bg-game-deep/70 p-3">
+      <Scene>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-bold text-ink-muted">Bench</p>
+            <SceneLabel>Bench</SceneLabel>
             <div className="mt-1 flex min-h-14 items-center gap-2">
               {benchParts.length === 0 && <span className="text-xs text-ink-muted">Empty</span>}
               {benchParts.map((part) => (
                 <ItemIcon key={part.id} item={part} size={44} focusable className="rounded-md ring-1 ring-game-trim/50" />
               ))}
               {path === "wait" && round <= PART_ARRIVES_AFTER && (
-                <span className="flex size-11 items-center justify-center rounded-md border-2 border-dashed border-game-slate text-center text-[10px] leading-tight text-ink-muted">
+                <span className="flex size-11 items-center justify-center rounded-md border-2 border-dashed border-game-slate text-center text-xs leading-tight text-ink-muted">
                   waiting
                 </span>
               )}
@@ -134,7 +135,7 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
                 )}
               </span>
             </div>
-            <p className="m-0 max-w-28 text-xs text-ink-muted">
+            <p className="m-0 max-w-32 text-xs text-ink-muted">
               <span className="block text-sm font-bold text-ink">{carry?.name ?? "Your carry"}</span>
               {onUnit ? onUnit.name : "no item yet"}
             </p>
@@ -147,8 +148,7 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
           ))}
           {path === null && <p className="m-0 text-sm text-ink-muted">Choose, then play {ROUNDS} rounds.</p>}
         </div>
-        <p className="mt-3 mb-0 text-xs text-ink-muted">Example numbers: a made-up run of rounds, the same every time.</p>
-      </div>
+      </Scene>
     </Stage>
   );
 }

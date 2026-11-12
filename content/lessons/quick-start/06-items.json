@@ -6,7 +6,7 @@
   "subtitle": "Where item parts come from, how they combine, and who holds them.",
   "goal": "combine item parts and choose which unit holds them.",
   "visual": "item-combine",
-  "visualAlt": "{{componentsPerItem}} item components combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",
+  "visualAlt": "{{componentsPerItem}} item parts combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",
   "pictureTask": "Press Combine the two parts, then Give it to your carry.",
   "sections": [
     {

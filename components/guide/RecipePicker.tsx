@@ -30,16 +30,16 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
       <p id="recipe-pick-label" className="text-base font-bold">
         1. Pick an item part you are holding
       </p>
-      <div role="group" aria-labelledby="recipe-pick-label" className="mt-3 flex flex-wrap gap-2">
+      <div role="group" aria-labelledby="recipe-pick-label" className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {components.map((part) => {
           const selected = part.id === picked;
           return (
-            <HoverCard key={part.id} card={<ItemInfo item={part} />}>
+            <HoverCard key={part.id} card={<ItemInfo item={part} />} className="min-w-0">
               <button
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setPicked(part.id)}
-                className={`flex min-h-12 cursor-pointer items-center gap-2 rounded-control py-1.5 pr-3.5 pl-1.5 text-left text-sm leading-tight font-bold transition-colors duration-150 ${
+                className={`flex h-full min-h-12 w-full cursor-pointer items-center gap-2 rounded-control py-1.5 pr-3.5 pl-1.5 text-left text-sm leading-tight font-bold transition-colors duration-150 ${
                   selected ? "bg-accent text-on-accent" : "bg-surface text-ink shadow-card hover:bg-raised"
                 }`}
               >

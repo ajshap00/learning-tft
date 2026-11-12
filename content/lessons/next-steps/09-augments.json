@@ -6,7 +6,7 @@
   "subtitle": "The kinds of augments, and how to choose between them.",
   "goal": "choose an augment that suits your health and your board.",
   "visual": "augment-choice",
-  "visualAlt": "Three augment cards to choose from, one economy, one combat and one plan, each with a reroll, under a made-up situation.",
+  "visualAlt": "Three augment cards to choose from, one economy, one combat and one trait, each with a reroll, under a made-up situation.",
   "pictureTask": "Pick a situation, then the card that fits it. Try a reroll too.",
   "sections": [
     {
@@ -19,15 +19,15 @@
     {
       "heading": "Three broad kinds",
       "lines": [
-        "Most augments fall into three broad kinds: economy augments give you gold, experience, units or rerolls, while combat augments make your fights stronger now.",
-        "Plan augments boost one trait or one kind of item, and some hand you items directly."
+        "Most augments fall into three broad kinds: economy augments give you gold, experience, units or rerolls, while combat and item augments make your fights stronger now.",
+        "Trait augments boost one trait, so they only help a board that plays it."
       ]
     },
     {
       "heading": "How to choose",
       "lines": [
         "Economy fits when you have health to spare: you're healthy and ahead, you start with lots of gold, or it's early and you have few upgrades anyway.",
-        "Combat helps most when you need fights won soon, either because your health is low or because you already have upgrades and can win now.",
+        "Combat and item augments help most when you need fights won soon, either because your health is low or because you already have upgrades and can win now.",
         "A trait augment fits when you already hold many units of that trait.",
         "Either way, pick ones that fit the board you already have."
       ]
@@ -57,7 +57,7 @@
   "terms": [
     {
       "term": "economy augment",
-      "meaning": "An augment that gives gold, experience or units."
+      "meaning": "An augment that gives gold, experience, units or rerolls."
     },
     {
       "term": "combat augment",
@@ -65,7 +65,7 @@
     }
   ],
   "inGame": [
-    "If none of the three fit, you can reroll the choice.",
+    "If a card doesn't fit, you can usually reroll it for another one.",
     "Read the whole text before you pick, because some augments only help one trait or one kind of item."
   ],
   "mistake": "It's tempting to take an augment for a trait you don't play because it sounds strong, but it does little for the board you have. One that fits your board helps more.",

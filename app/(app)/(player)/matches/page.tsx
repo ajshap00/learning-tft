@@ -8,6 +8,7 @@ import { SyncButton } from "@/components/matches/SyncButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getPrisma } from "@/lib/db/prisma";
 import { timeAgo } from "@/lib/format";
 import { listPlayerGames } from "@/lib/matches/list";
@@ -24,7 +25,7 @@ export const metadata: Metadata = { title: "Your games · Learning TFT" };
 export default function MatchesPage() {
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <h1 className="text-4xl sm:text-5xl">Your games</h1>
+      <PageHeader title="Your games" />
       <Suspense fallback={<ListSkeleton />}>
         <MatchesContent />
       </Suspense>
@@ -118,8 +119,8 @@ async function MatchesContent() {
             </div>
           )}
         </div>
-        <section aria-labelledby="games-heading" className="mt-10">
-          <h2 id="games-heading" className="text-2xl">
+        <section aria-labelledby="games-heading" className="mt-14">
+          <h2 id="games-heading" className="text-2xl sm:text-3xl">
             Recent games
           </h2>
           <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">

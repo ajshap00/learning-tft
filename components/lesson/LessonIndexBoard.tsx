@@ -63,12 +63,12 @@ export function LessonIndexBoard({
             <li key={lesson.id} className="animate-flip-in" style={{ animationDelay: `${100 + i * 45}ms` }}>
               <Link
                 href={`${basePath}/${lesson.id}`}
-                className={`group flex h-full min-h-36 flex-col justify-between rounded-card p-5 no-underline transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
+                className={`group flex h-full flex-col rounded-card p-4 min-[420px]:min-h-36 sm:p-5 no-underline transition-[transform,background-color] duration-200 ease-out hover:-translate-y-1 ${
                   upNext ? "bg-raised text-ink shadow-lift ring-2 ring-accent" : "bg-surface text-ink shadow-card hover:bg-raised"
                 }`}
               >
                 <span className="flex items-start justify-between gap-3">
-                  <span className="font-display text-3xl leading-none text-accent">
+                  <span className="font-display text-2xl leading-none text-accent sm:text-3xl">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {done && (
@@ -83,7 +83,7 @@ export function LessonIndexBoard({
                     </span>
                   )}
                 </span>
-                <span className="mt-4 block">
+                <span className="mt-2 block min-[420px]:mt-3">
                   <span className="block text-xl leading-tight font-extrabold">{lesson.title}</span>
                   <span className="mt-1 block text-base leading-snug text-ink-muted">{lesson.subtitle}</span>
                 </span>

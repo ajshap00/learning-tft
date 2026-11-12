@@ -1,4 +1,5 @@
 import { ITEM_COMPONENT_ID_PATTERN } from "@/config/rating";
+import gameRules from "@/data/rules.json";
 import { DATA_DRAGON_BASE_URL } from "@/config/riot";
 import type { RoleRule } from "./roles";
 
@@ -265,7 +266,8 @@ export function createSetLookup(files: SetFiles): SetLookup {
     allUnits: () => [...units.values()],
     setUnits: () => [...units.values()].filter((u) => u.traits.length > 0).sort((a, b) => a.cost - b.cost || byName(a, b)),
     setTraits: () => [...traits.values()].filter((t) => t.breakpoints.length > 0).sort(byName),
-    shopOdds: () => details?.shopOdds?.levels ?? null,
+    // Levels 1 to maxLevel only: the game files carry an unused 11th row.
+    shopOdds: () => details?.shopOdds?.levels.slice(0, gameRules.maxLevel) ?? null,
     roleRules: () => details?.roles ?? {},
     factSite: () => details?.factSite?.name ?? null,
     recipes: () =>

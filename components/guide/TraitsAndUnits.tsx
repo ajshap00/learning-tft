@@ -6,6 +6,8 @@ import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { CoinIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
+import { DotList } from "@/components/ui/DotList";
+import { SectionHeading } from "@/components/ui/PageHeader";
 import type { TraitView, UnitView } from "@/lib/sets/catalog";
 
 /**
@@ -27,15 +29,12 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
 
   return (
     <>
-      <section id="traits" aria-labelledby="traits-heading" className="mt-14 scroll-mt-6">
-        <h2 id="traits-heading" className="text-3xl">
-          Traits
-        </h2>
-        <p className="mt-2 max-w-prose text-base text-ink-muted">
-          A trait switches on when enough different units that share it are on your board. The numbers are how many
-          units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count
-          once. Pick a trait to pick out its units in the list below.
-        </p>
+      <section id="traits" aria-labelledby="traits-heading" className="mt-16 scroll-mt-20">
+        <SectionHeading
+          id="traits-heading"
+          title="Traits"
+          intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to pick out its units in the list below."
+        />
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {traits.map((trait) => {
             const on = trait.id === picked;
@@ -104,14 +103,12 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
         </ul>
       </section>
 
-      <section id="units" aria-labelledby="units-heading" className="mt-14 scroll-mt-6">
-        <h2 id="units-heading" className="text-3xl">
-          Units
-        </h2>
-        <p className="mt-2 max-w-prose text-base text-ink-muted">
-          Every unit by what it costs in the shop, with its traits. Point at a unit (or tab to it) to read its ability.
-          Cheap units show up early and often; costly ones appear as your level goes up.
-        </p>
+      <section id="units" aria-labelledby="units-heading" className="mt-16 scroll-mt-20">
+        <SectionHeading
+          id="units-heading"
+          title="Units"
+          intro="Every unit by what it costs in the shop, with its traits. Point at a unit (or tab to it) to read its ability. Cheap units show up early and often; costly ones appear as your level goes up."
+        />
         <div aria-live="polite">
           {pickedTrait && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface py-2 pr-2 pl-4 shadow-card">
@@ -132,12 +129,12 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
               <h3 className="flex items-center gap-2 text-xl">
                 <span className="flex items-center gap-1 font-display text-accent">
                   <CoinIcon size={20} />
-                  {cost}
+                  {cost}-cost
                 </span>
-                gold units
+                units
                 <span className="text-base font-normal text-ink-muted">({group.length})</span>
               </h3>
-              <ul className="mt-3 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-5">
+              <ul className="mt-3 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {group.map((unit) => {
                   const dim = pickedTrait !== null && !members.has(unit.id);
                   const hit = pickedTrait !== null && members.has(unit.id);
@@ -156,10 +153,10 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                           sizes="256px"
                           edge
                           dim={dim}
-                          className="aspect-square w-full max-w-32 rounded-lg"
+                          className="aspect-square w-full max-w-28 rounded-lg"
                         />
                         <p className="text-base leading-tight font-bold">{unit.name}</p>
-                        <p className="text-sm leading-snug text-ink-muted">{unit.traits.map((t) => t.name).join(" · ")}</p>
+                        <DotList items={unit.traits.map((t) => t.name)} className="block text-sm leading-snug text-ink-muted" />
                       </HoverCard>
                     </li>
                   );

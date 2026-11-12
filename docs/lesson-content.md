@@ -13,6 +13,8 @@ Shape (`lib/lessons/types.ts`, checked by the loader with `LESSON_LIMITS`):
 - `terms` (optional, "New words"): every game word the lesson teaches first, meaning under 12 words. A word appears only in the lesson that first teaches it (a test checks).
 - `seeAlso` (optional): `{ label, href }`, a link to another page of this site shown as a button at the end of "The idea". `href` must be a site path starting with one "/" (the loader rejects outside links). The label says where it goes ("See the recommended boards"); a lesson line should mention that page in plain words too.
 - Unchanged: `id`, `track`, `order`, `visual`, `visualAlt`, `inGame` (Read more tips), `mistake`, `checks`, `{{placeholders}}`. Ids never change: saved progress is keyed by them.
+- Unit costs (owner, 2026-11-12): name a unit by its cost tier, "a 1-cost unit", "3-cost units", "a 2-star 3-cost"; never "a 1 gold unit". Gold is only for prices and totals ("costs 3 gold to buy", "a reroll costs 2 gold"). There is no level 11: the highest level is `maxLevel` (10).
+- Level timings (2026-11-12): `{{level4Round}}` to `{{level9Round}}` give the "mixed results" cell of `data/levelling.json` (the cheat sheet table), so a lesson's "level 7 around ..." always matches the table. Never type a level timing by hand.
 
 Wording (voice rules, 2026-11-12, replacing the old "under 15 words, one idea each" rule):
 - Title: engaging and concrete, says what the learner gets or does ("Make your gold earn gold", "Bigger team or stronger units?"). No bare topic nouns, no hype, no exclamation marks, no puns that hide the topic: a beginner scanning the board must still see which lesson covers gold, items or traits.
@@ -129,7 +131,7 @@ Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick
 | 6 | Give items to the right unit (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-handout | give a defensive part to the front unit, an offensive part to the back unit |
 | 7 | Fix the side that keeps losing (`frontline-or-backline`) | Watch how you lose; strengthen the side that gave way; balance | fight-review | none |
 | 8 | Find units at the right level (`shop-odds`) | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
-| 9 | Pick augments that fit your game (`augments`) | Economy, combat, plan; choose by health and board; only economy is risky | augment-choice | none |
+| 9 | Pick augments that fit your game (`augments`) | Economy, combat and item, trait; choose by health and board; only economy is risky | augment-choice | none |
 | 10 | See what others build, then adapt (`scouting-and-pivoting`) | How, when and what to scout; contested units; good reasons to pivot; how to pivot safely; when not to | look-around | none |
 
 Every lesson has its own visual (tested). The item, fight and augment pictures are made-up examples: units and items picked by data, round results and health are example numbers, augments are shown as kinds only.

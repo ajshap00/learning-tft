@@ -6,7 +6,7 @@ import { TraitList } from "@/components/game/TraitList";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import type { LessonArt } from "@/lib/lessons/art";
 import { traitRows } from "@/lib/sets/trait-rows";
-import { Stage } from "./Stage";
+import { Scene, SceneLabel, Stage } from "./Stage";
 
 const BOARD_SIZE = 4;
 const TIER_NAMES = ["bronze", "silver", "gold", "prismatic"];
@@ -51,12 +51,12 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
           : `On: ${active.map((t) => `${t.name} (${t.count}, ${tier(t)})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`
       }
     >
-      <div className="grid gap-4 rounded-control bg-game-deep/70 p-3 sm:grid-cols-[13rem_minmax(0,1fr)]">
+      <Scene className="grid gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
         <div className="min-h-24">
           <TraitList traits={traits} spoken emptyText="No units on the board yet." />
         </div>
         <div>
-          <p className="m-0 text-xs font-bold text-ink-muted">Tap units to put them on the board or take them off</p>
+          <SceneLabel>Tap units to put them on the board or take them off</SceneLabel>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {units.map((u) => {
               const isOn = onBoard.includes(u.id);
@@ -82,13 +82,13 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
                       ) : null,
                     )}
                   </span>
-                  <span className="text-[10px] text-ink-muted">{isOn ? "On board" : "Bench"}</span>
+                  <span className="text-xs text-ink-muted">{isOn ? "On board" : "Bench"}</span>
                 </button>
               );
             })}
           </div>
         </div>
-      </div>
+      </Scene>
     </Stage>
   );
 }

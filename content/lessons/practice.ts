@@ -265,7 +265,7 @@ function traits({ kit }: PracticeContext): PracticePlan | null {
       {
         instruction: `Now move ${joiner.name} back to the bench and watch ${trait.name} switch off.`,
         hint: `Press ${joiner.name} on the board, then press an empty bench slot.`,
-        praise: "Only units on the board count toward traits. The bench never does.",
+        praise: "Only units on the board count towards traits. The bench never does.",
         done: (s) => !isOn(s),
       },
     ],

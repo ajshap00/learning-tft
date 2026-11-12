@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { QuizHome } from "@/components/quiz/QuizHome";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { getQuizKit } from "@/lib/quizzes/load";
 
 export const metadata: Metadata = { title: "Quizzes · Learning TFT" };
@@ -15,10 +16,7 @@ export default function QuizzesPage() {
   const kit = getQuizKit();
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Quizzes</h1>
-      <p className="mt-3 max-w-prose text-lg text-ink-muted">
-        Test what you learned on moments from a game. Every answer counts toward your gradebook.
-      </p>
+      <PageHeader title="Quizzes" intro="Test what you learned on moments from a game. Every answer counts towards your gradebook." />
       <div className="mt-8">
         {kit ? (
           <QuizHome kit={kit} />

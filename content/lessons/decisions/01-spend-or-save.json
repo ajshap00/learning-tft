@@ -38,13 +38,13 @@
       "lines": [
         "Think of your health as high, medium or low, compared with how the game is going.",
         "High health means you can hold gold and let your health pay for a few losses.",
-        "Spend only to keep a long win streak going, or on experience that doesn't drop you below an interest step."
+        "Spend only to keep a long win streak going, or on experience for a strong unit that's waiting, if it doesn't drop you below an interest step."
       ]
     },
     {
       "heading": "Medium and low health",
       "lines": [
-        "With medium health, level up, or roll if you hold several pairs; otherwise wait for pairs to arrive before rolling.",
+        "With medium health, level up if a strong unit is waiting, or roll if you hold several pairs; with neither, wait for pairs to arrive before rolling.",
         "With low health there's no room left, so act now: roll hard, or level and roll.",
         "Sitting still, or levelling slowly with nothing to add, only costs more health."
       ]

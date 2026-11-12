@@ -186,14 +186,57 @@ describe("sell", () => {
   it("refunds what the copies cost and returns items to storage", () => {
     const s = createSandbox(KIT, { gold: 0, level: 3, bench: [{ unit: B, stars: 2, items: [P1] }], board: [{ unit: C, row: 0, col: 0 }] }, rng());
     const fromBench = sell(s, KIT, { at: "bench", slot: 0 });
-    expect(fromBench.gold).toBe(6);
+    // A 2-star 2-cost: its copies cost 6, and an upgraded unit above 1-cost sells for 1 less.
+    expect(fromBench.gold).toBe(5);
     expect(fromBench.bench[0]).toBeNull();
     expect(fromBench.items.map((i) => i.id)).toEqual(["P1"]);
-    expect(fromBench.event?.text).toBe("Sold Unit B for 6 gold. Its items went back to your item storage.");
+    expect(fromBench.event?.text).toBe("Sold Unit B for 5 gold. Its items went back to your item storage.");
     const fromBoard = sell(s, KIT, { at: "board", row: 0, col: 0 });
     expect(fromBoard.gold).toBe(3);
     expect(fromBoard.board).toHaveLength(0);
     expect(sell(s, KIT, { at: "bench", slot: 5 }).event?.ok).toBe(false);
+  });
+});
+
+describe("sell values (data/rules.json upgradedSellLoss, fullSellBackCost)", () => {
+  const value = (u: UnitView, stars: number) =>
+    sell(createSandbox(KIT, { gold: 0, level: 3, bench: [{ unit: u, stars }] }, rng()), KIT, { at: "bench", slot: 0 }).gold;
+
+  it("a 1-star unit of any cost sells for its cost", () => {
+    expect(value(A, 1)).toBe(1);
+    expect(value(B, 1)).toBe(2);
+    expect(value(C, 1)).toBe(3);
+  });
+
+  it("the owner's example: a 2-star 3-cost took 9 gold and sells for 8", () => {
+    expect(value(C, 2)).toBe(8);
+  });
+
+  it("upgraded 1-cost units sell for the full amount: 2-star for 3, 3-star for 9", () => {
+    expect(value(A, 2)).toBe(3);
+    expect(value(A, 3)).toBe(9);
+  });
+
+  it("a 3-star 2-cost (18 gold of copies) sells for 17", () => {
+    expect(value(B, 3)).toBe(17);
+  });
+
+  it("matches the owner's full table for every cost and star level", () => {
+    const table: Record<number, [number, number, number]> = {
+      1: [1, 3, 9],
+      2: [2, 5, 17],
+      3: [3, 8, 26],
+      4: [4, 11, 35],
+      5: [5, 14, 44],
+    };
+    for (const [cost, values] of Object.entries(table)) {
+      const u = unit(`T${cost}`, Number(cost));
+      values.forEach((gold, i) => expect(value(u, i + 1), `${cost}-cost ${i + 1}-star`).toBe(gold));
+    }
+  });
+
+  it("selling is no longer listed as a simplification", () => {
+    expect(practiceSimplifications(KIT.rules).join(" ")).not.toMatch(/Selling/);
   });
 });
 

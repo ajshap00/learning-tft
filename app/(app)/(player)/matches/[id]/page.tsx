@@ -18,6 +18,7 @@ import { toAreaTiles } from "@/lib/matches/area-tiles";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
 import { getCurrentPlayer } from "@/lib/player/session";
+import { SectionHeading } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Game details · Learning TFT" };
 
@@ -97,21 +98,20 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         </StatusNotice>
       )}
 
-      <section aria-labelledby="team-heading" className="mt-12">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <h2 id="team-heading" className="text-3xl sm:text-4xl">
-            Your final team
-          </h2>
-          <p className="text-base text-ink-muted">
-            {game.units.length === 1
+      <section aria-labelledby="team-heading" className="mt-14">
+        <SectionHeading
+          id="team-heading"
+          title="Your final team"
+          aside={
+            game.units.length === 1
               ? `1 unit at level ${game.level}`
-              : `${game.units.length} units at level ${game.level}, strongest first`}
-          </p>
-        </div>
+              : `${game.units.length} units at level ${game.level}, strongest first`
+          }
+        />
         {game.activeTraits.length > 0 && (
           <ul aria-label="Traits switched on" className="mt-4 flex list-none flex-wrap gap-2 p-0">
             {game.activeTraits.map((t) => (
-              <li key={t.id} className="rounded-full bg-surface px-3 py-1 text-sm font-bold">
+              <li key={t.id} className="rounded-full bg-surface px-3 py-1 text-sm font-bold shadow-card">
                 {t.name}{" "}
                 <span className="font-normal text-ink-muted">
                   {t.numUnits} {t.numUnits === 1 ? "unit" : "units"}

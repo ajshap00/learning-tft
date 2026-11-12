@@ -7,6 +7,7 @@ import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { JOB_PLACE, type RoleChart as Chart } from "@/lib/lessons/role-chart";
 import { ROLE_DAMAGE_NAME, ROLE_JOB_NAME as JOB_NAME, type RoleDamage, type RoleJob } from "@/lib/sets/roles";
 import { Stage } from "./Stage";
+import { Choice } from "./Switches";
 
 const DAMAGE: { id: RoleDamage; name: string; does: string; tone: string }[] = [
   { id: "attack", name: ROLE_DAMAGE_NAME.attack, does: "Attack damage makes it stronger.", tone: "text-retry" },
@@ -57,6 +58,15 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
     <Stage
       alt={alt}
       picture="Picture of the game · roles from set data"
+      note={
+        fromSite.length > 0 || chart.unknown > 0 ? (
+          <>
+          The game&apos;s files name a role for {total - fromSite.length - chart.unknown} of {total} units in this set
+          {fromSite.length > 0 ? `; the other ${fromSite.length} roles come from ${fromSite[0].role?.site}'s unit data.` : "."}
+          {chart.unknown > 0 && ` ${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out; check its card in the game.`}
+          </>
+        ) : undefined
+      }
       caption={
         <>
           <strong>
@@ -66,24 +76,13 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         </>
       }
     >
-      <div role="group" aria-label="Damage type" className="flex flex-wrap gap-2">
-        {tabs.map((d) => {
-          const on = d.id === damage;
-          return (
-            <button
-              key={d.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setDamage(d.id)}
-              className={`min-h-11 cursor-pointer rounded-control px-4 py-2 text-base font-extrabold transition-[background-color,transform] duration-150 motion-reduce:transition-none ${
-                on ? `-translate-y-0.5 bg-raised ring-2 ring-accent ${d.tone}` : "bg-sunken text-ink-muted hover:bg-raised"
-              }`}
-            >
-              {d.name}
-            </button>
-          );
-        })}
-      </div>
+      <Choice
+        label="Damage type"
+        showLabel={false}
+        value={kind.id}
+        options={tabs.map((d) => ({ id: d.id, text: d.name }))}
+        onPick={setDamage}
+      />
 
       <div className="@container mt-4">
         <div className="arena flex flex-col items-center gap-3 rounded-control p-3 @md:flex-row">
@@ -133,7 +132,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
                         <HoverCard
                           card={<UnitInfo unit={unit} />}
                           focusable
-                          label={`${unit.name}, costs ${unit.cost}`}
+                          label={`${unit.name}, ${unit.cost}-cost`}
                           className="relative rounded-sm"
                         >
                           <UnitPortrait unit={unit} sizes="80px" edge className="size-10 rounded-sm" />
@@ -150,13 +149,6 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         </ul>
       </div>
 
-      {(fromSite.length > 0 || chart.unknown > 0) && (
-        <p className="m-0 mt-3 text-xs text-ink-muted">
-          The game&apos;s files name a role for {total - fromSite.length - chart.unknown} of {total} units in this set
-          {fromSite.length > 0 ? `; the other ${fromSite.length} roles come from ${fromSite[0].role?.site}'s unit data.` : "."}
-          {chart.unknown > 0 && ` ${chart.unknown === 1 ? "One unit is" : `${chart.unknown} units are`} left out; check its card in the game.`}
-        </p>
-      )}
     </Stage>
   );
 }

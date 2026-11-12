@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import type { LessonArt } from "@/lib/lessons/art";
-import { Stage } from "./Stage";
+import { Scene, Stage } from "./Stage";
 
 type Piece = "tank" | "carry";
 type Spot = { row: number; col: number };
@@ -60,10 +60,10 @@ export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
 
   return (
     <Stage alt={alt} picture caption={caption}>
-      <div className="rounded-card arena px-3 pt-2 pb-4 sm:px-5">
-        <p className="text-center text-sm font-bold text-primary">Enemy side</p>
+      <Scene ground="arena">
+        <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
-          className="mx-auto mt-2 max-w-lg"
+          className="mx-auto mt-3 max-w-lg"
           pieces={pieces}
           onHex={pick}
           hexLabel={(row, col) => {
@@ -74,8 +74,8 @@ export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
             return `${name}, your ${NAMES[piece]}, ${rowLabel}. Pick to move it.`;
           }}
         />
-        <p className="mt-3 text-center text-sm font-bold text-ink-muted">Your back row</p>
-      </div>
+        <p className="m-0 mt-1 text-center text-xs font-bold text-ink-muted">Your back row</p>
+      </Scene>
     </Stage>
   );
 }

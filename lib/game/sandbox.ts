@@ -96,7 +96,6 @@ export function practiceSimplifications(rules: SandboxRules): string[] {
       ? "Shop: which costs show up at each level follows the game's own odds, but every unit of a cost is equally likely (the shared pool of copies is not counted)."
       : "Shop: cheaper units show up more often. These odds are made up for practice.",
     "Experience: each level needs one more Buy XP press than the last. The real amounts are shown in the game.",
-    "Selling: a unit sells back for everything its copies cost. In the game an upgraded unit can sell for a little less.",
     "No fights, rounds or income: gold only changes when you spend it or sell.",
   ];
 }
@@ -110,17 +109,25 @@ export function xpToNextLevel(level: number, rules: Pick<SandboxRules, "xpPerBuy
 }
 
 /**
- * The highest level: one per row of the game's shop odds (or 9 in the practice
- * simplification), never above data/rules.json `maxLevel`. The game files hold
- * an extra odds row that only special effects reach.
+ * The highest level: data/rules.json `maxLevel` (10), and never above it,
+ * however many odds rows a file holds (the game files carry an unused 11th
+ * row; the saved odds are trimmed to maxLevel). Fewer saved rows lower it, so
+ * a level always has odds. Without saved odds, the practice odds stop at 9.
  */
 export function maxLevel(rules: SandboxRules): number {
   return Math.min(rules.shopOdds?.length ?? 9, gameRules.maxLevel);
 }
 
-/** Practice simplification: a unit sells for what all its copies cost. */
+/**
+ * What a unit sells for (data/rules.json): a 1-star unit sells for its cost;
+ * an upgraded unit sells for what its copies cost minus `upgradedSellLoss`,
+ * except units costing `fullSellBackCost`, which sell for the full amount
+ * (a 2-star 3-cost cost 9 gold and sells for 8; a 2-star 1-cost sells for 3).
+ */
 export function sellValue(piece: Piece, rules: SandboxRules): number {
-  return piece.unit.cost * rules.copiesToUpgrade ** (piece.stars - 1);
+  const paid = piece.unit.cost * rules.copiesToUpgrade ** (piece.stars - 1);
+  const loses = piece.stars > 1 && piece.unit.cost > gameRules.fullSellBackCost;
+  return loses ? paid - gameRules.upgradedSellLoss : paid;
 }
 
 /** Odds as whole percentages for the shop's odds strip: [0.55, 0.3, 0.15, 0, 0] -> [55, 30, 15, 0, 0]. */
@@ -131,7 +138,7 @@ export function oddsPercents(odds: number[]): number[] {
 /** Chance of each cost (index 0 = cost 1) at a level. */
 export function shopOddsFor(level: number, rules: Pick<SandboxRules, "shopOdds">): number[] {
   if (rules.shopOdds && rules.shopOdds.length > 0) {
-    return rules.shopOdds[Math.min(Math.max(level, 1), rules.shopOdds.length) - 1];
+    return rules.shopOdds[Math.min(Math.max(level, 1), rules.shopOdds.length, gameRules.maxLevel) - 1];
   }
   // Practice odds (no saved odds): cheaper units more often; one more cost tier opens every two levels.
   const open = Math.min(5, 1 + Math.floor(level / 2));

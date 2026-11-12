@@ -8,6 +8,7 @@ import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
+import { StickyAside } from "@/components/lesson/StickyAside";
 import { TryIt } from "@/components/lesson/TryIt";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
@@ -82,8 +83,8 @@ async function LessonContent({ params }: LessonPageProps) {
       <div className="min-w-0">
         <ol className="m-0 grid list-none gap-3 p-0">
           {lesson.sections.map((section, i) => (
-            <li key={section.heading} className="flex gap-4 rounded-card bg-surface p-4 shadow-card sm:p-5">
-              <span aria-hidden="true" className="font-display text-2xl leading-none text-accent">
+            <li key={section.heading} className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
+              <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
                 {i + 1}
               </span>
               <div className="min-w-0">
@@ -118,12 +119,12 @@ async function LessonContent({ params }: LessonPageProps) {
           </section>
         )}
       </div>
-      <div className="min-w-0">
+      <StickyAside className="min-w-0">
         <p className="mb-3 text-lg leading-snug">
           <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
         </p>
         <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
-      </div>
+      </StickyAside>
     </div>
   );
 
@@ -140,29 +141,29 @@ async function LessonContent({ params }: LessonPageProps) {
   const tipsEven = lesson.inGame.length % 2 === 0;
   const inGame = (
     <>
-    <h2 className="mb-4 text-2xl">In a real game</h2>
-    <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2">
-      {lesson.inGame.map((line, i) => (
-        <li key={line} className="flex gap-4 rounded-card bg-surface p-5 shadow-card">
-          <span aria-hidden="true" className="font-display text-2xl leading-none text-sky">
-            {i + 1}
-          </span>
-          <p className="text-lg leading-normal">{line}</p>
-        </li>
-      ))}
-      {lesson.mistake && (
-        <li className={`rounded-card bg-surface p-5 ring-2 ring-retry/60 ring-inset ${tipsEven ? "md:col-span-2" : ""}`}>
-          <h2 className="text-xl text-retry">Watch out for this</h2>
-          <p className="mt-2 text-lg leading-normal">{lesson.mistake}</p>
-        </li>
-      )}
-    </ol>
-    <p className="mt-6 max-w-prose text-base text-ink-muted">
-      <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
-        Open the cheat sheet
-      </Link>{" "}
-      for the whole screen, item recipes, traits and units.
-    </p>
+      <h2 className="mb-4 text-2xl">In a real game</h2>
+      <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2">
+        {lesson.inGame.map((line, i) => (
+          <li key={line} className="flex gap-4 rounded-card bg-surface p-5 shadow-card">
+            <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-sky">
+              {i + 1}
+            </span>
+            <p className="text-lg leading-normal">{line}</p>
+          </li>
+        ))}
+        {lesson.mistake && (
+          <li className={`rounded-card bg-surface p-5 ring-2 ring-retry/60 ring-inset ${tipsEven ? "md:col-span-2" : ""}`}>
+            <h2 className="text-xl text-retry">Watch out for this</h2>
+            <p className="mt-2 text-lg leading-normal">{lesson.mistake}</p>
+          </li>
+        )}
+      </ol>
+      <p className="mt-6 max-w-prose text-base text-ink-muted">
+        <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+          Open the cheat sheet
+        </Link>{" "}
+        for the whole screen, item recipes, traits and units.
+      </p>
     </>
   );
 

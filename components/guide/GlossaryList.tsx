@@ -83,7 +83,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
               <div
                 key={entry.term}
                 id={entry.anchor}
-                className={`scroll-mt-6 border-t border-line py-3 target:rounded-control target:bg-raised target:px-3 target:ring-2 target:ring-accent ${
+                className={`scroll-mt-20 border-t border-line py-3 target:rounded-control target:bg-raised target:px-3 target:ring-2 target:ring-accent ${
                   lit === entry.anchor ? "rounded-control bg-raised px-3 ring-2 ring-accent" : ""
                 }`}
               >

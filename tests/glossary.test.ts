@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import raw from "@/content/glossary.json";
 import { getGlossary, glossaryAnchor, validateGlossary, type LessonRef } from "@/lib/glossary";
-import { getLevelling, roundKey, validateLevelling } from "@/lib/levelling";
+import { getLevelling, levelTimingPlaceholders, roundKey, validateLevelling } from "@/lib/levelling";
+import { getLesson } from "@/lib/lessons";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -25,7 +26,7 @@ describe("glossary loader", () => {
     for (const e of entries) {
       expect(e.meaning).not.toMatch(/\{\{|\}\}/);
       for (const s of e.see) expect(anchors.has(s.anchor)).toBe(true);
-      if (e.lesson) expect(e.lesson.href).toMatch(/^\/lessons\/(quick-start|next-steps)\/[a-z-]+$/);
+      if (e.lesson) expect(e.lesson.href).toMatch(/^\/lessons\/(quick-start|next-steps|decisions)\/[a-z-]+$/);
     }
     const slow = entries.find((e) => e.term === "slow roll")!;
     expect(slow.meaning).toContain("above 50");
@@ -82,6 +83,14 @@ describe("levelling loader", () => {
     expect(l.normal.map((r) => r.level)).toEqual([4, 5, 6, 7, 8, 9]);
     expect(l.reroll.map((r) => r.cost)).toEqual([1, 2, 3]);
     expect(l.source).toMatch(/rule of thumb/i);
+  });
+
+  it("gives lessons the table's mixed-results timings, so both say the same", () => {
+    const l = getLevelling();
+    const at = levelTimingPlaceholders(l);
+    for (const row of l.normal) expect(at[`level${row.level}Round`]).toBe(row.mixed);
+    const tips = getLesson("quick-start", "level-or-reroll")!.inGame.join(" ");
+    for (const level of [6, 7, 8]) expect(tips).toContain(`level ${level} around ${at[`level${level}Round`]}`);
   });
 
   it("reads stage-rounds", () => {

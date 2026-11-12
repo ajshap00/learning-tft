@@ -1,6 +1,6 @@
 /**
  * The augment picture's logic: the choose-one-of-three moment with one card
- * per kind of augment the lesson names (economy, combat, plan), a reroll
+ * per kind of augment the lesson names (economy, combat and item, trait), a reroll
  * under each card that swaps it for another example of its kind, a few
  * made-up situations, and how well each card fits each situation. No real
  * augment names. Nothing here reads a live game.
@@ -21,8 +21,8 @@ export const CARDS: Record<AugmentKind, AugmentCard[]> = {
     { kind: "combat", title: "Combat", text: "Your units are tougher, starting now." },
   ],
   plan: [
-    { kind: "plan", title: "Plan", text: "Boosts a trait your board already has." },
-    { kind: "plan", title: "Plan", text: "Boosts a trait you do not play.", offPlan: true },
+    { kind: "plan", title: "Trait", text: "Boosts a trait your board already has." },
+    { kind: "plan", title: "Trait", text: "Boosts a trait you do not play.", offPlan: true },
   ],
 };
 

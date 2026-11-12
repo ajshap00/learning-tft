@@ -6,7 +6,7 @@
   "subtitle": "How fights cost health, and what counts as a good finish.",
   "goal": "say how a game is won and what counts as a good finish.",
   "visual": "health-bars",
-  "visualAlt": "{{players}} players ranked from 1st down to last, each with a health bar. The top {{topPlacementCutoff}} are highlighted as a good game, and the last player is out.",
+  "visualAlt": "{{players}} players in order from 1st down to last, each with a health bar. The top {{topPlacementCutoff}} are highlighted as a good game, and the last player is out.",
   "pictureTask": "Press Lose a fight a few times and watch how your health drops.",
   "sections": [
     {

@@ -117,7 +117,7 @@ Each lesson has 3 questions, asked one at a time (`checks` in the lesson JSON, 1
 
 ## Part 1b: Next steps (10 lessons, "Plan your games", reworked 2026-11-12)
 
-Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick-start, deeper (4 to 6 sections, 3 to 5 `inGame` points, a `mistake`). No numbers except from `data/rules.json` or set data; no unit, trait, item or augment names (pictures pick them from the catalogue). Streak gold is described by size only ("the bonus grows as the streak gets longer").
+Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick-start, deeper (4 to 6 sections, 3 to 5 `inGame` points, a `mistake`). No numbers except from `data/rules.json` or set data; no unit, trait, item or augment names (pictures pick them from the catalogue). Streak gold is described by size plus its top amount, `{{maxStreakGold}}` (fact check 2026-11-12: the amounts 1, 2, 3 come from the game files; the streak lengths for each step disagree between sources, so no lengths are given). Every value in `data/rules.json` now names its source in `_sources`.
 
 | # | Lesson (id) | Idea | Visual | Try it |
 |---|---|---|---|---|

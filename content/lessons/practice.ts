@@ -1,5 +1,6 @@
 import rules from "@/data/rules.json";
 import type { ScreenAreaId } from "@/components/guide/screen-areas";
+import { damageFit } from "@/lib/game/item-fit";
 import {
   activeTraitIds,
   allPieces,
@@ -387,7 +388,7 @@ function shopOdds({ kit }: PracticeContext): PracticePlan | null {
       {
         instruction: "Refresh the shop once at the new level.",
         hint: "Press Reroll, under Buy XP.",
-        praise: "Each refresh draws five units using the odds for your level.",
+        praise: `Each refresh draws ${rules.shopSize} units using the odds for your level.`,
         done: (s, _p, start) => (s?.counts.rerolls ?? 0) > (start?.counts.rerolls ?? 0) && (s?.level ?? 0) >= level + 1,
       },
     ],
@@ -489,9 +490,12 @@ function firstGamePlan({ kit }: PracticeContext): PracticePlan | null {
 function whoGetsTheItem({ kit }: PracticeContext): PracticePlan | null {
   const team = frontAndBack(kit);
   const guard = kit.components.find((c) => c.statKind === "defensive" && c.statWords?.length);
-  const hit = kit.components.find((c) => c.statKind === "offensive" && c.statWords?.length);
-  if (!team || !guard || !hit) return null;
+  if (!team || !guard) return null;
   const { melee, ranged } = team;
+  // An offensive part that suits the back unit's damage type (lesson "Know each unit's role").
+  const offensive = kit.components.filter((c) => c.statKind === "offensive" && c.statWords?.length);
+  const hit = offensive.find((c) => damageFit(c, ranged) !== "mismatch") ?? offensive[0];
+  if (!hit) return null;
   const holds = (s: SandboxState | null, unitId: string, itemId: string) =>
     (onBoardAt(s, unitId)?.items ?? []).some((i) => i.id === itemId || (i.recipe ?? []).some((p) => p.id === itemId));
   return {

@@ -13,7 +13,7 @@
       "heading": "What a streak pays",
       "lines": [
         "A streak is several wins in a row or several losses in a row, and both kinds pay bonus gold each round.",
-        "The longer the streak gets, the bigger that bonus grows."
+        "The longer the streak gets, the bigger that bonus grows, up to +{{maxStreakGold}} gold a round."
       ]
     },
     {

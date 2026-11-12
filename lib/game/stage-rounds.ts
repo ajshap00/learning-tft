@@ -6,7 +6,8 @@ import rules from "@/data/rules.json";
  * which is the monster round, which rounds offer an augment), never typed in
  * as a pattern. Every other round is a fight against another player. A
  * stage ends with its monster round. Stage 1 is different in the real game
- * (a few monster rounds only); the pictures never show it.
+ * (a carousel, then three monster rounds, per the set 18 game files); the
+ * stage-timeline picture draws it on its own.
  */
 export type RoundKind = "fight" | "augment" | "carousel" | "monster";
 

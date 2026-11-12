@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { augmentRoundList, cardFor, fitOf, KINDS, SITUATIONS } from "@/lib/lessons/augment-choice";
 import { FIXES, fallenIn, fixVerdict, reviewBoard } from "@/lib/lessons/fight-review";
+import { damageFit, itemDamageLean } from "@/lib/game/item-fit";
 import { give, handoutItems, handoutTeam, summarise, verdictFor, type Handout } from "@/lib/lessons/item-handout";
 import { PART_ARRIVES_AFTER, ROUNDS, healthTrack, itemInRound, resultsOf, slamExample, winsOf } from "@/lib/lessons/slam-or-wait";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
@@ -20,7 +21,7 @@ describe("item hand-out picture", () => {
   const carry = team.find((m) => m.role === "carry")!;
   const tank = team.find((m) => m.role === "tank")!;
   const other = team.find((m) => m.role === "other")!;
-  const off = items.find((i) => i.statKind === "offensive")!;
+  const off = items.find((i) => i.statKind === "offensive" && damageFit(i, carry.unit) !== "mismatch")!;
   const def = items.find((i) => i.statKind === "defensive")!;
 
   it("picks one ranged carry, one melee tank and a few others by data", () => {
@@ -49,6 +50,17 @@ describe("item hand-out picture", () => {
     expect(verdictFor(off, tank, 0, cap).text).toMatch(/helps your carry more/);
     expect(verdictFor(off, other, 0, cap).tone).toBe("okay");
     expect(verdictFor(off, carry, cap, cap).tone).toBe("full");
+  });
+
+  it("offers an attack item and an ability power item, and says when a damage item does not suit the carry's role", () => {
+    const leans = items.map((i) => itemDamageLean(i));
+    expect(leans).toContain("attack");
+    expect(leans).toContain("magic");
+    const attackCarry = { ...carry, unit: { ...carry.unit, role: { damage: "attack" as const, job: "marksman" as const } } };
+    const apItem = { ...off, name: "Test Rod", statWords: ["ability power"] };
+    const v = verdictFor(apItem, attackCarry, 0, cap);
+    expect(v.tone).toBe("okay");
+    expect(v.text).toMatch(/ability power.*Attack Marksman/);
   });
 
   it("enforces the item cap and gives each item once", () => {

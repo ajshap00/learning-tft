@@ -11,7 +11,7 @@ import { Stage } from "./Stage";
 
 const STEPS: { id: StageId; name: string; when: string }[] = [
   { id: "early", name: "Early", when: "Stage 2" },
-  { id: "mid", name: "Mid", when: "Stages 3–4" },
+  { id: "mid", name: "Mid", when: "Stage 3" },
   { id: "late", name: "Late", when: "From stage 4" },
 ];
 

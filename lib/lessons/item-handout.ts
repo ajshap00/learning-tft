@@ -1,4 +1,6 @@
+import { damageFit, itemDamageLean } from "@/lib/game/item-fit";
 import type { ItemStatKind, ItemView, UnitView } from "@/lib/sets/catalog";
+import { roleName } from "@/lib/sets/roles";
 
 /**
  * The item hand-out picture's logic: a small team with a carry, a main tank
@@ -27,8 +29,10 @@ const dearFirst = (a: UnitView, b: UnitView) => b.cost - a.cost || a.name.locale
  */
 export function handoutTeam(units: readonly UnitView[]): HandoutUnit[] | null {
   const unique = units.filter((u, i) => units.findIndex((v) => v.id === u.id) === i);
-  const carry = unique.filter((u) => u.ranged).sort(dearFirst)[0];
-  const tank = unique.filter((u) => !u.ranged).sort(dearFirst)[0];
+  // Prefer a marksman or caster as the carry and a tank as the main tank, when roles are known.
+  const firstOf = (list: UnitView[], best: (u: UnitView) => boolean) => list.filter(best)[0] ?? list[0];
+  const carry = firstOf(unique.filter((u) => u.ranged).sort(dearFirst), (u) => u.role?.job === "marksman" || u.role?.job === "caster");
+  const tank = firstOf(unique.filter((u) => !u.ranged).sort(dearFirst), (u) => u.role?.job === "tank");
   if (!carry || !tank) return null;
   const others = unique
     .filter((u) => u.id !== carry.id && u.id !== tank.id)
@@ -43,13 +47,23 @@ export function handoutTeam(units: readonly UnitView[]): HandoutUnit[] | null {
   ].sort((a, b) => ["carry", "tank", "other"].indexOf(a.role) - ["carry", "tank", "other"].indexOf(b.role));
 }
 
-/** Items for the bench: three all-offensive and two all-defensive, with pictures, by name, mixed. */
+/**
+ * Items for the bench: three all-offensive and two all-defensive, with pictures, by name, mixed.
+ * The offensive ones include an attack item and an ability power item when the set has both,
+ * so a carry of either damage type has a matching item to take.
+ */
 export function handoutItems(recipes: readonly ItemView[], offensive = 3, defensive = 2): ItemView[] {
   const of = (kind: ItemStatKind) =>
     recipes
       .filter((i) => i.statKind === kind && i.imageUrl && i.statWords && i.statWords.length > 0)
       .sort((a, b) => a.name.localeCompare(b.name));
-  const off = of("offensive").slice(0, offensive);
+  const offAll = of("offensive");
+  const leans = (["attack", "magic"] as const)
+    .map((lean) => offAll.find((i) => itemDamageLean(i) === lean))
+    .filter((i): i is ItemView => !!i);
+  const off = [...leans, ...offAll.filter((i) => !leans.includes(i))]
+    .slice(0, offensive)
+    .sort((a, b) => a.name.localeCompare(b.name));
   const def = of("defensive").slice(0, defensive);
   const mixed: ItemView[] = [];
   for (let i = 0; i < Math.max(off.length, def.length); i++) {
@@ -67,9 +81,17 @@ export function verdictFor(item: ItemView, target: HandoutUnit, held: number, ca
   if (held >= cap) return { tone: "full", text: `${name} already holds ${cap} items, the most a unit can hold. Pick another unit.` };
   const kind = item.statKind;
   if (target.role === "carry") {
-    return kind === "offensive"
-      ? { tone: "good", text: `Good: ${item.name} is a damage item on your carry, ${name}.` }
-      : { tone: "poor", text: `${item.name} is a defensive item. It helps your main tank more than your carry.` };
+    if (kind !== "offensive") {
+      return { tone: "poor", text: `${item.name} is a defensive item. It helps your main tank more than your carry.` };
+    }
+    if (damageFit(item, target.unit) === "mismatch") {
+      const lean = itemDamageLean(item) === "magic" ? "ability power" : "attack damage";
+      return {
+        tone: "okay",
+        text: `${item.name} adds ${lean}, which does little for ${name}, whose role is ${roleName(target.unit.role!)}. A damage item that matches its role fits better.`,
+      };
+    }
+    return { tone: "good", text: `Good: ${item.name} is a damage item on your carry, ${name}.` };
   }
   if (target.role === "tank") {
     return kind === "defensive"
@@ -111,7 +133,8 @@ export function summarise(handout: Handout, team: readonly HandoutUnit[], items:
       const item = items.find((i) => i.id === id);
       if (member.role === "other") spread++;
       else stacked++;
-      if ((member.role === "carry" && item?.statKind === "offensive") || (member.role === "tank" && item?.statKind === "defensive")) matched++;
+      const carryMatch = member.role === "carry" && item?.statKind === "offensive" && damageFit(item, member.unit) !== "mismatch";
+      if (carryMatch || (member.role === "tank" && item?.statKind === "defensive")) matched++;
     }
   }
   return { stacked, spread, matched, given: stacked + spread };

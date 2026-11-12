@@ -31,7 +31,7 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - Read docs/design-resources.md before building or restyling a screen.
 - After finishing a screen, run /impeccable critique on it and fix the top issues.
 - impeccable is installed as a project skill without hooks (owner's choice, 2026-11-11). Do not turn its hooks on, and never use live mode Apply. Product facts it reads are in PRODUCT.md. Its engine program is gitignored; `npx impeccable install --no-hooks --providers=claude --scope=project -y` restores it.
-- The interface must not resemble TFT or the Riot client.
+- The interface must not resemble TFT or the Riot client. One exception (owner, 2026-11-12): pictures inside lessons and the cheat sheet show the game as it looks (hex board, shop, trait list, cost colours) with real units, so beginners recognise it. They are labelled as pictures and built from set data; the site's own screens, menus and buttons stay our own look.
 - Current look: "Studio Board" game-show world (docs/design-system.md) on a near-black graph-paper ground with cream text and five bright accents (palette 2026-11-11; owner found the all-purple scheme stale). Report card and test papers are handwritten paper. Owner wants it engaging, with motion; dark is fine.
 - Never scrape tactics.tools, tftacademy or similar sites for data; take game facts from Data Dragon and CommunityDragon (docs/design-resources.md, "Game references").
 - Owner's references: magnetlover.com for colour and backgrounds; ruixen.com for UI parts. Ruixen components install through shadcn and need new packages, so ask before installing; adapting a pattern in our own Tailwind needs no ask.

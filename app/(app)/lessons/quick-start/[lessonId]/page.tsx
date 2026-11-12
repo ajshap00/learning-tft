@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ScreenMap } from "@/components/guide/ScreenMap";
+import { GameScreen } from "@/components/game/GameScreen";
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual } from "@/components/lesson/LessonVisual";
@@ -11,6 +11,8 @@ import { LessonSteps } from "@/components/lesson/LessonSteps";
 import { Container } from "@/components/ui/Container";
 import { getLesson, getLessons, getNextLesson } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { toDemoScreen } from "@/lib/sets/demo-screen";
 
 const BASE = "/lessons/quick-start";
 
@@ -84,6 +86,8 @@ async function LessonContent({ params }: LessonPageProps) {
   /** Step 2: when it shows up in a real game, as tip tiles, with the common mistake last. */
   const tipsEven = lesson.inGame.length % 2 === 0;
   const screenArea = SCREEN_AREA_BY_LESSON[lesson.id];
+  const setLookup = getSetLookup(currentSetNumber());
+  const screen = setLookup ? toDemoScreen(setLookup) : null;
   const inGame = (
     <>
     <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2">
@@ -102,20 +106,20 @@ async function LessonContent({ params }: LessonPageProps) {
         </li>
       )}
     </ol>
-    {screenArea && (
+    {screenArea && screen && (
       <section aria-labelledby="screen-heading" className="mt-8">
         <h2 id="screen-heading" className="text-2xl">
           Where it is on your screen
         </h2>
         <p className="mt-1 mb-4 max-w-prose text-base text-ink-muted">
-          A simple map of the game screen on a computer. The lit part is what this lesson is about; press any part
-          to see what it is for.{" "}
+          The game screen on a computer, with real units from the current set. The outlined part is what this
+          lesson is about; pick any part to see what it is for.{" "}
           <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
             Open the cheat sheet
           </Link>{" "}
           for item recipes, traits and units.
         </p>
-        <ScreenMap key={lesson.id} highlight={screenArea} />
+        <GameScreen key={lesson.id} screen={screen} highlight={screenArea} />
       </section>
     )}
     </>

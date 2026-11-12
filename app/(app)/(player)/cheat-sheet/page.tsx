@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { RecipePicker } from "@/components/guide/RecipePicker";
-import { ScreenMap } from "@/components/guide/ScreenMap";
+import { GameScreen } from "@/components/game/GameScreen";
 import { CoinIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
+import { toDemoScreen } from "@/lib/sets/demo-screen";
 
 export const metadata: Metadata = { title: "Cheat sheet · Learning TFT" };
 
@@ -27,6 +28,7 @@ const SECTIONS = [
 export default function CheatSheetPage() {
   const lookup = getSetLookup(currentSetNumber());
   const sheet = lookup ? toCheatSheet(lookup) : null;
+  const screen = lookup ? toDemoScreen(lookup) : null;
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -38,7 +40,7 @@ export default function CheatSheetPage() {
 
       <nav aria-label="On this page" className="mt-6">
         <ul className="flex list-none flex-wrap gap-2 p-0">
-          {SECTIONS.filter((s) => s.id === "screen" || sheet).map((section) => (
+          {SECTIONS.filter((s) => (s.id === "screen" ? screen : sheet)).map((section) => (
             <li key={section.id}>
               <a
                 href={`#${section.id}`}
@@ -51,18 +53,18 @@ export default function CheatSheetPage() {
         </ul>
       </nav>
 
-      <section id="screen" aria-labelledby="screen-heading" className="mt-12 scroll-mt-6">
-        <h2 id="screen-heading" className="text-3xl">
-          The screen
-        </h2>
-        <p className="mt-2 max-w-prose text-base text-ink-muted">
-          A simple map of a game on a computer, not a picture of it. Press a part to see what it is for. On a phone
-          the same parts are there, packed tighter.
-        </p>
-        <div className="mt-5">
-          <ScreenMap />
-        </div>
-      </section>
+      {screen && (
+        <section id="screen" aria-labelledby="screen-heading" className="mt-12 scroll-mt-6">
+          <h2 id="screen-heading" className="text-3xl">
+            The screen
+          </h2>
+          <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">
+            A game on a computer, with real units from the current set. Pick a part to see what it is for. On a
+            phone the same parts are there, packed tighter.
+          </p>
+          <GameScreen screen={screen} />
+        </section>
+      )}
 
       {!sheet ? (
         <Card padding="lg" className="mt-12">

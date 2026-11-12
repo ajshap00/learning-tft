@@ -24,6 +24,8 @@ export type SetUnit = {
   imageUrl: string | null;
   /** Trait IDs this unit has. Empty without set details. */
   traits: string[];
+  /** Spaces away it attacks from (1 = melee), or null when unknown. */
+  range: number | null;
 };
 export type SetItem = {
   id: string;
@@ -43,7 +45,7 @@ export type SetTrait = {
 
 /** Shape of set-details.json, written by `npm run fetch-set-data`. */
 export type SetDetails = {
-  units: Record<string, { traits: string[] }>;
+  units: Record<string, { traits: string[]; range?: number | null }>;
   traits: Record<string, { breakpoints: number[] }>;
   recipes: Record<string, string[]>;
 };
@@ -113,6 +115,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     cost: typeof entry.cost === "number" ? entry.cost : 0,
     imageUrl: dataDragonImageUrl(version, entry.image),
     traits: details?.units[entry.id]?.traits ?? [],
+    range: details?.units[entry.id]?.range ?? null,
   }));
   const items = byId(files.items, (entry) => ({
     id: entry.id,

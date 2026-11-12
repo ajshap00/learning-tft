@@ -70,6 +70,7 @@ describe("createSetLookup", () => {
       cost: 3,
       imageUrl: "https://ddragon.leagueoflegends.com/cdn/1.2.3/img/tft-champion/a.png",
       traits: [],
+      range: null,
     });
     expect(lookup.unit("path/A")).toBeUndefined();
   });

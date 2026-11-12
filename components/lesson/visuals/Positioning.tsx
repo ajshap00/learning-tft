@@ -1,72 +1,79 @@
 "use client";
 
 import { useState } from "react";
+import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
+import type { LessonArt } from "@/lib/lessons/art";
 import { Stage } from "./Stage";
 
-const ROWS = 4;
-const COLS = 7;
 type Piece = "tank" | "carry";
 type Spot = { row: number; col: number };
 
-const LOOK: Record<Piece, { label: string; tile: string; letter: string }> = {
-  tank: { label: "Tank", tile: "bg-correct-tint text-correct", letter: "T" },
-  carry: { label: "Carry", tile: "bg-accent text-on-accent", letter: "C" },
-};
+const NAMES: Record<Piece, string> = { tank: "tank", carry: "carry" };
+const LAST_ROW = 3;
 
-/** Your half of the board, enemy side at the top. Pick a unit, then a square to move it. */
-export function Positioning({ alt }: { alt: string }) {
+/**
+ * Your half of the board as it looks in a game, enemy side at the top, with a
+ * real tough unit (the tank) and a real ranged unit (the carry) from the
+ * current set. Pick a unit, then a space to move it.
+ */
+export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
   const [spots, setSpots] = useState<Record<Piece, Spot>>({
     tank: { row: 2, col: 3 },
     carry: { row: 0, col: 3 },
   });
   const [holding, setHolding] = useState<Piece | null>(null);
+  const units = art.positioning;
 
   const carryFront = spots.carry.row <= 1;
   const tankShields = spots.tank.row < spots.carry.row && Math.abs(spots.tank.col - spots.carry.col) <= 1;
-  let caption = "The carry is in the back. Put the tank in front of it so it takes the hits.";
-  if (holding) caption = `Now pick a square for your ${LOOK[holding].label.toLowerCase()}.`;
-  else if (carryFront) caption = "Your carry is near the front, so enemies reach it first. Pick it and move it to the back rows.";
-  else if (tankShields) caption = "Good: the tank stands between the enemy and your carry, and the carry is safe in the back.";
+  const tankName = units ? `${units.tank.name} (your tank)` : "the tank";
+  const carryName = units ? `${units.carry.name} (your carry)` : "the carry";
+  let caption = `${carryName} is in the back. Put ${tankName} in front of it to take the hits.`;
+  if (holding) caption = `Now pick a space for your ${NAMES[holding]}.`;
+  else if (carryFront)
+    caption = `${carryName} is near the front, so enemies reach it first. Pick it and move it to the back rows.`;
+  else if (tankShields)
+    caption = `Good: ${tankName} stands between the enemy and ${carryName}, and the carry is safe in the back.`;
+  caption = caption.charAt(0).toUpperCase() + caption.slice(1);
 
-  function place(row: number, col: number) {
-    if (!holding) return;
-    setSpots({ ...spots, [holding]: { row, col } });
-    setHolding(null);
+  const pieces: HexPiece[] = (Object.keys(spots) as Piece[]).map((piece) => ({
+    ...spots[piece],
+    held: holding === piece,
+    unit: units
+      ? { ...units[piece], stars: 2, items: piece === "carry" ? units.carryItems : [] }
+      : { name: NAMES[piece], cost: piece === "carry" ? 4 : 2, imageUrl: null },
+  }));
+  const pieceAt = (row: number, col: number) =>
+    (Object.keys(spots) as Piece[]).find((p) => spots[p].row === row && spots[p].col === col);
+
+  function pick(row: number, col: number) {
+    const piece = pieceAt(row, col);
+    if (piece) {
+      setHolding(holding === piece ? null : piece);
+    } else if (holding) {
+      setSpots({ ...spots, [holding]: { row, col } });
+      setHolding(null);
+    }
   }
 
   return (
     <Stage alt={alt} caption={caption}>
-      <p className="text-center text-sm font-bold text-primary">Enemy side</p>
-      <div
-        className="mx-auto mt-2 grid max-w-md gap-1.5"
-        style={{ gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))` }}
-      >
-        {Array.from({ length: ROWS }, (_, row) =>
-          Array.from({ length: COLS }, (_, col) => {
-            const piece = (Object.keys(spots) as Piece[]).find((p) => spots[p].row === row && spots[p].col === col);
-            const rowLabel = row === 0 ? "front row" : row === ROWS - 1 ? "back row" : `row ${row + 1}`;
-            return (
-              <button
-                key={`${row}-${col}`}
-                type="button"
-                aria-label={piece ? `${LOOK[piece].label}, ${rowLabel}. Pick to move it.` : `Empty square, ${rowLabel}`}
-                aria-pressed={piece ? holding === piece : undefined}
-                onClick={() => (piece ? setHolding(holding === piece ? null : piece) : place(row, col))}
-                className={`flex aspect-square cursor-pointer items-center justify-center rounded-md font-display text-sm transition-[background-color,transform] duration-150 ${
-                  piece
-                    ? `${LOOK[piece].tile} ${holding === piece ? "-translate-y-1 ring-2 ring-ink" : ""}`
-                    : holding
-                      ? "bg-raised hover:bg-line-strong"
-                      : "bg-sunken"
-                }`}
-              >
-                {piece ? LOOK[piece].letter : ""}
-              </button>
-            );
-          }),
-        )}
+      <div className="rounded-card arena px-3 pt-2 pb-4 sm:px-5">
+        <p className="text-center text-sm font-bold text-primary">Enemy side</p>
+        <HexBoard
+          className="mx-auto mt-2 max-w-lg"
+          pieces={pieces}
+          onHex={pick}
+          hexLabel={(row, col) => {
+            const piece = pieceAt(row, col);
+            const rowLabel = row === 0 ? "front row" : row === LAST_ROW ? "back row" : `row ${row + 1}`;
+            if (!piece) return `Empty space, ${rowLabel}`;
+            const name = units ? units[piece].name : NAMES[piece];
+            return `${name}, your ${NAMES[piece]}, ${rowLabel}. Pick to move it.`;
+          }}
+        />
+        <p className="mt-3 text-center text-sm font-bold text-ink-muted">Your back row</p>
       </div>
-      <p className="mt-2 text-center text-sm font-bold text-ink-muted">Your back row</p>
     </Stage>
   );
 }

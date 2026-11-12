@@ -14,7 +14,8 @@ four bright accents (`docs/design-system.md`).
   rounds, drag gold, buy copies of a real unit, combine real item parts, move units), "In a real
   game" tips with stage timings and a common beginner mistake, then one check question. A strip of
   numbered chips jumps to any lesson. Progress is saved on this device.
-- **Cheat sheet** (`/cheat-sheet`): a labelled map of the game screen, every item recipe (pick a
+- **Cheat sheet** (`/cheat-sheet`): a picture of the game screen drawn with real units (pick a part
+  to see what it is for), every item recipe (pick a
   part to see what it makes), traits with how many units switch them on, and every unit by cost.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
 - **Your games** (`/matches`): a small report card of your recent games (six subjects, one per

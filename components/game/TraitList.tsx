@@ -26,19 +26,23 @@ export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoT
           <li key={trait.id}>
             <HoverCard
               card={<TraitInfo trait={trait} members={trait.members} count={trait.count} nextAt={trait.nextAt} onBoard={trait.onBoard} />}
-              className={`flex items-center gap-1.5 rounded-r-full rounded-l-md py-1 pr-3 pl-1 hover:bg-game-slate ${
-                trait.active ? "w-full bg-game-navy/90" : "w-11/12 bg-game-navy/60"
+              className={`flex items-center gap-1.5 rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-3 pl-1 transition-colors duration-150 hover:from-game-slate ${
+                trait.active
+                  ? "w-full from-game-navy-hi to-game-navy/70 shadow-game-panel"
+                  : "w-11/12 from-game-navy/80 to-game-navy/40"
               }`}
             >
               <span
                 style={{ clipPath: HEX }}
-                className={`flex size-8 shrink-0 items-center justify-center ${trait.active ? "bg-game-bronze" : "bg-game-slate"}`}
+                className={`flex size-8 shrink-0 items-center justify-center bg-gradient-to-b ${
+                  trait.active ? "from-game-trim to-game-bronze" : "from-game-slate to-game-navy"
+                }`}
               >
                 {trait.iconUrl && (
                   <Image src={trait.iconUrl} alt="" width={18} height={18} className={trait.active ? "brightness-0" : "opacity-50"} />
                 )}
               </span>
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-sm bg-game-deep text-xs font-bold tabular ring-1 ring-ink/15">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-game-sm game-well text-xs font-bold tabular shadow-game-well ring-1 ring-ink/15">
                 {trait.count}
               </span>
               <span className="min-w-0 leading-tight">

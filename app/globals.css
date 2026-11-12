@@ -67,6 +67,7 @@
   --color-game-bronze: #b07a45;
   --color-game-timer: #3fd4f0;
   --color-game-ring: #d83a4a;
+  --color-game-navy-hi: #1b2b45; /* the lit top of a navy panel */
 
   /* "In a real game" notes and step markers */
   --color-sky: #37b6e6;
@@ -101,6 +102,9 @@
   /* Shape */
   --radius-control: 0.875rem; /* buttons, inputs, chips */
   --radius-card: 1.25rem; /* tiles and panels */
+  /* Game-screen picture only (components/game/*): the game's tighter corners. */
+  --radius-game-sm: 0.1875rem; /* slots, small boxes, item icons */
+  --radius-game: 0.3125rem; /* shop cards, buttons, trait rows */
 
   /* Depth: tiles are drawn with a cream hairline (like cells ruled on the
      page) and cast a soft shadow; pressable buttons keep a short key edge. */
@@ -110,6 +114,13 @@
   --shadow-lift: inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95);
   /* Paper sheets: a tight dark edge and a short drop, so the outline stays crisp. */
   --shadow-paper: 0 1px 0 0 rgb(0 0 0 / 0.6), 0 16px 28px -18px rgb(0 0 0 / 0.95);
+  /* Game-screen picture only: a lit panel (top highlight, soft drop), a
+     recessed slot, a bevelled button and its pressed state. */
+  --shadow-game-panel: inset 0 1px 0 0 rgb(255 255 255 / 0.09), 0 8px 18px -8px rgb(0 0 0 / 0.75);
+  --shadow-game-well: inset 0 2px 5px 0 rgb(0 0 0 / 0.65), inset 0 -1px 0 0 rgb(255 255 255 / 0.05);
+  --shadow-game-button: inset 0 1px 0 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 0 rgb(0 0 0 / 0.45), 0 4px 10px -4px rgb(0 0 0 / 0.8);
+  --shadow-game-pressed: inset 0 2px 4px 0 rgb(0 0 0 / 0.6);
+  --shadow-game-lift: 0 10px 18px -8px rgb(0 0 0 / 0.85);
   /* A yellow glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
   --shadow-glow: 0 8px 20px -12px rgb(255 202 44 / 0.55);
 
@@ -290,6 +301,19 @@
 /* The dark arena behind game pictures (hex board, game screen). */
 @utility arena {
   background: radial-gradient(90% 75% at 50% 32%, #2b2450 0%, #15132a 58%, #0b0a14 100%);
+}
+
+/* Game-screen picture fills (components/game/* only): a navy panel lit from
+   above, a recessed slot, a bevelled button. Pair each with its shadow-game-*
+   token so rings still compose. */
+@utility game-panel {
+  background-image: linear-gradient(to bottom, var(--color-game-navy-hi), var(--color-game-navy) 70%);
+}
+@utility game-well {
+  background-image: linear-gradient(to bottom, var(--color-game-deep), color-mix(in srgb, var(--color-game-navy) 85%, transparent));
+}
+@utility game-button {
+  background-image: linear-gradient(to bottom, var(--color-game-navy-hi), var(--color-game-deep));
 }
 
 /* The four accents side by side: a thin brand stripe (decoration only). */

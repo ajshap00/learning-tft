@@ -87,7 +87,7 @@ describe("the stage walk", () => {
   it("says what to play, who holds items and what to do if it goes badly in Stages 1-2", () => {
     expect(textOf(steps, "Stages 1-2")).toBe(
       "Early on, play Unit A, Unit B and Unit X when the shop offers them: together they switch on Pairs. " +
-        "Try to win your early fights in a row: that's a win streak, and it pays bonus gold for every round it lasts. " +
+        "Try to win your early fights in a row: from 3 wins in a row, a win streak pays bonus gold every round it lasts. " +
         "Unit A holds your items until you find Unit E, so the items help you win fights in the meantime. " +
         "If your early items don't suit Unit E, play a different board rather than forcing this one.",
     );

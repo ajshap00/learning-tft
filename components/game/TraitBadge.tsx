@@ -11,7 +11,8 @@ const PLATE: Record<TraitTier, string> = {
   bronze: "linear-gradient(to bottom, var(--color-game-tier-bronze), var(--color-game-tier-bronze-deep))",
   silver: "linear-gradient(to bottom, var(--color-game-tier-silver), var(--color-game-tier-silver-deep))",
   gold: "linear-gradient(to bottom, var(--color-game-tier-gold), var(--color-game-tier-gold-deep))",
-  unique: "linear-gradient(to bottom, var(--color-game-tier-unique), var(--color-game-tier-unique-deep))",
+  // One-unit traits show as gold in the game (owner, 2026-11-12); the data keeps them apart as "unique".
+  unique: "linear-gradient(to bottom, var(--color-game-tier-gold), var(--color-game-tier-gold-deep))",
   prismatic:
     "linear-gradient(135deg, var(--color-game-tier-prism-a) 0%, var(--color-game-tier-prism-b) 38%, var(--color-game-tier-prism-c) 62%, var(--color-game-tier-prism-deep) 100%)",
 };

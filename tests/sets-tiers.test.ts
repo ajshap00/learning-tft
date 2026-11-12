@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import details from "@/data/sets/18/set-details.json";
-import { byTier, stepTiers, TIER_RANK, tierAt, tierFromRiotStyle, type ActiveTier, type TraitTier } from "@/lib/sets/tiers";
+import { byTier, stepTiers, TIER_RANK, tierAt, tierFromRiotStyle, type ActiveTier, type TraitTier, TIER_WORD } from "@/lib/sets/tiers";
 import fixture from "./fixtures/trait-styles.json";
 import { traitTiers } from "../scripts/lib/trait-tiers.mjs";
 
@@ -25,6 +25,10 @@ describe("tierAt", () => {
   it("goes past gold to prismatic", () => {
     expect(tierAt(ladder, 11)).toBe("prismatic");
     expect(tierAt(ladder, 14)).toBe("prismatic");
+  });
+
+  it("reads a one-unit trait out as gold, the way the game shows it", () => {
+    expect(TIER_WORD.unique).toBe("gold");
   });
 
   it("shows one-unit traits as unique", () => {

@@ -9,15 +9,24 @@ const CIRCLE = "M54 8 C82 7 95 26 93 48 C91 73 70 92 46 91 C21 90 5 71 7 47 C9 2
 /** Each grade on a sheet leans a little differently, so the column looks handwritten. */
 const TILTS = ["-rotate-6", "rotate-3", "-rotate-2", "rotate-6", "-rotate-3", "rotate-2"];
 
+/** Each letter has its own marker colour, from the site's accents: best in gold, then green, blue, orange, red-pink. */
+const LETTER_INK: Record<GradeLetter, string> = {
+  S: "text-accent",
+  A: "text-correct",
+  B: "text-sky",
+  C: "text-retry",
+  D: "text-marker",
+};
+
 const sizes = {
   sm: { box: "size-12", text: "text-3xl", star: 16, stroke: 5 },
   lg: { box: "size-20 sm:size-24", text: "text-5xl sm:text-6xl", star: 24, stroke: 3.5 },
 };
 
 /**
- * A grade written in the teacher's red marker (`marker`, as it reads on a
- * dark tile) and circled, as on a marked
- * test. The letter lands first, then the circle is drawn around it; S also
+ * A grade written in marker and circled, as on a marked test. Each letter
+ * has its own colour (see LETTER_INK); a subject with no grade yet shows an
+ * empty dashed circle. The letter lands first, then the circle is drawn around it; S also
  * gets a gold star sticker with a dark outline. `index` staggers the motion
  * down a column. Screen readers hear "A, Strong" unless `label` is false
  * (say it nearby).
@@ -37,8 +46,12 @@ export function MarkerGrade({
   if (!letter) {
     return (
       <span className={`inline-flex shrink-0 items-center justify-center ${s.box}`}>
-        <span aria-hidden="true" className={`font-marker leading-none text-ink-muted ${s.text}`}>
-          –
+        {/* Not graded yet: an empty dashed circle waiting for its mark, clear but quiet. */}
+        <span
+          aria-hidden="true"
+          className={`flex size-[78%] items-center justify-center rounded-full border-2 border-dashed border-ink-muted/60 font-marker leading-none text-ink-muted ${size === "lg" ? "text-4xl" : "text-2xl"}`}
+        >
+          ?
         </span>
         {label && <span className="sr-only">No grade: not enough data</span>}
       </span>
@@ -49,11 +62,11 @@ export function MarkerGrade({
     <span className={`relative inline-flex shrink-0 items-center justify-center ${s.box}`} style={delay}>
       <span
         aria-hidden="true"
-        className={`animate-pop font-marker leading-none text-marker [animation-delay:var(--d)] ${s.text} ${TILTS[index % TILTS.length]}`}
+        className={`animate-pop font-marker leading-none ${LETTER_INK[letter]} [animation-delay:var(--d)] ${s.text} ${TILTS[index % TILTS.length]}`}
       >
         {letter}
       </span>
-      <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full overflow-visible text-marker">
+      <svg aria-hidden="true" viewBox="0 0 100 100" className={`absolute inset-0 size-full overflow-visible ${LETTER_INK[letter]}`}>
         <path
           d={CIRCLE}
           pathLength={1}

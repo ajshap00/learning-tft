@@ -55,8 +55,7 @@ function Dotted({ parts }: { parts: ReactNode[] }) {
  * Melee", "long range" when it reaches further than most, its traits on
  * small plates, the items it holds); the items recommended for it (up to
  * five); then its ability with its mana. Its stats stay in the catalogue but
- * are not shown. Notes (other forms, numbers only the game shows) come last,
- * one quiet line each, only when they apply.
+ * are not shown. A note on other forms comes last when it applies.
  */
 export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemView[] }) {
   const own = new Set(unit.traits.map((t) => t.id));
@@ -67,7 +66,6 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
   const startMana = stats?.startMana ?? null;
   const maxMana = stats?.maxMana ?? unit.mana;
   const ability = unit.ability;
-  const missing = ability ? !ability.lines || (ability.gaps ?? 0) > 0 : false;
   const facts: ReactNode[] = [];
   if (unit.cost > 0) facts.push(`${unit.cost}-cost`);
   if (unit.role) facts.push(`${roleName(unit.role)}${unit.role.estimated ? " (our estimate)" : ""}`);
@@ -124,12 +122,7 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
           </CardClamp>
         </section>
       )}
-      {(formTraits.length > 0 || missing) && (
-        <div className="mt-3 space-y-0.5 text-xs text-ink-muted">
-          {formTraits.length > 0 && <p className="m-0">Other forms add {formTraits.join(", ")}.</p>}
-          {missing && <p className="m-0">{MISSING_NUMBERS}</p>}
-        </div>
-      )}
+      {formTraits.length > 0 && <p className="m-0 mt-3 text-xs text-ink-muted">Other forms add {formTraits.join(", ")}.</p>}
     </div>
   );
 }
@@ -178,7 +171,6 @@ function AbilityNumber({ part }: { part: Exclude<AbilitySegment, string> }) {
   );
 }
 
-const MISSING_NUMBERS = "Some numbers are only shown in the game.";
 
 /** The ability's lines, with per-star numbers where the fetch saved them, else the plain text. */
 function AbilityLines({ ability }: { ability: UnitAbility }) {
@@ -302,8 +294,7 @@ function listWords(words: string[]): string {
  * what it does in the game's own words with the numbers in them (an emblem:
  * the trait the holder also counts as), then, under the card's one divider,
  * how it is made (its two parts, or for a radiant item the item it upgrades),
- * and who wants it when its stats say. Notes come last, one quiet line each,
- * only when they apply.
+ * and who wants it when its stats say.
  */
 export function ItemInfo({ item }: { item: ItemView }) {
   const kind = item.categoryLabel ?? (item.isComponent ? "Item part" : item.recipe ? "Finished item" : null);
@@ -315,7 +306,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
     <div>
       <CardHeader picture={<ItemPicture item={item} size={40} />} name={item.name} sub={sub || undefined} />
       {item.stats && item.stats.length > 0 && <ItemStats stats={item.stats} className="mt-2.5" />}
-      {(item.trait || lines.length > 0 || item.combinesInto) && (
+      {(item.trait || item.effect || lines.length > 0 || item.combinesInto) && (
         <div className="mt-2">
           {item.trait && (
             <p className="m-0 text-ink-muted">
@@ -327,6 +318,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
               .
             </p>
           )}
+          {item.effect && <p className={`m-0 text-ink-muted ${item.trait ? "mt-1" : ""}`}>{item.effect}</p>}
           {item.combinesInto && (
             <p className="m-0 text-ink-muted">Used to make {listWords(item.combinesInto)}.</p>
           )}
@@ -384,7 +376,6 @@ export function ItemInfo({ item }: { item: ItemView }) {
           {wanted && <p className="m-0">{wanted}</p>}
         </div>
       )}
-      {item.missingNumbers && <p className="m-0 mt-3 text-xs text-ink-muted">{MISSING_NUMBERS}</p>}
     </div>
   );
 }

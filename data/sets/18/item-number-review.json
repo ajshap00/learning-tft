@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-checked matches for scripts/lib/item-facts.mjs matchStandardToSite, set 18, checked 2026-11-12 against MetaTFT's set lookup. map: a standard item's number (left) is the set item's row (right) where the names share too little for the automatic match; each was read by name and meaning (Edge of Night's health threshold is 'HP percentage to proc at'; Steadfast Heart's durability is the low/high health incoming damage rows; Nashor's Tooth's crit total is 'default crit bonus'; Luden's Tempest's base damage is 'bonus flat damage'; Flickerblades' attacks per bonus; Evenshroud's bonus resists are the battle-start armor and magic resist (the same number); Tactician's Cape's timer is 'delay to trigger'; Adaptive Helm's role bonuses; Talisman of Ascension's delay). deny: standard numbers whose automatic match is wrong (left out of the text).",
+  "_note": "Hand-checked matches for scripts/lib/item-facts.mjs matchStandardToSite, set 18, checked 2026-11-12 against MetaTFT's set lookup. map: a standard item's number (left) is the set item's row (right) where the names share too little for the automatic match; each was read by name and meaning (Edge of Night's health threshold is 'HP percentage to proc at'; Steadfast Heart's durability is the low/high health incoming damage rows; Nashor's Tooth's crit total is 'default crit bonus'; Luden's Tempest's base damage is 'bonus flat damage'; Flickerblades' attacks per bonus; Evenshroud's bonus resists are the battle-start armor and magic resist (the same number); Tactician's Cape's timer is 'delay to trigger'; Adaptive Helm's role bonuses; Talisman of Ascension's delay). deny: standard numbers whose automatic match is wrong (left out of the text). literals: plain digits of a standard text, in reading order, filled from a set row read by name (Rapid Firecannon: '+1 Attack Range' is BaseRangeIncrease, 'increased by 1' is RangeIncreaseOnKill).",
   "deny": {},
   "map": {
     "DA_EdgeOfNight": {
@@ -48,5 +48,11 @@
     "DA_Item_Artifact_TalismanOfAscension": {
       "Seconds": "DelayBeforeBuff"
     }
+  },
+  "literals": {
+    "DA_Artifact_RapidFireCannon": [
+      "BaseRangeIncrease",
+      "RangeIncreaseOnKill"
+    ]
   }
 }

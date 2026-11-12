@@ -14,7 +14,8 @@ import {
 } from "../scripts/lib/item-facts.mjs";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 import { getCatalog, KNOWN_STAT_KEYS, statText, type ItemView } from "@/lib/sets/catalog";
-import { MAX_UNIT_ITEMS, type UnitItemsFile } from "@/lib/sets/lookup";
+import { MAX_UNIT_ITEMS, type ItemEffectsFile, type UnitItemsFile } from "@/lib/sets/lookup";
+import { standardSpelling } from "../scripts/lib/borrow-item-text.mjs";
 import { STAT_ICONS } from "@/components/game/ItemStats";
 
 // Made-up items in the shapes CommunityDragon and MetaTFT use.
@@ -121,7 +122,7 @@ describe("numbers for an item's text", () => {
 
   it("turns plain digits into the standard number they are, or a missing number", () => {
     expect(markLiterals("Every 3rd attack hits 4 enemies within 1-hex if MR is 0. [Unique - only 1 per champion]", { NumTargets: 4, Damage: 30 })).toBe(
-      "Every @TFTUnitProperty@rd attack hits @NumTargets@ enemies within @TFTUnitProperty@ hex if MR is 0. [Unique - only 1 per champion]",
+      "Every @__literal0@rd attack hits @NumTargets@ enemies within @__literal1@ hex if MR is 0. [Unique - only 1 per champion]",
     );
   });
 });
@@ -284,7 +285,10 @@ describe("recommended items and best holders for the current set", () => {
       expect(units.length).toBeLessThanOrEqual(MAX_UNIT_ITEMS);
       expect(new Set(units).size).toBe(units.length);
       expect(units.filter((u) => !setUnit(u))).toEqual([]);
-      expect(lookup.itemUsers(itemId)).toEqual(units);
+      const shown = lookup.itemUsers(itemId);
+      expect(shown.length).toBeLessThanOrEqual(MAX_UNIT_ITEMS);
+      expect(new Set(shown).size).toBe(shown.length);
+      expect(shown.filter((u) => !setUnit(u))).toEqual([]);
     }
   });
 
@@ -292,5 +296,74 @@ describe("recommended items and best holders for the current set", () => {
     const catalog = getCatalog(lookup);
     const withList = catalog.units.filter((u) => (u.recommendedItems?.length ?? 0) > 0);
     expect(withList.length).toBeGreaterThan(catalog.units.length * 0.8);
+  });
+});
+
+describe("standardSpelling", () => {
+  const standards = [{ name: "Tactician's Crown" }, { name: "Tear of the Goddess" }, { name: "Twin" }, { name: "twin" }];
+  it("takes the standard item's spelling of the same name", () => {
+    expect(standardSpelling("Tacticians Crown", standards)).toBe("Tactician's Crown");
+    expect(standardSpelling("Tear Of The Goddess", standards)).toBeNull();
+    expect(standardSpelling("Tear of the Goddess", standards)).toBeNull();
+    expect(standardSpelling("Twin", standards)).toBeNull();
+    expect(standardSpelling("Unknown", standards)).toBeNull();
+  });
+});
+
+// data/sets/<set>/item-effects.json: the pan and spatula items' effects, entered by hand.
+describe("pan and spatula items for the current set", () => {
+  const lookup = getSetLookup(currentSetNumber())!;
+  const effects = loadSetFile<ItemEffectsFile>("item-effects.json");
+  const catalog = getCatalog(lookup);
+  const view = (id: string) => catalog.recipes.find((i) => i.id === id);
+  const special = lookup.specialParts();
+
+  it("records each item's recipe as the set data has it", () => {
+    for (const [id, entry] of Object.entries(effects.items ?? {})) {
+      expect([...(lookup.item(id)?.recipe ?? [])].sort(), id).toEqual([...(entry.recipe ?? [])].sort());
+    }
+  });
+
+  it("shows every hand-entered effect with all its numbers", () => {
+    for (const [id, entry] of Object.entries(effects.items ?? {})) {
+      const item = view(id);
+      const shown = [item?.effect, item?.description].filter(Boolean).join("\n");
+      expect(shown, id).toContain((entry.effect ?? entry.text ?? "").split("\n")[0]);
+      for (const n of Object.values(entry.numbers ?? {})) expect(shown, `${id} ${n.value}`).toContain(String(n.value));
+    }
+  });
+
+  it("gives an extra effect only to the pan emblems and the spatula emblem the facts name", () => {
+    const withEffect = catalog.recipes.filter((i) => i.category === "emblem" && i.effect).map((i) => i.id).sort();
+    const listed = Object.entries(effects.items ?? {}).filter(([, e]) => e.effect).map(([id]) => id).sort();
+    expect(withEffect).toEqual(listed);
+    const plainSpatula = catalog.recipes.filter(
+      (i) => i.category === "emblem" && i.recipe?.some((p) => p.id === special.spatula) && !effects.items?.[i.id],
+    );
+    expect(plainSpatula.length).toBeGreaterThan(0);
+    expect(plainSpatula.filter((i) => i.effect || i.description).map((i) => i.name)).toEqual([]);
+  });
+
+  it("spells the team size items the standard way", () => {
+    const names = catalog.recipes.filter((i) => i.category === "tactician").map((i) => i.name);
+    expect(names.length).toBe(3);
+    expect(names.every((n) => n.startsWith("Tactician's "))).toBe(true);
+  });
+});
+
+describe("Best on agrees with recommended items for the current set", () => {
+  const lookup = getSetLookup(currentSetNumber())!;
+  const file = loadSetFile<UnitItemsFile>("unit-items.json");
+  it("lists every unit that recommends an item, unless five units rank it higher or as high", () => {
+    const misses: string[] = [];
+    for (const [unitId, ids] of Object.entries(file.units ?? {})) {
+      ids.forEach((itemId, rank) => {
+        const users = lookup.itemUsers(itemId);
+        if (users.includes(unitId)) return;
+        const keptRanks = users.map((u) => (file.units?.[u] ?? []).indexOf(itemId));
+        if (users.length < MAX_UNIT_ITEMS || keptRanks.some((r) => r < 0 || r > rank)) misses.push(`${itemId} misses ${unitId}`);
+      });
+    }
+    expect(misses).toEqual([]);
   });
 });

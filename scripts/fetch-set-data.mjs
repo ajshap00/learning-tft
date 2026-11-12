@@ -37,7 +37,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { abilityText, traitText } from "./lib/tft-text.mjs";
 import { buildAugments } from "./lib/augments.mjs";
-import { borrowItemText } from "./lib/borrow-item-text.mjs";
+import { borrowItemText, standardSpelling } from "./lib/borrow-item-text.mjs";
 import {
   itemCategory,
   itemEffectText,
@@ -334,6 +334,16 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
     const effect = itemEffectText(
       ownTemplate ?? markLiterals(standard?.desc ?? "", standard?.effects),
       (name) => {
+        // Plain digits of the standard text that a hand-checked row fills (review "literals", in reading order).
+        const literal = /^__literal(\d+)$/.exec(name);
+        if (literal) {
+          const row = review.literals?.[id]?.[Number(literal[1])];
+          const raw = row && site?.curveTable?.[row] ? rowAt(site.curveTable[row]) : null;
+          if (raw === null) return null;
+          from.site++;
+          textNumbers.push({ name, row, raw });
+          return raw;
+        }
         const found = itemNumber(name, { ownEffects: item?.effects, siteMatches });
         if (!found) return null;
         from[found.from]++;
@@ -370,7 +380,10 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
       skipped.push(id);
       continue;
     }
+    // The standard item's spelling of the name when Data Dragon writes the same name differently.
+    const spelling = item && !STANDARD_ITEM_ID.test(id) ? standardSpelling(item.name, standards) : null;
     items[id] = {
+      ...(spelling ? { name: spelling } : {}),
       category,
       ...(effect.text ? { text: effect.text } : {}),
       ...(effect.text && borrowed ? { textFrom: borrowed.textFrom } : {}),

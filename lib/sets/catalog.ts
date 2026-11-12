@@ -64,13 +64,13 @@ export type ItemView = ItemRef & {
   stats?: ItemStat[];
   /** For an emblem: the trait the holder also counts as. */
   trait?: TraitRef;
+  /** What it does beyond that trait (an emblem), as a sentence, when known. */
+  effect?: string;
   /** For a radiant item: the ordinary item it is the upgraded form of. */
   radiantOf?: ItemRef;
   /** Only one per unit. */
   unique?: boolean;
-  /** Some number in its text is given by no source (the sentence reads without it). */
-  missingNumbers?: boolean;
-  /** For a special part: the kinds of item it combines into ("emblems", "tactician's items"). */
+    /** For a special part: the kinds of item it combines into ("emblems", "tactician's items"). */
   combinesInto?: string[];
   /** The units it is best on, best first (at most five), when the set's unit-items file has them. */
   bestOn?: UnitRef[];
@@ -289,7 +289,9 @@ function itemRef(item: SetItem): ItemRef {
 export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
   const first = item.recipe ? lookup.item(item.recipe[0]) : undefined;
   const second = item.recipe ? lookup.item(item.recipe[1]) : undefined;
-  const recipe: [ItemRef, ItemRef] | null = first && second ? [itemRef(first), itemRef(second)] : null;
+  // Parts in the one part order used everywhere: plain parts A to Z, then the frying pan, then the spatula.
+  const parts = first && second ? sortParts([itemRef(first), itemRef(second)], lookup.specialParts()) : null;
+  const recipe: [ItemRef, ItemRef] | null = parts ? [parts[0], parts[1]] : null;
   const trait = item.trait ? traitRefs([item.trait], lookup)[0] : undefined;
   const base = item.radiantOf ? lookup.item(item.radiantOf) : undefined;
   const statLine = (item.statValues ?? []).map(statText).filter((t): t is string => t !== null);
@@ -316,9 +318,9 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
     ...(item.category ? { category: item.category, categoryLabel: CATEGORY_LABEL[item.category] } : {}),
     ...(statLine.length > 0 ? { statLine } : {}),
     ...(trait ? { trait } : {}),
+    ...(item.effect ? { effect: item.effect } : {}),
     ...(base ? { radiantOf: itemRef(base) } : {}),
     ...(item.unique ? { unique: true } : {}),
-    ...(item.gaps ? { missingNumbers: true } : {}),
     ...(makes.length > 0 ? { combinesInto: makes } : {}),
     ...(bestOn.length > 0 ? { bestOn } : {}),
     ...(item.statValues?.length ? { stats: item.statValues } : {}),

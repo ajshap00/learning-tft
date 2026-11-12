@@ -147,7 +147,8 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
     );
   }
   const { unit, held, marked } = piece;
-  const stars = Math.max(1, unit.stars ?? 1);
+  // 0 hides the star marker (boards that only point out 3-star units).
+  const stars = Math.max(0, unit.stars ?? 1);
   return (
     <span aria-hidden="true" className="absolute inset-0">
       {/* The unit's shadow on its space. */}
@@ -163,13 +164,15 @@ function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: 
         <UnitPortrait unit={unit} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
         <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-transparent to-game-deep/35" />
       </span>
-      <span className="absolute inset-x-0 -top-[7%] flex justify-center">
-        <span className="flex items-center rounded-full bg-game-deep/85 px-1 py-px text-accent shadow-game-lift">
-          {Array.from({ length: stars }, (_, i) => (
-            <StarIcon key={i} size={10} className="stroke-game-deep" />
-          ))}
+      {stars > 0 && (
+        <span className="absolute inset-x-0 -top-[7%] flex justify-center">
+          <span className="flex items-center rounded-full bg-game-deep/85 px-1 py-px text-accent shadow-game-lift">
+            {Array.from({ length: stars }, (_, i) => (
+              <StarIcon key={i} size={10} className="stroke-game-deep" />
+            ))}
+          </span>
         </span>
-      </span>
+      )}
     </span>
   );
 }

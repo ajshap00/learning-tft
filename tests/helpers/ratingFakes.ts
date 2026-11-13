@@ -1,8 +1,10 @@
 import type {
+  AreaFacts,
   GradeInput,
   GradeItem,
   GradeTrait,
   GradeUnit,
+  ItemPenalties,
   LobbyBoard,
   PlayerBoard,
 } from "@/lib/rating/types";
@@ -82,4 +84,38 @@ export function lobbyAround(
 
 export function input(me: PlayerBoard, lobby?: LobbyBoard[]): GradeInput {
   return { player: me, lobby: lobby ?? lobbyAround(me) };
+}
+
+/** Items facts with nothing taken off: a main carry with 3 items, an itemized front line. Override any field. */
+export function itemFacts(
+  overrides: Omit<Partial<AreaFacts["items"]>, "penalties"> & { penalties?: Partial<ItemPenalties> } = {},
+): AreaFacts["items"] {
+  return {
+    looseComponents: 0,
+    looseOn: [],
+    unitsWithFinishedItems: 2,
+    finishedItems: 6,
+    top4MedianFinishedItems: 6,
+    carry: { name: "Jinx", cost: 4, stars: 2 },
+    carryItems: 3,
+    hasFullCarry: true,
+    carryRuleApplies: true,
+    wrongDamage: null,
+    frontLineDefensive: 3,
+    hasFrontLine: true,
+    tank: { name: "Vi", cost: 3, stars: 2 },
+    lowValue: [],
+    wrongRole: [],
+    ...overrides,
+    penalties: {
+      fewItems: 0,
+      noFullCarry: 0,
+      wrongDamage: 0,
+      noFrontLine: 0,
+      lowValue: 0,
+      looseComponents: 0,
+      wrongRole: 0,
+      ...overrides.penalties,
+    },
+  };
 }

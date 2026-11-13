@@ -33,7 +33,7 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   items: {
     name: "Items",
     measures:
-      "Whether item parts were combined into finished items, one damage dealer held 3 of them, a tank held defensive items, and casters and marksmen weren't left holding only defensive ones.",
+      "How many finished items your team held next to the top 4 teams in your game, whether your main damage dealer held 3 that suit its damage type, whether your front line held defensive items, and whether items sat unbuilt or on cheap 1-star units.",
     lessonId: "items",
   },
   positioning: {
@@ -73,7 +73,7 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
   },
   items: {
     strong: "Builds items quickly, stacks them on one strong unit and gives the tank defensive ones.",
-    steady: "Builds most items; sometimes misses a full carry or leaves the front line without defensive items.",
+    steady: "Builds most items; sometimes falls behind the top 4's item count, misses a full carry or leaves the front line without defensive items.",
     practice: "Leaves item parts unbuilt. Combine them early.",
   },
   positioning: {

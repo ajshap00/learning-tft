@@ -3,7 +3,7 @@ import { AREA_INFO, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
 import { gradeGame } from "@/lib/rating/grade";
 import { summarize } from "@/lib/rating/summary";
 import type { AreaResult, GameGrade, GradeUnit, LobbyBoard } from "@/lib/rating/types";
-import { components, finished, input, lobbyAround, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
+import { components, finished, input, itemFacts, lobbyAround, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
 
 // docs/lesson-content.md: never "bad" or "wrong". docs/rating-spec.md: never rank, rating, MMR, ELO.
 const BANNED = /\b(bad|wrong|rank|ranked|ranking|rating|mmr|elo)\b/i;
@@ -32,18 +32,7 @@ describe("game summary", () => {
   it("praises the best subject outside the top 4, never the same subject as the fix", () => {
     const summary = summarize(
       [
-        graded("items", 100, {
-          looseComponents: 0,
-          looseOn: [],
-          unitsWithFinishedItems: 3,
-          hasFullCarry: true,
-          hasFrontLine: true,
-          carryRuleApplies: true,
-          carry: null,
-          tank: null,
-          wrongRole: [],
-          penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 0 },
-        }),
+        graded("items", 100, itemFacts({ unitsWithFinishedItems: 3 })),
         graded("positioning", 25, { placement: 6, expectedPlacement: 2, boardsRanked: 8 }),
       ],
       { level: 8, unitCount: 8, placement: 6 },
@@ -66,18 +55,11 @@ describe("game summary", () => {
   it("breaks ties toward the subject that counts for more", () => {
     const summary = summarize([
       graded("scouting", 45, { contesters: 2, coreUnitIds: ["a"], coreNames: ["A"] }),
-      graded("items", 45, {
-        looseComponents: 2,
-        looseOn: ["A"],
-        unitsWithFinishedItems: 1,
-        hasFullCarry: false,
-        hasFrontLine: true,
-        carryRuleApplies: true,
-        carry: null,
-        tank: null,
-        wrongRole: [],
-        penalties: { looseComponents: 30, noFullCarry: 20, noFrontLine: 0, wrongRole: 0 },
-      }),
+      graded(
+        "items",
+        45,
+        itemFacts({ looseComponents: 2, looseOn: ["A"], carryItems: 1, hasFullCarry: false, penalties: { looseComponents: 30, noFullCarry: 20 } }),
+      ),
     ]);
     expect(summary.nextTime?.area).toBe("items");
     expect(summary.nextTime?.text).toMatch(/2 item parts were/);
@@ -85,18 +67,7 @@ describe("game summary", () => {
 
   it("suggests moving defensive items off a back-line unit when that cost the most", () => {
     const summary = summarize([
-      graded("items", 70, {
-        looseComponents: 0,
-        looseOn: [],
-        unitsWithFinishedItems: 2,
-        hasFullCarry: true,
-        hasFrontLine: true,
-        carryRuleApplies: true,
-        carry: null,
-        tank: null,
-        wrongRole: [{ unit: "Caster", items: ["Vest", "Cloak"] }],
-        penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 15 },
-      }),
+      graded("items", 70, itemFacts({ wrongRole: [{ unit: "Caster", items: ["Vest", "Cloak"] }], penalties: { wrongRole: 15 } })),
     ]);
     expect(summary.nextTime?.text).toMatch(/^Next time, try giving defensive items to your front line\. Caster held/);
   });

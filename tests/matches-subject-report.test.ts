@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { REPORT } from "@/config/rating";
 import { subjectFacts, toSubjectDetail } from "@/lib/matches/subject-report";
 import type { AreaResult, GradedArea, GradeLetter } from "@/lib/rating/types";
+import { itemFacts } from "./helpers/ratingFakes";
 
 const STD = { kind: "standard", rerollCost: null } as const;
 
@@ -69,24 +70,15 @@ describe("subjectFacts", () => {
   });
 
   it("counts unbuilt item parts and full carries in longer games", () => {
-    const base = {
-      looseOn: [],
-      unitsWithFinishedItems: 3,
-      hasFrontLine: true,
-      carry: null,
-      tank: null,
-      wrongRole: [],
-      penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 0 },
-    };
     const facts = subjectFacts("items", [
-      { area: "items", status: "graded", score: 100, letter: "S", facts: { ...base, looseComponents: 0, hasFullCarry: true, carryRuleApplies: true } },
-      { area: "items", status: "graded", score: 50, letter: "C", facts: { ...base, looseComponents: 2, hasFullCarry: false, carryRuleApplies: true } },
-      { area: "items", status: "graded", score: 85, letter: "A", facts: { ...base, looseComponents: 1, hasFullCarry: false, carryRuleApplies: false } },
+      { area: "items", status: "graded", score: 100, letter: "S", facts: itemFacts({ looseComponents: 0, hasFullCarry: true, carryRuleApplies: true }) },
+      { area: "items", status: "graded", score: 50, letter: "C", facts: itemFacts({ looseComponents: 2, hasFullCarry: false, carryRuleApplies: true }) },
+      { area: "items", status: "graded", score: 85, letter: "A", facts: itemFacts({ looseComponents: 1, hasFullCarry: false, carryRuleApplies: false }) },
     ]);
     expect(facts).toEqual([
       "Every item part was built in 1 of 3 games.",
       "3 item parts were left unbuilt across these games.",
-      "One unit held 3 finished items in 1 of the 2 games that reached stage 4.",
+      "Your main carry held 3 finished items in 1 of the 2 games that reached stage 4.",
     ]);
   });
 

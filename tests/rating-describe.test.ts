@@ -3,24 +3,13 @@ import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
 import { areaFactLine, listText, notEnoughDataLine, placeText, selfChecks, strengthComparison } from "@/lib/rating/describe";
 import { gradeGame } from "@/lib/rating/grade";
 import type { AreaFacts, GradedArea } from "@/lib/rating/types";
-import { components, defensive, finished, input, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
+import { components, defensive, finished, input, itemFacts, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
 
 function area<K extends GradedArea["area"]>(name: K, facts: AreaFacts[K]): GradedArea {
   return { area: name, status: "graded", score: 50, letter: "C", facts } as GradedArea;
 }
 
-const ITEM_FACTS: AreaFacts["items"] = {
-  looseComponents: 0,
-  looseOn: [],
-  unitsWithFinishedItems: 2,
-  hasFullCarry: true,
-  hasFrontLine: true,
-  carryRuleApplies: true,
-  carry: { name: "Jinx", cost: 4, stars: 2 },
-  tank: { name: "Vi", cost: 3, stars: 2 },
-  wrongRole: [],
-  penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 0 },
-};
+const ITEM_FACTS = itemFacts();
 
 const BANNED = /\b(bad|wrong|rank|ranked|ranking|rating|mmr|elo)\b/i;
 
@@ -66,15 +55,25 @@ describe("detail screen wording", () => {
   });
 
   it("names the biggest item problem with its units, or the carry and tank", () => {
-    expect(areaFactLine(area("items", ITEM_FACTS))).toBe("Your carry Jinx held damage items and your tank Vi defensive ones.");
-    const wrong = { ...ITEM_FACTS, wrongRole: [{ unit: "Lux", items: ["Bramble Vest", "Warmog's Armor"] }], penalties: { ...ITEM_FACTS.penalties, wrongRole: 15 } };
+    expect(areaFactLine(area("items", ITEM_FACTS))).toBe("Your carry Jinx held 3 items and your tank Vi defensive ones.");
+    const wrong = itemFacts({ wrongRole: [{ unit: "Lux", items: ["Bramble Vest", "Warmog's Armor"] }], penalties: { wrongRole: 15 } });
     expect(areaFactLine(area("items", wrong))).toBe(
       "Defensive items on Lux (Bramble Vest and Warmog's Armor), a back-line damage dealer: give them to your front line, like Vi.",
     );
-    const loose = { ...ITEM_FACTS, looseComponents: 2, looseOn: ["Shen", "Sett"], penalties: { ...ITEM_FACTS.penalties, looseComponents: 30 } };
+    const loose = itemFacts({ looseComponents: 2, looseOn: ["Shen", "Sett"], penalties: { looseComponents: 30 } });
     expect(areaFactLine(area("items", loose))).toMatch(/^2 item parts left unbuilt on Shen and Sett/);
-    const bare = { ...ITEM_FACTS, tank: null, hasFrontLine: false, penalties: { ...ITEM_FACTS.penalties, noFrontLine: 10 } };
-    expect(areaFactLine(area("items", bare))).toMatch(/^No unit held 2 defensive items/);
+    const bare = itemFacts({ frontLineDefensive: 1, hasFrontLine: false, penalties: { noFrontLine: 10 } });
+    expect(areaFactLine(area("items", bare))).toMatch(/^Your front line held 1 defensive item: give your tanks 3 or more/);
+    const few = itemFacts({ finishedItems: 8, top4MedianFinishedItems: 13, penalties: { fewItems: 23 } });
+    expect(areaFactLine(area("items", few))).toMatch(/^Your team held 8 finished items against about 13 for the top 4/);
+    const short = itemFacts({ carryItems: 1, hasFullCarry: false, penalties: { noFullCarry: 20 } });
+    expect(areaFactLine(area("items", short))).toMatch(/^Your main carry Jinx held 1 finished item: stack 3 on it/);
+    const damage = itemFacts({ wrongDamage: { unit: "Lux", damage: "magic", items: ["Deathblade", "Infinity Edge"] }, penalties: { wrongDamage: 10 } });
+    expect(areaFactLine(area("items", damage))).toBe(
+      "Lux deals magic damage but held attack items (Deathblade and Infinity Edge): give it ability power items instead.",
+    );
+    const low = itemFacts({ lowValue: [{ unit: "Poppy", items: ["Bramble Vest"] }], penalties: { lowValue: 5 } });
+    expect(areaFactLine(area("items", low))).toMatch(/^Finished items on Poppy, a 1-star unit \(Bramble Vest\): put them on units/);
   });
 
   it("says how many places the fights won or lost against team strength", () => {

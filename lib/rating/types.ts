@@ -1,3 +1,5 @@
+import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
+
 /**
  * Shapes used by the coaching grade (docs/rating-spec.md). Everything here is
  * plain data: unit cost and item kind are already resolved from set data, so
@@ -30,7 +32,12 @@ export type GradeItem = {
   kind?: ItemRoleKind;
   /** For an emblem: the trait its holder also counts as. */
   trait?: string;
+  /** For an offensive item: the damage type it feeds (ITEM_STATS). Missing when it suits any carry. */
+  damage?: ItemDamage;
 };
+
+/** Which kind of damage an offensive item feeds (rating spec "Board words"). */
+export type ItemDamage = "attack" | "magic" | "mixed";
 
 /** Where a unit's role plays (rating spec "Board words"): tanks in front, casters and marksmen behind, the rest either. */
 export type RoleSide = "front" | "back" | "either";
@@ -48,6 +55,10 @@ export type GradeUnit = {
   side?: RoleSide;
   /** Trait IDs from set data (emblem traits are on the items). */
   traits?: string[];
+  /** How the unit deals damage, from its role in set data. Missing when unknown. */
+  damage?: RoleDamage;
+  /** The unit's job, from its role in set data. Missing when unknown. */
+  job?: RoleJob;
 };
 
 export type GradeTrait = {
@@ -90,6 +101,17 @@ export type BoardStyle = { kind: BoardStyleKind; /** The reroll cost (1 to 3) fo
 /** A unit named in a subject's line. */
 export type NamedUnit = { name: string; cost: number; stars: number };
 
+/** Points Items took off, by rule (rating spec "Items"). */
+export type ItemPenalties = {
+  fewItems: number;
+  noFullCarry: number;
+  wrongDamage: number;
+  noFrontLine: number;
+  lowValue: number;
+  looseComponents: number;
+  wrongRole: number;
+};
+
 /** Numbers behind each subject's score. The summary sentences quote them. */
 export type AreaFacts = {
   gold: { goldLeft: number; placement: number };
@@ -106,19 +128,31 @@ export type AreaFacts = {
     /** Names of the units holding unbuilt parts. */
     looseOn: string[];
     unitsWithFinishedItems: number;
-    /** True when one unit holds the full number of finished items. */
-    hasFullCarry: boolean;
-    /** True when one unit holds ITEMS.frontLineItems defensive items. */
-    hasFrontLine: boolean;
-    /** False in short games, where the full-carry and front-line rules are skipped. */
-    carryRuleApplies: boolean;
-    /** The unit holding the most offensive items (at least ITEMS.frontLineItems), or null. */
+    /** Finished items on the final board (item slots used). */
+    finishedItems: number;
+    /** Median finished items on the lobby's usable top-4 boards. */
+    top4MedianFinishedItems: number;
+    /** The main carry: the unit, not a tank, holding the most finished items. Null when no unit holds one. */
     carry: NamedUnit | null;
-    /** The unit holding the most defensive items (at least ITEMS.frontLineItems), or null. */
+    /** Finished items on the main carry. */
+    carryItems: number;
+    /** True when the main carry holds ITEMS.fullCarryItems finished items. */
+    hasFullCarry: boolean;
+    /** False in short games, where the carry, front-line and low-value rules are skipped. */
+    carryRuleApplies: boolean;
+    /** The main carry's damage items of the other damage type, when they count against it. */
+    wrongDamage: { unit: string; damage: "attack" | "magic"; items: string[] } | null;
+    /** Defensive items on the front line (units not in the back line, other than the main carry). */
+    frontLineDefensive: number;
+    /** True when the front line holds ITEMS.frontLineItems defensive items. */
+    hasFrontLine: boolean;
+    /** The unit holding the most defensive items (at least ITEMS.kindHolderItems), or null. */
     tank: NamedUnit | null;
+    /** 1-star low-cost units (not the main carry) holding finished items, with those items' names. */
+    lowValue: { unit: string; items: string[] }[];
     /** Casters and marksmen holding defensive items and nothing offensive, with those items' names. */
     wrongRole: { unit: string; items: string[] }[];
-    penalties: { looseComponents: number; noFullCarry: number; noFrontLine: number; wrongRole: number };
+    penalties: ItemPenalties;
   };
   positioning: {
     placement: number;

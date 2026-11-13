@@ -80,7 +80,7 @@ function itemsFacts(games: Graded<"items">[]): string[] {
   if (long.length > 0) {
     const carries = long.filter((g) => g.facts.hasFullCarry).length;
     facts.push(
-      `One unit held ${ITEMS.fullCarryItems} finished items in ${carries} of the ${long.length} ${long.length === 1 ? "game" : "games"} that reached stage ${ITEMS.fullCarryFromStage}.`,
+      `Your main carry held ${ITEMS.fullCarryItems} finished items in ${carries} of the ${long.length} ${long.length === 1 ? "game" : "games"} that reached stage ${ITEMS.fullCarryFromStage}.`,
     );
   }
   return facts;

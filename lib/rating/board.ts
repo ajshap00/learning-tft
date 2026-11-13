@@ -1,6 +1,6 @@
 import { BOARD_STYLE, ITEM_STATS, ITEMS, RANDOM_ITEMS_TEXT, TEAM, UPGRADES } from "@/config/rating";
 import type { RoleJob } from "@/lib/sets/roles";
-import type { BoardStyle, GradeItem, GradeUnit, ItemRoleKind, NamedUnit, RoleSide } from "./types";
+import type { BoardStyle, GradeItem, GradeUnit, ItemDamage, ItemRoleKind, NamedUnit, RoleSide } from "./types";
 
 /**
  * Board words for the coaching grade (docs/rating-spec.md, "Board words"):
@@ -22,6 +22,22 @@ export function itemRoleKind(item: {
   if (offensive > defensive) return "offensive";
   if (defensive > offensive) return "defensive";
   return "flexible";
+}
+
+/**
+ * Which damage an offensive item feeds (ITEM_STATS): attack when it gives
+ * attack damage and no ability power; magic when it gives ability power and
+ * neither attack damage nor attack speed; otherwise both ("mixed"). Null when
+ * it gives neither attack damage nor ability power (it suits any carry).
+ */
+export function itemDamage(stats: readonly string[] | undefined): ItemDamage | null {
+  const set = new Set(stats ?? []);
+  const has = (keys: readonly string[]) => keys.some((key) => set.has(key));
+  const attack = has(ITEM_STATS.attack);
+  const magic = has(ITEM_STATS.magic);
+  if (attack && !magic) return "attack";
+  if (magic && !attack && !has(ITEM_STATS.suitsBoth)) return "magic";
+  return attack || magic ? "mixed" : null;
 }
 
 /** Tanks play in front, casters and marksmen behind; fighters, assassins, specialists and unknown roles either. */
@@ -72,13 +88,13 @@ export function itemsOfKind(unit: GradeUnit, kind: "offensive" | "defensive"): G
   return finishedItems(unit).filter((item) => item.kind === kind);
 }
 
-/** The unit holding the most items of a kind (at least ITEMS.frontLineItems), ties to the more valuable unit. */
+/** The unit holding the most items of a kind (at least ITEMS.kindHolderItems), ties to the more valuable unit. */
 function mostItemsOf(units: GradeUnit[], kind: "offensive" | "defensive"): GradeUnit | null {
   let best: GradeUnit | null = null;
   let bestCount = 0;
   for (const unit of units) {
     const count = itemsOfKind(unit, kind).length;
-    if (count < ITEMS.frontLineItems) continue;
+    if (count < ITEMS.kindHolderItems) continue;
     if (!best || count > bestCount || (count === bestCount && unitValue(unit) > unitValue(best))) {
       best = unit;
       bestCount = count;
@@ -95,6 +111,23 @@ export function findCarry(units: GradeUnit[]): GradeUnit | null {
 /** The tank: the unit holding the most defensive items. */
 export function findTank(units: GradeUnit[]): GradeUnit | null {
   return mostItemsOf(units, "defensive");
+}
+
+/**
+ * The main carry (Items): the unit, not a tank, holding the most finished
+ * items, ties to the more valuable unit. When only tanks hold items, the tank
+ * holding the most. Null when no unit holds a finished item.
+ */
+export function findMainCarry(units: GradeUnit[]): GradeUnit | null {
+  const holders = units.filter((unit) => finishedItems(unit).length > 0);
+  const pool = holders.some((unit) => unit.side !== "front") ? holders.filter((unit) => unit.side !== "front") : holders;
+  let best: GradeUnit | null = null;
+  for (const unit of pool) {
+    const count = finishedItems(unit).length;
+    const bestCount = best ? finishedItems(best).length : -1;
+    if (!best || count > bestCount || (count === bestCount && unitValue(unit) > unitValue(best))) best = unit;
+  }
+  return best;
 }
 
 /** Reroll, high-cost or standard, from the final board alone. */

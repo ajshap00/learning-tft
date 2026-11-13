@@ -1,7 +1,7 @@
 import { ITEMS } from "@/config/rating";
 import gameRules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
-import type { BoardStyle, GradedArea, NamedUnit, NotEnoughDataReason } from "./types";
+import type { BoardStyle, GradedArea, ItemPenalties, NamedUnit, NotEnoughDataReason } from "./types";
 
 /**
  * Short plain-language lines for the match detail screen: one line per
@@ -53,28 +53,47 @@ function goldLine(goldLeft: number, placement: number): string {
   return `Ended with ${goldLeft} gold: ${plural(refreshes, "shop refresh", "shop refreshes")} or ${plural(buys, "experience buy", "experience buys")} left unspent.`;
 }
 
+/** The Items rule that took the most off, or null when nothing was taken off. Ties go to the first listed. */
+export function biggestItemProblem(p: ItemPenalties): keyof ItemPenalties | null {
+  const order: (keyof ItemPenalties)[] = ["wrongRole", "wrongDamage", "looseComponents", "noFullCarry", "fewItems", "noFrontLine", "lowValue"];
+  const biggest = Math.max(...order.map((key) => p[key]));
+  return biggest > 0 ? (order.find((key) => p[key] === biggest) ?? null) : null;
+}
+
+const DAMAGE_WORDS = { attack: "attack damage", magic: "ability power" } as const;
+
 function itemsLine(f: Extract<GradedArea, { area: "items" }>["facts"]): string {
-  const p = f.penalties;
-  const biggest = Math.max(p.wrongRole, p.looseComponents, p.noFullCarry, p.noFrontLine);
-  if (biggest > 0 && p.wrongRole === biggest) {
-    const first = f.wrongRole[0];
-    const to = f.tank ? `your front line, like ${f.tank.name}` : "a tank in your front line";
-    return `Defensive items on ${first.unit} (${listText(first.items)}), a back-line damage dealer: give them to ${to}.`;
-  }
-  if (biggest > 0 && p.looseComponents === biggest) {
-    return `${plural(f.looseComponents, "item part", "item parts")} left unbuilt on ${listText(f.looseOn)}: combine them into finished items before your last fights.`;
-  }
-  if (biggest > 0 && p.noFullCarry === biggest) {
-    const on = f.carry ? `your carry ${f.carry.name}` : "one strong damage dealer";
-    return `No unit held ${ITEMS.fullCarryItems} finished items: stack them on ${on} so it can win fights.`;
-  }
-  if (biggest > 0) {
-    return `No unit held ${ITEMS.frontLineItems} defensive items: give a tank in your front line armor, magic resist or health items so your back line has time to fight.`;
-  }
   const stray = f.looseComponents === 1 ? " One spare item part had nothing to combine with." : "";
-  if (f.carry && f.tank) return `Your carry ${f.carry.name} held damage items and your tank ${f.tank.name} defensive ones.${stray}`;
-  if (f.carry) return `Your carry ${f.carry.name} held ${ITEMS.frontLineItems} or more damage items.${stray}`;
-  return `Finished items on ${plural(f.unitsWithFinishedItems, "unit", "units")}, with nothing worth combining left over.${stray}`;
+  switch (biggestItemProblem(f.penalties)) {
+    case "wrongRole": {
+      const first = f.wrongRole[0];
+      const to = f.tank ? `your front line, like ${f.tank.name}` : "a tank in your front line";
+      return `Defensive items on ${first.unit} (${listText(first.items)}), a back-line damage dealer: give them to ${to}.`;
+    }
+    case "wrongDamage": {
+      const w = f.wrongDamage!;
+      const other = w.damage === "attack" ? "magic" : "attack";
+      return `${w.unit} deals ${w.damage} damage but held ${other} items (${listText(w.items)}): give it ${DAMAGE_WORDS[w.damage]} items instead.`;
+    }
+    case "looseComponents":
+      return `${plural(f.looseComponents, "item part", "item parts")} left unbuilt on ${listText(f.looseOn)}: combine them into finished items before your last fights.`;
+    case "noFullCarry":
+      return f.carry
+        ? `Your main carry ${f.carry.name} held ${plural(f.carryItems, "finished item", "finished items")}: stack ${ITEMS.fullCarryItems} on it so it can win fights.`
+        : `No unit held a finished item: build ${ITEMS.fullCarryItems} for one strong damage dealer.`;
+    case "fewItems":
+      return `Your team held ${plural(f.finishedItems, "finished item", "finished items")} against about ${Math.round(f.top4MedianFinishedItems)} for the top 4: build parts into finished items as soon as they help, so your team is stronger sooner.`;
+    case "noFrontLine":
+      return `Your front line held ${plural(f.frontLineDefensive, "defensive item", "defensive items")}: give your tanks ${ITEMS.frontLineItems} or more armor, magic resist or health items so your back line has time to fight.`;
+    case "lowValue": {
+      const first = f.lowValue[0];
+      return `Finished items on ${first.unit}, a 1-star unit (${listText(first.items)}): put them on units that stay on your final team.`;
+    }
+    default:
+      if (f.carry && f.tank) return `Your carry ${f.carry.name} held ${f.carryItems} items and your tank ${f.tank.name} defensive ones.${stray}`;
+      if (f.carry) return `Your carry ${f.carry.name} held ${plural(f.carryItems, "finished item", "finished items")}.${stray}`;
+      return `Finished items on ${plural(f.unitsWithFinishedItems, "unit", "units")}, with nothing worth combining left over.${stray}`;
+  }
 }
 
 /** One line for a subject, from this game's numbers. */

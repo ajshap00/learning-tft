@@ -1,7 +1,7 @@
 /**
- * Every number the coaching grade uses (docs/rating-spec.md, version 4). This
- * is the only place they live. They are first guesses: plan a tuning pass once
- * 50 or more real games are stored.
+ * Every number the coaching grade uses (docs/rating-spec.md, version 4.1). This
+ * is the only place they live. Version 4.1 tuned them on every board of the 45
+ * stored lobbies (360 boards); tune again as more games are stored.
  *
  * Change any number here, or the summary sentences in lib/rating/summary.ts
  * (they are stored with each grade) → bump RATING_CONFIG_VERSION, so stored
@@ -9,29 +9,35 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 10;
+export const RATING_CONFIG_VERSION = 11;
 
 /**
  * How much each subject counts toward the overall grade. Sums to 100.
  * Version 3 (2026-11-11): six "subjects", each matching one of our lessons, so
  * the grade reads like a report card and every grade points at the lesson
  * that teaches it. Placement is the outcome and is shown beside the grade.
+ * Version 4.1 (2026-11-13): weighted by how well each subject separated top-4
+ * from bottom-4 boards over every stored lobby (rating spec "Validation").
  */
 export const AREA_WEIGHTS = {
-  gold: 15,
-  levelling: 15,
-  upgrades: 20,
-  items: 20,
+  gold: 5,
+  levelling: 10,
+  upgrades: 35,
+  items: 25,
   positioning: 20,
-  scouting: 10,
+  scouting: 5,
 } as const;
 
-/** Lowest overall (or subject) score for each letter, best first. Anything below the last is D. */
+/**
+ * Lowest overall (or subject) score for each letter, best first. Anything below
+ * the last is D. Version 4.1: 10-point bands, so letters follow placement over
+ * the stored lobbies (1st–2nd mostly S/A, 7th–8th mostly C/D).
+ */
 export const LETTER_CUTOFFS = [
   { min: 90, letter: "S" },
-  { min: 75, letter: "A" },
-  { min: 60, letter: "B" },
-  { min: 45, letter: "C" },
+  { min: 80, letter: "A" },
+  { min: 70, letter: "B" },
+  { min: 60, letter: "C" },
 ] as const;
 
 /**
@@ -127,24 +133,53 @@ export const UPGRADES = {
   noTopUpgrades: { some: 100, none: 75 },
 } as const;
 
+/**
+ * Items (rating spec version 4.1): start at startScore and take off for each
+ * problem. The main carry is the unit, not a tank, holding the most finished
+ * items (ties to the more valuable unit). The rules marked "from stage" apply
+ * only once the game reached fullCarryFromStage.
+ */
 export const ITEMS = {
   startScore: 100,
   /** Taken off for each item part still unbuilt on a unit... */
   looseComponentPenalty: 15,
   /** ...when at least this many are (a single part had nothing to combine with). */
   looseComponentsFrom: 2,
-  /** Finished items one unit needs to count as a full carry. */
+  /** Finished items the main carry needs (from stage). */
   fullCarryItems: 3,
-  /** Taken off when no unit is a full carry... */
-  noFullCarryPenalty: 20,
-  /** ...but only when the game reached this stage. The front-line rule starts here too. */
+  /** Taken off for each finished item the main carry is short of fullCarryItems (no carry: short of all). */
+  carryMissingItemPenalty: 10,
+  /** The stage from which the carry, front-line and low-value rules apply. */
   fullCarryFromStage: 4,
-  /** Defensive items one unit needs to count as an itemized front line (and the carry and tank need of their kind). */
-  frontLineItems: 2,
-  /** Taken off when no unit holds frontLineItems defensive items (from fullCarryFromStage). */
-  noFrontLinePenalty: 10,
-  /** Taken off for each caster or marksman holding frontLineItems defensive items and no offensive item. */
+  /**
+   * Taken off when the main carry holds wrongDamageFrom or more damage items of
+   * the other damage type and none of its own (attack items never count
+   * against a marksman, which deals its damage by attacking).
+   */
+  wrongDamagePenalty: 10,
+  wrongDamageFrom: 2,
+  /** Defensive items the front line needs: units that are not back line, other than the main carry (from stage)... */
+  frontLineItems: 3,
+  /** ...taken off for each one short. */
+  frontLineMissingPenalty: 5,
+  /** Finished items on a 1-star unit costing up to lowValueMaxCost (not the main carry): taken off each, from stage... */
+  lowValueMaxCost: 3,
+  lowValuePenalty: 5,
+  /** ...up to this much. */
+  lowValueMaxPenalty: 15,
+  /**
+   * Item slots used: finished items on the board against the median of the
+   * lobby's top 4. Taken off: (1 − yours ÷ top-4 median) × fewItemsPenaltyScale,
+   * up to fewItemsMaxPenalty. Nothing when the top 4 held no finished items.
+   */
+  fewItemsPenaltyScale: 60,
+  fewItemsMaxPenalty: 30,
+  /** A caster or marksman holding this many defensive items and no offensive item... */
+  wrongRoleItems: 2,
+  /** ...takes this off, per unit. */
   wrongRolePenalty: 15,
+  /** Items of a kind a unit needs to be named the carry (offensive) or tank (defensive) in the lines. */
+  kindHolderItems: 2,
 } as const;
 
 /**
@@ -152,10 +187,19 @@ export const ITEMS = {
  * offensive stat kinds than the defensive ones, defensive the other way round,
  * otherwise flexible. Mana regeneration counts for neither. Keys are the saved
  * stat keys (lib/sets/catalog STAT_LABELS).
+ *
+ * Damage type of an offensive item (for the main carry's items): attack when
+ * it gives attack damage and no ability power; magic when it gives ability
+ * power and neither attack damage nor attack speed; anything else feeds both.
+ * Attack speed and crit alone suit every carry (attack speed fills mana too).
  */
 export const ITEM_STATS = {
   offensive: ["AD", "AP", "AS", "CritChance", "DamageAmp", "Omnivamp"],
   defensive: ["Health", "Armor", "MagicResist"],
+  attack: ["AD"],
+  magic: ["AP"],
+  /** With ability power, these make an item feed attack carries too. */
+  suitsBoth: ["AS"],
 } as const;
 
 /** An item whose text matches this equips random items each round: its holder's items are not judged. */

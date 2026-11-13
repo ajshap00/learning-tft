@@ -14,30 +14,48 @@
       "heading": "Before the game",
       "lines": [
         "Before you start, pick one team plan to try: the units, traits and items you aim to collect.",
-        "You can take one from a guide, or from a player you've watched."
-      ]
+        "You can take one from the Boards page on this site, from a guide, or from a player you've watched.",
+        "Learn one or two plans well before you try to adapt to every game, and branch out once they feel easy."
+      ],
+      "figure": {"kind": "units", "pick": "board"}
     },
     {
       "heading": "Early game",
       "lines": [
         "Early on, buy units that pair up, so they're on their way to becoming 2-stars.",
-        "Combine your items and play your strongest board."
-      ]
+        "A cheap 2-star is often stronger than a pricier 1-star, so early pairs of cheap units pay off.",
+        "Combine your items and play your strongest board.",
+        "Losing a few early fights is fine, because early losses cost only a little health."
+      ],
+      "figure": {"kind": "bench", "show": "pairs"}
     },
     {
       "heading": "Middle of the game",
       "lines": [
         "In the middle of the game, save towards {{maxInterestGold}} gold so you earn full interest.",
-        "At the same time, level up at a steady pace so your board keeps growing."
-      ]
+        "At the same time, level up at a steady pace so your board keeps growing.",
+        "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
+      ],
+      "figure": {"kind": "gold", "show": "interest", "gold": 50}
     },
     {
       "heading": "Late game",
       "lines": [
         "Late in the game, spend your savings to upgrade your team, starting with the units it relies on most.",
+        "Your carry and main tank come first, because they hold your best items.",
         "From stage 5, gold you keep saving does little for you, so spend it rather than sitting on it.",
         "If you're about to be knocked out, spend everything, because gold you still hold when you're out is wasted."
-      ]
+      ],
+      "figure": {"kind": "starup", "stars": 3}
+    },
+    {
+      "heading": "After each game",
+      "lines": [
+        "After each game, take a minute to look back before you start the next one.",
+        "Your Profile page gives each game a coaching grade and points you to a lesson that can help.",
+        "Losing is part of learning, and every game teaches you something, even an 8th place."
+      ],
+      "figure": {"kind": "checklist", "title": "After each game", "items": ["Where did you finish?", "When did you start spending your savings?", "Which units couldn't you find?", "Pick one thing to try next game"]}
     }
   ],
   "terms": [
@@ -51,11 +69,9 @@
     }
   ],
   "inGame": [
-    "Learn one or two team plans well before you try to adapt to every game, and branch out once they feel easy.",
     "Roll with a purpose: know which units you're looking for before you spend gold.",
     "As a rule of thumb, the big spending moments come at the start of stage 3, the start of stage 4 and around 5-1, with saving in between.",
-    "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching.",
-    "Losing is part of learning, and every game teaches you something, even an 8th place."
+    "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching."
   ],
   "mistake": "Changing your plan every round leaves you with no real plan at all. Stick with one instead, unless the game clearly offers something better.",
   "checks": [
@@ -116,5 +132,9 @@
       "correctOptionId": "a",
       "explanation": "Early on, buy units that pair up, combine your items and play your strongest board."
     }
-  ]
+  ],
+  "seeAlso": {
+    "label": "See recommended boards",
+    "href": "/boards"
+  }
 }

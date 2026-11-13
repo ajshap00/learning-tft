@@ -14,32 +14,57 @@
       "heading": "Your level",
       "lines": [
         "Your level is how many units can fight on your board, so at level 6 you can put 6 units on the board.",
-        "Higher levels also show expensive units in the shop more often, so levelling up helps you find them."
-      ]
+        "Higher levels also show expensive units in the shop more often, so levelling up helps you find them.",
+        "You get {{passiveXpPerRound}} experience free every round, and levels go up to {{maxLevel}}."
+      ],
+      "figure": {"kind": "level", "level": 6}
+    },
+    {
+      "heading": "Level changes the shop",
+      "lines": [
+        "Your level also sets the shop's odds, which is how often units of each cost show up.",
+        "As you level up, 4-cost and 5-cost units show up more often and 1-cost units less, so the level you roll at decides what you find.",
+        "That's why plans built on cheap units roll at a low level, while plans built on pricier units level up first."
+      ],
+      "figure": {"kind": "odds", "levels": [4, 6, 8], "cost": 4}
     },
     {
       "heading": "Two ways to spend",
       "lines": [
-        "Buying experience raises your level, which makes your board bigger.",
-        "Rerolling shows you new units instead, which is how you find the copies you need to upgrade.",
-        "So the choice is between a bigger team and stronger units."
-      ]
+        "Buying experience costs {{xpCost}} gold for {{xpPerBuy}} experience and raises your level, which makes your board bigger.",
+        "Rerolling costs {{rerollCost}} gold and shows you new units instead, which is how you find the copies you need to upgrade.",
+        "So the same {{xpCost}} gold buys either {{xpPerBuy}} experience or two rerolls: a bigger team, or a better chance at stronger units."
+      ],
+      "figure": {"kind": "shop", "show": "buttons"}
     },
     {
       "heading": "Level or roll?",
       "lines": [
         "Before you level, ask three questions: how much gold will be left, will you still be able to roll, and which units are you looking for?",
         "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to turn a pair into a 2-star.",
-        "Levelling pays off when one more unit would switch on a trait, or when a good unit is already waiting on your bench."
-      ]
+        "Levelling pays off when one more unit would switch on a trait, or when a good unit is already waiting on your bench.",
+        "Levelling only because it's the usual time, with nothing good to add, spends gold for very little."
+      ],
+      "figure": {"kind": "bench", "show": "pairs"}
+    },
+    {
+      "heading": "A steady pace",
+      "lines": [
+        "Higher levels need more experience: {{xpToLevel4}} for level 4, {{xpToLevel6}} for level 6 and {{xpToLevel8}} for level 8.",
+        "Level 9 needs {{xpToLevel9}} and level {{maxLevel}}, the highest, needs {{xpToLevel10}}, so the last levels take the longest.",
+        "Rolling down usually comes right after you level up, so know which units you want before you start."
+      ],
+      "figure": {"kind": "level", "level": 8}
     },
     {
       "heading": "A beginner rule",
       "lines": [
         "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it, so your savings keep earning the most interest.",
         "Rerolling only with the gold you hold above {{maxInterestGold}} is called slow rolling: you keep looking for copies and still earn full interest.",
+        "Say you hold 58 gold: the 8 above {{maxInterestGold}} can go on rerolls, and you still earn +{{maxInterest}}.",
         "The exception is when you are losing a lot of health; then it's fine to spend more."
-      ]
+      ],
+      "figure": {"kind": "gold", "show": "interest", "gold": 58}
     }
   ],
   "terms": [
@@ -61,12 +86,9 @@
     }
   ],
   "inGame": [
-    "You get {{passiveXpPerRound}} experience free every round, and buying more costs {{xpCost}} gold for {{xpPerBuy}} experience.",
-    "Each level needs a set amount of experience from the one before: {{xpToLevel4}} for level 4, {{xpToLevel6}} for level 6 and {{xpToLevel8}} for level 8. Level 9 needs {{xpToLevel9}}, and level {{maxLevel}}, the highest, needs {{xpToLevel10}}.",
     "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}}, and level 8 around {{level8Round}}. The cheat sheet has a fuller table.",
-    "There are two main plans: level up fast to find expensive units, or stay at a low level and reroll for 3-star cheap units.",
     "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep levelling at a steady pace.",
-    "Rolling down usually comes right after you level up, so know which units you want before you start."
+    "Try it next game: once you reach {{maxInterestGold}} gold, slow roll with only the gold above it, and count the 2-stars you finish."
   ],
   "mistake": "Levelling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra place only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
   "checks": [

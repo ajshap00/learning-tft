@@ -202,7 +202,7 @@ describe("augments", () => {
     augments: {
       data: {
         a: { id: "Aug_A", name: "Bright Idea", description: "Gain 2 gold.", image: { full: "A.png", group: "tft-augment" } },
-        c: { id: "Aug_C", name: "No Picture", description: "Gain 1 gold.<br><br><rules>Some Cup, 2022</rules>", image: { full: "Missing-T2.png", group: "tft-augment" } },
+        c: { id: "Aug_C", name: "No Picture", description: "Gain 1 gold.<br><br><rules>Some Cup Championship, 2022</rules>", image: { full: "Missing-T2.png", group: "tft-augment" } },
       },
     },
     details: {
@@ -227,12 +227,18 @@ describe("augments", () => {
     expect(lookup.augment("Aug_C")).toMatchObject({ imageUrl: null, description: "Gain 1 gold." });
   });
 
-  it("turns game text into plain lines: breaks kept, flavour lines and other tags gone", () => {
-    expect(augmentText("Allies gain 15 Armor.<br><br><rules>Gizmos & Gadgets Championship, 2022</rules>")).toBe("Allies gain 15 Armor.");
+  it("turns game text into plain lines: breaks kept, live counters, credits and tags gone", () => {
+    expect(augmentText("Allies gain 15 Armor.<br><br><tftitemrules>Gizmos & Gadgets Championship, 2022</tftitemrules>")).toBe("Allies gain 15 Armor.");
     expect(augmentText("Open an armory and choose one of  3 traits.<br><br><dim>Traits on your board are more likely.</dim>")).toBe(
       "Open an armory and choose one of 3 traits.\nTraits on your board are more likely.",
     );
-    expect(augmentText("Gain <TFTKeyword>Shred</TFTKeyword> now.<br/>Then&nbsp;more.")).toBe("Gain Shred now.\nThen more.");
+    expect(augmentText("Gain <TFTKeyword>Shred</TFTKeyword> now.<br/>Then&nbsp;more.<br><rules>Precision: crits.</rules>")).toBe("Gain Shred now.\nThen more.\nPrecision: crits.");
+    expect(augmentText("Win 4 fights (Wins: <placeholder>), then gain 6% more. (Total: <placeholder>%)<br><br>Reward: <placeholder>")).toBe(
+      "Win 4 fights, then gain 6% more.",
+    );
+    expect(augmentText("Gain a 2-cost.<br><br><rules>Champion: 0</rules>")).toBe("Gain a 2-cost.");
+    expect(augmentText("Gain a 3-cost now. <placeholder><br>Total Payouts: <placeholder> Gold<br>")).toBe("Gain a 3-cost now.");
+    expect(augmentText("Bonus: <placeholder>% %i:scaleAD%<br>Gain 1% %i:scaleAP% each round.")).toBe("Gain 1% each round.");
     expect(augmentText("")).toBe("");
   });
 

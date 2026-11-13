@@ -216,21 +216,34 @@ const AUGMENT_TIERS = { 1: "silver", 2: "gold", 3: "prismatic" } as const;
 /** The game's stand-in picture for an augment with no icon of its own ("Missing-T2.png"): treated as no picture. */
 export const PLACEHOLDER_AUGMENT_ICON = /missing-t\d/i;
 
+/** A tournament credit line ("Fates Championship, 2021"): not what the augment does. */
+const EVENT_LINE = /(Championship|Open|Crown),? \d{4}\.?$/;
+/** A counter left with no live number ("Champion: 0", "Fame: /"). */
+const COUNTER_LINE = /^[^.!?]*:[\d\s/%]*$/;
+
 /**
  * Data Dragon's augment text as plain lines for the cards: <br> becomes a line
- * break, flavour lines such as "<rules>Fates Championship, 2021</rules>" go
- * (scripts/lib/augments.mjs drops them too), other tags go with their words
- * kept, and blank lines and doubled spaces are tidied away.
+ * break; live counters ("(Velocity: <placeholder>)", "Reward: <placeholder>"),
+ * tournament credits and empty counters go, since they mean nothing outside a
+ * game; other tags and icon codes go with their words kept, and spaces are tidied.
  */
 export function augmentText(raw: string): string {
   return raw
-    .replace(/<rules>[\s\S]*?<\/rules>/gi, "")
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
     .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter(Boolean)
+    .map((line) => line.replace(/\s*\([^()]*<placeholder>[^()]*\)/gi, ""))
+    // A line still holding a live number is a counter ("Reward: …") unless it also holds a sentence.
+    .filter((line) => !/<placeholder>/i.test(line) || /[.!?]/.test(line.replace(/<[^>]+>/g, "")))
+    .map((line) =>
+      line
+        .replace(/<[^>]+>/g, "")
+        .replace(/%i:\w+%/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .replace(/\s+([,.;])/g, "$1")
+        .trim(),
+    )
+    .filter((line) => line && !EVENT_LINE.test(line) && !COUNTER_LINE.test(line))
     .join("\n");
 }
 

@@ -8,4 +8,4 @@ export function paperLinkClass(strong: boolean): string {
 }
 
 /** The teacher's handwriting on a sheet: large enough to stay sharp. */
-export const TEACHER_HAND = "font-hand text-xl leading-snug";
+export const TEACHER_HAND = "font-hand text-xl leading-snug font-normal";

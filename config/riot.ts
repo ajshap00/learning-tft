@@ -56,3 +56,26 @@ export const RANKED_QUEUE_TYPE = "RANKED_TFT";
 
 /** Tiers that have no divisions (Riot still sends "I"). */
 export const APEX_TIERS: readonly string[] = ["MASTER", "GRANDMASTER", "CHALLENGER"];
+
+/**
+ * Sample collector (milestone 4b, scripts/collect-sample.ts). It shares the
+ * key with the website, so it keeps well under the key's 100 per 2 minutes:
+ * these windows leave about 30 requests every 2 minutes for players' syncs.
+ */
+export const COLLECTOR_RATE_LIMIT_WINDOWS = [
+  { limit: 15, windowMs: 1_000 },
+  { limit: 70, windowMs: 120_000 },
+] as const;
+
+/** A collector request may wait this long for its own limiter (a long job, not a web page). */
+export const COLLECTOR_MAX_LIMITER_WAIT_MS = 5 * 60_000;
+
+/** 429 retries per collector request (each waits Riot's Retry-After). */
+export const COLLECTOR_MAX_RATE_LIMIT_RETRIES = 5;
+
+/**
+ * Share of the key's app limit the collector leaves free judged by Riot's
+ * own counters (X-App-Rate-Limit-Count), which include the website's calls.
+ * Past it the collector pauses for a whole window.
+ */
+export const COLLECTOR_HEADROOM_SHARE = 0.15;

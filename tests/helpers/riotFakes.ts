@@ -71,6 +71,12 @@ export function createFakeRiot(options: {
     async getLeagueEntries() {
       return [];
     },
+    async getApexLeague() {
+      return [];
+    },
+    async getLeagueEntriesPage() {
+      return [];
+    },
   };
   return { client, calls };
 }

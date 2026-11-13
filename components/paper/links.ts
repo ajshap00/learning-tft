@@ -9,3 +9,10 @@ export function paperLinkClass(strong: boolean): string {
 
 /** The teacher's handwriting on a sheet: large enough to stay sharp. */
 export const TEACHER_HAND = "font-hand text-xl leading-snug font-normal";
+
+/**
+ * Small printed label on a sheet: crisp capitals in the body face. Kept here,
+ * not in the client SubjectSheet, so server components (the student card, the
+ * test paper's notes) can use the string.
+ */
+export const SHEET_LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted uppercase";

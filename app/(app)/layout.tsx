@@ -1,6 +1,7 @@
 import { TraitCatalogProvider, type TraitCatalog } from "@/components/game/TraitCard";
 import { AppHeader } from "@/components/site/AppHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SkipLink } from "@/components/site/SkipLink";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -19,13 +20,7 @@ function traitCatalog(): TraitCatalog {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      {/* Lets keyboard users jump past the header. Hidden until it receives focus. */}
-      <a
-        href="#main"
-        className="sr-only rounded-control bg-surface px-4 py-3 font-bold text-primary focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:shadow-card"
-      >
-        Skip to content
-      </a>
+      <SkipLink />
       <AppHeader />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <TraitCatalogProvider catalog={traitCatalog()}>{children}</TraitCatalogProvider>

@@ -221,6 +221,10 @@ Start with k = 200 boards (config). Below a minimum (config, e.g. 300 boards in 
 - Runner: **GitHub Actions** schedule (private repo, ~1,400 of ~2,000 free minutes a month).
 - Riot key: **register a personal key now** (section 10 text, checked with the owner first).
 - Raw copies: **last 2 patches in Neon**, trimmed and compressed; older patches keep compact rows and stats.
+- Labels: **our Riot numbers lead** Strong / Playable / Niche once a comp has a solid sample this patch (threshold set in phase 4, e.g. 300+ games); MetaTFT fills in until then and stays as a cross-check.
+- Lobby strength: **context line only** under the grade; it never changes the letter.
+- Player cap: **none for now**, and no player tags stored; revisit if phase 2 shows a few players dominating.
+- Current patch: **18.6** (owner, playing; Riot's schedule listing 18.7 from 2026-11-11 is ahead of the live game).
 - Rank band: **Emerald and above** (Emerald, Diamond, Master, Grandmaster, Challenger), not Master+ only. Emerald and Diamond come from the paged `entries/{tier}/{division}` league endpoint (confirm live before use); sample across the tiers so the lower, larger tiers don't swamp the top, and keep the tier on each sampled board so stats can be shown per band later.
 
 ## Owner decisions, all in one place

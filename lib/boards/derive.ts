@@ -222,8 +222,11 @@ const EMBLEM = /^(.+) Emblem$/;
 /**
  * What a unit's own trait changes, read from the game's trait text (a trait
  * only that unit carries): the team spaces it takes ("takes up 2 team
- * slots") and extra count it adds to another trait ("grants +2 to the X
- * trait"). Text about slots or team size that does not read is returned in
+ * slots") and extra count it adds to a trait ("grants +2 to the X trait").
+ * The game counts such a unit as N of that trait in all, its own place
+ * included (owner, 2026-11-12: Elder Dragon makes 7 Riftbeast with five
+ * other Riftbeasts), so `bonus` is what it adds beyond the one it already
+ * is when it carries the trait. Text about slots or team size that does not read is returned in
  * `unread`, so `checkTips` fails rather than a level being wrong.
  */
 export function unitEffects(
@@ -241,7 +244,11 @@ export function unitEffects(
     if (wide) slots = Number(wide[1]);
     const extra = TRAIT_BONUS.exec(text);
     const target = extra ? traits.find((t) => t.name.toLowerCase() === extra[2].trim().toLowerCase()) : undefined;
-    if (extra && target) bonus[target.id] = (bonus[target.id] ?? 0) + Number(extra[1]);
+    if (extra && target) {
+      const own = unit.traits.some((t) => t.id === target.id) ? 1 : 0;
+      const more = Number(extra[1]) - own;
+      if (more > 0) bonus[target.id] = (bonus[target.id] ?? 0) + more;
+    }
     if ((TEAM_SIZE_WORDS.test(text) && !wide) || (extra && !target)) unread.push(`${trait.name}'s text on ${baseName(unit.name)}`);
   }
   return { slots, bonus, unread };

@@ -55,7 +55,17 @@ const variants: Record<ButtonVariant, { rest: string; interactive: string }> = {
   },
 };
 
-const disabledStyles = "cursor-not-allowed opacity-50 shadow-none";
+/**
+ * Disabled: a flat, neutral look in place of the variant's colours (no faded
+ * opacity, which left dark text on a dim colour), so the label stays readable
+ * (ink-muted on sunken) and the button plainly reads as "not yet".
+ */
+const disabledFlat = "cursor-not-allowed border-2 border-line-strong bg-sunken text-ink-muted shadow-none";
+const disabledStyles: Record<ButtonVariant, string> = {
+  primary: disabledFlat,
+  secondary: disabledFlat,
+  ghost: "cursor-not-allowed bg-transparent text-ink-muted",
+};
 
 function classes(
   variant: ButtonVariant,
@@ -67,8 +77,7 @@ function classes(
   return [
     base,
     sizes[size],
-    variants[variant].rest,
-    disabled ? disabledStyles : variants[variant].interactive,
+    disabled ? disabledStyles[variant] : `${variants[variant].rest} ${variants[variant].interactive}`,
     fullWidth ? "w-full" : "",
     className ?? "",
   ]

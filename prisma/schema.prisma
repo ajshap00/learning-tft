@@ -1,6 +1,5 @@
 // Database tables for Learning TFT. See docs/technical-spec.md ("Data model").
-// Only the tables milestones 2 and 3 need; LessonProgress, Review and
-// Milestone arrive with their milestones.
+// Review and Milestone arrive with their milestones.
 
 generator client {
   provider = "prisma-client"
@@ -11,16 +10,80 @@ datasource db {
   provider = "postgresql"
 }
 
-/// A player. Starts as a guest (no email) the first time a Riot ID is linked;
-/// milestone 4 adds an email and password to the same row.
+/// A player. Starts as a guest (no email, no Account rows) the first time a
+/// Riot ID is linked. Signing in (Auth.js, Google or Discord) creates a user
+/// with an email. A user with no Account rows is a guest.
 model User {
-  id            String        @id @default(uuid()) @db.Uuid
-  email         String?       @unique
-  passwordHash  String?
-  createdAt     DateTime      @default(now())
-  tipsEnabled   Boolean       @default(true)
-  riotAccount   RiotAccount?
-  playerMatches PlayerMatch[]
+  id             String           @id @default(uuid()) @db.Uuid
+  /// From the sign-in provider. Null for guests.
+  email          String?          @unique
+  emailVerified  DateTime?
+  createdAt      DateTime         @default(now())
+  tipsEnabled    Boolean          @default(true)
+  riotAccount    RiotAccount?
+  playerMatches  PlayerMatch[]
+  /// Sign-in methods. None means guest.
+  accounts       Account[]
+  sessions       Session[]
+  lessonProgress LessonProgress[]
+  quizAnswers    QuizAnswer[]
+}
+
+/// A sign-in method (Auth.js). We keep only who it is, never the provider's
+/// tokens: lib/auth/adapter.ts writes null to every token column.
+model Account {
+  id                String  @id @default(uuid()) @db.Uuid
+  userId            String  @db.Uuid
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// One signed-in browser (Auth.js database sessions).
+model Session {
+  id           String   @id @default(uuid()) @db.Uuid
+  sessionToken String   @unique
+  userId       String   @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expires      DateTime
+
+  @@index([userId])
+}
+
+/// One finished lesson. Mirrors the browser's learning-tft:progress:v1 entries.
+model LessonProgress {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId        String
+  firstTryCorrect Boolean
+  completedAt     DateTime
+
+  @@unique([userId, lessonId])
+}
+
+/// One quiz answer. Only the last QUIZ.windowSize per subject are kept
+/// (older rows pruned on write), mirroring the browser gradebook.
+model QuizAnswer {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject    String
+  correct    Boolean
+  answeredAt DateTime
+
+  @@index([userId, subject, answeredAt])
 }
 
 /// The one Riot account linked to a user.

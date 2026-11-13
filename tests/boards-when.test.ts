@@ -274,3 +274,38 @@ describe("checkWhen", () => {
     expect(check(c, [box.play[2], box.play[0]], box.skip)).toEqual([expect.stringMatching(/item and emblem lines come first/)]);
   });
 });
+
+// Owner, 2026-11-13: a Niche board's tips lead with the specific conditions that make it viable, from real numbers.
+describe("a Niche board's viability conditions", () => {
+  const lifts = [
+    { kind: "emblem" as const, items: ["badge"], count: 3000, avgPlace: 4.25, base: 4.78 },
+    { kind: "build" as const, items: ["blade", "plate"], unit: "E", count: 2000, avgPlace: 4.3, base: 4.78 },
+    { kind: "item" as const, items: ["string"], count: 5000, avgPlace: 4.4, base: 4.78 },
+  ];
+
+  it("leads the play list with up to two conditions, with their numbers, ahead of the item lines", () => {
+    const c = ctx({ strength: "niche", lifts });
+    const when = whenSignals(c);
+    expect(when.play.length).toBeLessThanOrEqual(3);
+    expect(when.play.slice(0, 2).map((s) => s.kind)).toEqual(["viable", "viable"]);
+    expect(signalText(c, when.play[0])).toBe("Worth it if you hold a Wide Emblem: games with one average 0.53 places better.");
+    expect(signalText(c, when.play[1])).toBe("Unit E gets Big Blade and Plate: those games average 0.48 places better.");
+    expect(checkWhen(c, whenLines(c, when))).toEqual([]);
+  });
+
+  it("gives other boards no viability lines, and checks every number against the board's own", () => {
+    const strong = ctx({ strength: "strong", lifts });
+    expect(whenSignals(strong).play.some((s) => s.kind === "viable")).toBe(false);
+    const niche = ctx({ strength: "niche", lifts });
+    const box = (play: WhenSignal[]): BoardWhen => ({ play, skip: whenSignals(niche).skip });
+    const wrong: WhenSignal = { kind: "viable", lift: "item", items: ["string"], gain: 0.9 };
+    expect(checkWhen(niche, whenLines(niche, box([wrong])))).toEqual(expect.arrayContaining([expect.stringContaining("the numbers say 0.38 places better")]));
+    const made: WhenSignal = { kind: "viable", lift: "item", items: ["plate"], gain: 0.3 };
+    expect(checkWhen(niche, whenLines(niche, box([made])))).toEqual(expect.arrayContaining([expect.stringContaining("no such condition")]));
+    expect(checkWhen(strong, whenLines(strong, box([{ kind: "viable", lift: "item", items: ["string"], gain: 0.38 }])))).toEqual(expect.arrayContaining(["play: viability lines are only for Niche boards"]));
+    // A Niche board must lead with one, and one whose numbers give none is reported, never given a vague line.
+    expect(checkWhen(niche, whenLines(niche, box(whenSignals(strong).play)))).toContain("play: a Niche board leads with when it is worth playing");
+    const bare = ctx({ strength: "niche", lifts: [] });
+    expect(checkWhen(bare, whenLines(bare, whenSignals(bare)))).toContain("a Niche board with no viability condition in its numbers");
+  });
+});

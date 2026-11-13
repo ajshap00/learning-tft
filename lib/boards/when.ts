@@ -16,12 +16,18 @@
  * - contest, judged as odds from the shared pool: how many rivals the key
  *   unit's star target can bear (`contestFact`).
  *
+ * A Niche board (weaker on average) leads its play list with up to two
+ * viability conditions from real numbers (owner, 2026-11-13): an emblem, the
+ * carry's full build or an item with which its games place clearly better
+ * than its own average (`lifts`, saved by `npm run fetch-meta-boards`).
+ *
  * A round is written only where the stage plan has one (a level, a roll, a
  * fallback). `checkWhen` rebuilds each fact and tests every line against it.
  * Pure: names come from the context, never from code.
  */
 
 import { parseRound, type StageKey } from "./notes";
+import type { Strength } from "./strength";
 import { reachedAt, splitTerms, term, traitCounts, wordCount, type TextPart, type TipInput, type TipUnit } from "./tips";
 
 /** An item as the box needs it. */
@@ -46,7 +52,16 @@ export type WhenContext = {
   copiesToUpgrade: number | null;
   /** Emblems a source says this board needs (board-notes.json `emblemRequired`). */
   emblemRequired: string[];
+  /** The board's strength label (lib/boards/strength.ts); a Niche board leads with its viability conditions. */
+  strength?: Strength;
+  /** When the board places clearly better than its own average (meta-boards.json `lifts`), best first. */
+  lifts?: Lift[];
 };
+
+/** A condition under which the board's games place better than its own average: an emblem, the carry's full build, or an item. */
+export type Lift = { kind: "emblem" | "item" | "build"; items: string[]; unit?: string; count: number; avgPlace: number; base: number };
+/** Viability conditions a Niche board's play list leads with, at most. */
+export const NICHE_VIABILITY_LINES = 2;
 
 /** One line of the box. Units and items are catalogue ids; the sentence is written by `signalText`. */
 export type WhenSignal =
@@ -64,6 +79,8 @@ export type WhenSignal =
   | { kind: "stabilise"; units: string[]; level: number; stage: number }
   /** Play: the early units that lead into the board. */
   | { kind: "path"; units: string[] }
+  /** Play, a Niche board: a condition its games place clearly better under (`lifts`): places better by `gain`. */
+  | { kind: "viable"; lift: "emblem" | "item" | "build"; items: string[]; unit?: string; gain: number }
   /** Skip: no copy of the emblem the board depends on. */
   | { kind: "no-emblem"; item: string; by?: string }
   /** Skip: no copy of the item part the carry's main items share. */
@@ -81,7 +98,7 @@ export type WhenBox = { play: WhenLine[]; skip: WhenLine[] };
 
 /** Lines in the box (play, skip) and words a line. */
 export const WHEN_LIMITS = { play: [1, 3], skip: [1, 3], words: 16 } as const;
-export const PLAY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "part", "econ", "save", "streak", "stabilise", "path"];
+export const PLAY_KINDS: readonly WhenSignal["kind"][] = ["viable", "emblem", "part", "econ", "save", "streak", "stabilise", "path"];
 export const SKIP_KINDS: readonly WhenSignal["kind"][] = ["no-emblem", "no-part", "losing", "contested", "low-health"];
 /** Signals about items and emblems: listed first, since the board depends on them. */
 const DEPENDENCY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "no-emblem", "part", "no-part"];
@@ -280,6 +297,11 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       return `You are ${term(WHEN_TERMS.streak, "win streaking")} with health to spare: level first, roll for ${units} later.`;
     case "stabilise":
       return `You need to ${term(WHEN_TERMS.stabilise, "stabilise")} early: you roll for ${units} at level ${c.level} in stage ${c.stage}.`;
+    case "viable": {
+      const gain = `${c.gain.toFixed(2)} places better`;
+      if (c.lift === "build" && c.unit) return `${unitName(c.unit)} gets ${listWords(c.items.map(itemName))}: those games average ${gain}.`;
+      return `Worth it if you ${c.lift === "emblem" ? "hold" : "can build"} ${article(itemName(c.items[0]))}: games with one average ${gain}.`;
+    }
     case "path":
       return `Your early board has ${listWords(c.units.map(unitName), "or")}: an easy way into ${c.units.includes(ctx.tipInput.carryId) ? "this board" : carry}.`;
     case "no-emblem":
@@ -337,6 +359,14 @@ export function whenSignals(ctx: WhenContext): BoardWhen {
   const roll = fast ? fastRoll(ctx) : first;
   const late = first !== null && first.stage >= 4;
   const by = late && first?.at ? { by: first.at } : {};
+
+  // A Niche board leads with when it is a good choice: its viability conditions, as many as fit (at most two).
+  if (ctx.strength === "niche") {
+    const viable = (ctx.lifts ?? [])
+      .map((l): WhenSignal => ({ kind: "viable", lift: l.kind, items: l.items, ...(l.unit ? { unit: l.unit } : {}), gain: Math.round((l.base - l.avgPlace) * 100) / 100 }))
+      .filter((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words);
+    play.push(...viable.slice(0, NICHE_VIABILITY_LINES));
+  }
 
   const emblems = [...new Set([...ctx.emblems.map((e) => e.item), ...ctx.recommended])].flatMap((id) => {
     const fact = emblemFact(ctx, id);
@@ -403,10 +433,22 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
   const dep = partDependency(ctx);
   const texts = [...box.play, ...box.skip].map((l) => l.text);
 
+  // A Niche board leads with a viability condition backed by its numbers, when it has one; one with none is reported.
+  const viableLines = box.play.filter((l) => l.signal.kind === "viable");
+  if (ctx.strength === "niche") {
+    if ((ctx.lifts ?? []).length === 0) problems.push("a Niche board with no viability condition in its numbers");
+    else if (box.play[0]?.signal.kind !== "viable") problems.push("play: a Niche board leads with when it is worth playing");
+  } else if (viableLines.length > 0) problems.push("play: viability lines are only for Niche boards");
+  if (viableLines.length > NICHE_VIABILITY_LINES) problems.push(`play: ${viableLines.length} viability lines, over ${NICHE_VIABILITY_LINES}`);
+
   const lists: ["play" | "skip", WhenLine[]][] = [["play", box.play], ["skip", box.skip]];
   for (const [list, lines] of lists) {
-    const firstOther = lines.findIndex((l) => !DEPENDENCY_KINDS.includes(l.signal.kind));
-    if (firstOther >= 0 && lines.slice(firstOther).some((l) => DEPENDENCY_KINDS.includes(l.signal.kind))) problems.push(`${list}: item and emblem lines come first`);
+    // Viability lines lead a Niche board's list; the item and emblem lines come first after them.
+    const rest = lines.filter((l) => l.signal.kind !== "viable");
+    const firstNonViable = lines.findIndex((l) => l.signal.kind !== "viable");
+    if (firstNonViable >= 0 && lines.slice(firstNonViable).some((l) => l.signal.kind === "viable")) problems.push(`${list}: viability lines come first`);
+    const firstOther = rest.findIndex((l) => !DEPENDENCY_KINDS.includes(l.signal.kind));
+    if (firstOther >= 0 && rest.slice(firstOther).some((l) => DEPENDENCY_KINDS.includes(l.signal.kind))) problems.push(`${list}: item and emblem lines come first`);
     for (const { text, signal: c } of lines) {
       const at = `${list}: "${text}"`;
       const words = wordCount(text);
@@ -459,6 +501,16 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
         case "path":
           if (c.units.some((id) => !t.early.some((u) => u.id === id))) problems.push(`${at} names a unit that is not an early unit`);
           break;
+        case "viable": {
+          const lift = (ctx.lifts ?? []).find((l) => l.kind === c.lift && l.unit === c.unit && l.items.join() === c.items.join());
+          if (!lift) problems.push(`${at}: no such condition in the board's numbers`);
+          else if (Math.abs(lift.base - lift.avgPlace - c.gain) > 0.005 || c.gain <= 0) problems.push(`${at}: the numbers say ${(lift.base - lift.avgPlace).toFixed(2)} places better`);
+          if (!text.includes(c.gain.toFixed(2))) problems.push(`${at}: the gain is not written`);
+          for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
+          if (c.lift === "emblem" && !ctx.item(c.items[0])?.emblemTraitId) problems.push(`${at}: ${ctx.item(c.items[0])?.name ?? c.items[0]} is not an emblem`);
+          if (c.lift === "build" && c.unit !== t.carryId) problems.push(`${at}: a build line is the carry's`);
+          break;
+        }
         case "losing":
           if (!planSteps(ctx).some(({ step }) => step.do === "fallback" && step.if === "shaky" && step.by === c.by && step.then === c.then)) problems.push(`${at}: the stage plan gives no such fallback`);
           break;

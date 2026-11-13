@@ -49,7 +49,7 @@ import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
 import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards } from "./lib/meta-boards.mjs";
 import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
-import { buildCompsFile, promotedGuides } from "./lib/meta-comps.mjs";
+import { buildCompsFile, liftsOf, promotedGuides } from "./lib/meta-comps.mjs";
 import { SOURCE_READERS, makeResolver, readerById } from "./lib/sources/index.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
 
@@ -408,6 +408,12 @@ async function main() {
     const stats = comp?.numbers ?? [];
     if (stats.length) board.stats = stats;
     else delete board.stats;
+    // When the board does clearly better than its own average (an emblem, the carry's build, an item), from the
+    // comp's biggest MetaTFT cluster in the same window: the Niche boards' "Play it when" leads with these.
+    const cluster = (comp?.records ?? []).filter((r) => r.source === "metatft" && r.conditional).sort((a, b) => b.conditional.games - a.conditional.games)[0];
+    const lifts = cluster ? liftsOf(cluster.conditional, { carry: board.carry, isEmblem: catalog.isEmblem, known: catalog.item }) : [];
+    if (lifts.length) board.lifts = lifts.map((l) => ({ ...l, from: "MetaTFT", comp: cluster.sourceId, ...(cluster.conditional.from ? { window: `${cluster.conditional.from}..${cluster.conditional.to}` } : {}) }));
+    else delete board.lifts;
     // A guide whose style is a tactic, not a levelling plan ("Lose Streak"), takes the play style the comp's
     // other sources agree on (the comp's vote), saying which sites gave it; the guide's own word is kept.
     const own = board.guide?.style;

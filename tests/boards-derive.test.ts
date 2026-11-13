@@ -8,7 +8,7 @@ import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards, shownPatch } from "@/lib/boards";
-import { checkWhen } from "@/lib/boards/when";
+import { checkWhen, partDependency, whenLines } from "@/lib/boards/when";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -190,7 +190,6 @@ describe("the saved boards for the current set", () => {
         expect(v.steps.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
         expect(v.steps[0].sentences).toHaveLength(1);
         expect(v.when.play.length).toBeGreaterThanOrEqual(2);
-        expect(v.when.skip.length).toBeGreaterThanOrEqual(1);
       }
       expect(v.goodFirst).toBe(note?.beginner === true);
     }
@@ -216,8 +215,8 @@ describe("the saved boards' cards stay short", () => {
   it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, a checked When box", () => {
     for (const b of boards) {
       expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(whenContextOf(b)!, b.when, b.whenFromNotes)] }).toEqual({ board: b.id, problems: [] });
+      // Only real conditions: every board has a play line; a skip line only where the data gives one.
       expect(b.when.play.length, b.id).toBeGreaterThan(0);
-      expect(b.when.skip.length, b.id).toBeGreaterThan(0);
       const words = b.steps.reduce((n, s) => n + s.sentences.reduce((m, x) => m + wordCount(x.text), 0), 0);
       expect(words, b.id).toBeLessThanOrEqual(BUDGET.cardWords);
       for (const s of b.steps.filter((x) => x.label !== "Plan")) {
@@ -250,15 +249,43 @@ describe("the saved boards' cards stay short", () => {
     }
   });
 
+  // The owner's two cases (2026-11-13): "any of the units can use a variety of items. Invoker is a good tip";
+  // Aphelios depends on bows and on its Elderwood emblem.
+  it("gives Ahri no item line but keeps the Invoker emblem, and gives Aphelios its bow and Elderwood dependencies first", () => {
+    const itemKinds = ["item", "part", "no-item", "no-part"];
+    const ahri = boards.find((x) => x.id === "da-18-ahri");
+    if (ahri) {
+      const ctx = whenContextOf(ahri)!;
+      expect(partDependency(ctx)).toBeNull();
+      expect([...ahri.when.play, ...ahri.when.skip].filter((l) => itemKinds.includes(l.signal.kind))).toEqual([]);
+      expect(box(ahri)).toContain("PLAY You hold an Invoker Emblem by 4-2: on Ahri it makes this board much stronger.");
+      // The old Jeweled Gauntlet lines no longer pass.
+      const old = whenLines(ctx, { play: [{ kind: "item", item: "DA_JeweledGauntlet", by: "2-5" }, ...ahri.when.play.map((l) => l.signal)], skip: [{ kind: "no-item", item: "DA_JeweledGauntlet", by: "3-1" }] });
+      expect(checkWhen(ctx, old, true)).toEqual(expect.arrayContaining([expect.stringMatching(/share no part, so no item line/)]));
+    }
+    const aphelios = boards.find((x) => x.id === "da-18-aphelios");
+    if (aphelios) {
+      const ctx = whenContextOf(aphelios)!;
+      const dep = partDependency(ctx);
+      expect(dep && ctx.item(dep.part)?.name).toBe("Recurve Bow");
+      expect(box(aphelios).filter((l) => /Emblem|Recurve Bow/.test(l))).toEqual([
+        "PLAY You hold an Elderwood Emblem by 4-2: on Aphelios it takes Elderwood to 7.",
+        "PLAY You hold a Recurve Bow by 2-5: Aphelios's two main items need it.",
+        "SKIP You don't have an Elderwood Emblem by 4-2: this board depends on it.",
+        "SKIP You have no Recurve Bow by 3-1: Aphelios's two main items need it.",
+      ]);
+      expect(aphelios.when.play.slice(0, 2).map((l) => l.signal.kind)).toEqual(["emblem", "part"]);
+      expect(aphelios.when.skip.slice(0, 2).map((l) => l.signal.kind)).toEqual(["no-emblem", "no-part"]);
+    }
+  });
+
   // Fixed text for two boards, so a future edit cannot quietly grow the card.
   it("board 1 (a fast board with a stage plan) reads exactly so", () => {
     const b = boards.find((x) => x.id === "da-brambleback18");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You have Guinsoo's Rageblade or both its parts by 2-5: Brambleback needs it.",
       "PLAY You are on a win streak by 2-5: this board wants an early lead.",
-      "PLAY You are offered an item or combat augment at 2-1: both suit this board.",
-      "SKIP You have neither Guinsoo's Rageblade nor its parts by 3-1: play another board.",
+      "PLAY You expect to reach level 9 by 5-2: stuck at 8, this board falls short.",
       "SKIP Another player is collecting Krug when you scout at 4-1: it needs 3 stars.",
     ]);
     expect(lines(b.steps)).toEqual([
@@ -276,7 +303,6 @@ describe("the saved boards' cards stay short", () => {
     if (!b) return;
     expect(box(b)).toEqual([
       "PLAY You hold a 2-star Master Yi by 3-2: it needs 3 stars.",
-      "PLAY You hold 2 or more Recurve Bows by 2-5: Master Yi's items are built from them.",
       "PLAY Nobody else collects Master Yi or Vi when you scout at 3-2: both need 3 stars.",
       "SKIP You are still losing at 3-2 with no 2-star Master Yi: switch to a 4-cost carry.",
       "SKIP You are already low on health at 4-1: this board is weak from behind.",

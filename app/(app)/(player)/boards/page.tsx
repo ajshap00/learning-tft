@@ -66,8 +66,12 @@ export default function BoardsPage() {
 
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
             <SectionHeading id="how-heading" title="How to use this" />
+            {/* One text node, and the link on its own line: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
             <p className="m-0 mt-2 text-base">
-              {pickAdvice(mains)} Boards are sorted into Strong, Playable and Niche by how well they are doing this patch. Pick a play style to light up its boards. New words are in the{" "}
+              {`${pickAdvice(mains)} Boards are sorted into Strong, Playable and Niche by how well they are doing this patch. Pick a play style to light up its boards.`}
+            </p>
+            <p className="m-0 mt-2 text-base">
+              New words are in the{" "}
               <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
                 cheat sheet
               </Link>

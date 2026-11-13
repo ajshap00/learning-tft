@@ -8,7 +8,7 @@ export default function GameNotFound() {
     <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <PageHeader
         title="We couldn't find that game"
-        intro="It may be from another mode, from a different Riot ID, or the link may be mistyped. Your own games are all on the games list."
+        intro="It may be from another mode, from a different Riot ID, or the link may be mistyped. Your own games are all on your profile."
       />
       <div className="mt-8">
         <Button href="/matches" size="lg" fullWidth className="sm:w-auto">

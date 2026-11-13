@@ -851,7 +851,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       } else if (step.do === "save") {
         const stageWords = STAGE_KEYS.includes(step.for as StageKey);
         out.push({
-          text: stageWords ? `If you're winning, save gold for Stage ${step.for}.` : `Keep your health up and save gold for the ${step.for} roll.`,
+          text: stageWords ? `If you're winning, save gold for stage ${step.for}.` : `Keep your health up and save gold for the ${step.for} roll.`,
           facts: [{ kind: "save", for: step.for }],
           rank: RANK.extra,
         });

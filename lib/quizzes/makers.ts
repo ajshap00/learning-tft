@@ -280,7 +280,7 @@ export const makeKeepInterest: Maker = (kit, rng) => {
     correctOptionId: `g${spend}`,
     explanation: capped
       ? `Interest stops at +${r.maxInterest} once you hold ${r.maxInterestGold} gold. Keep ${keep} and the other ${spend} are free to spend.`
-      : `${gold} gold holds ${keep / r.interestPerGold} full ${r.interestPerGold}s, so it pays +${interest}. Keep ${keep} and you can spend ${spend} without losing any interest.`,
+      : `${gold} gold holds ${keep === r.interestPerGold ? `one full ${r.interestPerGold}` : `${keep / r.interestPerGold} full ${r.interestPerGold}s`}, so it pays +${interest}. Keep ${keep} and you can spend ${spend} without losing any interest.`,
   };
 };
 

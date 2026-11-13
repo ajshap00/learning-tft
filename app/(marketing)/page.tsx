@@ -110,7 +110,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
     {
       title: "Learn the basics",
       detail:
-        "Start with the quick-start track. Each lesson teaches one idea on a few short cards, gives you a picture to play with, and checks it with a few quick questions.",
+        "Start with the first track. Each lesson teaches one idea on a few short cards, gives you a picture to play with, and checks it with a few quick questions.",
       link: { label: "Open lesson 1", href: LESSON_HREF(firstLesson.id) },
       picture: <LessonPeek lesson={firstLesson} />,
     },
@@ -343,7 +343,7 @@ function Promises() {
             </ul>
             <div className="mt-10 flex flex-col items-center gap-3">
               <Button href={TUTORIAL_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
-                Start the tutorial
+                Browse all lessons
               </Button>
               <p className="text-base text-ink-muted">Your progress is saved on this device.</p>
             </div>

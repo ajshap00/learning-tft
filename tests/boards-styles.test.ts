@@ -28,7 +28,7 @@ describe("style groups", () => {
     const fast9 = styleGroup({ raw: "Fast 9", kind: "fast-level", level: 9 }, null);
     const reroll = styleGroup({ raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }, 7);
     const other = styleGroup(null, null);
-    const base = { goodFirst: false, variantOf: null } as const;
+    const base = { goodFirst: false, strength: "playable", variantOf: null } as const;
     const groups = styleGroups([
       { ...base, id: "a", style: other, difficulty: "EASY", popularity: 1 },
       { ...base, id: "b", style: fast9, difficulty: "HARD", popularity: 2 },
@@ -45,11 +45,19 @@ describe("style groups", () => {
     expect(groups[1].difficulty).toBe(2);
   });
 
-  it("leaves variations out of the groups", () => {
+  it("orders a group Strong, Playable, Niche, then by popularity, and leaves variations out", () => {
     const fast8 = styleGroup({ raw: "Fast 8", kind: "fast-level", level: 8 }, null);
-    const b = (id: string, popularity: number, variantOf: string | null = null) => ({ id, style: fast8, difficulty: "MEDIUM" as const, goodFirst: false, popularity, variantOf });
-    const [group] = styleGroups([b("a", 1), b("v", 2, "a"), b("c", 3)]);
-    expect(group.boardIds).toEqual(["a", "c"]);
+    const b = (id: string, popularity: number, strength: "strong" | "playable" | "niche", variantOf: string | null = null) => ({
+      id,
+      style: fast8,
+      difficulty: "MEDIUM" as const,
+      goodFirst: false,
+      popularity,
+      strength,
+      variantOf,
+    });
+    const [group] = styleGroups([b("n", 1, "niche"), b("p", 2, "playable"), b("s2", 4, "strong"), b("s1", 3, "strong"), b("v", 5, "strong", "s1")]);
+    expect(group.boardIds).toEqual(["s1", "s2", "p", "n"]);
   });
 
   it("puts every saved board in a named group, each group named once", () => {

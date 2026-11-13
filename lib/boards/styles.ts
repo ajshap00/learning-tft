@@ -1,4 +1,5 @@
 import type { Difficulty } from "./derive";
+import { STRENGTH_ORDER, type Strength } from "./strength";
 import type { StyleFacts } from "./tips";
 
 /**
@@ -40,7 +41,7 @@ const DIFFICULTY_SCORE: Record<Difficulty, number> = { EASY: 1, MEDIUM: 2, HARD:
 const UNKNOWN_SCORE = 2;
 
 export type StyleGroupSummary = StyleGroup & {
-  /** The group's boards (variations left out: they show as tabs on their main board), most popular first. */
+  /** The group's boards (variations left out: they show as tabs on their main board), Strong first, then Playable, then Niche, most popular first within each. */
   boardIds: string[];
   /** Mean difficulty, 1 (easy) to 3 (hard). */
   difficulty: number;
@@ -56,7 +57,7 @@ export type StyleGroupSummary = StyleGroup & {
  * (`variantOf`) are left out of every count and list.
  */
 export function styleGroups(
-  all: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number; variantOf: string | null }[],
+  all: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number; strength: Strength; variantOf: string | null }[],
 ): StyleGroupSummary[] {
   const boards = all.filter((b) => !b.variantOf);
   const groups = new Map<string, { group: StyleGroup; boards: typeof boards }>();
@@ -66,7 +67,9 @@ export function styleGroups(
     groups.set(b.style.id, entry);
   }
   const summaries = [...groups.values()].map(({ group, boards: list }): StyleGroupSummary => {
-    const sorted = list.slice().sort((a, b) => a.popularity - b.popularity);
+    const sorted = list
+      .slice()
+      .sort((a, b) => STRENGTH_ORDER.indexOf(a.strength) - STRENGTH_ORDER.indexOf(b.strength) || a.popularity - b.popularity);
     return {
       ...group,
       boardIds: sorted.map((b) => b.id),

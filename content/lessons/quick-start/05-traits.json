@@ -51,7 +51,7 @@
       "lines": [
         "Early on, look at the traits your first few units share, and pick one or two to build towards.",
         "Then buy units with those traits when the shop offers them, and put them on the board so the traits count.",
-        "A few strong teams use very few traits on purpose, because they rely on a handful of very strong units, but learn traits first."
+        "A few strong teams use very few traits on purpose and rely on a handful of very strong units instead, but learn traits first."
       ],
       "figure": {"kind": "checklist", "title": "Your first few units", "items": ["Check which traits they share", "Pick one or two traits to build towards", "Buy units with those traits", "Put them on the board so they count"]}
     }
@@ -65,7 +65,7 @@
   "inGame": [
     "Try it next game: each time you buy a unit, check the trait list to see whether a trait moved closer to its next step."
   ],
-  "mistake": "Spreading your units across many traits means none of them turn on, so your team gets no bonuses at all. Pick one or two traits instead, and put enough units on the board to switch them on.",
+  "mistake": "Spreading your units across many traits means few of them turn on, so your team gets few bonuses. Pick one or two traits instead, and put enough units on the board to switch them on.",
   "checks": [
     {
       "question": "A trait needs 2 units to turn on. You have 1 on the board and 1 on the bench. Is it on?",

@@ -29,21 +29,11 @@
       "figure": {"kind": "units", "pick": "back-line"}
     },
     {
-      "heading": "A common mistake",
-      "lines": [
-        "A common mistake is leaving your carry in the front row, where it's the first unit the enemy hits.",
-        "Move it to the back rows instead, behind your tanks, and give the front rows your toughest units.",
-        "Moving units between fights is free, so fixing it costs you nothing."
-      ],
-      "figure": {"kind": "board", "step": "final", "highlight": "back"}
-    },
-    {
       "heading": "Guard your carry",
       "lines": [
         "Keep your carry away from the side the enemy attacks.",
         "If your carry is melee, keep a tank right beside it, so enemies reach and hit the tank first.",
-        "Some enemy units jump straight to your back row, so a tank next to your carry helps there too.",
-        "You can move units freely between fights, so you can change your layout every round."
+        "Some enemy units jump straight to your back row, so a tank next to your carry helps there too."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "melee-carry"}
     },
@@ -56,16 +46,25 @@
         "If your carry is good at hitting back-row enemies, many players put it on the same side as the enemy carry, so it reaches that carry sooner."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "weak-side"}
+    },
+    {
+      "heading": "A common mistake",
+      "lines": [
+        "A common mistake is leaving your carry in the front row, where it's the first unit the enemy hits.",
+        "Move it to the back rows instead, behind your tanks, and give the front rows your toughest units.",
+        "Moving units between fights is free, so fixing it costs you nothing."
+      ],
+      "figure": {"kind": "board", "step": "final", "highlight": "back"}
     }
   ],
   "terms": [
     {
       "term": "front row",
-      "meaning": "The row of your board nearest the enemy."
+      "meaning": "Either of the two rows nearest the enemy."
     },
     {
       "term": "back row",
-      "meaning": "The row of your board furthest from the enemy."
+      "meaning": "Either of the two rows furthest from the enemy."
     },
     {
       "term": "melee",

@@ -3,9 +3,9 @@
   "track": "quick-start",
   "order": 9,
   "title": "Follow a simple first-game plan",
-  "subtitle": "A simple stage-by-stage plan for your first few games.",
+  "subtitle": "What to focus on in each stage of your first few games.",
   "icon": "checklist",
-  "goal": "follow one simple plan from the first round to the last.",
+  "goal": "stick to one plan from the first round to the last.",
   "visual": "game-plan",
   "visualAlt": "A stage-by-stage plan for your first games: what to focus on in stages 1 to 5.",
   "pictureTask": "Tap each stage to read what to focus on.",
@@ -46,7 +46,7 @@
         "From stage 5, gold you keep saving does little for you, so spend it rather than sitting on it.",
         "If you're about to be knocked out, spend everything, because gold you still hold when you're out is wasted."
       ],
-      "figure": {"kind": "starup", "stars": 3}
+      "figure": {"kind": "board", "step": "final", "highlight": "carry-and-tank"}
     },
     {
       "heading": "After each game",
@@ -62,10 +62,6 @@
     {
       "term": "team plan",
       "meaning": "The units, traits and items you aim to collect."
-    },
-    {
-      "term": "knocked out",
-      "meaning": "Out of the game, because your health reached {{eliminatedAtHealth}}."
     }
   ],
   "inGame": [

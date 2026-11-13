@@ -15,8 +15,7 @@
       "lines": [
         "The shop shows {{shopSize}} units each round, costing {{minUnitCost}} to {{maxUnitCost}} gold, and the pricier ones are stronger.",
         "Players name units by that price, so a unit that costs 3 gold is called a 3-cost unit.",
-        "At the start of every round it fills with new offers for free, so you see fresh units even without paying for a reroll.",
-        "Units you already own light up when they show up in the shop again, which makes copies easy to spot."
+        "At the start of every round it fills with new offers for free, so you see fresh units even without paying for a reroll."
       ],
       "figure": {"kind": "shop", "show": "row"}
     },
@@ -26,7 +25,7 @@
         "If you buy {{copiesToUpgrade}} copies of the same unit, they combine into one 2-star unit, which is much stronger than a single copy.",
         "A 2-star has about 1.8 times the health and 1.5 times the attack damage of one copy.",
         "Say you own two copies and a third shows up in the shop: buying it turns all three into a 2-star straight away.",
-        "Keep going and {{copiesToUpgrade}} 2-stars combine into a 3-star."
+        "Keep going, and {{copiesToUpgrade}} copies of a 2-star combine into a 3-star."
       ],
       "figure": {"kind": "starup", "stars": 2}
     },
@@ -53,8 +52,7 @@
       "heading": "A full bench",
       "lines": [
         "Your bench holds {{benchSize}} units, and when it's full you can still buy a copy that finishes an upgrade, because the copies join straight away.",
-        "You can lock the shop to keep its offers for the next round, which helps when you can't afford a copy yet.",
-        "If your bench is full when you pick on the carousel, the unit goes onto your board and is sold when the buying time ends, unless you make room."
+        "So a full bench never blocks an upgrade, but you can't buy anything else until you sell a unit to make room."
       ],
       "figure": {"kind": "shop", "show": "upgrade"}
     },
@@ -117,7 +115,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A 3-star needs {{copiesToUpgrade}} 2-stars, and each 2-star needs {{copiesToUpgrade}} copies, so that's {{copiesForThreeStar}} copies in total."
+      "explanation": "A 3-star is made from {{copiesToUpgrade}} copies at 2 stars, and each 2-star needs {{copiesToUpgrade}} copies, so that's {{copiesForThreeStar}} copies in total."
     },
     {
       "question": "You own two copies of a unit and a third shows up in the shop. What happens if you buy it?",

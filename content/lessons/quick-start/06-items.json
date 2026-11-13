@@ -7,7 +7,7 @@
   "icon": "combine",
   "goal": "combine item parts and choose which unit holds them.",
   "visual": "item-combine",
-  "visualAlt": "{{componentsPerItem}} item parts combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",
+  "visualAlt": "{{componentsPerItem}} item parts combining into 1 finished item, which goes on a unit with {{itemsPerUnit}} item slots.",
   "pictureTask": "Press Combine the two parts, then Give it to your carry.",
   "sections": [
     {
@@ -33,7 +33,7 @@
       "lines": [
         "Items work best stacked on one unit rather than spread around.",
         "Give them to your carry first, the unit that deals most of your damage, and to your main tank next.",
-        "By stage 3, pick your carry and give it your best items."
+        "By stage 3 or 4, pick your carry and give it your best items."
       ],
       "figure": {"kind": "items", "show": "stacked"}
     },
@@ -69,6 +69,10 @@
     {
       "term": "tank",
       "meaning": "A tough unit that takes hits for your team."
+    },
+    {
+      "term": "main tank",
+      "meaning": "Your front unit that takes the most hits."
     },
     {
       "term": "emblem",

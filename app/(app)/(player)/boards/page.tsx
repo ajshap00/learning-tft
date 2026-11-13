@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { BoardCard } from "@/components/boards/BoardCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
-import { SectionNav } from "@/components/guide/SectionNav";
+import { BoardsFilter } from "@/components/boards/BoardsFilter";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
@@ -40,9 +39,11 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): stri
  * data/sets/<set>/meta-boards.json and board-notes.json. A reference to read
  * between games; it never reads a live game. No data-source credits (owner,
  * 2026-11-12): one "checked on" line, and a plain pointer to the big stats
- * sites at the bottom.
+ * sites at the bottom. Fully static: every card is drawn once, and the
+ * "Good first boards" filter (?show=first) is applied in the browser by
+ * BoardsFilter.
  */
-export default function BoardsPage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
+export default function BoardsPage() {
   const data = getRecommendedBoards();
 
   return (
@@ -65,9 +66,14 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
             </p>
           </section>
 
-          <Suspense fallback={<BoardList boards={data.boards} firstOnly={false} />}>
-            <FilteredBoards boards={data.boards} searchParams={searchParams} />
-          </Suspense>
+          <BoardsFilter boards={data.boards.map((b) => ({ id: b.id, name: b.name, popularity: b.popularity, goodFirst: b.goodFirst }))}>
+            {data.boards.map((board) => (
+              // Cards other than good first boards hide while the filter shows good first boards only.
+              <li key={board.id} className={`min-w-0 ${board.goodFirst ? "" : "group-data-[first-only]/boards:hidden"}`}>
+                <BoardCard board={board} />
+              </li>
+            ))}
+          </BoardsFilter>
         </>
       ) : (
         <Card padding="lg" className="mt-8">
@@ -101,65 +107,4 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
       )}
     </Container>
   );
-}
-
-/**
- * The filter ("All boards" / "Good first boards", from `?show=first`), the
- * sticky jump bar (shared with the cheat sheet) and the cards. With no good first boards the filter is left out and every
- * board shows.
- */
-function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnly: boolean }) {
-  const firstCount = boards.filter((b) => b.goodFirst).length;
-  const firstOnly = asked && firstCount > 1;
-  const shown = firstOnly ? boards.filter((b) => b.goodFirst) : boards;
-  const filters = [
-    { href: "/boards", label: "All boards", on: !firstOnly, count: boards.length },
-    { href: "/boards?show=first", label: "Good first boards", on: firstOnly, count: firstCount },
-  ];
-  return (
-    <>
-      {/* The filter earns its place only when there are several good first boards to narrow down to. */}
-      {firstCount > 1 && (
-        <nav id="boards" aria-label="Which boards to show" className="mt-10 flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <Link
-              key={f.href}
-              href={f.href}
-              scroll={false}
-              aria-current={f.on ? "page" : undefined}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
-                f.on ? "bg-ink text-surface" : "bg-sunken text-ink hover:bg-raised"
-              }`}
-            >
-              {/* The same green dot marks good first boards in the jump bar. */}
-              {f.href.endsWith("first") && <span aria-hidden="true" className="size-2 rounded-full bg-correct" />}
-              {f.label}
-              <span className={`tabular text-sm ${f.on ? "opacity-70" : "text-ink-muted"}`}>{f.count}</span>
-            </Link>
-          ))}
-        </nav>
-      )}
-
-      {/* Stays on screen while scrolling the cards, so any board is one tap away. */}
-      <SectionNav
-        label="Jump to a board"
-        wrap
-        sections={shown.map((b) => ({ id: b.id, label: b.name, number: b.popularity, mark: b.goodFirst ? "good first board" : undefined }))}
-      />
-
-      <ul className="mt-8 grid list-none gap-8 p-0" aria-label={firstOnly ? "Good first boards, most popular first" : "Boards, most popular first"}>
-        {shown.map((board) => (
-          <li key={board.id} className="min-w-0">
-            <BoardCard board={board} />
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-/** Reads the filter from the address; waits inside Suspense so the rest of the page stays static. */
-async function FilteredBoards({ boards, searchParams }: { boards: BoardView[]; searchParams: Promise<{ show?: string | string[] }> }) {
-  const firstOnly = (await searchParams).show === "first";
-  return <BoardList boards={boards} firstOnly={firstOnly} />;
 }

@@ -85,33 +85,13 @@
     "da-18-masteryi-ad: the Stage 4 roll for a 2-star Master Yi at 4-1 before the slow roll is from the levelling guide's 3-cost reroll timing ('find the carry at 2 stars to steady, then slow roll').",
     "'Play it when / Skip it when' (owner, 2026-11-12): signals rewritten as checkable go / no-go lines. Not turned into signals: da-brambleback18's spell-shield item (no single catalogue item); da-18-masteryi-ad's early Rengar or special item (Rengar is not on the shown board; 'special item' names nothing); da-18-ahri's 'Bronze for Life' augment (augments are not conditions here) and 'lots of items' (not checkable on screen); da-karma18's 'two sets of carry items' (no item list to check against).",
     "bestAugments (owner, 2026-11-12): da-18-ahri's notes name the 'Bronze for Life' augment; the set has Bronze For Life I and II, and II is the one the board's other guide marks as its main augment, so II is used. No other matched entry names an augment.",
-    "'Play it when / Skip it when' (owner, 2026-11-13: 'the tips should be actual real conditions'): item lines only where the carry's two main items share a part (lib/boards/when partDependency), emblem lines only where the data backs them, a contested carry only when it needs 3 stars or carries alone, and no augment lines. Removed: da-brambleback18's Guinsoo's Rageblade play and skip lines, its item-or-combat augment line and its 'if your early items don't suit' step; da-18-masteryi-ad's two-Recurve-Bow line; da-18-ahri's Jeweled Gauntlet play and skip lines and its 'if your early items don't suit' step; da-18-ahri-2's item augment line and its contested Ahri line (Zyra holds a second full set of damage items). Added: da-brambleback18's level 9 by 5-2 (its plan levels to 9 at 5-2)."
+    "'Play it when / Skip it when' (owner, 2026-11-13: 'the tips should be actual real conditions'): item lines only where the carry's two main items share a part (lib/boards/when partDependency), emblem lines only where the data backs them, a contested carry only when it needs 3 stars or carries alone, and no augment lines. Removed: da-brambleback18's Guinsoo's Rageblade play and skip lines, its item-or-combat augment line and its 'if your early items don't suit' step; da-18-masteryi-ad's two-Recurve-Bow line; da-18-ahri's Jeweled Gauntlet play and skip lines and its 'if your early items don't suit' step; da-18-ahri-2's item augment line and its contested Ahri line (Zyra holds a second full set of damage items). Added: da-brambleback18's level 9 by 5-2 (its plan levels to 9 at 5-2).",
+    "'Play it when / Skip it when' (owner, 2026-11-13, later: judge the game state, not a checklist): the box is now built for every board from its facts (lib/boards/when whenSignals), so the hand-entered `when` lines are gone. Lost hand facts with no data to rebuild them: da-karma18's '3 Blossom units by 2-5 help pay for the rolling' and 'low on health at 3-2: needs time to come online' (its plan rolls in stage 3, so the box now says it stabilises early); da-18-ahri's 'low on health at 3-5' (now 'low on health before 4-2', its roll); da-18-masteryi-ad's '2-star Master Yi by 3-2', 'nobody else collects Master Yi or Vi at 3-2' and 'low on health at 4-1: weak from behind' (now its 3-2 fallback, contest odds and 'low on health before 4-1'); da-18-ahri-2's '3 Blossom units by 2-5'. Kept through the plan: da-brambleback18's win streak (its streak step) and Krug's 3-star roll."
   ],
   "boards": {
     "da-brambleback18": {
       "pattern": "fast-8-9",
       "beginner": false,
-      "when": {
-        "play": [
-          {
-            "kind": "streak",
-            "by": "2-5"
-          },
-          {
-            "kind": "level-9",
-            "by": "5-2"
-          }
-        ],
-        "skip": [
-          {
-            "kind": "contested",
-            "units": [
-              "DA_Krug18"
-            ],
-            "at": "4-1"
-          }
-        ]
-      },
       "itemHolders": [
         "DA_18_Camille",
         "DA_18_Akali_AD"
@@ -211,35 +191,6 @@
     "da-18-masteryi-ad": {
       "pattern": "reroll-3",
       "beginner": true,
-      "when": {
-        "play": [
-          {
-            "kind": "unit",
-            "unit": "DA_18_MasterYi_AD",
-            "stars": 2,
-            "by": "3-2"
-          },
-          {
-            "kind": "open",
-            "units": [
-              "DA_18_MasterYi_AD",
-              "DA_Vi18"
-            ],
-            "at": "3-2"
-          }
-        ],
-        "skip": [
-          {
-            "kind": "losing",
-            "by": "3-2",
-            "then": "four-cost-board"
-          },
-          {
-            "kind": "low-health",
-            "by": "4-1"
-          }
-        ]
-      },
       "itemHolders": [
         "DA_18_MasterYi_AD",
         "DA_KogMaw18_AD"
@@ -347,26 +298,6 @@
     "da-18-ahri": {
       "pattern": "fast-8-9",
       "beginner": false,
-      "when": {
-        "play": [
-          {
-            "kind": "emblem",
-            "item": "DA_18_EmblemInvoker",
-            "by": "4-2"
-          },
-          {
-            "kind": "level-9",
-            "by": "5-2"
-          }
-        ],
-        "skip": [
-          {
-            "kind": "low-health",
-            "by": "3-5",
-            "why": "needs-time"
-          }
-        ]
-      },
       "itemHolders": [
         "DA_Karma18",
         "DA_18_Sentry"
@@ -441,21 +372,6 @@
     "da-18-ahri-2": {
       "pattern": "fast-8-9",
       "beginner": false,
-      "when": {
-        "play": [
-          {
-            "kind": "trait",
-            "trait": "DA_18_Blossom",
-            "count": 3,
-            "by": "2-5"
-          },
-          {
-            "kind": "level-9",
-            "by": "5-2"
-          }
-        ],
-        "skip": []
-      },
       "itemHolders": [
         "DA_Karma18",
         "DA_18_Yorick"
@@ -538,45 +454,6 @@
     "da-karma18": {
       "pattern": "reroll-2",
       "beginner": false,
-      "when": {
-        "play": [
-          {
-            "kind": "gold",
-            "gold": 50,
-            "by": "3-1"
-          },
-          {
-            "kind": "trait",
-            "trait": "DA_18_Blossom",
-            "count": 3,
-            "by": "2-5",
-            "why": "economy"
-          },
-          {
-            "kind": "pairs",
-            "units": [
-              "DA_Karma18",
-              "DA_18_Yorick"
-            ],
-            "by": "3-1"
-          }
-        ],
-        "skip": [
-          {
-            "kind": "contested",
-            "units": [
-              "DA_Karma18",
-              "DA_18_Yorick"
-            ],
-            "at": "3-2"
-          },
-          {
-            "kind": "low-health",
-            "by": "3-2",
-            "why": "needs-time"
-          }
-        ]
-      },
       "itemHolders": [
         "DA_18_LeBlanc",
         "DA_18_Yunara",

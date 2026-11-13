@@ -1,10 +1,10 @@
 import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
-import { AUGMENT_KINDS, augmentPriorityLine, type AugmentKind, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { augmentPriorityLine, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
-import { derivedWhen, whenLines, type WhenBox, type WhenContext } from "./when";
+import { whenLines, whenSignals, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep, TextPart } from "./tips";
@@ -85,7 +85,16 @@ export function checkAugments(augments: { id: string }[], resolve: (id: string) 
 }
 
 /** The rules the tips use (data/rules.json). */
-export type TipRules = { copiesForThreeStar?: number; maxInterestGold?: number; augmentRounds?: string; carouselRound?: number };
+export type TipRules = {
+  copiesForThreeStar?: number;
+  copiesToUpgrade?: number;
+  maxInterestGold?: number;
+  poolCopiesCost1?: number;
+  poolCopiesCost2?: number;
+  poolCopiesCost3?: number;
+  poolCopiesCost4?: number;
+  poolCopiesCost5?: number;
+};
 
 /** The cheat sheet's level guide (data/levelling.json `normal`): rounds per level, "2-1 or 2-3" cells allowed. */
 export type LevelGuideRows = { level: number; winning: string; mixed: string; losing: string }[];
@@ -139,10 +148,8 @@ export type BoardView = {
    * left out.
    */
   steps: PlayStep[];
-  /** "Play it when" / "Skip it when" lines (./when): from the notes, or from the fetched facts without notes. */
+  /** "Play it when" / "Skip it when" lines (./when), built from the board's facts. */
   when: WhenBox;
-  /** The box's signals are hand-entered (board-notes.json). */
-  whenFromNotes: boolean;
   /** Carousel and augment-kind lines, when the guide gives them (at most two). */
   facts: string[];
   /** The same lines with glossary words marked (`TextPart`), for a page that links them. */
@@ -316,10 +323,6 @@ export function emblemTraits(unit: { name: string; traits: TraitRef[] }, items: 
 export function notesCatalogue(lookup: SetLookup, file: MetaBoardsFile): NotesCatalogue {
   return {
     unit: (id) => lookup.unit(id) !== undefined,
-    item: (id) => {
-      const item = lookup.item(id);
-      return item ? { component: item.isComponent, emblem: EMBLEM.test(item.name) } : null;
-    },
     trait: (id) => {
       const trait = lookup.trait(id);
       return trait ? { breakpoints: trait.breakpoints } : null;
@@ -456,17 +459,13 @@ export function toBoardViews(
       carryItems: views.find((v) => v.entry.unit === carryId)?.items.map((i) => i.id) ?? [],
       recommended: lookup.recommendedItems(carryId),
       emblems: views.flatMap((v) => v.items.filter((i) => EMBLEM.test(i.name)).map((i) => ({ item: i.id, holder: v.entry.unit }))),
-      singleCarry: !views.some((v) => v.entry.unit !== carryId && v.items.length >= 3 && v.view.role?.job !== "tank"),
-      augmentRounds: String(rules.augmentRounds ?? "").split(/,\s*|\s+and\s+/).map((x) => x.trim()).filter(Boolean),
-      augmentGroups: note ? note.augmentPriority : [(guide?.augmentKinds ?? []).filter((k): k is AugmentKind => (AUGMENT_KINDS as readonly string[]).includes(k))],
-      carouselRound: rules.carouselRound ?? 4,
-      ...(tipNotes && notes?.timings?.[tipNotes.pattern] ? { timings: notes.timings[tipNotes.pattern] } : {}),
+      pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
+      copiesToUpgrade: rules.copiesToUpgrade ?? null,
     };
     return {
       steps: playSteps(tipInput),
-      when: whenLines(whenContext, note ? note.when : derivedWhen(whenContext)),
+      when: whenLines(whenContext, whenSignals(whenContext)),
       whenContext,
-      whenFromNotes: !!note,
       facts: lines.map((l) => l.text),
       factParts: lines.map((l) => l.parts ?? [l.text]),
       augments: shownAugments(note?.bestAugments ?? [], guide?.augments ?? [], (id) => lookup.augment(id)),

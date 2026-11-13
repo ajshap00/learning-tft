@@ -271,14 +271,12 @@ describe("usual timings", () => {
 describe("board-notes.json", () => {
   const cat: NotesCatalogue = {
     unit: (id) => ["A", "B", "C"].includes(id),
-    item: (id) => (id === "part" ? { component: true, emblem: false } : id === "sword" ? { component: false, emblem: false } : id === "badge" ? { component: false, emblem: true } : null),
     trait: (id) => (id === "pair" ? { breakpoints: [2, 4] } : null),
     boardIds: new Set(["b1"]),
   };
   const note: BoardNote = {
     pattern: "fast-8-9",
     beginner: false,
-    when: { play: [{ kind: "item", item: "sword", by: "2-5" }, { kind: "streak", by: "2-5" }], skip: [{ kind: "no-item", item: "sword", by: "3-1" }] },
     itemHolders: ["A"],
     stages: {
       "1-2": [{ do: "streak" }],
@@ -294,19 +292,9 @@ describe("board-notes.json", () => {
     expect(validateBoardNotes(file(), cat)).toEqual([]);
   });
 
-  it("rejects unknown ids, kinds of item, bad rounds, falling levels, wrong steps and repeated augment kinds", () => {
+  it("rejects unknown ids, bad rounds, falling levels, wrong steps and repeated augment kinds", () => {
     expect(validateBoardNotes(file({}, "nope"), cat)).toEqual([expect.stringMatching(/not a saved board/)]);
     expect(validateBoardNotes(file({ itemHolders: ["Z"] }), cat)).toEqual([expect.stringMatching(/unit Z is not in the catalogue/)]);
-    const when = (play: BoardNote["when"]["play"], skip: BoardNote["when"]["skip"] = note.when.skip) => validateBoardNotes(file({ when: { play, skip } }), cat);
-    expect(when([{ kind: "part", item: "sword", by: "2-5" }, { kind: "streak", by: "2-5" }])).toEqual([expect.stringMatching(/not an item part/)]);
-    expect(when([{ kind: "emblem", item: "sword", by: "2-5" }, { kind: "streak", by: "2-5" }])).toEqual([expect.stringMatching(/not an emblem/)]);
-    expect(when([{ kind: "streak", by: "2-9" }, { kind: "unit", unit: "Z", by: "3-2" }])).toEqual([expect.stringMatching(/not stage-round/), expect.stringMatching(/unit Z/)]);
-    expect(when([{ kind: "streak", by: "2-5" }, { kind: "contested", units: ["A"], at: "3-2" }])).toEqual([expect.stringMatching(/not a play signal/)]);
-    expect(when([{ kind: "streak", by: "2-5" }])).toEqual([expect.stringMatching(/when.play needs 2 to 3 signals/)]);
-    expect(when(note.when.play, [])).toEqual([]);
-    const skip: BoardNote["when"]["skip"] = [{ kind: "low-health", by: "3-2" }];
-    expect(when(note.when.play, [...skip, ...skip, ...skip, ...skip])).toEqual([expect.stringMatching(/when.skip needs 0 to 3 signals/)]);
-    expect(when(note.when.play, [{ kind: "no-part", item: "sword", by: "3-1" }, { kind: "no-emblem", item: "sword", by: "3-1" }])).toEqual([expect.stringMatching(/not an item part/), expect.stringMatching(/not an emblem/)]);
     const bad = (stage: StageKey, steps: NoteStep[]) => validateBoardNotes(file({ stages: { ...note.stages, [stage]: steps } }), cat);
     expect(bad("3", [{ do: "level", to: 7, at: "3-9" }])).toEqual([expect.stringMatching(/not stage-round/)]);
     expect(bad("3", [{ do: "level", to: 7, at: "4-1" }])).toEqual(expect.arrayContaining([expect.stringMatching(/not in stage 3/)]));

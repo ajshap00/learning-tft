@@ -2,13 +2,13 @@
  * Hand-entered stage plans for recommended boards: data/sets/<set>/board-notes.json,
  * keyed by the board id in meta-boards.json. Entered by hand from our own-words
  * notes on a hand-written tier list (the site is never fetched), so the file
- * holds structured fields only: the levelling pattern, when to play the board,
- * a list of steps per stage, item holders, augment kinds in priority order and
+ * holds structured fields only: the levelling pattern, a list of steps per stage, item holders, augment kinds in priority order and
  * the "Good first board" flag. Every unit, item and trait is a catalogue id;
  * names are looked up when the card is drawn. No fetch script touches the file.
  *
  * This module checks the file's shape and ids (`validateBoardNotes`) and turns
- * conditions and augment kinds into card lines. Pure: no files, no names in code.
+ * augment kinds into a card line. The "Play it when" box is built from the
+ * board's facts in ./when, not entered. Pure: no files, no names in code.
  */
 
 export const PATTERNS = ["fast-8-9", "reroll-1", "reroll-2", "reroll-3"] as const;
@@ -20,62 +20,6 @@ export type StageKey = (typeof STAGE_KEYS)[number];
 /** Augment kinds the notes rank. */
 export const AUGMENT_KINDS = ["ECON", "ITEMS", "COMBAT", "EMBLEM", "REROLL", "TRAIT"] as const;
 export type AugmentKind = (typeof AUGMENT_KINDS)[number];
-
-/**
- * A go / no-go signal for choosing a board ("Play it when" / "Skip it when"):
- * something the player can check on their own screen at a stated round.
- * Units and items are catalogue ids; `by` / `at` are rounds ("2-5"). `why`
- * picks one of our fixed reasons (lib/boards/when `WHY`) instead of the
- * kind's default. lib/boards/when writes the sentence and checks it.
- */
-export type WhenSignal =
-  /** You hold a unit (a 2-star, or some copies) by a round. */
-  | { kind: "unit"; unit: string; by: string; stars?: 2; copies?: number; why?: WhyKey }
-  /** You hold pairs of these units by a round (`any`: of any one of them). */
-  | { kind: "pairs"; units: string[]; by: string; any?: true; why?: WhyKey }
-  /** You hold two of the guide's early units by a round (built from the guide, never entered). */
-  | { kind: "early"; units: string[]; by: string; why?: WhyKey }
-  /** You have a finished item, or both its parts, by a round. */
-  | { kind: "item"; item: string; by: string; why?: WhyKey }
-  /** You hold an item part (`count` or more of it) by a round. */
-  | { kind: "part"; item: string; count?: number; by: string; why?: WhyKey }
-  /** You hold an emblem by a round. */
-  | { kind: "emblem"; item: string; by: string; why?: WhyKey }
-  /** You have `count` units of a trait by a round. */
-  | { kind: "trait"; trait: string; count: number; by: string; why?: WhyKey }
-  /** You are offered an augment of these kinds at an augment round. */
-  | { kind: "augment"; kinds: AugmentKind[]; at: string; why?: WhyKey }
-  /** You are on a win streak by a round. */
-  | { kind: "streak"; by: string; why?: WhyKey }
-  /** You can save gold through a stage (a fast board). */
-  | { kind: "save"; through: number; why?: WhyKey }
-  /** You have this much gold by a round. */
-  | { kind: "gold"; gold: number; by: string; why?: WhyKey }
-  /** You expect to reach level 9 by a round. */
-  | { kind: "level-9"; by: string }
-  /** Nobody else collects these units when you scout at a round. */
-  | { kind: "open"; units: string[]; at: string; why?: WhyKey }
-  /** Skip: another player collects these units when you scout at a round. */
-  | { kind: "contested"; units: string[]; at: string; why?: WhyKey }
-  /** Skip: neither the item nor its parts by a round. */
-  | { kind: "no-item"; item: string; by: string }
-  /** Skip: no copy of an item part by a round (a part the carry's main items depend on). */
-  | { kind: "no-part"; item: string; by: string }
-  /** Skip: no emblem by a round (an emblem the board's trait step depends on). */
-  | { kind: "no-emblem"; item: string; by: string }
-  /** Skip: still losing at a round with no 2-star carry (the stage plan's fallback). */
-  | { kind: "losing"; by: string; then: "other-board" | "four-cost-board" }
-  /** Skip: already low on health at a round. */
-  | { kind: "low-health"; by: string; why?: WhyKey };
-
-/** Our fixed reasons a signal may pick (wording in lib/boards/when). */
-export const WHY_KEYS = ["three-star", "carry-needs", "carry-uses", "carry-items", "much-stronger", "emblem-step", "depends", "item-hungry", "early-lead", "economy", "opening", "levels", "rolling", "weak-behind", "needs-time", "carry", "suits"] as const;
-export type WhyKey = (typeof WHY_KEYS)[number];
-export const PLAY_KINDS = ["unit", "pairs", "early", "item", "part", "emblem", "trait", "augment", "streak", "save", "gold", "level-9", "open"] as const;
-export const SKIP_KINDS = ["contested", "no-item", "no-part", "no-emblem", "losing", "low-health"] as const;
-/** Lines in the box: play and skip. A box may have no skip line: only real conditions are listed (owner, 2026-11-13). */
-export const WHEN_LIMITS = { play: [1, 3], skip: [0, 3], notesPlay: [2, 3], words: 16 } as const;
-export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[] };
 
 /** One step of a stage, as entered. Units are catalogue ids. */
 export type NoteStep =
@@ -107,8 +51,6 @@ export type NoteStep =
 export type BoardNote = {
   pattern: Pattern;
   beginner: boolean;
-  /** "Play it when" / "Skip it when" signals. */
-  when: BoardWhen;
   itemHolders: string[];
   stages: Record<StageKey, NoteStep[]>;
   /** Augment kinds, best first; kinds in one group are equal. */
@@ -138,8 +80,6 @@ export type BoardNotesFile = {
 /** What the validator needs to know about the catalogue. */
 export type NotesCatalogue = {
   unit(id: string): boolean;
-  /** Item kind, or null when unknown. */
-  item(id: string): { component: boolean; emblem: boolean } | null;
   trait(id: string): { breakpoints: number[] } | null;
   /** Whether an augment id is in the set data. Optional: without it augment ids are not checked. */
   augment?(id: string): boolean;
@@ -211,34 +151,6 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
       if (!Number.isInteger(n) || n < 1 || n > MAX_LEVEL) at(`${where}: level ${n} is not 1 to ${MAX_LEVEL}`);
     };
 
-    const when = note.when ?? { play: [], skip: [] };
-    const [minPlay, maxPlay] = WHEN_LIMITS.notesPlay;
-    const [minSkip, maxSkip] = WHEN_LIMITS.skip;
-    if (!Array.isArray(when.play) || when.play.length < minPlay || when.play.length > maxPlay) at(`when.play needs ${minPlay} to ${maxPlay} signals`);
-    if (!Array.isArray(when.skip) || when.skip.length < minSkip || when.skip.length > maxSkip) at(`when.skip needs ${minSkip} to ${maxSkip} signals`);
-    const signal = (c: WhenSignal, list: "play" | "skip") => {
-      const where = `when.${list} ${c.kind}`;
-      const kinds: readonly string[] = list === "play" ? PLAY_KINDS : SKIP_KINDS;
-      if (!kinds.includes(c.kind)) return at(`${where}: not a ${list} signal`);
-      if ("why" in c && c.why !== undefined && !WHY_KEYS.includes(c.why)) at(`${where}: reason ${c.why} is unknown`);
-      for (const r of ["by" in c ? c.by : undefined, "at" in c ? c.at : undefined]) if (r !== undefined) round(r, null, where);
-      if ("unit" in c) unit(c.unit, where);
-      if ("units" in c) for (const id of c.units) unit(id, where);
-      if ("trait" in c) {
-        const t = trait(c.trait, where);
-        if (t && !t.breakpoints.includes(c.count)) at(`${where}: ${c.count} is not a step of ${c.trait}`);
-      }
-      if ("item" in c) {
-        const item = cat.item(c.item);
-        if (!item) at(`${where}: item ${c.item} is not in the catalogue`);
-        else if ((c.kind === "part" || c.kind === "no-part") && !item.component) at(`${where}: ${c.item} is not an item part`);
-        else if ((c.kind === "item" || c.kind === "no-item") && (item.component || item.emblem)) at(`${where}: ${c.item} is not a finished item`);
-        else if ((c.kind === "emblem" || c.kind === "no-emblem") && !item.emblem) at(`${where}: ${c.item} is not an emblem`);
-      }
-      if (c.kind === "augment") for (const k of c.kinds) if (!AUGMENT_KINDS.includes(k)) at(`${where}: augment kind ${k} is unknown`);
-    };
-    for (const c of when.play ?? []) signal(c, "play");
-    for (const c of when.skip ?? []) signal(c, "skip");
     for (const id of note.itemHolders ?? []) unit(id, "itemHolders");
     for (const id of note.bestAugments ?? []) if (cat.augment && !cat.augment(id)) at(`bestAugments: augment ${id} is not in the set data`);
 

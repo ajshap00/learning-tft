@@ -279,14 +279,18 @@ function bestLevelFor(odds: number[][] | null, cost: number): number | null {
 /**
  * What a fast-level board rerolls for at its level: the carry when the
  * style names its cost and the carry costs that; otherwise the board's
- * units of the stated cost, or of its dearest cost when none is stated.
+ * units of the stated cost, or of its dearest cost when none is stated,
+ * and when the style names a cost the carry does not have, the carry first
+ * (a "4-Cost Fast 8" tag on a board whose carry costs 5 still rolls for the
+ * carry, not only its 4-costs).
  */
 export function rollTargets(input: TipInput, carry: TipUnit): TipUnit[] {
   const style = input.style;
   if (style?.kind !== "fast-level") return [];
   if (style.carryCost && carry.cost === style.carryCost) return [carry];
   const cost = style.carryCost ?? Math.max(...input.board.map((u) => u.cost));
-  return uniqueUnits(input.board.filter((u) => u.cost === cost)).sort(byCost);
+  const atCost = uniqueUnits(input.board.filter((u) => u.cost === cost)).sort(byCost);
+  return style.carryCost ? [carry, ...atCost.filter((u) => u.id !== carry.id)] : atCost;
 }
 
 /**

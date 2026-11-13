@@ -91,7 +91,7 @@ export function QuizQuestionView({
             return (
               <label
                 key={option.id}
-                className={`flex min-h-16 items-center gap-3 rounded-card border-2 px-4 py-3 text-lg leading-snug font-bold transition-[transform,background-color,border-color] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${checked ? "cursor-default" : "cursor-pointer"}`}
+                className={`relative flex min-h-16 items-center gap-3 rounded-card ${hasCards ? "md:flex-wrap md:content-start" : ""} border-2 px-4 py-3 text-lg leading-snug font-bold transition-[transform,background-color,border-color] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${checked ? "cursor-default" : "cursor-pointer"}`}
               >
                 <input
                   type="radio"
@@ -127,15 +127,15 @@ export function QuizQuestionView({
                 {option.item?.imageUrl && (
                   <Image src={option.item.imageUrl} alt="" width={48} height={48} quality={90} className="size-12 shrink-0 rounded-md" />
                 )}
-                <span className="min-w-0 flex-1">
+                <span className={`min-w-0 flex-1 ${hasCards ? "md:basis-full" : ""}`}>
                   <span className="block">{option.text}</span>
                   {option.detail && <span className="mt-0.5 block text-sm leading-snug font-normal text-ink-muted">{option.detail}</span>}
                 </span>
                 {isAnswer && (
-                  <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-correct">Answer</span>
+                  <span className={`shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-correct ${hasCards ? "md:absolute md:top-3 md:right-3" : ""}`}>Answer</span>
                 )}
                 {missed && (
-                  <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-retry">Your pick</span>
+                  <span className={`shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-retry ${hasCards ? "md:absolute md:top-3 md:right-3" : ""}`}>Your pick</span>
                 )}
               </label>
             );

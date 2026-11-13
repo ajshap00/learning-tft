@@ -4,7 +4,7 @@ import { Suspense } from "react";
 
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
-import { LessonVisual } from "@/components/lesson/LessonVisual";
+import { LessonVisual, isWideVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSkeleton } from "@/components/lesson/LessonSkeleton";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
@@ -67,9 +67,10 @@ async function LessonContent({ params }: LessonPageProps) {
       sections={lesson.sections}
       terms={lesson.terms}
       seeAlso={lesson.seeAlso}
+      wide={isWideVisual(lesson.visual)}
       picture={
         <>
-          <p className="mb-3 text-lg leading-snug">
+          <p className="mb-3 max-w-prose text-lg leading-snug">
             <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
           </p>
           <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />

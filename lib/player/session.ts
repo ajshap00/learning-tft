@@ -1,5 +1,6 @@
 import "server-only";
 
+import { connection } from "next/server";
 import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { getPrisma } from "@/lib/db/prisma";
@@ -19,6 +20,9 @@ export type SessionUser = { id: string; email: string | null };
 
 /** The signed-in user, or null. Read once per request. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  // Per request, never prerendered: Auth.js draws random numbers before it
+  // reads the cookie, which Cache Components only allows after this.
+  await connection();
   const session = await auth();
   const id = session?.user?.id;
   return id ? { id, email: session.user?.email ?? null } : null;

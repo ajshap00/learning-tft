@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
 import { LETTER_FILL, MarkerGrade } from "@/components/paper/MarkerGrade";
 import { Button } from "@/components/ui/Button";
@@ -155,7 +156,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
         </p>
       </div>
       <p className="mt-8 max-w-prose text-base text-ink-muted">
-        Your last {QUIZ.windowSize} answers in each subject count, and a letter shows after {QUIZ.minAnswers}. Quiz grades are private, kept on this device and
+        Your last {QUIZ.windowSize} answers in each subject count, and a letter shows after {QUIZ.minAnswers}. Quiz grades are private and
         separate from the coaching grade on your games.
       </p>
     </div>
@@ -378,6 +379,7 @@ function RunResults({
           All quizzes
         </Button>
       </div>
+      <GuestPrompt text="Your quiz grades are saved in this browser only." className="mt-8 sm:justify-start" />
     </section>
   );
 }

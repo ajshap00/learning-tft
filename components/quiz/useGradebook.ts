@@ -66,6 +66,18 @@ export function recordQuizAnswer(subject: QuizSubject, correct: boolean) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+/** Forget every saved quiz answer in this browser (sign out, delete my data). */
+export function resetGradebook() {
+  memoryRaw = null;
+  useMemory = false;
+  try {
+    getStorage()?.removeItem(GRADEBOOK_KEY);
+  } catch {
+    // Blocked storage holds nothing to clear.
+  }
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 /** The gradebook; `ready` is false on the server and during hydration. */
 export function useGradebook(): { book: Gradebook; ready: boolean } {
   const raw = useSyncExternalStore(subscribe, readRaw, () => null);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useAccountState } from "@/components/account/accountState";
 
 /** The five sections, in order. Every page offers all five. */
 const SECTIONS = [
@@ -18,8 +19,9 @@ function isCurrent(pathname: string | null, match: string) {
 }
 
 /**
- * The main navigation, the same on every page. From tablet width the five
- * links sit inline; on phones a "Menu" button opens a panel listing them.
+ * The main navigation, the same on every page. From laptop width the five
+ * links sit inline; below that a "Menu" button opens a panel listing them
+ * (plus "Sign in" for a guest on a phone, where the header has no room for it).
  * The current section is marked with an underline and `aria-current`. On
  * pages with a dynamic address the address is only known at request time,
  * so the links first render unmarked inside Suspense and mark themselves
@@ -44,6 +46,8 @@ function NavView({ pathname }: { pathname: string | null }) {
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const panelId = useId();
+  // Phones have no room for "Sign in" beside Menu, so a guest finds it in the panel.
+  const guest = useAccountState().status === "guest";
 
   // A tap or click anywhere outside the panel and the button closes it. The tap still reaches what it hit.
   useEffect(() => {
@@ -71,8 +75,8 @@ function NavView({ pathname }: { pathname: string | null }) {
 
   return (
     <nav aria-label="Main" onKeyDown={onKeyDown}>
-      {/* Tablet and up: all five inline. */}
-      <ul className="m-0 hidden list-none items-center gap-0.5 p-0 md:flex lg:gap-1">
+      {/* Laptop and up: all five inline (the account corner sits beside them). */}
+      <ul className="m-0 hidden list-none items-center gap-1 p-0 lg:flex">
         {SECTIONS.map((s) => {
           const current = isCurrent(pathname, s.match);
           return (
@@ -80,12 +84,11 @@ function NavView({ pathname }: { pathname: string | null }) {
               <Link
                 href={s.href}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-12 items-center rounded-control px-2.5 text-base font-bold whitespace-nowrap no-underline underline-offset-[8px] transition-colors duration-150 hover:bg-surface lg:px-3 ${
+                className={`inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold whitespace-nowrap no-underline underline-offset-[8px] transition-colors duration-150 hover:bg-surface ${
                   current ? "text-ink underline decoration-accent decoration-[3px]" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                <span className="lg:hidden">{s.short}</span>
-                <span className="hidden lg:inline">{s.label}</span>
+                {s.label}
               </Link>
             </li>
           );
@@ -93,17 +96,17 @@ function NavView({ pathname }: { pathname: string | null }) {
       </ul>
 
       {/* Phones: a Menu button and a panel that drops over the page (no layout shift). */}
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <button
           ref={button}
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => (open ? close(false) : setOpenOn(pathname))}
-          className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised"
+          className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised max-[359px]:px-0"
         >
           <MenuGlyph open={open} />
-          Menu
+          <span className="max-[359px]:sr-only">Menu</span>
         </button>
         <div
           ref={panel}
@@ -134,6 +137,17 @@ function NavView({ pathname }: { pathname: string | null }) {
                 </li>
               );
             })}
+            {guest && (
+              <li className="border-t border-line pt-1 sm:hidden">
+                <Link
+                  href={pathname && pathname !== "/" && pathname !== "/sign-in" ? `/sign-in?next=${encodeURIComponent(pathname)}` : "/sign-in"}
+                  onClick={() => close(true)}
+                  className="flex min-h-14 items-center rounded-control px-4 text-lg font-bold text-primary no-underline transition-colors duration-150 hover:bg-raised"
+                >
+                  Sign in
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>

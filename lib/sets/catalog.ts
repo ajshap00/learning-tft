@@ -201,10 +201,33 @@ export function baseName(name: string): string {
   return name.replace(/\s*\([^()]*\)\s*$/, "").trim() || name;
 }
 
+/**
+ * One shared object per set and ID for each view below. A page's server
+ * payload sends an object it meets again as a reference instead of a fresh
+ * copy, so a unit's recommended items, an item's best holders and every
+ * trait chip cost their bytes once per page, not once per mention. Views
+ * are shared, so callers copy before changing one ({ ...view, extra }).
+ */
+function memo<V>(store: WeakMap<SetLookup, Map<string, V>>, lookup: SetLookup, id: string, make: () => V): V {
+  let views = store.get(lookup);
+  if (!views) store.set(lookup, (views = new Map()));
+  if (!views.has(id)) views.set(id, make());
+  return views.get(id) as V;
+}
+
+const traitRefMemo = new WeakMap<SetLookup, Map<string, TraitRef | null>>();
+const itemRefMemo = new WeakMap<SetLookup, Map<string, ItemRef>>();
+const unitRefMemo = new WeakMap<SetLookup, Map<string, UnitRef>>();
+const itemViewMemo = new WeakMap<SetLookup, Map<string, ItemView>>();
+const unitViewMemo = new WeakMap<SetLookup, Map<string, UnitView>>();
+
 function traitRefs(ids: string[], lookup: SetLookup): TraitRef[] {
   return ids.flatMap((id) => {
-    const trait = lookup.trait(id);
-    return trait?.name ? [{ id, name: trait.name, iconUrl: trait.imageUrl }] : [];
+    const ref = memo(traitRefMemo, lookup, id, () => {
+      const trait = lookup.trait(id);
+      return trait?.name ? { id, name: trait.name, iconUrl: trait.imageUrl } : null;
+    });
+    return ref ? [ref] : [];
   });
 }
 
@@ -237,6 +260,10 @@ function recommendedIds(unit: SetUnit, lookup: SetLookup): string[] {
 }
 
 export function toUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
+  return memo(unitViewMemo, lookup, unit.id, () => buildUnitView(unit, lookup));
+}
+
+function buildUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
   const usual = usualRangedRange(lookup);
   const recommended = recommendedIds(unit, lookup)
     .map((id) => lookup.item(id))
@@ -282,15 +309,34 @@ export function unknownUnit(id: string): UnitView {
   };
 }
 
-function itemRef(item: SetItem): ItemRef {
-  return { id: item.id, name: item.name, imageUrl: item.imageUrl, ...(item.unframedIcon ? { unframedIcon: true } : {}) };
+function itemRef(item: SetItem, lookup: SetLookup): ItemRef {
+  return memo(itemRefMemo, lookup, item.id, () => ({
+    id: item.id,
+    name: item.name,
+    imageUrl: item.imageUrl,
+    ...(item.unframedIcon ? { unframedIcon: true } : {}),
+  }));
+}
+
+function unitRef(unit: SetUnit, lookup: SetLookup): UnitRef {
+  return memo(unitRefMemo, lookup, unit.id, () => ({
+    id: unit.id,
+    name: unit.name,
+    cost: unit.cost,
+    portraitUrl: unit.iconUrl,
+    splashUrl: unit.imageUrl,
+  }));
 }
 
 export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
+  return memo(itemViewMemo, lookup, item.id, () => buildItemView(item, lookup));
+}
+
+function buildItemView(item: SetItem, lookup: SetLookup): ItemView {
   const first = item.recipe ? lookup.item(item.recipe[0]) : undefined;
   const second = item.recipe ? lookup.item(item.recipe[1]) : undefined;
   // Parts in the one part order used everywhere: plain parts A to Z, then the frying pan, then the spatula.
-  const parts = first && second ? sortParts([itemRef(first), itemRef(second)], lookup.specialParts()) : null;
+  const parts = first && second ? sortParts([itemRef(first, lookup), itemRef(second, lookup)], lookup.specialParts()) : null;
   const recipe: [ItemRef, ItemRef] | null = parts ? [parts[0], parts[1]] : null;
   const trait = item.trait ? traitRefs([item.trait], lookup)[0] : undefined;
   const base = item.radiantOf ? lookup.item(item.radiantOf) : undefined;
@@ -299,7 +345,7 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
     .itemUsers(item.id)
     .map((id) => lookup.unit(id))
     .filter((u): u is SetUnit => Boolean(u))
-    .map((u) => ({ id: u.id, name: u.name, cost: u.cost, portraitUrl: u.iconUrl, splashUrl: u.imageUrl }));
+    .map((u) => unitRef(u, lookup));
   const makes =
     item.category === "special-part"
       ? [
@@ -313,13 +359,13 @@ export function toItemView(item: SetItem, lookup: SetLookup): ItemView {
         ]
       : [];
   return {
-    ...itemRef(item),
+    ...itemRef(item, lookup),
     isComponent: item.isComponent,
     ...(item.category ? { category: item.category, categoryLabel: CATEGORY_LABEL[item.category] } : {}),
     ...(statLine.length > 0 ? { statLine } : {}),
     ...(trait ? { trait } : {}),
     ...(item.effect ? { effect: item.effect } : {}),
-    ...(base ? { radiantOf: itemRef(base) } : {}),
+    ...(base ? { radiantOf: itemRef(base, lookup) } : {}),
     ...(item.unique ? { unique: true } : {}),
     ...(makes.length > 0 ? { combinesInto: makes } : {}),
     ...(bestOn.length > 0 ? { bestOn } : {}),

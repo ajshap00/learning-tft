@@ -1,0 +1,13 @@
+{
+  "_note": "Boards npm run fetch-meta-boards would keep but leaves out, because the card the page builds for them fails the checks in lib/boards (checkTips, checkCardLines, checkWhen and the card budget in tests/boards-derive.test.ts). Kept by hand: after a refresh, run npm test, add any board whose card fails with the reason, and re-run with --cache-day=<that day>. The script lists ids here it no longer finds, so they can be removed. Shape: { boards: { <meta-boards id>: <reason> } }.",
+  "checkedOn": "2026-11-12",
+  "boards": {
+    "da-18-sivir": "a stage line lists eleven units to add and swap, over the 14-word bullet limit",
+    "da-draven18": "the Stage 5 roll line names six units, over the 14-word bullet limit",
+    "da-18-veigar": "1-cost reroll: board-notes.json has no level timings for it, so the card has no stage plan and no 'Skip it when' lines",
+    "da-18-aphelios-2": "a stage line lists eleven units to add and swap, over the 14-word bullet limit",
+    "da-18-akali-ad": "1-cost reroll: board-notes.json has no level timings for it, so the card has no stage plan and no 'Skip it when' lines",
+    "da-18-sivir-2": "the late swap line names four swaps, over the 14-word bullet limit",
+    "da-18-kayle": "Stages 1-2 has four bullets, a 'Play it when' line is too long and names a round after the board commits, and the slow-roll line names six units"
+  }
+}

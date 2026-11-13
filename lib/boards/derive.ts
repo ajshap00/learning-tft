@@ -2,6 +2,7 @@ import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type Tra
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { AUGMENT_KINDS, augmentPriorityLine, type AugmentKind, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { styleGroup, type StyleGroup } from "./styles";
 import { derivedWhen, whenLines, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
@@ -103,6 +104,8 @@ export type BoardView = {
   /** "Good first board": the hand-written tier list names it a beginner board (board-notes.json `beginner`). */
   goodFirst: boolean;
   popularity: number;
+  /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
+  style: StyleGroup;
   pieces: BoardPiece[];
   /** Traits the units carry, switched-on first (lib/sets/trait-rows). */
   traits: DemoTrait[];
@@ -501,6 +504,7 @@ export function toBoardViews(
           view: {
             id: board.id,
             popularity: board.popularity,
+            style: styleGroup(board.guide?.style, board.rollLevel?.level),
             pieces,
             traits,
             activeTraitCount: active.length,

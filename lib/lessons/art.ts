@@ -1,5 +1,7 @@
 import "server-only";
 
+import rules from "@/data/rules.json";
+
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { lessonBoards } from "@/lib/boards/derive";
 import { leanExample, type ExampleBoard } from "@/lib/boards/examples";
@@ -14,7 +16,7 @@ import { pickExamples, type ExampleUse } from "./example-needs";
 import { roleChart, type RoleChart } from "./role-chart";
 import { slamFromCarry, type SlamExample } from "./slam-or-wait";
 import { starterBoards, type StarterBoard } from "./starter-boards";
-import { toughItems, type ToughKind } from "./team-strength";
+import { itemAdds, tankBase, toughItems, type ToughSetup } from "./team-strength";
 
 /**
  * Real game pictures for lesson visuals. Every board, team and item build
@@ -52,10 +54,10 @@ export type LessonArt = {
   combine: { carry: UnitView; builds: Build[]; madeUp: boolean } | null;
   /** The slam-or-wait picture: the carry and its two items. */
   slam: { carry: UnitView; example: SlamExample; madeUp: boolean } | null;
-  /** The team-strength picture: one finished item per kind (health, armor, magic resist), or null. */
-  tough: Record<ToughKind, ItemView> | null;
-  /** The team-strength picture: the tank and its saved build. */
-  tank: { unit: UnitView; items: ItemView[]; mixed: boolean; madeUp: boolean } | null;
+  /** The team-strength picture: one finished item per kind (health, armor, magic resist), what each adds, and the tank's own numbers; null without them. */
+  tough: ToughSetup | null;
+  /** The team-strength picture: the tank, its saved build and its star level. */
+  tank: { unit: UnitView; items: ItemView[]; stars: number; mixed: boolean; madeUp: boolean } | null;
   /** Every unit the spend-or-save board uses (early units first), for its bench, and whether that board is the made-up fallback. */
   spend: { units: UnitView[]; madeUp: boolean };
   /** The enemy that reaches the carry in the fight-review picture: the dearest melee unit not on that board. */
@@ -105,6 +107,9 @@ export function getLessonArt(): LessonArt {
   const slam = slamCarry ? slamFromCarry(slamCarry.items, slamCarry.unit.recommendedItems ?? [], parts) : null;
   const tankBoard = boards["team-strength"];
   const tank = tankBoard ? tankBuild(tankBoard) : null;
+  const toughPicks = toughItems(parts, catalog.recipes);
+  const base = tank ? tankBase(tank.unit.stats, tank.stars, rules.healthStarMultipliers) : null;
+  const tough = toughPicks && base ? { items: toughPicks, adds: itemAdds(toughPicks, (id) => lookup.item(id)?.textNumbers), base } : null;
   const fight = boards["fight-review"];
   const onFight = new Set(fight?.final.pieces.map((p) => p.unit.id) ?? []);
 
@@ -122,7 +127,7 @@ export function getLessonArt(): LessonArt {
     boardStages: boards["board-stages"] ? boardStagesFrom(boards["board-stages"]) : null,
     combine: combineBoard && combineCarry ? { carry: combineCarry.unit, builds: carryBuilds(combineBoard, parts), madeUp: combineBoard.madeUp } : null,
     slam: slamBoard && slamCarry && slam ? { carry: slamCarry.unit, example: slam, madeUp: slamBoard.madeUp } : null,
-    tough: toughItems(parts, catalog.recipes),
+    tough,
     tank: tankBoard && tank ? { ...tank, madeUp: tankBoard.madeUp } : null,
     spend: { units: boards["spend-or-save"] ? boardUnits(boards["spend-or-save"]) : [], madeUp: boards["spend-or-save"]?.madeUp ?? true },
     spare: catalog.units

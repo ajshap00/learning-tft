@@ -1,3 +1,4 @@
+import type { HTMLAttributes } from "react";
 import type { ItemView } from "@/lib/sets/catalog";
 import { ItemIcon } from "./ItemIcon";
 
@@ -14,17 +15,23 @@ const EMPTY = "block shrink-0 rounded-game bg-ink/[0.03] ring-1 ring-inset ring-
  * list. Stored item parts and finished items fill the top slots; the rest are
  * quiet outlines: one column of ten slots, as in the game, 32px on the still
  * picture and 40px in the practice round (`onItem`), where each stored item
- * is a button: press it to pick it up.
+ * is a button: press it to pick it up, or drag it onto a unit (`dragProps`).
  */
 export function ItemBar({
   items,
   held,
   onItem,
+  dragProps,
+  dimmed,
 }: {
   items: ItemView[];
   /** Index of the item being held, if any. */
   held?: number | null;
   onItem?: (index: number) => void;
+  /** Practice round: drag handlers for a stored item's button. */
+  dragProps?: (index: number) => HTMLAttributes<HTMLButtonElement>;
+  /** Index of the item being dragged, drawn dimmed. */
+  dimmed?: number | null;
 }) {
   const playing = onItem !== undefined;
   const size = playing ? "size-10" : "size-8";
@@ -44,13 +51,14 @@ export function ItemBar({
         return (
           <button
             key={i}
+            {...dragProps?.(i)}
             type="button"
             onClick={() => onItem(i)}
             aria-pressed={on}
             aria-label={`${item.name}${item.isComponent ? ", an item part" : ""}. ${on ? "Picked up" : "Pick up"}`}
             className={`${size} cursor-pointer transition-[box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${FILLED} ${
               on ? "-translate-y-0.5 ring-2 ring-accent" : "hover:ring-game-trim"
-            }`}
+            } ${dimmed === i ? "opacity-40" : ""}`}
           >
             <ItemIcon item={item} size={36} />
           </button>

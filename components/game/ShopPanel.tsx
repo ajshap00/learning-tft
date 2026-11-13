@@ -365,16 +365,17 @@ export function EmptyShopSlot() {
 
 /**
  * The game's sell zone: while a unit is picked up, the shop turns into one
- * wide target ("Sell Ahri for 4"), like dragging a unit onto the shop. It
+ * wide target ("Sell Ahri for 4"), also while a unit is dragged (`aimed`
+ * when the drag is over it, and dropping there sells). It
  * covers the cards (place it in the row's relative box), so the row keeps
  * its height.
  */
-export function SellZone({ name, value, onSell }: { name: string; value: number; onSell: () => void }) {
+export function SellZone({ name, value, onSell, aimed = false }: { name: string; value: number; onSell: () => void; aimed?: boolean }) {
   return (
     <button
       type="button"
       onClick={onSell}
-      className="absolute inset-0 z-10 flex w-full animate-shop-pop cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell bg-game-sell-tint text-lg font-extrabold text-ink shadow-game-well transition-colors duration-150 hover:bg-game-sell/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:animate-none"
+      className={`absolute inset-0 z-10 flex w-full animate-shop-pop cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell text-lg font-extrabold text-ink shadow-game-well transition-colors duration-150 hover:bg-game-sell/30 ${aimed ? "bg-game-sell/30" : "bg-game-sell-tint"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:animate-none`}
     >
       <span>Sell {name} for</span>
       <span className="flex items-center gap-1.5 text-accent tabular">

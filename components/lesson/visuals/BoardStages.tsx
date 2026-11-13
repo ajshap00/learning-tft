@@ -19,7 +19,8 @@ const STEPS: { id: StageId; name: string; when: string }[] = [
 /**
  * One recommended board from this set at three points of a game
  * (lib/lessons/board-stages.ts): its guide's early board, the board at the
- * stage 3 level, and the saved final board. Units swapped in at each step are
+ * end of stage 3 as its own stage walk on the Boards page has it, and the
+ * saved final board. Units swapped in at each step are
  * outlined, every unit holds the items it holds at that step, and the traits
  * it switches on are listed. Units, items and spaces are the saved board's.
  */
@@ -45,6 +46,8 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
     unit: { ...p.unit, stars: p.stars, items: p.items },
     card: <UnitInfo unit={p.unit} items={p.items} />,
   }));
+  const topStars = Math.max(1, ...stage.pieces.map((p) => p.stars));
+  const finalCarryId = stages.stages[stages.stages.length - 1].carryId;
   const names = (list: { name: string }[]) => listWords(list.map((u) => u.name));
   const goes = (list: { name: string }[]) => `${names(list)} ${list.length === 1 ? "goes" : "go"}`;
 
@@ -53,21 +56,22 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
     caption = (
       <>
         <strong>Early:</strong> the {stage.pieces.length} units this board opens with.
-        {carry && carry.items.length > 0 && <> {carry.unit.name} holds the first items for now.</>}
+        {carry && carry.items.length > 0 && (carry.unit.id === finalCarryId ? <> {carry.unit.name}, the carry, holds the first items.</> : <> {carry.unit.name} holds the first items for now.</>)}
       </>
     );
   } else if (step.id === "mid") {
     caption = (
       <>
-        <strong>Mid:</strong> at level {stage.level}, pricier units from the final board come in (outlined)
-        {stage.removed.length > 0 ? <> and {goes(stage.removed)}</> : null}. Upgraded units are 2-star.
+        <strong>Mid:</strong> at level {stage.level}, by the end of stage 3, {added.length === 1 ? "a unit from the final board comes in" : "units from the final board come in"} (outlined)
+        {stage.removed.length > 0 ? <> and {goes(stage.removed)}</> : null}.
+        {topStars > 1 && <> Upgraded units are {topStars}-star.</>}
         {carryMoved && carry && <> The items move to {carry.unit.name}.</>}
       </>
     );
   } else {
     caption = (
       <>
-        <strong>Late:</strong> the finished board at level {stage.level}: expensive units finish it (outlined)
+        <strong>Late:</strong> the finished board at level {stage.level}: the rest of its units finish it (outlined)
         {stage.removed.length > 0 ? <>, and {goes(stage.removed)}</> : null}.
         {carryMoved && carry && <> The items move to {carry.unit.name}, the carry.</>}
       </>

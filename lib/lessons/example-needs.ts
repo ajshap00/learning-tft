@@ -1,7 +1,7 @@
-import { pickExample, type ExampleBoard, type ExampleNeed } from "@/lib/boards/examples";
+import { pickExample, stepAt, type ExampleBoard, type ExampleNeed } from "@/lib/boards/examples";
 import type { ItemView } from "@/lib/sets/catalog";
 import { GAME_SCREEN_NEED } from "@/lib/sets/demo-screen";
-import { carryBehindTank, carryBuilds, finalPiece, itemsMatchJobs, openingItem, PICTURE_WHAT, practiceUnits, tankBuild, traitTrio } from "./example-boards";
+import { carryBehindTank, carryBuilds, finalPiece, itemsMatchJobs, LEVEL_SLOTS_START, openingItem, PICTURE_WHAT, practiceUnits, tankBuild, traitTrio } from "./example-boards";
 import { slamFromCarry } from "./slam-or-wait";
 
 /**
@@ -31,10 +31,17 @@ export function exampleNeeds(components: readonly ItemView[]): Record<ExampleUse
   return {
     "game-screen": GAME_SCREEN_NEED,
     "board-stages": {
-      says: "an early board of 3 or more units that the mid step changes, the mid step in stage 3 (the picture says so)",
-      test: (b) => b.early.pieces.length >= 3 && b.mid.pieces.some((p) => !b.early.pieces.some((e) => e.unit.id === p.unit.id)) && b.midRound.startsWith("3-"),
+      says: "an early board of 3 or more units, a stage 3 board (its walk at the end of stage 3) that adds a unit to it, and a bigger final board",
+      test: (b) =>
+        b.early.pieces.length >= 3 &&
+        b.stage3.pieces.length > b.early.pieces.length &&
+        b.stage3.pieces.some((p) => !b.early.pieces.some((e) => e.unit.id === p.unit.id)) &&
+        b.stage3.pieces.length < b.final.pieces.length,
     },
-    "level-slots": { says: "a final board of level 8 or more, so most levels show a change", test: (b) => b.final.level >= 8 },
+    "level-slots": {
+      says: `a final board of level 8 or more, so most levels show a change, whose stage walk fills level ${LEVEL_SLOTS_START} (the level the picture opens at)`,
+      test: (b) => b.final.level >= 8 && stepAt(b, LEVEL_SLOTS_START).length === LEVEL_SLOTS_START,
+    },
     "trait-tracker": { says: "a trait that switches on at 2 with 3 or more units on the final board", test: (b) => traitTrio(b) !== null },
     positioning: { says: "a ranged carry in the back two rows and the tank in the front two, by their saved spaces", test: carryBehindTank },
     "fight-review": { says: "a ranged carry in the back two rows and the tank in the front two, by their saved spaces", test: carryBehindTank },
@@ -77,13 +84,13 @@ export function pickExamples(boards: readonly ExampleBoard[], components: readon
 export type ExampleState = { state: string; kind: "saved" | "subset" | "mistake" | "before"; shownAs?: string };
 
 export const EXAMPLE_STATES: Record<ExampleUse, ExampleState[]> = {
-  "game-screen": [{ state: "the board at its mid step, with bench, items and shop that agree with it", kind: "subset" }],
+  "game-screen": [{ state: "the board at its mid step, as its stage walk has it at that round, with bench, items and shop that agree with it", kind: "subset" }],
   "board-stages": [
     { state: "early: the guide's early board", kind: "subset" },
-    { state: "mid: the board at level 6", kind: "subset" },
+    { state: "mid: the board at the end of stage 3, as its stage walk has it", kind: "subset" },
     { state: "late: the final board", kind: "saved" },
   ],
-  "level-slots": [{ state: "the board at each level, final from its own level", kind: "subset" }],
+  "level-slots": [{ state: "the board at each level, as its stage walk has it while it holds that level; final once the walk has added every unit", kind: "subset" }],
   "trait-tracker": [
     { state: "three final units sharing a trait", kind: "saved" },
     { state: "two of four spaces filled at the start", kind: "before", shownAs: "caption: Board: 2 of 4 spaces" },

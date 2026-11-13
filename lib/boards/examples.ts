@@ -1,22 +1,25 @@
 import { toItemView, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows } from "@/lib/sets/trait-rows";
-import { emblemTraits, placeUnits, unitEffects, type BoardView, type LevelGuideRows, type MetaBoardsFile } from "./derive";
-import { stepAt, waitingItem, type ExampleBoard, type ExamplePiece, type ExampleStep, type ExampleStepId } from "./example-steps";
+import { boardTank, emblemTraits, placeUnits, unitEffects, type BoardView, type LevelGuideRows, type MetaBoardsFile } from "./derive";
+import { boardAt, levelAtEndOf, waitingItem, walkStageOf, WALK_STAGES, type ExampleBoard, type ExamplePiece, type ExampleStep, type ExampleStepId, type WalkPlan } from "./example-steps";
 import type { NoteStep, StageKey } from "./notes";
+import { STAGE_LABELS, type TipFact } from "./tips";
 
 export * from "./example-steps";
 
 /**
  * Example boards for teaching, chosen by data from the saved recommended
  * boards. "Strong" means "saved": a picture shows a saved board's units,
- * items and spaces (or a subset of them: ./example-steps `stepAt`), never a
+ * items and spaces (or a subset of them, in the order of the board's own
+ * stage walk on the /boards card: ./example-steps `boardAt`), never a
  * board composed here. Pure: the caller passes the saved file, the board
  * views (lib/boards/derive `toBoardViews`), the lookup and the catalogue.
  *
  * A board is a general example (`problems` empty) when:
  * - every unit has a saved space;
- * - the carry holds a full set of items (`itemsPerUnit`) and a tank holds at least `TANK_ITEMS`;
+ * - the carry holds a full set of items (`itemsPerUnit`) and the tank (lib/boards/derive `boardTank`, as /boards names it) at least `TANK_ITEMS`;
+ * - the /boards card has a stage walk (Stages 1-2 to Stage 5 and later) that adds every final unit;
  * - no unit takes more than one team slot;
  * - no trait is switched on only by an emblem;
  * - no unit of the source's board was left out (summons the catalogue does not know);
@@ -29,6 +32,8 @@ export * from "./example-steps";
 export const TANK_ITEMS = 2;
 /** The level the mid step stands for: the usual level in stage 3 (data/levelling.json). */
 export const MID_LEVEL = 6;
+/** "Stage 3" in the walk's stage blocks (./example-steps `WALK_STAGES`). */
+const STAGE_THREE = 1;
 const COLS = 7;
 const ROWS = 4;
 
@@ -97,6 +102,50 @@ function freeSpace(want: { row: number; col: number }, taken: Set<string>): { ro
   return want;
 }
 
+// In the walk's order (Object.values would put the "3" and "4" keys first).
+const STAGE_INDEX = new Map<string, number>(WALK_STAGES.map((k, i) => [STAGE_LABELS[k], i]));
+const WALK_KEY_INDEX = new Map<string, number>(WALK_STAGES.map((k, i) => [k, i]));
+/** Sentences that name a unit without adding it: who holds items until the carry comes, swaps and backups, a fallback, "shops offer more ... like", room for an extra unit. */
+const HINTS = new Set<TipFact["kind"]>(["holds", "swap", "backup", "fallback"]);
+
+/**
+ * The stage walk the /boards card prints for a board (`BoardView.steps`,
+ * hand-entered notes or the plan built from the usual timings), as plain
+ * data: which units each stage adds (and at which stated level), which it
+ * swaps out, the star goals it rolls or buys for, and the levels it reaches.
+ * Null when the card has no stage plan (Plan, Early, Middle, Late).
+ */
+export function walkPlan(view: Pick<BoardView, "steps">): WalkPlan | null {
+  const walk: WalkPlan = { arrivals: [], leaves: [], targets: [], levels: [] };
+  let staged = false;
+  const present = new Set<string>();
+  for (const step of view.steps) {
+    const stage = STAGE_INDEX.get(step.label);
+    if (stage === undefined) continue;
+    staged = true;
+    for (const { facts } of step.sentences) {
+      for (const f of facts) {
+        if (f.kind === "timing") walk.levels.push({ level: f.level, stage: WALK_KEY_INDEX.get(f.stage) ?? stage, ...(f.round ? { round: f.round } : {}) });
+        if (f.kind === "room") walk.levels.push({ level: f.level, stage });
+      }
+      const leaving = facts.flatMap((f) => (f.kind === "leaves" ? f.ids : []));
+      walk.leaves.push(...leaving.map((id) => ({ id, stage })));
+      for (const id of leaving) present.delete(id);
+      const hint = facts.some((f) => HINTS.has(f.kind) || (f.kind === "goal" && f.shops) || (f.kind === "level" && f.is === "extra"));
+      if (hint) continue;
+      const level = Math.max(0, ...facts.flatMap((f) => (f.kind === "timing" || f.kind === "room" || f.kind === "roll" ? [f.level] : [])));
+      for (const f of facts) {
+        if (f.kind === "unit" && !leaving.includes(f.id) && !present.has(f.id)) {
+          walk.arrivals.push({ id: f.id, stage, level });
+          present.add(f.id);
+        }
+        if (f.kind === "target") walk.targets.push({ id: f.id, stars: f.stars, stage });
+      }
+    }
+  }
+  return staged ? walk : null;
+}
+
 export type ExampleInputs = {
   file: MetaBoardsFile;
   /** The page's views of the same boards (lib/boards/derive `toBoardViews`): names and stage plans. */
@@ -152,11 +201,11 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       const carry = finalPieces.find((p) => p.unit.id === board.carry);
       if (!carry) return [];
       if (carry.items.length < itemsPerUnit) problems.push(`the carry holds ${carry.items.length} of ${itemsPerUnit} items`);
-      const tank =
-        finalPieces
-          .filter((p) => p !== carry && !p.unit.ranged && p.items.length >= TANK_ITEMS)
-          .sort((a, b) => b.items.length - a.items.length || a.row - b.row)[0] ?? null;
-      if (!tank) problems.push(`no melee unit besides the carry holds ${TANK_ITEMS} or more items`);
+      // The tank /boards names; it must hold TANK_ITEMS or more to count as a tank for teaching.
+      const named = boardTank(finalPieces, carry, (p) => p.unit.ranged);
+      const tank = named && named.items.length >= TANK_ITEMS ? named : null;
+      if (!named) problems.push("the /boards card names no tank");
+      else if (!tank) problems.push(`the tank (${named.unit.name}) holds ${named.items.length} of ${TANK_ITEMS} items`);
       const wide = finalPieces.filter((p) => unitEffects(p.unit, catalog.traits).slots > 1);
       if (wide.length > 0) problems.push(`${wide.map((p) => p.unit.name).join(", ")} take(s) more than one team slot`);
       if ((board.guide?.leftOut.length ?? 0) > 0) problems.push(`units of the source's board were left out: ${board.guide!.leftOut.join(", ")}`);
@@ -174,12 +223,9 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       });
       const holder = guideEarly.find((e) => e.entry.holdsItems) ?? null;
       const laid = placeUnits(guideEarly.map((e) => ({ ...e, ranged: e.unit.ranged, cost: e.unit.cost, carry: e === holder })));
-      const taken = new Set<string>();
+      // Early-only units keep clear of every final space: the walk can keep them while final units arrive.
+      const taken = new Set<string>(finalPieces.map((p) => `${p.row}-${p.col}`));
       const earlyPieces: ExamplePiece[] = [];
-      for (const spot of laid) {
-        const kept = finalPieces.find((p) => p.unit.id === spot.unit.unit.id);
-        if (kept) taken.add(`${kept.row}-${kept.col}`);
-      }
       for (const spot of laid) {
         const kept = finalPieces.find((p) => p.unit.id === spot.unit.unit.id);
         const at = kept ? { row: kept.row, col: kept.col } : freeSpace({ row: spot.row, col: spot.col }, taken);
@@ -197,25 +243,26 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       earlyPieces.sort((a, b) => guideEarly.findIndex((e) => e.unit.id === a.unit.id) - guideEarly.findIndex((e) => e.unit.id === b.unit.id));
       if (earlyPieces.length < 2) problems.push("the guide gives no early board");
 
-      const earlyIds = new Set(earlyPieces.map((p) => p.unit.id));
-      const joinOrder = finalPieces
-        .map((p, i) => ({ p, i }))
-        .filter(({ p }) => !earlyIds.has(p.unit.id))
-        .sort((a, b) => a.p.unit.cost - b.p.unit.cost || Number(b.p.items.length > 0) - Number(a.p.items.length > 0) || a.i - b.i)
-        .map(({ p }) => p.unit.id);
+      const walk = walkPlan(view);
+      if (!walk) problems.push("the /boards card has no stage walk");
+      const unadded = walk ? finalPieces.filter((p) => !walk.arrivals.some((a) => a.id === p.unit.id)) : [];
+      if (unadded.length > 0) problems.push(`the stage walk never adds ${unadded.map((p) => p.unit.name).join(", ")}`);
 
       const base = {
         early: stepOf("early", earlyPieces, catalog),
         final: stepOf("final", finalPieces, catalog),
         holderId: holder?.unit.id ?? null,
-        joinOrder,
+        walk,
         odds,
         carryId: carry.unit.id,
-        tankId: tank?.unit.id ?? null,
+        tankId: tank?.unit.id ?? named?.unit.id ?? null,
       };
       const midLevel = Math.min(MID_LEVEL, base.final.level - 1);
-      const midPieces = stepAt(base, midLevel);
       const reached = levelRound(midLevel, view.tipInput.notes?.stages, levelGuide);
+      const midRound = reached ? nextRound(reached) : "3-3";
+      const midPieces = boardAt(base, walkStageOf(midRound), midLevel);
+      const stage3Level = walk ? Math.min(levelAtEndOf(walk, STAGE_THREE), base.final.level) : midLevel;
+      const stage3Pieces = boardAt(base, STAGE_THREE, stage3Level);
 
       // Item bench at the mid step: the parts of the carry's waiting item, and one part of the tank's second item.
       const part = (id: string) => {
@@ -237,9 +284,10 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
           popularity: board.popularity,
           madeUp: false,
           ...base,
-          mid: stepOf("mid", midPieces, catalog),
+          mid: { ...stepOf("mid", midPieces, catalog), level: midLevel },
+          stage3: { ...stepOf("stage3", stage3Pieces, catalog), level: stage3Level },
           midLevel,
-          midRound: reached ? nextRound(reached) : "3-3",
+          midRound,
           midParts,
           problems,
         },

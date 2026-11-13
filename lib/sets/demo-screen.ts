@@ -1,6 +1,6 @@
 import rules from "@/data/rules.json";
 import { getExampleBoards } from "@/lib/boards";
-import { pickExample, type ExampleBoard, type ExampleNeed, type ExamplePiece } from "@/lib/boards/examples";
+import { offeredAt, pickExample, type ExampleBoard, type ExampleNeed, type ExamplePiece, type ExampleStepId } from "@/lib/boards/examples";
 import { rollShop, seededRng, shopOddsFor, xpToNextLevel, type SandboxKit } from "@/lib/game/sandbox";
 import { stageRounds, withResults, type StageRound } from "@/lib/game/stage-rounds";
 import { tacticianPictures } from "@/lib/player/companion";
@@ -15,16 +15,16 @@ export { traitRows, type DemoTrait };
  * The game screen picture (the cheat sheet, the look-around lessons) and the
  * free practice round's start: one moment partway through a saved
  * recommended board's game (lib/boards/examples), never a board composed
- * here. The board is the saved board's mid step (`ExampleBoard.mid`: its
- * early units still on the final board plus final units up to the level,
- * each on its saved space), and everything else agrees with it: the stage is
- * the round after the board reaches that level, the experience is what the
- * rounds since then give, the streak is the won fights drawn on the stage
- * bar, the trait list is counted from the board, the shop is drawn with the
- * level's odds, the bench holds a second copy of the board's cheapest 1-star
- * units and the next unit the board adds, and the item storage holds the
- * parts of the carry's and tank's saved items not built yet. Only the gold,
- * the clock and the other players are made-up numbers.
+ * here. The board is the saved board's mid step (`ExampleBoard.mid`: the
+ * board as its own stage walk on /boards has it at that round and level,
+ * lib/boards/example-steps `boardAt`), and everything else agrees with it:
+ * the stage is the round after the board reaches that level, the experience
+ * is what the rounds since then give, the streak is the won fights drawn on
+ * the stage bar, the trait list is counted from the board, the shop is drawn
+ * with the level's odds, the bench holds the next unit the walk adds and a
+ * second copy of the board's cheapest 1-star units, and the item storage
+ * holds the parts of the carry's and tank's saved items not built yet. Only
+ * the gold, the shop's offers, the clock and the other players are made up.
  *
  * A set with no saved boards falls back to `madeUpExampleBoard`, the old
  * made-up board picked by cost, range and shared traits, labelled "Example
@@ -92,12 +92,13 @@ const SCREEN_TRAITS = 7;
 /**
  * The game screen's board: a general example whose trait list the practice
  * round can recount exactly (it counts each unit's own traits only, so no
- * emblem or trait bonus may change the mid board's count), with the carry on
- * the mid board.
+ * emblem or trait bonus may change the mid board's count), with the carry and
+ * the tank on the mid board and no empty team space.
  */
 export const GAME_SCREEN_NEED: ExampleNeed = {
-  says: "a board whose mid step holds the carry and the tank, the tank in front of the carry, and whose trait count needs no emblems or bonuses",
+  says: "a board whose mid step fills its level and holds the carry and the tank, the tank in front of the carry, and whose trait count needs no emblems or bonuses",
   test: (b) => {
+    if (b.mid.pieces.length !== b.midLevel) return false;
     const units = b.mid.pieces.map((p) => p.unit);
     const plain = traitRows(units, b.mid.traits, b.mid.traits.flatMap((t) => t.members), b.mid.traits.length + 1);
     const key = (rows: DemoTrait[]) => rows.map((t) => `${t.id}:${t.count}`).sort().join(",");
@@ -222,7 +223,7 @@ export function madeUpExampleBoard(lookup: SetLookup): ExampleBoard | null {
   ];
   const carry = pieces.find((p) => p.unit.ranged) ?? pieces[0];
   const tank = pieces.find((p) => !p.unit.ranged && p !== carry) ?? null;
-  const step = (id: "early" | "mid" | "final", list: ExamplePiece[]) => ({
+  const step = (id: ExampleStepId, list: ExamplePiece[]) => ({
     id,
     level: list.length,
     pieces: list,
@@ -240,11 +241,12 @@ export function madeUpExampleBoard(lookup: SetLookup): ExampleBoard | null {
     holderId: carry.unit.id,
     early: step("early", early),
     mid: step("mid", pieces),
+    stage3: step("stage3", pieces),
     final: step("final", pieces),
     midLevel: MADE_UP.level,
     midRound: "3-5",
     midParts: catalog.components.filter((item) => item.imageUrl).slice(0, 2),
-    joinOrder: [],
+    walk: null,
     odds: lookup.shopOdds(),
     problems: ["made up"],
   };
@@ -276,8 +278,10 @@ export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
     .sort((a, b) => a.p.unit.cost - b.p.unit.cost || a.i - b.i)
     .slice(0, SCENE.pairs)
     .map(({ p }) => p.unit);
-  const nextId = board.joinOrder.find((id) => !onBoard.has(id));
-  const next = board.final.pieces.find((p) => p.unit.id === nextId)?.unit;
+  // The next unit the board's stage walk adds that is not on the board yet and that the shop offers at this level.
+  const next = (board.walk?.arrivals ?? [])
+    .map((a) => board.final.pieces.find((p) => p.unit.id === a.id)?.unit)
+    .find((u): u is UnitView => !!u && !onBoard.has(u.id) && offeredAt(board.odds, level, u.cost));
   const bench = [...(next ? [next] : []), ...pairs];
 
   const pictures = tacticianPictures(companionsFile(), SCENE.health.length);

@@ -201,6 +201,15 @@ export function placeUnits<T extends { ranged: boolean; cost?: number; carry?: b
   return out;
 }
 
+/**
+ * The board's tank, as the Recommended boards page names it: the first unit
+ * in saved order that is not the carry, is melee and holds an item. The
+ * teaching examples (./examples) use the same unit.
+ */
+export function boardTank<T extends { items: readonly unknown[] }>(units: readonly T[], carry: T, ranged: (unit: T) => boolean): T | null {
+  return units.find((u) => u !== carry && u.items.length > 0 && !ranged(u)) ?? null;
+}
+
 const onBoard = (hex: { row: number; col: number } | undefined) =>
   hex !== undefined && hex.row >= 0 && hex.row < ROWS && hex.col >= 0 && hex.col < COLS;
 
@@ -470,7 +479,7 @@ export function toBoardViews(
         if (t.steps.some((step) => step.units <= n && TEAM_SIZE_WORDS.test(step.text))) unread.push(`${t.name}'s team size step`);
       }
       const active = traits.filter((t) => t.active);
-      const tankView = views.find((v) => v !== carry && v.items.length > 0 && !v.view.ranged) ?? null;
+      const tankView = boardTank(views, carry, (v) => v.view.ranged);
       const carryName = baseName(carry.view.name);
       return [
         {

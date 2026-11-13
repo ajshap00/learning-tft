@@ -482,7 +482,7 @@ export function GameScreen({
         <p className="mt-2 text-sm text-ink-muted">
           {screen.from.madeUp
             ? "A made-up moment, drawn with real units from the current set."
-            : `A moment partway through a recommended board (${screen.from.name}): its units on their saved spaces with its items. The round, gold, shop and other players are made up.`}{" "}
+            : `A moment partway through a recommended board (${screen.from.name}), as its plan on the Recommended boards page has it at round ${screen.stage}: the units it has by then, on their saved spaces, with the items they hold by then. The gold, shop and other players are made up.`}{" "}
           Point at a unit, a trait or an item to read about it.
         </p>
       )}

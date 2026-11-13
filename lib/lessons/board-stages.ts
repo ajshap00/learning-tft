@@ -6,9 +6,9 @@ import type { StarterTrait } from "./starter-boards";
 /**
  * One example board (lib/boards/examples) shown three times, as it grows
  * through a game: early (the guide's early board, the holder with its
- * items), mid (the early units still on the final board plus final units up
- * to the stage 3 level, on their saved spaces) and late (the saved final
- * board). Every unit, item and space is the saved board's.
+ * items), mid (the board at the end of stage 3 as its /boards stage walk has
+ * it: lib/boards/example-steps `boardAt`) and late (the saved final board).
+ * Every unit, item and space is the saved board's.
  */
 
 export type StageId = "early" | "mid" | "late";
@@ -41,7 +41,7 @@ export type BoardStages = { board: { id: string; name: string; madeUp: boolean }
 export function boardStagesFrom(board: ExampleBoard): BoardStages {
   const steps: { id: StageId; pieces: ExamplePiece[]; level: number; traits: ExampleBoard["final"]["traits"] }[] = [
     { ...board.early, id: "early" },
-    { ...board.mid, id: "mid" },
+    { ...board.stage3, id: "mid" },
     { ...board.final, id: "late" },
   ];
   const holds = (pieces: ExamplePiece[], id: string | null) => (id && pieces.some((p) => p.unit.id === id) ? id : null);

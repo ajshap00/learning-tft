@@ -32,7 +32,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
     adapter: wrapAdapter(PrismaAdapter(getPrisma())),
     providers: [
       ...(google ? [Google(google)] : []),
-      ...(discord ? [Discord({ ...discord, authorization: { params: { scope: DISCORD_SCOPE } } })] : []),
+      // Discord now sends iss=https://discord.com on the callback (RFC 9207). Auth.js's Discord provider has no
+      // issuer, so it compares against its placeholder and fails with "unexpected iss"; naming Discord's real
+      // issuer fixes that (token and userinfo URLs are explicit, so no discovery request is made).
+      ...(discord ? [Discord({ ...discord, issuer: "https://discord.com", authorization: { params: { scope: DISCORD_SCOPE } } })] : []),
     ],
     session: { strategy: "database", maxAge: SESSION_MAX_AGE_SECONDS, updateAge: SESSION_UPDATE_AGE_SECONDS },
     pages: { signIn: "/sign-in", error: "/sign-in" },

@@ -7,7 +7,6 @@
 // labelled as pictures of the game. Nothing reads a live game.
 import { GameScreen } from "@/components/game/GameScreen";
 import type { LessonArt } from "@/lib/lessons/art";
-import { toughParts } from "@/lib/lessons/team-strength";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { AugmentChoice } from "./visuals/AugmentChoice";
 import { BoardStages } from "./visuals/BoardStages";
@@ -81,7 +80,7 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "spend-or-save":
       return <SpendOrSave alt={alt} units={art.spend.units} madeUp={art.spend.madeUp} />;
     case "team-strength":
-      return <TeamStrength alt={alt} parts={toughParts(art.parts)} tank={art.tank} madeUp={art.tank?.madeUp} />;
+      return <TeamStrength alt={alt} items={art.tough} tank={art.tank} madeUp={art.tank?.madeUp} />;
     case "opening-check":
       return <OpeningCheck alt={alt} example={art.boards["opening-check"]} parts={art.parts} />;
     case "look-around":

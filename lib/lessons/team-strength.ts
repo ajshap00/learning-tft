@@ -1,14 +1,17 @@
-import type { ItemView } from "@/lib/sets/catalog";
+import { STAT_WORDS, type ItemView } from "@/lib/sets/catalog";
 
 /**
  * The "What makes a team strong" picture's logic.
  *
  * (a) Mix beats stack: a tank with three item slots, each filled with one of
- * three kinds (health, armor, magic resist). Toughness against each damage
- * type uses the game's damage-reduction rule: damage taken is multiplied by
- * 100 / (100 + resistance), so a unit survives health x (100 + resistance) / 100
- * worth of raw damage. The base numbers and what each item adds are made-up
- * EXAMPLE numbers (the picture says so), chosen so the idea shows clearly.
+ * three kinds (health, armor, magic resist), one finished item per kind
+ * (`toughItems`, picked by recipe and saved stats, never by name). Toughness
+ * against each damage type uses the game's damage-reduction rule: damage taken
+ * is multiplied by 100 / (100 + resistance), so a unit survives
+ * health x (100 + resistance) / 100 worth of raw damage. What each item adds is
+ * its saved stat value (only the plain stat, not any extra effect); the tank's
+ * starting numbers are made-up EXAMPLE numbers (the picture says so), chosen so
+ * one of each kind gives the best weaker bar with the real item values.
  *
  * (b) The damage and tank checklists as tick lists for a made-up board, with
  * "baseline met" when every condition that is not optional is ticked.
@@ -17,13 +20,17 @@ import type { ItemView } from "@/lib/sets/catalog";
 export type ToughKind = "health" | "armor" | "magicResist";
 export const TOUGH_KINDS: readonly ToughKind[] = ["health", "armor", "magicResist"];
 export const TOUGH_WORDS: Record<ToughKind, string> = { health: "Health", armor: "Armor", magicResist: "Magic resist" };
+/** The saved stat key each kind stands for. */
+export const TOUGH_STAT: Record<ToughKind, string> = { health: "Health", armor: "Armor", magicResist: "MagicResist" };
 
-/** Made-up example numbers for the tank and what one item of each kind adds. */
-export const EXAMPLE_TANK = { health: 800, armor: 20, magicResist: 20 } as const;
-export const EXAMPLE_ITEM_ADDS: Record<ToughKind, number> = { health: 150, armor: 50, magicResist: 50 };
+/** Made-up example numbers for the tank before any items. */
+export const EXAMPLE_TANK = { health: 2400, armor: 10, magicResist: 10 } as const;
+/** What one item of each kind adds, as example numbers, only when the set has no fitting items to read. */
+export const EXAMPLE_ITEM_ADDS: Record<ToughKind, number> = { health: 500, armor: 50, magicResist: 50 };
 export const SLOTS = 3;
 
 export type Slots = readonly (ToughKind | null)[];
+export type ItemAdds = Record<ToughKind, number>;
 
 export type Toughness = {
   health: number;
@@ -47,11 +54,11 @@ export function effectiveHealth(health: number, resistance: number): number {
   return Math.round(health / damageTakenMultiplier(resistance));
 }
 
-export function toughness(slots: Slots): Toughness {
+export function toughness(slots: Slots, adds: ItemAdds): Toughness {
   const count = (kind: ToughKind) => slots.filter((s) => s === kind).length;
-  const health = EXAMPLE_TANK.health + count("health") * EXAMPLE_ITEM_ADDS.health;
-  const armor = EXAMPLE_TANK.armor + count("armor") * EXAMPLE_ITEM_ADDS.armor;
-  const magicResist = EXAMPLE_TANK.magicResist + count("magicResist") * EXAMPLE_ITEM_ADDS.magicResist;
+  const health = EXAMPLE_TANK.health + count("health") * adds.health;
+  const armor = EXAMPLE_TANK.armor + count("armor") * adds.armor;
+  const magicResist = EXAMPLE_TANK.magicResist + count("magicResist") * adds.magicResist;
   const vsAttack = effectiveHealth(health, armor);
   const vsMagic = effectiveHealth(health, magicResist);
   return { health, armor, magicResist, vsAttack, vsMagic, worst: Math.min(vsAttack, vsMagic) };
@@ -69,38 +76,77 @@ export function allBuilds(): ToughKind[][] {
 }
 
 /** The highest bar any full build reaches, so the picture's bars share one scale. */
-export function barScale(): number {
-  return Math.max(...allBuilds().map((b) => Math.max(toughness(b).vsAttack, toughness(b).vsMagic)));
+export function barScale(adds: ItemAdds): number {
+  return Math.max(...allBuilds().map((b) => Math.max(toughness(b, adds).vsAttack, toughness(b, adds).vsMagic)));
+}
+
+/** The highest the weaker bar can go with full slots. */
+export function bestWorst(adds: ItemAdds): number {
+  return Math.max(...allBuilds().map((b) => toughness(b, adds).worst));
 }
 
 /** A short verdict on the build, for the live caption. */
-export function buildVerdict(slots: Slots): string {
+export function buildVerdict(slots: Slots, adds: ItemAdds): string {
   const filled = slots.filter((s): s is ToughKind => s !== null);
   if (filled.length < SLOTS) return `Fill all ${SLOTS} slots and compare the two bars.`;
-  const t = toughness(slots);
+  const t = toughness(slots, adds);
   const kinds = new Set(filled);
-  const best = Math.max(...allBuilds().map((b) => toughness(b).worst));
   if (kinds.size === 1) {
     const only = filled[0];
     return only === "health"
       ? "Three health items: even, but with low resistances each point of health goes less far. Health and resistances multiply each other, so try one of each."
       : `Three ${TOUGH_WORDS[only].toLowerCase()} items: very tough against one damage type, weak against the other. A smart enemy just hits it with the other kind.`;
   }
-  if (t.worst === best) return "A mix: neither bar is the highest it can go, but the weaker one is as high as it gets, so no kind of damage finds a soft spot.";
+  if (t.worst === bestWorst(adds)) return "A mix: neither bar is the highest it can go, but the weaker one is as high as it gets, so no kind of damage finds a soft spot.";
   return "A partial mix: one bar is lower than it needs to be, and that's where the enemy will hit. Try one of each kind.";
 }
 
-/** Pick one pictured item part per kind by its saved stats (never by name); null when a kind is missing. */
-export function toughParts(components: readonly ItemView[]): Record<ToughKind, ItemView> | null {
-  const word: Record<ToughKind, string> = { health: "health", armor: "armor", magicResist: "magic resist" };
-  const pick = (kind: ToughKind) =>
-    components
-      .filter((c) => c.imageUrl && c.statWords?.length === 1 && c.statWords[0] === word[kind])
-      .sort((a, b) => a.name.localeCompare(b.name))[0];
+/** The item's saved value for one stat key, or 0. */
+function statValue(item: ItemView, key: string): number {
+  return item.stats?.find((s) => s.key === key)?.value ?? 0;
+}
+
+/** The kind's stat is the item's main one: it gives it, and every other stat is neither defensive nor offensive (mana, omnivamp). */
+function mainlyGives(item: ItemView, key: string): boolean {
+  const stats = item.stats ?? [];
+  return statValue(item, key) > 0 && stats.every((s) => s.key === key || STAT_WORDS[s.key]?.kind === null);
+}
+
+/**
+ * Pick one pictured finished item per kind, by data (never by name): the
+ * finished item made from two of the part that gives only that kind's stat,
+ * when that item mainly gives the same stat; otherwise the finished item that
+ * gives the most of it. Null when a kind has no item.
+ */
+export function toughItems(parts: readonly ItemView[], items: readonly ItemView[]): Record<ToughKind, ItemView> | null {
+  const finished = items.filter((i) => i.category === "finished" && i.imageUrl);
+  const pick = (kind: ToughKind): ItemView | undefined => {
+    const key = TOUGH_STAT[kind];
+    const part = parts.find((p) => p.stats?.length === 1 && p.stats[0].key === key);
+    const doubled = part
+      ? finished.find((i) => i.recipe?.[0].id === part.id && i.recipe[1].id === part.id && mainlyGives(i, key))
+      : undefined;
+    return (
+      doubled ??
+      finished
+        .filter((i) => statValue(i, key) > 0)
+        .sort((a, b) => statValue(b, key) - statValue(a, key) || a.name.localeCompare(b.name))[0]
+    );
+  };
   const health = pick("health");
   const armor = pick("armor");
   const magicResist = pick("magicResist");
   return health && armor && magicResist ? { health, armor, magicResist } : null;
+}
+
+/** What each chosen item adds to its kind's stat, from its saved values; the example numbers without items. */
+export function itemAdds(items: Record<ToughKind, ItemView> | null): ItemAdds {
+  if (!items) return EXAMPLE_ITEM_ADDS;
+  return {
+    health: statValue(items.health, TOUGH_STAT.health),
+    armor: statValue(items.armor, TOUGH_STAT.armor),
+    magicResist: statValue(items.magicResist, TOUGH_STAT.magicResist),
+  };
 }
 
 // ---------------------------------------------------------------------------

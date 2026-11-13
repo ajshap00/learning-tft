@@ -8,13 +8,14 @@ import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import {
   CHECKLIST,
   EXAMPLE_BOARD_TICKS,
-  EXAMPLE_ITEM_ADDS,
   EXAMPLE_TANK,
   TOUGH_KINDS,
   TOUGH_WORDS,
   barScale,
   baseline,
+  bestWorst,
   buildVerdict,
+  itemAdds,
   toughness,
   type Slots,
   type ToughKind,
@@ -26,14 +27,14 @@ import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 import { pickLook, Toggle } from "./Switches";
 
 const START: Slots = ["health", "health", "health"];
-const SCALE = barScale();
 
 /**
  * Two parts. (a) Mix beats stack: fill a tank's three item slots with
- * health, armor or magic resist items (real item pictures picked by their
- * saved stats) and compare how much attack and magic damage it can take,
- * worked out with the game's damage-reduction rule from labelled example
- * numbers (lib/lessons/team-strength.ts). The tank is a recommended board's,
+ * health, armor or magic resist finished items (picked by recipe and saved
+ * stats, `toughItems`) and compare how much attack and magic damage it can
+ * take, worked out with the game's damage-reduction rule from the items' saved
+ * stat values and a labelled example tank (lib/lessons/team-strength.ts).
+ * Without fitting items, example numbers stand in. The tank is a recommended board's,
  * and its saved build is shown under the slots: called a mix only when it
  * covers health, armor and magic resist, else marked as not the example.
  * (b) The damage and tank checklists as tick boxes for a made-up board, with
@@ -41,19 +42,23 @@ const SCALE = barScale();
  */
 export function TeamStrength({
   alt,
-  parts,
+  items,
   tank,
   madeUp = false,
 }: {
   alt: string;
-  parts: Record<ToughKind, ItemView> | null;
+  items: Record<ToughKind, ItemView> | null;
   tank: { unit: UnitView; items: ItemView[]; mixed: boolean } | null;
   madeUp?: boolean;
 }) {
   const [slots, setSlots] = useState<Slots>(START);
   const [ticks, setTicks] = useState<Set<string>>(() => new Set(EXAMPLE_BOARD_TICKS));
-  const t = toughness(slots);
+  const adds = itemAdds(items);
+  const scale = barScale(adds);
+  const t = toughness(slots, adds);
   const full = slots.every((s) => s !== null);
+  // The weaker bar is a weak spot only when a better mix exists.
+  const weak = full && t.vsAttack !== t.vsMagic && t.worst < bestWorst(adds);
   const base = baseline(ticks);
 
   const add = (kind: ToughKind) => {
@@ -76,9 +81,12 @@ export function TeamStrength({
         picture={boardLabel({ madeUp }, PICTURE_WHAT.tank)}
         note={
           <>
-            Example numbers, not the game&apos;s: the tank starts with {EXAMPLE_TANK.health} health, {EXAMPLE_TANK.armor} armor and{" "}
-            {EXAMPLE_TANK.magicResist} magic resist. Each bar is health × (100 + resistance) / 100, because the game multiplies damage taken by 100 /
-            (100 + resistance).
+            The tank&apos;s starting numbers are examples, not the game&apos;s: {EXAMPLE_TANK.health} health, {EXAMPLE_TANK.armor} armor and{" "}
+            {EXAMPLE_TANK.magicResist} magic resist.{" "}
+            {items
+              ? "Each item adds the health, armor or magic resist it gives in the game (not its extra effect)."
+              : "What each item adds is an example number too."}{" "}
+            Each bar is health × (100 + resistance) / 100, because the game multiplies damage taken by 100 / (100 + resistance).
           </>
         }
         caption={
@@ -88,7 +96,7 @@ export function TeamStrength({
                 Can take {t.vsAttack} attack damage and {t.vsMagic} magic damage.{" "}
               </span>
             )}
-            {buildVerdict(slots)}
+            {buildVerdict(slots, adds)}
           </>
         }
         controls={
@@ -103,9 +111,10 @@ export function TeamStrength({
                   onClick={() => add(kind)}
                   className={`flex flex-col items-center justify-center gap-1 px-2 py-2 text-center text-sm leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sunken ${pickLook(false)}`}
                 >
-                  <KindPicture kind={kind} parts={parts} size={32} />
+                  <KindPicture kind={kind} items={items} size={32} />
                   {TOUGH_WORDS[kind]}
-                  <span className="text-xs font-normal text-ink-muted">+{EXAMPLE_ITEM_ADDS[kind]}</span>
+                  {items && <span className="text-xs font-normal text-ink-muted">{items[kind].name}</span>}
+                  <span className="text-xs font-normal text-ink-muted">+{adds[kind]}</span>
                 </button>
               ))}
             </div>
@@ -136,10 +145,10 @@ export function TeamStrength({
                       type="button"
                       disabled={kind === null}
                       onClick={() => remove(i)}
-                      aria-label={kind ? `Slot ${i + 1}: ${TOUGH_WORDS[kind]}. Press to empty it.` : `Slot ${i + 1}: empty`}
+                      aria-label={kind ? `Slot ${i + 1}: ${items ? `${items[kind].name}, ` : ""}${TOUGH_WORDS[kind].toLowerCase()}. Press to empty it.` : `Slot ${i + 1}: empty`}
                       className="flex size-11 cursor-pointer items-center justify-center rounded-[4px] bg-game-deep ring-1 ring-game-slate transition-shadow duration-150 enabled:hover:ring-2 enabled:hover:ring-accent disabled:cursor-default"
                     >
-                      {kind && <KindPicture key={`${kind}-${i}`} kind={kind} parts={parts} size={38} pop />}
+                      {kind && <KindPicture key={`${kind}-${i}`} kind={kind} items={items} size={38} pop />}
                     </button>
                   </li>
                 ))}
@@ -172,8 +181,8 @@ export function TeamStrength({
           )}
 
           <div className="mt-4 grid gap-2">
-            <Bar label="Against attack damage" value={t.vsAttack} worst={full && t.vsAttack === t.worst && t.vsAttack !== t.vsMagic} />
-            <Bar label="Against magic damage" value={t.vsMagic} worst={full && t.vsMagic === t.worst && t.vsAttack !== t.vsMagic} />
+            <Bar label="Against attack damage" value={t.vsAttack} scale={scale} worst={weak && t.vsAttack === t.worst} />
+            <Bar label="Against magic damage" value={t.vsMagic} scale={scale} worst={weak && t.vsMagic === t.worst} />
           </div>
         </Scene>
       </Stage>
@@ -221,16 +230,16 @@ export function TeamStrength({
 
 function KindPicture({
   kind,
-  parts,
+  items,
   size,
   pop = false,
 }: {
   kind: ToughKind;
-  parts: Record<ToughKind, ItemView> | null;
+  items: Record<ToughKind, ItemView> | null;
   size: number;
   pop?: boolean;
 }) {
-  const item = parts?.[kind];
+  const item = items?.[kind];
   if (item?.imageUrl) return <Image src={item.imageUrl} alt="" width={size} height={size} className={`rounded-[3px] ${pop ? "animate-pop" : ""}`} />;
   return (
     <span
@@ -243,8 +252,8 @@ function KindPicture({
   );
 }
 
-function Bar({ label, value, worst }: { label: string; value: number; worst: boolean }) {
-  const pct = Math.round((value / SCALE) * 100);
+function Bar({ label, value, scale, worst }: { label: string; value: number; scale: number; worst: boolean }) {
+  const pct = Math.round((value / scale) * 100);
   const change = useChange(value);
   return (
     <div>

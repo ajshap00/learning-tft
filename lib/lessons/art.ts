@@ -12,6 +12,7 @@ import { pickExamples, type ExampleUse } from "./example-needs";
 import { roleChart, type RoleChart } from "./role-chart";
 import { slamFromCarry, type SlamExample } from "./slam-or-wait";
 import { starterBoards, type StarterBoard } from "./starter-boards";
+import { toughItems, type ToughKind } from "./team-strength";
 
 /**
  * Real game pictures for lesson visuals. Every board, team and item build
@@ -49,6 +50,8 @@ export type LessonArt = {
   combine: { carry: UnitView; builds: Build[]; madeUp: boolean } | null;
   /** The slam-or-wait picture: the carry and its two items. */
   slam: { carry: UnitView; example: SlamExample; madeUp: boolean } | null;
+  /** The team-strength picture: one finished item per kind (health, armor, magic resist), or null. */
+  tough: Record<ToughKind, ItemView> | null;
   /** The team-strength picture: the tank and its saved build. */
   tank: { unit: UnitView; items: ItemView[]; mixed: boolean; madeUp: boolean } | null;
   /** Every unit the spend-or-save board uses (early units first), for its bench, and whether that board is the made-up fallback. */
@@ -69,6 +72,7 @@ const EMPTY: LessonArt = {
   boardStages: null,
   combine: null,
   slam: null,
+  tough: null,
   tank: null,
   spend: { units: [], madeUp: true },
   spare: [],
@@ -113,6 +117,7 @@ export function getLessonArt(): LessonArt {
     boardStages: boards["board-stages"] ? boardStagesFrom(boards["board-stages"]) : null,
     combine: combineBoard && combineCarry ? { carry: combineCarry.unit, builds: carryBuilds(combineBoard, parts), madeUp: combineBoard.madeUp } : null,
     slam: slamBoard && slamCarry && slam ? { carry: slamCarry.unit, example: slam, madeUp: slamBoard.madeUp } : null,
+    tough: toughItems(parts, catalog.recipes),
     tank: tankBoard && tank ? { ...tank, madeUp: tankBoard.madeUp } : null,
     spend: { units: boards["spend-or-save"] ? boardUnits(boards["spend-or-save"]) : [], madeUp: boards["spend-or-save"]?.madeUp ?? true },
     spare: catalog.units

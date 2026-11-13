@@ -1,11 +1,13 @@
 "use client";
 
-// Browser side of lesson progress. Reads localStorage through
+// Browser side of lesson progress. While signed in, each finished lesson is
+// also sent to the account (components/account/sync.ts). Reads localStorage through
 // useSyncExternalStore: the server and the first client render both see
 // "no progress", then stored progress is applied after hydration, so there is
 // never a hydration mismatch. If storage is blocked, progress is kept in memory
 // for this visit and everything still works.
 import { useMemo, useSyncExternalStore } from "react";
+import { sendLessonResult } from "@/components/account/sync";
 import {
   PROGRESS_KEY,
   clearProgress,
@@ -69,6 +71,24 @@ export function completeLesson(lessonId: string, firstTryCorrect: boolean) {
   if (next === current) return;
   memoryRaw = serializeProgress(next);
   if (!saveProgress(getStorage(), next)) useMemory = true;
+  notify();
+  sendLessonResult(lessonId, next.completed[lessonId]);
+}
+
+/** Progress as stored right now (outside React). */
+export function currentProgress(): Progress {
+  return useMemory ? parseProgress(memoryRaw) : loadProgress(getStorage());
+}
+
+/** The raw stored string, to tell whether progress changed while something was in flight. */
+export function progressSnapshot(): string | null {
+  return readRaw();
+}
+
+/** Replace this browser's copy with the account's (signed in: the server copy wins after the first upload). */
+export function replaceProgress(progress: Progress) {
+  memoryRaw = serializeProgress(progress);
+  if (!saveProgress(getStorage(), progress)) useMemory = true;
   notify();
 }
 

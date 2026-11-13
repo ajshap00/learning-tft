@@ -12,6 +12,16 @@ export function errorResponse(code: string, message: string, status: number, ret
   return Response.json(body, { status, headers });
 }
 
+/** For the signed-in routes when there is no session. */
+export function signedOutResponse() {
+  return errorResponse("signed-out", "Sign in first.", 401);
+}
+
+/** For a body that does not have the expected shape. */
+export function badRequestResponse(message: string) {
+  return errorResponse("bad-request", message, 400);
+}
+
 /** Turns a thrown error into a safe JSON response. Logs only the error name and message. */
 export function failureResponse(error: unknown, context: string) {
   // Next's own signals (dynamic rendering, notFound, redirects) must pass through, not become a 500.

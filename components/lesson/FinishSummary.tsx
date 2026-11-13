@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { forgetLessonsOnServer } from "@/components/account/sync";
 import { Button } from "@/components/ui/Button";
 import { firstTrySentence, summarize } from "@/lib/lessons/progress";
 import { resetProgress, useProgress } from "./useProgress";
@@ -18,21 +20,39 @@ export function FirstTryLine({ lessonIds }: { lessonIds: string[] }) {
   );
 }
 
-/** "Start again": clears this track's saved progress and opens its first lesson. */
-export function StartAgainButton({ firstLessonHref, lessonIds }: { firstLessonHref: string; lessonIds?: string[] }) {
+/**
+ * "Start again": clears this track's saved progress and opens its first
+ * lesson. Signed in, the account forgets the lessons first; if that fails,
+ * nothing changes and a plain line says so.
+ */
+export function StartAgainButton({ firstLessonHref, lessonIds }: { firstLessonHref: string; lessonIds: string[] }) {
   const router = useRouter();
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
   return (
-    <Button
-      variant="secondary"
-      size="lg"
-      fullWidth
-      className="sm:w-auto"
-      onClick={() => {
-        resetProgress(lessonIds);
-        router.push(firstLessonHref);
-      }}
-    >
-      Start again
-    </Button>
+    <div className="flex flex-col items-center gap-2 sm:items-start">
+      <Button
+        variant="secondary"
+        size="lg"
+        fullWidth
+        className="sm:w-auto"
+        disabled={state === "busy"}
+        onClick={async () => {
+          setState("busy");
+          if (!(await forgetLessonsOnServer(lessonIds))) {
+            setState("failed");
+            return;
+          }
+          resetProgress(lessonIds);
+          router.push(firstLessonHref);
+        }}
+      >
+        Start again
+      </Button>
+      {state === "failed" && (
+        <p role="alert" className="m-0 max-w-xs text-base text-retry">
+          Could not start again just now. Check your connection and try again.
+        </p>
+      )}
+    </div>
   );
 }

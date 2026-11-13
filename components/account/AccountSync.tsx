@@ -1,7 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { clearMarker } from "@/lib/account/marker";
+import { clearMarker, readMarker, writeMarker } from "@/lib/account/marker";
+import { parseProgress } from "@/lib/lessons/progress";
+import { parseGradebook, serializeGradebook, stampUntimed } from "@/lib/quizzes/gradebook";
+import { currentProgress, progressSnapshot, replaceProgress } from "@/components/lesson/useProgress";
+import { currentGradebook, gradebookSnapshot, replaceGradebook } from "@/components/quiz/useGradebook";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { setAccountState } from "./accountState";
 import { takeFlash } from "./localData";
@@ -14,20 +19,94 @@ function storage() {
   }
 }
 
+async function getJson(url: string): Promise<Record<string, unknown> | null> {
+  try {
+    const response = await fetch(url, { credentials: "same-origin", cache: "no-store" });
+    return response.ok ? ((await response.json()) as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Once per page load and user, even if the header mounts again. */
+let syncedFor: string | null = null;
+
+/**
+ * Brings this browser's lessons and quiz answers in step with the account
+ * (docs/milestone-4-plan.md, section 5).
+ * - First time for this user here (no matching marker): give untimed
+ *   answers a time, upload both, take the merged copies back, set the
+ *   marker. The server also claims this browser's guest Riot ID and games
+ *   then; when anything moved, the page is refreshed so Profile shows it.
+ * - Afterwards: fetch the account's copies and replace this browser's.
+ * If this browser's copy changed while a request was out, nothing is
+ * replaced and the marker is cleared, so the next load uploads again
+ * (a union, so nothing is lost). A failed request changes nothing.
+ */
+async function syncAccount(userId: string, refresh: () => void) {
+  const store = storage();
+  if (readMarker(store) === userId) {
+    const before = [progressSnapshot(), gradebookSnapshot()];
+    const [lessons, answers] = await Promise.all([getJson("/api/lessons"), getJson("/api/quizzes/answers")]);
+    if (!lessons || !answers) return;
+    if (progressSnapshot() !== before[0] || gradebookSnapshot() !== before[1]) {
+      clearMarker(store);
+      return;
+    }
+    replaceProgress(parseProgress(JSON.stringify(lessons.progress)));
+    replaceGradebook(parseGradebook(JSON.stringify(answers.gradebook)));
+    return;
+  }
+
+  const book = currentGradebook();
+  const stamped = stampUntimed(book, Date.now());
+  if (serializeGradebook(stamped) !== serializeGradebook(book)) replaceGradebook(stamped);
+  const before = [progressSnapshot(), gradebookSnapshot()];
+  let data: Record<string, unknown>;
+  try {
+    const response = await fetch("/api/account/import", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ progress: currentProgress(), gradebook: stamped }),
+      credentials: "same-origin",
+    });
+    if (!response.ok) return;
+    data = (await response.json()) as Record<string, unknown>;
+  } catch {
+    return;
+  }
+  if (progressSnapshot() === before[0] && gradebookSnapshot() === before[1]) {
+    replaceProgress(parseProgress(JSON.stringify(data.progress)));
+    replaceGradebook(parseGradebook(JSON.stringify(data.gradebook)));
+    writeMarker(store, userId);
+  }
+  const outcome = (data.claim as { outcome?: unknown } | undefined)?.outcome;
+  if (typeof outcome === "string" && outcome !== "none") refresh();
+}
+
 /**
  * Rendered in the header's account slot on every page, with the signed-in
- * user's ID (or null for a guest). Tells the rest of the page who this is,
- * and with no session forgets the account marker, so anything done while
- * signed out is uploaded again at the next sign-in. Also shows a note left
- * by the previous page (after deleting an account).
+ * user's ID (or null for a guest). Tells the rest of the page who this is
+ * and keeps lessons and quiz answers in step with the account. With no
+ * session it forgets the account marker, so anything done while signed out
+ * is uploaded again at the next sign-in. Also shows a note left by the
+ * previous page (after deleting an account).
  */
 export function AccountSync({ userId }: { userId: string | null }) {
+  const router = useRouter();
   const [flash, setFlashText] = useState<string | null>(null);
 
   useEffect(() => {
     setAccountState(userId ? { status: "signed-in", userId } : { status: "guest" });
-    if (!userId) clearMarker(storage());
-  }, [userId]);
+    if (!userId) {
+      syncedFor = null;
+      clearMarker(storage());
+      return;
+    }
+    if (syncedFor === userId) return;
+    syncedFor = userId;
+    void syncAccount(userId, () => router.refresh());
+  }, [userId, router]);
 
   useEffect(() => {
     // Read once after mount: sessionStorage only exists in the browser.

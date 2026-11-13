@@ -2,35 +2,54 @@ import Image from "next/image";
 import { HeroVideo } from "./HeroVideo";
 
 /**
+ * Where each picture sits around the headline, like photos pinned to the edge
+ * of the set: three down each side, each tilted its own way, drifting in from
+ * its own side once and settling. The middle pair sits behind the text on a
+ * phone, so phones skip them (and never fetch them).
+ */
+const SPOTS = [
+  { place: "left-[-14%] top-[9%] sm:left-[-5%]", tilt: "-rotate-[8deg]", from: "starting:-translate-x-16", phone: true },
+  { place: "right-[-14%] top-[6%] sm:right-[-6%]", tilt: "rotate-[7deg]", from: "starting:translate-x-16", phone: true },
+  { place: "left-[-9%] top-[42%]", tilt: "rotate-[5deg]", from: "starting:-translate-x-16", phone: false },
+  { place: "right-[-10%] top-[40%]", tilt: "-rotate-[5deg]", from: "starting:translate-x-16", phone: false },
+  { place: "left-[-12%] top-[74%] sm:left-[3%]", tilt: "-rotate-[3deg]", from: "starting:-translate-x-16", phone: true },
+  { place: "right-[-12%] top-[72%] sm:right-[2%]", tilt: "rotate-[4deg]", from: "starting:translate-x-16", phone: true },
+];
+
+/**
  * Full-bleed background for the landing hero. With a gameplay clip at
- * public/hero/gameplay.mp4 it plays that (muted, looping); otherwise three
- * rows of official unit art from the current set drift slowly across. A dark
- * plum veil keeps the headline and buttons readable either way. Purely
- * decorative: hidden from screen readers.
+ * public/hero/gameplay.mp4 it plays that (muted, looping, paused for reduced
+ * motion); otherwise up to six official pictures of different champions from
+ * the current set, pinned around the edges. They drift in once and stop;
+ * under reduced motion they are simply there. A dark veil keeps the headline
+ * and buttons readable either way. Purely decorative: hidden from screen
+ * readers.
  */
 export function HeroBackdrop({ images, videoSrc }: { images: string[]; videoSrc?: string }) {
-  const rows = [0, 1, 2].map((r) => images.filter((_, i) => i % 3 === r));
-
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
       {videoSrc ? (
         <HeroVideo src={videoSrc} />
       ) : (
-        <div className="absolute inset-[-10%] flex -rotate-6 flex-col justify-center gap-4">
-          {rows.map((row, r) => (
+        images.slice(0, SPOTS.length).map((src, i) => {
+          const spot = SPOTS[i];
+          return (
             <div
-              key={r}
-              className={`flex w-max gap-4 ${r % 2 === 0 ? "animate-drift-left" : "animate-drift-right"}`}
+              key={src}
+              style={{ transitionDelay: `${i * 90}ms` }}
+              className={`absolute ${spot.place} ${spot.tilt} ${spot.phone ? "block" : "hidden sm:block"} aspect-[2/1] w-[17rem] overflow-hidden rounded-card opacity-100 shadow-lift transition-[translate,opacity] duration-[2600ms] ease-[var(--ease-snap)] starting:opacity-0 ${spot.from} sm:w-[clamp(20rem,30vw,32rem)]`}
             >
-              {/* Each row twice, so the drift loops without a seam. */}
-              {[...row, ...row].map((src, i) => (
-                <div key={`${src}-${i}`} className="relative aspect-[2/1] w-[22rem] shrink-0 overflow-hidden rounded-card sm:w-[30rem]">
-                  <Image src={src} alt="" fill sizes="480px" className="object-cover saturate-[0.7]" priority={r === 1 && i < 3} />
-                </div>
-              ))}
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="(min-width: 640px) 22vw, 160px"
+                className="object-cover saturate-[0.75]"
+                priority={i < 2}
+              />
             </div>
-          ))}
-        </div>
+          );
+        })
       )}
       {/* The veil: darkest where the text sits, a coral spotlight from above. */}
       <div className="absolute inset-0 bg-paper/75" />

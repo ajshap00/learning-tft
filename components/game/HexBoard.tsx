@@ -288,7 +288,7 @@ function ItemPicture({ item, box }: { item: ItemView; box: { width: string; heig
         <span style={box} className="block rounded-[0.03em] bg-sunken ring-1 ring-game-deep" />
       )}
       {/* Board items are about 16px on screen: a 1px frame. */}
-      <ItemFrame category={item.category} size={16} />
+      <ItemFrame category={item.category} unframed={item.unframedIcon} size={16} />
     </span>
   );
 }

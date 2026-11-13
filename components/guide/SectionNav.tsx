@@ -14,17 +14,22 @@ export type Section = { id: string; label: string; number?: number; mark?: strin
  * the top of the window while you scroll, so every section (and the top) is
  * one tap away. The section in view is marked like the main nav's current
  * link: cream text with a yellow underline, plus `aria-current`. On phones
- * the row scrolls sideways instead of wrapping. Without JavaScript the links
- * still jump; only the marking needs it.
+ * the row scrolls sideways instead of wrapping. With `wrap` every link
+ * stays visible instead: the row wraps onto more lines, and on phones
+ * numbered links show only their number (the name is still spoken), so a
+ * page with many sections (the boards) can jump to any of them from
+ * anywhere. Without JavaScript the links still jump; only the marking needs it.
  */
 export function SectionNav({
   sections,
   topId = "main",
   label = "On this page",
+  wrap = false,
 }: {
   sections: Section[];
   topId?: string;
   label?: string;
+  wrap?: boolean;
 }) {
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -70,29 +75,43 @@ export function SectionNav({
       className="sticky top-2 z-30 mt-6 flex items-center rounded-card bg-surface/85 p-1 shadow-card backdrop-blur-md"
     >
       {/* The links scroll sideways on phones, with soft edges; "Top" stays put at the end. */}
-      <ul className="m-0 flex min-w-0 flex-1 list-none items-center gap-0.5 overflow-x-auto p-0 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul
+        className={`m-0 flex min-w-0 flex-1 list-none items-center gap-0.5 p-0 ${
+          wrap
+            ? "flex-wrap"
+            : "overflow-x-auto [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        }`}
+      >
         {sections.map((s) => {
           const on = s.id === current;
+          // Wrapped and numbered: phones show the number only, so the whole list fits one or two short rows.
+          const short = wrap && s.number !== undefined;
           return (
             <li key={s.id} className="shrink-0">
               <a
                 href={`#${s.id}`}
                 data-section-link={s.id}
                 aria-current={on ? "location" : undefined}
-                className={`inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold whitespace-nowrap focus-visible:-outline-offset-3 no-underline transition-colors duration-150 hover:bg-raised ${
+                title={short ? s.label : undefined}
+                className={`inline-flex min-h-12 items-center rounded-control ${short ? "min-w-12 justify-center px-2 sm:justify-start sm:px-3" : "px-3"} text-base font-bold whitespace-nowrap focus-visible:-outline-offset-3 no-underline transition-colors duration-150 hover:bg-raised ${
                   on ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
                 {s.number !== undefined && (
-                  <span aria-hidden="true" className="mr-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-xs text-accent tabular">
+                  <span
+                    aria-hidden="true"
+                    className={`flex size-6 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-xs text-accent tabular ${
+                      short ? `sm:mr-2 ${on ? "ring-2 ring-accent sm:ring-0" : ""}` : "mr-2"
+                    }`}
+                  >
                     {s.number}
                   </span>
                 )}
                 {/* The underline sits on the words only, not on the number disc. */}
-                <span className={on ? "underline decoration-accent decoration-[3px] underline-offset-[8px]" : undefined}>{s.label}</span>
+                <span className={`${short ? "sr-only sm:not-sr-only" : ""} ${on ? "underline decoration-accent decoration-[3px] underline-offset-[8px]" : ""}`}>{s.label}</span>
                 {s.mark && (
                   <>
-                    <span aria-hidden="true" className="ml-2 size-2 shrink-0 rounded-full bg-correct" />
+                    <span aria-hidden="true" className={`size-2 shrink-0 rounded-full bg-correct ${short ? "ml-1 sm:ml-2" : "ml-2"}`} />
                     <span className="sr-only">, {s.mark}</span>
                   </>
                 )}

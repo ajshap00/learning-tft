@@ -5,17 +5,20 @@ import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard, useHoverScope } from "./HoverCard";
 import { ItemInfo } from "./InfoCards";
 
-/** The frame colour the game bakes into some artifact and radiant icons and not others, drawn on all of them. */
-const FRAME: Partial<Record<string, string>> = { artifact: "var(--color-game-artifact)", radiant: "var(--color-game-radiant)" };
+/** The frame colour the game bakes into some artifact icons and not others, drawn on all of them. */
+const FRAME: Partial<Record<string, string>> = { artifact: "var(--color-game-artifact)" };
+/** Radiant art has its gold frame baked in; only a radiant item shown with the plain item's picture (`unframed`) gets it drawn. */
+const UNFRAMED: Partial<Record<string, string>> = { radiant: "var(--color-game-radiant)" };
 
 /**
- * The thin frame an artifact or radiant item wears in the game, laid inside
- * the icon's edge so it sits exactly over a frame baked into the picture
- * (about 4.5% of the icon, as in the game art: 1px at 16px, 1.5px at 28px,
- * 2px at 40px and up). Decoration only; nothing for other kinds.
+ * The thin frame an artifact (or a radiant item whose picture lacks one)
+ * wears in the game, laid inside the icon's edge so it sits exactly over a
+ * frame baked into the picture (about 4.5% of the icon, as in the game art:
+ * 1px at 16px, 1.5px at 28px, 2px at 40px and up). Decoration only; nothing
+ * for other kinds.
  */
-export function ItemFrame({ category, size }: { category?: string; size: number }) {
-  const colour = category ? FRAME[category] : undefined;
+export function ItemFrame({ category, unframed = false, size }: { category?: string; unframed?: boolean; size: number }) {
+  const colour = category ? (FRAME[category] ?? (unframed ? UNFRAMED[category] : undefined)) : undefined;
   if (!colour) return null;
   const width = Math.max(1, Math.round(size * 0.045 * 2) / 2);
   return (
@@ -61,7 +64,7 @@ export function ItemIcon({
     return (
       <span title={item.name} className={`relative inline-flex shrink-0 rounded-md ${className}`}>
         {picture}
-        <ItemFrame category={item.category} size={size} />
+        <ItemFrame category={item.category} unframed={item.unframedIcon} size={size} />
       </span>
     );
   }
@@ -76,7 +79,7 @@ export function ItemIcon({
       className={`relative inline-flex shrink-0 rounded-md ${reach} ${className}`}
     >
       {picture}
-      <ItemFrame category={item.category} size={size} />
+      <ItemFrame category={item.category} unframed={item.unframedIcon} size={size} />
     </HoverCard>
   );
 }

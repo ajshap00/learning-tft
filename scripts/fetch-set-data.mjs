@@ -303,6 +303,11 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
     .map((item) => ({ id: item.apiName, name: item.name, parts: partNames(item), text: item.desc }));
   const traitIdByItemName = new Map(Object.keys(traits).map((id) => [`${set.traits.find((t) => t.apiName === id)?.name} emblem`.toLowerCase(), id]));
   const keywords = keywordLines(strings);
+  // A radiant item's own art has the gold frame baked in; the game files point a few at the plain
+  // item's picture instead (a picture some non-radiant item also uses), so the site draws the frame on those.
+  const plainIcons = new Set(
+    cdragon.items.filter((item) => typeof item.icon === "string" && !/radiant/i.test(item.apiName ?? "")).map((item) => item.icon.toLowerCase()),
+  );
   const itemIdByName = new Map([...described].filter((id) => itemIds.has(id)).map((id) => [String(nameOf(id) ?? "").toLowerCase(), id]));
   for (const id of described) {
     if (!itemIds.has(id)) continue;
@@ -399,6 +404,7 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
       ...(site?.unique || item?.unique || (effect.text && effect.unique) ? { unique: true } : {}),
       // Listed for this set by the fact site (the set's own radiant items, artifacts and so on).
       ...(site ? { inSet: true } : {}),
+      ...(category === "radiant" && plainIcons.has(String(item?.icon ?? "").toLowerCase()) ? { unframedIcon: true } : {}),
     };
   }
 

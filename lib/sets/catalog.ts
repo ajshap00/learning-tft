@@ -49,8 +49,8 @@ export type UnitView = {
 /** Enough of a unit to picture and name it (an item's best holders). */
 export type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
 
-/** Enough of an item to picture and name it. */
-export type ItemRef = { id: string; name: string; imageUrl: string | null };
+/** Enough of an item to picture and name it (`unframedIcon`: the picture lacks its kind's frame, so one is drawn on). */
+export type ItemRef = { id: string; name: string; imageUrl: string | null; unframedIcon?: boolean };
 
 export type ItemView = ItemRef & {
   isComponent: boolean;
@@ -283,7 +283,7 @@ export function unknownUnit(id: string): UnitView {
 }
 
 function itemRef(item: SetItem): ItemRef {
-  return { id: item.id, name: item.name, imageUrl: item.imageUrl };
+  return { id: item.id, name: item.name, imageUrl: item.imageUrl, ...(item.unframedIcon ? { unframedIcon: true } : {}) };
 }
 
 export function toItemView(item: SetItem, lookup: SetLookup): ItemView {

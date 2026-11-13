@@ -20,6 +20,8 @@ type IdeaCardsProps = {
    * sit on top at reading width and the picture spans the full width below. Phones are the same either way.
    */
   wide?: boolean;
+  /** Each section card's own small picture (components/lesson/figures), by section, or null. */
+  figures?: ReactNode[];
 };
 
 /**
@@ -34,7 +36,7 @@ type IdeaCardsProps = {
  * row, the picture follows the card, and the buttons ride in a bar along the
  * bottom of the screen while the card and picture are in view.
  */
-export function IdeaCards({ sections, terms, seeAlso, picture, wide = false }: IdeaCardsProps) {
+export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = false }: IdeaCardsProps) {
   const baseId = useId();
   const items = useMemo(() => ideaCardItems(sections, terms?.length ?? 0), [sections, terms]);
   const [current, setCurrent] = useState(0);
@@ -94,6 +96,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, wide = false }: I
   const panelId = `${baseId}-card`;
   const headingId = `${baseId}-heading`;
   const section = item.kind === "card" ? sections[item.number - 1] : undefined;
+  const figure = item.kind === "card" ? figures?.[item.number - 1] : null;
 
   return (
     // Wide screens place the parts on a grid; the DOM keeps the phone's order (menu, card, picture, buttons, link).
@@ -157,11 +160,17 @@ export function IdeaCards({ sections, terms, seeAlso, picture, wide = false }: I
               <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
                 {item.number}
               </span>
-              <div className="min-w-0">
-                <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight outline-none">
-                  {section.heading}
-                </h2>
-                <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
+              {/* The card's figure sits under the text, or beside it once the card is wide enough (a container query, so it follows the card, not the window). */}
+              <div className="@container min-w-0 flex-1">
+                <div className={figure ? "grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @2xl:items-start" : undefined}>
+                  <div className="min-w-0">
+                    <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight outline-none">
+                      {section.heading}
+                    </h2>
+                    <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
+                  </div>
+                  {figure}
+                </div>
               </div>
             </div>
           ) : (

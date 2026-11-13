@@ -9,12 +9,14 @@ import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSkeleton } from "@/components/lesson/LessonSkeleton";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
 import { IdeaCards } from "@/components/lesson/IdeaCards";
+import { CardFigure } from "@/components/lesson/figures/CardFigure";
 import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
+import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -57,6 +59,12 @@ async function LessonContent({ params }: LessonPageProps) {
   const setLookup = getSetLookup(currentSetNumber());
   const screen = setLookup ? toDemoScreen(setLookup) : null;
 
+  /** Each card's own small picture, worked out here so the browser gets only what it draws. */
+  const figures = lesson.sections.map((section, i) => {
+    const view = section.figure ? resolveFigure(section.figure) : null;
+    return view ? <CardFigure key={i} view={view} /> : null;
+  });
+
   /**
    * Step 1: the idea as small numbered cards in reading order (what it is, how
    * it works, what you do) and the new words, opened one at a time from a menu
@@ -65,6 +73,7 @@ async function LessonContent({ params }: LessonPageProps) {
   const idea = (
     <IdeaCards
       sections={lesson.sections}
+      figures={figures}
       terms={lesson.terms}
       seeAlso={lesson.seeAlso}
       wide={isWideVisual(lesson.visual)}

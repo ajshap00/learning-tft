@@ -15,6 +15,17 @@ export function lossDamage(stage: number, survivors: number): number {
   return stageBaseDamage(stage) + rules.playerDamagePerUnit * Math.max(0, survivors);
 }
 
+/**
+ * The first stage with fights against other players: the first whose base
+ * damage is above 0. Stage 1 is the opening encounter and monster rounds
+ * (data/rules.json `stageOneRounds`, `openingEncounterRound`), so a lost
+ * fight costs nothing there.
+ */
+export function firstPlayerFightStage(): number {
+  const i = rules.playerDamageBaseByStage.findIndex((base) => base > 0);
+  return i < 0 ? 1 : i + 1;
+}
+
 /** The stage from which a single loss knocks out a player at full health. */
 export function knockoutStage(): number {
   const i = rules.playerDamageBaseByStage.findIndex((base) => base >= rules.startingHealth);

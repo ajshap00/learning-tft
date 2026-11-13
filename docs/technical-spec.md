@@ -222,6 +222,15 @@ Grade           id, playerMatchId, overall, letter, areas (JSON), summary (JSON)
 LeagueEntries   platform + puuid (key), entries (JSON: queueType, tier, rank, leaguePoints, wins, losses), fetchedAt
 LessonProgress  id, userId, lessonId, firstTryCorrect, completedAt
 QuizAnswer      id, userId, subject, correct, answeredAt (last 20 per subject kept)
+RiotName        id (smallint), setNumber, kind (unit | item | trait), apiName       -- 4b dictionary
+SampleRun       id, startedAt, finishedAt, status, region, platform, requests, newMatches,
+                duplicates, summary (JSON), message                               -- 4b run log
+SampleMatch     id, matchId (unique), status (queued | stored | skipped | failed), seedTier,
+                runId, attempts, reason, setNumber, setCoreName, queueId, gameType, endResult,
+                dataVersion, playedAt, gameCreation, gameLength, patch, patchBoundary
+SampleBoard     matchId + seat (key), placement, level, lastRound, goldLeft, timeEliminated,
+                win, tier, division, units (smallint[]), traits (smallint[])
+SampleRaw       matchId (key), setNumber, patch, gzip (trimmed raw, last 2 patches)
 Review          id, userId, createdAt, matchIds, focusAreas (JSON)
 Milestone       id, userId, type, achievedAt
 ```
@@ -230,6 +239,7 @@ Notes:
 - Store the full raw match once in `Match.raw`. Finished matches never change.
 - `Grade.configVersion` lets grades be recomputed when thresholds are tuned.
 - Lessons live in files, not the database.
+- Sample tables (migration `sample_tables`, 2026-11-13, milestone 4b; design and measured sizes in `docs/milestone-4b-schema.md`): written only by `npm run collect-sample`. No PUUIDs, names or Riot IDs, and no link to the player tables. `SampleMatch` is the match-ID dedupe and the resumable queue in one. `SampleBoard` packs units as `[unit, stars, rarity, item1, item2, item3]` and traits as `[trait, numUnits, style, tierCurrent, tierTotal]` of `RiotName` ids (`lib/compstats/normalise.ts`). `seedTier` is the tier of the sampled player whose list surfaced the game. `SampleBoard.tier` / `division` are filled only when that seat's PUUID was on a ladder list or entries page read in the same run (memory only), so they are partial: stats per rank band use the seat's tier where known and fall back to the match's `seedTier`, and say so. `SampleRaw` (names removed, PUUIDs replaced by seats, gzip) is kept for the current and previous patch; `npm run collect-sample -- --clean-old-raw [--confirm]` removes older copies after checking each against its boards.
 - `LeagueEntries` (migration `league_entries`, 2026-11-13) caches each player's tft-league-v1 answer for an hour, the lobby's other players included; an empty list means unranked. No names. Fetched only when a game page or the Profile page is opened (`lib/riot/league.ts`, `lib/matches/ranks.ts`).
 - Accounts (migration `accounts`, 2026-11-13): a `User` with no `Account` rows is a guest. The current player is the session user first, else the `ltft_guest` cookie's user only while it has no `Account` rows (`resolvePlayer` in `lib/player/resolve.ts`). On sign-in (`events.signIn`, and again from `POST /api/account/import`) `claimGuest` moves a guest's Riot ID and games into the account and deletes the guest; the account's Riot ID wins a conflict, shown once from the `ltft_claim` cookie on Profile. Lesson progress and quiz answers are uploaded once per user and browser (marker `learning-tft:account:v1`), then the server copy replaces the browser's on each page load and each change is sent as it happens (`components/account`). `Account` and `Session` are Auth.js's tables; `lib/auth/adapter.ts` stores only the email (no name or picture) and none of Google's or Discord's tokens. `passwordHash` was dropped (empty in every row). Locks in milestone 5 are worked out from `LessonProgress`, not stored.
 
@@ -294,21 +304,23 @@ Each milestone ends with working, tested, committed code.
 Goal: judge a game against what is normal for the comp the player was playing and for their lobby, instead of fixed tables. A comp that is meant to run few traits should not lose Traits points; an item that does poorly on a unit can be named after the game.
 
 ### Data collection
-- A daily job samples recent ranked games of high-ranked players (Master and above to start; the band lives in config). Endpoints to confirm against the live API before relying on them: the TFT league lists by tier (platform host), then match IDs by PUUID and matches (regional host).
-- Calls go through `lib/riot` and its rate limiter, and the job leaves headroom for players' own syncs, because both share one key's limits. Respect `Retry-After`.
-- Budget: with a personal key (100 requests / 2 minutes) about 2,500 new games per hour of running. A match is fetched once even when several sampled players were in it.
-- Keep only what the stats need, per board: placement, level, units (unit ID, stars, items), traits. No PUUIDs, no names, no raw match. About 1 KB per board, so 35,000 games is about 35 MB.
-- Riot no longer reports the patch in match data, so stats cover a rolling window (config, start with 14 days) within the current set.
-- Runner: a scheduled job outside the web host, because a run lasts up to an hour (GitHub Actions scheduled workflow is the first candidate; confirm with the owner before adding it, with the Riot key and database address as secrets).
+Corrected 2026-11-13 from `docs/milestone-4b-plan.md` (owner answers in that file).
+- Sample: NA ranked games of **Emerald and above**. Challenger, Grandmaster and Master come from the apex league lists; Diamond and Emerald from the paged `entries/{tier}/{division}` endpoint (205 players a page, confirmed live 2026-11-13). Tiers take turns (`lib/compstats/sampling.ts`), so the big lower tiers don't swamp the top. The ladder is held in memory during a run only; no player cap, and no player IDs or tags are stored.
+- Calls go through `lib/riot` with the collector's own lower limiter (`COLLECTOR_RATE_LIMIT_WINDOWS` in `config/riot.ts`, 70 / 2 min), Riot's `Retry-After`, and a pause when Riot's own counters (`X-App-Rate-Limit-Count`) show the shared key is busy.
+- Budget: about 1,500 new games per hour at 70 requests / 2 min (not 2,500: match-ID and league calls cost requests too). A match is fetched once even when several sampled players were in it (`SampleMatch.matchId` unique).
+- Kept per board: placement, level, last round, gold left, time eliminated, win, units (stars, rarity, items in order) and all traits including inactive ones, as dictionary-id arrays: about 0.3 KB a board, 3.3 KB a game with indexes (JSON rows would be about 1.5 KB a board). A trimmed gzip raw copy (about 2.9 KB a game) is kept for the last 2 patches.
+- Riot doesn't report the patch in match data, so it comes from a dated calendar (`config/patches.ts`, edited by hand at each patch; the first 24 hours after a listed start are marked `patchBoundary`). Stats cover the whole current patch, never mixing patches (owner, 2026-11-13).
+- Runner: run by hand for now (`npm run collect-sample`); a GitHub Actions schedule comes in phase 3.
 
 ### Data model additions
+Built in phase 2: `RiotName`, `SampleRun`, `SampleMatch`, `SampleBoard`, `SampleRaw` (see Data model). Planned for phases 4 to 6:
 ```
-SampleBoard     id, matchId, setNumber, playedAt, placement, level, units (JSON), traits (JSON)
-Comp            id, setNumber, key (core unit IDs), coreUnits (JSON), games, avgPlacement,
+BoardComp       boardId + classifierVersion (key), compKey, confidence, needsReview
+CompStat        setNumber, patch, classifierVersion, rankBand, compKey, games, avgPlacement,
                 top4Rate, winRate, typicalTraitPoints (by level), typicalBoardValue (by level), computedAt
-UnitItemStat    setNumber, characterId, itemId, games, avgPlacement, placementDelta, computedAt
+UnitItemStat    setNumber, patch, characterId, itemId, games, avgPlacement, placementDelta, computedAt
 ```
-`Comp` and `UnitItemStat` are rebuilt from `SampleBoard` after each run. Comp names are generated from set data (main trait plus carry units), never written in code.
+Aggregates are rebuilt from the sample after each run. Comp names are generated from set data (main trait plus carry units), never written in code.
 
 ### Identifying the player's comp
 - Group sample boards into comps by their core: the highest-value units (cost x stars) and the units holding finished items.
@@ -323,8 +335,7 @@ UnitItemStat    setNumber, characterId, itemId, games, avgPlacement, placementDe
 - Every one of these is after-game only. No tier-list page and nothing shown during a game in this milestone.
 
 ### Open questions for 4b
-- Rank band of the sample and how many games a comp needs before it is trusted.
-- Whether lobby strength adjusts the grade itself or is shown as context only.
+- How many games a comp needs before it is trusted (phase 4; rank band settled: Emerald and above; lobby strength: context line only, owner 2026-11-13).
 
 ## Privacy basics
 

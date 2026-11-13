@@ -113,7 +113,15 @@ Not allowed:
 - Exposing a player's past Riot IDs or identifying hidden players.
 - Betting or gambling features. API keys in client code.
 
+From Riot's General Policies and TFT page (read 2026-11-13, developer.riotgames.com/policies/general and /docs/tft):
+- "Products cannot closely resemble Riot's games or products in style or function" and "Do not create or develop games utilizing Riot's Intellectual Property (IP)".
+- "Products that help players improve their skills over time are encouraged"; "Pre-game best practices or post-game analysis are great spaces for this". Limits: "Products cannot bypass a skill test for the player", "Protect the learning curve".
+- Registration: "If your product serves players, you must register it with us … regardless of whether or not your product uses official documented APIs"; changes and new features are audited too.
+- Review evidence: a "Prototype that is mostly testable by Riot" or "Mockups where Riot can clearly express your intent and the user flow".
+- Assets: Data Dragon, the Press Kit and "TFT Assets" may be used; the non-endorsement boilerplate must be "readily visible to players".
+
 Consequences for this app:
+- **Game pictures** (owner, 2026-11-13): lesson and cheat-sheet pictures may look authentic to TFT so beginners recognise the game; the site's own navigation and controls keep the site's identity. The practice round stays a labelled teaching tool (no round timer, fights, opponents or game loop), never a playable recreation of the client. Before launch, register the product and submit a working prototype showing the user flows (milestone 8).
 - **Game rating**: present it as a private coaching grade on skill areas. Never present it as a rank, MMR, or ELO. No leaderboards comparing players.
 - **In-game tips**: fixed tips per stage that the player steps through. Nothing reads the live game. An overlay drawn over the game counts as a production use that needs RSO, so version 1 uses a companion page on a second screen or phone instead.
 - **Lobby comparison**: only after the game ends, and only shown to the linked player.

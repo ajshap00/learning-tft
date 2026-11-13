@@ -3,8 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { HoverCard } from "@/components/game/HoverCard";
-import { UnitInfo } from "@/components/game/InfoCards";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { LETTER_LABELS } from "@/content/grading";
 import { ordinal } from "@/lib/format";
@@ -73,16 +71,15 @@ function GameCard({ game }: { game: GameRow }) {
         {/* The picture: the team's most valuable unit, faded into the card. */}
         <div className="relative aspect-[5/2] overflow-hidden bg-sunken">
           {game.mainUnit?.splashUrl && (
-            <HoverCard card={<UnitInfo unit={game.mainUnit} />} className="absolute inset-0">
-              <Image
-                src={game.mainUnit.splashUrl}
-                alt=""
-                fill
-                quality={90}
-                sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-                className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-has-[>a:hover]:scale-105"
-              />
-            </HoverCard>
+            // No unit card here: the whole picture is the link to the game, and a card popping up over it gets in the way (owner, 2026-11-13).
+            <Image
+              src={game.mainUnit.splashUrl}
+              alt=""
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+              className="object-cover object-[50%_25%] transition-transform duration-500 ease-out group-has-[>a:hover]:scale-105"
+            />
           )}
           <div
             aria-hidden="true"

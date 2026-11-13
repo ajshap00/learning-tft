@@ -24,6 +24,7 @@ export function TestPaper({
   student,
   queueLabel,
   placement,
+  className = "mx-auto max-w-3xl",
 }: {
   grade: Grade;
   tiles: AreaTileData[];
@@ -31,6 +32,7 @@ export function TestPaper({
   queueLabel: string;
   /** Where the player finished, 1 to 8. Shown beside the grade. */
   placement: number;
+  className?: string;
 }) {
   const { summary } = grade;
   const missing = missingAreaCount(grade.areas);
@@ -62,7 +64,7 @@ export function TestPaper({
 
   return (
     <SubjectSheet
-      className="mx-auto max-w-3xl"
+      className={className}
       headingId="grade-heading"
       title="Test results"
       kicker={`${queueLabel} game · private to you`}

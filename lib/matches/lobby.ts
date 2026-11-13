@@ -1,4 +1,5 @@
 import type { CurrentName } from "@/lib/riot/accountNames";
+import type { RankedStanding } from "@/lib/riot/league";
 import { companionPicture, type CompanionPicture, type CompanionsFile } from "@/lib/player/companion";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import { toItemView, toUnitView, unknownItem, unknownUnit, type ItemView, type UnitView } from "@/lib/sets/catalog";
@@ -299,13 +300,21 @@ export function toLobbyPeek(lobby: LobbyView, unitCount = PEEK_UNITS): LobbyPeek
 /** Display names for the other players, by place. */
 export type LobbyNames = Record<number, string>;
 
-/** The other players' places and PUUIDs, for the name lookup. Server-only: never send this to the browser. */
-export function lobbySeats(raw: unknown, viewerPuuid: string): { placement: number; puuid: string }[] {
+/** Each player's current ranked standing by place; null where it couldn't be looked up. */
+export type LobbyRanks = Record<number, RankedStanding | null>;
+
+/** Every player's place and PUUID, the viewer included (for the rank lookup). Server-only: never send this to the browser. */
+export function allSeats(raw: unknown): { placement: number; puuid: string }[] {
   return list((raw as { info?: { participants?: unknown } } | null)?.info?.participants).flatMap((p, index) => {
     const { puuid, placement } = (p ?? {}) as RawParticipant;
-    if (typeof puuid !== "string" || !puuid || puuid === viewerPuuid) return [];
+    if (typeof puuid !== "string" || !puuid) return [];
     return [{ placement: num(placement, index + 1), puuid }];
   });
+}
+
+/** The other players' places and PUUIDs, for the name lookup. Server-only: never send this to the browser. */
+export function lobbySeats(raw: unknown, viewerPuuid: string): { placement: number; puuid: string }[] {
+  return allSeats(raw).filter((seat) => seat.puuid !== viewerPuuid);
 }
 
 /** The viewer's own game name in the stored record (kept for the linked player), or null. */

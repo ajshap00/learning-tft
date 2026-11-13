@@ -6,8 +6,8 @@
   "subtitle": "Trading gold, health and item parts, and letting your health pick the move.",
   "goal": "read your health as high, medium or low and choose whether to hold, level, roll, or level and roll.",
   "visual": "spend-or-save",
-  "visualAlt": "A made-up moment with controls for health, pairs on the bench, a waiting unit, gold and a win streak. Your health shows in a tag and your gold beside a coin, as the game shows them, with the suggested move, its reason and what would change it.",
-  "pictureTask": "Change your health, bench and gold, and watch the suggested move and its reason change.",
+  "visualAlt": "A short path from your health to a move. First pick high, medium or low health, then answer only the yes or no questions that matter at that health: a long win streak, several pairs on the bench, a strong unit waiting, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
+  "pictureTask": "Pick your health, answer the questions that follow, and see which move the path ends on and why.",
   "sections": [
     {
       "heading": "Three things to trade",

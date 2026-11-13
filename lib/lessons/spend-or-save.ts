@@ -18,7 +18,14 @@
  *   interest step; with none of these a roll or level buys little, so hold)
  *   or a unit waits and you have gold above the top interest step to spend on
  *   experience.
+ *
+ * The lesson picture walks the same table as a short path (`walkPath`): your
+ * health first, then only the yes/no questions that can still change the move,
+ * in a fixed order per health band. Which questions show is worked out from
+ * the table itself, so the path and the table cannot disagree.
  */
+
+import rules from "@/data/rules.json";
 
 export type HealthBand = "high" | "medium" | "low";
 export type GoldAmount = "little" | "lot";
@@ -47,7 +54,6 @@ export const MOVE_WORDS: Record<Move, string> = {
 };
 
 export const HEALTH_WORDS: Record<HealthBand, string> = { high: "High", medium: "Medium", low: "Low" };
-export const GOLD_WORDS: Record<GoldAmount, string> = { little: "A little", lot: "A lot" };
 
 type RuleId =
   | "low-both"
@@ -181,7 +187,10 @@ const FLIPS: Array<{ apply: (s: Situation) => Situation; text: (s: Situation) =>
   },
   { apply: (s) => ({ ...s, pairs: !s.pairs }), text: (s) => (s.pairs ? "Without the pairs" : "With several pairs") },
   { apply: (s) => ({ ...s, unitReady: !s.unitReady }), text: (s) => (s.unitReady ? "With no unit waiting" : "With a strong unit waiting") },
-  { apply: (s) => ({ ...s, gold: s.gold === "lot" ? "little" : "lot" }), text: (s) => (s.gold === "lot" ? "With only a little gold" : "With a lot of gold") },
+  {
+    apply: (s) => ({ ...s, gold: s.gold === "lot" ? "little" : "lot" }),
+    text: (s) => (s.gold === "lot" ? `With ${rules.maxInterestGold} gold or less` : `With more than ${rules.maxInterestGold} gold`),
+  },
   { apply: (s) => ({ ...s, winStreak: !s.winStreak }), text: (s) => (s.winStreak ? "Without the win streak" : "On a long win streak") },
 ];
 
@@ -196,4 +205,61 @@ export function whatWouldChange(s: Situation): Change | null {
     if (move !== now) return { text: flip.text(s), move };
   }
   return null;
+}
+
+/** A yes/no question on the picture's path; "gold" asks for more gold than the top interest step needs. */
+export type Question = "winStreak" | "unitReady" | "pairs" | "gold";
+export type Answers = Record<Question, boolean>;
+
+/**
+ * The order each health band asks its questions in. High health starts from
+ * the win streak, the one reason it spends; medium asks about pairs first,
+ * because pairs decide it before a waiting unit does; low starts from gold,
+ * which picks between rolling and levelling and rolling.
+ */
+export const QUESTION_ORDER: Record<HealthBand, readonly Question[]> = {
+  high: ["winStreak", "unitReady", "pairs", "gold"],
+  medium: ["pairs", "unitReady", "gold"],
+  low: ["gold", "pairs", "unitReady"],
+};
+
+const QUESTIONS: readonly Question[] = ["pairs", "unitReady", "gold", "winStreak"];
+
+export function situationOf(health: HealthBand, a: Answers): Situation {
+  return { health, pairs: a.pairs, unitReady: a.unitReady, gold: a.gold ? "lot" : "little", winStreak: a.winStreak };
+}
+
+/** Every full set of answers that agrees with the ones already fixed. */
+function completions(fixed: Partial<Answers>): Answers[] {
+  let out: Partial<Answers>[] = [fixed];
+  for (const q of QUESTIONS) if (fixed[q] === undefined) out = out.flatMap((a) => [{ ...a, [q]: true }, { ...a, [q]: false }]);
+  return out as Answers[];
+}
+
+export type Path = {
+  /** The questions to show, in order: only those that can still change the move. */
+  asked: Question[];
+  /** The moment the path describes: asked answers as given, every other answer "no". */
+  situation: Situation;
+};
+
+/**
+ * Walk the table as a path for this health and these answers. A question is
+ * asked only while the move is still open and only if its answer can change
+ * the rule for some answers still to come; the walk stops once the rule is
+ * settled. Answers to questions not asked never change the outcome.
+ */
+export function walkPath(health: HealthBand, answers: Answers): Path {
+  const rule = (a: Answers) => ruleFor(situationOf(health, a));
+  const asked: Question[] = [];
+  const fixed: Partial<Answers> = {};
+  for (const q of QUESTION_ORDER[health]) {
+    const open = completions(fixed);
+    if (new Set(open.map(rule)).size === 1) break;
+    if (!open.some((a) => rule(a) !== rule({ ...a, [q]: !a[q] }))) continue;
+    asked.push(q);
+    fixed[q] = answers[q];
+  }
+  const none: Answers = { winStreak: false, unitReady: false, pairs: false, gold: false };
+  return { asked, situation: situationOf(health, { ...none, ...fixed }) };
 }

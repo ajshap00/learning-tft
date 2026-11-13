@@ -37,3 +37,9 @@ export function rawKeepPatches(nowMs: number, calendar: readonly PatchStart[] = 
   const started = ordered(calendar).filter((entry) => startMs(entry) <= nowMs);
   return started.slice(-2).map((entry) => entry.patch);
 }
+
+/** When a patch starts (ms), or 0 when the calendar does not list it for that set. */
+export function patchStartMs(setNumber: number, patch: string, calendar: readonly PatchStart[] = PATCH_CALENDAR): number {
+  const entry = calendar.find((p) => p.set === setNumber && p.patch === patch);
+  return entry ? startMs(entry) : 0;
+}

@@ -124,7 +124,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
           const used = given.has(key);
           const on = picked === key;
           return (
-            <li key={key} className="w-16">
+            <li key={key} className="w-[4.5rem]">
               <button
                 type="button"
                 disabled={used}

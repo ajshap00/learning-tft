@@ -29,6 +29,39 @@ Wording (voice rules, 2026-11-12, replacing the old "under 15 words, one idea ea
 - Checks: each question is answerable from that lesson's own sections. A miss is "Not quite".
 - Never call anything rank, MMR or ELO.
 
+## Card figures (2026-11-13)
+
+Every reading card (a `sections` entry) can carry one small picture, its `figure`, drawn inside the card: under the text, or beside it once the card is wide enough. The spec names a **kind** and **rules**, never a unit, item, trait or augment, so the picture refills itself from the next set's data. The loader checks every spec (`lib/lessons/figures.ts`: unknown kinds, unknown keys and values outside the choices below fail `npm test`), `lib/lessons/figure-resolve.ts` turns it into plain props on the server, and `components/lesson/figures/*` draws it. A spec the set cannot fill (no saved boards, no augments) draws nothing, and `tests/lessons-figures.test.ts` fails, so a refresh never silently loses a picture.
+
+Rules for writing them:
+- Aim for a figure on every card. Pick the kind that shows the card's own point, not the lesson's main picture again; vary kinds within a lesson where the text allows.
+- The "New words" card is not a section and never has a figure.
+- Game pictures carry the "Picture of the game" label (added for you: "· example numbers" when a number is made up, "· a recommended board" when units come from a saved board). Only `checklist` is the site's own look and has no label. Do not draw game colours or hexes anywhere else.
+- Every number comes from `data/rules.json`, the set's files or a stated example; alt text is generated from the spec. Do not change lesson text to fit a figure; pick a figure that fits the text.
+- Checklist lines are lesson text: same voice and placeholder rules, at most 12 words a line (title at most 6), 2 to 6 lines, no names.
+- Keep it to one figure per card. If no kind fits a card, use a `checklist` of the card's own steps rather than a loosely related picture.
+
+| Kind | Parameters | Shows | Use for | Example |
+|---|---|---|---|---|
+| `units` | `pick`: `costs` (one unit per cost; add `"show": "pool"` for the shared pool's copies), `carry-and-tank`, `roles` (one per job), `damage-types` (Attack, Magic, Hybrid), `front-line` (tanks and fighters), `back-line` (marksmen and casters), `upgraded-vs-dearer` (a 2-star cheap unit beside a 1-star dearer one, with health), `board` (a recommended board's units) | Faces in cost frames with a note under each | Costs, roles, the shared pool, which units matter | `{ "kind": "units", "pick": "costs", "show": "pool" }` |
+| `starup` | `stars`: `2` or `3` | Three copies, an arrow, the upgraded unit, health before and after | Upgrading, copies | `{ "kind": "starup", "stars": 2 }` |
+| `bench` | `show`: `pairs` (nine slots, two pairs ringed), `sell` (a 3-cost unit at 1, 2 and 3 stars with what each sells for) | The bench | Pairs, rolling, selling | `{ "kind": "bench", "show": "pairs" }` |
+| `shop` | `show`: `row` (five shop cards), `upgrade` (a card glowing because it completes a pair on the bench), `buttons` (gold, the level box, Buy XP and Reroll with their costs) | The shop bar | The shop, rerolls, buying experience | `{ "kind": "shop", "show": "buttons" }` |
+| `trait` | `show`: `members` (three units sharing a trait and its badge), `bench` (one on the board, one on the bench, the trait still off), `ladder` (the trait's steps, the one reached lit) | Trait badge and steps | Traits switching on, breakpoints | `{ "kind": "trait", "show": "bench" }` |
+| `recipe` | `item`: `carry` (a recommended carry's item), `tank`, `opening` (an early holder's first item), `emblem` (part + special part), `special` (two special parts) | Part + part = item, and who holds it | Building items, slamming, the part you keep | `{ "kind": "recipe", "item": "carry" }` |
+| `items` | `show`: `stacked` (the carry with its full build), `spread` (the same items one per unit), `carry` (build plus the stats it gives), `tank` (build plus health, armor and magic resist ticked or crossed), `holder` (early holder, arrow, final carry) | Items on units | Who gets items, stacking, mixing stats, holders | `{ "kind": "items", "show": "tank" }` |
+| `board` | `step`: `early`, `mid`, `final`; `highlight`: `none`, `front`, `back` (rows lit), `carry`, `tank` (one unit outlined; early on the item holder or front unit stands in), `weak-side` (the side with fewer units lit) | Your half of the board, front at the top | Positioning, the front and back line, how a board grows | `{ "kind": "board", "step": "final", "highlight": "front" }` |
+| `stages` | `stage`: a stage-round such as `"3-2"`; `focus` (optional): `fight`, `augment`, `carousel`, `monster` | The stage tracker at that round and a key to its round icons, the focus lit | Rounds, carousels, augment rounds, timings | `{ "kind": "stages", "stage": "2-4", "focus": "carousel" }` |
+| `gold` | `show`: `interest` (with `gold`, 0 to 80: the gold tab and the interest steps lit), `income` (one round's gold line by line), `growth` (saved gold growing over five rounds, interest marked) | Gold and interest | Interest, income, saving | `{ "kind": "gold", "show": "interest", "gold": 34 }` |
+| `level` | `level`: 1 to 10 | The level box, team size, spaces lit and the shop odds there | Levels, board size | `{ "kind": "level", "level": 7 }` |
+| `odds` | `levels`: 1 to 4 levels; `cost` (optional): 1 to 5 to keep one cost bright with its percentage | One cost-coloured bar per level | Shop odds, where to roll | `{ "kind": "odds", "levels": [4, 6, 8], "cost": 3 }` |
+| `streak` | `results`: up to 10 rounds as `W` and `L`, oldest first | Rounds, the streak beside the gold, the streak steps with the one reached lit | Streaks, mixed results | `{ "kind": "streak", "results": "LLLLL" }` |
+| `health` | `show`: `lobby` (eight players' health bars), `places` (1st to 8th, the top lit), `loss` (with `stage` and `survivors`: base damage + units left = health lost) | Health and places | Winning, losing health, good finishes | `{ "kind": "health", "show": "loss", "stage": 4, "survivors": 3 }` |
+| `augments` | `show`: `kinds` (one card per kind), `economy` (economy augments that pay in different ways) | Real augment cards from `augment-examples.json` | Augments | `{ "kind": "augments", "show": "kinds" }` |
+| `checklist` | `title`, `items` (2 to 6 lines), `ticked` (optional: positions in `items`) | The site's own checklist tile, no game look | Abstract cards: habits, questions to ask, checklists | `{ "kind": "checklist", "title": "Before you roll", "items": ["Hold {{maxInterestGold}} gold first", "Count your pairs"] }` |
+
+Models: `quick-start/03-gold.json`, `next-steps/03-streaks.json` and `decisions/02-team-strength.json` have a figure on every card.
+
 Earlier update (2026-11-11): each lesson added a one-line teaser (now `subtitle`), `inGame` points and an optional `mistake`; ideas from two beginner guides were folded in; a ninth lesson, "Your first game plan", was added.
 
 All numbers below are core TFT rules that have been stable across sets, but each set can change them. Check every number against the live patch before shipping. Keep numbers in a data file (`data/rules.json`) so one edit updates every lesson.

@@ -6,29 +6,29 @@ import { UnitInfo } from "@/components/game/InfoCards";
 import { LevelBox, OddsStrip } from "@/components/game/ShopPanel";
 import { TeamSizeMark } from "@/components/game/TeamSizeMark";
 import rules from "@/data/rules.json";
+import { stepAt, type ExampleBoard } from "@/lib/boards/example-steps";
 import { oddsPercents, shopOddsFor, xpToNextLevel } from "@/lib/game/sandbox";
-import type { UnitView } from "@/lib/sets/catalog";
+import { boardLabel } from "@/lib/lessons/example-boards";
 import { Delta, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
-/** Spaces filled as the level grows: the front row from the middle out, then the back row. */
-const SPOTS = [
-  ...[3, 2, 4, 1, 5, 0, 6].map((col) => ({ row: 0, col })),
-  ...[3, 2, 4, 1, 5].map((col) => ({ row: 3, col })),
-];
 const FALLBACK_TOP_LEVEL = 10;
+/** The level the picture opens at: the usual stage 3 level. */
+const START_LEVEL = 6;
 
 /**
  * The level box from the game's shop panel (level, experience bar, Buy XP
  * and Reroll with their costs), the shop odds for that level, and your
  * board with the team-size mark: one more unit fits for every level. Buy
- * XP works; Level up / Level down jump a whole level. Units are real ones
- * from the current set, picked by data.
+ * XP works; Level up / Level down jump a whole level. The board is one
+ * recommended board at each level (lib/boards/example-steps `stepAt`): its
+ * guide's early units first, then its final units on their saved spaces,
+ * until the saved final board.
  */
-export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: number[][] | null; units?: UnitView[] }) {
+export function LevelSlots({ alt, levels, board }: { alt: string; levels: number[][] | null; board: ExampleBoard | null }) {
   // The highest level is rules.maxLevel, never the number of odds rows.
   const top = levels ? Math.min(levels.length, rules.maxLevel) : FALLBACK_TOP_LEVEL;
-  const [level, setLevel] = useState(3);
+  const [level, setLevel] = useState(START_LEVEL);
   const [xp, setXp] = useState(0);
   const need = xpToNextLevel(level);
   const odds = oddsPercents(shopOddsFor(level, { shopOdds: levels }));
@@ -50,10 +50,11 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
   }
 
   const levelChange = useChange(level);
-  const pieces: HexPiece[] = units.slice(0, Math.min(level, SPOTS.length)).map((unit, i) => ({
-    ...SPOTS[i],
-    unit,
-    card: <UnitInfo unit={unit} />,
+  const pieces: HexPiece[] = (board ? stepAt(board, level) : []).map((p) => ({
+    row: p.row,
+    col: p.col,
+    unit: { ...p.unit, stars: p.stars, items: p.items },
+    card: <UnitInfo unit={p.unit} items={p.items} />,
   }));
   const shown = odds
     .map((p, i) => ({ cost: i + 1, p }))
@@ -64,8 +65,8 @@ export function LevelSlots({ alt, levels, units = [] }: { alt: string; levels: n
   return (
     <Stage
       alt={alt}
-      picture
-      caption={`Level ${level}: up to ${level} units on the board. Buy XP costs ${rules.xpCost} gold for ${rules.xpPerBuy} experience${
+      picture={boardLabel(board)}
+      caption={`Level ${level}: up to ${level} units on the board${board && level >= board.final.level ? `; this board is finished at level ${board.final.level}` : ""}. Buy XP costs ${rules.xpCost} gold for ${rules.xpPerBuy} experience${
         level < top ? `, and level ${level + 1} needs ${need} more` : ""
       }. Shop odds at this level: ${shown}.`}
       controls={

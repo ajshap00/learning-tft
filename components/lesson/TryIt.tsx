@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { practicePlan, type PracticePlan } from "@/content/lessons/practice";
 import { GameScreen } from "@/components/game/GameScreen";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
+import type { ExampleBoard } from "@/lib/boards/example-steps";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { CheckIcon, QuestionIcon, RetryIcon } from "./icons";
@@ -21,16 +22,19 @@ export function TryIt({
   lessonId,
   kit,
   screen,
+  example,
   fallbackArea,
 }: {
   lessonId: string;
   kit: SandboxKit;
   screen: DemoScreen;
+  /** The recommended board the plans take their units and parts from (content/lessons/practice.ts). */
+  example: ExampleBoard | null;
   /** Part outlined when the lesson has no practice plan. */
   fallbackArea?: ScreenAreaId;
 }) {
   const press = usePressVerb();
-  const plan = useMemo(() => practicePlan(lessonId, { kit, screen, press }), [lessonId, kit, screen, press]);
+  const plan = useMemo(() => practicePlan(lessonId, { kit, screen, example, press }), [lessonId, kit, screen, example, press]);
   const [game, setGame] = useState<SandboxState | null>(null);
   const [first, setFirst] = useState<SandboxState | null>(null);
   const [picked, setPicked] = useState<ScreenAreaId | null>(null);

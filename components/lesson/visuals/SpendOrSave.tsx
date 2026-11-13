@@ -18,6 +18,7 @@ import {
   type Situation,
 } from "@/lib/lessons/spend-or-save";
 import type { UnitView } from "@/lib/sets/catalog";
+import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import { Scene, SceneLabel, Stage } from "./Stage";
 import { Choice, Toggle } from "./Switches";
 
@@ -42,10 +43,10 @@ const BAND_HINT: Record<HealthBand, string> = {
  * waiting, gold, a long win streak) and see the suggested move from the
  * decision table in lib/lessons/spend-or-save.ts, its reason and the one
  * change that would flip it. Health shows as the game's own health tag, gold
- * on the gold tab, the bench with real units picked by data. Study material:
+ * on the gold tab, the bench with a recommended board's units (lib/lessons/example-boards `boardUnits`). Study material:
  * nothing reads a live game.
  */
-export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) {
+export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units: UnitView[]; madeUp?: boolean }) {
   const [s, setS] = useState<Situation>({
     health: "medium",
     pairs: true,
@@ -64,7 +65,7 @@ export function SpendOrSave({ alt, units }: { alt: string; units: UnitView[] }) 
   return (
     <Stage
       alt={alt}
-      picture
+      picture={boardLabel({ madeUp }, PICTURE_WHAT.madeUpMoment)}
       note="Example numbers. The health bands are a rule of thumb for learning, not a game rule: judge your health against the other players."
       caption={
         <>

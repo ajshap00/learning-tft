@@ -1,0 +1,278 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import levelling from "@/data/levelling.json";
+import rules from "@/data/rules.json";
+import { getExampleBoards, getRecommendedBoards } from "@/lib/boards";
+import { emblemTraits, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
+import { MID_LEVEL, TANK_ITEMS, levelRound, nextRound, offeredAt, pickExample, stepAt, type ExampleBoard, type ExamplePiece } from "@/lib/boards/examples";
+import { xpToNextLevel } from "@/lib/game/sandbox";
+import { getLessonArt } from "@/lib/lessons/art";
+import { boardUnits, carryBehindTank, finalPiece, openingItem, tankBuild, traitTrio } from "@/lib/lessons/example-boards";
+import { EXAMPLE_STATES, exampleNeeds, pickExamples, type ExampleUse } from "@/lib/lessons/example-needs";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog } from "@/lib/sets/catalog";
+import { teachingBoards, toDemoScreen } from "@/lib/sets/demo-screen";
+import { traitRows } from "@/lib/sets/trait-rows";
+
+/**
+ * "Always a strong board": every example board the site draws is a saved
+ * recommended board (data/sets/<set>/meta-boards.json), its guide's early
+ * board, or a subset of them, or is a labelled mistake state. These tests
+ * read the real saved data, so a per-patch refresh that leaves a picture
+ * without a qualifying board fails here, with the picture's need in words.
+ */
+
+const setNumber = currentSetNumber();
+const lookup = getSetLookup(setNumber)!;
+const catalog = getCatalog(lookup);
+const parts = catalog.components.filter((c) => c.imageUrl);
+const raw = JSON.parse(readFileSync(path.join(process.cwd(), "data", "sets", String(setNumber), "meta-boards.json"), "utf8")) as MetaBoardsFile;
+const boards = getExampleBoards(setNumber);
+const needs = exampleNeeds(parts);
+const picked = pickExamples(teachingBoards(lookup), parts);
+const rawOf = (b: ExampleBoard) => raw.boards.find((r) => r.id === b.id)!;
+const ids = (items: { id: string }[]) => items.map((i) => i.id);
+const isSubset = (part: string[], whole: string[]) => {
+  const left = [...whole];
+  return part.every((id) => {
+    const i = left.indexOf(id);
+    if (i < 0) return false;
+    left.splice(i, 1);
+    return true;
+  });
+};
+
+/** Each unit on a step at most once, each space once, and no more units than the step's level allows. */
+function expectLegal(pieces: ExamplePiece[], level: number, label: string) {
+  expect(new Set(pieces.map((p) => p.unit.id)).size, `${label}: a unit twice`).toBe(pieces.length);
+  expect(new Set(pieces.map((p) => `${p.row}-${p.col}`)).size, `${label}: two units on one space`).toBe(pieces.length);
+  expect(pieces.length, `${label}: more units than level ${level} allows`).toBeLessThanOrEqual(level);
+  for (const p of pieces) {
+    expect(p.row >= 0 && p.row < 4 && p.col >= 0 && p.col < 7, `${label}: ${p.unit.name} off the board`).toBe(true);
+    expect(p.items.length, `${label}: ${p.unit.name} holds too many items`).toBeLessThanOrEqual(rules.itemsPerUnit);
+  }
+}
+
+/** Trait counts worked out independently: each different unit's traits, its own trait bonus, and (optionally) traits from emblems it holds. */
+function countTraits(pieces: ExamplePiece[], withEmblems = true): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const p of pieces) {
+    const gained = withEmblems ? emblemTraits(p.unit, p.items, catalog.traits).gained : [];
+    const bonus = unitEffects(p.unit, catalog.traits).bonus;
+    for (const t of [...p.unit.traits, ...gained]) counts.set(t.id, (counts.get(t.id) ?? 0) + 1);
+    for (const [id, n] of Object.entries(bonus)) counts.set(id, (counts.get(id) ?? 0) + n);
+  }
+  return counts;
+}
+
+const activeIds = (counts: Map<string, number>) =>
+  catalog.traits.filter((t) => t.breakpoints.length > 0 && (counts.get(t.id) ?? 0) >= t.breakpoints[0]).map((t) => t.id);
+
+/** The step's trait list equals the independent count, and says on exactly when the first step is reached. */
+function expectTraits(pieces: ExamplePiece[], traits: ExampleBoard["final"]["traits"], label: string) {
+  const shown = new Map(traits.map((t) => [t.id, t.count]));
+  expect(Object.fromEntries(shown), `${label}: trait counts`).toEqual(Object.fromEntries(countTraits(pieces)));
+  for (const t of traits) expect(t.active, `${label}: ${t.name} switched on`).toBe(t.breakpoints.length > 0 && t.count >= t.breakpoints[0]);
+}
+
+describe("the saved boards as example boards", () => {
+  it("has saved boards for the current set", () => {
+    expect(boards.length, "no saved recommended boards: run npm run fetch-meta-boards").toBeGreaterThan(0);
+    expect(boards.every((b) => !b.madeUp)).toBe(true);
+  });
+
+  it("qualifies a board as a general example exactly when the rules hold", () => {
+    for (const b of boards) {
+      const r = rawOf(b);
+      const carry = b.final.pieces.find((p) => p.unit.id === r.carry)!;
+      const tanks = b.final.pieces.filter((p) => p !== carry && !p.unit.ranged && p.items.length >= TANK_ITEMS);
+      const allHexes = r.units.every((u) => u.hex && u.hex.row >= 0 && u.hex.row < 4 && u.hex.col >= 0 && u.hex.col < 7);
+      const oneSlot = b.final.pieces.every((p) => unitEffects(p.unit, catalog.traits).slots === 1);
+      const noneLeftOut = (r.guide?.leftOut.length ?? 0) === 0;
+      const catalogForms = b.final.pieces.every((p) => catalog.units.some((u) => u.id === p.unit.id));
+      const without = activeIds(countTraits(b.final.pieces, false));
+      const noEmblemOnly = activeIds(countTraits(b.final.pieces)).every((id) => without.includes(id));
+      const qualifies = allHexes && carry.items.length === rules.itemsPerUnit && tanks.length > 0 && oneSlot && noneLeftOut && catalogForms && noEmblemOnly && b.early.pieces.length >= 2;
+      expect(b.problems.length === 0, `${b.id}: ${b.problems.join("; ") || "qualifies"}`).toBe(qualifies);
+    }
+  });
+
+  it("keeps the final board exactly as saved: units, stars, items on units, spaces", () => {
+    for (const b of boards) {
+      const r = rawOf(b);
+      expect(b.final.pieces.map((p) => p.unit.id), b.id).toEqual(r.units.map((u) => u.unit));
+      b.final.pieces.forEach((p, i) => {
+        const saved = r.units[i];
+        expect(p.stars, `${b.id} ${p.unit.name} stars`).toBe(saved.stars ?? 1);
+        expect(ids(p.items), `${b.id} ${p.unit.name} items`).toEqual(saved.items.filter((id) => lookup.item(id)));
+        if (b.problems.length === 0) expect({ row: p.row, col: p.col }, `${b.id} ${p.unit.name} space`).toEqual(saved.hex);
+      });
+      expect(b.carryId).toBe(r.carry);
+    }
+  });
+
+  it("makes the early board the guide's early units, the holder holding the guide's items, units the final board keeps on their saved spaces", () => {
+    for (const b of boards.filter((x) => x.problems.length === 0)) {
+      const guide = rawOf(b).guide!;
+      const known = guide.early.filter((e) => lookup.unit(e.unit));
+      expect(b.early.pieces.map((p) => p.unit.id), b.id).toEqual(known.map((e) => e.unit));
+      for (const p of b.early.pieces) {
+        const entry = known.find((e) => e.unit === p.unit.id)!;
+        expect(ids(p.items), `${b.id} early ${p.unit.name} items`).toEqual(entry.holdsItems ? (entry.items ?? []).filter((id) => lookup.item(id)) : []);
+        expect(p.stars).toBe(1);
+        const kept = finalPiece(b, p.unit.id);
+        expect(p.savedHex).toBe(Boolean(kept));
+        if (kept) expect([p.row, p.col], `${b.id} early ${p.unit.name} keeps its saved space`).toEqual([kept.row, kept.col]);
+      }
+      expectLegal(b.early.pieces, b.early.level, `${b.id} early`);
+      expectTraits(b.early.pieces, b.early.traits, `${b.id} early`);
+    }
+  });
+
+  it("makes the mid step a subset of the final board at its level: saved spaces, stars at most 2, items a subset, costs the shop offers", () => {
+    for (const b of boards.filter((x) => x.problems.length === 0)) {
+      expect(b.midLevel).toBe(Math.min(MID_LEVEL, b.final.level - 1));
+      expect(b.mid.pieces.length, `${b.id} mid fills its level`).toBe(b.midLevel);
+      for (const p of b.mid.pieces) {
+        const saved = finalPiece(b, p.unit.id)!;
+        expect(saved, `${b.id} mid ${p.unit.name} is on the final board`).toBeDefined();
+        expect([p.row, p.col]).toEqual([saved.row, saved.col]);
+        expect(p.stars).toBe(Math.min(saved.stars, 2));
+        const held = ids(p.items);
+        const allowed = p.unit.id === b.holderId && !b.mid.pieces.some((q) => q.unit.id === b.carryId) ? ids(b.early.pieces.find((e) => e.unit.id === p.unit.id)?.items ?? []) : ids(saved.items);
+        expect(isSubset(held, allowed), `${b.id} mid ${p.unit.name} items ${held} within ${allowed}`).toBe(true);
+        expect(offeredAt(b.odds, b.midLevel, p.unit.cost) || b.early.pieces.some((e) => e.unit.id === p.unit.id), `${b.id} mid ${p.unit.name}'s cost is offered`).toBe(true);
+      }
+      // Early units the final board keeps are all there.
+      for (const e of b.early.pieces) if (finalPiece(b, e.unit.id)) expect(b.mid.pieces.some((p) => p.unit.id === e.unit.id)).toBe(true);
+      expectLegal(b.mid.pieces, b.midLevel, `${b.id} mid`);
+      expectTraits(b.mid.pieces, b.mid.traits, `${b.id} mid`);
+      // The item storage holds parts of saved carry or tank items not held yet.
+      const notBuilt = [b.carryId, b.tankId].flatMap((id) => {
+        const saved = finalPiece(b, id)?.items ?? [];
+        const now = b.mid.pieces.find((p) => p.unit.id === id)?.items ?? [];
+        return saved.filter((i) => !now.includes(i));
+      });
+      for (const part of b.midParts) expect(notBuilt.some((i) => i.recipe?.some((r) => r.id === part.id)), `${b.id} part ${part.name}`).toBe(true);
+      expectLegal(b.final.pieces, b.final.level, `${b.id} final`);
+      expectTraits(b.final.pieces, b.final.traits, `${b.id} final`);
+    }
+  });
+
+  it("dates the mid step by the board's own stage plan, else the level guide", () => {
+    const views = getRecommendedBoards(setNumber)!.boards;
+    for (const b of boards) {
+      const reached = levelRound(b.midLevel, views.find((v) => v.id === b.id)!.tipInput.notes?.stages, levelling.normal);
+      expect(b.midRound).toBe(reached ? nextRound(reached) : "3-3");
+    }
+  });
+
+  it("walks a board through every level as a subset of it", () => {
+    for (const b of boards.filter((x) => x.problems.length === 0)) {
+      for (let level = 1; level <= rules.maxLevel; level++) {
+        const pieces = stepAt(b, level);
+        expectLegal(pieces, level, `${b.id} level ${level}`);
+        for (const p of pieces) {
+          const from = finalPiece(b, p.unit.id) ?? b.early.pieces.find((e) => e.unit.id === p.unit.id);
+          expect(from, `${b.id} level ${level}: ${p.unit.name} comes from the board`).toBeDefined();
+          expect([p.row, p.col]).toEqual([from!.row, from!.col]);
+        }
+        if (level >= b.final.level) expect(pieces).toBe(b.final.pieces);
+      }
+    }
+  });
+
+  it("is plain data, safe to hand to client components", () => {
+    expect(structuredClone(boards)).toEqual(boards);
+  });
+
+  it("falls back to no board at all for a need nothing meets", () => {
+    expect(pickExample(boards, { says: "never", test: () => false })).toBeNull();
+  });
+});
+
+describe("every picture has a qualifying board", () => {
+  it.each(Object.keys(needs) as ExampleUse[])("%s", (use) => {
+    const board = picked[use];
+    expect(board, `No saved board meets the "${use}" picture's need: ${needs[use].says}. Refresh the boards or relax the need in lib/lessons/example-needs.ts.`).not.toBeNull();
+    expect(board!.madeUp).toBe(false);
+    expect(board!.problems).toEqual([]);
+    expect(needs[use].test(board!)).toBe(true);
+    // The first qualifying board in popularity order.
+    const better = boards.filter((b) => b.popularity < board!.popularity && b.problems.length === 0 && needs[use].test(b));
+    expect(better).toEqual([]);
+  });
+});
+
+describe("every picture's states are a saved board, part of one, or say what they are", () => {
+  it.each(Object.keys(needs) as ExampleUse[])("%s", (use) => {
+    const states = EXAMPLE_STATES[use];
+    expect(states.some((s) => s.kind === "saved" || s.kind === "subset"), `${use} has no good end`).toBe(true);
+    for (const s of states.filter((x) => x.kind === "mistake" || x.kind === "before")) expect(s.shownAs, `${use}: ${s.state}`).toBeTruthy();
+  });
+});
+
+describe("each picture draws its board's own units, items and spaces", () => {
+  const art = getLessonArt();
+  const screen = toDemoScreen(lookup)!;
+
+  it("game screen: the mid step of its board, with everything agreeing with it", () => {
+    const b = boards.find((x) => x.id === screen.from.boardId)!;
+    expect(b).toBe(picked["game-screen"]);
+    expect(screen.board.map((p) => [p.unit.id, p.row, p.col, p.stars, ids(p.items)])).toEqual(b.mid.pieces.map((p) => [p.unit.id, p.row, p.col, p.stars, ids(p.items)]));
+    expect(screen.level).toBe(b.midLevel);
+    expect(screen.board.length).toBeLessThanOrEqual(screen.level);
+    expect(screen.stage).toBe(b.midRound);
+    expect(screen.xp).toEqual({ have: rules.passiveXpPerRound, need: xpToNextLevel(screen.level) });
+    // Tanks in front and carries behind because the saved spaces say so.
+    const carry = screen.board.find((p) => p.unit.id === b.carryId)!;
+    const tank = screen.board.find((p) => p.unit.id === b.tankId)!;
+    expect(tank.row).toBeLessThan(carry.row);
+    // Bench: the board's own units; with the board, never three 1-star copies of one unit.
+    for (const u of screen.bench) expect(finalPiece(b, u.id), u.name).toBeDefined();
+    for (const u of screen.bench) {
+      const copies = [...screen.board.filter((p) => p.stars === 1).map((p) => p.unit.id), ...screen.bench.map((x) => x.id)].filter((id) => id === u.id);
+      expect(copies.length).toBeLessThan(rules.copiesToUpgrade);
+      expect(offeredAt(b.odds, screen.level, u.cost), u.name).toBe(true);
+    }
+    // Item storage: parts of the board's saved items.
+    expect(ids(screen.itemBench)).toEqual(ids(b.midParts));
+    // The trait list the look-around shows equals the practice round's own recount.
+    const recount = traitRows(screen.board.map((p) => p.unit), catalog.traits, catalog.units);
+    expect(screen.traits.map((t) => [t.id, t.count])).toEqual(recount.map((t) => [t.id, t.count]));
+  });
+
+  it("level slots and trait tracker use their boards' units", () => {
+    const levels = picked["level-slots"]!;
+    expect(levels.final.level).toBeGreaterThanOrEqual(8);
+    const trio = traitTrio(picked["trait-tracker"]!)!;
+    for (const u of trio.units) expect(finalPiece(picked["trait-tracker"]!, u.id), u.name).toBeDefined();
+    const first = trio.units.slice(0, 2);
+    expect(first.every((u) => u.traits.some((t) => t.id === trio.traitId))).toBe(true);
+  });
+
+  it("positioning: the saved spaces are the right answer (carry behind, tank in front)", () => {
+    expect(carryBehindTank(picked.positioning!)).toBe(true);
+  });
+
+  it("item combine, team strength and opening check show saved items", () => {
+    const combine = picked["item-combine"]!;
+    expect(ids(art.combine!.builds.map((x) => x.item)).every((id) => ids(finalPiece(combine, combine.carryId)!.items).includes(id))).toBe(true);
+    const tank = tankBuild(picked["team-strength"]!)!;
+    expect(art.tank?.unit.id).toBe(picked["team-strength"]!.tankId);
+    expect(ids(art.tank!.items)).toEqual(ids(tank.items));
+    const words = new Set(tank.items.flatMap((i) => i.statWords ?? []));
+    expect(tank.mixed).toBe(["health", "armor", "magic resist"].every((w) => words.has(w)));
+    const opening = picked["opening-check"]!;
+    const holder = opening.early.pieces.find((p) => p.unit.id === opening.holderId)!;
+    expect(ids(holder.items)).toContain(openingItem(opening)!.id);
+  });
+
+  it("spend or save uses only its board's units, and stages come from one board", () => {
+    const board = picked["spend-or-save"]!;
+    for (const u of art.spend.units) expect(finalPiece(board, u.id) ?? board.early.pieces.find((p) => p.unit.id === u.id), u.name).toBeDefined();
+    expect(art.spend.units).toEqual(boardUnits(board));
+    expect(art.boardStages?.board.id).toBe(picked["board-stages"]!.id);
+  });
+});

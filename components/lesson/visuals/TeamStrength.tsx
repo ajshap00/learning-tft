@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
+import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import {
   CHECKLIST,
   EXAMPLE_BOARD_TICKS,
@@ -18,6 +20,7 @@ import {
   type ToughKind,
 } from "@/lib/lessons/team-strength";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { listWords } from "@/lib/quizzes/makers";
 import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 import { pickLook, Toggle } from "./Switches";
@@ -30,11 +33,23 @@ const SCALE = barScale();
  * health, armor or magic resist items (real item pictures picked by their
  * saved stats) and compare how much attack and magic damage it can take,
  * worked out with the game's damage-reduction rule from labelled example
- * numbers (lib/lessons/team-strength.ts). (b) The damage and tank checklists
- * as tick boxes for a made-up board, with "baseline met" once every box that
- * is not optional is ticked.
+ * numbers (lib/lessons/team-strength.ts). The tank is a recommended board's,
+ * and its saved build is shown under the slots: called a mix only when it
+ * covers health, armor and magic resist, else marked as not the example.
+ * (b) The damage and tank checklists as tick boxes for a made-up board, with
+ * "baseline met" once every box that is not optional is ticked.
  */
-export function TeamStrength({ alt, parts, tank }: { alt: string; parts: Record<ToughKind, ItemView> | null; tank: UnitView | null }) {
+export function TeamStrength({
+  alt,
+  parts,
+  tank,
+  madeUp = false,
+}: {
+  alt: string;
+  parts: Record<ToughKind, ItemView> | null;
+  tank: { unit: UnitView; items: ItemView[]; mixed: boolean } | null;
+  madeUp?: boolean;
+}) {
   const [slots, setSlots] = useState<Slots>(START);
   const [ticks, setTicks] = useState<Set<string>>(() => new Set(EXAMPLE_BOARD_TICKS));
   const t = toughness(slots);
@@ -58,7 +73,7 @@ export function TeamStrength({ alt, parts, tank }: { alt: string; parts: Record<
     <div className="grid gap-4">
       <Stage
         alt={alt}
-        picture
+        picture={boardLabel({ madeUp }, PICTURE_WHAT.tank)}
         note={
           <>
             Example numbers, not the game&apos;s: the tank starts with {EXAMPLE_TANK.health} health, {EXAMPLE_TANK.armor} armor and{" "}
@@ -110,7 +125,7 @@ export function TeamStrength({ alt, parts, tank }: { alt: string; parts: Record<
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <div className="flex flex-col items-center">
               {tank ? (
-                <UnitPortrait unit={tank} sizes="112px" edge className="size-14 rounded-sm" />
+                <UnitPortrait unit={tank.unit} sizes="112px" edge className="size-14 rounded-sm" />
               ) : (
                 <span className="flex size-14 items-center justify-center rounded-sm bg-game-slate text-xs font-bold">Tank</span>
               )}
@@ -139,6 +154,22 @@ export function TeamStrength({ alt, parts, tank }: { alt: string; parts: Record<
               <dd className="m-0 font-display text-lg text-ink">{t.magicResist}</dd>
             </dl>
           </div>
+
+          {tank && tank.items.length > 0 && !madeUp && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <span className="font-bold text-ink">{tank.unit.name} on a recommended board:</span>
+              <span className="flex gap-1">
+                {tank.items.map((item, i) => (
+                  <ItemIcon key={`${item.id}-${i}`} item={item} size={22} focusable className="rounded-[3px] ring-1 ring-game-trim/50" />
+                ))}
+              </span>
+              <span>
+                {tank.mixed
+                  ? `${listWords([...new Set(tank.items.flatMap((item) => item.statWords ?? []))])}: a mix, like the example.`
+                  : "its own build; the slots above are an example, not this build."}
+              </span>
+            </div>
+          )}
 
           <div className="mt-4 grid gap-2">
             <Bar label="Against attack damage" value={t.vsAttack} worst={full && t.vsAttack === t.worst && t.vsAttack !== t.vsMagic} />

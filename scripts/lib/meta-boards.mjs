@@ -12,16 +12,16 @@
 /** @typedef {{ unit: string, stars?: number, items: string[], hex?: { row: number, col: number } }} SourceUnit */
 /**
  * A guide's structured facts (TFT Academy only), raw as the source gives them:
- * style string, difficulty word, early units (with whether they hold items),
+ * style string, difficulty word, early units (with the items they hold),
  * late upgrades (unit and what it replaces), carousel items, augment kinds, example augments (api ids, the main one first).
- * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[], augments?: string[] }} RawGuide
+ * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean, items?: string[] }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[], augments?: string[] }} RawGuide
  */
 /** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string }} SourceBoard */
 /** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[] }} SourceRead */
 /** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * A kept board's guide facts, every unit and item resolved in the catalogue.
- * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
+ * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true, items?: string[] }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
  */
 /** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string } }} MergedBoard */
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
@@ -157,7 +157,7 @@ export function fromTftAcademy(dataJson) {
         difficulty: typeof g.difficulty === "string" ? g.difficulty : "",
         early: (Array.isArray(g.earlyComp) ? g.earlyComp : [])
           .filter((u) => typeof u?.apiName === "string")
-          .map((u) => ({ unit: u.apiName, holdsItems: Array.isArray(u.items) && u.items.length > 0 })),
+          .map((u) => ({ unit: u.apiName, holdsItems: Array.isArray(u.items) && u.items.length > 0, items: itemsOf(u.items) })),
         late: (Array.isArray(g.maxCap) ? g.maxCap : [])
           .filter((u) => typeof u?.apiName === "string")
           .map((u) => ({ unit: u.apiName, predecessors: Array.isArray(u.predecessors) ? u.predecessors.filter((x) => typeof x === "string") : [] })),
@@ -273,7 +273,11 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedA
   const seen = new Set();
   const early = raw.early
     .filter((u) => catalog.unit(u.unit) && !seen.has(u.unit) && seen.add(u.unit))
-    .map((u) => ({ unit: u.unit, ...(u.holdsItems ? { holdsItems: /** @type {true} */ (true) } : {}) }));
+    .map((u) => {
+      // The items the guide's early board puts on this unit, those the catalogue knows.
+      const items = (u.items ?? []).filter((id) => catalog.item(id));
+      return { unit: u.unit, ...(u.holdsItems ? { holdsItems: /** @type {true} */ (true) } : {}), ...(items.length > 0 ? { items } : {}) };
+    });
   const lateUpgrades = raw.late.flatMap((u) => {
     if (!catalog.unit(u.unit) || boardUnits.includes(u.unit)) return [];
     const [first] = u.predecessors;

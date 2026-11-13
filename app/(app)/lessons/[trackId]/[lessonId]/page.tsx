@@ -134,7 +134,7 @@ async function LessonContent({ params }: LessonPageProps) {
   const kit = setLookup && screen && hasPractice ? toSandboxKit(setLookup) : null;
   const tryIt =
     screen && kit ? (
-      <TryIt key={lesson.id} lessonId={lesson.id} kit={kit} screen={screen} fallbackArea={screenArea} />
+      <TryIt key={lesson.id} lessonId={lesson.id} kit={kit} screen={screen} example={art.boards.practice} fallbackArea={screenArea} />
     ) : null;
 
   /** Optional step: when it shows up in a real game, as tip tiles, with the common mistake last. */

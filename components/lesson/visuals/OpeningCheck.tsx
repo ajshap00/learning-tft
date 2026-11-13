@@ -15,7 +15,9 @@ import {
   type OpeningCheck as Check,
   type OpeningPlan,
 } from "@/lib/lessons/opening-check";
-import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { earlyOrder, type ExampleBoard } from "@/lib/boards/example-steps";
+import { boardLabel, openingItem, PICTURE_WHAT } from "@/lib/lessons/example-boards";
+import type { ItemView } from "@/lib/sets/catalog";
 import { Scene, SceneLabel, Stage } from "./Stage";
 import { Toggle } from "./Switches";
 
@@ -54,17 +56,19 @@ const START: Check = {
 };
 
 /**
- * A made-up opening drawn the way the game looks: a small board with the
- * lesson team's units (stars and an item change with the switches), item
- * parts on the bench, the three augment kinds as plain cards. Four switches
+ * A recommended board's opening drawn the way the game looks: its guide's
+ * early units on a small board (stars and an item change with the switches;
+ * the item is one the guide gives its item holder), item parts on the bench,
+ * the three augment kinds as plain cards. Four switches
  * set the win-streak checklist; the picture answers "Play for wins" or
  * "Save and accept some losses" with the reason (lib/lessons/opening-check.ts)
  * and shows what each choice sets up. Study material, never live advice.
  */
-export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: UnitView[]; item: ItemView | null; parts: ItemView[] }) {
+export function OpeningCheck({ alt, example, parts }: { alt: string; example: ExampleBoard | null; parts: ItemView[] }) {
   const [check, setCheck] = useState<Check>(START);
   const verdict = openingVerdict(check);
-  const board = openingBoard(units, check);
+  const item = example ? openingItem(example) : null;
+  const board = example ? openingBoard(earlyOrder(example), example.holderId, check) : [];
   const pieces: HexPiece[] = board.map((p) => ({
     row: p.row,
     col: p.col,
@@ -88,8 +92,8 @@ export function OpeningCheck({ alt, units, item, parts }: { alt: string; units: 
   return (
     <Stage
       alt={alt}
-      picture
-      note="A made-up opening to study between games, not advice for a game you are playing."
+      picture={boardLabel(example, PICTURE_WHAT.opening)}
+      note="A recommended board's opening with made-up switches, to study between games, not advice for a game you are playing."
       caption={
         <>
           <span className="font-bold">

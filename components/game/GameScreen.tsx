@@ -74,7 +74,7 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * works the same with a mouse, a finger or a keyboard. Every action is
  * announced in a line under the picture.
  *
- * A made-up moment for teaching: it never shows or reads a live game. Give
+ * A moment for teaching (lib/sets/demo-screen: a recommended board partway through a game): it never shows or reads a live game. Give
  * the component a `key` per lesson so it starts fresh on each.
  */
 export function GameScreen({
@@ -465,8 +465,10 @@ export function GameScreen({
           </div>
           <div className="mt-3 max-w-prose text-sm text-ink-muted">
             <p>
-              A practice round: a made-up moment with real units from the current set. It is not a real game and never
-              reads one.
+              {screen.from.madeUp
+                ? "A practice round: a made-up moment with real units from the current set."
+                : `A practice round with units from a recommended board in the current set (${screen.from.name}).`}{" "}
+              It is not a real game and never reads one.
             </p>
             <p className="mt-2 font-bold text-ink">Practice round: simplified rules</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-5">
@@ -478,8 +480,10 @@ export function GameScreen({
         </>
       ) : (
         <p className="mt-2 text-sm text-ink-muted">
-          A made-up moment, drawn with real units from the current set. Point at a unit, a trait or an item to read
-          about it.
+          {screen.from.madeUp
+            ? "A made-up moment, drawn with real units from the current set."
+            : `A moment partway through a recommended board (${screen.from.name}): its units on their saved spaces with its items. The round, gold, shop and other players are made up.`}{" "}
+          Point at a unit, a trait or an item to read about it.
         </p>
       )}
     </div>

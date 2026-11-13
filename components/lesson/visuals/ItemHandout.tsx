@@ -7,8 +7,9 @@ import { UnitInfo } from "@/components/game/InfoCards";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
-import { give, handoutTeam, summarise, verdictFor, type Handout, type HandoutRole, type Verdict } from "@/lib/lessons/item-handout";
-import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import type { ExampleBoard } from "@/lib/boards/example-steps";
+import { boardLabel } from "@/lib/lessons/example-boards";
+import { give, handoutItems, handoutTeam, summarise, verdictFor, type Handout, type HandoutRole, type Verdict } from "@/lib/lessons/item-handout";
 import { Scene, Stage, StageButton, type Verdict as Tone } from "./Stage";
 import { pickLook } from "./Switches";
 
@@ -23,18 +24,20 @@ const TONE: Record<Verdict["tone"], Tone> = {
 };
 
 /**
- * A small board with the lesson team (carry, main tank and a few others,
- * picked by range and cost) and a bench of finished items whose stats are
- * all damage or all defence. Pick an item, then a unit, to hand it out:
- * each hand-out gets a short verdict, a unit holds at most the rules' item
- * limit, and a running count compares items stacked on the carry and tank
- * with items spread on the others. A made-up example built from set data.
+ * A recommended board on its saved spaces (its carry, its main tank and the
+ * others) and a bench of the finished items its carry and tank really hold:
+ * all damage items for the carry, all defensive for the tank. Pick an item,
+ * then a unit, to hand it out: each hand-out gets a short verdict, a unit
+ * holds at most the rules' item limit, and a running count compares items
+ * stacked on the carry and tank with items spread on the others. Handing
+ * them out as the board does is the right answer.
  */
-export function ItemHandout({ alt, units, items }: { alt: string; units: UnitView[]; items: ItemView[] }) {
+export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard | null }) {
   const [handout, setHandout] = useState<Handout>({});
   const [picked, setPicked] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
-  const team = handoutTeam(units);
+  const team = board ? handoutTeam(board) : null;
+  const items = board ? handoutItems(board) : [];
   const cap = rules.itemsPerUnit;
 
   if (!team || items.length === 0) {
@@ -46,9 +49,10 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
   }
 
   const given = new Set(Object.values(handout).flat());
-  const pickedItem = items.find((i) => i.id === picked) ?? null;
+  const pickedEntry = items.find((i) => i.key === picked) ?? null;
+  const pickedItem = pickedEntry?.item ?? null;
   const sum = summarise(handout, team, items);
-  const itemsOf = (unitId: string) => (handout[unitId] ?? []).map((id) => items.find((i) => i.id === id)!).filter(Boolean);
+  const itemsOf = (unitId: string) => (handout[unitId] ?? []).flatMap((key) => items.filter((i) => i.key === key).map((i) => i.item));
 
   function handTo(unitId: string) {
     if (!pickedItem) return;
@@ -57,7 +61,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
     const v = verdictFor(pickedItem, member, held, cap);
     setVerdict(v);
     if (v.tone === "full") return;
-    setHandout(give(handout, pickedItem.id, unitId, cap));
+    setHandout(give(handout, pickedEntry!.key, unitId, cap));
     setPicked(null);
   }
 
@@ -86,7 +90,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
   const pieces: HexPiece[] = team.map((m) => ({
     row: m.row,
     col: m.col,
-    unit: { ...m.unit, stars: m.role === "other" ? 1 : 2, items: itemsOf(m.unit.id) },
+    unit: { ...m.unit, stars: m.stars, items: itemsOf(m.unit.id) },
     card: <UnitInfo unit={m.unit} />,
     marked: Boolean(pickedItem),
   }));
@@ -94,7 +98,7 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
   return (
     <Stage
       alt={alt}
-      picture
+      picture={boardLabel(board)}
       caption={caption}
       verdict={verdict ? TONE[verdict.tone] : null}
       controls={
@@ -116,18 +120,18 @@ export function ItemHandout({ alt, units, items }: { alt: string; units: UnitVie
 
       <h3 className="mt-4 text-sm font-bold text-ink-muted">Item bench</h3>
       <ul className="mt-2 flex list-none flex-wrap gap-2 p-0" aria-label="Finished items to hand out">
-        {items.map((item) => {
-          const used = given.has(item.id);
-          const on = picked === item.id;
+        {items.map(({ key, item }) => {
+          const used = given.has(key);
+          const on = picked === key;
           return (
-            <li key={item.id} className="w-16">
+            <li key={key} className="w-16">
               <button
                 type="button"
                 disabled={used}
                 aria-pressed={on}
                 aria-label={`${item.name}: ${item.statKind ? KIND_WORDS[item.statKind].toLowerCase() : ""} item, gives ${item.statWords?.join(", ")}. ${used ? "Handed out" : on ? "Picked up" : "Pick up"}`}
                 onClick={() => {
-                  setPicked(on ? null : item.id);
+                  setPicked(on ? null : key);
                   setVerdict(null);
                 }}
                 className={`flex w-full flex-col items-center gap-1 p-1.5 disabled:cursor-default disabled:opacity-30 ${pickLook(on)} ${on ? "-translate-y-1" : ""}`}

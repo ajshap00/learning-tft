@@ -8,9 +8,11 @@ import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { notesCatalogue, toBoardViews, type BoardView, type MetaBoardsFile } from "./derive";
+import { toExampleBoards, type ExampleBoard } from "./examples";
 import { validateBoardNotes, type BoardNotesFile } from "./notes";
 
 export type { BoardView, MetaBoardsFile } from "./derive";
+export type { ExampleBoard } from "./examples";
 
 export type RecommendedBoards = {
   setNumber: number;
@@ -72,4 +74,32 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
     notes: notes ? { source: notes.source, patch: notes.patch, checkedOn: notes.checkedOn } : null,
     boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal),
   };
+}
+
+const examples = new Map<number, ExampleBoard[]>();
+
+/**
+ * The saved boards as example boards for teaching (./examples), most popular
+ * first, each with the reasons it does not qualify as a general example.
+ * Empty when the set has no saved boards. Plain data, safe for client
+ * components. Kept per set for the life of the server, like the set files.
+ */
+export function getExampleBoards(setNumber = currentSetNumber()): ExampleBoard[] {
+  const cached = examples.get(setNumber);
+  if (cached) return cached;
+  const file = setFile(setNumber, "meta-boards.json");
+  const lookup = getSetLookup(setNumber);
+  const saved = getRecommendedBoards(setNumber);
+  if (!lookup || !saved || !existsSync(file)) return [];
+  const data = JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile;
+  const boards = toExampleBoards({
+    file: data,
+    views: saved.boards,
+    lookup,
+    catalog: getCatalog(lookup),
+    itemsPerUnit: rules.itemsPerUnit,
+    levelGuide: levelling.normal,
+  });
+  examples.set(setNumber, boards);
+  return boards;
 }

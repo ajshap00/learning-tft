@@ -98,7 +98,7 @@ describe("mergeBoards", () => {
     const guide = {
       style: "3-Cost Reroll",
       difficulty: "EASY",
-      early: [{ unit: "U1", holdsItems: true }, { unit: "Ghost", holdsItems: false }, { unit: "U2", holdsItems: false }],
+      early: [{ unit: "U1", holdsItems: true, items: ["I2", "Bad"] }, { unit: "Ghost", holdsItems: false }, { unit: "U2", holdsItems: false }],
       late: [
         { unit: "U4", predecessors: ["U2"] },
         { unit: "U6", predecessors: ["TFT_Flex_Lv9"] },
@@ -123,7 +123,8 @@ describe("mergeBoards", () => {
       from: "TFT Academy",
       style: { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 },
       difficulty: "EASY",
-      early: [{ unit: "U1", holdsItems: true }, { unit: "U2" }],
+      // The early holder keeps the items the catalogue knows.
+      early: [{ unit: "U1", holdsItems: true, items: ["I2"] }, { unit: "U2" }],
       // U7 has no predecessor and U5 replaces a unit not on the board: both dropped.
       lateUpgrades: [
         { unit: "U4", replaces: "U2" },
@@ -238,8 +239,8 @@ describe("source readers", () => {
       style: "Fast 9",
       difficulty: "HARD",
       early: [
-        { unit: "U5", holdsItems: true },
-        { unit: "U7", holdsItems: false },
+        { unit: "U5", holdsItems: true, items: ["I2"] },
+        { unit: "U7", holdsItems: false, items: [] },
       ],
       late: [{ unit: "U6", predecessors: ["U1"] }],
       carousel: ["I1"],

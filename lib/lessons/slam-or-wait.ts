@@ -7,7 +7,9 @@ import { exampleDamage, type FightResult } from "./streaks";
  * The slammed item helps from the first round; the waiting path loses health
  * until the wanted part arrives, then holds an item that suits the carry a
  * little better. Rounds and health are made-up example numbers, the same
- * every time. Parts and items are picked from the set's recipes by data.
+ * every time. The items are a recommended board carry's: the waited-for item
+ * is on its saved build, and the slammed item is a weaker one from its
+ * recommended items (lower on that list) made with one of the same parts.
  */
 
 export type SlamExample = {
@@ -35,35 +37,32 @@ const SCRIPT: Record<Path, FightResult[]> = {
 };
 
 const pictured = (i: ItemView) => Boolean(i.imageUrl);
-const byName = (a: ItemView, b: ItemView) => a.name.localeCompare(b.name);
 
 /**
- * Two parts that make an item now, and a third part that makes another item
- * with the first part. The waited-for item is offensive when the set allows
- * (it is for the carry). Null when the recipes allow no such pair.
+ * From the carry's saved items (`saved`) and its recommended items, best
+ * first (`recommended`): an item to wait for that is on the saved build, and
+ * an item lower on the recommended list that shares one of its parts, to
+ * slam now. Both made from two different pictured parts, the arriving part
+ * different from the slammed item's other part. Null when no pair exists.
  */
-export function slamExample(components: readonly ItemView[], recipes: readonly ItemView[]): SlamExample | null {
+export function slamFromCarry(saved: readonly ItemView[], recommended: readonly ItemView[], components: readonly ItemView[]): SlamExample | null {
   const part = (id: string) => components.find((c) => c.id === id && pictured(c));
-  const twoParts = recipes
-    .filter((r) => pictured(r) && r.recipe && r.recipe[0].id !== r.recipe[1].id && r.recipe.every((p) => part(p.id)))
-    .sort(byName);
-  let fallback: SlamExample | null = null;
-  for (const slammed of twoParts) {
-    const [a, b] = slammed.recipe!.map((p) => part(p.id)!) as [ItemView, ItemView];
-    for (const [keep, other] of [[a, b], [b, a]] as const) {
-      for (const waited of twoParts) {
-        if (waited.id === slammed.id) continue;
-        const ids = waited.recipe!.map((p) => p.id);
-        if (!ids.includes(keep.id)) continue;
-        const arrivingId = ids[0] === keep.id ? ids[1] : ids[0];
-        if (arrivingId === other.id || arrivingId === keep.id) continue;
-        const example = { parts: [keep, other] as [ItemView, ItemView], slammed, arriving: part(arrivingId)!, waited };
-        if (waited.statKind === "offensive") return example;
-        fallback ??= example;
-      }
+  const twoParts = (r: ItemView) => pictured(r) && r.recipe !== null && r.recipe[0].id !== r.recipe[1].id && r.recipe.every((p) => part(p.id));
+  const rank = (item: ItemView) => recommended.findIndex((r) => r.id === item.id);
+  for (const waited of saved.filter(twoParts)) {
+    for (const slammed of recommended.filter(twoParts)) {
+      if (slammed.id === waited.id || rank(slammed) <= rank(waited)) continue;
+      const waitedIds = waited.recipe!.map((p) => p.id);
+      const slammedIds = slammed.recipe!.map((p) => p.id);
+      const keepId = slammedIds.find((id) => waitedIds.includes(id));
+      if (!keepId) continue;
+      const otherId = slammedIds.find((id) => id !== keepId)!;
+      const arrivingId = waitedIds.find((id) => id !== keepId)!;
+      if (arrivingId === otherId) continue;
+      return { parts: [part(keepId)!, part(otherId)!], slammed, arriving: part(arrivingId)!, waited };
     }
   }
-  return fallback;
+  return null;
 }
 
 export function resultsOf(path: Path): FightResult[] {

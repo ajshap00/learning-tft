@@ -40,7 +40,8 @@ export type GuideFacts = {
   from: string;
   style: StyleFacts | null;
   difficulty: Difficulty | null;
-  early: { unit: string; holdsItems?: true }[];
+  /** The guide's early board: its units, and the items the holder carries (item ids). Early units have no saved spaces. */
+  early: { unit: string; holdsItems?: true; items?: string[] }[];
   lateUpgrades: ({ unit: string; replaces: string } | { unit: string; atLevel: number })[];
   carousel: string[];
   augmentKinds: string[];

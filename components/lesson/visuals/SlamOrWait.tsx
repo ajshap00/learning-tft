@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
+import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import { PART_ARRIVES_AFTER, ROUNDS, healthTrack, itemInRound, resultsOf, winsOf, type Path, type SlamExample } from "@/lib/lessons/slam-or-wait";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { Delta, TickNumber, useChange } from "./Change";
@@ -12,13 +13,15 @@ import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 const PATH_WORDS: Record<Path, string> = { slam: "Slam now", wait: "Wait" };
 
 /**
- * Two real item parts on the bench and the carry. Choose Slam now (the parts
+ * Two real item parts on the bench and a recommended board's carry: the
+ * waited-for item is on its saved build, the slammed one a weaker item from
+ * its recommended list (lib/lessons/slam-or-wait `slamFromCarry`). Choose Slam now (the parts
  * become an item on the carry this round) or Wait (the parts stay on the
  * bench until a wanted part arrives), then step through a few scripted
  * rounds: win and loss markers with example health. At the end both paths'
  * health stand side by side. Example numbers, the same every time.
  */
-export function SlamOrWait({ alt, example, carry }: { alt: string; example: SlamExample | null; carry: UnitView | null }) {
+export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: string; example: SlamExample | null; carry: UnitView | null; madeUp?: boolean }) {
   const [path, setPath] = useState<Path | null>(null);
   const [round, setRound] = useState(0);
 
@@ -83,7 +86,7 @@ export function SlamOrWait({ alt, example, carry }: { alt: string; example: Slam
   return (
     <Stage
       alt={alt}
-      picture
+      picture={boardLabel({ madeUp }, PICTURE_WHAT.carry)}
       caption={caption}
       note="Example numbers: a made-up run of rounds, the same every time."
       controls={

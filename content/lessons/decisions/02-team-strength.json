@@ -6,7 +6,7 @@
   "subtitle": "Damage and tank checklists, mixing stats, and units that earn their place.",
   "goal": "check a team against the damage and tank checklists and spot what it's missing.",
   "visual": "team-strength",
-  "visualAlt": "Part one: a tank's three item slots, each filled with a health, armor or magic resist item, and two bars for how much attack and magic damage it can take, with example numbers. Part two: the damage and tank checklists as tick boxes for a made-up board.",
+  "visualAlt": "Part one: a recommended board's tank with three item slots, each filled with a health, armor or magic resist item, and two bars for how much attack and magic damage it can take, with example numbers; the tank's own build from that board is shown under the slots. Part two: the damage and tank checklists as tick boxes for a made-up board.",
   "pictureTask": "Fill the tank's slots with different mixes and compare the two bars, then tick the checklists until the baseline is met.",
   "sections": [
     {

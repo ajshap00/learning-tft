@@ -130,7 +130,7 @@ Each subject gets its own letter from the same table. When 2 or more subjects ha
 
 Templates, no AI:
 1. Something that went well: a top-4 finish first; otherwise the best-scoring subject with its number.
-2. One "next time, try" sentence for the weakest subject with its number. A near-empty final board overrides it: "try filling every slot your level allows", linked to the level lesson. No line when every subject scores 90 or more.
+2. One "next time, try" sentence for the weakest subject with its number, chosen only among subjects scoring under 90 whose own facts show a real shortfall (version 4.1, config version 13): Gold left gold that cost points; Levelling below the expected level; Upgrades below the top-4 median; Items with any rule taking points off (the item count is itself a comparison with the top 4); Positioning finished below the place the team's strength predicted; Scouting with at least one contesting player. A subject that matched or beat the top 4 is never the nudge, even when it is the lowest score (a winner whose upgrades beat the top 4 is not told to upgrade more). No subject with a shortfall → no line (a top-4 finish is already the praise). A near-empty final board overrides all of this: "try filling every slot your level allows", linked to the level lesson.
 3. Link to that subject's lesson.
 
 ## Test results (one game)

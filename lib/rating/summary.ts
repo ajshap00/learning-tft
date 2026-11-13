@@ -95,14 +95,36 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
     }
   },
 
+  // Only shown when you finished below your team's strength (hasShortfall).
   positioning: ({ placement, expectedPlacement, boardsRanked }) =>
-    placement > expectedPlacement
-      ? `Next time, try looking at other boards between rounds and moving your units to match. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`
-      : `Next time, try looking at other boards between rounds and moving your units to match. You finished ${ordinal(placement)}, right where your team's strength put you, so small moves could win you a place or two.`,
+    `Next time, try looking at other boards between rounds and moving your units to match. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`,
 
   scouting: ({ contesters }) =>
     `Next time, try checking other boards early for players building the same units. ${plural(contesters, "other player was", "other players were")} after your main units, so copies were scarce.`,
 };
+
+/**
+ * True when a subject's own facts show something to improve: gold left that
+ * cost points, a level below the goal, upgrades or items below the top 4 or
+ * an item rule that fired, a finish below the team's strength, or players
+ * contesting the core.
+ */
+export function hasShortfall(area: GradedArea): boolean {
+  switch (area.area) {
+    case "gold":
+      return area.score < 100;
+    case "levelling":
+      return area.facts.level < area.facts.expectedLevel;
+    case "upgrades":
+      return area.facts.upgradeValue < area.facts.top4MedianUpgradeValue;
+    case "items":
+      return Object.values(area.facts.penalties).some((points) => points > 0);
+    case "positioning":
+      return area.facts.placement > area.facts.expectedPlacement;
+    case "scouting":
+      return area.facts.contesters > 0;
+  }
+}
 
 const FALLBACK_PRAISE =
   "You played your game through to the end. Every finished game is practice that counts.";
@@ -140,8 +162,11 @@ export function summarize(areas: AreaResult[], game?: GameContext): GradeSummary
   const graded = areas.filter((a): a is GradedArea => a.status === "graded");
   const sparse = Boolean(game) && areas.some((a) => a.status === "not-enough-data" && a.reason === "sparse-board");
 
-  const weakest = [...graded].sort((a, b) => a.score - b.score || tieOrder(a, b))[0];
-  const fix = !sparse && weakest && weakest.score < SUMMARY.noNextTimeFrom ? weakest : undefined;
+  // Only a subject whose own numbers fell short can be the fix: never "upgrade more" after beating the top 4.
+  const weakest = graded
+    .filter((a) => a.score < SUMMARY.noNextTimeFrom && hasShortfall(a))
+    .sort((a, b) => a.score - b.score || tieOrder(a, b))[0];
+  const fix = !sparse ? weakest : undefined;
 
   // A top-4 finish is the first thing worth saying; otherwise the best-scoring subject.
   let praise: SummaryLine;

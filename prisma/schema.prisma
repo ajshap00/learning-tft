@@ -168,3 +168,153 @@ model LeagueEntries {
 
   @@id([platform, puuid])
 }
+
+// ---------------------------------------------------------------------------
+// Milestone 4b sample tables (docs/milestone-4b-schema.md). Written only by
+// scripts/collect-sample.ts. No PUUIDs, names or Riot IDs anywhere in them,
+// and no link to User, Match or PlayerMatch, so account deletion never
+// touches them and they never identify a player.
+// ---------------------------------------------------------------------------
+
+/// Ranked tiers the sample covers (Emerald and above).
+enum SampleTier {
+  EMERALD
+  DIAMOND
+  MASTER
+  GRANDMASTER
+  CHALLENGER
+}
+
+/// queued: ID found, details not fetched yet. stored: boards saved.
+/// skipped: fetched but not a game the stats use (reason kept).
+/// failed: gave up after repeated errors (reason kept).
+enum SampleMatchStatus {
+  queued
+  stored
+  skipped
+  failed
+}
+
+enum SampleRunStatus {
+  running
+  done
+  stopped
+  failed
+}
+
+enum RiotNameKind {
+  unit
+  item
+  trait
+}
+
+/// Dictionary of Riot API names (units, items, traits) per set. The board
+/// arrays hold these ids instead of text. Append-only; ids never change.
+model RiotName {
+  id        Int          @id @default(autoincrement()) @db.SmallInt
+  setNumber Int          @db.SmallInt
+  kind      RiotNameKind
+  apiName   String
+
+  @@unique([setNumber, kind, apiName])
+}
+
+/// One collector run: its log and summary.
+model SampleRun {
+  id         Int             @id @default(autoincrement())
+  startedAt  DateTime        @default(now())
+  finishedAt DateTime?
+  status     SampleRunStatus @default(running)
+  region     String
+  platform   String
+  /// Riot requests sent (league, match-ID and match calls together).
+  requests   Int             @default(0)
+  /// Matches whose boards were stored in this run.
+  newMatches Int             @default(0)
+  /// Match IDs found again that were already known (not fetched).
+  duplicates Int             @default(0)
+  /// Everything else: calls by kind, per-tier counts, yield per ID call,
+  /// skips and reasons, 429s, errors, and the player cursors the next run
+  /// starts from (positions in the ladder, never player IDs).
+  summary    Json?
+  message    String?
+}
+
+/// One match ID the collector has seen. The unique matchId is the dedupe:
+/// a match is fetched at most once, however many sampled players played it.
+/// Game fields are empty until the match is fetched.
+model SampleMatch {
+  id            Int               @id @default(autoincrement())
+  matchId       String            @unique
+  status        SampleMatchStatus @default(queued)
+  /// Tier of the sampled player whose match list surfaced this match.
+  seedTier      SampleTier
+  discoveredAt  DateTime          @default(now())
+  /// SampleRun that found it.
+  runId         Int
+  processedAt   DateTime?
+  attempts      Int               @default(0) @db.SmallInt
+  reason        String?
+  setNumber     Int?              @db.SmallInt
+  setCoreName   String?
+  queueId       Int?              @db.SmallInt
+  gameType      String?
+  endResult     String?
+  dataVersion   String?
+  /// info.game_datetime
+  playedAt      DateTime?
+  /// info.gameCreation
+  gameCreation  DateTime?
+  /// info.game_length, seconds
+  gameLength    Float?
+  /// From config/patches.ts by playedAt (the match data has no patch).
+  patch         String?
+  /// Within the buffer around a patch change: left out of the stats.
+  patchBoundary Boolean?
+  boards        SampleBoard[]
+  raw           SampleRaw?
+
+  @@index([status, id])
+  @@index([setNumber, patch])
+}
+
+/// One final board: one participant of a stored match. Units and traits are
+/// packed smallint arrays of RiotName ids (lib/compstats/normalise.ts):
+/// units  = [unit, stars, rarity, item1, item2, item3] per unit (0 = empty slot)
+/// traits = [trait, numUnits, style, tierCurrent, tierTotal] per trait,
+///          inactive traits included.
+model SampleBoard {
+  matchId        Int
+  match          SampleMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  /// 0 to 7: position in info.participants (replaces the PUUID).
+  seat           Int         @db.SmallInt
+  placement      Int         @db.SmallInt
+  level          Int         @db.SmallInt
+  lastRound      Int         @db.SmallInt
+  goldLeft       Int         @db.SmallInt
+  timeEliminated Float?
+  win            Boolean?
+  /// This player's tier at run time when found in the ladder pages read
+  /// during the run (held in memory only); null when not found.
+  tier           SampleTier?
+  /// 1 to 4 (IV to I) for Emerald and Diamond; null for Master and above.
+  division       Int?        @db.SmallInt
+  units          Int[]       @db.SmallInt
+  traits         Int[]       @db.SmallInt
+
+  @@id([matchId, seat])
+}
+
+/// Trimmed raw copy of a stored match: names removed, PUUIDs replaced by
+/// seat numbers, gzip-compressed JSON. Kept for the current and previous
+/// patch only (retention clean-up in scripts/collect-sample.ts, behind a flag).
+model SampleRaw {
+  matchId   Int         @id
+  match     SampleMatch @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  setNumber Int         @db.SmallInt
+  patch     String
+  gzip      Bytes
+  createdAt DateTime    @default(now())
+
+  @@index([setNumber, patch])
+}

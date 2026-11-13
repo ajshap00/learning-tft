@@ -4,14 +4,12 @@ import { BoardCard } from "@/components/boards/BoardCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
-import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
-import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
-import { BoardTile } from "@/components/boards/BoardTile";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
+import { getMetaDatabase } from "@/lib/boards/database";
 import { longDate } from "@/lib/format";
-import { STRENGTH_MEANING, strengthTiers } from "@/lib/boards/strength";
-import { styleGroups } from "@/lib/boards/styles";
+import { STRENGTH_MEANING } from "@/lib/boards/strength";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
 
@@ -20,63 +18,57 @@ export const metadata: Metadata = { title: "Recommended boards · Learning TFT" 
  * "Good first board" when any board has it, else the easiest difficulty
  * shown. One short sentence.
  */
-function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): string {
+function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">[]): string {
   const first = boards.filter((b) => b.goodFirst);
   const repeat = "and play it several games in a row.";
-  if (first.length === 1) return `New? Start with the board marked \u201cGood first board\u201d ${repeat}`;
-  if (first.length > 1) return `New? Start with one marked \u201cGood first board\u201d ${repeat}`;
-  const easiest = (["EASY", "MEDIUM", "HARD"] as const).find((d) => boards.some((b) => b.difficulty === d));
-  if (!easiest) return `Pick one ${repeat}`;
-  return `New? Start with one marked \u201c${DIFFICULTY_WORDS[easiest]}\u201d ${repeat}`;
+  if (first.length === 1) return `New? Start with ${first[0].name} ${repeat}`;
+  if (first.length > 1) return `New? Start with ${first[0].name} or ${first[1].name} ${repeat}`;
+  const easiest = boards.find((b) => b.difficulty === "EASY");
+  return easiest ? `New? Start with an easy one, like ${easiest.name}, ${repeat}` : `Pick one ${repeat}`;
 }
 
 /**
  * Recommended boards: the boards popular right now, read on the server from
- * data/sets/<set>/meta-boards.json and board-notes.json. A reference to read
- * between games; it never reads a live game. No data-source credits (owner,
- * 2026-11-12): one "checked on" line, and a plain pointer to the big stats
- * sites at the bottom. Boards sit in sections, Strong, then Playable,
- * then Niche, then Not rated yet (lib/boards/strength), as summary tiles; play-style chips
- * (lib/boards/styles) in a sticky bar pick out one style's boards in every
- * section and grey out the rest. A tile opens the board's full card; a
- * board's variations are versions on its card. Fully static: every tile and
- * card is drawn once on the server, and BoardsBrowser reads the picked style
- * (?style=) and the open board or version (#id) in the browser.
+ * data/sets/<set>/meta-boards.json (each board's full plan), board-notes.json
+ * and meta-comps.json (the cross-site meta database, ranked by
+ * lib/boards/consensus). A reference to read between games; it never reads a
+ * live game. No data-source credits (owner, 2026-11-12): one "checked on"
+ * line, sites only under neutral labels in the numbers (config/boards.ts
+ * `SITE_LABELS`), and a plain pointer to the big stats sites at the bottom.
+ * Fully static: every card is drawn once on the server, and BoardsBrowser
+ * reads the search, filters, sort, view and open board from the address in
+ * the browser.
  */
 export default function BoardsPage() {
   const data = getRecommendedBoards();
+  const db = getMetaDatabase();
   const mains = data?.boards.filter((b) => !b.variantOf) ?? [];
   const byId = new Map(data?.boards.map((b) => [b.id, b]));
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <PageHeader title="Recommended boards" intro={data && data.boards.length > 0 ? "Popular boards right now, each with a short plan to follow." : undefined} />
-      {data && data.boards.length > 0 ? (
+      {data && db && data.boards.length > 0 ? (
         <>
-          <p className="mt-3 text-sm text-ink-muted">
+          {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
+          <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
+            {`${pickAdvice(mains)} Boards are sorted by how they do this patch across several stats and guide sites. Pick one for its plan. New words are in the `}
+            <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
+              cheat sheet
+            </Link>
+            .
+          </p>
+          <p className="m-0 mt-2 text-sm text-ink-muted">
             Checked on {longDate(data.checkedOn)}, patch {data.shownPatch}.
           </p>
 
-          <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
-            <SectionHeading id="how-heading" title="How to use this" />
-            {/* One text node, and the link on its own line: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
-            <p className="m-0 mt-2 text-base">
-              {`${pickAdvice(mains)} We sort boards into Strong, Playable and Niche by how well they are doing this patch; boards we have no play numbers for yet come last. Pick a play style to light up its boards.`}
-            </p>
-            <p className="m-0 mt-2 text-base">
-              New words are in the{" "}
-              <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
-                cheat sheet
-              </Link>
-              .
-            </p>
-          </section>
-
           <BoardsBrowser
-            styles={styleGroups(data.boards).map(({ id, label, name, note, boardIds }) => ({ id, label, name, ...(note ? { note } : {}), boardIds }))}
-            tiers={strengthTiers(data.boards).map(({ strength, boardIds }) => ({ strength, meaning: STRENGTH_MEANING[strength], boardIds }))}
-            tiles={Object.fromEntries(mains.map((board) => [board.id, <BoardTile key={board.id} board={board} />]))}
+            records={db.records}
+            mains={mains.map((b) => b.id)}
             cards={Object.fromEntries(data.boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
+            meanings={STRENGTH_MEANING}
+            goodFirst={mains.filter((b) => b.goodFirst).map((b) => b.id)}
+            sites={db.sites.map(({ site, label, kind }) => ({ site, label, kind }))}
             tabs={Object.fromEntries(
               mains
                 .filter((board) => board.variants.length > 0)

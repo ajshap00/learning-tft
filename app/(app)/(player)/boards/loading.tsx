@@ -3,40 +3,31 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Bone, Skeleton } from "@/components/ui/Skeleton";
 import { getRecommendedBoards } from "@/lib/boards";
 import { strengthTiers } from "@/lib/boards/strength";
-import { styleGroups } from "@/lib/boards/styles";
 
 /**
  * The Boards page while it loads: its real title, then blocks where the
- * "checked on" line, "How to use this", the play-style chips (two to a row on
- * phones, one bar from tablet width) and the Strong, Playable and Niche
- * (and Not rated yet) sections go, with as many tiles as each section holds. Static, like the page.
+ * intro and "checked on" lines, the view switch, the control bar and the
+ * Strong, Playable, Niche (and Not rated yet) sections go, with as many
+ * cards as each section holds. Static, like the page.
  */
 export default function BoardsLoading() {
   const data = getRecommendedBoards();
-  const boards = data?.boards ?? [];
-  const tiers = strengthTiers(boards).map((t) => t.boardIds.length);
-  const chips = styleGroups(boards).length + 1;
+  const tiers = strengthTiers(data?.boards ?? []).map((t) => t.boardIds.length);
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <PageHeader title="Recommended boards" />
       <Skeleton label="Loading the boards…">
-        <Bone className="mt-3 h-14 max-w-prose sm:h-7" />
-        <Bone className="mt-3 h-5 w-64" />
-        <Bone className="mt-6 h-62.5 max-w-prose rounded-card sm:h-47.5" />
-        <div className="mt-6 grid grid-cols-2 gap-2 sm:hidden">
-          {Array.from({ length: chips }, (_, i) => (
-            <Bone key={i} className="h-14" />
-          ))}
-        </div>
-        <Bone className="mt-6 hidden h-14 rounded-card sm:block" />
+        <Bone className="mt-4 h-20 max-w-prose sm:h-14" />
+        <Bone className="mt-2 h-5 w-64" />
+        <Bone className="mt-8 h-12 w-52 rounded-full" />
+        <Bone className="mt-3 h-15 rounded-card" />
         {(tiers.length > 0 ? tiers : [6, 6, 6]).map((n, ti) => (
-          <div key={ti} className="mt-10">
-            <Bone className="h-9 w-56" />
-            <Bone className="mt-1.5 h-12 max-w-prose sm:h-6" />
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div key={ti} className="mt-12">
+            <Bone className="h-7 w-80 max-w-full" />
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {Array.from({ length: n }, (_, i) => (
-                <Bone key={i} className="h-40 rounded-card" />
+                <Bone key={i} className="h-72 rounded-card" />
               ))}
             </div>
           </div>

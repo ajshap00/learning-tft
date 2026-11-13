@@ -17,7 +17,7 @@ const STEP_DOT: Record<string, string> = {
   "Stage 5 and later": "bg-primary",
 };
 
-export const DIFFICULTY_WORDS = { EASY: "Difficulty: Easy", MEDIUM: "Difficulty: Medium", HARD: "Difficulty: Hard" } as const;
+const DIFFICULTY_WORDS = { EASY: "Difficulty: Easy", MEDIUM: "Difficulty: Medium", HARD: "Difficulty: Hard" } as const;
 
 const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
 

@@ -1,27 +1,42 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
-import { BAR_LINK, BAR_LINK_ON_WORDS, StickyBar, barLinkTone } from "@/components/guide/SectionNav";
-import type { Strength } from "@/lib/boards/strength";
+import {
+  activeCount,
+  facetOptions,
+  facetWord,
+  FILTER_KEYS,
+  FILTER_WORDS,
+  filtersFromQuery,
+  matches,
+  queryOf,
+  SORT_WORDS,
+  SORTS,
+  sortRecords,
+  type FilterKey,
+  type Filters,
+  type MasterRecord,
+  type Sort,
+} from "@/lib/boards/filters";
+import { STRENGTH_ORDER, type Strength } from "@/lib/boards/strength";
+import { CompareView, type SiteColumn } from "./CompareView";
+import { CompCard } from "./CompCard";
+import { SiteNumbers } from "./SiteNumbers";
 import { StrengthChip } from "./StrengthChip";
 
-/** A play style as the chips need it (lib/boards/styles), in the page's order. */
-export type BrowserStyle = { id: string; label: string; name: string; note?: string; boardIds: string[] };
-/** A strength section (lib/boards/strength): its label, what it means, and its main boards in order. */
-export type BrowserTier = { strength: Strength; meaning: string; boardIds: string[] };
 /** One version of a board with variations: the main board first ("Main"), then each variation, with what it changes ("Rengar for Kog'Maw"). */
 export type BrowserTab = { id: string; label: string; change?: string };
 
 const PAGE = "/boards";
-const ALL = "all";
 
 /*
- * Where you are lives in the address: `?style=<style>` lights up a play
- * style (none: no highlight) and `#<board>` opens a board (a variation's id
- * opens its main board on that version). Reading it here, in the browser,
- * keeps the page static. Opening a board pushes a history entry, so links
- * and Back work; picking a style or a version replaces the entry, so Back
- * still leaves the board (or the page) in one step.
+ * Where you are lives in the address, read here in the browser so the page
+ * stays static: the search, filters and sort in the query (`?q=draven&style=
+ * fast-9&sort=winRate`, lib/boards/filters `queryOf`; the old `?style=` links
+ * still work), the Compare view as `view=compare`, and an open board as
+ * `#<board>` (a variation's id opens its main board on that version).
+ * Opening a board pushes a history entry, so links and Back work; searching,
+ * filtering, sorting, switching view or version replace the entry.
  */
 const listeners = new Set<() => void>();
 function subscribe(onChange: () => void) {
@@ -43,92 +58,106 @@ function go(href: string, state: unknown = null, replace = false) {
   for (const onChange of listeners) onChange();
 }
 const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
-/** Marks a history entry made by opening a board from the list, so "Back to all boards" can simply go back. */
+/** Marks a history entry made by opening a board from the page, so closing it can simply go back. */
 const OPENED = { boardsOpened: true };
 
-/**
- * The Boards page's browser: the play-style chips (All, then each style
- * with its count; wrapping chips at the top on phones, the sticky bar on
- * laptops and, on phones, once the chips scroll away), the Strong, Playable,
- * Niche and Not rated yet sections of summary tiles, and one board's full card at a time.
- * Picking a style lights up its boards in every section and greys out the
- * rest (still readable and clickable), like the cheat sheet's trait picker;
- * each section heading says how many of its boards match. A board with
- * variations shows a versions switch above its card. The page draws every
- * tile and card on the server and passes them in by board id; only the open
- * card is put on the page, so the cards cost nothing until opened.
- */
-export function BoardsBrowser({
-  styles,
-  tiers,
-  tiles,
-  cards,
-  tabs,
-}: {
-  styles: BrowserStyle[];
-  tiers: BrowserTier[];
-  tiles: Record<string, ReactNode>;
-  cards: Record<string, ReactNode>;
-  /** Versions of each main board that has variations, by main board id. */
-  tabs: Record<string, BrowserTab[]>;
-}) {
-  const where = useSyncExternalStore(subscribe, address, onServer);
-  const params = new URLSearchParams(where.split("#")[0]);
-  const style = styles.find((s) => s.id === params.get("style")) ?? null;
-  const matches = new Set(style?.boardIds ?? []);
-  const hash = decodeURIComponent(where.split("#")[1] ?? "");
-  const shownCard = Object.hasOwn(cards, hash) ? hash : null;
-  // The open board is the main board; a variation's id opens its main board on that version.
-  const open = shownCard ? (Object.keys(tabs).find((main) => tabs[main].some((t) => t.id === shownCard)) ?? shownCard) : null;
-  const openTabs = open ? (tabs[open] ?? null) : null;
-  const shownTab = openTabs?.find((t) => t.id === shownCard) ?? null;
-
-  const listHref = (s: BrowserStyle | null) => (s ? `${PAGE}?style=${s.id}` : PAGE);
-  const total = tiers.reduce((sum, t) => sum + t.boardIds.length, 0);
-
-  const top = useRef<HTMLDivElement>(null);
-  const last = useRef<string | null>(null);
-  const card = useRef<HTMLDivElement>(null);
-  const chips = useRef<HTMLUListElement>(null);
-  // Phones show every style as wrapping chips at the top; the one-row bar slides in once they scroll away.
-  const [pastChips, setPastChips] = useState(false);
+/** Shows its children once the box scrolls into view (one entrance per section; none with reduced motion or before the script runs). */
+function useInView<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [state, setState] = useState<"server" | "waiting" | "shown">("server");
   useEffect(() => {
-    const el = chips.current;
-    if (!el) return;
-    const watch = new IntersectionObserver(([entry]) => setPastChips(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setState("shown");
+      return;
+    }
+    setState("waiting");
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setState("shown");
+          watch.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px" },
+    );
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  return [ref, state] as const;
+}
 
-  // Opening a board brings its card to the top and moves focus to it;
-  // closing one brings its tile back into view and focuses it.
-  useLayoutEffect(() => {
-    const before = last.current;
-    last.current = open;
-    if (open && open !== before) {
-      top.current?.scrollIntoView({ block: "start" });
-      card.current?.focus({ preventScroll: true });
-    } else if (!open && before) {
-      const tile = document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(before)}"]`);
-      tile?.scrollIntoView({ block: "center" });
-      tile?.focus({ preventScroll: true });
-    }
-  }, [open]);
+/**
+ * The Boards page's browser. One calm default view: the boards with a full
+ * plan in Strong, Playable, Niche and Not rated yet sections, each a grid of
+ * compact cards (./CompCard). One tidy control bar, sticky at the top: a
+ * search box, a single Filters button (play style, main trait, carry,
+ * difficulty, emblem; picked values show as removable chips under the bar)
+ * and a sort menu. "Compare" swaps the grid for every comp in the meta
+ * database as a ranked table and a site-by-site table (./CompareView).
+ * Picking a board opens its details in a panel over the page: its full card
+ * (drawn on the server and passed in by board id, so it costs nothing until
+ * opened), the versions switch when it has variations, and its numbers
+ * across sites (./SiteNumbers).
+ */
+export function BoardsBrowser({
+  records,
+  mains,
+  cards,
+  tabs,
+  meanings,
+  sites,
+  goodFirst,
+}: {
+  /** Every comp in the meta database, in rank order. */
+  records: MasterRecord[];
+  /** The saved main boards that have a full card (meta-boards.json ids). */
+  mains: string[];
+  cards: Record<string, ReactNode>;
+  /** Versions of each main board that has variations, by main board id. */
+  tabs: Record<string, BrowserTab[]>;
+  meanings: Record<Strength, string>;
+  sites: SiteColumn[];
+  /** Boards marked "Good first board". */
+  goodFirst: string[];
+}) {
+  const where = useSyncExternalStore(subscribe, address, onServer);
+  const params = new URLSearchParams(where.split("#")[0]);
+  const filters = filtersFromQuery(params);
+  const sort: Sort = (SORTS as readonly string[]).includes(params.get("sort") ?? "") ? (params.get("sort") as Sort) : "rank";
+  const view = params.get("view") === "compare" ? "compare" : "cards";
+  const hash = decodeURIComponent(where.split("#")[1] ?? "");
+  const shownCard = Object.hasOwn(cards, hash) ? hash : null;
+  const open = shownCard ? (Object.keys(tabs).find((main) => tabs[main].some((t) => t.id === shownCard)) ?? shownCard) : null;
+  const openTabs = open ? (tabs[open] ?? null) : null;
+  const shownTab = openTabs?.find((t) => t.id === shownCard) ?? null;
+  const shownRecord = shownCard ? (records.find((r) => r.cardId === shownCard) ?? null) : null;
+  const openRecord = open ? (records.find((r) => r.cardId === open) ?? shownRecord) : null;
 
-  // A style lights up in place (nothing moves); picking the lit one again, or All, clears it.
-  const pickStyle = (s: BrowserStyle | null) => go(listHref(s && s.id !== style?.id ? s : null), window.history.state, true);
+  const listHref = (f: Filters = filters, s: Sort = sort, v: "cards" | "compare" = view) => `${PAGE}${queryOf(f, s, v)}`;
+  const setFilters = (f: Filters) => go(listHref(f), window.history.state, true);
+
+  // The card boards (main boards with a full plan) and every comp, each through the search and filters.
+  const cardRecords = mains.flatMap((id) => records.filter((r) => r.cardId === id).slice(0, 1));
+  const shownCards = sortRecords(cardRecords.filter((r) => matches(r, filters)), sort);
+  const shownAll = sortRecords(records.filter((r) => matches(r, filters)), sort);
+  const universe = view === "compare" ? records : cardRecords;
+  const options = facetOptions(universe);
+  const picked = activeCount(filters);
+  const total = view === "compare" ? records.length : cardRecords.length;
+  const count = view === "compare" ? shownAll.length : shownCards.length;
+
   const openBoard = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (!plainClick(e)) return;
     e.preventDefault();
-    go(`${listHref(style)}#${id}`, OPENED);
+    go(`${listHref()}#${id}`, OPENED);
   };
   const close = () => {
     const state = window.history.state as typeof OPENED | null;
     if (state?.boardsOpened) window.history.back();
-    else go(listHref(style));
+    else go(listHref());
   };
-  const pickTab = (id: string) => go(`${listHref(style)}#${id}`, window.history.state, true);
-  // Arrow keys move along the versions (and pick), Home and End jump to the ends.
+  const pickTab = (id: string) => go(`${listHref()}#${id}`, window.history.state, true);
   const tabKeys = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (!openTabs) return;
     const i = openTabs.findIndex((t) => t.id === shownCard);
@@ -140,232 +169,393 @@ export function BoardsBrowser({
     document.getElementById(`tab-${tab.id}`)?.focus();
   };
 
-  const chipList = [
-    { id: ALL, name: "All", note: undefined as string | undefined, count: total, s: null as BrowserStyle | null },
-    ...styles.map((s) => ({ id: s.id, name: s.name, note: s.note, count: s.boardIds.length, s })),
-  ];
-  const current = style?.id ?? ALL;
+  // The details panel: focus moves into it on open and back to the card (or row) on close; Escape closes it;
+  // the page under it is inert and does not scroll.
+  const panel = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const last = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const before = last.current;
+    last.current = open;
+    const root = document.documentElement;
+    if (open) {
+      root.style.overflow = "hidden";
+      list.current?.setAttribute("inert", "");
+      if (open !== before) {
+        panel.current?.scrollTo({ top: 0 });
+        panel.current?.focus({ preventScroll: true });
+      }
+    } else {
+      root.style.overflow = "";
+      list.current?.removeAttribute("inert");
+      if (before) document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(before)}"], [href$="#${CSS.escape(before)}"]`)?.focus({ preventScroll: false });
+    }
+    return () => {
+      root.style.overflow = "";
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const filterDialog = useRef<HTMLDialogElement>(null);
 
   return (
     <>
-      {/* Phones: every style at once, two to a row. */}
-      <ul ref={chips} hidden={open !== null} aria-label="Light up a play style" className="m-0 mt-6 grid list-none grid-cols-2 gap-2 p-0 sm:hidden">
-        {chipList.map((t) => {
-          const on = t.id === current;
-          return (
-            <li key={t.id} className="flex min-w-0">
+      <div ref={list}>
+        {/* The view switch and the count. */}
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <div role="group" aria-label="View" className="inline-flex rounded-full bg-surface p-1 shadow-card">
+            {(["cards", "compare"] as const).map((v) => (
               <button
+                key={v}
                 type="button"
-                onClick={() => pickStyle(t.s)}
-                aria-pressed={on}
-                className={`flex min-h-14 w-full min-w-0 cursor-pointer items-center justify-between gap-2 rounded-control px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none ${
-                  on ? "bg-ink text-surface" : "bg-surface text-ink shadow-card hover:bg-raised"
+                aria-pressed={view === v}
+                onClick={() => go(listHref(filters, sort, v), window.history.state, true)}
+                className={`min-h-10 cursor-pointer rounded-full px-4 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
+                  view === v ? "bg-ink text-surface" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className="text-base font-bold">{t.name}</span>
-                  {t.note && <span className={`text-xs font-bold ${on ? "opacity-75" : "text-ink-muted"}`}>{t.note}</span>}
-                </span>
-                <Count n={t.count} on={on} />
+                {v === "cards" ? "Boards" : "Compare"}
+              </button>
+            ))}
+          </div>
+          <p aria-live="polite" className="tabular m-0 text-base text-ink-muted">
+            {count === total ? `${total} ${view === "compare" ? "comps" : "boards"}` : `${count} of ${total} ${view === "compare" ? "comps" : "boards"}`}
+          </p>
+        </div>
+
+        {/* The one control bar: search, Filters, sort. Sticky on every screen. */}
+        <div className="sticky top-2 z-30 mt-3 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 shadow-card backdrop-blur-md">
+          <label className="relative flex min-w-0 flex-1 items-center">
+            <span className="sr-only">Search boards by name, unit or trait</span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 text-ink-muted">
+              <circle cx="8" cy="8" r="5.5" />
+              <path d="m12.5 12.5 3.5 3.5" />
+            </svg>
+            <input
+              type="search"
+              value={filters.q}
+              onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+              placeholder="Search units, traits…"
+              className="min-h-12 w-full min-w-0 rounded-control bg-sunken pr-3 pl-10 text-base text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-focus"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => filterDialog.current?.showModal()}
+            aria-haspopup="dialog"
+            className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
+              picked ? "bg-ink text-surface" : "text-ink hover:bg-raised"
+            }`}
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M2.5 4.5h13M5 9h8M7.5 13.5h3" />
+            </svg>
+            <span className="max-sm:sr-only">Filters</span>
+            {picked > 0 && (
+              <span className="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs text-on-accent">
+                <span className="sr-only">, </span>
+                {picked}
+                <span className="sr-only"> picked</span>
+              </span>
+            )}
+          </button>
+          <label className="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-base font-bold text-ink hover:bg-raised">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 3v12M2.5 12.5 5 15l2.5-2.5M13 15V3M10.5 5.5 13 3l2.5 2.5" />
+            </svg>
+            <span aria-hidden="true" className="max-sm:hidden">
+              {SORT_WORDS[sort]}
+            </span>
+            <select
+              value={sort}
+              onChange={(e) => go(listHref(filters, e.target.value as Sort), window.history.state, true)}
+              aria-label="Sort boards"
+              className="absolute inset-0 cursor-pointer opacity-0"
+            >
+              {SORTS.map((s) => (
+                <option key={s} value={s}>
+                  {SORT_WORDS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        {/* Picked filters, each removable. */}
+        {picked > 0 && (
+          <ul aria-label="Picked filters" className="m-0 mt-3 flex list-none flex-wrap items-center gap-2 p-0">
+            {FILTER_KEYS.flatMap((key) =>
+              (filters[key] as string[]).map((value) => (
+                <li key={`${key}-${value}`}>
+                  <button
+                    type="button"
+                    onClick={() => setFilters({ ...filters, [key]: (filters[key] as string[]).filter((v) => v !== value) })}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 hover:bg-line motion-reduce:transition-none"
+                  >
+                    <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
+                    {facetWord(records, key, value)}
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="m4 4 6 6M10 4l-6 6" />
+                    </svg>
+                  </button>
+                </li>
+              )),
+            )}
+            <li>
+              <button type="button" onClick={() => setFilters({ ...filters, style: [], trait: [], carry: [], difficulty: [], emblem: [] })} className="min-h-9 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
+                Clear all
               </button>
             </li>
-          );
-        })}
-      </ul>
+          </ul>
+        )}
 
-      {/* Laptops: the sticky bar, always. Phones: the same bar fixed at the top once the chips are gone. Hidden while a board is open. */}
-      {!open && (
-        <StickyBar
-          label="Light up a play style"
-          current={current}
-          position={`sm:sticky sm:top-2 sm:mt-6 sm:inset-x-auto sm:translate-y-0 sm:visible sm:opacity-100 max-sm:fixed max-sm:inset-x-4 max-sm:top-2 transition-[translate,opacity,visibility] duration-200 motion-reduce:transition-none ${
-            pastChips ? "" : "max-sm:invisible max-sm:-translate-y-20 max-sm:opacity-0"
-          }`}
-        >
-          {chipList.map((t) => {
-            const on = t.id === current;
-            return (
-              <li key={t.id} className="shrink-0">
-                <button
-                  type="button"
-                  onClick={() => pickStyle(t.s)}
-                  data-bar-link={t.id}
-                  aria-pressed={on}
-                  className={`${BAR_LINK} cursor-pointer gap-2 ${barLinkTone(on)}`}
-                >
-                  {/* Two short lines ("Level 7 reroll" over "3-cost carry") so every style fits the bar on a laptop. */}
-                  <span className="flex flex-col items-start leading-tight">
-                    {/* With a second line under it, the underline sits close so it does not strike through that line. */}
-                    <span className={on ? (t.note ? "underline decoration-accent decoration-[3px] underline-offset-[3px]" : BAR_LINK_ON_WORDS) : ""}>{t.name}</span>
-                    {t.note && <span className="text-xs font-bold text-ink-muted">{t.note}</span>}
-                  </span>
-                  <Count n={t.count} on={on} />
-                </button>
-              </li>
-            );
-          })}
-        </StickyBar>
-      )}
+        {view === "cards" ? (
+          <>
+            {STRENGTH_ORDER.map((strength) => {
+              const inTier = shownCards.filter((r) => r.strength === strength);
+              if (inTier.length === 0) return null;
+              return <Tier key={strength} strength={strength} meaning={meanings[strength]} records={inTier} tabs={tabs} goodFirst={goodFirst} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />;
+            })}
+            {shownCards.length === 0 && <p className="mt-10 text-base text-ink-muted">No boards match. Clear a filter or the search, or open Compare to look through every comp.</p>}
+          </>
+        ) : (
+          <CompareView records={shownAll} sites={sites} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
+        )}
+      </div>
 
-      <div ref={top} className="scroll-mt-24">
-        <div hidden={open !== null}>
-          <div aria-live="polite">
-            {style && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface py-2 pr-2 pl-4 shadow-card">
-                <p className="m-0 text-base">
-                  Lighting up <strong className="font-bold text-accent">{style.label}</strong>
-                  <span className="text-ink-muted">
-                    {" "}
-                    ({style.boardIds.length} {style.boardIds.length === 1 ? "board" : "boards"}); the rest are greyed out.
-                  </span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => pickStyle(null)}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-full bg-sunken px-4 text-base font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
-                >
-                  Show all boards
-                </button>
-              </div>
-            )}
-          </div>
+      <FilterDialog dialogRef={filterDialog} filters={filters} options={options} records={universe} onChange={setFilters} matching={(f) => universe.filter((r) => matches(r, f)).length} />
 
-          {tiers.map((tier, ti) => {
-            const hits = tier.boardIds.filter((id) => matches.has(id)).length;
-            const n = tier.boardIds.length;
-            return (
-              <section key={tier.strength} aria-labelledby={`tier-${tier.strength}`} className="mt-10 first:mt-6">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <h2 id={`tier-${tier.strength}`} className="m-0 text-lg">
-                    <StrengthChip strength={tier.strength} size="lg" />
-                  </h2>
-                  <p className="tabular m-0 text-base text-ink-muted">
-                    {style ? (
+      {/* The details panel. */}
+      {open && (
+        <div className="fixed inset-0 z-40 flex justify-end">
+          <button type="button" tabIndex={-1} aria-hidden="true" onClick={close} className="absolute inset-0 cursor-default bg-sunken/75 backdrop-blur-[2px]" />
+          <div
+            ref={panel}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="panel-title"
+            tabIndex={-1}
+            className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none motion-safe:animate-rise"
+          >
+            <div className="sticky top-0 z-10 flex items-center gap-3 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
+              <button
+                type="button"
+                onClick={close}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-base font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
+              >
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 3 5 8l5 5" />
+                </svg>
+                All boards
+              </button>
+              <p id="panel-title" className="m-0 min-w-0 truncate text-base font-bold text-ink">
+                {openRecord?.name ?? "Board"}
+              </p>
+            </div>
+            <div className="flex flex-col gap-5 px-4 pt-2 pb-10 sm:px-6">
+              {openTabs && (
+                <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p id="versions-label" className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">
+                      {openTabs.length} versions
+                    </p>
+                    <div role="tablist" aria-labelledby="versions-label" className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                      {openTabs.map((t) => {
+                        const on = t.id === shownCard;
+                        return (
+                          <button
+                            key={t.id}
+                            id={`tab-${t.id}`}
+                            type="button"
+                            role="tab"
+                            aria-selected={on}
+                            aria-controls="board-version"
+                            tabIndex={on ? 0 : -1}
+                            onClick={() => pickTab(t.id)}
+                            onKeyDown={tabKeys}
+                            className={`min-h-10 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${
+                              on ? "bg-accent text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
+                            }`}
+                          >
+                            {t.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <p className="m-0 text-base text-ink-muted">
+                    {shownTab?.change ? (
                       <>
-                        <strong className={`font-bold ${hits > 0 ? "text-accent" : "text-ink"}`}>{hits}</strong> of {n} {style.label}
+                        This version: <strong className="font-bold text-ink">{shownTab.change}</strong>. Same carry and play style as Main.
                       </>
                     ) : (
-                      `${n} ${n === 1 ? "board" : "boards"}`
+                      "Every version keeps the same carry and play style. Switch above to see what changes."
                     )}
                   </p>
                 </div>
-                <p className="m-0 mt-1.5 max-w-prose text-base text-ink-muted">{tier.meaning}</p>
-                <ul className="m-0 mt-4 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                  {tier.boardIds.map((id, i) => {
-                    const hit = style !== null && matches.has(id);
-                    const dim = style !== null && !hit;
-                    return (
-                      <li key={id} className="flex min-w-0 motion-safe:animate-rise" style={{ animationDelay: `${Math.min(ti * 3 + i, 12) * 30}ms` }}>
-                        <a
-                          href={`${listHref(style)}#${id}`}
-                          onClick={openBoard(id)}
-                          data-tile={id}
-                          data-lit={hit ? "" : undefined}
-                          className={`group/tile flex w-full min-w-0 rounded-card p-4 no-underline shadow-card transition-[background-color,box-shadow,translate,opacity,filter] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${
-                            hit
-                              ? "bg-raised ring-2 ring-accent"
-                              : `bg-surface ring-1 ring-transparent hover:bg-raised hover:ring-line-strong ${dim ? "opacity-55 grayscale hover:opacity-90 focus-visible:opacity-100" : ""}`
-                          }`}
-                        >
-                          {tiles[id]}
-                          {style && <span className="sr-only">{hit ? `, ${style.label}` : `, not ${style.label}`}</span>}
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-
-        {open && (
-          <div className="mt-6 motion-safe:animate-rise">
-            <BackButton onClick={close} />
-            {openTabs && (
-              <div className="mt-4 rounded-card border border-line bg-sunken/60 p-3 sm:px-4">
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <p id="versions-label" className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">
-                    {openTabs.length} versions
-                  </p>
-                  <div
-                    role="tablist"
-                    aria-labelledby="versions-label"
-                    className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 ring-1 ring-line [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                  >
-                    {openTabs.map((t) => {
-                      const on = t.id === shownCard;
-                      return (
-                        <button
-                          key={t.id}
-                          id={`tab-${t.id}`}
-                          type="button"
-                          role="tab"
-                          aria-selected={on}
-                          aria-controls="board-version"
-                          tabIndex={on ? 0 : -1}
-                          onClick={() => pickTab(t.id)}
-                          onKeyDown={tabKeys}
-                          className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${
-                            on ? "bg-accent text-surface" : "text-ink-muted hover:bg-raised hover:text-ink"
-                          }`}
-                        >
-                          {t.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <p className="m-0 mt-2 text-base text-ink-muted">
-                  {shownTab?.change ? (
-                    <>
-                      This version: <strong className="font-bold text-ink">{shownTab.change}</strong>. Same carry and play style as Main.
-                    </>
-                  ) : (
-                    "Every version keeps the same carry and play style. Switch above to see what changes."
-                  )}
-                </p>
+              )}
+              <div {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})} className="flex flex-col gap-5">
+                {shownCard && cards[shownCard]}
+                {shownRecord && <SiteNumbers record={shownRecord} headingId={`numbers-${shownRecord.id}`} />}
               </div>
-            )}
-            {/* Focus lands here when a board opens, so a screen reader starts at its card. */}
-            <div
-              ref={card}
-              tabIndex={-1}
-              {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})}
-              className="mt-4 outline-none"
-            >
-              {shownCard && cards[shownCard]}
             </div>
-            <BackButton onClick={close} className="mt-6" />
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </>
   );
 }
 
-/** A style's board count as a small pill (yellow on the picked style). */
-function Count({ n, on }: { n: number; on: boolean }) {
+/** One strength section: its chip, count and meaning, then its cards, rising in once as the section scrolls into view. */
+function Tier({
+  strength,
+  meaning,
+  records,
+  tabs,
+  goodFirst,
+  hrefFor,
+  onOpen,
+}: {
+  strength: Strength;
+  meaning: string;
+  records: MasterRecord[];
+  tabs: Record<string, BrowserTab[]>;
+  goodFirst: string[];
+  hrefFor: (id: string) => string;
+  onOpen: (id: string) => (e: MouseEvent<HTMLAnchorElement>) => void;
+}) {
+  const [ref, state] = useInView<HTMLElement>();
   return (
-    <span className={`tabular flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-bold ${on ? "bg-accent text-surface" : "bg-sunken text-ink-muted"}`}>
-      <span className="sr-only">, </span>
-      {n}
-      <span className="sr-only">{n === 1 ? " board" : " boards"}</span>
-    </span>
+    <section ref={ref} aria-labelledby={`tier-${strength}`} className="mt-12 first-of-type:mt-8">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id={`tier-${strength}`} className="m-0 text-lg">
+          <StrengthChip strength={strength} />
+        </h2>
+        <p className="m-0 text-base text-ink-muted">{meaning}</p>
+      </div>
+      <ul className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {records.map((r, i) => {
+          const id = r.cardId!;
+          return (
+            <li
+              key={r.id}
+              className={`flex min-w-0 ${state === "waiting" ? "opacity-0" : state === "shown" ? "motion-safe:animate-rise" : ""}`}
+              style={state === "shown" ? { animationDelay: `${Math.min(i, 8) * 45}ms` } : undefined}
+            >
+              <a
+                href={hrefFor(id)}
+                onClick={onOpen(id)}
+                data-tile={id}
+                className="group/tile flex w-full min-w-0 overflow-hidden rounded-card bg-surface no-underline shadow-card transition-[background-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+              >
+                <CompCard record={r} versions={tabs[id]?.length ?? 0} goodFirst={goodFirst.includes(id)} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
-function BackButton({ onClick, className = "" }: { onClick: () => void; className?: string }) {
+/** The Filters panel: one group per filter, each value a toggle with its count; a sheet from the bottom on phones. */
+function FilterDialog({
+  dialogRef,
+  filters,
+  options,
+  records,
+  onChange,
+  matching,
+}: {
+  dialogRef: React.RefObject<HTMLDialogElement | null>;
+  filters: Filters;
+  options: Record<FilterKey, { value: string; count: number }[]>;
+  records: MasterRecord[];
+  onChange: (f: Filters) => void;
+  matching: (f: Filters) => number;
+}) {
+  const toggle = (key: FilterKey, value: string) => {
+    const now = filters[key] as string[];
+    onChange({ ...filters, [key]: now.includes(value) ? now.filter((v) => v !== value) : [...now, value] });
+  };
+  const n = matching(filters);
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-base font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none ${className}`}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="filters-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dialogRef.current?.close();
+      }}
+      className="m-auto w-full max-w-2xl rounded-card bg-paper p-0 text-ink shadow-lift backdrop:bg-sunken/75 max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:max-w-none max-sm:rounded-b-none sm:max-h-[85dvh] open:motion-safe:animate-rise"
     >
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 3 5 8l5 5" />
-      </svg>
-      Back to all boards
-    </button>
+      <div className="flex max-h-[inherit] flex-col">
+        <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
+          <h2 id="filters-title" className="m-0 text-xl">
+            Filters
+          </h2>
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Close filters"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-ink-muted hover:bg-raised hover:text-ink"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="m4.5 4.5 9 9M13.5 4.5l-9 9" />
+            </svg>
+          </button>
+        </div>
+        <div className="flex flex-col gap-5 overflow-y-auto px-5 pb-4">
+          {FILTER_KEYS.map((key) =>
+            options[key].length > 0 ? (
+              <fieldset key={key} className="m-0 border-0 p-0">
+                <legend className="mb-2 p-0 text-sm font-bold tracking-wide text-ink-muted uppercase">{FILTER_WORDS[key]}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {options[key].map(({ value, count }) => {
+                    const on = (filters[key] as string[]).includes(value);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggle(key, value)}
+                        className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 motion-reduce:transition-none ${
+                          on ? "bg-ink text-surface" : "bg-surface text-ink hover:bg-raised"
+                        }`}
+                      >
+                        {facetWord(records, key, value)}
+                        <span className={`tabular text-xs ${on ? "opacity-70" : "text-ink-muted"}`}>{count}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ) : null,
+          )}
+        </div>
+        <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+          <button
+            type="button"
+            onClick={() => onChange({ ...filters, style: [], trait: [], carry: [], difficulty: [], emblem: [] })}
+            className="min-h-11 cursor-pointer px-1 text-base font-bold text-ink-muted underline underline-offset-4 hover:text-ink"
+          >
+            Clear all
+          </button>
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="inline-flex min-h-12 cursor-pointer items-center rounded-full bg-primary px-5 text-base font-bold text-on-primary transition-colors duration-150 hover:bg-primary-strong motion-reduce:transition-none"
+          >
+            Show {n} {n === 1 ? "result" : "results"}
+          </button>
+        </div>
+      </div>
+    </dialog>
   );
 }

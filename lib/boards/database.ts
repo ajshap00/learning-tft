@@ -19,7 +19,13 @@ import { styleGroup } from "./styles";
  * Server only; the result is plain data. Null when the file or the set's
  * files are missing.
  */
-export type MetaDatabase = { checkedOn: string; patch: string; records: MasterRecord[] };
+export type MetaDatabase = {
+  checkedOn: string;
+  patch: string;
+  records: MasterRecord[];
+  /** The sites, stats sites first, with their page labels (config/boards.ts `SITE_LABELS`). */
+  sites: { site: string; label: string; kind: "stats" | "guide" }[];
+};
 
 const EMBLEM = /^(.+) Emblem$/;
 
@@ -147,5 +153,8 @@ export function getMetaDatabase(setNumber = currentSetNumber()): MetaDatabase | 
   if (!lookup || !existsSync(file)) return null;
   const data = JSON.parse(readFileSync(file, "utf8")) as MetaCompsFile;
   const boards = getRecommendedBoards(setNumber)?.boards ?? [];
-  return { checkedOn: data.checkedOn, patch: data.patch, records: toMasterRecords(data, lookup, boards) };
+  const labels = siteLabels(data.sources);
+  const sites = [...labels].map(([site, label]) => ({ site, label, kind: data.sources.find((s) => s.site === site && s.kind !== "annotation")!.kind as "stats" | "guide" }));
+  sites.sort((a, b) => Number(a.kind !== "stats") - Number(b.kind !== "stats"));
+  return { checkedOn: data.checkedOn, patch: data.patch, records: toMasterRecords(data, lookup, boards), sites };
 }

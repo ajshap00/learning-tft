@@ -8,7 +8,7 @@ export default function CheatSheetLoading() {
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <PageHeader title="Cheat sheet" />
       <Skeleton label="Loading the cheat sheet…">
-        <Bone className="mt-3 h-[5.5rem] max-w-prose sm:h-14" />
+        <Bone className="mt-3 h-[12.25rem] max-w-prose sm:h-[5.25rem]" />
         <Bone className="mt-6 h-14 rounded-card" />
         <div className="mt-10">
           <Bone className="h-8 w-48 sm:h-9" />

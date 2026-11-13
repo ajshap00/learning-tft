@@ -20,8 +20,10 @@ export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoT
         <li key={trait.id}>
           <HoverCard
             card={<TraitInfo trait={trait} members={trait.members} count={trait.count} nextAt={trait.nextAt} onBoard={trait.onBoard} />}
-            className={`flex items-center rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-2 pl-1 transition-colors duration-150 hover:from-game-slate ${
-              trait.active ? "w-full from-game-navy-hi to-game-navy/70 shadow-game-panel" : "w-[94%] from-game-navy/80 to-game-navy/40"
+            className={`flex items-center rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-1.5 pl-1 transition-colors duration-150 hover:from-game-slate ${
+              trait.active
+                ? "w-full from-game-navy-hi via-game-navy/90 to-game-navy/50 shadow-game-panel ring-1 ring-ink/[0.07]"
+                : "w-[96%] from-game-navy/70 to-game-navy/20"
             }`}
           >
             <TraitBadge

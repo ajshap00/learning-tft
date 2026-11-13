@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { calm, EASE_SNAP, MOTION, play } from "./motion";
 
 /** One fixed width, so the card does not jump between units. */
 const CARD_WIDTH = 304;
@@ -94,7 +95,8 @@ function placeFor(trigger: HTMLElement | null): CSSProperties | null {
  * one. The first card opens after OPEN_DELAY; while one is open, moving to a
  * neighbour switches at once.
  */
-type Entry = { show: (byFocus: boolean) => void; hide: () => void };
+/** `quiet`: another card was open a moment ago (the pointer moved to a neighbour), so this one switches in without a fade. `instant`: it is being replaced, so it goes at once. */
+type Entry = { show: (byFocus: boolean, quiet: boolean) => void; hide: (instant: boolean) => void };
 const hovered: Entry[] = [];
 let active: Entry | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -105,9 +107,11 @@ function clearTimer() {
 }
 function activate(entry: Entry | null, byFocus = false) {
   clearTimer();
-  if (active && active !== entry) active.hide();
+  // Moving from one card to a neighbour swaps them at once; only a true close fades out.
+  const switching = active !== null && active !== entry && entry !== null;
+  if (active && active !== entry) active.hide(switching);
   active = entry;
-  entry?.show(byFocus);
+  entry?.show(byFocus, switching);
 }
 function settle(delay: number) {
   clearTimer();
@@ -198,15 +202,40 @@ export function HoverCard({
   const [byFocus, setByFocus] = useState(false);
   const [canFocus, setCanFocus] = useState(focusable === true);
   const [blocked, setBlocked] = useState(false);
+  // The card fades and grows in when it opens, and fades out when it closes (none under reduced motion).
+  const entering = useRef(false);
+  const leaving = useRef<Animation | null>(null);
   // This trigger's handle in the page-wide store (made once; the callbacks only read refs and set state).
   const [me] = useState<Entry>(() => ({
-    show: (focused) => {
+    show: (focused, quiet) => {
       const next = placeFor(ref.current);
       if (!next) return;
+      const wasLeaving = leaving.current;
+      leaving.current = null;
+      wasLeaving?.cancel();
+      entering.current = !quiet && !wasLeaving;
       setByFocus(focused);
       setPlace(next);
     },
-    hide: () => setPlace(null),
+    hide: (instant) => {
+      const el = cardRef.current;
+      if (instant || !el || calm() || leaving.current) {
+        if (instant || !el || calm()) setPlace(null);
+        return;
+      }
+      const out = el.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.97)" }], {
+        duration: MOTION.quick,
+        easing: EASE_SNAP,
+        fill: "forwards",
+      });
+      out.id = "card-out";
+      leaving.current = out;
+      out.addEventListener("finish", () => {
+        if (leaving.current !== out) return;
+        leaving.current = null;
+        setPlace(null);
+      });
+    },
   }));
 
   // "auto": take focus only where no button or link around it already does. `shy`: no card at all there.
@@ -223,7 +252,17 @@ export function HoverCard({
   // Once the card's height is known, keep it inside the window: below the trigger if it fits,
   // else above it, else pinned to the window's edge (covering the trigger rather than running off).
   useLayoutEffect(() => {
-    const shown = cardRef.current?.getBoundingClientRect();
+    const card = cardRef.current;
+    if (place && card && entering.current) {
+      entering.current = false;
+      // Grows from the side that faces its trigger.
+      card.style.transformOrigin = place.bottom !== undefined ? "50% 100%" : "50% 0";
+      play(card, [{ opacity: 0, transform: `translateY(${place.bottom !== undefined ? 4 : -4}px) scale(0.96)` }, { opacity: 1, transform: "none" }], {
+        speed: "quick",
+        id: "card-in",
+      });
+    }
+    const shown = card?.getBoundingClientRect();
     const box = ref.current?.getBoundingClientRect();
     if (!place || !shown || !box) return;
     if (shown.top >= EDGE && shown.bottom <= window.innerHeight - EDGE) return;
@@ -301,7 +340,7 @@ export function HoverCard({
             style={{ position: "fixed", ...place }}
             onMouseEnter={() => store.holdCard()}
             onMouseLeave={() => store.leave(me)}
-            className="z-50 animate-rise overflow-y-auto overscroll-contain rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong motion-reduce:animate-none"
+            className="z-50 overflow-y-auto overscroll-contain rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong"
           >
             <Scope.Provider value="card">
               <OpenedByFocus.Provider value={byFocus}>{content}</OpenedByFocus.Provider>

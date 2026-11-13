@@ -38,7 +38,8 @@ export function useDrag<S>({
 }: {
   root: RefObject<HTMLElement | null>;
   onStart?: (source: S) => void;
-  onDrop: (source: S, target: string | null) => void;
+  /** `at`: where the pointer was let go (a caller can slide the unit from there). */
+  onDrop: (source: S, target: string | null, at: { x: number; y: number }) => void;
 }) {
   const [drag, setDrag] = useState<DragState<S> | null>(null);
   const handlers = useRef({ onStart, onDrop });
@@ -97,7 +98,7 @@ export function useDrag<S>({
           };
           window.addEventListener("click", swallow, { capture: true, once: true });
           setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
-          handlers.current.onDrop(source, targetAt(e.clientX, e.clientY));
+          handlers.current.onDrop(source, targetAt(e.clientX, e.clientY), { x: e.clientX, y: e.clientY });
         };
         const cancel = (e: globalThis.PointerEvent) => {
           if (e.pointerId === id) finish();

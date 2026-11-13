@@ -17,7 +17,10 @@
         "But some things multiply what you already have, and those often decide a close fight.",
         "A strong team ticks most boxes on two checklists: one for dealing damage and one for staying alive."
       ],
-      "figure": {"kind": "items", "show": "carry"}
+      "figure": {
+        "kind": "items",
+        "show": "carry"
+      }
     },
     {
       "heading": "The damage checklist",
@@ -27,7 +30,18 @@
         "Lowering enemy resistances makes every hit count for more, and anti-heal stops enemies healing that damage back.",
         "Last, your carry must be able to deal damage at all: it has range, or something protects it while it hits."
       ],
-      "figure": {"kind": "checklist", "title": "Damage checklist", "items": ["A damage stat: attack damage or ability power", "Attack speed or mana, to attack or cast often", "Critical strike or damage amplification for bigger hits", "Lower enemy resistances", "Anti-heal, so enemies can't heal it back", "Range, or something protecting your carry"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "Damage checklist",
+        "items": [
+          "A damage stat: attack damage or ability power",
+          "Attack speed or mana, to attack or cast often",
+          "Critical strike or damage amplification for bigger hits",
+          "Lower enemy resistances",
+          "Anti-heal, so enemies can't heal it back",
+          "Range, or something protecting your carry"
+        ]
+      }
     },
     {
       "heading": "The tank checklist",
@@ -36,7 +50,10 @@
         "Healing on your damage dealer keeps it working for longer.",
         "Ways to stop enemy damage count too: a stun, weakening effects, or units that reach the enemy back line."
       ],
-      "figure": {"kind": "units", "pick": "front-line"}
+      "figure": {
+        "kind": "units",
+        "pick": "front-line"
+      }
     },
     {
       "heading": "Yes-or-no and scale",
@@ -45,7 +62,23 @@
         "Others are a scale, because you can always add a bit more attack damage or health.",
         "Aim to tick most boxes by the mid game, and every box that applies to your board by the late game."
       ],
-      "figure": {"kind": "checklist", "title": "Two kinds of box", "items": ["Yes or no: you have anti-heal or you don't", "A scale: you can always add more health"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "A mid-game check",
+        "items": [
+          "Anti-heal: you have it or you don't",
+          "Range, or protection for your carry: yes or no",
+          "Health on the front line: a scale",
+          "A damage stat on your carry: a scale",
+          "Attack speed or mana: a scale"
+        ],
+        "ticked": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
     },
     {
       "heading": "Don't stack one stat",
@@ -54,7 +87,10 @@
         "Three armor items make a tank great against attacks and soft against magic, and the enemy only needs the other kind.",
         "Damage works the same way: a damage stat mixed with attack speed beats a pile of only one."
       ],
-      "figure": {"kind": "items", "show": "tank"}
+      "figure": {
+        "kind": "items",
+        "show": "tank"
+      }
     },
     {
       "heading": "Every unit earns its place",
@@ -63,7 +99,11 @@
         "A costlier unit isn't automatically better, so ask what it adds before you put it in.",
         "A melee carry needs protection or healing to keep hitting, while a ranged carry stands back and keeps hitting anyway."
       ],
-      "figure": {"kind": "board", "step": "final", "highlight": "carry"}
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "carry"
+      }
     }
   ],
   "terms": [
@@ -92,7 +132,8 @@
     "Point at an item or a trait to read what it gives, then tick it off in your head.",
     "When a fight goes badly, look for the missing box: often anti-heal, resistances, or a carry that never got to hit.",
     "Scout enemy boards, because if they barely heal, anti-heal can wait.",
-    "In the late game, before adding a new unit, ask what it brings from the checklists."
+    "In the late game, before adding a new unit, ask what it brings from the checklists.",
+    "Next game, after each fight you lose in stage 4, name one unticked box and fill it with your next item or unit."
   ],
   "mistake": "Putting three of the same resistance item on your tank, or adding a late unit only because it costs more, leaves boxes unticked. The tank turns soft against the other kind of damage, and the expensive unit may add nothing your board needs. Cover both kinds of damage, and pick units by what they add.",
   "checks": [

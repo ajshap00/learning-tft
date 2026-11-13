@@ -15,8 +15,14 @@
       "lines": [
         "In stages 1 and 2 your main job is finding a direction: a plan for the team you'll build.",
         "Play the strongest board the shop gives you, and commit when the game hands you a clear signal.",
-        "A clear signal is an early copy of a key unit plus an item it can use, or an augment that points one way."
-      ]
+        "A clear signal is an early copy of a key unit plus an item it can use, or an augment that points one way.",
+        "Augments are offered at {{augmentRounds}}, so your first one arrives at the very start of stage 2."
+      ],
+      "figure": {
+        "kind": "stages",
+        "stage": "2-1",
+        "focus": "augment"
+      }
     },
     {
       "heading": "Build an item early",
@@ -24,21 +30,40 @@
         "Building an item early on an upgraded unit is the most reliable way to start winning.",
         "An item you can use now also tells you what to play, because the carry that wants it becomes your plan.",
         "If you can't make the exact item you wanted, one that does the same job is fine."
-      ]
+      ],
+      "figure": {
+        "kind": "recipe",
+        "item": "opening"
+      }
     },
     {
       "heading": "Mind the part you keep",
       "lines": [
         "When you build an item, look at which part you'll have left over.",
+        "Every item takes {{componentsPerItem}} parts, so when you hold three parts you choose which two to combine and which one waits.",
         "Prefer leaving a part that makes strong items for many boards, because the next part you pick up is then more likely to finish something useful."
-      ]
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Before you combine two parts",
+        "items": [
+          "Which part will be left over?",
+          "Does that part make strong items for many boards?",
+          "Combine the pair that leaves the better part"
+        ]
+      }
     },
     {
       "heading": "When to play for wins",
       "lines": [
         "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades, and an item or combat augment.",
+        "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} a round at {{streakStep3Length}} or more, on top of +{{pvpWinGold}} for each win.",
         "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
-      ]
+      ],
+      "figure": {
+        "kind": "streak",
+        "results": "WWWWWW"
+      }
     },
     {
       "heading": "When to save instead",
@@ -47,7 +72,11 @@
         "Saving means holding your gold while you still play your strongest board, not losing on purpose.",
         "Losing early gets you earlier carousel picks, so better parts, plus streak gold and interest.",
         "The risk is real: you must be strong by stage 4, because from far behind there's no reliable way back."
-      ]
+      ],
+      "figure": {
+        "kind": "augments",
+        "show": "economy"
+      }
     },
     {
       "heading": "Don't sit in the middle",
@@ -55,7 +84,11 @@
         "Winning some and losing some pays least, because mixed results earn no streak gold and still cost health.",
         "So pick one plan and stick to it for a few rounds, rather than changing your mind every round.",
         "Use these checklists to look back at your openings after a game."
-      ]
+      ],
+      "figure": {
+        "kind": "streak",
+        "results": "WLWLW"
+      }
     }
   ],
   "terms": [
@@ -76,7 +109,8 @@
     "At the first carousel, at 2-{{carouselRound}}, a part that makes strong items for many boards keeps your options open.",
     "When your first augment is offered, ask which checklist your board matches.",
     "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
-    "If you saved through stage 2, pick the round in stage 3 or 4 when you'll spend your gold."
+    "If you saved through stage 2, pick the round in stage 3 or 4 when you'll spend your gold.",
+    "Next game, decide by the end of stage 2 whether you're playing for wins or saving, then keep that plan for a few rounds."
   ],
   "mistake": "Changing your plan every round, or holding every part for a perfect item while you keep losing, gives you the worst of both. You end up with mixed results, no streak gold and no items helping in fights. Pick one plan for a few rounds, and build a good-enough item when it fits.",
   "checks": [

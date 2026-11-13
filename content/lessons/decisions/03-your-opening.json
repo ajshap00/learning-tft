@@ -66,6 +66,18 @@
       }
     },
     {
+      "heading": "Check before you commit",
+      "lines": [
+        "Say it's 2-1: you have an item on a 2-star unit, some upgrades, and you just took a combat augment.",
+        "That's three boxes, so scout before you commit: if the next opponents look beatable, every box is ticked and you spend to keep winning.",
+        "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
+      ],
+      "figure": {
+        "kind": "units",
+        "pick": "upgraded-vs-dearer"
+      }
+    },
+    {
       "heading": "When to save instead",
       "lines": [
         "Saving and accepting some losses suits an opening with no clear direction, few upgrades and an economy augment.",
@@ -76,6 +88,20 @@
       "figure": {
         "kind": "augments",
         "show": "economy"
+      }
+    },
+    {
+      "heading": "Saving, in numbers",
+      "lines": [
+        "Saving is cheapest early: in stage 2, a loss with two enemy units left costs {{lossStage2With2Units}} health.",
+        "Meanwhile {{maxInterestGold}} gold held pays +{{maxInterest}} interest a round, and a long loss streak adds up to +{{maxStreakGold}} more.",
+        "In stage 4 a loss costs {{damageStage4}} plus {{playerDamagePerUnit}} for each enemy unit left, so by then your saved gold must have bought a strong board."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 2,
+        "survivors": 2
       }
     },
     {

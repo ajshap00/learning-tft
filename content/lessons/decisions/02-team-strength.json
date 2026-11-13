@@ -81,6 +81,20 @@
       }
     },
     {
+      "heading": "Find the missing box",
+      "lines": [
+        "Say you lose a fight in stage 4 and your carry died early, before it got many hits in.",
+        "That loss cost {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit still standing, and the box to check first is the last damage one: range, or something protecting your carry.",
+        "Put a tank in front of it, or keep it away from the corner the enemy attacks, then watch the next fight."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 4,
+        "survivors": 3
+      }
+    },
+    {
       "heading": "Don't stack one stat",
       "lines": [
         "Armor only cuts attack damage, and magic resist only cuts magic damage. Health counts against both, but a pile of just one resistance leaves a weak spot the enemy will find.",

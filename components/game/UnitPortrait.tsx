@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { HoverCard, useHoverScope } from "./HoverCard";
 import { UnitInfo } from "./InfoCards";
@@ -23,7 +24,7 @@ export const COST_RING: Record<number, string> = {
   5: "ring-accent",
 };
 
-export type PortraitUnit = Pick<UnitView, "cost" | "portraitUrl" | "splashUrl">;
+export type PortraitUnit = Pick<UnitView, "cost" | "portraitUrl" | "splashUrl"> & { name?: string };
 
 /** A full catalogue unit (enough for its card), as opposed to just a face. */
 export function isUnitView(unit: PortraitUnit): unit is UnitView {
@@ -46,7 +47,8 @@ export function isUnitView(unit: PortraitUnit): unit is UnitView {
  * stays plain where a card would not fit: inside something that already
  * opens a card, inside an open card (it shows the name as a tooltip), inside
  * a button or link, or with `card={false}`. `items` adds the held items to
- * the card.
+ * the card. When the picture is missing or fails to load, the box shows the
+ * unit's initial instead of staying empty.
  */
 export function UnitPortrait({
   unit,
@@ -81,16 +83,23 @@ export function UnitPortrait({
   // The picture fills the box, so the box must be positioned; callers may place it absolutely.
   const position = className.split(/\s+/).includes("absolute") ? "" : "relative";
   const box = `${position} block overflow-hidden bg-sunken ${ring} ${className}`;
-  const face = src && (
-    <Image
-      src={src}
-      alt=""
-      fill
-      sizes={sizes}
-      quality={quality}
-      className={`object-cover transition-[filter] duration-200 ${unit.portraitUrl ? "" : "object-[76%_30%]"} ${dim ? "grayscale" : ""}`}
-    />
-  );
+  const [failed, setFailed] = useState<string | null>(null);
+  const face =
+    src && failed !== src ? (
+      <Image
+        src={src}
+        alt=""
+        fill
+        sizes={sizes}
+        quality={quality}
+        onError={() => setFailed(src)}
+        className={`object-cover transition-[filter] duration-200 ${unit.portraitUrl ? "" : "object-[76%_30%]"} ${dim ? "grayscale" : ""}`}
+      />
+    ) : unit.name ? (
+      <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-[1.1em] text-ink-muted">
+        {unit.name.charAt(0)}
+      </span>
+    ) : null;
   const view = card && isUnitView(unit) ? unit : null;
   if (!view || scope !== "none") {
     return (

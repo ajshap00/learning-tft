@@ -1,8 +1,8 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { ordinal } from "@/lib/format";
 import type { DemoPlayer } from "@/lib/sets/demo-screen";
 import { SwordsIcon } from "./icons";
+import { TacticianPicture } from "./TacticianPicture";
 
 /**
  * A row of the list. `place` (optional) marks a knocked-out player: the row
@@ -84,13 +84,11 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
           )}
           <span className={`relative shrink-0 ${player.you ? "size-12" : "size-9"}`}>
             <span
-              className={`block size-full overflow-hidden rounded-full bg-game-slate shadow-game-lift ring-2 ${
+              className={`relative block size-full overflow-hidden rounded-full bg-game-slate shadow-game-lift ring-2 ${
                 out ? "ring-game-slate" : player.you ? "ring-game-trim" : "ring-game-ring"
               }`}
             >
-              {player.picture && (
-                <Image src={player.picture} alt="" width={48} height={48} className={`size-full object-cover ${out ? "grayscale" : ""}`} />
-              )}
+              <TacticianPicture src={player.picture} sizes={player.you ? "48px" : "36px"} grey={out} />
             </span>
             <span className="absolute -right-1 -bottom-1 flex size-4.5 items-center justify-center rounded-full game-button text-xs leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular">
               {player.level}

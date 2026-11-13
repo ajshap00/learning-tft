@@ -35,6 +35,16 @@ export function seededRng(seed: number): Rng {
   };
 }
 
+/** A shuffled copy of the list (Fisher-Yates), driven by a seeded source so it repeats. */
+export function shuffle<T>(rng: Rng, list: readonly T[]): T[] {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
 export type SandboxRules = {
   rerollCost: number;
   xpCost: number;

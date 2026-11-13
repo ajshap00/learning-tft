@@ -1,5 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { sessionCallback } from "@/lib/auth/callbacks";
+import { sessionCallback, signInCallback } from "@/lib/auth/callbacks";
+import { signInErrorMessage } from "@/lib/auth/sign-in";
+
+describe("signInCallback", () => {
+  const discord = { provider: "discord" };
+  const google = { provider: "google" };
+
+  it("lets a Discord sign-in through only when Discord has checked the email", () => {
+    expect(signInCallback({ account: discord, profile: { verified: true, email: "a@b.c" } })).toBe(true);
+    for (const profile of [{ verified: false }, {}, { verified: "true" }, null, undefined]) {
+      const result = signInCallback({ account: discord, profile });
+      expect(result).toBe("/sign-in?error=DiscordEmailUnverified");
+    }
+  });
+
+  it("lets a Google sign-in through only when Google has checked the email", () => {
+    expect(signInCallback({ account: google, profile: { email_verified: true } })).toBe(true);
+    for (const profile of [{ email_verified: false }, {}, { verified: true }, null]) {
+      expect(signInCallback({ account: google, profile })).toBe("/sign-in?error=GoogleEmailUnverified");
+    }
+  });
+
+  it("sends a refused sign-in to a page with a plain message", () => {
+    const path = signInCallback({ account: discord, profile: { verified: false } }) as string;
+    const code = new URL(path, "http://localhost").searchParams.get("error");
+    expect(signInErrorMessage(code)).toBe("Verify your email in Discord first, then try again.");
+    const googlePath = signInCallback({ account: google, profile: { email_verified: false } }) as string;
+    expect(signInErrorMessage(new URL(googlePath, "http://localhost").searchParams.get("error"))).toMatch(/Google/);
+  });
+
+  it("does not stand in the way of other sign-in kinds", () => {
+    expect(signInCallback({ account: { provider: "dev" }, profile: null })).toBe(true);
+    expect(signInCallback({ account: null })).toBe(true);
+  });
+});
 
 describe("sessionCallback", () => {
   const expires = new Date("2026-12-13T00:00:00Z");

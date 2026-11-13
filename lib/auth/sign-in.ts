@@ -48,10 +48,20 @@ export function safeNext(value: unknown): string {
   return value;
 }
 
-/** Plain words for Auth.js's `?error=` codes. Unknown codes get the general line. */
+/** Our own `?error=` codes for a provider that has not checked the email address yet. */
+export const UNVERIFIED_EMAIL_ERRORS = {
+  google: "GoogleEmailUnverified",
+  discord: "DiscordEmailUnverified",
+} as const satisfies Record<SignInProviderId, string>;
+
+/** Plain words for Auth.js's `?error=` codes (and our own above). Unknown codes get the general line. */
 export function signInErrorMessage(code: unknown): string | null {
   if (typeof code !== "string" || code === "") return null;
   switch (code) {
+    case UNVERIFIED_EMAIL_ERRORS.discord:
+      return "Verify your email in Discord first, then try again.";
+    case UNVERIFIED_EMAIL_ERRORS.google:
+      return "Verify your email with Google first, then try again.";
     case "OAuthAccountNotLinked":
       return "You signed in with the other button before. Use that one.";
     case "AccessDenied":

@@ -7,7 +7,7 @@ import Google from "next-auth/providers/google";
 import { DISCORD_SCOPE, SESSION_MAX_AGE_SECONDS, SESSION_UPDATE_AGE_SECONDS } from "@/config/auth";
 import { getPrisma } from "@/lib/db/prisma";
 import { wrapAdapter } from "./adapter";
-import { sessionCallback } from "./callbacks";
+import { sessionCallback, signInCallback } from "./callbacks";
 import { providerCredentials } from "./sign-in";
 
 /**
@@ -33,7 +33,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
     ],
     session: { strategy: "database", maxAge: SESSION_MAX_AGE_SECONDS, updateAge: SESSION_UPDATE_AGE_SECONDS },
     pages: { signIn: "/sign-in", error: "/sign-in" },
-    callbacks: { session: sessionCallback },
+    callbacks: { signIn: signInCallback, session: sessionCallback },
     // events.signIn: step 6 calls claimGuest here (lib/player/claim.ts).
   };
 });

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LessonBar } from "@/components/lesson/LessonBar";
 import { FirstTryLine, StartAgainButton } from "@/components/lesson/FinishSummary";
 import { StarIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
@@ -22,9 +23,12 @@ export async function generateMetadata({ params }: DonePageProps): Promise<Metad
 
 export default function TrackDonePage({ params }: DonePageProps) {
   return (
-    <Suspense fallback={<div className="min-h-96" />}>
-      <TrackDone params={params} />
-    </Suspense>
+    <>
+      <LessonBar />
+      <Suspense fallback={<div className="min-h-96" />}>
+        <TrackDone params={params} />
+      </Suspense>
+    </>
   );
 }
 

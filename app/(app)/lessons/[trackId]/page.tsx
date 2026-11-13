@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LessonIndexBoard } from "@/components/lesson/LessonIndexBoard";
 import { Container } from "@/components/ui/Container";
-import { TRACK_IDS, getLessons, getTrack, isTrackId, type TrackId } from "@/lib/lessons";
+import { TRACK_IDS, getLessons, getTrack, isTrackId } from "@/lib/lessons";
 
 type TrackPageProps = { params: Promise<{ trackId: string }> };
 
@@ -18,10 +18,10 @@ export async function generateMetadata({ params }: TrackPageProps): Promise<Meta
 }
 
 /**
- * A track's board: every lesson as a tile (title and subtitle), with a
- * Continue button for the next unfinished one, then the other track's tiles
- * underneath (so the Quick start board shows both tracks, Quick start first).
- * Prerendered per track; the params read sits in Suspense (Cache Components).
+ * The lessons page: the whole course at a glance. One overview card per track
+ * in course order, then every track's lessons as tiles, same order on every
+ * track URL; the URL's track is the current one until it is finished. Prerendered per
+ * track; the params read sits in Suspense (Cache Components).
  */
 export default function TrackPage({ params }: TrackPageProps) {
   return (
@@ -31,36 +31,26 @@ export default function TrackPage({ params }: TrackPageProps) {
   );
 }
 
-const tiles = (id: TrackId) => getLessons(id).map(({ id: lessonId, title, subtitle }) => ({ id: lessonId, title, subtitle }));
+const tracks = () =>
+  TRACK_IDS.map((id) => {
+    const { title, description } = getTrack(id);
+    const lessons = getLessons(id).map(({ id: lessonId, title, subtitle }) => ({ id: lessonId, title, subtitle }));
+    return { id, title, description, lessons };
+  });
 
 async function TrackBoard({ params }: TrackPageProps) {
   const { trackId } = await params;
   if (!isTrackId(trackId)) notFound();
-  const track = getTrack(trackId);
-  const others = TRACK_IDS.filter((id) => id !== trackId);
 
   return (
-    <Container className="pt-4 pb-14 sm:pt-8 sm:pb-20">
-      <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">{track.title}</h1>
-      <p className="mt-3 max-w-prose text-lg text-ink-muted">{track.description}</p>
-      <LessonIndexBoard basePath={`/lessons/${trackId}`} lessons={tiles(trackId)} />
+    <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
+      <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Lessons</h1>
+      <p className="mt-3 max-w-prose text-lg text-ink-muted">
+        Three tracks, in order. Start with the basics; the other two are for after your first few games.
+      </p>
+      <LessonIndexBoard tracks={tracks()} trackId={trackId} />
 
-      {others.map((id) => {
-        const other = getTrack(id);
-        return (
-          <section key={id} aria-labelledby={`track-${id}`} className="mt-14 border-t border-line pt-10">
-            <h2 id={`track-${id}`} className="font-display text-3xl font-normal tracking-normal sm:text-4xl">
-              <Link href={`/lessons/${id}`} className="text-ink no-underline hover:text-primary">
-                {other.title}
-              </Link>
-            </h2>
-            <p className="mt-2 max-w-prose text-lg text-ink-muted">{other.description}</p>
-            <LessonIndexBoard basePath={`/lessons/${id}`} lessons={tiles(id)} compact />
-          </section>
-        );
-      })}
-
-      <p className="mt-10 max-w-prose text-base text-ink-muted">
+      <p className="mt-12 max-w-prose text-base text-ink-muted">
         Want to test yourself?{" "}
         <Link href="/quizzes" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
           Take a quiz

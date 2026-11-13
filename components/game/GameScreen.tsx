@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
+import { dropId, parseDrop } from "@/lib/game/drag";
 import { RetryIcon } from "@/components/lesson/icons";
 import {
   buy,
@@ -34,6 +35,7 @@ import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { HexBoard, type HexPiece } from "./HexBoard";
 import { HoverCard } from "./HoverCard";
+import { ItemIcon } from "./ItemIcon";
 import { UnitInfo } from "./InfoCards";
 import { ItemBar } from "./ItemBar";
 import { PlayerList } from "./PlayerList";
@@ -43,13 +45,15 @@ import { StarMark } from "./StarMark";
 import { TeamSizeMark } from "./TeamSizeMark";
 import { TraitList } from "./TraitList";
 import { COST_FILL, UnitPortrait } from "./UnitPortrait";
+import { DragGhost, useDrag } from "./useDrag";
 
 const ORDER: ScreenAreaId[] = ["stage", "items", "traits", "board", "players", "bench", "gold", "level", "odds", "shop"];
 
 export type GameScreenMode = "look" | "play";
 
 /** What the player has picked up in the practice round. */
-type Held = { kind: "unit"; place: Place } | { kind: "item"; index: number } | null;
+type Carried = { kind: "unit"; place: Place } | { kind: "item"; index: number };
+type Held = Carried | null;
 
 type Notice = { tone: "info" | "ok" | "no"; text: string };
 
@@ -72,10 +76,12 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * `mode="look"` (default) is a still picture, hidden from screen readers and
  * described by the row of part buttons. `mode="play"` makes it a practice
  * round (`lib/game/sandbox`): shop cards, Buy XP, Reroll, bench slots, board
- * spaces, stored items and Sell are real buttons. Pick a unit or an item,
- * then pick where it goes (Escape or picking it again puts it down); this
- * works the same with a mouse, a finger or a keyboard. Every action is
- * announced in a line under the picture.
+ * spaces, stored items and Sell are real buttons. Drag a unit to a board
+ * space or bench slot (onto another unit swaps them) or onto the shop to
+ * sell it, and drag an item onto a unit (`useDrag`: pointer events, so a
+ * mouse and a finger work the same). Or pick a unit or an item, then pick
+ * where it goes (Escape or picking it again puts it down); that is also the
+ * keyboard path. Every action is announced in a line under the picture.
  *
  * A moment for teaching (lib/sets/demo-screen: a recommended board partway through a game): it never shows or reads a live game. Give
  * the component a `key` per lesson so it starts fresh on each.
@@ -138,6 +144,12 @@ export function GameScreen({
   }, []);
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const arena = useRef<HTMLDivElement | null>(null);
+  const { drag, bind } = useDrag<Carried>({
+    root: arena,
+    onStart: () => setHeld(null),
+    onDrop: onDropped,
+  });
 
   const onStateRef = useRef(onState);
   useEffect(() => {
@@ -225,6 +237,26 @@ export function GameScreen({
     apply(buy(game, kit, slot));
   }
 
+  /** A drag let go: over a space, a bench slot or the shop, or nowhere (it goes back). */
+  function onDropped(source: Carried, id: string | null) {
+    if (!game || !kit) return;
+    const target = parseDrop(id);
+    if (source.kind === "unit") {
+      const piece = pieceAt(game, source.place);
+      if (!target || (target.at !== "sell" && samePlace(source.place, target))) {
+        setNotice({ tone: "info", text: `Put ${piece?.unit.name ?? "the unit"} back.` });
+        return;
+      }
+      apply(target.at === "sell" ? sell(game, kit, source.place) : move(game, source.place, target));
+      return;
+    }
+    if (!target || target.at === "sell") {
+      setNotice({ tone: "info", text: `Put ${game.items[source.index]?.name ?? "the item"} back in storage.` });
+      return;
+    }
+    apply(giveItem(game, kit, source.index, target));
+  }
+
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape" && held) {
       setHeld(null);
@@ -239,7 +271,11 @@ export function GameScreen({
   );
 
   // What the picture shows: the still moment, or the practice round's state.
-  const heldPiece: Piece | undefined = game && held?.kind === "unit" ? pieceAt(game, held.place) : undefined;
+  const carried = drag?.source;
+  const draggedPiece: Piece | undefined = game && carried?.kind === "unit" ? pieceAt(game, carried.place) : undefined;
+  const heldPiece: Piece | undefined = game && held?.kind === "unit" ? pieceAt(game, held.place) : draggedPiece;
+  const aimed = parseDrop(drag?.over);
+  const isCarried = (place: Place) => carried?.kind === "unit" && samePlace(carried.place, place);
   const traits: DemoTrait[] = game && kit ? traitRows(fieldedUnits(game), kit.traits, kit.units) : screen.traits;
   const gold = game ? game.gold : screen.gold;
   const level = game ? game.level : screen.level;
@@ -254,6 +290,7 @@ export function GameScreen({
         col: p.col,
         card: <UnitInfo unit={p.unit} items={p.items} />,
         held: held?.kind === "unit" && samePlace(held.place, { at: "board", row: p.row, col: p.col }),
+        dimmed: isCarried({ at: "board", row: p.row, col: p.col }),
         unit: { ...p.unit, stars: p.stars, items: p.items },
       }))
     : screen.board.map((b) => ({
@@ -302,6 +339,7 @@ export function GameScreen({
           aria-hidden={playing || asking ? undefined : true}
           role={playing || asking ? "group" : undefined}
           aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
+          ref={arena}
           onKeyDown={playing ? onKey : undefined}
           className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-3 [--game-rail:14.5rem] gap-y-3 px-4 pt-3 text-ink"
         >
@@ -316,7 +354,13 @@ export function GameScreen({
             {part(
               "items",
               "shrink-0",
-              <ItemBar items={storage} held={held?.kind === "item" ? held.index : null} onItem={playing ? onItem : undefined} />,
+              <ItemBar
+                items={storage}
+                held={held?.kind === "item" ? held.index : null}
+                onItem={playing ? onItem : undefined}
+                dragProps={playing ? (index) => bind({ kind: "item", index }) : undefined}
+                dimmed={carried?.kind === "item" ? carried.index : null}
+              />,
             )}
             {part(
               "traits",
@@ -341,6 +385,8 @@ export function GameScreen({
                 lit
                 pieces={boardPieces}
                 onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
+                pieceProps={playing ? (row, col, piece) => (piece ? bind({ kind: "unit", place: { at: "board", row, col } }) : undefined) : undefined}
+                target={aimed?.at === "board" ? aimed : null}
                 inviting={held !== null}
                 label={playing ? "Your board" : undefined}
                 hexLabel={(row, col, piece) => {
@@ -378,8 +424,11 @@ export function GameScreen({
                 }
                 const piece = game.bench[i];
                 const on = held?.kind === "unit" && samePlace(held.place, { at: "bench", slot: i });
+                const target = aimed?.at === "bench" && aimed.slot === i;
                 const button = (
                   <button
+                    {...(piece ? bind({ kind: "unit", place: { at: "bench", slot: i } }) : undefined)}
+                    data-drop={dropId({ at: "bench", slot: i })}
                     type="button"
                     onClick={() => onPlace({ at: "bench", slot: i })}
                     aria-pressed={piece ? on : undefined}
@@ -388,13 +437,19 @@ export function GameScreen({
                     }
                     className={`absolute inset-0 cursor-pointer rounded-game focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                       on ? "ring-2 ring-accent ring-inset" : ""
-                    } ${!piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"}`}
+                    } ${target ? "bg-ink/25 ring-2 ring-ink/60 ring-inset" : !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"} ${
+                      isCarried({ at: "bench", slot: i }) ? "opacity-40" : ""
+                    }`}
                   >
                     {piece && <BenchPiece piece={piece} />}
                   </button>
                 );
                 return piece ? (
-                  <HoverCard key={i} card={<UnitInfo unit={piece.unit} items={piece.items} />} className={`${slot} ${on ? "-translate-y-1" : ""}`}>
+                  <HoverCard
+                    key={i}
+                    card={<UnitInfo unit={piece.unit} items={piece.items} />}
+                    className={`${slot} ${on ? "-translate-y-1" : ""}`}
+                  >
                     {button}
                   </HoverCard>
                 ) : (
@@ -440,7 +495,7 @@ export function GameScreen({
             {part(
               "shop",
               "col-start-2 row-start-1 self-center",
-              <div className="relative">
+              <div className="relative" data-drop={playing ? dropId({ at: "sell" }) : undefined}>
                 <div
                   key={game ? game.counts.rerolls : 0}
                   className="grid grid-cols-5 gap-1.5"
@@ -470,12 +525,28 @@ export function GameScreen({
                     : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
                 </div>
                 {/* Holding a unit turns the shop into the sell zone, as dragging one onto the shop does in the game. */}
-                {heldPiece && kit && <SellZone name={heldPiece.unit.name} value={sellValue(heldPiece, kit.rules)} onSell={onSell} />}
+                {heldPiece && kit && (
+                  <SellZone name={heldPiece.unit.name} value={sellValue(heldPiece, kit.rules)} onSell={onSell} aimed={aimed?.at === "sell"} />
+                )}
               </div>,
             )}
           </div>
         </div>
       </div>
+
+      {drag && game && (
+        <DragGhost at={drag}>
+          {drag.source.kind === "unit" && draggedPiece ? (
+            <span className={`block rounded-game p-0.5 ${COST_FILL[draggedPiece.unit.cost] ?? "bg-cost-1"}`}>
+              <span className="relative block size-16 overflow-hidden rounded-game-sm">
+                <UnitPortrait unit={draggedPiece.unit} sizes="128px" className="absolute inset-0" />
+              </span>
+            </span>
+          ) : drag.source.kind === "item" && game.items[drag.source.index] ? (
+            <ItemIcon item={game.items[drag.source.index]} size={44} className="rounded-game-sm" />
+          ) : null}
+        </DragGhost>
+      )}
 
       {playing && kit && setup ? (
         <>
@@ -493,7 +564,8 @@ export function GameScreen({
                 </>
               ) : (
                 <span className="text-ink-muted">
-                  Press a shop card to buy it. Press a unit or an item to pick it up, then press where it goes.
+                  Press a shop card to buy it. Drag a unit to move it, or onto the shop to sell it, and drag an item onto a unit. Or press a
+                  unit or an item to pick it up, then press where it goes.
                 </span>
               )}
             </p>

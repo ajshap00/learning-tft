@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { dropId } from "@/lib/game/drag";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
 import { ItemInfo, UnitInfo } from "./InfoCards";
@@ -30,6 +31,8 @@ export type HexPiece = {
   marked?: boolean;
   /** Greyed out: a unit that fell in the fight (a lesson picture after a lost fight). */
   fallen?: boolean;
+  /** Dimmed: the unit is being dragged somewhere else. */
+  dimmed?: boolean;
   /** Shown beside the unit while the pointer is over it. Without it, a full catalogue unit gets its own card (with its items). */
   card?: ReactNode;
 };
@@ -68,7 +71,9 @@ const STAR_EM = 0.16;
  * lists its items; pointing at one of the item squares shows that item's
  * card, and moving back onto the unit hands the card back. With
  * `onHex` every space is a button (the positioning lesson moves units with
- * it); without, it is a still picture described by `label`. Spaces are lit
+ * it; each space then carries a `data-drop` id for `useDrag`, `pieceProps`
+ * makes units draggable and `target` lights the space a drag would land
+ * on); without, it is a still picture described by `label`. Spaces are lit
  * a little more toward your side (the back row), and each unit casts a
  * small shadow on its space.
  */
@@ -79,6 +84,8 @@ export function HexBoard({
   label,
   inviting = false,
   lit = false,
+  pieceProps,
+  target,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -91,6 +98,10 @@ export function HexBoard({
   inviting?: boolean;
   /** Empty spaces drawn a little brighter (the game screen picture, where the board is the stage). */
   lit?: boolean;
+  /** With `onHex`: extra props for a space's button (drag handlers on a unit that can be dragged). */
+  pieceProps?: (row: number, col: number, piece: HexPiece | undefined) => HTMLAttributes<HTMLButtonElement> | undefined;
+  /** The space a drag would land on: it lights up like an inviting space. */
+  target?: { row: number; col: number } | null;
   className?: string;
 }) {
   const cells = [];
@@ -103,11 +114,14 @@ export function HexBoard({
         width: `${W}%`,
         height: `${H}%`,
       };
+      const aimed = target?.row === row && target.col === col;
       const inner = (
         <>
-          <Hex piece={piece} inviting={inviting} lit={lit} row={row} />
+          <Hex piece={piece} inviting={inviting || aimed} lit={lit} row={row} />
+          {aimed && piece && <span aria-hidden="true" style={{ clipPath: HEX }} className="pointer-events-none absolute inset-[5%] z-10 bg-ink/30" />}
           {onHex && (
             <button
+              {...pieceProps?.(row, col, piece)}
               type="button"
               onClick={() => onHex(row, col)}
               aria-label={hexLabel?.(row, col, piece)}
@@ -119,7 +133,12 @@ export function HexBoard({
       );
       const card = piece && !piece.held ? cardFor(piece) : null;
       cells.push(
-        <div key={`${row}-${col}`} style={style} className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""}`}>
+        <div
+          key={`${row}-${col}`}
+          style={style}
+          data-drop={onHex ? dropId({ at: "board", row, col }) : undefined}
+          className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
+        >
           {piece && card ? (
             <HoverCard
               card={card}

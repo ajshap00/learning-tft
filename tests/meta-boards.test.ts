@@ -4,6 +4,7 @@ import {
   fromTacticsTools,
   fromTftAcademy,
   jaccard,
+  LEVEL_GUIDE_SOURCE,
   mergeBoards,
   parseStyle,
   rerollLevelOf,
@@ -152,6 +153,26 @@ describe("mergeBoards", () => {
     expect(rerollLevelOf("Fast 8")).toBeNull();
     expect(rerollLevelOf("Standard")).toBeNull();
     expect(rerollLevelOf(undefined)).toBeNull();
+  });
+
+  it("takes a reroll level from the level guide when no source tags one, and leaves out boards the skip list names", () => {
+    const guide = { style: "2-Cost Reroll", difficulty: "EASY", early: [], late: [], carousel: [], augmentKinds: [] };
+    const sources = [
+      { name: "TFT Academy", boards: [{ ...board(0, "U3", ["U1", "U2", "U3"]), guide }, board(1, "U6", ["U5", "U6", "U7"]), board(2, "U8", ["U8", "U4", "U2"])] },
+      { name: "MetaTFT", boards: [board(0, "U3", ["U1", "U2", "U3"]), board(1, "U6", ["U5", "U6", "U7"]), board(2, "U8", ["U8", "U4", "U2"])] },
+    ];
+    const rollLevelFor = (cost: number) => (cost === 2 ? 6 : null);
+    const { boards, skipped } = mergeBoards(sources, catalog, { rollLevelFor, skip: { u6: "its card fails a check" } });
+    expect(boards[0].rollLevel).toEqual({ level: 6, from: LEVEL_GUIDE_SOURCE });
+    // The skipped board keeps its id out of the list; the rest are numbered without a gap.
+    expect(boards.map((b) => [b.id, b.popularity])).toEqual([
+      ["u3", 1],
+      ["u8", 2],
+    ]);
+    expect(skipped).toEqual([{ id: "u6", reason: "its card fails a check" }]);
+    // A source's tag wins over the level guide.
+    const tagged = mergeBoards([sources[0], { name: "MetaTFT", boards: [{ ...board(0, "U3", ["U1", "U2", "U3"]), levelling: "lvl 5" }] }], catalog, { rollLevelFor });
+    expect(tagged.boards[0].rollLevel).toEqual({ level: 5, from: "MetaTFT" });
   });
 
   it("skips a second take on a kept board and caps the list", () => {

@@ -24,14 +24,20 @@
  * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true, items?: string[] }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
  */
 /** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string } }} MergedBoard */
+/** Where a reroll level comes from when no source tags one: the level guide's level for the carry's cost. */
+export const LEVEL_GUIDE_SOURCE = "data/levelling.json";
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
 
 /** Two boards are the same when this share of their units (by unit name) overlap (Jaccard). */
 export const SAME_BOARD_OVERLAP = 0.6;
 /** A board is kept when at least this many sources show it. */
 export const MIN_SOURCES = 2;
-/** At most this many boards are saved. */
-export const MAX_BOARDS = 8;
+/**
+ * At most this many boards are saved: a safety cap above what the sites
+ * usually agree on (about 25 boards a patch), so every board seen on
+ * MIN_SOURCES sites is kept and the page groups them by play style.
+ */
+export const MAX_BOARDS = 30;
 /** MetaTFT lists many small clusters; ignore those played in under this share of games. */
 export const METATFT_MIN_SHARE = 0.01;
 /** Most items a unit holds. */
@@ -325,17 +331,26 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedA
  * unit's items, so the picture matches the guide, and saves the guide's
  * facts (resolveGuide); another version keeps items only on the carry and
  * one tank (the dearest melee unit with items). The reroll level comes from
- * the group's MetaTFT version when it gives one ("lvl 7"). A kept group
+ * the group's MetaTFT version when it gives one ("lvl 7"), else, for a
+ * reroll guide that names its carry's cost, from `rollLevelFor(cost)` (the
+ * level guide in data/levelling.json). A kept group
  * that overlaps an earlier kept one as much (two takes on one board from
- * the same sources) is skipped and counted in `variants`.
+ * the same sources) is skipped and counted in `variants`. A board whose id
+ * is in `skip` (id -> reason: a card that fails the page's checks, kept by
+ * hand in data/sets/<set>/meta-boards-skip.json) is left out and listed in
+ * `skipped`; it keeps its id, so the others' ids do not move.
  */
 /**
  * @param {{ name: string, boards: SourceBoard[] }[]} sources
  * @param {BoardCatalog} catalog
- * @param {{ overlap?: number, minSources?: number, max?: number }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], variants: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
+ * @param {{ overlap?: number, minSources?: number, max?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string> }} [options]
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], variants: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
  */
-export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS } = {}) {
+export function mergeBoards(
+  sources,
+  catalog,
+  { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS, rollLevelFor = () => null, skip = {} } = {},
+) {
   const keyOf = (id) => catalog.unit(id)?.key ?? id;
   const groups = [];
   /** Guide augment ids the set data does not know (dropped). */
@@ -372,6 +387,7 @@ export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, mi
   const usable = (board) => Boolean(catalog.unit(board.carry)) && board.units.some((u) => u.unit === board.carry);
   const boards = [];
   const dropped = [];
+  const skipped = [];
   const usedIds = new Set();
   const keptKeys = [];
   let variants = 0;
@@ -404,7 +420,14 @@ export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, mi
     for (let n = 2; usedIds.has(id); n++) id = `${board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${n}`;
     usedIds.add(id);
     keptKeys.push(group.keys);
-    const rollLevel = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
+    if (Object.hasOwn(skip, id)) {
+      skipped.push({ id, reason: skip[id] });
+      continue;
+    }
+    const tagged = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
+    const style = board.guide ? parseStyle(board.guide.style) : null;
+    const guideLevel = !tagged && style?.kind === "reroll" && style.carryCost ? rollLevelFor(style.carryCost) : null;
+    const rollLevel = tagged ?? (guideLevel ? { source: LEVEL_GUIDE_SOURCE, level: guideLevel } : null);
     boards.push({
       id,
       units: board.units.map((u) => ({
@@ -420,5 +443,5 @@ export function mergeBoards(sources, catalog, { overlap = SAME_BOARD_OVERLAP, mi
       ...(rollLevel ? { rollLevel: { level: rollLevel.level, from: rollLevel.source } } : {}),
     });
   }
-  return { boards, dropped, variants, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+  return { boards, dropped, skipped, variants, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
 }

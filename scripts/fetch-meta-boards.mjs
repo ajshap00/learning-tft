@@ -6,9 +6,12 @@
  * data/sets/{set}/unit-items.json, for the unit and item cards (MetaTFT's
  * per-unit item data, scripts/lib/unit-items.mjs).
  *
- *   npm run fetch-meta-boards -- <setNumber> [--unit-items-only]
+ *   npm run fetch-meta-boards -- <setNumber> [--unit-items-only] [--cache-day=YYYY-MM-DD]
  *
  * --unit-items-only refreshes unit-items.json and leaves the boards alone.
+ * --cache-day rebuilds the boards from that day's cached responses only (no
+ * network, unit-items.json left alone), dated that day: for changing the
+ * keep rules without fetching again.
  *
  * Run by hand when a patch lands; never on a schedule, at build time or
  * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
@@ -18,8 +21,9 @@
  * difficulty, early units with the items the guide gives them, late upgrades, carousel items, augment kinds,
  * up to five example augments that resolve in the set data)
  * plus MetaTFT's reroll level. No text (tips, titles, guide names),
- * pictures or tier labels are copied. Boards shown on
- * at least two of the three sites are kept (rules in scripts/lib/meta-boards.mjs).
+ * pictures or tier labels are copied. Every board shown on
+ * at least two of the three sites is kept, up to a safety cap (rules in
+ * scripts/lib/meta-boards.mjs); the page groups them by play style.
  *
  * Politeness: each site's robots.txt is read first and disallowed paths are
  * skipped; one request at a time with a pause between them; a plain
@@ -32,7 +36,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
+import { MAX_BOARDS, fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -79,6 +83,12 @@ function fail(message) {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** `--cache-day=YYYY-MM-DD`: read only that day's cache, never the network. */
+const CACHE_DAY = process.argv.find((a) => a.startsWith("--cache-day="))?.slice("--cache-day=".length) ?? null;
+if (CACHE_DAY !== null && !/^\d{4}-\d{2}-\d{2}$/.test(CACHE_DAY)) {
+  console.error("fetch-meta-boards: give the day as --cache-day=YYYY-MM-DD");
+  process.exit(1);
+}
 let lastRequest = 0;
 
 async function politeGet(url) {
@@ -91,9 +101,11 @@ async function politeGet(url) {
 
 /** Today's cached copy of a URL, or a fresh fetch saved to the cache. */
 async function cachedGet(url) {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = CACHE_DAY ?? new Date().toISOString().slice(0, 10);
   const file = path.join(CACHE_DIR, `${day}-${url.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9.-]+/g, "_")}`);
   if (existsSync(file)) return { status: 200, text: await readFile(file, "utf8"), cached: true };
+  // A cache-only run treats a missing copy as no answer (a missing robots.txt as no rules).
+  if (CACHE_DAY) return { status: 404, text: "", cached: true };
   const result = await politeGet(url);
   if (result.status === 200) {
     await mkdir(CACHE_DIR, { recursive: true });
@@ -230,7 +242,7 @@ async function main() {
   if (!Number.isInteger(setNumber) || setNumber < 1) fail("give the set number, like: npm run fetch-meta-boards -- 18");
   const setDir = path.join(root, "data", "sets", String(setNumber));
   if (!existsSync(path.join(setDir, "set-details.json"))) fail(`no set files in data/sets/${setNumber}; run npm run fetch-set-data -- ${setNumber} first`);
-  await saveUnitItems(setNumber, setDir);
+  if (!CACHE_DAY) await saveUnitItems(setNumber, setDir);
   if (process.argv.includes("--unit-items-only")) return;
   const catalog = await loadCatalog(setDir);
   const manifest = await readJson(path.join(setDir, "manifest.json"));
@@ -247,14 +259,29 @@ async function main() {
     if (result.sets.length === 0 || wrongSet !== undefined) {
       fail(`${source.name} is on set ${wrongSet ?? "unknown"}, not set ${setNumber}. Stopping so no boards from another set are saved.`);
     }
-    console.log(`  ${result.boards.length} boards${result.cached ? " (from today's cache)" : ""}`);
+    console.log(`  ${result.boards.length} boards${result.cached ? " (from the cache)" : ""}`);
     read.push(result);
   }
   if (read.length < 2) fail(`only ${read.length} source(s) could be read; at least 2 are needed. Nothing saved.`);
 
-  const { boards, dropped, variants, groups, seenOnEnough, droppedAugments } = mergeBoards(read.map(({ name, boards }) => ({ name, boards })), catalog);
-  console.log(`${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${variants} skipped as another take on a kept board; ${boards.length} saved.`);
+  // A reroll board no source tags with a level stays at the level guide's level for its carry's cost.
+  const levelling = await readJson(path.join(root, "data", "levelling.json"));
+  const rollLevelFor = (cost) => levelling.reroll?.find((r) => r.cost === cost)?.stayAt ?? null;
+  // Boards whose cards fail the page's checks, left out by hand (id -> reason); see the file's note.
+  const skipFile = path.join(setDir, "meta-boards-skip.json");
+  const skip = existsSync(skipFile) ? (await readJson(skipFile)).boards ?? {} : {};
+  const { boards, dropped, skipped, variants, groups, seenOnEnough, droppedAugments } = mergeBoards(
+    read.map(({ name, boards }) => ({ name, boards })),
+    catalog,
+    { rollLevelFor, skip },
+  );
+  console.log(
+    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${variants} skipped as another take on a kept board; ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}).`,
+  );
   for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
+  for (const s of skipped) console.log(`  left out ${s.id}: ${s.reason}`);
+  const stale = Object.keys(skip).filter((id) => !skipped.some((s) => s.id === id));
+  if (stale.length) console.log(`  meta-boards-skip.json names boards no longer found (remove them): ${stale.join(", ")}`);
   console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
   for (const b of boards) {
     const g = b.guide;
@@ -264,10 +291,11 @@ async function main() {
   const patch = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
     ?? manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
   const out = {
-    checkedOn: new Date().toISOString().slice(0, 10),
+    checkedOn: CACHE_DAY ?? new Date().toISOString().slice(0, 10),
     patch,
     sources: read.map((r) => ({ name: r.name, url: `${r.origin}${r.page}`, how: "fetched" })),
     boards,
+    ...(skipped.length ? { skipped } : {}),
   };
   const file = path.join(setDir, "meta-boards.json");
   await writeFile(file, `${JSON.stringify(out, null, 2)}\n`);

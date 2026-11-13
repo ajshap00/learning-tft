@@ -140,7 +140,9 @@ Unfolded, each subject shows a deeper look built in `lib/matches/subject-report.
 
 Checked against the 45 stored normal and ranked games and all 357 usable final boards in their lobbies (`scratchpad` scripts, read-only):
 - Wrong-role items: a single defensive item on a back-line unit is as common on top-4 boards as on bottom-4 ones, and tanks holding offensive items include carry tanks, so neither is penalised. Only a caster or marksman with 2+ defensive and no offensive items is; it did not occur in the sample.
-- No unit with 2+ defensive items: 10 of 45 eighth places, 0 to 3 of 45 at each other place.
+- No unit with 2+ defensive items (graded from stage 4, the shipped rule over all 360 lobby boards): 10 of 45 eighth places, 0 to 3 of 45 at each other place (3 winners).
+- Thief's Gloves and its radiant form are the items read as random in the stored games.
+- High-cost level 9 from stage 6: 11 of 180 top-4 boards (1 winner) were high-cost at level 8 in stage 6 and score 65 for Levelling; we keep the rule because the levelling guide reaches 9 by 5-5.
 - Loose parts: a single part is as common for winners as for eighth places; 2 or more occurred only at 6th to 8th.
 - Upgrade value (cost-weighted, 3-star × 3) separates top-4 from bottom-4 boards better than star points (0.87 against 0.73, chance a top-4 board scores higher than a bottom-4 one).
 - Low-cost carry below 3 stars: 3 of 177 top-4 boards, 25 of 180 bottom-4 boards.

@@ -188,7 +188,7 @@ function Inside({ preview }: { preview: LandingPreview }) {
             What&rsquo;s inside
           </h2>
           <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            Three lesson tracks, quizzes, a cheat sheet and recommended boards. All free, and your progress stays on this device.
+            Three lesson tracks, quizzes, a cheat sheet and recommended boards. All free, and no account is needed. Sign in only if you want your progress on any device.
           </p>
         </Reveal>
 
@@ -345,7 +345,7 @@ function Promises() {
               <Button href={TUTORIAL_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
                 Browse all lessons
               </Button>
-              <p className="text-base text-ink-muted">Your progress is saved on this device.</p>
+              <p className="text-base text-ink-muted">No account needed: your progress is saved in this browser.</p>
             </div>
           </Marquee>
         </Reveal>

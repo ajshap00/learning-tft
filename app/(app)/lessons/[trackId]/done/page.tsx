@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { LessonBar } from "@/components/lesson/LessonBar";
 import { FirstTryLine, StartAgainButton } from "@/components/lesson/FinishSummary";
 import { StarIcon } from "@/components/lesson/icons";
@@ -66,8 +67,7 @@ async function TrackDone({ params }: DonePageProps) {
         </p>
       ) : (
         <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
-          Quizzes ask about moments from a game, with this set&apos;s units and items. Your grades stay on this
-          device.
+          Quizzes ask about moments from a game, with this set&apos;s units and items.
         </p>
       )}
 
@@ -92,6 +92,7 @@ async function TrackDone({ params }: DonePageProps) {
         )}
         {first && <StartAgainButton firstLessonHref={`${base}/${first.id}`} lessonIds={lessonIds} />}
       </div>
+      <GuestPrompt text="Your progress is saved in this browser only." className="mt-8" />
       {trackId === "quick-start" && (
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
           <p className="text-base text-ink-muted">Want to check what stuck?</p>

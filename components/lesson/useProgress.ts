@@ -76,6 +76,7 @@ export function completeLesson(lessonId: string, firstTryCorrect: boolean) {
 export function resetProgress(lessonIds?: readonly string[]) {
   if (!lessonIds) {
     memoryRaw = null;
+    useMemory = false;
     clearProgress(getStorage());
     notify();
     return;

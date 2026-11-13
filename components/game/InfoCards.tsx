@@ -76,7 +76,8 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
         picture={
           <UnitPortrait
             unit={unit}
-            sizes="96px"
+            sizes="44px"
+            quality={75}
             className={`size-11 shrink-0 rounded-lg ring-2 ring-offset-2 ring-offset-paper ${COST_RING[unit.cost] ?? "ring-cost-1"}`}
           />
         }
@@ -262,7 +263,7 @@ export function TraitInfo({
               const here = onBoard.includes(member.id);
               return (
                 <li key={member.id} className={`flex items-center gap-1 ${here ? "font-bold text-ink" : "text-ink-muted"}`}>
-                  <UnitPortrait unit={member} sizes="40px" edge className={`size-5 rounded-full ${here ? "" : "opacity-80"}`} />
+                  <UnitPortrait unit={member} sizes="20px" quality={75} edge className={`size-5 rounded-full ${here ? "" : "opacity-80"}`} />
                   {member.name}
                   {here && <span className="sr-only"> (in the picture)</span>}
                 </li>
@@ -339,7 +340,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
           <ul className="m-0 flex list-none gap-1.5 p-0">
             {item.bestOn.map((unit) => (
               <li key={unit.id} title={unit.name} className="flex">
-                <UnitPortrait unit={unit} sizes="48px" edge className="size-6 rounded-md" />
+                <UnitPortrait unit={unit} sizes="24px" quality={75} edge className="size-6 rounded-md" />
                 <span className="sr-only">{unit.name}</span>
               </li>
             ))}

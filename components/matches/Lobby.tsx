@@ -131,7 +131,7 @@ function Tactician({ player }: { player: LobbyPlayer }) {
   return (
     <span aria-hidden="true" className="relative size-10 shrink-0 overflow-hidden rounded-full bg-sunken">
       {player.tactician ? (
-        <Image src={player.tactician.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+        <Image src={player.tactician.imageUrl} alt="" fill sizes="40px" className="object-cover" />
       ) : (
         <span className="flex size-full items-center justify-center font-display text-sm text-ink-muted">
           {player.placement}
@@ -180,7 +180,7 @@ function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
     <li className="flex w-13 flex-col items-center">
       <span className="relative block">
         {pictured ? (
-          <UnitPortrait unit={unit} items={items} label={label} card={known} sizes="96px" edge={known} className="size-12 rounded-md" />
+          <UnitPortrait unit={unit} items={items} label={label} card={known} sizes="48px" quality={75} edge={known} className="size-12 rounded-md" />
         ) : (
           <span role="img" aria-label={label} className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-xs leading-tight font-bold text-ink ring-1 ring-line-strong">
             <span aria-hidden="true" className="line-clamp-3 break-words">{unit.name}</span>

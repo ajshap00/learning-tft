@@ -63,7 +63,7 @@ async function LinkContent() {
     <>
       <Card padding="md" className="flex flex-col gap-1">
         <p className="text-base text-ink-muted">Linked now</p>
-        <p className="font-display text-2xl break-words">
+        <p className="text-2xl font-extrabold break-words">
           {linked.gameName}
           <span className="text-ink-muted">#{linked.tagLine}</span>
         </p>

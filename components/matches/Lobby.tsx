@@ -136,7 +136,7 @@ function PlayerRow({
           </p>
         )}
         {player.units.length > 0 ? (
-          <ul aria-label={`Units, ${player.units.length}`} className="m-0 flex list-none flex-wrap gap-x-1.5 gap-y-2.5 p-0">
+          <ul aria-label={`Units, ${player.units.length}`} className="m-0 flex list-none flex-wrap gap-x-1.5 gap-y-3.5 p-0 pt-1">
             {player.units.map((unit, j) => (
               <UnitTile key={`${unit.unit.id}-${j}`} unit={unit} />
             ))}

@@ -49,7 +49,7 @@ export function LobbyTraits({ traits, placement }: { traits: LobbyTrait[]; place
             aria-expanded={open}
             aria-controls={listId}
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex min-h-9 cursor-pointer items-center rounded-full px-2.5 text-sm font-bold text-ink-muted underline decoration-dotted underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="-my-1 inline-flex min-h-11 cursor-pointer items-center rounded-full px-2.5 text-sm font-bold text-ink-muted underline decoration-dotted underline-offset-4 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {open ? "Show fewer" : `+${more} more`}
             <span className="sr-only">{open ? " traits" : ` traits (${traits.length - active.length} not switched on)`}</span>

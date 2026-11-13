@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-type Section = { id: string; label: string };
+/**
+ * One link. `number` adds a small numbered disc before the label; `mark`
+ * adds a small green dot after it, with `mark` as its words for screen
+ * readers (the boards page uses both; the cheat sheet uses neither).
+ */
+export type Section = { id: string; label: string; number?: number; mark?: string };
 
 /**
  * "On this page" for a long page: one row of section links that sticks to
@@ -15,9 +20,11 @@ type Section = { id: string; label: string };
 export function SectionNav({
   sections,
   topId = "main",
+  label = "On this page",
 }: {
   sections: Section[];
   topId?: string;
+  label?: string;
 }) {
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -59,7 +66,7 @@ export function SectionNav({
 
   return (
     <nav
-      aria-label="On this page"
+      aria-label={label}
       className="sticky top-2 z-30 mt-6 flex items-center rounded-card bg-surface/85 p-1 shadow-card backdrop-blur-md"
     >
       {/* The links scroll sideways on phones, with soft edges; "Top" stays put at the end. */}
@@ -72,13 +79,23 @@ export function SectionNav({
                 href={`#${s.id}`}
                 data-section-link={s.id}
                 aria-current={on ? "location" : undefined}
-                className={`inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold whitespace-nowrap focus-visible:-outline-offset-3 no-underline underline-offset-[8px] transition-colors duration-150 hover:bg-raised ${
-                  on
-                    ? "text-ink underline decoration-accent decoration-[3px]"
-                    : "text-ink-muted hover:text-ink"
+                className={`inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold whitespace-nowrap focus-visible:-outline-offset-3 no-underline transition-colors duration-150 hover:bg-raised ${
+                  on ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
-                {s.label}
+                {s.number !== undefined && (
+                  <span aria-hidden="true" className="mr-2 flex size-6 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-xs text-accent tabular">
+                    {s.number}
+                  </span>
+                )}
+                {/* The underline sits on the words only, not on the number disc. */}
+                <span className={on ? "underline decoration-accent decoration-[3px] underline-offset-[8px]" : undefined}>{s.label}</span>
+                {s.mark && (
+                  <>
+                    <span aria-hidden="true" className="ml-2 size-2 shrink-0 rounded-full bg-correct" />
+                    <span className="sr-only">, {s.mark}</span>
+                  </>
+                )}
               </a>
             </li>
           );

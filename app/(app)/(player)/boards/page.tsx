@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
+import { SectionNav } from "@/components/guide/SectionNav";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
@@ -103,8 +104,8 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
 }
 
 /**
- * The filter ("All boards" / "Good first boards", from `?show=first`) and
- * the cards. With no good first boards the filter is left out and every
+ * The filter ("All boards" / "Good first boards", from `?show=first`), the
+ * sticky jump bar (shared with the cheat sheet) and the cards. With no good first boards the filter is left out and every
  * board shows.
  */
 function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnly: boolean }) {
@@ -117,33 +118,9 @@ function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnl
   ];
   return (
     <>
-      <nav aria-labelledby="index-heading" className="mt-10">
-        <h2 id="index-heading" className="mb-3 text-sm font-bold tracking-wide text-ink-muted uppercase">
-          Jump to a board
-        </h2>
-        <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
-          {shown.map((board) => (
-            <li key={board.id} className="min-w-0">
-              <a
-                href={`#${board.id}`}
-                className="flex h-full min-h-11 items-center gap-2.5 rounded-control bg-surface px-3 py-2 text-base font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
-              >
-                <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-sm text-accent tabular">
-                  {board.popularity}
-                </span>
-                <span className="min-w-0 leading-tight">
-                  {board.name}
-                  {board.goodFirst && <span className="mt-0.5 block text-sm font-bold text-correct">Good first board</span>}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-
       {/* The filter earns its place only when there are several good first boards to narrow down to. */}
       {firstCount > 1 && (
-        <nav id="boards" aria-label="Which boards to show" className="mt-6 flex flex-wrap gap-2">
+        <nav id="boards" aria-label="Which boards to show" className="mt-10 flex flex-wrap gap-2">
           {filters.map((f) => (
             <Link
               key={f.href}
@@ -154,12 +131,20 @@ function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnl
                 f.on ? "bg-ink text-surface" : "bg-sunken text-ink hover:bg-raised"
               }`}
             >
+              {/* The same green dot marks good first boards in the jump bar. */}
+              {f.href.endsWith("first") && <span aria-hidden="true" className="size-2 rounded-full bg-correct" />}
               {f.label}
               <span className={`tabular text-sm ${f.on ? "opacity-70" : "text-ink-muted"}`}>{f.count}</span>
             </Link>
           ))}
         </nav>
       )}
+
+      {/* Stays on screen while scrolling the cards, so any board is one tap away. */}
+      <SectionNav
+        label="Jump to a board"
+        sections={shown.map((b) => ({ id: b.id, label: b.name, number: b.popularity, mark: b.goodFirst ? "good first board" : undefined }))}
+      />
 
       <ul className="mt-8 grid list-none gap-8 p-0" aria-label={firstOnly ? "Good first boards, most popular first" : "Boards, most popular first"}>
         {shown.map((board) => (

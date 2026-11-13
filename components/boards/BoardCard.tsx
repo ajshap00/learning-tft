@@ -123,7 +123,7 @@ export function BoardCard({ board }: { board: BoardView }) {
     <article
       id={board.id}
       aria-labelledby={headingId}
-      className="flex min-w-0 scroll-mt-6 flex-col gap-5 rounded-card bg-surface p-4 shadow-card sm:gap-6 sm:p-6"
+      className="flex min-w-0 scroll-mt-20 flex-col gap-5 rounded-card bg-surface p-4 shadow-card sm:gap-6 sm:p-6"
     >
       <header className="flex items-start gap-3">
         <span

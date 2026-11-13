@@ -15,14 +15,16 @@
       "lines": [
         "In stage 2, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
         "Any trait that turns on helps, and pairs can wait on your bench while you look for the third copy."
-      ]
+      ],
+      "figure": {"kind": "board", "step": "early", "highlight": "none"}
     },
     {
       "heading": "Mid game: stage 3",
       "lines": [
         "In stage 3, start moving towards your planned board.",
         "Replace your weakest unit with a stronger one that shares a trait, and make only one or two swaps at a time."
-      ]
+      ],
+      "figure": {"kind": "trait", "show": "members"}
     },
     {
       "heading": "Late game: from stage 4",
@@ -31,28 +33,42 @@
         "They replace the early units that were holding your items, so move those items to your final carry and tank.",
         "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
         "By stage 5, saved gold does little for you, so spend it on upgrades rather than holding on to it."
-      ]
+      ],
+      "figure": {"kind": "board", "step": "final", "highlight": "carry"}
     },
     {
       "heading": "One swap at a time",
       "lines": [
         "Never sell your whole board at once, because you would lose fights while you rebuild.",
         "Instead, collect the next pieces on your bench before you swap, and try to keep your traits turned on through each swap."
-      ]
+      ],
+      "figure": {"kind": "bench", "show": "pairs"}
+    },
+    {
+      "heading": "Don't switch traits off",
+      "lines": [
+        "A common mistake is a swap that turns a trait off, because the new unit can be stronger while the whole board gets weaker.",
+        "Before you swap, check your traits, and if one would switch off, wait until you hold the unit that keeps it on."
+      ],
+      "figure": {"kind": "trait", "show": "ladder"}
     },
     {
       "heading": "Upgraded beats pricier early",
       "lines": [
         "Early on, an upgraded cheap unit often beats a 1-star expensive one, so don't swap out a 2-star too soon.",
+        "Each star adds a lot, because a 2-star has much more health and attack damage than the same unit at 1 star.",
         "Wait until the new unit is clearly stronger, then make the swap."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "upgraded-vs-dearer"}
     },
     {
       "heading": "Moving your items",
       "lines": [
         "Wait until your new carry is on the board before you move anything.",
-        "Then sell the old holder, which puts its items back on your bench, and give them to the new carry."
-      ]
+        "Then sell the old holder, which puts its items back on your bench, and give them to the new carry.",
+        "Until then, the holder's items keep winning you fights, which is why you don't move them early."
+      ],
+      "figure": {"kind": "items", "show": "holder"}
     }
   ],
   "terms": [

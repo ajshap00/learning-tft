@@ -17,7 +17,8 @@
         "When you're new, pick one or two boards and play the same ones for several games in a row.",
         "The Boards page lists recommended boards, so that's a good place to choose from.",
         "Each board has a few core units it always needs, while the rest can change with what the shop gives you."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "board"}
     },
     {
       "heading": "What piloting means",
@@ -26,7 +27,8 @@
         "You know which units to buy, which items it wants and where to place each unit.",
         "You also know when the board is strong and when it's weak.",
         "You rarely need a board's perfect items, because items that do a similar job are usually enough."
-      ]
+      ],
+      "figure": {"kind": "items", "show": "stacked"}
     },
     {
       "heading": "Why repeating works",
@@ -34,29 +36,44 @@
         "Each time you play the same board, you make its choices a little faster, which leaves you time to notice more.",
         "Switching boards every game means starting from zero each time, so you lose that head start.",
         "Which board you pick matters less than how well you play it, which is why strong players do well with quite different boards."
-      ]
+      ],
+      "figure": {"kind": "checklist", "title": "What gets faster each game", "items": ["Which units to buy", "Which items it wants", "Where each unit stands", "When it's strong and when it's weak"]}
     },
     {
       "heading": "How to pick a board",
       "lines": [
         "A good first board has few traits to keep track of, and a cheaper carry, because a cheaper carry is easier to find and upgrade.",
         "Look for a clear carry and a clear front line to protect it.",
-        "The picture shows strong finished boards that other players are winning with."
-      ]
+        "Here you see one recommended board's carry and main tank, and the main picture shows more strong finished boards that players are winning with."
+      ],
+      "figure": {"kind": "units", "pick": "carry-and-tank"}
+    },
+    {
+      "heading": "When the units don't come",
+      "lines": [
+        "Say your board's core units don't show up in stage 2.",
+        "Play the strongest units the shop gives you, keep any pairs, and move towards your board in stage 3 as its units appear.",
+        "Your first items go on a holder for now, and move to your carry once it arrives."
+      ],
+      "figure": {"kind": "board", "step": "early", "highlight": "carry"}
     },
     {
       "heading": "Notes after each game",
       "lines": [
         "After each game, write down where the board felt weak and which items worked on your carry and your tank.",
-        "Next game, try one fix, so you can tell whether it helped."
-      ]
+        "Next game, try one fix, so you can tell whether it helped.",
+        "Say your carry kept falling before it did much damage: next game, put a tank right beside it and see whether it lasts longer."
+      ],
+      "figure": {"kind": "checklist", "title": "After each game", "items": ["Where did the board feel weak?", "Which items worked on your carry?", "Which items worked on your tank?", "One fix to try next game"]}
     },
     {
       "heading": "When to add another",
       "lines": [
         "Add a second board once the first feels easy to play, or if other players often collect the same units as you.",
+        "Every player buys from one shared pool, so when others hold your units, fewer copies are left for you.",
         "With two boards, you can switch when a game calls for it."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "costs", "show": "pool"}
     }
   ],
   "terms": [
@@ -73,7 +90,8 @@
     "Give a board {{practiceGames}} games or more before you judge it.",
     "Pick one or two of the boards in the picture and practise them over many games.",
     "If the units for your board don't show up early on, play the strongest units you have. The next lesson shows how to grow a board from there.",
-    "Give items to the units that use them, as the item lessons show."
+    "Give items to the units that use them, as the item lessons show.",
+    "Try this next game: before it starts, note your board's carry, its main tank and the items each one wants."
   ],
   "seeAlso": {
     "label": "See the recommended boards",

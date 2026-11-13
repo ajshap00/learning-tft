@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AREA_WEIGHTS, RATING_CONFIG_VERSION } from "@/config/rating";
 import { gradeGame, isLetterCapped, letterFor, overallScore } from "@/lib/rating/grade";
 import type { AreaKey, GameGrade, GradeUnit, LobbyBoard } from "@/lib/rating/types";
-import { components, finished, input, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
+import { components, defensive, finished, input, offensive, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
 
 function scores(grade: GameGrade): Record<string, number | null> {
   return Object.fromEntries(grade.areas.map((a) => [a.area, a.status === "graded" ? a.score : null]));
@@ -36,15 +36,21 @@ describe("letters", () => {
   });
 });
 
-// The worked examples in docs/rating-spec.md (version 3).
+// The worked examples in docs/rating-spec.md (version 4).
 describe("worked examples from the rating spec", () => {
   it("1. strong win: every subject 100, overall 100, S", () => {
+    // High-cost board, level 9 in stage 6, a carry with 3 offensive items and a tank with 2 defensive ones.
     const me = player({
       placement: 1,
-      level: 8,
-      lastRound: roundOfStage(5, 4),
+      level: 9,
+      lastRound: roundOfStage(6, 4),
       goldLeft: 37,
-      units: [named("carry", 4, 2, finished(3)), ...Array.from({ length: 8 }, (_, i) => named(`u${i}`, 1, 2))],
+      units: [
+        named("carry", 4, 2, offensive(3)),
+        named("tank", 5, 2, defensive(2)),
+        ...Array.from({ length: 4 }, (_, i) => named(`h${i}`, 4, 2)),
+        ...Array.from({ length: 3 }, (_, i) => named(`u${i}`, 1, 2)),
+      ],
       traits: [trait(4)],
     });
     const grade = gradeGame(input(me));
@@ -54,9 +60,9 @@ describe("worked examples from the rating spec", () => {
     expect(grade.configVersion).toBe(RATING_CONFIG_VERSION);
   });
 
-  it("2. rough loss: overall 36.3, D, Upgrades weakest", () => {
-    // 8th, out in stage 4 at level 5 with 45 gold, 3 loose parts, no full carry,
-    // no upgrades (top 4 have 2 each), weakest board in the lobby, 2 players contesting.
+  it("2. rough loss: overall 34.3, D, Upgrades weakest", () => {
+    // 8th, out in stage 4 at level 5 with 45 gold, 3 loose parts, no full carry, no defensive items,
+    // no upgrades (top 4 have upgrade value 8 each), weakest board in the lobby, 2 players contesting.
     const me = player({
       placement: 8,
       level: 5,
@@ -67,13 +73,16 @@ describe("worked examples from the rating spec", () => {
     const top4: LobbyBoard[] = [1, 2, 3, 4].map((placement) => ({
       placement,
       level: 4,
-      units: placement <= 2 ? [named("a", 1, 2), named("b", 1, 2)] : [named(`p${placement}`, 1, 2), named(`q${placement}`, 1, 2)],
+      units:
+        placement <= 2
+          ? [named("a", 1, 2), named("b", 1, 2), named(`y${placement}`, 3, 2), named(`z${placement}`, 3, 2)]
+          : [named(`p${placement}`, 4, 2), named(`q${placement}`, 4, 2)],
     }));
     const others: LobbyBoard[] = [5, 6, 7].map((placement) => ({ placement, level: 5, units: units(4, 1) }));
     const grade = gradeGame(input(me, [me, ...top4, ...others]));
-    expect(scores(grade)).toEqual({ gold: 35, levelling: 30, upgrades: 0, items: 35, positioning: 75, scouting: 45 });
-    // 35 × .15 + 30 × .15 + 0 × .20 + 35 × .20 + 75 × .20 + 45 × .10 = 36.25
-    expect(grade.overall).toBe(36.3);
+    expect(scores(grade)).toEqual({ gold: 35, levelling: 30, upgrades: 0, items: 25, positioning: 75, scouting: 45 });
+    // 35 × .15 + 30 × .15 + 0 × .20 + 25 × .20 + 75 × .20 + 45 × .10 = 34.25
+    expect(grade.overall).toBe(34.3);
     expect(grade.letter).toBe("D");
     expect(grade.summary.nextTime?.area).toBe("upgrades");
   });
@@ -84,7 +93,7 @@ describe("worked examples from the rating spec", () => {
     expect(letterFor(overallScore(all75))).toBe("A");
   });
 
-  it("4. short game: no 20-point item penalty when the game ended in stage 3", () => {
+  it("4. short game: no full-carry or front-line penalty when the game ended in stage 3", () => {
     const me = player({ placement: 7, level: 6, lastRound: roundOfStage(3, 5), units: [unit(2, 2, finished(2)), ...units(5, 2)] });
     expect(scores(gradeGame(input(me))).items).toBe(100);
   });

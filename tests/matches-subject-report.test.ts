@@ -3,6 +3,8 @@ import { REPORT } from "@/config/rating";
 import { subjectFacts, toSubjectDetail } from "@/lib/matches/subject-report";
 import type { AreaResult, GradedArea, GradeLetter } from "@/lib/rating/types";
 
+const STD = { kind: "standard", rerollCost: null } as const;
+
 function gold(score: number, letter: GradeLetter, goldLeft: number): GradedArea {
   return { area: "gold", status: "graded", score, letter, facts: { goldLeft, placement: 4 } };
 }
@@ -46,9 +48,9 @@ describe("subjectFacts", () => {
 
   it("says how often the level kept pace", () => {
     const facts = subjectFacts("levelling", [
-      { area: "levelling", status: "graded", score: 100, letter: "S", facts: { level: 8, expectedLevel: 8, stage: 5 } },
-      { area: "levelling", status: "graded", score: 65, letter: "B", facts: { level: 6, expectedLevel: 7, stage: 4 } },
-      { area: "levelling", status: "graded", score: 30, letter: "D", facts: { level: 5, expectedLevel: 7, stage: 4 } },
+      { area: "levelling", status: "graded", score: 100, letter: "S", facts: { level: 8, expectedLevel: 8, stage: 5, style: STD } },
+      { area: "levelling", status: "graded", score: 65, letter: "B", facts: { level: 6, expectedLevel: 7, stage: 4, style: STD } },
+      { area: "levelling", status: "graded", score: 30, letter: "D", facts: { level: 5, expectedLevel: 7, stage: 4, style: STD } },
     ]);
     expect(facts).toEqual([
       "Your level was on pace or ahead in 1 of 3 games.",
@@ -59,15 +61,23 @@ describe("subjectFacts", () => {
 
   it("compares upgrades with the top 4", () => {
     const facts = subjectFacts("upgrades", [
-      { area: "upgrades", status: "graded", score: 100, letter: "S", facts: { starPoints: 8, top4MedianStarPoints: 6 } },
-      { area: "upgrades", status: "graded", score: 50, letter: "C", facts: { starPoints: 4, top4MedianStarPoints: 6 } },
+      { area: "upgrades", status: "graded", score: 100, letter: "S", facts: { upgradeValue: 8, top4MedianUpgradeValue: 6, best: null } },
+      { area: "upgrades", status: "graded", score: 50, letter: "C", facts: { upgradeValue: 4, top4MedianUpgradeValue: 6, best: null } },
     ]);
-    expect(facts[0]).toMatch(/averaged 6 star upgrades.*averaged 6\./);
-    expect(facts[1]).toBe("You had as many upgrades as the top 4, or more, in 1 of 2 games.");
+    expect(facts[0]).toMatch(/upgrades were worth 6 on average.*averaged 6\./);
+    expect(facts[1]).toBe("Your upgrades were worth as much as the top 4's, or more, in 1 of 2 games.");
   });
 
   it("counts unbuilt item parts and full carries in longer games", () => {
-    const base = { unitsWithFinishedItems: 3, penalties: { looseComponents: 0, noFullCarry: 0, spread: 0 } };
+    const base = {
+      looseOn: [],
+      unitsWithFinishedItems: 3,
+      hasFrontLine: true,
+      carry: null,
+      tank: null,
+      wrongRole: [],
+      penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 0 },
+    };
     const facts = subjectFacts("items", [
       { area: "items", status: "graded", score: 100, letter: "S", facts: { ...base, looseComponents: 0, hasFullCarry: true, carryRuleApplies: true } },
       { area: "items", status: "graded", score: 50, letter: "C", facts: { ...base, looseComponents: 2, hasFullCarry: false, carryRuleApplies: true } },
@@ -95,8 +105,8 @@ describe("subjectFacts", () => {
 
   it("says how often the player's units were uncontested", () => {
     const facts = subjectFacts("scouting", [
-      { area: "scouting", status: "graded", score: 100, letter: "S", facts: { contesters: 0, coreUnitIds: ["a"] } },
-      { area: "scouting", status: "graded", score: 45, letter: "C", facts: { contesters: 2, coreUnitIds: ["b"] } },
+      { area: "scouting", status: "graded", score: 100, letter: "S", facts: { contesters: 0, coreUnitIds: ["a"], coreNames: ["A"] } },
+      { area: "scouting", status: "graded", score: 45, letter: "C", facts: { contesters: 2, coreUnitIds: ["b"], coreNames: ["B"] } },
     ]);
     expect(facts).toEqual([
       "Nobody else was building around your strongest units in 1 of 2 games.",

@@ -5,7 +5,7 @@
  */
 
 /**
- * The six subjects of the coaching grade (rating spec version 3), in report
+ * The six subjects of the coaching grade (rating spec version 3 and later), in report
  * card order. Each matches one lesson.
  */
 export const AREA_KEYS = ["gold", "levelling", "upgrades", "items", "positioning", "scouting"] as const;
@@ -13,19 +13,41 @@ export type AreaKey = (typeof AREA_KEYS)[number];
 
 export type GradeLetter = "S" | "A" | "B" | "C" | "D";
 
+/**
+ * What an item does for a unit's role (rating spec "Board words"): offensive,
+ * defensive or flexible by its saved stats; "random" for an item that equips
+ * random items each round (its holder's items are not judged).
+ */
+export type ItemRoleKind = "offensive" | "defensive" | "flexible" | "random";
+
 export type GradeItem = {
   id: string;
   /** True for an item component (an unbuilt part), false for a finished item. */
   isComponent: boolean;
+  /** Display name from set data. Falls back to the ID. */
+  name?: string;
+  /** For finished items. Missing means flexible. */
+  kind?: ItemRoleKind;
+  /** For an emblem: the trait its holder also counts as. */
+  trait?: string;
 };
+
+/** Where a unit's role plays (rating spec "Board words"): tanks in front, casters and marksmen behind, the rest either. */
+export type RoleSide = "front" | "back" | "either";
 
 export type GradeUnit = {
   characterId: string;
+  /** Display name from set data. Falls back to the ID. */
+  name?: string;
   /** Gold cost from set data. 0 when the set data does not know the unit. */
   cost: number;
   /** Star level, 1 to 3. */
   stars: number;
   items: GradeItem[];
+  /** Front, back or either, from the unit's role in set data. Missing means either. */
+  side?: RoleSide;
+  /** Trait IDs from set data (emblem traits are on the items). */
+  traits?: string[];
 };
 
 export type GradeTrait = {
@@ -34,6 +56,10 @@ export type GradeTrait = {
   /** Riot's style number. Points per style live in config/rating.ts. */
   style: number;
   tierCurrent: number;
+  /** Display name from set data. */
+  label?: string;
+  /** Unit counts at which the trait switches on or grows, smallest first, from set data. */
+  breakpoints?: number[];
 };
 
 /** One player's end-of-game board, as the lobby comparison needs it. */
@@ -57,23 +83,42 @@ export type GradeInput = {
   lobby: LobbyBoard[];
 };
 
+/** Reroll, high-cost or standard, from the final board (rating spec "Board words"). */
+export type BoardStyleKind = "reroll" | "high-cost" | "standard";
+export type BoardStyle = { kind: BoardStyleKind; /** The reroll cost (1 to 3) for a reroll board, else null. */ rerollCost: number | null };
+
+/** A unit named in a subject's line. */
+export type NamedUnit = { name: string; cost: number; stars: number };
+
 /** Numbers behind each subject's score. The summary sentences quote them. */
 export type AreaFacts = {
   gold: { goldLeft: number; placement: number };
-  levelling: { level: number; expectedLevel: number; stage: number };
+  levelling: { level: number; expectedLevel: number; stage: number; style: BoardStyle };
   upgrades: {
-    /** Star points on the board: a 2-star counts 1, a 3-star counts 2. */
-    starPoints: number;
-    top4MedianStarPoints: number;
+    /** Upgrade value: each 2-star counts its cost, each 3-star three times its cost. */
+    upgradeValue: number;
+    top4MedianUpgradeValue: number;
+    /** The most valuable upgraded unit, or null without upgrades. */
+    best: NamedUnit | null;
   };
   items: {
     looseComponents: number;
+    /** Names of the units holding unbuilt parts. */
+    looseOn: string[];
     unitsWithFinishedItems: number;
     /** True when one unit holds the full number of finished items. */
     hasFullCarry: boolean;
-    /** False in short games, where the full-carry rule is skipped. */
+    /** True when one unit holds ITEMS.frontLineItems defensive items. */
+    hasFrontLine: boolean;
+    /** False in short games, where the full-carry and front-line rules are skipped. */
     carryRuleApplies: boolean;
-    penalties: { looseComponents: number; noFullCarry: number; spread: number };
+    /** The unit holding the most offensive items (at least ITEMS.frontLineItems), or null. */
+    carry: NamedUnit | null;
+    /** The unit holding the most defensive items (at least ITEMS.frontLineItems), or null. */
+    tank: NamedUnit | null;
+    /** Casters and marksmen holding defensive items and nothing offensive, with those items' names. */
+    wrongRole: { unit: string; items: string[] }[];
+    penalties: { looseComponents: number; noFullCarry: number; noFrontLine: number; wrongRole: number };
   };
   positioning: {
     placement: number;
@@ -87,6 +132,8 @@ export type AreaFacts = {
     contesters: number;
     /** Unit IDs of your core (most valuable units). */
     coreUnitIds: string[];
+    /** Names of the core units, same order. */
+    coreNames: string[];
   };
 };
 
@@ -126,6 +173,10 @@ export type GradeSummary = {
   nextTime: SummaryLine | null;
   /** Id of the lesson for the next-time area (any track), or null. */
   lessonId: string | null;
+  /** Display-only notes on the team (idle units, a low-cost carry not at 3 stars). Never part of the grade. */
+  teamNotes?: string[];
+  /** Display-only line on the lobby: its level and your team against the top 4. Never names a player. */
+  lobby?: string | null;
 };
 
 export type GameGrade = {

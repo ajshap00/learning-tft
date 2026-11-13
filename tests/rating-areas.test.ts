@@ -12,11 +12,11 @@ import {
   scorePositioning,
   scoreScouting,
   scoreUpgrades,
-  starPoints,
   unitValue,
 } from "@/lib/rating/areas";
+import { upgradeValue } from "@/lib/rating/board";
 import type { AreaResult, GradeUnit, LobbyBoard } from "@/lib/rating/types";
-import { components, finished, input, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
+import { components, defensive, finished, input, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
 
 const score = (result: AreaResult) => (result.status === "graded" ? result.score : null);
 const facts = (result: AreaResult) =>
@@ -34,8 +34,9 @@ describe("helpers", () => {
     expect(boardValue([unit(1, 1), unit(2, 2), unit(3, 3)])).toBe(1 + 6 + 27);
   });
 
-  it("counts upgrades as star points: 2-star 1, 3-star 2", () => {
-    expect(starPoints([unit(1, 1), unit(2, 2), unit(3, 3)])).toBe(3);
+  it("weighs upgrades by cost: a 2-star counts its cost, a 3-star three times", () => {
+    expect(upgradeValue([unit(1, 1), unit(2, 2), unit(3, 3)])).toBe(0 + 2 + 9);
+    expect(upgradeValue([unit(4, 2)])).toBeGreaterThan(upgradeValue([unit(1, 2)]));
   });
 
   it("takes the middle of an even list as the average of the two middle values", () => {
@@ -85,9 +86,22 @@ describe("Gold", () => {
 });
 
 describe("Levelling", () => {
-  it("expects level 4, 5, 7, 8, 8 by stage 2 to 6, and none in stage 1", () => {
+  const stages = [2, 3, 4, 5, 6, 7];
+
+  it("expects level 4, 5, 7, 8, 8 by stage 2 to 6 on a standard board, and none in stage 1", () => {
     expect(expectedLevel(1)).toBeNull();
-    expect([2, 3, 4, 5, 6, 7].map(expectedLevel)).toEqual([4, 5, 7, 8, 8, 8]);
+    expect(stages.map((s) => expectedLevel(s))).toEqual([4, 5, 7, 8, 8, 8]);
+  });
+
+  it("expects level 9 from stage 6 on a high-cost board", () => {
+    expect(stages.map((s) => expectedLevel(s, { kind: "high-cost", rerollCost: null }))).toEqual([4, 5, 7, 8, 9, 9]);
+  });
+
+  it("expects reroll boards to stay low by their reroll cost", () => {
+    const reroll = (cost: number) => stages.map((s) => expectedLevel(s, { kind: "reroll", rerollCost: cost }));
+    expect(reroll(1)).toEqual([4, 4, 6, 7, 8, 8]);
+    expect(reroll(2)).toEqual([4, 5, 6, 7, 8, 8]);
+    expect(reroll(3)).toEqual([4, 5, 7, 7, 7, 7]);
   });
 
   it.each([
@@ -100,6 +114,26 @@ describe("Levelling", () => {
     expect(score(scoreLevelling(input(player({ level, lastRound: roundOfStage(5, 2), units: units(level, 2) }))))).toBe(expected);
   });
 
+  it("worked example 5: level 7 in stage 5 meets a 2-cost reroll board's goal, not a standard board's", () => {
+    const reroll = [unit(2, 3, finished(3)), ...units(6, 3, 2)];
+    const rerollResult = scoreLevelling(input(player({ level: 7, lastRound: roundOfStage(5, 2), units: reroll })));
+    expect(score(rerollResult)).toBe(100);
+    expect(facts(rerollResult)?.style).toEqual({ kind: "reroll", rerollCost: 2 });
+    expect(score(scoreLevelling(input(player({ level: 7, lastRound: roundOfStage(5, 2), units: units(7, 3, 2) }))))).toBe(65);
+  });
+
+  it("worked example 6: level 8 in stage 6 on a high-cost board is one below 9", () => {
+    const board = [...units(6, 4, 2), ...units(2, 2, 2)];
+    const result = scoreLevelling(input(player({ level: 8, lastRound: roundOfStage(6, 2), units: board })));
+    expect(facts(result)).toMatchObject({ expectedLevel: 9, style: { kind: "high-cost" } });
+    expect(score(result)).toBe(65);
+  });
+
+  it("reads a sparse board as standard", () => {
+    const result = scoreLevelling(input(player({ level: 9, lastRound: roundOfStage(6, 2), units: units(2, 5, 2) })));
+    expect(facts(result)).toMatchObject({ expectedLevel: 8, style: { kind: "standard" } });
+  });
+
   it("has no expectation in stage 1", () => {
     expect(scoreLevelling(input(player({ level: 2, lastRound: 3, units: units(2, 1) })))).toMatchObject({
       status: "not-enough-data",
@@ -109,13 +143,21 @@ describe("Levelling", () => {
 });
 
 describe("Upgrades", () => {
-  it("scores star points against the top-4 median: matching it is 75", () => {
-    const top4 = (n: number): LobbyBoard[] =>
-      [1, 2, 3, 4].map((placement) => ({ placement, level: 8, units: [...units(n, 1, 2), ...units(8 - n, 1, 1)] }));
-    const me = player({ placement: 6, units: [...units(4, 3, 2), ...units(4, 3, 1)] }); // 4 star points
-    expect(score(scoreUpgrades(input(me, [me, ...top4(4)])))).toBe(75);
-    expect(score(scoreUpgrades(input(me, [me, ...top4(8)])))).toBe(37.5);
-    expect(facts(scoreUpgrades(input(me, [me, ...top4(8)])))?.top4MedianStarPoints).toBe(8);
+  const top4 = (value: number): LobbyBoard[] =>
+    [1, 2, 3, 4].map((placement) => ({ placement, level: 8, units: [...units(value, 1, 2), ...units(8, 1, 1)] }));
+
+  it("scores upgrade value against the top-4 median: matching it is 75", () => {
+    const me = player({ placement: 6, units: [...units(4, 3, 2), ...units(4, 3, 1)] }); // 4 × 3 = 12
+    expect(score(scoreUpgrades(input(me, [me, ...top4(12)])))).toBe(75);
+    expect(score(scoreUpgrades(input(me, [me, ...top4(24)])))).toBe(37.5);
+    expect(facts(scoreUpgrades(input(me, [me, ...top4(24)])))?.top4MedianUpgradeValue).toBe(24);
+  });
+
+  it("worked example 7: two 2-star 4-costs and a 3-star 1-cost are worth 11; against 22 that scores 37.5", () => {
+    const me = player({ placement: 6, level: 8, units: [unit(4, 2, [], { name: "Big" }), unit(4, 2), unit(1, 3), ...units(5, 1, 1)] });
+    const result = scoreUpgrades(input(me, [me, ...top4(22)]));
+    expect(facts(result)).toMatchObject({ upgradeValue: 11, best: { name: "Big", cost: 4, stars: 2 } });
+    expect(score(result)).toBe(37.5);
   });
 
   it("when the top 4 had no upgrades, any upgrade scores 100 and none scores 75", () => {
@@ -127,31 +169,79 @@ describe("Upgrades", () => {
 
 describe("Items", () => {
   const late = roundOfStage(5, 1);
+  const tank = () => unit(4, 2, defensive(2), { name: "Tank", side: "front" });
+  const carry = () => unit(4, 2, offensive(3), { name: "Carry", side: "back" });
 
-  it("starts at 100 with a full carry and nothing loose", () => {
-    expect(score(scoreItems(input(player({ lastRound: late, units: [unit(4, 2, finished(3)), ...units(7, 2)] }))))).toBe(100);
+  it("starts at 100 with a full carry, an itemized tank and nothing loose", () => {
+    const result = scoreItems(input(player({ lastRound: late, units: [carry(), tank(), ...units(6, 2)] })));
+    expect(score(result)).toBe(100);
+    expect(facts(result)).toMatchObject({ carry: { name: "Carry" }, tank: { name: "Tank" }, hasFrontLine: true });
   });
 
-  it("takes 15 off for each loose component", () => {
-    const me = player({ lastRound: late, units: [unit(4, 2, finished(3)), unit(2, 2, components(2)), ...units(6, 2)] });
-    expect(score(scoreItems(input(me)))).toBe(70);
+  it("does not count a single loose part (nothing to combine it with)", () => {
+    const me = player({ lastRound: late, units: [carry(), tank(), unit(2, 2, components(1)), ...units(5, 2)] });
+    expect(score(scoreItems(input(me)))).toBe(100);
+  });
+
+  it("takes 15 off for each loose part when there are 2 or more", () => {
+    const me = player({ lastRound: late, units: [carry(), tank(), unit(2, 2, components(2), { name: "Holder" }), ...units(5, 2)] });
+    const result = scoreItems(input(me));
+    expect(score(result)).toBe(70);
+    expect(facts(result)?.looseOn).toEqual(["Holder"]);
   });
 
   it("takes 20 off with no full carry once the game reached stage 4, not before", () => {
-    const stage4 = player({ lastRound: roundOfStage(4, 1), units: [unit(4, 2, finished(2)), ...units(7, 2)] });
+    const stage4 = player({ lastRound: roundOfStage(4, 1), units: [unit(4, 2, offensive(2)), tank(), ...units(6, 2)] });
     expect(score(scoreItems(input(stage4)))).toBe(80);
     const stage3 = player({ level: 6, lastRound: roundOfStage(3, 7), units: [unit(4, 2, finished(2)), ...units(5, 2)] });
     expect(score(scoreItems(input(stage3)))).toBe(100);
   });
 
-  it("takes 10 off when finished items are spread over more than 4 units", () => {
-    const five = player({
-      lastRound: late,
-      units: [unit(4, 2, finished(3)), ...Array.from({ length: 4 }, () => unit(2, 2, finished(1))), ...units(3, 2)],
-    });
-    expect(score(scoreItems(input(five)))).toBe(90);
+  it("counts emblems and other flexible items toward a full carry", () => {
+    const me = player({ lastRound: late, units: [unit(4, 2, [...offensive(2), ...finished(1)]), tank(), ...units(6, 2)] });
+    expect(score(scoreItems(input(me)))).toBe(100);
+  });
+
+  it("takes 10 off when no unit holds 2 defensive items, from stage 4", () => {
+    const me = player({ lastRound: late, units: [carry(), unit(4, 2, defensive(1)), ...units(6, 2)] });
+    expect(score(scoreItems(input(me)))).toBe(90);
+    expect(facts(scoreItems(input(me)))?.hasFrontLine).toBe(false);
+  });
+
+  it("worked example 8: takes 15 off for a caster holding 2 defensive items and nothing for damage", () => {
+    const caster = unit(3, 2, defensive(2), { name: "Caster", side: "back" });
+    const result = scoreItems(input(player({ lastRound: late, units: [carry(), caster, ...units(6, 2)] })));
+    expect(score(result)).toBe(85);
+    expect(facts(result)?.wrongRole).toEqual([{ unit: "Caster", items: ["Def 0", "Def 1"] }]);
+  });
+
+  it("never calls out a tank holding damage items, a fighter, or a caster with a damage item", () => {
+    const board = [
+      carry(),
+      tank(),
+      unit(4, 2, offensive(2), { side: "front" }),
+      unit(3, 2, defensive(2), { side: "either" }),
+      unit(3, 2, [...defensive(2), ...offensive(1)], { side: "back" }),
+      ...units(3, 2),
+    ];
+    expect(score(scoreItems(input(player({ lastRound: late, units: board }))))).toBe(100);
+  });
+
+  it("does not judge a holder of random items", () => {
+    const random = unit(3, 2, [...kindRandom(), ...defensive(2)], { side: "back" });
+    const result = scoreItems(input(player({ lastRound: late, units: [carry(), tank(), random, ...units(5, 2)] })));
+    expect(score(result)).toBe(100);
+  });
+
+  it("no longer marks finished items spread over many units", () => {
+    const spread = [carry(), tank(), ...Array.from({ length: 4 }, () => unit(2, 2, finished(1))), ...units(2, 2)];
+    expect(score(scoreItems(input(player({ lastRound: late, units: spread }))))).toBe(100);
   });
 });
+
+function kindRandom(): GradeUnit["items"] {
+  return [{ id: "Random", isComponent: false, kind: "random" }];
+}
 
 describe("Positioning", () => {
   it("scores 75 when you finish where your team's strength put you", () => {
@@ -190,6 +280,7 @@ describe("Scouting", () => {
     ];
     const result = scoreScouting(input(me, lobby));
     expect(score(result)).toBe(expected);
+    expect(facts(result)?.coreNames).toEqual(["x", "y", "z"]);
     expect(facts(result)?.contesters).toBe(count);
   });
 

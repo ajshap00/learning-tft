@@ -10,10 +10,24 @@ import {
   UPGRADES,
 } from "@/config/rating";
 import { lastRoundToStage } from "@/lib/riot/stage";
+import {
+  boardStyle,
+  boardValue,
+  findCarry,
+  findTank,
+  finishedItems,
+  itemsOfKind,
+  named,
+  STANDARD_STYLE,
+  unitUpgradeValue,
+  unitValue,
+  upgradeValue,
+} from "./board";
 import type {
   AreaFacts,
   AreaKey,
   AreaResult,
+  BoardStyle,
   GradeInput,
   GradeLetter,
   GradeUnit,
@@ -21,8 +35,10 @@ import type {
   NotEnoughDataReason,
 } from "./types";
 
+export { boardValue, unitValue };
+
 /**
- * The six subjects of the coaching grade (docs/rating-spec.md, version 3).
+ * The six subjects of the coaching grade (docs/rating-spec.md, version 4).
  * Pure functions: every number comes from config/rating.ts.
  */
 
@@ -63,21 +79,6 @@ function stageOf(input: GradeInput): number {
 
 // ---------------------------------------------------------------- helpers
 
-export function unitValue(unit: GradeUnit): number {
-  const multipliers = TEAM.starMultipliers;
-  const index = Math.min(Math.max(unit.stars, 1), multipliers.length) - 1;
-  return unit.cost * multipliers[index];
-}
-
-export function boardValue(units: GradeUnit[]): number {
-  return units.reduce((sum, unit) => sum + unitValue(unit), 0);
-}
-
-/** Upgrades on a board: a 2-star counts 1, a 3-star counts 2. */
-export function starPoints(units: GradeUnit[]): number {
-  return units.reduce((sum, unit) => sum + Math.max(0, unit.stars - 1), 0);
-}
-
 export function median(values: number[]): number {
   if (values.length === 0) return Number.NaN;
   const sorted = [...values].sort((a, b) => a - b);
@@ -90,16 +91,30 @@ export function isSparseBoard(board: Pick<LobbyBoard, "level" | "units">): boole
   return board.units.length < board.level - SPARSE_BOARD_SLACK;
 }
 
-/** Level expected by a stage, or null when there is no expectation (stage 1). */
-export function expectedLevel(stage: number): number | null {
-  const table = LEVELLING.expectedLevelByStage;
+/** The expected-level table for a board style. */
+function levelTable(style: BoardStyle): Readonly<Record<number, number>> {
+  if (style.kind === "high-cost") return LEVELLING.highCostByStage;
+  if (style.kind === "reroll" && style.rerollCost !== null) {
+    return LEVELLING.rerollByCost[style.rerollCost] ?? LEVELLING.expectedLevelByStage;
+  }
+  return LEVELLING.expectedLevelByStage;
+}
+
+/** Level expected by a stage for a board style, or null when there is no expectation (stage 1). */
+export function expectedLevel(stage: number, style: BoardStyle = STANDARD_STYLE): number | null {
+  const table = levelTable(style);
   const stages = Object.keys(table).map(Number).sort((a, b) => a - b);
   if (stage < stages[0]) return null;
   return table[Math.min(stage, stages[stages.length - 1])];
 }
 
+/** The final board's style; a sparse board is read as standard (it is not a real final board). */
+export function playerStyle(input: GradeInput): BoardStyle {
+  return isSparseBoard(input.player) ? STANDARD_STYLE : boardStyle(input.player.units);
+}
+
 /** The lobby's usable top-4 boards (sparse boards are left out). */
-function topBoards(input: GradeInput): LobbyBoard[] {
+export function topBoards(input: GradeInput): LobbyBoard[] {
   return input.lobby.filter((board) => board.placement <= TEAM.comparePlacements && !isSparseBoard(board));
 }
 
@@ -133,53 +148,85 @@ export function scoreGold(input: GradeInput): AreaResult {
   return graded("gold", score, { goldLeft, placement });
 }
 
-/** Levelling: final level against the level expected for the stage reached. */
+/** Levelling: final level against the level expected for the stage reached and the board's style. */
 export function scoreLevelling(input: GradeInput): AreaResult {
   const stage = stageOf(input);
-  const expected = expectedLevel(stage);
+  const style = playerStyle(input);
+  const expected = expectedLevel(stage, style);
   if (expected === null) return notEnoughData("levelling", "too-short");
   const { level } = input.player;
   const score = LEVELLING.scoreByLevelsBelow[Math.max(0, expected - level)] ?? 0;
-  return graded("levelling", score, { level, expectedLevel: expected, stage });
+  return graded("levelling", score, { level, expectedLevel: expected, stage, style });
 }
 
-/** Upgrades: star points on the final board against the median of the lobby's top 4. */
+/** Upgrades: cost-weighted upgrade value of the final board against the median of the lobby's top 4. */
 export function scoreUpgrades(input: GradeInput): AreaResult {
   if (isSparseBoard(input.player)) return notEnoughData("upgrades", "sparse-board");
   const tops = topBoards(input);
   if (tops.length === 0) return notEnoughData("upgrades", "no-lobby-data");
-  const points = starPoints(input.player.units);
-  const top4 = median(tops.map((b) => starPoints(b.units)));
+  const value = upgradeValue(input.player.units);
+  const top4 = median(tops.map((b) => upgradeValue(b.units)));
   const score =
     top4 > 0
-      ? (points / top4) * UPGRADES.matchMedianScore
-      : points > 0
+      ? (value / top4) * UPGRADES.matchMedianScore
+      : value > 0
         ? UPGRADES.noTopUpgrades.some
         : UPGRADES.noTopUpgrades.none;
-  return graded("upgrades", score, { starPoints: points, top4MedianStarPoints: top4 });
+  const best = [...input.player.units]
+    .filter((u) => unitUpgradeValue(u) > 0)
+    .sort((a, b) => unitUpgradeValue(b) - unitUpgradeValue(a) || unitValue(b) - unitValue(a))[0];
+  return graded("upgrades", score, {
+    upgradeValue: value,
+    top4MedianUpgradeValue: top4,
+    best: best ? named(best) : null,
+  });
 }
 
-/** Items: loose components, a full carry, and how widely finished items are spread. */
+/**
+ * Items: unbuilt parts, a full carry, an itemized front line, and defensive
+ * items stacked on a caster or marksman.
+ */
 export function scoreItems(input: GradeInput): AreaResult {
   if (isSparseBoard(input.player)) return notEnoughData("items", "sparse-board");
   const { units } = input.player;
+  const looseUnits = units.filter((unit) => unit.items.some((item) => item.isComponent));
   const looseComponents = units.reduce((sum, unit) => sum + unit.items.filter((item) => item.isComponent).length, 0);
-  const finishedPerUnit = units.map((unit) => unit.items.filter((item) => !item.isComponent).length);
+  const finishedPerUnit = units.map((unit) => finishedItems(unit).length);
   const unitsWithFinishedItems = finishedPerUnit.filter((count) => count > 0).length;
   const hasFullCarry = finishedPerUnit.some((count) => count >= ITEMS.fullCarryItems);
+  const tank = findTank(units);
+  const hasFrontLine = tank !== null;
   const carryRuleApplies = stageOf(input) >= ITEMS.fullCarryFromStage;
+  const wrongRole = units
+    .filter(
+      (unit) =>
+        unit.side === "back" &&
+        itemsOfKind(unit, "defensive").length >= ITEMS.frontLineItems &&
+        itemsOfKind(unit, "offensive").length === 0,
+    )
+    .map((unit) => ({
+      unit: unit.name ?? unit.characterId,
+      items: itemsOfKind(unit, "defensive").map((item) => item.name ?? item.id),
+    }));
 
   const penalties = {
-    looseComponents: looseComponents * ITEMS.looseComponentPenalty,
+    looseComponents: looseComponents >= ITEMS.looseComponentsFrom ? looseComponents * ITEMS.looseComponentPenalty : 0,
     noFullCarry: carryRuleApplies && !hasFullCarry ? ITEMS.noFullCarryPenalty : 0,
-    spread: unitsWithFinishedItems > ITEMS.spreadLimit ? ITEMS.spreadPenalty : 0,
+    noFrontLine: carryRuleApplies && !hasFrontLine ? ITEMS.noFrontLinePenalty : 0,
+    wrongRole: wrongRole.length * ITEMS.wrongRolePenalty,
   };
-  const total = penalties.looseComponents + penalties.noFullCarry + penalties.spread;
+  const total = penalties.looseComponents + penalties.noFullCarry + penalties.noFrontLine + penalties.wrongRole;
+  const carry = findCarry(units);
   return graded("items", ITEMS.startScore - total, {
     looseComponents,
+    looseOn: looseUnits.map((unit) => unit.name ?? unit.characterId),
     unitsWithFinishedItems,
     hasFullCarry,
+    hasFrontLine,
     carryRuleApplies,
+    carry: carry ? named(carry) : null,
+    tank: tank ? named(tank) : null,
+    wrongRole,
     penalties,
   });
 }
@@ -214,7 +261,8 @@ export function scoreScouting(input: GradeInput): AreaResult {
     return core.filter((id) => ids.has(id)).length >= SCOUTING.contestedFrom;
   }).length;
   const table = SCOUTING.scoreByContesters;
-  return graded("scouting", table[Math.min(contesters, table.length - 1)], { contesters, coreUnitIds: core });
+  const coreNames = core.map((id) => input.player.units.find((u) => u.characterId === id)?.name ?? id);
+  return graded("scouting", table[Math.min(contesters, table.length - 1)], { contesters, coreUnitIds: core, coreNames });
 }
 
 export const AREA_SCORERS: Record<AreaKey, (input: GradeInput) => AreaResult> = {

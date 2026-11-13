@@ -36,7 +36,23 @@ describe("buildGradeInput on the sample match", () => {
     for (const item of items) expect(item.isComponent).toBe(item.id.includes("_Component_"));
   });
 
-  it("includes all 8 boards in the lobby, with numbers only", () => {
+  it("resolves unit names, role sides and traits, item names and kinds, and trait breakpoints from set data", () => {
+    for (const [i, unit] of input.player.units.entries()) {
+      const saved = lookup.unit(raw.units[i].character_id)!;
+      expect(unit.name).toBe(saved.name);
+      expect(unit.traits).toEqual(saved.traits);
+      expect(["front", "back", "either"]).toContain(unit.side);
+      for (const item of unit.items) {
+        expect(item.name).toBe(lookup.item(item.id)?.name ?? item.id);
+        if (item.isComponent) expect(item.kind).toBeUndefined();
+        else expect(["offensive", "defensive", "flexible", "random"]).toContain(item.kind);
+      }
+    }
+    const withBreakpoints = input.player.traits.filter((t) => (t.breakpoints?.length ?? 0) > 0);
+    expect(withBreakpoints.length).toBeGreaterThan(0);
+  });
+
+  it("includes all 8 boards in the lobby, with no player names", () => {
     expect(input.lobby.map((b) => b.placement).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const board of input.lobby) {
       expect(Object.keys(board).sort()).toEqual(["level", "placement", "units"]);

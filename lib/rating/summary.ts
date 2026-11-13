@@ -2,7 +2,7 @@ import { AREA_WEIGHTS, ITEMS, LOBBY_SIZE, SUMMARY } from "@/config/rating";
 import { AREA_INFO, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
 import { ordinal } from "@/lib/format";
 import { round1 } from "./areas";
-import { placeText } from "./describe";
+import { listText, placeText, styleText } from "./describe";
 import {
   AREA_KEYS,
   type AreaKey,
@@ -38,11 +38,11 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
       : `You spent your gold well: only ${goldLeft} gold was left when your game ended.`;
   },
 
-  levelling: ({ level, stage, expectedLevel }) =>
-    `You levelled on time: level ${level} by stage ${stage}, where level ${expectedLevel} is the goal.`,
+  levelling: ({ level, stage, expectedLevel, style }) =>
+    `You levelled on time: level ${level} by stage ${stage} on ${styleText(style)}, where level ${expectedLevel} is the goal.`,
 
-  upgrades: ({ starPoints, top4MedianStarPoints }) =>
-    `You upgraded your team well: ${plural(starPoints, "star upgrade", "star upgrades")}, against about ${num(top4MedianStarPoints)} for the top-4 teams.`,
+  upgrades: ({ upgradeValue, top4MedianUpgradeValue }) =>
+    `You upgraded your team well: upgrades worth ${num(upgradeValue)}, against about ${num(top4MedianUpgradeValue)} for the top-4 teams.`,
 
   items: ({ looseComponents, hasFullCarry, unitsWithFinishedItems }, score) => {
     if (looseComponents === 0 && hasFullCarry) {
@@ -70,21 +70,24 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
   gold: ({ goldLeft, placement }) =>
     `Next time, try spending more of your gold before your game ends. You finished ${ordinal(placement)} holding ${goldLeft} gold, which could have bought upgrades.`,
 
-  levelling: ({ level, stage, expectedLevel }) =>
-    `Next time, try levelling up sooner. You ended at level ${level} in stage ${stage}; level ${expectedLevel} is the goal by then.`,
+  levelling: ({ level, stage, expectedLevel, style }) =>
+    `Next time, try levelling up sooner. You ended at level ${level} in stage ${stage} on ${styleText(style)}; level ${expectedLevel} is the goal by then.`,
 
-  upgrades: ({ starPoints, top4MedianStarPoints }) =>
-    `Next time, try upgrading more units to 2 stars. You had ${plural(starPoints, "star upgrade", "star upgrades")}; the top-4 teams had about ${num(top4MedianStarPoints)}.`,
+  upgrades: ({ upgradeValue, top4MedianUpgradeValue }) =>
+    `Next time, try upgrading more of your stronger units to 2 stars. Your upgrades were worth ${num(upgradeValue)}; the top-4 teams' about ${num(top4MedianUpgradeValue)}.`,
 
-  items: ({ looseComponents, unitsWithFinishedItems, penalties }) => {
-    const biggest = Math.max(penalties.looseComponents, penalties.noFullCarry, penalties.spread);
+  items: ({ looseComponents, penalties, wrongRole }) => {
+    const biggest = Math.max(penalties.wrongRole, penalties.looseComponents, penalties.noFullCarry, penalties.noFrontLine);
+    if (penalties.wrongRole === biggest && wrongRole.length > 0) {
+      return `Next time, try giving defensive items to your front line. ${listText(wrongRole.map((w) => w.unit))} held defensive items and nothing for damage.`;
+    }
     if (penalties.looseComponents === biggest) {
       return `Next time, try combining item parts into finished items. ${plural(looseComponents, "item part was", "item parts were")} still unbuilt when your game ended.`;
     }
     if (penalties.noFullCarry === biggest) {
       return `Next time, try putting ${ITEMS.fullCarryItems} finished items on one strong unit. No unit had ${ITEMS.fullCarryItems} when your game ended.`;
     }
-    return `Next time, try keeping finished items on fewer units. They were spread over ${unitsWithFinishedItems} units.`;
+    return `Next time, try giving a tank ${ITEMS.frontLineItems} defensive items. No unit held ${ITEMS.frontLineItems} when your game ended.`;
   },
 
   positioning: ({ placement, expectedPlacement, boardsRanked }) =>

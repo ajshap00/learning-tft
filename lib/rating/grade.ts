@@ -1,5 +1,6 @@
 import { AREA_WEIGHTS, LETTER_CUTOFFS, PARTIAL_GRADE, RATING_CONFIG_VERSION } from "@/config/rating";
 import { AREA_SCORERS, letterFor, round1 } from "./areas";
+import { lobbyLine, teamNotes } from "./notes";
 import { summarize } from "./summary";
 import {
   AREA_KEYS,
@@ -59,11 +60,15 @@ export function gradeGame(input: GradeInput): GameGrade {
     overall,
     letter: letterForGame(overall, areas),
     areas,
-    summary: summarize(areas, {
-      level: input.player.level,
-      unitCount: input.player.units.length,
-      placement: input.player.placement,
-    }),
+    summary: {
+      ...summarize(areas, {
+        level: input.player.level,
+        unitCount: input.player.units.length,
+        placement: input.player.placement,
+      }),
+      teamNotes: teamNotes(input),
+      lobby: lobbyLine(input),
+    },
     configVersion: RATING_CONFIG_VERSION,
   };
 }

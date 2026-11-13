@@ -29,7 +29,7 @@ describe("toAreaTiles", () => {
 
   it("links Positioning to the positioning lesson", () => {
     expect(tiles[2].lesson?.href).toBe("/lessons/quick-start/positioning");
-    expect(tiles[2].fact).toMatch(/about 4th of 8/);
+    expect(tiles[2].fact).toMatch(/about the 4th strongest of 8/);
   });
 
   it("explains subjects without enough data", () => {

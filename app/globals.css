@@ -416,31 +416,6 @@
   }
 }
 
-/* Page changes (components/site/PageTransition): the old page fades out, the
-   new one fades in. Opacity only, so it never stacks with a page's own
-   entrance. The rest of the screen (header, footer) swaps at once with no
-   blend, so it stays put. */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-old(root) {
-  display: none;
-}
-::view-transition-new(root) {
-  animation: none;
-}
-::view-transition-old(.page-out) {
-  animation: page-fade 100ms ease-in both reverse;
-}
-::view-transition-new(.page-in) {
-  animation: page-fade 180ms ease-out 40ms both;
-}
-@keyframes page-fade {
-  from {
-    opacity: 0;
-  }
-}
-
 /* School pieces on the stage: a faint ruled grid, half the page's 44px grid,
    so a report card reads as squared exercise paper in the site's own dark. */
 @utility ruled {
@@ -477,10 +452,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }

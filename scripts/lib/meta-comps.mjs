@@ -145,3 +145,37 @@ export function promotedGuides(file, guideReader = "tftacademy", minSites = PROM
     .map((c) => c.records.filter((r) => r.source === guideReader).map((r) => r.sourceId).sort())
     .filter((ids) => ids.length > 0);
 }
+
+/**
+ * When a weaker board does well: conditions under which a comp places clearly better than its own average, in
+ * the same source's same window (MetaTFT's `conditional`, ./sources/fetched.mjs). Kept for every saved board
+ * (meta-boards.json `lifts`); the "Play it when" box leads a Niche board with them (lib/boards/when.ts).
+ * - an emblem on the board, seen on LIFT.minShare to LIFT.maxShare of its boards, LIFT.minCount copies or more;
+ * - the carry holding a full build, in LIFT.minCount games or more;
+ * - another item on the board, as for an emblem.
+ * Each placing at least LIFT.minLift better on average than the comp's own average in that window. Emblems
+ * first, then the carry's build, then items, each by lift; at most LIFT.max. Items are counted in copies (a
+ * board holding two counts twice), which is why an item seen on most boards (over maxShare) is left out.
+ */
+export const LIFT = { minCount: 1000, minLift: 0.3, minShare: 0.05, maxShare: 0.7, max: 3 };
+
+/**
+ * @param {{ games: number, avgPlace: number, from?: string, to?: string, items: { item: string, count: number, avgPlace: number, share?: number }[], builds: { unit: string, items: string[], games: number, avgPlace: number }[] }} conditional
+ * @param {{ carry: string, isEmblem: (id: string) => boolean, known: (id: string) => boolean }} ctx
+ * @returns {{ kind: "emblem" | "item" | "build", items: string[], unit?: string, count: number, avgPlace: number, base: number }[]}
+ */
+export function liftsOf(conditional, { carry, isEmblem, known }) {
+  const base = conditional.avgPlace;
+  const r3 = (n) => Math.round(n * 1000) / 1000;
+  const good = (avg) => base - avg >= LIFT.minLift;
+  const itemOk = (x) => x.count >= LIFT.minCount && (x.share ?? 0) >= LIFT.minShare && (x.share ?? 1) <= LIFT.maxShare && good(x.avgPlace) && known(x.item);
+  const byLift = (a, b) => a.avgPlace - b.avgPlace;
+  const emblems = conditional.items.filter((x) => itemOk(x) && isEmblem(x.item)).sort(byLift);
+  const builds = conditional.builds.filter((b) => b.unit === carry && b.games >= LIFT.minCount && good(b.avgPlace) && b.items.every(known)).sort(byLift);
+  const items = conditional.items.filter((x) => itemOk(x) && !isEmblem(x.item)).sort(byLift);
+  return [
+    ...emblems.map((x) => ({ kind: /** @type {const} */ ("emblem"), items: [x.item], count: x.count, avgPlace: r3(x.avgPlace), base: r3(base) })),
+    ...builds.slice(0, 1).map((b) => ({ kind: /** @type {const} */ ("build"), items: b.items, unit: b.unit, count: b.games, avgPlace: r3(b.avgPlace), base: r3(base) })),
+    ...items.map((x) => ({ kind: /** @type {const} */ ("item"), items: [x.item], count: x.count, avgPlace: r3(x.avgPlace), base: r3(base) })),
+  ].slice(0, LIFT.max);
+}

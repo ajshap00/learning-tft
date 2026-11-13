@@ -194,6 +194,44 @@
           "winRate": 0.1363,
           "top4Rate": 0.5692
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_StrikersFlail"
+          ],
+          "count": 14396,
+          "avgPlace": 3.597,
+          "base": 4.157,
+          "from": "MetaTFT",
+          "comp": "426007",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Evenshroud"
+          ],
+          "count": 18004,
+          "avgPlace": 3.81,
+          "base": 4.157,
+          "from": "MetaTFT",
+          "comp": "426007",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "count": 32870,
+          "avgPlace": 3.831,
+          "base": 4.157,
+          "from": "MetaTFT",
+          "comp": "426007",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -376,6 +414,47 @@
           "winRate": 0.2136,
           "top4Rate": 0.5543
         }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_JeweledGauntlet",
+            "DA_SpearOfShojin",
+            "DA_StrikersFlail"
+          ],
+          "unit": "DA_18_Alune",
+          "count": 3379,
+          "avgPlace": 3.877,
+          "base": 4.233,
+          "from": "MetaTFT",
+          "comp": "426008",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Crownguard"
+          ],
+          "count": 11803,
+          "avgPlace": 3.688,
+          "base": 4.233,
+          "from": "MetaTFT",
+          "comp": "426008",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_AdaptiveHelm"
+          ],
+          "count": 22520,
+          "avgPlace": 3.703,
+          "base": 4.233,
+          "from": "MetaTFT",
+          "comp": "426008",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -531,6 +610,44 @@
           "avgPlace": 4.29,
           "winRate": 0.1238,
           "top4Rate": 0.5391
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_RabadonsDeathcap"
+          ],
+          "count": 2973,
+          "avgPlace": 3.667,
+          "base": 4.172,
+          "from": "MetaTFT",
+          "comp": "426029",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_GiantSlayer"
+          ],
+          "count": 4578,
+          "avgPlace": 3.728,
+          "base": 4.172,
+          "from": "MetaTFT",
+          "comp": "426029",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RedBuff"
+          ],
+          "count": 6685,
+          "avgPlace": 3.793,
+          "base": 4.172,
+          "from": "MetaTFT",
+          "comp": "426029",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -703,6 +820,47 @@
           "avgPlace": 4.26,
           "winRate": 0.1299,
           "top4Rate": 0.5475
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_18_EmblemInvoker",
+            "DA_JeweledGauntlet",
+            "DA_RabadonsDeathcap"
+          ],
+          "unit": "DA_18_Ahri",
+          "count": 2917,
+          "avgPlace": 3.931,
+          "base": 4.412,
+          "from": "MetaTFT",
+          "comp": "426010",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "count": 26154,
+          "avgPlace": 3.967,
+          "base": 4.412,
+          "from": "MetaTFT",
+          "comp": "426010",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RabadonsDeathcap"
+          ],
+          "count": 19668,
+          "avgPlace": 4.038,
+          "base": 4.412,
+          "from": "MetaTFT",
+          "comp": "426010",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -892,6 +1050,47 @@
           "winRate": 0.2085,
           "top4Rate": 0.5308
         }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_Deathblade",
+            "DA_GuinsoosRageblade",
+            "DA_KrakensFury"
+          ],
+          "unit": "DA_Draven18",
+          "count": 7409,
+          "avgPlace": 3.798,
+          "base": 4.433,
+          "from": "MetaTFT",
+          "comp": "426011",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_EdgeOfNight"
+          ],
+          "count": 6758,
+          "avgPlace": 3.645,
+          "base": 4.433,
+          "from": "MetaTFT",
+          "comp": "426011",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RabadonsDeathcap"
+          ],
+          "count": 7397,
+          "avgPlace": 3.766,
+          "base": 4.433,
+          "from": "MetaTFT",
+          "comp": "426011",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -1059,6 +1258,44 @@
           "avgPlace": 4.28,
           "winRate": 0.0945,
           "top4Rate": 0.5507
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_SunfireCape"
+          ],
+          "count": 8344,
+          "avgPlace": 3.689,
+          "base": 4.319,
+          "from": "MetaTFT",
+          "comp": "426022",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SteraksGage"
+          ],
+          "count": 10189,
+          "avgPlace": 3.852,
+          "base": 4.319,
+          "from": "MetaTFT",
+          "comp": "426022",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_InfinityEdge"
+          ],
+          "count": 7579,
+          "avgPlace": 3.952,
+          "base": 4.319,
+          "from": "MetaTFT",
+          "comp": "426022",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -1229,6 +1466,47 @@
           "winRate": 0.2,
           "top4Rate": 0.501
         }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_Deathblade",
+            "DA_GuinsoosRageblade",
+            "DA_KrakensFury"
+          ],
+          "unit": "DA_Draven18",
+          "count": 10623,
+          "avgPlace": 3.608,
+          "base": 4.443,
+          "from": "MetaTFT",
+          "comp": "426030",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_EdgeOfNight"
+          ],
+          "count": 23797,
+          "avgPlace": 3.691,
+          "base": 4.443,
+          "from": "MetaTFT",
+          "comp": "426030",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_StrikersFlail"
+          ],
+          "count": 32794,
+          "avgPlace": 3.801,
+          "base": 4.443,
+          "from": "MetaTFT",
+          "comp": "426030",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -1397,6 +1675,44 @@
           "avgPlace": 4.28,
           "winRate": 0.0979,
           "top4Rate": 0.5498
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_Morellonomicon"
+          ],
+          "count": 2290,
+          "avgPlace": 3.825,
+          "base": 4.355,
+          "from": "MetaTFT",
+          "comp": "426033",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpearOfShojin"
+          ],
+          "count": 3723,
+          "avgPlace": 3.949,
+          "base": 4.355,
+          "from": "MetaTFT",
+          "comp": "426033",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SunfireCape"
+          ],
+          "count": 3927,
+          "avgPlace": 3.993,
+          "base": 4.355,
+          "from": "MetaTFT",
+          "comp": "426033",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -1572,6 +1888,44 @@
           "winRate": 0.0998,
           "top4Rate": 0.4918
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_AdaptiveHelm"
+          ],
+          "count": 11965,
+          "avgPlace": 4.054,
+          "base": 4.643,
+          "from": "MetaTFT",
+          "comp": "426020",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "count": 14401,
+          "avgPlace": 4.155,
+          "base": 4.643,
+          "from": "MetaTFT",
+          "comp": "426020",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpiritVisage"
+          ],
+          "count": 12841,
+          "avgPlace": 4.183,
+          "base": 4.643,
+          "from": "MetaTFT",
+          "comp": "426020",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -1742,6 +2096,47 @@
           "avgPlace": 4.51,
           "winRate": 0.1244,
           "top4Rate": 0.5055
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "emblem",
+          "items": [
+            "DA_18_EmblemExecutioner"
+          ],
+          "count": 20018,
+          "avgPlace": 4.062,
+          "base": 4.404,
+          "from": "MetaTFT",
+          "comp": "426035",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "build",
+          "items": [
+            "DA_18_EmblemExecutioner",
+            "DA_BlueBuff",
+            "DA_RabadonsDeathcap"
+          ],
+          "unit": "DA_Karma18",
+          "count": 6403,
+          "avgPlace": 3.889,
+          "base": 4.404,
+          "from": "MetaTFT",
+          "comp": "426035",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Evenshroud"
+          ],
+          "count": 6890,
+          "avgPlace": 3.687,
+          "base": 4.404,
+          "from": "MetaTFT",
+          "comp": "426035",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -1917,6 +2312,44 @@
           "winRate": 0.1368,
           "top4Rate": 0.5516
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_SunfireCape"
+          ],
+          "count": 12814,
+          "avgPlace": 3.861,
+          "base": 4.275,
+          "from": "MetaTFT",
+          "comp": "426002",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Evenshroud"
+          ],
+          "count": 13575,
+          "avgPlace": 3.93,
+          "base": 4.275,
+          "from": "MetaTFT",
+          "comp": "426002",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "count": 18807,
+          "avgPlace": 3.971,
+          "base": 4.275,
+          "from": "MetaTFT",
+          "comp": "426002",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -2084,6 +2517,32 @@
           "winRate": 0.0746,
           "top4Rate": 0.5906
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_AdaptiveHelm"
+          ],
+          "count": 7963,
+          "avgPlace": 3.767,
+          "base": 4.304,
+          "from": "MetaTFT",
+          "comp": "426006",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RabadonsDeathcap"
+          ],
+          "count": 12200,
+          "avgPlace": 3.955,
+          "base": 4.304,
+          "from": "MetaTFT",
+          "comp": "426006",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -2237,6 +2696,47 @@
           "winRate": 0.1262,
           "top4Rate": 0.5524
         }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_HextechGunblade",
+            "DA_RabadonsDeathcap"
+          ],
+          "unit": "DA_18_Azir",
+          "count": 9466,
+          "avgPlace": 3.931,
+          "base": 4.331,
+          "from": "MetaTFT",
+          "comp": "426003",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_IonicSpark"
+          ],
+          "count": 3537,
+          "avgPlace": 3.742,
+          "base": 4.331,
+          "from": "MetaTFT",
+          "comp": "426003",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Crownguard"
+          ],
+          "count": 7083,
+          "avgPlace": 3.815,
+          "base": 4.331,
+          "from": "MetaTFT",
+          "comp": "426003",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -2382,6 +2882,47 @@
           "avgPlace": 5.69,
           "winRate": 0.0772,
           "top4Rate": 0.2712
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_GargoyleStoneplate",
+            "DA_GuinsoosRageblade",
+            "DA_TitansResolve"
+          ],
+          "unit": "DA_18_Elise",
+          "count": 5399,
+          "avgPlace": 4.65,
+          "base": 5.795,
+          "from": "MetaTFT",
+          "comp": "426054",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_TitansResolve"
+          ],
+          "count": 8868,
+          "avgPlace": 4.915,
+          "base": 5.795,
+          "from": "MetaTFT",
+          "comp": "426054",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_HextechGunblade"
+          ],
+          "count": 9417,
+          "avgPlace": 5.106,
+          "base": 5.795,
+          "from": "MetaTFT",
+          "comp": "426054",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -2550,6 +3091,44 @@
           "winRate": 0.1173,
           "top4Rate": 0.5255
         }
+      ],
+      "lifts": [
+        {
+          "kind": "emblem",
+          "items": [
+            "DA_18_EmblemFloraFatalisAugment"
+          ],
+          "count": 4289,
+          "avgPlace": 4.021,
+          "base": 4.355,
+          "from": "MetaTFT",
+          "comp": "426014",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_BrambleVest"
+          ],
+          "count": 7663,
+          "avgPlace": 3.704,
+          "base": 4.355,
+          "from": "MetaTFT",
+          "comp": "426014",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpiritVisage"
+          ],
+          "count": 23207,
+          "avgPlace": 3.91,
+          "base": 4.355,
+          "from": "MetaTFT",
+          "comp": "426014",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -2707,6 +3286,32 @@
           "avgPlace": 4.35,
           "winRate": 0.0724,
           "top4Rate": 0.5493
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_AdaptiveHelm"
+          ],
+          "count": 10384,
+          "avgPlace": 4.076,
+          "base": 4.509,
+          "from": "MetaTFT",
+          "comp": "426004",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Bloodthirster"
+          ],
+          "count": 6918,
+          "avgPlace": 4.081,
+          "base": 4.509,
+          "from": "MetaTFT",
+          "comp": "426004",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -2884,6 +3489,47 @@
           "winRate": 0.0983,
           "top4Rate": 0.5052
         }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_ArchangelsStaff",
+            "DA_ArchangelsStaff",
+            "DA_HextechGunblade"
+          ],
+          "unit": "DA_18_Zyra",
+          "count": 2406,
+          "avgPlace": 3.881,
+          "base": 4.435,
+          "from": "MetaTFT",
+          "comp": "426015",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_IonicSpark"
+          ],
+          "count": 2049,
+          "avgPlace": 3.929,
+          "base": 4.435,
+          "from": "MetaTFT",
+          "comp": "426015",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SunfireCape"
+          ],
+          "count": 3750,
+          "avgPlace": 4.044,
+          "base": 4.435,
+          "from": "MetaTFT",
+          "comp": "426015",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -3041,6 +3687,47 @@
           "winRate": 0.0898,
           "top4Rate": 0.5116
         }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_Crownguard",
+            "DA_GargoyleStoneplate",
+            "DA_WarmogsArmor"
+          ],
+          "unit": "DA_18_Malphite",
+          "count": 3045,
+          "avgPlace": 4.153,
+          "base": 4.554,
+          "from": "MetaTFT",
+          "comp": "426028",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Crownguard"
+          ],
+          "count": 9600,
+          "avgPlace": 4.171,
+          "base": 4.554,
+          "from": "MetaTFT",
+          "comp": "426028",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpiritVisage"
+          ],
+          "count": 8693,
+          "avgPlace": 4.195,
+          "base": 4.554,
+          "from": "MetaTFT",
+          "comp": "426028",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -3196,6 +3883,44 @@
           "avgPlace": 4.72,
           "winRate": 0.0694,
           "top4Rate": 0.4735
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_Crownguard"
+          ],
+          "count": 7300,
+          "avgPlace": 4.17,
+          "base": 4.646,
+          "from": "MetaTFT",
+          "comp": "426025",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpearOfShojin"
+          ],
+          "count": 7729,
+          "avgPlace": 4.271,
+          "base": 4.646,
+          "from": "MetaTFT",
+          "comp": "426025",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_LastWhisper"
+          ],
+          "count": 7739,
+          "avgPlace": 4.32,
+          "base": 4.646,
+          "from": "MetaTFT",
+          "comp": "426025",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -3357,6 +4082,47 @@
           "avgPlace": 4.56,
           "winRate": 0.1275,
           "top4Rate": 0.4818
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "emblem",
+          "items": [
+            "DA_18_EmblemFae"
+          ],
+          "count": 2986,
+          "avgPlace": 4.095,
+          "base": 4.648,
+          "from": "MetaTFT",
+          "comp": "426040",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "build",
+          "items": [
+            "DA_LastWhisper",
+            "DA_RedBuff",
+            "DA_SpearOfShojin"
+          ],
+          "unit": "DA_18_Ashe",
+          "count": 1361,
+          "avgPlace": 3.594,
+          "base": 4.648,
+          "from": "MetaTFT",
+          "comp": "426040",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SteadfastHeart"
+          ],
+          "count": 3972,
+          "avgPlace": 4.026,
+          "base": 4.648,
+          "from": "MetaTFT",
+          "comp": "426040",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -3526,6 +4292,32 @@
           "winRate": 0.0933,
           "top4Rate": 0.5363
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_StrikersFlail"
+          ],
+          "count": 4637,
+          "avgPlace": 4.183,
+          "base": 4.506,
+          "from": "MetaTFT",
+          "comp": "426005",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_BlueBuff"
+          ],
+          "count": 5176,
+          "avgPlace": 4.187,
+          "base": 4.506,
+          "from": "MetaTFT",
+          "comp": "426005",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -3671,6 +4463,47 @@
           "avgPlace": 4.42,
           "winRate": 0.12,
           "top4Rate": 0.5147
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_GiantSlayer",
+            "DA_GuinsoosRageblade",
+            "DA_HextechGunblade"
+          ],
+          "unit": "DA_18_Tristana",
+          "count": 1488,
+          "avgPlace": 4.181,
+          "base": 4.568,
+          "from": "MetaTFT",
+          "comp": "426048",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RedBuff"
+          ],
+          "count": 5892,
+          "avgPlace": 4.037,
+          "base": 4.568,
+          "from": "MetaTFT",
+          "comp": "426048",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_GiantSlayer"
+          ],
+          "count": 5248,
+          "avgPlace": 4.15,
+          "base": 4.568,
+          "from": "MetaTFT",
+          "comp": "426048",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -3827,6 +4660,44 @@
           "winRate": 0.1148,
           "top4Rate": 0.4627
         }
+      ],
+      "lifts": [
+        {
+          "kind": "emblem",
+          "items": [
+            "DA_18_EmblemFae"
+          ],
+          "count": 3848,
+          "avgPlace": 4.254,
+          "base": 4.78,
+          "from": "MetaTFT",
+          "comp": "426031",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Evenshroud"
+          ],
+          "count": 3759,
+          "avgPlace": 4.135,
+          "base": 4.78,
+          "from": "MetaTFT",
+          "comp": "426031",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RabadonsDeathcap"
+          ],
+          "count": 3937,
+          "avgPlace": 4.195,
+          "base": 4.78,
+          "from": "MetaTFT",
+          "comp": "426031",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -3979,6 +4850,44 @@
           "winRate": 0.0693,
           "top4Rate": 0.4795
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_AdaptiveHelm"
+          ],
+          "count": 3835,
+          "avgPlace": 4.245,
+          "base": 4.792,
+          "from": "MetaTFT",
+          "comp": "426018",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "count": 2655,
+          "avgPlace": 4.333,
+          "base": 4.792,
+          "from": "MetaTFT",
+          "comp": "426018",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpiritVisage"
+          ],
+          "count": 4775,
+          "avgPlace": 4.356,
+          "base": 4.792,
+          "from": "MetaTFT",
+          "comp": "426018",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -4127,6 +5036,47 @@
           "avgPlace": 4.6,
           "winRate": 0.0778,
           "top4Rate": 0.493
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "build",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_HextechGunblade",
+            "DA_KrakensFury"
+          ],
+          "unit": "DA_18_Caitlyn",
+          "count": 2309,
+          "avgPlace": 4.202,
+          "base": 4.624,
+          "from": "MetaTFT",
+          "comp": "426039",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RedBuff"
+          ],
+          "count": 3225,
+          "avgPlace": 4.043,
+          "base": 4.624,
+          "from": "MetaTFT",
+          "comp": "426039",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Crownguard"
+          ],
+          "count": 2093,
+          "avgPlace": 4.237,
+          "base": 4.624,
+          "from": "MetaTFT",
+          "comp": "426039",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -4290,6 +5240,44 @@
           "avgPlace": 4.36,
           "winRate": 0.1203,
           "top4Rate": 0.5292
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_KrakensFury"
+          ],
+          "count": 1889,
+          "avgPlace": 4.055,
+          "base": 4.539,
+          "from": "MetaTFT",
+          "comp": "426021",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_Deathblade"
+          ],
+          "count": 2680,
+          "avgPlace": 4.111,
+          "base": 4.539,
+          "from": "MetaTFT",
+          "comp": "426021",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_RabadonsDeathcap"
+          ],
+          "count": 2557,
+          "avgPlace": 4.157,
+          "base": 4.539,
+          "from": "MetaTFT",
+          "comp": "426021",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     },
@@ -4757,6 +5745,44 @@
           "winRate": 0.073,
           "top4Rate": 0.4982
         }
+      ],
+      "lifts": [
+        {
+          "kind": "item",
+          "items": [
+            "DA_Morellonomicon"
+          ],
+          "count": 1131,
+          "avgPlace": 4.137,
+          "base": 4.643,
+          "from": "MetaTFT",
+          "comp": "426017",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SunfireCape"
+          ],
+          "count": 1558,
+          "avgPlace": 4.171,
+          "base": 4.643,
+          "from": "MetaTFT",
+          "comp": "426017",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpearOfShojin"
+          ],
+          "count": 1476,
+          "avgPlace": 4.239,
+          "base": 4.643,
+          "from": "MetaTFT",
+          "comp": "426017",
+          "window": "2026-11-06..2026-11-13"
+        }
       ]
     },
     {
@@ -4922,6 +5948,44 @@
           "avgPlace": 4.42,
           "winRate": 0.1253,
           "top4Rate": 0.5113
+        }
+      ],
+      "lifts": [
+        {
+          "kind": "emblem",
+          "items": [
+            "DA_18_EmblemInvoker"
+          ],
+          "count": 1407,
+          "avgPlace": 4.043,
+          "base": 4.592,
+          "from": "MetaTFT",
+          "comp": "426009",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_SpearOfShojin"
+          ],
+          "count": 1867,
+          "avgPlace": 4.207,
+          "base": 4.592,
+          "from": "MetaTFT",
+          "comp": "426009",
+          "window": "2026-11-06..2026-11-13"
+        },
+        {
+          "kind": "item",
+          "items": [
+            "DA_GiantSlayer"
+          ],
+          "count": 1071,
+          "avgPlace": 4.241,
+          "base": 4.592,
+          "from": "MetaTFT",
+          "comp": "426009",
+          "window": "2026-11-06..2026-11-13"
         }
       ]
     }

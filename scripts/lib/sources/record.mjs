@@ -37,6 +37,8 @@
  * - `stats`: play numbers over the current patch; `within`: the comp whose games include this one's (a sub-group's group).
  * - `levelling`: MetaTFT's levelling tag, raw ("lvl 7", "Fast 8").
  * - `guide`: a guide's structured facts (TFT Academy), raw.
+ * - `conditional`: MetaTFT's placements under a condition over its comps page's window (games and average
+ *   place overall, per item on the board, per unit build), raw (./fetched.mjs `conditionalOf`).
  * @typedef {{
  *   source: string, sourceId: string, originalName: string | null, order: number, listed: boolean,
  *   carry: string | null, carryInferred?: true, units: SourceUnit[], partial?: true,

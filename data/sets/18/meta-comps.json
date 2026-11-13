@@ -345,6 +345,118 @@
       "winRate": 0.2,
       "top4Rate": 0.501
      },
+     "conditional": {
+      "games": 140793,
+      "avgPlace": 4.4433,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 127107,
+        "avgPlace": 4.2097,
+        "share": 0.9028
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 114466,
+        "avgPlace": 4.2082,
+        "share": 0.813
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 113226,
+        "avgPlace": 4.0783,
+        "share": 0.8042
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 75812,
+        "avgPlace": 4.0387,
+        "share": 0.5385
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 71911,
+        "avgPlace": 4.0887,
+        "share": 0.5108
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 63110,
+        "avgPlace": 3.9981,
+        "share": 0.4483
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 61053,
+        "avgPlace": 3.9852,
+        "share": 0.4336
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 60898,
+        "avgPlace": 3.9228,
+        "share": 0.4325
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 32794,
+        "avgPlace": 3.8011,
+        "share": 0.2329
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 27962,
+        "avgPlace": 3.8145,
+        "share": 0.1986
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 23797,
+        "avgPlace": 3.6905,
+        "share": 0.169
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 21288,
+        "avgPlace": 3.9713,
+        "share": 0.1512
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Draven18",
+        "items": [
+         "DA_Deathblade",
+         "DA_GuinsoosRageblade",
+         "DA_KrakensFury"
+        ],
+        "games": 10623,
+        "avgPlace": 3.6078
+       },
+       {
+        "unit": "DA_18_ElderDragon",
+        "items": [
+         "DA_InfinityEdge",
+         "DA_LastWhisper",
+         "DA_StrikersFlail"
+        ],
+        "games": 5305,
+        "avgPlace": 3.3103
+       },
+       {
+        "unit": "DA_18_Maokai",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 7620,
+        "avgPlace": 3.3014
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -758,6 +870,118 @@
       "avgPlace": 4.221,
       "winRate": 0.1378,
       "top4Rate": 0.5511
+     },
+     "conditional": {
+      "games": 82601,
+      "avgPlace": 4.1571,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 80222,
+        "avgPlace": 4.12,
+        "share": 0.9712
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 71875,
+        "avgPlace": 4.0335,
+        "share": 0.8702
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 65206,
+        "avgPlace": 4.0071,
+        "share": 0.7894
+       },
+       {
+        "item": "DA_Quicksilver",
+        "count": 49336,
+        "avgPlace": 3.9989,
+        "share": 0.5973
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 48429,
+        "avgPlace": 4.0121,
+        "share": 0.5863
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 47907,
+        "avgPlace": 3.968,
+        "share": 0.58
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 45996,
+        "avgPlace": 3.8859,
+        "share": 0.5569
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 39555,
+        "avgPlace": 3.8565,
+        "share": 0.4789
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 32870,
+        "avgPlace": 3.8314,
+        "share": 0.3979
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 20169,
+        "avgPlace": 3.8605,
+        "share": 0.2442
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 18004,
+        "avgPlace": 3.8102,
+        "share": 0.218
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 14396,
+        "avgPlace": 3.5973,
+        "share": 0.1743
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Brambleback18",
+        "items": [
+         "DA_EdgeOfNight",
+         "DA_GuinsoosRageblade",
+         "DA_Quicksilver"
+        ],
+        "games": 36989,
+        "avgPlace": 3.9392
+       },
+       {
+        "unit": "DA_Krug18",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 7848,
+        "avgPlace": 3.8654
+       },
+       {
+        "unit": "DA_18_ElderDragon",
+        "items": [
+         "DA_InfinityEdge",
+         "DA_LastWhisper",
+         "DA_StrikersFlail"
+        ],
+        "games": 3467,
+        "avgPlace": 2.9579
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -1188,6 +1412,118 @@
       "winRate": 0.0817,
       "top4Rate": 0.2781
      },
+     "conditional": {
+      "games": 27426,
+      "avgPlace": 5.7949,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 27566,
+        "avgPlace": 5.5412,
+        "share": 1.0051
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 19181,
+        "avgPlace": 5.478,
+        "share": 0.6994
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 15706,
+        "avgPlace": 5.4563,
+        "share": 0.5727
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 14943,
+        "avgPlace": 5.4551,
+        "share": 0.5448
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 13162,
+        "avgPlace": 5.577,
+        "share": 0.4799
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 12852,
+        "avgPlace": 5.3491,
+        "share": 0.4686
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 9417,
+        "avgPlace": 5.1058,
+        "share": 0.3434
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 8868,
+        "avgPlace": 4.9146,
+        "share": 0.3233
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 8827,
+        "avgPlace": 5.4882,
+        "share": 0.3219
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 8053,
+        "avgPlace": 5.1295,
+        "share": 0.2936
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 7653,
+        "avgPlace": 5.5274,
+        "share": 0.279
+       },
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 6671,
+        "avgPlace": 5.1598,
+        "share": 0.2432
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Elise",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_GuinsoosRageblade",
+         "DA_TitansResolve"
+        ],
+        "games": 5399,
+        "avgPlace": 4.6497
+       },
+       {
+        "unit": "DA_18_Morgana",
+        "items": [
+         "DA_AdaptiveHelm",
+         "DA_Morellonomicon",
+         "DA_VoidStaff"
+        ],
+        "games": 706,
+        "avgPlace": 4.7422
+       },
+       {
+        "unit": "DA_18_Cassiopeia",
+        "items": [
+         "DA_ArchangelsStaff",
+         "DA_HextechGunblade",
+         "DA_SpearOfShojin"
+        ],
+        "games": 686,
+        "avgPlace": 4.2187
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -1266,6 +1602,63 @@
       "avgPlace": 6.238,
       "winRate": 0.0246,
       "top4Rate": 0.1909
+     },
+     "conditional": {
+      "games": 3093,
+      "avgPlace": 6.6298,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 2609,
+        "avgPlace": 6.4469,
+        "share": 0.8435
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 2066,
+        "avgPlace": 6.272,
+        "share": 0.668
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 1465,
+        "avgPlace": 6.4369,
+        "share": 0.4737
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 1341,
+        "avgPlace": 6.3893,
+        "share": 0.4336
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 1080,
+        "avgPlace": 6.412,
+        "share": 0.3492
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 1060,
+        "avgPlace": 6.3783,
+        "share": 0.3427
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 928,
+        "avgPlace": 5.7834,
+        "share": 0.3
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 790,
+        "avgPlace": 6.3759,
+        "share": 0.2554
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -1757,6 +2150,112 @@
       "avgPlace": 4.37,
       "winRate": 0.1898,
       "top4Rate": 0.5036
+     },
+     "conditional": {
+      "games": 56366,
+      "avgPlace": 4.4334,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 51576,
+        "avgPlace": 4.3249,
+        "share": 0.915
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 46530,
+        "avgPlace": 4.3474,
+        "share": 0.8255
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 38055,
+        "avgPlace": 4.1423,
+        "share": 0.6751
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 33931,
+        "avgPlace": 4.2075,
+        "share": 0.602
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 31071,
+        "avgPlace": 4.0992,
+        "share": 0.5512
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 29742,
+        "avgPlace": 4.1721,
+        "share": 0.5277
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 28478,
+        "avgPlace": 4.2531,
+        "share": 0.5052
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 28413,
+        "avgPlace": 4.2226,
+        "share": 0.5041
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 7553,
+        "avgPlace": 3.8324,
+        "share": 0.134
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 7397,
+        "avgPlace": 3.7664,
+        "share": 0.1312
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 6758,
+        "avgPlace": 3.6453,
+        "share": 0.1199
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Draven18",
+        "items": [
+         "DA_Deathblade",
+         "DA_GuinsoosRageblade",
+         "DA_KrakensFury"
+        ],
+        "games": 7409,
+        "avgPlace": 3.7984
+       },
+       {
+        "unit": "DA_18_Ezreal",
+        "items": [
+         "DA_Deathblade",
+         "DA_LastWhisper",
+         "DA_SpearOfShojin"
+        ],
+        "games": 3500,
+        "avgPlace": 3.9351
+       },
+       {
+        "unit": "DA_18_Maokai",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 3497,
+        "avgPlace": 3.5362
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -2299,6 +2798,112 @@
       "winRate": 0.1244,
       "top4Rate": 0.5055
      },
+     "conditional": {
+      "games": 68445,
+      "avgPlace": 4.404,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 86939,
+        "avgPlace": 4.2513,
+        "share": 1.2702
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 53515,
+        "avgPlace": 4.0794,
+        "share": 0.7819
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 48998,
+        "avgPlace": 4.1669,
+        "share": 0.7159
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 47953,
+        "avgPlace": 4.1514,
+        "share": 0.7006
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 40400,
+        "avgPlace": 4.0537,
+        "share": 0.5903
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 29972,
+        "avgPlace": 4.157,
+        "share": 0.4379
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 27107,
+        "avgPlace": 4.0772,
+        "share": 0.396
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 23431,
+        "avgPlace": 3.9812,
+        "share": 0.3423
+       },
+       {
+        "item": "DA_18_EmblemExecutioner",
+        "count": 20018,
+        "avgPlace": 4.0617,
+        "share": 0.2925
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 16766,
+        "avgPlace": 3.9086,
+        "share": 0.245
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 6890,
+        "avgPlace": 3.6871,
+        "share": 0.1007
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Karma18",
+        "items": [
+         "DA_18_EmblemExecutioner",
+         "DA_BlueBuff",
+         "DA_RabadonsDeathcap"
+        ],
+        "games": 6403,
+        "avgPlace": 3.8885
+       },
+       {
+        "unit": "DA_18_Sejuani",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 4570,
+        "avgPlace": 3.7344
+       },
+       {
+        "unit": "DA_18_Yunara",
+        "items": [
+         "DA_Deathblade",
+         "DA_LastWhisper",
+         "DA_SpearOfShojin"
+        ],
+        "games": 7672,
+        "avgPlace": 3.8768
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -2725,6 +3330,112 @@
       "winRate": 0.2031,
       "top4Rate": 0.5512
      },
+     "conditional": {
+      "games": 50995,
+      "avgPlace": 4.2334,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 51801,
+        "avgPlace": 4.0929,
+        "share": 1.0158
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 45135,
+        "avgPlace": 4.0395,
+        "share": 0.8851
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 42459,
+        "avgPlace": 3.9488,
+        "share": 0.8326
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 36806,
+        "avgPlace": 3.9709,
+        "share": 0.7218
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 32362,
+        "avgPlace": 3.9417,
+        "share": 0.6346
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 29186,
+        "avgPlace": 3.9907,
+        "share": 0.5723
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 25738,
+        "avgPlace": 3.8615,
+        "share": 0.5047
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 22520,
+        "avgPlace": 3.703,
+        "share": 0.4416
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 12912,
+        "avgPlace": 3.8649,
+        "share": 0.2532
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 11803,
+        "avgPlace": 3.6884,
+        "share": 0.2315
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 11505,
+        "avgPlace": 3.9416,
+        "share": 0.2256
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Alune",
+        "items": [
+         "DA_JeweledGauntlet",
+         "DA_SpearOfShojin",
+         "DA_StrikersFlail"
+        ],
+        "games": 3379,
+        "avgPlace": 3.8766
+       },
+       {
+        "unit": "DA_18_Morgana",
+        "items": [
+         "DA_HextechGunblade",
+         "DA_Morellonomicon",
+         "DA_VoidStaff"
+        ],
+        "games": 3235,
+        "avgPlace": 3.6
+       },
+       {
+        "unit": "DA_Taric18",
+        "items": [
+         "DA_Crownguard",
+         "DA_GargoyleStoneplate",
+         "DA_WarmogsArmor"
+        ],
+        "games": 606,
+        "avgPlace": 3.0314
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -3123,6 +3834,86 @@
       "winRate": 0.1193,
       "top4Rate": 0.4874
      },
+     "conditional": {
+      "games": 25337,
+      "avgPlace": 4.4997,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 26245,
+        "avgPlace": 4.2581,
+        "share": 1.0358
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 12521,
+        "avgPlace": 4.4512,
+        "share": 0.4942
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 9979,
+        "avgPlace": 4.2931,
+        "share": 0.3939
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 9670,
+        "avgPlace": 4.1808,
+        "share": 0.3817
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 8553,
+        "avgPlace": 4.2295,
+        "share": 0.3376
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 7922,
+        "avgPlace": 4.0605,
+        "share": 0.3127
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 6291,
+        "avgPlace": 4.1086,
+        "share": 0.2483
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 4827,
+        "avgPlace": 3.8558,
+        "share": 0.1905
+       },
+       {
+        "item": "DA_NashorsTooth",
+        "count": 3517,
+        "avgPlace": 4.0611,
+        "share": 0.1388
+       },
+       {
+        "item": "DA_IonicSpark",
+        "count": 3368,
+        "avgPlace": 3.7782,
+        "share": 0.1329
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Ezreal",
+        "items": [
+         "DA_InfinityEdge",
+         "DA_SpearOfShojin",
+         "DA_StrikersFlail"
+        ],
+        "games": 535,
+        "avgPlace": 3.7252
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -3511,6 +4302,96 @@
       "avgPlace": 4.395,
       "winRate": 0.1173,
       "top4Rate": 0.5255
+     },
+     "conditional": {
+      "games": 46930,
+      "avgPlace": 4.3545,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 59619,
+        "avgPlace": 4.2097,
+        "share": 1.2704
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 49257,
+        "avgPlace": 4.2498,
+        "share": 1.0496
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 35189,
+        "avgPlace": 4.1945,
+        "share": 0.7498
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 31367,
+        "avgPlace": 4.0663,
+        "share": 0.6684
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 23576,
+        "avgPlace": 4.2142,
+        "share": 0.5024
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 23207,
+        "avgPlace": 3.9104,
+        "share": 0.4945
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 20090,
+        "avgPlace": 3.967,
+        "share": 0.4281
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 13038,
+        "avgPlace": 4.0729,
+        "share": 0.2778
+       },
+       {
+        "item": "DA_BrambleVest",
+        "count": 7663,
+        "avgPlace": 3.7039,
+        "share": 0.1633
+       },
+       {
+        "item": "DA_18_EmblemFloraFatalisAugment",
+        "count": 4289,
+        "avgPlace": 4.0205,
+        "share": 0.0914
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Alistar",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 1390,
+        "avgPlace": 3.5482
+       },
+       {
+        "unit": "DA_18_LeBlanc",
+        "items": [
+         "DA_RedBuff",
+         "DA_SpearOfShojin",
+         "DA_VoidStaff"
+        ],
+        "games": 640,
+        "avgPlace": 3.8063
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -3969,6 +4850,86 @@
       "winRate": 0.1368,
       "top4Rate": 0.5516
      },
+     "conditional": {
+      "games": 39948,
+      "avgPlace": 4.2745,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 34204,
+        "avgPlace": 4.2566,
+        "share": 0.8562
+       },
+       {
+        "item": "DA_18_EmblemElderwood",
+        "count": 32682,
+        "avgPlace": 4.0727,
+        "share": 0.8181
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 28771,
+        "avgPlace": 4.112,
+        "share": 0.7202
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 20626,
+        "avgPlace": 4.1113,
+        "share": 0.5163
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 19067,
+        "avgPlace": 4.219,
+        "share": 0.4773
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 18807,
+        "avgPlace": 3.9714,
+        "share": 0.4708
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 18377,
+        "avgPlace": 4.2441,
+        "share": 0.46
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 18299,
+        "avgPlace": 4.0621,
+        "share": 0.4581
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 13575,
+        "avgPlace": 3.9301,
+        "share": 0.3398
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 12814,
+        "avgPlace": 3.8605,
+        "share": 0.3208
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Aphelios",
+        "items": [
+         "DA_18_EmblemElderwood",
+         "DA_GuinsoosRageblade",
+         "DA_KrakensFury"
+        ],
+        "games": 7316,
+        "avgPlace": 4.0515
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -4368,6 +5329,112 @@
       "winRate": 0.0724,
       "top4Rate": 0.5493
      },
+     "conditional": {
+      "games": 40072,
+      "avgPlace": 4.5086,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_InfinityEdge",
+        "count": 40580,
+        "avgPlace": 4.3953,
+        "share": 1.0127
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 36694,
+        "avgPlace": 4.5429,
+        "share": 0.9157
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 33791,
+        "avgPlace": 4.3746,
+        "share": 0.8433
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 25370,
+        "avgPlace": 4.2611,
+        "share": 0.6331
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 24840,
+        "avgPlace": 4.2424,
+        "share": 0.6199
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 22749,
+        "avgPlace": 4.4261,
+        "share": 0.5677
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 21015,
+        "avgPlace": 4.2983,
+        "share": 0.5244
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 20472,
+        "avgPlace": 4.2317,
+        "share": 0.5109
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 11735,
+        "avgPlace": 4.2089,
+        "share": 0.2929
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 10384,
+        "avgPlace": 4.0762,
+        "share": 0.2591
+       },
+       {
+        "item": "DA_Bloodthirster",
+        "count": 6918,
+        "avgPlace": 4.0812,
+        "share": 0.1726
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Nidalee18_AP",
+        "items": [
+         "DA_Bloodthirster",
+         "DA_EdgeOfNight",
+         "DA_SteraksGage"
+        ],
+        "games": 1173,
+        "avgPlace": 3.7971
+       },
+       {
+        "unit": "DA_18_Aphelios",
+        "items": [
+         "DA_GuinsoosRageblade",
+         "DA_InfinityEdge",
+         "DA_KrakensFury"
+        ],
+        "games": 5673,
+        "avgPlace": 4.3547
+       },
+       {
+        "unit": "DA_Amumu18",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 2708,
+        "avgPlace": 4.0539
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -4698,6 +5765,106 @@
       "avgPlace": 4.148,
       "winRate": 0.0746,
       "top4Rate": 0.5906
+     },
+     "conditional": {
+      "games": 28217,
+      "avgPlace": 4.3037,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 39611,
+        "avgPlace": 4.2047,
+        "share": 1.4038
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 30967,
+        "avgPlace": 4.1986,
+        "share": 1.0975
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 29401,
+        "avgPlace": 4.1774,
+        "share": 1.042
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 20598,
+        "avgPlace": 4.1109,
+        "share": 0.73
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 17987,
+        "avgPlace": 4.1593,
+        "share": 0.6375
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 14177,
+        "avgPlace": 4.1251,
+        "share": 0.5024
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 13222,
+        "avgPlace": 4.0399,
+        "share": 0.4686
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 12200,
+        "avgPlace": 3.9549,
+        "share": 0.4324
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 7963,
+        "avgPlace": 3.7672,
+        "share": 0.2822
+       },
+       {
+        "item": "DA_GiantSlayer",
+        "count": 6223,
+        "avgPlace": 4.0509,
+        "share": 0.2205
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Teemo",
+        "items": [
+         "DA_JeweledGauntlet",
+         "DA_SpearOfShojin",
+         "DA_StrikersFlail"
+        ],
+        "games": 8776,
+        "avgPlace": 4.1474
+       },
+       {
+        "unit": "DA_18_Alistar",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_GargoyleStoneplate",
+         "DA_WarmogsArmor"
+        ],
+        "games": 4203,
+        "avgPlace": 4.0937
+       },
+       {
+        "unit": "DA_18_Morgana",
+        "items": [
+         "DA_AdaptiveHelm",
+         "DA_Morellonomicon",
+         "DA_VoidStaff"
+        ],
+        "games": 784,
+        "avgPlace": 3.2041
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -5116,6 +6283,100 @@
       "avgPlace": 4.385,
       "winRate": 0.1157,
       "top4Rate": 0.527
+     },
+     "conditional": {
+      "games": 45653,
+      "avgPlace": 4.4124,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 48265,
+        "avgPlace": 4.2915,
+        "share": 1.0572
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 47355,
+        "avgPlace": 4.2701,
+        "share": 1.0373
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 34936,
+        "avgPlace": 4.2084,
+        "share": 0.7653
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 27467,
+        "avgPlace": 4.1417,
+        "share": 0.6017
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 26852,
+        "avgPlace": 4.1654,
+        "share": 0.5882
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 26154,
+        "avgPlace": 3.9667,
+        "share": 0.5729
+       },
+       {
+        "item": "DA_18_EmblemInvoker",
+        "count": 20856,
+        "avgPlace": 4.2189,
+        "share": 0.4568
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 19668,
+        "avgPlace": 4.0383,
+        "share": 0.4308
+       },
+       {
+        "item": "DA_18_EmblemVanguard",
+        "count": 2267,
+        "avgPlace": 3.9228,
+        "share": 0.0497
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Ahri",
+        "items": [
+         "DA_18_EmblemInvoker",
+         "DA_JeweledGauntlet",
+         "DA_RabadonsDeathcap"
+        ],
+        "games": 2917,
+        "avgPlace": 3.9311
+       },
+       {
+        "unit": "DA_18_Morgana",
+        "items": [
+         "DA_Morellonomicon",
+         "DA_RabadonsDeathcap",
+         "DA_VoidStaff"
+        ],
+        "games": 2578,
+        "avgPlace": 3.7649
+       },
+       {
+        "unit": "DA_Sentinel18",
+        "items": [
+         "DA_ProtectorsVow",
+         "DA_ProtectorsVow",
+         "DA_ProtectorsVow"
+        ],
+        "games": 1038,
+        "avgPlace": 3.552
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -5617,6 +6878,112 @@
       "winRate": 0.1262,
       "top4Rate": 0.5524
      },
+     "conditional": {
+      "games": 23017,
+      "avgPlace": 4.3307,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 33259,
+        "avgPlace": 4.1254,
+        "share": 1.445
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 21550,
+        "avgPlace": 4.1428,
+        "share": 0.9363
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 21481,
+        "avgPlace": 4.2702,
+        "share": 0.9333
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 15926,
+        "avgPlace": 3.9099,
+        "share": 0.6919
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 15352,
+        "avgPlace": 4.0229,
+        "share": 0.667
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 10347,
+        "avgPlace": 3.9216,
+        "share": 0.4495
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 10266,
+        "avgPlace": 4.0283,
+        "share": 0.446
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 8523,
+        "avgPlace": 3.8528,
+        "share": 0.3703
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 7083,
+        "avgPlace": 3.8152,
+        "share": 0.3077
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 4737,
+        "avgPlace": 3.9137,
+        "share": 0.2058
+       },
+       {
+        "item": "DA_IonicSpark",
+        "count": 3537,
+        "avgPlace": 3.7424,
+        "share": 0.1537
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Azir",
+        "items": [
+         "DA_GuinsoosRageblade",
+         "DA_HextechGunblade",
+         "DA_RabadonsDeathcap"
+        ],
+        "games": 9466,
+        "avgPlace": 3.9309
+       },
+       {
+        "unit": "DA_18_Rammus",
+        "items": [
+         "DA_Crownguard",
+         "DA_GargoyleStoneplate",
+         "DA_GargoyleStoneplate"
+        ],
+        "games": 2310,
+        "avgPlace": 3.7519
+       },
+       {
+        "unit": "DA_18_Zyra",
+        "items": [
+         "DA_Morellonomicon",
+         "DA_SpearOfShojin",
+         "DA_VoidStaff"
+        ],
+        "games": 1330,
+        "avgPlace": 3.403
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -6030,6 +7397,90 @@
       "avgPlace": 4.27,
       "winRate": 0.1188,
       "top4Rate": 0.5478
+     },
+     "conditional": {
+      "games": 29491,
+      "avgPlace": 4.3187,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 44654,
+        "avgPlace": 4.2417,
+        "share": 1.5142
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 36193,
+        "avgPlace": 4.1707,
+        "share": 1.2273
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 18613,
+        "avgPlace": 4.1129,
+        "share": 0.6311
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 17842,
+        "avgPlace": 4.0838,
+        "share": 0.605
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 11512,
+        "avgPlace": 4.1081,
+        "share": 0.3904
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 11208,
+        "avgPlace": 3.9946,
+        "share": 0.3801
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 10189,
+        "avgPlace": 3.8515,
+        "share": 0.3455
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 8344,
+        "avgPlace": 3.6891,
+        "share": 0.2829
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 7579,
+        "avgPlace": 3.952,
+        "share": 0.257
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_MasterYi_AD",
+        "items": [
+         "DA_EdgeOfNight",
+         "DA_GuinsoosRageblade",
+         "DA_TitansResolve"
+        ],
+        "games": 3179,
+        "avgPlace": 4.2136
+       },
+       {
+        "unit": "DA_18_Rengar",
+        "items": [
+         "DA_EdgeOfNight",
+         "DA_GuinsoosRageblade",
+         "DA_TitansResolve"
+        ],
+        "games": 4568,
+        "avgPlace": 3.8483
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -6544,6 +7995,102 @@
       "winRate": 0.1203,
       "top4Rate": 0.5292
      },
+     "conditional": {
+      "games": 8445,
+      "avgPlace": 4.539,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 9771,
+        "avgPlace": 4.4367,
+        "share": 1.157
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 9643,
+        "avgPlace": 4.3931,
+        "share": 1.1419
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 6001,
+        "avgPlace": 4.2756,
+        "share": 0.7106
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 5673,
+        "avgPlace": 4.2394,
+        "share": 0.6718
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 4164,
+        "avgPlace": 4.3057,
+        "share": 0.4931
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 4054,
+        "avgPlace": 4.2593,
+        "share": 0.4801
+       },
+       {
+        "item": "DA_18_EmblemLunar",
+        "count": 3808,
+        "avgPlace": 4.3692,
+        "share": 0.4509
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 2680,
+        "avgPlace": 4.1108,
+        "share": 0.3174
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 2557,
+        "avgPlace": 4.1572,
+        "share": 0.3028
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 2139,
+        "avgPlace": 4.1716,
+        "share": 0.2533
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 1889,
+        "avgPlace": 4.0545,
+        "share": 0.2237
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Kayle",
+        "items": [
+         "DA_GuinsoosRageblade",
+         "DA_JeweledGauntlet",
+         "DA_RabadonsDeathcap"
+        ],
+        "games": 786,
+        "avgPlace": 4.0636
+       },
+       {
+        "unit": "DA_18_Sejuani",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 798,
+        "avgPlace": 4.0689
+       }
+      ]
+     },
      "listed": false,
      "units": [
       {
@@ -6761,6 +8308,106 @@
       "avgPlace": 4.05,
       "winRate": 0.221,
       "top4Rate": 0.5673
+     },
+     "conditional": {
+      "games": 23911,
+      "avgPlace": 4.3327,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 24830,
+        "avgPlace": 4.1535,
+        "share": 1.0384
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 22046,
+        "avgPlace": 4.2114,
+        "share": 0.922
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 19105,
+        "avgPlace": 4.1208,
+        "share": 0.799
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 17747,
+        "avgPlace": 4.1262,
+        "share": 0.7422
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 15018,
+        "avgPlace": 4.1071,
+        "share": 0.6281
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 14051,
+        "avgPlace": 3.9661,
+        "share": 0.5876
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 13062,
+        "avgPlace": 4.0217,
+        "share": 0.5463
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 9540,
+        "avgPlace": 3.9913,
+        "share": 0.399
+       },
+       {
+        "item": "DA_NashorsTooth",
+        "count": 7703,
+        "avgPlace": 3.9681,
+        "share": 0.3222
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 5625,
+        "avgPlace": 3.9781,
+        "share": 0.2353
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Morgana",
+        "items": [
+         "DA_Morellonomicon",
+         "DA_RabadonsDeathcap",
+         "DA_VoidStaff"
+        ],
+        "games": 1433,
+        "avgPlace": 3.7055
+       },
+       {
+        "unit": "DA_18_Alune",
+        "items": [
+         "DA_JeweledGauntlet",
+         "DA_NashorsTooth",
+         "DA_SpearOfShojin"
+        ],
+        "games": 2102,
+        "avgPlace": 3.519
+       },
+       {
+        "unit": "DA_Sentinel18",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_ProtectorsVow",
+         "DA_WarmogsArmor"
+        ],
+        "games": 1017,
+        "avgPlace": 3.8033
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -7143,6 +8790,96 @@
       "winRate": 0.1275,
       "top4Rate": 0.4818
      },
+     "conditional": {
+      "games": 27551,
+      "avgPlace": 4.6484,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 25437,
+        "avgPlace": 4.5242,
+        "share": 0.9233
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 23062,
+        "avgPlace": 4.4344,
+        "share": 0.8371
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 22994,
+        "avgPlace": 4.2818,
+        "share": 0.8346
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 17379,
+        "avgPlace": 4.3479,
+        "share": 0.6308
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 15085,
+        "avgPlace": 4.393,
+        "share": 0.5475
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 13121,
+        "avgPlace": 4.3993,
+        "share": 0.4762
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 12601,
+        "avgPlace": 4.1609,
+        "share": 0.4574
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 6432,
+        "avgPlace": 4.2627,
+        "share": 0.2335
+       },
+       {
+        "item": "DA_SteadfastHeart",
+        "count": 3972,
+        "avgPlace": 4.0264,
+        "share": 0.1442
+       },
+       {
+        "item": "DA_18_EmblemFae",
+        "count": 2986,
+        "avgPlace": 4.0948,
+        "share": 0.1084
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Ashe",
+        "items": [
+         "DA_LastWhisper",
+         "DA_RedBuff",
+         "DA_SpearOfShojin"
+        ],
+        "games": 1361,
+        "avgPlace": 3.5944
+       },
+       {
+        "unit": "DA_18_Maokai",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 665,
+        "avgPlace": 3.5474
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -7480,6 +9217,90 @@
       "avgPlace": 4.485,
       "winRate": 0.1287,
       "top4Rate": 0.4956
+     },
+     "conditional": {
+      "games": 11064,
+      "avgPlace": 4.5103,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 11900,
+        "avgPlace": 4.1913,
+        "share": 1.0756
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 11395,
+        "avgPlace": 4.3314,
+        "share": 1.0299
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 8535,
+        "avgPlace": 4.2943,
+        "share": 0.7714
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 6634,
+        "avgPlace": 4.2352,
+        "share": 0.5996
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 4334,
+        "avgPlace": 3.9887,
+        "share": 0.3917
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 3935,
+        "avgPlace": 4.2097,
+        "share": 0.3557
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 3375,
+        "avgPlace": 4.0388,
+        "share": 0.305
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 3301,
+        "avgPlace": 4.1324,
+        "share": 0.2984
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 2783,
+        "avgPlace": 4.0187,
+        "share": 0.2515
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Ahri",
+        "items": [
+         "DA_JeweledGauntlet",
+         "DA_SpearOfShojin",
+         "DA_StrikersFlail"
+        ],
+        "games": 1117,
+        "avgPlace": 4.1316
+       },
+       {
+        "unit": "DA_18_Sett",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 627,
+        "avgPlace": 3.9139
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -7910,6 +9731,81 @@
       "winRate": 0.1148,
       "top4Rate": 0.4627
      },
+     "conditional": {
+      "games": 19043,
+      "avgPlace": 4.7803,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 22979,
+        "avgPlace": 4.6023,
+        "share": 1.2067
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 13464,
+        "avgPlace": 4.5017,
+        "share": 0.707
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 9171,
+        "avgPlace": 4.4193,
+        "share": 0.4816
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 8467,
+        "avgPlace": 4.5644,
+        "share": 0.4446
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 7753,
+        "avgPlace": 4.5604,
+        "share": 0.4071
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 5747,
+        "avgPlace": 4.2163,
+        "share": 0.3018
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 5707,
+        "avgPlace": 4.3189,
+        "share": 0.2997
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 5039,
+        "avgPlace": 4.2622,
+        "share": 0.2646
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 3937,
+        "avgPlace": 4.1951,
+        "share": 0.2067
+       },
+       {
+        "item": "DA_18_EmblemFae",
+        "count": 3848,
+        "avgPlace": 4.2542,
+        "share": 0.2021
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 3759,
+        "avgPlace": 4.1351,
+        "share": 0.1974
+       }
+      ],
+      "builds": []
+     },
      "listed": true,
      "units": [
       {
@@ -8336,6 +10232,106 @@
       "winRate": 0.0998,
       "top4Rate": 0.4918
      },
+     "conditional": {
+      "games": 38183,
+      "avgPlace": 4.643,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 40934,
+        "avgPlace": 4.4584,
+        "share": 1.0721
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 38501,
+        "avgPlace": 4.5438,
+        "share": 1.0083
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 38435,
+        "avgPlace": 4.5562,
+        "share": 1.0066
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 28274,
+        "avgPlace": 4.4634,
+        "share": 0.7405
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 21947,
+        "avgPlace": 4.3636,
+        "share": 0.5748
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 18591,
+        "avgPlace": 4.4811,
+        "share": 0.4869
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 17091,
+        "avgPlace": 4.4497,
+        "share": 0.4476
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 14401,
+        "avgPlace": 4.1554,
+        "share": 0.3772
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 12841,
+        "avgPlace": 4.1834,
+        "share": 0.3363
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 11965,
+        "avgPlace": 4.0538,
+        "share": 0.3134
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Ahri",
+        "items": [
+         "DA_JeweledGauntlet",
+         "DA_SpearOfShojin",
+         "DA_StrikersFlail"
+        ],
+        "games": 11131,
+        "avgPlace": 4.4399
+       },
+       {
+        "unit": "DA_18_Zyra",
+        "items": [
+         "DA_Morellonomicon",
+         "DA_SpearOfShojin",
+         "DA_VoidStaff"
+        ],
+        "games": 4197,
+        "avgPlace": 4.0443
+       },
+       {
+        "unit": "DA_18_Sett",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 1590,
+        "avgPlace": 4.0277
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -8656,6 +10652,112 @@
       "winRate": 0.0845,
       "top4Rate": 0.5073
      },
+     "conditional": {
+      "games": 18620,
+      "avgPlace": 4.5389,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_InfinityEdge",
+        "count": 19019,
+        "avgPlace": 4.3681,
+        "share": 1.0214
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 16102,
+        "avgPlace": 4.4604,
+        "share": 0.8648
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 10948,
+        "avgPlace": 4.32,
+        "share": 0.588
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 9281,
+        "avgPlace": 4.2458,
+        "share": 0.4984
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 8335,
+        "avgPlace": 4.2923,
+        "share": 0.4476
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 8291,
+        "avgPlace": 4.2158,
+        "share": 0.4453
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 8117,
+        "avgPlace": 4.1588,
+        "share": 0.4359
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 7746,
+        "avgPlace": 4.2653,
+        "share": 0.416
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 7034,
+        "avgPlace": 4.2778,
+        "share": 0.3778
+       },
+       {
+        "item": "DA_Bloodthirster",
+        "count": 5638,
+        "avgPlace": 4.207,
+        "share": 0.3028
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 4740,
+        "avgPlace": 4.0597,
+        "share": 0.2546
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Nidalee18_AP",
+        "items": [
+         "DA_Bloodthirster",
+         "DA_EdgeOfNight",
+         "DA_SteraksGage"
+        ],
+        "games": 1384,
+        "avgPlace": 3.9436
+       },
+       {
+        "unit": "DA_18_Sivir",
+        "items": [
+         "DA_BlueBuff",
+         "DA_Deathblade",
+         "DA_InfinityEdge"
+        ],
+        "games": 1915,
+        "avgPlace": 3.9525
+       },
+       {
+        "unit": "DA_Amumu18",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 1113,
+        "avgPlace": 4.0144
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -8734,6 +10836,74 @@
       "avgPlace": 4.58,
       "winRate": 0.0794,
       "top4Rate": 0.4926
+     },
+     "conditional": {
+      "games": 8189,
+      "avgPlace": 4.7186,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_InfinityEdge",
+        "count": 7210,
+        "avgPlace": 4.5687,
+        "share": 0.8805
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 5127,
+        "avgPlace": 4.347,
+        "share": 0.6261
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 3174,
+        "avgPlace": 4.3655,
+        "share": 0.3876
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 2753,
+        "avgPlace": 4.4795,
+        "share": 0.3362
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 2617,
+        "avgPlace": 4.1334,
+        "share": 0.3196
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 2546,
+        "avgPlace": 4.4694,
+        "share": 0.3109
+       },
+       {
+        "item": "DA_18_EmblemHunter",
+        "count": 1435,
+        "avgPlace": 4.3178,
+        "share": 0.1752
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 1400,
+        "avgPlace": 4.4993,
+        "share": 0.171
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Sivir",
+        "items": [
+         "DA_BlueBuff",
+         "DA_Deathblade",
+         "DA_InfinityEdge"
+        ],
+        "games": 597,
+        "avgPlace": 4.1642
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -9134,6 +11304,96 @@
       "avgPlace": 4.204,
       "winRate": 0.1026,
       "top4Rate": 0.5658
+     },
+     "conditional": {
+      "games": 16475,
+      "avgPlace": 4.1721,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 20496,
+        "avgPlace": 4.0348,
+        "share": 1.2441
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 16319,
+        "avgPlace": 3.9797,
+        "share": 0.9905
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 12920,
+        "avgPlace": 4.1036,
+        "share": 0.7842
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 10293,
+        "avgPlace": 3.941,
+        "share": 0.6248
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 8465,
+        "avgPlace": 3.9649,
+        "share": 0.5138
+       },
+       {
+        "item": "DA_18_EmblemBrawler",
+        "count": 8258,
+        "avgPlace": 3.9373,
+        "share": 0.5012
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 6685,
+        "avgPlace": 3.7931,
+        "share": 0.4058
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 4599,
+        "avgPlace": 3.8787,
+        "share": 0.2792
+       },
+       {
+        "item": "DA_GiantSlayer",
+        "count": 4578,
+        "avgPlace": 3.728,
+        "share": 0.2779
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 2973,
+        "avgPlace": 3.6673,
+        "share": 0.1805
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_MasterYi_AD",
+        "items": [
+         "DA_18_EmblemBrawler",
+         "DA_EdgeOfNight",
+         "DA_GuinsoosRageblade"
+        ],
+        "games": 3861,
+        "avgPlace": 4.0155
+       },
+       {
+        "unit": "DA_KogMaw18_AD",
+        "items": [
+         "DA_GiantSlayer",
+         "DA_RedBuff",
+         "DA_SpearOfShojin"
+        ],
+        "games": 900,
+        "avgPlace": 3.4256
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -9682,6 +11942,84 @@
       "winRate": 0.12,
       "top4Rate": 0.5147
      },
+     "conditional": {
+      "games": 17338,
+      "avgPlace": 4.5684,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 16031,
+        "avgPlace": 4.4849,
+        "share": 0.9246
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 15674,
+        "avgPlace": 4.379,
+        "share": 0.904
+       },
+       {
+        "item": "DA_18_EmblemFae",
+        "count": 10133,
+        "avgPlace": 4.3843,
+        "share": 0.5844
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 9851,
+        "avgPlace": 4.3219,
+        "share": 0.5682
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 9417,
+        "avgPlace": 4.2378,
+        "share": 0.5431
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 8279,
+        "avgPlace": 4.3434,
+        "share": 0.4775
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 5892,
+        "avgPlace": 4.0375,
+        "share": 0.3398
+       },
+       {
+        "item": "DA_GiantSlayer",
+        "count": 5248,
+        "avgPlace": 4.1503,
+        "share": 0.3027
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Tristana",
+        "items": [
+         "DA_GiantSlayer",
+         "DA_GuinsoosRageblade",
+         "DA_HextechGunblade"
+        ],
+        "games": 1488,
+        "avgPlace": 4.1808
+       },
+       {
+        "unit": "DA_18_Sivir",
+        "items": [
+         "DA_18_EmblemFae",
+         "DA_LastWhisper",
+         "DA_RedBuff"
+        ],
+        "games": 607,
+        "avgPlace": 3.7397
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -10109,6 +12447,90 @@
       "winRate": 0.0898,
       "top4Rate": 0.5116
      },
+     "conditional": {
+      "games": 27091,
+      "avgPlace": 4.5537,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 33414,
+        "avgPlace": 4.4507,
+        "share": 1.2334
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 22876,
+        "avgPlace": 4.3371,
+        "share": 0.8444
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 18985,
+        "avgPlace": 4.3257,
+        "share": 0.7008
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 17747,
+        "avgPlace": 4.3512,
+        "share": 0.6551
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 13770,
+        "avgPlace": 4.2145,
+        "share": 0.5083
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 10273,
+        "avgPlace": 4.2928,
+        "share": 0.3792
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 9600,
+        "avgPlace": 4.1707,
+        "share": 0.3544
+       },
+       {
+        "item": "DA_18_EmblemExecutioner",
+        "count": 9078,
+        "avgPlace": 4.3034,
+        "share": 0.3351
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 8693,
+        "avgPlace": 4.1951,
+        "share": 0.3209
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Malphite",
+        "items": [
+         "DA_Crownguard",
+         "DA_GargoyleStoneplate",
+         "DA_WarmogsArmor"
+        ],
+        "games": 3045,
+        "avgPlace": 4.1527
+       },
+       {
+        "unit": "DA_18_Zyra",
+        "items": [
+         "DA_18_EmblemExecutioner",
+         "DA_SpearOfShojin",
+         "DA_VoidStaff"
+        ],
+        "games": 1365,
+        "avgPlace": 3.9223
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -10529,6 +12951,100 @@
       "winRate": 0.0694,
       "top4Rate": 0.4735
      },
+     "conditional": {
+      "games": 21417,
+      "avgPlace": 4.6461,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 19973,
+        "avgPlace": 4.4801,
+        "share": 0.9326
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 18249,
+        "avgPlace": 4.4682,
+        "share": 0.8521
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 17659,
+        "avgPlace": 4.4521,
+        "share": 0.8245
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 17349,
+        "avgPlace": 4.3325,
+        "share": 0.8101
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 12020,
+        "avgPlace": 4.4359,
+        "share": 0.5612
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 11496,
+        "avgPlace": 4.3674,
+        "share": 0.5368
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 7739,
+        "avgPlace": 4.3196,
+        "share": 0.3614
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 7729,
+        "avgPlace": 4.2713,
+        "share": 0.3609
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 7300,
+        "avgPlace": 4.1696,
+        "share": 0.3409
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Akali_AD",
+        "items": [
+         "DA_EdgeOfNight",
+         "DA_HandOfJustice",
+         "DA_InfinityEdge"
+        ],
+        "games": 1346,
+        "avgPlace": 4.4413
+       },
+       {
+        "unit": "DA_18_Ornn",
+        "items": [
+         "DA_Crownguard",
+         "DA_GargoyleStoneplate",
+         "DA_WarmogsArmor"
+        ],
+        "games": 1472,
+        "avgPlace": 4.1943
+       },
+       {
+        "unit": "DA_18_Varus",
+        "items": [
+         "DA_InfinityEdge",
+         "DA_LastWhisper",
+         "DA_SpearOfShojin"
+        ],
+        "games": 873,
+        "avgPlace": 3.9851
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -10930,6 +13446,80 @@
       "avgPlace": 4.637,
       "winRate": 0.0693,
       "top4Rate": 0.4795
+     },
+     "conditional": {
+      "games": 10365,
+      "avgPlace": 4.792,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 9695,
+        "avgPlace": 4.475,
+        "share": 0.9354
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 8945,
+        "avgPlace": 4.7229,
+        "share": 0.863
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 8116,
+        "avgPlace": 4.5908,
+        "share": 0.783
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 4810,
+        "avgPlace": 4.4191,
+        "share": 0.4641
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 4775,
+        "avgPlace": 4.3564,
+        "share": 0.4607
+       },
+       {
+        "item": "DA_IonicSpark",
+        "count": 4290,
+        "avgPlace": 4.397,
+        "share": 0.4139
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 3835,
+        "avgPlace": 4.2446,
+        "share": 0.37
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 2655,
+        "avgPlace": 4.3333,
+        "share": 0.2562
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 2313,
+        "avgPlace": 4.4522,
+        "share": 0.2232
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Cassiopeia",
+        "items": [
+         "DA_ArchangelsStaff",
+         "DA_ArchangelsStaff",
+         "DA_HextechGunblade"
+        ],
+        "games": 960,
+        "avgPlace": 4.3344
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -11351,6 +13941,90 @@
       "winRate": 0.0933,
       "top4Rate": 0.5363
      },
+     "conditional": {
+      "games": 13348,
+      "avgPlace": 4.5061,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 14468,
+        "avgPlace": 4.2822,
+        "share": 1.0839
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 13331,
+        "avgPlace": 4.4361,
+        "share": 0.9987
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 7438,
+        "avgPlace": 4.3646,
+        "share": 0.5572
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 6642,
+        "avgPlace": 4.2567,
+        "share": 0.4976
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 5176,
+        "avgPlace": 4.187,
+        "share": 0.3878
+       },
+       {
+        "item": "DA_18_EmblemExecutioner",
+        "count": 5143,
+        "avgPlace": 4.3652,
+        "share": 0.3853
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 4637,
+        "avgPlace": 4.1833,
+        "share": 0.3474
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 4185,
+        "avgPlace": 4.3111,
+        "share": 0.3135
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 3969,
+        "avgPlace": 4.3084,
+        "share": 0.2974
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Sett",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 648,
+        "avgPlace": 4.0046
+       },
+       {
+        "unit": "DA_18_Ahri",
+        "items": [
+         "DA_18_EmblemExecutioner",
+         "DA_BlueBuff",
+         "DA_RabadonsDeathcap"
+        ],
+        "games": 628,
+        "avgPlace": 4.1274
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -11697,6 +14371,112 @@
       "avgPlace": 4.373,
       "winRate": 0.0913,
       "top4Rate": 0.5375
+     },
+     "conditional": {
+      "games": 13145,
+      "avgPlace": 4.4574,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_InfinityEdge",
+        "count": 14213,
+        "avgPlace": 4.2979,
+        "share": 1.0813
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 13266,
+        "avgPlace": 4.3765,
+        "share": 1.0092
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 7950,
+        "avgPlace": 4.2519,
+        "share": 0.6048
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 5977,
+        "avgPlace": 4.2605,
+        "share": 0.4547
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 5847,
+        "avgPlace": 4.1302,
+        "share": 0.4448
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 5442,
+        "avgPlace": 4.1474,
+        "share": 0.414
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 5048,
+        "avgPlace": 4.0781,
+        "share": 0.384
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 4299,
+        "avgPlace": 4.1484,
+        "share": 0.327
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 3888,
+        "avgPlace": 4.0568,
+        "share": 0.2958
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 3239,
+        "avgPlace": 3.9586,
+        "share": 0.2464
+       },
+       {
+        "item": "DA_Bloodthirster",
+        "count": 2840,
+        "avgPlace": 4.0165,
+        "share": 0.2161
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Sivir",
+        "items": [
+         "DA_BlueBuff",
+         "DA_Deathblade",
+         "DA_InfinityEdge"
+        ],
+        "games": 789,
+        "avgPlace": 3.8859
+       },
+       {
+        "unit": "DA_Nidalee18_AP",
+        "items": [
+         "DA_Bloodthirster",
+         "DA_EdgeOfNight",
+         "DA_SteraksGage"
+        ],
+        "games": 527,
+        "avgPlace": 3.5446
+       },
+       {
+        "unit": "DA_18_Malphite",
+        "items": [
+         "DA_Crownguard",
+         "DA_GargoyleStoneplate",
+         "DA_WarmogsArmor"
+        ],
+        "games": 1399,
+        "avgPlace": 4.263
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -12079,6 +14859,96 @@
       "avgPlace": 4.302,
       "winRate": 0.0917,
       "top4Rate": 0.5496
+     },
+     "conditional": {
+      "games": 12082,
+      "avgPlace": 4.3552,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 11614,
+        "avgPlace": 4.3952,
+        "share": 0.9613
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 10432,
+        "avgPlace": 4.1771,
+        "share": 0.8634
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 10285,
+        "avgPlace": 4.2007,
+        "share": 0.8513
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 7940,
+        "avgPlace": 4.179,
+        "share": 0.6572
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 7745,
+        "avgPlace": 4.1719,
+        "share": 0.641
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 7112,
+        "avgPlace": 4.099,
+        "share": 0.5886
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 5291,
+        "avgPlace": 4.0762,
+        "share": 0.4379
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 3927,
+        "avgPlace": 3.9929,
+        "share": 0.325
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 3723,
+        "avgPlace": 3.9487,
+        "share": 0.3081
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 2290,
+        "avgPlace": 3.8253,
+        "share": 0.1895
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_CrimsonRaptor18",
+        "items": [
+         "DA_GuinsoosRageblade",
+         "DA_HextechGunblade",
+         "DA_TitansResolve"
+        ],
+        "games": 4686,
+        "avgPlace": 4.296
+       },
+       {
+        "unit": "DA_18_Hecarim",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 855,
+        "avgPlace": 3.9532
+       }
+      ]
      },
      "listed": true,
      "units": [
@@ -12596,6 +15466,86 @@
       "winRate": 0.068,
       "top4Rate": 0.5366
      },
+     "conditional": {
+      "games": 7832,
+      "avgPlace": 4.3399,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_TitansResolve",
+        "count": 6491,
+        "avgPlace": 4.1721,
+        "share": 0.8288
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 6255,
+        "avgPlace": 4.2553,
+        "share": 0.7987
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 5889,
+        "avgPlace": 4.1282,
+        "share": 0.7519
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 5678,
+        "avgPlace": 4.1877,
+        "share": 0.725
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 5560,
+        "avgPlace": 4.1462,
+        "share": 0.7099
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 5205,
+        "avgPlace": 4.1741,
+        "share": 0.6646
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 5162,
+        "avgPlace": 4.1292,
+        "share": 0.6591
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 3382,
+        "avgPlace": 4.1192,
+        "share": 0.4318
+       },
+       {
+        "item": "DA_18_EmblemBlackthorn",
+        "count": 1933,
+        "avgPlace": 4.2613,
+        "share": 0.2468
+       },
+       {
+        "item": "DA_BrambleVest",
+        "count": 677,
+        "avgPlace": 3.7415,
+        "share": 0.0864
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Warwick",
+        "items": [
+         "DA_SpearOfShojin",
+         "DA_SteraksGage",
+         "DA_TitansResolve"
+        ],
+        "games": 2768,
+        "avgPlace": 4.1709
+       }
+      ]
+     },
      "listed": false,
      "units": [
       {
@@ -12890,6 +15840,86 @@
       "avgPlace": 4.609,
       "winRate": 0.1066,
       "top4Rate": 0.4768
+     },
+     "conditional": {
+      "games": 10601,
+      "avgPlace": 4.6246,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 10730,
+        "avgPlace": 4.4984,
+        "share": 1.0122
+       },
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 9754,
+        "avgPlace": 4.2394,
+        "share": 0.9201
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 7288,
+        "avgPlace": 4.3251,
+        "share": 0.6875
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 6196,
+        "avgPlace": 4.3046,
+        "share": 0.5845
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 4899,
+        "avgPlace": 4.4107,
+        "share": 0.4621
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 4654,
+        "avgPlace": 4.3266,
+        "share": 0.439
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 4218,
+        "avgPlace": 4.1854,
+        "share": 0.3979
+       },
+       {
+        "item": "DA_DragonsClaw",
+        "count": 2530,
+        "avgPlace": 4.3209,
+        "share": 0.2387
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 2035,
+        "avgPlace": 4.2713,
+        "share": 0.192
+       },
+       {
+        "item": "DA_BrambleVest",
+        "count": 1909,
+        "avgPlace": 4.0995,
+        "share": 0.1801
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Zyra",
+        "items": [
+         "DA_ArchangelsStaff",
+         "DA_ArchangelsStaff",
+         "DA_HextechGunblade"
+        ],
+        "games": 1858,
+        "avgPlace": 3.9709
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -13230,6 +16260,69 @@
       "winRate": 0.0474,
       "top4Rate": 0.4439
      },
+     "conditional": {
+      "games": 3953,
+      "avgPlace": 5.0089,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 4534,
+        "avgPlace": 4.7521,
+        "share": 1.147
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 3740,
+        "avgPlace": 4.8364,
+        "share": 0.9461
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 2530,
+        "avgPlace": 4.7957,
+        "share": 0.64
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 2162,
+        "avgPlace": 4.6841,
+        "share": 0.5469
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 1666,
+        "avgPlace": 4.8127,
+        "share": 0.4215
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 1200,
+        "avgPlace": 4.5642,
+        "share": 0.3036
+       },
+       {
+        "item": "DA_18_EmblemSprykin",
+        "count": 882,
+        "avgPlace": 4.8696,
+        "share": 0.2231
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 788,
+        "avgPlace": 4.4162,
+        "share": 0.1993
+       },
+       {
+        "item": "DA_18_EmblemFloraFatalisAugment",
+        "count": 518,
+        "avgPlace": 4.5598,
+        "share": 0.131
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -13537,6 +16630,96 @@
       "avgPlace": 4.6,
       "winRate": 0.0778,
       "top4Rate": 0.493
+     },
+     "conditional": {
+      "games": 8940,
+      "avgPlace": 4.6243,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 8833,
+        "avgPlace": 4.3908,
+        "share": 0.988
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 8230,
+        "avgPlace": 4.521,
+        "share": 0.9206
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 6490,
+        "avgPlace": 4.3324,
+        "share": 0.726
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 5953,
+        "avgPlace": 4.3778,
+        "share": 0.6659
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 5888,
+        "avgPlace": 4.2568,
+        "share": 0.6586
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 5702,
+        "avgPlace": 4.3018,
+        "share": 0.6378
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 5416,
+        "avgPlace": 4.4287,
+        "share": 0.6058
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 5210,
+        "avgPlace": 4.2708,
+        "share": 0.5828
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 3225,
+        "avgPlace": 4.0425,
+        "share": 0.3607
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 2093,
+        "avgPlace": 4.237,
+        "share": 0.2341
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Caitlyn",
+        "items": [
+         "DA_GuinsoosRageblade",
+         "DA_HextechGunblade",
+         "DA_KrakensFury"
+        ],
+        "games": 2309,
+        "avgPlace": 4.2023
+       },
+       {
+        "unit": "DA_Scuttlecrab18",
+        "items": [
+         "DA_GargoyleStoneplate",
+         "DA_SpiritVisage",
+         "DA_WarmogsArmor"
+        ],
+        "games": 793,
+        "avgPlace": 4.2787
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -13867,6 +17050,92 @@
       "avgPlace": 4.776,
       "winRate": 0.1452,
       "top4Rate": 0.4408
+     },
+     "conditional": {
+      "games": 9396,
+      "avgPlace": 4.813,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 11396,
+        "avgPlace": 4.6732,
+        "share": 1.2129
+       },
+       {
+        "item": "DA_18_EmblemFae",
+        "count": 6647,
+        "avgPlace": 4.5076,
+        "share": 0.7074
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 5722,
+        "avgPlace": 4.5447,
+        "share": 0.609
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 4604,
+        "avgPlace": 4.5795,
+        "share": 0.49
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 4456,
+        "avgPlace": 4.5458,
+        "share": 0.4742
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 3726,
+        "avgPlace": 4.4187,
+        "share": 0.3966
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 2768,
+        "avgPlace": 4.2966,
+        "share": 0.2946
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 2665,
+        "avgPlace": 4.4038,
+        "share": 0.2836
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 2591,
+        "avgPlace": 4.1721,
+        "share": 0.2758
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 1708,
+        "avgPlace": 4.2523,
+        "share": 0.1818
+       },
+       {
+        "item": "DA_18_EmblemHunter",
+        "count": 1678,
+        "avgPlace": 4.4899,
+        "share": 0.1786
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Tristana",
+        "items": [
+         "DA_GuinsoosRageblade",
+         "DA_HextechGunblade",
+         "DA_KrakensFury"
+        ],
+        "games": 696,
+        "avgPlace": 4.3491
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -14199,6 +17468,80 @@
       "winRate": 0.0983,
       "top4Rate": 0.5052
      },
+     "conditional": {
+      "games": 11581,
+      "avgPlace": 4.435,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 14632,
+        "avgPlace": 4.0703,
+        "share": 1.2635
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 10881,
+        "avgPlace": 4.3286,
+        "share": 0.9396
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 8397,
+        "avgPlace": 4.191,
+        "share": 0.7251
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 7990,
+        "avgPlace": 4.1767,
+        "share": 0.6899
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 7390,
+        "avgPlace": 4.2927,
+        "share": 0.6381
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 4888,
+        "avgPlace": 4.1256,
+        "share": 0.4221
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 4615,
+        "avgPlace": 4.3051,
+        "share": 0.3985
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 3750,
+        "avgPlace": 4.0443,
+        "share": 0.3238
+       },
+       {
+        "item": "DA_IonicSpark",
+        "count": 2049,
+        "avgPlace": 3.9287,
+        "share": 0.1769
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Zyra",
+        "items": [
+         "DA_ArchangelsStaff",
+         "DA_ArchangelsStaff",
+         "DA_HextechGunblade"
+        ],
+        "games": 2406,
+        "avgPlace": 3.8811
+       }
+      ]
+     },
      "listed": true,
      "units": [
       {
@@ -14455,6 +17798,63 @@
       "winRate": 0.1016,
       "top4Rate": 0.4461
      },
+     "conditional": {
+      "games": 5316,
+      "avgPlace": 4.9755,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 4412,
+        "avgPlace": 4.8715,
+        "share": 0.83
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 3004,
+        "avgPlace": 4.8868,
+        "share": 0.5651
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 2934,
+        "avgPlace": 4.6496,
+        "share": 0.5519
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 2326,
+        "avgPlace": 4.586,
+        "share": 0.4376
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 2156,
+        "avgPlace": 4.904,
+        "share": 0.4056
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 1765,
+        "avgPlace": 4.4759,
+        "share": 0.332
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 1006,
+        "avgPlace": 4.5686,
+        "share": 0.1892
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 761,
+        "avgPlace": 4.4336,
+        "share": 0.1432
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -14674,6 +18074,69 @@
       "avgPlace": 4.867,
       "winRate": 0.0698,
       "top4Rate": 0.4326
+     },
+     "conditional": {
+      "games": 6307,
+      "avgPlace": 4.9697,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_HandOfJustice",
+        "count": 5428,
+        "avgPlace": 4.7203,
+        "share": 0.8606
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 5186,
+        "avgPlace": 4.8791,
+        "share": 0.8223
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 4216,
+        "avgPlace": 4.7218,
+        "share": 0.6685
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 3949,
+        "avgPlace": 4.6817,
+        "share": 0.6261
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 3485,
+        "avgPlace": 4.7854,
+        "share": 0.5526
+       },
+       {
+        "item": "DA_IonicSpark",
+        "count": 2002,
+        "avgPlace": 4.4046,
+        "share": 0.3174
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 1999,
+        "avgPlace": 4.6653,
+        "share": 0.317
+       },
+       {
+        "item": "DA_NashorsTooth",
+        "count": 1941,
+        "avgPlace": 4.6553,
+        "share": 0.3078
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 1724,
+        "avgPlace": 4.598,
+        "share": 0.2734
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -14896,6 +18359,69 @@
       "avgPlace": 4.584,
       "winRate": 0.1085,
       "top4Rate": 0.4841
+     },
+     "conditional": {
+      "games": 6586,
+      "avgPlace": 4.7871,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 5275,
+        "avgPlace": 4.6449,
+        "share": 0.8009
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 3670,
+        "avgPlace": 4.4338,
+        "share": 0.5572
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 2973,
+        "avgPlace": 4.6202,
+        "share": 0.4514
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 2636,
+        "avgPlace": 4.5406,
+        "share": 0.4002
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 2252,
+        "avgPlace": 4.6163,
+        "share": 0.3419
+       },
+       {
+        "item": "DA_18_EmblemFae",
+        "count": 1262,
+        "avgPlace": 4.2488,
+        "share": 0.1916
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 1090,
+        "avgPlace": 4.4615,
+        "share": 0.1655
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 1068,
+        "avgPlace": 4.3577,
+        "share": 0.1622
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 990,
+        "avgPlace": 4.3657,
+        "share": 0.1503
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -15218,6 +18744,74 @@
       "avgPlace": 4.958,
       "winRate": 0.0713,
       "top4Rate": 0.4177
+     },
+     "conditional": {
+      "games": 4388,
+      "avgPlace": 5.1835,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 4909,
+        "avgPlace": 5.0833,
+        "share": 1.1187
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 4597,
+        "avgPlace": 5.0291,
+        "share": 1.0476
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 3563,
+        "avgPlace": 5.0469,
+        "share": 0.812
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 2561,
+        "avgPlace": 4.902,
+        "share": 0.5836
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 2146,
+        "avgPlace": 5.0205,
+        "share": 0.4891
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 2053,
+        "avgPlace": 4.8777,
+        "share": 0.4679
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 866,
+        "avgPlace": 4.6582,
+        "share": 0.1974
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 570,
+        "avgPlace": 4.5684,
+        "share": 0.1299
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Rengar",
+        "items": [
+         "DA_EdgeOfNight",
+         "DA_GuinsoosRageblade",
+         "DA_TitansResolve"
+        ],
+        "games": 902,
+        "avgPlace": 4.7273
+       }
+      ]
      },
      "listed": false,
      "units": [
@@ -15603,6 +19197,87 @@
       "avgPlace": 4.554,
       "winRate": 0.073,
       "top4Rate": 0.4982
+     },
+     "conditional": {
+      "games": 6530,
+      "avgPlace": 4.6426,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 3935,
+        "avgPlace": 4.4508,
+        "share": 0.6026
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 2905,
+        "avgPlace": 4.5298,
+        "share": 0.4449
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 2641,
+        "avgPlace": 4.5729,
+        "share": 0.4044
+       },
+       {
+        "item": "DA_18_EmblemRapidfire",
+        "count": 2459,
+        "avgPlace": 4.5193,
+        "share": 0.3766
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 2359,
+        "avgPlace": 4.4621,
+        "share": 0.3613
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 1891,
+        "avgPlace": 4.3057,
+        "share": 0.2896
+       },
+       {
+        "item": "DA_Quicksilver",
+        "count": 1718,
+        "avgPlace": 4.4412,
+        "share": 0.2631
+       },
+       {
+        "item": "DA_GiantSlayer",
+        "count": 1613,
+        "avgPlace": 4.323,
+        "share": 0.247
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 1558,
+        "avgPlace": 4.1714,
+        "share": 0.2386
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 1476,
+        "avgPlace": 4.2392,
+        "share": 0.226
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 1131,
+        "avgPlace": 4.137,
+        "share": 0.1732
+       },
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 705,
+        "avgPlace": 4.1858,
+        "share": 0.108
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -16013,6 +19688,75 @@
       "winRate": 0.1253,
       "top4Rate": 0.5113
      },
+     "conditional": {
+      "games": 4246,
+      "avgPlace": 4.5923,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 2437,
+        "avgPlace": 4.2946,
+        "share": 0.574
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 2155,
+        "avgPlace": 4.3615,
+        "share": 0.5075
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 2081,
+        "avgPlace": 4.2917,
+        "share": 0.4901
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 2044,
+        "avgPlace": 4.6409,
+        "share": 0.4814
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 1867,
+        "avgPlace": 4.2067,
+        "share": 0.4397
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 1580,
+        "avgPlace": 4.5949,
+        "share": 0.3721
+       },
+       {
+        "item": "DA_18_EmblemInvoker",
+        "count": 1407,
+        "avgPlace": 4.0434,
+        "share": 0.3314
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 1261,
+        "avgPlace": 4.2569,
+        "share": 0.297
+       },
+       {
+        "item": "DA_GiantSlayer",
+        "count": 1071,
+        "avgPlace": 4.2409,
+        "share": 0.2522
+       },
+       {
+        "item": "DA_18_EmblemSlayer",
+        "count": 612,
+        "avgPlace": 4.0539,
+        "share": 0.1441
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -16243,6 +19987,57 @@
       "winRate": 0.0434,
       "top4Rate": 0.4394
      },
+     "conditional": {
+      "games": 1388,
+      "avgPlace": 5.2298,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1345,
+        "avgPlace": 4.9361,
+        "share": 0.969
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1004,
+        "avgPlace": 5.1643,
+        "share": 0.7233
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 774,
+        "avgPlace": 5.1124,
+        "share": 0.5576
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 611,
+        "avgPlace": 4.9051,
+        "share": 0.4402
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 601,
+        "avgPlace": 4.8003,
+        "share": 0.433
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 595,
+        "avgPlace": 5.1025,
+        "share": 0.4287
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 544,
+        "avgPlace": 4.9908,
+        "share": 0.3919
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -16468,6 +20263,63 @@
       "avgPlace": 5.544,
       "winRate": 0.0573,
       "top4Rate": 0.3208
+     },
+     "conditional": {
+      "games": 3320,
+      "avgPlace": 5.5509,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 3122,
+        "avgPlace": 5.1079,
+        "share": 0.9404
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 2476,
+        "avgPlace": 5.0784,
+        "share": 0.7458
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 1822,
+        "avgPlace": 5.0384,
+        "share": 0.5488
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 1591,
+        "avgPlace": 4.7517,
+        "share": 0.4792
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 1374,
+        "avgPlace": 5.0284,
+        "share": 0.4139
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 1217,
+        "avgPlace": 5.0074,
+        "share": 0.3666
+       },
+       {
+        "item": "DA_18_EmblemFae",
+        "count": 910,
+        "avgPlace": 4.8549,
+        "share": 0.2741
+       },
+       {
+        "item": "DA_GiantSlayer",
+        "count": 799,
+        "avgPlace": 4.7822,
+        "share": 0.2407
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -16788,6 +20640,75 @@
       "winRate": 0.0664,
       "top4Rate": 0.3948
      },
+     "conditional": {
+      "games": 4472,
+      "avgPlace": 5.1986,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 4467,
+        "avgPlace": 4.9521,
+        "share": 0.9989
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 4384,
+        "avgPlace": 5.0602,
+        "share": 0.9803
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 2789,
+        "avgPlace": 4.9107,
+        "share": 0.6237
+       },
+       {
+        "item": "DA_18_EmblemSpellweaver",
+        "count": 2626,
+        "avgPlace": 4.7883,
+        "share": 0.5872
+       },
+       {
+        "item": "DA_Morellonomicon",
+        "count": 1618,
+        "avgPlace": 4.8171,
+        "share": 0.3618
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 1566,
+        "avgPlace": 4.8876,
+        "share": 0.3502
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 1420,
+        "avgPlace": 4.5261,
+        "share": 0.3175
+       },
+       {
+        "item": "DA_NashorsTooth",
+        "count": 1139,
+        "avgPlace": 4.7278,
+        "share": 0.2547
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 866,
+        "avgPlace": 4.4908,
+        "share": 0.1937
+       },
+       {
+        "item": "DA_SteadfastHeart",
+        "count": 835,
+        "avgPlace": 4.7784,
+        "share": 0.1867
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -17014,6 +20935,108 @@
       "winRate": 0.1337,
       "top4Rate": 0.5664
      },
+     "conditional": {
+      "games": 7295,
+      "avgPlace": 4.2199,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_18_EmblemDefender",
+        "count": 7182,
+        "avgPlace": 4.1527,
+        "share": 0.9845
+       },
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 5441,
+        "avgPlace": 3.987,
+        "share": 0.7459
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 5170,
+        "avgPlace": 4.0296,
+        "share": 0.7087
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 5123,
+        "avgPlace": 4.1981,
+        "share": 0.7023
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 4580,
+        "avgPlace": 3.9908,
+        "share": 0.6278
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 3732,
+        "avgPlace": 3.9394,
+        "share": 0.5116
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 3219,
+        "avgPlace": 3.8708,
+        "share": 0.4413
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 2861,
+        "avgPlace": 3.8123,
+        "share": 0.3922
+       },
+       {
+        "item": "DA_IonicSpark",
+        "count": 2436,
+        "avgPlace": 3.7828,
+        "share": 0.3339
+       },
+       {
+        "item": "DA_DragonsClaw",
+        "count": 1624,
+        "avgPlace": 3.8528,
+        "share": 0.2226
+       },
+       {
+        "item": "DA_Crownguard",
+        "count": 1597,
+        "avgPlace": 3.5297,
+        "share": 0.2189
+       },
+       {
+        "item": "DA_BrambleVest",
+        "count": 1013,
+        "avgPlace": 3.5212,
+        "share": 0.1389
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Rengar",
+        "items": [
+         "DA_18_EmblemDefender",
+         "DA_GuinsoosRageblade",
+         "DA_TitansResolve"
+        ],
+        "games": 2460,
+        "avgPlace": 3.9549
+       },
+       {
+        "unit": "DA_18_Cassiopeia",
+        "items": [
+         "DA_ArchangelsStaff",
+         "DA_HextechGunblade",
+         "DA_SpearOfShojin"
+        ],
+        "games": 1350,
+        "avgPlace": 3.7341
+       }
+      ]
+     },
      "listed": false,
      "units": [
       {
@@ -17231,6 +21254,45 @@
       "avgPlace": 5.308,
       "winRate": 0.06,
       "top4Rate": 0.3519
+     },
+     "conditional": {
+      "games": 1812,
+      "avgPlace": 5.7483,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1555,
+        "avgPlace": 5.4051,
+        "share": 0.8582
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1254,
+        "avgPlace": 5.4785,
+        "share": 0.6921
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 871,
+        "avgPlace": 5.3088,
+        "share": 0.4807
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 785,
+        "avgPlace": 5.3631,
+        "share": 0.4332
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 535,
+        "avgPlace": 4.914,
+        "share": 0.2953
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -17506,6 +21568,75 @@
       "winRate": 0.0384,
       "top4Rate": 0.3498
      },
+     "conditional": {
+      "games": 2406,
+      "avgPlace": 5.5927,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1981,
+        "avgPlace": 5.3357,
+        "share": 0.8234
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1685,
+        "avgPlace": 5.5602,
+        "share": 0.7003
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 1239,
+        "avgPlace": 5.2607,
+        "share": 0.515
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 1158,
+        "avgPlace": 5.4499,
+        "share": 0.4813
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 1045,
+        "avgPlace": 5.4737,
+        "share": 0.4343
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 807,
+        "avgPlace": 5.0805,
+        "share": 0.3354
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 793,
+        "avgPlace": 4.9987,
+        "share": 0.3296
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 679,
+        "avgPlace": 5.4551,
+        "share": 0.2822
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 542,
+        "avgPlace": 5.2638,
+        "share": 0.2253
+       },
+       {
+        "item": "DA_SunfireCape",
+        "count": 502,
+        "avgPlace": 4.8625,
+        "share": 0.2087
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -17678,6 +21809,69 @@
       "winRate": 0.0731,
       "top4Rate": 0.4092
      },
+     "conditional": {
+      "games": 3389,
+      "avgPlace": 5.1658,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 2829,
+        "avgPlace": 4.9251,
+        "share": 0.8348
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 2824,
+        "avgPlace": 5.096,
+        "share": 0.8333
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 1789,
+        "avgPlace": 4.9212,
+        "share": 0.5279
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 1403,
+        "avgPlace": 4.727,
+        "share": 0.414
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 993,
+        "avgPlace": 4.9164,
+        "share": 0.293
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 811,
+        "avgPlace": 4.9803,
+        "share": 0.2393
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 750,
+        "avgPlace": 4.908,
+        "share": 0.2213
+       },
+       {
+        "item": "DA_DragonsClaw",
+        "count": 723,
+        "avgPlace": 5.0429,
+        "share": 0.2133
+       },
+       {
+        "item": "DA_SteadfastHeart",
+        "count": 532,
+        "avgPlace": 4.7669,
+        "share": 0.157
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -17847,6 +22041,57 @@
       "winRate": 0.0422,
       "top4Rate": 0.3194
      },
+     "conditional": {
+      "games": 1496,
+      "avgPlace": 5.5842,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1514,
+        "avgPlace": 5.3593,
+        "share": 1.012
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1011,
+        "avgPlace": 5.549,
+        "share": 0.6758
+       },
+       {
+        "item": "DA_18_EmblemBlackthorn",
+        "count": 962,
+        "avgPlace": 5.5364,
+        "share": 0.6431
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 734,
+        "avgPlace": 5.3365,
+        "share": 0.4906
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 712,
+        "avgPlace": 5.0758,
+        "share": 0.4759
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 665,
+        "avgPlace": 5.2917,
+        "share": 0.4445
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 654,
+        "avgPlace": 5.2875,
+        "share": 0.4372
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -18006,6 +22251,69 @@
       "avgPlace": 4.369,
       "winRate": 0.0685,
       "top4Rate": 0.5406
+     },
+     "conditional": {
+      "games": 2350,
+      "avgPlace": 4.454,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 2750,
+        "avgPlace": 4.2469,
+        "share": 1.1702
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 2161,
+        "avgPlace": 4.2568,
+        "share": 0.9196
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 1463,
+        "avgPlace": 4.285,
+        "share": 0.6226
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 1407,
+        "avgPlace": 4.3006,
+        "share": 0.5987
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 1339,
+        "avgPlace": 4.2509,
+        "share": 0.5698
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 821,
+        "avgPlace": 3.9208,
+        "share": 0.3494
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 768,
+        "avgPlace": 4.0143,
+        "share": 0.3268
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 646,
+        "avgPlace": 4.1285,
+        "share": 0.2749
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 573,
+        "avgPlace": 4.007,
+        "share": 0.2438
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -18175,6 +22483,69 @@
       "avgPlace": 4.734,
       "winRate": 0.0946,
       "top4Rate": 0.4567
+     },
+     "conditional": {
+      "games": 3530,
+      "avgPlace": 4.8144,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 2810,
+        "avgPlace": 4.4459,
+        "share": 0.796
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 2217,
+        "avgPlace": 4.5796,
+        "share": 0.6281
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 2080,
+        "avgPlace": 4.6038,
+        "share": 0.5892
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1778,
+        "avgPlace": 4.8965,
+        "share": 0.5037
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 1583,
+        "avgPlace": 4.6399,
+        "share": 0.4484
+       },
+       {
+        "item": "DA_RedBuff",
+        "count": 1381,
+        "avgPlace": 4.3208,
+        "share": 0.3912
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 959,
+        "avgPlace": 4.4077,
+        "share": 0.2717
+       },
+       {
+        "item": "DA_StrikersFlail",
+        "count": 729,
+        "avgPlace": 4.4829,
+        "share": 0.2065
+       },
+       {
+        "item": "DA_BrambleVest",
+        "count": 558,
+        "avgPlace": 4.3978,
+        "share": 0.1581
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -18445,6 +22816,92 @@
       "winRate": 0.0586,
       "top4Rate": 0.4768
      },
+     "conditional": {
+      "games": 4925,
+      "avgPlace": 4.7143,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_18_EmblemRapidfire",
+        "count": 3769,
+        "avgPlace": 4.6071,
+        "share": 0.7653
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 3563,
+        "avgPlace": 4.5627,
+        "share": 0.7235
+       },
+       {
+        "item": "DA_InfinityEdge",
+        "count": 3389,
+        "avgPlace": 4.5441,
+        "share": 0.6881
+       },
+       {
+        "item": "DA_ProtectorsVow",
+        "count": 2836,
+        "avgPlace": 4.4309,
+        "share": 0.5758
+       },
+       {
+        "item": "DA_KrakensFury",
+        "count": 2793,
+        "avgPlace": 4.5421,
+        "share": 0.5671
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 2789,
+        "avgPlace": 4.5368,
+        "share": 0.5663
+       },
+       {
+        "item": "DA_Deathblade",
+        "count": 2083,
+        "avgPlace": 4.4772,
+        "share": 0.4229
+       },
+       {
+        "item": "DA_Quicksilver",
+        "count": 1766,
+        "avgPlace": 4.5193,
+        "share": 0.3586
+       },
+       {
+        "item": "DA_Evenshroud",
+        "count": 1325,
+        "avgPlace": 4.2732,
+        "share": 0.269
+       },
+       {
+        "item": "DA_AdaptiveHelm",
+        "count": 1136,
+        "avgPlace": 4.3011,
+        "share": 0.2307
+       },
+       {
+        "item": "DA_SteadfastHeart",
+        "count": 718,
+        "avgPlace": 4.1922,
+        "share": 0.1458
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_Brambleback18",
+        "items": [
+         "DA_18_EmblemRapidfire",
+         "DA_EdgeOfNight",
+         "DA_Quicksilver"
+        ],
+        "games": 892,
+        "avgPlace": 4.4686
+       }
+      ]
+     },
      "listed": false,
      "units": [
       {
@@ -18616,6 +23073,57 @@
       "winRate": 0.0574,
       "top4Rate": 0.4042
      },
+     "conditional": {
+      "games": 1621,
+      "avgPlace": 5.2332,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1623,
+        "avgPlace": 5.1146,
+        "share": 1.0012
+       },
+       {
+        "item": "DA_ArchangelsStaff",
+        "count": 1043,
+        "avgPlace": 4.8159,
+        "share": 0.6434
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 973,
+        "avgPlace": 4.8613,
+        "share": 0.6002
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 973,
+        "avgPlace": 4.8798,
+        "share": 0.6002
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 848,
+        "avgPlace": 5.0932,
+        "share": 0.5231
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 818,
+        "avgPlace": 4.9866,
+        "share": 0.5046
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 675,
+        "avgPlace": 4.917,
+        "share": 0.4164
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -18780,6 +23288,39 @@
       "winRate": 0.0633,
       "top4Rate": 0.3953
      },
+     "conditional": {
+      "games": 1073,
+      "avgPlace": 4.8975,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1173,
+        "avgPlace": 4.4842,
+        "share": 1.0932
+       },
+       {
+        "item": "DA_JeweledGauntlet",
+        "count": 895,
+        "avgPlace": 4.5207,
+        "share": 0.8341
+       },
+       {
+        "item": "DA_BlueBuff",
+        "count": 604,
+        "avgPlace": 4.3278,
+        "share": 0.5629
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 596,
+        "avgPlace": 4.4597,
+        "share": 0.5555
+       }
+      ],
+      "builds": []
+     },
      "listed": false,
      "units": [
       {
@@ -18940,6 +23481,51 @@
       "avgPlace": 4.542,
       "winRate": 0.0581,
       "top4Rate": 0.5065
+     },
+     "conditional": {
+      "games": 1335,
+      "avgPlace": 4.6906,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1396,
+        "avgPlace": 4.5845,
+        "share": 1.0457
+       },
+       {
+        "item": "DA_EdgeOfNight",
+        "count": 1088,
+        "avgPlace": 4.5092,
+        "share": 0.815
+       },
+       {
+        "item": "DA_HandOfJustice",
+        "count": 859,
+        "avgPlace": 4.5041,
+        "share": 0.6435
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 734,
+        "avgPlace": 4.6335,
+        "share": 0.5498
+       },
+       {
+        "item": "DA_SteraksGage",
+        "count": 581,
+        "avgPlace": 4.1997,
+        "share": 0.4352
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 568,
+        "avgPlace": 4.1585,
+        "share": 0.4255
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -19190,6 +23776,63 @@
       "avgPlace": 4.833,
       "winRate": 0.0677,
       "top4Rate": 0.4434
+     },
+     "conditional": {
+      "games": 1546,
+      "avgPlace": 4.9256,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1759,
+        "avgPlace": 4.6049,
+        "share": 1.1378
+       },
+       {
+        "item": "DA_GuinsoosRageblade",
+        "count": 1234,
+        "avgPlace": 4.7601,
+        "share": 0.7982
+       },
+       {
+        "item": "DA_HextechGunblade",
+        "count": 1070,
+        "avgPlace": 4.5953,
+        "share": 0.6921
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 964,
+        "avgPlace": 4.6826,
+        "share": 0.6235
+       },
+       {
+        "item": "DA_RabadonsDeathcap",
+        "count": 769,
+        "avgPlace": 4.4746,
+        "share": 0.4974
+       },
+       {
+        "item": "DA_VoidStaff",
+        "count": 727,
+        "avgPlace": 4.4828,
+        "share": 0.4703
+       },
+       {
+        "item": "DA_SpiritVisage",
+        "count": 720,
+        "avgPlace": 4.6778,
+        "share": 0.4657
+       },
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 613,
+        "avgPlace": 4.6786,
+        "share": 0.3965
+       }
+      ],
+      "builds": []
      },
      "listed": false,
      "units": [
@@ -19518,6 +24161,62 @@
       "winRate": 0.0673,
       "top4Rate": 0.4331
      },
+     "conditional": {
+      "games": 1413,
+      "avgPlace": 4.8769,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [
+       {
+        "item": "DA_SpearOfShojin",
+        "count": 1789,
+        "avgPlace": 4.5785,
+        "share": 1.2661
+       },
+       {
+        "item": "DA_GargoyleStoneplate",
+        "count": 1375,
+        "avgPlace": 4.6167,
+        "share": 0.9731
+       },
+       {
+        "item": "DA_18_EmblemBlackthorn",
+        "count": 1290,
+        "avgPlace": 4.5922,
+        "share": 0.913
+       },
+       {
+        "item": "DA_LastWhisper",
+        "count": 973,
+        "avgPlace": 4.628,
+        "share": 0.6886
+       },
+       {
+        "item": "DA_WarmogsArmor",
+        "count": 705,
+        "avgPlace": 4.6284,
+        "share": 0.4989
+       },
+       {
+        "item": "DA_TitansResolve",
+        "count": 690,
+        "avgPlace": 4.5116,
+        "share": 0.4883
+       }
+      ],
+      "builds": [
+       {
+        "unit": "DA_18_Yunara",
+        "items": [
+         "DA_18_EmblemBlackthorn",
+         "DA_LastWhisper",
+         "DA_SpearOfShojin"
+        ],
+        "games": 547,
+        "avgPlace": 4.3803
+       }
+      ]
+     },
      "listed": false,
      "units": [
       {
@@ -19682,6 +24381,14 @@
       "avgPlace": 5.911,
       "winRate": 0.028,
       "top4Rate": 0.2413
+     },
+     "conditional": {
+      "games": 507,
+      "avgPlace": 6.2663,
+      "from": "2026-11-06",
+      "to": "2026-11-13",
+      "items": [],
+      "builds": []
      },
      "listed": false,
      "units": [

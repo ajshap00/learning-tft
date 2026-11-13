@@ -15,6 +15,8 @@ const BOARD_ROWS = 4;
 export const METATFT_MIN_SHARE = 0.01;
 /** An emblem used in at least this share of a stats comp's games is saved as an emblem fact. */
 export const EMBLEM_SHARE_FLOOR = 0.05;
+/** MetaTFT's per-item and per-build placements are kept for items and builds seen in at least this many games. */
+export const CONDITIONAL_MIN_GAMES = 500;
 /** Without a catalogue, an item counts as an emblem when its id says so. */
 const defaultIsEmblem = (id) => /Emblem/i.test(String(id));
 
@@ -117,6 +119,27 @@ function metaTftNumbers(statsJson) {
 }
 
 /**
+ * MetaTFT's placements under a condition, over `comps_data`'s own window (its last few days, not the whole
+ * patch, so they are compared only with the same window's `overall`): the cluster's games and average place
+ * (`overall`), each item's (`build_items`: how many copies were on its boards, their average place, and
+ * copies per game as `share`, which passes 1 when boards often hold two) and
+ * each unit's full builds (`builds`: the unit holding exactly those items). Kept raw as facts, for items
+ * and builds seen in CONDITIONAL_MIN_GAMES games or more; none when the cluster gives no overall numbers.
+ */
+function conditionalOf(c) {
+  const overall = c.overall;
+  if (!(typeof overall?.count === "number" && overall.count > 0 && typeof overall.avg === "number")) return {};
+  const items = Object.values(c.build_items ?? {})
+    .filter((x) => typeof x?.itemNames === "string" && typeof x.count === "number" && x.count >= CONDITIONAL_MIN_GAMES && typeof x.avg === "number")
+    .map((x) => ({ item: x.itemNames, count: x.count, avgPlace: x.avg, ...(typeof x.pcnt === "number" ? { share: Math.round(x.pcnt * 10000) / 10000 } : {}) }));
+  const builds = (Array.isArray(c.builds) ? c.builds : [])
+    .filter((b) => typeof b?.unit === "string" && Array.isArray(b.buildName) && b.buildName.length > 0 && typeof b.count === "number" && b.count >= CONDITIONAL_MIN_GAMES && typeof b.avg === "number")
+    .map((b) => ({ unit: b.unit, items: b.buildName.filter((id) => typeof id === "string"), games: b.count, avgPlace: b.avg }));
+  const days = (Array.isArray(c.trends) ? c.trends : []).map((t) => (typeof t?.day === "string" ? t.day.slice(0, 10) : null)).filter(Boolean).sort();
+  return { conditional: { games: overall.count, avgPlace: overall.avg, ...(days.length ? { from: days[0], to: days[days.length - 1] } : {}), items, builds } };
+}
+
+/**
  * MetaTFT: the `comps_data` JSON their comps page loads, and its numbers
  * from `comps_stats` for the current patch. Every cluster becomes a record:
  * `units_string` (the board), `builds` (a unit with its most played items,
@@ -171,6 +194,7 @@ export function readMetaTft(json, statsJson, { isEmblem = defaultIsEmblem } = {}
           emblems,
           ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
           ...(stats ? { stats } : {}),
+          ...conditionalOf(c),
         },
       },
     ];

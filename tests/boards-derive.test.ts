@@ -224,6 +224,15 @@ describe("the saved boards' cards stay short", () => {
     }
   });
 
+  it("leads every Niche board's Play it when with a viability condition backed by its numbers", () => {
+    const niche = boards.filter((b) => b.strength === "niche");
+    expect(niche.length).toBeGreaterThan(0);
+    for (const b of niche) {
+      expect(b.when.play[0]?.signal.kind, b.id).toBe("viable");
+      expect(whenContextOf(b)!.lifts?.length, b.id).toBeGreaterThan(0);
+    }
+  });
+
   it("marks only glossary words that exist, linking each term once per card", () => {
     const terms = new Set(glossary.terms.map((t) => t.term));
     for (const id of [...Object.values(GLOSSARY_TERMS), ...Object.values(WHEN_TERMS)]) expect(terms.has(id), id).toBe(true);

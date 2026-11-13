@@ -41,6 +41,12 @@ export type MetaBoardsFile = {
      * overlap with the board, games, share of that site's games (0..1), average place (1..8), 1st-place and top-4 rates (0..1).
      */
     stats?: { from: string; comp?: string; overlap?: number; games: number; share: number; avgPlace: number; winRate?: number; top4Rate?: number }[];
+    /**
+     * Conditions under which the board places clearly better than its own average, from one stats site's comp in
+     * one window (scripts/lib/meta-comps.mjs `liftsOf`): an emblem, the carry's full build or an item on the board,
+     * how often it was seen (`count`), the average place with it and the comp's own average (`base`).
+     */
+    lifts?: { kind: "emblem" | "item" | "build"; items: string[]; unit?: string; count: number; avgPlace: number; base: number; from: string; comp?: string; window?: string }[];
   }[];
 };
 
@@ -463,6 +469,8 @@ export function toBoardViews(
       pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
       copiesToUpgrade: rules.copiesToUpgrade ?? null,
       emblemRequired: notes?.emblemRequired?.[board.id] ?? [],
+      strength: boardStrength(board.stats),
+      lifts: (board.lifts ?? []).map(({ kind, items, unit, count, avgPlace, base }) => ({ kind, items, ...(unit ? { unit } : {}), count, avgPlace, base })),
     };
     return {
       steps: playSteps(tipInput),

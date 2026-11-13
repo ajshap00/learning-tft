@@ -12,6 +12,10 @@ const files = [
   ...readdirSync(path.join(ROOT, "content/quizzes")).map((f) => `content/quizzes/${f}`),
   "content/glossary.json",
   "data/levelling.json",
+  "content/grading/index.ts",
+  "lib/rating/describe.ts",
+  "lib/rating/notes.ts",
+  "lib/rating/summary.ts",
 ];
 const GOLD_UNIT = /(\d|\}\})[ -]gold units?\b/i;
 

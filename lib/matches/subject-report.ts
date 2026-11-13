@@ -60,12 +60,12 @@ function levellingFacts(games: Graded<"levelling">[]): string[] {
 }
 
 function upgradesFacts(games: Graded<"upgrades">[]): string[] {
-  const yours = oneDecimal(mean(games.map((g) => g.facts.starPoints)));
-  const top = oneDecimal(mean(games.map((g) => g.facts.top4MedianStarPoints)));
-  const matched = games.filter((g) => g.facts.starPoints >= g.facts.top4MedianStarPoints).length;
+  const yours = oneDecimal(mean(games.map((g) => g.facts.upgradeValue)));
+  const top = oneDecimal(mean(games.map((g) => g.facts.top4MedianUpgradeValue)));
+  const matched = games.filter((g) => g.facts.upgradeValue >= g.facts.top4MedianUpgradeValue).length;
   return [
-    `Your final teams averaged ${yours} star upgrades (a 2-star counts 1, a 3-star 2). The top-4 teams in your games averaged ${top}.`,
-    `You had as many upgrades as the top 4, or more, in ${ofGames(matched, games.length)}.`,
+    `Your final teams' upgrades were worth ${yours} on average (a 2-star counts its cost, a 3-star three times its cost). The top-4 teams in your games averaged ${top}.`,
+    `Your upgrades were worth as much as the top 4's, or more, in ${ofGames(matched, games.length)}.`,
   ];
 }
 

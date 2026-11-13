@@ -13,7 +13,6 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { LOBBY_SIZE } from "@/config/rating";
-import { GRADE_LIMITS } from "@/content/grading";
 import { getPrisma } from "@/lib/db/prisma";
 import { ordinal } from "@/lib/format";
 import { toAreaTiles } from "@/lib/matches/area-tiles";
@@ -21,6 +20,7 @@ import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
 import type { LobbyNames, LobbyRanks, LobbyView } from "@/lib/matches/lobby";
 import { getCurrentPlayer } from "@/lib/player/session";
+import { selfChecks } from "@/lib/rating/describe";
 import { SectionHeading } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Game details · Learning TFT" };
@@ -108,7 +108,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
               </span>
             </summary>
             <ul className="m-0 max-w-prose list-disc space-y-2 px-5 pb-6 pl-10 text-base marker:text-ink-muted sm:px-7 sm:pl-12">
-              {GRADE_LIMITS.map((line) => (
+              {selfChecks(game.grade?.areas ?? []).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>

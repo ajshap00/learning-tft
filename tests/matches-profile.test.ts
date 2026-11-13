@@ -8,7 +8,7 @@ function areas(gold: number | null, main: string): AreaResult[] {
     gold === null
       ? { area: "upgrades", status: "not-enough-data", reason: "sparse-board" }
       : { area: "gold", status: "graded", score: gold, letter: "B", facts: { goldLeft: 5, placement: 3 } },
-    { area: "scouting", status: "graded", score: 75, letter: "A", facts: { contesters: 1, coreUnitIds: [main, "z"] } },
+    { area: "scouting", status: "graded", score: 75, letter: "A", facts: { contesters: 1, coreUnitIds: [main, "z"], coreNames: [main, "z"] } },
   ];
 }
 

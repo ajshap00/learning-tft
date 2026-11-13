@@ -20,17 +20,20 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   },
   levelling: {
     name: "Levelling",
-    measures: "Whether your level kept up with how long your game lasted, so your board had room for enough units.",
+    measures:
+      "Whether your level kept up with how long your game lasted, for the kind of board you played: reroll boards stay lower on purpose, boards of 4-cost and 5-cost units aim for level 9.",
     lessonId: "level-or-reroll",
   },
   upgrades: {
     name: "Upgrades",
-    measures: "How many of your units were 2-star or 3-star, next to the top 4 teams in your game.",
+    measures:
+      "How much your 2-star and 3-star units were worth, next to the top 4 teams in your game. Each upgrade counts its unit's cost (a 3-star three times), so upgrading a 4-cost unit counts for more than a 1-cost.",
     lessonId: "shop-and-upgrades",
   },
   items: {
     name: "Items",
-    measures: "Whether item parts were combined into finished items and given to a strong unit.",
+    measures:
+      "Whether item parts were combined into finished items, one damage dealer held 3 of them, a tank held defensive items, and casters and marksmen weren't left holding only defensive ones.",
     lessonId: "items",
   },
   positioning: {
@@ -69,8 +72,8 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
     practice: "Few 2-star units. Buy pairs early and finish the set of three.",
   },
   items: {
-    strong: "Builds items quickly and stacks them on one strong unit.",
-    steady: "Builds most items; sometimes spreads them thin.",
+    strong: "Builds items quickly, stacks them on one strong unit and gives the tank defensive ones.",
+    steady: "Builds most items; sometimes misses a full carry or leaves the front line without defensive items.",
     practice: "Leaves item parts unbuilt. Combine them early.",
   },
   positioning: {
@@ -109,12 +112,3 @@ export const LETTER_LABELS: Record<GradeLetter, string> = {
   C: "Getting there",
   D: "Room to grow",
 };
-
-/** "What this grade can't see": the known limits from docs/rating-spec.md, in plain words. */
-export const GRADE_LIMITS: string[] = [
-  "It only sees how the game ended. It can't see what you did during the game: when you spent gold, when you rerolled (paid to refresh the shop), where you placed units, or what you looked at on other boards. Positioning and Scouting are worked out from the end of the game, not watched.",
-  "Your place is shown beside the grade, not inside it. Positioning compares your place with your team's strength instead, so a strong game can still earn a good grade without a win.",
-  "Players knocked out early leave their teams from earlier in the game, so team comparisons and Positioning are a rough guide, not an exact measure.",
-  "It doesn't yet know which team plans are strong this patch or which items suit each unit. That comes later.",
-  "The numbers behind each grade are first guesses. They will be tuned once more games are stored.",
-];

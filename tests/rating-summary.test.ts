@@ -16,7 +16,7 @@ describe("game summary", () => {
   it("praises a top-4 finish first and suggests a fix for the weakest subject", () => {
     const summary = summarize(
       [
-        graded("upgrades", 90, { starPoints: 6, top4MedianStarPoints: 5 }),
+        graded("upgrades", 90, { upgradeValue: 18, top4MedianUpgradeValue: 15, best: null }),
         graded("gold", 35, { goldLeft: 38, placement: 3 }),
         graded("positioning", 80, { placement: 3, expectedPlacement: 4, boardsRanked: 8 }),
       ],
@@ -34,10 +34,15 @@ describe("game summary", () => {
       [
         graded("items", 100, {
           looseComponents: 0,
+          looseOn: [],
           unitsWithFinishedItems: 3,
           hasFullCarry: true,
+          hasFrontLine: true,
           carryRuleApplies: true,
-          penalties: { looseComponents: 0, noFullCarry: 0, spread: 0 },
+          carry: null,
+          tank: null,
+          wrongRole: [],
+          penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 0 },
         }),
         graded("positioning", 25, { placement: 6, expectedPlacement: 2, boardsRanked: 8 }),
       ],
@@ -60,17 +65,40 @@ describe("game summary", () => {
 
   it("breaks ties toward the subject that counts for more", () => {
     const summary = summarize([
-      graded("scouting", 45, { contesters: 2, coreUnitIds: ["a"] }),
+      graded("scouting", 45, { contesters: 2, coreUnitIds: ["a"], coreNames: ["A"] }),
       graded("items", 45, {
         looseComponents: 2,
+        looseOn: ["A"],
         unitsWithFinishedItems: 1,
         hasFullCarry: false,
+        hasFrontLine: true,
         carryRuleApplies: true,
-        penalties: { looseComponents: 30, noFullCarry: 20, spread: 0 },
+        carry: null,
+        tank: null,
+        wrongRole: [],
+        penalties: { looseComponents: 30, noFullCarry: 20, noFrontLine: 0, wrongRole: 0 },
       }),
     ]);
     expect(summary.nextTime?.area).toBe("items");
     expect(summary.nextTime?.text).toMatch(/2 item parts were/);
+  });
+
+  it("suggests moving defensive items off a back-line unit when that cost the most", () => {
+    const summary = summarize([
+      graded("items", 70, {
+        looseComponents: 0,
+        looseOn: [],
+        unitsWithFinishedItems: 2,
+        hasFullCarry: true,
+        hasFrontLine: true,
+        carryRuleApplies: true,
+        carry: null,
+        tank: null,
+        wrongRole: [{ unit: "Caster", items: ["Vest", "Cloak"] }],
+        penalties: { looseComponents: 0, noFullCarry: 0, noFrontLine: 0, wrongRole: 15 },
+      }),
+    ]);
+    expect(summary.nextTime?.text).toMatch(/^Next time, try giving defensive items to your front line\. Caster held/);
   });
 
   it("has no 'next time' line when every subject is strong", () => {
@@ -115,7 +143,7 @@ function manyGrades(): GameGrade[] {
                 units: [...core, ...itemSet.map((items) => unit(3, 1, items)), ...units(level, 1, stars)],
               });
               const lobby: LobbyBoard[] = lobbyAround(me, [40]).map((b, i) => {
-                const withUpgrades = b.placement <= 4 && b !== me ? { ...b, units: b.units.map((u, j) => (j < 6 ? { ...u, stars: 2 } : u)) } : b;
+                const withUpgrades = b.placement <= 4 && b !== me ? { ...b, units: b.units.map((u, j) => (j < 6 ? { ...u, stars: 3 } : u)) } : b;
                 return i > 0 && i <= contested ? { ...withUpgrades, units: [...withUpgrades.units, core[0], core[1]] } : withUpgrades;
               });
               grades.push(gradeGame(input(me, lobby)));

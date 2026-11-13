@@ -12,13 +12,22 @@ export function finished(n: number): GradeItem[] {
   return Array.from({ length: n }, (_, i) => ({ id: `Finished_${i}`, isComponent: false }));
 }
 
+/** n finished items of one role kind ("offensive", "defensive"...), named Off_0 or Def_0 and so on. */
+export function kindItems(n: number, kind: NonNullable<GradeItem["kind"]>): GradeItem[] {
+  const prefix = kind === "offensive" ? "Off" : kind === "defensive" ? "Def" : kind === "random" ? "Random" : "Flex";
+  return Array.from({ length: n }, (_, i) => ({ id: `${prefix}_${i}`, name: `${prefix} ${i}`, isComponent: false, kind }));
+}
+
+export const offensive = (n: number) => kindItems(n, "offensive");
+export const defensive = (n: number) => kindItems(n, "defensive");
+
 /** n unbuilt item components. */
 export function components(n: number): GradeItem[] {
   return Array.from({ length: n }, (_, i) => ({ id: `X_Component_${i}`, isComponent: true }));
 }
 
-export function unit(cost: number, stars = 1, items: GradeItem[] = []): GradeUnit {
-  return { characterId: `Unit_${cost}_${stars}`, cost, stars, items };
+export function unit(cost: number, stars = 1, items: GradeItem[] = [], extra: Partial<GradeUnit> = {}): GradeUnit {
+  return { characterId: `Unit_${cost}_${stars}`, cost, stars, items, ...extra };
 }
 
 /** n identical units. */

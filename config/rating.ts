@@ -1,5 +1,5 @@
 /**
- * Every number the coaching grade uses (docs/rating-spec.md, version 3). This
+ * Every number the coaching grade uses (docs/rating-spec.md, version 4). This
  * is the only place they live. They are first guesses: plan a tuning pass once
  * 50 or more real games are stored.
  *
@@ -9,7 +9,7 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 8;
+export const RATING_CONFIG_VERSION = 9;
 
 /**
  * How much each subject counts toward the overall grade. Sums to 100.
@@ -78,20 +78,50 @@ export const GOLD = {
   winnerScore: 100,
 } as const;
 
-/** Levelling: final level against the level expected for the stage reached. */
+/**
+ * Board style, read from the final board alone (rating spec "Board words").
+ * Reroll: a 3-star unit costing up to rerollMaxCost that holds rerollCarryItems
+ * finished items, or rerollThreeStars such 3-stars. High-cost: not reroll, and
+ * at least highCostShare of the units cost highCostFrom or more.
+ */
+export const BOARD_STYLE = {
+  rerollMaxCost: 3,
+  rerollCarryItems: 2,
+  rerollThreeStars: 2,
+  highCostFrom: 4,
+  highCostShare: 0.5,
+} as const;
+
+/**
+ * Levelling: final level against the level expected for the stage reached and
+ * the board's style. Stage 1 has no expectation; later stages use the last
+ * value. Sources: data/levelling.json (stay-at levels, level 9 at 5-2 to 5-5),
+ * about one stage of slack, and the stored games for the later reroll columns.
+ */
 export const LEVELLING = {
-  /** Expected final level by stage reached. Stage 1 has no expectation. Later stages use the last value. */
+  /** Standard boards (version 3's table). */
   expectedLevelByStage: { 2: 4, 3: 5, 4: 7, 5: 8, 6: 8 } as Readonly<Record<number, number>>,
+  /** High-cost boards: level 9 from stage 6. */
+  highCostByStage: { 2: 4, 3: 5, 4: 7, 5: 8, 6: 9 } as Readonly<Record<number, number>>,
+  /** Reroll boards by reroll cost: the guide's stay-at levels (4, 6, 7), then one level a stage. */
+  rerollByCost: {
+    1: { 2: 4, 3: 4, 4: 6, 5: 7, 6: 8 },
+    2: { 2: 4, 3: 5, 4: 6, 5: 7, 6: 8 },
+    3: { 2: 4, 3: 5, 4: 7, 5: 7, 6: 7 },
+  } as Readonly<Record<number, Readonly<Record<number, number>>>>,
   /** Score by levels below expected: index 0 = at or above, 1 = one below… Beyond the end scores 0. */
   scoreByLevelsBelow: [100, 65, 30],
 } as const;
 
 /**
- * Upgrades: star points = sum of (stars − 1) over the board (a 2-star is 1,
- * a 3-star is 2), against the median of the lobby's top 4.
+ * Upgrades: upgrade value = sum of the unit's cost × a 2-star's or 3-star's
+ * factor over the board (a 3-star is three 2-stars joined), against the median
+ * of the lobby's top 4.
  */
 export const UPGRADES = {
-  /** Score for star points exactly equal to the top-4 median. */
+  /** Factor by star level: index 0 = 1 star (no upgrade). Higher stars use the last value. */
+  starFactors: [0, 1, 3],
+  /** Score for an upgrade value exactly equal to the top-4 median. */
   matchMedianScore: 75,
   /** When the top 4 had no upgrades at all: any upgrade scores the first, none the second. */
   noTopUpgrades: { some: 100, none: 75 },
@@ -99,18 +129,37 @@ export const UPGRADES = {
 
 export const ITEMS = {
   startScore: 100,
-  /** Taken off for each item component still unbuilt on a unit. */
+  /** Taken off for each item part still unbuilt on a unit... */
   looseComponentPenalty: 15,
+  /** ...when at least this many are (a single part had nothing to combine with). */
+  looseComponentsFrom: 2,
   /** Finished items one unit needs to count as a full carry. */
   fullCarryItems: 3,
   /** Taken off when no unit is a full carry... */
   noFullCarryPenalty: 20,
-  /** ...but only when the game reached this stage. */
+  /** ...but only when the game reached this stage. The front-line rule starts here too. */
   fullCarryFromStage: 4,
-  /** Taken off when finished items are spread over more units than spreadLimit. */
-  spreadPenalty: 10,
-  spreadLimit: 4,
+  /** Defensive items one unit needs to count as an itemized front line (and the carry and tank need of their kind). */
+  frontLineItems: 2,
+  /** Taken off when no unit holds frontLineItems defensive items (from fullCarryFromStage). */
+  noFrontLinePenalty: 10,
+  /** Taken off for each caster or marksman holding frontLineItems defensive items and no offensive item. */
+  wrongRolePenalty: 15,
 } as const;
+
+/**
+ * Item kinds for roles: an item is offensive when it gives more of the
+ * offensive stat kinds than the defensive ones, defensive the other way round,
+ * otherwise flexible. Mana regeneration counts for neither. Keys are the saved
+ * stat keys (lib/sets/catalog STAT_LABELS).
+ */
+export const ITEM_STATS = {
+  offensive: ["AD", "AP", "AS", "CritChance", "DamageAmp", "Omnivamp"],
+  defensive: ["Health", "Armor", "MagicResist"],
+} as const;
+
+/** An item whose text matches this equips random items each round: its holder's items are not judged. */
+export const RANDOM_ITEMS_TEXT = /\bequip\b[^.]*\brandom\b[^.]*\bitems\b/i;
 
 /**
  * Item IDs containing this are components. Data Dragon has no "component"
@@ -148,6 +197,18 @@ export const SCOUTING = {
 export const SUMMARY = {
   /** When the weakest subject scores at least this, there is no "next time" line. */
   noNextTimeFrom: 90,
+} as const;
+
+/**
+ * Team notes on the test results (display only, never part of a grade):
+ * an idle unit is a 1-star unit costing up to idleMaxCost with no items that
+ * adds to no active trait; a low-cost carry costs up to lowCarryMaxCost and is
+ * below 3 stars. At most maxNotes are shown.
+ */
+export const TEAM_NOTES = {
+  idleMaxCost: 3,
+  lowCarryMaxCost: 3,
+  maxNotes: 3,
 } as const;
 
 /**

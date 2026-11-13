@@ -16,19 +16,30 @@
  * late upgrades (unit and what it replaces), carousel items, augment kinds, example augments (api ids, the main one first).
  * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean, items?: string[] }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[], augments?: string[] }} RawGuide
  */
-/** How often a board was played on a stats site, as the site reports it: games and average place (1 to 8). */
-/** @typedef {{ games: number, avgPlace: number }} SourceStats */
-/** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string, stats?: SourceStats }} SourceBoard */
-/** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[], totalGames?: number }} SourceRead */
+/**
+ * How a comp did on a stats site over the current patch, as the site reports it: games, average place
+ * (1 to 8) and, where the site gives them, the share of games that finished 1st (`winRate`) and top 4 (`top4Rate`), 0..1.
+ * @typedef {{ games: number, avgPlace: number, winRate?: number, top4Rate?: number }} SourceStats
+ */
+/** `comp`: the site's own id for the comp (MetaTFT cluster, tactics.tools group code), saved with its numbers. */
+/** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string, stats?: SourceStats, comp?: string }} SourceBoard */
+/**
+ * `boards`: the comps the site lists (they decide which boards are kept); `comps`: every comp with
+ * numbers, listed or not (where a saved board's numbers are looked up; `boards` when absent).
+ * `since`: the first day the site's numbers cover; `ranks`: the rank filter they use, as the site names it.
+ * @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number, since?: string | null, ranks?: string | null }} SourceRead
+ */
 /** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * A kept board's guide facts, every unit and item resolved in the catalogue.
  * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true, items?: string[] }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
  */
 /**
- * A saved board's play numbers from one stats site: games, that site's share of all its games
- * (0..1, four decimals) and average place (two decimals). Plain facts; the page's labels are worked out from them.
- * @typedef {{ from: string, games: number, share: number, avgPlace: number }} SavedStats
+ * A saved board's play numbers from one stats site over the current patch: the site's comp they belong to
+ * (`comp`) and how much its units overlap the board's (`overlap`, Jaccard, two decimals), games, that site's
+ * share of all its games (0..1, four decimals), average place (two decimals) and, where the site gives them,
+ * 1st-place and top-4 rates (0..1, four decimals). Plain facts; the page's labels are worked out from them.
+ * @typedef {{ from: string, comp?: string, overlap: number, games: number, share: number, avgPlace: number, winRate?: number, top4Rate?: number }} SavedStats
  */
 /** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string }, variantOf?: string, stats?: SavedStats[] }} MergedBoard */
 /** Where a reroll level comes from when no source tags one: the level guide's level for the carry's cost. */
@@ -173,45 +184,92 @@ export function fromTftAcademy(html) {
   return { sets, patch, boards };
 }
 
-/** A source board's play numbers, when the site gives both as numbers. */
-const statsOf = (games, avgPlace) =>
-  typeof games === "number" && games > 0 && typeof avgPlace === "number" && avgPlace >= 1 && avgPlace <= 8 ? { stats: { games, avgPlace } } : {};
+/** A source board's play numbers, when the site gives games and average place as numbers; 1st and top-4 counts are added when given. */
+const statsOf = (games, avgPlace, wins, top4s) => {
+  if (!(typeof games === "number" && games > 0 && typeof avgPlace === "number" && avgPlace >= 1 && avgPlace <= 8)) return {};
+  const rate = (n) => (typeof n === "number" && n >= 0 && n <= games ? n / games : undefined);
+  const winRate = rate(wins);
+  const top4Rate = rate(top4s);
+  return { stats: { games, avgPlace, ...(winRate !== undefined ? { winRate } : {}), ...(top4Rate !== undefined ? { top4Rate } : {}) } };
+};
 
 /**
- * MetaTFT: the `comps_data` JSON their comps page loads. Each cluster has
- * `units_string`, its play count and average place, and `builds` (a unit
- * with its most played items, most played first). Clusters under
- * METATFT_MIN_SHARE of games are left out; the rest are ordered by average
- * place, as the site orders them. The carry is the unit of the first build.
- * Each board keeps its games and average place (`stats`); `totalGames` is
- * the sum over every cluster, for the board's share.
+ * MetaTFT's `comps_stats` (current patch): each cluster's placements, 1st to
+ * 8th, then the total. Returns cluster id -> games, average place, 1st and
+ * top-4 rates; a cluster whose counts do not add up is left out.
+ */
+function metaTftNumbers(statsJson) {
+  const numbers = new Map();
+  for (const row of statsJson?.results ?? []) {
+    const places = row?.places;
+    if (!row?.cluster || !Array.isArray(places) || places.length !== 9 || !places.every((n) => Number.isInteger(n) && n >= 0)) continue;
+    const games = places[8];
+    if (games <= 0 || games !== row.count || places.slice(0, 8).reduce((sum, n) => sum + n, 0) !== games) continue;
+    const avgPlace = places.slice(0, 8).reduce((sum, n, i) => sum + n * (i + 1), 0) / games;
+    numbers.set(String(row.cluster), statsOf(games, avgPlace, places[0], places[0] + places[1] + places[2] + places[3]).stats);
+  }
+  return numbers;
+}
+
+/**
+ * MetaTFT: the `comps_data` JSON their comps page loads, and its numbers
+ * from `comps_stats` for the current patch. Each cluster in `comps_data` has
+ * `units_string`, its play count (`overall`, a rolling window of a few days)
+ * and `builds` (a unit with its most played items, most played first); the
+ * carry is the unit of the first build. The site's list (`boards`) is the
+ * clusters played in at least METATFT_MIN_SHARE of `comps_data` games,
+ * ordered by its average place, as the site orders them. Every cluster keeps
+ * its whole-patch numbers from `comps_stats` (`stats`: games, average place,
+ * 1st and top-4 rates from its placements) and its id (`comp`); `comps` is
+ * every cluster with numbers, listed or not, and `totalGames` their sum, for
+ * a board's share. The two answers must come from the same clustering run
+ * (`cluster_id`).
  */
 /** @returns {SourceRead} */
-export function fromMetaTft(json) {
+export function fromMetaTft(json, statsJson) {
   const data = json?.results?.data ?? {};
   const set = String(data.tft_set ?? json?.tft_set ?? "");
-  const clusters = Object.values(data.cluster_details ?? {}).filter((c) => c && typeof c.units_string === "string");
-  const total = clusters.reduce((sum, c) => sum + (c.overall?.count ?? 0), 0);
-  const boards = clusters
-    .filter((c) => total > 0 && (c.overall?.count ?? 0) / total >= METATFT_MIN_SHARE)
-    .sort((a, b) => (a.overall?.avg ?? 9) - (b.overall?.avg ?? 9))
-    .flatMap((c) => {
-      const units = c.units_string.split(",").map((s) => s.trim()).filter(Boolean);
-      const builds = Array.isArray(c.builds) ? c.builds.filter((b) => units.includes(b?.unit)) : [];
-      if (units.length === 0 || builds.length === 0) return [];
-      const itemsFor = new Map();
-      for (const b of builds) if (!itemsFor.has(b.unit)) itemsFor.set(b.unit, itemsOf(b.buildName));
-      return [
-        {
-          carry: builds[0].unit,
-          units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
-          ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
-          ...statsOf(c.overall?.count, c.overall?.avg),
-        },
-      ];
-    })
-    .map((board, order) => ({ order, ...board }));
-  return { sets: set ? [set] : [], patch: null, boards, ...(total > 0 ? { totalGames: total } : {}) };
+  const run = json?.cluster_id ?? data.cluster_id;
+  if (run !== undefined && statsJson?.cluster_id !== undefined && String(run) !== String(statsJson.cluster_id)) {
+    throw new Error(`its comps (clustering run ${run}) and its numbers (run ${statsJson.cluster_id}) do not match`);
+  }
+  const numbers = metaTftNumbers(statsJson);
+  const clusters = Object.entries(data.cluster_details ?? {})
+    .map(([id, c]) => ({ id: String(c?.Cluster ?? id), c }))
+    .filter(({ c }) => c && typeof c.units_string === "string");
+  const listedTotal = clusters.reduce((sum, { c }) => sum + (c.overall?.count ?? 0), 0);
+  const comps = clusters.flatMap(({ id, c }) => {
+    const units = c.units_string.split(",").map((s) => s.trim()).filter(Boolean);
+    const builds = Array.isArray(c.builds) ? c.builds.filter((b) => units.includes(b?.unit)) : [];
+    if (units.length === 0 || builds.length === 0) return [];
+    const itemsFor = new Map();
+    for (const b of builds) if (!itemsFor.has(b.unit)) itemsFor.set(b.unit, itemsOf(b.buildName));
+    const stats = numbers.get(id);
+    return [
+      {
+        comp: id,
+        listed: listedTotal > 0 && (c.overall?.count ?? 0) / listedTotal >= METATFT_MIN_SHARE,
+        siteAvg: c.overall?.avg ?? 9,
+        carry: builds[0].unit,
+        units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
+        ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
+        ...(stats ? { stats } : {}),
+      },
+    ];
+  });
+  const boards = comps
+    .filter((c) => c.listed)
+    .sort((a, b) => a.siteAvg - b.siteAvg)
+    .map(({ listed, siteAvg, ...board }, order) => ({ order, ...board }));
+  const total = [...numbers.values()].reduce((sum, n) => sum + n.games, 0);
+  return {
+    sets: set ? [set] : [],
+    patch: null,
+    boards,
+    comps: comps.filter((c) => c.stats).map(({ listed, siteAvg, ...board }, order) => ({ order, ...board })),
+    ...(total > 0 ? { totalGames: total } : {}),
+    ranks: typeof statsJson?.filter_adjustment?.rank_filter === "string" ? statsJson.filter_adjustment.rank_filter : null,
+  };
 }
 
 /**
@@ -219,8 +277,10 @@ export function fromMetaTft(json) {
  * (and each of its sub-groups) has `comps` (the most played exact teams),
  * `carryUnits` (most likely carry first) and `unitItems` (unit and item
  * play counts). The board is the most played exact team, in the page's own
- * order, with the group's games and average place (`stats`); `totalGames` is
- * the page's count over all groups. Returns { sets, patch, boards, totalGames }.
+ * order, with the group's games, average place and 1st and top-4 rates
+ * (`stats`) and its code (`comp`); `totalGames` is the page's count over all
+ * groups. The page shows the current patch (`aperture.patch`); `since` is the
+ * first day its groups have numbers for. Returns { sets, patch, boards, totalGames, since }.
  */
 /** @returns {SourceRead} */
 export function fromTacticsTools(nextData) {
@@ -247,11 +307,20 @@ export function fromTacticsTools(nextData) {
         if (list.length < MAX_ITEMS && !list.includes(entry.itemId)) list.push(entry.itemId);
         itemsFor.set(entry.unitId, list);
       }
-      return [{ carry, units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })), ...statsOf(g.count, g.place) }];
+      return [
+        {
+          carry,
+          units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
+          ...(typeof g.code === "string" ? { comp: g.code } : {}),
+          ...statsOf(g.count, g.place, g.win, g.top4),
+        },
+      ];
     })
     .map((board, order) => ({ order, ...board }));
   const total = props.initialData?.count;
-  return { sets, patch, boards, ...(typeof total === "number" && total > 0 ? { totalGames: total } : {}) };
+  const days = groups.flatMap((g) => (Array.isArray(g.dateStats) ? g.dateStats.map((d) => d?.[0]) : [])).filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const since = days.length > 0 ? days.sort()[0] : null;
+  return { sets, patch, boards, ...(typeof total === "number" && total > 0 ? { totalGames: total } : {}), since };
 }
 
 /** Share of two sets that overlap: |A and B| / |A or B|. */
@@ -357,9 +426,8 @@ const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
  * one tank (the dearest melee unit with items). The reroll level comes from
  * the group's MetaTFT version when it gives one ("lvl 7"), else, for a
  * reroll guide that names its carry's cost, from `rollLevelFor(cost)` (the
- * level guide in data/levelling.json). Each board saves the play numbers of
- * the versions that give them (`stats`: games, share of that site's games,
- * average place). A board with the same carry and play style as an earlier
+ * level guide in data/levelling.json). Each saved board's play numbers are
+ * then looked up by `attachStats` (below). A board with the same carry and play style as an earlier
  * saved board that is not itself a variant, sharing VARIANT_MIN_SHARED
  * units or more, is saved with `variantOf` = that board's id. A kept group
  * that overlaps an earlier kept one as much (two takes on one board) and is
@@ -369,10 +437,10 @@ const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
  * `skipped`; it keeps its id, so the others' ids do not move.
  */
 /**
- * @param {{ name: string, boards: SourceBoard[], totalGames?: number }[]} sources
+ * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number }[]} sources
  * @param {BoardCatalog} catalog
  * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string> }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, groups: number, seenOnEnough: number, droppedAugments: string[], statsMatches: StatsMatch[] }}
  */
 export function mergeBoards(
   sources,
@@ -412,7 +480,6 @@ export function mergeBoards(
   const fill = groups.filter((g) => sourceCount(g) < minSources && g.versions.some((v) => v.board.guide)).sort(byRank);
 
   const usable = (board) => Boolean(catalog.unit(board.carry)) && board.units.some((u) => u.unit === board.carry);
-  const totals = new Map(sources.map((s) => [s.name, s.totalGames]));
   const boards = [];
   const dropped = [];
   const skipped = [];
@@ -469,13 +536,6 @@ export function mergeBoards(
       skipped.push({ id, reason: skip[id] });
       return;
     }
-    const stats = sources.flatMap((s) => {
-      const v = group.versions.find((x) => x.source === s.name);
-      const total = totals.get(s.name);
-      if (!v?.board.stats || !total) return [];
-      const { games, avgPlace } = v.board.stats;
-      return [{ from: s.name, games, share: round(games / total, 4), avgPlace: round(avgPlace, 2) }];
-    });
     if (!main) {
       mains.push({ id, style: key, carry: carryKey, units: unitKeys });
       if (!filling) sharedStyles.add(key);
@@ -495,10 +555,88 @@ export function mergeBoards(
       ...(board.guide ? { guide: resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog, (aug) => droppedAugments.push(aug)) } : {}),
       ...(rollLevel ? { rollLevel: { level: rollLevel.level, from: rollLevel.source } } : {}),
       ...(main ? { variantOf: main.id } : {}),
-      ...(stats.length > 0 ? { stats } : {}),
     });
   };
   for (const group of kept) if (boards.length < max) consider(group, false);
   for (const group of fill) if (boards.length < max) consider(group, true);
-  return { boards, dropped, skipped, duplicates, filled, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+  const statsMatches = attachStats(boards, sources, catalog, { overlap });
+  return { boards, dropped, skipped, duplicates, filled, groups: groups.length, seenOnEnough: kept.length, droppedAugments, statsMatches };
+}
+
+/** The play-style family a guide style or a MetaTFT levelling tag names: "reroll" ("lvl 7"), "fast" ("Fast 8"), or null (unknown, "Standard", slow roll). */
+const familyOfStyle = (kind) => (kind === "reroll" ? "reroll" : kind === "fast-level" ? "fast" : null);
+const familyOfLevelling = (tag) => (rerollLevelOf(tag) !== null ? "reroll" : /^fast\s*\d+$/i.test(typeof tag === "string" ? tag.trim() : "") ? "fast" : null);
+
+/**
+ * Where a saved board's numbers came from, for the script's report.
+ * @typedef {{ id: string, from: string, comp?: string, overlap: number, compCarry: string, tie: boolean }} StatsMatch
+ */
+/**
+ * Looks up each saved board's play numbers, one comp per stats site (a
+ * source with `totalGames` and comps carrying `stats`), and saves them on the
+ * board (`stats`, in source order). The site's every comp with numbers counts
+ * (`comps`, listed or not), so a board one site lists can still get numbers
+ * from another. A comp fits when the board's carry is among its units, its
+ * units overlap the board's (by name, catalogue units only) by `overlap`
+ * (SAME_BOARD_OVERLAP) or more, and its play style does not contradict the
+ * board's (a reroll guide never takes a MetaTFT "Fast N" comp, nor the other
+ * way round; an untagged side fits either). Among fitting comps: the largest
+ * overlap, then the one whose own carry (MetaTFT: first build; tactics.tools:
+ * likeliest carry) is the board's, then the most games. Boards are served in
+ * saved order and each comp serves one board, so a variation never reuses its
+ * main board's numbers. No fitting comp: no numbers from that site. Mutates
+ * `boards`; returns where each board's numbers came from (`tie`: another comp
+ * fitted as well and the games count decided).
+ * @param {MergedBoard[]} boards
+ * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number }[]} sources
+ * @param {BoardCatalog} catalog
+ * @param {{ overlap?: number }} [options]
+ * @returns {StatsMatch[]}
+ */
+export function attachStats(boards, sources, catalog, { overlap = SAME_BOARD_OVERLAP } = {}) {
+  const keyOf = (id) => catalog.unit(id)?.key;
+  const keysOf = (units) => unique(units.map((u) => keyOf(u.unit)).filter(Boolean));
+  const matches = [];
+  for (const source of sources) {
+    const total = source.totalGames;
+    const comps = (source.comps ?? source.boards).filter((c) => c.stats).map((c) => ({ c, keys: keysOf(c.units), carry: keyOf(c.carry) ?? c.carry, family: familyOfLevelling(c.levelling) }));
+    if (!total || comps.length === 0) continue;
+    const used = new Set();
+    for (const board of boards) {
+      const carry = keyOf(board.carry) ?? board.carry;
+      const keys = keysOf(board.units);
+      const family = familyOfStyle(board.guide?.style?.kind);
+      const fits = comps
+        .filter((x) => !used.has(x) && x.keys.includes(carry) && (!family || !x.family || family === x.family))
+        .map((x) => ({ ...x, overlap: jaccard(keys, x.keys), same: x.carry === carry }))
+        .filter((x) => x.overlap >= overlap)
+        .sort((a, b) => b.overlap - a.overlap || Number(b.same) - Number(a.same) || b.c.stats.games - a.c.stats.games);
+      const [best, next] = fits;
+      if (!best) continue;
+      used.add(comps.find((x) => x.c === best.c));
+      const { games, avgPlace, winRate, top4Rate } = best.c.stats;
+      board.stats = [
+        ...(board.stats ?? []),
+        {
+          from: source.name,
+          ...(best.c.comp ? { comp: best.c.comp } : {}),
+          overlap: round(best.overlap, 2),
+          games,
+          share: round(games / total, 4),
+          avgPlace: round(avgPlace, 2),
+          ...(winRate !== undefined ? { winRate: round(winRate, 4) } : {}),
+          ...(top4Rate !== undefined ? { top4Rate: round(top4Rate, 4) } : {}),
+        },
+      ];
+      matches.push({
+        id: board.id,
+        from: source.name,
+        ...(best.c.comp ? { comp: best.c.comp } : {}),
+        overlap: round(best.overlap, 2),
+        compCarry: best.c.carry,
+        tie: Boolean(next && next.overlap === best.overlap && next.same === best.same),
+      });
+    }
+  }
+  return matches;
 }

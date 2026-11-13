@@ -9,7 +9,8 @@
  *
  * A test user has an email like dev-test+<random>@example.invalid (a domain
  * that can never receive mail), one Account row with provider "dev" and one
- * Session row lasting a day. Only the cookie value is printed to stdout; use
+ * Session row starting at a day (Auth.js rolls it to 30 days on first use, so
+ * run --cleanup when done). Only the cookie value is printed to stdout; use
  * it as the browser's `authjs.session-token` cookie (plain http on localhost),
  * or as LTFT_SESSION for `npm run check-pages`.
  *

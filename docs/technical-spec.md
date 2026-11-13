@@ -305,7 +305,7 @@ UnitItemStat    setNumber, characterId, itemId, games, avgPlacement, placementDe
 ## Privacy basics
 
 - Store only what the features need.
-- Show only the linked player's own data. Do not build public profile pages.
+- Show only the linked player's own data. Do not build public profile pages. Exception (owner, 2026-11-13): a game's private match page shows each lobby player's current rank (TFT-LEAGUE-V1, cached one hour), as match information, never a leaderboard.
 - Other players in a match: lobby comparison numbers, and the lobby view of a game the player was in (place, units, items, traits, tactician from Riot's match record). Stored: their results and PUUIDs inside that match record, never their names (removed when the match is saved). Their current game names are looked up from Riot when the player opens that game, kept in server memory for 12 minutes, and shown only on that player's own match history.
 - A match is stored once and shared by every site user who played in it. Deleting an account (not built yet) must delete that user's PlayerMatch and Grade rows, then delete any Match no other user still links to.
 - Provide account deletion from day one.

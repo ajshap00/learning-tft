@@ -15,6 +15,11 @@ type IdeaCardsProps = {
   seeAlso?: LessonLink;
   /** The picture column: the one-line task and the visual. Rendered once, so it keeps its state while cards change. */
   picture: ReactNode;
+  /**
+   * The picture is too wide for a side column (the whole game screen): on wide screens the card and its buttons
+   * sit on top at reading width and the picture spans the full width below. Phones are the same either way.
+   */
+  wide?: boolean;
 };
 
 /**
@@ -24,11 +29,12 @@ type IdeaCardsProps = {
  * Next card walk them in order, and on the last one the main button becomes
  * the step's own Next. Wide screens: the menu wraps across the top, then the
  * card and its buttons on the left and the picture on the right (sticky), so
- * all of it fits in one window for most lessons. Phones: the menu is one sideways-scrolling
+ * all of it fits in one window for most lessons; a `wide` picture goes under the card at full width
+ * instead. Phones: the menu is one sideways-scrolling
  * row, the picture follows the card, and the buttons ride in a bar along the
  * bottom of the screen while the card and picture are in view.
  */
-export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps) {
+export function IdeaCards({ sections, terms, seeAlso, picture, wide = false }: IdeaCardsProps) {
   const baseId = useId();
   const items = useMemo(() => ideaCardItems(sections, terms?.length ?? 0), [sections, terms]);
   const [current, setCurrent] = useState(0);
@@ -90,8 +96,15 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
   const section = item.kind === "card" ? sections[item.number - 1] : undefined;
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-10 lg:gap-y-0">
-      <nav ref={navRef} aria-label="Cards in this lesson" className="min-w-0 scroll-mt-4 lg:col-span-2 lg:row-start-1 lg:mb-5">
+    // Wide screens place the parts on a grid; the DOM keeps the phone's order (menu, card, picture, buttons, link).
+    // Side by side: the card, its buttons and the link on the left, the picture on the right. A wide picture: one
+    // column, the card and its buttons at reading width, then the picture across the full width.
+    <div
+      className={`grid items-start gap-5 lg:gap-y-0 ${
+        wide ? "" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-10"
+      }`}
+    >
+      <nav ref={navRef} aria-label="Cards in this lesson" className="min-w-0 scroll-mt-4 lg:col-span-full lg:row-start-1 lg:mb-5">
         <ul
           ref={menuRef}
           className="relative m-0 flex list-none gap-1 overflow-x-auto rounded-card bg-sunken p-1.5 sm:flex-wrap sm:overflow-visible"
@@ -134,7 +147,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
         </ul>
       </nav>
 
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+      <div className={`min-w-0 lg:col-start-1 lg:row-start-2 ${wide ? "lg:max-w-2xl" : ""}`}>
         <p className="sr-only" aria-live="polite">
           {moved ? cardStatus(items, current) : ""}
         </p>
@@ -169,10 +182,16 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
         </div>
       </div>
 
-      <StickyAside className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-2">{picture}</StickyAside>
+      <StickyAside sticky={!wide} className={`min-w-0 ${wide ? "lg:row-start-5 lg:mt-8" : "lg:col-start-2 lg:row-span-3 lg:row-start-2"}`}>
+        {picture}
+      </StickyAside>
 
       {/* Phones: a bar along the bottom of the screen while the card and picture are in view. Wide screens: right under the card. */}
-      <div className="sticky bottom-0 z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8 lg:static lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-4 lg:justify-between lg:border-0 lg:bg-transparent lg:p-0">
+      <div
+        className={`sticky bottom-0 z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8 lg:static lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-4 lg:justify-between lg:border-0 lg:bg-transparent lg:p-0 ${
+          wide ? "lg:max-w-2xl" : ""
+        }`}
+      >
         {current > 0 ? (
           <button
             type="button"

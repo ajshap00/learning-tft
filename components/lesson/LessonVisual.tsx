@@ -37,6 +37,16 @@ import {
 } from "./LazyVisuals";
 import { Stage } from "./visuals/Stage";
 
+/**
+ * Visuals too wide for the picture column beside the idea card (the whole game screen): on wide screens the
+ * lesson page puts them under the card at full width (IdeaCards `wide`).
+ */
+const WIDE_VISUALS: ReadonlySet<string> = new Set(["look-around"]);
+
+export function isWideVisual(visual: string): boolean {
+  return WIDE_VISUALS.has(visual);
+}
+
 type LessonVisualProps = {
   visual: string;
   alt: string;

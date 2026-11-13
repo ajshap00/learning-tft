@@ -87,7 +87,7 @@ export default function CheatSheetPage() {
               <>
                 A picture of the game on a computer, with real units from this set. Pick a part to see what it is for, or
                 switch to the practice round to buy, sell and move units yourself. TFT on a phone has the same parts, packed
-                tighter.<span className="sm:hidden"> Swipe the picture sideways to see all of it.</span>
+                tighter. On a smaller screen, slide the picture sideways to see all of it.
               </>
             }
           />

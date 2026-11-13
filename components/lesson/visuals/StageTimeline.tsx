@@ -112,4 +112,4 @@ export function StageTimeline({ alt }: { alt: string }) {
 
 /** The stage jumps: smaller and outlined, so they read apart from Back and Next round. */
 const STAGE_JUMP =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-colors duration-150 hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-[color,background-color,translate] duration-150 ease-snap hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";

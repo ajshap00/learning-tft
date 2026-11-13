@@ -12,7 +12,7 @@ import { Scene, Stage } from "./Stage";
 function CoinPile({ lit }: { lit: boolean }) {
   return (
     <span
-      className={`relative block h-6 w-8 transition-[filter,opacity,transform] duration-300 ${
+      className={`relative block h-6 w-8 transition-[filter,opacity,scale] duration-300 ease-snap ${
         lit ? "scale-100" : "scale-90 opacity-35 grayscale"
       }`}
     >

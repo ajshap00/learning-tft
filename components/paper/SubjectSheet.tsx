@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
+import { SHEET_LABEL } from "./links";
 import { LETTER_LABELS } from "@/content/grading";
 import type { GradeLetter } from "@/lib/rating/types";
 import { LETTER_FILL, MarkerGrade } from "./MarkerGrade";
@@ -20,14 +21,14 @@ export type SheetSubject = {
   focus?: boolean;
   /** What the unfolded view says about this subject. */
   detail: ReactNode;
+  /** One line always shown under the row (a game's own number), when given. */
+  line?: ReactNode;
   /** The small line beside the bar, such as "8 of 10 right". Defaults to the score out of 100. */
   note?: ReactNode;
   /** The row's link to its lesson: a short visible word plus a full label for screen readers. */
   action?: { label: string; srLabel: string; href: string };
 };
 
-/** Small printed label: crisp capitals in the body face. */
-export const SHEET_LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted uppercase";
 
 /**
  * One sheet for the school pieces: the report card (many games), a game's
@@ -47,6 +48,7 @@ export function SubjectSheet({
   overall,
   notice,
   subjects,
+  extra,
   teacher,
   footLine,
   openLabel,
@@ -64,6 +66,8 @@ export function SubjectSheet({
   /** A boxed note under the header, such as "Marked on 4 of 6 subjects". */
   notice?: ReactNode;
   subjects: SheetSubject[];
+  /** A compact section under the subjects, such as a game's team notes. */
+  extra?: ReactNode;
   /** The teacher's note and lesson link, in the footer. */
   teacher: ReactNode;
   /** One line of plain facts under the teacher's note. */
@@ -129,12 +133,17 @@ export function SubjectSheet({
             className="border-t border-line py-2.5"
           >
             <SubjectRow subject={subject} index={i} showAction={!open} />
+            {subject.line && (
+              <p className="mt-1 min-w-0 text-sm leading-snug text-ink sm:pl-[3.75rem]">{subject.line}</p>
+            )}
             {open && (
               <div className="mt-2 mb-2 min-w-0 text-base leading-relaxed text-ink sm:pl-[3.75rem]">{subject.detail}</div>
             )}
           </li>
         ))}
       </ul>
+
+      {extra && <div className="border-t border-line px-5 py-3 sm:px-6">{extra}</div>}
 
       <footer className="border-t border-line-strong px-5 pt-4 pb-5 sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">

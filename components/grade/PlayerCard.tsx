@@ -1,6 +1,6 @@
 import { TacticianPicture } from "@/components/game/TacticianPicture";
 import { Sheet } from "@/components/paper/Sheet";
-import { SHEET_LABEL as LABEL } from "@/components/paper/SubjectSheet";
+import { SHEET_LABEL as LABEL } from "@/components/paper/links";
 import type { PlayerCardData } from "@/lib/player/card";
 
 /**

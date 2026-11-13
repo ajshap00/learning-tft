@@ -11,8 +11,9 @@ import type { SamplingCursors } from "./sampling";
  * it is still queued, all in one transaction.
  *
  * The one-run lock is a Postgres session advisory lock, so the Prisma client
- * passed in must use a single connection (the script builds it with max: 1 on
- * the direct, unpooled address).
+ * passed in must use a single connection that is never closed while idle
+ * (the script builds it with max: 1 and idleTimeoutMillis: 0 on the direct,
+ * unpooled address).
  */
 
 /** Advisory lock key for collector runs (any fixed number; "4b" in hex, twice). */
@@ -63,7 +64,9 @@ export function createPrismaSampleStore(prisma: PrismaClient): SampleStore {
     },
 
     async unlock() {
-      await prisma.$queryRaw`SELECT pg_advisory_unlock(${RUN_LOCK_KEY})`;
+      const rows = await prisma.$queryRaw<{ unlocked: boolean }[]>`SELECT pg_advisory_unlock(${RUN_LOCK_KEY}) AS unlocked`;
+      // False means the connection holding the lock was lost during the run.
+      if (rows[0]?.unlocked !== true) console.warn("Collector lock was already gone at the end of the run (connection was replaced).");
     },
 
     async startRun({ region, platform }) {
@@ -73,7 +76,8 @@ export function createPrismaSampleStore(prisma: PrismaClient): SampleStore {
 
     async lastCursors() {
       const run = await prisma.sampleRun.findFirst({
-        where: { summary: { not: { equals: null } } },
+        // Finished runs only: the current run's row exists already, without a summary.
+        where: { finishedAt: { not: null } },
         orderBy: { id: "desc" },
         select: { summary: true },
       });

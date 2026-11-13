@@ -35,6 +35,8 @@ export type HexPiece = {
   dimmed?: boolean;
   /** Shown beside the unit while the pointer is over it. Without it, a full catalogue unit gets its own card (with its items). */
   card?: ReactNode;
+  /** A stable id (the practice round's unit id): the unit's picture carries it as `data-piece`, so a move can slide it from where it was. */
+  id?: number | string;
 };
 
 const COLS = 7;
@@ -121,7 +123,7 @@ export function HexBoard({
       const glowing = glow?.some((g) => g.row === row && g.col === col) ?? false;
       const inner = (
         <>
-          <Hex piece={piece} inviting={inviting || aimed} lit={lit} row={row} glowing={glowing} />
+          <Hex piece={piece} inviting={inviting || aimed} aimed={aimed} lit={lit} row={row} glowing={glowing} interactive={Boolean(onHex)} />
           {aimed && piece && <span aria-hidden="true" style={{ clipPath: HEX }} className="pointer-events-none absolute inset-[5%] z-10 bg-ink/30" />}
           {onHex && (
             <button
@@ -141,7 +143,7 @@ export function HexBoard({
           key={`${row}-${col}`}
           style={style}
           data-drop={onHex ? dropId({ at: "board", row, col }) : undefined}
-          className={`absolute transition-[translate,opacity] duration-150 ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
+          className={`absolute transition-[translate,opacity] duration-150 ${onHex ? "group/hex" : ""} ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
         >
           {piece && card ? (
             <HoverCard
@@ -187,10 +189,31 @@ function describe(piece: HexPiece): string {
 
 /** Empty-space light per row, front (0) to back (3): nearer your side reads a touch brighter. */
 const ROW_LIGHT = ["bg-ink/[0.05]", "bg-ink/[0.06]", "bg-ink/[0.075]", "bg-ink/[0.09]"];
-/** The same, a step brighter, for a `lit` board. */
-const ROW_LIGHT_LIT = ["bg-ink/[0.08]", "bg-ink/[0.095]", "bg-ink/[0.11]", "bg-ink/[0.13]"];
+/**
+ * A `lit` board (the game-screen picture, where the board is the stage): each space a recessed tile, its rim
+ * lit from the top and its face a deep blue that brightens a little toward your side, so units stand out.
+ */
+const ROW_LIGHT_LIT = ["from-ink/[0.07]", "from-ink/[0.085]", "from-ink/[0.1]", "from-ink/[0.12]"];
 
-function Hex({ piece, inviting, lit, row, glowing = false }: { piece: HexPiece | undefined; inviting: boolean; lit: boolean; row: number; glowing?: boolean }) {
+function Hex({
+  piece,
+  inviting,
+  aimed = false,
+  lit,
+  row,
+  glowing = false,
+  interactive = false,
+}: {
+  piece: HexPiece | undefined;
+  inviting: boolean;
+  /** A drag would land here: the space swells a little. */
+  aimed?: boolean;
+  lit: boolean;
+  row: number;
+  glowing?: boolean;
+  /** The space is a button: it answers the pointer (a light on hover, a lift for a unit). */
+  interactive?: boolean;
+}) {
   if (!piece && glowing) {
     return (
       <span aria-hidden="true" className="absolute inset-[5%]">
@@ -200,19 +223,37 @@ function Hex({ piece, inviting, lit, row, glowing = false }: { piece: HexPiece |
     );
   }
   if (!piece) {
-    const rows = lit ? ROW_LIGHT_LIT : ROW_LIGHT;
     return (
-      <span aria-hidden="true" className="absolute inset-[5%]">
-        {/* A lighter rim, then the face with a faint glow in its middle. */}
+      <span
+        aria-hidden="true"
+        className={`absolute inset-[5%] transition-[scale] duration-150 ease-snap ${aimed ? "scale-[1.06]" : ""}`}
+      >
+        {lit ? (
+          <>
+            {/* A rim lit from the top, then a deep face with a soft light in its upper middle. */}
+            <span style={{ clipPath: HEX }} className="absolute inset-0 bg-gradient-to-b from-ink/[0.3] via-ink/[0.12] to-ink/[0.05]" />
+            <span style={{ clipPath: HEX }} className="absolute inset-[3.5%] bg-gradient-to-b from-game-navy-hi to-game-deep" />
+            <span
+              style={{ clipPath: HEX }}
+              className={`absolute inset-[3.5%] bg-radial-[at_50%_30%] to-transparent to-70% ${ROW_LIGHT_LIT[row] ?? ROW_LIGHT_LIT[0]}`}
+            />
+          </>
+        ) : (
+          <>
+            {/* A lighter rim, then the face with a faint glow in its middle. */}
+            <span style={{ clipPath: HEX }} className="absolute inset-0 bg-ink/[0.12]" />
+            <span
+              style={{ clipPath: HEX }}
+              className={`absolute inset-[3%] bg-radial from-ink/[0.07] to-transparent to-75% ${ROW_LIGHT[row] ?? ROW_LIGHT[0]}`}
+            />
+          </>
+        )}
+        {/* Something is held (or a drag aims here): the space lights up as a place to put it. Opacity only. */}
         <span
           style={{ clipPath: HEX }}
-          className={`absolute inset-0 transition-colors duration-150 ${inviting ? "bg-ink/30" : lit ? "bg-ink/[0.18]" : "bg-ink/[0.12]"}`}
-        />
-        <span
-          style={{ clipPath: HEX }}
-          className={`absolute inset-[3%] bg-radial to-transparent to-75% transition-colors duration-150 ${lit ? "from-ink/[0.1]" : "from-ink/[0.07]"} ${
-            inviting ? "bg-ink/[0.16]" : (rows[row] ?? rows[0])
-          }`}
+          className={`absolute inset-0 transition-opacity duration-150 ${lit ? "bg-radial from-ink/[0.32] to-ink/[0.14]" : "bg-ink/[0.16]"} ${
+            inviting ? "opacity-100" : "opacity-0"
+          } ${interactive && !inviting ? "group-hover/hex:opacity-50" : ""}`}
         />
       </span>
     );
@@ -222,9 +263,17 @@ function Hex({ piece, inviting, lit, row, glowing = false }: { piece: HexPiece |
   const stars = Math.max(0, unit.stars ?? 1);
   const items = unit.items ?? [];
   return (
-    <span aria-hidden="true" className="absolute inset-0">
-      {/* The unit's shadow on its space. */}
-      <span className="absolute inset-x-[14%] -bottom-[3%] h-[16%] rounded-full bg-radial from-game-deep/80 to-transparent to-70%" />
+    <span
+      aria-hidden="true"
+      data-piece={piece.id}
+      className={`absolute inset-0 ${interactive ? "transition-[translate,scale] duration-150 ease-snap" : ""} ${
+        held ? "scale-[1.06]" : interactive ? "group-hover/hex:-translate-y-[4%]" : ""
+      }`}
+    >
+      {/* The unit's shadow on its space (deeper while it is lifted). */}
+      <span
+        className={`absolute inset-x-[14%] -bottom-[3%] h-[16%] rounded-full bg-radial to-transparent to-70% ${held ? "from-game-deep" : "from-game-deep/80"}`}
+      />
       {marked && <span style={{ clipPath: HEX }} className="animate-pop absolute -inset-[4%] bg-accent" />}
       {glowing && !marked && <span style={{ clipPath: HEX }} className="absolute -inset-[4%] bg-accent/45" />}
       {/* A 3-star unit wears a gold rim with a soft glow outside its cost ring, so it stands out at a glance. */}
@@ -238,8 +287,10 @@ function Hex({ piece, inviting, lit, row, glowing = false }: { piece: HexPiece |
       )}
       <span
         style={{ clipPath: HEX }}
-        className={`absolute inset-[2%] ${held ? "bg-ink" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}
+        className={`absolute inset-[2%] ${held ? "bg-accent" : (COST_FILL[unit.cost] ?? "bg-cost-1")}`}
       />
+      {/* On the lit board the cost ring catches the light along its top edge. */}
+      {lit && !held && <span style={{ clipPath: HEX }} className="absolute inset-[2%] bg-gradient-to-b from-ink/50 via-transparent via-40% to-game-deep/40" />}
       {/* A thin dark line between the cost ring and the face keeps the ring crisp. */}
       <span style={{ clipPath: HEX }} className="absolute inset-[6.5%] bg-game-deep" />
       <span style={{ clipPath: HEX }} className="absolute inset-[8.5%]">
@@ -262,6 +313,8 @@ function Hex({ piece, inviting, lit, row, glowing = false }: { piece: HexPiece |
           )}
         </span>
       )}
+      {/* A gold flash for a star-up, played by the practice round when copies join (invisible otherwise). */}
+      {lit && <span data-burst style={{ clipPath: HEX }} className="pointer-events-none absolute -inset-[6%] bg-radial from-game-tier-gold/0 via-game-tier-gold/70 to-game-tier-gold/0 opacity-0" />}
     </span>
   );
 }

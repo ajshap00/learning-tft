@@ -33,6 +33,15 @@ const COST_DEEP: Record<number, string> = {
   5: "from-cost-5-deep",
 };
 
+/** A soft glow in the card's cost colour while it is pointed at or focused. */
+const COST_GLOW: Record<number, string> = {
+  1: "hover:shadow-[0_12px_22px_-10px_var(--color-cost-1)] has-focus-visible:shadow-[0_12px_22px_-10px_var(--color-cost-1)]",
+  2: "hover:shadow-[0_12px_22px_-10px_var(--color-correct)] has-focus-visible:shadow-[0_12px_22px_-10px_var(--color-correct)]",
+  3: "hover:shadow-[0_12px_22px_-10px_var(--color-sky)] has-focus-visible:shadow-[0_12px_22px_-10px_var(--color-sky)]",
+  4: "hover:shadow-[0_12px_22px_-10px_var(--color-cost-4)] has-focus-visible:shadow-[0_12px_22px_-10px_var(--color-cost-4)]",
+  5: "hover:shadow-[0_12px_22px_-10px_var(--color-accent)] has-focus-visible:shadow-[0_12px_22px_-10px_var(--color-accent)]",
+};
+
 /** Raised tab shape: slanted sides, wider at the bottom. */
 const TAB = "polygon(0.7rem 0, calc(100% - 0.7rem) 0, 100% 100%, 0 100%)";
 
@@ -94,7 +103,7 @@ export function LevelBox({
       <div className="rounded-game game-well px-2 pt-1 pb-1.5 shadow-game-well ring-1 ring-ink/[0.06]">
         <p className="m-0 flex items-baseline justify-between gap-2 leading-none">
           <span className="font-display text-lg text-ink">
-            Lvl <Ticker value={level} />
+            Lvl <Ticker value={level} className="text-game-xp" />
           </span>
           <span className="text-xs font-bold text-ink-muted">
             <Ticker value={xpText} />
@@ -104,7 +113,7 @@ export function LevelBox({
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-game-deep ring-1 ring-ink/10">
           {/* A full-width fill slid in from the left (transform, not width, so it animates off the main thread); the track's rounding clips its left end. */}
           <span
-            className="block h-full w-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp transition-transform duration-300 ease-out motion-reduce:transition-none"
+            className="block h-full w-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp shadow-[0_0_8px_var(--color-game-xp)] transition-transform duration-300 ease-snap motion-reduce:transition-none"
             style={{ transform: `translateX(${Math.round(xpShare * 100) - 100}%)` }}
           />
         </span>
@@ -232,7 +241,7 @@ export function GoldTab({
     <div className="flex items-end gap-2">
       <span
         style={{ clipPath: TAB }}
-        className="flex items-center gap-1.5 border-t-2 border-game-trim bg-gradient-to-b from-game-navy-hi to-game-deep px-7 pt-1.5 pb-1 font-display text-xl leading-none text-ink shadow-game-panel"
+        className="flex items-center gap-1.5 border-t-2 border-game-trim bg-gradient-to-b from-game-navy-hi to-game-deep px-7 pt-1.5 pb-1 font-display text-xl leading-none text-game-tier-gold shadow-game-panel [text-shadow:0_0_10px_color-mix(in_srgb,var(--color-game-tier-gold)_45%,transparent)]"
       >
         <CoinIcon size={16} />
         <Ticker value={gold} />
@@ -326,7 +335,7 @@ export function ShopCard({
   const frame = `relative h-full overflow-hidden rounded-game bg-game-deep ring-2 shadow-game-panel transition-[translate,scale,box-shadow,opacity] duration-150 ${
     COST_RING[unit.cost] ?? COST_RING[1]
   } ${upgrade ? "shadow-[0_0_0_2px_var(--color-game-tier-gold),0_0_14px_2px_color-mix(in_srgb,var(--color-game-tier-gold)_55%,transparent)]" : ""} ${
-    short ? "opacity-80" : "hover:-translate-y-1 hover:shadow-game-lift has-focus-visible:-translate-y-1"
+    short ? "opacity-80" : `hover:-translate-y-1 has-focus-visible:-translate-y-1 active:scale-[0.97] ${upgrade ? "" : (COST_GLOW[unit.cost] ?? COST_GLOW[1])}`
   }`;
   return (
     <HoverCard card={() => <UnitInfo unit={unit} />} className={frame}>

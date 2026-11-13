@@ -1,4 +1,4 @@
-import type { ExampleBoard, ExamplePiece } from "@/lib/boards/example-steps";
+import { finishedLevel, levelAtEndOf, type ExampleBoard, type ExamplePiece } from "@/lib/boards/example-steps";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { traitChips } from "./example-boards";
 import type { StarterTrait } from "./starter-boards";
@@ -6,8 +6,10 @@ import type { StarterTrait } from "./starter-boards";
 /**
  * One example board (lib/boards/examples) shown three times, as it grows
  * through a game: early (the guide's early board, the holder with its
- * items), mid (the board at the end of stage 3 as its /boards stage walk has
- * it: lib/boards/example-steps `boardAt`) and late (the saved final board).
+ * items; the end of stage 2), mid (the board at the end of the stage where
+ * its /boards stage walk swaps early units out, swaps done:
+ * `ExampleBoard.transition`) and late (the saved final board, in the stage
+ * the walk adds its last unit). Each step says its stage and level.
  * Every unit, item and space is the saved board's.
  */
 
@@ -25,7 +27,9 @@ export type StagePiece = {
 
 export type BoardStage = {
   id: StageId;
-  /** Level the step needs. */
+  /** The game stage the step shows the end of (2 for the early board), or null without a stage walk. */
+  stage: number | null;
+  /** The level the board holds then. */
   level: number;
   pieces: StagePiece[];
   /** Units taken off the board at this step. */
@@ -39,10 +43,14 @@ export type BoardStage = {
 export type BoardStages = { board: { id: string; name: string; madeUp: boolean }; stages: BoardStage[] };
 
 export function boardStagesFrom(board: ExampleBoard): BoardStages {
-  const steps: { id: StageId; pieces: ExamplePiece[]; level: number; traits: ExampleBoard["final"]["traits"] }[] = [
-    { ...board.early, id: "early" },
-    { ...board.stage3, id: "mid" },
-    { ...board.final, id: "late" },
+  const walk = board.walk;
+  // Walk stage indexes are game stages from 2 ("Stages 1-2" ends with stage 2).
+  const gameStage = (index: number) => index + 2;
+  const lastAdded = walk ? Math.max(0, ...walk.arrivals.filter((a) => board.final.pieces.some((p) => p.unit.id === a.id)).map((a) => a.stage)) : null;
+  const steps: { id: StageId; stage: number | null; pieces: ExamplePiece[]; level: number; traits: ExampleBoard["final"]["traits"] }[] = [
+    { ...board.early, id: "early", stage: walk ? 2 : null, level: walk ? Math.max(board.early.pieces.length, levelAtEndOf(walk, 0)) : board.early.level },
+    { ...board.transition, id: "mid", stage: walk ? gameStage(board.transitionStage) : null },
+    { ...board.final, id: "late", stage: lastAdded !== null ? gameStage(lastAdded) : null, level: walk ? finishedLevel(board) : board.final.level },
   ];
   const holds = (pieces: ExamplePiece[], id: string | null) => (id && pieces.some((p) => p.unit.id === id) ? id : null);
   return {
@@ -52,6 +60,7 @@ export function boardStagesFrom(board: ExampleBoard): BoardStages {
       const ids = new Set(step.pieces.map((p) => p.unit.id));
       return {
         id: step.id,
+        stage: step.stage,
         level: step.level,
         pieces: step.pieces.map(({ unit, row, col, stars, items }) => ({
           unit,

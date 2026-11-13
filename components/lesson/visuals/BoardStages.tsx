@@ -12,17 +12,18 @@ import { TraitChips } from "./TraitChips";
 
 const STEPS: { id: StageId; name: string; when: string }[] = [
   { id: "early", name: "Early", when: "Stage 2" },
-  { id: "mid", name: "Mid", when: "Stage 3" },
-  { id: "late", name: "Late", when: "From stage 4" },
+  { id: "mid", name: "Mid", when: "Swaps" },
+  { id: "late", name: "Late", when: "Finished" },
 ];
 
 /**
  * One recommended board from this set at three points of a game
- * (lib/lessons/board-stages.ts): its guide's early board, the board at the
- * end of stage 3 as its own stage walk on the Boards page has it, and the
- * saved final board. Units swapped in at each step are
- * outlined, every unit holds the items it holds at that step, and the traits
- * it switches on are listed. Units, items and spaces are the saved board's.
+ * (lib/lessons/board-stages.ts), following its own plan on the Recommended
+ * boards page: the cheap units it opens with (end of stage 2), the board once
+ * the plan's swaps are done, and the finished board. Units new at each step
+ * are outlined, the units that made way are named, every unit holds the items
+ * it holds at that step (the early holder's, then the carry's once it has
+ * arrived), and the traits it switches on are listed. Units, items and spaces are the saved board's.
  */
 export function BoardStages({ alt, stages }: { alt: string; stages: Stages | null }) {
   const [index, setIndex] = useState(0);
@@ -38,7 +39,11 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
   const before = index > 0 ? stages.stages[index - 1] : null;
   const added = stage.pieces.filter((p) => p.added);
   const carry = stage.pieces.find((p) => p.unit.id === stage.carryId);
-  const carryMoved = before && before.carryId !== stage.carryId;
+  const finalCarryId = stages.stages[stages.stages.length - 1].carryId;
+  const finalCarry = stages.stages[stages.stages.length - 1].pieces.find((p) => p.unit.id === finalCarryId);
+  const carryMoved = before && before.carryId !== stage.carryId && stage.carryId === finalCarryId;
+  const waiting = carry && finalCarry && carry.unit.id !== finalCarry.unit.id && carry.items.length > 0;
+  const topStars = Math.max(1, ...stage.pieces.map((p) => p.stars));
   const pieces: HexPiece[] = stage.pieces.map((p) => ({
     row: p.row,
     col: p.col,
@@ -46,34 +51,50 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
     unit: { ...p.unit, stars: p.stars, items: p.items },
     card: <UnitInfo unit={p.unit} items={p.items} />,
   }));
-  const topStars = Math.max(1, ...stage.pieces.map((p) => p.stars));
-  const finalCarryId = stages.stages[stages.stages.length - 1].carryId;
   const names = (list: { name: string }[]) => listWords(list.map((u) => u.name));
-  const goes = (list: { name: string }[]) => `${names(list)} ${list.length === 1 ? "goes" : "go"}`;
+  const costs = (list: { unit: { cost: number } }[]) => {
+    const all = [...new Set(list.map((p) => p.unit.cost))].sort((a, b) => a - b);
+    // "1- and 2-cost"
+    return all.length === 1 ? `${all[0]}-cost` : `${listWords(all.slice(0, -1).map((c) => `${c}-`).concat(`${all[all.length - 1]}-cost`))}`;
+  };
+  const when = (prefix: string) => (stage.stage !== null ? `${prefix} ${stage.stage}, level ${stage.level}` : `Level ${stage.level}`);
+  const madeWay =
+    stage.removed.length > 0 ? (
+      <>
+        {" "}
+        {names(stage.removed)} made way for {names(added.map((p) => p.unit))} ({costs(added)}, outlined).
+      </>
+    ) : added.length > 0 ? (
+      <> {names(added.map((p) => p.unit))} join ({costs(added)}, outlined).</>
+    ) : null;
+  const items = waiting ? (
+    <> {carry.unit.name} keeps the items until {finalCarry.unit.name} arrives.</>
+  ) : carryMoved && carry ? (
+    <> The items move to {carry.unit.name}, the carry.</>
+  ) : null;
 
   let caption: ReactNode;
   if (step.id === "early") {
     caption = (
       <>
-        <strong>Early:</strong> the {stage.pieces.length} units this board opens with.
-        {carry && carry.items.length > 0 && (carry.unit.id === finalCarryId ? <> {carry.unit.name}, the carry, holds the first items.</> : <> {carry.unit.name} holds the first items for now.</>)}
+        <strong>{when("End of stage")}:</strong> the {stage.pieces.length} cheap units this board opens with ({costs(stage.pieces)}).
+        {carry && carry.items.length > 0 && (waiting ? <> {carry.unit.name} holds the first items until {finalCarry!.unit.name} arrives.</> : <> {carry.unit.name}, the carry, holds the first items.</>)}
       </>
     );
   } else if (step.id === "mid") {
     caption = (
       <>
-        <strong>Mid:</strong> at level {stage.level}, by the end of stage 3, {added.length === 1 ? "a unit from the final board comes in" : "units from the final board come in"} (outlined)
-        {stage.removed.length > 0 ? <> and {goes(stage.removed)}</> : null}.
+        <strong>{when("End of stage")}:</strong> the plan&apos;s swaps are done.{madeWay} In a game they come in one
+        or two at a time, as you find each unit.
+        {items}
         {topStars > 1 && <> Upgraded units are {topStars}-star.</>}
-        {carryMoved && carry && <> The items move to {carry.unit.name}.</>}
       </>
     );
   } else {
     caption = (
       <>
-        <strong>Late:</strong> the finished board at level {stage.level}: the rest of its units finish it (outlined)
-        {stage.removed.length > 0 ? <>, and {goes(stage.removed)}</> : null}.
-        {carryMoved && carry && <> The items move to {carry.unit.name}, the carry.</>}
+        <strong>{when("Stage")}:</strong> the finished board.{madeWay}
+        {items}
       </>
     );
   }
@@ -88,7 +109,7 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
           label="Point in the game"
           showLabel={false}
           value={step.id}
-          options={STEPS.map((s) => ({ id: s.id, text: s.name, hint: s.when }))}
+          options={STEPS.map((s, i) => ({ id: s.id, text: s.name, hint: stages.stages[i].stage !== null ? `Stage ${stages.stages[i].stage}` : s.when }))}
           onPick={(id) => setIndex(STEPS.findIndex((s) => s.id === id))}
         />
       }

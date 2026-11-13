@@ -25,7 +25,7 @@ export type ExamplePiece = {
   savedHex: boolean;
 };
 
-export type ExampleStepId = "early" | "mid" | "stage3" | "final";
+export type ExampleStepId = "early" | "mid" | "transition" | "final";
 
 export type ExampleStep = {
   id: ExampleStepId;
@@ -75,8 +75,14 @@ export type ExampleBoard = {
   early: ExampleStep;
   /** The board at `midLevel` at round `midRound`, as its stage walk has it then (`boardAt`). */
   mid: ExampleStep;
-  /** The board at the end of stage 3, at the level its walk holds then (`boardAt`). */
-  stage3: ExampleStep;
+  /**
+   * The board at the end of the stage where its walk swaps early units out
+   * (`transitionStage`), at the level the walk holds then, once that stage's
+   * swaps are done (`boardAt` with `settled`).
+   */
+  transition: ExampleStep;
+  /** The walk stage (`WALK_STAGES` index) of `transition`; stage 3 when the walk swaps nothing out. */
+  transitionStage: number;
   /** The saved final board, as saved. */
   final: ExampleStep;
   midLevel: number;
@@ -170,10 +176,12 @@ function walkStars(walk: WalkPlan, id: string, stage: number): number | null {
  * later), and at most `MID_MAX_STARS` for units it sets no goal for; in Stages 1-2 early units are
  * as on the guide's early board (1-star, holders holding their items). Items: the carry its saved
  * items but the last (`waitingItem`), the tank its first; before the carry arrives, the guide's
- * early holders keep their items. Once every final unit is there at the final board's level,
+ * early holders keep their items. `settled`: the end of the stage, its swaps done: units it swaps
+ * out are gone (except the early item holder while the carry has not arrived) and its star goals
+ * are met. Once every final unit is there at the final board's level,
  * the final board as saved. Without a walk, the early board up to its size, then the final board.
  */
-export function boardAt(board: WalkBoard, stage: number, level: number): ExamplePiece[] {
+export function boardAt(board: WalkBoard, stage: number, level: number, { settled = false }: { settled?: boolean } = {}): ExamplePiece[] {
   const walk = board.walk;
   if (!walk) return level >= board.final.level ? board.final.pieces : earlyOrder(board).slice(0, Math.max(0, level));
   const finalById = new Map(board.final.pieces.map((p) => [p.unit.id, p]));
@@ -199,8 +207,11 @@ export function boardAt(board: WalkBoard, stage: number, level: number): Example
     }
   }
   const rank = { kept: 0, new: 1, leaving: 2 } as const;
+  // Settled: the stage's swaps are done. Only the early item holder stays while the carry has not arrived (it holds the items until then).
+  const carryArrived = here.has(board.carryId);
   const chosen = [...here.values()]
     .filter((h) => finalById.has(h.id) || earlyById.has(h.id))
+    .filter((h) => !settled || h.state !== "leaving" || (h.id === board.holderId && !carryArrived))
     .sort((a, b) => rank[a.state] - rank[b.state] || a.order - b.order)
     .slice(0, Math.max(0, level))
     .map((h) => finalById.get(h.id) ?? earlyById.get(h.id)!);
@@ -216,7 +227,8 @@ export function boardAt(board: WalkBoard, stage: number, level: number): Example
       items = waiting ? p.items.filter((i) => i !== waiting) : p.items.slice(0, -1);
     } else if (p.unit.id === board.tankId) items = p.items.slice(0, 1);
     else if (!carryHere) items = earlyById.get(p.unit.id)?.items ?? [];
-    const goal = walkStars(walk, p.unit.id, stage);
+    // Settled: the stage's rolls are done too.
+    const goal = walkStars(walk, p.unit.id, settled ? stage + 1 : stage);
     const stars = Math.min(p.stars, goal ?? MID_MAX_STARS);
     return { ...p, stars, items };
   });
@@ -255,10 +267,10 @@ export function walkOrder(board: WalkBoard): ExamplePiece[] {
 
 /**
  * The board without what a client picture does not use, to keep the page
- * small: the mid and stage 3 steps' pieces (`boardAt` works them out again) and, unless
+ * small: the mid and transition steps' pieces (`boardAt` works them out again) and, unless
  * `traits` is set, the steps' trait lists.
  */
 export function leanExample(board: ExampleBoard, { traits = false }: { traits?: boolean } = {}): ExampleBoard {
   const step = (s: ExampleStep, keepPieces = true): ExampleStep => ({ ...s, pieces: keepPieces ? s.pieces : [], traits: traits ? s.traits : [] });
-  return { ...board, early: step(board.early), mid: step(board.mid, false), stage3: step(board.stage3, false), final: step(board.final) };
+  return { ...board, early: step(board.early), mid: step(board.mid, false), transition: step(board.transition, false), final: step(board.final) };
 }

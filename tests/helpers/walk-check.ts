@@ -96,6 +96,8 @@ export type CheckedStep = {
   level: number;
   /** The stage the picture says it shows; without one, any stage the walk holds that level in. */
   stage?: number;
+  /** The step is the end of its stage: that stage's rolls are done (star goals met). */
+  settled?: boolean;
   pieces: { id: string; name: string; cost: number; stars: number }[];
 };
 
@@ -111,7 +113,7 @@ function problemsAt(walk: Walk, step: CheckedStep, stage: number): string[] {
       const left = walk.events.some((e) => e.id === p.id && e.kind === "out" && e.stage < stage);
       out.push(left ? `${p.name} was swapped out before this stage` : `${p.name} (${p.cost}-cost) is not added yet`);
     }
-    const stars = starsAllowed(walk, p.id, stage);
+    const stars = starsAllowed(walk, p.id, step.settled ? stage + 1 : stage);
     if (stars !== null && p.stars > stars) out.push(`${p.name} is ${p.stars}-star before the walk rolls for it`);
   }
   // A unit the walk still has is missing while there is room, or while a unit it has not settled on (or not added) takes its space.

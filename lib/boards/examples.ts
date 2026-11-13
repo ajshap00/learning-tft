@@ -261,8 +261,10 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       const reached = levelRound(midLevel, view.tipInput.notes?.stages, levelGuide);
       const midRound = reached ? nextRound(reached) : "3-3";
       const midPieces = boardAt(base, walkStageOf(midRound), midLevel);
-      const stage3Level = walk ? Math.min(levelAtEndOf(walk, STAGE_THREE), base.final.level) : midLevel;
-      const stage3Pieces = boardAt(base, STAGE_THREE, stage3Level);
+      // The transition: the end of the (last) stage where the walk swaps early units out, its swaps done.
+      const transitionStage = walk && walk.leaves.length > 0 ? Math.max(...walk.leaves.map((l) => l.stage)) : STAGE_THREE;
+      const transitionLevel = walk ? Math.min(levelAtEndOf(walk, transitionStage), base.final.level) : midLevel;
+      const transitionPieces = boardAt(base, transitionStage, transitionLevel, { settled: true });
 
       // Item bench at the mid step: the parts of the carry's waiting item, and one part of the tank's second item.
       const part = (id: string) => {
@@ -285,7 +287,8 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
           madeUp: false,
           ...base,
           mid: { ...stepOf("mid", midPieces, catalog), level: midLevel },
-          stage3: { ...stepOf("stage3", stage3Pieces, catalog), level: stage3Level },
+          transition: { ...stepOf("transition", transitionPieces, catalog), level: transitionLevel },
+          transitionStage,
           midLevel,
           midRound,
           midParts,

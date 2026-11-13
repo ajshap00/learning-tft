@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ShopCard } from "@/components/game/ShopPanel";
 import { COST_FILL, UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
-import type { LessonArt } from "@/lib/lessons/art";
+import type { UnitView } from "@/lib/sets/catalog";
 import { StarIcon } from "../icons";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
@@ -31,10 +31,19 @@ const BENCH_SLOTS = 9;
  * game draws it, and watch them combine on the game's bench: three 1-stars
  * become a 2-star (stars over the portrait), three 2-stars a 3-star.
  */
-export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
+export function UnitMerge({
+  alt,
+  unit,
+  traitIcons,
+}: {
+  alt: string;
+  /** A cheap unit from the current set. */
+  unit: UnitView | null;
+  traitIcons: Record<string, string | null>;
+}) {
   const [copies, setCopies] = useState(0);
-  const name = art.unit?.name ?? "this unit";
-  const cost = art.unit?.cost ?? rules.minUnitCost;
+  const name = unit?.name ?? "this unit";
+  const cost = unit?.cost ?? rules.minUnitCost;
   const bench = combine(copies);
   const done = copies >= rules.copiesForThreeStar;
 
@@ -69,10 +78,10 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
           {Array.from({ length: BENCH_SLOTS }, (_, i) => {
             const c = bench[i];
             const slot = "relative aspect-square overflow-hidden rounded-sm bg-ink/[0.06] ring-1 ring-ink/10";
-            if (!c || !art.unit) return <span key={i} className={slot} />;
+            if (!c || !unit) return <span key={i} className={slot} />;
             return (
               <span key={`${c.stars}-${c.key}-${copies}`} className={`${slot} animate-pop`} aria-label={`${name}, ${c.stars} star`} role="img">
-                <UnitPortrait unit={art.unit} sizes="96px" className="absolute inset-0" />
+                <UnitPortrait unit={unit} sizes="96px" className="absolute inset-0" />
                 <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[cost] ?? "bg-cost-1"}`} />
                 {c.stars > 1 && (
                   <span className="absolute inset-x-0 top-0.5 flex justify-center text-accent">
@@ -89,10 +98,10 @@ export function UnitMerge({ alt, art }: { alt: string; art: LessonArt }) {
 
         <div className="mt-3 rounded-b-sm border-t-2 border-game-trim/60 bg-game-navy p-2.5">
           <div className={`max-w-52 ${done ? "opacity-50" : ""}`}>
-            {art.unit ? (
+            {unit ? (
               <ShopCard
-                unit={art.unit}
-                traitIcons={art.traitIcons}
+                unit={unit}
+                traitIcons={traitIcons}
                 onClick={done ? undefined : () => setCopies((c) => Math.min(c + 1, rules.copiesForThreeStar))}
                 label={`Buy ${name} for ${cost} gold`}
               />

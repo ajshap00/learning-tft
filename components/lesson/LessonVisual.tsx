@@ -5,31 +5,37 @@
 // Most are drawn the way the game shows the idea (player list, stage bar,
 // level box, trait list, bench, shop card) from components/game and are
 // labelled as pictures of the game. Nothing reads a live game.
-import { GameScreen } from "@/components/game/GameScreen";
+//
+// This server component picks the visual and hands it only the props it needs
+// (never the whole art bundle); each visual loads lazily (LazyVisuals), so a
+// lesson downloads only its own.
 import type { LessonArt } from "@/lib/lessons/art";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
-import { AugmentChoice } from "./visuals/AugmentChoice";
-import { BoardStages } from "./visuals/BoardStages";
-import { FightReview } from "./visuals/FightReview";
-import { GamePlan } from "./visuals/GamePlan";
-import { HealthRace } from "./visuals/HealthRace";
-import { InterestCalculator } from "./visuals/InterestCalculator";
-import { ItemCombine } from "./visuals/ItemCombine";
-import { ItemHandout } from "./visuals/ItemHandout";
-import { LevelSlots } from "./visuals/LevelSlots";
-import { OpeningCheck } from "./visuals/OpeningCheck";
-import { Positioning } from "./visuals/Positioning";
-import { RoleChart } from "./visuals/RoleChart";
-import { ShopOdds } from "./visuals/ShopOdds";
-import { SlamOrWait } from "./visuals/SlamOrWait";
-import { SpendOrSave } from "./visuals/SpendOrSave";
+import {
+  AugmentChoice,
+  BoardStages,
+  FightReview,
+  GamePlan,
+  HealthRace,
+  InterestCalculator,
+  ItemCombine,
+  ItemHandout,
+  LevelSlots,
+  LookAround,
+  OpeningCheck,
+  Positioning,
+  RoleChart,
+  ShopOdds,
+  SlamOrWait,
+  SpendOrSave,
+  StageTimeline,
+  StarterBoards,
+  StreakTrack,
+  TeamStrength,
+  TraitTracker,
+  UnitMerge,
+} from "./LazyVisuals";
 import { Stage } from "./visuals/Stage";
-import { StageTimeline } from "./visuals/StageTimeline";
-import { StarterBoards } from "./visuals/StarterBoards";
-import { StreakTrack } from "./visuals/StreakTrack";
-import { TeamStrength } from "./visuals/TeamStrength";
-import { TraitTracker } from "./visuals/TraitTracker";
-import { UnitMerge } from "./visuals/UnitMerge";
 
 type LessonVisualProps = {
   visual: string;
@@ -48,7 +54,7 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "gold-interest":
       return <InterestCalculator alt={alt} />;
     case "unit-merge":
-      return <UnitMerge alt={alt} art={art} />;
+      return <UnitMerge alt={alt} unit={art.unit} traitIcons={art.traitIcons} />;
     case "trait-tracker":
       return <TraitTracker alt={alt} board={art.boards["trait-tracker"]} />;
     case "item-combine":
@@ -85,9 +91,7 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
       return <OpeningCheck alt={alt} example={art.boards["opening-check"]} parts={art.parts} />;
     case "look-around":
       return screen ? (
-        <Stage alt={alt}>
-          <GameScreen screen={screen} highlight="players" />
-        </Stage>
+        <LookAround alt={alt} screen={screen} />
       ) : (
         <Stage alt={alt}>
           <p className="text-base text-ink-muted">{alt}</p>

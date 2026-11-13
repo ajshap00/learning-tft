@@ -14,29 +14,46 @@
       "heading": "What a trait is",
       "lines": [
         "Every unit has traits, which are group labels shown under its name.",
-        "Units that share a trait belong to the same group."
-      ]
+        "Units that share a trait belong to the same group, and the trait list on the game screen counts how many of each group you have on the board.",
+        "Point at a trait in that list to read its bonus and each of its steps."
+      ],
+      "figure": {"kind": "trait", "show": "members"}
     },
     {
       "heading": "Turning a trait on",
       "lines": [
         "When you put enough units with one trait on your board, the trait turns on and gives your team a bonus.",
-        "Only units on the board count, so a unit sitting on your bench does nothing for your traits."
-      ]
+        "Only units on the board count, so a unit sitting on your bench does nothing for your traits.",
+        "Two copies of the same unit count only once, so you need different units with the trait to fill it."
+      ],
+      "figure": {"kind": "trait", "show": "bench"}
     },
     {
       "heading": "Stronger bonuses",
       "lines": [
         "Adding more units with that trait makes the bonus stronger, one step at a time.",
-        "The trait's colour shows how far along it is, from bronze to silver to gold, and a few traits have a rarer top step beyond gold."
-      ]
+        "The trait's colour shows how far along it is, from bronze to silver to gold, and a few traits have a rarer top step beyond gold.",
+        "The trait list shows how many units you have and how many the next step needs, so you know what to look for."
+      ],
+      "figure": {"kind": "trait", "show": "ladder"}
     },
     {
       "heading": "Why it matters",
       "lines": [
         "A team whose units share traits beats a team of random strong units, because shared traits switch on bonuses.",
+        "Spread your units across many traits and few of them turn on, so your team gets few bonuses.",
         "That's why it helps to pick one or two traits and build towards them."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "board"}
+    },
+    {
+      "heading": "Build from your first units",
+      "lines": [
+        "Early on, look at the traits your first few units share, and pick one or two to build towards.",
+        "Then buy units with those traits when the shop offers them, and put them on the board so the traits count.",
+        "A few strong teams use very few traits on purpose, because they rely on a handful of very strong units, but learn traits first."
+      ],
+      "figure": {"kind": "checklist", "title": "Your first few units", "items": ["Check which traits they share", "Pick one or two traits to build towards", "Buy units with those traits", "Put them on the board so they count"]}
     }
   ],
   "terms": [
@@ -46,10 +63,7 @@
     }
   ],
   "inGame": [
-    "Look at your first few units, pick one or two traits they share, and build towards those.",
-    "Two copies of the same unit count only once towards a trait, so you need different units to fill it.",
-    "Point at a trait in the trait list to read its bonus and each of its steps.",
-    "A few strong teams use very few traits on purpose, because they rely on a handful of very strong units. Learn traits first, and the exceptions can come later."
+    "Try it next game: each time you buy a unit, check the trait list to see whether a trait moved closer to its next step."
   ],
   "mistake": "Spreading your units across many traits means none of them turn on, so your team gets no bonuses at all. Pick one or two traits instead, and put enough units on the board to switch them on.",
   "checks": [

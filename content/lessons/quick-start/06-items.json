@@ -15,31 +15,46 @@
       "lines": [
         "Item parts drop from monster rounds, and every unit on the carousel holds an item too, usually a part.",
         "Each part is half of a finished item.",
-        "A few special parts work differently: one with a normal part makes an emblem, which gives the unit holding it an extra trait.",
-        "Two special parts together make an item that lets one more unit fight on your board."
-      ]
+        "Your first parts drop from the stage 1 monsters, and the first carousel, at 2-{{carouselRound}}, adds another."
+      ],
+      "figure": {"kind": "stages", "stage": "1-3", "focus": "monster"}
     },
     {
       "heading": "Combining",
       "lines": [
         "{{componentsPerItem}} parts combine into one finished item, and you make it by giving both parts to the same unit, where they join together.",
-        "A unit can hold {{itemsPerUnit}} items.",
+        "A unit can hold {{itemsPerUnit}} items, and it keeps them when it upgrades to 2 or 3 stars.",
         "The cheat sheet on this site shows what every pair of parts makes."
-      ]
+      ],
+      "figure": {"kind": "recipe", "item": "carry"}
     },
     {
       "heading": "Who holds them",
       "lines": [
         "Items work best stacked on one unit rather than spread around.",
-        "Give them to your carry first, the unit that deals most of your damage, and to your main tank next."
-      ]
+        "Give them to your carry first, the unit that deals most of your damage, and to your main tank next.",
+        "By stage 3, pick your carry and give it your best items."
+      ],
+      "figure": {"kind": "items", "show": "stacked"}
+    },
+    {
+      "heading": "Special parts",
+      "lines": [
+        "A few special parts work differently: one with a normal part makes an emblem, which gives the unit holding it an extra trait.",
+        "Two special parts together make an item that lets one more unit fight on your board.",
+        "In the game, point at an item part to see what it makes."
+      ],
+      "figure": {"kind": "recipe", "item": "emblem"}
     },
     {
       "heading": "Build them now",
       "lines": [
         "Parts left on the bench do nothing, so it pays to turn them into items.",
-        "An item you make now helps in every fight until you get a better one."
-      ]
+        "An item you make now helps in every fight until you get a better one.",
+        "Try not to hold more than 3 parts: if you have 4, combine some, even if the item isn't perfect.",
+        "Selling a unit puts its items back on your bench, so items you gave an early unit aren't lost."
+      ],
+      "figure": {"kind": "items", "show": "holder"}
     }
   ],
   "terms": [
@@ -61,11 +76,8 @@
     }
   ],
   "inGame": [
-    "Your first item parts drop from the stage 1 monsters, and the first carousel, at 2-{{carouselRound}}, adds another.",
-    "Try not to hold more than 3 parts. If you have 4, combine some, even if the item isn't perfect.",
-    "By stage 3, pick your carry and give it your best items. It won't lose them when it upgrades, because a unit keeps its items.",
-    "An item on a unit stays there, but selling the unit puts its items back on your bench, so you don't lose them.",
-    "In the game, point at an item part to see what it makes, and right-click a unit to read its card."
+    "In the game, point at an item part to see what it makes, and right-click a unit to read its card.",
+    "Try it next game: combine your first two parts on a unit you're using, instead of waiting for the perfect item."
   ],
   "mistake": "Leaving item parts unbuilt on the bench wastes them, because a part on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
   "checks": [

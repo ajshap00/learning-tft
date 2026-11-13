@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MIN_COMPONENTS_PER_SET } from "@/config/rating";
 import { currentSetNumber, getSetLookup, getSetManifest } from "@/lib/sets";
-import { createSetLookup, dataDragonImageUrl, tidyName } from "@/lib/sets/lookup";
+import { augmentText, createSetLookup, dataDragonImageUrl, tidyName } from "@/lib/sets/lookup";
 import type { RiotMatchDto } from "@/lib/riot/types";
 import fixture from "./fixtures/match.json";
 
@@ -199,12 +199,21 @@ describe("augments", () => {
     champions: empty,
     items: empty,
     traits: empty,
-    augments: { data: { a: { id: "Aug_A", name: "Bright Idea", description: "Gain 2 gold.", image: { full: "A.png", group: "tft-augment" } } } },
+    augments: {
+      data: {
+        a: { id: "Aug_A", name: "Bright Idea", description: "Gain 2 gold.", image: { full: "A.png", group: "tft-augment" } },
+        c: { id: "Aug_C", name: "No Picture", description: "Gain 1 gold.<br><br><rules>Some Cup, 2022</rules>", image: { full: "Missing-T2.png", group: "tft-augment" } },
+      },
+    },
     details: {
       units: {},
       traits: {},
       recipes: {},
-      augments: { Aug_A: { name: "Bright Idea", icon: null, tier: 3, text: "Gain @Gold@ gold." }, Aug_B: { name: "Plain One", icon: null } },
+      augments: {
+        Aug_A: { name: "Bright Idea", icon: null, tier: 3, text: "Gain @Gold@ gold." },
+        Aug_B: { name: "Plain One", icon: null },
+        Aug_C: { name: "No Picture", icon: "assets/maps/tft/icons/augments/hexcore/missing-t2.png", tier: 2 },
+      },
     },
   });
 
@@ -212,6 +221,19 @@ describe("augments", () => {
     expect(lookup.augment("Aug_A")).toEqual({ id: "Aug_A", name: "Bright Idea", imageUrl: dataDragonImageUrl("1.2.3", { full: "A.png", group: "tft-augment" }), tier: "prismatic", description: "Gain 2 gold." });
     expect(lookup.augment("Aug_B")).toMatchObject({ name: "Plain One", imageUrl: null, tier: null, description: null });
     expect(lookup.augment("Nope")).toBeUndefined();
+  });
+
+  it("drops the game's stand-in picture and cleans the text's markup", () => {
+    expect(lookup.augment("Aug_C")).toMatchObject({ imageUrl: null, description: "Gain 1 gold." });
+  });
+
+  it("turns game text into plain lines: breaks kept, flavour lines and other tags gone", () => {
+    expect(augmentText("Allies gain 15 Armor.<br><br><rules>Gizmos & Gadgets Championship, 2022</rules>")).toBe("Allies gain 15 Armor.");
+    expect(augmentText("Open an armory and choose one of  3 traits.<br><br><dim>Traits on your board are more likely.</dim>")).toBe(
+      "Open an armory and choose one of 3 traits.\nTraits on your board are more likely.",
+    );
+    expect(augmentText("Gain <TFTKeyword>Shred</TFTKeyword> now.<br/>Then&nbsp;more.")).toBe("Gain Shred now.\nThen more.");
+    expect(augmentText("")).toBe("");
   });
 
   it("the current set has augments with names and tiers", () => {

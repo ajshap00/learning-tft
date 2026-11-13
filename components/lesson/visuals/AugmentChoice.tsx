@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties } from "react";
 import { AugmentIcon as AugmentPicture } from "@/components/game/AugmentCard";
-import { AugmentIcon, ChevronsUpIcon, HealthIcon, RerollIcon, SwordsIcon } from "@/components/game/icons";
+import { AugmentIcon, HealthIcon, RerollIcon } from "@/components/game/icons";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { CoinIcon } from "@/components/lesson/icons";
 import rules from "@/data/rules.json";
@@ -25,11 +25,6 @@ import type { UnitView } from "@/lib/sets/catalog";
 import { Scene, SceneLabel, Stage, type Verdict } from "./Stage";
 import { pickLook } from "./Switches";
 
-const GLYPH: Record<Slot, ReactNode> = {
-  economy: <CoinIcon size={24} />,
-  fight: <SwordsIcon size={24} />,
-  plan: <ChevronsUpIcon size={24} />,
-};
 const FIT_VERDICT: Record<Fit, Verdict> = { best: "good", okay: "okay", poor: "poor" };
 const FIT_RING: Record<Fit, string> = { best: "ring-correct", okay: "ring-accent", poor: "ring-retry" };
 
@@ -155,7 +150,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
                     card.tier ? TIER_EDGE[card.tier] : "border-game-trim/40"
                   } ${on ? `-translate-y-1 ring-2 ${FIT_RING[card.fit]}` : ""}`}
                 >
-                  <CardIcon card={card} slot={slot} />
+                  <CardIcon card={card} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center">
                     <span className="text-sm leading-tight font-extrabold text-balance">{card.name}</span>
                     <span className="flex flex-wrap items-center gap-1.5 sm:justify-center">
@@ -195,13 +190,9 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
   );
 }
 
-/** The card's picture: the augment's icon in its tier ring, else its trait's icon or the slot's glyph inside the ring. */
-function CardIcon({ card, slot }: { card: AugmentCardView; slot: Slot }) {
-  const fallback = card.trait?.iconUrl ? (
-    <Image src={card.trait.iconUrl} alt="" width={28} height={28} className="size-7 opacity-90" />
-  ) : (
-    <span className="text-accent">{GLYPH[slot]}</span>
-  );
+/** The card's picture: the augment's icon in its tier ring, else its trait's icon or the shared augment glyph inside the ring. */
+function CardIcon({ card }: { card: AugmentCardView }) {
+  const fallback = card.trait?.iconUrl ? <Image src={card.trait.iconUrl} alt="" width={28} height={28} className="size-7 opacity-90" /> : undefined;
   return (
     <span className="shrink-0">
       <AugmentPicture augment={{ imageUrl: card.imageUrl, tier: card.tier }} size={48} fallback={fallback} />

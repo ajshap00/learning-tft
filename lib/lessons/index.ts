@@ -6,6 +6,7 @@ import { rawLessons, rawTracks } from "@/content/lessons";
 import rules from "@/data/rules.json";
 import { playerDamagePlaceholders } from "@/lib/game/player-damage";
 import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
+import { validateFigure } from "./figures";
 import {
   LESSON_ICONS,
   LESSON_LIMITS,
@@ -125,7 +126,8 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     }
     const lines = (raw.lines as unknown[]).map((line, i) => text(line, `${at}.lines[${i}]`));
     lines.forEach((line, i) => checkSentences(line, `${at}.lines[${i}]`));
-    return { heading, lines };
+    if (raw.figure === undefined) return { heading, lines };
+    return { heading, lines, figure: validateFigure(raw.figure, `${at}.figure`, fail, text) };
   });
 
   let terms: LessonTerm[] | undefined;
@@ -286,7 +288,11 @@ function load() {
 function copyLesson(lesson: Lesson): Lesson {
   return {
     ...lesson,
-    sections: lesson.sections.map((section) => ({ ...section, lines: [...section.lines] })),
+    sections: lesson.sections.map((section) => ({
+      ...section,
+      lines: [...section.lines],
+      ...(section.figure ? { figure: structuredClone(section.figure) } : {}),
+    })),
     ...(lesson.terms ? { terms: lesson.terms.map((term) => ({ ...term })) } : {}),
     inGame: [...lesson.inGame],
     ...(lesson.seeAlso ? { seeAlso: { ...lesson.seeAlso } } : {}),

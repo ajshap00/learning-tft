@@ -1,3 +1,5 @@
+import type { FigureSpec } from "./figures";
+
 export type TrackId = "quick-start" | "next-steps" | "decisions";
 
 /** Tracks in the order the lessons board shows them. */
@@ -79,6 +81,8 @@ export interface LessonSection {
   heading: string;
   /** 2 to 4 connected sentences, one per entry, shown together as one paragraph. */
   lines: string[];
+  /** The card's small picture (lib/lessons/figures, docs/lesson-content.md "Card figures"). Optional. */
+  figure?: FigureSpec;
 }
 
 export interface LessonLink {

@@ -76,11 +76,11 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "fight-review":
       return <FightReview alt={alt} example={art.boards["fight-review"]} spare={art.spare} />;
     case "augment-choice":
-      return <AugmentChoice alt={alt} />;
+      return <AugmentChoice alt={alt} view={art.augments} />;
     case "spend-or-save":
       return <SpendOrSave alt={alt} units={art.spend.units} madeUp={art.spend.madeUp} />;
     case "team-strength":
-      return <TeamStrength alt={alt} items={art.tough} tank={art.tank} madeUp={art.tank?.madeUp} />;
+      return <TeamStrength alt={alt} setup={art.tough} tank={art.tank} madeUp={art.tank?.madeUp} />;
     case "opening-check":
       return <OpeningCheck alt={alt} example={art.boards["opening-check"]} parts={art.parts} />;
     case "look-around":

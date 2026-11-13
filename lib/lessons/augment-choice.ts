@@ -1,68 +1,499 @@
 /**
- * The augment picture's logic: the choose-one-of-three moment with one card
- * per kind of augment the lesson names (economy, combat and item, trait), a reroll
- * under each card that swaps it for another example of its kind, a few
- * made-up situations, and how well each card fits each situation. No real
- * augment names. Nothing here reads a live game.
+ * The augment picture's logic: the choose-one-of-three moment. Each situation
+ * is a concrete moment at an augment round (stage, health, gold, level,
+ * streak, the board and bench) and offers three augments of one tier, one per
+ * kind the lesson names: economy, combat or item, and trait or "direction".
+ * A reroll swaps a card for the next augment of the same kind and tier.
+ * `fitOf` marks each card best, okay or poor from the lesson's own rules:
+ *
+ * - low health: fight now (combat and item cards);
+ * - healthy and early, or healthy and ahead: economy;
+ * - several units of a trait: that trait's augment;
+ * - pairs on the bench: rerolls;
+ * - no plan yet: a direction augment (units or emblems to build around).
+ *
+ * Real augments come from data/sets/<set>/augment-examples.json, chosen by
+ * hand and checked here (`validateAugmentExamples`) against the set data and
+ * data/rules.json; ./augment-examples turns the file into the picture's view.
+ * A set without the file gets `GENERIC_VIEW`: one plain card per kind and
+ * three abstract situations. No names in code. Nothing here reads a live game.
  */
 
-export type AugmentKind = "economy" | "combat" | "plan";
+import type { UnitView } from "@/lib/sets/catalog";
 
-export type AugmentCard = { kind: AugmentKind; title: string; text: string; /** Fits the board you already have (plan cards only). */ offPlan?: boolean };
+/** The three cards of an offer, one per kind the lesson names. */
+export const SLOTS = ["economy", "fight", "plan"] as const;
+export type Slot = (typeof SLOTS)[number];
 
-/** Examples per kind; a reroll moves to the next one. Words follow the lesson text. */
-export const CARDS: Record<AugmentKind, AugmentCard[]> = {
-  economy: [
-    { kind: "economy", title: "Economy", text: "More gold in later rounds." },
-    { kind: "economy", title: "Economy", text: "Free units later in the game." },
-  ],
-  combat: [
-    { kind: "combat", title: "Combat", text: "Your units deal more damage, starting now." },
-    { kind: "combat", title: "Combat", text: "Your units are tougher, starting now." },
-  ],
-  plan: [
-    { kind: "plan", title: "Trait", text: "Boosts a trait your board already has." },
-    { kind: "plan", title: "Trait", text: "Boosts a trait you do not play.", offPlan: true },
-  ],
-};
+export const AUGMENT_KINDS = ["economy", "combat", "item", "trait", "direction"] as const;
+export type AugmentKind = (typeof AUGMENT_KINDS)[number];
 
-export const KINDS: AugmentKind[] = ["economy", "combat", "plan"];
+/** Which slot each kind fills. */
+export const SLOT_OF: Record<AugmentKind, Slot> = { economy: "economy", combat: "fight", item: "fight", trait: "plan", direction: "plan" };
 
-export type SituationId = "low" | "ahead" | "trait";
+/** What an economy augment pays in (the lesson's "Kinds of economy"). */
+export const PAYS = ["gold", "xp", "rerolls", "units"] as const;
+export type Pays = (typeof PAYS)[number];
 
-export const SITUATIONS: { id: SituationId; label: string; text: string }[] = [
-  { id: "low", label: "Low and losing", text: "You are low on health and losing fights." },
-  { id: "ahead", label: "Healthy and ahead", text: "You are healthy and winning early." },
-  { id: "trait", label: "Strong trait", text: "Your board already has a strong trait, and your health is fine." },
-];
+export const RULES = ["early", "ahead", "low", "trait", "pairs", "no-plan"] as const;
+export type Rule = (typeof RULES)[number];
+
+export const TIERS = ["silver", "gold", "prismatic"] as const;
+export type Tier = (typeof TIERS)[number];
 
 export type Fit = "best" | "okay" | "poor";
 
-export function cardFor(kind: AugmentKind, rerolls: number): AugmentCard {
-  const list = CARDS[kind];
-  return list[rerolls % list.length];
+/** The words before a card's reason in the caption. */
+export const FIT_WORD: Record<Fit, string> = { best: "Best fit", okay: "Okay", poor: "Poor fit" };
+
+/**
+ * What the fit of a card depends on: its kind, what an economy card pays in,
+ * and for a trait card whether the board plays that trait (has at least the
+ * trait's first step on).
+ */
+export type FitInput = { kind: AugmentKind; pays?: Pays; playsTrait?: boolean };
+
+/** How well a card fits a situation's rule (see the module note). */
+export function fitOf(rule: Rule, card: FitInput): Fit {
+  const fights = card.kind === "combat" || card.kind === "item";
+  if (card.kind === "trait" && !card.playsTrait && rule !== "no-plan") return "poor";
+  switch (rule) {
+    case "low":
+      return fights ? "best" : card.kind === "trait" ? "okay" : "poor";
+    case "early":
+      return card.kind === "economy" ? "best" : "okay";
+    case "ahead":
+      return card.kind === "economy" ? "best" : card.kind === "direction" ? "poor" : "okay";
+    case "trait":
+      return card.kind === "trait" ? "best" : card.kind === "direction" ? "poor" : "okay";
+    case "pairs":
+      return card.kind === "economy" && card.pays === "rerolls" ? "best" : card.kind === "direction" ? "poor" : "okay";
+    case "no-plan":
+      return card.kind === "direction" ? "best" : card.kind === "combat" ? "poor" : "okay";
+  }
 }
 
-/** How well a card fits a situation, with one plain sentence on why. */
-export function fitOf(situation: SituationId, card: AugmentCard): { fit: Fit; text: string } {
-  if (card.offPlan)
-    return { fit: "poor", text: "A boost for a trait you do not play sounds strong but helps little. Pick one that fits your board, or reroll." };
-  if (situation === "low") {
-    if (card.kind === "combat") return { fit: "best", text: "Best fit: low on health, you need to win fights soon, and combat helps right away." };
-    if (card.kind === "economy") return { fit: "poor", text: "Risky: gold later helps only if you live that long. Combat helps most when you are losing." };
-    return { fit: "okay", text: "It boosts the board you have, which helps a little now. Combat helps more when you are losing." };
-  }
-  if (situation === "ahead") {
-    if (card.kind === "economy") return { fit: "best", text: "Good fit: healthy and ahead, you can afford to invest, and economy pays off later." };
-    if (card.kind === "combat") return { fit: "okay", text: "Fine, but you are already winning. Healthy and ahead is a good time for economy." };
-    return { fit: "okay", text: "Fine if you keep that trait. Healthy and ahead, economy can pay off even more." };
-  }
-  if (card.kind === "plan") return { fit: "best", text: "Best fit: it boosts the trait your board already has, so it helps every fight." };
-  if (card.kind === "combat") return { fit: "okay", text: "Fine: stronger fights always help. A boost for your trait fits even better." };
-  return { fit: "okay", text: "Fine while your health is good. Remember: taking only economy augments is risky." };
+/** A card as the picture draws it. */
+export type AugmentCardView = {
+  id: string;
+  name: string;
+  /** What it does, short (our words, or the game's text when short). */
+  short: string;
+  /** The game's full text, shown when the card is picked; null when `short` is all there is. */
+  full: string | null;
+  tier: Tier | null;
+  /** Its icon, or null (a placeholder in the game files): the card draws `traitIcon` or a glyph instead. */
+  imageUrl: string | null;
+  kind: AugmentKind;
+  pays?: Pays;
+  /** The trait a trait card boosts. */
+  trait?: { name: string; iconUrl: string | null };
+  fit: Fit;
+  /** One line on why it fits or not, in the coach's voice. */
+  why: string;
+};
+
+export type SituationFacts = { round: string; health: number; gold: number; level: number; streak: number };
+
+export type SituationView = {
+  id: string;
+  label: string;
+  rule: Rule;
+  /** What the player sees; null in the generic picture, which has `text` instead. */
+  facts: SituationFacts | null;
+  /** One sentence for the generic picture. */
+  text?: string;
+  board: UnitView[];
+  bench: UnitView[];
+  /** Traits switched on, with their counts, most units first. */
+  traitsOn: { name: string; count: number }[];
+  /** Cards per slot: the first is offered, a reroll moves to the next. */
+  offers: Record<Slot, AugmentCardView[]>;
+};
+
+export type AugmentChoiceView = { real: boolean; situations: SituationView[] };
+
+/** The card a slot shows after `rerolls` rerolls. */
+export function cardAt(cards: AugmentCardView[], rerolls: number): AugmentCardView {
+  return cards[rerolls % cards.length];
 }
 
 /** Stage-round names such as "2-1" from the rules text ("2-1, 3-2 and 4-2"). */
 export function augmentRoundList(text: string): string[] {
   return text.match(/\d+-\d+/g) ?? [];
+}
+
+/** "3 wins in a row", "2 losses in a row", "No streak". */
+export function streakWords(streak: number): string {
+  if (streak === 0) return "No streak";
+  const n = Math.abs(streak);
+  return streak > 0 ? `${n} ${n === 1 ? "win" : "wins"} in a row` : `${n} ${n === 1 ? "loss" : "losses"} in a row`;
+}
+
+// ---------------------------------------------------------------------------
+// Generic picture, for a set without augment-examples.json: one plain card per
+// kind, a made-up situation per rule, and the same fit rules.
+
+type GenericCard = Omit<AugmentCardView, "fit" | "why" | "id" | "tier" | "imageUrl" | "full"> & { key: string; playsTrait?: boolean };
+
+const GENERIC_CARDS: Record<Slot, GenericCard[]> = {
+  economy: [
+    { key: "gold", kind: "economy", pays: "gold", name: "Economy", short: "More gold in later rounds." },
+    { key: "units", kind: "economy", pays: "units", name: "Economy", short: "Free units later in the game." },
+  ],
+  fight: [
+    { key: "damage", kind: "combat", name: "Combat", short: "Your units deal more damage, starting now." },
+    { key: "tough", kind: "combat", name: "Combat", short: "Your units are tougher, starting now." },
+  ],
+  plan: [
+    { key: "on", kind: "trait", name: "Trait", short: "Boosts a trait your board already has.", playsTrait: true },
+    { key: "off", kind: "trait", name: "Trait", short: "Boosts a trait you do not play.", playsTrait: false },
+  ],
+};
+
+const GENERIC_SITUATIONS: { id: string; rule: Rule; label: string; text: string; why: Record<string, string> }[] = [
+  {
+    id: "low",
+    rule: "low",
+    label: "Low and losing",
+    text: "You are low on health and losing fights.",
+    why: {
+      gold: "gold later helps only if you live that long. Combat helps most when you are losing.",
+      units: "free units later help only if you live that long. Combat helps most when you are losing.",
+      damage: "low on health, you need to win fights soon, and combat helps right away.",
+      tough: "low on health, you need to win fights soon, and combat helps right away.",
+      on: "it boosts the board you have, which helps a little now. Combat helps more when you are losing.",
+      off: "a boost for a trait you do not play sounds strong but helps little. Pick one that fits your board, or reroll.",
+    },
+  },
+  {
+    id: "ahead",
+    rule: "ahead",
+    label: "Healthy and ahead",
+    text: "You are healthy and winning early.",
+    why: {
+      gold: "healthy and ahead, you can afford to invest, and economy pays off later.",
+      units: "healthy and ahead, you can afford to invest, and economy pays off later.",
+      damage: "you are already winning. Healthy and ahead is a good time for economy.",
+      tough: "you are already winning. Healthy and ahead is a good time for economy.",
+      on: "it helps if you keep that trait. Healthy and ahead, economy can pay off even more.",
+      off: "a boost for a trait you do not play sounds strong but helps little. Pick one that fits your board, or reroll.",
+    },
+  },
+  {
+    id: "trait",
+    rule: "trait",
+    label: "Strong trait",
+    text: "Your board already has a strong trait, and your health is fine.",
+    why: {
+      gold: "economy is fine while your health is good, but taking only economy augments is risky.",
+      units: "economy is fine while your health is good, but taking only economy augments is risky.",
+      damage: "stronger fights always help. A boost for your trait fits even better.",
+      tough: "stronger fights always help. A boost for your trait fits even better.",
+      on: "it boosts the trait your board already has, so it helps every fight.",
+      off: "a boost for a trait you do not play sounds strong but helps little. Pick one that fits your board, or reroll.",
+    },
+  },
+];
+
+const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export const GENERIC_VIEW: AugmentChoiceView = {
+  real: false,
+  situations: GENERIC_SITUATIONS.map((s) => ({
+    id: s.id,
+    label: s.label,
+    rule: s.rule,
+    facts: null,
+    text: s.text,
+    board: [],
+    bench: [],
+    traitsOn: [],
+    offers: Object.fromEntries(
+      SLOTS.map((slot) => [
+        slot,
+        GENERIC_CARDS[slot].map(({ key, playsTrait, ...card }) => ({
+          ...card,
+          id: `${slot}-${key}`,
+          tier: null,
+          imageUrl: null,
+          full: null,
+          fit: fitOf(s.rule, { kind: card.kind, pays: card.pays, playsTrait }),
+          why: cap(s.why[key]),
+        })),
+      ]),
+    ) as Record<Slot, AugmentCardView[]>,
+  })),
+};
+
+// ---------------------------------------------------------------------------
+// The hand-entered file and its checks.
+
+export type ExampleAugment = {
+  kind: AugmentKind;
+  /** Economy cards: what it pays in. */
+  pays?: Pays;
+  /** Trait cards: the trait id it boosts. */
+  trait?: string;
+  /** What it does, short: our own words without changing the facts, or the game's text when short. */
+  short: string;
+};
+
+export type ExampleOffer = { id: string; why: string };
+
+export type ExampleSituation = {
+  id: string;
+  label: string;
+  rule: Rule;
+  tier: Tier;
+  round: string;
+  health: number;
+  gold: number;
+  level: number;
+  /** Wins in a row (positive) or losses in a row (negative); 0 for none. */
+  streak: number;
+  /** The saved recommended board (meta-boards.json id) the units are taken from. */
+  from: string;
+  board: string[];
+  bench: string[];
+  /** The trait the board plays, for the "trait" rule. */
+  trait?: string;
+  offers: Record<Slot, ExampleOffer[]>;
+};
+
+export type AugmentExamplesFile = {
+  _note?: string;
+  _sources?: Record<string, string>;
+  checkedOn: string;
+  augments: Record<string, ExampleAugment>;
+  situations: ExampleSituation[];
+};
+
+/** What the checks need from the set data. */
+export type ExamplesCatalogue = {
+  augment(id: string): { name: string; tier: Tier | null; text: string; placeholderIcon: boolean } | null;
+  unit(id: string): { traits: string[] } | null;
+  trait(id: string): { name: string; breakpoints: number[] } | null;
+  /** Every trait name in the set. */
+  traitNames: string[];
+  /** Every unit name in the set. */
+  unitNames: string[];
+  /** Every item name in the set (parts, finished, radiant, artifacts). */
+  itemNames: string[];
+  /** The units a saved board uses (final, early and late upgrades), or null for an unknown board. */
+  boardUnits(id: string): Set<string> | null;
+};
+
+/** The rules the checks read from data/rules.json. */
+export type ExampleRules = {
+  augmentRounds: string;
+  startingHealth: number;
+  eliminatedAtHealth: number;
+  maxLevel: number;
+  benchSize: number;
+  carouselRound: number;
+  monsterRound: number;
+  playerDamageBaseByStage: number[];
+  playerDamagePerUnit: number;
+};
+
+/** Teaching lines the situations must sit clearly on one side of (the quiz's level-or-roll guide uses the same). */
+export const SITUATION_GUIDE = {
+  /** At or below: low health, fight now. */
+  lowHealth: 40,
+  /** At or above: healthy, economy can pay off. */
+  healthy: 60,
+  /** This many pairs or more counts as "several pairs". */
+  severalPairs: 2,
+  /** A win streak this long or longer counts as ahead. */
+  aheadStreak: 3,
+  /** Longest short text on a card, in characters. */
+  shortChars: 90,
+} as const;
+
+/** Text clues per kind: a light check that a label does not contradict the game text. */
+const KIND_CLUE: Record<Exclude<AugmentKind, "trait" | "direction">, RegExp> = {
+  economy: /\b(gold|xp|experience|rerolls?|refresh(es)?|champions?)\b/i,
+  combat: /\b(health|damage|armor|magic resist|attack speed|ability power|omnivamp|critical|mana|durability|shield)\b/i,
+  item: /\b(items?|components?|anvils?|artifacts?)\b/i,
+};
+const PAYS_CLUE: Record<Pays, RegExp> = {
+  gold: /\bgold\b/i,
+  xp: /\b(xp|experience)\b/i,
+  rerolls: /\b(rerolls?|refresh(es)?)\b/i,
+  units: /\bchampions?\b/i,
+};
+
+const has = (text: string, name: string) => new RegExp(`(^|[^\\w'])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w'])`, "i").test(text);
+const numbers = (text: string): string[] => text.match(/\d+(\.\d+)?/g) ?? [];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The player fights before a round, as the stage of each fight (oldest
+ * first): stage 1 has none (monster rounds), later stages fight every round
+ * but the carousel and the monster round. The augment round itself is not
+ * counted, as the pick comes before its fight.
+ */
+export function fightsBefore(round: string, rules: Pick<ExampleRules, "carouselRound" | "monsterRound">): number[] {
+  const m = /^(\d+)-(\d+)$/.exec(round);
+  if (!m) return [];
+  const [stage, at] = [Number(m[1]), Number(m[2])];
+  const out: number[] = [];
+  for (let s = 2; s <= stage; s++) {
+    const last = s < stage ? Math.max(rules.carouselRound, rules.monsterRound) : at - 1;
+    for (let r = 1; r <= last; r++) if (r !== rules.carouselRound && r !== rules.monsterRound) out.push(s);
+  }
+  return out;
+}
+
+/** Trait counts for a board (each unit once), as trait id → count. */
+export function traitCounts(board: string[], unitTraits: (id: string) => string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const id of new Set(board)) for (const t of unitTraits(id)) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return counts;
+}
+
+/** Whether a board plays a trait: at least its first step on. */
+export function plays(counts: Map<string, number>, breakpoints: number[], traitId: string): boolean {
+  return breakpoints.length > 0 && (counts.get(traitId) ?? 0) >= breakpoints[0];
+}
+
+/**
+ * Checks an examples file: every augment id is in the set data with a tier
+ * and (except trait cards) a real icon, its kind matches its game text and
+ * its short text adds no numbers; every situation's facts agree with
+ * data/rules.json (an augment round, health no higher than its loss streak
+ * allows and no lower than its fights allow, a streak no longer than the
+ * fights so far, a team no bigger than the level, a bench that fits) and with
+ * its rule; its units come from the saved board it names; each slot's cards
+ * are of that slot's kind and the situation's tier; and the three cards on
+ * offer have exactly one best fit. Returns the problems (empty when good).
+ */
+export function validateAugmentExamples(file: AugmentExamplesFile, cat: ExamplesCatalogue, rules: ExampleRules): string[] {
+  const problems: string[] = [];
+  const say = (where: string, what: string) => problems.push(`${where}: ${what}`);
+  if (!DAY.test(file.checkedOn ?? "")) say("file", `checkedOn "${file.checkedOn}" is not a date`);
+  const augments = file.augments ?? {};
+  const used = new Set<string>();
+
+  for (const [id, entry] of Object.entries(augments)) {
+    const where = `augment ${id}`;
+    const saved = cat.augment(id);
+    if (!saved) {
+      say(where, "is not in the set data");
+      continue;
+    }
+    if (/bronze for life/i.test(saved.name)) say(where, "is not used (its tier naming is unconfirmed)");
+    if (!saved.tier) say(where, "has no tier in the set data");
+    if (!AUGMENT_KINDS.includes(entry.kind)) say(where, `kind "${entry.kind}" is unknown`);
+    if (saved.placeholderIcon && entry.kind !== "trait") say(where, "has no real icon; pick one that has");
+    if (!entry.short?.trim()) say(where, "short text is missing");
+    else if (entry.short.length > SITUATION_GUIDE.shortChars) say(where, `short text is longer than ${SITUATION_GUIDE.shortChars} characters`);
+    const text = saved.text;
+    for (const n of numbers(entry.short ?? "")) if (!numbers(text).includes(n)) say(where, `short text says ${n}, which the game text does not`);
+    if ((entry.kind === "economy") !== (entry.pays !== undefined)) say(where, "pays is given for economy cards only, and always for them");
+    if ((entry.kind === "trait") !== (entry.trait !== undefined)) say(where, "trait is given for trait cards only, and always for them");
+    if (entry.pays !== undefined && !PAYS.includes(entry.pays)) say(where, `pays "${entry.pays}" is unknown`);
+    if (entry.kind === "economy" || entry.kind === "combat") {
+      if (!KIND_CLUE[entry.kind].test(text)) say(where, `labelled ${entry.kind}, but its text has no ${entry.kind} words`);
+    }
+    if (entry.pays && PAYS.includes(entry.pays) && !PAYS_CLUE[entry.pays].test(text)) say(where, `pays ${entry.pays}, but its text does not mention it`);
+    if (entry.kind === "item" && !KIND_CLUE.item.test(text) && !cat.itemNames.some((n) => has(text, n))) say(where, "labelled item, but its text names no item");
+    if (entry.kind === "trait" && entry.trait) {
+      const trait = cat.trait(entry.trait);
+      if (!trait) say(where, `trait ${entry.trait} is not in the set data`);
+      else if (!has(text, trait.name)) say(where, `labelled a ${trait.name} augment, but its text does not name ${trait.name}`);
+    }
+    if (entry.kind === "direction") {
+      const units = cat.unitNames.filter((n) => has(text, n)).length;
+      if (!/emblem/i.test(text) && !cat.traitNames.some((n) => has(text, n)) && units < 2) say(where, "labelled direction, but its text gives no emblem, trait or units");
+    }
+  }
+
+  const ids = new Set<string>();
+  const firstRound = augmentRoundList(rules.augmentRounds)[0];
+  for (const s of file.situations ?? []) {
+    const where = `situation ${s.id}`;
+    if (!s.id || ids.has(s.id)) say(where, "id is missing or repeated");
+    ids.add(s.id);
+    if (!s.label?.trim()) say(where, "label is missing");
+    if (!RULES.includes(s.rule)) say(where, `rule "${s.rule}" is unknown`);
+    if (!TIERS.includes(s.tier)) say(where, `tier "${s.tier}" is unknown`);
+
+    // Facts against the rules.
+    const fights = fightsBefore(s.round, rules);
+    if (!augmentRoundList(rules.augmentRounds).includes(s.round)) say(where, `round ${s.round} is not an augment round (${rules.augmentRounds})`);
+    const int = (n: unknown) => typeof n === "number" && Number.isInteger(n);
+    if (!int(s.health) || s.health <= rules.eliminatedAtHealth || s.health > rules.startingHealth)
+      say(where, `health ${s.health} is not above ${rules.eliminatedAtHealth} and at most ${rules.startingHealth}`);
+    if (!int(s.gold) || s.gold < 0) say(where, `gold ${s.gold} is not a whole number of 0 or more`);
+    if (!int(s.level) || s.level < 1 || s.level > rules.maxLevel) say(where, `level ${s.level} is not 1 to ${rules.maxLevel}`);
+    if (!int(s.streak) || Math.abs(s.streak) > fights.length) say(where, `a streak of ${s.streak} is longer than the ${fights.length} player fights before ${s.round}`);
+    const base = (stage: number) => rules.playerDamageBaseByStage[Math.min(stage, rules.playerDamageBaseByStage.length) - 1] ?? 0;
+    const mostLost = fights.reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit * rules.maxLevel, 0);
+    if (s.health < rules.startingHealth - mostLost) say(where, `health ${s.health} is lower than ${fights.length} player fights can take you`);
+    if (s.streak < 0) {
+      const leastLost = fights.slice(s.streak).reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit, 0);
+      if (s.health > rules.startingHealth - leastLost) say(where, `health ${s.health} is higher than ${-s.streak} lost fights allow`);
+    }
+
+    // Units: from the named board, fit the level and the bench, no unit with three copies.
+    const pool = cat.boardUnits(s.from);
+    if (!pool) say(where, `board ${s.from} is not a saved board`);
+    const board = s.board ?? [];
+    const bench = s.bench ?? [];
+    for (const id of [...board, ...bench]) {
+      if (!cat.unit(id)) say(where, `unit ${id} is not in the set data`);
+      else if (pool && !pool.has(id)) say(where, `unit ${id} is not on board ${s.from}`);
+    }
+    if (board.length === 0 || board.length > s.level) say(where, `${board.length} units on the board does not fit level ${s.level}`);
+    if (new Set(board).size !== board.length) say(where, "a unit is on the board twice");
+    if (bench.length > rules.benchSize) say(where, `${bench.length} units do not fit a bench of ${rules.benchSize}`);
+    const copies = new Map<string, number>();
+    for (const id of [...board, ...bench]) copies.set(id, (copies.get(id) ?? 0) + 1);
+    for (const [id, n] of copies) if (n >= 3) say(where, `${n} copies of ${id} would have combined`);
+    const pairs = [...copies].filter(([id, n]) => n === 2 && !board.includes(id)).length;
+
+    const unitTraits = (id: string) => cat.unit(id)?.traits ?? [];
+    const counts = traitCounts(board, unitTraits);
+    const breakpoints = (id: string) => cat.trait(id)?.breakpoints ?? [];
+    const plan = [...counts.keys()].some((t) => breakpoints(t)[0] >= 2 && plays(counts, breakpoints(t), t));
+
+    // Facts against the rule.
+    const g = SITUATION_GUIDE;
+    if (s.rule === "low" && (s.health > g.lowHealth || s.streak >= 0)) say(where, `low health means at most ${g.lowHealth} health and losing`);
+    if ((s.rule === "early" || s.rule === "ahead") && s.health < g.healthy) say(where, `${s.rule} means at least ${g.healthy} health`);
+    if (s.rule === "early" && s.round !== firstRound) say(where, `early means the first augment round, ${firstRound}`);
+    if (s.rule === "ahead" && s.streak < g.aheadStreak) say(where, `ahead means a win streak of ${g.aheadStreak} or more`);
+    if (s.rule === "trait") {
+      if (!s.trait || !cat.trait(s.trait)) say(where, "the trait rule needs the board's trait");
+      else if (!plays(counts, breakpoints(s.trait), s.trait)) say(where, `the board does not play ${s.trait}`);
+    }
+    if (s.rule === "pairs" && pairs < g.severalPairs) say(where, `the pairs rule needs ${g.severalPairs} or more pairs on the bench`);
+    if (s.rule === "no-plan" && plan) say(where, "no plan means no trait switched on");
+    if (s.rule !== "no-plan" && s.rule !== "early" && !plan) say(where, "the board needs a trait switched on (it has a plan)");
+
+    // Offers.
+    const firsts: Fit[] = [];
+    for (const slot of SLOTS) {
+      const list = s.offers?.[slot] ?? [];
+      if (list.length === 0) say(where, `no ${slot} card`);
+      list.forEach((offer, i) => {
+        used.add(offer.id);
+        const entry = augments[offer.id];
+        const saved = cat.augment(offer.id);
+        if (!entry) return say(where, `${slot} card ${offer.id} is not in the file's augments`);
+        if (SLOT_OF[entry.kind] !== slot) say(where, `${offer.id} is a ${entry.kind} card in the ${slot} slot`);
+        if (saved && saved.tier !== s.tier) say(where, `${offer.id} is ${saved.tier ?? "no tier"}, not ${s.tier} like the rest of the offer`);
+        if (!offer.why?.trim()) say(where, `${offer.id} has no reason`);
+        const playsTrait = entry.trait ? plays(counts, breakpoints(entry.trait), entry.trait) : undefined;
+        if (i === 0) firsts.push(fitOf(s.rule, { kind: entry.kind, pays: entry.pays, playsTrait }));
+      });
+    }
+    const best = firsts.filter((f) => f === "best").length;
+    if (firsts.length === SLOTS.length && best !== 1) say(where, `the three cards on offer have ${best} best fits, not exactly one`);
+  }
+
+  for (const id of Object.keys(augments)) if (!used.has(id)) say(`augment ${id}`, "is in no situation");
+  return problems;
 }

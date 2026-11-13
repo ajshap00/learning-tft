@@ -6,20 +6,24 @@ import { MOVES, allSituations, decide, isClearCut, situationKey, whatWouldChange
 import {
   CHECKLIST,
   EXAMPLE_BOARD_TICKS,
-  EXAMPLE_ITEM_ADDS,
   TOUGH_KINDS,
   TOUGH_STAT,
+  WEAK_SPOT_GAP,
   allBuilds,
   baseline,
-  bestWorst,
   buildVerdict,
   damageTakenMultiplier,
   effectiveHealth,
   itemAdds,
+  maxHealthBonus,
+  tankBase,
   toughItems,
   toughness,
-  type ItemAdds,
+  weakSpot,
+  type ToughSetup,
 } from "@/lib/lessons/team-strength";
+import rules from "@/data/rules.json";
+import { getLessonArt } from "@/lib/lessons/art";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -151,7 +155,7 @@ describe("spend-or-save decision table", () => {
   });
 });
 
-describe("team strength: mix beats stack", () => {
+describe("team strength: stack or mix", () => {
   const builds = allBuilds();
   const key = (b: string[]) => [...b].sort().join("+");
 
@@ -167,28 +171,83 @@ describe("team strength: mix beats stack", () => {
   });
 
   const items = toughItems(catalog.components, catalog.recipes);
-  const real = itemAdds(items);
-  // The real items' values and the fallback example numbers must both show the lesson's point.
-  for (const [name, adds] of [
-    ["the set's items", real],
-    ["the example numbers", EXAMPLE_ITEM_ADDS],
-  ] as [string, ItemAdds][]) {
-    it(`three health items are not the best against either damage type (${name})`, () => {
-      const stack = toughness(["health", "health", "health"], adds);
-      expect(Math.max(...builds.map((b) => toughness(b, adds).vsAttack))).toBeGreaterThan(stack.vsAttack);
-      expect(Math.max(...builds.map((b) => toughness(b, adds).vsMagic))).toBeGreaterThan(stack.vsMagic);
-    });
+  const lookup = getSetLookup(currentSetNumber())!;
+  const real = items ? itemAdds(items, (id) => lookup.item(id)?.textNumbers) : null;
+  const art = getLessonArt();
+  type Numbers = Pick<ToughSetup, "adds" | "base">;
 
-    it(`one of each kind gives the best weaker bar, and beats any stack of one kind (${name})`, () => {
-      const mix = toughness(["health", "armor", "magicResist"], adds);
-      expect(mix.worst).toBe(bestWorst(adds));
-      for (const b of builds) {
-        if (key(b) === key(["health", "armor", "magicResist"])) continue;
-        expect(toughness(b, adds).worst, key(b)).toBeLessThan(mix.worst);
-      }
-      expect(buildVerdict(["health", "armor", "magicResist"], adds)).toMatch(/^A mix/);
-    });
-  }
+  it("uses the shown board's tank at its star level, with only health scaled by the star multiplier", () => {
+    expect(art.tough).not.toBeNull();
+    const stats = art.tank!.unit.stats!;
+    const { base } = art.tough!;
+    expect(base.stars).toBe(art.tank!.stars);
+    expect(base.health).toBe(Math.round(stats.health! * rules.healthStarMultipliers[base.stars - 1]));
+    expect(base.armor).toBe(stats.armor);
+    expect(base.magicResist).toBe(stats.magicResist);
+    expect(tankBase({ health: 1000, armor: 40, magicResist: 40 }, 2, rules.healthStarMultipliers)).toEqual({ health: 1800, armor: 40, magicResist: 40, stars: 2 });
+    expect(tankBase({ health: null, armor: 40, magicResist: 40 }, 2, rules.healthStarMultipliers)).toBeNull();
+  });
+
+  it("reads each item's max-health bonus by its row name", () => {
+    expect(maxHealthBonus([{ name: "x", row: "MaxHealthMultiplier", raw: 1.06 }])).toBe(0.06);
+    expect(maxHealthBonus([{ name: "y", row: "HealthMaxMultiplier", raw: 1.18 }])).toBe(0.18);
+    expect(maxHealthBonus([{ name: "z", row: "PercentHealthHeal", raw: 0.025 }])).toBe(0);
+    expect(maxHealthBonus(undefined)).toBe(0);
+    // Each chosen item's bonus is the one its saved text shows.
+    for (const kind of TOUGH_KINDS) {
+      const shown = (lookup.item(items![kind].id)?.textNumbers ?? [])
+        .filter((n) => /health/i.test(n.row) && n.row.endsWith("Multiplier"))
+        .reduce((total, n) => total + Number(n.shown) / 100, 0);
+      expect(real![kind].maxHealth, kind).toBeCloseTo(shown, 6);
+    }
+  });
+
+  it("max-health bonuses add up, then multiply the tank's health with any flat health", () => {
+    const numbers: Numbers = {
+      base: { health: 1000, armor: 40, magicResist: 40, stars: 2 },
+      adds: { health: { stat: 500, maxHealth: 0.2 }, armor: { stat: 50, maxHealth: 0.05 }, magicResist: { stat: 50, maxHealth: 0.05 } },
+    };
+    expect(toughness(["health", "armor", "magicResist"], numbers).health).toBe(Math.round(1500 * 1.3));
+    expect(toughness([null, null, null], numbers).health).toBe(1000);
+  });
+
+  // True statements, for the shown tank and for every unit in the set at 2 stars with the chosen items.
+  const cases: [string, Numbers][] = [
+    ["the shown tank", art.tough!],
+    ...catalog.units.flatMap((u): [string, Numbers][] => {
+      const base = tankBase(u.stats, 2, rules.healthStarMultipliers);
+      return base && real ? [[u.name, { base, adds: real }]] : [];
+    }),
+  ];
+
+  it("three armor items leave the magic bar as the weak spot, and three magic resist items the attack bar", () => {
+    for (const [name, numbers] of cases) {
+      expect(weakSpot(toughness(["armor", "armor", "armor"], numbers)), name).toBe("magic");
+      expect(weakSpot(toughness(["magicResist", "magicResist", "magicResist"], numbers)), name).toBe("attack");
+    }
+    expect(buildVerdict(["armor", "armor", "armor"], art.tough!)).toMatch(/magic bar stays short/);
+    expect(buildVerdict(["magicResist", "magicResist", "magicResist"], art.tough!)).toMatch(/attack bar stays short/);
+  });
+
+  it(`one of each keeps both bars within ${WEAK_SPOT_GAP * 100}% of each other, and health raises both bars`, () => {
+    for (const [name, numbers] of cases) {
+      const mix = toughness(["health", "armor", "magicResist"], numbers);
+      expect(mix.worst, name).toBeGreaterThanOrEqual(Math.max(mix.vsAttack, mix.vsMagic) * (1 - WEAK_SPOT_GAP));
+      expect(weakSpot(mix), name).toBeNull();
+      const health = toughness(["health", "health", "health"], numbers);
+      const none = toughness([null, null, null], numbers);
+      expect(health.vsAttack, name).toBeGreaterThan(none.vsAttack);
+      expect(health.vsMagic, name).toBeGreaterThan(none.vsMagic);
+    }
+    expect(buildVerdict(["health", "armor", "magicResist"], art.tough!)).toMatch(/^Both bars are close/);
+  });
+
+  it("the three-health verdict claims the tallest shorter bar only when the numbers show it", () => {
+    const numbers = art.tough!;
+    const best = Math.max(...builds.map((b) => toughness(b, numbers).worst));
+    const claims = /tallest shorter bar/.test(buildVerdict(["health", "health", "health"], numbers));
+    expect(claims).toBe(toughness(["health", "health", "health"], numbers).worst === best);
+  });
 
   it("picks one finished item per kind from the catalogue, each giving its kind's stat", () => {
     expect(items).not.toBeNull();
@@ -200,7 +259,7 @@ describe("team strength: mix beats stack", () => {
       expect(item.isComponent, kind).toBe(false);
       expect(item.recipe, kind).not.toBeNull();
       expect(item.stats?.find((s) => s.key === TOUGH_STAT[kind])?.value ?? 0, kind).toBeGreaterThan(0);
-      expect(real[kind], kind).toBe(item.stats!.find((s) => s.key === TOUGH_STAT[kind])!.value);
+      expect(real![kind].stat, kind).toBe(item.stats!.find((s) => s.key === TOUGH_STAT[kind])!.value);
     }
     expect(toughItems([], [])).toBeNull();
   });
@@ -230,20 +289,25 @@ describe("team strength: mix beats stack", () => {
     expect(picked.armor.id).toBe("double-vest");
     expect(picked.health.id).toBe("most-health");
     expect(picked.magicResist.id).toBe("double-cloak");
-    expect(itemAdds(picked)).toEqual({ health: 300, armor: 40, magicResist: 60 });
+    expect(itemAdds(picked, () => undefined)).toEqual({
+      health: { stat: 300, maxHealth: 0 },
+      armor: { stat: 40, maxHealth: 0 },
+      magicResist: { stat: 60, maxHealth: 0 },
+    });
   });
 
-  it("the bars follow the items' stats: an armor item raises only the attack bar, a magic resist item only the magic bar", () => {
-    const base = toughness(["health", "health", "health"], real);
-    const armor = toughness(["health", "health", "armor"], real);
-    const mr = toughness(["health", "health", "magicResist"], real);
-    expect(armor.armor - base.armor).toBe(real.armor);
-    expect(armor.health).toBe(base.health - real.health);
+  it("the bars follow the items' stats: an armor item raises only armor, a magic resist item only magic resist", () => {
+    const numbers = art.tough!;
+    const base = toughness(["health", "health", "health"], numbers);
+    const armor = toughness(["health", "health", "armor"], numbers);
+    const mr = toughness(["health", "health", "magicResist"], numbers);
+    expect(armor.armor - base.armor).toBe(numbers.adds.armor.stat);
+    expect(armor.magicResist).toBe(base.magicResist);
     expect(armor.vsAttack).toBe(effectiveHealth(armor.health, armor.armor));
     expect(armor.vsMagic).toBe(effectiveHealth(armor.health, armor.magicResist));
     expect(armor.vsAttack).toBeGreaterThan(armor.vsMagic);
     expect(mr.vsMagic).toBeGreaterThan(mr.vsAttack);
-    expect(mr.magicResist - base.magicResist).toBe(real.magicResist);
+    expect(mr.magicResist - base.magicResist).toBe(numbers.adds.magicResist.stat);
   });
 
   it("the checklist's baseline needs every box that is not optional", () => {

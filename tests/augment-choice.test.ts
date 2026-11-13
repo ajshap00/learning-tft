@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import rules from "@/data/rules.json";
+import {
+  GENERIC_VIEW,
+  SLOTS,
+  augmentRoundList,
+  cardAt,
+  fightsBefore,
+  fitOf,
+  streakWords,
+  validateAugmentExamples,
+  type AugmentExamplesFile,
+  type ExampleSituation,
+  type ExamplesCatalogue,
+} from "@/lib/lessons/augment-choice";
+import { augmentChoiceView, loadAugmentExamples } from "@/lib/lessons/augment-examples";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+
+/** A made-up set: augments, units and traits with no real names. */
+const AUGMENTS: Record<string, { name: string; tier: "silver" | "gold" | "prismatic"; text: string; placeholderIcon?: boolean }> = {
+  cash: { name: "Cash", tier: "gold", text: "Gain 20 gold." },
+  rolls: { name: "Rolls", tier: "gold", text: "Gain 6 free shop rerolls." },
+  punch: { name: "Punch", tier: "gold", text: "Your team gains 10% Attack Damage." },
+  parts: { name: "Parts", tier: "gold", text: "Gain 2 random components." },
+  sparks: { name: "Sparks", tier: "gold", text: "Spark units gain 20% Attack Speed. Gain a Bolt and a Flash.", placeholderIcon: true },
+  mist: { name: "Mist", tier: "gold", text: "Mist units gain 300 Health.", placeholderIcon: true },
+  badge: { name: "Badge", tier: "gold", text: "Gain a random Emblem." },
+  shiny: { name: "Shiny", tier: "prismatic", text: "Gain 40 gold." },
+  bronze: { name: "Bronze For Life I", tier: "gold", text: "Your team gains 2% Damage Amp for each Bronze trait." },
+  blank: { name: "Blank", tier: "gold", text: "Gain 5 gold.", placeholderIcon: true },
+};
+const UNITS: Record<string, string[]> = { A: ["spark"], B: ["spark"], C: ["spark", "mist"], D: ["mist"], E: [] };
+const TRAITS: Record<string, { name: string; breakpoints: number[] }> = { spark: { name: "Spark", breakpoints: [3, 5] }, mist: { name: "Mist", breakpoints: [2, 4] } };
+
+const cat: ExamplesCatalogue = {
+  augment: (id) => (AUGMENTS[id] ? { placeholderIcon: false, ...AUGMENTS[id] } : null),
+  unit: (id) => (UNITS[id] ? { traits: UNITS[id] } : null),
+  trait: (id) => TRAITS[id] ?? null,
+  traitNames: ["Spark", "Mist"],
+  unitNames: ["Bolt", "Flash"],
+  itemNames: ["Belt"],
+  boardUnits: (id) => (id === "board1" ? new Set(Object.keys(UNITS)) : null),
+};
+
+const situation = (over: Partial<ExampleSituation> = {}): ExampleSituation => ({
+  id: "trait",
+  label: "Strong trait",
+  rule: "trait",
+  tier: "gold",
+  round: "3-2",
+  health: 80,
+  gold: 20,
+  level: 5,
+  streak: 2,
+  from: "board1",
+  trait: "spark",
+  board: ["A", "B", "C", "D"],
+  bench: ["E", "E"],
+  offers: {
+    economy: [{ id: "cash", why: "Fine." }, { id: "rolls", why: "Fine." }],
+    fight: [{ id: "punch", why: "Fine." }, { id: "parts", why: "Fine." }],
+    plan: [{ id: "sparks", why: "Best." }, { id: "badge", why: "Pass." }],
+  },
+  ...over,
+});
+const file = (situations: ExampleSituation[] = [situation()], augments: AugmentExamplesFile["augments"] = {}): AugmentExamplesFile => ({
+  checkedOn: "2026-01-01",
+  augments: {
+    cash: { kind: "economy", pays: "gold", short: "Gain 20 gold." },
+    rolls: { kind: "economy", pays: "rerolls", short: "6 free rerolls." },
+    punch: { kind: "combat", short: "+10% Attack Damage." },
+    parts: { kind: "item", short: "2 random parts." },
+    sparks: { kind: "trait", trait: "spark", short: "Spark units attack 20% faster." },
+    badge: { kind: "direction", short: "A random emblem." },
+    ...augments,
+  },
+  situations,
+});
+const check = (f: AugmentExamplesFile) => validateAugmentExamples(f, cat, rules);
+
+describe("augment fit rules", () => {
+  it("follow the lesson: fight when low, economy when early or ahead, the trait you play, rerolls for pairs, a direction with no plan", () => {
+    expect(fitOf("low", { kind: "combat" })).toBe("best");
+    expect(fitOf("low", { kind: "item" })).toBe("best");
+    expect(fitOf("low", { kind: "economy", pays: "gold" })).toBe("poor");
+    expect(fitOf("low", { kind: "direction" })).toBe("poor");
+    expect(fitOf("early", { kind: "economy", pays: "gold" })).toBe("best");
+    expect(fitOf("ahead", { kind: "economy", pays: "xp" })).toBe("best");
+    expect(fitOf("ahead", { kind: "combat" })).toBe("okay");
+    expect(fitOf("trait", { kind: "trait", playsTrait: true })).toBe("best");
+    expect(fitOf("trait", { kind: "trait", playsTrait: false })).toBe("poor");
+    expect(fitOf("pairs", { kind: "economy", pays: "rerolls" })).toBe("best");
+    expect(fitOf("pairs", { kind: "economy", pays: "gold" })).toBe("okay");
+    expect(fitOf("no-plan", { kind: "direction" })).toBe("best");
+    expect(fitOf("no-plan", { kind: "combat" })).toBe("poor");
+  });
+
+  it("a trait card for a trait you do not play never fits, except while you have no plan", () => {
+    for (const rule of ["early", "ahead", "low", "trait", "pairs"] as const) expect(fitOf(rule, { kind: "trait", playsTrait: false })).toBe("poor");
+    expect(fitOf("no-plan", { kind: "trait", playsTrait: false })).toBe("okay");
+  });
+
+  it("counts the player fights before a round from the rules", () => {
+    expect(fightsBefore("2-1", rules)).toEqual([]);
+    expect(fightsBefore("3-2", rules)).toHaveLength(6);
+    expect(fightsBefore("4-2", rules)).toHaveLength(11);
+  });
+
+  it("reads the augment rounds and words a streak", () => {
+    expect(augmentRoundList(rules.augmentRounds).length).toBeGreaterThanOrEqual(1);
+    expect(augmentRoundList("2-1, 3-2 and 4-2")).toEqual(["2-1", "3-2", "4-2"]);
+    expect(streakWords(3)).toBe("3 wins in a row");
+    expect(streakWords(-1)).toBe("1 loss in a row");
+    expect(streakWords(0)).toBe("No streak");
+  });
+});
+
+describe("generic augment picture (a set without examples)", () => {
+  it("each situation has one best card, a reroll keeps the kind, and an off-plan trait card never fits", () => {
+    for (const s of GENERIC_VIEW.situations) {
+      const firsts = SLOTS.map((slot) => cardAt(s.offers[slot], 0));
+      expect(firsts.filter((c) => c.fit === "best")).toHaveLength(1);
+      expect(cardAt(s.offers.plan, 1).fit).toBe("poor");
+      for (const slot of SLOTS) {
+        expect(cardAt(s.offers[slot], 1).kind).toBe(cardAt(s.offers[slot], 0).kind);
+        expect(cardAt(s.offers[slot], 2).id).toBe(cardAt(s.offers[slot], 0).id);
+      }
+    }
+  });
+});
+
+describe("augment-examples.json checks", () => {
+  it("accepts a good file", () => {
+    expect(check(file())).toEqual([]);
+  });
+
+  it("rejects an augment that is not in the set data, a placeholder icon outside trait cards, and Bronze For Life", () => {
+    const s = situation();
+    expect(check(file([{ ...s, offers: { ...s.offers, plan: [...s.offers.plan, { id: "ghost", why: "?" }] } }], { ghost: { kind: "direction", short: "?" } }))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/ghost: is not in the set data/)]),
+    );
+    expect(check(file([{ ...s, offers: { ...s.offers, economy: [...s.offers.economy, { id: "blank", why: "?" }] } }], { blank: { kind: "economy", pays: "gold", short: "5 gold." } }))).toEqual([
+      expect.stringMatching(/blank: has no real icon/),
+    ]);
+    expect(check(file([{ ...s, offers: { ...s.offers, fight: [...s.offers.fight, { id: "bronze", why: "?" }] } }], { bronze: { kind: "combat", short: "Damage Amp." } }))).toEqual([
+      expect.stringMatching(/bronze: is not used/),
+    ]);
+  });
+
+  it("rejects an offer whose cards are not all one tier", () => {
+    const s = situation();
+    expect(check(file([{ ...s, offers: { ...s.offers, economy: [{ id: "shiny", why: "?" }] } }], { shiny: { kind: "economy", pays: "gold", short: "40 gold." } }))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/shiny is prismatic, not gold/)]),
+    );
+  });
+
+  it("rejects an offer without exactly one best card", () => {
+    const s = situation();
+    // The trait card swapped for the direction card: nothing fits best.
+    expect(check(file([{ ...s, offers: { ...s.offers, plan: [{ id: "badge", why: "?" }, { id: "sparks", why: "?" }] } }]))).toEqual([expect.stringMatching(/0 best fits/)]);
+    // The same cards at low health: the combat card is the one best fit.
+    const low = situation({ id: "low", rule: "low", round: "4-2", health: 30, streak: -4, trait: undefined });
+    expect(check(file([low]))).toEqual([]);
+  });
+
+  it("rejects a kind label its text contradicts", () => {
+    expect(check(file(undefined, { punch: { kind: "economy", pays: "gold", short: "+10% Attack Damage." } }))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/punch: labelled economy, but its text has no economy words/), expect.stringMatching(/punch is a economy card in the fight slot/)]),
+    );
+    expect(check(file(undefined, { parts: { kind: "combat", short: "2 random parts." } }))).toEqual([expect.stringMatching(/parts: labelled combat/)]);
+    expect(check(file(undefined, { cash: { kind: "economy", pays: "rerolls", short: "Gain 20 gold." } }))).toEqual([expect.stringMatching(/cash: pays rerolls/)]);
+    expect(check(file(undefined, { sparks: { kind: "trait", trait: "mist", short: "Spark units attack 20% faster." } }))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/labelled a Mist augment/)]),
+    );
+    expect(check(file(undefined, { cash: { kind: "economy", pays: "gold", short: "Gain 25 gold." } }))).toEqual([expect.stringMatching(/short text says 25/)]);
+  });
+
+  it("rejects facts that disagree with the rules", () => {
+    const bad = (over: Partial<ExampleSituation>) => check(file([situation(over)]));
+    expect(bad({ round: "3-3" })).toEqual([expect.stringMatching(/3-3 is not an augment round/)]);
+    expect(bad({ health: 120 })).toEqual([expect.stringMatching(/health 120/)]);
+    expect(bad({ streak: 7 })).toEqual([expect.stringMatching(/streak of 7 is longer than the 6 player fights/)]);
+    expect(bad({ round: "2-1", streak: 1, health: 100 })).toEqual([expect.stringMatching(/streak of 1 is longer than the 0 player fights/)]);
+    expect(bad({ round: "2-1", streak: 0, health: 90 })).toEqual([expect.stringMatching(/health 90 is lower than 0 player fights/)]);
+    expect(bad({ streak: -3, health: 95 })).toEqual([expect.stringMatching(/health 95 is higher than 3 lost fights allow/)]);
+    expect(bad({ level: 3 })).toEqual([expect.stringMatching(/4 units on the board does not fit level 3/)]);
+    expect(bad({ bench: ["E", "E", "E"] })).toEqual([expect.stringMatching(/3 copies of E/)]);
+    expect(bad({ board: ["A", "B", "C", "D", "Z"], level: 6 })).toEqual(expect.arrayContaining([expect.stringMatching(/unit Z is not in the set data/)]));
+    expect(bad({ from: "board9" })).toEqual([expect.stringMatching(/board9 is not a saved board/)]);
+  });
+
+  it("rejects facts that do not show the situation's rule", () => {
+    const bad = (over: Partial<ExampleSituation>) => check(file([situation(over)]));
+    expect(bad({ board: ["A", "B", "D", "E"] })).toEqual(expect.arrayContaining([expect.stringMatching(/does not play spark/)]));
+    expect(bad({ rule: "low", trait: undefined })).toEqual(expect.arrayContaining([expect.stringMatching(/low health means/)]));
+    expect(bad({ rule: "pairs", trait: undefined })).toEqual(expect.arrayContaining([expect.stringMatching(/2 or more pairs/)]));
+    expect(bad({ rule: "no-plan", trait: undefined })).toEqual(expect.arrayContaining([expect.stringMatching(/no plan means no trait switched on/)]));
+  });
+});
+
+describe("the saved augment examples for the current set", () => {
+  const setNumber = currentSetNumber();
+  const saved = existsSync(path.join(process.cwd(), "data", "sets", String(setNumber), "augment-examples.json"));
+  const lookup = getSetLookup(setNumber);
+
+  it("resolve against the set data, the saved boards and the rules", () => {
+    if (!saved || !lookup) return;
+    expect(loadAugmentExamples(setNumber, lookup).problems).toEqual([]);
+  });
+
+  it("cover every rule the lesson names, at the augment rounds, with real cards", () => {
+    if (!saved || !lookup) return;
+    const view = augmentChoiceView(setNumber, lookup)!;
+    expect(view.real).toBe(true);
+    expect(view.situations.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(view.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan"]));
+    const rounds = augmentRoundList(rules.augmentRounds);
+    for (const s of view.situations) {
+      expect(rounds).toContain(s.facts?.round);
+      expect(s.board.length).toBeGreaterThan(0);
+      const firsts = SLOTS.map((slot) => s.offers[slot][0]);
+      expect(firsts.filter((c) => c.fit === "best"), s.id).toHaveLength(1);
+      expect(new Set(SLOTS.flatMap((slot) => s.offers[slot].map((c) => c.tier))).size, s.id).toBe(1);
+      for (const slot of SLOTS) expect(s.offers[slot].length, `${s.id} ${slot} has a reroll`).toBeGreaterThanOrEqual(2);
+    }
+  });
+});

@@ -1,103 +1,182 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { AugmentIcon, ChevronsUpIcon, RerollIcon, SwordsIcon } from "@/components/game/icons";
+import Image from "next/image";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { AugmentIcon as AugmentPicture } from "@/components/game/AugmentCard";
+import { AugmentIcon, ChevronsUpIcon, HealthIcon, RerollIcon, SwordsIcon } from "@/components/game/icons";
+import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { CoinIcon } from "@/components/lesson/icons";
 import rules from "@/data/rules.json";
-import { KINDS, SITUATIONS, augmentRoundList, cardFor, fitOf, type AugmentKind, type Fit, type SituationId } from "@/lib/lessons/augment-choice";
-import { Scene, Stage, type Verdict } from "./Stage";
-import { Choice } from "./Switches";
+import {
+  FIT_WORD,
+  GENERIC_VIEW,
+  SLOTS,
+  augmentRoundList,
+  cardAt,
+  streakWords,
+  type AugmentCardView,
+  type AugmentChoiceView,
+  type Fit,
+  type Slot,
+  type SituationView,
+  type Tier,
+} from "@/lib/lessons/augment-choice";
+import type { UnitView } from "@/lib/sets/catalog";
+import { Scene, SceneLabel, Stage, type Verdict } from "./Stage";
+import { pickLook } from "./Switches";
 
-const ICONS: Record<AugmentKind, ReactNode> = {
-  economy: <CoinIcon size={26} />,
-  combat: <SwordsIcon size={26} />,
-  plan: <ChevronsUpIcon size={26} />,
+const GLYPH: Record<Slot, ReactNode> = {
+  economy: <CoinIcon size={24} />,
+  fight: <SwordsIcon size={24} />,
+  plan: <ChevronsUpIcon size={24} />,
 };
 const FIT_VERDICT: Record<Fit, Verdict> = { best: "good", okay: "okay", poor: "poor" };
 const FIT_RING: Record<Fit, string> = { best: "ring-correct", okay: "ring-accent", poor: "ring-retry" };
 
+/** The tier as a small plate in the game's silver, gold or prismatic, drawn our own way. */
+const TIER_PLATE: Record<Tier, { word: string; style: CSSProperties }> = {
+  silver: { word: "Silver", style: { background: "linear-gradient(to bottom, var(--color-game-tier-silver), var(--color-game-tier-silver-deep))" } },
+  gold: { word: "Gold", style: { background: "linear-gradient(to bottom, var(--color-game-tier-gold), var(--color-game-tier-gold-deep))" } },
+  prismatic: {
+    word: "Prismatic",
+    style: {
+      background:
+        "linear-gradient(135deg, var(--color-game-tier-prism-a) 0%, var(--color-game-tier-prism-b) 38%, var(--color-game-tier-prism-c) 62%, var(--color-game-tier-prism-deep) 100%)",
+    },
+  },
+};
+const TIER_EDGE: Record<Tier, string> = { silver: "border-game-tier-silver/45", gold: "border-game-tier-gold/55", prismatic: "border-game-tier-prism-deep/70" };
+
+const PAYS_WORD = { gold: "gold", xp: "XP", rerolls: "rerolls", units: "units" } as const;
+const kindWords = (card: AugmentCardView) =>
+  card.kind === "economy" ? `Economy${card.pays ? ` · ${PAYS_WORD[card.pays]}` : ""}` : card.kind.charAt(0).toUpperCase() + card.kind.slice(1);
+
+const NO_REROLLS: Record<Slot, number> = { economy: 0, fight: 0, plan: 0 };
+
 /**
- * The choose-one-of-three moment: one card per kind of augment the lesson
- * names (economy, combat, plan) with a generic glyph and plain words, a
- * reroll under each card, a made-up situation to switch between, and a
- * verdict on the picked card's fit. A small strip shows the augment rounds
- * from data/rules.json. No real augment names.
+ * The choose-one-of-three moment. Pick a situation (a concrete moment at an
+ * augment round: round, health, gold, level, streak, the board and bench,
+ * units from a saved recommended board), then one of three real augments of
+ * one tier, one per kind the lesson names: economy, combat or item, and
+ * trait or direction. Each card shows the augment's icon (or its trait's, or
+ * a glyph, ringed in the tier colour when the game files have only a
+ * placeholder), name, tier and a short version of its text; picking it shows
+ * the full text and a verdict (best, okay, poor) with the coach's reason. A
+ * reroll swaps a card for another real augment of the same kind and tier.
+ * A strip shows the augment rounds from data/rules.json. A set without hand-
+ * picked augments gets one plain card per kind and three made-up situations.
  */
-export function AugmentChoice({ alt }: { alt: string }) {
-  const [situation, setSituation] = useState<SituationId>("low");
-  const [rerolls, setRerolls] = useState<Record<AugmentKind, number>>({ economy: 0, combat: 0, plan: 0 });
-  const [picked, setPicked] = useState<AugmentKind | null>(null);
+export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceView | null }) {
+  const { real, situations } = view ?? GENERIC_VIEW;
+  const [situationId, setSituationId] = useState(situations[0].id);
+  const [rerolls, setRerolls] = useState<Record<Slot, number>>(NO_REROLLS);
+  const [picked, setPicked] = useState<Slot | null>(null);
+  const now = situations.find((s) => s.id === situationId) ?? situations[0];
   const rounds = augmentRoundList(rules.augmentRounds);
-  const now = SITUATIONS.find((s) => s.id === situation)!;
-  const pickedCard = picked ? cardFor(picked, rerolls[picked]) : null;
-  const fit = pickedCard ? fitOf(situation, pickedCard) : null;
+  const pickedCard = picked ? cardAt(now.offers[picked], rerolls[picked]) : null;
+
+  const pickSituation = (id: string) => {
+    setSituationId(id);
+    setRerolls(NO_REROLLS);
+    setPicked(null);
+  };
 
   return (
     <Stage
       alt={alt}
       picture
-      verdict={fit && pickedCard ? FIT_VERDICT[fit.fit] : null}
-      caption={fit && pickedCard ? <span className="font-bold">{fit.text}</span> : <>{now.text} Pick the augment that fits.</>}
-      note="Kinds only, no real augments. Here a reroll swaps a card for another example of its kind."
+      verdict={pickedCard ? FIT_VERDICT[pickedCard.fit] : null}
+      caption={
+        pickedCard ? (
+          <>
+            <span className="font-bold">{FIT_WORD[pickedCard.fit]}:</span> {pickedCard.why}
+          </>
+        ) : (
+          <>{real ? "Read the moment, then pick the augment that fits it." : `${now.text} Pick the augment that fits.`}</>
+        )
+      }
+      note={
+        real
+          ? "Real augments in made-up moments. A reroll swaps a card for another augment of the same kind and tier."
+          : "Example cards by kind. A reroll swaps a card for another example of its kind."
+      }
       controls={
-        <Choice
-          label="Your situation"
-          showLabel={false}
-          value={situation}
-          options={SITUATIONS.map((s) => ({ id: s.id, text: s.label }))}
-          onPick={(id) => {
-            setSituation(id);
-            setPicked(null);
-          }}
-        />
+        <div role="group" aria-label="Your situation" className="flex w-full flex-wrap gap-2">
+          {situations.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={s.id === now.id}
+              onClick={() => pickSituation(s.id)}
+              className={`flex flex-col items-center justify-center px-3 py-1.5 text-center leading-tight ${pickLook(s.id === now.id)}`}
+            >
+              <span className="text-sm font-bold">{s.label}</span>
+              {s.facts && <span className="text-xs text-ink-muted tabular">Round {s.facts.round}</span>}
+            </button>
+          ))}
+        </div>
       }
     >
       {rounds.length > 0 && (
         <p className="m-0 mb-3 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
           <span className="font-bold">Augment picks at</span>
-          {rounds.map((r) => (
-            <span key={r} className="inline-flex items-center gap-1 rounded-full bg-game-navy px-2 py-0.5 font-bold text-accent tabular">
-              <AugmentIcon size={12} />
-              {r}
-            </span>
-          ))}
+          {rounds.map((r) => {
+            const on = now.facts?.round === r;
+            return (
+              <span
+                key={r}
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold tabular transition-colors duration-150 ${
+                  on ? "bg-accent text-game-deep" : "bg-game-navy text-accent"
+                }`}
+              >
+                <AugmentIcon size={12} />
+                {r}
+              </span>
+            );
+          })}
         </p>
       )}
       <Scene>
-        <p className="m-0 rounded-sm bg-game-navy px-3 py-2 text-sm">
-          <span className="text-xs font-bold text-ink-muted">Example situation · </span>
-          {now.text}
-        </p>
-        <p className="mt-3 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
-        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0" aria-label="Three augments to choose from">
-          {KINDS.map((kind) => {
-            const card = cardFor(kind, rerolls[kind]);
-            const on = picked === kind;
-            const cardFit = on && fit ? fit.fit : null;
+        <Moment situation={now} />
+        <p className="mt-4 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3" aria-label="Three augments to choose from">
+          {SLOTS.map((slot) => {
+            const card = cardAt(now.offers[slot], rerolls[slot]);
+            const on = picked === slot;
             return (
-              <li key={kind} className="flex min-w-0 flex-col items-center gap-2">
+              <li key={slot} className="flex min-w-0 items-stretch gap-2 sm:flex-col sm:items-center">
                 <button
-                  key={`${kind}-${rerolls[kind]}`}
+                  key={`${now.id}-${card.id}`}
                   type="button"
                   aria-pressed={on}
-                  aria-label={`${card.title} augment: ${card.text}${on ? ". Picked" : ". Pick"}`}
-                  onClick={() => setPicked(kind)}
-                  className={`flex min-h-44 w-full animate-flip-in cursor-pointer flex-col items-center gap-2 rounded-control border border-game-trim/40 game-panel px-1.5 py-3 text-center transition-transform duration-150 hover:-translate-y-0.5 ${
-                    cardFit ? `-translate-y-1 ring-2 ${FIT_RING[cardFit]}` : ""
-                  }`}
+                  aria-label={`${card.name}${card.tier ? `, ${card.tier} augment` : ""}, ${kindWords(card).replace(" · ", ", ")}: ${card.short.replace(/\.$/, "")}${on ? ". Picked" : ". Pick"}`}
+                  onClick={() => setPicked(slot)}
+                  className={`flex min-w-0 flex-1 animate-flip-in cursor-pointer items-center gap-3 rounded-control border game-panel px-3 py-2.5 text-left transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:animate-none sm:w-full sm:flex-col sm:gap-2 sm:px-2 sm:py-3 sm:text-center ${
+                    card.tier ? TIER_EDGE[card.tier] : "border-game-trim/40"
+                  } ${on ? `-translate-y-1 ring-2 ${FIT_RING[card.fit]}` : ""}`}
                 >
-                  <span className="flex size-11 items-center justify-center rounded-full bg-game-deep text-accent ring-1 ring-game-trim/60">{ICONS[kind]}</span>
-                  <span className="text-sm font-extrabold">{card.title}</span>
-                  <span className="text-xs leading-snug text-ink-muted">{card.text}</span>
+                  <CardIcon card={card} slot={slot} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center">
+                    <span className="text-sm leading-tight font-extrabold text-balance">{card.name}</span>
+                    <span className="flex flex-wrap items-center gap-1.5 sm:justify-center">
+                      {card.tier && (
+                        <span className="rounded-full px-1.5 py-px text-[0.6875rem] leading-tight font-extrabold text-game-deep" style={TIER_PLATE[card.tier].style}>
+                          {TIER_PLATE[card.tier].word}
+                        </span>
+                      )}
+                      <span className="text-[0.6875rem] leading-tight font-bold text-game-trim">{kindWords(card)}</span>
+                    </span>
+                    <span className="text-xs leading-snug text-ink-muted">{card.short}</span>
+                  </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setRerolls({ ...rerolls, [kind]: rerolls[kind] + 1 });
-                    if (picked === kind) setPicked(null);
+                    setRerolls({ ...rerolls, [slot]: rerolls[slot] + 1 });
+                    if (picked === slot) setPicked(null);
                   }}
-                  aria-label={`Reroll the ${card.title.toLowerCase()} card`}
-                  className="flex size-11 cursor-pointer items-center justify-center rounded-full bg-game-navy text-ink-muted ring-1 ring-game-trim/40 transition-colors duration-150 hover:text-ink"
+                  aria-label={`Reroll ${card.name}`}
+                  className="flex size-12 shrink-0 cursor-pointer items-center justify-center self-center rounded-full bg-game-navy text-ink-muted ring-1 ring-game-trim/40 transition-colors duration-150 hover:text-ink"
                 >
                   <RerollIcon size={18} />
                 </button>
@@ -105,7 +184,102 @@ export function AugmentChoice({ alt }: { alt: string }) {
             );
           })}
         </ul>
+        {pickedCard?.full && (
+          <p key={pickedCard.id} className="m-0 mt-3 animate-rise rounded-sm bg-game-navy px-3 py-2 text-sm leading-snug motion-reduce:animate-none">
+            <span className="font-bold">{pickedCard.name}: </span>
+            <span className="text-ink-muted">{pickedCard.full}</span>
+          </p>
+        )}
       </Scene>
     </Stage>
+  );
+}
+
+/** The card's picture: the augment's icon in its tier ring, else its trait's icon or the slot's glyph inside the ring. */
+function CardIcon({ card, slot }: { card: AugmentCardView; slot: Slot }) {
+  const fallback = card.trait?.iconUrl ? (
+    <Image src={card.trait.iconUrl} alt="" width={28} height={28} className="size-7 opacity-90" />
+  ) : (
+    <span className="text-accent">{GLYPH[slot]}</span>
+  );
+  return (
+    <span className="shrink-0">
+      <AugmentPicture augment={{ imageUrl: card.imageUrl, tier: card.tier }} size={48} fallback={fallback} />
+    </span>
+  );
+}
+
+/** The moment: facts as chips, then the board, its traits and the bench (the generic picture has one sentence instead). */
+function Moment({ situation }: { situation: SituationView }) {
+  const f = situation.facts;
+  if (!f) {
+    return (
+      <p className="m-0 rounded-sm bg-game-navy px-3 py-2 text-sm">
+        <span className="text-xs font-bold text-ink-muted">Example situation · </span>
+        {situation.text}
+      </p>
+    );
+  }
+  const chip = "inline-flex items-center gap-1 rounded-full bg-game-navy px-2.5 py-1 text-xs font-bold tabular";
+  return (
+    <div key={situation.id} className="grid animate-rise gap-3 motion-reduce:animate-none">
+      <p className="m-0 flex flex-wrap gap-1.5" aria-label="The moment">
+        <span className={`${chip} text-accent`}>
+          <AugmentIcon size={12} />
+          Round {f.round}
+        </span>
+        <span className={chip}>
+          <HealthIcon size={12} className="text-game-short" />
+          {f.health} health
+        </span>
+        <span className={chip}>
+          <CoinIcon size={12} />
+          {f.gold} gold
+        </span>
+        <span className={chip}>Level {f.level}</span>
+        <span className={`${chip} ${f.streak > 0 ? "text-correct" : f.streak < 0 ? "text-retry" : "text-ink-muted"}`}>{streakWords(f.streak)}</span>
+      </p>
+      <div className="grid gap-1.5">
+        <SceneLabel>Your board</SceneLabel>
+        <Units units={situation.board} />
+        <p className="m-0 text-xs text-ink-muted">
+          {situation.traitsOn.length > 0 ? (
+            <>
+              <span className="font-bold">Traits on: </span>
+              {situation.traitsOn.map((t) => `${t.name} ${t.count}`).join(" · ")}
+            </>
+          ) : (
+            "No traits switched on yet."
+          )}
+        </p>
+      </div>
+      {situation.bench.length > 0 && (
+        <div className="grid gap-1.5">
+          <SceneLabel>Bench</SceneLabel>
+          <Units units={situation.bench} grouped />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** A row of unit faces; `grouped` keeps copies of a unit together, as pairs on a bench. */
+function Units({ units, grouped = false }: { units: UnitView[]; grouped?: boolean }) {
+  const face = (u: UnitView, key: number) => <UnitPortrait key={key} unit={u} sizes="88px" edge className="size-10 rounded-sm sm:size-11" />;
+  if (!grouped) return <div className="flex flex-wrap gap-1.5">{units.map(face)}</div>;
+  const groups: UnitView[][] = [];
+  for (const u of units) {
+    const group = groups.find((g) => g[0].id === u.id);
+    if (group) group.push(u);
+    else groups.push([u]);
+  }
+  return (
+    <div className="flex flex-wrap gap-x-3 gap-y-2">
+      {groups.map((group) => (
+        <span key={group[0].id} className="flex gap-1">
+          {group.map(face)}
+        </span>
+      ))}
+    </div>
   );
 }

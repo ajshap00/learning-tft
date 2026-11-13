@@ -98,6 +98,9 @@ export type ItemCategory =
 /** A stat an item gives: key ("AD", "Armor"... see STAT_LABELS in lib/sets/catalog) and value in shown units. */
 export type ItemStat = { key: string; value: number };
 
+/** A number in an item's text with the game-file row it comes from ("MaxHealthMultiplier", raw 1.06, shown "6"). */
+export type ItemTextNumber = { name: string; row: string; raw: number; shown?: string };
+
 export type SetItem = {
   id: string;
   name: string;
@@ -106,6 +109,8 @@ export type SetItem = {
   category?: ItemCategory;
   /** The stats it gives with their values, when known. */
   statValues?: ItemStat[];
+  /** The numbers in its text with their game-file rows, when saved. */
+  textNumbers?: ItemTextNumber[];
   /** For an emblem: the trait the holder also counts as. */
   trait?: string;
   /** For a radiant item: the ordinary item it is the upgraded form of. */
@@ -175,6 +180,7 @@ export type SetDetails = {
       stats?: string[];
       category?: ItemCategory;
       statValues?: ItemStat[];
+      textNumbers?: ItemTextNumber[];
       statsSource?: "game" | "site" | "standard";
       numbersFrom?: Partial<Record<"game" | "site" | "standard", number>>;
       gaps?: number;
@@ -392,6 +398,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
       stats: saved?.stats ?? [],
       ...(saved?.category ? { category: saved.category } : {}),
       ...(saved?.statValues?.length ? { statValues: saved.statValues } : {}),
+      ...(saved?.textNumbers?.length ? { textNumbers: saved.textNumbers } : {}),
       ...(saved?.trait ? { trait: saved.trait } : {}),
       ...(saved?.radiantOf ? { radiantOf: saved.radiantOf } : {}),
       ...(saved?.unique ? { unique: true } : {}),

@@ -50,7 +50,7 @@ export const GAP_RULES = [
   // A bracket that is only a counter, such as "(Forge Power: @Stack@ / @Max@)".
   [new RegExp(`\\s*\\([^()\\n]*${GAP}[^()\\n]*\\)`, "g"), ""],
   // A line that is only a label and a counter, such as "Current bonus: @Stack@".
-  [new RegExp(`(^|\\n)[^\\n:]*:\\s*${GAP}%?[ \\t]*(?=\\n|$)`, "g"), "$1"],
+  [new RegExp(`(^|\\n)[^\\n:]*:(?:\\s*${GAP}%?)+[ \\t]*(?=\\n|$)`, "g"), "$1"],
   [new RegExp(`\\bevery ${GAP}(?:st|nd|rd|th) (\\w)`, "gi"), (_m, next) => `every so often ${/[aeiou]/i.test(next) ? "an" : "a"} ${next}`],
   [new RegExp(`\\bat ${GAP}%? (?:max )?Health`, "gi"), "at a Health threshold"],
   [new RegExp(`\\bbelow ${GAP}%? (?:max )?Health`, "gi"), "below a Health threshold"],
@@ -82,6 +82,42 @@ export const GAP_RULES = [
 /** Capital letter at the start of a line and after a full stop or label colon (a rule above may have lower-cased one). */
 function capitalise(line) {
   return line.replace(/(^|[.!?:]\s+)([a-z])/g, (_m, lead, letter) => lead + letter.toUpperCase());
+}
+
+/** The game's stat icons, as the words its tooltips use. */
+export const STAT_ICON_WORDS = {
+  scaleAD: "Attack Damage",
+  scaleAP: "Ability Power",
+  scaleAS: "Attack Speed",
+  scaleHealth: "Health",
+  scaleArmor: "Armor",
+  scaleMR: "Magic Resist",
+  scaleManaRegen: "Mana Regen",
+  scaleMana: "Mana",
+  scaleDR: "Durability",
+};
+
+const ICON_END = "\u0003";
+
+/**
+ * Trait rows write a stat as a number and an icon ("@AD*100@% %i:scaleAD%"),
+ * so dropping the icon leaves a bare "20%". Each stat icon right after a
+ * number becomes its word (two icons together, "Armor and Magic Resist"),
+ * unless the word already follows. Stats listed with only spaces between,
+ * "5% %i:scaleAD% 5% %i:scaleAP%", get commas. Other icons are left for
+ * fillTemplate to drop.
+ */
+export function statIconWords(template) {
+  return String(template ?? "")
+    .replace(/(@[^@\n]+@%?|\d+(?:\.\d+)?%?)[ \t]*((?:%i:scale\w+%)+)/g, (whole, number, icons, offset, all) => {
+      const words = [...icons.matchAll(/%i:(scale\w+)%/g)].map((m) => STAT_ICON_WORDS[m[1]]);
+      if (words.some((w) => !w)) return whole;
+      const next = all.slice(offset + whole.length).replace(/^\s+/, "");
+      if (next.toLowerCase().startsWith(words[0].toLowerCase())) return number;
+      return `${number} ${words.join(" and ")}${ICON_END}`;
+    })
+    .replace(new RegExp(`${ICON_END}(?=(?:\\s|<br\\s*/?>)+[+-]?(?:@[^@\\n]+@|\\d)(?!\\S*\\s*:))`, "g"), ",")
+    .replaceAll(ICON_END, "");
 }
 
 /** Line breaks as real ones and markup tags gone (their words kept). Icons are left for the caller. */
@@ -143,6 +179,13 @@ export function fillTemplate(template, valueOf) {
   return { text: finishText(text), placeholders, gaps, shown };
 }
 
+/** "OR" and "AND" in capitals are the game's emphasis; read as plain words. */
+const SHOUTED_CONNECTOR = /\b(OR|AND)\b/g;
+/** A line that is only a live counter the game fills in during play, starting from zero: "Gold Earned: 0", "Seeds: 0 / 5". */
+const ZERO_COUNTER = /^[^:]{1,40}:\s*0(?:\s*\/\s*\d+)?$/;
+/** A short label with nothing after it, such as "Current Biome:", the game fills in during play. */
+const EMPTY_LABEL = /^[A-Z][\w' ]{0,30}:$/;
+
 function tidyLines(text) {
   return text
     .split("\n")
@@ -152,10 +195,15 @@ function tidyLines(text) {
         .replace(/[ \t]{2,}/g, " ")
         .replace(/ ([.,;:!?])/g, "$1")
         .replace(/^[\s:;,.-]+/, "")
-        .trim(),
+        .trim()
+        // A connector left hanging where the game showed icons the files lack: "25% OR" -> "25%".
+        .replace(/^(?:OR|AND)\b\s*|\s*\b(?:OR|AND)$/g, "")
+        .replace(SHOUTED_CONNECTOR, (word) => word.toLowerCase()),
     )
     .map(capitalise)
-    .filter((line) => line.length > 0)
+    .filter((line) => line.length > 0 && !ZERO_COUNTER.test(line))
+    // A last line that is only a label is a live readout; a lone line ending in ":" introduces what follows.
+    .filter((line, i, lines) => !(i === lines.length - 1 && i > 0 && EMPTY_LABEL.test(line)))
     .join("\n");
 }
 
@@ -172,7 +220,9 @@ function tidyLines(text) {
 export function itemText(item) {
   const template = String(item?.desc ?? "")
     .replace(/<li>/gi, "<br>")
-    .replace(/@TFTUnitProperty[^@]*@/g, "")
+    // A hook on a line of its own goes; one inside a sentence is a number worked out in play (written around).
+    .replace(/(^|<br\s*\/?>)\s*@TFTUnitProperty[^@]*@\s*(?=<br|$)/gi, "$1")
+    .replace(/@TFTUnitProperty[^@]*@/g, "@TFTUnitProperty@")
     .replace(/(^|<br\s*\/?>)\s*\{\{[^{}]*\}\}\s*(?=<br|$)/gi, "$1");
   if (/\{\{/.test(template)) return null;
   const effects = item?.effects && typeof item.effects === "object" ? item.effects : {};
@@ -198,7 +248,7 @@ export function abilityText(ability) {
  */
 export function traitText(trait) {
   const effects = Array.isArray(trait?.effects) ? trait.effects : [];
-  const parts = String(trait?.desc ?? "").split(/<row>/i);
+  const parts = statIconWords(trait?.desc).split(/<row>/i);
   const summary = cleanText(parts[0], effects[0]?.variables ?? {}, { MinUnits: effects[0]?.minUnits });
   const steps = [];
   parts.slice(1).forEach((row, i) => {
@@ -209,7 +259,12 @@ export function traitText(trait) {
       new RegExp(`^\\(?${effect.minUnits}\\)?\\s*`),
       "",
     );
-    if (text) steps.push({ units: effect.minUnits, text: text.replace(/\n+/g, " ") });
+    if (text) steps.push({ units: effect.minUnits, text: oneLine(text) });
   });
-  return { summary: summary.replace(/\n+/g, " "), steps };
+  return { summary: oneLine(summary), steps };
+}
+
+/** Lines joined into one; a line before a "3: ..." sub-step that lacks an ending gets a full stop. */
+function oneLine(text) {
+  return text.replace(/([^.!?:;,])\n+(?=\d+:)/g, "$1.\n").replace(/\n+/g, " ");
 }

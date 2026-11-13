@@ -1,11 +1,12 @@
 {
-  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts.",
+  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner.",
   "_sources": {
     "augments": "Names, tiers, icons and game text: data/sets/18/set-details.json (CommunityDragon) and tft-augments.json (Data Dragon), read 2026-11-12. Kinds chosen by hand from each augment's own text.",
     "units and traits": "Boards and benches: units from the saved recommended boards in meta-boards.json (final board, the guide's early board and late upgrades); trait counts worked out from set-details.json.",
     "facts": "Rounds, health, streaks and bench size checked against data/rules.json by the tests."
   },
   "checkedOn": "2026-11-12",
+  "avoid": ["DA_BronzeForLifeI", "DA_BronzeForLifeII"],
   "augments": {
     "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 XP." },
     "DA_FeelingLucky": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold, plus 4 more if a coin flip lands heads." },
@@ -35,7 +36,7 @@
     "DA_CelestialBlessingI": { "kind": "combat", "short": "Your units heal for 12% of the damage they deal; extra healing becomes a shield." },
     "DA_ExtraBuckles": { "kind": "item", "short": "Gain a Giant's Belt, and 2 more once your units have taken 75000 damage." },
 
-    "DA_TonsOfStatsII": { "kind": "combat", "short": "Your team gains 88 Health, plus 8 or 8% of every other stat." },
+    "DA_TonsOfStatsII": { "kind": "combat", "short": "Your team gains 88 Health, plus 8 or 8% of six other stats." },
     "DA_RadiantRelic": { "kind": "item", "short": "Choose 1 of 5 Radiant items, and gain a Magnetic Remover." },
     "DA_HedgeFund": { "kind": "economy", "pays": "gold", "short": "Gain 22 gold, and your interest can go up to 10 gold a round." },
     "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 XP now, and 2 extra each time you buy XP." },

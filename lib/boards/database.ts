@@ -2,11 +2,10 @@ import "server-only";
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { SITE_LABELS } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { baseName } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
-import { assessmentOf, consensus, type CompSource, type MetaComp, type MetaCompsFile } from "./consensus";
+import { assessmentOf, consensus, type MetaComp, type MetaCompsFile } from "./consensus";
 import { boardName, type BoardView } from "./derive";
 import type { MasterRecord, UnitFace } from "./filters";
 import { getRecommendedBoards } from "./index";
@@ -16,29 +15,18 @@ import { styleGroup } from "./styles";
  * The meta database for the Boards page: data/sets/<set>/meta-comps.json
  * (saved by `npm run fetch-meta-boards`), ranked by ./consensus.ts and
  * dressed for the page from the set catalogue (names, faces, traits).
- * Server only; the result is plain data. Null when the file or the set's
- * files are missing.
+ * Server only; the result is plain data. Which sites a comp's numbers and
+ * listings come from stays in the data file (owner, 2026-11-13: internal
+ * data only); the page gets our consensus numbers. Null when the file or the
+ * set's files are missing.
  */
 export type MetaDatabase = {
   checkedOn: string;
   patch: string;
   records: MasterRecord[];
-  /** The sites, stats sites first, with their page labels (config/boards.ts `SITE_LABELS`). */
-  sites: { site: string; label: string; kind: "stats" | "guide" }[];
 };
 
 const EMBLEM = /^(.+) Emblem$/;
-
-/** Each source's page label (config/boards.ts `SITE_LABELS`): its site name, or a neutral "Stats A" / "Guide B" by kind in file order. */
-export function siteLabels(sources: CompSource[], showNames: boolean = SITE_LABELS.showNames): Map<string, string> {
-  const labels = new Map<string, string>();
-  const seen = { stats: 0, guide: 0 };
-  for (const s of sources) {
-    if (s.kind === "annotation" || labels.has(s.site)) continue;
-    labels.set(s.site, showNames ? s.site : `${s.kind === "stats" ? "Stats" : "Guide"} ${String.fromCharCode(65 + seen[s.kind]++)}`);
-  }
-  return labels;
-}
 
 /** Switched-on traits of a board, the way boards are named (lib/boards/derive.ts): traits several units share first, then by count. */
 export function activeTraits(unitIds: string[], lookup: SetLookup): string[] {
@@ -84,7 +72,6 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
   const ranked = consensus(file, { isEmblem: (id) => EMBLEM.test(lookup.item(id)?.name ?? "") });
   const byId = new Map(file.comps.map((c) => [c.id, c]));
   const views = new Map(boards.map((b) => [b.id, b]));
-  const labels = siteLabels(file.sources);
   // A comp's unit forms on its standing board, by name, to turn core and flex names into faces.
   const idByName = (comp: MetaComp) => {
     const map = new Map<string, string>();
@@ -136,9 +123,6 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       itemsDependent: c.itemsDependent,
       strength: c.strength,
       numbers: c.numbers,
-      sites: c.sites.map((s) => ({ ...s, label: labels.get(s.site) ?? s.site })),
-      agreement: c.agreement,
-      coverage: { listed: c.coverage.listed.length, of: c.coverage.of, labels: c.coverage.listed.map((s) => labels.get(s) ?? s) },
       traits,
       assessment: assessmentOf(c, emblemNames),
       search: [name, carry.name, ...core.map((u) => u.name), ...flex.map((u) => u.name), ...traits, style.label].join(" ").toLowerCase(),
@@ -153,8 +137,5 @@ export function getMetaDatabase(setNumber = currentSetNumber()): MetaDatabase | 
   if (!lookup || !existsSync(file)) return null;
   const data = JSON.parse(readFileSync(file, "utf8")) as MetaCompsFile;
   const boards = getRecommendedBoards(setNumber)?.boards ?? [];
-  const labels = siteLabels(data.sources);
-  const sites = [...labels].map(([site, label]) => ({ site, label, kind: data.sources.find((s) => s.site === site && s.kind !== "annotation")!.kind as "stats" | "guide" }));
-  sites.sort((a, b) => Number(a.kind !== "stats") - Number(b.kind !== "stats"));
-  return { checkedOn: data.checkedOn, patch: data.patch, records: toMasterRecords(data, lookup, boards), sites };
+  return { checkedOn: data.checkedOn, patch: data.patch, records: toMasterRecords(data, lookup, boards) };
 }

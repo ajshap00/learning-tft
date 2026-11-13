@@ -160,7 +160,8 @@ export function BoardCard({ board }: { board: BoardView }) {
         </section>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-6">
+      {/* Picture beside items and traits from laptop width; in the wide details panel (xl) picture, items and traits are three columns. */}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.85fr)] xl:gap-8">
         <div className="flex min-w-0 flex-col gap-4">
           <section aria-labelledby={`${headingId}-positioning`}>
             <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
@@ -178,14 +179,14 @@ export function BoardCard({ board }: { board: BoardView }) {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-5">
-          <section aria-labelledby={`${headingId}-carry`}>
+        <div className="flex min-w-0 flex-col gap-5 xl:contents">
+          <section aria-labelledby={`${headingId}-carry`} className="min-w-0">
             <h3 id={`${headingId}-carry`} className={`mb-2 ${LABEL}`}>
               Items
             </h3>
             <ItemHolders board={board} />
           </section>
-          <section aria-labelledby={`${headingId}-traits`}>
+          <section aria-labelledby={`${headingId}-traits`} className="min-w-0">
             <h3 id={`${headingId}-traits`} className={`mb-2 ${LABEL}`}>
               Traits
             </h3>
@@ -205,8 +206,8 @@ export function BoardCard({ board }: { board: BoardView }) {
           </h3>
           {plan && <p className="m-0 mb-4 max-w-prose text-lg leading-snug">{plan.text}</p>}
 
-          {/* The four stages: one column on phones (each is at most three short lines, so nothing needs folding), two balanced columns from tablet width. */}
-          <ol className="m-0 grid list-none gap-2 p-0 md:grid-cols-2 md:gap-3" aria-label="Stage by stage">
+          {/* The stages: one column on phones (each is at most three short lines, so nothing needs folding), two balanced columns from tablet width, a row of four in the wide panel. */}
+          <ol className="m-0 grid list-none gap-2 p-0 md:grid-cols-2 md:gap-3 xl:grid-flow-col xl:grid-cols-none xl:auto-cols-fr" aria-label="Stage by stage">
             {blocks.map((step) => (
               <li key={step.label} className="min-w-0 rounded-control bg-sunken px-3.5 py-2.5">
                 <p className="m-0 mb-1.5">

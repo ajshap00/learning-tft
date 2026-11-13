@@ -19,9 +19,9 @@ import {
   type Sort,
 } from "@/lib/boards/filters";
 import { STRENGTH_ORDER, type Strength } from "@/lib/boards/strength";
-import { CompareView, type SiteColumn } from "./CompareView";
+import { CompareView } from "./CompareView";
 import { CompCard } from "./CompCard";
-import { SiteNumbers } from "./SiteNumbers";
+import { CompNumbers } from "./CompNumbers";
 import { StrengthChip } from "./StrengthChip";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with what it changes ("Rengar for Kog'Maw"). */
@@ -94,11 +94,13 @@ function useInView<T extends Element>() {
  * search box, a single Filters button (play style, main trait, carry,
  * difficulty, emblem; picked values show as removable chips under the bar)
  * and a sort menu. "Compare" swaps the grid for every comp in the meta
- * database as a ranked table and a site-by-site table (./CompareView).
- * Picking a board opens its details in a panel over the page: its full card
+ * database as one sortable table of our consensus numbers (./CompareView).
+ * Picking a board opens its details in a wide panel over the page (most of
+ * the screen from laptop width, the whole screen on phones; owner,
+ * 2026-11-13: "only taking half the screen is unnecessary"): its full card
  * (drawn on the server and passed in by board id, so it costs nothing until
- * opened), the versions switch when it has variations, and its numbers
- * across sites (./SiteNumbers).
+ * opened), the versions switch when it has variations, and its consensus
+ * numbers (./CompNumbers).
  */
 export function BoardsBrowser({
   records,
@@ -106,7 +108,6 @@ export function BoardsBrowser({
   cards,
   tabs,
   meanings,
-  sites,
   goodFirst,
 }: {
   /** Every comp in the meta database, in rank order. */
@@ -117,7 +118,6 @@ export function BoardsBrowser({
   /** Versions of each main board that has variations, by main board id. */
   tabs: Record<string, BrowserTab[]>;
   meanings: Record<Strength, string>;
-  sites: SiteColumn[];
   /** Boards marked "Good first board". */
   goodFirst: string[];
 }) {
@@ -198,6 +198,21 @@ export function BoardsBrowser({
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented) close();
+      // Tab stays inside the panel: from its last control back to its first, and the other way round.
+      if (e.key === "Tab" && panel.current) {
+        const focusable = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), input, select')].filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const lastEl = focusable[focusable.length - 1];
+        const inside = panel.current.contains(document.activeElement);
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current || !inside)) {
+          e.preventDefault();
+          lastEl.focus();
+        } else if (!e.shiftKey && (document.activeElement === lastEl || !inside)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -326,7 +341,7 @@ export function BoardsBrowser({
             {shownCards.length === 0 && <p className="mt-10 text-base text-ink-muted">No boards match. Clear a filter or the search, or open Compare to look through every comp.</p>}
           </>
         ) : (
-          <CompareView records={shownAll} sites={sites} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
+          <CompareView records={shownAll} sort={sort} onSort={(s) => go(listHref(filters, s), window.history.state, true)} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
         )}
       </div>
 
@@ -342,9 +357,9 @@ export function BoardsBrowser({
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className="relative flex h-full w-full max-w-3xl flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none motion-safe:animate-rise"
+            className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none motion-safe:animate-rise lg:w-[92vw] xl:w-[88vw] 2xl:max-w-[100rem]"
           >
-            <div className="sticky top-0 z-10 flex items-center gap-3 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
+            <div className="sticky top-0 z-10 flex items-center gap-3 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8">
               <button
                 type="button"
                 onClick={close}
@@ -359,7 +374,7 @@ export function BoardsBrowser({
                 {openRecord?.name ?? "Board"}
               </p>
             </div>
-            <div className="flex flex-col gap-5 px-4 pt-2 pb-10 sm:px-6">
+            <div className="flex flex-col gap-5 px-4 pt-2 pb-10 sm:px-6 lg:px-8">
               {openTabs && (
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -403,7 +418,7 @@ export function BoardsBrowser({
               )}
               <div {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})} className="flex flex-col gap-5">
                 {shownCard && cards[shownCard]}
-                {shownRecord && <SiteNumbers record={shownRecord} headingId={`numbers-${shownRecord.id}`} />}
+                {shownRecord && <CompNumbers record={shownRecord} headingId={`numbers-${shownRecord.id}`} />}
               </div>
             </div>
           </div>

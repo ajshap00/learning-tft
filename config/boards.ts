@@ -108,12 +108,3 @@ export const BOARD_CONSENSUS = {
   optionalEmblemShare: 0.25,
 } as const;
 
-/**
- * How the Boards page labels each site in its per-site numbers (the detail
- * panel and the Compare view). CLAUDE.md: pages do not say where numbers or
- * boards came from, so by default sites show as neutral labels by kind and
- * file order ("Stats A", "Stats B", "Guide A", "Guide B"); `showNames: true`
- * shows the sites' names instead (an owner's call). The page's plain "for
- * more detail, see ..." pointer is separate and unchanged.
- */
-export const SITE_LABELS = { showNames: false } as const;

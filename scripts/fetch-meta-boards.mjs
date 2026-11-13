@@ -48,7 +48,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
 import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards } from "./lib/meta-boards.mjs";
-import { buildCompsFile } from "./lib/meta-comps.mjs";
+import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
+import { buildCompsFile, promotedGuides } from "./lib/meta-comps.mjs";
 import { SOURCE_READERS, makeResolver, readerById } from "./lib/sources/index.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
 
@@ -382,13 +383,18 @@ async function main() {
   // Boards whose cards fail the page's checks, left out by hand (id -> reason); see the file's note.
   const skipFile = path.join(setDir, "meta-boards-skip.json");
   const skip = existsSync(skipFile) ? (await readJson(skipFile)).boards ?? {} : {};
-  const { boards, dropped, skipped, duplicates, filled, groups, seenOnEnough, droppedAugments } = mergeBoards(
+  // The meta database's records (fetched and pasted). A guide whose comp it shows wide agreement on is saved
+  // as a board even when the older two-fetched-sites rule would not keep it (promotedGuides).
+  const checkedOn = read.map((r) => r.fetchedOn).filter(Boolean).sort()[0] ?? today();
+  const results = await gatherResults({ setDir, read, catalog, patch: currentPatchLabel });
+  const promote = promotedGuides(buildCompsFile({ results, catalog, boards: [], patch: currentPatchLabel, checkedOn }));
+  const { boards, dropped, skipped, duplicates, filled, promoted, groups, seenOnEnough, droppedAugments } = mergeBoards(
     read.map(({ name, boards, comps, totalGames }) => ({ name, boards, ...(comps ? { comps } : {}), ...(totalGames ? { totalGames } : {}) })),
     catalog,
-    { rollLevelFor, skip },
+    { rollLevelFor, skip, promote },
   );
   console.log(
-    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
+    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${promoted} added because the meta database shows wide agreement on them; ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
   );
   for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
   for (const s of skipped) console.log(`  left out ${s.id}: ${s.reason}`);
@@ -396,12 +402,27 @@ async function main() {
   if (stale.length) console.log(`  meta-boards-skip.json names boards no longer found (remove them): ${stale.join(", ")}`);
   console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
   // The meta database first: each saved board's numbers come from the comp it links to, so both files agree.
-  const comps = await saveComps({ setDir, read, catalog, boards, patch: currentPatchLabel, checkedOn: read.map((r) => r.fetchedOn).filter(Boolean).sort()[0] ?? today() });
+  const comps = await saveComps({ setDir, results, catalog, boards, patch: currentPatchLabel, checkedOn });
   for (const board of boards) {
     const comp = comps.comps.find((c) => c.boardId === board.id || c.alsoBoards?.includes(board.id));
     const stats = comp?.numbers ?? [];
     if (stats.length) board.stats = stats;
     else delete board.stats;
+    // A guide whose style is a tactic, not a levelling plan ("Lose Streak"), takes the play style the comp's
+    // other sources agree on (the comp's vote), saying which sites gave it; the guide's own word is kept.
+    const own = board.guide?.style;
+    if (board.guide && comp?.style && own?.kind !== "fast-level" && own?.kind !== "reroll") {
+      const sites = [...new Set(comp.records.filter((r) => familyOfStyle(r.style) === comp.style.family && (!comp.style.level || r.style?.level === comp.style.level)).map((r) => readerById(r.source)?.site ?? r.source))];
+      const carryCost = catalog.unit(board.carry)?.cost;
+      board.guide.style =
+        comp.style.family === "fast"
+          ? { raw: `Fast ${comp.style.level}`, kind: "fast-level", ...(comp.style.level ? { level: comp.style.level } : {}) }
+          : { raw: "Reroll", kind: "reroll", ...(carryCost ? { carryCost } : {}) };
+      if (comp.style.family === "reroll" && comp.style.level && !board.rollLevel) board.rollLevel = { level: comp.style.level, from: sites.join(", ") };
+      board.guide.styleFrom = sites;
+      if (own?.raw) board.guide.guideStyle = own.raw;
+      console.log(`  ${board.id}: the guide's style "${own?.raw ?? ""}" is no levelling plan; using ${board.guide.style.raw} from ${sites.join(", ")}`);
+    }
   }
   console.log(`  play numbers: ${boards.filter((b) => b.stats).length} of ${boards.length} boards have some; none for ${boards.filter((b) => !b.stats).map((b) => b.id).join(", ") || "none"}`);
   for (const b of boards) {
@@ -434,11 +455,8 @@ async function main() {
 /** Where the owner's pasted comps live (gitignored): `<reader paste prefix><date>.txt`. */
 const PASTE_DIR = path.join(root, ".cache", "reference", "sources");
 
-/**
- * Saves data/sets/{set}/meta-comps.json, the meta database (scripts/lib/meta-comps.mjs): the fetched sites'
- * records plus every pasted file a pasted reader knows (scripts/lib/sources/index.mjs).
- */
-async function saveComps({ setDir, read, catalog, boards, patch, checkedOn }) {
+/** The meta database's inputs: the fetched sites' records plus every pasted file a pasted reader knows (scripts/lib/sources/index.mjs). */
+async function gatherResults({ setDir, read, catalog, patch }) {
   const results = read.map((r) => ({
     reader: readerById(r.reader),
     result: r.result,
@@ -466,6 +484,11 @@ async function saveComps({ setDir, read, catalog, boards, patch, checkedOn }) {
     console.log(`${reader.id} (pasted, ${files.join(", ")}): ${records.length} comps${unresolved.length ? `; not resolved: ${[...new Set(unresolved)].join("; ")}` : ""}`);
     results.push({ reader, result: { sets: [], patch: null, completeList, records, unresolved: [...new Set(unresolved)] }, meta: { files } });
   }
+  return results;
+}
+
+/** Saves data/sets/{set}/meta-comps.json, the meta database (scripts/lib/meta-comps.mjs), linked to the saved boards. */
+async function saveComps({ setDir, results, catalog, boards, patch, checkedOn }) {
   const comps = buildCompsFile({ results, catalog, boards, patch, checkedOn });
   const file = path.join(setDir, "meta-comps.json");
   await writeFile(file, `${JSON.stringify(comps, null, 1)}\n`);

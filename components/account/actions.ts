@@ -1,7 +1,9 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { signOut } from "@/lib/auth";
-import { clearClaimNote } from "@/lib/player/cookies";
+import { getPrisma } from "@/lib/db/prisma";
+import { clearClaimNote, clearSessionCookies } from "@/lib/player/cookies";
 import { getSessionUser } from "@/lib/player/session";
 
 /**
@@ -14,8 +16,16 @@ export async function signOutAction() {
   await signOut({ redirectTo: "/" });
 }
 
-/** Profile has shown the one-time claim note; forget it. Only for a signed-in player. */
-export async function dismissClaimNote() {
-  if (!(await getSessionUser())) return;
+/**
+ * Sign out on every device: deletes all of this user's Session rows, so
+ * every phone and computer signed in as them is signed out at once, then
+ * clears this browser's cookie. The form's client side has already cleared
+ * this browser's lesson and quiz copies.
+ */
+export async function signOutEverywhereAction() {
+  const user = await getSessionUser();
+  if (user) await getPrisma().session.deleteMany({ where: { userId: user.id } });
+  await clearSessionCookies();
   await clearClaimNote();
+  redirect("/");
 }

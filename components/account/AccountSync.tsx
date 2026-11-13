@@ -109,9 +109,12 @@ export function AccountSync({ userId }: { userId: string | null }) {
   }, [userId, router]);
 
   useEffect(() => {
-    // Read once after mount: sessionStorage only exists in the browser.
+    // Read once after mount: sessionStorage only exists in the browser. Taking
+    // it removes it, so a second run (React's dev double effect) finds nothing
+    // and must not hide the note the first run found.
+    const text = takeFlash();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setFlashText(takeFlash());
+    if (text) setFlashText(text);
   }, []);
 
   if (!flash) return null;

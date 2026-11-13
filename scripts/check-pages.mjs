@@ -8,7 +8,7 @@
  *   npm run dev            (in another terminal)
  *   npm run check-pages    [base URL, default http://localhost:3000]
  *
- * Pages: /, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, every lesson in
+ * Pages: /, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /settings, every lesson in
  * content/lessons, and the first stored game page when /matches lists one.
  * A guest cookie is sent when LTFT_GUEST is set (matches pages need a player),
  * and a sign-in session cookie when LTFT_SESSION is set (signed-in pages; make
@@ -56,7 +56,7 @@ async function check(route) {
   return { route, status: response.status, found, html };
 }
 
-const routes = ["/", "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", ...lessonPaths()];
+const routes = ["/", "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", "/settings", ...lessonPaths()];
 let failed = 0;
 for (const route of routes) {
   const result = await check(route);

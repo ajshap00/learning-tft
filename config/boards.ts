@@ -72,7 +72,11 @@ export const BOARD_STRENGTH = {
  *    normal curve (a z of 0 is 0.5). Consistency = coverage (sites listing
  *    the comp over the sites whose list is complete, plus any partial-list
  *    site that lists it: absence from a partial list says nothing) times 1,
- *    or `differFactor` when the two stats sites disagree.
+ *    or `differFactor` when the two stats sites disagree. A site lists a
+ *    comp when its record is on the site's list (MetaTFT: a cluster its
+ *    comps page lists), or when a record pasted from the site's own page
+ *    matched the comp by units (MetaTFT's page shows more comps than its
+ *    API's list floor); name-only rows never count.
  * 4. Missing is not zero: a comp with no normalisable numbers has no score
  *    and ranks after every scored comp (most games first), labelled Not
  *    rated yet when no site has `minGames` games of it. A missing rate drops
@@ -80,7 +84,8 @@ export const BOARD_STRENGTH = {
  * 5. Popularity never decides alone: play share is not in the score at all;
  *    games enter only through the reliability shrink.
  *
- * Agreement label: one site lists it: "limited" (a limited cross-source
+ * Agreement label (from the same set of listing sites as the coverage): one
+ * site or none lists it: "limited" (a limited cross-source
  * check); two stats sites' average places differ by more than
  * `differAvgPlace`, or their 1st-place rates by more than `differWinRate`:
  * "differ"; listed on `wideSites` sites or more: "wide"; else "partial".

@@ -49,8 +49,8 @@ const OPENED = { boardsOpened: true };
 /**
  * The Boards page's browser: the play-style chips (All, then each style
  * with its count; wrapping chips at the top on phones, the sticky bar on
- * laptops and, on phones, once the chips scroll away), the Strong, Playable
- * and Niche sections of summary tiles, and one board's full card at a time.
+ * laptops and, on phones, once the chips scroll away), the Strong, Playable,
+ * Niche and Not rated yet sections of summary tiles, and one board's full card at a time.
  * Picking a style lights up its boards in every section and greys out the
  * rest (still readable and clickable), like the cheat sheet's trait picker;
  * each section heading says how many of its boards match. A board with

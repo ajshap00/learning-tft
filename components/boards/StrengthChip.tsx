@@ -1,10 +1,11 @@
 import { STRENGTH_WORDS, type Strength } from "@/lib/boards/strength";
 
-/** Bars lit and colours per label: three yellow bars for Strong, two blue for Playable, one grey for Niche. */
+/** Bars lit and colours per label: three yellow bars for Strong, two blue for Playable, one grey for Niche; Not rated yet is an outlined chip with no bars lit. */
 const LOOK: Record<Strength, { bars: number; chip: string; bar: string }> = {
   strong: { bars: 3, chip: "bg-accent-tint text-accent", bar: "bg-accent" },
   playable: { bars: 2, chip: "bg-sky-tint text-sky", bar: "bg-sky" },
   niche: { bars: 1, chip: "bg-sunken text-ink-muted", bar: "bg-ink-muted" },
+  unrated: { bars: 0, chip: "border border-dashed border-line-strong text-ink-muted", bar: "bg-ink-muted" },
 };
 
 /**

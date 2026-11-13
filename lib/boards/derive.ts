@@ -36,8 +36,11 @@ export type MetaBoardsFile = {
     rollLevel?: { level: number; from: string };
     /** The board this one is a slight variation of (same carry and play style, several units shared); the page shows it as a tab on that board. */
     variantOf?: string;
-    /** Play numbers from the stats sites that give them: games, share of that site's games (0..1), average place (1..8). */
-    stats?: { from: string; games: number; share: number; avgPlace: number }[];
+    /**
+     * Play numbers over the whole current patch from the stats sites that give them: the site's comp and its unit
+     * overlap with the board, games, share of that site's games (0..1), average place (1..8), 1st-place and top-4 rates (0..1).
+     */
+    stats?: { from: string; comp?: string; overlap?: number; games: number; share: number; avgPlace: number; winRate?: number; top4Rate?: number }[];
   }[];
 };
 
@@ -111,7 +114,7 @@ export type BoardView = {
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
   style: StyleGroup;
-  /** Strong, Playable or Niche right now, from the saved play facts by the rule in config/boards.ts (./strength). */
+  /** Strong, Playable, Niche or Not rated yet this patch, from the saved play facts by the rule in config/boards.ts (./strength). */
   strength: Strength;
   /** The board this one is a variation of (shown as a tab on it), or null for a board of its own. */
   variantOf: string | null;
@@ -542,7 +545,7 @@ export function toBoardViews(
               board.guide?.style?.kind === "reroll" ? { ...board.guide.style, carryCost: carry.view.cost } : board.guide?.style,
               board.rollLevel?.level,
             ),
-            strength: boardStrength({ seenOn: board.seenOn, stats: board.stats }),
+            strength: boardStrength(board.stats),
             pieces,
             traits,
             activeTraitCount: active.length,

@@ -9,7 +9,7 @@ import { styleGroups } from "@/lib/boards/styles";
  * The Boards page while it loads: its real title, then blocks where the
  * "checked on" line, "How to use this", the play-style chips (two to a row on
  * phones, one bar from tablet width) and the Strong, Playable and Niche
- * sections go, with as many tiles as each section holds. Static, like the page.
+ * (and Not rated yet) sections go, with as many tiles as each section holds. Static, like the page.
  */
 export default function BoardsLoading() {
   const data = getRecommendedBoards();

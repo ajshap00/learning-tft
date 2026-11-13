@@ -238,7 +238,7 @@ export function fromMetaTft(json, statsJson) {
     .map(([id, c]) => ({ id: String(c?.Cluster ?? id), c }))
     .filter(({ c }) => c && typeof c.units_string === "string");
   const listedTotal = clusters.reduce((sum, { c }) => sum + (c.overall?.count ?? 0), 0);
-  const comps = clusters.flatMap(({ id, c }) => {
+  const entries = clusters.flatMap(({ id, c }) => {
     const units = c.units_string.split(",").map((s) => s.trim()).filter(Boolean);
     const builds = Array.isArray(c.builds) ? c.builds.filter((b) => units.includes(b?.unit)) : [];
     if (units.length === 0 || builds.length === 0) return [];
@@ -247,26 +247,28 @@ export function fromMetaTft(json, statsJson) {
     const stats = numbers.get(id);
     return [
       {
-        comp: id,
         listed: listedTotal > 0 && (c.overall?.count ?? 0) / listedTotal >= METATFT_MIN_SHARE,
         siteAvg: c.overall?.avg ?? 9,
-        carry: builds[0].unit,
-        units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
-        ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
-        ...(stats ? { stats } : {}),
+        board: {
+          comp: id,
+          carry: builds[0].unit,
+          units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
+          ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
+          ...(stats ? { stats } : {}),
+        },
       },
     ];
   });
-  const boards = comps
-    .filter((c) => c.listed)
+  const boards = entries
+    .filter((e) => e.listed)
     .sort((a, b) => a.siteAvg - b.siteAvg)
-    .map(({ listed, siteAvg, ...board }, order) => ({ order, ...board }));
+    .map((e, order) => ({ order, ...e.board }));
   const total = [...numbers.values()].reduce((sum, n) => sum + n.games, 0);
   return {
     sets: set ? [set] : [],
     patch: null,
     boards,
-    comps: comps.filter((c) => c.stats).map(({ listed, siteAvg, ...board }, order) => ({ order, ...board })),
+    comps: entries.filter((e) => e.board.stats).map((e, order) => ({ order, ...e.board })),
     ...(total > 0 ? { totalGames: total } : {}),
     ranks: typeof statsJson?.filter_adjustment?.rank_filter === "string" ? statsJson.filter_adjustment.rank_filter : null,
   };

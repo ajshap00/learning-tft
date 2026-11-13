@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { TacticianPicture } from "@/components/game/TacticianPicture";
 import { Fragment, Suspense } from "react";
 import { AugmentCard, AugmentIcon } from "@/components/game/AugmentCard";
 import { ItemIcon } from "@/components/game/ItemIcon";
@@ -164,7 +164,7 @@ function Tactician({ player }: { player: LobbyPlayer }) {
   return (
     <span aria-hidden="true" className="relative size-10 shrink-0 overflow-hidden rounded-full bg-sunken">
       {player.tactician ? (
-        <Image src={player.tactician.imageUrl} alt="" fill sizes="40px" className="object-cover" />
+        <TacticianPicture src={player.tactician.imageUrl} sizes="40px" />
       ) : (
         <span className="flex size-full items-center justify-center font-display text-sm text-ink-muted">
           {player.placement}

@@ -3,6 +3,10 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
 import { toMatchRecord } from "@/lib/matches/extract";
 import type { SyncStore } from "@/lib/matches/sync";
+import type { ClaimStore, ClaimTx } from "@/lib/player/claim";
+import type { ForgetStore } from "@/lib/player/forget";
+import type { LinkStore, LinkTx } from "@/lib/player/link";
+import { isUserId } from "@/lib/player/userId";
 import type { LeagueStore } from "@/lib/riot/league";
 import type { RiotLeagueEntryDto, RiotMatchDto } from "@/lib/riot/types";
 
@@ -74,6 +78,125 @@ export function createPrismaLeagueStore(prisma: PrismaClient, platform: string):
         create: { platform, puuid, ...data },
         update: data,
       });
+    },
+  };
+}
+
+type Db = PrismaClient | Prisma.TransactionClient;
+
+/**
+ * Claims and relinks touch several tables and may rewrite a few stored
+ * matches, so they get more time than Prisma's 5-second default.
+ */
+const PLAYER_TRANSACTION = { maxWait: 10_000, timeout: 30_000 };
+
+/** Database version of the cleanup's storage (see lib/player/forget.ts). */
+function createForgetStore(db: Db): ForgetStore {
+  return {
+    async deletePlayerMatches(userId, matchIds) {
+      await db.playerMatch.deleteMany({ where: { userId, matchId: { in: matchIds } } });
+    },
+
+    async deleteUnlinkedMatches(matchIds) {
+      // One statement, so a game saved meanwhile by someone else keeps its match.
+      await db.match.deleteMany({ where: { id: { in: matchIds }, playerMatches: { none: {} } } });
+    },
+
+    async getMatchRaws(matchIds) {
+      if (matchIds.length === 0) return new Map();
+      const rows = await db.match.findMany({ where: { id: { in: matchIds } }, select: { id: true, raw: true } });
+      return new Map(rows.map((row) => [row.id, row.raw as unknown as RiotMatchDto]));
+    },
+
+    async saveMatchRaw(matchId, raw) {
+      await db.match.update({ where: { id: matchId }, data: { raw: asJson(raw) } });
+    },
+
+    async isPuuidLinked(puuid) {
+      return (await db.riotAccount.count({ where: { puuid } })) > 0;
+    },
+
+    async deleteLeagueEntries(puuid) {
+      await db.leagueEntries.deleteMany({ where: { puuid } });
+    },
+  };
+}
+
+async function listMatchIds(db: Db, userId: string): Promise<string[]> {
+  const rows = await db.playerMatch.findMany({ where: { userId }, select: { matchId: true } });
+  return rows.map((row) => row.matchId);
+}
+
+/** Database version of the storage linking a Riot ID needs (see lib/player/link.ts). */
+export function createPrismaLinkStore(prisma: PrismaClient): LinkStore {
+  return {
+    transaction(work) {
+      return prisma.$transaction((db) => {
+        const tx: LinkTx = {
+          ...createForgetStore(db),
+          getRiotAccount: (userId) => db.riotAccount.findUnique({ where: { userId }, select: { puuid: true } }),
+          async createRiotAccount(userId, details) {
+            await db.riotAccount.create({ data: { userId, ...details } });
+          },
+          async updateRiotAccount(userId, details, { relinked }) {
+            await db.riotAccount.update({
+              where: { userId },
+              data: relinked ? { ...details, linkedAt: new Date(), lastSyncAt: null } : details,
+            });
+          },
+          listMatchIds: (userId) => listMatchIds(db, userId),
+        };
+        return work(tx);
+      }, PLAYER_TRANSACTION);
+    },
+  };
+}
+
+/** Database version of the storage claiming a guest needs (see lib/player/claim.ts). */
+export function createPrismaClaimStore(prisma: PrismaClient): ClaimStore {
+  return {
+    transaction(work) {
+      return prisma.$transaction((db) => {
+        const tx: ClaimTx = {
+          ...createForgetStore(db),
+          async isGuest(userId) {
+            if (!isUserId(userId)) return false;
+            // Locks the guest row until the transaction ends, so a second
+            // claim of the same guest waits and then finds it gone.
+            // TODO(milestone 4 step 4): a guest is a user with no Account
+            // rows. Until that table exists, a guest is a user with no email.
+            const rows = await db.$queryRaw<{ email: string | null }[]>`
+              SELECT "email" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+            return rows.length === 1 && rows[0].email === null;
+          },
+          async userExists(userId) {
+            if (!isUserId(userId)) return false;
+            return (await db.user.count({ where: { id: userId } })) > 0;
+          },
+          getRiotAccount: (userId) =>
+            db.riotAccount.findUnique({
+              where: { userId },
+              select: { puuid: true, gameName: true, tagLine: true },
+            }),
+          listMatchIds: (userId) => listMatchIds(db, userId),
+          async moveRiotAccount(fromUserId, toUserId) {
+            await db.riotAccount.updateMany({ where: { userId: fromUserId }, data: { userId: toUserId } });
+          },
+          async deleteRiotAccount(userId) {
+            await db.riotAccount.deleteMany({ where: { userId } });
+          },
+          async movePlayerMatches(fromUserId, toUserId, matchIds) {
+            await db.playerMatch.updateMany({
+              where: { userId: fromUserId, matchId: { in: matchIds } },
+              data: { userId: toUserId },
+            });
+          },
+          async deleteUser(userId) {
+            await db.user.deleteMany({ where: { id: userId } });
+          },
+        };
+        return work(tx);
+      }, PLAYER_TRANSACTION);
     },
   };
 }

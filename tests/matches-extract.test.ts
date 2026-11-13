@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  hasPlayerName,
   patchFromGameVersion,
   removeOtherPlayersNames,
+  removePlayerName,
   toMatchRecord,
   toPlayerMatchRecord,
 } from "@/lib/matches/extract";
@@ -99,5 +101,41 @@ describe("removeOtherPlayersNames", () => {
   it("does not change the original", () => {
     removeOtherPlayersNames(match, LINKED_PUUID);
     expect(JSON.stringify(match)).toContain("Other Player");
+  });
+});
+
+describe("removePlayerName", () => {
+  const other = match.info.participants.find((p) => p.puuid !== LINKED_PUUID)!;
+
+  it("drops only that player's name, keeping their numbers and everyone else", () => {
+    const clean = removePlayerName(match, LINKED_PUUID);
+    const own = clean.info.participants.find((p) => p.puuid === LINKED_PUUID)!;
+    expect(own).not.toHaveProperty("riotIdGameName");
+    expect(own).not.toHaveProperty("riotIdTagline");
+    expect(own.placement).toBe(linked.placement);
+    expect(clean.info.participants).toHaveLength(8);
+    const otherAfter = clean.info.participants.find((p) => p.puuid === other.puuid)!;
+    expect(otherAfter.riotIdGameName).toBe(other.riotIdGameName);
+    expect(JSON.stringify(clean)).not.toContain("Practice Player");
+  });
+
+  it("does not change the original", () => {
+    removePlayerName(match, LINKED_PUUID);
+    expect(linked.riotIdGameName).toBe("Practice Player");
+  });
+
+  it("leaves a match without that player, or without a player list, as it was", () => {
+    expect(removePlayerName(match, "someone-else")).toEqual(match);
+    const broken = { metadata: match.metadata, info: {} } as unknown as RiotMatchDto;
+    expect(removePlayerName(broken, LINKED_PUUID)).toEqual(broken);
+  });
+});
+
+describe("hasPlayerName", () => {
+  it("says whether the stored match still holds that player's name", () => {
+    expect(hasPlayerName(match, LINKED_PUUID)).toBe(true);
+    expect(hasPlayerName(removePlayerName(match, LINKED_PUUID), LINKED_PUUID)).toBe(false);
+    expect(hasPlayerName(match, "someone-else")).toBe(false);
+    expect(hasPlayerName({ info: {} } as unknown as RiotMatchDto, LINKED_PUUID)).toBe(false);
   });
 });

@@ -40,17 +40,9 @@
       "heading": "One swap at a time",
       "lines": [
         "Never sell your whole board at once, because you would lose fights while you rebuild.",
-        "Instead, collect the next pieces on your bench before you swap, and try to keep your traits turned on through each swap."
+        "Instead, collect the next pieces on your bench before you swap them in."
       ],
       "figure": {"kind": "bench", "show": "pairs"}
-    },
-    {
-      "heading": "Don't switch traits off",
-      "lines": [
-        "A common mistake is a swap that turns a trait off, because the new unit can be stronger while the whole board gets weaker.",
-        "Before you swap, check your traits, and if one would switch off, wait until you hold the unit that keeps it on."
-      ],
-      "figure": {"kind": "trait", "show": "ladder"}
     },
     {
       "heading": "Upgraded beats pricier early",
@@ -69,6 +61,14 @@
         "Until then, the holder's items keep winning you fights, which is why you don't move them early."
       ],
       "figure": {"kind": "items", "show": "holder"}
+    },
+    {
+      "heading": "Don't switch traits off",
+      "lines": [
+        "A common mistake is a swap that turns a trait off, because the new unit can be stronger while the whole board gets weaker.",
+        "Before you swap, check your traits, and if one would switch off, wait until you hold the unit that keeps it on."
+      ],
+      "figure": {"kind": "trait", "show": "ladder"}
     }
   ],
   "terms": [

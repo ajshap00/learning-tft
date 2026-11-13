@@ -21,8 +21,8 @@
     {
       "heading": "The worst spot",
       "lines": [
-        "Mixed results, like win, lose, win, pay the least: no streak gold at all, so you lose some health and get no bonus for it.",
-        "Monster rounds don't break a streak, whichever kind you're on."
+        "Mixed results, like win, lose, win, pay the least, because they earn no streak gold at all.",
+        "You still lose health in the fights you lose, so you pay the price of losing without getting the bonus for it."
       ],
       "figure": {"kind": "streak", "results": "WLWLW"}
     },
@@ -52,7 +52,7 @@
         "After a long loss streak you'll have less health than most players, so you need to win most of stage 4.",
         "That's why many players in that spot spend their gold a round earlier than the others, often around 4-1."
       ],
-      "figure": {"kind": "health", "show": "loss", "stage": 4, "survivors": 4}
+      "figure": {"kind": "health", "show": "loss", "stage": 4, "survivors": 4, "health": 40}
     },
     {
       "heading": "What beginners should do",

@@ -50,7 +50,7 @@
       "heading": "When to slam",
       "lines": [
         "Your health decides most of it: when it's low, build now, and when it's high, you can afford to wait.",
-        "Early losses are cheap and late ones aren't: a stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, a stage 5 loss with three left costs {{lossStage5With3Units}}.",
+        "Early losses are cheap and late ones aren't: a stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while a stage 5 loss with three left costs {{lossStage5With3Units}}.",
         "Slam early in the game too, because almost any finished item makes your board stronger then.",
         "A finished item can't be split back into parts, so early on prefer items that many units can use."
       ],

@@ -24,7 +24,7 @@
         "At low levels the shop is mostly cheap units, and expensive units show up at high levels.",
         "That means at a low level you'll mostly see cheap units, however often you reroll."
       ],
-      "figure": {"kind": "shop", "show": "row"}
+      "figure": {"kind": "level", "level": 3}
     },
     {
       "heading": "Roll at the right level",
@@ -37,7 +37,7 @@
     {
       "heading": "One best level per cost",
       "lines": [
-        "Each level is best for one band of costs, where those units show up most often.",
+        "Each cost has one level where it shows up most often.",
         "That's why some plans stay at one level and roll there for cheap 3-stars, while others level up first and only roll once expensive units are common."
       ],
       "figure": {"kind": "level", "level": 8}

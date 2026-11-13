@@ -14,29 +14,48 @@
       "heading": "Stages and rounds",
       "lines": [
         "A game is split into stages, numbered 1, 2, 3 and so on, and each stage is split into rounds.",
-        "So when you see \"3-2\", it means stage 3, round 2."
-      ]
+        "So when you see \"3-2\", it means stage 3, round 2.",
+        "The stage tracker at the top of the screen shows the round you're on, with an icon for what each round of the stage brings.",
+        "Stage 1 is short, just {{stageOneRounds}} rounds, while the later stages are longer."
+      ],
+      "figure": {"kind": "stages", "stage": "3-2"}
     },
     {
       "heading": "Inside a round",
       "lines": [
-        "Each round starts with a short time for you to buy units and move them around.",
-        "Then the fight starts and plays out by itself, and most of these fights are against other players."
-      ]
+        "Each round starts with a short time for you to buy units from the shop and move them around.",
+        "Then the fight starts and plays out by itself, so make your changes before it begins.",
+        "Most fights are against other players: a win pays +{{pvpWinGold}} gold, and a loss costs you health."
+      ],
+      "figure": {"kind": "shop", "show": "row"}
     },
     {
       "heading": "Monster rounds",
       "lines": [
         "Some rounds put you up against monsters instead of other players.",
-        "Monsters drop gold and items, and an item makes the unit holding it stronger, so these rounds help you build your team."
-      ]
+        "Monsters drop gold and items, and an item makes the unit holding it stronger, so these rounds help you build your team.",
+        "After the opening encounter, the rest of stage 1 is monster rounds, and from stage 2 on, round {{monsterRound}} of every stage is one too."
+      ],
+      "figure": {"kind": "stages", "stage": "2-7", "focus": "monster"}
     },
     {
       "heading": "The carousel",
       "lines": [
         "On a carousel round, units holding items circle in the middle, and every player grabs one.",
-        "The players with the least health pick first, {{carouselPickGroup}} at a time, then the next {{carouselPickGroup}}, and so on, which gives players who are behind a chance to catch up."
-      ]
+        "The players with the least health pick first, {{carouselPickGroup}} at a time, then the next {{carouselPickGroup}}, and so on, which gives players who are behind a chance to catch up.",
+        "The first carousel is at 2-{{carouselRound}}, and from then on every stage has one in round {{carouselRound}}.",
+        "Look at the items before the units, because the item a unit holds usually matters more to your team."
+      ],
+      "figure": {"kind": "stages", "stage": "2-4", "focus": "carousel"}
+    },
+    {
+      "heading": "Augment rounds",
+      "lines": [
+        "In most sets you also pick an augment at {{augmentRounds}}, a bonus that lasts for the rest of the game.",
+        "You choose one of three, and you can usually reroll a card you don't want for another one.",
+        "Some augments pay gold, some give items, and some help a trait, so pick one that fits your team."
+      ],
+      "figure": {"kind": "augments", "show": "kinds"}
     }
   ],
   "terms": [
@@ -66,10 +85,10 @@
     }
   ],
   "inGame": [
-    "The game opens at {{openingEncounterRound}} with an encounter, a random event that sets up something special for that game. The rest of stage 1 is monster rounds, which drop your first item parts and gold while you buy units.",
-    "There is no carousel in stage 1: the first one comes late in stage 2, at 2-{{carouselRound}}. From then on, every stage has a carousel in round {{carouselRound}} and monsters in round {{monsterRound}}.",
-    "In most sets you also pick an augment at {{augmentRounds}}. You choose one of three, and you can usually reroll a card you don't want for another one.",
-    "Players talk in round numbers, so if someone says \"level at 4-1\", they mean on round 1 of stage 4."
+    "The game opens at {{openingEncounterRound}} with an encounter, a random event that sets up something special for that game. The stage 1 monster rounds then drop your first item parts and gold while you buy units.",
+    "There is no carousel in stage 1, so the one at 2-{{carouselRound}} is your first pick.",
+    "Players talk in round numbers, so if someone says \"level at 4-1\", they mean on round 1 of stage 4.",
+    "Try it next game: before each round, read the stage tracker and say what kind of round comes next."
   ],
   "mistake": "It's tempting to grab the flashiest unit on the carousel, but the item it holds usually matters more. Look at the items first and pick the one your team needs.",
   "checks": [

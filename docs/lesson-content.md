@@ -35,7 +35,7 @@ Every reading card (a `sections` entry) can carry one small picture, its `figure
 
 Rules for writing them:
 - Aim for a figure on every card. Pick the kind that shows the card's own point, not the lesson's main picture again; vary kinds within a lesson where the text allows.
-- The "New words" card is not a section and never has a figure: it is drawn as a word list in the cards' shape (a sky book where a card has its number, one ruled row per word, the word in sky over its meaning).
+- The "New words" card is not a section and never has a figure: it is drawn as a word list in the cards' shape (a sky book where a card has its number, one ruled row per word, the word in sky beside its meaning, over it on phones).
 - Game pictures carry the "Picture of the game" label (added for you: "· example numbers" when a number is made up, "· a recommended board" when units come from a saved board). Only `checklist` is the site's own look and has no label. Do not draw game colours or hexes anywhere else.
 - Every number comes from `data/rules.json`, the set's files or a stated example; alt text is generated from the spec. Do not change lesson text to fit a figure; pick a figure that fits the text.
 - Checklist lines are lesson text: same voice and placeholder rules, at most 12 words a line (title at most 6), 2 to 6 lines, no names.

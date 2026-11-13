@@ -71,7 +71,7 @@ export type FigureView = Base &
     | { kind: "streak"; results: FightResult[]; streakKind: FightResult | null; length: number; gold: number; steps: { words: string; gold: number; lit: boolean }[] }
     | { kind: "health"; show: "lobby"; players: { name: string; health: number; you: boolean; picture: string | null }[] }
     | { kind: "health"; show: "places"; players: { place: number; you: boolean; picture: string | null }[]; cutoff: number }
-    | { kind: "health"; show: "loss"; stage: number; base: number; perUnit: number; survivors: FigureUnit[]; damage: number; before: number }
+    | { kind: "health"; show: "loss"; stage: number; base: number; perUnit: number; survivors: FigureUnit[]; damage: number; before: number; bar: HealthBar }
     | { kind: "augments"; cards: { name: string; tier: AugmentCardView["tier"]; imageUrl: string | null; kind: string; short: string }[] }
     | { kind: "checklist"; title: string; items: { text: string; ticked: boolean }[] }
   );
@@ -800,18 +800,30 @@ function resolveHealth(ctx: Context, spec: Extract<FigureSpec, { kind: "health" 
   const enemies = (b?.final.pieces ?? []).slice(0, survivors).map((p) => ({ face: face(p.unit), stars: p.stars }));
   const damage = lossDamage(stage, survivors);
   const before = spec.health ?? rules.startingHealth;
+  const bar = healthBar(before, damage);
   return {
     kind: "health",
     show: "loss",
     label: EXAMPLE_NUMBERS,
-    alt: `${PICTURE}: a loss in stage ${stage} with ${survivors} enemy unit${survivors > 1 ? "s" : ""} left standing costs ${stageBaseDamage(stage)} plus ${survivors} × ${rules.playerDamagePerUnit}, ${damage} health in all, taking ${before} health down to ${Math.max(0, before - damage)}${damage >= before ? ", which knocks you out" : ""}.`,
+    alt: `${PICTURE}: a loss in stage ${stage} with ${survivors} enemy unit${survivors > 1 ? "s" : ""} left standing costs ${stageBaseDamage(stage)} plus ${survivors} × ${rules.playerDamagePerUnit}, ${damage} health in all, taking ${before} health down to ${bar.after}${bar.after === 0 ? ", which knocks you out" : ""}.`,
     stage,
     base: stageBaseDamage(stage),
     perUnit: rules.playerDamagePerUnit,
     survivors: enemies,
     damage,
     before,
+    bar,
   };
+}
+
+/** A health bar measured against the starting health: what is left and the chunk one loss takes, each as a share (0 to 1) of the full bar. */
+export type HealthBar = { max: number; after: number; kept: number; lost: number };
+
+/** The loss picture's bar: full is the starting health, so 20 health reads as a short bar however much of it the fight takes. */
+export function healthBar(before: number, damage: number, max: number = rules.startingHealth): HealthBar {
+  const start = Math.min(Math.max(before, 0), max);
+  const after = Math.max(0, start - damage);
+  return { max, after, kept: after / max, lost: (start - after) / max };
 }
 
 const KIND_WORDS: Record<AugmentCardView["kind"], string> = { economy: "Economy", combat: "Combat", item: "Item", trait: "Trait", direction: "Direction" };

@@ -81,7 +81,7 @@ export type RiotMatchDto = {
 /**
  * GET https://{platform}.api.riotgames.com/tft/league/v1/by-puuid/{puuid}
  * returns an array of these, one per ranked queue the player has played this
- * set (empty when unranked). Checked live 2026-11-13: a RANKED_TFT entry had
+ * set (Riot documents an empty array when unranked; not seen live). Checked live 2026-11-13: a RANKED_TFT entry had
  * puuid, queueType, tier, rank, leaguePoints, wins, losses, veteran, inactive,
  * freshBlood, hotStreak (no leagueId or miniSeries, which Riot's page lists).
  * Only the fields the app reads are kept. Riot's page says `wins` is first

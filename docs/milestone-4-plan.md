@@ -397,7 +397,12 @@ Before each commit: `npm test`, `npm run typecheck`, `npm run lint`. Steps 1 and
   - Should the tips default (spec screen 13) wait for milestone 7? Assumed yes.
   - When Discord is added, should a second sign-in method be linkable from Settings? Not in this milestone.
 
-## 11. OWNER DECISIONS NEEDED
+## Owner decisions (answered 2026-11-13)
+- Sign-in: **Google + Discord** (both free OAuth). This replaces the 2026-11-11 email + password choice. With two providers and `allowDangerousEmailAccountLinking` off, signing in with the other provider using the same email gives Auth.js's `OAuthAccountNotLinked`. The sign-in page shows a plain message: "You signed in with Google before. Use that button." Linking a second method from Settings is out of scope for this milestone.
+- No email service or cost; keep guest mode; delete-account basics now; install `next-auth@5.0.0-beta.32` and `@auth/prisma-adapter@2.11.3`, both pinned.
+- Env for step 3: `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET`.
+
+## 11. OWNER DECISIONS NEEDED (original list)
 
 1. **Sign-in method.** Recommended: **Google only** ("Continue with Google"). Other choices:
    - Google plus Discord (free, one more button);

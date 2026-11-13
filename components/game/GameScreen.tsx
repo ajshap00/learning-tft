@@ -753,9 +753,13 @@ function Part({
             : "hover:ring-1 hover:ring-ink/40"
       }`}
     >
+      {/* The tag rides a zero-height strip over the part's top edge and sticks inside the scroll box, so a
+          part wider than a phone screen (the board, the bench, the shop) never has its tag cut off at the left. */}
       {on && (
-        <span className="pointer-events-none absolute -top-2.5 left-2 z-20 rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">
-          {SCREEN_AREAS[id].label}
+        <span className="pointer-events-none absolute inset-x-0 -top-2.5 z-20 h-0">
+          <span className="sticky left-2 ml-2 inline-block rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">
+            {SCREEN_AREAS[id].label}
+          </span>
         </span>
       )}
       {children}

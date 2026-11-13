@@ -15,28 +15,41 @@
       "lines": [
         "Each level changes how often units of each cost show up in your shop, and these chances are called shop odds.",
         "So levelling changes what the shop offers you, not only how big your board is."
-      ]
+      ],
+      "figure": {"kind": "odds", "levels": [3, 6, 9]}
     },
     {
       "heading": "Low and high levels",
       "lines": [
         "At low levels the shop is mostly cheap units, and expensive units show up at high levels.",
         "That means at a low level you'll mostly see cheap units, however often you reroll."
-      ]
+      ],
+      "figure": {"kind": "shop", "show": "row"}
     },
     {
       "heading": "Roll at the right level",
       "lines": [
         "To find a particular unit, reroll at the level where its cost is most common.",
         "That way each reroll gives you the best chance of seeing it."
-      ]
+      ],
+      "figure": {"kind": "odds", "levels": [5, 7, 9], "cost": 3}
     },
     {
       "heading": "One best level per cost",
       "lines": [
         "Each level is best for one band of costs, where those units show up most often.",
         "That's why some plans stay at one level and roll there for cheap 3-stars, while others level up first and only roll once expensive units are common."
-      ]
+      ],
+      "figure": {"kind": "level", "level": 8}
+    },
+    {
+      "heading": "A 4-cost carry",
+      "lines": [
+        "Say your carry is a 4-cost unit and you're at level 6.",
+        "At that level the shop rarely offers 4-cost units, so rolling there spends gold on shops full of cheaper units you don't need.",
+        "Level up first, then roll where the picture shows 4-cost units are far more common."
+      ],
+      "figure": {"kind": "odds", "levels": [6, 8], "cost": 4}
     },
     {
       "heading": "Copies others hold",
@@ -45,7 +58,17 @@
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost, so expensive copies run out quickest.",
         "Every copy another player holds is one you can't find, however often you reroll, which is why a contested unit is so hard to 3-star.",
         "That's why it pays to see who else collects your units before a big roll, as the scouting lesson shows."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "costs", "show": "pool"}
+    },
+    {
+      "heading": "Count before you roll",
+      "lines": [
+        "Say you want a 4-cost unit, and two other players already hold three copies each.",
+        "That's six of its {{poolCopiesCost4}} copies gone before you reroll once, and every reroll costs {{rerollCost}} gold.",
+        "So check who holds your units first, and spend big on rerolls only when enough copies are left to find."
+      ],
+      "figure": {"kind": "shop", "show": "buttons"}
     }
   ],
   "terms": [
@@ -57,7 +80,8 @@
   "inGame": [
     "Each reroll costs {{rerollCost}} gold, so roll where the cost you need is common.",
     "If you're looking for expensive units, level up first and then roll.",
-    "If you're playing for 3-star cheap units, stay at a level where that cost is still common, and roll there."
+    "If you're playing for 3-star cheap units, stay at a level where that cost is still common, and roll there.",
+    "Try this next game: before a big roll, count the copies of your carry you can see on other players' boards."
   ],
   "mistake": "Rolling for an expensive unit at a low level wastes gold, because it rarely shows up there. Level up first, then roll.",
   "checks": [

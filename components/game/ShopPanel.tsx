@@ -187,9 +187,20 @@ function PanelButton({
 }
 
 /** The shop odds for the current level: a small cost-coloured pip and a percentage per cost. */
-export function OddsStrip({ percents, level, spoken = false }: { percents: number[]; level: number; spoken?: boolean }) {
+export function OddsStrip({
+  percents,
+  level,
+  spoken = false,
+  vertical = false,
+}: {
+  percents: number[];
+  level: number;
+  spoken?: boolean;
+  /** One pip under the other (the game screen's right rail) instead of a row. */
+  vertical?: boolean;
+}) {
   return (
-    <p className="m-0 flex items-center gap-1 text-xs font-extrabold tabular">
+    <p className={`m-0 flex gap-1 text-xs font-extrabold tabular ${vertical ? "flex-col items-stretch" : "items-center"}`}>
       {spoken && <span className="sr-only">Shop odds at level {level}: </span>}
       {percents.map((percent, i) => (
         <span

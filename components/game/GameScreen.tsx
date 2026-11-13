@@ -115,6 +115,24 @@ export function GameScreen({
     mode === "play" && kit && setup ? createSandbox(kit, setup, seededRng(seed)) : null,
   );
   const rng = useRef(seededRng(seed * 7919 + 13));
+  // On a narrow screen the picture scrolls sideways in its box: start at the middle, where the board is.
+  const scroller = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    // A picture in a hidden step (a lesson's Try it) has no size yet: centre it the first time it gets one.
+    const centre = () => {
+      if (box.clientWidth === 0) return false;
+      if (box.scrollWidth > box.clientWidth) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+      return true;
+    };
+    if (centre()) return;
+    const watch = new ResizeObserver(() => {
+      if (centre()) watch.disconnect();
+    });
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -269,40 +287,49 @@ export function GameScreen({
         {area.text}
       </p>
 
-      {/* The picture. It keeps a readable size and scrolls sideways on a phone. */}
-      <div className="mt-3 overflow-x-auto rounded-card shadow-lift">
+      {/*
+        The picture, laid out like the game's HUD on one grid: two rails of the same width (item bench and
+        trait list at left, player list at right, each against its outer edge) around a centre column that
+        holds the stage bar, the team-size mark, the board, the bench and the shop's cards on one centre
+        line; the shop bar runs the full width along the bottom. It keeps a readable size and, on a phone,
+        scrolls sideways in its box, starting at the middle so the board shows first.
+      */}
+      <div ref={scroller} className="relative mt-3 overflow-x-auto rounded-card shadow-lift">
         <div
           aria-hidden={playing || asking ? undefined : true}
           role={playing || asking ? "group" : undefined}
           aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
           onKeyDown={playing ? onKey : undefined}
-          className="arena grid min-w-[56rem] grid-cols-[3.5rem_12.5rem_minmax(0,1fr)_10.5rem] gap-x-3 gap-y-2 p-3 pb-0 text-ink"
+          className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-4 [--game-rail:17.5rem] gap-y-3 px-4 pt-3 text-ink"
         >
           {part(
             "stage",
-            "col-span-4 row-start-1 justify-self-center",
+            "col-span-3 row-start-1 justify-self-center",
             <StageBar stage={screen.stage} rounds={screen.rounds} seconds={playing ? null : screen.seconds} spoken={playing} />,
           )}
 
-          {part(
-            "items",
-            "col-start-1 row-start-2 row-span-3 self-start",
-            <ItemBar items={storage} held={held?.kind === "item" ? held.index : null} onItem={playing ? onItem : undefined} />,
-          )}
+          {/* Left rail, from the top row of hexes down: the item bench against the frame's edge, then the trait list. */}
+          <div className="col-start-1 row-span-2 row-start-3 flex min-w-0 items-start gap-2 self-start">
+            {part(
+              "items",
+              "shrink-0",
+              <ItemBar columns={2} items={storage} held={held?.kind === "item" ? held.index : null} onItem={playing ? onItem : undefined} />,
+            )}
+            {part(
+              "traits",
+              "min-w-0 flex-1",
+              <TraitList traits={traits} spoken={playing} emptyText={playing ? "No units on the board yet." : undefined} />,
+            )}
+          </div>
 
-          {part(
-            "traits",
-            "col-start-2 row-start-2 row-span-2 self-start",
-            <TraitList traits={traits} spoken={playing} emptyText={playing ? "No units on the board yet." : undefined} />,
-          )}
+          <div className="col-start-2 row-start-2 flex justify-center">
+            <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} />
+          </div>
 
           {part(
             "board",
-            "col-start-3 row-start-2",
-            <div className="px-2 pb-2">
-              <div className="flex justify-center pb-3">
-                <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} />
-              </div>
+            "col-start-2 row-start-3",
+            <div className="px-2">
               <HexBoard
                 pieces={boardPieces}
                 onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
@@ -318,12 +345,17 @@ export function GameScreen({
             </div>,
           )}
 
-          {part("players", "col-start-4 row-start-2 row-span-2 self-start", <PlayerList players={screen.players} />)}
+          {part("players", "col-start-3 row-span-2 row-start-3 self-start justify-self-end", <PlayerList players={screen.players} />)}
 
           {part(
             "bench",
-            "col-start-3 row-start-3",
-            <div className="grid grid-cols-9 gap-1.5" role={playing ? "group" : undefined} aria-label={playing ? "Your bench" : undefined}>
+            "col-start-2 row-start-4",
+            // Nine equal slots centred under the board, as wide as its rows (7 of the board's 7.5 hex widths).
+            <div
+              className="mx-auto grid w-[calc((100%-1rem)*14/15)] grid-cols-9 gap-1.5"
+              role={playing ? "group" : undefined}
+              aria-label={playing ? "Your bench" : undefined}
+            >
               {Array.from({ length: BENCH_SLOTS }, (_, i) => {
                 const slot = "relative aspect-square overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
                 if (!game) {
@@ -367,10 +399,15 @@ export function GameScreen({
           )}
 
           {/*
-            The shop bar: a dark panel with a thin trim along the bottom, from under the traits to the board's
-            right edge. The gold tab sits centred on its top edge; the level box at left; the odds above the cards.
+            The shop bar: a dark panel with a thin trim across the bottom of the frame (equal margins). Inside,
+            two side columns of the same width (the level box at left, the odds at right) around the five
+            cards, so the cards centre on the frame's centre line, wider than the board as in the game. The gold
+            tab sits on its top edge at the same centre line.
           */}
-          <div className="relative col-span-2 col-start-2 row-start-4 mt-6 grid grid-cols-[9.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 rounded-t-game border-x border-t border-game-trim/80 bg-gradient-to-b from-game-navy-hi/95 via-game-navy/95 to-game-deep/95 px-2.5 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.08),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-10px_24px_-14px_rgb(0_0_0/0.8)]">
+          <div
+            data-part="shop-panel"
+            className="relative col-span-3 row-start-5 mt-6 grid grid-cols-[12rem_minmax(0,1fr)_12rem] gap-x-4 rounded-t-game border-x border-t border-game-trim/80 bg-gradient-to-b from-game-navy-hi/95 via-game-navy/95 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.08),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-10px_24px_-14px_rgb(0_0_0/0.8)]"
+          >
             {part(
               "gold",
               "absolute -top-6 left-1/2 z-10 -translate-x-1/2",
@@ -378,7 +415,7 @@ export function GameScreen({
             )}
             {part(
               "level",
-              "col-start-1 row-span-2 row-start-1",
+              "col-start-1 row-start-1",
               <LevelBox
                 level={level}
                 xpText={xpText}
@@ -391,12 +428,10 @@ export function GameScreen({
                 onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
               />,
             )}
-            <div className="col-start-2 row-start-1 flex min-h-7 items-center">
-              {part("odds", "", <OddsStrip percents={odds} level={level} spoken={playing} />)}
-            </div>
+            {part("odds", "col-start-3 row-start-1 self-center justify-self-end", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
             {part(
               "shop",
-              "col-start-2 row-start-2",
+              "col-start-2 row-start-1 self-center",
               <div className="relative">
                 <div
                   key={game ? game.counts.rerolls : 0}
@@ -560,6 +595,7 @@ function Part({
   }
   return (
     <div
+      data-part={id}
       onClick={onClick}
       tabIndex={asking ? 0 : undefined}
       role={asking ? "button" : undefined}

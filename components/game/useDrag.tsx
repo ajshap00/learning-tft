@@ -128,8 +128,9 @@ export function DragGhost({ at, children }: { at: { x: number; y: number } | nul
   return createPortal(
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_8px_12px_rgb(0_0_0/0.6)]"
-      style={{ left: at.x, top: at.y }}
+      className="pointer-events-none fixed top-0 left-0 z-50 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_8px_12px_rgb(0_0_0/0.6)]"
+      // Moved with a transform, not left/top, so following the pointer never re-lays out the page.
+      style={{ transform: `translate3d(${at.x}px, ${at.y}px, 0)` }}
     >
       {children}
     </div>,

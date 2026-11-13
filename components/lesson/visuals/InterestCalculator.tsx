@@ -61,19 +61,24 @@ export function InterestCalculator({ alt }: { alt: string }) {
             <GoldTab gold={gold} spoken />
           </div>
           <p className="m-0 flex flex-wrap items-center justify-center gap-x-1.5 rounded-sm bg-game-navy px-2 py-1.5 text-sm font-bold text-ink">
-            Next round
-            <span className="flex items-center gap-1 tabular">
+            {/* Each group stays on one line, so a narrow screen wraps between terms, never inside one. */}
+            <span className="whitespace-nowrap">Next round</span>
+            <span className="flex items-center gap-1 whitespace-nowrap tabular">
               <CoinIcon size={12} />
-              {rules.baseIncome}
+              {rules.baseIncome} base
             </span>
-            base +
-            <span className="flex items-center gap-1 text-accent tabular">
-              <CoinIcon size={12} />
-              {interest}
+            <span className="flex items-center gap-1 whitespace-nowrap">
+              +
+              <span className="flex items-center gap-1 text-accent tabular">
+                <CoinIcon size={12} />
+                {interest}
+              </span>
+              interest
             </span>
-            interest =
-            <span className="font-display text-lg text-accent tabular">{income}</span>
-            <Delta key={interestChange.count} value={interestChange.delta} />
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              =<span className="font-display text-lg text-accent tabular">{income}</span>
+              <Delta key={interestChange.count} value={interestChange.delta} />
+            </span>
           </p>
         </div>
       </Scene>
@@ -88,11 +93,12 @@ export function InterestCalculator({ alt }: { alt: string }) {
         max={max}
         value={gold}
         onChange={(e) => setGold(Number(e.target.value))}
-        className="mt-2 h-3 w-full cursor-pointer accent-[var(--color-accent)]"
+        className="mt-1 h-11 w-full cursor-pointer accent-[var(--color-accent)]"
       />
-      <div aria-hidden="true" className="relative mt-1 h-5 text-xs text-ink-muted">
+      {/* Marks follow the thumb's centre, which travels from half a thumb (8px) in from each end. */}
+      <div aria-hidden="true" className="relative -mt-2 h-5 text-xs text-ink-muted">
         {Array.from({ length: rules.maxInterest + 1 }, (_, i) => i * rules.interestPerGold).map((mark) => (
-          <span key={mark} className="absolute -translate-x-1/2 tabular" style={{ left: `${(mark / max) * 100}%` }}>
+          <span key={mark} className="absolute -translate-x-1/2 tabular" style={{ left: `calc(8px + (100% - 16px) * ${mark / max})` }}>
             {mark}
           </span>
         ))}

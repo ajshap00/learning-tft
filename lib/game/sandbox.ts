@@ -106,7 +106,7 @@ export function practiceSimplifications(rules: SandboxRules): string[] {
     rules.shopOdds
       ? "Shop: which costs show up at each level follows the game's own odds, but every unit of a cost is equally likely (the shared pool of copies is not counted)."
       : "Shop: cheaper units show up more often. These odds are made up for practice.",
-    "No fights, rounds or income: gold only changes when you spend it or sell.",
+    "No fights, rounds or income, and the clock stands still: gold only changes when you spend it or sell.",
   ];
 }
 

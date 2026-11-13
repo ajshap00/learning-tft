@@ -50,8 +50,8 @@ export function StageBar({
 }: {
   stage: string;
   rounds: StageRound[];
-  /** Seconds on the clock, or null for no timer (the practice round). */
-  seconds: number | null;
+  /** Seconds on the clock (the same still number in the look-around picture and the practice round). */
+  seconds?: number;
   /** Share of the timer line still lit. */
   timeLeft?: number;
   /** Give the stage a spoken label (play mode, where the picture is read out). */
@@ -106,7 +106,7 @@ export function StageBar({
         {clock && (
           <span className="flex items-center gap-0.5 tabular">
             <ClockIcon size={13} className="text-ink-muted" />
-            {seconds === null ? <span className="text-xs font-bold text-ink-muted">no timer</span> : seconds}
+            {seconds}
             <CaretUpIcon size={12} className="text-ink-muted" />
           </span>
         )}

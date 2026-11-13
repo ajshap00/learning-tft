@@ -42,14 +42,38 @@ describe("game summary", () => {
     expect(summary.nextTime?.text).toMatch(/put you at about 2nd of 8, and you finished 6th/);
   });
 
-  it("never says 'but' when you finished where your team's strength put you", () => {
+  it("gives no Positioning nudge when you finished where your team's strength put you", () => {
     const summary = summarize([graded("positioning", 75, { placement: 4, expectedPlacement: 4, boardsRanked: 8 })], {
       level: 8,
       unitCount: 8,
       placement: 4,
     });
-    expect(summary.nextTime?.text).toMatch(/right where your team's strength put you/);
-    expect(summary.nextTime?.text).not.toMatch(/\bbut\b/);
+    expect(summary.nextTime).toBeNull();
+  });
+
+  it("never nudges a subject that matched or beat the top 4: a winner whose upgrades beat them gets no upgrade line", () => {
+    const winner = summarize(
+      [
+        graded("upgrades", 87.9, { upgradeValue: 34, top4MedianUpgradeValue: 29, best: { name: "Krug", cost: 3, stars: 3 } }),
+        graded("positioning", 100, { placement: 1, expectedPlacement: 1, boardsRanked: 8 }),
+      ],
+      { level: 9, unitCount: 9, placement: 1 },
+    );
+    expect(winner.nextTime).toBeNull();
+    expect(winner.lessonId).toBeNull();
+    expect(winner.praise.text).toMatch(/^You won the game/);
+  });
+
+  it("skips a lower subject without a shortfall and nudges the weakest one that has one", () => {
+    const summary = summarize(
+      [
+        graded("upgrades", 80, { upgradeValue: 24, top4MedianUpgradeValue: 22.5, best: { name: "Ashe", cost: 4, stars: 2 } }),
+        graded("items", 85, itemFacts({ frontLineDefensive: 0, hasFrontLine: false, penalties: { noFrontLine: 15 } })),
+      ],
+      { level: 8, unitCount: 8, placement: 3 },
+    );
+    expect(summary.nextTime?.area).toBe("items");
+    expect(summary.nextTime?.text).toMatch(/defensive items/);
   });
 
   it("breaks ties toward the subject that counts for more", () => {

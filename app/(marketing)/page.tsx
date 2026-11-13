@@ -250,7 +250,7 @@ function BoardsTile({ boards }: { boards: LandingPreview["boards"] }) {
           <li key={board.id} className="flex items-center gap-4 rounded-control bg-raised/50 p-3">
             <span className="relative shrink-0">
               <UnitPortrait unit={board.carry} card={false} edge sizes="128px" className="size-16 rounded-control" />
-              <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 gap-0.5">
+              <span className="absolute -bottom-2 left-1/2 flex w-max -translate-x-1/2 gap-0.5">
                 {board.carryItems.map((item) =>
                   item.imageUrl ? (
                     <Image key={item.id} src={item.imageUrl} alt="" width={20} height={20} className="rounded-sm ring-1 ring-sunken" />

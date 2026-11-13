@@ -65,7 +65,9 @@ describe("what a unit's own trait or an emblem changes", () => {
   const item = (name: string, description: string | null = null) => ({ id: name, name, description }) as unknown as ItemView;
 
   it("reads extra spaces and a trait bonus from the unit's own trait text", () => {
-    expect(unitEffects({ name: "Big One", traits: [{ id: "big", name: "Huge" }, { id: "pack", name: "Pack" }] }, traits)).toEqual({ slots: 2, bonus: { pack: 2 }, unread: [] });
+    expect(unitEffects({ name: "Big One", traits: [{ id: "big", name: "Huge" }, { id: "pack", name: "Pack" }] }, traits)).toEqual({ slots: 2, bonus: { pack: 1 }, unread: [] });
+    // "+2 to Pack" on a unit that is not a Pack unit itself adds the full 2.
+    expect(unitEffects({ name: "Big One", traits: [{ id: "big", name: "Huge" }] }, traits).bonus).toEqual({ pack: 2 });
     expect(unitEffects({ name: "Plain", traits: [{ id: "pack", name: "Pack" }] }, traits)).toEqual({ slots: 1, bonus: {}, unread: [] });
   });
 

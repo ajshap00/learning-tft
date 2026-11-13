@@ -82,6 +82,8 @@ describe("who-holds-it", () => {
     const items = holdableItems(kit);
     expect(items.length).toBeGreaterThanOrEqual(6);
     for (const item of items) expect(["defensive", "offensive"]).toContain(item.statKind);
+    // Emblems mainly give a trait, so they are never asked as a stat item.
+    for (const item of items) expect(item.category ?? "finished", item.name).toBe("finished");
   });
 
   it("defensive items go to the melee front unit, offensive ones to the ranged back unit", () => {

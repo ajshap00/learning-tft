@@ -5,9 +5,9 @@ import rules from "@/data/rules.json";
 import { getRecommendedBoards } from "@/lib/boards";
 import { getLesson } from "@/lib/lessons";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
-import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
-import { toQuizKit, validateScenarios, variantBoardIds } from "./kit";
+import { toQuizKit, validateScenarios } from "./kit";
 import { KIND_LESSON, type QuizKind, type QuizKit } from "./types";
 
 /** Each kind's lesson title and link, for those whose lesson exists. */
@@ -25,12 +25,10 @@ export function getQuizKit(): QuizKit | null {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup) return null;
-  const boards = getRecommendedBoards(setNumber)?.boards ?? [];
   return toQuizKit(getCatalog(lookup), validateScenarios(levelOrRoll, rules), rules, {
     shopOdds: lookup.shopOdds(),
     augments: augmentChoiceView(setNumber, lookup),
-    boards,
-    variantIds: boards.length > 0 ? variantBoardIds(loadSetFile<unknown>("meta-boards.json", setNumber)) : new Set(),
+    boards: getRecommendedBoards(setNumber)?.boards ?? [],
     lessons: quizLessons(),
   });
 }

@@ -153,7 +153,7 @@ export type QuizPicture =
   /** One unit and the four rows of your half of the board. */
   | { type: "rows"; unit: QuizUnit; role: string }
   /** A board as a picture: `label` describes it for screen readers. */
-  | { type: "board"; board: QuizPiece[]; label: string; caption: string }
+  | { type: "board"; board: QuizPiece[]; label: string; caption: string; focus?: { unit: QuizUnit; words: string } }
   /** Copies of one unit, each group at its star level. */
   | { type: "copies"; unit: QuizUnit; stars: number[] }
   /** Fight results, oldest first. */

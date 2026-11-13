@@ -59,6 +59,13 @@ export function QuizPicture({ picture }: { picture: Picture }) {
     case "board":
       return (
         <GamePicture label={picture.caption}>
+          {picture.focus && (
+            <p aria-hidden="true" className="mb-3 flex items-center justify-center gap-2 text-base font-bold">
+              <UnitPortrait unit={picture.focus.unit} sizes="64px" edge card={false} className="size-8 rounded-md" />
+              {picture.focus.unit.name}
+              <span className="font-normal text-ink-muted">· {picture.focus.words}</span>
+            </p>
+          )}
           <div className="mx-auto max-w-md">
             <HexBoard pieces={toHex(picture.board)} label={picture.label} />
           </div>

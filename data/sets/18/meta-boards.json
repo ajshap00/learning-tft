@@ -368,6 +368,7 @@
         {
           "from": "tactics.tools",
           "comp": "024203fd3fa4004033e94284124183ecTFTSet18",
+          "within": "024074293fa40f3e93ed42841842a430TFTSet18",
           "overlap": 0.89,
           "games": 14669,
           "share": 0.0298,
@@ -523,12 +524,13 @@
         {
           "from": "tactics.tools",
           "comp": "0243a40e40f4164244373e942841b42aTFTSet18",
+          "within": "0243a40e40f4164244373e942841b42aTFTSet18",
           "overlap": 0.88,
-          "games": 17628,
-          "share": 0.0358,
+          "games": 11647,
+          "share": 0.0236,
           "avgPlace": 4.29,
-          "winRate": 0.1139,
-          "top4Rate": 0.5431
+          "winRate": 0.1238,
+          "top4Rate": 0.5391
         }
       ]
     },
@@ -694,6 +696,7 @@
         {
           "from": "tactics.tools",
           "comp": "024074293fa40f3e93ed42841842a430TFTSet18",
+          "within": "024074293fa40f3e93ed42841842a430TFTSet18",
           "overlap": 1,
           "games": 7889,
           "share": 0.016,
@@ -860,13 +863,14 @@
         },
         {
           "from": "tactics.tools",
-          "comp": "0243a40e40f4164244373e942841b42aTFTSet18",
-          "overlap": 0.88,
-          "games": 11647,
-          "share": 0.0236,
-          "avgPlace": 4.29,
-          "winRate": 0.1238,
-          "top4Rate": 0.5391
+          "comp": "0243a40240e40f4164373e942841b42aTFTSet18",
+          "within": "0243a40e40f4164244373e942841b42aTFTSet18",
+          "overlap": 0.67,
+          "games": 5981,
+          "share": 0.0121,
+          "avgPlace": 4.28,
+          "winRate": 0.0945,
+          "top4Rate": 0.5507
         }
       ]
     },
@@ -1038,13 +1042,14 @@
         },
         {
           "from": "tactics.tools",
-          "comp": "0241f4393eb4104004033ed3ff4123fbTFTSet18",
+          "comp": "0241f4204393eb4104033ed3ff4123fbTFTSet18",
+          "within": "0241f4393eb4104004033ed3ff4123fbTFTSet18",
           "overlap": 0.6,
-          "games": 20338,
-          "share": 0.0413,
-          "avgPlace": 4.25,
-          "winRate": 0.2028,
-          "top4Rate": 0.5306
+          "games": 18130,
+          "share": 0.0368,
+          "avgPlace": 4.24,
+          "winRate": 0.2085,
+          "top4Rate": 0.5308
         }
       ]
     },
@@ -1207,12 +1212,13 @@
         {
           "from": "tactics.tools",
           "comp": "024393eb3f140340f4223ed42843cTFTSet18",
+          "within": "024393eb3f140340f4223ed42843cTFTSet18",
           "overlap": 0.88,
-          "games": 5015,
-          "share": 0.0102,
+          "games": 4902,
+          "share": 0.0099,
           "avgPlace": 4.28,
-          "winRate": 0.0989,
-          "top4Rate": 0.55
+          "winRate": 0.0979,
+          "top4Rate": 0.5498
         }
       ]
     },

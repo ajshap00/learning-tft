@@ -303,6 +303,39 @@ describe("attachStats", () => {
     expect(result[0]).toMatchObject({ comp: "big", tie: true, overlap: 1 });
   });
 
+  it("prefers a sub-group to the group holding it, and never gives one board's games to another through them", () => {
+    const boards = [saved("main", "U1", ["U1", "U2", "U3", "U4"]), saved("variant", "U1", ["U1", "U2", "U3", "U5"])];
+    attachStats(
+      boards,
+      site([
+        comp("group", "U1", ["U1", "U2", "U3", "U4"], 900),
+        comp("sub-a", "U1", ["U1", "U2", "U3", "U4"], 600, { within: "group" }),
+        comp("sub-b", "U1", ["U1", "U2", "U3", "U5"], 300, { within: "group" }),
+      ]),
+      catalog,
+    );
+    expect(from(boards)).toEqual(["sub-a", "sub-b"]);
+    // A first sub-group may carry its group's code; its sibling stays free for another board.
+    const twins = [saved("a", "U1", ["U1", "U2", "U3", "U4"]), saved("b", "U1", ["U1", "U2", "U3", "U5"])];
+    attachStats(
+      twins,
+      site([
+        comp("g", "U1", ["U1", "U2", "U3", "U4", "U5"], 900),
+        comp("g", "U1", ["U1", "U2", "U3", "U4"], 600, { within: "g" }),
+        comp("g2", "U1", ["U1", "U2", "U3", "U5"], 300, { within: "g" }),
+      ]),
+      catalog,
+    );
+    expect(twins.map((b) => [b.stats?.[0]?.comp, b.stats?.[0]?.games])).toEqual([
+      ["g", 600],
+      ["g2", 300],
+    ]);
+    const lone = [saved("variant", "U1", ["U1", "U2", "U3", "U4"])];
+    attachStats(lone, site([comp("group", "U1", ["U1", "U2", "U3", "U4"], 900), comp("sub-a", "U1", ["U1", "U2", "U3", "U4", "U6"], 600, { within: "group" })]), catalog);
+    // Equal overlap only: a closer whole-group fit still wins.
+    expect(from(lone)).toEqual(["group"]);
+  });
+
   it("gives each comp to one board, the first saved, and matches unit forms by name", () => {
     const boards = [saved("main", "U1", ["U1", "U2", "U8"]), saved("variant", "U1", ["U1", "U2", "U9"])];
     attachStats(boards, site([comp("only", "U1", ["U1", "U2", "U8"], 500)]), catalog);
@@ -465,6 +498,8 @@ describe("source readers", () => {
     expect(result.boards[0].units[1]).toEqual({ unit: "U2", items: ["I1", "I2"] });
     expect(result.boards[0].stats).toEqual({ games: 120, avgPlace: 4.4, winRate: 0.15, top4Rate: 0.55 });
     expect(result.boards[0].comp).toBe("U2TFTSet18");
+    // A sub-group names the group whose games include its own.
+    expect(result.boards[1]).toMatchObject({ comp: "U3TFTSet18", within: "U2TFTSet18" });
     expect(result.totalGames).toBe(6000);
     // The first day the page's numbers cover.
     expect(result.since).toBe("2026-11-05");

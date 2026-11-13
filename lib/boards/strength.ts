@@ -20,7 +20,7 @@ export const STRENGTH_MEANING: Record<Strength, string> = {
   strong: "Finishes high on average this patch, or takes 1st place unusually often.",
   playable: "Does about average this patch.",
   niche: "Does worse than average this patch, or almost nobody plays it.",
-  unrated: "Not enough games recorded this patch to rate it yet.",
+  unrated: "We have no play numbers for it this patch yet.",
 };
 
 /**

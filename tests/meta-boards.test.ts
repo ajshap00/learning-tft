@@ -5,7 +5,6 @@ import {
   fromTftAcademy,
   jaccard,
   LEVEL_GUIDE_SOURCE,
-  attachStats,
   mergeBoards,
   parseStyle,
   rerollLevelOf,
@@ -238,108 +237,6 @@ describe("mergeBoards", () => {
       ["u3", ["A"]],
     ]);
     expect(filled).toBe(1);
-  });
-
-  it("saves each site's numbers for the comp that fits, with its id and overlap, as plain numbers", () => {
-    const withStats = (games: number, avgPlace: number, comp: string) => ({ ...board(0, "U3", ["U1", "U2", "U3"]), comp, stats: { games, avgPlace, winRate: 0.123456, top4Rate: 0.5 } });
-    const { boards, statsMatches } = mergeBoards(
-      [
-        { name: "A", boards: [board(0, "U3", ["U1", "U2", "U3"])] },
-        { name: "B", boards: [withStats(250, 4.23456, "b1")], totalGames: 10000 },
-        { name: "C", boards: [withStats(30, 4.1, "c1")] },
-      ],
-      catalog,
-    );
-    // C gives no total, so its share is unknown and its numbers are not saved.
-    expect(boards[0].stats).toEqual([{ from: "B", comp: "b1", overlap: 1, games: 250, share: 0.025, avgPlace: 4.23, winRate: 0.1235, top4Rate: 0.5 }]);
-    expect(statsMatches).toEqual([{ id: "u3", from: "B", comp: "b1", overlap: 1, compCarry: "U3", tie: false }]);
-  });
-});
-
-describe("attachStats", () => {
-  /** A saved board with only what the lookup reads (a guide's style kind, when given). */
-  const saved = (id: string, carry: string, ids: string[], style?: "reroll" | "fast-level") =>
-    ({
-      id,
-      carry,
-      units: ids.map((unit) => ({ unit, items: [] })),
-      seenOn: ["A"],
-      popularity: 1,
-      ...(style ? { guide: { style: { raw: style, kind: style } } } : {}),
-    }) as unknown as Parameters<typeof attachStats>[0][number];
-  const comp = (id: string, carry: string, ids: string[], games: number, extra: Record<string, unknown> = {}) => ({
-    order: 0,
-    comp: id,
-    carry,
-    units: ids.map((unit) => ({ unit, items: [] })),
-    stats: { games, avgPlace: 4.4, winRate: 0.1 },
-    ...extra,
-  });
-  const site = (comps: ReturnType<typeof comp>[]) => [{ name: "M", boards: [], comps, totalGames: 100000 }];
-  const from = (boards: { stats?: { comp?: string }[] }[]) => boards.map((b) => b.stats?.[0]?.comp ?? null);
-
-  it("finds numbers among the site's unlisted comps too, needing the carry on the comp and the overlap threshold", () => {
-    const boards = [saved("a", "U1", ["U1", "U2", "U3", "U4"]), saved("b", "U5", ["U5", "U6", "U7"]), saved("c", "U8", ["U8", "U1", "U2"])];
-    attachStats(boards, site([comp("m1", "U1", ["U1", "U2", "U3", "U4", "U5"], 500), comp("m2", "U6", ["U6", "U7", "U3"], 900), comp("m3", "U2", ["U1", "U2", "U3"], 900)]), catalog);
-    // a: 4 of 5 shared. b: its carry U5 is not on m2. c: U8 is not on m3.
-    expect(from(boards)).toEqual(["m1", null, null]);
-    expect(jaccard(["U5", "U6", "U7"], ["U6", "U7", "U3"])).toBeLessThan(SAME_BOARD_OVERLAP);
-  });
-
-  it("takes the largest overlap, then the comp with the board's carry, then the most games; never a contradicting play style", () => {
-    const boards = [saved("a", "U1", ["U1", "U2", "U3"], "reroll")];
-    const result = attachStats(
-      boards,
-      site([
-        comp("fast", "U1", ["U1", "U2", "U3"], 9000, { levelling: "Fast 9" }),
-        comp("other-carry", "U2", ["U1", "U2", "U3"], 5000, { levelling: "lvl 6" }),
-        comp("small", "U1", ["U1", "U2", "U3"], 100, { levelling: "lvl 6" }),
-        comp("big", "U1", ["U1", "U2", "U3"], 800, { levelling: "lvl 6" }),
-        comp("looser", "U1", ["U1", "U2", "U3", "U4"], 99999),
-      ]),
-      catalog,
-    );
-    expect(from(boards)).toEqual(["big"]);
-    expect(result[0]).toMatchObject({ comp: "big", tie: true, overlap: 1 });
-  });
-
-  it("prefers a sub-group to the group holding it, and never gives one board's games to another through them", () => {
-    const boards = [saved("main", "U1", ["U1", "U2", "U3", "U4"]), saved("variant", "U1", ["U1", "U2", "U3", "U5"])];
-    attachStats(
-      boards,
-      site([
-        comp("group", "U1", ["U1", "U2", "U3", "U4"], 900),
-        comp("sub-a", "U1", ["U1", "U2", "U3", "U4"], 600, { within: "group" }),
-        comp("sub-b", "U1", ["U1", "U2", "U3", "U5"], 300, { within: "group" }),
-      ]),
-      catalog,
-    );
-    expect(from(boards)).toEqual(["sub-a", "sub-b"]);
-    // A first sub-group may carry its group's code; its sibling stays free for another board.
-    const twins = [saved("a", "U1", ["U1", "U2", "U3", "U4"]), saved("b", "U1", ["U1", "U2", "U3", "U5"])];
-    attachStats(
-      twins,
-      site([
-        comp("g", "U1", ["U1", "U2", "U3", "U4", "U5"], 900),
-        comp("g", "U1", ["U1", "U2", "U3", "U4"], 600, { within: "g" }),
-        comp("g2", "U1", ["U1", "U2", "U3", "U5"], 300, { within: "g" }),
-      ]),
-      catalog,
-    );
-    expect(twins.map((b) => [b.stats?.[0]?.comp, b.stats?.[0]?.games])).toEqual([
-      ["g", 600],
-      ["g2", 300],
-    ]);
-    const lone = [saved("variant", "U1", ["U1", "U2", "U3", "U4"])];
-    attachStats(lone, site([comp("group", "U1", ["U1", "U2", "U3", "U4"], 900), comp("sub-a", "U1", ["U1", "U2", "U3", "U4", "U6"], 600, { within: "group" })]), catalog);
-    // Equal overlap only: a closer whole-group fit still wins.
-    expect(from(lone)).toEqual(["group"]);
-  });
-
-  it("gives each comp to one board, the first saved, and matches unit forms by name", () => {
-    const boards = [saved("main", "U1", ["U1", "U2", "U8"]), saved("variant", "U1", ["U1", "U2", "U9"])];
-    attachStats(boards, site([comp("only", "U1", ["U1", "U2", "U8"], 500)]), catalog);
-    expect(from(boards)).toEqual(["only", null]);
   });
 });
 

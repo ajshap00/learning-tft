@@ -19,7 +19,7 @@ export const STRENGTH_WORDS: Record<Strength, string> = { strong: "Strong", play
 export const STRENGTH_MEANING: Record<Strength, string> = {
   strong: "Finishes high on average this patch, or takes 1st place unusually often.",
   playable: "Does about average this patch.",
-  niche: "Does worse than average this patch, or almost nobody plays it.",
+  niche: "Does worse than average this patch.",
   unrated: "We have no play numbers for it this patch yet.",
 };
 
@@ -43,7 +43,7 @@ export function strengthTiers(boards: readonly { id: string; strength: Strength;
 /** One stats site's numbers for a board (meta-boards.json `stats`). */
 export type BoardStats = { games: number; share: number; avgPlace: number; winRate?: number };
 
-type Rule = { minGames: number; strongAvgPlace: number; strongWinRate: number; nicheAvgPlace: number; rareShare: number };
+type Rule = { minGames: number; strongAvgPlace: number; strongWinRate: number; nicheAvgPlace: number };
 
 /** A field's mean over the sites with at least `minGames` games that give it, weighted by games; null when none does. */
 function weighted(stats: readonly BoardStats[] | undefined, field: "avgPlace" | "share" | "winRate", minGames: number): number | null {
@@ -64,9 +64,8 @@ export function playNumbers(stats: readonly BoardStats[] | undefined, minGames: 
 
 /** Strong, Playable, Niche or Not rated yet by the rule in config/boards.ts. */
 export function boardStrength(stats: readonly BoardStats[] | undefined, rule: Rule = BOARD_STRENGTH): Strength {
-  const { avgPlace, share, winRate } = playNumbers(stats, rule.minGames);
+  const { avgPlace, winRate } = playNumbers(stats, rule.minGames);
   if (avgPlace === null) return "unrated";
-  if (share !== null && share < rule.rareShare) return "niche";
   if (avgPlace <= rule.strongAvgPlace) return "strong";
   if (winRate !== null && winRate >= rule.strongWinRate && avgPlace < rule.nicheAvgPlace) return "strong";
   if (avgPlace >= rule.nicheAvgPlace) return "niche";

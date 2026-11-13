@@ -1039,17 +1039,6 @@
           "avgPlace": 4.43,
           "winRate": 0.2,
           "top4Rate": 0.501
-        },
-        {
-          "from": "tactics.tools",
-          "comp": "0241f4204393eb4104033ed3ff4123fbTFTSet18",
-          "within": "0241f4393eb4104004033ed3ff4123fbTFTSet18",
-          "overlap": 0.6,
-          "games": 18130,
-          "share": 0.0368,
-          "avgPlace": 4.24,
-          "winRate": 0.2085,
-          "top4Rate": 0.5308
         }
       ]
     },
@@ -2197,13 +2186,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "comp": "426054",
+          "comp": "426054+426059",
           "overlap": 0.67,
-          "games": 524918,
-          "share": 0.0459,
-          "avgPlace": 5.64,
-          "winRate": 0.0817,
-          "top4Rate": 0.2781
+          "games": 570346,
+          "share": 0.0499,
+          "avgPlace": 5.69,
+          "winRate": 0.0772,
+          "top4Rate": 0.2712
         }
       ]
     },
@@ -3006,7 +2995,7 @@
         {
           "from": "MetaTFT",
           "comp": "426048",
-          "overlap": 0.88,
+          "overlap": 0.78,
           "games": 187440,
           "share": 0.0164,
           "avgPlace": 4.42,

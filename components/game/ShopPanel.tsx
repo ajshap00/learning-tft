@@ -246,7 +246,7 @@ export function GoldTab({
         <span className="mb-0.5 flex items-center gap-1 rounded-full game-button py-0.5 pr-2.5 pl-1 text-sm font-bold text-ink shadow-game-button ring-1 ring-game-trim/40">
           <FlameIcon size={14} className={streakKind === "loss" ? "text-sky" : "text-retry"} />
           <span className="tabular">{streak}</span>
-          <span className="sr-only">{streakKind === "loss" ? " losses in a row" : " wins in a row"}</span>
+          <span className="sr-only">{streakKind === "loss" ? (streak === 1 ? " loss in a row" : " losses in a row") : streak === 1 ? " win in a row" : " wins in a row"}</span>
         </span>
       )}
     </div>

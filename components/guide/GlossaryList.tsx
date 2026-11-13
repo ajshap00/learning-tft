@@ -99,7 +99,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                     {entry.lesson && (
                       <Link
                         href={entry.lesson.href}
-                        className="inline-flex min-h-10 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
+                        className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
                       >
                         Lesson: {entry.lesson.title}
                       </Link>
@@ -112,7 +112,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                             key={s.anchor}
                             href={`#${s.anchor}`}
                             onClick={(e) => jump(e, s.anchor)}
-                            className="inline-flex min-h-10 items-center text-ink underline decoration-ink-muted underline-offset-2 hover:decoration-ink"
+                            className="inline-flex min-h-11 items-center text-ink underline decoration-ink-muted underline-offset-2 hover:decoration-ink"
                           >
                             {s.term}
                           </a>

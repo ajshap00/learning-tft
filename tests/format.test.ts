@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ordinal, timeAgo } from "@/lib/format";
+import { longDate, ordinal, timeAgo } from "@/lib/format";
 
 describe("ordinal", () => {
   it.each([
@@ -33,5 +33,12 @@ describe("timeAgo", () => {
 
   it("never says a time is in the future", () => {
     expect(ago(-5_000)).toBe("just now");
+  });
+});
+
+describe("longDate", () => {
+  it("writes a saved day out in full, and leaves anything else alone", () => {
+    expect(longDate("2026-11-12")).toBe("12 November 2026");
+    expect(longDate("soon")).toBe("soon");
   });
 });

@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import rules from "@/data/rules.json";
+import { longDate } from "@/lib/format";
 import { getGlossary } from "@/lib/glossary";
 import { getLevelling } from "@/lib/levelling";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
@@ -82,7 +83,13 @@ export default function CheatSheetPage() {
             id="screen-heading"
             title="The screen"
             className="mb-5"
-            intro="A game on a computer, with real units from the current set. Pick a part to see what it is for, or switch to the practice round to buy, sell and move units yourself. On a phone the same parts are there, packed tighter."
+            intro={
+              <>
+                A picture of the game on a computer, with real units from this set. Pick a part to see what it is for, or
+                switch to the practice round to buy, sell and move units yourself. TFT on a phone has the same parts, packed
+                tighter.<span className="sm:hidden"> Swipe the picture sideways to see all of it.</span>
+              </>
+            }
           />
           {kit && <ScreenPractice screen={screen} kit={kit} />}
         </section>
@@ -109,7 +116,7 @@ export default function CheatSheetPage() {
               ))}
             </div>
             <p className="mt-4 text-sm text-ink-muted">
-              Checked {notes.checkedOn}.
+              Checked on {longDate(notes.checkedOn)}.
             </p>
           </Card>
         ) : (

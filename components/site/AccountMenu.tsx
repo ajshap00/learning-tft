@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { signOutAction } from "@/components/account/actions";
+import { signOutAction, signOutEverywhereAction } from "@/components/account/actions";
 import { clearLocalLearningData } from "@/components/account/localData";
 
 /** "Sign in" for guests, coming back to this page afterwards. From `sm`; on phones it is in the Menu panel. */
@@ -135,9 +135,18 @@ export function AccountMenu({ email }: { email: string | null }) {
  * browser's lesson and quiz copies are cleared first, so the next person on
  * a shared computer starts fresh.
  */
-export function SignOutButton({ className, label = "Sign out" }: { className: string; label?: string }) {
+export function SignOutButton({
+  className,
+  label = "Sign out",
+  everywhere = false,
+}: {
+  className: string;
+  label?: string;
+  /** Sign out on every device (Settings), not only this one. */
+  everywhere?: boolean;
+}) {
   return (
-    <form action={signOutAction} onSubmit={() => clearLocalLearningData()}>
+    <form action={everywhere ? signOutEverywhereAction : signOutAction} onSubmit={() => clearLocalLearningData()}>
       <button type="submit" className={className}>
         {label}
       </button>

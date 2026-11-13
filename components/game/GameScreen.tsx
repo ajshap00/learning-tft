@@ -174,6 +174,15 @@ export function GameScreen({
     onPick?.(id);
   }
 
+  /** Picked from the row of names: also bring that part into view (sideways in the box, and down the page). */
+  function pickAndShow(id: ScreenAreaId) {
+    pick(id);
+    const target = scroller.current?.querySelector<HTMLElement>(`[data-part="${id}"]`);
+    if (!target) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" });
+  }
+
   /** Takes the next state; a refusal keeps what the player is holding so they can try another spot. */
   function apply(next: SandboxState) {
     setGame(next);
@@ -322,7 +331,7 @@ export function GameScreen({
             key={id}
             type="button"
             aria-pressed={id === picked}
-            onClick={() => pick(id)}
+            onClick={() => pickAndShow(id)}
             className={`inline-flex min-h-12 cursor-pointer items-center rounded-control px-3.5 text-sm font-bold transition-colors duration-150 sm:text-base ${
               id === picked ? "bg-accent text-on-accent" : "bg-surface text-ink shadow-card hover:bg-raised"
             }`}
@@ -731,7 +740,7 @@ function Part({
             }
           : undefined
       }
-      className={`${/\babsolute\b/.test(className) ? "" : "relative"} cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
+      className={`${/\babsolute\b/.test(className) ? "" : "relative"} scroll-mt-24 scroll-mb-6 cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
         on
           ? "bg-accent/10 ring-2 ring-accent"
           : asking

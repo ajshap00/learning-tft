@@ -1,28 +1,27 @@
 /**
- * The "Play it when / Skip it when" box on a recommended board: go / no-go
- * signals the player can check on their own screen at a stated round, each
- * one short sentence with the signal, the moment and the reason ("You hold
- * a 2-star Master Yi by 3-2: it needs 3 stars.").
+ * The "Play it when / Skip it when" box on a recommended board: does this
+ * game give you a realistic path to the board? Owner, 2026-11-13: not a
+ * checklist of units by a round, but the game state an experienced player
+ * reads, specific to the board, and only real conditions. Every line is built
+ * from the board's facts (`whenSignals`), in four groups:
  *
- * Only real decision points are listed (owner, 2026-11-13: "the tips should
- * be actual real conditions"): an emblem the board's trait step depends on,
- * an item part the carry's main items depend on (`partDependency`), opening
- * units, a level the plan states, a contested carry that needs 3 stars or
- * carries alone, and health or tempo where the plan says so. Dependencies
- * come first.
+ * - what the board depends on: an emblem its trait step needs, or an item
+ *   part its carry's main items need (`emblemFact`, `partDependency`);
+ * - economy: a fast board needs strong econ (an econ augment helps) to reach
+ *   its level and roll; a board that rolls in stage 4 saves through stage 3;
+ * - health and tempo: a fast board likes a win streak, a board that rolls in
+ *   stage 3 is how you stop losing early, a board that rolls in stage 4 can't
+ *   wait when health runs low, and the plan's own fallback;
+ * - contest, judged as odds from the shared pool: how many rivals the key
+ *   unit's star target can bear (`contestFact`).
  *
- * Boards with hand-entered notes give their signals in board-notes.json
- * (`when`, typed in ./notes); boards without get them from the fetched facts
- * (`derivedWhen`). `checkWhen` tests every line against the board: units on
- * the early or final board, item lines only for a real part dependency,
- * emblem lines only for a real emblem step, star counts the board shows,
- * rounds well-formed and no later than the stage the board commits in, the
- * budget, and no skip line that contradicts a play line. Pure: names come
- * from the context, never from code.
+ * A round is written only where the stage plan has one (a level, a roll, a
+ * fallback). `checkWhen` rebuilds each fact and tests every line against it.
+ * Pure: names come from the context, never from code.
  */
 
-import { AUGMENT_WORDS, PLAY_KINDS, SKIP_KINDS, WHEN_LIMITS, parseRound, type AugmentKind, type BoardWhen, type StageKey, type Timing, type WhenSignal, type WhyKey } from "./notes";
-import { reachedAt, shownStars, splitTerms, term, traitCounts, wordCount, type TextPart, type TipInput, type TipUnit } from "./tips";
+import { parseRound, type StageKey } from "./notes";
+import { reachedAt, splitTerms, term, traitCounts, wordCount, type TextPart, type TipInput, type TipUnit } from "./tips";
 
 /** An item as the box needs it. */
 export type WhenItem = { id: string; name: string; component: boolean; emblemTraitId?: string; parts: string[] };
@@ -40,78 +39,117 @@ export type WhenContext = {
   recommended: string[];
   /** Emblems on the shown board and who holds them. */
   emblems: { item: string; holder: string }[];
-  /** No unit but the carry holds three items without being a tank: the carry carries alone. */
-  singleCarry: boolean;
-  /** Augment rounds (data/rules.json). */
-  augmentRounds: string[];
-  /** Augment kinds that suit the board, best first (notes) or unranked (guide, one group). */
-  augmentGroups: AugmentKind[][];
-  /** Round of the first carousel (data/rules.json), e.g. 4 for 2-4. */
-  carouselRound: number;
-  /** Usual level timings for the board's pattern, when known. */
-  timings?: Timing[];
+  /** Copies of each unit in the shared pool by cost, 1-cost first (data/rules.json poolCopiesCost1..5). */
+  pool: number[];
+  /** Copies that make a 2-star (data/rules.json copiesToUpgrade); a 3-star takes `tipInput.copiesForThreeStar`. */
+  copiesToUpgrade: number | null;
 };
 
+/** One line of the box. Units and items are catalogue ids; the sentence is written by `signalText`. */
+export type WhenSignal =
+  /** Play: you hold an emblem (by the round the board rolls, when that is in stage 4 or later). */
+  | { kind: "emblem"; item: string; by?: string }
+  /** Play: you have the item part the carry's main items share. */
+  | { kind: "part"; item: string }
+  /** Play, fast board: lots of gold or an economy augment, to roll for these units at the board's level. */
+  | { kind: "econ"; units: string[]; level: number }
+  /** Play, a board that rolls in stage 4: you can save gold until then. */
+  | { kind: "save"; units: string[]; level: number; through: number }
+  /** Play, fast board: a win streak with health to spare. */
+  | { kind: "streak"; units: string[] }
+  /** Play, a board that rolls by stage 3: it is how you stop losing early. */
+  | { kind: "stabilise"; units: string[]; level: number; stage: number }
+  /** Play: the early units that lead into the board. */
+  | { kind: "path"; units: string[] }
+  /** Skip: no copy of the emblem the board depends on. */
+  | { kind: "no-emblem"; item: string; by?: string }
+  /** Skip: no copy of the item part the carry's main items share. */
+  | { kind: "no-part"; item: string }
+  /** Skip: the stage plan's own fallback (still losing at a round with no 2-star carry). */
+  | { kind: "losing"; by: string; then: "other-board" | "four-cost-board" }
+  /** Skip: the key unit is held by this many rivals or more (`contestFact`). */
+  | { kind: "contested"; unit: string; stars: 2 | 3; need: number; pool: number; rivals: number }
+  /** Skip, a board that rolls in stage 4 or later: low on health before it rolls. */
+  | { kind: "low-health"; by: string; units: string[] };
+
+export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[] };
 export type WhenLine = { text: string; parts?: TextPart[]; signal: WhenSignal };
 export type WhenBox = { play: WhenLine[]; skip: WhenLine[] };
+
+/** Lines in the box (play, skip) and words a line. */
+export const WHEN_LIMITS = { play: [1, 3], skip: [1, 3], words: 16 } as const;
+export const PLAY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "part", "econ", "save", "streak", "stabilise", "path"];
+export const SKIP_KINDS: readonly WhenSignal["kind"][] = ["no-emblem", "no-part", "losing", "contested", "low-health"];
+/** Signals about items and emblems: listed first, since the board depends on them. */
+const DEPENDENCY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "no-emblem", "part", "no-part"];
+/** Glossary terms the box links. */
+export const WHEN_TERMS = { econ: "econ", streak: "streak", stabilise: "stabilise", contested: "contested" } as const;
 
 const listWords = (words: string[], joiner = "and") =>
   words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;
 const article = (word: string) => `${/^[aeiou]/i.test(word) ? "an" : "a"} ${word}`;
 const stageOf = (round: string) => parseRound(round)?.[0] ?? 0;
+const STAGE_NUMBER: Record<StageKey, number> = { "1-2": 2, "3": 3, "4": 4, "5+": 5 };
+const NUMBER_WORDS = ["", "one", "two", "three", "four", "five", "six", "seven"];
+
+const isFast = (ctx: WhenContext) => ctx.tipInput.notes?.pattern === "fast-8-9" || ctx.tipInput.style?.kind === "fast-level";
 
 /** Units the box may name: the guide's early board and the final board. */
 function unitsOf(ctx: WhenContext): TipUnit[] {
   return [...ctx.tipInput.board, ...ctx.tipInput.early];
 }
 
+/** The plan's steps in stage order, each with its stage. */
+function planSteps(ctx: WhenContext) {
+  const stages = ctx.tipInput.notes?.stages;
+  return (["1-2", "3", "4", "5+"] as StageKey[]).flatMap((key) => (stages?.[key] ?? []).map((step) => ({ key, step })));
+}
+
+/** Rounds the plan names (levels, rolls, fallbacks): the only rounds a line may write. */
+function planRounds(ctx: WhenContext): Set<string> {
+  const rounds = new Set<string>();
+  for (const { step } of planSteps(ctx)) {
+    if ((step.do === "level" || step.do === "roll") && step.at) rounds.add(step.at);
+    if (step.do === "fallback" && step.by) rounds.add(step.by);
+  }
+  return rounds;
+}
+
+/** The round the plan reaches a level, or undefined. */
+const levelRound = (ctx: WhenContext, level: number) => planSteps(ctx).flatMap(({ step }) => (step.do === "level" && step.to === level && step.at ? [step.at] : []))[0];
+
+type Roll = { level: number; at?: string; stage: number; units: string[] };
+
+/** A roll step as the box needs it: its round (its own, or when the plan reaches its level) and the stage it falls in. */
+function toRoll(ctx: WhenContext, key: StageKey, step: { level: number; at?: string; for: { unit: string }[] }): Roll {
+  const at = step.at ?? levelRound(ctx, step.level);
+  const stage = at && stageOf(at) >= STAGE_NUMBER[key] ? stageOf(at) : STAGE_NUMBER[key];
+  return { level: step.level, ...(at && stageOf(at) === stage ? { at } : {}), stage, units: [...new Set(step.for.map((t) => t.unit))] };
+}
+
+/** The plan's first roll, or null. */
+function firstRoll(ctx: WhenContext): Roll | null {
+  const found = planSteps(ctx).find(({ step }) => step.do === "roll");
+  return found && found.step.do === "roll" ? toRoll(ctx, found.key, found.step) : null;
+}
+
+/** A fast board's level (its style's, else 8) and the plan's roll there (else its first roll). */
+function fastRoll(ctx: WhenContext): Roll | null {
+  const level = ctx.tipInput.style?.level ?? 8;
+  const found = planSteps(ctx).find(({ step }) => step.do === "roll" && step.level === level);
+  return found && found.step.do === "roll" ? toRoll(ctx, found.key, found.step) : firstRoll(ctx);
+}
+
 /** Star level the plan rolls for (or the board shows) for a unit. */
 function targetStars(ctx: WhenContext, id: string): number {
-  const notes = ctx.tipInput.notes;
   let best = 0;
-  for (const key of Object.keys(notes?.stages ?? {}) as StageKey[]) {
-    for (const s of notes!.stages[key]) {
-      if (s.do === "roll") for (const t of s.for) if (t.unit === id) best = Math.max(best, t.stars);
-      if (s.do === "key" && s.unit === id) best = Math.max(best, s.stars);
-    }
+  for (const { step } of planSteps(ctx)) {
+    if (step.do === "roll") for (const t of step.for) if (t.unit === id) best = Math.max(best, t.stars);
+    if (step.do === "key" && step.unit === id) best = Math.max(best, step.stars);
   }
-  const onBoard = ctx.tipInput.board.find((u) => u.id === id);
-  if (onBoard && onBoard.stars >= 3) best = 3;
+  if ((ctx.tipInput.board.find((u) => u.id === id)?.stars ?? 0) >= 3) best = 3;
   return best;
 }
-
-/** The stage the board commits in: its first roll (by round, or the stage the roll sits in); 4 without a plan. */
-export function commitStage(ctx: WhenContext): number {
-  const notes = ctx.tipInput.notes;
-  if (!notes) return 4;
-  for (const key of ["1-2", "3", "4", "5+"] as StageKey[]) {
-    const roll = (notes.stages[key] ?? []).find((s) => s.do === "roll");
-    if (roll && roll.do === "roll") return roll.at ? stageOf(roll.at) : key === "1-2" ? 2 : key === "5+" ? 5 : Number(key);
-  }
-  return 4;
-}
-
-/** The round of the first roll, or null. */
-function firstRollRound(ctx: WhenContext): string | null {
-  const notes = ctx.tipInput.notes;
-  for (const key of ["1-2", "3", "4", "5+"] as StageKey[]) {
-    for (const s of notes?.stages[key] ?? []) if (s.do === "roll" && s.at) return s.at;
-  }
-  return null;
-}
-
-/** Roll levels in the plan, lowest first ("levels 5 and 6"). */
-function rollLevels(ctx: WhenContext): number[] {
-  const notes = ctx.tipInput.notes;
-  const levels = new Set<number>();
-  for (const key of Object.keys(notes?.stages ?? {}) as StageKey[]) for (const s of notes!.stages[key]) if (s.do === "roll") levels.add(s.level);
-  return [...levels].sort((a, b) => a - b);
-}
-
-/** Whether the stage plan levels to 9. */
-const levelsTo9 = (ctx: WhenContext) => Object.values(ctx.tipInput.notes?.stages ?? {}).flat().some((s) => s.do === "level" && s.to >= 9);
-
-const isFast = (ctx: WhenContext) => ctx.tipInput.notes?.pattern === "fast-8-9" || ctx.tipInput.style?.kind === "fast-level";
 
 /** A finished item built from two parts, not an emblem: what the item-part rule weighs. */
 function builtItem(ctx: WhenContext, id: string): WhenItem | null {
@@ -173,150 +211,83 @@ export function emblemFact(ctx: WhenContext, id: string): { trait: string; holde
   return step > reachedAt(tr.breakpoints, count) ? { trait, holder: carry.id, step, depends: false } : null;
 }
 
-/** Signals about items and emblems: listed first, since a board depends on them. */
-const DEPENDENCY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "no-emblem", "part", "no-part", "item", "no-item"];
-
-/** The reason words for a signal. */
-function reason(ctx: WhenContext, c: WhenSignal, key: WhyKey, names: string[]): string {
-  const unitName = (id: string) => unitsOf(ctx).find((u) => u.id === id)?.name ?? id;
-  const carry = ctx.tipInput.board.find((u) => u.id === ctx.tipInput.carryId)?.name ?? "the carry";
-  const plural = names.length > 1;
-  switch (key) {
-    case "three-star":
-      return plural ? `${names.length === 2 && !("any" in c && c.any) ? "both" : "they"} need 3 stars.` : "it needs 3 stars.";
-    case "carry-needs":
-      return `${carry} needs it.`;
-    case "carry-uses":
-      return `${carry} uses it.`;
-    case "carry-items":
-      return `${carry}'s two main items need ${c.kind === "part" && (c.count ?? 1) > 1 ? "them" : "it"}.`;
-    case "much-stronger":
-      return `on ${carry} it makes this board much stronger.`;
-    case "emblem-step": {
-      const fact = "item" in c ? emblemFact(ctx, c.item) : null;
-      return fact ? `on ${unitName(fact.holder)} it takes ${ctx.trait(fact.trait)?.name ?? fact.trait} to ${fact.step}.` : "it suits this board.";
-    }
-    case "depends":
-      return "this board depends on it.";
-    case "item-hungry":
-      return "this board needs lots of items.";
-    case "early-lead":
-      return "this board wants an early lead.";
-    case "economy":
-      return "they help pay for the rolling.";
-    case "opening":
-      return c.kind === "early" ? "they open this board." : "they make the opening strong.";
-    case "levels":
-      return "this board spends it on levels.";
-    case "rolling": {
-      const levels = rollLevels(ctx);
-      return levels.length > 0 ? `this board rolls a lot at level${levels.length > 1 ? "s" : ""} ${listWords(levels.map(String))}.` : "this board rolls a lot.";
-    }
-    case "weak-behind":
-      return "this board is weak from behind.";
-    case "needs-time":
-      return "this board needs time to come online.";
-    case "carry":
-      return "it is your carry.";
-    case "suits":
-      return c.kind === "augment" && c.kinds.length > 1 ? "both suit this board." : "it suits this board.";
-  }
+/**
+ * How much contest a unit bears, from the shared pool: a 3-star (a unit the
+ * plan rolls to 3 stars or the board shows at 3) needs `copiesForThreeStar`
+ * copies, any other key unit a 2-star's `copiesToUpgrade`. Rivals chasing the
+ * same target each take as many; `rivals` is the fewest that leave you no
+ * spare copies (rivals x need >= pool - need). A 3-cost 3-star (9 of 18)
+ * cannot bear one rival; a 2-cost 3-star (9 of 25) bears one; a 4-cost 2-star
+ * (3 of 10) bears two.
+ */
+export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need: number; pool: number; rivals: number } | null {
+  const unit = ctx.tipInput.board.find((u) => u.id === id);
+  const stars = targetStars(ctx, id) >= 3 ? 3 : 2;
+  const need = stars === 3 ? ctx.tipInput.copiesForThreeStar : ctx.copiesToUpgrade;
+  const pool = unit ? ctx.pool[unit.cost - 1] : undefined;
+  if (!need || !pool || pool <= need) return null;
+  let rivals = 1;
+  while (rivals * need < pool - need) rivals++;
+  return { stars, need, pool, rivals };
 }
 
-/** A signal's default reason, from what the board says about its units. */
-function defaultWhy(ctx: WhenContext, c: WhenSignal): WhyKey | null {
-  const ids = "units" in c ? c.units : "unit" in c ? [c.unit] : [];
-  const stars = ids.map((id) => targetStars(ctx, id));
-  switch (c.kind) {
-    case "unit":
-    case "pairs":
-    case "open":
-    case "contested":
-      if (stars.length > 0 && stars.every((s) => s === 3)) return "three-star";
-      if (ids.length === 1 && ids[0] === ctx.tipInput.carryId) return "carry";
-      return null;
-    case "early":
-    case "trait":
-      return "opening";
-    case "item":
-      return "carry-needs";
-    case "part":
-    case "no-part":
-      return "carry-items";
-    case "emblem": {
-      const fact = emblemFact(ctx, c.item);
-      return fact && !fact.depends ? "much-stronger" : "emblem-step";
-    }
-    case "no-emblem":
-      return "depends";
-    case "augment":
-      return "suits";
-    case "streak":
-      return "early-lead";
-    case "save":
-      return "levels";
-    case "gold":
-      return "rolling";
-    case "low-health":
-      return "weak-behind";
-    default:
-      return null;
-  }
+/** The unit whose contest the board bears worst: the carry or a 3-star target, fewest rivals first, the carry on a tie. */
+function contestedUnit(ctx: WhenContext): string | null {
+  const t = ctx.tipInput;
+  const ids = [t.carryId, ...t.board.filter((u) => u.id !== t.carryId && targetStars(ctx, u.id) >= 3).map((u) => u.id)];
+  const scored = [...new Set(ids)].flatMap((id) => {
+    const f = contestFact(ctx, id);
+    return f ? [{ id, rivals: f.rivals }] : [];
+  });
+  return scored.sort((a, b) => a.rivals - b.rivals)[0]?.id ?? null;
 }
-
-/** The plain sentence for one signal. */
-export const signalText = (ctx: WhenContext, c: WhenSignal): string => splitTerms(markedText(ctx, c), new Set()).text;
 
 /** The sentence for one signal, with glossary words marked (`term`). */
 function markedText(ctx: WhenContext, c: WhenSignal): string {
   const unitName = (id: string) => unitsOf(ctx).find((u) => u.id === id)?.name ?? id;
   const itemName = (id: string) => ctx.item(id)?.name ?? id;
   const carry = unitName(ctx.tipInput.carryId);
-  const names = "units" in c ? c.units.map(unitName) : "unit" in c ? [unitName(c.unit)] : [];
-  const whyKey = ("why" in c && c.why) || defaultWhy(ctx, c);
-  const why = whyKey ? reason(ctx, c, whyKey, names) : "";
-  const end = (lead: string) => (why ? `${lead}: ${why}` : `${lead}.`);
+  const units = "units" in c ? listWords(c.units.map(unitName)) : "";
+  const by = "by" in c && c.by ? ` by ${c.by}` : "";
+  // Plural part names ("Sparring Gloves", not "Tear of the Goddess") take no article.
+  const plural = (name: string) => /[^s]s$/.test(name);
+  const some = (name: string) => (plural(name) ? name : article(name));
+  const it = (name: string) => (plural(name) ? "them" : "it");
   switch (c.kind) {
-    case "unit":
-      return end(`You hold ${c.stars ? `a ${c.stars}-star ` : c.copies ? `${c.copies} copies of ` : ""}${names[0]} by ${c.by}`);
-    case "pairs":
-      return end(`You hold ${term("pair", "pairs")} of ${listWords(names, c.any ? "or" : "and")} by ${c.by}`);
-    case "early":
-      return end(`By ${c.by} you hold two of ${listWords(names, "or")}`);
-    case "item":
-      return end(`You have ${itemName(c.item)} or both its parts by ${c.by}`);
+    case "emblem": {
+      const fact = emblemFact(ctx, c.item);
+      const why = fact?.depends ? `on ${unitName(fact.holder)} it takes ${ctx.trait(fact.trait)?.name ?? fact.trait} to ${fact.step}` : `on ${carry} it makes this board much stronger`;
+      return `You hold ${article(itemName(c.item))}${by}: ${why}.`;
+    }
     case "part":
-      return end(`You hold ${(c.count ?? 1) > 1 ? `${c.count} or more ${itemName(c.item)}s` : article(itemName(c.item))} by ${c.by}`);
-    case "emblem":
-      return end(`You hold ${article(itemName(c.item))} by ${c.by}`);
-    case "trait":
-      return end(`You have ${c.count} ${ctx.trait(c.trait)?.name ?? c.trait} units by ${c.by}`);
-    case "augment":
-      return end(`You are offered ${article(c.kinds.map((k) => AUGMENT_WORDS[k]).join(" or "))} ${term("augment", "augment")} at ${c.at}`);
-    case "streak":
-      return end(`You are on a ${term("streak", "win streak")} by ${c.by}`);
+      return `You have ${some(itemName(c.item))}: ${carry}'s two main items need ${it(itemName(c.item))}.`;
+    case "econ":
+      return `You have strong ${term(WHEN_TERMS.econ, "econ")} or an econ augment: you roll for ${units} at level ${c.level}.`;
     case "save":
-      return end(`You can save gold through stage ${c.through}`);
-    case "gold":
-      return end(`You have ${c.gold} gold by ${c.by}`);
-    case "level-9":
-      return `You expect to reach level 9 by ${c.by}: stuck at 8, this board falls short.`;
-    case "open":
-      return end(`Nobody else collects ${listWords(names, "or")} when you ${term("scout", "scout")} at ${c.at}`);
-    case "contested":
-      return end(`Another player is collecting ${listWords(names, "or")} when you ${term("scout", "scout")} at ${c.at}`);
-    case "no-item":
-      return `You have neither ${itemName(c.item)} nor its parts by ${c.by}: play another board.`;
-    case "no-part":
-      return end(`You have no ${itemName(c.item)} by ${c.by}`);
+      return `You can save gold through stage ${c.through}: you roll for ${units} at level ${c.level}.`;
+    case "streak":
+      return `You are ${term(WHEN_TERMS.streak, "win streaking")} with health to spare: level first, roll for ${units} later.`;
+    case "stabilise":
+      return `You need to ${term(WHEN_TERMS.stabilise, "stabilise")} early: you roll for ${units} at level ${c.level} in stage ${c.stage}.`;
+    case "path":
+      return `Your early board has ${listWords(c.units.map(unitName), "or")}: an easy way into ${c.units.includes(ctx.tipInput.carryId) ? "this board" : carry}.`;
     case "no-emblem":
-      return end(`You don't have ${article(itemName(c.item))} by ${c.by}`);
+      return `You have no ${itemName(c.item)}${by}: this board depends on it.`;
+    case "no-part":
+      return `You have no ${itemName(c.item)}: ${carry}'s two main items need ${it(itemName(c.item))}.`;
     case "losing":
       return `You are still losing at ${c.by} with no 2-star ${carry}: ${c.then === "four-cost-board" ? "switch to a 4-cost carry." : "play another board."}`;
+    case "contested": {
+      const who = c.rivals === 1 ? "another player" : `${NUMBER_WORDS[c.rivals] ?? c.rivals} or more players`;
+      return `${unitName(c.unit)} is ${term(WHEN_TERMS.contested, "contested")} by ${who}: a ${c.stars}-star needs ${c.need} of ${c.pool} copies.`;
+    }
     case "low-health":
-      return end(`You are already low on health at ${c.by}`);
+      return `Your health is low before ${c.by}: you can't wait that long to roll for ${units}.`;
   }
 }
+
+/** The plain sentence for one signal. */
+export const signalText = (ctx: WhenContext, c: WhenSignal): string => splitTerms(markedText(ctx, c), new Set()).text;
 
 /** The box's lines; glossary words are marked the first time they appear in the box. */
 export function whenLines(ctx: WhenContext, when: BoardWhen): WhenBox {
@@ -325,97 +296,101 @@ export function whenLines(ctx: WhenContext, when: BoardWhen): WhenBox {
   return { play: when.play.map(line), skip: when.skip.map(line) };
 }
 
+/** As many of `ids` as keep the line within the word budget (at least `min`), or null. */
+function fit(ctx: WhenContext, ids: string[], make: (ids: string[]) => WhenSignal, min = 1): WhenSignal | null {
+  for (let n = ids.length; n >= min; n--) {
+    const c = make(ids.slice(0, n));
+    if (wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words) return c;
+  }
+  return null;
+}
+
 /**
- * Signals for a board without notes, each only when the fetched facts back
- * it, dependencies first. Play: an emblem the board's trait step depends on
- * (by the first roll); an item part the carry's main items depend on (by the
- * round after the first carousel); for a reroll board, pairs of its 3-star
- * units by the stage-3 timing; two of the guide's early units by the first
- * level timing; level 9 on a board whose style and plan level to 9. Skip: the
- * same emblem or part missing (the part by 3-1); another player collecting
- * the carry when it needs 3 stars or carries alone, when you scout at the
- * timing before the first roll.
+ * The box for a board, from its facts, most important first.
+ * Play: the emblem the board depends on, the item part its carry depends on,
+ * an emblem that lifts the carry's trait a step (by the roll, when the board
+ * rolls in stage 4 or later); then on a fast board lots of gold (to roll at
+ * its level) and, at level 9 or with a streak in the plan, a win streak; on a
+ * board that rolls by stage 3, stabilising early with it; on one that rolls
+ * in stage 4, saving gold until then; last, the early units that lead in.
+ * Skip: the missing emblem or part, the plan's fallback, contest on the
+ * unit that bears it worst, and on a board that rolls in stage 4 or later,
+ * low health before the roll.
  */
-export function derivedWhen(ctx: WhenContext): BoardWhen {
+export function whenSignals(ctx: WhenContext): BoardWhen {
   const t = ctx.tipInput;
-  const play: WhenSignal[] = [];
-  const skip: WhenSignal[] = [];
-  const timings = ctx.timings ?? [];
-  const first = firstRollRound(ctx);
-  const commit = commitStage(ctx);
-  if (first) {
-    for (const e of ctx.emblems) {
-      if (!emblemFact(ctx, e.item)?.depends || play.some((c) => "item" in c && c.item === e.item)) continue;
-      play.push({ kind: "emblem", item: e.item, by: first });
-      skip.push({ kind: "no-emblem", item: e.item, by: first });
-    }
+  const play: (WhenSignal | null)[] = [];
+  const skip: (WhenSignal | null)[] = [];
+  const fast = isFast(ctx);
+  const first = firstRoll(ctx);
+  const roll = fast ? fastRoll(ctx) : first;
+  const late = first !== null && first.stage >= 4;
+  const by = late && first?.at ? { by: first.at } : {};
+
+  const emblems = [...new Set([...ctx.emblems.map((e) => e.item), ...ctx.recommended])].flatMap((id) => {
+    const fact = emblemFact(ctx, id);
+    return fact ? [{ id, ...fact }] : [];
+  });
+  for (const e of emblems.filter((x) => x.depends)) {
+    play.push({ kind: "emblem", item: e.id, ...by });
+    skip.push({ kind: "no-emblem", item: e.id, ...by });
   }
   const dep = partDependency(ctx);
   if (dep) {
-    const by = `2-${ctx.carouselRound + 1}`;
-    play.push({ kind: "part", item: dep.part, by });
-    skip.push({ kind: "no-part", item: dep.part, by: commit >= 3 ? "3-1" : by });
+    play.push({ kind: "part", item: dep.part });
+    skip.push({ kind: "no-part", item: dep.part });
   }
-  const stage3 = timings.find((x) => stageOf(x.at) === 3)?.at;
-  const threeStars = t.board.filter((u) => u.stars >= 3);
-  if (t.style?.kind === "reroll" && threeStars.length > 0 && stage3) play.push({ kind: "pairs", units: threeStars.map((u) => u.id), by: stage3, any: true });
-  const early = [...new Map(t.early.map((u) => [u.id, u])).values()];
-  if (early.length >= 2 && timings[0]) {
-    // As many early units as fit the line, at least two.
-    let n = early.length;
-    const signal = (k: number): WhenSignal => ({ kind: "early", units: early.slice(0, k).map((u) => u.id), by: timings[0].at });
-    while (n > 2 && wordCount(signalText(ctx, signal(n))) > WHEN_LIMITS.words) n--;
-    if (wordCount(signalText(ctx, signal(n))) <= WHEN_LIMITS.words) play.push(signal(n));
+  for (const e of emblems.filter((x) => !x.depends)) play.push({ kind: "emblem", item: e.id, ...by });
+
+  const rollUnits = roll && roll.units.length > 0 ? roll.units : [t.carryId];
+  if (fast && roll) {
+    play.push(fit(ctx, rollUnits, (units) => ({ kind: "econ", units, level: roll.level })));
+    const streakInPlan = planSteps(ctx).some(({ step }) => step.do === "streak");
+    if (roll.level >= 9 || streakInPlan) play.push(fit(ctx, rollUnits, (units) => ({ kind: "streak", units })));
+  } else if (roll && roll.stage <= 3) {
+    play.push(fit(ctx, rollUnits, (units) => ({ kind: "stabilise", units, level: roll.level, stage: roll.stage })));
+  } else if (roll) {
+    play.push(fit(ctx, rollUnits, (units) => ({ kind: "save", units, level: roll.level, through: roll.stage - 1 })));
   }
-  const nine = timings.find((x) => x.level === 9)?.at;
-  if (t.style?.level === 9 && levelsTo9(ctx) && nine) play.push({ kind: "level-9", by: nine });
-  const before = first ? [...timings].reverse().find((x) => (parseRound(x.at) ? roundKey(x.at) < roundKey(first) : false))?.at : undefined;
-  if (before && contestable(ctx, t.carryId)) skip.push({ kind: "contested", units: [t.carryId], at: before });
-  return { play: play.slice(0, WHEN_LIMITS.play[1]), skip: skip.slice(0, WHEN_LIMITS.skip[1]) };
-}
+  const early = [...new Set(t.early.map((u) => u.id))];
+  if (early.length >= 2) play.push(fit(ctx, early, (units) => ({ kind: "path", units }), 2));
 
-/** Whether "another player is collecting" this unit is a real reason to skip: it needs 3 stars, or it is the carry and carries alone. */
-function contestable(ctx: WhenContext, id: string): boolean {
-  return targetStars(ctx, id) === 3 || (id === ctx.tipInput.carryId && ctx.singleCarry);
-}
+  for (const { step } of planSteps(ctx)) if (step.do === "fallback" && step.if === "shaky" && step.by) skip.push({ kind: "losing", by: step.by, then: step.then });
+  const contested = contestedUnit(ctx);
+  const fact = contested ? contestFact(ctx, contested) : null;
+  if (contested && fact) skip.push({ kind: "contested", unit: contested, ...fact });
+  if (late && first?.at) skip.push(fit(ctx, first.units.length > 0 ? first.units : [t.carryId], (units) => ({ kind: "low-health", by: first.at!, units })));
 
-function roundKey(r: string): number {
-  const p = parseRound(r);
-  return p ? p[0] * 10 + p[1] : 0;
+  const keep = (list: (WhenSignal | null)[], max: number) => list.filter((c): c is WhenSignal => c !== null).slice(0, max);
+  return { play: keep(play, WHEN_LIMITS.play[1]), skip: keep(skip, WHEN_LIMITS.skip[1]) };
 }
 
 /**
- * Checks the box against the board. Returns every problem (empty when all is
- * well): the budget (play and skip counts, words per line, one sentence a
- * line); play kinds only in the play list and skip kinds only in the skip
- * list; units on the early or final board, written in the line; a star count
- * no higher than the board shows, and "needs 3 stars" only for 3-star units;
- * an item or part line only for the part the carry depends on
- * (`partDependency`: a part line names it, an item line is one of the carry's
- * items built from it); an emblem line only when `emblemFact` backs it, and a
- * missing-emblem line only when the board depends on it; "another player
- * collecting" only for a unit that needs 3 stars or a carry that carries
- * alone; item and emblem lines before the rest; a trait count the early units reach; an augment kind the board's
- * augment list ranks first or second, at an augment round; saving gold only
- * on a fast board; gold at the interest cap; level 9 only when the plan
- * levels to 9; a losing fallback the stage plan gives; rounds well-formed and
- * no later than the stage the board commits in (level 9 aside); and no skip
- * line that contradicts a play line (the same signal, or giving up on an
- * item before the play line's round for it).
+ * Checks the box against the board's facts. Returns every problem (empty when
+ * all is well): the budget (play and skip counts, words per line, one
+ * sentence a line, no line twice); play kinds only in the play list and skip
+ * kinds only in the skip list; units on the early or final board, written in
+ * the line; an emblem line only where `emblemFact` backs it ("depends on it"
+ * only where the board depends on it); a part line only for `partDependency`'s
+ * part; gold and streak lines only on a fast board, at its level; saving and
+ * stabilising only where the plan's first roll falls (stage 4, or by stage 3),
+ * at its level; early units only from the guide's early board; the plan's own
+ * fallback; contest numbers as `contestFact` works them out; low health only
+ * before a roll in stage 4 or later; every round one the plan names; item and
+ * emblem lines first.
  */
-export function checkWhen(ctx: WhenContext, box: WhenBox, withNotes: boolean): string[] {
+export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
   const problems: string[] = [];
   const t = ctx.tipInput;
-  const [minPlay, maxPlay] = withNotes ? WHEN_LIMITS.notesPlay : WHEN_LIMITS.play;
-  if (box.play.length > maxPlay || box.play.length < (withNotes ? minPlay : 0)) problems.push(`${box.play.length} play lines, not ${withNotes ? minPlay : 0} to ${maxPlay}`);
-  if (box.skip.length > WHEN_LIMITS.skip[1] || (withNotes && box.skip.length < WHEN_LIMITS.skip[0])) problems.push(`${box.skip.length} skip lines, not ${withNotes ? 1 : 0} to ${WHEN_LIMITS.skip[1]}`);
+  if (box.play.length > WHEN_LIMITS.play[1] || box.play.length < WHEN_LIMITS.play[0]) problems.push(`${box.play.length} play lines, not ${WHEN_LIMITS.play[0]} to ${WHEN_LIMITS.play[1]}`);
+  if (box.skip.length > WHEN_LIMITS.skip[1] || box.skip.length < WHEN_LIMITS.skip[0]) problems.push(`${box.skip.length} skip lines, not ${WHEN_LIMITS.skip[0]} to ${WHEN_LIMITS.skip[1]}`);
   const units = unitsOf(ctx);
   const names = [...new Set(units.map((u) => u.name))].sort((a, b) => b.length - a.length);
-  const dep = partDependency(ctx);
-  const commit = commitStage(ctx);
+  const rounds = planRounds(ctx);
   const fast = isFast(ctx);
-  const notes = t.notes;
-  const fallbacks = Object.values(notes?.stages ?? {}).flat().flatMap((s) => (s.do === "fallback" && s.if === "shaky" ? [s] : []));
+  const first = firstRoll(ctx);
+  const dep = partDependency(ctx);
+  const texts = [...box.play, ...box.skip].map((l) => l.text);
 
   const lists: ["play" | "skip", WhenLine[]][] = [["play", box.play], ["skip", box.skip]];
   for (const [list, lines] of lists) {
@@ -427,8 +402,9 @@ export function checkWhen(ctx: WhenContext, box: WhenBox, withNotes: boolean): s
       if (words > WHEN_LIMITS.words) problems.push(`${at} has ${words} words, over ${WHEN_LIMITS.words}`);
       const bare = names.reduce((s, n) => s.split(n).join("X"), text).replace(/B\.F\./g, "BF");
       if (/[.?!]\s+\S/.test(bare)) problems.push(`${at} is more than one sentence`);
+      if (texts.filter((x) => x === text).length > 1) problems.push(`${at} is in the box twice`);
       if (/\brank|\bmmr\b|\belo\b|\bclimb|hand-written|tier list|metatft|tactics\.tools|tft academy/i.test(text)) problems.push(`${at} has banned wording`);
-      const kinds: readonly string[] = list === "play" ? PLAY_KINDS : SKIP_KINDS;
+      const kinds = list === "play" ? PLAY_KINDS : SKIP_KINDS;
       if (!kinds.includes(c.kind)) problems.push(`${at} is a ${c.kind} signal in the ${list} list`);
       // Units.
       const ids = "units" in c ? c.units : "unit" in c ? [c.unit] : [];
@@ -437,77 +413,52 @@ export function checkWhen(ctx: WhenContext, box: WhenBox, withNotes: boolean): s
         if (!u) problems.push(`${at} names ${id}, which is on neither the early nor the final board`);
         else if (!text.includes(u.name)) problems.push(`${at} does not write ${u.name}`);
       }
-      if (c.kind === "early") {
-        const earlyIds = new Set(t.early.map((u) => u.id));
-        if (c.units.some((id) => !earlyIds.has(id))) problems.push(`${at} names a unit that is not an early unit`);
-      }
-      if (c.kind === "unit" && c.stars) {
-        const fin = t.board.find((u) => u.id === c.unit);
-        const max = fin ? shownStars(fin) : 2;
-        if (c.stars > max) problems.push(`${at} wants ${c.stars} stars, more than the board shows`);
-      }
-      const whyKey = ("why" in c && c.why) || defaultWhy(ctx, c);
-      if (whyKey === "three-star" && ids.some((id) => (t.board.find((u) => u.id === id)?.stars ?? 0) < 3)) problems.push(`${at} says 3 stars for a unit the board does not show at 3 stars`);
-      // Items.
-      if ("item" in c) {
-        const item = ctx.item(c.item);
-        if (!item) problems.push(`${at} names unknown item ${c.item}`);
-        else {
-          if (!text.includes(item.name)) problems.push(`${at} does not write ${item.name}`);
-          if (c.kind === "emblem" || c.kind === "no-emblem") {
-            const fact = emblemFact(ctx, item.id);
-            if (!fact) problems.push(`${at}: ${item.name} neither holds up a trait step on the board nor lifts the carry's trait a step`);
-            else if (c.kind === "no-emblem" && !fact.depends) problems.push(`${at}: the board does not depend on ${item.name}`);
-            else if (whyKey === "much-stronger" && fact.holder !== t.carryId) problems.push(`${at}: ${item.name} is not held by the carry`);
-          } else if (!dep) {
-            problems.push(`${at}: the carry's two main items share no part, so no item line`);
-          } else if (c.kind === "part" || c.kind === "no-part") {
-            if (item.id !== dep.part) problems.push(`${at}: ${item.name} is not the part the carry's main items share`);
-          } else {
-            if (!ctx.carryItems.includes(item.id)) problems.push(`${at}: ${item.name} is not one of the carry's items`);
-            if (item.parts.length !== 2) problems.push(`${at}: ${item.name} is not made of two parts`);
-            else if (!item.parts.includes(dep.part)) problems.push(`${at}: ${item.name} is not built from the part the carry depends on`);
-          }
+      // Rounds: only those the plan names.
+      const round = "by" in c ? c.by : undefined;
+      if (round !== undefined && !rounds.has(round)) problems.push(`${at}: round ${round} is not a level, roll or fallback round of the plan`);
+      if (round !== undefined && !text.includes(round)) problems.push(`${at}: round ${round} is not written`);
+      switch (c.kind) {
+        case "emblem":
+        case "no-emblem": {
+          const fact = emblemFact(ctx, c.item);
+          if (!fact) problems.push(`${at}: ${ctx.item(c.item)?.name ?? c.item} neither holds up a trait step on the board nor lifts the carry's trait a step`);
+          else if (c.kind === "no-emblem" && !fact.depends) problems.push(`${at}: the board does not depend on ${ctx.item(c.item)?.name ?? c.item}`);
+          if (c.by && (!first || first.stage < 4 || first.at !== c.by)) problems.push(`${at}: an emblem's round is the board's roll in stage 4 or later`);
+          break;
         }
-      }
-      if ((c.kind === "contested" || c.kind === "open") && ids.some((id) => !contestable(ctx, id))) problems.push(`${at} names a unit that neither needs 3 stars nor carries alone`);
-      if (c.kind === "trait") {
-        const tr = ctx.trait(c.trait);
-        const n = traitCounts(t.early).get(c.trait) ?? 0;
-        if (!tr || !tr.breakpoints.includes(c.count)) problems.push(`${at}: ${c.count} is not a step of ${c.trait}`);
-        if (n < c.count) problems.push(`${at}: the early units reach ${n} ${tr?.name ?? c.trait}, not ${c.count}`);
-      }
-      if (c.kind === "augment") {
-        const top = ctx.augmentGroups.slice(0, 2).flat();
-        for (const k of c.kinds) if (!top.includes(k)) problems.push(`${at}: ${k} augments are not among the board's best kinds`);
-        if (!ctx.augmentRounds.includes(c.at)) problems.push(`${at}: ${c.at} is not an augment round`);
-      }
-      if (c.kind === "save" && !fast) problems.push(`${at}: only a fast board saves gold through stage ${c.through}`);
-      if (c.kind === "save" && c.through >= commit + 1) problems.push(`${at}: saving through stage ${c.through} runs past the stage the board commits in`);
-      if (c.kind === "gold" && c.gold !== t.maxInterestGold) problems.push(`${at}: ${c.gold} gold is not the interest cap`);
-      if (c.kind === "level-9" && !levelsTo9(ctx)) problems.push(`${at}: the plan never levels to 9`);
-      if (c.kind === "losing" && !fallbacks.some((f) => f.by === c.by && f.then === c.then)) problems.push(`${at}: the stage plan gives no such fallback`);
-      // Rounds.
-      for (const r of ["by" in c ? c.by : undefined, "at" in c ? c.at : undefined]) {
-        if (r === undefined) continue;
-        if (!parseRound(r)) problems.push(`${at}: round "${r}" is not stage-round`);
-        else if (c.kind !== "level-9" && stageOf(r) > commit) problems.push(`${at}: round ${r} is after stage ${commit}, where the board commits`);
-        if (!text.includes(r)) problems.push(`${at}: round ${r} is not written`);
-      }
-    }
-  }
-  // A skip line never contradicts a play line.
-  for (const s of box.skip) {
-    for (const p of box.play) {
-      if (JSON.stringify(s.signal) === JSON.stringify(p.signal)) problems.push(`skip "${s.text}" repeats a play line`);
-      const gives = s.signal.kind === "no-item" || s.signal.kind === "no-part" || s.signal.kind === "no-emblem";
-      if (gives && "item" in s.signal && "item" in p.signal && "by" in s.signal && "by" in p.signal) {
-        const sItem = s.signal.item;
-        const related = p.signal.item === sItem || (ctx.item(sItem)?.parts ?? []).includes(p.signal.item);
-        if (related && roundKey(s.signal.by) < roundKey(p.signal.by)) problems.push(`skip "${s.text}" gives up on the item before the play line's round`);
-      }
-      if (s.signal.kind === "losing" && p.signal.kind === "unit" && p.signal.unit === t.carryId && roundKey(s.signal.by) < roundKey(p.signal.by)) {
-        problems.push(`skip "${s.text}" gives up before the play line's round`);
+        case "part":
+        case "no-part":
+          if (!dep) problems.push(`${at}: the carry's two main items share no part, so no item line`);
+          else if (c.item !== dep.part) problems.push(`${at}: ${ctx.item(c.item)?.name ?? c.item} is not the part the carry's main items share`);
+          break;
+        case "econ":
+        case "streak": {
+          const roll = fastRoll(ctx);
+          if (!fast || !roll) problems.push(`${at}: only a fast board`);
+          else if (c.kind === "econ" && c.level !== roll.level) problems.push(`${at}: level ${c.level} is not the level the board rolls at`);
+          else if (c.kind === "streak" && roll.level < 9 && !planSteps(ctx).some(({ step }) => step.do === "streak")) problems.push(`${at}: only a level 9 board or a plan that streaks`);
+          break;
+        }
+        case "save":
+        case "stabilise":
+          if (fast || !first) problems.push(`${at}: only a board that rolls before it levels`);
+          else if (c.level !== first.level) problems.push(`${at}: level ${c.level} is not the plan's first roll`);
+          else if (c.kind === "save" ? first.stage < 4 || c.through !== first.stage - 1 : first.stage > 3 || c.stage !== first.stage) problems.push(`${at}: the plan's first roll is in stage ${first.stage}`);
+          break;
+        case "path":
+          if (c.units.some((id) => !t.early.some((u) => u.id === id))) problems.push(`${at} names a unit that is not an early unit`);
+          break;
+        case "losing":
+          if (!planSteps(ctx).some(({ step }) => step.do === "fallback" && step.if === "shaky" && step.by === c.by && step.then === c.then)) problems.push(`${at}: the stage plan gives no such fallback`);
+          break;
+        case "contested": {
+          const fact = contestFact(ctx, c.unit);
+          if (!fact || fact.stars !== c.stars || fact.need !== c.need || fact.pool !== c.pool || fact.rivals !== c.rivals) problems.push(`${at}: the pool numbers say ${fact ? `${fact.need} of ${fact.pool} for a ${fact.stars}-star, ${fact.rivals} rivals` : "nothing"}`);
+          break;
+        }
+        case "low-health":
+          if (!first || first.stage < 4 || first.at !== c.by) problems.push(`${at}: low health is a reason to skip only before a roll in stage 4 or later`);
+          break;
       }
     }
   }

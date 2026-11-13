@@ -8,7 +8,7 @@ import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards, shownPatch } from "@/lib/boards";
-import { checkWhen, partDependency, whenLines } from "@/lib/boards/when";
+import { WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards/when";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -155,7 +155,6 @@ describe("boards from the set catalogue", () => {
     expect(views[0].steps[0].text).toMatch(/^Build the board around /);
     expect(views[0].difficulty).toBeNull();
     expect(views.some((v) => v.goodFirst)).toBe(false);
-    expect(views.every((v) => !v.whenFromNotes)).toBe(true);
     // With a guide: its difficulty is shown, its facts give the steps and fact lines.
     expect(views[2].difficulty).toBe("EASY");
     expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
@@ -189,7 +188,6 @@ describe("the saved boards for the current set", () => {
       if (note) {
         expect(v.steps.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
         expect(v.steps[0].sentences).toHaveLength(1);
-        expect(v.when.play.length).toBeGreaterThanOrEqual(2);
       }
       expect(v.goodFirst).toBe(note?.beginner === true);
     }
@@ -214,9 +212,9 @@ describe("the saved boards' cards stay short", () => {
 
   it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, a checked When box", () => {
     for (const b of boards) {
-      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(whenContextOf(b)!, b.when, b.whenFromNotes)] }).toEqual({ board: b.id, problems: [] });
-      // Only real conditions: every board has a play line; a skip line only where the data gives one.
+      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(whenContextOf(b)!, b.when)] }).toEqual({ board: b.id, problems: [] });
       expect(b.when.play.length, b.id).toBeGreaterThan(0);
+      expect(b.when.skip.length, b.id).toBeGreaterThan(0);
       const words = b.steps.reduce((n, s) => n + s.sentences.reduce((m, x) => m + wordCount(x.text), 0), 0);
       expect(words, b.id).toBeLessThanOrEqual(BUDGET.cardWords);
       for (const s of b.steps.filter((x) => x.label !== "Plan")) {
@@ -228,7 +226,7 @@ describe("the saved boards' cards stay short", () => {
 
   it("marks only glossary words that exist, linking each term once per card", () => {
     const terms = new Set(glossary.terms.map((t) => t.term));
-    for (const id of Object.values(GLOSSARY_TERMS)) expect(terms.has(id), id).toBe(true);
+    for (const id of [...Object.values(GLOSSARY_TERMS), ...Object.values(WHEN_TERMS)]) expect(terms.has(id), id).toBe(true);
     for (const b of boards) {
       const marked = [...b.steps.flatMap((s) => s.sentences.flatMap((x) => x.parts ?? [])), ...b.factParts.flat()].flatMap((p) => (typeof p === "string" ? [] : [p.term]));
       expect(new Set(marked).size, b.id).toBe(marked.length);
@@ -249,33 +247,46 @@ describe("the saved boards' cards stay short", () => {
     }
   });
 
-  // The owner's two cases (2026-11-13): "any of the units can use a variety of items. Invoker is a good tip";
-  // Aphelios depends on bows and on its Elderwood emblem.
+  // The owner's cases (2026-11-13): "any of the units can use a variety of items. Invoker is a good tip";
+  // Aphelios depends on bows and its Elderwood emblem; contest is judged by the carry's star target, not an automatic skip.
   it("gives Ahri no item line but keeps the Invoker emblem, and gives Aphelios its bow and Elderwood dependencies first", () => {
-    const itemKinds = ["item", "part", "no-item", "no-part"];
     const ahri = boards.find((x) => x.id === "da-18-ahri");
+    expect(ahri, "the Ahri board is saved").toBeDefined();
     if (ahri) {
-      const ctx = whenContextOf(ahri)!;
-      expect(partDependency(ctx)).toBeNull();
-      expect([...ahri.when.play, ...ahri.when.skip].filter((l) => itemKinds.includes(l.signal.kind))).toEqual([]);
-      expect(box(ahri)).toContain("PLAY You hold an Invoker Emblem by 4-2: on Ahri it makes this board much stronger.");
-      // The old Jeweled Gauntlet lines no longer pass.
-      const old = whenLines(ctx, { play: [{ kind: "item", item: "DA_JeweledGauntlet", by: "2-5" }, ...ahri.when.play.map((l) => l.signal)], skip: [{ kind: "no-item", item: "DA_JeweledGauntlet", by: "3-1" }] });
-      expect(checkWhen(ctx, old, true)).toEqual(expect.arrayContaining([expect.stringMatching(/share no part, so no item line/)]));
+      expect(partDependency(whenContextOf(ahri)!)).toBeNull();
+      expect([...ahri.when.play, ...ahri.when.skip].filter((l) => l.signal.kind === "part" || l.signal.kind === "no-part")).toEqual([]);
+      expect(box(ahri)[0]).toBe("PLAY You hold an Invoker Emblem by 4-2: on Ahri it makes this board much stronger.");
+      expect(box(ahri).join(" ")).not.toMatch(/Jeweled Gauntlet/);
     }
     const aphelios = boards.find((x) => x.id === "da-18-aphelios");
+    expect(aphelios, "the Aphelios board is saved").toBeDefined();
     if (aphelios) {
-      const ctx = whenContextOf(aphelios)!;
-      const dep = partDependency(ctx);
-      expect(dep && ctx.item(dep.part)?.name).toBe("Recurve Bow");
+      const dep = partDependency(whenContextOf(aphelios)!);
+      expect(dep && whenContextOf(aphelios)!.item(dep.part)?.name).toBe("Recurve Bow");
       expect(box(aphelios).filter((l) => /Emblem|Recurve Bow/.test(l))).toEqual([
         "PLAY You hold an Elderwood Emblem by 4-2: on Aphelios it takes Elderwood to 7.",
-        "PLAY You hold a Recurve Bow by 2-5: Aphelios's two main items need it.",
-        "SKIP You don't have an Elderwood Emblem by 4-2: this board depends on it.",
-        "SKIP You have no Recurve Bow by 3-1: Aphelios's two main items need it.",
+        "PLAY You have a Recurve Bow: Aphelios's two main items need it.",
+        "SKIP You have no Elderwood Emblem by 4-2: this board depends on it.",
+        "SKIP You have no Recurve Bow: Aphelios's two main items need it.",
       ]);
       expect(aphelios.when.play.slice(0, 2).map((l) => l.signal.kind)).toEqual(["emblem", "part"]);
-      expect(aphelios.when.skip.slice(0, 2).map((l) => l.signal.kind)).toEqual(["no-emblem", "no-part"]);
+    }
+  });
+
+  it("judges contest by the star target: Alune as a 2-star carry, a 3-star reroll carry with the pool odds", () => {
+    const alune = boards.find((x) => x.id === "da-18-alune");
+    expect(alune, "the Alune board is saved").toBeDefined();
+    if (alune) {
+      const fact = contestFact(whenContextOf(alune)!, alune.tipInput.carryId)!;
+      // A 2-star needs only 3 copies: one other player on Alune is no reason to skip.
+      expect(fact).toMatchObject({ stars: 2, need: rules.copiesToUpgrade });
+      expect(fact.rivals).toBeGreaterThan(1);
+      expect(box(alune)).toContain(`SKIP Alune is contested by two or more players: a 2-star needs 3 of ${fact.pool} copies.`);
+    }
+    const yi = boards.find((x) => x.id === "da-18-masteryi-ad");
+    expect(yi, "the Master Yi board is saved").toBeDefined();
+    if (yi) {
+      expect(box(yi)).toContain(`SKIP Master Yi is contested by another player: a 3-star needs ${rules.copiesForThreeStar} of ${rules.poolCopiesCost3} copies.`);
     }
   });
 
@@ -284,9 +295,11 @@ describe("the saved boards' cards stay short", () => {
     const b = boards.find((x) => x.id === "da-brambleback18");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You are on a win streak by 2-5: this board wants an early lead.",
-      "PLAY You expect to reach level 9 by 5-2: stuck at 8, this board falls short.",
-      "SKIP Another player is collecting Krug when you scout at 4-1: it needs 3 stars.",
+      "PLAY You have strong econ or an econ augment: you roll for Elder Dragon at level 9.",
+      "PLAY You are win streaking with health to spare: level first, roll for Elder Dragon later.",
+      "PLAY Your early board has Pebbles, Yorick, Scuttlecrab or Murkwolf: an easy way into Brambleback.",
+      "SKIP Krug is contested by another player: a 3-star needs 9 of 18 copies.",
+      "SKIP Your health is low before 4-2: you can't wait that long to roll for Krug.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: level up first, roll later.",
@@ -302,10 +315,11 @@ describe("the saved boards' cards stay short", () => {
     const b = boards.find((x) => x.id === "da-18-masteryi-ad");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You hold a 2-star Master Yi by 3-2: it needs 3 stars.",
-      "PLAY Nobody else collects Master Yi or Vi when you scout at 3-2: both need 3 stars.",
+      "PLAY You can save gold through stage 3: you roll for Master Yi at level 7.",
+      "PLAY Your early board has Karma, Yorick, Gromp or Master Yi: an easy way into this board.",
       "SKIP You are still losing at 3-2 with no 2-star Master Yi: switch to a 4-cost carry.",
-      "SKIP You are already low on health at 4-1: this board is weak from behind.",
+      "SKIP Master Yi is contested by another player: a 3-star needs 9 of 18 copies.",
+      "SKIP Your health is low before 4-1: you can't wait that long to roll for Master Yi.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",

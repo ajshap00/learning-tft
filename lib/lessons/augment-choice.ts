@@ -265,6 +265,8 @@ export type AugmentExamplesFile = {
   _note?: string;
   _sources?: Record<string, string>;
   checkedOn: string;
+  /** Augment ids never to use (each with its reason in `_note`). */
+  avoid?: string[];
   augments: Record<string, ExampleAugment>;
   situations: ExampleSituation[];
 };
@@ -359,7 +361,8 @@ export function plays(counts: Map<string, number>, breakpoints: number[], traitI
 }
 
 /**
- * Checks an examples file: every augment id is in the set data with a tier
+ * Checks an examples file: every augment id is in the set data with a tier,
+ * is not on the file's avoid list,
  * and (except trait cards) a real icon, its kind matches its game text and
  * its short text adds no numbers; every situation's facts agree with
  * data/rules.json (an augment round, health no higher than its loss streak
@@ -383,7 +386,7 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
       say(where, "is not in the set data");
       continue;
     }
-    if (/bronze for life/i.test(saved.name)) say(where, "is not used (its tier naming is unconfirmed)");
+    if (file.avoid?.includes(id)) say(where, "is on the file's avoid list");
     if (!saved.tier) say(where, "has no tier in the set data");
     if (!AUGMENT_KINDS.includes(entry.kind)) say(where, `kind "${entry.kind}" is unknown`);
     if (saved.placeholderIcon && entry.kind !== "trait") say(where, "has no real icon; pick one that has");

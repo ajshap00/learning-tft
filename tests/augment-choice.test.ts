@@ -28,7 +28,7 @@ const AUGMENTS: Record<string, { name: string; tier: "silver" | "gold" | "prisma
   mist: { name: "Mist", tier: "gold", text: "Mist units gain 300 Health.", placeholderIcon: true },
   badge: { name: "Badge", tier: "gold", text: "Gain a random Emblem." },
   shiny: { name: "Shiny", tier: "prismatic", text: "Gain 40 gold." },
-  bronze: { name: "Bronze For Life I", tier: "gold", text: "Your team gains 2% Damage Amp for each Bronze trait." },
+  banned: { name: "Banned", tier: "gold", text: "Your team gains 2% Damage Amp." },
   blank: { name: "Blank", tier: "gold", text: "Gain 5 gold.", placeholderIcon: true },
 };
 const UNITS: Record<string, string[]> = { A: ["spark"], B: ["spark"], C: ["spark", "mist"], D: ["mist"], E: [] };
@@ -136,7 +136,7 @@ describe("augment-examples.json checks", () => {
     expect(check(file())).toEqual([]);
   });
 
-  it("rejects an augment that is not in the set data, a placeholder icon outside trait cards, and Bronze For Life", () => {
+  it("rejects an augment that is not in the set data, a placeholder icon outside trait cards, and one on the avoid list", () => {
     const s = situation();
     expect(check(file([{ ...s, offers: { ...s.offers, plan: [...s.offers.plan, { id: "ghost", why: "?" }] } }], { ghost: { kind: "direction", short: "?" } }))).toEqual(
       expect.arrayContaining([expect.stringMatching(/ghost: is not in the set data/)]),
@@ -144,9 +144,8 @@ describe("augment-examples.json checks", () => {
     expect(check(file([{ ...s, offers: { ...s.offers, economy: [...s.offers.economy, { id: "blank", why: "?" }] } }], { blank: { kind: "economy", pays: "gold", short: "5 gold." } }))).toEqual([
       expect.stringMatching(/blank: has no real icon/),
     ]);
-    expect(check(file([{ ...s, offers: { ...s.offers, fight: [...s.offers.fight, { id: "bronze", why: "?" }] } }], { bronze: { kind: "combat", short: "Damage Amp." } }))).toEqual([
-      expect.stringMatching(/bronze: is not used/),
-    ]);
+    const avoided = { ...file([{ ...s, offers: { ...s.offers, fight: [...s.offers.fight, { id: "banned", why: "?" }] } }], { banned: { kind: "combat", short: "Damage Amp." } }), avoid: ["banned"] };
+    expect(check(avoided)).toEqual([expect.stringMatching(/banned: is on the file's avoid list/)]);
   });
 
   it("rejects an offer whose cards are not all one tier", () => {

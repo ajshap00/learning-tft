@@ -2,7 +2,7 @@ import Link from "next/link";
 import { paperLinkClass, TEACHER_HAND } from "@/components/paper/links";
 import { SubjectSheet, type SheetSubject } from "@/components/paper/SubjectSheet";
 import { AREA_INFO, REPORT_COMMENTS, REPORT_TIPS } from "@/content/grading";
-import { getLesson } from "@/lib/lessons";
+import { lessonLink } from "@/lib/lessons";
 import type { PlayerProfile } from "@/lib/matches/profile";
 import type { SubjectDetail } from "@/lib/matches/subject-report";
 import { AREA_KEYS, type AreaKey, type GradeLetter } from "@/lib/rating/types";
@@ -43,12 +43,12 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
   const byScore = [...graded].sort((a, b) => (profile.areas[b].average ?? 0) - (profile.areas[a].average ?? 0));
   const best: AreaKey | undefined = byScore[0];
   const focus: AreaKey | undefined = byScore.length > 1 ? byScore[byScore.length - 1] : undefined;
-  const focusLesson = focus && AREA_INFO[focus].lessonId ? getLesson("quick-start", AREA_INFO[focus].lessonId!) : undefined;
+  const focusLesson = focus && AREA_INFO[focus].lessonId ? lessonLink(AREA_INFO[focus].lessonId!) : undefined;
 
   const subjects: SheetSubject[] = AREA_KEYS.map((key) => {
     const area = profile.areas[key];
     const info = AREA_INFO[key];
-    const lesson = info.lessonId ? getLesson("quick-start", info.lessonId) : undefined;
+    const lesson = info.lessonId ? lessonLink(info.lessonId) : undefined;
     const detail = area.detail;
     return {
       key,
@@ -57,7 +57,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
       score: area.average,
       focus: key === focus,
       action: lesson
-        ? { label: "Lesson", srLabel: `Revise ${info.name}: ${lesson.title}`, href: `/lessons/quick-start/${lesson.id}` }
+        ? { label: "Lesson", srLabel: `Revise ${info.name}: ${lesson.title}`, href: lesson.href }
         : undefined,
       detail: (
         <>
@@ -84,7 +84,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
             {REPORT_TIPS[key]}
           </p>
           {lesson && (
-            <Link href={`/lessons/quick-start/${lesson.id}`} className={paperLinkClass(key === focus || band(area.letter ?? "D") !== "strong")}>
+            <Link href={lesson.href} className={paperLinkClass(key === focus || band(area.letter ?? "D") !== "strong")}>
               Revise: {lesson.title}
             </Link>
           )}
@@ -110,7 +110,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
             {focus ? `This term, work on ${AREA_INFO[focus].name.toLowerCase()}.` : "Keep playing to fill in your report."}
           </p>
           {focusLesson && (
-            <Link href={`/lessons/quick-start/${focusLesson.id}`} className={paperLinkClass(true)}>
+            <Link href={focusLesson.href} className={paperLinkClass(true)}>
               Open the lesson: {focusLesson.title}
             </Link>
           )}

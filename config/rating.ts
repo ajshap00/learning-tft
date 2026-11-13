@@ -9,7 +9,7 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 7;
+export const RATING_CONFIG_VERSION = 8;
 
 /**
  * How much each subject counts toward the overall grade. Sums to 100.

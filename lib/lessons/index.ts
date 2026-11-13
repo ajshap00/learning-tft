@@ -318,6 +318,15 @@ export function getLesson(track: TrackId, lessonId: string): Lesson | undefined 
   return lesson ? copyLesson(lesson) : undefined;
 }
 
+/**
+ * A link to a lesson by its id alone (ids are unique across tracks, see
+ * validateLessons): its title and URL with the right track, or undefined.
+ */
+export function lessonLink(lessonId: string): { href: string; title: string } | undefined {
+  const lesson = load().lessons.find((l) => l.id === lessonId);
+  return lesson ? { href: `/lessons/${lesson.track}/${lesson.id}`, title: lesson.title } : undefined;
+}
+
 /** The lesson after lessonId in the same track, or undefined after the last. */
 export function getNextLesson(track: TrackId, lessonId: string): Lesson | undefined {
   const lessons = getLessons(track);

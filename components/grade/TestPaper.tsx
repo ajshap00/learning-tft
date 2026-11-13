@@ -4,7 +4,7 @@ import { paperLinkClass, TEACHER_HAND } from "@/components/paper/links";
 import { SubjectSheet, type SheetSubject } from "@/components/paper/SubjectSheet";
 import { LOBBY_SIZE } from "@/config/rating";
 import { ordinal } from "@/lib/format";
-import { getLesson } from "@/lib/lessons";
+import { lessonLink } from "@/lib/lessons";
 import type { AreaTileData } from "@/lib/matches/area-tiles";
 import type { GameDetail } from "@/lib/matches/detail-view";
 import { isLetterCapped, missingAreaCount } from "@/lib/rating/grade";
@@ -37,7 +37,7 @@ export function TestPaper({
   const { summary } = grade;
   const missing = missingAreaCount(grade.areas);
   const capped = isLetterCapped(grade);
-  const lesson = summary.lessonId ? getLesson("quick-start", summary.lessonId) : undefined;
+  const lesson = summary.lessonId ? lessonLink(summary.lessonId) : undefined;
 
   const subjects: SheetSubject[] = tiles.map((tile) => ({
     key: tile.area,
@@ -96,7 +96,7 @@ export function TestPaper({
           </p>
           {summary.nextTime && <p className={`${TEACHER_HAND} mt-1 text-marker`}>{summary.nextTime.text}</p>}
           {lesson && (
-            <Link href={`/lessons/quick-start/${lesson.id}`} className={paperLinkClass(true)}>
+            <Link href={lesson.href} className={paperLinkClass(true)}>
               Open the lesson: {lesson.title}
             </Link>
           )}

@@ -1,6 +1,6 @@
 // Words shown with the coaching grade. Numbers live in config/rating.ts.
-// Until advanced lessons exist (milestone 5), each area points at the
-// quick-start lesson that teaches it.
+// Each area points at the lesson that teaches it best, in any track (lesson
+// ids are unique across tracks; lib/lessons lessonLink adds the track).
 import type { AreaKey, GradeLetter } from "@/lib/rating/types";
 
 export type AreaInfo = {
@@ -8,7 +8,7 @@ export type AreaInfo = {
   name: string;
   /** One line on what the area measures. */
   measures: string;
-  /** Quick-start lesson that teaches this area, or null. */
+  /** Id of the lesson that teaches this area (any track), or null. */
   lessonId: string | null;
 };
 
@@ -43,7 +43,7 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
     name: "Scouting",
     measures:
       "How many other players were building around the same main units as you. Looking at other boards early helps you pick units nobody else wants.",
-    lessonId: "first-game-plan",
+    lessonId: "scouting-and-pivoting",
   },
 };
 

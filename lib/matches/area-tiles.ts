@@ -1,5 +1,5 @@
 import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { getLesson } from "@/lib/lessons";
+import { lessonLink } from "@/lib/lessons";
 import { areaFactLine, notEnoughDataLine } from "@/lib/rating/describe";
 import type { AreaKey, AreaResult, GradeLetter } from "@/lib/rating/types";
 
@@ -31,12 +31,11 @@ export function toAreaTiles(areas: AreaResult[], focusArea: AreaKey | null): Are
   const missing = areas.filter((a) => a.status !== "graded").length;
   return areas.map((area) => {
     const info = AREA_INFO[area.area];
-    const lesson = info.lessonId ? getLesson("quick-start", info.lessonId) : undefined;
     const common = {
       area: area.area,
       name: info.name,
       measures: info.measures,
-      lesson: lesson ? { href: `/lessons/quick-start/${lesson.id}`, title: lesson.title } : null,
+      lesson: (info.lessonId && lessonLink(info.lessonId)) || null,
       focus: area.area === focusArea,
     };
     if (area.status !== "graded") {

@@ -124,7 +124,7 @@ export type GradeSummary = {
   praise: SummaryLine;
   /** One "next time, try" sentence, or null when nothing stood out. */
   nextTime: SummaryLine | null;
-  /** Quick-start lesson for the next-time area, or null. */
+  /** Id of the lesson for the next-time area (any track), or null. */
   lessonId: string | null;
 };
 

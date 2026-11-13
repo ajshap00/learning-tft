@@ -24,6 +24,8 @@ A board with fewer units than level − 2 is not a real final board: areas that 
 
 Each subject scores 0 to 100. All numbers live in `config/rating.ts`.
 
+Each subject's lesson is set by id in `AREA_INFO` (`content/grading`). A lesson may sit in any track: ids are unique across tracks, and `lessonLink` (`lib/lessons`) builds the URL with the right track. `tests/grading-lessons.test.ts` checks every link. Changing a link changes stored summaries, so it bumps `RATING_CONFIG_VERSION` (2026-11-13: Scouting moved from the first-game-plan lesson, which never mentions scouting, to the scouting lesson; version 8).
+
 ### 1. Gold (weight 15) — lesson: Gold
 Gold left when the game ended: 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100).
 
@@ -42,7 +44,7 @@ Start at 100, then: minus 15 per component still unbuilt on a unit; minus 20 if 
 - `score = 75 + (expected place − actual place) × 12.5`, clamped. A win scores 100.
 - Finishing above your team's strength means the fights went well: where units stood, saving health, reading opponents. Rough guide: players knocked out early leave boards from earlier in the game.
 
-### 6. Scouting (weight 10) — lesson: Your first game plan
+### 6. Scouting (weight 10) — lesson: See what others build, then adapt (Next steps track)
 - Core = the player's 3 most valuable distinct units. Another player contests the core when their board holds at least 2 of them.
 - Score by contesting players: 0 = 100, 1 = 75, 2 = 45, 3+ = 20.
 

@@ -357,7 +357,7 @@ export function BoardsBrowser({
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none motion-safe:animate-rise lg:w-[92vw] xl:w-[88vw] 2xl:max-w-[100rem]"
+            className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none motion-safe:animate-rise lg:w-[84vw] xl:w-[78vw] 2xl:max-w-[88rem]"
           >
             <div className="sticky top-0 z-10 flex items-center gap-3 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8">
               <button

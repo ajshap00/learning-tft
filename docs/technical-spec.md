@@ -141,7 +141,7 @@ Every kind links to the lesson that teaches it (`KIND_LESSON`, one table; titles
 
 Screens (`components/quiz/QuizHome.tsx`): the home is a tile per subject that can ask questions (its marker grade letter, word and "x of y right" with a thin bar, or nothing yet; the blurb shows from `sm`), Mixed first, the suggested subject marked "try this next!", and one Start button (stuck to the bottom of the screen on phones). After a run its own results screen: the score, each subject's letter as it moved, "To review" with every missed question (your pick, the answer, the why and its lesson link), then "Next subject: <practiseNext>" (primary), "Try again" and "All quizzes"; when the suggestion is the subject just played, "Try again" is the primary. Nothing is compared with anyone.
 
-Gradebook: pure logic in `lib/quizzes/gradebook.ts`, stored on this device under `learning-tft:quiz-gradebook:v1` (same approach as lesson progress; accounts come later). Subjects added later start empty in a saved gradebook; nothing else changes. `practiseNext` names the first subject still short of a letter, else the lowest share, among the subjects that can ask questions, skipping the one just played. Per subject it keeps the last `QUIZ.windowSize` answers; the score is the share right; the letter comes from `QUIZ.letterCutoffs` once there are `QUIZ.minAnswers` answers. All in `config/quiz.ts`, separate from `config/rating.ts`: quiz grades are not the coaching grade, never a rank, never compared.
+Gradebook: pure logic in `lib/quizzes/gradebook.ts`, stored in the browser under `learning-tft:quiz-gradebook:v1` (same approach as lesson progress) and, once signed in, on the account (`QuizAnswer`). Subjects added later start empty in a saved gradebook; nothing else changes. `practiseNext` names the first subject still short of a letter, else the lowest share, among the subjects that can ask questions, skipping the one just played. Per subject it keeps the last `QUIZ.windowSize` answers; the score is the share right; the letter comes from `QUIZ.letterCutoffs` once there are `QUIZ.minAnswers` answers. All in `config/quiz.ts`, separate from `config/rating.ts`: quiz grades are not the coaching grade, never a rank, never compared.
 
 ### Profile (was "Your games", renamed 2026-11-13)
 The page at `/matches` (the route is unchanged so every link keeps working) is titled Profile, and the nav says Profile. Top to bottom: Riot ID and the sync button, then `matches/ProfileStats`: "Ranked now · from Riot" (standard ranked tier, division (none for Master and above), LP and ranked games this set = `wins + losses`, or Unranked, or "Ranked data unavailable" when Riot cannot be reached and nothing is stored; streamed in so the page never waits on Riot) beside "Your last N games here · normal and ranked" (top 4 rate, 1st place rate, average place and the most played carry, the main unit seen most when it led at least 2 games; `toPlayStats` in `lib/matches/profile.ts`, over the listed games). Then the student card, report card (coaching grades, kept separate) and the games. Nothing is compared with other users.
@@ -220,23 +220,29 @@ Notes:
 - `Grade.configVersion` lets grades be recomputed when thresholds are tuned.
 - Lessons live in files, not the database.
 - `LeagueEntries` (migration `league_entries`, 2026-11-13) caches each player's tft-league-v1 answer for an hour, the lobby's other players included; an empty list means unranked. No names. Fetched only when a game page or the Profile page is opened (`lib/riot/league.ts`, `lib/matches/ranks.ts`).
-- Accounts (migration `accounts`, 2026-11-13): a `User` with no `Account` rows is a guest. `Account` and `Session` are Auth.js's tables; `lib/auth/adapter.ts` stores only the email (no name or picture) and none of Google's or Discord's tokens. `passwordHash` was dropped (empty in every row). Locks in milestone 5 are worked out from `LessonProgress`, not stored.
+- Accounts (migration `accounts`, 2026-11-13): a `User` with no `Account` rows is a guest. The current player is the session user first, else the `ltft_guest` cookie's user only while it has no `Account` rows (`resolvePlayer` in `lib/player/resolve.ts`). On sign-in (`events.signIn`, and again from `POST /api/account/import`) `claimGuest` moves a guest's Riot ID and games into the account and deletes the guest; the account's Riot ID wins a conflict, shown once from the `ltft_claim` cookie on Profile. Lesson progress and quiz answers are uploaded once per user and browser (marker `learning-tft:account:v1`), then the server copy replaces the browser's on each page load and each change is sent as it happens (`components/account`). `Account` and `Session` are Auth.js's tables; `lib/auth/adapter.ts` stores only the email (no name or picture) and none of Google's or Discord's tokens. `passwordHash` was dropped (empty in every row). Locks in milestone 5 are worked out from `LessonProgress`, not stored.
 
 ## Server routes
 
 | Route | Does |
 |---|---|
 | `GET/POST /api/auth/[...nextauth]` | Auth.js: sign-in, provider callbacks, session, sign-out |
-| `POST /api/riot/link` | Riot ID → PUUID, save RiotAccount |
+| `POST /api/riot/link` | Riot ID → PUUID, save RiotAccount (for the signed-in user, else the guest; never creates a guest while signed in) |
 | `POST /api/matches/sync` | Fetch new match IDs, fetch and store missing matches, grade them |
 | `GET /api/matches` | List the player's games with grades |
 | `GET /api/matches/[id]` | One game with full grade detail |
 | `GET /api/matches/[id]/lobby` | Lobby peek for one of the player's games: places, current names (looked up, not stored; "Player N" when not found), first units |
 | `GET /api/review/latest` | Latest review, creating one when 3 ungraded-in-review games exist |
-| `GET /api/lessons` | Lesson list with lock and progress state |
-| `POST /api/lessons/[id]/complete` | Save progress |
+| `POST /api/account/import` | Signed in: claims this browser's guest again, merges the uploaded progress and gradebook (`{ progress, gradebook }`), returns the merged copies and the claim outcome |
+| `DELETE /api/account/claim-note` | Signed in: forgets the one-time `ltft_claim` note once Profile has shown it |
+| `GET /api/lessons` | Signed in: lesson progress in the browser's shape (locks come in milestone 5) |
+| `POST /api/lessons/[id]/complete` | Signed in: `{ firstTryCorrect, at }`; the first result counts |
+| `DELETE /api/lessons/progress` | Signed in: `{ lessonIds }` for "Start again" |
+| `GET/POST /api/quizzes/answers` | Signed in: the gradebook; POST `{ subject, correct, at }` adds one answer, keeps the last 20 per subject, stores a resent answer once |
 | `GET /api/timeline` | Series for charts |
-| `DELETE /api/account` | Delete user and all their data |
+| `DELETE /api/account` | Signed in or guest, `{ confirm: "delete" }`: deletes the user and everything tied to them, runs the shared cleanup, clears the cookies |
+
+Signed-in routes answer `401 { error: { code: "signed-out" } }` without a session. Every route and server action checks the session itself (`getSessionUser` / `getCurrentPlayer` in `lib/player/session.ts`); none takes a user ID from the browser. Bodies are read with `readJson` (JSON content type only) and checked in `lib/account/parse.ts` (known lesson IDs and quiz subjects only, plausible times, capped lists).
 
 ## Riot client rules
 
@@ -314,5 +320,5 @@ UnitItemStat    setNumber, characterId, itemId, games, avgPlacement, placementDe
 - Store only what the features need.
 - Show only the linked player's own data. Do not build public profile pages. Exception (owner, 2026-11-13): a game's private match page shows each lobby player's current rank (TFT-LEAGUE-V1, cached one hour), as match information, never a leaderboard.
 - Other players in a match: lobby comparison numbers, and the lobby view of a game the player was in (place, units, items, traits, tactician from Riot's match record). Stored: their results and PUUIDs inside that match record, never their names (removed when the match is saved). Their current game names are looked up from Riot when the player opens that game, kept in server memory for 12 minutes, and shown only on that player's own match history.
-- A match is stored once and shared by every site user who played in it. Deleting an account (not built yet) must delete that user's PlayerMatch and Grade rows, then delete any Match no other user still links to.
+- A match is stored once and shared by every site user who played in it. Deleting an account (`DELETE /api/account`, `lib/player/delete.ts`) deletes that user's PlayerMatch and Grade rows with the user, then any Match no other user still links to, the player's name in matches others keep, and their cached ranks.
 - Provide account deletion from day one.

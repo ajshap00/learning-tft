@@ -84,7 +84,7 @@ export function HealthFigure({ view }: { view: View<"health"> }) {
       </div>
     );
   }
-  const after = Math.max(0, view.before - view.damage);
+  const { bar } = view;
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-3">
       <ul className="m-0 list-none divide-y divide-ink/10 p-0 text-sm">
@@ -112,14 +112,15 @@ export function HealthFigure({ view }: { view: View<"health"> }) {
       </p>
       <div>
         <div className="flex justify-between text-xs font-bold text-ink-muted">
-          <span>Health</span>
+          <span>Health, out of {bar.max}</span>
           <span className="tabular">
-            {view.before} → <span className="text-ink">{after}</span>
+            {view.before} → <span className="text-ink">{bar.after}</span>
           </span>
         </div>
+        {/* The full bar is the starting health: what is left in green, the chunk this loss takes in red, then what was already gone. */}
         <span className="mt-1 flex h-2.5 overflow-hidden rounded-full bg-game-deep ring-1 ring-ink/10">
-          <span className="block h-full bg-correct" style={{ width: `${(after / view.before) * 100}%` }} />
-          <span className="block h-full bg-game-lost" style={{ width: `${((view.before - after) / view.before) * 100}%` }} />
+          <span className="block h-full bg-correct" style={{ width: `${bar.kept * 100}%` }} />
+          <span className="block h-full bg-game-lost" style={{ width: `${bar.lost * 100}%` }} />
         </span>
       </div>
     </div>

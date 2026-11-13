@@ -3,7 +3,7 @@ import { TRACK_IDS, getLessons, validateLesson } from "@/lib/lessons";
 import { FIGURE_CHOICES, FIGURE_KINDS, FINAL_ONLY_HIGHLIGHTS, figureText, type FigureSpec } from "@/lib/lessons/figures";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
-import { hybridNote, resolveFigure, SHOP_BUTTONS_LEVEL, type FigureView } from "@/lib/lessons/figure-resolve";
+import { healthBar, hybridNote, resolveFigure, SHOP_BUTTONS_LEVEL, type FigureView } from "@/lib/lessons/figure-resolve";
 import { hexesTouch } from "@/lib/lessons/example-boards";
 import rules from "@/data/rules.json";
 import rawGold from "@/content/lessons/quick-start/03-gold.json";
@@ -141,6 +141,21 @@ describe("card figures", () => {
     expect(low.alt).toContain(`taking 40 health down to ${40 - low.damage}`);
     const out = at(5);
     expect(out.alt).toMatch(/down to 0, which knocks you out\.$/);
+  });
+
+  it("the health-lost bar is measured against the starting health, so low health reads as a short bar", () => {
+    const max = rules.startingHealth;
+    const low = healthBar(20, 7);
+    expect(low).toEqual({ max, after: 13, kept: 13 / max, lost: 7 / max });
+    expect(low.kept + low.lost).toBeCloseTo(20 / max);
+    const full = healthBar(max, 10);
+    expect(full.kept + full.lost).toBeCloseTo(1);
+    expect(healthBar(5, 11)).toMatchObject({ after: 0, kept: 0, lost: 5 / max });
+    const over = healthBar(max + 20, 10);
+    expect(over.kept + over.lost).toBeLessThanOrEqual(1);
+    const view = resolveFigure({ kind: "health", show: "loss", stage: 4, survivors: 3, health: 20 }) as Extract<FigureView, { kind: "health"; show: "loss" }>;
+    expect(view.bar).toEqual(healthBar(20, view.damage));
+    expect(view.bar.kept + view.bar.lost).toBeCloseTo(20 / max);
   });
 
   it("the shop buttons show the given level, and \"max\" with no Buy XP cost at the top level", () => {

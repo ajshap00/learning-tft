@@ -13,8 +13,8 @@ const EMPTY = "block shrink-0 rounded-game bg-ink/[0.03] ring-1 ring-inset ring-
 /**
  * The item storage at the far left edge of the game screen, beside the trait
  * list. Stored item parts and finished items fill the top slots; the rest are
- * quiet outlines: one column of ten slots, as in the game, 32px on the still
- * picture and 40px in the practice round (`onItem`), where each stored item
+ * quiet outlines: one column of ten 40px slots, as in the game, the same on
+ * the still picture and in the practice round (`onItem`), where each stored item
  * is a button: press it to pick it up, or drag it onto a unit (`dragProps`).
  */
 export function ItemBar({
@@ -34,16 +34,15 @@ export function ItemBar({
   dimmed?: number | null;
 }) {
   const playing = onItem !== undefined;
-  const size = playing ? "size-10" : "size-8";
   return (
     <div className="flex flex-col gap-1" role={playing ? "group" : undefined} aria-label={playing ? "Item storage" : undefined}>
       {Array.from({ length: ITEM_SLOTS }, (_, i) => {
         const item = items[i];
-        if (!item) return <span key={i} className={`${size} ${EMPTY}`} />;
+        if (!item) return <span key={i} className={`size-10 ${EMPTY}`} />;
         if (!playing) {
           return (
-            <span key={i} className={`${size} ${FILLED}`}>
-              <ItemIcon item={item} size={28} className="rounded-game-sm" />
+            <span key={i} className={`size-10 ${FILLED}`}>
+              <ItemIcon item={item} size={36} />
             </span>
           );
         }
@@ -56,7 +55,7 @@ export function ItemBar({
             onClick={() => onItem(i)}
             aria-pressed={on}
             aria-label={`${item.name}${item.isComponent ? ", an item part" : ""}. ${on ? "Picked up" : "Pick up"}`}
-            className={`${size} cursor-pointer transition-[box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${FILLED} ${
+            className={`size-10 cursor-pointer transition-[box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${FILLED} ${
               on ? "-translate-y-0.5 ring-2 ring-accent" : "hover:ring-game-trim"
             } ${dimmed === i ? "opacity-40" : ""}`}
           >

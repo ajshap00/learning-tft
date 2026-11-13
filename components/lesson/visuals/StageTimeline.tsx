@@ -89,7 +89,6 @@ export function StageTimeline({ alt }: { alt: string }) {
           <StageBar
             stage={`${at.stage}-${at.round}`}
             rounds={rounds}
-            seconds={null}
             clock={false}
             onPickRound={(round) => setAt({ stage: at.stage, round: Number(round.name.split("-")[1]) })}
             roundLabel={(round) => `Round ${round.name}: ${LABEL[round.kind]}`}

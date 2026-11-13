@@ -343,203 +343,219 @@ export function GameScreen({
         that holds the stage bar, the board (with its team-size mark over its top edge), the bench and the
         shop's cards on one centre line; the shop bar runs along the bottom. It keeps a readable size and, on a phone,
         scrolls sideways in its box, starting with the highlighted part (the board by default) in view.
+        One cue tells the two modes apart; the picture itself is the same. A badge on the frame's top-left edge
+        (outside the scrolling box, so it never scrolls away): quiet "Look around" on the still picture, a pink
+        "Your turn" with one entrance pop in the practice round, whose frame also gets a pink ring.
       */}
-      <div ref={scroller} className="relative mt-3 overflow-x-auto rounded-card shadow-lift">
-        <div
-          aria-hidden={playing || asking ? undefined : true}
-          role={playing || asking ? "group" : undefined}
-          aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
-          ref={arena}
-          onKeyDown={playing ? onKey : undefined}
-          className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-3 [--game-rail:14.5rem] gap-y-3 px-4 pt-3 text-ink"
+      <div className="relative mt-6">
+        <p
+          key={playing ? "play" : "look"}
+          className={`pointer-events-none absolute -top-4 left-3 z-10 m-0 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
+            playing ? "animate-pop bg-primary text-on-primary shadow-press" : "bg-surface text-ink-muted ring-1 ring-line-strong"
+          }`}
         >
-          {part(
-            "stage",
-            "col-span-3 row-start-1 justify-self-center",
-            <StageBar stage={screen.stage} rounds={screen.rounds} seconds={playing ? null : screen.seconds} spoken={playing} />,
-          )}
-
-          {/* Left rail, from the top of the board down: the item column against the frame's edge, then the trait list. */}
-          <div className="col-start-1 row-span-2 row-start-2 flex min-w-0 items-start gap-1 self-start">
-            {part(
-              "items",
-              "shrink-0",
-              <ItemBar
-                items={storage}
-                held={held?.kind === "item" ? held.index : null}
-                onItem={playing ? onItem : undefined}
-                dragProps={playing ? (index) => bind({ kind: "item", index }) : undefined}
-                dimmed={carried?.kind === "item" ? carried.index : null}
-              />,
-            )}
-            {part(
-              "traits",
-              "min-w-0 flex-1",
-              <TraitList traits={traits} spoken={playing} emptyText={playing ? "No units on the board yet." : undefined} />,
-            )}
-          </div>
-
-          {part(
-            "board",
-            "col-start-2 row-start-2",
-            // The board's own ground: a soft lit platform behind the hexes, and the team-size mark over its top edge.
-            <div className="relative pt-7">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(150_140_255/0.2),rgb(150_140_255/0.07)_60%,transparent)]"
-              />
-              <span className="absolute inset-x-0 top-0 flex justify-center">
-                <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} compact />
-              </span>
-              <HexBoard
-                lit
-                pieces={boardPieces}
-                onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
-                pieceProps={playing ? (row, col, piece) => (piece ? bind({ kind: "unit", place: { at: "board", row, col } }) : undefined) : undefined}
-                target={aimed?.at === "board" ? aimed : null}
-                inviting={held !== null}
-                label={playing ? "Your board" : undefined}
-                hexLabel={(row, col, piece) => {
-                  const where = `row ${row + 1}${row === 0 ? " (front)" : row === 3 ? " (back)" : ""}, space ${col + 1}`;
-                  if (!piece) return `Empty board space, ${where}${held ? ". Put it here" : ""}`;
-                  const target = game ? pieceAt(game, { at: "board", row, col }) : undefined;
-                  return `${target ? describePiece(target) : piece.unit.name}, board ${where}`;
-                }}
-              />
-            </div>,
-          )}
-
-          {part("players", "col-start-3 row-span-2 row-start-2 self-start justify-self-end", <PlayerList players={screen.players} />)}
-
-          {part(
-            "bench",
-            "col-start-2 row-start-3",
-            // Nine equal slots centred under the board, as wide as its rows (7 of the board's 7.5 hex widths).
-            <div
-              className="mx-auto grid w-[calc(100%*14/15)] grid-cols-9 gap-2"
-              role={playing ? "group" : undefined}
-              aria-label={playing ? "Your bench" : undefined}
-            >
-              {Array.from({ length: BENCH_SLOTS }, (_, i) => {
-                const slot = "relative aspect-square overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
-                if (!game) {
-                  const unit = screen.bench[i];
-                  if (!unit) return <span key={i} className={slot} />;
-                  return (
-                    <HoverCard key={i} card={<UnitInfo unit={unit} />} className={slot}>
-                      <UnitPortrait unit={unit} sizes="128px" className="absolute inset-0" />
-                      <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[unit.cost] ?? "bg-cost-1"}`} />
-                    </HoverCard>
-                  );
-                }
-                const piece = game.bench[i];
-                const on = held?.kind === "unit" && samePlace(held.place, { at: "bench", slot: i });
-                const target = aimed?.at === "bench" && aimed.slot === i;
-                const button = (
-                  <button
-                    {...(piece ? bind({ kind: "unit", place: { at: "bench", slot: i } }) : undefined)}
-                    data-drop={dropId({ at: "bench", slot: i })}
-                    type="button"
-                    onClick={() => onPlace({ at: "bench", slot: i })}
-                    aria-pressed={piece ? on : undefined}
-                    aria-label={
-                      piece ? `${describePiece(piece)}, bench slot ${i + 1}` : `Empty bench slot ${i + 1}${held ? ". Put it here" : ""}`
-                    }
-                    className={`absolute inset-0 cursor-pointer rounded-game focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-                      on ? "ring-2 ring-accent ring-inset" : ""
-                    } ${target ? "bg-ink/25 ring-2 ring-ink/60 ring-inset" : !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"} ${
-                      isCarried({ at: "bench", slot: i }) ? "opacity-40" : ""
-                    }`}
-                  >
-                    {piece && <BenchPiece piece={piece} />}
-                  </button>
-                );
-                return piece ? (
-                  <HoverCard
-                    key={i}
-                    card={<UnitInfo unit={piece.unit} items={piece.items} />}
-                    className={`${slot} ${on ? "-translate-y-1" : ""}`}
-                  >
-                    {button}
-                  </HoverCard>
-                ) : (
-                  <div key={i} className={slot}>
-                    {button}
-                  </div>
-                );
-              })}
-            </div>,
-          )}
-
-          {/*
-            The shop bar: a dark panel with a thin trim along the bottom of the frame, centred. Inside, two
-            side columns of the same width (the level box at left, the odds at right, both close to the cards)
-            around the five cards, so the cards centre on the frame's centre line, about as wide as the board.
-            The gold tab sits on its top edge at the same centre line.
-          */}
+          {playing ? "Your turn: buy, drag and sell" : "Look around: pick a part"}
+        </p>
+        <div
+          ref={scroller}
+          className={`relative overflow-x-auto rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"}`}
+        >
           <div
-            data-part="shop-panel"
-            className="relative col-span-3 row-start-4 mx-auto mt-4 grid w-full max-w-[60rem] grid-cols-[10rem_minmax(0,1fr)_10rem] gap-x-3 rounded-t-game border-x border-t border-game-trim/45 bg-gradient-to-b from-game-navy-hi/85 via-game-navy/90 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-8px_20px_-14px_rgb(0_0_0/0.7)]"
+            aria-hidden={playing || asking ? undefined : true}
+            role={playing || asking ? "group" : undefined}
+            aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
+            ref={arena}
+            onKeyDown={playing ? onKey : undefined}
+            className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-3 [--game-rail:14.5rem] gap-y-3 px-4 pt-3 text-ink"
           >
             {part(
-              "gold",
-              "absolute -top-6 left-1/2 z-10 -translate-x-1/2",
-              <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} />,
+              "stage",
+              "col-span-3 row-start-1 justify-self-center",
+              <StageBar stage={screen.stage} rounds={screen.rounds} seconds={screen.seconds} spoken={playing} />,
             )}
+
+            {/* Left rail, from the top of the board down: the item column against the frame's edge, then the trait list. */}
+            <div className="col-start-1 row-span-2 row-start-2 flex min-w-0 items-start gap-1 self-start">
+              {part(
+                "items",
+                "shrink-0",
+                <ItemBar
+                  items={storage}
+                  held={held?.kind === "item" ? held.index : null}
+                  onItem={playing ? onItem : undefined}
+                  dragProps={playing ? (index) => bind({ kind: "item", index }) : undefined}
+                  dimmed={carried?.kind === "item" ? carried.index : null}
+                />,
+              )}
+              {part(
+                "traits",
+                "min-w-0 flex-1",
+                <TraitList traits={traits} spoken={playing} emptyText="No units on the board yet." />,
+              )}
+            </div>
+
             {part(
-              "level",
-              "col-start-1 row-start-1",
-              <LevelBox
-                level={level}
-                xpText={xpText}
-                xpShare={xpShare}
-                xpCost={kit ? kit.rules.xpCost : screen.costs.xp}
-                rerollCost={kit ? kit.rules.rerollCost : screen.costs.reroll}
-                gold={gold}
-                atTop={atTop}
-                onBuyXp={playing && game && kit ? () => apply(buyXp(game, kit)) : undefined}
-                onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
-              />,
-            )}
-            {part("odds", "col-start-3 row-start-1 self-center", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
-            {part(
-              "shop",
-              "col-start-2 row-start-1 self-center",
-              <div className="relative" data-drop={playing ? dropId({ at: "sell" }) : undefined}>
-                <div
-                  key={game ? game.counts.rerolls : 0}
-                  className="grid grid-cols-5 gap-1.5"
-                  role={playing ? "group" : undefined}
-                  aria-label={playing ? "The shop" : undefined}
-                  aria-hidden={heldPiece ? true : undefined}
-                >
-                  {game && kit
-                    ? game.shop.map((unit, i) =>
-                        unit ? (
-                          <ShopCard
-                            key={`${i}-${unit.id}`}
-                            unit={unit}
-                            traitIcons={screen.traitIcons}
-                            onClick={() => onShop(i)}
-                            short={gold < unit.cost}
-                            upgrade={completesUpgrade(game, kit, unit.id)}
-                            deal={game.counts.rerolls > 0 ? i : undefined}
-                            label={`Buy ${unit.name}, ${unit.cost}-cost, costs ${unit.cost} gold${
-                              gold < unit.cost ? " (not enough gold)" : ""
-                            }${completesUpgrade(game, kit, unit.id) ? ", buying it makes a 2-star" : ""}. ${unit.traits.map((t) => t.name).join(", ")}`}
-                          />
-                        ) : (
-                          <EmptyShopSlot key={`${i}-empty`} />
-                        ),
-                      )
-                    : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
-                </div>
-                {/* Holding a unit turns the shop into the sell zone, as dragging one onto the shop does in the game. */}
-                {heldPiece && kit && (
-                  <SellZone name={heldPiece.unit.name} value={sellValue(heldPiece, kit.rules)} onSell={onSell} aimed={aimed?.at === "sell"} />
-                )}
+              "board",
+              "col-start-2 row-start-2",
+              // The board's own ground: a soft lit platform behind the hexes, and the team-size mark over its top edge.
+              <div className="relative pt-7">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(150_140_255/0.2),rgb(150_140_255/0.07)_60%,transparent)]"
+                />
+                <span className="absolute inset-x-0 top-0 flex justify-center">
+                  <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} compact />
+                </span>
+                <HexBoard
+                  lit
+                  pieces={boardPieces}
+                  onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
+                  pieceProps={playing ? (row, col, piece) => (piece ? bind({ kind: "unit", place: { at: "board", row, col } }) : undefined) : undefined}
+                  target={aimed?.at === "board" ? aimed : null}
+                  inviting={held !== null}
+                  label={playing ? "Your board" : undefined}
+                  hexLabel={(row, col, piece) => {
+                    const where = `row ${row + 1}${row === 0 ? " (front)" : row === 3 ? " (back)" : ""}, space ${col + 1}`;
+                    if (!piece) return `Empty board space, ${where}${held ? ". Put it here" : ""}`;
+                    const target = game ? pieceAt(game, { at: "board", row, col }) : undefined;
+                    return `${target ? describePiece(target) : piece.unit.name}, board ${where}`;
+                  }}
+                />
               </div>,
             )}
+
+            {part("players", "col-start-3 row-span-2 row-start-2 self-start justify-self-end", <PlayerList players={screen.players} />)}
+
+            {part(
+              "bench",
+              "col-start-2 row-start-3",
+              // Nine equal slots centred under the board, as wide as its rows (7 of the board's 7.5 hex widths).
+              <div
+                className="mx-auto grid w-[calc(100%*14/15)] grid-cols-9 gap-2"
+                role={playing ? "group" : undefined}
+                aria-label={playing ? "Your bench" : undefined}
+              >
+                {Array.from({ length: BENCH_SLOTS }, (_, i) => {
+                  const slot = "relative aspect-square overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
+                  if (!game) {
+                    const unit = screen.bench[i];
+                    if (!unit) return <span key={i} className={slot} />;
+                    return (
+                      <HoverCard key={i} card={<UnitInfo unit={unit} />} className={slot}>
+                        <UnitPortrait unit={unit} sizes="128px" className="absolute inset-0" />
+                        <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[unit.cost] ?? "bg-cost-1"}`} />
+                      </HoverCard>
+                    );
+                  }
+                  const piece = game.bench[i];
+                  const on = held?.kind === "unit" && samePlace(held.place, { at: "bench", slot: i });
+                  const target = aimed?.at === "bench" && aimed.slot === i;
+                  const button = (
+                    <button
+                      {...(piece ? bind({ kind: "unit", place: { at: "bench", slot: i } }) : undefined)}
+                      data-drop={dropId({ at: "bench", slot: i })}
+                      type="button"
+                      onClick={() => onPlace({ at: "bench", slot: i })}
+                      aria-pressed={piece ? on : undefined}
+                      aria-label={
+                        piece ? `${describePiece(piece)}, bench slot ${i + 1}` : `Empty bench slot ${i + 1}${held ? ". Put it here" : ""}`
+                      }
+                      className={`absolute inset-0 cursor-pointer rounded-game focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                        on ? "ring-2 ring-accent ring-inset" : ""
+                      } ${target ? "bg-ink/25 ring-2 ring-ink/60 ring-inset" : !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"} ${
+                        isCarried({ at: "bench", slot: i }) ? "opacity-40" : ""
+                      }`}
+                    >
+                      {piece && <BenchPiece piece={piece} />}
+                    </button>
+                  );
+                  return piece ? (
+                    <HoverCard
+                      key={i}
+                      card={<UnitInfo unit={piece.unit} items={piece.items} />}
+                      className={`${slot} ${on ? "-translate-y-1" : ""}`}
+                    >
+                      {button}
+                    </HoverCard>
+                  ) : (
+                    <div key={i} className={slot}>
+                      {button}
+                    </div>
+                  );
+                })}
+              </div>,
+            )}
+
+            {/*
+              The shop bar: a dark panel with a thin trim along the bottom of the frame, centred. Inside, two
+              side columns of the same width (the level box at left, the odds at right, both close to the cards)
+              around the five cards, so the cards centre on the frame's centre line, about as wide as the board.
+              The gold tab sits on its top edge at the same centre line.
+            */}
+            <div
+              data-part="shop-panel"
+              className="relative col-span-3 row-start-4 mx-auto mt-4 grid w-full max-w-[60rem] grid-cols-[10rem_minmax(0,1fr)_10rem] gap-x-3 rounded-t-game border-x border-t border-game-trim/45 bg-gradient-to-b from-game-navy-hi/85 via-game-navy/90 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-8px_20px_-14px_rgb(0_0_0/0.7)]"
+            >
+              {part(
+                "gold",
+                "absolute -top-6 left-1/2 z-10 -translate-x-1/2",
+                <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} />,
+              )}
+              {part(
+                "level",
+                "col-start-1 row-start-1",
+                <LevelBox
+                  level={level}
+                  xpText={xpText}
+                  xpShare={xpShare}
+                  xpCost={kit ? kit.rules.xpCost : screen.costs.xp}
+                  rerollCost={kit ? kit.rules.rerollCost : screen.costs.reroll}
+                  gold={gold}
+                  atTop={atTop}
+                  onBuyXp={playing && game && kit ? () => apply(buyXp(game, kit)) : undefined}
+                  onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
+                />,
+              )}
+              {part("odds", "col-start-3 row-start-1 self-center", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
+              {part(
+                "shop",
+                "col-start-2 row-start-1 self-center",
+                <div className="relative" data-drop={playing ? dropId({ at: "sell" }) : undefined}>
+                  <div
+                    key={game ? game.counts.rerolls : 0}
+                    className="grid grid-cols-5 gap-1.5"
+                    role={playing ? "group" : undefined}
+                    aria-label={playing ? "The shop" : undefined}
+                    aria-hidden={heldPiece ? true : undefined}
+                  >
+                    {game && kit
+                      ? game.shop.map((unit, i) =>
+                          unit ? (
+                            <ShopCard
+                              key={`${i}-${unit.id}`}
+                              unit={unit}
+                              traitIcons={screen.traitIcons}
+                              onClick={() => onShop(i)}
+                              short={gold < unit.cost}
+                              upgrade={completesUpgrade(game, kit, unit.id)}
+                              deal={game.counts.rerolls > 0 ? i : undefined}
+                              label={`Buy ${unit.name}, ${unit.cost}-cost, costs ${unit.cost} gold${
+                                gold < unit.cost ? " (not enough gold)" : ""
+                              }${completesUpgrade(game, kit, unit.id) ? ", buying it makes a 2-star" : ""}. ${unit.traits.map((t) => t.name).join(", ")}`}
+                            />
+                          ) : (
+                            <EmptyShopSlot key={`${i}-empty`} />
+                          ),
+                        )
+                      : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
+                  </div>
+                  {/* Holding a unit turns the shop into the sell zone, as dragging one onto the shop does in the game. */}
+                  {heldPiece && kit && (
+                    <SellZone name={heldPiece.unit.name} value={sellValue(heldPiece, kit.rules)} onSell={onSell} aimed={aimed?.at === "sell"} />
+                  )}
+                </div>,
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -558,59 +574,74 @@ export function GameScreen({
         </DragGhost>
       )}
 
-      {playing && kit && setup ? (
-        <>
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <p role="status" aria-live="polite" className="min-h-12 flex-1 rounded-control bg-surface px-4 py-3 text-base shadow-card">
-              {notice ? (
-                <>
-                  {notice.tone === "no" && (
-                    <strong className="mr-1.5 inline-flex items-center gap-1 font-bold text-retry">
-                      <RetryIcon size={16} />
-                      Not yet.
-                    </strong>
-                  )}
-                  {notice.text}
-                </>
-              ) : (
-                <span className="text-ink-muted">
-                  Press a shop card to buy it. Drag a unit to move it, or onto the shop to sell it, and drag an item onto a unit. Or press a
-                  unit or an item to pick it up, then press where it goes.
-                </span>
+      {/* Under the picture: the same layout in both modes, so switching does not make the page jump. */}
+      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <p
+          role={playing ? "status" : undefined}
+          aria-live={playing ? "polite" : undefined}
+          className="min-h-[4.5rem] flex-1 rounded-control bg-surface px-4 py-3 text-base shadow-card"
+        >
+          {playing && notice ? (
+            <>
+              {notice.tone === "no" && (
+                <strong className="mr-1.5 inline-flex items-center gap-1 font-bold text-retry">
+                  <RetryIcon size={16} />
+                  Not yet.
+                </strong>
               )}
-            </p>
-            <button
-              type="button"
-              onClick={startOver}
-              className="inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 font-bold text-ink shadow-card hover:bg-raised"
-            >
-              <RetryIcon size={18} />
-              Start over
-            </button>
-          </div>
-          <div className="mt-3 max-w-prose text-sm text-ink-muted">
+              {notice.text}
+            </>
+          ) : (
+            <span className="text-ink-muted">
+              {playing
+                ? "Press a shop card to buy it. Drag a unit to move it or onto the shop to sell it, and drag an item onto a unit."
+                : "Press a part of the picture, or a button above it, to learn what it does. Point at a unit, a trait or an item to read about it."}
+            </span>
+          )}
+        </p>
+        {/* Start over only works in the practice round; the still picture keeps its space so nothing moves. */}
+        <button
+          type="button"
+          onClick={startOver}
+          disabled={!playing}
+          aria-hidden={playing ? undefined : true}
+          tabIndex={playing ? undefined : -1}
+          className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 font-bold text-ink shadow-card hover:bg-raised ${playing ? "" : "invisible"}`}
+        >
+          <RetryIcon size={18} />
+          Start over
+        </button>
+      </div>
+      <details className="group/about mt-2 max-w-prose text-sm text-ink-muted">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold hover:text-ink [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="transition-transform group-open/about:rotate-90">
+            &rsaquo;
+          </span>
+          {playing ? "How the practice round differs" : "About this picture"}
+        </summary>
+        {playing && kit ? (
+          <div className="pb-1">
             <p>
               {screen.from.madeUp
                 ? "A practice round: a made-up moment with real units from the current set."
                 : `A practice round with units from a recommended board in the current set (${screen.from.name}).`}{" "}
               It is not a real game and never reads one.
             </p>
-            <p className="mt-2 font-bold text-ink">Practice round: simplified rules</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-5">
               {practiceSimplifications(kit.rules).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
           </div>
-        </>
-      ) : (
-        <p className="mt-2 text-sm text-ink-muted">
-          {screen.from.madeUp
-            ? "A made-up moment, drawn with real units from the current set."
-            : `A moment partway through a recommended board (${screen.from.name}), as its plan on the Recommended boards page has it at round ${screen.stage}: the units it has by then, on their saved spaces, with the items they hold by then. The gold, shop and other players are made up.`}{" "}
-          Point at a unit, a trait or an item to read about it.
-        </p>
-      )}
+        ) : (
+          <p className="pb-1">
+            {screen.from.madeUp
+              ? "A made-up moment, drawn with real units from the current set."
+              : `A moment partway through a recommended board (${screen.from.name}), as its plan on the Recommended boards page has it at round ${screen.stage}: the units it has by then, on their saved spaces, with the items they hold by then. The gold, shop and other players are made up.`}{" "}
+            It is not a real game and never reads one.
+          </p>
+        )}
+      </details>
     </div>
   );
 }

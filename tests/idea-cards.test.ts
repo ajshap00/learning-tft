@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TRACK_IDS, getLessons } from "@/lib/lessons";
-import { cardStatus, ideaCardItems, ideaStepHint, stepCard } from "@/lib/lessons/idea-cards";
+import { cardStatus, ideaCardItems, stepCard } from "@/lib/lessons/idea-cards";
 
 const sections = [{ heading: "The goal" }, { heading: "How fights work" }, { heading: "Your health" }];
 
@@ -48,12 +48,5 @@ describe("cardStatus", () => {
     expect(cardStatus(items, 1)).toBe("Card 2 of 3: How fights work");
     expect(cardStatus(items, 3)).toBe("New words");
     expect(cardStatus(items, 9)).toBe("");
-  });
-});
-
-describe("ideaStepHint", () => {
-  it("tells the reader to pick a card or press Next card, then play with the picture", () => {
-    expect(ideaStepHint(6)).toBe("Pick a card, or press Next card to read all 6 in order. Then play with the picture.");
-    expect(ideaStepHint(1)).toBe("Read the card, then play with the picture.");
   });
 });

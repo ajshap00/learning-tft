@@ -13,11 +13,11 @@ type LessonNavProps = {
 };
 
 /**
- * Moving between lessons from inside a lesson. On wider screens: one numbered
- * chip per lesson, so any lesson is one click away; the lesson on screen is
- * yellow and finished lessons carry a check. On a phone, where bare numbers
- * say little and nine chips crowd the top, it is "Lesson 3 of 9" between
- * previous and next arrows ("All lessons" above lists them by name).
+ * The top row of a lesson: "All lessons" back to the track's list, and moving
+ * between lessons. On wide screens: one numbered chip per lesson, so any
+ * lesson is one click away; the lesson on screen is yellow and finished
+ * lessons carry a check. Below that, where bare numbers say little and ten
+ * chips crowd the row, it is "3 of 9" between previous and next arrows.
  */
 export function LessonNav({ basePath, lessons, currentIndex }: LessonNavProps) {
   const { progress } = useProgress();
@@ -28,9 +28,17 @@ export function LessonNav({ basePath, lessons, currentIndex }: LessonNavProps) {
     "flex size-12 items-center justify-center rounded-control bg-surface text-ink no-underline shadow-card hover:bg-raised";
 
   return (
-    <nav aria-label="Lessons">
-      {/* Phones: previous, where you are, next. */}
-      <div className="flex items-center justify-between gap-3 sm:hidden">
+    <nav aria-label="Lessons" className="flex items-center justify-between gap-3">
+      <Link
+        href={basePath}
+        className="-ml-3 inline-flex min-h-12 shrink-0 items-center gap-2 rounded-control px-3 text-base font-bold text-ink-muted no-underline transition-colors duration-150 hover:bg-surface hover:text-ink"
+      >
+        <ArrowLeftIcon size={18} />
+        All lessons
+      </Link>
+
+      {/* Phones and tablets: previous, where you are, next. */}
+      <div className="flex items-center gap-1 lg:hidden">
         {previous ? (
           <Link href={`${basePath}/${previous.id}`} className={stepLink}>
             <ArrowLeftIcon size={20} />
@@ -41,8 +49,9 @@ export function LessonNav({ basePath, lessons, currentIndex }: LessonNavProps) {
         ) : (
           <span aria-hidden="true" className="size-12" />
         )}
-        <p className="text-base font-bold text-ink-muted">
-          Lesson {currentIndex + 1} of {lessons.length}
+        <p className="min-w-16 text-center text-base font-bold text-ink-muted">
+          <span className="sr-only">Lesson </span>
+          {currentIndex + 1} of {lessons.length}
         </p>
         {next ? (
           <Link href={`${basePath}/${next.id}`} className={stepLink}>
@@ -54,8 +63,8 @@ export function LessonNav({ basePath, lessons, currentIndex }: LessonNavProps) {
         )}
       </div>
 
-      {/* Wider screens: every lesson as a chip. */}
-      <div className="hidden items-center justify-between gap-4 sm:flex">
+      {/* Wide screens: every lesson as a chip. */}
+      <div className="hidden items-center gap-4 lg:flex">
         <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
           {lessons.map((lesson, i) => {
             const current = i === currentIndex;

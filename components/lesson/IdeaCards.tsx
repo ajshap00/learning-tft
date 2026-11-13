@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { cardStatus, ideaCardItems, stepCard } from "@/lib/lessons/idea-cards";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
@@ -22,22 +22,26 @@ type IdeaCardsProps = {
  * of the cards (numbers and headings, then "New words") opens any card; the
  * card on screen is yellow and cards already read carry a tick. Previous and
  * Next card walk them in order, and on the last one the main button becomes
- * the step's own Next. On phones the menu is one row that scrolls sideways
- * and the picture comes right after the card; on wide screens the menu wraps
- * above, and the picture sits beside the card and stays in view.
+ * the step's own Next. Wide screens: the menu wraps across the top, then the
+ * card and its buttons on the left and the picture on the right (sticky), so
+ * all of it fits in one window for most lessons. Phones: the menu is one sideways-scrolling
+ * row, the picture follows the card, and the buttons ride in a bar along the
+ * bottom of the screen while the card and picture are in view.
  */
 export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps) {
   const baseId = useId();
   const items = useMemo(() => ideaCardItems(sections, terms?.length ?? 0), [sections, terms]);
   const [current, setCurrent] = useState(0);
   const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0]));
-  /** Which way the last move went (1 forward, -1 back), or 0 before the first move, when nothing animates. */
-  const [direction, setDirection] = useState<-1 | 0 | 1>(0);
+  /** Set by the first move: until then nothing slides in and nothing is announced. */
+  const [moved, setMoved] = useState(false);
+  /** The last move: which way it went (for the side the card slides in from) and whether focus follows it. */
+  const lastMove = useRef<{ direction: -1 | 1; focus: boolean } | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const menuRef = useRef<HTMLUListElement | null>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
-  const focusHeading = useRef(false);
   const stepNext = useStepNext();
 
   const item = items[current];
@@ -46,22 +50,34 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
   /** Opens a card. From Previous or Next card, focus moves to its heading; from the menu it stays on the menu. */
   function open(index: number, fromPager: boolean) {
     if (index === current) return;
-    setDirection(index > current ? 1 : -1);
+    lastMove.current = { direction: index > current ? 1 : -1, focus: fromPager };
+    setMoved(true);
     setCurrent(index);
     setSeen((prev) => (prev.has(index) ? prev : new Set(prev).add(index)));
-    focusHeading.current = fromPager;
   }
 
   useEffect(() => {
+    const move = lastMove.current;
+    if (!move) return;
+    lastMove.current = null;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // Keep the open card's chip in view in the phone's sideways row (without moving the page).
     const menu = menuRef.current;
     const chip = chipRefs.current[current];
     if (menu && chip && menu.scrollWidth > menu.clientWidth) {
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       menu.scrollTo({ left: chip.offsetLeft - (menu.clientWidth - chip.offsetWidth) / 2, behavior: calm ? "auto" : "smooth" });
     }
-    if (focusHeading.current) {
-      focusHeading.current = false;
+    // The new card slides in a little from the side it was asked for; no motion under reduced motion.
+    if (!calm) {
+      panelRef.current?.animate(
+        [
+          { opacity: 0, transform: `translateX(${move.direction * 16}px)` },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 280, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+      );
+    }
+    if (move.focus) {
       const nav = navRef.current;
       if (nav && nav.getBoundingClientRect().top < 0) nav.scrollIntoView({ block: "start" });
       headingRef.current?.focus({ preventScroll: true });
@@ -74,11 +90,11 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
   const section = item.kind === "card" ? sections[item.number - 1] : undefined;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-12 lg:gap-y-0">
-      <nav ref={navRef} aria-label="Cards in this lesson" className="min-w-0 scroll-mt-4 lg:col-span-2 lg:row-start-1 lg:mb-6">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-10 lg:gap-y-0">
+      <nav ref={navRef} aria-label="Cards in this lesson" className="min-w-0 scroll-mt-4 lg:col-span-2 lg:row-start-1 lg:mb-5">
         <ul
           ref={menuRef}
-          className="relative m-0 flex list-none gap-1.5 overflow-x-auto rounded-card bg-sunken p-1.5 sm:flex-wrap sm:overflow-visible"
+          className="relative m-0 flex list-none gap-1 overflow-x-auto rounded-card bg-sunken p-1.5 sm:flex-wrap sm:overflow-visible"
         >
           {items.map((entry, i) => {
             const isCurrent = i === current;
@@ -120,14 +136,9 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
 
       <div className="min-w-0 lg:col-start-1 lg:row-start-2">
         <p className="sr-only" aria-live="polite">
-          {direction === 0 ? "" : cardStatus(items, current)}
+          {moved ? cardStatus(items, current) : ""}
         </p>
-        <div
-          key={current}
-          id={panelId}
-          className={direction === 0 ? undefined : "motion-safe:animate-card-in"}
-          style={direction === 0 ? undefined : ({ "--card-from": `${direction * 16}px` } as CSSProperties)}
-        >
+        <div key={current} ref={panelRef} id={panelId}>
           {section && item.kind === "card" ? (
             <div className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
               <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
@@ -156,28 +167,33 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
             </section>
           )}
         </div>
+      </div>
 
-        <div className="mt-4 flex items-center justify-between gap-3">
-          {current > 0 ? (
-            <button
-              type="button"
-              onClick={() => open(stepCard(current, -1, items.length), true)}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink"
-            >
-              <ArrowLeftIcon size={18} />
-              Previous
-            </button>
-          ) : (
-            <span />
-          )}
+      <StickyAside className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-2">{picture}</StickyAside>
+
+      {/* Phones: a bar along the bottom of the screen while the card and picture are in view. Wide screens: right under the card. */}
+      <div className="sticky bottom-0 z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8 lg:static lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-4 lg:justify-between lg:border-0 lg:bg-transparent lg:p-0">
+        {current > 0 ? (
+          <button
+            type="button"
+            onClick={() => open(stepCard(current, -1, items.length), true)}
+            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink"
+          >
+            <ArrowLeftIcon size={18} />
+            <span className="sr-only sm:not-sr-only">Previous</span>
+          </button>
+        ) : (
+          <span className="hidden lg:block" />
+        )}
+        <div className="min-w-0 flex-1 lg:flex-none">
           {!isLast ? (
-            <Button size="lg" onClick={() => open(stepCard(current, 1, items.length), true)}>
+            <Button size="lg" fullWidth className="lg:w-auto" onClick={() => open(stepCard(current, 1, items.length), true)}>
               Next card
               <ArrowRightIcon />
             </Button>
           ) : (
             stepNext && (
-              <Button size="lg" onClick={stepNext.go}>
+              <Button size="lg" fullWidth className="lg:w-auto" onClick={stepNext.go}>
                 Next: {stepNext.label}
                 <ArrowRightIcon />
               </Button>
@@ -186,10 +202,8 @@ export function IdeaCards({ sections, terms, seeAlso, picture }: IdeaCardsProps)
         </div>
       </div>
 
-      <StickyAside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-2">{picture}</StickyAside>
-
       {seeAlso && (
-        <div className="min-w-0 lg:col-start-1 lg:row-start-3 lg:mt-4">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-4 lg:mt-4">
           <Link
             href={seeAlso.href}
             className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-primary no-underline shadow-card transition-colors duration-150 hover:bg-raised hover:text-ink"

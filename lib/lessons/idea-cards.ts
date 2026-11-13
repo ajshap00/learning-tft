@@ -21,9 +21,3 @@ export function cardStatus(items: IdeaCardItem[], index: number): string {
   const cards = items.filter((entry) => entry.kind === "card").length;
   return item.kind === "words" ? "New words" : `Card ${item.number} of ${cards}: ${item.heading}`;
 }
-
-/** The line that opens the idea step: how to move through the cards, then the picture. */
-export function ideaStepHint(cardCount: number): string {
-  if (cardCount <= 1) return "Read the card, then play with the picture.";
-  return `Pick a card, or press Next card to read all ${cardCount} in order. Then play with the picture.`;
-}

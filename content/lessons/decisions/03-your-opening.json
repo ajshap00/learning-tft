@@ -57,7 +57,7 @@
       "heading": "When to play for wins",
       "lines": [
         "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades, and an item or combat augment.",
-        "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} a round at {{streakStep3Length}} or more, on top of +{{pvpWinGold}} for each win.",
+        "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} a round at {{streakStep3Length}} or more, on top of +{{pvpWinGold}} for each win against another player.",
         "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
       ],
       "figure": {

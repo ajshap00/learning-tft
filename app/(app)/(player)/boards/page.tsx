@@ -143,6 +143,7 @@ function BoardList({ boards, firstOnly: asked }: { boards: BoardView[]; firstOnl
       {/* Stays on screen while scrolling the cards, so any board is one tap away. */}
       <SectionNav
         label="Jump to a board"
+        wrap
         sections={shown.map((b) => ({ id: b.id, label: b.name, number: b.popularity, mark: b.goodFirst ? "good first board" : undefined }))}
       />
 

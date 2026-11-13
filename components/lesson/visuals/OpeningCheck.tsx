@@ -59,8 +59,8 @@ const START: Check = {
  * A recommended board's opening drawn the way the game looks: its guide's
  * early units on a small board (stars and an item change with the switches;
  * the item is one the guide gives its item holder), item parts on the bench,
- * the three augment kinds as plain cards. Four switches
- * set the win-streak checklist; the picture answers "Play for wins" or
+ * the three augment kinds as plain cards. Four switches,
+ * straight under the picture, set the win-streak checklist; the picture answers "Play for wins" or
  * "Save and accept some losses" with the reason (lib/lessons/opening-check.ts)
  * and shows what each choice sets up. Study material, never live advice.
  */
@@ -102,15 +102,6 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
           {verdict.reason}
         </>
       }
-      controls={
-        <div role="group" aria-label="Win-streak checklist" className="grid w-full grid-cols-1 gap-2 min-[440px]:grid-cols-2">
-          {CHECK_ORDER.map((key) => (
-            <Toggle key={key} on={check[key]} onFlip={() => setCheck((c) => ({ ...c, [key]: !c[key] }))}>
-              {CHECK_WORDS[key]}
-            </Toggle>
-          ))}
-        </div>
-      }
     >
       <Scene>
         <SceneLabel>Your board in stage 2</SceneLabel>
@@ -140,7 +131,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
                   <li
                     key={a.id}
                     className={`flex flex-col items-center gap-0.5 rounded-control px-1 py-2 text-center ring-1 transition-[background-color,opacity] duration-200 ${
-                      picked ? "bg-game-navy-hi text-ink ring-2 ring-accent" : "bg-game-navy text-ink-muted opacity-70 ring-game-slate"
+                      picked ? "bg-game-navy-hi text-ink ring-2 ring-accent" : "bg-game-navy text-ink-muted opacity-80 ring-game-slate"
                     }`}
                   >
                     <span aria-hidden="true" className={picked ? "text-accent" : ""}>
@@ -157,13 +148,22 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
         </div>
       </Scene>
 
+      {/* The switches sit straight under the picture they change, before the two plans they decide between. */}
+      <div role="group" aria-label="Win-streak checklist" className="mt-4 grid grid-cols-1 gap-2 min-[440px]:grid-cols-2">
+        {CHECK_ORDER.map((key) => (
+          <Toggle key={key} on={check[key]} onFlip={() => setCheck((c) => ({ ...c, [key]: !c[key] }))}>
+            {CHECK_WORDS[key]}
+          </Toggle>
+        ))}
+      </div>
+
       <div className="mt-4 grid gap-2 min-[440px]:grid-cols-2">
         {(["play-for-wins", "save"] as OpeningPlan[]).map((plan) => {
           const chosen = plan === verdict.plan;
           return (
             <div
               key={plan}
-              className={`rounded-control p-3 transition-[background-color,opacity,box-shadow] duration-200 ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-70"}`}
+              className={`rounded-control p-3 transition-[background-color,opacity,box-shadow] duration-200 ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-80"}`}
             >
               <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight font-bold">
                 {PLAN_WORDS[plan]}

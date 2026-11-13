@@ -21,8 +21,12 @@
  * (1 to 8) and, where the site gives them, the share of games that finished 1st (`winRate`) and top 4 (`top4Rate`), 0..1.
  * @typedef {{ games: number, avgPlace: number, winRate?: number, top4Rate?: number }} SourceStats
  */
-/** `comp`: the site's own id for the comp (MetaTFT cluster, tactics.tools group code), saved with its numbers. */
-/** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string, stats?: SourceStats, comp?: string }} SourceBoard */
+/**
+ * `comp`: the site's own id for the comp (MetaTFT cluster, tactics.tools group code), saved with its numbers;
+ * `within`: the comp whose games include this one's (a tactics.tools sub-group's group; a group's first
+ * sub-group can carry the group's own code, so `comp` alone does not always tell them apart).
+ * @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string, stats?: SourceStats, comp?: string, within?: string }} SourceBoard
+ */
 /**
  * `boards`: the comps the site lists (they decide which boards are kept); `comps`: every comp with
  * numbers, listed or not (where a saved board's numbers are looked up; `boards` when absent).
@@ -39,7 +43,8 @@
  * (`comp`) and how much its units overlap the board's (`overlap`, Jaccard, two decimals), games, that site's
  * share of all its games (0..1, four decimals), average place (two decimals) and, where the site gives them,
  * 1st-place and top-4 rates (0..1, four decimals). Plain facts; the page's labels are worked out from them.
- * @typedef {{ from: string, comp?: string, overlap: number, games: number, share: number, avgPlace: number, winRate?: number, top4Rate?: number }} SavedStats
+ * `within`: for a tactics.tools sub-group, the code of the group holding it.
+ * @typedef {{ from: string, comp?: string, within?: string, overlap: number, games: number, share: number, avgPlace: number, winRate?: number, top4Rate?: number }} SavedStats
  */
 /** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string }, variantOf?: string, stats?: SavedStats[] }} MergedBoard */
 /** Where a reroll level comes from when no source tags one: the level guide's level for the carry's cost. */
@@ -293,7 +298,9 @@ export function fromTacticsTools(nextData) {
   const groups = [];
   for (const group of props.initialData?.groups ?? []) {
     if (group?.full) groups.push(group.full);
-    for (const child of group?.children ?? []) if (child?.comps) groups.push(child);
+    // A sub-group's games are part of its group's: remember which group holds it.
+    const parent = typeof group?.full?.code === "string" ? group.full.code : null;
+    for (const child of group?.children ?? []) if (child?.comps) groups.push(parent ? { ...child, within: parent } : child);
   }
   const sets = unique(groups.map((g) => /TFTSet\d+/.exec(g.code ?? "")?.[0]).filter(Boolean));
   const boards = groups
@@ -314,6 +321,7 @@ export function fromTacticsTools(nextData) {
           carry,
           units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
           ...(typeof g.code === "string" ? { comp: g.code } : {}),
+          ...(g.within ? { within: g.within } : {}),
           ...statsOf(g.count, g.place, g.win, g.top4),
         },
       ];
@@ -584,8 +592,10 @@ const familyOfLevelling = (tag) => (rerollLevelOf(tag) !== null ? "reroll" : /^f
  * board's (a reroll guide never takes a MetaTFT "Fast N" comp, nor the other
  * way round; an untagged side fits either). Among fitting comps: the largest
  * overlap, then the one whose own carry (MetaTFT: first build; tactics.tools:
- * likeliest carry) is the board's, then the most games. Boards are served in
- * saved order and each comp serves one board, so a variation never reuses its
+ * likeliest carry) is the board's, then a sub-group over the group that
+ * holds it (the closer cut), then the most games. Boards are served in saved
+ * order and each comp serves one board; a used comp also takes its group and
+ * its sub-groups out (they share games), so a variation never reuses its
  * main board's numbers. No fitting comp: no numbers from that site. Mutates
  * `boards`; returns where each board's numbers came from (`tie`: another comp
  * fitted as well and the games count decided).
@@ -612,16 +622,25 @@ export function attachStats(boards, sources, catalog, { overlap = SAME_BOARD_OVE
         .filter((x) => !used.has(x) && x.keys.includes(carry) && (!family || !x.family || family === x.family))
         .map((x) => ({ ...x, overlap: jaccard(keys, x.keys), same: x.carry === carry }))
         .filter((x) => x.overlap >= overlap)
-        .sort((a, b) => b.overlap - a.overlap || Number(b.same) - Number(a.same) || b.c.stats.games - a.c.stats.games);
+        .sort(
+          (a, b) =>
+            b.overlap - a.overlap || Number(b.same) - Number(a.same) || Number(Boolean(b.c.within)) - Number(Boolean(a.c.within)) || b.c.stats.games - a.c.stats.games,
+        );
       const [best, next] = fits;
       if (!best) continue;
-      used.add(comps.find((x) => x.c === best.c));
+      // Its group (when it is a sub-group) or its sub-groups (when it is a group). Codes repeat (a group's first
+      // sub-group can carry the group's own code), so a sub-group only ever matches a group, never a sibling.
+      for (const x of comps) {
+        const shares = x.c === best.c || (best.c.within ? !x.c.within && x.c.comp === best.c.within : Boolean(x.c.within) && x.c.within === best.c.comp);
+        if (shares) used.add(x);
+      }
       const { games, avgPlace, winRate, top4Rate } = best.c.stats;
       board.stats = [
         ...(board.stats ?? []),
         {
           from: source.name,
           ...(best.c.comp ? { comp: best.c.comp } : {}),
+          ...(best.c.within ? { within: best.c.within } : {}),
           overlap: round(best.overlap, 2),
           games,
           share: round(games / total, 4),
@@ -636,7 +655,7 @@ export function attachStats(boards, sources, catalog, { overlap = SAME_BOARD_OVE
         ...(best.c.comp ? { comp: best.c.comp } : {}),
         overlap: round(best.overlap, 2),
         compCarry: best.c.carry,
-        tie: Boolean(next && next.overlap === best.overlap && next.same === best.same),
+        tie: Boolean(next && next.overlap === best.overlap && next.same === best.same && Boolean(next.c.within) === Boolean(best.c.within)),
       });
     }
   }

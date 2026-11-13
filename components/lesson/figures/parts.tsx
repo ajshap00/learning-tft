@@ -3,14 +3,15 @@ import type { ReactNode } from "react";
 import { ItemFrame } from "@/components/game/ItemIcon";
 import { StarMark } from "@/components/game/StarMark";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import type { FigureItem, FigureUnit } from "@/lib/lessons/figure-resolve";
+import { PictureLabel } from "@/components/lesson/visuals/Stage";
+import type { FigureItem, FigureUnit, FigureView } from "@/lib/lessons/figure-resolve";
 
 /*
  * Small pieces the card figures share: a unit's face in its cost frame with
  * its stars, held items and a short note; an item's icon; the plus, equals
- * and arrow marks between them. Server components: the faces use
- * components/game/UnitPortrait with plain picture fields, so no unit card
- * (and none of its data) reaches the page.
+ * and arrow marks between them. Used by the figure kinds (client
+ * components); the faces use components/game/UnitPortrait with plain
+ * picture fields, so no unit card (and none of its data) reaches the page.
  */
 
 /** An item's icon at a fixed size, with the frame its kind wears in the game. */
@@ -78,4 +79,25 @@ export function Arrow() {
 /** A small label inside a figure ("Board", "Bench"). */
 export function Tag({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <span className={`text-xs font-bold tracking-wide text-ink-muted uppercase ${className}`}>{children}</span>;
+}
+
+/**
+ * The frame every card figure shares. Game pictures carry the "Picture of
+ * the game" label and sit on the game's dark ground (the board on the
+ * arena); a checklist is the site's own tile and has no label. The drawing
+ * is decoration for sighted readers: its words are the alt text, read out
+ * instead. It rises in a moment after the card slides in (no motion under
+ * reduced motion).
+ */
+export function FigureFrame({ view, children }: { view: FigureView; children: ReactNode }) {
+  const ground = view.kind === "checklist" ? "bg-sunken" : view.kind === "board" ? "arena" : "bg-game-deep/70";
+  return (
+    <figure className="m-0 min-w-0 animate-rise [animation-delay:80ms]">
+      {view.label && <PictureLabel text={view.label} />}
+      <div aria-hidden="true" className={`rounded-control p-3 sm:p-4 ${ground}`}>
+        {children}
+      </div>
+      <figcaption className="sr-only">{view.alt}</figcaption>
+    </figure>
+  );
 }

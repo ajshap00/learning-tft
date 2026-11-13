@@ -1,8 +1,10 @@
+"use client";
+
 import { HexBoard } from "@/components/game/HexBoard";
 import { StepHex, TraitBadge } from "@/components/game/TraitBadge";
 import { CheckIcon } from "@/components/lesson/icons";
 import type { FigureView } from "@/lib/lessons/figure-resolve";
-import { Arrow, FaceTile, ItemPic, Mark, Tag } from "./parts";
+import { Arrow, FaceTile, FigureFrame, ItemPic, Mark, Tag } from "./parts";
 
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
@@ -157,4 +159,22 @@ export function BoardFigure({ view }: { view: View<"board"> }) {
       {view.note && <p className="m-0 mt-1.5 text-center text-xs font-bold text-accent">{view.note}</p>}
     </div>
   );
+}
+
+/** This file's kinds (trait, recipe, items, board) in the shared frame: what the server's CardFigure hands a figure of these kinds to. */
+export function ItemCardFigure({ view }: { view: Extract<FigureView, { kind: "trait" | "recipe" | "items" | "board" }> }) {
+  return <FigureFrame view={view}>{body(view)}</FigureFrame>;
+}
+
+function body(view: Extract<FigureView, { kind: "trait" | "recipe" | "items" | "board" }>) {
+  switch (view.kind) {
+    case "trait":
+      return <TraitFigure view={view} />;
+    case "recipe":
+      return <RecipeFigure view={view} />;
+    case "items":
+      return <ItemsFigure view={view} />;
+    case "board":
+      return <BoardFigure view={view} />;
+  }
 }

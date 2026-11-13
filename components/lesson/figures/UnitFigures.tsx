@@ -1,10 +1,12 @@
+"use client";
+
 import { GoldTab, LevelBox, ShopCard } from "@/components/game/ShopPanel";
 import rules from "@/data/rules.json";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { FigureShopUnit, FigureView } from "@/lib/lessons/figure-resolve";
 import type { UnitView } from "@/lib/sets/catalog";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import { Arrow, FaceTile, Tag } from "./parts";
+import { Arrow, FaceTile, FigureFrame, Tag } from "./parts";
 
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
@@ -118,4 +120,22 @@ export function ShopFigure({ view }: { view: View<"shop"> }) {
       </div>
     </div>
   );
+}
+
+/** This file's kinds (units, starup, bench, shop) in the shared frame: what the server's CardFigure hands a figure of these kinds to. */
+export function UnitCardFigure({ view }: { view: Extract<FigureView, { kind: "units" | "starup" | "bench" | "shop" }> }) {
+  return <FigureFrame view={view}>{body(view)}</FigureFrame>;
+}
+
+function body(view: Extract<FigureView, { kind: "units" | "starup" | "bench" | "shop" }>) {
+  switch (view.kind) {
+    case "units":
+      return <UnitsFigure view={view} />;
+    case "starup":
+      return <StarupFigure view={view} />;
+    case "bench":
+      return <BenchFigure view={view} />;
+    case "shop":
+      return <ShopFigure view={view} />;
+  }
 }

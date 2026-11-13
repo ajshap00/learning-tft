@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { rawLessons } from "@/content/lessons";
 import { LESSON_ICONS, LESSON_LIMITS, TRACK_SHAPE } from "@/lib/lessons/types";
+import { figureText } from "@/lib/lessons/figures";
 import {
   getLesson,
   getLessons,
@@ -47,7 +48,7 @@ function allText(lesson: Lesson): string[] {
     lesson.visual,
     lesson.visualAlt,
     lesson.pictureTask,
-    ...lesson.sections.flatMap((s) => [s.heading, ...s.lines]),
+    ...lesson.sections.flatMap((s) => [s.heading, ...s.lines, ...figureText(s.figure)]),
     ...(lesson.terms ?? []).flatMap((t) => [t.term, t.meaning]),
     ...lesson.inGame,
     ...(lesson.mistake ? [lesson.mistake] : []),

@@ -6,6 +6,7 @@ import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
+import { LessonSkeleton } from "@/components/lesson/LessonSkeleton";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
 import { IdeaCards } from "@/components/lesson/IdeaCards";
 import { TryIt } from "@/components/lesson/TryIt";
@@ -39,20 +40,6 @@ export default function LessonPage({ params }: LessonPageProps) {
     <Suspense fallback={<LessonSkeleton />}>
       <LessonContent params={params} />
     </Suspense>
-  );
-}
-
-function LessonSkeleton() {
-  return (
-    <Container className="pt-2 pb-12 sm:pt-4 sm:pb-16">
-      <div aria-hidden="true">
-        <div className="h-12 w-72 max-w-full rounded-control bg-sunken" />
-        <div className="mt-8 h-11 w-2/3 rounded-control bg-sunken" />
-        <div className="mt-6 h-14 rounded-card bg-sunken" />
-        <div className="mt-6 h-56 rounded-card bg-sunken sm:mt-8" />
-      </div>
-      <p className="sr-only">Loading the lesson…</p>
-    </Container>
   );
 }
 

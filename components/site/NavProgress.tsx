@@ -1,0 +1,59 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+/**
+ * A thin cream bar that runs along the top stripe while the next page loads,
+ * so a tap on any link answers at once even when the page takes a moment.
+ * It starts on a click on a same-site link to another address and ends when
+ * the address changes (Next.js updates it once the new page is ready), on
+ * back/forward, or after 15 seconds at most. It waits 150ms before showing,
+ * so a page that opens at once never flashes it. Under reduced motion it
+ * shows straight away at its end width, without moving.
+ */
+export function NavProgress() {
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    let timer = 0;
+
+    function stop() {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      setPending(false);
+    }
+
+    // Capture phase: Next.js's Link cancels the browser's own navigation in its click handler, which runs later.
+    function onClick(event: MouseEvent) {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+      if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      const to = new URL(link.href, window.location.href);
+      const here = window.location;
+      if (to.origin !== here.origin || (to.pathname === here.pathname && to.search === here.search)) return;
+
+      stop();
+      const from = here.href;
+      setPending(true);
+      const watch = () => {
+        if (window.location.href !== from) stop();
+        else frame = requestAnimationFrame(watch);
+      };
+      frame = requestAnimationFrame(watch);
+      timer = window.setTimeout(stop, 15000);
+    }
+
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", stop);
+    return () => {
+      stop();
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", stop);
+    };
+  }, []);
+
+  if (!pending) return null;
+  return <div data-nav-pending aria-hidden="true" className="nav-progress" />;
+}

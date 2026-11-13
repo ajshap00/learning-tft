@@ -323,8 +323,8 @@ describe("validator", () => {
     ["empty title", (r) => ({ ...r, title: "  " })],
     ["no sections", (r) => ({ ...r, sections: [] })],
     ["one section", (r) => ({ ...r, sections: [r.sections[0]] })],
-    ["five sections", (r) => ({ ...r, sections: Array.from({ length: 5 }, () => r.sections[0]) })],
-    ["seven next-steps sections", (r) => ({ ...r, track: "next-steps", sections: Array.from({ length: 7 }, () => r.sections[0]) })],
+    ["seven sections", (r) => ({ ...r, sections: Array.from({ length: 7 }, () => r.sections[0]) })],
+    ["nine next-steps sections", (r) => ({ ...r, track: "next-steps", sections: Array.from({ length: 9 }, () => r.sections[0]) })],
     ["a next-steps section with five lines", (r) => ({ ...r, track: "next-steps", sections: [{ heading: "Too long", lines: ["a", "b", "c", "d", "e"] }, r.sections[1]] })],
     ["a section with five lines", (r) => ({ ...r, sections: [{ heading: "Too long", lines: ["a", "b", "c", "d", "e"] }, r.sections[1]] })],
     ["a section with one line", (r) => ({ ...r, sections: [{ heading: "Too short", lines: ["a"] }, r.sections[1]] })],
@@ -371,10 +371,10 @@ describe("validator", () => {
     expect(lesson.seeAlso).toEqual({ label: "See the boards", href: "/boards" });
   });
 
-  it("accepts six sections of four lines in next-steps, but not in quick-start", () => {
+  it("accepts eight sections of four lines in next-steps, but not in quick-start", () => {
     const deep = { heading: "Deep part", lines: ["a", "b", "c", "d"] };
-    const raw = { ...validRawLesson(), track: "next-steps", sections: Array.from({ length: 6 }, () => deep) };
-    expect(validateLesson(raw, rules).sections).toHaveLength(6);
+    const raw = { ...validRawLesson(), track: "next-steps", sections: Array.from({ length: 8 }, () => deep) };
+    expect(validateLesson(raw, rules).sections).toHaveLength(8);
     expect(() => validateLesson({ ...raw, track: "quick-start" }, rules)).toThrow(/sample/);
   });
 

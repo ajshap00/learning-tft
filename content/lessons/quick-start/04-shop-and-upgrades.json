@@ -15,16 +15,29 @@
       "lines": [
         "The shop shows {{shopSize}} units each round, costing {{minUnitCost}} to {{maxUnitCost}} gold, and the pricier ones are stronger.",
         "Players name units by that price, so a unit that costs 3 gold is called a 3-cost unit.",
-        "At the start of every round it fills with new offers for free, so you see fresh units even without paying for a reroll."
-      ]
+        "At the start of every round it fills with new offers for free, so you see fresh units even without paying for a reroll.",
+        "Units you already own light up when they show up in the shop again, which makes copies easy to spot."
+      ],
+      "figure": {"kind": "shop", "show": "row"}
     },
     {
       "heading": "Upgrading",
       "lines": [
         "If you buy {{copiesToUpgrade}} copies of the same unit, they combine into one 2-star unit, which is much stronger than a single copy.",
+        "A 2-star has about 1.8 times the health and 1.5 times the attack damage of one copy.",
         "Say you own two copies and a third shows up in the shop: buying it turns all three into a 2-star straight away.",
         "Keep going and {{copiesToUpgrade}} 2-stars combine into a 3-star."
-      ]
+      ],
+      "figure": {"kind": "starup", "stars": 2}
+    },
+    {
+      "heading": "Cheap 2-stars early",
+      "lines": [
+        "A cheap 2-star is often stronger than a pricier 1-star, which is why early on it pays to buy pairs of cheap units.",
+        "{{copiesToUpgrade}} copies of a 1-cost unit cost just {{copiesToUpgrade}} gold, the same as one 3-cost unit.",
+        "Right-click a unit to read its card, and compare their health before you choose which to keep."
+      ],
+      "figure": {"kind": "units", "pick": "upgraded-vs-dearer"}
     },
     {
       "heading": "Bench and board",
@@ -33,15 +46,27 @@
         "Selling a 1-star unit gives back all the gold you paid, so sell the units you won't upgrade rather than keeping them around.",
         "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so a 2-star 3-cost unit takes 9 gold to make and sells for 8.",
         "The exception is {{fullSellBackCost}}-cost units, which always give back everything their copies cost."
-      ]
+      ],
+      "figure": {"kind": "bench", "show": "sell"}
+    },
+    {
+      "heading": "A full bench",
+      "lines": [
+        "Your bench holds {{benchSize}} units, and when it's full you can still buy a copy that finishes an upgrade, because the copies join straight away.",
+        "You can lock the shop to keep its offers for the next round, which helps when you can't afford a copy yet.",
+        "If your bench is full when you pick on the carousel, the unit goes onto your board and is sold when the buying time ends, unless you make room."
+      ],
+      "figure": {"kind": "shop", "show": "upgrade"}
     },
     {
       "heading": "One shared pool",
       "lines": [
         "All {{players}} players buy from one shared pool, which holds a fixed number of copies of each unit.",
         "There are {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and only {{poolCopiesCost5}} of each 5-cost.",
+        "Selling a unit puts its copies back in the pool, so other players can find them again.",
         "When other players collect the same unit as you, that unit is contested, which means its copies run out faster and a 3-star, needing {{copiesForThreeStar}} copies, gets hard to finish."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "costs", "show": "pool"}
     }
   ],
   "terms": [
@@ -71,12 +96,7 @@
     }
   ],
   "inGame": [
-    "Selling a unit puts its copies back in the shared pool, so other players can find them again.",
-    "Units you already own light up in the shop when they appear again, which makes copies easy to spot.",
-    "A cheap 2-star is often stronger than a pricier 1-star, so early on it pays to buy pairs of cheap units.",
-    "You can lock the shop to keep its offers for the next round.",
-    "Your bench holds {{benchSize}} units. When it's full you can still buy the copy that finishes an upgrade, because the copies join straight away.",
-    "If your bench is full when you pick on the carousel, the unit goes onto your board and is sold when the buying time ends, unless you make room."
+    "Try it next game: in stages 1 and 2, buy pairs of cheap units, and count how many 2-stars you finish."
   ],
   "mistake": "Holding one or two copies of lots of different units fills your bench, but an upgrade needs {{copiesToUpgrade}} copies of the same unit. Pick a few units to upgrade instead, and sell the rest.",
   "checks": [

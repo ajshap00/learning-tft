@@ -16,7 +16,8 @@
         "Scouting means looking at other players' boards, and you do it by selecting a player in the player list at the side of the screen.",
         "You'll see their board, bench and items, and selecting your own row brings you back.",
         "Do it in the planning time between fights."
-      ]
+      ],
+      "figure": {"kind": "health", "show": "lobby"}
     },
     {
       "heading": "What to look for",
@@ -24,7 +25,8 @@
         "Look at which traits and units each player collects, and who looks strong or weak.",
         "Units that others collect too are contested, which means fewer copies are left for you.",
         "Check your next opponent's layout as well, so you can move your carry away from threats."
-      ]
+      ],
+      "figure": {"kind": "board", "step": "final", "highlight": "weak-side"}
     },
     {
       "heading": "When to scout",
@@ -32,7 +34,8 @@
         "Take a quick look every round or two, and always before you spend a lot of gold on rerolls or reach the carousel, so you know what others want.",
         "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4.",
         "So if the players you could meet are about to get stronger, don't spend gold to protect a win streak you'll probably lose; keep it and earn interest instead."
-      ]
+      ],
+      "figure": {"kind": "stages", "stage": "3-4", "focus": "carousel"}
     },
     {
       "heading": "Good reasons to pivot",
@@ -40,7 +43,16 @@
         "Pivoting means changing your plan partway through a game, and there are three good reasons to do it.",
         "Two or more players may be collecting the same units as you, or the shop and your items may keep pointing to something else.",
         "The third is that you aren't finding the upgrades you need."
-      ]
+      ],
+      "figure": {"kind": "checklist", "title": "Good reasons to pivot", "items": ["Two or more players collect your units", "The shop and your items point elsewhere", "You aren't finding the upgrades you need"]}
+    },
+    {
+      "heading": "Before a big roll",
+      "lines": [
+        "Say you're about to roll for your carry, and scouting shows two other players holding copies of it.",
+        "Fewer copies are left for you, so either roll knowing it will be harder, or move to a carry with the same job so your items still fit."
+      ],
+      "figure": {"kind": "units", "pick": "costs", "show": "pool"}
     },
     {
       "heading": "How to pivot safely",
@@ -48,14 +60,17 @@
         "Collect the new units on your bench first, then swap them in one or two at a time.",
         "Sell the old item holder to get its items back for the new unit, and keep units with the same job, so your items still fit.",
         "It's easier with a fallback in mind, a second board you know, so when a plan fails you switch to it rather than forcing the first one."
-      ]
+      ],
+      "figure": {"kind": "items", "show": "holder"}
     },
     {
       "heading": "When not to pivot",
       "lines": [
         "Don't pivot when your health is low and you have no gold to rebuild, or when it's late in the game and your board is nearly finished.",
-        "And if you've had one unlucky shop, give it a few rounds before you change anything."
-      ]
+        "And if you've had one unlucky shop, give it a few rounds before you change anything.",
+        "Late losses are costly, at least {{damageStage5}} health each in stage 5, so a half-built new board can cost you the game."
+      ],
+      "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 5}
     }
   ],
   "terms": [

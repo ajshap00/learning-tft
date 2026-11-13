@@ -445,7 +445,10 @@ export function GameScreen({
                 aria-label={playing ? "Your bench" : undefined}
               >
                 {Array.from({ length: BENCH_SLOTS }, (_, i) => {
-                  const slot = "relative aspect-square overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
+                  const well = "relative aspect-square rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
+                  // The still picture clips the portrait to the slot; in play the piece clips itself, so the button's
+                  // invisible hit area can reach past the slot's edge.
+                  const slot = `${well} overflow-hidden`;
                   if (!game) {
                     const unit = screen.bench[i];
                     if (!unit) return <span key={i} className={slot} />;
@@ -459,6 +462,8 @@ export function GameScreen({
                   const piece = game.bench[i];
                   const on = held?.kind === "unit" && samePlace(held.place, { at: "bench", slot: i });
                   const target = aimed?.at === "bench" && aimed.slot === i;
+                  // A slot is about 44px across; the invisible ::after reaches 4px further on each side (half the
+                  // gap between slots), so the tap target is about 52px without overlapping its neighbours.
                   const button = (
                     <button
                       {...(piece ? bind({ kind: "unit", place: { at: "bench", slot: i } }) : undefined)}
@@ -469,7 +474,7 @@ export function GameScreen({
                       aria-label={
                         piece ? `${describePiece(piece)}, bench slot ${i + 1}` : `Empty bench slot ${i + 1}${held ? ". Put it here" : ""}`
                       }
-                      className={`absolute inset-0 cursor-pointer rounded-game focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                      className={`absolute inset-0 cursor-pointer rounded-game after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                         on ? "ring-2 ring-accent ring-inset" : ""
                       } ${target ? "bg-ink/25 ring-2 ring-ink/60 ring-inset" : !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"} ${
                         isCarried({ at: "bench", slot: i }) ? "opacity-40" : ""
@@ -482,12 +487,12 @@ export function GameScreen({
                     <HoverCard
                       key={i}
                       card={<UnitInfo unit={piece.unit} items={piece.items} />}
-                      className={`${slot} ${on ? "-translate-y-1" : ""}`}
+                      className={`${well} ${on ? "-translate-y-1" : ""}`}
                     >
                       {button}
                     </HoverCard>
                   ) : (
-                    <div key={i} className={slot}>
+                    <div key={i} className={well}>
                       {button}
                     </div>
                   );
@@ -668,7 +673,7 @@ function describePiece(piece: Piece): string {
  */
 function BenchPiece({ piece }: { piece: Piece }) {
   return (
-    <span className="absolute inset-0" style={{ containerType: "inline-size" }}>
+    <span className="absolute inset-0 overflow-hidden rounded-game" style={{ containerType: "inline-size" }}>
       <UnitPortrait unit={piece.unit} sizes="128px" className="absolute inset-0" />
       <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[piece.unit.cost] ?? "bg-cost-1"}`} />
       {piece.stars >= 2 && (

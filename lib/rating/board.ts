@@ -115,17 +115,27 @@ export function findTank(units: GradeUnit[]): GradeUnit | null {
 
 /**
  * The main carry (Items): the unit, not a tank, holding the most finished
- * items, ties to the more valuable unit. When only tanks hold items, the tank
- * holding the most. Null when no unit holds a finished item.
+ * items that are not defensive, then the most finished items, ties to the more
+ * valuable unit. When only tanks hold items, the tank holding the most. Null
+ * when no unit holds a finished item.
  */
 export function findMainCarry(units: GradeUnit[]): GradeUnit | null {
   const holders = units.filter((unit) => finishedItems(unit).length > 0);
   const pool = holders.some((unit) => unit.side !== "front") ? holders.filter((unit) => unit.side !== "front") : holders;
+  const rank = (unit: GradeUnit) => [
+    finishedItems(unit).filter((item) => item.kind !== "defensive").length,
+    finishedItems(unit).length,
+    unitValue(unit),
+  ];
   let best: GradeUnit | null = null;
   for (const unit of pool) {
-    const count = finishedItems(unit).length;
-    const bestCount = best ? finishedItems(best).length : -1;
-    if (!best || count > bestCount || (count === bestCount && unitValue(unit) > unitValue(best))) best = unit;
+    if (!best) {
+      best = unit;
+      continue;
+    }
+    const [a, b] = [rank(unit), rank(best)];
+    const diff = a.map((value, i) => value - b[i]).find((d) => d !== 0) ?? 0;
+    if (diff > 0) best = unit;
   }
   return best;
 }

@@ -60,7 +60,7 @@ describe("worked examples from the rating spec", () => {
     expect(grade.configVersion).toBe(RATING_CONFIG_VERSION);
   });
 
-  it("2. rough loss: overall 24.5, D, Items weakest", () => {
+  it("2. rough loss: overall 24.5, D, Upgrades weakest", () => {
     // 8th, out in stage 4 at level 5 with 45 gold, 3 loose parts, no finished items, no defensive items,
     // no upgrades (top 4 have upgrade value 8 each), weakest board in the lobby, 2 players contesting.
     const me = player({

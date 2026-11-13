@@ -9,7 +9,7 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 11;
+export const RATING_CONFIG_VERSION = 12;
 
 /**
  * How much each subject counts toward the overall grade. Sums to 100.
@@ -136,7 +136,8 @@ export const UPGRADES = {
 /**
  * Items (rating spec version 4.1): start at startScore and take off for each
  * problem. The main carry is the unit, not a tank, holding the most finished
- * items (ties to the more valuable unit). The rules marked "from stage" apply
+ * items that are not defensive, then the most finished items (ties to the more
+ * valuable unit). The rules marked "from stage" apply
  * only once the game reached fullCarryFromStage.
  */
 export const ITEMS = {
@@ -162,7 +163,7 @@ export const ITEMS = {
   frontLineItems: 3,
   /** ...taken off for each one short. */
   frontLineMissingPenalty: 5,
-  /** Finished items on a 1-star unit costing up to lowValueMaxCost (not the main carry): taken off each, from stage... */
+  /** Damage or defensive items on a 1-star unit costing up to lowValueMaxCost (not the main carry): taken off each, from stage... */
   lowValueMaxCost: 3,
   lowValuePenalty: 5,
   /** ...up to this much. */

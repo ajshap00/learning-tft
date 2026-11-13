@@ -10,17 +10,18 @@ const LOOK: Record<Strength, { bars: number; chip: string; bar: string }> = {
 /**
  * A board's strength right now (lib/boards/strength: our own label from the
  * saved play facts), as a small chip: a three-step meter and the word.
- * `size="sm"` for tiles, the default for card headers.
+ * `size="sm"` for small marks, the default for card headers, `"lg"` for the
+ * boards page's section headings.
  */
-export function StrengthChip({ strength, size = "md" }: { strength: Strength; size?: "sm" | "md" }) {
+const SIZE = { sm: "px-2 py-0.5 text-xs", md: "px-2.5 py-0.5 text-sm", lg: "px-3.5 py-1 text-lg gap-2" } as const;
+
+export function StrengthChip({ strength, size = "md" }: { strength: Strength; size?: keyof typeof SIZE }) {
   const look = LOOK[strength];
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full font-bold ${look.chip} ${size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-0.5 text-sm"}`}
-    >
-      <span aria-hidden="true" className="flex h-2.5 items-end gap-[2px]">
+    <span className={`inline-flex items-center gap-1.5 rounded-full font-bold ${look.chip} ${SIZE[size]}`}>
+      <span aria-hidden="true" className={`flex items-end gap-[2px] ${size === "lg" ? "h-3.5" : "h-2.5"}`}>
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`w-[3px] rounded-[1px] ${i < look.bars ? look.bar : "bg-current opacity-25"}`} style={{ height: `${50 + i * 25}%` }} />
+          <span key={i} className={`${size === "lg" ? "w-1" : "w-[3px]"} rounded-[1px] ${i < look.bars ? look.bar : "bg-current opacity-25"}`} style={{ height: `${50 + i * 25}%` }} />
         ))}
       </span>
       <span className="sr-only">Strength right now: </span>

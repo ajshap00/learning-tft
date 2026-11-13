@@ -1,9 +1,9 @@
 import type { Difficulty } from "./derive";
-import { STRENGTH_ORDER, type Strength } from "./strength";
 import type { StyleFacts } from "./tips";
 
 /**
- * The Recommended boards page groups boards by how they are played, in our
+ * The Recommended boards page's play-style chips (each picks out its boards
+ * in the Strong, Playable and Niche sections): boards by how they are played, in our
  * own words, from each board's saved guide style and reroll level (never
  * from board names): "Fast 8", "Fast 9", and reroll groups named by the
  * level you roll at and the carry's cost, like "Level 7 reroll (3-cost
@@ -41,7 +41,7 @@ const DIFFICULTY_SCORE: Record<Difficulty, number> = { EASY: 1, MEDIUM: 2, HARD:
 const UNKNOWN_SCORE = 2;
 
 export type StyleGroupSummary = StyleGroup & {
-  /** The group's boards (variations left out: they show as tabs on their main board), Strong first, then Playable, then Niche, most popular first within each. */
+  /** The group's boards (variations left out: they show as versions on their main board), most popular first. */
   boardIds: string[];
   /** Mean difficulty, 1 (easy) to 3 (hard). */
   difficulty: number;
@@ -50,14 +50,14 @@ export type StyleGroupSummary = StyleGroup & {
 };
 
 /**
- * The groups the boards fall into, easiest to start with first: groups with
+ * The groups the boards fall into (the chips' order), easiest to start with first: groups with
  * a "Good first board" first (the page tells newcomers to start there), then
  * by mean difficulty, then the bigger group, then the group whose best board
  * is the most popular. "Other boards" always comes last. Variations
  * (`variantOf`) are left out of every count and list.
  */
 export function styleGroups(
-  all: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number; strength: Strength; variantOf: string | null }[],
+  all: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number; variantOf: string | null }[],
 ): StyleGroupSummary[] {
   const boards = all.filter((b) => !b.variantOf);
   const groups = new Map<string, { group: StyleGroup; boards: typeof boards }>();
@@ -67,9 +67,7 @@ export function styleGroups(
     groups.set(b.style.id, entry);
   }
   const summaries = [...groups.values()].map(({ group, boards: list }): StyleGroupSummary => {
-    const sorted = list
-      .slice()
-      .sort((a, b) => STRENGTH_ORDER.indexOf(a.strength) - STRENGTH_ORDER.indexOf(b.strength) || a.popularity - b.popularity);
+    const sorted = list.slice().sort((a, b) => a.popularity - b.popularity);
     return {
       ...group,
       boardIds: sorted.map((b) => b.id),

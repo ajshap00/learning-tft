@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOARD_STRENGTH } from "@/config/boards";
 import { getRecommendedBoards } from "@/lib/boards";
-import { boardStrength, meanAvgPlace } from "@/lib/boards/strength";
+import { boardStrength, meanAvgPlace, strengthTiers } from "@/lib/boards/strength";
 
 const sites = ["A", "B"];
 const stat = (games: number, avgPlace: number) => ({ games, avgPlace });
@@ -29,5 +29,23 @@ describe("boardStrength", () => {
     const boards = getRecommendedBoards()?.boards ?? [];
     const labels = new Set(boards.map((b) => b.strength));
     expect([...labels].sort()).toEqual(["niche", "playable", "strong"]);
+  });
+});
+
+describe("strengthTiers", () => {
+  const b = (id: string, strength: "strong" | "playable" | "niche", popularity: number, variantOf: string | null = null) => ({ id, strength, popularity, variantOf });
+
+  it("lists Strong, then Playable, then Niche, most popular first, without variations or empty sections", () => {
+    const tiers = strengthTiers([b("n1", "niche", 2), b("s2", "strong", 5), b("s1", "strong", 1), b("v", "niche", 0, "s1"), b("n0", "niche", 1)]);
+    expect(tiers).toEqual([
+      { strength: "strong", boardIds: ["s1", "s2"] },
+      { strength: "niche", boardIds: ["n0", "n1"] },
+    ]);
+  });
+
+  it("puts every saved main board in exactly one section", () => {
+    const boards = getRecommendedBoards()?.boards ?? [];
+    const ids = strengthTiers(boards).flatMap((t) => t.boardIds);
+    expect(ids.sort()).toEqual(boards.filter((x) => !x.variantOf).map((x) => x.id).sort());
   });
 });

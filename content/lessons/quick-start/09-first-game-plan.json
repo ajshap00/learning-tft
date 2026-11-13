@@ -4,6 +4,7 @@
   "order": 9,
   "title": "Follow a simple first-game plan",
   "subtitle": "A simple stage-by-stage plan for your first few games.",
+  "icon": "checklist",
   "goal": "follow one simple plan from the first round to the last.",
   "visual": "game-plan",
   "visualAlt": "A stage-by-stage plan for your first games: what to focus on in stages 1 to 5.",

@@ -4,6 +4,7 @@
   "order": 3,
   "title": "Make your gold earn gold",
   "subtitle": "How you earn gold, how interest works, and what to spend on.",
+  "icon": "interest",
   "goal": "work out your interest and know why saving pays early on.",
   "visual": "gold-interest",
   "visualAlt": "A bar of gold you are holding, marked every {{interestPerGold}} gold up to {{maxInterestGold}}, with the interest each mark pays, up to +{{maxInterest}}.",

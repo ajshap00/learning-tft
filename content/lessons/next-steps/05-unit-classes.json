@@ -4,6 +4,7 @@
   "order": 5,
   "title": "Know each unit's role",
   "subtitle": "A role's two halves, and how each job gains mana and fights.",
+  "icon": "role",
   "goal": "read a unit's role and know where it stands and how it casts.",
   "visual": "role-chart",
   "visualAlt": "A chart of this set's unit roles. Switch between attack, magic and hybrid. Each job's row shows how it gains mana, its extra effect and the set's units with that role. Picking a job lights up where it stands on a small board.",

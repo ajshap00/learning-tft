@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { LESSON_LIMITS, TRACK_SHAPE } from "@/lib/lessons/types";
+import { rawLessons } from "@/content/lessons";
+import { LESSON_ICONS, LESSON_LIMITS, TRACK_SHAPE } from "@/lib/lessons/types";
 import {
   getLesson,
   getLessons,
@@ -65,6 +66,7 @@ function validRawLesson() {
     order: 1,
     title: "Sample lesson",
     subtitle: "A sample subtitle.",
+    icon: "health",
     goal: "pass the sample test.",
     visual: "health-bars",
     visualAlt: "A sample visual.",
@@ -229,6 +231,13 @@ describe("next-steps lessons", () => {
     expect(new Set(visuals).size).toBe(visuals.length);
   });
 
+  it("gives every lesson file a known tile icon, and no two lessons share one", () => {
+    const icons = rawLessons.map((raw) => (raw as { icon?: unknown }).icon);
+    expect(icons).toHaveLength(22);
+    for (const icon of icons) expect(LESSON_ICONS).toContain(icon);
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
   it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {
     const ids = [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")].map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -329,6 +338,8 @@ describe("validator", () => {
     ["a missing goal", (r) => ({ ...r, goal: undefined })],
     ["a goal that repeats the lead-in", (r) => ({ ...r, goal: "After this lesson you can pass." })],
     ["a missing picture task", (r) => ({ ...r, pictureTask: undefined })],
+    ["a missing icon", (r) => ({ ...r, icon: undefined })],
+    ["an unknown icon", (r) => ({ ...r, icon: "hearts" })],
     ["a long term meaning", (r) => ({ ...r, terms: [{ term: "x", meaning: "one two three four five six seven eight nine ten eleven twelve" }] })],
     ["empty terms", (r) => ({ ...r, terms: [] })],
     ["bad track", (r) => ({ ...r, track: "advanced" })],

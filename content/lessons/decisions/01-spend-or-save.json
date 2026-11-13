@@ -4,6 +4,7 @@
   "order": 1,
   "title": "Spend or save? Let health decide",
   "subtitle": "Trading gold, health and item parts, and letting your health pick the move.",
+  "icon": "scales",
   "goal": "read your health as high, medium or low and choose whether to hold, level, roll, or level and roll.",
   "visual": "spend-or-save",
   "visualAlt": "A short path from your health to a move. First pick high, medium or low health, then answer only the yes or no questions that matter at that health: a long win streak, several pairs on the bench, a strong unit waiting, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",

@@ -7,6 +7,7 @@ import rules from "@/data/rules.json";
 import { playerDamagePlaceholders } from "@/lib/game/player-damage";
 import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import {
+  LESSON_ICONS,
   LESSON_LIMITS,
   MAX_CHECKS,
   MIN_CHECKS,
@@ -15,6 +16,7 @@ import {
   type CheckOption,
   type Lesson,
   type LessonCheck,
+  type LessonIconName,
   type LessonSection,
   type LessonLink,
   type LessonTerm,
@@ -22,8 +24,8 @@ import {
   type TrackId,
 } from "./types";
 
-export type { CheckOption, Lesson, LessonCheck, LessonLink, LessonSection, LessonTerm, Track, TrackId };
-export { TRACK_IDS, TRACK_SHAPE };
+export type { CheckOption, Lesson, LessonCheck, LessonIconName, LessonLink, LessonSection, LessonTerm, Track, TrackId };
+export { LESSON_ICONS, TRACK_IDS, TRACK_SHAPE };
 
 type Rules = Record<string, unknown>;
 
@@ -101,6 +103,8 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   if (words(subtitle) > L.subtitleWords || subtitle.length > L.subtitleChars) {
     fail(`"subtitle" must be at most ${L.subtitleWords} words and ${L.subtitleChars} characters`);
   }
+  if (!LESSON_ICONS.includes(lesson.icon as LessonIconName)) fail(`"icon" must be one of ${LESSON_ICONS.join(", ")}`);
+  const icon = lesson.icon as LessonIconName;
   const goal = text(lesson.goal, "goal");
   if (/^after\b/i.test(goal)) fail(`"goal" finishes "After this lesson you can ...", so leave that part out`);
   const visual = text(lesson.visual, "visual");
@@ -186,6 +190,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     order: order as number,
     title,
     subtitle,
+    icon,
     goal,
     visual,
     visualAlt,

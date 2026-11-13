@@ -28,7 +28,7 @@ function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClic
 /**
  * Strong final boards other players are winning with, from the saved
  * recommended boards (lib/boards): pick one to see the whole board with its
- * 3-stars, the units that hold items listed beside it, the traits it switches on, the level it needs
+ * 3-stars, the units that hold items listed under it, the traits it switches on, the level it needs
  * and the plan for playing it. Falls back to example boards picked from set
  * data when no recommended boards are saved.
  */
@@ -49,17 +49,17 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
           {board.goodFirst && " A good first board."}
         </>
       }
-      controls={
-        <div role="group" aria-label="Recommended boards" className="grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap">
-          {boards.map((b, i) => (
-            <SwitchButton key={b.id} pressed={i === index} onClick={() => setIndex(i)}>
-              Board {i + 1}: {b.name}
-            </SwitchButton>
-          ))}
-        </div>
-      }
     >
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-6">
+      {/* The switch sits above the board, so a press changes what is right below it. */}
+      <div role="group" aria-label="Recommended boards" className="mb-4 grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap">
+        {boards.map((b, i) => (
+          <SwitchButton key={b.id} pressed={i === index} onClick={() => setIndex(i)}>
+            Board {i + 1}: {b.name}
+          </SwitchButton>
+        ))}
+      </div>
+      {/* One column: the picture is too narrow beside the lesson text for the board and its items side by side. */}
+      <div className="grid gap-5">
         <BoardPicture board={board} tag={null} />
         <div className="flex min-w-0 flex-col gap-4">
           <div>

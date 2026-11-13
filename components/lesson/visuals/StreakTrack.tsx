@@ -105,11 +105,12 @@ export function StreakTrack({ alt }: { alt: string }) {
             {STREAK_STEPS.map((step, i) => (
               <span
                 key={step.from}
-                className={`rounded-sm px-1 py-1.5 text-center text-xs font-bold transition-colors duration-200 ${
+                className={`flex flex-col items-center rounded-sm px-1 py-1.5 text-center text-xs leading-tight font-bold transition-colors duration-200 ${
                   i === lit ? "bg-accent text-on-accent" : i < lit ? "bg-accent-tint text-accent" : "bg-game-navy text-ink-muted"
                 }`}
               >
-                {stepLengths(i)}: +{step.gold}
+                <span>{stepLengths(i)}</span>
+                <span className="text-sm tabular">+{step.gold} gold</span>
               </span>
             ))}
           </div>

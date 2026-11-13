@@ -11,12 +11,22 @@ function matches(entry: GlossaryEntry, query: string): boolean {
   return [entry.term, ...entry.alsoCalled, entry.meaning].some((text) => text.toLowerCase().includes(query));
 }
 
-/** Opens the fold around a word (its group's <details>; onToggle keeps the state in step) and scrolls to it. */
-function reveal(anchor: string) {
+/** Opens the fold around a word (its group's <details>) and scrolls to it. Returns the fold's group name. */
+function reveal(anchor: string): string | undefined {
   const word = document.getElementById(anchor);
   const fold = word?.closest("details");
   if (fold && !fold.open) fold.open = true;
   word?.scrollIntoView({ block: "start" });
+  return fold?.dataset.group;
+}
+
+/** The open groups with one group opened or closed (the same set when nothing changes). */
+function withGroup(prev: ReadonlySet<string>, name: string, isOpen: boolean): ReadonlySet<string> {
+  if (prev.has(name) === isOpen) return prev;
+  const next = new Set(prev);
+  if (isOpen) next.add(name);
+  else next.delete(name);
+  return next;
 }
 
 /**
@@ -25,8 +35,8 @@ function reveal(anchor: string) {
  * that filters as you type (term, other names and meaning) and opens every
  * group with a match, plus a live count. The full list is rendered on the
  * server inside native <details>, so it reads fine without JavaScript; the
- * browser's own find reaches every word (Chrome and Edge open a closed group
- * for a match; Ctrl+F or Cmd+F, and printing, open them all). A link to a word
+ * browser's own find reaches every word (Ctrl+F or Cmd+F, and printing, open
+ * every group; Chrome and Edge also open a closed group for a match). A link to a word
  * (`#word-...`, from a "See" link, a board card or a lesson) opens its group
  * first; "See" also clears the search if needed.
  */
@@ -41,20 +51,15 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
     .filter((g) => g.entries.length > 0);
   const shown = groups.reduce((n, g) => n + g.entries.length, 0);
 
-  const setGroupOpen = (name: string, isOpen: boolean) =>
-    setOpen((prev) => {
-      if (prev.has(name) === isOpen) return prev;
-      const next = new Set(prev);
-      if (isOpen) next.add(name);
-      else next.delete(name);
-      return next;
-    });
+  const setGroupOpen = (name: string, isOpen: boolean) => setOpen((prev) => withGroup(prev, name, isOpen));
 
   // Arriving at, or moving to, a word's address opens its group and brings the word into view.
   useEffect(() => {
     const show = () => {
       const anchor = decodeURIComponent(window.location.hash.slice(1));
-      if (anchor.startsWith("word-")) reveal(anchor);
+      // The browser may already have opened the fold for the address before this page came alive.
+      const group = anchor.startsWith("word-") ? reveal(anchor) : undefined;
+      if (group) setOpen((prev) => withGroup(prev, group, true));
     };
     // The browser's own find (Ctrl+F or Cmd+F) and printing see every word: all groups open.
     // Browsers that open a closed <details> for a find match do so anyway; this covers the rest.
@@ -80,7 +85,8 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
       setQuery("");
       setLit(anchor);
     });
-    reveal(anchor);
+    const group = reveal(anchor);
+    if (group) setGroupOpen(group, true);
     window.history.pushState(null, "", `#${anchor}`);
   };
 
@@ -123,6 +129,9 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
         {groups.map((group) => (
           <details
             key={group.name}
+            data-group={group.name}
+            // The browser opens a fold for a #word-... address or a find match, sometimes before hydration.
+            suppressHydrationWarning
             open={q !== "" || open.has(group.name)}
             // While searching, every group with a match is open for the search only; the folds remember the rest.
             onToggle={(event) => {

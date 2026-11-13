@@ -344,6 +344,19 @@ describe("consensus", () => {
     expect(byId(rows, "needs").coverage.listed).toEqual(["Guide A", "Stats"]);
   });
 
+  it("counts a site as listing a comp when its page's record matched it by units, never by a name-only row", () => {
+    const unlisted = comp("unlisted", { guide: true, stats: [[200_000, 4.3, 0.13, 0.54]] });
+    for (const r of unlisted.records) if (r.source === "stats") r.listed = false;
+    const page = { ...unlisted, id: "page", records: [...unlisted.records, { ...unlisted.records[0], source: "note", sourceId: "p", matchedBy: "units" as const }] };
+    const named = { ...unlisted, id: "named", records: [...unlisted.records, { ...unlisted.records[0], source: "note", sourceId: "n", matchedBy: "named" as const }] };
+    const rows = consensus(file([unlisted, page, named]));
+    expect(byId(rows, "unlisted").coverage.listed).toEqual(["Guide A"]);
+    expect(byId(rows, "unlisted").agreement).toBe("limited");
+    expect(byId(rows, "page").coverage.listed).toEqual(["Guide A", "Stats"]);
+    expect(byId(rows, "page").agreement).toBe("partial");
+    expect(byId(rows, "named").coverage.listed).toEqual(["Guide A"]);
+  });
+
   it("writes the assessment from the facts, in our words, naming no site", () => {
     const rows = consensus(file([comp("fast9", { guide: true, stats: [[1_200_000, 4.43, 0.2, 0.5]] }), comp("lone", { stats: [[5000, 4.2, 0.14, 0.56]] })]));
     const fast = assessmentOf(byId(rows, "fast9"), ["Elderwood Emblem"]);

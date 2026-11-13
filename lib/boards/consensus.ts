@@ -208,13 +208,14 @@ export function consensus(file: MetaCompsFile, { isEmblem = (id: string) => /Emb
     const reliability = normalised.length ? Math.max(...normalised.map((s) => shrink(s.games))) : null;
 
     // Coverage and agreement.
-    const listing = comp.records.filter((r) => sourceOf.get(r.source)?.kind !== "annotation" && r.listed);
+    // A site lists the comp when one of its list or stats records is on its list, or a record of its own page
+    // (an annotation) matched the comp by its units; name-only rows never count, and no site counts twice.
+    const listing = comp.records.filter((r) => (sourceOf.get(r.source)?.kind === "annotation" ? r.matchedBy === "units" : r.listed));
     const listed = [...new Set(listing.map((r) => sourceOf.get(r.source)?.site ?? r.source))];
     const of = new Set([...completeSites, ...listed]).size;
     const pair = enough.slice(0, 2);
     const differ = pair.length === 2 && sitesDiffer({ avgPlace: pair[0].avgPlace, winRate: pair[0].winRate ?? null }, { avgPlace: pair[1].avgPlace, winRate: pair[1].winRate ?? null }, rule);
-    const shownOn = new Set([...listed, ...comp.sites]).size;
-    const agreement: Agreement = shownOn <= 1 ? "limited" : differ ? "differ" : listed.length >= rule.wideSites ? "wide" : "partial";
+    const agreement: Agreement = listed.length <= 1 ? "limited" : differ ? "differ" : listed.length >= rule.wideSites ? "wide" : "partial";
     const consistency = (of ? listed.length / of : 0) * (differ ? rule.differFactor : 1);
 
     const emblem = emblemNeed(comp.records, isEmblem, rule);

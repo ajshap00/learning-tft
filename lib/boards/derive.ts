@@ -2,6 +2,7 @@ import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type Tra
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { AUGMENT_KINDS, augmentPriorityLine, type AugmentKind, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
 import { derivedWhen, whenLines, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
@@ -110,6 +111,8 @@ export type BoardView = {
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
   style: StyleGroup;
+  /** Strong, Playable or Niche right now, from the saved play facts by the rule in config/boards.ts (./strength). */
+  strength: Strength;
   /** The board this one is a variation of (shown as a tab on it), or null for a board of its own. */
   variantOf: string | null;
   /** For a variation, what differs from its main board, in a few words ("Rengar for Kog'Maw"); else null. */
@@ -535,6 +538,7 @@ export function toBoardViews(
             id: board.id,
             popularity: board.popularity,
             style: styleGroup(board.guide?.style, board.rollLevel?.level),
+            strength: boardStrength({ seenOn: board.seenOn, stats: board.stats }),
             pieces,
             traits,
             activeTraitCount: active.length,

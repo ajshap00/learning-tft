@@ -9,6 +9,11 @@
  * which items on which unit, board positions. No text, names or tier labels.
  */
 
+import { readMetaTft, readTacticsTools, readTftAcademy, METATFT_MIN_SHARE } from "./sources/fetched.mjs";
+import { DIFFICULTIES, parseStyle, rerollLevelOf } from "./sources/record.mjs";
+
+export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
+
 /** @typedef {{ unit: string, stars?: number, items: string[], hex?: { row: number, col: number } }} SourceUnit */
 /**
  * A guide's structured facts (TFT Academy only), raw as the source gives them:
@@ -73,265 +78,55 @@ export const MIN_PER_STYLE = 5;
  * many units by name, the carry included.
  */
 export const VARIANT_MIN_SHARED = 3;
-/** MetaTFT lists many small clusters; ignore those played in under this share of games. */
-export const METATFT_MIN_SHARE = 0.01;
-/** Most items a unit holds. */
-const MAX_ITEMS = 3;
 /** Example augments saved per board. */
 export const MAX_AUGMENTS = 5;
-/** Board width in spaces (TFT Academy numbers spaces 0..27, row by row, front row first). */
-const BOARD_COLS = 7;
-const BOARD_ROWS = 4;
 
 const unique = (list) => [...new Set(list)];
-const itemsOf = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === "string").slice(0, MAX_ITEMS) : []);
 
-/**
- * Reads a TFT Academy style string into a plain form. Known shapes:
- * "4-Cost Fast 8" and "Fast 9" (save gold, level up early, reroll at that
- * level: fast-level), "2-Cost Reroll" (stay low and reroll for 3-stars:
- * reroll), "Slow Roll 7" / "3-Cost Slow Roll" (slow-roll). Anything else
- * ("Lose Streak", "") is kind "other"; null for an empty string.
- * @param {unknown} raw
- * @returns {ParsedStyle | null}
- */
-export function parseStyle(raw) {
-  if (typeof raw !== "string" || raw.trim() === "") return null;
-  const text = raw.trim();
-  const cost = /^(\d)-Cost\s+/i.exec(text);
-  const rest = cost ? text.slice(cost[0].length) : text;
-  const carryCost = cost ? { carryCost: Number(cost[1]) } : {};
-  let m;
-  if ((m = /^Fast\s+(\d+)$/i.exec(rest))) return { raw: text, kind: "fast-level", level: Number(m[1]), ...carryCost };
-  if (/^Reroll$/i.test(rest)) return { raw: text, kind: "reroll", ...carryCost };
-  if ((m = /^Slow\s*Roll(?:\s+(\d+))?$/i.exec(rest))) return { raw: text, kind: "slow-roll", ...(m[1] ? { level: Number(m[1]) } : {}), ...carryCost };
-  return { raw: text, kind: "other" };
-}
-
-/** MetaTFT's `levelling` tag: "lvl 7" is the level the comp rerolls at; "Fast 8" and "Standard" give no reroll level. */
-export function rerollLevelOf(levelling) {
-  const m = /^lvl\s+(\d+)$/i.exec(typeof levelling === "string" ? levelling.trim() : "");
-  return m ? Number(m[1]) : null;
-}
-
-const DIFFICULTIES = ["EASY", "MEDIUM", "HARD"];
 const FLEX = /^TFT_Flex_Lv(\d+)$/;
 
-/** TFT Academy guide order: their tier letter (not kept), then their own position. */
-const TIER_ORDER = ["S", "A", "B", "C", "D"];
-const tierIndex = (tier) => {
-  const i = TIER_ORDER.indexOf(tier);
-  return i === -1 ? TIER_ORDER.length : i;
+/** The old per-site board shape (`SourceRead`) from a reader's records (scripts/lib/sources), for `mergeBoards`. */
+const toBoard = (r, keys) => Object.fromEntries(keys.filter((k) => r[k] !== undefined).map((k) => [k, r[k]]));
+
+/**
+ * A reader's result (scripts/lib/sources) in the shape `mergeBoards` reads, by reader id:
+ * - TFT Academy: every public guide; { sets, patch, boards }.
+ * - MetaTFT: `boards` are the clusters the site lists (played in at least METATFT_MIN_SHARE of its comps page's
+ *   games), ordered by the site's average place; `comps` every cluster with numbers, in the site's order;
+ *   `totalGames` their games, for a board's share.
+ * - tactics.tools: each group and sub-group's most played exact team with its numbers; { sets, patch, boards, totalGames, since }.
+ * @type {Record<string, (read: import("./sources/record.mjs").SourceResult) => SourceRead>}
+ */
+export const TO_SOURCE_READ = {
+  tftacademy: (read) => ({ sets: read.sets, patch: read.patch, boards: read.records.map((r) => toBoard(r, ["order", "carry", "units", "guide"])) }),
+  metatft: (read) => {
+    const keys = ["comp", "carry", "units", "levelling", "stats"];
+    const asBoard = (r, order) => ({ order, ...toBoard({ ...r, comp: r.sourceId }, keys) });
+    const byCluster = (a, b) => (/^\d+$/.test(a.sourceId) && /^\d+$/.test(b.sourceId) ? Number(a.sourceId) - Number(b.sourceId) : 0);
+    return {
+      sets: read.sets,
+      patch: null,
+      boards: read.records.filter((r) => r.listed).map(asBoard),
+      comps: read.records.filter((r) => r.stats).sort(byCluster).map(asBoard),
+      ...(read.totalGames ? { totalGames: read.totalGames } : {}),
+      ranks: read.ranks ?? null,
+    };
+  },
+  tactics: (read) => ({
+    sets: read.sets,
+    patch: read.patch,
+    boards: read.records.map((r) => ({ order: r.order, ...toBoard({ ...r, comp: r.sourceId.startsWith("group-") ? undefined : r.sourceId }, ["carry", "units", "comp", "within", "stats"]) })),
+    ...(read.totalGames ? { totalGames: read.totalGames } : {}),
+    since: read.since ?? null,
+  }),
 };
 
-/**
- * TFT Academy: the comps page itself. The page carries its guides inline, as
- * the answer to its own `/api/tierlist/comps` request (a SvelteKit
- * `data-sveltekit-fetched` script), and its patch in its start data. Each
- * public guide has a `finalComp` (units with stars, items and a `boardIndex`
- * 0..27) and a `mainChampion`. Returns { sets, patch, boards }.
- * (Until 2026-11-13 the guides came from the page's `__data.json`, which now
- * leaves them out.)
- */
-/** @returns {SourceRead} */
-export function fromTftAcademy(html) {
-  const text = String(html ?? "");
-  const fetched = [...text.matchAll(/<script\b[^>]*\bdata-sveltekit-fetched\b[^>]*\bdata-url="([^"]*)"[^>]*>([\s\S]*?)<\/script>/g)].find((m) =>
-    m[1].startsWith("/api/tierlist/comps"),
-  );
-  if (!fetched) throw new Error("the page no longer carries its guides inline");
-  const response = JSON.parse(fetched[2]);
-  const body = typeof response?.body === "string" ? JSON.parse(response.body) : response?.body;
-  const guides = Array.isArray(body?.guides) ? body.guides : [];
-  const patch = /\bpatch"?\s*:\s*"(\d+\.\d+)"/.exec(text)?.[1] ?? null;
-  const sets = unique(guides.map((g) => g?.set).filter((s) => typeof s === "number"));
-  const boards = guides
-    .filter((g) => g && g.isPublic !== false && Array.isArray(g.finalComp) && g.mainChampion?.apiName)
-    .map((g, i) => ({ g, i }))
-    .sort((a, b) => tierIndex(a.g.tier) - tierIndex(b.g.tier) || (a.g.displayIndex ?? a.i) - (b.g.displayIndex ?? b.i))
-    .map(({ g }, order) => ({
-      order,
-      carry: g.mainChampion.apiName,
-      units: g.finalComp
-        .filter((u) => typeof u?.apiName === "string")
-        .map((u) => {
-          const index = Number.isInteger(u.boardIndex) ? u.boardIndex : null;
-          const hex =
-            index !== null && index >= 0 && index < BOARD_COLS * BOARD_ROWS
-              ? { row: Math.floor(index / BOARD_COLS), col: index % BOARD_COLS }
-              : undefined;
-          return {
-            unit: u.apiName,
-            ...(typeof u.stars === "number" && u.stars > 1 ? { stars: u.stars } : {}),
-            items: itemsOf(u.items),
-            ...(hex ? { hex } : {}),
-          };
-        }),
-      guide: {
-        style: typeof g.style === "string" ? g.style : "",
-        difficulty: typeof g.difficulty === "string" ? g.difficulty : "",
-        early: (Array.isArray(g.earlyComp) ? g.earlyComp : [])
-          .filter((u) => typeof u?.apiName === "string")
-          .map((u) => ({ unit: u.apiName, holdsItems: Array.isArray(u.items) && u.items.length > 0, items: itemsOf(u.items) })),
-        late: (Array.isArray(g.maxCap) ? g.maxCap : [])
-          .filter((u) => typeof u?.apiName === "string")
-          .map((u) => ({ unit: u.apiName, predecessors: Array.isArray(u.predecessors) ? u.predecessors.filter((x) => typeof x === "string") : [] })),
-        carousel: (Array.isArray(g.carousel) ? g.carousel : []).map((c) => c?.apiName).filter((id) => typeof id === "string"),
-        augmentKinds: (Array.isArray(g.augmentTypes) ? g.augmentTypes : []).filter((k) => typeof k === "string"),
-        // Example augments: the main one first, then the guide's order, leaving out disabled ones.
-        augments: unique(
-          [g.mainAugment, ...(Array.isArray(g.augments) ? g.augments : [])]
-            .filter((a) => a && typeof a.apiName === "string" && a.disabled !== true)
-            .map((a) => a.apiName),
-        ),
-      },
-    }));
-  return { sets, patch, boards };
-}
-
-/** A source board's play numbers, when the site gives games and average place as numbers; 1st and top-4 counts are added when given. */
-const statsOf = (games, avgPlace, wins, top4s) => {
-  if (!(typeof games === "number" && games > 0 && typeof avgPlace === "number" && avgPlace >= 1 && avgPlace <= 8)) return {};
-  const rate = (n) => (typeof n === "number" && n >= 0 && n <= games ? n / games : undefined);
-  const winRate = rate(wins);
-  const top4Rate = rate(top4s);
-  return { stats: { games, avgPlace, ...(winRate !== undefined ? { winRate } : {}), ...(top4Rate !== undefined ? { top4Rate } : {}) } };
-};
-
-/**
- * MetaTFT's `comps_stats` (current patch): each cluster's placements, 1st to
- * 8th, then the total. Returns cluster id -> games, average place, 1st and
- * top-4 rates; a cluster whose counts do not add up is left out.
- */
-function metaTftNumbers(statsJson) {
-  const numbers = new Map();
-  for (const row of statsJson?.results ?? []) {
-    const places = row?.places;
-    if (!row?.cluster || !Array.isArray(places) || places.length !== 9 || !places.every((n) => Number.isInteger(n) && n >= 0)) continue;
-    const games = places[8];
-    if (games <= 0 || games !== row.count || places.slice(0, 8).reduce((sum, n) => sum + n, 0) !== games) continue;
-    const avgPlace = places.slice(0, 8).reduce((sum, n, i) => sum + n * (i + 1), 0) / games;
-    numbers.set(String(row.cluster), statsOf(games, avgPlace, places[0], places[0] + places[1] + places[2] + places[3]).stats);
-  }
-  return numbers;
-}
-
-/**
- * MetaTFT: the `comps_data` JSON their comps page loads, and its numbers
- * from `comps_stats` for the current patch. Each cluster in `comps_data` has
- * `units_string`, its play count (`overall`, a rolling window of a few days)
- * and `builds` (a unit with its most played items, most played first); the
- * carry is the unit of the first build. The site's list (`boards`) is the
- * clusters played in at least METATFT_MIN_SHARE of `comps_data` games,
- * ordered by its average place, as the site orders them. Every cluster keeps
- * its whole-patch numbers from `comps_stats` (`stats`: games, average place,
- * 1st and top-4 rates from its placements) and its id (`comp`); `comps` is
- * every cluster with numbers, listed or not, and `totalGames` their sum, for
- * a board's share. The two answers must come from the same clustering run
- * (`cluster_id`).
- */
-/** @returns {SourceRead} */
-export function fromMetaTft(json, statsJson) {
-  const data = json?.results?.data ?? {};
-  const set = String(data.tft_set ?? json?.tft_set ?? "");
-  const run = json?.cluster_id ?? data.cluster_id;
-  if (run !== undefined && statsJson?.cluster_id !== undefined && String(run) !== String(statsJson.cluster_id)) {
-    throw new Error(`its comps (clustering run ${run}) and its numbers (run ${statsJson.cluster_id}) do not match`);
-  }
-  const numbers = metaTftNumbers(statsJson);
-  const clusters = Object.entries(data.cluster_details ?? {})
-    .map(([id, c]) => ({ id: String(c?.Cluster ?? id), c }))
-    .filter(({ c }) => c && typeof c.units_string === "string");
-  const listedTotal = clusters.reduce((sum, { c }) => sum + (c.overall?.count ?? 0), 0);
-  const entries = clusters.flatMap(({ id, c }) => {
-    const units = c.units_string.split(",").map((s) => s.trim()).filter(Boolean);
-    const builds = Array.isArray(c.builds) ? c.builds.filter((b) => units.includes(b?.unit)) : [];
-    if (units.length === 0 || builds.length === 0) return [];
-    const itemsFor = new Map();
-    for (const b of builds) if (!itemsFor.has(b.unit)) itemsFor.set(b.unit, itemsOf(b.buildName));
-    const stats = numbers.get(id);
-    return [
-      {
-        listed: listedTotal > 0 && (c.overall?.count ?? 0) / listedTotal >= METATFT_MIN_SHARE,
-        siteAvg: c.overall?.avg ?? 9,
-        board: {
-          comp: id,
-          carry: builds[0].unit,
-          units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
-          ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
-          ...(stats ? { stats } : {}),
-        },
-      },
-    ];
-  });
-  const boards = entries
-    .filter((e) => e.listed)
-    .sort((a, b) => a.siteAvg - b.siteAvg)
-    .map((e, order) => ({ order, ...e.board }));
-  const total = [...numbers.values()].reduce((sum, n) => sum + n.games, 0);
-  return {
-    sets: set ? [set] : [],
-    patch: null,
-    boards,
-    comps: entries.filter((e) => e.board.stats).map((e, order) => ({ order, ...e.board })),
-    ...(total > 0 ? { totalGames: total } : {}),
-    ranks: typeof statsJson?.filter_adjustment?.rank_filter === "string" ? statsJson.filter_adjustment.rank_filter : null,
-  };
-}
-
-/**
- * tactics.tools: the team compositions page's `__NEXT_DATA__`. Each group
- * (and each of its sub-groups) has `comps` (the most played exact teams),
- * `carryUnits` (most likely carry first) and `unitItems` (unit and item
- * play counts). The board is the most played exact team, in the page's own
- * order, with the group's games, average place and 1st and top-4 rates
- * (`stats`) and its code (`comp`); `totalGames` is the page's count over all
- * groups. The page shows the current patch (`aperture.patch`); `since` is the
- * first day its groups have numbers for. Returns { sets, patch, boards, totalGames, since }.
- */
-/** @returns {SourceRead} */
-export function fromTacticsTools(nextData) {
-  const props = nextData?.props?.pageProps ?? {};
-  const rawPatch = props.aperture?.patch?._0;
-  // The page's patch number is like 16220 for patch 16.22.
-  const patch = typeof rawPatch === "number" ? `${Math.floor(rawPatch / 1000)}.${Math.floor((rawPatch % 1000) / 10)}` : null;
-  const groups = [];
-  for (const group of props.initialData?.groups ?? []) {
-    if (group?.full) groups.push(group.full);
-    // A sub-group's games are part of its group's: remember which group holds it.
-    const parent = typeof group?.full?.code === "string" ? group.full.code : null;
-    for (const child of group?.children ?? []) if (child?.comps) groups.push(parent ? { ...child, within: parent } : child);
-  }
-  const sets = unique(groups.map((g) => /TFTSet\d+/.exec(g.code ?? "")?.[0]).filter(Boolean));
-  const boards = groups
-    .flatMap((g) => {
-      const team = g.comps?.[0]?.units;
-      if (!Array.isArray(team) || team.length === 0) return [];
-      const carry = (g.carryUnits ?? []).map((c) => c?.[0]).find((id) => team.includes(id)) ?? null;
-      if (!carry) return [];
-      const itemsFor = new Map();
-      for (const entry of [...(g.unitItems ?? [])].sort((a, b) => (b.count ?? 0) - (a.count ?? 0))) {
-        if (!team.includes(entry?.unitId) || typeof entry.itemId !== "string") continue;
-        const list = itemsFor.get(entry.unitId) ?? [];
-        if (list.length < MAX_ITEMS && !list.includes(entry.itemId)) list.push(entry.itemId);
-        itemsFor.set(entry.unitId, list);
-      }
-      return [
-        {
-          carry,
-          units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
-          ...(typeof g.code === "string" ? { comp: g.code } : {}),
-          ...(g.within ? { within: g.within } : {}),
-          ...statsOf(g.count, g.place, g.win, g.top4),
-        },
-      ];
-    })
-    .map((board, order) => ({ order, ...board }));
-  const total = props.initialData?.count;
-  const days = groups.flatMap((g) => (Array.isArray(g.dateStats) ? g.dateStats.map((d) => d?.[0]) : [])).filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d));
-  const since = days.length > 0 ? days.sort()[0] : null;
-  return { sets, patch, boards, ...(typeof total === "number" && total > 0 ? { totalGames: total } : {}), since };
-}
+/** TFT Academy's comps page as `mergeBoards` reads it. @returns {SourceRead} */
+export const fromTftAcademy = (html) => TO_SOURCE_READ.tftacademy(readTftAcademy(html));
+/** MetaTFT's comps and their numbers as `mergeBoards` reads them. @returns {SourceRead} */
+export const fromMetaTft = (json, statsJson) => TO_SOURCE_READ.metatft(readMetaTft(json, statsJson));
+/** tactics.tools' team compositions page as `mergeBoards` reads it. @returns {SourceRead} */
+export const fromTacticsTools = (nextData) => TO_SOURCE_READ.tactics(readTacticsTools(nextData));
 
 /** Share of two sets that overlap: |A and B| / |A or B|. */
 export function jaccard(a, b) {
@@ -408,9 +203,6 @@ export function styleKey(style, rollLevel) {
   return "other";
 }
 
-/** Rounds to `places` decimals. */
-const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
-
 /**
  * Groups the boards the sources agree on. `sources` is a list of
  * { name, boards, totalGames? } in priority order (the first source's version of a board
@@ -437,7 +229,8 @@ const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
  * the group's MetaTFT version when it gives one ("lvl 7"), else, for a
  * reroll guide that names its carry's cost, from `rollLevelFor(cost)` (the
  * level guide in data/levelling.json). Each saved board's play numbers are
- * then looked up by `attachStats` (below). A board with the same carry and play style as an earlier
+ * then taken from the meta database comp it links to (scripts/lib/meta-comps.mjs
+ * `boardStatsFromComp`), so both files agree. A board with the same carry and play style as an earlier
  * saved board that is not itself a variant, sharing VARIANT_MIN_SHARED
  * units or more, is saved with `variantOf` = that board's id. A kept group
  * that overlaps an earlier kept one as much (two takes on one board) and is
@@ -450,7 +243,7 @@ const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
  * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number }[]} sources
  * @param {BoardCatalog} catalog
  * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string> }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, groups: number, seenOnEnough: number, droppedAugments: string[], statsMatches: StatsMatch[] }}
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
  */
 export function mergeBoards(
   sources,
@@ -569,95 +362,5 @@ export function mergeBoards(
   };
   for (const group of kept) if (boards.length < max) consider(group, false);
   for (const group of fill) if (boards.length < max) consider(group, true);
-  const statsMatches = attachStats(boards, sources, catalog, { overlap });
-  return { boards, dropped, skipped, duplicates, filled, groups: groups.length, seenOnEnough: kept.length, droppedAugments, statsMatches };
-}
-
-/** The play-style family a guide style or a MetaTFT levelling tag names: "reroll" ("lvl 7"), "fast" ("Fast 8"), or null (unknown, "Standard", slow roll). */
-const familyOfStyle = (kind) => (kind === "reroll" ? "reroll" : kind === "fast-level" ? "fast" : null);
-const familyOfLevelling = (tag) => (rerollLevelOf(tag) !== null ? "reroll" : /^fast\s*\d+$/i.test(typeof tag === "string" ? tag.trim() : "") ? "fast" : null);
-
-/**
- * Where a saved board's numbers came from, for the script's report.
- * @typedef {{ id: string, from: string, comp?: string, overlap: number, compCarry: string, tie: boolean }} StatsMatch
- */
-/**
- * Looks up each saved board's play numbers, one comp per stats site (a
- * source with `totalGames` and comps carrying `stats`), and saves them on the
- * board (`stats`, in source order). The site's every comp with numbers counts
- * (`comps`, listed or not), so a board one site lists can still get numbers
- * from another. A comp fits when the board's carry is among its units, its
- * units overlap the board's (by name, catalogue units only) by `overlap`
- * (SAME_BOARD_OVERLAP) or more, and its play style does not contradict the
- * board's (a reroll guide never takes a MetaTFT "Fast N" comp, nor the other
- * way round; an untagged side fits either). Among fitting comps: the largest
- * overlap, then the one whose own carry (MetaTFT: first build; tactics.tools:
- * likeliest carry) is the board's, then a sub-group over the group that
- * holds it (the closer cut), then the most games. Boards are served in saved
- * order and each comp serves one board; a used comp also takes its group and
- * its sub-groups out (they share games), so a variation never reuses its
- * main board's numbers. No fitting comp: no numbers from that site. Mutates
- * `boards`; returns where each board's numbers came from (`tie`: another comp
- * fitted as well and the games count decided).
- * @param {MergedBoard[]} boards
- * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number }[]} sources
- * @param {BoardCatalog} catalog
- * @param {{ overlap?: number }} [options]
- * @returns {StatsMatch[]}
- */
-export function attachStats(boards, sources, catalog, { overlap = SAME_BOARD_OVERLAP } = {}) {
-  const keyOf = (id) => catalog.unit(id)?.key;
-  const keysOf = (units) => unique(units.map((u) => keyOf(u.unit)).filter(Boolean));
-  const matches = [];
-  for (const source of sources) {
-    const total = source.totalGames;
-    const comps = (source.comps ?? source.boards).filter((c) => c.stats).map((c) => ({ c, keys: keysOf(c.units), carry: keyOf(c.carry) ?? c.carry, family: familyOfLevelling(c.levelling) }));
-    if (!total || comps.length === 0) continue;
-    const used = new Set();
-    for (const board of boards) {
-      const carry = keyOf(board.carry) ?? board.carry;
-      const keys = keysOf(board.units);
-      const family = familyOfStyle(board.guide?.style?.kind);
-      const fits = comps
-        .filter((x) => !used.has(x) && x.keys.includes(carry) && (!family || !x.family || family === x.family))
-        .map((x) => ({ ...x, overlap: jaccard(keys, x.keys), same: x.carry === carry }))
-        .filter((x) => x.overlap >= overlap)
-        .sort(
-          (a, b) =>
-            b.overlap - a.overlap || Number(b.same) - Number(a.same) || Number(Boolean(b.c.within)) - Number(Boolean(a.c.within)) || b.c.stats.games - a.c.stats.games,
-        );
-      const [best, next] = fits;
-      if (!best) continue;
-      // Its group (when it is a sub-group) or its sub-groups (when it is a group). Codes repeat (a group's first
-      // sub-group can carry the group's own code), so a sub-group only ever matches a group, never a sibling.
-      for (const x of comps) {
-        const shares = x.c === best.c || (best.c.within ? !x.c.within && x.c.comp === best.c.within : Boolean(x.c.within) && x.c.within === best.c.comp);
-        if (shares) used.add(x);
-      }
-      const { games, avgPlace, winRate, top4Rate } = best.c.stats;
-      board.stats = [
-        ...(board.stats ?? []),
-        {
-          from: source.name,
-          ...(best.c.comp ? { comp: best.c.comp } : {}),
-          ...(best.c.within ? { within: best.c.within } : {}),
-          overlap: round(best.overlap, 2),
-          games,
-          share: round(games / total, 4),
-          avgPlace: round(avgPlace, 2),
-          ...(winRate !== undefined ? { winRate: round(winRate, 4) } : {}),
-          ...(top4Rate !== undefined ? { top4Rate: round(top4Rate, 4) } : {}),
-        },
-      ];
-      matches.push({
-        id: board.id,
-        from: source.name,
-        ...(best.c.comp ? { comp: best.c.comp } : {}),
-        overlap: round(best.overlap, 2),
-        compCarry: best.c.carry,
-        tie: Boolean(next && next.overlap === best.overlap && next.same === best.same && Boolean(next.c.within) === Boolean(best.c.within)),
-      });
-    }
-  }
-  return matches;
+  return { boards, dropped, skipped, duplicates, filled, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
 }

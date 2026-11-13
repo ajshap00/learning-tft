@@ -1,35 +1,38 @@
 /**
  * How the Recommended boards page labels a board Strong, Playable, Niche or
  * Not rated yet (lib/boards/strength.ts). Our own labels, worked out only
- * from plain facts that `npm run fetch-meta-boards` saves in meta-boards.json
- * for the whole current patch: each stats site's games, play share, average
- * place (1 is best; every game averages 4.5) and 1st-place rate (every board
- * averages 12.5%, one in eight). No site's tier letters or rankings are used.
+ * from plain facts that `npm run fetch-meta-boards` saves for the whole
+ * current patch: each stats site's games, average place (1 is best; every
+ * game averages 4.5) and 1st-place rate (every board averages 12.5%, one in
+ * eight). No site's tier letters or rankings are used. The same rule labels
+ * a saved board (meta-boards.json `stats`) and a meta database comp
+ * (meta-comps.json `numbers`); a saved board's numbers are its comp's, so
+ * the two always agree.
  *
- * Only sites with at least `minGames` games of the board count; when both
- * count, their numbers are weighted by games (MetaTFT's Platinum-and-up
- * sample is about 30 to 60 times tactics.tools', so it leads).
+ * Only sites with at least `minGames` games of the board count (a sample
+ * floor: reliability, not popularity); when both stats sites count, their
+ * numbers are weighted by games (MetaTFT's Platinum-and-up sample is about
+ * 30 to 60 times tactics.tools', so it leads).
  *
  * Rule, in order:
  * 1. Not rated yet: no site counts (no play numbers to judge by: no comp
- *    matched, or too few games).
- * 2. Niche: play share under `rareShare` (too rarely played to recommend).
- * 3. Strong: average place at most `strongAvgPlace`, or a 1st-place rate of
+ *    matched, or too few games). Never Niche: no data is not a verdict.
+ * 2. Strong: average place at most `strongAvgPlace`, or a 1st-place rate of
  *    at least `strongWinRate` while the average place stays under
  *    `nicheAvgPlace` (a board that wins lobbies often but also finishes low
  *    often, like a fast 9 board, is strong; one that mostly finishes low is not).
- * 4. Niche: average place at least `nicheAvgPlace`.
- * 5. Playable: everything else.
+ * 3. Niche: average place at least `nicheAvgPlace`.
+ * 4. Playable: everything else.
+ *
+ * How often a board is played never decides its label (owner's brief,
+ * 2026-11-13): the old "play share under 0.5% is Niche" step was dropped;
+ * no saved board was under it, so no label changed.
  *
  * Patch 18.6 (16.22) on 2026-11-13, whole patch: average places fall into
- * 4.14-4.30, then 4.36-4.57, then 4.60-5.64, so 4.35 sits in a gap and 4.6
- * closes the middle group (Caitlyn reroll, at 4.6002, is on the line: Niche);
+ * 4.14-4.30, then 4.36-4.57, then 4.60-5.69, so 4.35 sits in a gap and 4.6
+ * closes the middle group (Caitlyn reroll, at 4.60, is on the line: Niche);
  * 1st-place rates are 6.8-13.8% except two fast 9 boards at 20.0% and 20.3%,
- * so 16% sits in that gap (about 1.3 times the 12.5% average); play shares
- * run from 0.75% to 10.6%, so 0.5% only catches boards almost nobody plays
- * (half MetaTFT's own 1% floor for listing a comp). Result: 9 Strong (Draven
- * Fast 9 by its 1st-place rate), 10 Playable, 3 Niche, 1 Not rated yet,
- * variations included.
+ * so 16% sits in that gap (about 1.3 times the 12.5% average).
  */
 export const BOARD_STRENGTH = {
   /** A site's numbers count only with at least this many games behind them. */
@@ -40,6 +43,72 @@ export const BOARD_STRENGTH = {
   strongWinRate: 0.16,
   /** Average place at or above this is Niche (0.1 worse than 4.5). */
   nicheAvgPlace: 4.6,
-  /** A play share (0..1, share of the site's games) under this is Niche: too rarely played. */
-  rareShare: 0.005,
 } as const;
+
+/**
+ * The meta database's consensus ranking (lib/boards/consensus.ts) over every
+ * comp in data/sets/<set>/meta-comps.json. Strong / Playable / Niche stay
+ * the rule above; this decides the order (rank) and the agreement label.
+ *
+ * 1. Normalise within each source: only a stats site whose whole comp list
+ *    we have (`completeList`: MetaTFT) is a population to compare against.
+ *    For each of average place, top-4 rate and 1st-place rate, a comp's
+ *    z-score is its distance from that site's games-weighted mean in that
+ *    site's games-weighted standard deviations (better is positive), over
+ *    the site's comps with at least `BOARD_STRENGTH.minGames` games. A site
+ *    with only part of its list (tactics.tools: the head of its list, its 9
+ *    best-played comps) is never normalised within itself; its numbers are
+ *    shown per comp, flagged as not comparable, and used for the agreement
+ *    check only.
+ * 2. Reliability: each z-score is shrunk by games / (games + `shrinkGames`),
+ *    so a small sample pulls toward average instead of to the top.
+ * 3. Score, 0..1, a weighted sum in the owner's order of priorities:
+ *    consistency across sources (`weights.consistency`) > average place and
+ *    top 4 (`weights.placement`, the mean of the two z-scores) > win
+ *    potential (`weights.win`) > reliability (`weights.reliability`, the
+ *    shrink factor of the biggest sample) > accessibility
+ *    (`weights.accessibility`: 1 with no emblem need, `optionalEmblem` when
+ *    stronger with one, 0 when it needs one). z-scores enter through the
+ *    normal curve (a z of 0 is 0.5). Consistency = coverage (sites listing
+ *    the comp over the sites whose list is complete, plus any partial-list
+ *    site that lists it: absence from a partial list says nothing) times 1,
+ *    or `differFactor` when the two stats sites disagree.
+ * 4. Missing is not zero: a comp with no normalisable numbers has no score
+ *    and ranks after every scored comp (most games first), labelled Not
+ *    rated yet when no site has `minGames` games of it. A missing rate drops
+ *    its term and the others are re-weighted.
+ * 5. Popularity never decides alone: play share is not in the score at all;
+ *    games enter only through the reliability shrink.
+ *
+ * Agreement label: one site lists it: "limited" (a limited cross-source
+ * check); two stats sites' average places differ by more than
+ * `differAvgPlace`, or their 1st-place rates by more than `differWinRate`:
+ * "differ"; listed on `wideSites` sites or more: "wide"; else "partial".
+ * tactics.tools and MetaTFT's average places for the 9 comps both show
+ * differ by 0.01-0.13 (patch 18.6), so 0.3 marks a real disagreement.
+ *
+ * Emblem dependency: "required" when a site flags the emblem required
+ * (MetaTFT's page) or tags the comp emblem-dependent (tactics.tools);
+ * "optional" when a stats site sees an emblem in at least
+ * `optionalEmblemShare` of its games or a guide's board holds one; else none.
+ */
+export const BOARD_CONSENSUS = {
+  shrinkGames: 20_000,
+  weights: { consistency: 0.35, placement: 0.3, win: 0.2, reliability: 0.1, accessibility: 0.05 },
+  optionalEmblem: 0.5,
+  differFactor: 0.5,
+  differAvgPlace: 0.3,
+  differWinRate: 0.06,
+  wideSites: 3,
+  optionalEmblemShare: 0.25,
+} as const;
+
+/**
+ * How the Boards page labels each site in its per-site numbers (the detail
+ * panel and the Compare view). CLAUDE.md: pages do not say where numbers or
+ * boards came from, so by default sites show as neutral labels by kind and
+ * file order ("Stats A", "Stats B", "Guide A", "Guide B"); `showNames: true`
+ * shows the sites' names instead (an owner's call). The page's plain "for
+ * more detail, see ..." pointer is separate and unchanged.
+ */
+export const SITE_LABELS = { showNames: false } as const;

@@ -1,0 +1,5 @@
+{
+  "_note": "Names a pasted source spells its own way, mapped to set catalogue ids (scripts/lib/sources/record.mjs makeResolver). Only names checked by hand; anything else that does not resolve is reported by npm run fetch-meta-boards, never guessed.",
+  "units": { "The Elder Dragon": "DA_18_ElderDragon" },
+  "items": {}
+}

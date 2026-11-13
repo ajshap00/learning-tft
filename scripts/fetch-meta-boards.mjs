@@ -46,7 +46,10 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAX_BOARDS, MIN_PER_STYLE, fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
+import { readdir } from "node:fs/promises";
+import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards } from "./lib/meta-boards.mjs";
+import { buildCompsFile } from "./lib/meta-comps.mjs";
+import { SOURCE_READERS, makeResolver, readerById } from "./lib/sources/index.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -76,14 +79,17 @@ const PAUSE_MS = 2500;
 /** A unit this many spaces away or more attacks from range (same rule as lib/sets/catalog.ts). */
 const RANGED_FROM = 2;
 
-/** Each site: the page people visit (linked from our page), and the data that page loads. */
+/**
+ * Each fetched site: the page people visit (linked from our page), the data that page loads, and the reader
+ * that turns it into records (scripts/lib/sources/index.mjs `SOURCE_READERS`). Pasted sites need no entry here.
+ */
 const SOURCES = [
   {
     name: "TFT Academy",
     origin: "https://tftacademy.com",
     page: "/tierlist/comps",
     data: ["/tierlist/comps"],
-    read: ([page]) => fromTftAcademy(page),
+    reader: "tftacademy",
   },
   {
     name: "MetaTFT",
@@ -94,18 +100,14 @@ const SOURCES = [
       "/tft-comps-api/comps_data?queue=1100",
       `/tft-comps-api/comps_stats?queue=1100&patch=current&days=${METATFT_DAYS}&rank=${METATFT_RANKS}&permit_filter_adjustment=true`,
     ],
-    read: ([comps, numbers]) => fromMetaTft(JSON.parse(comps), JSON.parse(numbers)),
+    reader: "metatft",
   },
   {
     name: "tactics.tools",
     origin: "https://tactics.tools",
     page: "/team-compositions",
     data: ["/team-compositions"],
-    read: ([text]) => {
-      const match = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(text);
-      if (!match) throw new Error("the page no longer carries its data inline");
-      return fromTacticsTools(JSON.parse(match[1]));
-    },
+    reader: "tactics",
   },
 ];
 
@@ -204,7 +206,7 @@ async function allowedBy(origin, pathname, { fresh = false } = {}) {
   return blocked ? { allowed: false, note: `robots.txt disallows ${blocked}` } : { allowed: true, note: "robots.txt allows it" };
 }
 
-async function readSource(source) {
+async function readSource(source, ctx) {
   const dataOrigin = source.dataOrigin ?? source.origin;
   const checks = [[source.origin, source.page], ...source.data.map((data) => [dataOrigin, data.split("?")[0]])];
   for (const [origin, pathname] of checks.filter(([o, p], i) => checks.findIndex(([o2, p2]) => o2 === o && p2 === p) === i)) {
@@ -219,9 +221,11 @@ async function readSource(source) {
     responses.push(response);
   }
   try {
+    const result = readerById(source.reader).read(responses.map((r) => r.text), ctx);
     return {
       ...source,
-      ...source.read(responses.map((r) => r.text)),
+      result,
+      ...TO_SOURCE_READ[source.reader](result),
       cached: responses.every((r) => r.cached),
       fetchedOn: responses.map((r) => r.fetchedOn).sort()[0],
     };
@@ -245,13 +249,29 @@ async function loadCatalog(setDir) {
     if (!info || !info.traits?.length || units.has(entry.id)) continue;
     units.set(entry.id, {
       key: entry.name.replace(/\s*\([^()]*\)\s*$/, "").trim() || entry.name,
+      name: entry.name,
       cost: typeof entry.cost === "number" ? entry.cost : 0,
       melee: (info.range ?? 1) < RANGED_FROM,
+      // The game's role names end in "Tank" for tanks ("APTank", "ADTank").
+      tank: typeof info.role === "string" && /Tank$/.test(info.role),
+      traits: info.traits,
     });
   }
-  const itemIds = new Set(Object.values(items.data).map((entry) => entry.id));
+  const itemNames = new Map(Object.values(items.data).map((entry) => [entry.id, entry.name ?? ""]));
   const augmentIds = new Set(Object.keys(details.augments ?? {}));
-  return { unit: (id) => units.get(id), item: (id) => itemIds.has(id), augment: (id) => augmentIds.has(id) };
+  const traitFile = await readJson(path.join(setDir, "tft-trait.json"));
+  const traits = Object.values(traitFile.data ?? {}).filter((t) => details.traits?.[t.id]).map((t) => ({ id: t.id, name: t.name }));
+  return {
+    unit: (id) => units.get(id),
+    item: (id) => itemNames.has(id),
+    augment: (id) => augmentIds.has(id),
+    // An emblem is an item named "<Trait> Emblem" (the same test as lib/boards/derive.ts).
+    isEmblem: (id) => /^.+ Emblem$/.test(itemNames.get(id) ?? ""),
+    // For the paste readers: display names, the set's own items, traits.
+    unitList: [...units].map(([id, u]) => ({ id, name: u.name })),
+    itemList: Object.keys(details.items ?? {}).map((id) => ({ id, name: itemNames.get(id) ?? "" })),
+    traits,
+  };
 }
 
 /** The per-unit item data: where people read it, and the data that page loads. */
@@ -329,7 +349,7 @@ async function main() {
   const read = [];
   for (const source of SOURCES) {
     console.log(`${source.name}:`);
-    const result = await readSource(source);
+    const result = await readSource(source, { isEmblem: catalog.isEmblem });
     if (result.error) {
       console.log(`  skipped: ${result.error}`);
       continue;
@@ -362,7 +382,7 @@ async function main() {
   // Boards whose cards fail the page's checks, left out by hand (id -> reason); see the file's note.
   const skipFile = path.join(setDir, "meta-boards-skip.json");
   const skip = existsSync(skipFile) ? (await readJson(skipFile)).boards ?? {} : {};
-  const { boards, dropped, skipped, duplicates, filled, groups, seenOnEnough, droppedAugments, statsMatches } = mergeBoards(
+  const { boards, dropped, skipped, duplicates, filled, groups, seenOnEnough, droppedAugments } = mergeBoards(
     read.map(({ name, boards, comps, totalGames }) => ({ name, boards, ...(comps ? { comps } : {}), ...(totalGames ? { totalGames } : {}) })),
     catalog,
     { rollLevelFor, skip },
@@ -375,12 +395,15 @@ async function main() {
   const stale = Object.keys(skip).filter((id) => !skipped.some((s) => s.id === id));
   if (stale.length) console.log(`  meta-boards-skip.json names boards no longer found (remove them): ${stale.join(", ")}`);
   console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
-  console.log(`  play numbers: ${boards.filter((b) => b.stats).length} of ${boards.length} boards have some; none for ${boards.filter((b) => !b.stats).map((b) => b.id).join(", ") || "none"}`);
-  for (const m of statsMatches) {
-    const listed = boards.find((b) => b.id === m.id)?.seenOn.includes(m.from);
-    const flags = [listed ? "" : "not listed there", m.compCarry !== boards.find((b) => b.id === m.id)?.carry ? `comp's carry ${m.compCarry}` : "", m.tie ? "tie decided by games" : ""].filter(Boolean);
-    if (flags.length || m.overlap < 0.75) console.log(`    ${m.id}: ${m.from} comp ${m.comp ?? "?"}, overlap ${m.overlap}${flags.length ? ` (${flags.join("; ")})` : ""}`);
+  // The meta database first: each saved board's numbers come from the comp it links to, so both files agree.
+  const comps = await saveComps({ setDir, read, catalog, boards, patch: currentPatchLabel, checkedOn: read.map((r) => r.fetchedOn).filter(Boolean).sort()[0] ?? today() });
+  for (const board of boards) {
+    const comp = comps.comps.find((c) => c.boardId === board.id || c.alsoBoards?.includes(board.id));
+    const stats = comp?.numbers ?? [];
+    if (stats.length) board.stats = stats;
+    else delete board.stats;
   }
+  console.log(`  play numbers: ${boards.filter((b) => b.stats).length} of ${boards.length} boards have some; none for ${boards.filter((b) => !b.stats).map((b) => b.id).join(", ") || "none"}`);
   for (const b of boards) {
     const g = b.guide;
     console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}${x.winRate !== undefined ? ` 1st ${(x.winRate * 100).toFixed(1)}%` : ""}`).join(", ")}` : ""}`);
@@ -406,6 +429,54 @@ async function main() {
   const file = path.join(setDir, "meta-boards.json");
   await writeFile(file, `${JSON.stringify(out, null, 2)}\n`);
   console.log(`Saved ${boards.length} boards to ${path.relative(root, file)}`);
+}
+
+/** Where the owner's pasted comps live (gitignored): `<reader paste prefix><date>.txt`. */
+const PASTE_DIR = path.join(root, ".cache", "reference", "sources");
+
+/**
+ * Saves data/sets/{set}/meta-comps.json, the meta database (scripts/lib/meta-comps.mjs): the fetched sites'
+ * records plus every pasted file a pasted reader knows (scripts/lib/sources/index.mjs).
+ */
+async function saveComps({ setDir, read, catalog, boards, patch, checkedOn }) {
+  const results = read.map((r) => ({
+    reader: readerById(r.reader),
+    result: r.result,
+    meta: { url: `${r.origin}${r.page}`, ...(r.fetchedOn ? { fetchedOn: r.fetchedOn } : {}), ...(r.name === "MetaTFT" && r.since ? { since: r.since } : {}) },
+  }));
+  const aliasFile = path.join(setDir, "source-aliases.json");
+  const aliases = existsSync(aliasFile) ? await readJson(aliasFile) : {};
+  // Where two items share a name (an older set's copy), the one the fetched sites use wins.
+  const preferItems = new Set(read.flatMap((r) => r.result.records.flatMap((rec) => rec.units.flatMap((u) => u.items))));
+  const pasteFiles = existsSync(PASTE_DIR) ? (await readdir(PASTE_DIR)).filter((f) => f.endsWith(".txt")).sort() : [];
+  for (const reader of SOURCE_READERS.filter((r) => r.how === "pasted")) {
+    const files = pasteFiles.filter((f) => f.startsWith(reader.paste));
+    if (files.length === 0) continue;
+    const resolver = makeResolver({ units: catalog.unitList, items: catalog.itemList, traits: catalog.traits, aliases, preferItems });
+    const records = [];
+    const unresolved = [];
+    let completeList = true;
+    for (const f of files) {
+      const r = reader.read(await readFile(path.join(PASTE_DIR, f), "utf8"), { resolver, patch, isTank: (id) => Boolean(catalog.unit(id)?.tank), file: f });
+      records.push(...r.records.map((rec) => ({ ...rec, order: records.length + rec.order })));
+      unresolved.push(...r.unresolved);
+      completeList &&= r.completeList;
+    }
+    unresolved.push(...resolver.unresolved);
+    console.log(`${reader.id} (pasted, ${files.join(", ")}): ${records.length} comps${unresolved.length ? `; not resolved: ${[...new Set(unresolved)].join("; ")}` : ""}`);
+    results.push({ reader, result: { sets: [], patch: null, completeList, records, unresolved: [...new Set(unresolved)] }, meta: { files } });
+  }
+  const comps = buildCompsFile({ results, catalog, boards, patch, checkedOn });
+  const file = path.join(setDir, "meta-comps.json");
+  await writeFile(file, `${JSON.stringify(comps, null, 1)}\n`);
+  const linked = comps.comps.filter((c) => c.boardId).length;
+  console.log(
+    `Saved ${comps.comps.length} unique comps to ${path.relative(root, file)}: ${comps.comps.filter((c) => c.sites.length >= 3).length} on 3+ sites, ${comps.comps.filter((c) => c.sites.length === 1).length} on one; ${linked} of ${boards.length} saved boards linked${comps.unplaced ? `; ${comps.unplaced.length} name-only rows not placed` : ""}`,
+  );
+  const unlinked = boards.filter((b) => !comps.comps.some((c) => c.boardId === b.id || c.alsoBoards?.includes(b.id))).map((b) => b.id);
+  if (unlinked.length) console.log(`  saved boards with no comp: ${unlinked.join(", ")}`);
+  for (const c of comps.comps.filter((c) => c.alsoBoards)) console.log(`  comp ${c.id} stands for several saved boards: ${[c.boardId, ...c.alsoBoards].join(", ")}`);
+  return comps;
 }
 
 main().catch((error) => fail(error.stack ?? String(error)));

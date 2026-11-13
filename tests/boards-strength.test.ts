@@ -30,9 +30,10 @@ describe("boardStrength", () => {
     expect(boardStrength([stat(5000, 4.15, 0.07)])).toBe("strong");
   });
 
-  it("is Niche when almost nobody plays it, whatever its numbers", () => {
-    expect(boardStrength([stat(5000, 4.1, 0.25, BOARD_STRENGTH.rareShare - 0.0001)])).toBe("niche");
-    expect(boardStrength([stat(5000, 4.1, 0.25, BOARD_STRENGTH.rareShare)])).toBe("strong");
+  it("never decides on how often a board is played", () => {
+    expect(boardStrength([stat(5000, 4.1, 0.25, 0.0001)])).toBe("strong");
+    expect(boardStrength([stat(5000, 4.1, 0.25, 0.3)])).toBe("strong");
+    expect(boardStrength([stat(5000, 4.8, 0.08, 0.3)])).toBe("niche");
   });
 
   it("weights each site's numbers by its games and leaves out sites with too few", () => {

@@ -339,18 +339,28 @@ const holderLine = (holder: TipUnit, carry: TipUnit): Draft => ({
   rank: RANK.fallback,
 });
 
-/** "Add A and B; swap out C." for board units nothing else names and early units that leave, or null. */
-function fillLine(fill: TipUnit[], leaving: TipUnit[]): Draft | null {
-  if (fill.length === 0 && leaving.length === 0) return null;
+/**
+ * "Add A and B; swap out C." for board units nothing else names and early units that leave, as one bullet,
+ * or two ("Add A and B." and "Swap out C.") when one would run over the bullet's word budget. Empty when
+ * there is nothing to say.
+ */
+function fillLines(fill: TipUnit[], leaving: TipUnit[]): Draft[] {
+  if (fill.length === 0 && leaving.length === 0) return [];
   const add = fill.length > 0 ? `Add ${names(fill)}` : "";
   const out = leaving.length > 0 ? `swap out ${names(leaving)}` : "";
+  const addFacts = unitFacts(fill);
+  const outFacts: TipFact[] = leaving.length > 0 ? [...unitFacts(leaving), { kind: "leaves", ids: leaving.map((u) => u.id) }] : [];
+  if (add && out) {
+    const one = `${add}; ${out}.`;
+    if (wordCount(one) <= BUDGET.bulletWords) return [{ text: one, facts: [...addFacts, ...outFacts], rank: RANK.core }];
+    return [
+      { text: `${add}.`, facts: addFacts, rank: RANK.core },
+      { text: `${cap(out)}.`, facts: outFacts, rank: RANK.core },
+    ];
+  }
   const asFound = `${add} as you find ${them(fill)}.`;
-  const text = add && out ? `${add}; ${out}.` : add ? (wordCount(asFound) <= BUDGET.bulletWords ? asFound : `${add}.`) : `${cap(out)}.`;
-  return {
-    text,
-    facts: [...unitFacts(fill), ...(leaving.length > 0 ? [...unitFacts(leaving), { kind: "leaves", ids: leaving.map((u) => u.id) } as TipFact] : [])],
-    rank: RANK.core,
-  };
+  const text = add ? (wordCount(asFound) <= BUDGET.bulletWords ? asFound : `${add}.`) : `${cap(out)}.`;
+  return [{ text, facts: [...addFacts, ...outFacts], rank: RANK.core }];
 }
 
 /** "Keep buying A: this board wants it at 3 stars." for 3-star units no roll looks for, or null. */
@@ -381,15 +391,37 @@ function swapLines(input: TipInput, searched: Set<string>): Draft[] {
   const plain = swaps.filter((s) => !searched.has(s.replaces.id));
   const missFacts = missing.flatMap((s): TipFact[] => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id, ifMissing: true }]);
   const plainFacts = plain.flatMap((s): TipFact[] => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id }]);
-  const missText = missing.length > 0 ? `Play ${missing.map((s) => `${s.unit.name} if you miss ${s.replaces.name}`).join(", ")}` : "";
-  const plainText = plain.map((s) => `${s.unit.name} can replace ${s.replaces.name}`).join("; ");
+  // Swaps for the same unit share one clause: "Play Rakan or Yorick if you miss Ornn", "Ahri or Alune can replace Cassiopeia".
+  const byOut = (list: typeof swaps) => [...new Set(list.map((s) => s.replaces.id))].map((id) => ({ out: list.find((s) => s.replaces.id === id)!.replaces, ins: list.filter((s) => s.replaces.id === id).map((s) => s.unit) }));
+  const missText = missing.length > 0 ? `Play ${byOut(missing).map((g) => `${names(g.ins, "or")} if you miss ${g.out.name}`).join(", ")}` : "";
+  const plainText = byOut(plain).map((g) => `${names(g.ins, "or")} can replace ${g.out.name}`).join("; ");
   const both = [missText, plainText].filter(Boolean).join("; ");
   if (!both) return [];
   if (wordCount(both) <= BUDGET.bulletWords) return [{ text: `${both}.`, facts: [...missFacts, ...plainFacts], rank: missing.length > 0 ? RANK.fallback : RANK.extra }];
-  return [
-    ...(missText ? [{ text: `${missText}.`, facts: missFacts, rank: RANK.fallback }] : []),
-    ...(plainText ? [{ text: `${plainText}.`, facts: plainFacts, rank: RANK.extra }] : []),
-  ];
+  // Plain swaps that run long go in as many bullets as keep each within the budget, in order (the block's trim
+  // drops the last ones when it is full: they are extras).
+  const plainDrafts: Draft[] = [];
+  for (const g of byOut(plain)) {
+    const piece = `${names(g.ins, "or")} can replace ${g.out.name}`;
+    const facts: TipFact[] = [...unitFacts([g.out, ...g.ins]), ...g.ins.map((u): TipFact => ({ kind: "swap", in: u.id, out: g.out.id }))];
+    const last = plainDrafts[plainDrafts.length - 1];
+    const joined = last ? `${last.text.slice(0, -1)}; ${piece}.` : "";
+    if (last && wordCount(joined) <= BUDGET.bulletWords) plainDrafts[plainDrafts.length - 1] = { text: joined, facts: [...last.facts, ...facts], rank: RANK.extra };
+    else plainDrafts.push({ text: `${piece}.`, facts, rank: RANK.extra });
+  }
+  return [...(missText ? [{ text: `${missText}.`, facts: missFacts, rank: RANK.fallback }] : []), ...plainDrafts];
+}
+
+/**
+ * Whether a sentence says a swap the right way round: a clause "<names> if you miss <out>" or "<names> can
+ * replace <out>" whose names (one, or several joined by "or") include the swapped-in unit.
+ */
+export function swapWritten(text: string, inName: string, outName: string, phrase: "if you miss" | "can replace"): boolean {
+  for (const m of text.matchAll(/(.*?)(if you miss|can replace) ([^,;.]+)/g)) {
+    const names = m[1].replace(/^[;,]?\s*(Play\s+)?/, "");
+    if (m[2] === phrase && m[3].trim() === outName && names.split(/,\s*|\s+or\s+/).map((n) => n.trim()).includes(inName)) return true;
+  }
+  return false;
 }
 
 /** "At level 9 there's room for A too." for upgrades above the board's spaces. */
@@ -618,12 +650,11 @@ export function playSteps(input: TipInput): PlayStep[] {
   trim(blocks, board, 2, BUDGET.bullets, true);
   const leaving = earlyUnits.filter((u) => !boardIds.has(u.id));
   for (let pass = 0; pass < 6; pass++) {
-    const at = middle.findIndex((s) => s.rank === -1);
-    if (at >= 0) middle.splice(at, 1);
+    for (let at = middle.findIndex((s) => s.rank === -1); at >= 0; at = middle.findIndex((s) => s.rank === -1)) middle.splice(at, 1);
     const named = namedUnits(blocks.flat());
-    const fill = fillLine(board.filter((u) => !named.has(u.id)).sort(byCost), leaving);
-    // The fill line goes after the roll, protected (rank -1) while the block is trimmed.
-    if (fill) middle.splice(Math.min(1, middle.length), 0, { ...fill, rank: -1 });
+    const fill = fillLines(board.filter((u) => !named.has(u.id)).sort(byCost), leaving);
+    // The fill lines go after the roll, protected (rank -1) while the block is trimmed.
+    middle.splice(Math.min(1, middle.length), 0, ...fill.map((f) => ({ ...f, rank: -1 })));
     if (middle.length <= BUDGET.bullets) break;
     const before = middle.length;
     trim(blocks, board, 1, middle.length - 1, true);
@@ -782,10 +813,12 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           const skip = steps[i + 2]?.do === "skipLuxury";
           const rollText = `roll ${targetWords(next, units, extra)}${skip ? " first" : ""}`;
           const facts = [...wideFacts, timing(step.to, step.at), ...rollFacts(next, stage, units), ...unitFacts(extra), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])];
-          if (widePrefix) {
+          // A wide unit's reason, or a roll list too long for one bullet, puts the level and the roll in two.
+          const together = `${lead} to ${step.to}${at} and ${rollText}.`;
+          if (widePrefix || wordCount(together) > BUDGET.bulletWords) {
             out.push({ text: `${lead} to ${step.to}${at}.`, facts: [...wideFacts, timing(step.to, step.at)], rank: RANK.core });
             out.push({ text: `Then ${rollText}.`, facts: facts.slice(wideFacts.length + 1), rank: RANK.core });
-          } else out.push({ text: `${lead} to ${step.to}${at} and ${rollText}.`, facts, rank: RANK.core });
+          } else out.push({ text: together, facts, rank: RANK.core });
           i += skip ? 2 : 1;
           roll = true;
         } else if (!step.at && next?.do === "trait" && !next.why) {
@@ -811,6 +844,8 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         } else {
           // Plain levels in this stage in one bullet, even across a goal or a save between them.
           const run = [step];
+          /** A roll at the run's last level, said in the same bullet when it fits ("Level to 4 at 2-1, 5 at 2-5 and roll for 2-star Kayle."). */
+          let runRoll: { step: Extract<NoteStep, { do: "roll" }>; at: number } | null = null;
           if (!widePrefix) {
             for (let j = i + 1; j < steps.length; j++) {
               const peek = steps[j];
@@ -819,19 +854,41 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
                 break;
               }
               const after = steps[j + 1];
-              if (peek.ifWinning || !peek.at || (after?.do === "roll" && after.level === peek.to) || (wide && !wideSaid && peek.to === spaces)) break;
+              if (peek.ifWinning || !peek.at || (wide && !wideSaid && peek.to === spaces)) break;
+              if (after?.do === "roll" && after.level === peek.to) {
+                if (!after.slow && (!after.at || after.at === peek.at) && steps[j + 2]?.do !== "skipLuxury" && !(stage === "5+" && !lateSaid && late.length > 0)) {
+                  const levels = [...run, peek].map((r, k) => `${k === 0 ? `${lead} to ` : ""}${r.to}${r.at ? ` at ${r.at}` : ""}`).join(", ");
+                  const units = after.for.map((t) => unitOf(t.unit));
+                  if (wordCount(`${levels} and roll ${targetWords(after, units)}.`) <= BUDGET.bulletWords) {
+                    run.push(peek);
+                    used.add(j);
+                    used.add(j + 1);
+                    runRoll = { step: after, at: j + 1 };
+                  }
+                }
+                break;
+              }
               run.push(peek);
               used.add(j);
             }
           }
           const words = run.map((r, j) => `${j === 0 ? `${lead} to ` : ""}${r.to}${r.at ? ` at ${r.at}` : ""}`);
-          const extra = lateHere ? late : [];
+          const extra = lateHere && !runRoll ? late : [];
           if (extra.length > 0) lateSaid = true;
-          out.push({
-            text: `${words.join(", ")}${extra.length > 0 ? ` and add ${names(extra)} when you find ${them(extra)}` : ""}.`,
-            facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at)), ...unitFacts(extra)],
-            rank: RANK.core,
-          });
+          if (runRoll) {
+            const units = runRoll.step.for.map((t) => unitOf(t.unit));
+            out.push({
+              text: `${words.join(", ")} and roll ${targetWords(runRoll.step, units)}.`,
+              facts: [...run.map((r) => timing(r.to, r.at)), ...rollFacts(runRoll.step, stage, units)],
+              rank: RANK.core,
+            });
+            roll = true;
+          } else
+            out.push({
+              text: `${words.join(", ")}${extra.length > 0 ? ` and add ${names(extra)} when you find ${them(extra)}` : ""}.`,
+              facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at)), ...unitFacts(extra)],
+              rank: RANK.core,
+            });
         }
       } else if (step.do === "roll") {
         const units = step.for.map((t) => unitOf(t.unit));
@@ -839,8 +896,11 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         if (skip) i++;
         const tail = skip ? " first" : "";
         if (step.slow) {
+          // "Then" joins it to the roll before, unless that would run over the bullet's word budget.
+          const rest = ` at level ${step.level} ${targetWords(step, units)}${tail}.`;
+          const then = lastWasRoll && wordCount(`Then slow roll${rest}`) <= BUDGET.bulletWords;
           out.push({
-            text: `${lastWasRoll ? `Then ${term(GLOSSARY_TERMS.slowRoll, "slow roll")}` : term(GLOSSARY_TERMS.slowRoll, "Slow roll")} at level ${step.level} ${targetWords(step, units)}${tail}.`,
+            text: `${then ? `Then ${term(GLOSSARY_TERMS.slowRoll, "slow roll")}` : term(GLOSSARY_TERMS.slowRoll, "Slow roll")}${rest}`,
             facts: [...rollFacts(step, stage, units), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])],
             rank: RANK.core,
           });
@@ -908,11 +968,9 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   const leaving = earlyUnits.filter((u) => !boardIds.has(u.id));
   const s4 = blocks[2];
   for (let pass = 0; pass < 6; pass++) {
-    const at = s4.findIndex((s) => s.rank === -1);
-    if (at >= 0) s4.splice(at, 1);
+    for (let at = s4.findIndex((s) => s.rank === -1); at >= 0; at = s4.findIndex((s) => s.rank === -1)) s4.splice(at, 1);
     const named = namedUnits(blocks.flat());
-    const fill = fillLine(board.filter((u) => !named.has(u.id)).sort(byCost), leaving);
-    if (fill) s4.push({ ...fill, rank: -1 });
+    s4.push(...fillLines(board.filter((u) => !named.has(u.id)).sort(byCost), leaving).map((f) => ({ ...f, rank: -1 })));
     if (s4.length <= BUDGET.bullets) break;
     const before = s4.length;
     // The fill line is protected (rank -1); drop the least important other bullet, then rebuild the fill.
@@ -1197,7 +1255,8 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           if (reached > 0 && f.level !== reached) problems.push(`${step.label}: rolls at level ${f.level}, but the walk has reached level ${reached}`);
           if (fast && f.level < 8) problems.push(`${step.label}: a fast board rolls at level ${f.level}, below 8`);
           if (!fast && notes && f.level > 7) problems.push(`${step.label}: a reroll board rolls at level ${f.level}, above 7`);
-          if (!new RegExp(`level ${f.level}\\b|to ${f.level}\\b`).test(nearby)) problems.push(`${step.label}: roll level ${f.level} is claimed but not written`);
+          // "Level to 4 at 2-1, 5 at 2-5 and roll for ...": a roll at a run's last level is written as "5 at 2-5 and roll".
+          if (!new RegExp(`level ${f.level}\\b|to ${f.level}\\b|\\b${f.level} at \\d-\\d and roll\\b`).test(nearby)) problems.push(`${step.label}: roll level ${f.level} is claimed but not written`);
           round(f.round, f.stage);
           rollsSoFar.push({ round: f.round, stage: f.stage });
           for (const sv of saves.splice(0)) {
@@ -1257,7 +1316,7 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           if (!source) problems.push(`${step.label}: the source has no swap of ${f.out} for ${f.in}`);
           if (!boardIds.has(f.out)) problems.push(`${step.label}: swapped-out ${f.out} is not on the board`);
           if (boardIds.has(f.in)) problems.push(`${step.label}: swapped-in ${f.in} is already on the board`);
-          if (inName && outName && !s.text.includes(f.ifMissing ? `${inName} if you miss ${outName}` : `${inName} can replace ${outName}`)) {
+          if (inName && outName && !swapWritten(s.text, inName, outName, f.ifMissing ? "if you miss" : "can replace")) {
             problems.push(`${step.label}: the swap of ${outName} for ${inName} is not written the right way round`);
           }
           if (searched.has(f.out) && !(f.ifMissing && outName && s.text.includes(`if you miss ${outName}`))) {

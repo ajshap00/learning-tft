@@ -98,7 +98,7 @@ const toBoard = (r, keys) => Object.fromEntries(keys.filter((k) => r[k] !== unde
  * @type {Record<string, (read: import("./sources/record.mjs").SourceResult) => SourceRead>}
  */
 export const TO_SOURCE_READ = {
-  tftacademy: (read) => ({ sets: read.sets, patch: read.patch, boards: read.records.map((r) => toBoard(r, ["order", "carry", "units", "guide"])) }),
+  tftacademy: (read) => ({ sets: read.sets, patch: read.patch, boards: read.records.map((r) => toBoard(r, ["order", "sourceId", "carry", "units", "guide"])) }),
   metatft: (read) => {
     const keys = ["comp", "carry", "units", "levelling", "stats"];
     const asBoard = (r, order) => ({ order, ...toBoard({ ...r, comp: r.sourceId }, keys) });
@@ -237,18 +237,24 @@ export function styleKey(style, rollLevel) {
  * not a variant is skipped and counted in `duplicates`. A board whose id
  * is in `skip` (id -> reason: a card that fails the page's checks, kept by
  * hand in data/sets/<set>/meta-boards-skip.json) is left out and listed in
- * `skipped`; it keeps its id, so the others' ids do not move.
+ * `skipped`; it keeps its id, so the others' ids do not move. Last,
+ * `promote` (one list of guide ids, `sourceId`, per comp) adds, for each
+ * comp none of whose guides is saved yet, the group holding its first guide,
+ * by the same rules as a kept group (a variant of a saved board joins it as
+ * a version; a second take is skipped): the comps the meta database shows
+ * wide agreement on (scripts/lib/meta-comps.mjs `promotedGuides`). Coming
+ * last, they never move another board's id.
  */
 /**
  * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number }[]} sources
  * @param {BoardCatalog} catalog
- * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string> }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
+ * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string>, promote?: string[][] }} [options]
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, promoted: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
  */
 export function mergeBoards(
   sources,
   catalog,
-  { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS, perStyle = MIN_PER_STYLE, rollLevelFor = () => null, skip = {} } = {},
+  { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS, perStyle = MIN_PER_STYLE, rollLevelFor = () => null, skip = {}, promote = [] } = {},
 ) {
   const keyOf = (id) => catalog.unit(id)?.key ?? id;
   const groups = [];
@@ -294,12 +300,17 @@ export function mergeBoards(
   const sharedStyles = new Set();
   let duplicates = 0;
   let filled = 0;
+  let promoted = 0;
+  /** Groups saved as a board or left out by the skip list (a promotion never takes them again). */
+  const settled = new Set();
+  /** Guide ids whose board is saved or left out by the skip list. */
+  const settledGuides = new Set();
 
-  const consider = (group, filling) => {
+  const consider = (group, filling, promoting = false) => {
     const seenOn = sources.map((s) => s.name).filter((name) => group.versions.some((v) => v.source === name));
     const chosen = sources
       .map((s) => group.versions.find((v) => v.source === s.name))
-      .find((v) => v && usable(v.board) && (!filling || v.board.guide));
+      .find((v) => v && usable(v.board) && (!filling || v.board.guide) && (!promoting || v.board.sourceId === promoting));
     if (!chosen) {
       if (!filling) dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "the carry is not in the set catalogue" });
       return;
@@ -335,6 +346,8 @@ export function mergeBoards(
     for (let n = 2; usedIds.has(id); n++) id = `${board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${n}`;
     usedIds.add(id);
     keptKeys.push(group.keys);
+    settled.add(group);
+    for (const v of group.versions) if (v.board.sourceId) settledGuides.add(v.board.sourceId);
     if (Object.hasOwn(skip, id)) {
       skipped.push({ id, reason: skip[id] });
       return;
@@ -344,6 +357,7 @@ export function mergeBoards(
       if (!filling) sharedStyles.add(key);
     }
     if (filling) filled++;
+    if (promoting) promoted++;
     boards.push({
       id,
       units: board.units.map((u) => ({
@@ -362,5 +376,10 @@ export function mergeBoards(
   };
   for (const group of kept) if (boards.length < max) consider(group, false);
   for (const group of fill) if (boards.length < max) consider(group, true);
-  return { boards, dropped, skipped, duplicates, filled, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+  for (const guides of promote) {
+    if (boards.length >= max || guides.some((id) => settledGuides.has(id))) continue;
+    const group = groups.find((g) => !settled.has(g) && g.versions.some((v) => v.board.sourceId === guides[0]));
+    if (group) consider(group, false, guides[0]);
+  }
+  return { boards, dropped, skipped, duplicates, filled, promoted, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
 }

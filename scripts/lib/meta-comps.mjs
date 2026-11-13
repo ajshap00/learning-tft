@@ -71,7 +71,7 @@ export function buildCompsFile({ results, catalog, boards, patch, checkedOn }) {
       const [boardId = null, ...alsoBoards] = boardsFor.get(i) ?? [];
       const records = c.records.map(round4);
       const numbers = boardStatsFromComp({ records }, sourceList);
-      return { id: ids[i], boardId, ...(alsoBoards.length ? { alsoBoards } : {}), ...c, ...(numbers.length ? { numbers } : {}), records };
+      return { id: ids[i], boardId, ...(alsoBoards.length ? { alsoBoards } : {}), ...c, listedOn: listedOn(records, readers), ...(numbers.length ? { numbers } : {}), records };
     }),
     ...(unplaced.length ? { unplaced: unplaced.map((r) => ({ source: r.source, sourceId: r.sourceId, originalName: r.originalName, units: r.units.map((u) => u.unit) })) } : {}),
     unresolved: [...new Set(results.flatMap(({ reader, result }) => result.unresolved.map((u) => `${reader.id}: ${u}`)))],
@@ -114,4 +114,34 @@ export function boardStatsFromComp(comp, sources) {
     });
   }
   return out;
+}
+
+/**
+ * The sites that list a comp: a site whose list or stats record of it is on the site's list, or whose own
+ * page's record (an annotation) matched it by units; name-only rows never count (the same rule as
+ * lib/boards/consensus.ts coverage). Each site once, in record order.
+ * @param {{ source: string, listed?: boolean, matchedBy?: string }[]} records
+ * @param {Record<string, { site: string, kind: string }>} readers
+ */
+export function listedOn(records, readers) {
+  const on = records.filter((r) => (readers[r.source]?.kind === "annotation" ? r.matchedBy === "units" : r.listed));
+  return [...new Set(on.map((r) => readers[r.source]?.site ?? r.source))];
+}
+
+/** Sites listing a comp from which its guide gets a full card (config/boards.ts BOARD_CONSENSUS.wideSites: "wide" agreement). */
+export const PROMOTE_SITES = 3;
+
+/**
+ * The guides (TFT Academy guide ids) to save as boards because the meta database shows wide agreement on
+ * their comp (listed on PROMOTE_SITES sites or more), whatever the older two-fetched-sites rule in
+ * scripts/lib/meta-boards.mjs decided: per such comp, its guide ids (sorted), in the file's comp order.
+ * `mergeBoards` saves the first unless one of them is saved already.
+ * @param {{ comps: { listedOn: string[], records: { source: string, sourceId: string }[] }[] }} file
+ * @returns {string[][]}
+ */
+export function promotedGuides(file, guideReader = "tftacademy", minSites = PROMOTE_SITES) {
+  return file.comps
+    .filter((c) => c.listedOn.length >= minSites)
+    .map((c) => c.records.filter((r) => r.source === guideReader).map((r) => r.sourceId).sort())
+    .filter((ids) => ids.length > 0);
 }

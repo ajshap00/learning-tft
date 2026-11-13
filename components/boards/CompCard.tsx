@@ -1,28 +1,7 @@
 import Image from "next/image";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import type { Agreement } from "@/lib/boards/consensus";
-import { AGREEMENT_WORD, DIFFICULTY_WORD, type MasterRecord } from "@/lib/boards/filters";
+import { DIFFICULTY_WORD, type MasterRecord } from "@/lib/boards/filters";
 import { StrengthChip } from "./StrengthChip";
-
-/** The agreement dot's colour: green when sites agree, sky for two sites, orange when they differ, an empty ring for one site. */
-export const AGREEMENT_DOT: Record<Agreement, string> = {
-  wide: "bg-correct",
-  partial: "bg-sky",
-  differ: "bg-retry",
-  limited: "ring-1 ring-inset ring-ink-muted",
-};
-
-/** The agreement as a dot and a few words ("3 of 4 sites"), so it never rests on colour alone. */
-export function AgreementMark({ record, className = "" }: { record: Pick<MasterRecord, "agreement" | "coverage">; className?: string }) {
-  const { agreement, coverage } = record;
-  return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted ${className}`} title={AGREEMENT_WORD[agreement]}>
-      <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${AGREEMENT_DOT[agreement]}`} />
-      <span className="sr-only">{AGREEMENT_WORD[agreement]}: </span>
-      {coverage.listed} of {coverage.of} sites
-    </span>
-  );
-}
 
 const placeWord = (n: number) => n.toFixed(2);
 const percent = (x: number) => `${Math.round(x * 100)}%`;
@@ -31,8 +10,7 @@ const percent = (x: number) => `${Math.round(x * 100)}%`;
  * One board on the Boards page's grid, the face of the link that opens its
  * details: the carry's picture as the hero, our name, its play style and
  * difficulty, the "Good first board" mark, its strength chip, at most two numbers (average place and
- * 1st-place rate) and how many sites list it. Everything else waits for the
- * details panel. Plain pictures only: the whole card is one link.
+ * 1st-place rate). Everything else waits for the details panel. Plain pictures only: the whole card is one link.
  */
 export function CompCard({ record, versions = 0, goodFirst = false }: { record: MasterRecord; versions?: number; goodFirst?: boolean }) {
   const { carry, numbers } = record;
@@ -94,7 +72,6 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
           ) : (
             <span className="text-sm text-ink-muted">No numbers yet</span>
           )}
-          <AgreementMark record={record} className="ml-auto" />
         </span>
       </span>
     </span>

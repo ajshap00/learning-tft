@@ -281,14 +281,13 @@ export function shortGames(n: number): string {
 }
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
 const SMALL_SAMPLE = 20_000;
-const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six"];
 
 /**
  * One or two sentences on a comp in our own words, built only from its consensus facts: how it does
- * (average place, top 4, 1st), what kind of strength that is, how far the sources back it, and its emblem
- * need. `emblemNames`: the emblems' display names. No site is named.
+ * (average place, top 4, 1st), what kind of strength that is, and its emblem need. `emblemNames`: the
+ * emblems' display names. Sites, their counts and their agreement stay internal (owner, 2026-11-13).
  */
-export function assessmentOf(c: Pick<Consensus, "numbers" | "agreement" | "coverage" | "emblem" | "strength">, emblemNames: string[] = []): string {
+export function assessmentOf(c: Pick<Consensus, "numbers" | "emblem" | "strength">, emblemNames: string[] = []): string {
   const parts: string[] = [];
   const { avgPlace, top4Rate, winRate, games } = c.numbers;
   if (avgPlace === null || c.strength === "unrated") {
@@ -300,10 +299,6 @@ export function assessmentOf(c: Pick<Consensus, "numbers" | "agreement" | "cover
     else if (avgPlace <= BOARD_STRENGTH.strongAvgPlace && winRate !== null && winRate < 0.1) parts.push("It places steadily but rarely takes 1st.");
     if (games < SMALL_SAMPLE) parts.push("Few games so far, so these numbers can still swing.");
   }
-  const n = c.coverage.listed.length;
-  if (c.agreement === "limited") parts.push("Only one site shows it: a limited cross-source check.");
-  else if (c.agreement === "differ") parts.push("The stats sites disagree on how well it does.");
-  else parts.push(`${(COUNT_WORDS[n] ?? String(n)).replace(/^./, (s) => s.toUpperCase())} of ${COUNT_WORDS[c.coverage.of] ?? c.coverage.of} sites list it.`);
   const article = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
   const emblems = emblemNames.length ? emblemNames.map(article).join(" or ") : "an emblem";
   if (c.emblem.need === "required") parts.push(`Needs ${emblems}.`);

@@ -5,7 +5,7 @@ import { BOARD_CONSENSUS, BOARD_STRENGTH } from "@/config/boards";
 import { assessmentOf, consensus, emblemNeed, normalShare, sitesDiffer, weightedSpread, type CompRecord, type MetaComp, type MetaCompsFile } from "@/lib/boards/consensus";
 import { facetOptions, filtersFromQuery, matches, NO_FILTERS, queryOf, sortRecords, type MasterRecord } from "@/lib/boards/filters";
 import { carriesFit, matchComps, overlap, styleFit } from "../scripts/lib/comp-match.mjs";
-import { boardStatsFromComp } from "../scripts/lib/meta-comps.mjs";
+import { boardStatsFromComp, listedOn, promotedGuides } from "../scripts/lib/meta-comps.mjs";
 import { readMetaTftPagePaste, readMobalyticsPaste, readTacticsTagsPaste, namesInTitle } from "../scripts/lib/sources/pasted.mjs";
 import { makeResolver, styleOfLevelling } from "../scripts/lib/sources/record.mjs";
 import { SOURCE_READERS } from "../scripts/lib/sources/index.mjs";
@@ -357,14 +357,15 @@ describe("consensus", () => {
     expect(byId(rows, "named").coverage.listed).toEqual(["Guide A"]);
   });
 
-  it("writes the assessment from the facts, in our words, naming no site", () => {
+  it("writes the assessment from the facts, in our words, naming no site and no site count", () => {
     const rows = consensus(file([comp("fast9", { guide: true, stats: [[1_200_000, 4.43, 0.2, 0.5]] }), comp("lone", { stats: [[5000, 4.2, 0.14, 0.56]] })]));
     const fast = assessmentOf(byId(rows, "fast9"), ["Elderwood Emblem"]);
     expect(fast).toMatch(/^Averages 4\.43 place, top 4 in 50% and 1st in 20% over 1\.2M games this patch\./);
     expect(fast).toMatch(/high risk, high reward/);
     expect(fast).not.toMatch(/Stats|Guide/);
     const lone = assessmentOf(byId(rows, "lone"));
-    expect(lone).toMatch(/limited cross-source check/);
+    // Sites, their counts and agreement stay internal (owner, 2026-11-13).
+    expect(lone).not.toMatch(/site|cross-source/i);
     expect(lone).toMatch(/Few games/);
     expect(assessmentOf({ ...byId(rows, "fast9"), emblem: { need: "required", items: [] } }, ["Elderwood Emblem"])).toMatch(/Needs an Elderwood Emblem\./);
   });
@@ -389,9 +390,6 @@ function record(id: string, over: Partial<MasterRecord>): MasterRecord {
     itemsDependent: null,
     strength: "strong",
     numbers: { games: 100, share: 0.01, avgPlace: 4.4, top4Rate: 0.5, winRate: 0.2 },
-    sites: [],
-    agreement: "wide",
-    coverage: { listed: 3, of: 3, labels: [] },
     traits: ["Elderwood", "Vanguard"],
     assessment: "",
     search: `${id} draven elderwood`,
@@ -420,7 +418,7 @@ describe("filters", () => {
     expect(sortRecords([c, b, a], "rank").map((r) => r.id)).toEqual(["a", "b", "c"]);
     expect(sortRecords([a, b, c], "avgPlace").map((r) => r.id)).toEqual(["b", "a", "c"]);
     expect(sortRecords([a, b, c], "winRate").map((r) => r.id)).toEqual(["a", "b", "c"]);
-    expect(sortRecords([a, b, c], "games").map((r) => r.id)).toEqual(["b", "a", "c"]);
+    expect(sortRecords([a, b, c], "top4Rate").map((r) => r.id)).toEqual(["b", "a", "c"]);
     expect(sortRecords([a, b, c], "easiest").map((r) => r.id)).toEqual(["b", "a", "c"]);
   });
 
@@ -468,5 +466,18 @@ describe("the saved meta database", () => {
     const text = JSON.stringify(db);
     expect(text).not.toMatch(/"(tier|order)":/);
     for (const c of db.comps) for (const r of c.records) expect(r).not.toHaveProperty("guide");
+  });
+});
+
+describe("promotedGuides and listedOn", () => {
+  it("lists a site once, counting its page's units-matched rows but never name-only ones", () => {
+    const r = (source: string, extra: object = {}) => ({ source, listed: true, matchedBy: "units", ...extra });
+    expect(listedOn([r("guideA"), r("stats", { listed: false }), r("note", { listed: true }), r("tags", { matchedBy: "named" })], readers)).toEqual(["Guide A", "Stats"]);
+  });
+
+  it("promotes each comp listed on three or more sites, by its guide ids", () => {
+    const comp = (listed: string[], guides: string[]) => ({ listedOn: listed, records: guides.map((sourceId) => ({ source: "tftacademy", sourceId })) });
+    const file = { comps: [comp(["A", "B", "C"], ["g9", "g2"]), comp(["A", "B"], ["g3"]), comp(["A", "B", "C", "D"], []), comp(["A", "B", "C"], ["g4"])] };
+    expect(promotedGuides(file)).toEqual([["g2", "g9"], ["g4"]]);
   });
 });

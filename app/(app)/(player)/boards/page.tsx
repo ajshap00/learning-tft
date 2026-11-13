@@ -33,8 +33,8 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">
  * and meta-comps.json (the cross-site meta database, ranked by
  * lib/boards/consensus). A reference to read between games; it never reads a
  * live game. No data-source credits (owner, 2026-11-12): one "checked on"
- * line, sites only under neutral labels in the numbers (config/boards.ts
- * `SITE_LABELS`), and a plain pointer to the big stats sites at the bottom.
+ * line and a plain pointer to the big stats sites at the bottom; which sites
+ * a board's numbers come from stays in the data (owner, 2026-11-13).
  * Fully static: every card is drawn once on the server, and BoardsBrowser
  * reads the search, filters, sort, view and open board from the address in
  * the browser.
@@ -52,7 +52,7 @@ export default function BoardsPage() {
         <>
           {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
           <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
-            {`${pickAdvice(mains)} Boards are sorted by how they do this patch across several stats and guide sites. Pick one for its plan. New words are in the `}
+            {`${pickAdvice(mains)} Boards are sorted by how well they are doing this patch. Pick one for its plan. New words are in the `}
             <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
               cheat sheet
             </Link>
@@ -68,7 +68,6 @@ export default function BoardsPage() {
             cards={Object.fromEntries(data.boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
             meanings={STRENGTH_MEANING}
             goodFirst={mains.filter((b) => b.goodFirst).map((b) => b.id)}
-            sites={db.sites.map(({ site, label, kind }) => ({ site, label, kind }))}
             tabs={Object.fromEntries(
               mains
                 .filter((board) => board.variants.length > 0)

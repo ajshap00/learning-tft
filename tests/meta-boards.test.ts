@@ -402,3 +402,32 @@ describe("source readers", () => {
     expect(result.since).toBe("2026-11-05");
   });
 });
+
+describe("mergeBoards promote", () => {
+  const guide = { style: "4-Cost Fast 8", difficulty: "MEDIUM", early: [], late: [], carousel: [], augmentKinds: [] };
+  const sources = () => [
+    {
+      name: "TFT Academy",
+      boards: [
+        { ...board(0, "U3", ["U1", "U2", "U3", "U4"]), sourceId: "g1", guide },
+        { ...board(1, "U6", ["U5", "U6", "U7"]), sourceId: "g2", guide },
+        { ...board(2, "U8", ["U8", "U2", "U7"]), sourceId: "g3", guide },
+      ],
+    },
+    { name: "MetaTFT", boards: [board(0, "U3", ["U1", "U2", "U3", "U4"])] },
+  ];
+
+  it("adds a one-site guide whose comp the meta database agrees on, after every other board, so no id moves", () => {
+    const plain = mergeBoards(sources(), catalog, { perStyle: 0 });
+    expect(plain.boards.map((b) => b.carry)).toEqual(["U3"]);
+    const promoted = mergeBoards(sources(), catalog, { perStyle: 0, promote: [["g2"]] });
+    expect(promoted.boards.map((b) => b.carry)).toEqual(["U3", "U6"]);
+    expect(promoted.promoted).toBe(1);
+    expect(promoted.boards[1].guide).toBeDefined();
+  });
+
+  it("never promotes a comp one of whose guides is saved already, nor one the skip list leaves out", () => {
+    expect(mergeBoards(sources(), catalog, { perStyle: 0, promote: [["g1", "g3"]] }).boards.map((b) => b.carry)).toEqual(["U3"]);
+    expect(mergeBoards(sources(), catalog, { perStyle: 0, promote: [["g2"]], skip: { u6: "fails a check" } }).boards.map((b) => b.carry)).toEqual(["U3"]);
+  });
+});

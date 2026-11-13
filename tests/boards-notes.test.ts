@@ -12,7 +12,7 @@ import {
   type NoteStep,
   type StageKey,
 } from "@/lib/boards/notes";
-import { bestTraitCount, checkTips, derivedNotes, fillTimings, itemHolders, playSteps, type PlayStep, type TipInput, type TipTrait, type TipUnit } from "@/lib/boards/tips";
+import { bestTraitCount, checkTips, derivedNotes, fillTimings, itemHolders, playSteps, swapWritten, type PlayStep, type TipInput, type TipTrait, type TipUnit } from "@/lib/boards/tips";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 
 /** Made-up set, as in boards-tips.test.ts. */
@@ -107,7 +107,8 @@ describe("the stage walk", () => {
     });
     const out = playSteps(ordered);
     expect(checkTips(ordered, out)).toEqual([]);
-    expect(textOf(out, "Stage 4")).toBe("Level to 8 at 4-2 and roll for 3-star Unit C, then 2-star Unit E. Add Unit D and Unit F; swap out Unit X.");
+    // Over the bullet's 14 words together ("Unit C" is two words), so the level and the roll take a bullet each.
+    expect(textOf(out, "Stage 4")).toBe("Level to 8 at 4-2. Then roll for 3-star Unit C, then 2-star Unit E. Add Unit D and Unit F; swap out Unit X.");
   });
 
   it("names a slow roll (linked to the glossary, not explained), a losing carry's fallback by a round and a save for a stage", () => {
@@ -321,5 +322,55 @@ describe("card lines from notes", () => {
     expect(augmentPriorityLine([["ITEMS", "EMBLEM"], ["ECON"], ["COMBAT"]])).toBe("Augments, best first: item or emblem, then economy, then combat.");
     expect(augmentPriorityLine([["COMBAT"]])).toBe("Augments that suit it: combat.");
     expect(augmentPriorityLine([])).toBeNull();
+  });
+});
+
+// Fixes made when the meta database's widely agreed boards got cards (2026-11-13): long lines split, not dropped.
+describe("long stage lines", () => {
+  it("joins a level run with a roll at its last level when it fits one bullet", () => {
+    const input = fastInput({
+      style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 },
+      rollLevel: 5,
+      carryId: "C",
+      early: [A, B, C],
+      notes: {
+        pattern: "reroll-2",
+        holders: [],
+        units: [],
+        stages: {
+          "1-2": [{ do: "level", to: 4, at: "2-1" }, { do: "level", to: 5, at: "2-5" }, { do: "roll", level: 5, at: "2-5", for: [{ unit: "C", stars: 2 }] }],
+          "3": [{ do: "level", to: 6, at: "3-2" }],
+          "4": [{ do: "level", to: 7, at: "4-5" }],
+          "5+": [],
+        },
+      },
+    });
+    const out = playSteps(input);
+    expect(checkTips(input, out)).toEqual([]);
+    expect(textOf(out, "Stages 1-2")).toContain("Level to 4 at 2-1, 5 at 2-5 and roll for 2-star Unit C.");
+  });
+
+  it("splits a level and a long roll list, and a long add-and-swap-out line, into two bullets", () => {
+    const [Z, W, V] = [u("Z", 1, ["pair"]), u("W", 1, ["trio"]), u("V", 1, ["pair"])];
+    const input = fastInput(
+      { board: [A, B, { ...C, stars: 1 }, D, E, F, G], early: [{ ...A, holdsItems: true }, B, X, Y, Z, W, V] },
+      { "4": [{ do: "level", to: 8, at: "4-2" }, { do: "roll", at: "4-2", level: 8, for: [{ unit: "E", stars: 2 }] }] },
+    );
+    const out = playSteps(input);
+    expect(checkTips(input, out)).toEqual([]);
+    const s4 = out.find((s) => s.label === "Stage 4")!.sentences.map((x) => x.text);
+    expect(s4).toContain("Swap out Unit X, Unit Y, Unit Z, Unit W and Unit V.");
+    expect(s4.some((t) => t.startsWith("Add ") && !t.includes("swap out"))).toBe(true);
+  });
+
+  it("gives swaps for one unit one clause, and checks it the right way round", () => {
+    const input = fastInput({ upgrades: [{ unit: u("H", 5, ["wide"]), replaces: G }, { unit: u("I", 5, ["wide"]), replaces: G }] });
+    const out = playSteps(input);
+    expect(checkTips(input, out)).toEqual([]);
+    expect(textOf(out, "Stage 5 and later")).toContain("Play Unit H or Unit I if you miss Unit G.");
+    expect(swapWritten("Play Unit H or Unit I if you miss Unit G.", "Unit I", "Unit G", "if you miss")).toBe(true);
+    expect(swapWritten("Ahri or Alune can replace Cassiopeia; Rakan can replace Ornn.", "Rakan", "Ornn", "can replace")).toBe(true);
+    expect(swapWritten("Ahri or Alune can replace Cassiopeia.", "Rakan", "Cassiopeia", "can replace")).toBe(false);
+    expect(swapWritten("Play Ahri if you miss Cassiopeia.", "Ahri", "Cassiopeia", "can replace")).toBe(false);
   });
 });

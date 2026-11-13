@@ -1,4 +1,4 @@
-import type { Agreement, Difficulty, EmblemNeed, SiteRow } from "./consensus";
+import type { Difficulty, EmblemNeed } from "./consensus";
 import type { Strength } from "./strength";
 import type { StyleGroup } from "./styles";
 
@@ -30,12 +30,8 @@ export type MasterRecord = {
   emblem: { need: EmblemNeed; items: string[] };
   itemsDependent: boolean | null;
   strength: Strength;
+  /** Our consensus numbers (lib/boards/consensus.ts): which sites they come from stays in the data files, never on the page. */
   numbers: { games: number; share: number | null; avgPlace: number | null; top4Rate: number | null; winRate: number | null };
-  /** Per stats site, labelled for the page (`label`). */
-  sites: (SiteRow & { label: string })[];
-  agreement: Agreement;
-  /** How many sites list it, of how many could, and their page labels. */
-  coverage: { listed: number; of: number; labels: string[] };
   /** Switched-on traits, the leading one first. */
   traits: string[];
   /** One or two sentences in our own words, from the facts above. */
@@ -44,13 +40,13 @@ export type MasterRecord = {
   search: string;
 };
 
-export const SORTS = ["rank", "avgPlace", "winRate", "games", "easiest"] as const;
+export const SORTS = ["rank", "avgPlace", "top4Rate", "winRate", "easiest"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_WORDS: Record<Sort, string> = {
   rank: "Consensus rank",
   avgPlace: "Best average place",
+  top4Rate: "Most top 4s",
   winRate: "Most 1st places",
-  games: "Most played",
   easiest: "Easiest first",
 };
 
@@ -67,12 +63,6 @@ export const FILTER_KEYS: readonly FilterKey[] = ["style", "trait", "carry", "di
 export const FILTER_WORDS: Record<FilterKey, string> = { style: "Play style", trait: "Main trait", carry: "Carry", difficulty: "Difficulty", emblem: "Emblem" };
 export const DIFFICULTY_WORD: Record<Difficulty, string> = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
 export const EMBLEM_WORD: Record<EmblemNeed, string> = { required: "Needs an emblem", optional: "Stronger with one", none: "No emblem needed" };
-export const AGREEMENT_WORD: Record<Agreement, string> = {
-  wide: "Sites agree",
-  partial: "Two sites",
-  limited: "Limited cross-source check",
-  differ: "Sites differ",
-};
 
 export const NO_FILTERS: Filters = { q: "", style: [], trait: [], carry: [], difficulty: [], emblem: [] };
 
@@ -112,8 +102,8 @@ export function sortRecords<T extends MasterRecord>(records: readonly T[], sort:
   const key = (r: MasterRecord): number | null => {
     if (sort === "rank") return r.rank;
     if (sort === "avgPlace") return r.numbers.avgPlace;
+    if (sort === "top4Rate") return r.numbers.top4Rate === null ? null : -r.numbers.top4Rate;
     if (sort === "winRate") return r.numbers.winRate === null ? null : -r.numbers.winRate;
-    if (sort === "games") return r.numbers.games > 0 ? -r.numbers.games : null;
     return r.difficulty ? DIFFICULTY_ORDER[r.difficulty] : null;
   };
   return records.slice().sort((a, b) => {

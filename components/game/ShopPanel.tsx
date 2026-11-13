@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { UnitView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
@@ -51,6 +51,35 @@ function Ticker({ value, className = "" }: { value: string | number; className?:
   return (
     <span ref={ref} className={`inline-block tabular ${className}`}>
       {value}
+    </span>
+  );
+}
+
+/** Gold spent or gained floats up off the gold tab ("−4", "+3"), then fades. Nothing under reduced motion. */
+function GoldChange({ gold }: { gold: number }) {
+  const [seen, setSeen] = useState({ gold, change: 0, n: 0 });
+  if (seen.gold !== gold) setSeen({ gold, change: gold - seen.gold, n: seen.n + 1 });
+  return seen.n > 0 && seen.change !== 0 ? <GoldFloat key={seen.n} change={seen.change} /> : null;
+}
+
+const FLOAT: Keyframe[] = [
+  { opacity: 0, transform: "translateY(6px)" },
+  { opacity: 1, transform: "translateY(0)", offset: 0.2 },
+  { opacity: 1, offset: 0.65 },
+  { opacity: 0, transform: "translateY(-18px)" },
+];
+
+function GoldFloat({ change }: { change: number }) {
+  const ref = usePlayOnMount<HTMLSpanElement>(FLOAT, { ms: 900, id: "gold-float" });
+  return (
+    <span
+      ref={ref}
+      aria-hidden="true"
+      className={`pointer-events-none absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 font-display text-base leading-none whitespace-nowrap opacity-0 [text-shadow:0_1px_2px_rgb(0_0_0/0.9)] ${
+        change < 0 ? "text-game-short" : "text-game-tier-gold"
+      }`}
+    >
+      {change > 0 ? `+${change}` : `−${-change}`}
     </span>
   );
 }
@@ -239,6 +268,7 @@ export function GoldTab({
 }) {
   return (
     <div className="flex items-end gap-2">
+      <span className="relative">
       <span
         style={{ clipPath: TAB }}
         className="flex items-center gap-1.5 border-t-2 border-game-trim bg-gradient-to-b from-game-navy-hi to-game-deep px-7 pt-1.5 pb-1 font-display text-xl leading-none text-game-tier-gold shadow-game-panel [text-shadow:0_0_10px_color-mix(in_srgb,var(--color-game-tier-gold)_45%,transparent)]"
@@ -246,6 +276,8 @@ export function GoldTab({
         <CoinIcon size={16} />
         <Ticker value={gold} />
         {spoken && <span className="sr-only"> gold</span>}
+      </span>
+      <GoldChange gold={gold} />
       </span>
       {streak !== undefined && (
         <span className="mb-0.5 flex items-center gap-1 rounded-full game-button py-0.5 pr-2.5 pl-1 text-sm font-bold text-ink shadow-game-button ring-1 ring-game-trim/40">

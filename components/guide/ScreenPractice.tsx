@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FRAMES, usePlayOnChange } from "@/components/game/motion";
 import { freePlaySetup } from "@/content/lessons/practice";
 import { GameScreen, type GameScreenMode } from "@/components/game/GameScreen";
 import type { SandboxKit } from "@/lib/game/sandbox";
@@ -19,28 +20,39 @@ const MODES: { id: GameScreenMode; label: string }[] = [
  */
 export function ScreenPractice({ screen, kit }: { screen: DemoScreen; kit: SandboxKit }) {
   const [mode, setMode] = useState<GameScreenMode>("look");
+  // Switching fades the new picture in (the "Your turn" badge pops on top of it).
+  const swap = usePlayOnChange<HTMLDivElement, GameScreenMode>(mode, FRAMES.fadeUp, { speed: "move", id: "mode-switch" });
   return (
     <div>
-      <div role="group" aria-label="How to use the picture" className="mb-3 inline-grid grid-cols-2 gap-1 rounded-card bg-sunken p-1 ring-1 ring-line">
+      {/* Two equal segments with one raised thumb that slides to the picked one. */}
+      <div role="group" aria-label="How to use the picture" className="relative mb-3 inline-grid grid-cols-2 gap-1 rounded-card bg-sunken p-1 ring-1 ring-line">
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-control bg-raised shadow-lift transition-[translate] duration-200 ease-snap ${
+            mode === "play" ? "translate-x-[calc(100%+0.25rem)]" : ""
+          }`}
+        />
         {MODES.map((m) => (
           <button
             key={m.id}
             type="button"
             aria-pressed={mode === m.id}
             onClick={() => setMode(m.id)}
-            className={`min-h-11 cursor-pointer rounded-control px-4 text-[0.9375rem] font-bold transition-colors duration-150 ${
-              mode === m.id ? "bg-raised text-ink shadow-lift" : "bg-transparent text-ink-muted hover:bg-surface hover:text-ink"
+            className={`relative min-h-11 cursor-pointer rounded-control px-4 text-base font-bold transition-[color,scale] duration-150 active:scale-[0.97] ${
+              mode === m.id ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             {m.label}
           </button>
         ))}
       </div>
-      {mode === "look" ? (
-        <GameScreen key="look" screen={screen} />
-      ) : (
-        <GameScreen key="play" screen={screen} mode="play" kit={kit} setup={freePlaySetup(screen)} seed={11} />
-      )}
+      <div ref={swap}>
+        {mode === "look" ? (
+          <GameScreen key="look" screen={screen} />
+        ) : (
+          <GameScreen key="play" screen={screen} mode="play" kit={kit} setup={freePlaySetup(screen)} seed={11} />
+        )}
+      </div>
     </div>
   );
 }

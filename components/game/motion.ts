@@ -132,7 +132,7 @@ export function usePlayOnMount<T extends Element>(keyframes: Keyframe[], options
 /** Shared keyframes. */
 export const FRAMES = {
   /** A number changing: a quick lift and swell. */
-  tick: [{ transform: "none" }, { transform: "translateY(-14%) scale(1.3)", offset: 0.35 }, { transform: "none" }],
+  tick: [{ transform: "none" }, { transform: "translateY(-8%) scale(1.24)", offset: 0.35 }, { transform: "none" }],
   /** Something appearing in place: a bought slot, the sell zone. */
   pop: [{ opacity: 0, transform: "scale(0.88)" }, { opacity: 1, transform: "none" }],
   /** A shop card dealt after a reroll. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import { dropId, parseDrop } from "@/lib/game/drag";
@@ -45,7 +45,8 @@ import { StarMark } from "./StarMark";
 import { TeamSizeMark } from "./TeamSizeMark";
 import { TraitList } from "./TraitList";
 import { COST_FILL, UnitPortrait } from "./UnitPortrait";
-import { calm } from "./motion";
+import { calm, FRAMES, play, usePlayOnChange } from "./motion";
+import { usePracticeMotion } from "./usePracticeMotion";
 import { DragGhost, useDrag } from "./useDrag";
 
 const ORDER: ScreenAreaId[] = ["stage", "items", "traits", "board", "players", "bench", "gold", "level", "odds", "shop"];
@@ -157,14 +158,64 @@ export function GameScreen({
   const partRow = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const row = partRow.current;
-    const chip = row?.querySelector<HTMLElement>(`[data-area="${picked}"]`);
-    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
-    const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
-    row.scrollTo({ left: Math.max(0, left), behavior: calm() ? "auto" : "smooth" });
+    if (!row) return;
+    // In a hidden lesson step the row has no size yet: do it the first time it gets one.
+    const show = () => {
+      if (row.clientWidth === 0) return false;
+      const chip = row.querySelector<HTMLElement>(`[data-area="${picked}"]`);
+      if (chip && row.scrollWidth > row.clientWidth) {
+        const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+        row.scrollTo({ left: Math.max(0, left), behavior: calm() ? "auto" : "smooth" });
+      }
+      return true;
+    };
+    if (show()) return;
+    const watch = new ResizeObserver(() => {
+      if (show()) watch.disconnect();
+    });
+    watch.observe(row);
+    return () => watch.disconnect();
   }, [picked]);
+  // The yellow mark slides from the part button picked before to the new one (still: it just moves).
+  const indicator = useRef<HTMLSpanElement | null>(null);
+  const lastPicked = useRef(picked);
+  useLayoutEffect(() => {
+    const row = partRow.current;
+    const mark = indicator.current;
+    const was = lastPicked.current;
+    lastPicked.current = picked;
+    if (!row || !mark || was === picked || calm()) return;
+    const from = row.querySelector<HTMLElement>(`[data-area="${was}"]`);
+    const to = row.querySelector<HTMLElement>(`[data-area="${picked}"]`);
+    if (!from || !to) return;
+    Object.assign(mark.style, { left: `${to.offsetLeft}px`, top: `${to.offsetTop}px`, width: `${to.offsetWidth}px`, height: `${to.offsetHeight}px` });
+    const slide = play(
+      mark,
+      [
+        {
+          opacity: 1,
+          transform: `translate(${from.offsetLeft - to.offsetLeft}px, ${from.offsetTop - to.offsetTop}px) scale(${from.offsetWidth / to.offsetWidth}, ${from.offsetHeight / to.offsetHeight})`,
+        },
+        { opacity: 1, transform: "none" },
+      ],
+      { speed: "base", id: "part-indicator" },
+    );
+    if (!slide) return;
+    // The button's own yellow waits for the mark to arrive.
+    to.style.backgroundColor = "transparent";
+    const done = () => {
+      to.style.backgroundColor = "";
+    };
+    slide.addEventListener("finish", done);
+    slide.addEventListener("cancel", done);
+  }, [picked]);
+  const explanation = usePlayOnChange<HTMLParagraphElement, ScreenAreaId>(picked, FRAMES.fadeUp, { speed: "base", id: "explain" });
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const status = usePlayOnChange<HTMLParagraphElement, Notice | null>(notice, FRAMES.fadeUp, { speed: "base", id: "status" });
   const arena = useRef<HTMLDivElement | null>(null);
+  const shopRow = useRef<HTMLDivElement | null>(null);
+  const motion = usePracticeMotion(arena, shopRow, game);
   const { drag, bind } = useDrag<Carried>({
     root: arena,
     onStart: () => setHeld(null),
@@ -192,8 +243,12 @@ export function GameScreen({
     target.scrollIntoView({ block: "nearest", inline: "center", behavior: calm() ? "auto" : "smooth" });
   }
 
-  /** Takes the next state; a refusal keeps what the player is holding so they can try another spot. */
-  function apply(next: SandboxState) {
+  /**
+   * Takes the next state; a refusal keeps what the player is holding so they can try another spot. A change
+   * that went through first notes where the units are drawn, so they can slide (`drop`: a unit let go there).
+   */
+  function apply(next: SandboxState, drop?: { uid: number; x: number; y: number }) {
+    if (game && next.event?.ok) motion.before(game, drop);
     setGame(next);
     if (next.event) setNotice({ tone: next.event.ok ? "ok" : "no", text: next.event.text });
     if (next.event?.ok !== false) setHeld(null);
@@ -266,16 +321,18 @@ export function GameScreen({
   }
 
   /** A drag let go: over a space, a bench slot or the shop, or nowhere (it goes back). */
-  function onDropped(source: Carried, id: string | null) {
+  function onDropped(source: Carried, id: string | null, at: { x: number; y: number }) {
     if (!game || !kit) return;
     const target = parseDrop(id);
     if (source.kind === "unit") {
       const piece = pieceAt(game, source.place);
       if (!target || (target.at !== "sell" && samePlace(source.place, target))) {
+        if (piece) motion.glideBack(piece.uid, at.x, at.y);
         setNotice({ tone: "info", text: `Put ${piece?.unit.name ?? "the unit"} back.` });
         return;
       }
-      apply(target.at === "sell" ? sell(game, kit, source.place) : move(game, source.place, target));
+      if (target.at === "sell") apply(sell(game, kit, source.place));
+      else apply(move(game, source.place, target), piece ? { uid: piece.uid, ...at } : undefined);
       return;
     }
     if (!target || target.at === "sell") {
@@ -346,6 +403,7 @@ export function GameScreen({
           aria-label="Parts of the game screen"
           className="relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line bg-sunken/60 p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
         >
+          <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-top-left rounded-control bg-accent opacity-0" />
           {ORDER.map((id) => (
             <button
               key={id}
@@ -353,7 +411,7 @@ export function GameScreen({
               data-area={id}
               aria-pressed={id === picked}
               onClick={() => pickAndShow(id)}
-              className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-sm font-bold whitespace-nowrap transition-colors duration-150 sm:text-[0.9375rem] ${
+              className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-sm font-bold whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-[0.96] sm:text-base ${
                 id === picked ? "bg-accent text-on-accent" : "bg-transparent text-ink-muted hover:bg-raised hover:text-ink"
               }`}
             >
@@ -361,7 +419,7 @@ export function GameScreen({
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="m-0 px-4 py-2.5 text-base">
+        <p ref={explanation} aria-live="polite" className="m-0 px-4 py-2.5 text-base">
           <strong className="font-bold text-accent">{area.name}. </strong>
           {area.text}
         </p>
@@ -565,6 +623,7 @@ export function GameScreen({
                 <div className="relative" data-drop={playing ? dropId({ at: "sell" }) : undefined}>
                   <div
                     key={game ? game.counts.rerolls : 0}
+                    ref={shopRow}
                     className="grid grid-cols-5 gap-1.5"
                     role={playing ? "group" : undefined}
                     aria-label={playing ? "The shop" : undefined}
@@ -603,6 +662,7 @@ export function GameScreen({
         {/* The status strip under the picture: the same in both modes, so switching does not make the page jump. */}
         <div className="flex flex-col gap-1 border-t border-line bg-surface px-2 py-2 sm:flex-row sm:items-stretch sm:gap-2 sm:px-3">
           <p
+            ref={status}
             role={playing ? "status" : undefined}
             aria-live={playing ? "polite" : undefined}
             className="m-0 flex min-h-11 flex-1 items-center px-1.5 text-base leading-snug"
@@ -702,7 +762,7 @@ function describePiece(piece: Piece): string {
  */
 function BenchPiece({ piece }: { piece: Piece }) {
   return (
-    <span className="absolute inset-0 overflow-hidden rounded-game" style={{ containerType: "inline-size" }}>
+    <span data-piece={piece.uid} className="absolute inset-0 overflow-hidden rounded-game" style={{ containerType: "inline-size" }}>
       <UnitPortrait unit={piece.unit} sizes="128px" className="absolute inset-0" />
       <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[piece.unit.cost] ?? "bg-cost-1"}`} />
       {piece.stars >= 2 && (
@@ -729,6 +789,8 @@ function BenchPiece({ piece }: { piece: Piece }) {
           )}
         </span>
       )}
+      {/* A gold flash for a star-up (played when copies join; invisible otherwise). */}
+      <span data-burst className="pointer-events-none absolute inset-0 bg-radial from-game-tier-gold/0 via-game-tier-gold/60 to-game-tier-gold/0 opacity-0" />
     </span>
   );
 }

@@ -161,6 +161,7 @@ export function TraitBadge({
       {count !== undefined && (
         <span
           aria-hidden="true"
+          data-count
           className={`flex h-5 min-w-5 shrink-0 items-center justify-center rounded-game-sm bg-game-deep px-1 text-xs font-extrabold tabular ring-1 ring-ink/15 ${
             lit ? "text-ink" : "text-ink-muted"
           }`}

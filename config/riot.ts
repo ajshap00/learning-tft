@@ -44,3 +44,15 @@ export const STANDARD_QUEUE_NAMES = ["NORMAL", "RANKED"] as const;
  * list yet. Add an ID here by hand once its mode is known.
  */
 export const EXTRA_STANDARD_QUEUE_IDS: readonly number[] = [];
+
+/**
+ * How long a player's stored league entry (rank) is used before Riot is asked
+ * again. Ranks are fetched only when a page that shows them is opened.
+ */
+export const LEAGUE_CACHE_MAX_AGE_MS = 60 * 60_000;
+
+/** The league queue whose tier the app shows (standard ranked, not Double Up or Hyper Roll). */
+export const RANKED_QUEUE_TYPE = "RANKED_TFT";
+
+/** Tiers that have no divisions (Riot still sends "I"). */
+export const APEX_TIERS: readonly string[] = ["MASTER", "GRANDMASTER", "CHALLENGER"];

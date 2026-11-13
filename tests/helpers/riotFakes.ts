@@ -68,6 +68,9 @@ export function createFakeRiot(options: {
       if (!match) throw new Error(`no fake match ${id}`);
       return structuredClone(match);
     },
+    async getLeagueEntries() {
+      return [];
+    },
   };
   return { client, calls };
 }

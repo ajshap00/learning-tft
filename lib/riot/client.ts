@@ -1,4 +1,4 @@
-import { regionalHost, type RiotRegion } from "@/config/regions";
+import { DEFAULT_PLATFORM, platformHost, regionalHost, type RiotRegion } from "@/config/regions";
 import { DEFAULT_RETRY_AFTER_SECONDS, MAX_RATE_LIMIT_RETRIES } from "@/config/riot";
 import {
   RiotKeyError,
@@ -8,7 +8,7 @@ import {
   RiotUnavailableError,
 } from "./errors";
 import type { RateLimiter } from "./rateLimiter";
-import type { RiotAccountDto, RiotAccountNameDto, RiotMatchDto } from "./types";
+import type { RiotAccountDto, RiotAccountNameDto, RiotLeagueEntryDto, RiotMatchDto } from "./types";
 
 export type RiotClient = {
   getAccountByRiotId(gameName: string, tagLine: string): Promise<RiotAccountDto>;
@@ -16,11 +16,15 @@ export type RiotClient = {
   getAccountByPuuid(puuid: string): Promise<RiotAccountNameDto>;
   getMatchIds(puuid: string, page: { start: number; count: number }): Promise<string[]>;
   getMatch(matchId: string): Promise<RiotMatchDto>;
+  /** The player's league entries on the platform (one per ranked queue; empty when unranked everywhere). */
+  getLeagueEntries(puuid: string): Promise<RiotLeagueEntryDto[]>;
 };
 
 type ClientOptions = {
   apiKey: string;
   region: RiotRegion;
+  /** Platform for league (rank) calls, for example "na1". */
+  platform?: string;
   limiter: RateLimiter;
   fetch?: typeof fetch;
   maxRetries?: number;
@@ -35,20 +39,27 @@ type ClientOptions = {
 export function createRiotClient({
   apiKey,
   region,
+  platform = DEFAULT_PLATFORM,
   limiter,
   fetch: fetchFn = globalThis.fetch,
   maxRetries = MAX_RATE_LIMIT_RETRIES,
   defaultRetryAfterSeconds = DEFAULT_RETRY_AFTER_SECONDS,
 }: ClientOptions): RiotClient {
   const host = regionalHost(region);
+  const leagueHost = platformHost(platform);
 
-  async function request(path: string): Promise<unknown> {
+  /**
+   * One GET. Account and match calls use the regional host, league calls the
+   * platform host; both wait for the same limiter, so the page never sends
+   * more than the key's limit whichever host it asks.
+   */
+  async function request(path: string, base: string = host): Promise<unknown> {
     for (let attempt = 0; ; attempt++) {
       await limiter.acquire();
 
       let response: Response;
       try {
-        response = await fetchFn(`${host}${path}`, {
+        response = await fetchFn(`${base}${path}`, {
           headers: { "X-Riot-Token": apiKey, Accept: "application/json" },
           cache: "no-store",
         });
@@ -126,6 +137,15 @@ export function createRiotClient({
       if (!isMatch(body)) throw new RiotResponseError("Match response has an unexpected shape.");
       return body;
     },
+
+    async getLeagueEntries(puuid) {
+      const body = await request(`/tft/league/v1/by-puuid/${encodeURIComponent(puuid)}`, leagueHost);
+      if (!Array.isArray(body)) throw new RiotResponseError("League response has an unexpected shape.");
+      return body.flatMap((entry) => {
+        const parsed = toLeagueEntry(entry);
+        return parsed ? [parsed] : [];
+      });
+    },
   };
 }
 
@@ -161,6 +181,21 @@ function isAccount(value: unknown): value is RiotAccountDto {
     typeof value.gameName === "string" &&
     typeof value.tagLine === "string"
   );
+}
+
+/** Keeps the fields the app reads. An entry without a queue type is dropped; the rest are optional (turbo entries have no tier). */
+function toLeagueEntry(value: unknown): RiotLeagueEntryDto | null {
+  if (!isRecord(value) || typeof value.queueType !== "string") return null;
+  const text = (v: unknown) => (typeof v === "string" && v ? v : null);
+  const count = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
+  return {
+    queueType: value.queueType,
+    tier: text(value.tier),
+    rank: text(value.rank),
+    leaguePoints: count(value.leaguePoints),
+    wins: count(value.wins),
+    losses: count(value.losses),
+  };
 }
 
 function isMatch(value: unknown): value is RiotMatchDto {

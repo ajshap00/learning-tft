@@ -1,7 +1,7 @@
 import "server-only";
 
 import rules from "@/data/rules.json";
-import { carryBuilds, finalPiece, openingItem, PICTURE_WHAT, tankBuild, traitTrio } from "./example-boards";
+import { carryBuilds, finalPiece, hexesTouch, meleeCarryCover, openingItem, PICTURE_WHAT, tankBuild, traitTrio } from "./example-boards";
 import { pickExamples, type ExampleUse } from "./example-needs";
 import { augmentChoiceView } from "./augment-examples";
 import { cardAt, type AugmentCardView } from "./augment-choice";
@@ -14,6 +14,7 @@ import { xpToNextLevel as xpToNext } from "@/lib/game/sandbox";
 import { stageRounds, type RoundKind, type StageRound } from "@/lib/game/stage-rounds";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type Catalog, type ItemView, type TraitView, type UnitView } from "@/lib/sets/catalog";
+import type { DemoTrait } from "@/lib/sets/trait-rows";
 import { teachingBoards, toDemoScreen } from "@/lib/sets/demo-screen";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { ROLE_DAMAGE_NAME, ROLE_JOBS, roleName, type RoleDamage } from "@/lib/sets/roles";
@@ -44,16 +45,23 @@ type Base = { alt: string; label: string | null };
 
 export type FigureView = Base &
   (
-    | { kind: "units"; rows: { caption?: string; units: FigureUnit[] }[] }
+    | { kind: "units"; rows: { caption?: string; units: FigureUnit[] }[]; note?: string }
     | { kind: "starup"; from: FigureUnit; copies: number; to: FigureUnit }
     | { kind: "bench"; show: "pairs"; slots: (FigureUnit | null)[]; pairs: number[][] }
     | { kind: "bench"; show: "sell"; units: FigureUnit[]; values: number[] }
     | { kind: "shop"; show: "row" | "upgrade"; cards: FigureShopUnit[]; upgradeAt: number | null; bench: FigureUnit[] }
-    | { kind: "shop"; show: "buttons"; level: number; xp: { have: number; need: number }; gold: number }
+    | { kind: "shop"; show: "buttons"; level: number; atTop: boolean; xp: { have: number; need: number }; gold: number }
     | { kind: "trait"; show: "members" | "bench" | "ladder"; trait: FigureTrait; count: number; tier: TraitTier; board: FigureUnit[]; bench: FigureUnit[] }
     | { kind: "recipe"; parts: [FigureItem, FigureItem]; item: FigureItem; holder: FigureUnit | null; makes: string | null }
     | { kind: "items"; show: "stacked" | "spread" | "carry" | "tank" | "holder"; holders: FigureUnit[]; stats: { words: string; have: boolean }[] }
-    | { kind: "board"; pieces: { row: number; col: number; face: FigureFace; stars: number; marked: boolean }[]; glow: { row: number; col: number }[]; note: string | null }
+    | {
+        kind: "board";
+        pieces: { row: number; col: number; face: FigureFace; stars: number; marked: boolean }[];
+        glow: { row: number; col: number }[];
+        note: string | null;
+        /** The step's traits as the game's trait list shows them (switched-on first), when the spec asks for them. */
+        traitList?: { trait: FigureTrait; count: number; tier: TraitTier }[];
+      }
     | { kind: "stages"; stage: string; rounds: StageRound[]; legend: { kind: RoundKind; word: string; focus: boolean }[] }
     | { kind: "gold"; show: "interest"; gold: number; interest: number; steps: { at: number; lit: boolean }[] }
     | { kind: "gold"; show: "income"; rows: { word: string; gold: number }[]; total: number }
@@ -137,6 +145,17 @@ function unitsOfCost(ctx: Context, cost: number, prefer: ExamplePiece[] = []): U
 /** The units every board shows when a lesson needs "a recommended board": the positioning board (carry behind its tank). */
 const mainBoard = (ctx: Context) => ctx.boards.positioning ?? ctx.boards["item-handout"];
 
+/**
+ * Why a damage-type picture has no Hybrid unit, or null when it shows one.
+ * Says the set has none only when no unit in the whole set carries a Hybrid
+ * role; when the set has Hybrid units the picture cannot draw (no picture, or
+ * an estimated role), it says nothing rather than guess.
+ */
+export function hybridNote(setUnits: readonly Pick<UnitView, "role">[], shown: readonly Pick<UnitView, "role">[]): string | null {
+  if (shown.some((u) => u.role?.damage === "hybrid")) return null;
+  return setUnits.some((u) => u.role?.damage === "hybrid") ? null : "This set has no Hybrid units, so only Attack and Magic show.";
+}
+
 function resolveUnits(ctx: Context, spec: Extract<FigureSpec, { kind: "units" }>): FigureView | null {
   const board = mainBoard(ctx);
   const one = (u: UnitView, note?: string, stars = 1): FigureUnit => ({ face: face(u), stars, ...(note ? { note } : {}) });
@@ -197,11 +216,13 @@ function resolveUnits(ctx: Context, spec: Extract<FigureSpec, { kind: "units" }>
         const all = chart.rows.flatMap((r) => [...r.units.attack, ...r.units.magic, ...r.units.hybrid]).filter((u) => pictured(u) && !u.role?.estimated);
         units = (["attack", "magic", "hybrid"] as RoleDamage[]).flatMap((d) => all.filter((u) => u.role?.damage === d).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)).slice(0, 1));
         if (units.length < 2) return null;
+        const note = hybridNote(ctx.catalog.units, units);
         return {
           kind: "units",
           label: PICTURE,
-          alt: `${PICTURE}: one unit of each damage type: ${list(units.map((u) => `${u.name}, ${ROLE_DAMAGE_NAME[u.role!.damage]}`))}.`,
+          alt: `${PICTURE}: one unit of each damage type: ${list(units.map((u) => `${u.name}, ${ROLE_DAMAGE_NAME[u.role!.damage]}`))}.${note ? ` ${note}` : ""}`,
           rows: [{ units: units.map((u) => one(u, ROLE_DAMAGE_NAME[u.role!.damage])) }],
+          ...(note ? { note } : {}),
         };
       }
       if (units.length < 2) return null;
@@ -294,17 +315,24 @@ function shopUnit(u: UnitView): FigureShopUnit {
   return { ...face(u), splashUrl: u.splashUrl, id: u.id, traits: u.traits.map((t) => ({ id: t.id, name: t.name })) };
 }
 
-function resolveShop(ctx: Context, show: "row" | "buttons" | "upgrade"): FigureView | null {
+/** The level the shop buttons picture shows when its spec names none. */
+export const SHOP_BUTTONS_LEVEL = 6;
+
+function resolveShop(ctx: Context, show: "row" | "buttons" | "upgrade", level = SHOP_BUTTONS_LEVEL): FigureView | null {
   if (show === "buttons") {
-    const level = 6;
     const need = xpToNext(level);
+    // At the top level there is no more experience to buy: the box reads "max" and Buy XP goes dark.
+    const atTop = level >= rules.maxLevel || need <= 0;
     return {
       kind: "shop",
       show,
       label: EXAMPLE_NUMBERS,
-      alt: `${PICTURE}: the level box at level ${level}, with Buy XP for ${rules.xpCost} gold and Reroll for ${rules.rerollCost} gold.`,
+      alt: atTop
+        ? `${PICTURE}: the level box at level ${level}, the top level, so there is no experience left to buy; Reroll costs ${rules.rerollCost} gold.`
+        : `${PICTURE}: the level box at level ${level}, ${Math.round(need / 2)} of ${need} experience to the next level, with Buy XP for ${rules.xpCost} gold and Reroll for ${rules.rerollCost} gold.`,
       level,
-      xp: { have: Math.round(need / 2), need },
+      atTop,
+      xp: atTop ? { have: 0, need: 0 } : { have: Math.round(need / 2), need },
       gold: 32,
     };
   }
@@ -493,8 +521,18 @@ function resolveItems(ctx: Context, show: "stacked" | "spread" | "carry" | "tank
 const ROWS = 4;
 const COLS = 7;
 
+/** Where the tank stands next to its carry, from their saved spaces (row 0 is the front): "right beside it", "just in front of it", "just behind it", or null when they do not touch. */
+function tankPlace(carry: { row: number; col: number }, tank: { row: number; col: number }): string | null {
+  if (!hexesTouch(carry, tank)) return carry.row > tank.row && Math.abs(carry.col - tank.col) <= 2 ? "in front of it" : null;
+  if (tank.row === carry.row) return "right beside it";
+  return tank.row < carry.row ? "just in front of it" : "just behind it";
+}
+
+/** Most trait badges a board picture lists (the game's list is longer; the picture keeps to what reads at its size). */
+const BOARD_TRAITS = 6;
+
 function resolveBoard(ctx: Context, spec: Extract<FigureSpec, { kind: "board" }>): FigureView | null {
-  const b = spec.step === "final" ? mainBoard(ctx) : (ctx.boards["board-stages"] ?? mainBoard(ctx));
+  const b = spec.highlight === "melee-carry" ? ctx.boards["melee-carry"] : spec.step === "final" ? mainBoard(ctx) : (ctx.boards["board-stages"] ?? mainBoard(ctx));
   if (!b) return null;
   const pieces = spec.step === "early" ? b.early.pieces : spec.step === "mid" ? b.transition.pieces : b.final.pieces;
   const carryId = b.carryId;
@@ -528,6 +566,17 @@ function resolveBoard(ctx: Context, spec: Extract<FigureSpec, { kind: "board" }>
     what = `the ${role}, ${piece.unit.name}, is outlined in the ${piece.row <= 1 ? "front" : "back"} rows`;
     note = `Outlined: ${piece.unit.name}, the ${role}`;
   }
+  if (spec.highlight === "carry-and-tank" || spec.highlight === "melee-carry") {
+    // The finished board's carry and main tank, outlined together; "melee-carry" uses the board whose melee carry has its tank on a touching space.
+    const pair = spec.highlight === "melee-carry" ? meleeCarryCover(b) : null;
+    const carry = pair?.carry ?? finalPiece(b, carryId);
+    const tank = pair?.tank ?? finalPiece(b, tankId);
+    if (!carry || !tank || carry === tank || (spec.highlight === "melee-carry" && !pair)) return null;
+    marked = new Set([carry.unit.id, tank.unit.id]);
+    const where = tankPlace(carry, tank);
+    what = `${carry.unit.name}, the ${carry.unit.ranged ? "carry" : "melee carry"}, and ${tank.unit.name}, the main tank${where ? ` ${where}` : ""}, are outlined`;
+    note = `Outlined: the ${carry.unit.ranged ? "carry" : "melee carry"} and its tank${where ? ` ${where}` : ""}`;
+  }
   if (spec.highlight === "weak-side") {
     const left = pieces.filter((p) => p.col < 3).length;
     const right = pieces.filter((p) => p.col > 3).length;
@@ -539,14 +588,38 @@ function resolveBoard(ctx: Context, spec: Extract<FigureSpec, { kind: "board" }>
   const stepWords = { early: "an early board", mid: "a board in the middle of the game", final: "a finished board" }[spec.step];
   const front = pieces.filter((p) => p.row <= 1).map((p) => p.unit.name);
   const back = pieces.filter((p) => p.row >= 2).map((p) => p.unit.name);
+  const traits = spec.traits ? boardTraits(spec.step === "early" ? b.early.traits : spec.step === "mid" ? b.transition.traits : b.final.traits) : null;
+  const on = traits?.filter((t) => t.tier !== "inactive") ?? [];
+  const traitWords = traits
+    ? on.length > 0
+      ? ` Traits switched on: ${list(on.map((t) => `${t.trait.name} with ${t.count}`))}.`
+      : " No trait is switched on yet."
+    : "";
   return {
     kind: "board",
     label: boardLabel(b, spec.step === "final" ? PICTURE_WHAT.board : `a recommended board, ${spec.step === "early" ? "early" : "mid game"}`),
-    alt: `${PICTURE}: ${stepWords} from a recommended board. Front rows: ${list(front) || "empty"}. Back rows: ${list(back) || "empty"}.${what ? ` ${what[0].toUpperCase()}${what.slice(1)}.` : ""}`,
+    alt: `${PICTURE}: ${stepWords} from a recommended board. Front rows: ${list(front) || "empty"}. Back rows: ${list(back) || "empty"}.${what ? ` ${what[0].toUpperCase()}${what.slice(1)}.` : ""}${traitWords}`,
     pieces: pieces.map((p) => ({ row: p.row, col: p.col, face: face(p.unit), stars: p.stars, marked: marked.has(p.unit.id) })),
     glow,
     note,
+    ...(traits ? { traitList: traits } : {}),
   };
+}
+
+/**
+ * A board step's traits for the picture, at most BOARD_TRAITS: the traits
+ * that several units switch on first (in the game's trait-list order,
+ * brightest first), then one-unit traits, then traits still off. The game
+ * lists one-unit traits among the gold ones; a short list puts them after
+ * the shared traits, which are what the picture is about.
+ */
+function boardTraits(rows: DemoTrait[]): { trait: FigureTrait; count: number; tier: TraitTier }[] {
+  const rank = (t: DemoTrait) => (t.tier === "inactive" ? 2 : t.breakpoints[0] === 1 ? 1 : 0);
+  return rows
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => rank(a.t) - rank(b.t) || a.i - b.i)
+    .slice(0, BOARD_TRAITS)
+    .map(({ t }) => ({ trait: figureTrait(t), count: t.count, tier: t.tier }));
 }
 
 const ROUND_WORDS: Record<RoundKind, string> = {
@@ -557,6 +630,15 @@ const ROUND_WORDS: Record<RoundKind, string> = {
   encounter: "Opening",
 };
 
+/** Each round kind as a phrase for alt text, with its article ("an augment round", "a round against monsters"). */
+export const ROUND_SPOKEN: Record<RoundKind, string> = {
+  fight: "a fight against a player",
+  augment: "an augment round",
+  carousel: "a carousel round",
+  monster: "a round against monsters",
+  encounter: "the opening encounter",
+};
+
 function resolveStages(stage: string, focus?: StageFocus): FigureView {
   const rounds = stageRounds(stage);
   const kinds = [...new Set(rounds.map((r) => r.kind))];
@@ -564,7 +646,7 @@ function resolveStages(stage: string, focus?: StageFocus): FigureView {
   return {
     kind: "stages",
     label: PICTURE,
-    alt: `${PICTURE}: the stage tracker at ${stage}, stage ${stage.split("-")[0]} round ${stage.split("-")[1]}, a ${ROUND_WORDS[now.kind].toLowerCase()} round. The stage's rounds: ${list(rounds.map((r) => `${r.name} ${ROUND_WORDS[r.kind].toLowerCase()}`))}.`,
+    alt: `${PICTURE}: the stage tracker at ${stage}, stage ${stage.split("-")[0]} round ${stage.split("-")[1]}, ${ROUND_SPOKEN[now.kind]}. The stage's rounds: ${list(rounds.map((r) => `${r.name} ${ROUND_SPOKEN[r.kind].replace(/^(an?|the) /, "")}`))}.`,
     stage,
     rounds,
     legend: kinds.map((kind) => ({ kind, word: ROUND_WORDS[kind], focus: kind === focus })),
@@ -717,12 +799,12 @@ function resolveHealth(ctx: Context, spec: Extract<FigureSpec, { kind: "health" 
   const b = mainBoard(ctx);
   const enemies = (b?.final.pieces ?? []).slice(0, survivors).map((p) => ({ face: face(p.unit), stars: p.stars }));
   const damage = lossDamage(stage, survivors);
-  const before = rules.startingHealth;
+  const before = spec.health ?? rules.startingHealth;
   return {
     kind: "health",
     show: "loss",
     label: EXAMPLE_NUMBERS,
-    alt: `${PICTURE}: a loss in stage ${stage} with ${survivors} enemy unit${survivors > 1 ? "s" : ""} left standing costs ${stageBaseDamage(stage)} plus ${survivors} × ${rules.playerDamagePerUnit}, ${damage} health in all, taking ${before} health down to ${Math.max(0, before - damage)}.`,
+    alt: `${PICTURE}: a loss in stage ${stage} with ${survivors} enemy unit${survivors > 1 ? "s" : ""} left standing costs ${stageBaseDamage(stage)} plus ${survivors} × ${rules.playerDamagePerUnit}, ${damage} health in all, taking ${before} health down to ${Math.max(0, before - damage)}${damage >= before ? ", which knocks you out" : ""}.`,
     stage,
     base: stageBaseDamage(stage),
     perUnit: rules.playerDamagePerUnit,
@@ -784,7 +866,7 @@ export function resolveFigure(spec: FigureSpec): FigureView | null {
     case "bench":
       return resolveBench(ctx, spec.show);
     case "shop":
-      return resolveShop(ctx, spec.show);
+      return resolveShop(ctx, spec.show, spec.level);
     case "trait":
       return resolveTrait(ctx, spec.show);
     case "recipe":

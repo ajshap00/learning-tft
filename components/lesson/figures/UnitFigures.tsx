@@ -13,7 +13,7 @@ type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 /** Units in a row (or a few captioned rows side by side): faces in cost frames with a note under each. */
 export function UnitsFigure({ view }: { view: View<"units"> }) {
   const captioned = view.rows.some((r) => r.caption);
-  return (
+  const rows = (
     <div className={`flex flex-wrap items-start justify-center ${captioned ? "gap-x-6 gap-y-3" : ""}`}>
       {view.rows.map((row, r) => (
         <div key={r} className="flex flex-col items-center gap-2">
@@ -25,6 +25,13 @@ export function UnitsFigure({ view }: { view: View<"units"> }) {
           </div>
         </div>
       ))}
+    </div>
+  );
+  if (!view.note) return rows;
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      {rows}
+      <p className="m-0 max-w-xs text-center text-xs leading-snug text-ink-muted">{view.note}</p>
     </div>
   );
 }
@@ -95,7 +102,14 @@ export function ShopFigure({ view }: { view: View<"shop"> }) {
       <div className="mx-auto flex max-w-[16rem] flex-col items-center gap-2">
         <GoldTab gold={view.gold} />
         <div className="w-full">
-          <LevelBox level={view.level} xpText={`${view.xp.have}/${view.xp.need}`} xpShare={view.xp.have / view.xp.need} xpCost={rules.xpCost} rerollCost={rules.rerollCost} />
+          <LevelBox
+            level={view.level}
+            xpText={view.atTop ? "max" : `${view.xp.have}/${view.xp.need}`}
+            xpShare={view.atTop ? 1 : view.xp.have / view.xp.need}
+            xpCost={rules.xpCost}
+            rerollCost={rules.rerollCost}
+            atTop={view.atTop}
+          />
         </div>
       </div>
     );

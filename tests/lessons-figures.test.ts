@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { TRACK_IDS, getLessons, validateLesson } from "@/lib/lessons";
-import { FIGURE_CHOICES, FIGURE_KINDS, figureText, type FigureSpec } from "@/lib/lessons/figures";
+import { FIGURE_CHOICES, FIGURE_KINDS, FINAL_ONLY_HIGHLIGHTS, figureText, type FigureSpec } from "@/lib/lessons/figures";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
-import { resolveFigure } from "@/lib/lessons/figure-resolve";
+import { hybridNote, resolveFigure, SHOP_BUTTONS_LEVEL, type FigureView } from "@/lib/lessons/figure-resolve";
+import { hexesTouch } from "@/lib/lessons/example-boards";
+import rules from "@/data/rules.json";
 import rawGold from "@/content/lessons/quick-start/03-gold.json";
 
 /** One spec per choice of every enum parameter, plus the number-driven kinds at their edges. */
@@ -18,7 +20,12 @@ function everyChoice(): FigureSpec[] {
     ...C.trait.show.map((show) => ({ kind: "trait", show }) as FigureSpec),
     ...C.recipe.item.map((item) => ({ kind: "recipe", item }) as FigureSpec),
     ...C.items.show.map((show) => ({ kind: "items", show }) as FigureSpec),
-    ...C.board.step.flatMap((step) => C.board.highlight.map((highlight) => ({ kind: "board", step, highlight }) as FigureSpec)),
+    ...C.board.step.flatMap((step) =>
+      C.board.highlight.filter((highlight) => step === "final" || !FINAL_ONLY_HIGHLIGHTS.includes(highlight)).map((highlight) => ({ kind: "board", step, highlight }) as FigureSpec),
+    ),
+    ...C.board.step.map((step) => ({ kind: "board", step, highlight: "none", traits: true }) as FigureSpec),
+    { kind: "shop", show: "buttons", level: 1 },
+    { kind: "shop", show: "buttons", level: 10 },
     { kind: "stages", stage: "1-2" },
     { kind: "stages", stage: "2-4", focus: "carousel" },
     { kind: "stages", stage: "4-2", focus: "augment" },
@@ -35,6 +42,7 @@ function everyChoice(): FigureSpec[] {
     { kind: "health", show: "lobby" },
     { kind: "health", show: "places" },
     { kind: "health", show: "loss", stage: 5, survivors: 3 },
+    { kind: "health", show: "loss", stage: 4, survivors: 2, health: 30 },
     ...C.augments.show.map((show) => ({ kind: "augments", show }) as FigureSpec),
     { kind: "checklist", title: "Before you roll", items: ["One line", "Another line"], ticked: [1] },
   ];
@@ -102,11 +110,108 @@ describe("card figures", () => {
       [{ kind: "streak", results: "WWX" }, /results" must be/],
       [{ kind: "gold", show: "interest" }, /gold" is required/],
       [{ kind: "health", show: "loss", stage: 3 }, /survivors" must be/],
+      [{ kind: "health", show: "loss", stage: 3, survivors: 2, health: 0 }, /health" must be a whole number from 1 to 100/],
+      [{ kind: "health", show: "loss", stage: 3, survivors: 2, health: 101 }, /health" must be a whole number from 1 to 100/],
+      [{ kind: "health", show: "lobby", health: 50 }, /go only with show "loss"/],
+      [{ kind: "shop", show: "buttons", level: 11 }, /level" must be a whole number from 1 to 10/],
+      [{ kind: "shop", show: "row", level: 5 }, /level" goes only with show "buttons"/],
+      [{ kind: "board", step: "early", highlight: "melee-carry" }, /goes only with step "final"/],
+      [{ kind: "board", step: "mid", highlight: "carry-and-tank" }, /goes only with step "final"/],
+      [{ kind: "board", step: "final", highlight: "none", traits: "yes" }, /traits" must be true/],
       [{ kind: "checklist", title: "A list", items: ["only one"] }, /items" must list/],
       [{ kind: "checklist", title: "A list", items: ["one", "two"], ticked: [2] }, /ticked" must list/],
       [{ kind: "checklist", title: "A list", items: ["{{nope}}", "two"] }, /Unknown placeholder/],
     ];
     for (const [figure, message] of bad) expect(() => validateLesson(lessonWith(figure)), JSON.stringify(figure)).toThrow(message);
+  });
+
+  it("the loader keeps the new optional parameters", () => {
+    const keep = (figure: unknown) => validateLesson(lessonWith(figure)).sections[0].figure;
+    expect(keep({ kind: "shop", show: "buttons", level: 8 })).toEqual({ kind: "shop", show: "buttons", level: 8 });
+    expect(keep({ kind: "health", show: "loss", stage: 4, survivors: 3, health: 42 })).toEqual({ kind: "health", show: "loss", stage: 4, survivors: 3, health: 42 });
+    expect(keep({ kind: "board", step: "mid", highlight: "none", traits: true })).toEqual({ kind: "board", step: "mid", highlight: "none", traits: true });
+    expect(keep({ kind: "board", step: "final", highlight: "melee-carry" })).toEqual({ kind: "board", step: "final", highlight: "melee-carry" });
+  });
+
+  it("health loss starts from the given health, or the starting health when none is given", () => {
+    const at = (health?: number) => resolveFigure({ kind: "health", show: "loss", stage: 4, survivors: 3, ...(health ? { health } : {}) }) as Extract<FigureView, { kind: "health"; show: "loss" }>;
+    expect(at().before).toBe(rules.startingHealth);
+    const low = at(40);
+    expect(low.before).toBe(40);
+    expect(low.alt).toContain(`taking 40 health down to ${40 - low.damage}`);
+    const out = at(5);
+    expect(out.alt).toMatch(/down to 0, which knocks you out\.$/);
+  });
+
+  it("the shop buttons show the given level, and \"max\" with no Buy XP cost at the top level", () => {
+    const at = (level?: number) => resolveFigure({ kind: "shop", show: "buttons", ...(level ? { level } : {}) }) as Extract<FigureView, { kind: "shop"; show: "buttons" }>;
+    expect(at().level).toBe(SHOP_BUTTONS_LEVEL);
+    const eight = at(8);
+    expect(eight).toMatchObject({ level: 8, atTop: false });
+    expect(eight.xp.need).toBe(rules.xpToLevel9);
+    expect(eight.alt).toContain(`level 8, ${Math.round(rules.xpToLevel9 / 2)} of ${rules.xpToLevel9} experience`);
+    const top = at(rules.maxLevel);
+    expect(top).toMatchObject({ level: rules.maxLevel, atTop: true });
+    expect(top.alt).toContain("the top level, so there is no experience left to buy");
+    expect(top.alt).not.toContain("Buy XP");
+  });
+
+  it("stage alt text reads naturally for every round kind (\"an augment round\")", () => {
+    const augment = resolveFigure({ kind: "stages", stage: "2-1", focus: "augment" })!;
+    expect(augment.alt).toContain("stage 2 round 1, an augment round.");
+    expect(augment.alt).not.toMatch(/\ba augment|fight a player round|monsters round/);
+    expect(resolveFigure({ kind: "stages", stage: "2-4" })!.alt).toContain("a carousel round");
+    expect(resolveFigure({ kind: "stages", stage: "2-3" })!.alt).toContain("a fight against a player");
+  });
+
+  it("damage types say why Hybrid is missing only when the whole set has none", () => {
+    const attack = { role: { damage: "attack" as const, job: "tank" as const } };
+    const hybrid = { role: { damage: "hybrid" as const, job: "fighter" as const } };
+    expect(hybridNote([attack], [attack])).toMatch(/no Hybrid units/);
+    expect(hybridNote([attack, hybrid], [attack])).toBeNull();
+    expect(hybridNote([attack, hybrid], [attack, hybrid])).toBeNull();
+    const view = resolveFigure({ kind: "units", pick: "damage-types" }) as Extract<FigureView, { kind: "units" }>;
+    const catalog = getCatalog(getSetLookup(currentSetNumber())!);
+    const setHasHybrid = catalog.units.some((u) => u.role?.damage === "hybrid");
+    const shownHybrid = view.rows[0].units.some((u) => u.note === "Hybrid");
+    expect(Boolean(view.note)).toBe(!setHasHybrid);
+    if (setHasHybrid) expect(view.note).toBeUndefined();
+    if (!setHasHybrid) expect(shownHybrid).toBe(false);
+  });
+
+  it("board trait lists come from the step's own traits, switched-on first, at most six", () => {
+    for (const step of FIGURE_CHOICES.board.step) {
+      const view = resolveFigure({ kind: "board", step, highlight: "none", traits: true }) as Extract<FigureView, { kind: "board" }>;
+      const list = view.traitList!;
+      expect(list.length).toBeGreaterThan(0);
+      expect(list.length).toBeLessThanOrEqual(6);
+      const firstOff = list.findIndex((t) => t.tier === "inactive");
+      if (firstOff >= 0) expect(list.slice(firstOff).every((t) => t.tier === "inactive")).toBe(true);
+      expect(view.alt).toMatch(/Traits switched on: .+ with \d|No trait is switched on yet\./);
+    }
+    expect(resolveFigure({ kind: "board", step: "final", highlight: "none" })).not.toHaveProperty("traitList");
+  });
+
+  it("the carry-and-tank highlights outline both units, and the melee carry's tank touches it", () => {
+    for (const highlight of ["carry-and-tank", "melee-carry"] as const) {
+      const view = resolveFigure({ kind: "board", step: "final", highlight }) as Extract<FigureView, { kind: "board" }>;
+      const marked = view.pieces.filter((p) => p.marked);
+      expect(marked, highlight).toHaveLength(2);
+      if (highlight === "melee-carry") {
+        expect(hexesTouch(marked[0], marked[1])).toBe(true);
+        expect(view.note).toMatch(/^Outlined: the melee carry and its tank (right beside it|just in front of it|just behind it)$/);
+      }
+    }
+  });
+
+  it("hexes touch as the board draws them (odd rows half a space to the right)", () => {
+    expect(hexesTouch({ row: 1, col: 0 }, { row: 0, col: 1 })).toBe(true);
+    expect(hexesTouch({ row: 0, col: 1 }, { row: 1, col: 0 })).toBe(true);
+    expect(hexesTouch({ row: 1, col: 0 }, { row: 0, col: 0 })).toBe(true);
+    expect(hexesTouch({ row: 2, col: 3 }, { row: 1, col: 2 })).toBe(true);
+    expect(hexesTouch({ row: 2, col: 3 }, { row: 1, col: 4 })).toBe(false);
+    expect(hexesTouch({ row: 2, col: 5 }, { row: 2, col: 6 })).toBe(true);
+    expect(hexesTouch({ row: 0, col: 0 }, { row: 2, col: 0 })).toBe(false);
   });
 
   it("fills a checklist's placeholders like any lesson line", () => {

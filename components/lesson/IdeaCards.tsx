@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { Button } from "@/components/ui/Button";
 import { cardStatus, ideaCardItems, stepCard } from "@/lib/lessons/idea-cards";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "./icons";
+import { ArrowLeftIcon, ArrowRightIcon, BookIcon, CheckIcon } from "./icons";
 import { useStepNext } from "./LessonSteps";
 import { StickyAside } from "./StickyAside";
 
@@ -174,18 +174,24 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
               </div>
             </div>
           ) : (
-            <section aria-labelledby={headingId} className="rounded-card bg-surface p-4 shadow-card sm:p-5">
-              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight text-sky outline-none">
-                New words
-              </h2>
-              <dl className="m-0 mt-3 grid gap-x-4 gap-y-1.5 text-base sm:grid-cols-[max-content_minmax(0,1fr)]">
-                {terms?.map((term) => (
-                  <div key={term.term} className="contents">
-                    <dt className="font-bold text-sky">{term.term}</dt>
-                    <dd className="m-0 mb-1.5 text-ink sm:mb-0">{term.meaning}</dd>
-                  </div>
-                ))}
-              </dl>
+            // The word list in the section cards' shape: a sky book where they carry their number, then one ruled row per word.
+            <section aria-labelledby={headingId} className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
+              <span className="flex w-6 shrink-0 justify-center text-sky">
+                <BookIcon size={24} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight text-sky outline-none">
+                  New words
+                </h2>
+                <dl className="m-0 mt-2 divide-y divide-line text-base">
+                  {terms?.map((term) => (
+                    <div key={term.term} className="py-2.5 last:pb-0">
+                      <dt className="font-bold text-sky">{term.term}</dt>
+                      <dd className="m-0 text-ink">{term.meaning}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </section>
           )}
         </div>

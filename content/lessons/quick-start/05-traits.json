@@ -44,7 +44,7 @@
         "Spread your units across many traits and few of them turn on, so your team gets few bonuses.",
         "That's why it helps to pick one or two traits and build towards them."
       ],
-      "figure": {"kind": "units", "pick": "board"}
+      "figure": {"kind": "board", "step": "final", "highlight": "none", "traits": true}
     },
     {
       "heading": "Build from your first units",

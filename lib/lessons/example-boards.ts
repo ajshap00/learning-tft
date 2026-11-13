@@ -52,6 +52,27 @@ export function traitChips(traits: DemoTrait[]): StarterTrait[] {
     }));
 }
 
+/**
+ * Whether two board spaces touch, on the board as components/game/HexBoard
+ * draws it: every odd row sits half a space to the right, so a space in an
+ * odd row touches the row above and below at its own column and the next
+ * one, and a space in an even row at its own column and the one before.
+ */
+export function hexesTouch(a: { row: number; col: number }, b: { row: number; col: number }): boolean {
+  if (a.row === b.row) return Math.abs(a.col - b.col) === 1;
+  if (Math.abs(a.row - b.row) !== 1) return false;
+  const shift = a.row % 2 === 1 ? 1 : -1;
+  return b.col === a.col || b.col === a.col + shift;
+}
+
+/** A melee carry with the main tank on a space touching it, by their saved spaces (null when the board has no such pair). */
+export function meleeCarryCover(board: ExampleBoard): { carry: ExamplePiece; tank: ExamplePiece } | null {
+  const carry = finalPiece(board, board.carryId);
+  const tank = finalPiece(board, board.tankId);
+  if (!carry || !tank || carry.unit.ranged || carry === tank || !hexesTouch(carry, tank)) return null;
+  return { carry, tank };
+}
+
 /** The carry stands in the back two rows and the tank in the front two, by their saved spaces. */
 export function carryBehindTank(board: ExampleBoard): boolean {
   const carry = finalPiece(board, board.carryId);

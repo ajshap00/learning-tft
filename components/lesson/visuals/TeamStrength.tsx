@@ -125,9 +125,9 @@ export function TeamStrength({
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <div className="flex flex-col items-center">
               {tank ? (
-                <UnitPortrait unit={tank.unit} sizes="112px" edge className="size-14 rounded-sm" />
+                <UnitPortrait unit={tank.unit} sizes="128px" edge className="size-16 rounded-sm" />
               ) : (
-                <span className="flex size-14 items-center justify-center rounded-sm bg-game-slate text-xs font-bold">Tank</span>
+                <span className="flex size-16 items-center justify-center rounded-sm bg-game-slate text-xs font-bold">Tank</span>
               )}
               <ul aria-label="The tank's item slots" className="-mt-2 flex list-none gap-1 p-0">
                 {slots.map((kind, i) => (
@@ -137,9 +137,9 @@ export function TeamStrength({
                       disabled={kind === null}
                       onClick={() => remove(i)}
                       aria-label={kind ? `Slot ${i + 1}: ${TOUGH_WORDS[kind]}. Press to empty it.` : `Slot ${i + 1}: empty`}
-                      className="flex size-9 cursor-pointer items-center justify-center rounded-[4px] bg-game-deep ring-1 ring-game-slate disabled:cursor-default"
+                      className="flex size-11 cursor-pointer items-center justify-center rounded-[4px] bg-game-deep ring-1 ring-game-slate transition-shadow duration-150 enabled:hover:ring-2 enabled:hover:ring-accent disabled:cursor-default"
                     >
-                      {kind && <KindPicture key={`${kind}-${i}`} kind={kind} parts={parts} size={30} pop />}
+                      {kind && <KindPicture key={`${kind}-${i}`} kind={kind} parts={parts} size={38} pop />}
                     </button>
                   </li>
                 ))}
@@ -160,7 +160,7 @@ export function TeamStrength({
               <span className="font-bold text-ink">{tank.unit.name} on a recommended board:</span>
               <span className="flex gap-1">
                 {tank.items.map((item, i) => (
-                  <ItemIcon key={`${item.id}-${i}`} item={item} size={22} focusable className="rounded-[3px] ring-1 ring-game-trim/50" />
+                  <ItemIcon key={`${item.id}-${i}`} item={item} size={28} focusable className="rounded-[3px] ring-1 ring-game-trim/50" />
                 ))}
               </span>
               <span>

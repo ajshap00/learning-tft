@@ -174,7 +174,7 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
                 <li
                   key={on ? `${m}-on` : m}
                   aria-current={on ? "true" : undefined}
-                  className={`rounded-control bg-raised px-3 py-2 text-center font-display transition-[box-shadow,color] duration-150 motion-reduce:transition-none ${
+                  className={`flex min-h-14 items-center justify-center rounded-control bg-raised px-3 py-2 text-center leading-tight font-display transition-[box-shadow,color] duration-150 motion-reduce:transition-none ${
                     on ? "animate-pop text-xl text-ink ring-2 ring-ink" : "text-base text-ink-muted ring-1 ring-line"
                   }`}
                 >

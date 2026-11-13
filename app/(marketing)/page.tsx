@@ -1,14 +1,21 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { GradeTile } from "@/components/grade/GradeTile";
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { UnitPortrait } from "@/components/game/UnitPortrait";
+import { GradePeek, LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
+import { Reveal } from "@/components/home/Reveal";
+import { LessonIcon } from "@/components/lesson/LessonIcon";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
+import { Marquee } from "@/components/stage/Marquee";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { TRACK_IDS, getLessons } from "@/lib/lessons";
+import { getLandingPreview, type LandingPreview } from "@/lib/landing";
+import { TRACK_IDS } from "@/lib/lessons";
+import { QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
-import type { AreaKey, GradeLetter } from "@/lib/rating/types";
 
 const TUTORIAL_HREF = "/lessons/quick-start";
 const LESSON_HREF = (id: string) => `/lessons/quick-start/${id}`;
@@ -77,7 +84,7 @@ function Hero({
             className="inline-flex min-h-12 items-center gap-2 rounded-control px-3 text-sm font-bold text-ink-muted no-underline hover:text-ink"
           >
             More below
-            <span aria-hidden="true" className="animate-cue inline-block">
+            <span aria-hidden="true" className="inline-block animate-[cue_2.4s_var(--ease-snap)_3]">
               <ArrowRightIcon size={16} className="rotate-90" />
             </span>
           </a>
@@ -87,129 +94,218 @@ function Hero({
   );
 }
 
-const rounds = [
-  {
-    title: "Learn the basics",
-    detail: "Start with the quick-start track: one idea per lesson, a picture to play with, and a few quick questions.",
-    ready: true,
-  },
-  {
-    title: "Play real games",
-    detail: "Play at your own pace. Between games, look things up on the cheat sheet. Nothing here watches your game while you play.",
-    ready: true,
-  },
-  {
-    title: "Get your coaching grade",
-    detail: "Link your Riot ID. Every game comes back as a private grade with one thing to try next time.",
-    ready: true,
-  },
-  {
-    title: "Go deeper",
-    detail: "Two more lesson tracks, quizzes with a gradebook, and recommended boards to aim for once you know the basics.",
-    ready: true,
-  },
+/** Each step and track keeps one accent, so the page has a rhythm of colour (green and pink are left for "done" and the action). */
+const TONES = [
+  { text: "text-accent", bar: "bg-accent", tint: "bg-accent-tint" },
+  { text: "text-sky", bar: "bg-sky", tint: "bg-sky-tint" },
+  { text: "text-retry", bar: "bg-retry", tint: "bg-retry-tint" },
+  { text: "text-correct", bar: "bg-correct", tint: "bg-correct-tint" },
 ];
 
-function Rounds() {
+type Step = { title: string; detail: string; link: { label: string; href: string }; picture: ReactNode };
+
+function HowItWorks({ preview }: { preview: LandingPreview }) {
+  const { firstLesson, board, recipe, byCost } = preview;
+  const steps: Step[] = [
+    {
+      title: "Learn the basics",
+      detail:
+        "Start with the quick-start track. Each lesson teaches one idea on a few short cards, gives you a picture to play with, and checks it with a few quick questions.",
+      link: { label: "Open lesson 1", href: LESSON_HREF(firstLesson.id) },
+      picture: <LessonPeek lesson={firstLesson} />,
+    },
+    {
+      title: "Practise on a picture of the game",
+      detail:
+        "Lessons come with pictures of the game made from real units. The cheat sheet has a practice round too: buy units, drag them onto the board and sell them, at your own pace, before you try it in a real game.",
+      link: { label: "Try the practice round", href: "/cheat-sheet#screen" },
+      picture: board ? <PracticePeek board={board} /> : null,
+    },
+    {
+      title: "Play, then get a coaching grade",
+      detail:
+        "Play real games at your own pace; nothing here watches a game while you play. Link your Riot ID and every game comes back as a private coaching grade with one thing to try next time.",
+      link: { label: "Link your Riot ID", href: "/link" },
+      picture: <GradePeek />,
+    },
+    {
+      title: "Look up anything",
+      detail:
+        "The cheat sheet has the screen, item recipes, traits, units, levels and game words in one place. Point at anything to see its card.",
+      link: { label: "Open the cheat sheet", href: "/cheat-sheet" },
+      picture: <LookupPeek recipe={recipe} byCost={byCost} />,
+    },
+  ];
+
   return (
     <section aria-labelledby="rounds-title" className="border-t border-line/60 py-16 sm:py-24">
       <Container>
-        <h2 id="rounds-title" className="text-4xl sm:text-5xl">
-          How it works
-        </h2>
-        <ol className="mt-10 grid list-none gap-4 p-0 md:grid-cols-2 lg:grid-cols-4">
-          {rounds.map((round, i) => (
-            <li
-              key={round.title}
-              className={`flex flex-col rounded-card p-5 sm:p-6 ${
-                round.ready ? "bg-surface shadow-card" : "border-2 border-dashed border-line-strong"
-              }`}
-            >
-              <h3 className={`flex items-baseline gap-3 text-2xl ${round.ready ? "" : "text-ink-muted"}`}>
-                <span aria-hidden="true" className="font-display text-3xl text-accent">
-                  {i + 1}
-                </span>
-                <span>
-                  <span className="sr-only">Step {i + 1}: </span>
-                  {round.title}
-                </span>
-              </h3>
-              <p className="mt-2 flex-1 text-base text-ink-muted">{round.detail}</p>
-              <p className="mt-4">
-                {round.ready ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-correct-tint px-3 py-1 text-sm font-bold text-correct">
-                    <CheckIcon size={16} />
-                    Ready now
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-sunken px-3 py-1 text-sm font-bold text-ink-muted">
-                    Coming soon
-                  </span>
-                )}
-              </p>
-            </li>
-          ))}
+        <Reveal>
+          <h2 id="rounds-title" className="text-4xl sm:text-5xl">
+            How it works
+          </h2>
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">Four steps, from your first lesson to your next game.</p>
+        </Reveal>
+        <ol className="m-0 mt-12 grid list-none gap-16 p-0 sm:mt-16 lg:gap-24">
+          {steps.map((step, i) => {
+            const tone = TONES[i % TONES.length];
+            return (
+              <li key={step.title}>
+                <Reveal className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                  <div className={i % 2 === 1 ? "lg:order-2" : undefined}>
+                    <p aria-hidden="true" className="flex items-center gap-4">
+                      <span className={`font-display text-6xl leading-none sm:text-7xl ${tone.text}`}>{i + 1}</span>
+                      <span className={`h-1.5 w-16 rounded-full ${tone.bar}`} />
+                    </p>
+                    <h3 className="mt-5 text-3xl leading-tight sm:text-4xl">
+                      <span className="sr-only">Step {i + 1}: </span>
+                      {step.title}
+                    </h3>
+                    <p className="mt-3 max-w-prose text-lg text-ink-muted">{step.detail}</p>
+                    <Button href={step.link.href} variant="secondary" size="lg" className="group mt-6 w-full sm:w-auto">
+                      {step.link.label}
+                      <ArrowRightIcon size={20} className="transition-transform group-hover:translate-x-1" />
+                    </Button>
+                  </div>
+                  <div className="min-w-0">{step.picture}</div>
+                </Reveal>
+              </li>
+            );
+          })}
         </ol>
       </Container>
     </section>
   );
 }
 
-/** A made-up example game, labelled as one, to show what a coaching grade looks like. */
-const exampleBoard: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
-  { area: "gold", letter: "C", fact: "38 gold left over" },
-  { area: "levelling", letter: "A", fact: "Level 8 on time" },
-  { area: "upgrades", letter: "B", fact: "4 star upgrades" },
-  { area: "items", letter: "S", fact: "3 items on the carry" },
-  { area: "positioning", letter: "A", fact: "Beat your team's odds" },
-  { area: "scouting", letter: "A", fact: "Nobody copied your units" },
-];
-
-function ExampleBoard() {
+function Inside({ preview }: { preview: LandingPreview }) {
+  const { tracks, boards } = preview;
   return (
-    <section aria-labelledby="example-title" className="border-t border-line/60 py-16 sm:py-24">
+    <section aria-labelledby="inside-title" className="border-y border-line bg-sunken py-16 sm:py-24">
       <Container>
-        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
-          <div>
-            <h2 id="example-title" className="text-4xl sm:text-5xl">
-              After every game, your own board
-            </h2>
-            <p className="mt-4 max-w-prose text-lg text-ink-muted">
-              Six subjects, each with a letter. Then one thing that went well, one thing to try
-              next time, and the lesson that teaches it. Private to you, never a public score.
-            </p>
-            <div className="mt-6 rounded-card bg-sunken p-5">
-              <p className="text-base">
-                <span className="font-bold text-correct">What went well: </span>
-                You built your items well: one unit carried 3 finished items.
-              </p>
-              <p className="mt-3 text-base">
-                <span className="font-bold text-primary">One thing to try: </span>
-                Next time, try spending more of your gold before your game ends. You finished 3rd
-                holding 38 gold.
-              </p>
-            </div>
-          </div>
+        <Reveal>
+          <h2 id="inside-title" className="text-4xl sm:text-5xl">
+            What&rsquo;s inside
+          </h2>
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">
+            Three lesson tracks, quizzes, a cheat sheet and recommended boards. All free, and your progress stays on this device.
+          </p>
+        </Reveal>
 
-          <figure className="m-0">
-            <ul className="perspective-stage grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 lg:grid-cols-2">
-              {exampleBoard.map((tile) => (
-                <li key={tile.area} className="flex flex-col items-start gap-2 rounded-card bg-surface p-4 shadow-card sm:flex-row sm:items-center sm:gap-4">
-                  <GradeTile letter={tile.letter} decorative />
-                  <span className="min-w-0">
-                    <span className="block font-extrabold leading-tight">{AREA_INFO[tile.area].name}</span>
-                    <span className="block text-sm text-ink-muted">{tile.fact}</span>
-                    <span className="sr-only">
-                      Grade {tile.letter}, {LETTER_LABELS[tile.letter]}.
+        <Reveal className="mt-10">
+          <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-3">
+            {tracks.map((track, i) => {
+              const tone = TONES[i % TONES.length];
+              return (
+                <li key={track.id}>
+                  <Link
+                    href={`/lessons/${track.id}`}
+                    className="group relative flex h-full flex-col overflow-hidden rounded-card bg-surface p-6 text-ink no-underline shadow-card transition-colors duration-150 hover:bg-raised"
+                  >
+                    <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${tone.bar}`} />
+                    <span className={`text-sm font-bold tracking-[0.12em] uppercase ${tone.text}`}>Track {i + 1}</span>
+                    <span className="mt-2 text-2xl leading-tight font-extrabold">{track.title}</span>
+                    <span className="mt-4 flex items-baseline gap-2">
+                      <span className={`font-display text-5xl leading-none ${tone.text}`}>{track.count}</span>
+                      <span className="text-base font-bold">lessons</span>
                     </span>
-                  </span>
+                    {/* One badge per lesson, its idea's icon, as on the lessons page. */}
+                    <span aria-hidden="true" className={`mt-4 flex flex-wrap gap-1.5 ${tone.text}`}>
+                      {track.icons.map((icon, n) => (
+                        <span key={`${icon}-${n}`} className={`inline-flex size-9 items-center justify-center rounded-control ${tone.tint}`}>
+                          <LessonIcon name={icon} size={20} />
+                        </span>
+                      ))}
+                    </span>
+                    <span className="mt-3 flex-1 text-base text-ink-muted">{track.description}</span>
+                    <span className="mt-5 inline-flex min-h-12 items-center gap-2 text-base font-bold text-primary">
+                      Open the track
+                      <ArrowRightIcon size={18} className="transition-transform group-hover:translate-x-1" />
+                    </span>
+                  </Link>
                 </li>
-              ))}
-            </ul>
-            <figcaption className="mt-3 text-sm text-ink-muted">Example game, made up for this page.</figcaption>
-          </figure>
-        </div>
+              );
+            })}
+          </ul>
+        </Reveal>
+
+        <Reveal className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+          {boards.length > 0 && <BoardsTile boards={boards} />}
+          <QuizTile />
+        </Reveal>
       </Container>
+    </section>
+  );
+}
+
+function BoardsTile({ boards }: { boards: LandingPreview["boards"] }) {
+  return (
+    <section aria-labelledby="boards-preview-title" className="flex flex-col rounded-card bg-surface p-6 shadow-card">
+      <h3 id="boards-preview-title" className="text-2xl">
+        Recommended boards
+      </h3>
+      <p className="mt-1 text-base text-ink-muted">Teams worth aiming for once you know the basics, each with how to play it.</p>
+      <ul className="m-0 mt-5 grid flex-1 list-none gap-3 p-0">
+        {boards.map((board) => (
+          <li key={board.id} className="flex items-center gap-4 rounded-control bg-raised/50 p-3">
+            <span className="relative shrink-0">
+              <UnitPortrait unit={board.carry} card={false} edge sizes="128px" className="size-16 rounded-control" />
+              <span className="absolute -bottom-2 left-1/2 flex -translate-x-1/2 gap-0.5">
+                {board.carryItems.map((item) =>
+                  item.imageUrl ? (
+                    <Image key={item.id} src={item.imageUrl} alt="" width={20} height={20} className="rounded-sm ring-1 ring-sunken" />
+                  ) : null,
+                )}
+              </span>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-lg leading-tight font-bold">{board.name}</span>
+              <span className="block text-sm text-ink-muted">
+                Level {board.level} · carry: {board.carry.name}
+                {board.carryItems.length > 0 && <span className="sr-only">, holding {board.carryItems.map((i) => i.name).join(", ")}</span>}
+              </span>
+              <span aria-hidden="true" className="mt-2 flex flex-wrap gap-1">
+                {board.units.slice(0, 8).map((unit, i) => (
+                  <UnitPortrait key={`${unit.name}-${i}`} unit={unit} card={false} edge sizes="56px" className="size-7 rounded-md" />
+                ))}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <Button href="/boards" variant="secondary" size="lg" className="mt-5 w-full sm:w-auto sm:self-start">
+        See all boards
+      </Button>
+    </section>
+  );
+}
+
+function QuizTile() {
+  return (
+    <section aria-labelledby="quiz-preview-title" className="ruled flex flex-col rounded-card bg-surface p-6 shadow-card">
+      <h3 id="quiz-preview-title" className="text-2xl">
+        Quizzes
+      </h3>
+      <p className="mt-1 text-base text-ink-muted">
+        Short quizzes in {QUIZ_SUBJECTS.length} subjects. Each subject gets its own line in your gradebook.
+      </p>
+      <ul className="m-0 mt-4 grid flex-1 list-none grid-cols-2 content-start gap-x-4 gap-y-2.5 p-0">
+        {QUIZ_SUBJECTS.map((subject) => (
+          <li key={subject.id} className="flex items-center gap-2.5 font-bold leading-tight">
+            {/* An empty mark waiting for its grade, as on the gradebook. */}
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-ink-muted/60 font-marker text-base text-ink-muted"
+            >
+              ?
+            </span>
+            {subject.name}
+          </li>
+        ))}
+      </ul>
+      <Button href="/quizzes" variant="secondary" size="lg" className="mt-5 w-full sm:w-auto sm:self-start">
+        Try a quiz
+      </Button>
     </section>
   );
 }
@@ -222,25 +318,37 @@ const promises = [
 
 function Promises() {
   return (
-    <section aria-labelledby="promise-title" className="border-t border-line/60 py-16 sm:py-24">
+    <section aria-labelledby="promise-title" className="py-16 sm:py-24">
       <Container>
-        <h2 id="promise-title" className="max-w-2xl text-4xl sm:text-5xl">
-          Made for nervous beginners
-        </h2>
-        <ul className="mt-10 grid list-none gap-4 p-0 md:grid-cols-3">
-          {promises.map((p) => (
-            <li key={p.line} className="rounded-card bg-surface p-6 shadow-card">
-              <p className="text-2xl leading-tight font-extrabold text-accent">{p.line}</p>
-              <p className="mt-2 text-base text-ink-muted">{p.detail}</p>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <Button href={TUTORIAL_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
-            Start the tutorial
-          </Button>
-          <p className="text-base text-ink-muted">Your progress is saved on this device.</p>
-        </div>
+        <Reveal>
+          <Marquee className="px-6 py-10 sm:px-12 sm:py-14">
+            <h2 id="promise-title" className="text-center font-display text-[clamp(2rem,6vw,4rem)] leading-[0.95] font-normal">
+              Made for <span className="text-accent">nervous beginners</span>
+            </h2>
+            <ul className="m-0 mt-10 grid list-none gap-6 p-0 md:grid-cols-3 md:gap-8">
+              {promises.map((p, i) => {
+                const tone = TONES[i % TONES.length];
+                return (
+                  <li key={p.line} className="flex gap-3">
+                    <span aria-hidden="true" className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken ${tone.text}`}>
+                      <CheckIcon size={18} />
+                    </span>
+                    <span>
+                      <span className="block text-xl leading-tight font-extrabold">{p.line}</span>
+                      <span className="mt-1 block text-base text-ink-muted">{p.detail}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="mt-10 flex flex-col items-center gap-3">
+              <Button href={TUTORIAL_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
+                Start the tutorial
+              </Button>
+              <p className="text-base text-ink-muted">Your progress is saved on this device.</p>
+            </div>
+          </Marquee>
+        </Reveal>
       </Container>
     </section>
   );
@@ -250,19 +358,19 @@ function Promises() {
 const VIDEO_FILE = path.join(process.cwd(), "public", "hero", "gameplay.mp4");
 
 export default function HomePage() {
-  const lessons = getLessons("quick-start");
-  const total = TRACK_IDS.reduce((sum, id) => sum + getLessons(id).length, 0);
+  const preview = getLandingPreview();
+  const total = preview.tracks.reduce((sum, track) => sum + track.count, 0);
   return (
     <>
       <Hero
         lessonCount={total}
         trackCount={TRACK_IDS.length}
-        firstLessonId={lessons[0].id}
-        images={getShowcaseArt(12)}
+        firstLessonId={preview.firstLesson.id}
+        images={getShowcaseArt(6)}
         videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
       />
-      <Rounds />
-      <ExampleBoard />
+      <HowItWorks preview={preview} />
+      <Inside preview={preview} />
       <Promises />
     </>
   );

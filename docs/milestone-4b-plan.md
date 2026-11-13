@@ -15,15 +15,15 @@ Phase 1 (audit and feasibility), written 2026-11-13. Nothing in the app changed 
 
 **How fast.** A development or personal key allows 100 requests every 2 minutes. If we leave room for players' own syncs, the collector gets about 1,500 games an hour. One 45-minute run a day gives about 1,100 games a day, or roughly 16,000 per two-week patch. That is plenty for the popular comps.
 
-**Where it's stored.** Our Neon database is on what looks like the Free plan: a 1 GB cap, of which we use 9.4 MB today. Each game takes about 3.5 KB once squeezed into compact rows. Keeping a compressed copy of the original (minus player names and IDs) adds about 3 KB. We keep compact rows for the whole set and the original copy for the current and previous patch. That fits easily, and nothing needs to be bought now.
+**Where it's stored.** Our Neon database is on what looks like the Free plan: a 1 GB cap, of which we use 9.4 MB today. Each game takes about 4 KB once squeezed into compact rows with its comp label. Keeping a compressed copy of the original (minus player names and IDs) adds about 3 KB. We keep compact rows for the whole set and the original copy for the current and previous patch. That fits easily, and nothing needs to be bought now.
 
 **Where it runs.** Website functions can't run for an hour, so the daily job needs to run somewhere else. The candidate is a GitHub Actions schedule. The repo appears to be private, so that uses about 1,400 of the roughly 2,000 free minutes a month. This is your decision.
 
-**What you need to do.** Register the product in Riot's Developer Portal and ask for a **personal key**. The steps and suggested text are in section 10. A personal key keeps the same speed limits but doesn't need to be renewed every day. It does **not** allow public use. Before these stats appear on a public site, the project needs a **production key**, which Riot grants after reviewing a working prototype. That is already planned for milestone 8.
+**What you need to do.** Register the product in Riot's Developer Portal and ask for a **personal key**. The steps and suggested text are in section 10. A personal key keeps the same speed limits. Riot's portal says only development keys expire daily and gives no expiry for personal keys, so a personal key should not need renewing every day. That is inferred, not confirmed. It does **not** allow public use. Before these stats appear on a public site, the project needs a **production key**, which Riot grants after reviewing a working prototype. That is already planned for milestone 8.
 
 ## 1. Riot API research (official docs plus live checks)
 
-Sources, read 2026-11-13: developer.riotgames.com/docs/tft, /docs/portal, /apis, /api-details/tft-league-v1 and /api-details/tft-match-v1. Live checks went through `lib/riot` (`createRiotClient` + `RateLimiter` with the app's own windows) from a scratch script. That was 8 calls in all: 3 league, 2 match-ID and 3 match. Full results are in `riot-api-reference.md`.
+Sources, read 2026-11-13: developer.riotgames.com/docs/tft, /docs/portal, /apis, /api-details/tft-league-v1 and /api-details/tft-match-v1. Live checks went through `lib/riot` (`createRiotClient` + `RateLimiter` with the app's own windows) from a scratch script. That was 9 calls in all: 3 league, 2 match-ID and 3 match, with one match fetched a second time to re-check its fields. Full results are in `riot-api-reference.md`.
 
 | Question | Official docs | Live (2026-11-13) |
 |---|---|---|
@@ -103,8 +103,8 @@ ladder (3 league calls, kept in memory only)
 
 | Key | App limit | Collector ceiling | Requests per hour | Matches per hour* | One 45-min run* |
 |---|---|---|---|---|---|
-| Development | 100 / 2 min | 70 / 2 min | 2,100 | about 1,500 | about 1,100 (expires daily, so manual runs only) |
-| Personal | 100 / 2 min | 70 / 2 min | 2,100 | about 1,500 | about 1,100 |
+| Development | 100 / 2 min | 70 / 2 min | 2,100 | about 1,500 | 1,575 requests: 3 league + about 450 ID calls + about 1,120 matches (expires daily, so manual runs only) |
+| Personal | 100 / 2 min | 70 / 2 min | 2,100 | about 1,500 | 1,575 requests, about 1,100 matches |
 | Production (starting) | 30,000 / 10 min (180,000 an hour); match detail method limit 200 / 10 s seen on this key | e.g. 50% | up to about 36,000 by the detail method limit | not the bottleneck: the supply of new Master+ NA games is (unmeasured) | widen the sample to Diamond (`entries` endpoint) |
 
 \*Assumes about 3 new matches per match-ID call, so roughly 1 ID call per 2.5 detail calls. **This yield is unmeasured**; phase 2 measures it. The ladder holds 6,904 Master+ players, so one ID call each would take about 3.3 hours at 2,100 requests an hour. A run therefore takes a rotating slice of players, for example 400 a day, and the order changes daily. The spec's "about 2,500 new games per hour" counted every request as a match download and left no headroom. The corrected figure is about 1,500.
@@ -120,9 +120,9 @@ Measured on our database and on today's 3 games:
 | Raw match as stored today (`jsonb`, pglz in TOAST), 47 real rows | 7.2 KB per column value, 9.6 KB counting the whole table |
 | Raw with names and PUUIDs removed, gzipped into `bytea` | about 2.6 KB (+ overhead, call it 3.0 KB) |
 | Spec's per-board JSON rows (`jsonb` units and traits) | 1,452 B per board, **11.6 KB per match: larger than the raw** |
-| Compact per-board rows (`smallint[]` via dictionary) | 304 B per board, about 3.5 KB per match with indexes and match row |
+| Compact per-board rows (`smallint[]` via dictionary) | 304 B per board measured (a floor: the prototype left out `rarity`, `tier_total` and inactive traits). About 3.5 KB per match with indexes and match row, **4.1 KB with the comp label** |
 
-**Recommendation:** compact rows (B) for every game of the set, plus the trimmed gzip raw copy in Neon for the current and previous patch only (about 6.5 KB per match while hot, 3.5 KB after). Aggregation runs in SQL. No object storage for now. When old raw copies need keeping, the owner picks an archive (Neon Object Storage or Cloudflare R2; see the storage doc). The spec's "about 1 KB per board, no raw match" line is replaced by this.
+**Recommendation:** compact rows (B) for every game of the set, plus the trimmed gzip raw copy in Neon for the current and previous patch only (about 7.1 KB per match while hot, 4.1 KB after). Aggregation runs in SQL. No object storage for now. When old raw copies need keeping, the owner picks an archive (Neon Object Storage or Cloudflare R2; see the storage doc). The spec's "about 1 KB per board, no raw match" line is replaced by this.
 
 ## 5. Comp classification
 
@@ -216,6 +216,17 @@ Start with k = 200 boards (config). Below a minimum (config, e.g. 300 boards in 
 | **6. Grading v2** | Rating spec v2: comp-aware traits, board and items, and the context line. `RATING_CONFIG_VERSION` bump with regrades. | Rating-spec test cases, plus before/after grades on stored games. | Whether lobby strength changes the grade or is shown as context only (open since the spec). |
 
 **Timing:** Set 19 starts 2026-12-01. Phases 2 and 3 can be built and tested on set 18 now, so collection runs from day one of set 19. The early days of a set are noisy (section 6 shrinkage), and set 19's seeds come from its first `fetch-meta-boards` run.
+
+## Owner decisions, all in one place
+
+1. Register the product and request a personal key (section 10).
+2. Runner: GitHub Actions (about 1,400 of about 2,000 private-repo minutes a month), the WSL machine, or something else. Then add the secrets.
+3. Approve the sample-table schema (phase 2 migration).
+4. Raw copies: keep 2 patches in Neon (recommended). If you want them kept longer, choose an archive (R2 or Neon Object Storage; a new dependency, `@aws-sdk/client-s3`).
+5. Only if Node's built-in TypeScript running fails: adding `tsx` as a dev dependency.
+6. Optional per-set keyed player hash to cap games per player (storage doc section 4). Off by default.
+7. Whether Riot numbers lead the Strong / Playable / Niche labels (phase 5), and whether lobby strength changes the grade (phase 6).
+8. Confirm the current patch: 18.6 or 18.7 (Riot's schedule lists 18.7 on 2026-11-11).
 
 ## Risks and open questions
 

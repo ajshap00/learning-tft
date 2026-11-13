@@ -76,11 +76,11 @@ Filter matches to standard queues (ranked and normal). Read queue IDs from `tft-
 
 ## Live check 2026-11-13 (milestone 4b)
 
-Eight calls through `lib/riot` (`createRiotClient` with a `RateLimiter` on the app's windows; the two league-list and startTime calls used the same limiter and header) from a scratch script, owner's key from `.env.local` (never printed). PUUIDs are written `{puuid}` here. Plan: `docs/milestone-4b-plan.md`.
+Nine calls through `lib/riot` (`createRiotClient` with a `RateLimiter` on the app's windows; the three league-list calls and the startTime call used the same limiter and `X-Riot-Token` header directly, as the client has no method for them yet; one of the 3 matches was fetched a second time to re-check its fields) from a scratch script, owner's key from `.env.local` (never printed). PUUIDs are written `{puuid}` here. Plan: `docs/milestone-4b-plan.md`.
 
 | Call | Status | Rate-limit headers |
 |---|---|---|
-| `GET https://na1.api.riotgames.com/tft/league/v1/challenger?queue=RANKED_TFT` | 200 | app `100:120,20:1` (count `9:120,1:1`: another process was using the key), method `500:600,30:10` |
+| `GET https://na1.api.riotgames.com/tft/league/v1/challenger?queue=RANKED_TFT` | 200 | app `100:120,20:1` (count `9:120,1:1` on the first call, so probably another process had used the key in the previous 2 minutes; inferred), method `500:600,30:10` |
 | `GET https://na1.api.riotgames.com/tft/league/v1/grandmaster?queue=RANKED_TFT` | 200 | method `500:600,30:10` |
 | `GET https://na1.api.riotgames.com/tft/league/v1/master?queue=RANKED_TFT` | 200 | method `500:600,30:10` |
 | `GET https://americas.api.riotgames.com/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=20` | 200, 20 ids | app count `8:120` (lower than na1's 11 at the same moment, so app counters look per routing host; 8 calls only, not proven), method `400:10` |

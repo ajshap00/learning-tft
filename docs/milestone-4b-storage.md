@@ -55,7 +55,7 @@ Sources: neon.com/pricing, neon.com/docs/introduction/plans, neon.com/docs/intro
 | Approach | KB per match | Basis |
 |---|---|---|
 | **A**: full raw match `jsonb` in Postgres (pglz TOAST) + comp label | about 10.2 | Measured 9.6 KB counting the whole table (450,560 B ÷ 47; the column alone is 7.2 KB), plus 0.6 KB of classification rows (estimate) |
-| **B**: compact board rows (8 × `smallint[]` rows) + match row + comp label | about 4.1 | Measured row of 304 B (`pg_column_size` of a prototype row from today's games, via a 141-name dictionary for 3 games). Estimate: about 10% page overhead, about 70 B of indexes per board (PK, match + seat, patch + comp), about 0.2 KB match row and 0.6 KB `BoardComp` |
+| **B**: compact board rows (8 × `smallint[]` rows) + match row + comp label | about 4.1 (a floor: the prototype row left out `rarity`, `tier_total` and inactive traits, about +40 B per board) | Measured row of 304 B (`pg_column_size` of a prototype row from today's games, via a 141-name dictionary for 3 games). Estimate: about 10% page overhead, about 70 B of indexes per board (PK, match + seat, patch + comp), about 0.2 KB match row and 0.6 KB `BoardComp` |
 | Not recommended: spec's per-board `jsonb` rows | about 12 | Measured 1,452 B per board row (values under 2 KB aren't compressed by TOAST) |
 | Trimmed raw, gzip in `bytea` (names removed, PUUIDs replaced by seat number) | about 3.0 | Measured 2.5 to 2.6 KB gzip, brotli 2.2 KB, plus TOAST and key overhead. PUUIDs are 78-character random strings, 16 per game, and make up about a quarter of a compressed game |
 | **C**: B in Neon + raw in object storage, as gzip batches per run | 4.1 in Neon + about 2.0 outside | Measured: 3 games gzipped together are 31% smaller than gzipped separately |

@@ -79,6 +79,30 @@
       }
     },
     {
+      "heading": "One moment, walked through",
+      "lines": [
+        "Say stage 4 starts and you're level 6, with low health, more than {{maxInterestGold}} gold and no pairs on the bench.",
+        "Holding is out, because every loss there costs {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit left standing.",
+        "With plenty of gold and nothing to finish, level and roll: level 7 puts a seventh unit on the board, and the rolls hunt for upgrades."
+      ],
+      "figure": {
+        "kind": "level",
+        "level": 7
+      }
+    },
+    {
+      "heading": "Don't hoard at low health",
+      "lines": [
+        "A common mistake is holding a big pile of gold while your health keeps dropping, waiting for a perfect moment that never comes.",
+        "Every loss in the meantime costs health, and gold you still hold when you're knocked out is wasted.",
+        "The fix: once your health is low, spend now, rolling hard or levelling and rolling, before the next loss."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "lobby"
+      }
+    },
+    {
       "heading": "Item parts work the same",
       "lines": [
         "Holding parts for perfect items is like holding gold: it buys strength later and costs health now.",

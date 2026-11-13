@@ -380,7 +380,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
   );
 }
 
-/** An item's picture at a size, or an empty tile without one, with an artifact's or radiant item's frame. Shared by every item list. */
+/** An item's picture at a size, or an empty tile without one, with an artifact's frame (and a radiant item's where its art lacks one). Shared by every item list. */
 export function ItemPicture({ item, size }: { item: ItemRef & { category?: string }; size: number }) {
   const box = { width: size, height: size };
   return (
@@ -390,7 +390,7 @@ export function ItemPicture({ item, size }: { item: ItemRef & { category?: strin
       ) : (
         <span aria-hidden="true" style={box} className="shrink-0 rounded-md bg-sunken" />
       )}
-      <ItemFrame category={item.category} size={size} />
+      <ItemFrame category={item.category} unframed={item.unframedIcon} size={size} />
     </span>
   );
 }

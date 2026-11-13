@@ -116,6 +116,8 @@ export type SetItem = {
   gaps?: number;
   /** One of the set's own items (radiant items, artifacts...), as listed for the set. */
   inSet?: boolean;
+  /** Its picture is the plain item's, without the frame its kind wears in the game (drawn on instead). */
+  unframedIcon?: boolean;
   /** What it does beyond the trait it adds (an emblem), from item-effects.json, as a sentence. */
   effect?: string;
   imageUrl: string | null;
@@ -180,6 +182,7 @@ export type SetDetails = {
       radiantOf?: string;
       unique?: boolean;
       inSet?: boolean;
+      unframedIcon?: boolean;
     }
   >;
   /** Shop odds per player level (level 1 first): chance of a unit costing 1 to 5. Optional. */
@@ -394,6 +397,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
       ...(saved?.unique ? { unique: true } : {}),
       ...(saved?.gaps && !extra?.text ? { gaps: saved.gaps } : {}),
       ...(saved?.inSet ? { inSet: true } : {}),
+      ...(saved?.unframedIcon ? { unframedIcon: true } : {}),
     };
   });
   const traits = byId(files.traits, (entry) => ({

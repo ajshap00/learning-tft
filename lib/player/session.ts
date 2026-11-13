@@ -3,6 +3,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { getPrisma } from "@/lib/db/prisma";
 import type { RiotAccount } from "@/lib/generated/prisma/client";
+import { isUserId } from "./userId";
 
 /**
  * Until accounts arrive (milestone 4), a player is a "guest" User row whose
@@ -12,12 +13,11 @@ import type { RiotAccount } from "@/lib/generated/prisma/client";
 
 export const GUEST_COOKIE = "ltft_guest";
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The guest user ID from the cookie, if it looks valid. Does not touch the database. */
 export async function readGuestUserId(): Promise<string | null> {
   const value = (await cookies()).get(GUEST_COOKIE)?.value;
-  return value && UUID.test(value) ? value : null;
+  return value && isUserId(value) ? value : null;
 }
 
 export type CurrentPlayer = { userId: string; riotAccount: RiotAccount | null };

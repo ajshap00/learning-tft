@@ -1,6 +1,7 @@
 import { getRiotPlatform, getRiotRegion } from "@/config/regions";
 import { errorResponse, failureResponse, readJson } from "@/lib/api/respond";
 import { getPrisma } from "@/lib/db/prisma";
+import { createPrismaLinkStore } from "@/lib/db/store";
 import { saveRiotLink } from "@/lib/player/link";
 import { getOrCreateGuestUserId } from "@/lib/player/session";
 import { getRiotClient } from "@/lib/riot";
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     if (body.action === "lookup") return Response.json({ account: found });
 
     const userId = await getOrCreateGuestUserId();
-    const { replaced } = await saveRiotLink(getPrisma(), userId, account, {
+    const { replaced } = await saveRiotLink(createPrismaLinkStore(getPrisma()), userId, account, {
       platform: getRiotPlatform(),
       region,
     });

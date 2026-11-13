@@ -95,9 +95,36 @@ export function toPlayerMatchRecord(raw: RiotMatchDto, puuid: string): PlayerMat
  * storing it.
  */
 export function removeOtherPlayersNames(raw: RiotMatchDto, keepPuuid: string): RiotMatchDto {
+  return removeNames(raw, (puuid) => puuid !== keepPuuid);
+}
+
+/**
+ * Returns a copy of a stored match without one player's Riot ID, for when
+ * that player's data is forgotten but the match stays because someone else
+ * still has it (lib/player/forget.ts). Stored JSON is not trusted: a match
+ * without a participant list comes back as an unchanged copy.
+ */
+export function removePlayerName(raw: RiotMatchDto, puuid: string): RiotMatchDto {
+  return removeNames(raw, (p) => p === puuid);
+}
+
+/** True when the stored match still holds this player's Riot ID. */
+export function hasPlayerName(raw: RiotMatchDto, puuid: string): boolean {
+  const participants = raw?.info?.participants;
+  return (
+    Array.isArray(participants) &&
+    participants.some((p) => p?.puuid === puuid && NAME_FIELDS.some((field) => field in p))
+  );
+}
+
+/** The participant fields that hold a player's Riot ID. */
+const NAME_FIELDS = ["riotIdGameName", "riotIdTagline"] as const;
+
+function removeNames(raw: RiotMatchDto, shouldRemove: (puuid: string) => boolean): RiotMatchDto {
   const copy = structuredClone(raw);
+  if (!Array.isArray(copy?.info?.participants)) return copy;
   copy.info.participants = copy.info.participants.map((participant): RiotParticipantDto => {
-    if (participant.puuid === keepPuuid) return participant;
+    if (!shouldRemove(participant?.puuid)) return participant;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { riotIdGameName, riotIdTagline, ...rest } = participant;
     return rest as RiotParticipantDto;

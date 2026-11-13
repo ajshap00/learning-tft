@@ -33,6 +33,10 @@ export type MetaBoardsFile = {
     guide?: GuideFacts;
     /** The level the board rerolls at, from another source's tag. */
     rollLevel?: { level: number; from: string };
+    /** The board this one is a slight variation of (same carry and play style, several units shared); the page shows it as a tab on that board. */
+    variantOf?: string;
+    /** Play numbers from the stats sites that give them: games, share of that site's games (0..1), average place (1..8). */
+    stats?: { from: string; games: number; share: number; avgPlace: number }[];
   }[];
 };
 
@@ -106,6 +110,12 @@ export type BoardView = {
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
   style: StyleGroup;
+  /** The board this one is a variation of (shown as a tab on it), or null for a board of its own. */
+  variantOf: string | null;
+  /** For a variation, what differs from its main board, in a few words ("Rengar for Kog'Maw"); else null. */
+  variation: string | null;
+  /** For a main board, its variations' ids, in saved order. */
+  variants: string[];
   pieces: BoardPiece[];
   /** Traits the units carry, switched-on first (lib/sets/trait-rows). */
   traits: DemoTrait[];
@@ -146,6 +156,25 @@ export function boardName(traitNames: string[], carryName: string, useTwo = fals
   const [first, second] = traitNames;
   if (!first) return `Built around ${carryName}`;
   return useTwo && second ? `${first} and ${second} with ${carryName}` : `${first} with ${carryName}`;
+}
+
+/**
+ * What a variation changes from its main board, in a few words, from the
+ * units by name: one or two swaps ("Rengar for Kog'Maw", "adds Lux",
+ * "without Lux"); with more changes, the variation's leading trait that the
+ * main board does not lead with ("Bastion team").
+ */
+export function variationLabel(main: { units: string[]; traits: string[] }, variant: { units: string[]; traits: string[] }): string {
+  const added = [...new Set(variant.units.filter((u) => !main.units.includes(u)))];
+  const removed = [...new Set(main.units.filter((u) => !variant.units.includes(u)))];
+  const list = (names: string[]) => names.join(" and ");
+  if (added.length <= 2 && removed.length <= 2) {
+    if (added.length > 0 && removed.length > 0) return `${list(added)} for ${list(removed)}`;
+    if (added.length > 0) return `adds ${list(added)}`;
+    if (removed.length > 0) return `without ${list(removed)}`;
+  }
+  const lead = variant.traits.find((t) => t !== main.traits[0]) ?? variant.traits[0];
+  return lead ? `${lead} team` : `${added.length} units swapped`;
 }
 
 /**
@@ -501,6 +530,7 @@ export function toBoardViews(
           traitNames: [...active]
             .sort((a, b) => Number(a.count <= 1) - Number(b.count <= 1) || b.count - a.count)
             .map((t) => t.name),
+          unitNames: views.map((v) => baseName(v.view.name)),
           view: {
             id: board.id,
             popularity: board.popularity,
@@ -520,11 +550,25 @@ export function toBoardViews(
   // "Good first board" only where the hand-written tier list names a beginner board.
   const good = new Set(drafts.filter((d) => notes?.boards[d.board.id]?.beginner === true).map((d) => d.board.id));
   const oneTraitNames = drafts.map((d) => boardName(d.traitNames, d.carryName));
+  // A variation whose main board is not shown stands as a board of its own.
+  const byId = new Map(drafts.map((d) => [d.board.id, d]));
+  const mainOf = (d: (typeof drafts)[number]) => {
+    const main = d.board.variantOf ? byId.get(d.board.variantOf) : undefined;
+    return main && !main.board.variantOf ? main : undefined;
+  };
   return drafts.map((d, i) => {
     // Two boards with the same short name get their second trait too.
     const clash = oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i]);
     const { whenContext, ...rest } = d.view;
-    const view: BoardView = { ...rest, name: boardName(d.traitNames, d.carryName, clash), goodFirst: good.has(d.board.id) };
+    const main = mainOf(d);
+    const view: BoardView = {
+      ...rest,
+      name: boardName(d.traitNames, d.carryName, clash),
+      goodFirst: good.has(d.board.id),
+      variantOf: main ? main.board.id : null,
+      variation: main ? variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }) : null,
+      variants: drafts.filter((x) => mainOf(x) === d).map((x) => x.board.id),
+    };
     // The When box's inputs hold lookup functions, so they stay beside the view (whenContextOf), never in it:
     // a board is a plain object that can be handed to a client component.
     whenContexts.set(view, whenContext);

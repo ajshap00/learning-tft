@@ -207,6 +207,8 @@ describe("Items", () => {
     expect(items(scoreItems(input(player({ lastRound: late, units: board })))).carry?.name).toBe("Holder");
     const tie = [unit(2, 2, finished(3), { name: "Cheap" }), unit(4, 2, finished(3), { name: "Dear" }), tank(), ...units(5, 2)];
     expect(items(scoreItems(input(player({ lastRound: late, units: tie })))).carry?.name).toBe("Dear");
+    const wall = [unit(4, 2, defensive(3), { name: "Wall", side: "either" }), unit(3, 2, offensive(2), { name: "Dps", side: "back" }), ...units(6, 2)];
+    expect(items(scoreItems(input(player({ lastRound: late, units: wall })))).carry?.name).toBe("Dps");
   });
 
   it("counts emblems and other flexible items toward a full carry", () => {
@@ -237,14 +239,17 @@ describe("Items", () => {
     expect(score(scoreItems(input(player({ lastRound: late, units: fighters }))))).toBe(100);
   });
 
-  it("takes 5 off for each finished item on a 1-star unit costing 3 or less, up to 15, from stage 4", () => {
-    const parked = unit(2, 1, finished(2), { name: "Parked" });
+  it("takes 5 off for each damage or defensive item on a 1-star unit costing 3 or less, up to 15, from stage 4", () => {
+    const parked = unit(2, 1, [...offensive(1), ...defensive(1)], { name: "Parked" });
     const result = scoreItems(input(player({ lastRound: late, units: [carry(), tank(), parked, ...units(5, 2)] })));
     expect(score(result)).toBe(90);
-    expect(items(result).lowValue).toEqual([{ unit: "Parked", items: ["Finished_0", "Finished_1"] }]);
-    const many = [carry(), tank(), unit(1, 1, finished(3)), unit(3, 1, finished(2)), ...units(4, 2)];
+    expect(items(result).lowValue).toEqual([{ unit: "Parked", items: ["Off 0", "Def 0"] }]);
+    const many = [carry(), tank(), unit(1, 1, offensive(3)), unit(3, 1, offensive(2)), ...units(4, 2)];
     expect(items(scoreItems(input(player({ lastRound: late, units: many })))).penalties.lowValue).toBe(15);
-    expect(score(scoreItems(input(player({ lastRound: late, units: [carry(), tank(), unit(4, 1, finished(2)), ...units(5, 2)] }))))).toBe(100);
+    // A 4-cost, an emblem or other flexible item, or a unit the set data does not know: not judged.
+    expect(score(scoreItems(input(player({ lastRound: late, units: [carry(), tank(), unit(4, 1, offensive(2)), ...units(5, 2)] }))))).toBe(100);
+    expect(score(scoreItems(input(player({ lastRound: late, units: [carry(), tank(), unit(2, 1, finished(2)), ...units(5, 2)] }))))).toBe(100);
+    expect(score(scoreItems(input(player({ lastRound: late, units: [carry(), tank(), unit(0, 1, offensive(2)), ...units(5, 2)] }))))).toBe(100);
   });
 
   it("compares finished items with the top 4: 6 off for every 10% below their median, up to 30", () => {

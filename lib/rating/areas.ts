@@ -223,10 +223,12 @@ export function scoreItems(input: GradeInput): AreaResult {
   const frontLineDefensive = units
     .filter((unit) => unit !== carry && unit.side !== "back")
     .reduce((sum, unit) => sum + itemsOfKind(unit, "defensive").length, 0);
+  // Only damage and defensive items: an emblem or tactician's item does its job on any unit.
+  const parked = (unit: GradeUnit) => finishedItems(unit).filter((item) => item.kind === "offensive" || item.kind === "defensive");
   const lowValue = units
-    .filter((unit) => unit !== carry && unit.stars === 1 && unit.cost <= ITEMS.lowValueMaxCost && !holdsRandomItems(unit))
-    .filter((unit) => finishedItems(unit).length > 0)
-    .map((unit) => ({ unit: unit.name ?? unit.characterId, items: finishedItems(unit).map((item) => item.name ?? item.id) }));
+    .filter((unit) => unit !== carry && unit.stars === 1 && unit.cost > 0 && unit.cost <= ITEMS.lowValueMaxCost && !holdsRandomItems(unit))
+    .filter((unit) => parked(unit).length > 0)
+    .map((unit) => ({ unit: unit.name ?? unit.characterId, items: parked(unit).map((item) => item.name ?? item.id) }));
   const lowValueItems = lowValue.reduce((sum, entry) => sum + entry.items.length, 0);
   const wrongRole = units
     .filter(

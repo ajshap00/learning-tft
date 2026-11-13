@@ -36,7 +36,7 @@ A board with fewer units than level − 2 is not a real final board: subjects th
 
 **Role side.** Tank = front line. Caster and marksman = back line. Fighter, assassin, specialist and unknown = either side (fighters and assassins often carry or dive, so they are never called out).
 
-**Main carry** (Items): the unit, not a tank, holding the most finished items, ties going to the more valuable unit (cost × star multiplier). When only tanks hold items, the tank holding the most. A holder of random items counts its items like any other.
+**Main carry** (Items): the unit, not a tank, holding the most finished items that are not defensive, then the most finished items, ties going to the more valuable unit (cost × star multiplier). When only tanks hold items, the tank holding the most. A holder of random items counts its items like any other.
 
 **Carry and tank** (lines and team notes): the carry is the unit holding the most offensive items (at least 2), ties going to the more valuable unit. The tank is the unit holding the most defensive items (at least 2), same tie rule.
 
@@ -82,11 +82,11 @@ Version 4.1. Start at 100, then take off (`ITEMS` in `config/rating.ts`):
 - **Full main carry** (from stage 4): 10 for each finished item the main carry is short of 3 (no unit holding a finished item: 30).
 - **Damage type**: 10 when the main carry holds 2 or more damage items of the other damage type and none of its own (attack items on a magic carry, magic items on an attack carry). Hybrid carries and units without a role are not judged; attack items never count against a marksman, which deals its damage by attacking.
 - **Front line** (from stage 4): 5 for each defensive item short of 3 on the front line: units that are not back line (tanks, fighters, assassins, specialists), other than the main carry.
-- **Items on low-value units** (from stage 4): 5 for each finished item on a 1-star unit costing 1 to 3 that is not the main carry, up to 15 (those units rarely stay on the final team).
+- **Items on low-value units** (from stage 4): 5 for each damage or defensive item on a 1-star unit costing 1 to 3 that is not the main carry, up to 15 (those units rarely stay on the final team). Emblems, tactician's items and other flexible items are not counted: they do their job on any unit.
 - **Loose parts**: 15 per item part still unbuilt on a unit, when 2 or more are (a single part had nothing to combine with; parts on the bench are not in Riot's record).
 - **Defensive items on a back-line unit**: 15 for each caster or marksman holding 2 or more defensive items and no offensive item.
 
-Floor 0. The line names the rule that took off the most, with its units and numbers; when nothing was taken off, the carry and tank. Ties go in this order: back-line defensive items, damage type, loose parts, full carry, item slots, front line, low-value units.
+Floor 0. The line names the rule that took off the most, with its units and numbers (ties in this order: back-line defensive items, damage type, loose parts, full carry, front line, low-value units). The item count against the top 4 speaks only when no other rule took anything off, and states the numbers with "teams that last longer collect more": in the stored lobbies it fired on most boards and partly reflects survival, so it should not crowd out a check the player can act on. When nothing was taken off, the line names the carry and tank.
 
 Players knocked out early had less time to build items, so item slots used partly reflects how long a player lasted (within the same stage reached it barely separates places); it is still the plainest item habit the record shows: finished items help in every fight, parts on the bench do not.
 
@@ -120,7 +120,7 @@ Version 4.1 narrowed the bands from 15 to 10 points: with 15-point bands no choi
 ### Calibration targets (version 4.1)
 
 Checked over every board of every stored lobby, never only the owner's games:
-- Each subject separates: its top-4 median above its bottom-4 median, with a real spread (no subject at 100 for most boards). Subjects that do not separate get a small weight instead (reported in "Validation").
+- Each subject separates: its top-4 median is clearly above its bottom-4 median (both reported, with the correlation with placement), with a real spread (no subject at 100 for most boards). **Not met** for Gold, Levelling and Scouting (at 100 for 70%, 93% and 57% of boards, equal medians): they were down-weighted, not fixed (see "Validation").
 - Overall letters follow a gradient: 1st–2nd mostly S/A, 3rd–4th mostly A/B, 5th–6th mostly B/C, 7th–8th mostly C/D, while an 8th place with genuinely good numbers can still earn a B.
 - Placement stays out of the formula directly: Positioning already compares place with team strength.
 
@@ -169,7 +169,7 @@ Over all 360 boards of the 45 stored normal and ranked lobbies (every player of 
 | Gold | 100 / 100 | 100 / 100 | 0.21 | 70% |
 | Levelling | 100 / 100 | 100 / 100 | 0.12 | 93% |
 | Upgrades | 75 / 47.6 | 75 / 47.6 | 0.72 | 6% |
-| Items | 100 / 100 | 100 / 85.2 | 0.25 → 0.55 | 93% → 34% |
+| Items | 100 / 100 | 100 / 85.8 | 0.25 → 0.54 | 93% → 35% |
 | Positioning | 87.5 / 75 | 87.5 / 75 | 0.46 | 23% |
 | Scouting | 100 / 100 | 100 / 100 | 0.11 | 57% |
 | Overall | 88.9 / 78.9 | 85.5 / 70.4 | 0.77 → 0.88 | |
@@ -183,13 +183,13 @@ Letters by place (S/A/B/C/D, 45 boards each):
 | 1st | 43/2/0/0/0 | 36/9/0/0/0 |
 | 2nd | 23/21/1/0/0 | 9/36/0/0/0 |
 | 3rd | 9/34/2/0/0 | 1/37/6/1/0 |
-| 4th | 1/40/4/0/0 | 0/13/30/2/0 |
+| 4th | 1/40/4/0/0 | 0/14/29/2/0 |
 | 5th | 0/42/3/0/0 | 0/11/31/3/0 |
 | 6th | 0/35/10/0/0 | 0/1/27/17/0 |
 | 7th | 0/32/13/0/0 | 0/0/18/22/5 |
 | 8th | 0/21/19/5/0 | 0/0/5/24/16 |
 
-Items rules over the 360 boards (boards where each took points off; average points off, top 4 against bottom 4): item slots used 215 (3.2 against 12.8); full main carry 11 (none in the top 4); front line 53 (0.5 against 1.7); low-value units 22 (0.4 against 0.6); loose parts 9 (all bottom 4); damage type 1; back-line defensive items 0. Items correlates 0.43 with Upgrades.
+Items rules over the 360 boards (boards where each took points off; average points off, top 4 against bottom 4): item slots used 215 (3.2 against 12.8); full main carry 11 (none in the top 4); front line 53 (0.5 against 1.7); low-value units 14 (0.3 against 0.3: kept as a habit check, it does not separate); loose parts 9 (all bottom 4); damage type 1; back-line defensive items 0. Items correlates 0.42 with Upgrades. Its separation comes mostly from the item count, which partly tracks how long a player lasted (within the same stage reached it barely separates places).
 
 Earlier checks (version 4, same boards):
 - Wrong-role items: a single defensive item on a back-line unit is as common on top-4 boards as on bottom-4 ones, and tanks holding offensive items include carry tanks, so neither is penalised. Only a caster or marksman with 2+ defensive and no offensive items is; it did not occur in the sample.

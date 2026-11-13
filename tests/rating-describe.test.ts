@@ -65,7 +65,10 @@ describe("detail screen wording", () => {
     const bare = itemFacts({ frontLineDefensive: 1, hasFrontLine: false, penalties: { noFrontLine: 10 } });
     expect(areaFactLine(area("items", bare))).toMatch(/^Your front line held 1 defensive item: give your tanks 3 or more/);
     const few = itemFacts({ finishedItems: 8, top4MedianFinishedItems: 13, penalties: { fewItems: 23 } });
-    expect(areaFactLine(area("items", few))).toMatch(/^Your team held 8 finished items against about 13 for the top 4/);
+    expect(areaFactLine(area("items", few))).toMatch(/^Your team held 8 finished items against about 13 for the top 4\. Teams that last longer/);
+    // Any other rule that took points off speaks first, even when the item count took off more.
+    const both = itemFacts({ frontLineDefensive: 2, hasFrontLine: false, penalties: { fewItems: 23, noFrontLine: 5 } });
+    expect(areaFactLine(area("items", both))).toMatch(/^Your front line held 2 defensive items/);
     const short = itemFacts({ carryItems: 1, hasFullCarry: false, penalties: { noFullCarry: 20 } });
     expect(areaFactLine(area("items", short))).toMatch(/^Your main carry Jinx held 1 finished item: stack 3 on it/);
     const damage = itemFacts({ wrongDamage: { unit: "Lux", damage: "magic", items: ["Deathblade", "Infinity Edge"] }, penalties: { wrongDamage: 10 } });
@@ -73,7 +76,7 @@ describe("detail screen wording", () => {
       "Lux deals magic damage but held attack items (Deathblade and Infinity Edge): give it ability power items instead.",
     );
     const low = itemFacts({ lowValue: [{ unit: "Poppy", items: ["Bramble Vest"] }], penalties: { lowValue: 5 } });
-    expect(areaFactLine(area("items", low))).toMatch(/^Finished items on Poppy, a 1-star unit \(Bramble Vest\): put them on units/);
+    expect(areaFactLine(area("items", low))).toMatch(/^Items on Poppy, a 1-star unit \(Bramble Vest\): put them on units/);
   });
 
   it("says how many places the fights won or lost against team strength", () => {

@@ -87,7 +87,7 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
       case "noFullCarry":
         return `Next time, try putting ${ITEMS.fullCarryItems} finished items on one strong unit. Your main carry had ${f.carryItems} when your game ended.`;
       case "fewItems":
-        return `Next time, try building item parts into finished items as soon as they help. Your team held ${f.finishedItems}; the top-4 teams about ${num(f.top4MedianFinishedItems)}.`;
+        return `Next time, try combining item parts as soon as they make an item your team can use. Your team held ${f.finishedItems} finished items; the top-4 teams about ${num(f.top4MedianFinishedItems)}.`;
       case "lowValue":
         return `Next time, try keeping finished items on units that stay on your final team. ${listText(f.lowValue.map((w) => w.unit))} held items as 1-star units.`;
       default:

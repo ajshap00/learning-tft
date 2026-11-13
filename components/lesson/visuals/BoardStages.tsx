@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import type { BoardStages as Stages, StageId } from "@/lib/lessons/board-stages";
-import type { ItemView } from "@/lib/sets/catalog";
+import { boardLabel } from "@/lib/lessons/example-boards";
 import { listWords } from "@/lib/quizzes/makers";
 import { Scene, Stage } from "./Stage";
 import { Choice } from "./Switches";
@@ -17,12 +17,13 @@ const STEPS: { id: StageId; name: string; when: string }[] = [
 ];
 
 /**
- * One example board from this set shown at three points of a game (picked by
- * data in lib/lessons/board-stages.ts): units swapped in at each step are
- * outlined, the carry holds the same items throughout, and the traits it
- * switches on are listed. A made-up example built from set data.
+ * One recommended board from this set at three points of a game
+ * (lib/lessons/board-stages.ts): its guide's early board, the board at the
+ * stage 3 level, and the saved final board. Units swapped in at each step are
+ * outlined, every unit holds the items it holds at that step, and the traits
+ * it switches on are listed. Units, items and spaces are the saved board's.
  */
-export function BoardStages({ alt, stages, items }: { alt: string; stages: Stages | null; items: ItemView[] }) {
+export function BoardStages({ alt, stages }: { alt: string; stages: Stages | null }) {
   const [index, setIndex] = useState(0);
   if (!stages) {
     return (
@@ -41,32 +42,34 @@ export function BoardStages({ alt, stages, items }: { alt: string; stages: Stage
     row: p.row,
     col: p.col,
     marked: p.added,
-    unit: { ...p.unit, stars: p.stars, items: p.unit.id === stage.carryId ? items : [] },
-    card: <UnitInfo unit={p.unit} items={p.unit.id === stage.carryId ? items : []} />,
+    unit: { ...p.unit, stars: p.stars, items: p.items },
+    card: <UnitInfo unit={p.unit} items={p.items} />,
   }));
   const names = (list: { name: string }[]) => listWords(list.map((u) => u.name));
-  const own = stage.active.find((t) => t.id === stages.trait.id);
+  const goes = (list: { name: string }[]) => `${names(list)} ${list.length === 1 ? "goes" : "go"}`;
 
   let caption: ReactNode;
   if (step.id === "early") {
     caption = (
       <>
-        <strong>Early:</strong> {stage.pieces.length} cheap units that share <strong>{stages.trait.name}</strong>, two of them upgraded to 2-star.
-        {carry && <> {carry.unit.name} holds the first items for now.</>}
+        <strong>Early:</strong> the {stage.pieces.length} units this board opens with.
+        {carry && carry.items.length > 0 && <> {carry.unit.name} holds the first items for now.</>}
       </>
     );
   } else if (step.id === "mid") {
     caption = (
       <>
-        <strong>Mid:</strong> {names(stage.removed)} {stage.removed.length === 1 ? "is" : "are"} swapped out for pricier units that share traits (outlined). The
-        2-stars stay. {own ? `${stages.trait.name} stays on.` : ""}
+        <strong>Mid:</strong> at level {stage.level}, pricier units from the final board come in (outlined)
+        {stage.removed.length > 0 ? <> and {goes(stage.removed)}</> : null}. Upgraded units are 2-star.
+        {carryMoved && carry && <> The items move to {carry.unit.name}.</>}
       </>
     );
   } else {
     caption = (
       <>
-        <strong>Late:</strong> expensive units finish the board (outlined), and the early units {names(stage.removed)} go.
-        {carryMoved && carry && <> The items move to {carry.unit.name}, the new carry.</>}
+        <strong>Late:</strong> the finished board at level {stage.level}: expensive units finish it (outlined)
+        {stage.removed.length > 0 ? <>, and {goes(stage.removed)}</> : null}.
+        {carryMoved && carry && <> The items move to {carry.unit.name}, the carry.</>}
       </>
     );
   }
@@ -74,7 +77,7 @@ export function BoardStages({ alt, stages, items }: { alt: string; stages: Stage
   return (
     <Stage
       alt={alt}
-      picture
+      picture={boardLabel(stages.board)}
       caption={caption}
       controls={
         <Choice
@@ -87,7 +90,7 @@ export function BoardStages({ alt, stages, items }: { alt: string; stages: Stage
       }
     >
       <p className="mb-2 text-sm text-ink-muted tabular">
-        {step.name} game · {stage.pieces.length} units{added.length > 0 ? ` · ${added.length} new, outlined` : ""}
+        {stages.board.madeUp ? "Example board" : stages.board.name} · {step.name} game · {stage.pieces.length} units{added.length > 0 ? ` · ${added.length} new, outlined` : ""}
       </p>
       <Scene key={step.id} ground="arena" className="animate-rise">
         <HexBoard

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HEALTH_BANDS } from "@/config/quiz";
 import { TRACK_IDS, getLessons, getTrack, type Lesson } from "@/lib/lessons";
-import { CHECK_ORDER, OPENING_UNITS, openingBoard, openingVerdict, type OpeningCheck } from "@/lib/lessons/opening-check";
+import { CHECK_ORDER, openingBoard, openingVerdict, type OpeningCheck } from "@/lib/lessons/opening-check";
 import { MOVES, allSituations, decide, isClearCut, situationKey, whatWouldChange, type Situation } from "@/lib/lessons/spend-or-save";
 import {
   CHECKLIST,
@@ -222,20 +222,28 @@ describe("opening check", () => {
     expect(openingVerdict({ itemOnUpgrade: false, upgrades: false, strongAugment: false, scouted: true }).plan).toBe("save");
   });
 
-  it("draws a small board: melee in front, ranged behind, the item on a 2-star carry", () => {
+  it("draws the opening on its spaces: the item on the 2-star holder, three 2-stars with upgrades", () => {
     const units = catalog.units.filter((u) => u.cost <= 2);
-    const mixed = [units.find((u) => !u.ranged)!, units.find((u) => u.ranged)!, ...units.filter((u) => !u.ranged).slice(1, 3)];
-    const off = openingBoard(mixed, { itemOnUpgrade: false, upgrades: false, strongAugment: false, scouted: false });
-    expect(off).toHaveLength(OPENING_UNITS);
+    const melee = units.filter((u) => !u.ranged);
+    const ranged = units.filter((u) => u.ranged);
+    const pieces = [
+      { unit: melee[0], row: 0, col: 3 },
+      { unit: ranged[0], row: 3, col: 0 },
+      { unit: ranged[1], row: 3, col: 1 },
+      { unit: melee[1], row: 0, col: 2 },
+    ];
+    const none = { itemOnUpgrade: false, upgrades: false, strongAugment: false, scouted: false };
+    const off = openingBoard(pieces, ranged[1].id, none);
+    expect(off).toHaveLength(pieces.length);
     expect(off.every((p) => p.stars === 1 && !p.holdsItem)).toBe(true);
-    for (const p of off) expect(p.row).toBe(p.unit.ranged ? 3 : 0);
-    const item = openingBoard(mixed, { itemOnUpgrade: true, upgrades: false, strongAugment: false, scouted: false });
+    off.forEach((p, i) => expect([p.row, p.col]).toEqual([pieces[i].row, pieces[i].col]));
+    const item = openingBoard(pieces, ranged[1].id, { ...none, itemOnUpgrade: true });
     const holder = item.filter((p) => p.holdsItem);
-    expect(holder).toHaveLength(1);
-    expect(holder[0].unit.ranged).toBe(true);
+    expect(holder.map((p) => p.unit.id)).toEqual([ranged[1].id]);
     expect(holder[0].stars).toBe(2);
-    const up = openingBoard(mixed, { itemOnUpgrade: false, upgrades: true, strongAugment: false, scouted: false });
+    // Without a named holder, the first ranged unit holds it.
+    expect(openingBoard(pieces, null, { ...none, itemOnUpgrade: true }).find((p) => p.holdsItem)?.unit.id).toBe(ranged[0].id);
+    const up = openingBoard(pieces, ranged[1].id, { ...none, upgrades: true });
     expect(up.filter((p) => p.stars === 2)).toHaveLength(3);
-    expect(new Set(up.map((p) => `${p.row}-${p.col}`)).size).toBe(up.length);
   });
 });

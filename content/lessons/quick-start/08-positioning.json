@@ -6,7 +6,7 @@
   "subtitle": "Where to stand each unit on the board, and why.",
   "goal": "set up your board so tanks protect your damage dealers.",
   "visual": "board-rows",
-  "visualAlt": "A board seen from behind, with the enemy ahead. Tanks stand in the front rows and damage dealers in the back rows.",
+  "visualAlt": "A recommended board seen from behind, with the enemy ahead, its tank and carry swapped. Tanks belong in the front rows and damage dealers in the back rows.",
   "pictureTask": "Pick a unit, then a space. Put the tank in front of your carry.",
   "sections": [
     {

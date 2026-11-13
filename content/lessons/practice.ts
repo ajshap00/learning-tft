@@ -4,22 +4,30 @@ import { damageFit } from "@/lib/game/item-fit";
 import {
   activeTraitIds,
   allPieces,
-  combine,
   xpToNextLevel,
   type SandboxKit,
   type SandboxSetup,
   type SandboxState,
 } from "@/lib/game/sandbox";
+import type { ExampleBoard, ExamplePiece } from "@/lib/boards/example-steps";
+import { finalPiece, practiceUnits } from "@/lib/lessons/example-boards";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 
 /**
  * The "Try it" step of each quick-start lesson: a starting moment for the
  * practice round (or the look-around picture) and the tasks the coach walks
- * through, one at a time. Units, traits and items are chosen from the set's
- * catalogue by data (cost, range, traits, recipes), never by name, so a new
- * set needs no change here. Words: plain, calm, kind; a game word is
- * explained where it first appears. Tasks never block: Next always works.
+ * through, one at a time. The units on the board and bench, and the item
+ * parts, come from one recommended board's early board (lib/boards/examples,
+ * the "practice" need in lib/lessons/example-needs): its item holder, a melee
+ * unit and the others, each on its early space, and parts of the items the
+ * guide gives the holder or the board's tank and carry. The traits task uses
+ * the final board's units on their saved spaces. Shops the plans fill are
+ * any units of a cost, as a shop is. The positioning task starts from a
+ * deliberate mistake (melee behind, ranged in front) for the player to fix.
+ * Nothing is named in code, so a new set needs no change here. Words: plain,
+ * calm, kind; a game word is explained where it first appears. Tasks never
+ * block: Next always works.
  */
 
 export type PracticeTask = {
@@ -62,7 +70,7 @@ export type PracticePlan = {
  * mouse, "Tap" on a touch screen (components/lesson/usePressVerb). It
  * defaults to "Click".
  */
-export type PracticeContext = { kit: SandboxKit; screen: DemoScreen; press?: PressVerb };
+export type PracticeContext = { kit: SandboxKit; screen: DemoScreen; example?: ExampleBoard | null; press?: PressVerb };
 export type PressVerb = "Click" | "Tap";
 
 // ---------------------------------------------------------------------------
@@ -80,24 +88,13 @@ function pickUnit(kit: SandboxKit, used: UnitView[], filter: (u: UnitView) => bo
   return units(kit, filter).find((u) => !used.some((x) => x.id === u.id));
 }
 
-/** A cheap melee unit and a cheap ranged unit, different from each other. */
-function frontAndBack(kit: SandboxKit, used: UnitView[] = []) {
-  const melee = pickUnit(kit, used, (u) => !u.ranged && u.cost <= 3);
-  const ranged = pickUnit(kit, melee ? [...used, melee] : used, (u) => u.ranged && u.cost <= 3);
-  return melee && ranged ? { melee, ranged } : null;
+/** The board's early units for the plans (lib/lessons/example-boards `practiceUnits`), or null. */
+function team(ctx: PracticeContext) {
+  return ctx.example ? practiceUnits(ctx.example, ctx.kit.components, rules.minUnitCost) : null;
 }
 
-/** Two different item parts that make a finished item, plus that item. */
-function partsAndItem(kit: SandboxKit): { first: ItemView; second: ItemView; result: ItemView } | null {
-  for (const first of kit.components) {
-    for (const second of kit.components) {
-      if (first.id === second.id) continue;
-      const result = combine(kit, first, second);
-      if (result) return { first, second, result };
-    }
-  }
-  return null;
-}
+/** A unit on its early (or saved) space, for a setup's board. */
+const at = (p: ExamplePiece) => ({ unit: p.unit, row: p.row, col: p.col });
 
 const holding = (state: SandboxState | null, unitId: string) => (state ? allPieces(state).find((p) => p.unit.id === unitId) : undefined);
 const onBoardAt = (state: SandboxState | null, unitId: string) => state?.board.find((p) => p.unit.id === unitId);
@@ -138,13 +135,13 @@ function gameFlow({ screen, press = "Click" }: PracticeContext): PracticePlan {
   };
 }
 
-function gold({ kit, press = "Click" }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  if (!team) return null;
-  const used = [team.melee, team.ranged];
-  const spare = pickUnit(kit, used, (u) => u.cost === 3) ?? pickUnit(kit, used, (u) => u.cost >= 2);
-  if (!spare) return null;
-  used.push(spare);
+function gold(ctx: PracticeContext): PracticePlan | null {
+  const { kit, press = "Click" } = ctx;
+  const t = team(ctx);
+  if (!t) return null;
+  // The dearest other early unit waits on the bench: selling it after a cheap buy reaches the interest line.
+  const spare = [...t.others].sort((a, b) => b.unit.cost - a.unit.cost)[0].unit;
+  const used = [t.melee.unit, t.ranged.unit, ...t.others.map((p) => p.unit)];
   const shop = [1, 2, 1, 2, 1].map((cost) => {
     const unit = pickUnit(kit, used, (u) => u.cost === cost) ?? pickUnit(kit, used);
     if (unit) used.push(unit);
@@ -160,10 +157,7 @@ function gold({ kit, press = "Click" }: PracticeContext): PracticePlan | null {
       level: 3,
       shop,
       bench: [{ unit: spare }],
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: team.ranged, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -191,12 +185,12 @@ function gold({ kit, press = "Click" }: PracticeContext): PracticePlan | null {
   };
 }
 
-function shopAndUpgrades({ kit }: PracticeContext): PracticePlan | null {
-  const copy = pickUnit(kit, [], (u) => u.cost === rules.minUnitCost);
-  if (!copy) return null;
-  const team = frontAndBack(kit, [copy]);
-  if (!team) return null;
-  const used = [copy, team.melee, team.ranged];
+function shopAndUpgrades(ctx: PracticeContext): PracticePlan | null {
+  const { kit } = ctx;
+  const t = team(ctx);
+  if (!t) return null;
+  const copy = t.copy.unit;
+  const used = [t.melee.unit, t.ranged.unit, ...t.others.map((p) => p.unit)];
   const others = [1, 2, 2, 3].map((cost) => {
     const unit = pickUnit(kit, used, (u) => u.cost === cost) ?? pickUnit(kit, used);
     if (unit) used.push(unit);
@@ -212,10 +206,7 @@ function shopAndUpgrades({ kit }: PracticeContext): PracticePlan | null {
       level: 3,
       shop: [others[0], copy, others[1], others[2], others[3]],
       bench: Array.from({ length: pairs }, () => ({ unit: copy })),
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: team.ranged, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -236,11 +227,13 @@ function shopAndUpgrades({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
-function traits({ kit }: PracticeContext): PracticePlan | null {
+function traits({ kit, example }: PracticeContext): PracticePlan | null {
+  // A trait the final board switches on at 2 or 3, with its units on their saved spaces.
+  const board = example?.final.pieces ?? [];
   const candidates = kit.traits
     .map((trait) => {
       const first = trait.breakpoints[0] ?? 0;
-      const members = units(kit, (u) => u.cost <= 3 && u.traits.some((t) => t.id === trait.id));
+      const members = board.filter((p) => p.unit.traits.some((t) => t.id === trait.id));
       return { trait, first, members };
     })
     .filter((c) => c.first >= 2 && c.first <= 3 && c.members.length >= c.first)
@@ -249,10 +242,8 @@ function traits({ kit }: PracticeContext): PracticePlan | null {
   if (!pick) return null;
   const { trait, first, members } = pick;
   const fielded = members.slice(0, first - 1);
-  const joiner = members[first - 1];
-  const spare = pickUnit(kit, members, (u) => !u.traits.some((t) => t.id === trait.id));
-  const frontCols = [3, 2, 4];
-  const backCols = [3, 1, 5];
+  const joiner = members[first - 1].unit;
+  const spare = board.find((p) => !p.unit.traits.some((t) => t.id === trait.id))?.unit;
   const isOn = (s: SandboxState | null) => (s ? activeTraitIds(s, kit).includes(trait.id) : false);
   return {
     mode: "play",
@@ -262,11 +253,7 @@ function traits({ kit }: PracticeContext): PracticePlan | null {
       gold: 4,
       level: first,
       bench: [{ unit: joiner }, ...(spare ? [{ unit: spare }] : [])],
-      board: fielded.map((unit, i) => ({
-        unit,
-        row: unit.ranged ? 3 : 0,
-        col: unit.ranged ? backCols[i] : frontCols[i],
-      })),
+      board: fielded.map(at),
     },
     tasks: [
       {
@@ -286,12 +273,16 @@ function traits({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
-function items({ kit }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  const parts = partsAndItem(kit);
-  if (!team || !parts) return null;
-  const extra = kit.components.find((c) => c.id !== parts.first.id && c.id !== parts.second.id);
-  const carry = team.ranged;
+function items(ctx: PracticeContext): PracticePlan | null {
+  const { kit } = ctx;
+  const t = team(ctx);
+  const parts = t ? { first: t.parts[0], second: t.parts[1], result: t.item } : null;
+  if (!t || !parts) return null;
+  // A third part: one of the board carry's saved items, so the storage holds only parts this board uses.
+  const carryItems = ctx.example ? (finalPiece(ctx.example, ctx.example.carryId)?.items ?? []) : [];
+  const extraId = carryItems.flatMap((i) => i.recipe ?? []).find((r) => r.id !== parts.first.id && r.id !== parts.second.id)?.id;
+  const extra = kit.components.find((c) => c.id === extraId);
+  const carry = t.ranged.unit;
   return {
     mode: "play",
     highlight: "items",
@@ -300,10 +291,7 @@ function items({ kit }: PracticeContext): PracticePlan | null {
       gold: 4,
       level: 3,
       items: [parts.first, parts.second, ...(extra ? [extra] : [])],
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: carry, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -324,15 +312,12 @@ function items({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
-function levelOrReroll({ kit }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  if (!team) return null;
-  const used = [team.melee, team.ranged];
-  const third = pickUnit(kit, used, (u) => u.cost <= 2);
-  if (!third) return null;
-  used.push(third);
-  const waiting = pickUnit(kit, used, (u) => u.cost <= 3);
-  if (!waiting) return null;
+function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
+  const { kit } = ctx;
+  const t = team(ctx);
+  if (!t) return null;
+  const [third, waitingPiece] = t.others;
+  const waiting = waitingPiece.unit;
   const level = 3;
   const presses = Math.ceil(xpToNextLevel(level) / kit.rules.xpPerBuy);
   return {
@@ -343,11 +328,7 @@ function levelOrReroll({ kit }: PracticeContext): PracticePlan | null {
       gold: rules.xpCost * presses + rules.rerollCost,
       level,
       bench: [{ unit: waiting }],
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: third, row: 0, col: 2 },
-        { unit: team.ranged, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(third), at(t.ranged)],
     },
     tasks: [
       {
@@ -367,9 +348,10 @@ function levelOrReroll({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
-function shopOdds({ kit, press = "Click" }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  if (!team) return null;
+function shopOdds(ctx: PracticeContext): PracticePlan | null {
+  const { kit, press = "Click" } = ctx;
+  const t = team(ctx);
+  if (!t) return null;
   const level = 4;
   const presses = Math.ceil(xpToNextLevel(level) / kit.rules.xpPerBuy);
   return {
@@ -380,10 +362,7 @@ function shopOdds({ kit, press = "Click" }: PracticeContext): PracticePlan | nul
       // Room for one extra Buy XP press and two refreshes.
       gold: rules.xpCost * (presses + 1) + rules.rerollCost * 2,
       level,
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: team.ranged, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -410,10 +389,12 @@ function shopOdds({ kit, press = "Click" }: PracticeContext): PracticePlan | nul
   };
 }
 
-function positioning({ kit }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  if (!team) return null;
-  const { melee, ranged } = team;
+function positioning(ctx: PracticeContext): PracticePlan | null {
+  const t = team(ctx);
+  if (!t) return null;
+  // The mistake to fix: the board's melee unit in the back row and its ranged unit in front.
+  const melee = t.melee.unit;
+  const ranged = t.ranged.unit;
   return {
     mode: "play",
     highlight: "board",
@@ -445,11 +426,11 @@ function positioning({ kit }: PracticeContext): PracticePlan | null {
   };
 }
 
-function firstGamePlan({ kit }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  const parts = partsAndItem(kit);
-  if (!team || !parts) return null;
-  const spare = pickUnit(kit, [team.melee, team.ranged], (u) => u.cost <= 2);
+function firstGamePlan(ctx: PracticeContext): PracticePlan | null {
+  const t = team(ctx);
+  if (!t) return null;
+  const parts = { first: t.parts[0], second: t.parts[1] };
+  const spare = t.others[0].unit;
   const target = rules.interestPerGold;
   const gotBoth = (s: SandboxState | null) => (s?.counts.bought ?? 0) >= 1 && (s?.counts.itemsMade ?? 0) >= 1;
   return {
@@ -461,11 +442,8 @@ function firstGamePlan({ kit }: PracticeContext): PracticePlan | null {
       gold: 20,
       level: 4,
       items: [parts.first, parts.second],
-      bench: spare ? [{ unit: spare }] : [],
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: team.ranged, row: 3, col: 3 },
-      ],
+      bench: [{ unit: spare }],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -502,15 +480,19 @@ function firstGamePlan({ kit }: PracticeContext): PracticePlan | null {
  * (told apart by the stats the fetch script saved), a melee unit in front and
  * a ranged unit behind. Give each part to the unit that uses it.
  */
-function whoGetsTheItem({ kit }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  const guard = kit.components.find((c) => c.statKind === "defensive" && c.statWords?.length);
-  if (!team || !guard) return null;
-  const { melee, ranged } = team;
-  // An offensive part that suits the back unit's damage type (lesson "Know each unit's role").
-  const offensive = kit.components.filter((c) => c.statKind === "offensive" && c.statWords?.length);
-  const hit = offensive.find((c) => damageFit(c, ranged) !== "mismatch") ?? offensive[0];
-  if (!hit) return null;
+function whoGetsTheItem(ctx: PracticeContext): PracticePlan | null {
+  const { kit, example } = ctx;
+  const t = team(ctx);
+  if (!t || !example) return null;
+  const melee = t.melee.unit;
+  const ranged = t.ranged.unit;
+  // Parts of items this board really builds: a defensive part of its tank's items, and an
+  // offensive part of the holder's items that suits the back unit's damage type (lesson "Know each unit's role").
+  const partsOf = (list: ItemView[]) => list.flatMap((i) => i.recipe ?? []).flatMap((r) => kit.components.filter((c) => c.id === r.id));
+  const tankItems = finalPiece(example, example.tankId)?.items ?? [];
+  const guard = partsOf(tankItems).find((c) => c.statKind === "defensive" && c.statWords?.length);
+  const hit = partsOf(t.ranged.items).find((c) => c.statKind === "offensive" && c.statWords?.length && damageFit(c, ranged) !== "mismatch");
+  if (!guard || !hit) return null;
   const holds = (s: SandboxState | null, unitId: string, itemId: string) =>
     (onBoardAt(s, unitId)?.items ?? []).some((i) => i.id === itemId || (i.recipe ?? []).some((p) => p.id === itemId));
   return {
@@ -521,10 +503,7 @@ function whoGetsTheItem({ kit }: PracticeContext): PracticePlan | null {
       gold: 0,
       level: 2,
       items: [guard, hit],
-      board: [
-        { unit: melee, row: 0, col: 3 },
-        { unit: ranged, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -550,10 +529,10 @@ function whoGetsTheItem({ kit }: PracticeContext): PracticePlan | null {
  * wait in storage. Slam them: give both to one unit on the board, so the
  * finished item helps in every fight from now on.
  */
-function tempoAndSlamming({ kit }: PracticeContext): PracticePlan | null {
-  const team = frontAndBack(kit);
-  const parts = partsAndItem(kit);
-  if (!team || !parts) return null;
+function tempoAndSlamming(ctx: PracticeContext): PracticePlan | null {
+  const t = team(ctx);
+  if (!t) return null;
+  const parts = { first: t.parts[0], second: t.parts[1], result: t.item };
   const finishedOnBoard = (s: SandboxState | null) => (s?.board ?? []).some((p) => p.items.some((i) => !i.isComponent));
   return {
     mode: "play",
@@ -563,10 +542,7 @@ function tempoAndSlamming({ kit }: PracticeContext): PracticePlan | null {
       gold: 0,
       level: 2,
       items: [parts.first, parts.second],
-      board: [
-        { unit: team.melee, row: 0, col: 3 },
-        { unit: team.ranged, row: 3, col: 3 },
-      ],
+      board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
       {
@@ -605,6 +581,7 @@ export function freePlaySetup(screen: DemoScreen): SandboxSetup {
   return {
     gold: screen.gold,
     level: screen.level,
+    xp: screen.xp.have,
     shop: screen.shop,
     bench: screen.bench.map((unit) => ({ unit })),
     board: screen.board.map((b) => ({ unit: b.unit, row: b.row, col: b.col, stars: b.stars, items: b.items })),

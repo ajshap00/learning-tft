@@ -2,7 +2,8 @@ import gameRules from "@/data/rules.json";
 import type { ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
 
 /**
- * The practice round: a made-up moment of a game the player can play with
+ * The practice round: a moment of a game the player can play with (its
+ * units come from a recommended board: lib/sets/demo-screen, content/lessons/practice)
  * (buy, sell, reroll, buy experience, move units, give items). Pure functions
  * only, no React: every action takes a state and returns the next state with
  * a plain-language `event` saying what happened, or why it did not.

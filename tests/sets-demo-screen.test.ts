@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { oddsPercents, shopOddsFor } from "@/lib/game/sandbox";
-import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
+import { madeUpExampleBoard, toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
+import { pickExample, stepAt } from "@/lib/boards/examples";
+import { boardLabel } from "@/lib/lessons/example-boards";
 
 describe("demo game screen from the saved current set", () => {
   const lookup = getSetLookup(currentSetNumber())!;
@@ -12,20 +14,16 @@ describe("demo game screen from the saved current set", () => {
     for (const piece of screen.board) expect(piece.unit.splashUrl).toMatch(/^https:\/\/ddragon\./);
   });
 
-  it("puts melee units in the front row and ranged units in the back row, never on the same space", () => {
-    const front = screen.board.filter((b) => !b.unit.ranged);
-    const back = screen.board.filter((b) => b.unit.ranged);
-    expect(front.length).toBeGreaterThan(0);
-    expect(back.length).toBeGreaterThan(0);
-    for (const piece of front) expect(piece.row).toBe(0);
-    for (const piece of back) expect(piece.row).toBe(3);
+  it("has melee and ranged units, never two on the same space", () => {
+    expect(screen.board.some((b) => !b.unit.ranged)).toBe(true);
+    expect(screen.board.some((b) => b.unit.ranged)).toBe(true);
     const spaces = new Set(screen.board.map((b) => `${b.row}-${b.col}`));
     expect(spaces.size).toBe(screen.board.length);
   });
 
-  it("gives the carry a full set of items and counts the team's traits", () => {
-    const carry = screen.board.find((b) => b.unit.ranged)!;
-    expect(carry.items).toHaveLength(3);
+  it("comes from a saved recommended board and counts the team's traits", () => {
+    expect(screen.from.madeUp).toBe(false);
+    expect(screen.board.some((b) => b.items.length >= 2)).toBe(true);
     expect(screen.traits.length).toBeGreaterThan(0);
     expect(screen.traits.some((t) => t.active)).toBe(true);
     for (const trait of screen.traits) {
@@ -33,10 +31,10 @@ describe("demo game screen from the saved current set", () => {
     }
   });
 
-  it("offers a shop of units that are not on the board, and eight players with one marked as you", () => {
-    const onBoard = new Set(screen.board.map((b) => b.unit.id));
+  it("offers a shop drawn with the level's odds, and eight players with one marked as you", () => {
+    const odds = shopOddsFor(screen.level, toSandboxKit(lookup).rules);
     expect(screen.shop).toHaveLength(5);
-    for (const unit of screen.shop) expect(onBoard.has(unit.id)).toBe(false);
+    for (const unit of screen.shop) expect(odds[unit.cost - 1], unit.name).toBeGreaterThan(0);
     expect(screen.players).toHaveLength(8);
     expect(screen.players.filter((p) => p.you)).toHaveLength(1);
   });
@@ -52,8 +50,12 @@ describe("demo game screen from the saved current set", () => {
     expect(played.length).toBeGreaterThan(0);
     expect(played.every((r) => r.result === "won" || r.result === "lost")).toBe(true);
     expect(screen.rounds.filter((r) => r.when !== "past" || r.kind === "carousel").every((r) => r.result === undefined)).toBe(true);
-    const tail = played.slice(-2).map((r) => r.result);
-    expect(tail).toEqual(["won", "won"]);
+    let streak = 0;
+    for (const r of [...played].reverse()) {
+      if (r.result !== "won") break;
+      streak++;
+    }
+    expect(screen.winStreak).toBe(streak);
   });
 
   it("gives every player a level and marks one opponent as next", () => {
@@ -78,5 +80,23 @@ describe("shop odds for the odds strip", () => {
       expect(Math.abs(total - 100)).toBeLessThanOrEqual(2);
     });
     expect(shopOddsFor(99, rules)).toEqual(rules.shopOdds![rules.shopOdds!.length - 1]);
+  });
+});
+
+describe("the made-up fallback for a set with no saved boards", () => {
+  const lookup = getSetLookup(currentSetNumber())!;
+  const board = madeUpExampleBoard(lookup)!;
+
+  it("is marked made up, so pictures label it Example board, and is used whatever the need", () => {
+    expect(board.madeUp).toBe(true);
+    expect(board.name).toBe("Example board");
+    expect(boardLabel(board)).toBe("Picture of the game · example board");
+    expect(pickExample([board], { says: "never", test: () => false })).toBe(board);
+  });
+
+  it("still gives the practice plans and pictures what they need", () => {
+    expect(board.early.pieces.some((p) => p.unit.id === board.holderId && p.items.length === 1)).toBe(true);
+    expect(stepAt(board, board.midLevel)).toBe(board.final.pieces);
+    expect(structuredClone(board)).toEqual(board);
   });
 });

@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { TraitList } from "@/components/game/TraitList";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import type { LessonArt } from "@/lib/lessons/art";
+import type { ExampleBoard } from "@/lib/boards/example-steps";
+import { boardLabel, PICTURE_WHAT, traitMembers, traitTrio } from "@/lib/lessons/example-boards";
 import { TIER_WORD } from "@/lib/sets/tiers";
 import { traitRows } from "@/lib/sets/trait-rows";
 import { Delta } from "./Change";
@@ -13,17 +14,20 @@ import { Scene, SceneLabel, Stage } from "./Stage";
 const BOARD_SIZE = 4;
 
 /**
- * Real units from the current set (the demo team, picked by shared traits)
- * and the game's trait list beside them: tap units onto a 4-space board and
- * watch each trait's count climb towards its breakpoints and switch on.
+ * Units of one recommended board (lib/boards/examples) and the game's trait
+ * list beside them: three of its units share a trait that switches on at 2
+ * (lib/lessons/example-boards `traitTrio`); two of them start on a 4-space
+ * board. Tap units on and off and watch each trait's count climb towards its
+ * breakpoints and switch on.
  */
-export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team"] }) {
-  const units = team?.units ?? [];
+export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard | null }) {
+  const trio = board ? traitTrio(board) : null;
+  const units = trio?.units ?? [];
   const [onBoard, setOnBoard] = useState<string[]>(() => units.slice(0, 2).map((u) => u.id));
   /** The last unit moved and how each of its traits' counts changed. */
   const [last, setLast] = useState<{ key: number; name: string; on: boolean; changes: { name: string; to: number }[] } | null>(null);
 
-  if (!team || units.length === 0) {
+  if (!board || units.length === 0) {
     return (
       <Stage alt={alt}>
         <p className="text-base text-ink-muted">{alt}</p>
@@ -32,9 +36,10 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
   }
 
   const fielded = units.filter((u) => onBoard.includes(u.id));
-  const traits = traitRows(fielded, team.traits, team.members);
+  const traitViews = board.final.traits;
+  const traits = traitRows(fielded, traitViews, traitMembers(traitViews));
   const active = traits.filter((t) => t.active);
-  const icons = Object.fromEntries(team.traits.map((t) => [t.id, t.iconUrl]));
+  const icons = Object.fromEntries(traitViews.map((t) => [t.id, t.iconUrl]));
 
   function toggle(id: string) {
     const unit = units.find((u) => u.id === id)!;
@@ -57,7 +62,7 @@ export function TraitTracker({ alt, team }: { alt: string; team: LessonArt["team
   return (
     <Stage
       alt={alt}
-      picture
+      picture={boardLabel(board, PICTURE_WHAT.units)}
       caption={
         moved +
         (active.length === 0

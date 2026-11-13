@@ -1,15 +1,18 @@
-import type { UnitView } from "@/lib/sets/catalog";
+import type { ExampleBoard } from "@/lib/boards/example-steps";
+import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
 /**
- * The fight review picture's logic: your board after a lost fight, in two
- * made-up cases (front line fell first, or back line fell first), which
- * units fell, and the fix that matches each case. Roles by range and cost,
- * never by name. No combat is simulated: the cases are scripted.
+ * The fight review picture's logic: a recommended board (lib/boards/examples)
+ * on its saved spaces after a lost fight, in two made-up cases (front line
+ * fell first, or back line fell first), which units fell, and the fix that
+ * matches each case. The board is real; the fight is not: no combat is
+ * simulated, the cases are scripted. Roles by the saved spaces: the board's
+ * tank and carry, front units in the front two rows, back units behind.
  */
 
 export type ReviewCase = "front-fell" | "back-fell";
 
-export type ReviewPiece = { unit: UnitView; row: number; col: number; role: "tank" | "carry" | "front" | "back" };
+export type ReviewPiece = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[]; role: "tank" | "carry" | "front" | "back" };
 
 export type ReviewBoard = {
   pieces: ReviewPiece[];
@@ -17,30 +20,31 @@ export type ReviewBoard = {
   enemy: { unit: UnitView; row: number; col: number } | null;
 };
 
-const FRONT_ROW = 0;
-const BACK_ROW = 3;
-const FRONT_COLS = [3, 2, 4, 1];
-/** The carry stands at the edge of the back row; other ranged units fill toward the middle. */
-const BACK_COLS = [6, 4, 2];
-/** Units on the board, besides the enemy. */
-const SIZE = 6;
-
+const COLS = 7;
 const dearFirst = (a: UnitView, b: UnitView) => b.cost - a.cost || a.name.localeCompare(b.name);
 
-/** Melee in front (dearest is the tank), ranged behind (dearest is the carry), and an enemy beside the carry. */
-export function reviewBoard(units: readonly UnitView[], spare: readonly UnitView[]): ReviewBoard | null {
-  const unique = units.filter((u, i) => units.findIndex((v) => v.id === u.id) === i);
-  const melee = unique.filter((u) => !u.ranged).sort(dearFirst).slice(0, FRONT_COLS.length);
-  const ranged = unique.filter((u) => u.ranged).sort(dearFirst).slice(0, Math.min(BACK_COLS.length, SIZE - melee.length));
-  if (melee.length === 0 || ranged.length === 0) return null;
-  const pieces: ReviewPiece[] = [
-    ...melee.map((unit, i) => ({ unit, row: FRONT_ROW, col: FRONT_COLS[i], role: i === 0 ? ("tank" as const) : ("front" as const) })),
-    ...ranged.map((unit, i) => ({ unit, row: BACK_ROW, col: BACK_COLS[i], role: i === 0 ? ("carry" as const) : ("back" as const) })),
-  ];
+/**
+ * The saved final board with roles, and an enemy (the dearest melee unit not
+ * on the board) on the free space nearest the carry in the row in front of it.
+ * Null without a carry, a tank, or a unit in front.
+ */
+export function reviewBoard(board: ExampleBoard, spare: readonly UnitView[]): ReviewBoard | null {
+  const pieces: ReviewPiece[] = board.final.pieces.map(({ unit, row, col, stars, items }) => ({
+    unit,
+    row,
+    col,
+    stars,
+    items,
+    role: unit.id === board.carryId ? "carry" : unit.id === board.tankId ? "tank" : row <= 1 ? "front" : "back",
+  }));
+  const carry = pieces.find((p) => p.role === "carry");
+  if (!carry || !pieces.some((p) => p.role === "tank")) return null;
   const used = new Set(pieces.map((p) => p.unit.id));
   const enemyUnit = [...spare].filter((u) => !used.has(u.id) && !u.ranged).sort(dearFirst)[0] ?? null;
-  // The enemy stands in the row in front of the carry, at the board's edge.
-  const enemy = enemyUnit ? { unit: enemyUnit, row: BACK_ROW - 1, col: BACK_COLS[0] } : null;
+  const taken = new Set(pieces.map((p) => `${p.row}-${p.col}`));
+  const row = Math.max(0, carry.row - 1);
+  const col = [0, 1, -1, 2, -2, 3, -3].map((d) => carry.col + d).find((c) => c >= 0 && c < COLS && !taken.has(`${row}-${c}`));
+  const enemy = enemyUnit && col !== undefined ? { unit: enemyUnit, row, col } : null;
   return { pieces, enemy };
 }
 

@@ -2,14 +2,23 @@ import { describe, expect, it } from "vitest";
 import { getLessonArt } from "@/lib/lessons/art";
 
 describe("lesson art from set data", () => {
-  it("picks a 1-cost unit and two components from the current set, with pictures", () => {
-    const art = getLessonArt();
+  const art = getLessonArt();
+
+  it("picks a 1-cost unit with a picture from the current set", () => {
     expect(art.unit?.cost).toBe(1);
     expect(art.unit?.splashUrl).toMatch(/^https:\/\/ddragon\.leagueoflegends\.com\//);
-    expect(art.components).toHaveLength(2);
-    for (const c of art.components) expect(c.imageUrl).toMatch(/tft-item/);
-    // The two parts are a real recipe, shown with the item they make.
-    expect(art.finished?.name).toBeTruthy();
-    expect(art.finished?.imageUrl).toMatch(/tft-item/);
+  });
+
+  it("gives the item pictures a recommended carry's real items, each with the two parts that make it", () => {
+    expect(art.combine).not.toBeNull();
+    expect(art.combine!.builds.length).toBeGreaterThanOrEqual(2);
+    for (const b of art.combine!.builds) {
+      expect(b.item.imageUrl).toMatch(/tft-item/);
+      expect(b.parts.map((p) => p.id).sort()).toEqual(b.item.recipe!.map((r) => r.id).sort());
+    }
+  });
+
+  it("is plain data, safe to hand to client components", () => {
+    expect(structuredClone(art)).toEqual(art);
   });
 });

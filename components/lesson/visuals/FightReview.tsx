@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
+import type { ExampleBoard } from "@/lib/boards/example-steps";
+import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import { FIXES, fallenIn, fixVerdict, reviewBoard, type ReviewCase } from "@/lib/lessons/fight-review";
 import type { UnitView } from "@/lib/sets/catalog";
 import { Scene, Stage } from "./Stage";
@@ -22,16 +24,17 @@ const CASES: { id: ReviewCase; label: string; tells: string }[] = [
 ];
 
 /**
- * Your board after a lost fight, in two switchable made-up cases: the front
- * line fell first, or an enemy reached the carry first. Fallen units are
- * greyed, survivors stay bright, and the enemy that reached the carry is
- * outlined. Pick the fix that matches the case to get a verdict. No combat
+ * A recommended board on its saved spaces after a lost fight, in two
+ * switchable made-up cases: the front line fell first, or an enemy reached
+ * the carry first. Fallen units are greyed, survivors stay bright, and the
+ * enemy that reached the carry is outlined. Pick the fix that matches the
+ * case to get a verdict. The board is real; the fight is made up: no combat
  * is simulated.
  */
-export function FightReview({ alt, units, spare }: { alt: string; units: UnitView[]; spare: UnitView[] }) {
+export function FightReview({ alt, example, spare }: { alt: string; example: ExampleBoard | null; spare: UnitView[] }) {
   const [which, setWhich] = useState<ReviewCase>("front-fell");
   const [choice, setChoice] = useState<string | null>(null);
-  const board = reviewBoard(units, spare);
+  const board = example ? reviewBoard(example, spare) : null;
   if (!board) {
     return (
       <Stage alt={alt}>
@@ -46,8 +49,8 @@ export function FightReview({ alt, units, spare }: { alt: string; units: UnitVie
     row: p.row,
     col: p.col,
     fallen: fallen.has(p.unit.id),
-    unit: { ...p.unit, stars: p.role === "tank" || p.role === "carry" ? 2 : 1 },
-    card: <UnitInfo unit={p.unit} />,
+    unit: { ...p.unit, stars: p.stars, items: p.items },
+    card: <UnitInfo unit={p.unit} items={p.items} />,
   }));
   if (which === "back-fell" && board.enemy) {
     pieces.push({ ...board.enemy, marked: true, unit: { ...board.enemy.unit, stars: 2 }, card: <UnitInfo unit={board.enemy.unit} /> });
@@ -59,7 +62,7 @@ export function FightReview({ alt, units, spare }: { alt: string; units: UnitVie
   return (
     <Stage
       alt={alt}
-      picture
+      picture={boardLabel(example, PICTURE_WHAT.lostFight)}
       verdict={verdict ? (verdict.correct ? "good" : "poor") : null}
       caption={
         verdict ? (

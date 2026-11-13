@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
-import type { LessonArt } from "@/lib/lessons/art";
+import type { ExampleBoard } from "@/lib/boards/example-steps";
+import { boardLabel, finalPiece, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import { Scene, Stage } from "./Stage";
 
 type Piece = "tank" | "carry";
@@ -13,53 +14,73 @@ const NAMES: Record<Piece, string> = { tank: "tank", carry: "carry" };
 const LAST_ROW = 3;
 
 /**
- * Your half of the board as it looks in a game, enemy side at the top, with a
- * real tough unit (the tank) and a real ranged unit (the carry) from the
- * current set. Pick a unit, then a space to move it.
+ * Your half of the board as it looks in a game, enemy side at the top, with
+ * a recommended board's units on their saved spaces, except that its tank and
+ * its ranged carry start swapped (the mistake to fix, said in the caption).
+ * Pick the tank or the carry, then a space to move it. The saved spaces are
+ * the right answer: the carry in the back rows, the tank in front.
  */
-export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
-  const [spots, setSpots] = useState<Record<Piece, Spot>>({
-    tank: { row: 2, col: 3 },
-    carry: { row: 0, col: 3 },
-  });
+export function Positioning({ alt, board }: { alt: string; board: ExampleBoard | null }) {
+  const tankPiece = board ? finalPiece(board, board.tankId) : undefined;
+  const carryPiece = board ? finalPiece(board, board.carryId) : undefined;
+  const saved: Record<Piece, Spot> = {
+    tank: { row: tankPiece?.row ?? 0, col: tankPiece?.col ?? 3 },
+    carry: { row: carryPiece?.row ?? LAST_ROW, col: carryPiece?.col ?? 3 },
+  };
+  // The mistake to fix: the two swapped.
+  const [spots, setSpots] = useState<Record<Piece, Spot>>({ tank: saved.carry, carry: saved.tank });
   const [holding, setHolding] = useState<Piece | null>(null);
-  const units = art.positioning;
+  const units = tankPiece && carryPiece ? { tank: tankPiece, carry: carryPiece } : null;
+  const others = board && units ? board.final.pieces.filter((p) => p !== units.tank && p !== units.carry) : [];
 
   const carryFront = spots.carry.row <= 1;
-  const tankShields = spots.tank.row < spots.carry.row && Math.abs(spots.tank.col - spots.carry.col) <= 1;
-  const tankName = units ? `${units.tank.name} (your tank)` : "the tank";
-  const carryName = units ? `${units.carry.name} (your carry)` : "the carry";
-  let caption = `${carryName} is in the back. Put ${tankName} in front of it to take the hits.`;
+  const tankFront = spots.tank.row <= 1;
+  const atSaved = (p: Piece) => spots[p].row === saved[p].row && spots[p].col === saved[p].col;
+  const tankName = units ? `${units.tank.unit.name} (your tank)` : "the tank";
+  const carryName = units ? `${units.carry.unit.name} (your carry)` : "the carry";
+  let caption = `${carryName} and ${tankName} have swapped places. Move the carry to the back rows and the tank to the front.`;
   if (holding) caption = `Now pick a space for your ${NAMES[holding]}.`;
-  else if (carryFront)
-    caption = `${carryName} is near the front, so enemies reach it first. Pick it and move it to the back rows.`;
-  else if (tankShields)
-    caption = `Good: ${tankName} stands between the enemy and ${carryName}, and the carry is safe in the back.`;
+  else if (carryFront) caption = `${carryName} is near the front, so enemies reach it first. Pick it and move it to the back rows.`;
+  else if (!tankFront) caption = `${carryName} is safe at the back. Now move ${tankName} to the front rows to take the hits.`;
+  else
+    caption = `Good: ${tankName} meets the enemy first and ${carryName} is safe at the back.${
+      atSaved("tank") && atSaved("carry") ? " These are the spaces the recommended board uses." : ""
+    }`;
   caption = caption.charAt(0).toUpperCase() + caption.slice(1);
 
-  const pieces: HexPiece[] = (Object.keys(spots) as Piece[]).map((piece) => ({
-    ...spots[piece],
-    held: holding === piece,
-    card: units ? <UnitInfo unit={units[piece]} /> : undefined,
-    unit: units
-      ? { ...units[piece], stars: 2, items: piece === "carry" ? units.carryItems : [] }
-      : { name: NAMES[piece], cost: piece === "carry" ? 4 : 2, portraitUrl: null, splashUrl: null },
-  }));
-  const pieceAt = (row: number, col: number) =>
-    (Object.keys(spots) as Piece[]).find((p) => spots[p].row === row && spots[p].col === col);
+  const pieceAt = (row: number, col: number) => (Object.keys(spots) as Piece[]).find((p) => spots[p].row === row && spots[p].col === col);
+  const otherAt = (row: number, col: number) => others.find((p) => p.row === row && p.col === col);
+
+  const pieces: HexPiece[] = [
+    ...others.map((p) => ({
+      row: p.row,
+      col: p.col,
+      unit: { ...p.unit, stars: p.stars, items: p.items },
+      card: <UnitInfo unit={p.unit} items={p.items} />,
+    })),
+    ...(Object.keys(spots) as Piece[]).map((piece) => ({
+      ...spots[piece],
+      held: holding === piece,
+      marked: !holding,
+      card: units ? <UnitInfo unit={units[piece].unit} items={units[piece].items} /> : undefined,
+      unit: units
+        ? { ...units[piece].unit, stars: units[piece].stars, items: units[piece].items }
+        : { name: NAMES[piece], cost: piece === "carry" ? 4 : 2, portraitUrl: null, splashUrl: null },
+    })),
+  ];
 
   function pick(row: number, col: number) {
     const piece = pieceAt(row, col);
     if (piece) {
       setHolding(holding === piece ? null : piece);
-    } else if (holding) {
+    } else if (holding && !otherAt(row, col)) {
       setSpots({ ...spots, [holding]: { row, col } });
       setHolding(null);
     }
   }
 
   return (
-    <Stage alt={alt} picture caption={caption}>
+    <Stage alt={alt} picture={boardLabel(board, PICTURE_WHAT.swapped)} caption={caption}>
       <Scene ground="arena">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
@@ -69,8 +90,10 @@ export function Positioning({ alt, art }: { alt: string; art: LessonArt }) {
           hexLabel={(row, col) => {
             const piece = pieceAt(row, col);
             const rowLabel = row === 0 ? "front row" : row === LAST_ROW ? "back row" : `row ${row + 1}`;
+            const other = otherAt(row, col);
+            if (other) return `${other.unit.name}, ${rowLabel}. It stays where it is.`;
             if (!piece) return `Empty space, ${rowLabel}`;
-            const name = units ? units[piece].name : NAMES[piece];
+            const name = units ? units[piece].unit.name : NAMES[piece];
             return `${name}, your ${NAMES[piece]}, ${rowLabel}. Pick to move it.`;
           }}
         />

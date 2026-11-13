@@ -1,5 +1,7 @@
 import rules from "@/data/rules.json";
-import { shopOddsFor, xpToNextLevel, type SandboxKit } from "@/lib/game/sandbox";
+import { getExampleBoards } from "@/lib/boards";
+import { pickExample, type ExampleBoard, type ExampleNeed, type ExamplePiece } from "@/lib/boards/examples";
+import { rollShop, seededRng, shopOddsFor, xpToNextLevel, type SandboxKit } from "@/lib/game/sandbox";
 import { stageRounds, withResults, type StageRound } from "@/lib/game/stage-rounds";
 import { tacticianPictures } from "@/lib/player/companion";
 import { companionsFile } from "@/lib/player/companions-file";
@@ -10,12 +12,23 @@ import { traitRows, type DemoTrait } from "./trait-rows";
 export { traitRows, type DemoTrait };
 
 /**
- * A made-up moment of a game, built from the current set's real units, traits
- * and items, for the lesson pictures: a board with tough units in front and
- * ranged units behind, the traits that team switches on, a shop, a bench and
- * the player list. Everything is picked by cost, range and shared traits from
- * the saved set files, never by name, so a new set needs no code change.
- * It is an illustration: it never comes from a live game.
+ * The game screen picture (the cheat sheet, the look-around lessons) and the
+ * free practice round's start: one moment partway through a saved
+ * recommended board's game (lib/boards/examples), never a board composed
+ * here. The board is the saved board's mid step (`ExampleBoard.mid`: its
+ * early units still on the final board plus final units up to the level,
+ * each on its saved space), and everything else agrees with it: the stage is
+ * the round after the board reaches that level, the experience is what the
+ * rounds since then give, the streak is the won fights drawn on the stage
+ * bar, the trait list is counted from the board, the shop is drawn with the
+ * level's odds, the bench holds a second copy of the board's cheapest 1-star
+ * units and the next unit the board adds, and the item storage holds the
+ * parts of the carry's and tank's saved items not built yet. Only the gold,
+ * the clock and the other players are made-up numbers.
+ *
+ * A set with no saved boards falls back to `madeUpExampleBoard`, the old
+ * made-up board picked by cost, range and shared traits, labelled "Example
+ * board" wherever it shows. It is an illustration: it never comes from a live game.
  */
 export type DemoBoardUnit = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[] };
 
@@ -31,6 +44,8 @@ export type DemoPlayer = {
 };
 
 export type DemoScreen = {
+  /** The board the moment comes from: its name and whether it is a saved recommended board or the made-up fallback. */
+  from: { boardId: string; name: string; madeUp: boolean };
   stage: string;
   /** One entry per round of the shown stage, from data/rules.json. */
   rounds: StageRound[];
@@ -55,28 +70,59 @@ export type DemoScreen = {
   costs: { xp: number; reroll: number };
 };
 
-/** The pretend numbers on the picture. Nothing reads them but the drawing. */
+/** The made-up numbers on the picture: nothing in the board data says them. */
 const SCENE = {
-  stage: "3-5",
   seconds: 21,
-  level: 6,
-  xp: 12,
+  /** Gold held: 3 interest (data/rules.json, 1 per 10). */
   gold: 32,
-  winStreak: 2,
-  /** The stage's played fights, matching the win streak (the carousel at 3-4 has no fight, so it does not break it). */
-  results: { "3-1": "lost", "3-2": "won", "3-3": "won" },
+  /** Seed for the shop draw, so the picture is the same every time. */
+  shopSeed: 18,
   /** Health of the eight players, highest first; `youAt` is the player's place in that list. */
   health: [94, 88, 81, 72, 66, 51, 38, 17],
   youAt: 2,
-  /** Each player's level, in the same order. */
+  /** The other players' levels, in the same order (yours is the board's). */
   levels: [7, 6, 6, 6, 5, 6, 5, 4],
-  /** Front row (nearest the enemy) and back row columns, filled in this order. */
+  /** Units on the bench waiting for a third copy: one copy each of this many of the board's cheapest 1-star units. */
+  pairs: 2,
+} as const;
+
+/** Trait rows the game screen shows (the practice round's trait list uses the same limit). */
+const SCREEN_TRAITS = 7;
+
+/**
+ * The game screen's board: a general example whose trait list the practice
+ * round can recount exactly (it counts each unit's own traits only, so no
+ * emblem or trait bonus may change the mid board's count), with the carry on
+ * the mid board.
+ */
+export const GAME_SCREEN_NEED: ExampleNeed = {
+  says: "a board whose mid step holds the carry and the tank, the tank in front of the carry, and whose trait count needs no emblems or bonuses",
+  test: (b) => {
+    const units = b.mid.pieces.map((p) => p.unit);
+    const plain = traitRows(units, b.mid.traits, b.mid.traits.flatMap((t) => t.members), b.mid.traits.length + 1);
+    const key = (rows: DemoTrait[]) => rows.map((t) => `${t.id}:${t.count}`).sort().join(",");
+    const carry = b.mid.pieces.find((p) => p.unit.id === b.carryId);
+    const tank = b.mid.pieces.find((p) => p.unit.id === b.tankId);
+    return Boolean(carry && tank && tank.row < carry.row) && key(plain) === key(b.mid.traits);
+  },
+};
+
+/** The saved boards as example boards, or (only when the set has none) the made-up fallback. */
+export function teachingBoards(lookup: SetLookup): ExampleBoard[] {
+  const saved = getExampleBoards(lookup.setNumber);
+  if (saved.length > 0) return saved;
+  const madeUp = madeUpExampleBoard(lookup);
+  return madeUp ? [madeUp] : [];
+}
+
+/** The old made-up scene, kept only for `madeUpExampleBoard`. */
+const MADE_UP = {
+  level: 6,
   frontCols: [3, 2, 4, 1, 5],
   backCols: [0, 6, 3, 1, 5],
   frontRow: 0,
   backRow: 3,
   maxCost: 4,
-  shopCosts: [1, 1, 2, 2, 3],
 } as const;
 
 /**
@@ -87,7 +133,7 @@ const SCENE = {
 function pickTeam(lookup: SetLookup, size: number): SetUnit[] {
   // One form per unit, so the same unit never stands twice under different forms.
   const shown = new Set(getCatalog(lookup).units.map((u) => u.id));
-  const pool = lookup.setUnits().filter((u) => shown.has(u.id) && u.cost <= SCENE.maxCost && u.imageUrl);
+  const pool = lookup.setUnits().filter((u) => shown.has(u.id) && u.cost <= MADE_UP.maxCost && u.imageUrl);
   const isRanged = (u: SetUnit) => (u.range ?? 1) >= RANGED_FROM;
   let best: SetUnit[] = [];
   let bestScore = -1;
@@ -141,84 +187,121 @@ export function toSandboxKit(lookup: SetLookup): SandboxKit {
   };
 }
 
-/** Null when the set has no details file (no traits or ranges to build a believable board from). */
-export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
-  const team = pickTeam(lookup, SCENE.level);
+/**
+ * The fallback for a set with no saved boards at all: a made-up board picked
+ * by cost, range and shared traits (`pickTeam`), tough units in front and
+ * ranged units behind, the dearest of each holding items. `madeUp` is set,
+ * so pictures label it "Example board". Null without the set's details.
+ */
+export function madeUpExampleBoard(lookup: SetLookup): ExampleBoard | null {
+  const team = pickTeam(lookup, MADE_UP.level);
   if (team.length < 2) return null;
-
   const catalog = getCatalog(lookup);
   const front = team.filter((u) => (u.range ?? 1) < RANGED_FROM).sort((a, b) => b.cost - a.cost);
   const back = team.filter((u) => (u.range ?? 1) >= RANGED_FROM).sort((a, b) => b.cost - a.cost);
   const finished = catalog.recipes.filter((item) => item.imageUrl);
   const carryItems = finished.slice(0, rules.itemsPerUnit);
   const tankItems = finished.slice(rules.itemsPerUnit, rules.itemsPerUnit + 1);
-
-  const board: DemoBoardUnit[] = [
-    ...front.slice(0, SCENE.frontCols.length).map((unit, i) => ({
+  const pieces: ExamplePiece[] = [
+    ...front.slice(0, MADE_UP.frontCols.length).map((unit, i) => ({
       unit: toUnitView(unit, lookup),
-      row: SCENE.frontRow,
-      col: SCENE.frontCols[i],
+      row: MADE_UP.frontRow,
+      col: MADE_UP.frontCols[i],
       stars: i === 0 ? 2 : 1,
       items: i === 0 ? tankItems : [],
+      savedHex: false,
     })),
-    ...back.slice(0, SCENE.backCols.length).map((unit, i) => ({
+    ...back.slice(0, MADE_UP.backCols.length).map((unit, i) => ({
       unit: toUnitView(unit, lookup),
-      row: SCENE.backRow,
-      col: SCENE.backCols[i],
+      row: MADE_UP.backRow,
+      col: MADE_UP.backCols[i],
       stars: i === 0 ? 2 : 1,
       items: i === 0 ? carryItems : [],
+      savedHex: false,
     })),
   ];
-
-  const onBoard = new Set(board.map((b) => b.unit.id));
-  const shown = (id: string) => catalog.units.some((u) => u.id === id);
-  const traits = traitRows(
-    board.map((b) => b.unit),
-    catalog.traits,
-    catalog.units,
-  );
-
-  const spare = lookup.setUnits().filter((u) => shown(u.id) && u.imageUrl && !onBoard.has(u.id));
-  const shop: UnitView[] = [];
-  for (const cost of SCENE.shopCosts) {
-    const pick = spare.find((u) => u.cost === cost && !shop.some((s) => s.id === u.id));
-    if (pick) shop.push(toUnitView(pick, lookup));
-  }
-  // The bench holds a second copy of a unit on the board (on its way to an upgrade) and one spare.
-  const bench = [board[1]?.unit, shop.length > 0 ? toUnitView(spare[spare.length - 1], lookup) : undefined].filter(
-    (u): u is UnitView => Boolean(u),
-  );
-
-  // Item storage: two parts and one finished item not already on a unit.
-  const held = new Set(board.flatMap((b) => b.items.map((i) => i.id)));
-  const itemBench = [
-    ...catalog.components.filter((item) => item.imageUrl).slice(0, 2),
-    ...finished.filter((item) => !held.has(item.id)).slice(0, 1),
-  ];
-
-  const kit = toSandboxKit(lookup);
-  const pictures = tacticianPictures(companionsFile(), SCENE.health.length);
-
+  const carry = pieces.find((p) => p.unit.ranged) ?? pieces[0];
+  const tank = pieces.find((p) => !p.unit.ranged && p !== carry) ?? null;
+  const step = (id: "early" | "mid" | "final", list: ExamplePiece[]) => ({
+    id,
+    level: list.length,
+    pieces: list,
+    traits: traitRows(list.map((p) => p.unit), catalog.traits, catalog.units, 99),
+  });
+  // The opening: the carry (holding its first item) and three more, on the same spaces.
+  const early = [carry, ...pieces.filter((p) => p !== carry)].slice(0, 4).map((p) => ({ ...p, stars: 1, items: p === carry ? p.items.slice(0, 1) : [] }));
   return {
-    stage: SCENE.stage,
-    rounds: withResults(stageRounds(SCENE.stage), SCENE.results),
+    id: "made-up",
+    name: "Example board",
+    popularity: 0,
+    madeUp: true,
+    carryId: carry.unit.id,
+    tankId: tank?.unit.id ?? null,
+    holderId: carry.unit.id,
+    early: step("early", early),
+    mid: step("mid", pieces),
+    final: step("final", pieces),
+    midLevel: MADE_UP.level,
+    midRound: "3-5",
+    midParts: catalog.components.filter((item) => item.imageUrl).slice(0, 2),
+    joinOrder: [],
+    odds: lookup.shopOdds(),
+    problems: ["made up"],
+  };
+}
+
+/** The game screen moment (see the top of this file), or null when the set has no board to show. */
+export function toDemoScreen(lookup: SetLookup): DemoScreen | null {
+  const board = pickExample(teachingBoards(lookup), GAME_SCREEN_NEED);
+  if (!board) return null;
+  const catalog = getCatalog(lookup);
+  const kit = toSandboxKit(lookup);
+  const level = board.midLevel;
+  const pieces = board.mid.pieces;
+
+  // The stage bar: every fight already played this stage was won, so the streak is those wins.
+  const stage = board.midRound;
+  const plain = stageRounds(stage);
+  const played = plain.filter((r) => r.when === "past" && r.kind !== "carousel" && r.kind !== "encounter").map((r) => r.name);
+  const rounds = withResults(plain, Object.fromEntries(played.map((name) => [name, "won" as const])));
+
+  // Experience: the board reached this level in the round before, and every round gives the free experience.
+  const xp = { have: rules.passiveXpPerRound, need: xpToNextLevel(level) };
+
+  // Bench: a second copy of the cheapest 1-star units on the board (a third makes a 2-star), and the next unit the board adds.
+  const onBoard = new Set(pieces.map((p) => p.unit.id));
+  const pairs = pieces
+    .filter((p) => p.stars === 1)
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => a.p.unit.cost - b.p.unit.cost || a.i - b.i)
+    .slice(0, SCENE.pairs)
+    .map(({ p }) => p.unit);
+  const nextId = board.joinOrder.find((id) => !onBoard.has(id));
+  const next = board.final.pieces.find((p) => p.unit.id === nextId)?.unit;
+  const bench = [...(next ? [next] : []), ...pairs];
+
+  const pictures = tacticianPictures(companionsFile(), SCENE.health.length);
+  return {
+    from: { boardId: board.id, name: board.name, madeUp: board.madeUp },
+    stage,
+    rounds,
     seconds: SCENE.seconds,
-    level: SCENE.level,
-    xp: { have: SCENE.xp, need: xpToNextLevel(SCENE.level) },
-    odds: shopOddsFor(SCENE.level, kit.rules),
+    level,
+    xp,
+    odds: shopOddsFor(level, kit.rules),
     gold: SCENE.gold,
-    winStreak: SCENE.winStreak,
-    board,
+    winStreak: rounds.filter((r) => r.result === "won").length,
+    board: pieces.map(({ unit, row, col, stars, items }) => ({ unit, row, col, stars, items })),
     bench,
-    shop,
-    traits,
-    itemBench,
+    shop: rollShop(kit, level, seededRng(SCENE.shopSeed)).filter((u): u is UnitView => u !== null),
+    traits: board.mid.traits.slice(0, SCREEN_TRAITS),
+    itemBench: board.midParts,
     traitIcons: Object.fromEntries(catalog.traits.map((t) => [t.id, t.iconUrl])),
     players: SCENE.health.map((health, i) => ({
       name: i === SCENE.youAt ? "You" : `Player ${i < SCENE.youAt ? i + 2 : i + 1}`,
       health,
       you: i === SCENE.youAt,
-      level: SCENE.levels[i] ?? SCENE.level,
+      level: i === SCENE.youAt ? level : (SCENE.levels[i] ?? level),
       picture: pictures[i]?.imageUrl ?? null,
       next: i === SCENE.youAt + 1,
     })),

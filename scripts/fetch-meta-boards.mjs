@@ -15,7 +15,7 @@
  * tactics.tools), using the data each page itself loads, and keeps only
  * facts: which units, which items on which unit, board positions, patch,
  * and for a TFT Academy board the guide's structured fields (style,
- * difficulty, early units, late upgrades, carousel items, augment kinds,
+ * difficulty, early units with the items the guide gives them, late upgrades, carousel items, augment kinds,
  * up to five example augments that resolve in the set data)
  * plus MetaTFT's reroll level. No text (tips, titles, guide names),
  * pictures or tier labels are copied. Boards shown on

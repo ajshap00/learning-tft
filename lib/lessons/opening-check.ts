@@ -1,5 +1,6 @@
 /**
- * The "Start strong" picture's logic: a made-up opening and four switches,
+ * The "Start strong" picture's logic: a recommended board's opening (its
+ * guide's early units, lib/boards/examples) and four made-up switches,
  * one per condition on the win-streak checklist. The answer is "Play for
  * wins" or "Save and accept some losses", with the reason and what each
  * choice sets up. Study material for after a game, never live advice.
@@ -86,29 +87,24 @@ export function openingVerdict(c: OpeningCheck): OpeningVerdict {
   };
 }
 
-/** How many units the made-up opening board shows (a stage 2 board). */
-export const OPENING_UNITS = 4;
-
 export type OpeningPiece<U> = { unit: U; row: number; col: number; stars: 1 | 2; holdsItem: boolean };
 
 /**
- * The made-up opening board: up to OPENING_UNITS units, melee in the front
- * row and ranged in the back, carry (the first ranged unit) first. With
- * upgrades, three units are 2-star; with only the item switch on, just the
- * unit holding the item is. The item goes on the carry when there is one.
+ * The opening board: the guide's early units on their spaces, in fill order
+ * (lib/boards/example-steps `earlyOrder`). With upgrades, the first three are
+ * 2-star; with only the item switch on, just the unit holding the item is.
+ * The item goes on the guide's item holder (`holderId`), else the first
+ * ranged unit, else the first unit.
  */
-export function openingBoard<U extends { ranged: boolean }>(units: readonly U[], c: OpeningCheck): OpeningPiece<U>[] {
-  const picked = units.slice(0, OPENING_UNITS);
-  const carry = picked.find((u) => u.ranged) ?? picked[0];
-  const ordered = carry ? [carry, ...picked.filter((u) => u !== carry)] : [];
-  const front = ordered.filter((u) => !u.ranged);
-  const back = ordered.filter((u) => u.ranged);
-  const place = (list: U[], row: number) => list.map((unit, i) => ({ unit, row, col: 2 + i }));
-  const placed = [...place(front, 0), ...place(back, 3)];
-  return placed.map((p) => {
-    const rank = ordered.indexOf(p.unit);
-    const holdsItem = c.itemOnUpgrade && p.unit === carry;
+export function openingBoard<U extends { id: string; ranged: boolean }>(
+  pieces: readonly { unit: U; row: number; col: number }[],
+  holderId: string | null,
+  c: OpeningCheck,
+): OpeningPiece<U>[] {
+  const carry = pieces.find((p) => p.unit.id === holderId) ?? pieces.find((p) => p.unit.ranged) ?? pieces[0];
+  return pieces.map((p, rank) => {
+    const holdsItem = c.itemOnUpgrade && p === carry;
     const stars: 1 | 2 = c.upgrades ? (rank < 3 ? 2 : 1) : holdsItem ? 2 : 1;
-    return { ...p, stars, holdsItem };
+    return { unit: p.unit, row: p.row, col: p.col, stars, holdsItem };
   });
 }

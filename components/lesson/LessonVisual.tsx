@@ -51,13 +51,13 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "unit-merge":
       return <UnitMerge alt={alt} art={art} />;
     case "trait-tracker":
-      return <TraitTracker alt={alt} team={art.team} />;
+      return <TraitTracker alt={alt} board={art.boards["trait-tracker"]} />;
     case "item-combine":
-      return <ItemCombine alt={alt} art={art} />;
+      return <ItemCombine alt={alt} builds={art.combine?.builds ?? []} carry={art.combine?.carry ?? null} madeUp={art.combine?.madeUp} />;
     case "level-bar":
-      return <LevelSlots alt={alt} levels={art.shopOdds} units={art.team ? [...art.team.units, ...art.team.extra] : []} />;
+      return <LevelSlots alt={alt} levels={art.shopOdds} board={art.boards["level-slots"]} />;
     case "board-rows":
-      return <Positioning alt={alt} art={art} />;
+      return <Positioning alt={alt} board={art.boards.positioning} />;
     case "game-plan":
       return <GamePlan alt={alt} />;
     case "shop-odds":
@@ -67,23 +67,23 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "starter-boards":
       return <StarterBoards alt={alt} boards={art.recommendedBoards} fallback={art.starterBoards} />;
     case "board-stages":
-      return <BoardStages alt={alt} stages={art.boardStages} items={art.finished ? [art.finished] : art.components} />;
+      return <BoardStages alt={alt} stages={art.boardStages} />;
     case "streak-track":
       return <StreakTrack alt={alt} />;
     case "item-handout":
-      return <ItemHandout alt={alt} units={art.team?.units ?? []} items={art.handoutItems} />;
+      return <ItemHandout alt={alt} board={art.boards["item-handout"]} />;
     case "slam-or-wait":
-      return <SlamOrWait alt={alt} example={art.slam} carry={art.positioning?.carry ?? null} />;
+      return <SlamOrWait alt={alt} example={art.slam?.example ?? null} carry={art.slam?.carry ?? null} madeUp={art.slam?.madeUp} />;
     case "fight-review":
-      return <FightReview alt={alt} units={art.team?.units ?? []} spare={art.team?.extra ?? []} />;
+      return <FightReview alt={alt} example={art.boards["fight-review"]} spare={art.spare} />;
     case "augment-choice":
       return <AugmentChoice alt={alt} />;
     case "spend-or-save":
-      return <SpendOrSave alt={alt} units={art.team ? [...art.team.units, ...art.team.extra] : []} />;
+      return <SpendOrSave alt={alt} units={art.spend.units} madeUp={art.spend.madeUp} />;
     case "team-strength":
-      return <TeamStrength alt={alt} parts={toughParts(art.parts)} tank={art.positioning?.tank ?? null} />;
+      return <TeamStrength alt={alt} parts={toughParts(art.parts)} tank={art.tank} madeUp={art.tank?.madeUp} />;
     case "opening-check":
-      return <OpeningCheck alt={alt} units={art.team?.units ?? []} item={art.finished} parts={art.parts} />;
+      return <OpeningCheck alt={alt} example={art.boards["opening-check"]} parts={art.parts} />;
     case "look-around":
       return screen ? (
         <Stage alt={alt}>

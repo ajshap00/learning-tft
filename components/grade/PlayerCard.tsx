@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { TacticianPicture } from "@/components/game/TacticianPicture";
 import { Sheet } from "@/components/paper/Sheet";
 import { SHEET_LABEL as LABEL } from "@/components/paper/SubjectSheet";
 import type { PlayerCardData } from "@/lib/player/card";
@@ -6,8 +6,8 @@ import type { PlayerCardData } from "@/lib/player/card";
 /**
  * The student card beside the report card: the player's tactician from their
  * most recent game (or the first letter of their name when there is no
- * picture), their Riot ID, the date of their last game and how many games
- * carry a coaching grade. The same school sheet as the report card: a small
+ * picture; one that fails to load shows the tactician glyph), their Riot ID,
+ * the date of their last game and how many games carry a coaching grade. The same school sheet as the report card: a small
  * printed form in the site's own type.
  */
 export function PlayerCard({
@@ -31,15 +31,10 @@ export function PlayerCard({
         </h2>
         <div className="mt-4 flex items-start gap-4 lg:flex-col">
           <figure className="m-0 shrink-0">
-            <div className="flex size-28 items-center justify-center overflow-hidden rounded-control bg-sunken ring-1 ring-ink/20 lg:size-36">
+            <div className="relative flex size-28 items-center justify-center overflow-hidden rounded-control bg-sunken ring-1 ring-ink/20 lg:size-36">
               {card.companion ? (
-                <Image
-                  src={card.companion.imageUrl}
-                  alt={`Tactician: ${card.companion.name}`}
-                  width={144}
-                  height={144}
-                  className="size-full object-cover"
-                />
+                // The caption below names the tactician; a picture that fails to load shows the tactician glyph.
+                <TacticianPicture src={card.companion.imageUrl} sizes="144px" />
               ) : (
                 <span aria-hidden="true" className="font-display text-6xl leading-none text-accent">
                   {initial}

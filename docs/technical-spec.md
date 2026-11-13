@@ -19,7 +19,7 @@ Where this differs from `app-instructions.md`, this document wins.
 
 - Next.js (App Router) with TypeScript: front end and server routes in one project
 - PostgreSQL with Prisma
-- Auth.js for accounts (email + password, add Google later)
+- Auth.js v5 (`next-auth@5.0.0-beta.32`, pinned, with `@auth/prisma-adapter@2.11.3`) for accounts: Google and Discord sign-in, database sessions, guests kept (owner, 2026-11-13; plan in `docs/milestone-4-plan.md`)
 - Tailwind CSS for styling
 - Recharts for the timeline
 - Vitest for unit tests, Playwright for a few end-to-end checks
@@ -30,7 +30,7 @@ Where this differs from `app-instructions.md`, this document wins.
 ```
 /app                  pages and API routes
   /(marketing)        landing page
-  /(auth)             sign-up, sign-in
+  /(auth)             sign-in (the first sign-in creates the account)
   /(app)              dashboard, lessons, practice, matches, review, timeline, settings
   /api                server routes
 /components           shared UI
@@ -200,14 +200,17 @@ Every board, bench, item build or team the lessons, the game screen picture and 
 ## Data model
 
 ```
-User            id, email, passwordHash, createdAt, tipsEnabled
+User            id, email (null for guests), emailVerified, createdAt, tipsEnabled
+Account         id, userId, type, provider, providerAccountId, token columns (always null)
+Session         id, sessionToken, userId, expires
 RiotAccount     id, userId, puuid, gameName, tagLine, platform, region, linkedAt
 Match           id (Riot match_id), region, setNumber, patch, queueId, playedAt, raw (JSON)
 PlayerMatch     id, userId, matchId, placement, level, lastRound, goldLeft,
                 damageToPlayers, playersEliminated, units (JSON), traits (JSON)
 Grade           id, playerMatchId, overall, letter, areas (JSON), summary (JSON), configVersion
 LeagueEntries   platform + puuid (key), entries (JSON: queueType, tier, rank, leaguePoints, wins, losses), fetchedAt
-LessonProgress  id, userId, lessonId, status, checkCorrect, completedAt
+LessonProgress  id, userId, lessonId, firstTryCorrect, completedAt
+QuizAnswer      id, userId, subject, correct, answeredAt (last 20 per subject kept)
 Review          id, userId, createdAt, matchIds, focusAreas (JSON)
 Milestone       id, userId, type, achievedAt
 ```
@@ -217,11 +220,13 @@ Notes:
 - `Grade.configVersion` lets grades be recomputed when thresholds are tuned.
 - Lessons live in files, not the database.
 - `LeagueEntries` (migration `league_entries`, 2026-11-13) caches each player's tft-league-v1 answer for an hour, the lobby's other players included; an empty list means unranked. No names. Fetched only when a game page or the Profile page is opened (`lib/riot/league.ts`, `lib/matches/ranks.ts`).
+- Accounts (migration `accounts`, 2026-11-13): a `User` with no `Account` rows is a guest. `Account` and `Session` are Auth.js's tables; `lib/auth/adapter.ts` stores only the email (no name or picture) and none of Google's or Discord's tokens. `passwordHash` was dropped (empty in every row). Locks in milestone 5 are worked out from `LessonProgress`, not stored.
 
 ## Server routes
 
 | Route | Does |
 |---|---|
+| `GET/POST /api/auth/[...nextauth]` | Auth.js: sign-in, provider callbacks, session, sign-out |
 | `POST /api/riot/link` | Riot ID → PUUID, save RiotAccount |
 | `POST /api/matches/sync` | Fetch new match IDs, fetch and store missing matches, grade them |
 | `GET /api/matches` | List the player's games with grades |
@@ -246,6 +251,8 @@ Notes:
 ```
 DATABASE_URL
 AUTH_SECRET
+AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET     a provider stays off while either is empty
+AUTH_DISCORD_ID, AUTH_DISCORD_SECRET
 RIOT_API_KEY
 RIOT_REGION=americas
 RIOT_PLATFORM=na1

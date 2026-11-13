@@ -5,27 +5,23 @@ import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard, useHoverScope } from "./HoverCard";
 import { ItemInfo } from "./InfoCards";
 
-/** The frame colour the game bakes into some artifact icons and not others, drawn on all of them. */
-const FRAME: Partial<Record<string, string>> = { artifact: "var(--color-game-artifact)" };
-/** Radiant art has its gold frame baked in; only a radiant item shown with the plain item's picture (`unframed`) gets it drawn. */
-const UNFRAMED: Partial<Record<string, string>> = { radiant: "var(--color-game-radiant)" };
+/** Kinds whose icons wear a frame in the game; their bare icons get it laid on (see scripts/lib/icon-frame.mjs). */
+const FRAMED_KINDS = new Set(["artifact", "radiant"]);
 
 /**
- * The thin frame an artifact (or a radiant item whose picture lacks one)
- * wears in the game, laid inside the icon's edge so it sits exactly over a
- * frame baked into the picture (about 4.5% of the icon, as in the game art:
- * 1px at 16px, 1.5px at 28px, 2px at 40px and up). Decoration only; nothing
- * for other kinds.
+ * The frame an artifact or radiant item wears in the game, for an icon whose
+ * picture lacks it (`unframed`): the game's own frame (the pixels every framed
+ * icon of that kind shares, saved by fetch-set-data) laid over the picture,
+ * so bare and framed icons look the same. Nothing for framed icons or other
+ * kinds. Decoration only.
  */
-export function ItemFrame({ category, unframed = false, size }: { category?: string; unframed?: boolean; size: number }) {
-  const colour = category ? (FRAME[category] ?? (unframed ? UNFRAMED[category] : undefined)) : undefined;
-  if (!colour) return null;
-  const width = Math.max(1, Math.round(size * 0.045 * 2) / 2);
+export function ItemFrame({ category, unframed = false }: { category?: string; unframed?: boolean; /** Unused; kept while callers still pass it. */ size?: number }) {
+  if (!unframed || !category || !FRAMED_KINDS.has(category)) return null;
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 rounded-[inherit]"
-      style={{ boxShadow: `inset 0 0 0 ${width}px ${colour}` }}
+      className="pointer-events-none absolute inset-0 rounded-[inherit] bg-cover"
+      style={{ backgroundImage: `url(/item-frames/${category}.png)` }}
     />
   );
 }
@@ -64,7 +60,7 @@ export function ItemIcon({
     return (
       <span title={item.name} className={`relative inline-flex shrink-0 rounded-md ${className}`}>
         {picture}
-        <ItemFrame category={item.category} unframed={item.unframedIcon} size={size} />
+        <ItemFrame category={item.category} unframed={item.unframedIcon} />
       </span>
     );
   }
@@ -79,7 +75,7 @@ export function ItemIcon({
       className={`relative inline-flex shrink-0 rounded-md ${reach} ${className}`}
     >
       {picture}
-      <ItemFrame category={item.category} unframed={item.unframedIcon} size={size} />
+      <ItemFrame category={item.category} unframed={item.unframedIcon} />
     </HoverCard>
   );
 }

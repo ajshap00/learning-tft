@@ -51,6 +51,7 @@ import {
   statsFromSite,
 } from "./lib/item-facts.mjs";
 import { traitTiers } from "./lib/trait-tiers.mjs";
+import { FRAME_COLOURS, frameOverlay, hasBakedFrame } from "./lib/icon-frame.mjs";
 import { buildRoleRules } from "./lib/role-rules.mjs";
 import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
 import { unitStats } from "./lib/unit-stats.mjs";
@@ -303,11 +304,6 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
     .map((item) => ({ id: item.apiName, name: item.name, parts: partNames(item), text: item.desc }));
   const traitIdByItemName = new Map(Object.keys(traits).map((id) => [`${set.traits.find((t) => t.apiName === id)?.name} emblem`.toLowerCase(), id]));
   const keywords = keywordLines(strings);
-  // A radiant item's own art has the gold frame baked in; the game files point a few at the plain
-  // item's picture instead (a picture some non-radiant item also uses), so the site draws the frame on those.
-  const plainIcons = new Set(
-    cdragon.items.filter((item) => typeof item.icon === "string" && !/radiant/i.test(item.apiName ?? "")).map((item) => item.icon.toLowerCase()),
-  );
   const itemIdByName = new Map([...described].filter((id) => itemIds.has(id)).map((id) => [String(nameOf(id) ?? "").toLowerCase(), id]));
   for (const id of described) {
     if (!itemIds.has(id)) continue;
@@ -404,7 +400,6 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
       ...(site?.unique || item?.unique || (effect.text && effect.unique) ? { unique: true } : {}),
       // Listed for this set by the fact site (the set's own radiant items, artifacts and so on).
       ...(site ? { inSet: true } : {}),
-      ...(category === "radiant" && plainIcons.has(String(item?.icon ?? "").toLowerCase()) ? { unframedIcon: true } : {}),
     };
   }
 
@@ -569,6 +564,32 @@ async function main() {
   await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}
 `);
   console.log(`  saved data/companions.json (${Object.keys(companions.companions).length} tacticians)`);
+
+  // Artifact and radiant icons: most have their kind's frame baked in, some are bare art the game
+  // frames on top. Each bare one is marked unframedIcon, and the frame itself (the pixels every framed
+  // icon shares) is saved as public/item-frames/<kind>.png for the site to lay over the bare ones.
+  const imageOf = new Map(Object.values(saved["tft-item.json"]?.data ?? {}).map((entry) => [entry.id, entry.image]));
+  const frames = path.join(root, "public", "item-frames");
+  await mkdir(frames, { recursive: true });
+  for (const kind of Object.keys(FRAME_COLOURS)) {
+    const framed = [];
+    const bare = [];
+    for (const [id, item] of Object.entries(details.items)) {
+      const image = imageOf.get(id);
+      if (item.category !== kind || !image?.full) continue;
+      const response = await fetch(`${DDRAGON}/cdn/${version}/img/${image.group}/${image.full}`);
+      if (!response.ok) continue;
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      if (hasBakedFrame(bytes, FRAME_COLOURS[kind])) framed.push(bytes);
+      else {
+        item.unframedIcon = true;
+        bare.push(id);
+      }
+    }
+    const overlay = frameOverlay(framed);
+    if (overlay) await writeFile(path.join(frames, `${kind}.png`), overlay.png);
+    console.log(`  ${kind} icons: ${framed.length} framed, ${bare.length} bare${bare.length ? ` (${bare.join(", ")})` : ""}; ${overlay ? `saved public/item-frames/${kind}.png` : "too few framed icons to recover the frame, kept the saved one"}`);
+  }
 
   // Square unit portraits (face centred) for boards. Saved into public/ so the
   // site serves them itself; Data Dragon only has wide pictures at this size.

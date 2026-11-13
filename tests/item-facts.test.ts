@@ -154,6 +154,14 @@ describe("itemEffectText", () => {
     expect(result).toMatchObject({ text: "Heal for 20% of damage.", gaps: 0, unique: true });
   });
 
+  it("gives no text when grey rules lines (flavour) are all the item says", () => {
+    const flavour = "<tftitemrules>Perfect peace and calm for the holder.</tftitemrules><br><br>@TFTUnitProperty.:Hook@";
+    expect(itemEffectText(flavour, values({})).text).toBeNull();
+    expect(itemEffectText(`%i:scaleAD% +@AD*100@% Attack Damage<br>${flavour}`, values({ AD: 0.5 })).text).toBeNull();
+    expect(itemEffectText("<tftitemrules>Tons of EVERYTHING!</tftitemrules>", values({})).text).toBeNull();
+    expect(itemEffectText("Gain Armor OR Magic Resist.", values({})).text).toBe("Gain Armor or Magic Resist.");
+  });
+
   it("counts a number worked out in play as missing and writes around it", () => {
     const result = itemEffectText("Attacks deal @TFTUnitProperty.item:Damage@ bonus magic damage.", values({}));
     expect(result).toMatchObject({ text: "Attacks deal bonus magic damage.", gaps: 1 });
@@ -185,6 +193,13 @@ describe("saved item text for the current set", () => {
   it("leaves no placeholder, icon code or markup in any text", () => {
     const bad = shown.filter((item) => /@|\{\{|%i:|<[a-z/]/i.test(item.description ?? ""));
     expect(bad.map((i) => i.name)).toEqual([]);
+  });
+
+  it("leaves no shouted connector or flavour-only text", () => {
+    const shouted = shown.filter((item) => /\b(?:OR|AND)\b/.test(item.description ?? ""));
+    expect(shouted.map((i) => i.name)).toEqual([]);
+    const deathblade = lookup?.setItems("radiant").find((i) => i.id === "DA_DeathbladeRadiant");
+    expect(deathblade?.description ?? null).toBeNull();
   });
 
   it("gives every item enough to read for its kind", () => {

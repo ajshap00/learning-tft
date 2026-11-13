@@ -366,12 +366,18 @@ export function itemEffectText(template, valueOf, strings = {}, keywords = keywo
   source = source.replace(/<tftitemrules>([\s\S]*?)<\/tftitemrules>/gi, (whole, inner) =>
     /^\s*["“]|\.\.\.\s*["”]?\s*$|^\s*\.\.\./.test(inner.replace(/<[^>]+>/g, "")) ? "" : whole,
   );
-  const filled = fillTemplate(source, (name) => (name === "TFTUnitProperty" ? null : valueOf(name)));
-  const lines = filled.text
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => !STAT_LINE.test(line) && !/^\[[^\]]*\]$/.test(line));
-  const text = gameTermCase(lines.join("\n").trim());
+  const fill = (template, numberOf) => fillTemplate(template, (name) => (name === "TFTUnitProperty" ? null : numberOf(name)));
+  const readable = (text) =>
+    text
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !STAT_LINE.test(line) && !/^\[[^\]]*\]$/.test(line));
+  const filled = fill(source, valueOf);
+  // Grey rules lines are kept only beside words that say what the item does. Alone they are
+  // flavour ("Perfect peace and calm for the holder..."), and the item's stats say it all.
+  // Any stand-in number will do for this check, so valueOf (which records where numbers came from) is asked only once.
+  const says = readable(fill(source.replace(/<tftitemrules>[\s\S]*?<\/tftitemrules>/gi, ""), () => 1).text).length > 0;
+  const text = says ? gameTermCase(readable(filled.text).join("\n").trim()) : "";
   return { text: text || null, placeholders: filled.placeholders, gaps: filled.gaps, unique, shown: filled.shown, keywordText };
 }
 

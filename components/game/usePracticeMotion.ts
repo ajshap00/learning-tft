@@ -23,8 +23,9 @@ function around(x: number, y: number): Box {
 }
 
 /**
- * The practice round's motion, worked out from what really changed between
- * two states (nothing runs for a refusal, a start-over or a still picture):
+ * The practice round's unit motion, worked out from what really changed
+ * between two states (no unit moves for a refusal, a start-over or a still
+ * picture):
  * - units that moved (a place, a swap, a drop) slide from where they were;
  * - a bought unit flies from its shop card to its bench slot and lands;
  * - when copies join, the copies fly into the new unit and it swells with a

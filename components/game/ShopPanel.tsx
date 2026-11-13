@@ -260,11 +260,14 @@ export function GoldTab({
   streak,
   streakKind = "win",
   spoken = false,
+  floats = false,
 }: {
   gold: number;
   streak?: number;
   streakKind?: "win" | "loss";
   spoken?: boolean;
+  /** The practice round: gold spent or gained floats off the tab. */
+  floats?: boolean;
 }) {
   return (
     <div className="flex items-end gap-2">
@@ -277,7 +280,7 @@ export function GoldTab({
         <Ticker value={gold} />
         {spoken && <span className="sr-only"> gold</span>}
       </span>
-      <GoldChange gold={gold} />
+      {floats && <GoldChange gold={gold} />}
       </span>
       {streak !== undefined && (
         <span className="mb-0.5 flex items-center gap-1 rounded-full game-button py-0.5 pr-2.5 pl-1 text-sm font-bold text-ink shadow-game-button ring-1 ring-game-trim/40">

@@ -100,7 +100,7 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                 >
                   {traitUnits.map((unit) => (
                     <li key={unit.id} title={unit.name}>
-                      <UnitPortrait unit={unit} sizes="64px" edge className="size-8 rounded-full" />
+                      <UnitPortrait unit={unit} sizes="32px" quality={75} edge className="size-8 rounded-full" />
                       <span className="sr-only">{unit.name}</span>
                     </li>
                   ))}
@@ -158,7 +158,7 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                       >
                         <UnitPortrait
                           unit={unit}
-                          sizes="256px"
+                          sizes="112px"
                           edge
                           dim={dim}
                           className="aspect-square w-full max-w-28 rounded-lg"

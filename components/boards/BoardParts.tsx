@@ -99,7 +99,7 @@ export function ItemHolders({ board }: { board: BoardView }) {
         const isCarry = row.unit.id === carryId;
         return (
           <li key={row.unit.id} className="flex items-center gap-3 rounded-control bg-sunken p-2">
-            <UnitPortrait unit={row.unit} items={row.items} sizes="96px" edge className="size-11 shrink-0 rounded-md" />
+            <UnitPortrait unit={row.unit} items={row.items} sizes="44px" quality={75} edge className="size-11 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
               <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span className="leading-tight font-bold">{name}</span>

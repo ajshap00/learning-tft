@@ -35,9 +35,11 @@ export function isUnitView(unit: PortraitUnit): unit is UnitView {
  * A unit's face, used by every game picture and the cheat sheet: the square
  * portrait when the set has it (256px source), else the wide picture cropped
  * toward the face. It fills a box the caller sizes with `className`. `sizes`
- * should be twice the box's CSS width so the picture stays sharp on 2x
- * screens (and on 1x screens the browser still picks a 2x file). `edge` adds
- * the cost-coloured outline; `dim` greys it out.
+ * is the box's CSS width (the browser doubles it itself on 2x screens), so a
+ * phone never downloads a bigger file than it shows. `quality` stays 90 for
+ * big faces; small ones (about 48px or less) pass 75, which looks the same at
+ * that size for a third of the bytes. `edge` adds the cost-coloured outline;
+ * `dim` greys it out.
  *
  * Given a full catalogue unit, the portrait opens the unit's card (hover,
  * keyboard focus, a tap) on its own, so no picture of a unit is dead. It
@@ -56,7 +58,10 @@ export function UnitPortrait({
   items,
   label,
   keyboard = true,
+  quality = 90,
 }: {
+  /** 90 for big faces; 75 for small ones, where it looks the same (next.config.ts allows only these two). */
+  quality?: 75 | 90;
   /** False: the card opens on hover and tap only (a picture whose words are given elsewhere, hidden from screen readers). */
   keyboard?: boolean;
   /** Spoken name when it takes focus (default: name and cost). */
@@ -82,7 +87,7 @@ export function UnitPortrait({
       alt=""
       fill
       sizes={sizes}
-      quality={90}
+      quality={quality}
       className={`object-cover transition-[filter] duration-200 ${unit.portraitUrl ? "" : "object-[76%_30%]"} ${dim ? "grayscale" : ""}`}
     />
   );

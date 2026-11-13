@@ -89,7 +89,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
               }`}
             >
               {player.picture && (
-                <Image src={player.picture} alt="" width={96} height={96} className={`size-full object-cover ${out ? "grayscale" : ""}`} />
+                <Image src={player.picture} alt="" width={48} height={48} className={`size-full object-cover ${out ? "grayscale" : ""}`} />
               )}
             </span>
             <span className="absolute -right-1 -bottom-1 flex size-4.5 items-center justify-center rounded-full game-button text-xs leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular">

@@ -117,7 +117,7 @@ export function QuizQuestionView({
                 </span>
                 {option.unit && (
                   <span className="relative size-12 shrink-0 overflow-hidden rounded-control">
-                    <UnitPortrait unit={option.unit} sizes="96px" edge className="absolute inset-0" />
+                    <UnitPortrait unit={option.unit} sizes="48px" quality={75} edge className="absolute inset-0" />
                   </span>
                 )}
                 {option.item?.imageUrl && (

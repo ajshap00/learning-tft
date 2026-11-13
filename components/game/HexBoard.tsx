@@ -230,7 +230,7 @@ function Hex({ piece, inviting, lit, row }: { piece: HexPiece | undefined; invit
       {/* A thin dark line between the cost ring and the face keeps the ring crisp. */}
       <span style={{ clipPath: HEX }} className="absolute inset-[6.5%] bg-game-deep" />
       <span style={{ clipPath: HEX }} className="absolute inset-[8.5%]">
-        <UnitPortrait unit={unit} card={false} sizes="(min-width: 640px) 128px, 96px" className="absolute inset-0" />
+        <UnitPortrait unit={unit} card={false} sizes="(min-width: 1024px) 80px, (min-width: 640px) 64px, 40px" className="absolute inset-0" />
         <span className="absolute inset-0 bg-gradient-to-b from-ink/10 via-transparent to-game-deep/35" />
       </span>
       {(stars >= 2 || items.length > 0) && (

@@ -599,7 +599,7 @@ export function GameScreen({
               {part(
                 "gold",
                 "absolute -top-6 left-1/2 z-10 -translate-x-1/2",
-                <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} />,
+                <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} floats={playing} />,
               )}
               {part(
                 "level",

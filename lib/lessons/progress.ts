@@ -7,6 +7,8 @@ export const PROGRESS_KEY = "learning-tft:progress:v1";
 export interface LessonResult {
   /** True when the first answer the player checked was the right one. */
   firstTryCorrect: boolean;
+  /** When the lesson was finished (ms since 1970). Missing on lessons saved before times were kept. */
+  at?: number;
 }
 
 export interface Progress {
@@ -48,7 +50,11 @@ export function parseProgress(raw: string | null | undefined): Progress {
   const completed: Record<string, LessonResult> = {};
   for (const [id, entry] of Object.entries(data.completed)) {
     if (isRecord(entry) && typeof entry.firstTryCorrect === "boolean") {
-      completed[id] = { firstTryCorrect: entry.firstTryCorrect };
+      const at = entry.at;
+      completed[id] =
+        typeof at === "number" && Number.isFinite(at)
+          ? { firstTryCorrect: entry.firstTryCorrect, at }
+          : { firstTryCorrect: entry.firstTryCorrect };
     }
   }
   return { version: 1, completed };
@@ -59,19 +65,38 @@ export function serializeProgress(progress: Progress): string {
 }
 
 /**
- * Mark a lesson as completed. If it was already completed, the original
- * first-try result is kept, so going back to a lesson never changes it.
+ * Mark a lesson as completed at time `at` (ms). If it was already completed,
+ * the original result is kept (and returned as the same object), so going
+ * back to a lesson never changes it.
  */
 export function recordResult(
   progress: Progress,
   lessonId: string,
   firstTryCorrect: boolean,
+  at: number = Date.now(),
 ): Progress {
   if (progress.completed[lessonId]) return progress;
   return {
     version: 1,
-    completed: { ...progress.completed, [lessonId]: { firstTryCorrect } },
+    completed: { ...progress.completed, [lessonId]: { firstTryCorrect, at } },
   };
+}
+
+/**
+ * Progress from the server and from this device put together: every lesson
+ * done on either side. A lesson done on both keeps the earlier result (the
+ * first result counts); when either side has no time, the server's copy wins.
+ * Neither input is changed.
+ */
+export function mergeProgress(server: Progress, device: Progress): Progress {
+  const completed: Record<string, LessonResult> = {};
+  for (const [id, result] of Object.entries(device.completed)) completed[id] = { ...result };
+  for (const [id, result] of Object.entries(server.completed)) {
+    const mine = completed[id];
+    const deviceEarlier = mine?.at !== undefined && result.at !== undefined && mine.at < result.at;
+    if (!deviceEarlier) completed[id] = { ...result };
+  }
+  return { version: 1, completed };
 }
 
 /** Progress without the given lessons (start one track again, keep the other). */

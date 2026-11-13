@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { UnitView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
 import { ChevronsUpIcon, CostShape, FlameIcon, RerollIcon } from "./icons";
 import { UnitInfo } from "./InfoCards";
 import { TraitHex } from "./TraitBadge";
+import { FRAMES, usePlayOnMount, usePlayOnChange } from "./motion";
 import { COST_RING } from "./UnitPortrait";
 
 /*
@@ -35,16 +36,11 @@ const COST_DEEP: Record<number, string> = {
 /** Raised tab shape: slanted sides, wider at the bottom. */
 const TAB = "polygon(0.7rem 0, calc(100% - 0.7rem) 0, 100% 100%, 0 100%)";
 
-/** A number that gives a small pop when it changes (gold, experience). Still under reduced motion. */
+/** A number that gives a small lift and swell when it changes (gold, level, experience). Still under reduced motion. */
 function Ticker({ value, className = "" }: { value: string | number; className?: string }) {
-  const [shown, setShown] = useState(value);
-  const [tick, setTick] = useState(0);
-  if (shown !== value) {
-    setShown(value);
-    setTick((t) => t + 1);
-  }
+  const ref = usePlayOnChange<HTMLSpanElement, string | number>(value, FRAMES.tick, { speed: "move", id: "tick" });
   return (
-    <span key={tick} className={`inline-block tabular ${tick > 0 ? "animate-shop-tick motion-reduce:animate-none" : ""} ${className}`}>
+    <span ref={ref} className={`inline-block tabular ${className}`}>
       {value}
     </span>
   );
@@ -178,7 +174,7 @@ function PanelButton({
       type="button"
       onClick={onClick}
       disabled={off}
-      className={`${box} cursor-pointer transition-[box-shadow,filter,transform] duration-150 hover:brightness-115 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 ${
+      className={`${box} cursor-pointer transition-[box-shadow,filter,translate,scale] duration-150 hover:brightness-115 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 ${
         short ? "saturate-50" : ""
       }`}
     >
@@ -283,6 +279,8 @@ export function ShopCard({
   deal?: number;
 }) {
   const art = unit.splashUrl ?? unit.portraitUrl;
+  // Dealt after a reroll: each card drops in a little after the one before.
+  const dealt = usePlayOnMount<HTMLSpanElement>(FRAMES.deal, { speed: "move", id: "deal", delay: (deal ?? 0) * 55 }, deal !== undefined);
   const body = (
     <span className="@container relative flex h-full flex-col">
       <span className="relative block aspect-[16/10] overflow-hidden">
@@ -293,7 +291,7 @@ export function ShopCard({
             fill
             sizes="256px"
             quality={90}
-            className={`object-cover transition-[filter,transform] duration-200 ${unit.splashUrl ? "object-[72%_22%]" : "object-center"} ${short ? "grayscale-[60%] brightness-75" : ""}`}
+            className={`object-cover transition-[filter] duration-200 ${unit.splashUrl ? "object-[72%_22%]" : "object-center"} ${short ? "grayscale-[60%] brightness-75" : ""}`}
           />
         )}
         {/* Fade to dark at the lower left, where the traits sit; a soft sheen across the top. */}
@@ -325,17 +323,14 @@ export function ShopCard({
       </span>
     </span>
   );
-  const frame = `relative h-full overflow-hidden rounded-game bg-game-deep ring-2 shadow-game-panel transition-[transform,box-shadow,opacity] duration-150 ${
+  const frame = `relative h-full overflow-hidden rounded-game bg-game-deep ring-2 shadow-game-panel transition-[translate,scale,box-shadow,opacity] duration-150 ${
     COST_RING[unit.cost] ?? COST_RING[1]
   } ${upgrade ? "shadow-[0_0_0_2px_var(--color-game-tier-gold),0_0_14px_2px_color-mix(in_srgb,var(--color-game-tier-gold)_55%,transparent)]" : ""} ${
     short ? "opacity-80" : "hover:-translate-y-1 hover:shadow-game-lift has-focus-visible:-translate-y-1"
   }`;
   return (
     <HoverCard card={() => <UnitInfo unit={unit} />} className={frame}>
-      <span
-        style={deal !== undefined ? { animationDelay: `${deal * 30}ms` } : undefined}
-        className={`block h-full ${deal !== undefined ? "animate-shop-deal motion-reduce:animate-none" : ""}`}
-      >
+      <span ref={dealt} className="block h-full">
         {onClick ? (
           <button
             type="button"
@@ -355,8 +350,9 @@ export function ShopCard({
 
 /** A bought slot: an empty recessed well the size of a card, popping in as the card leaves. */
 export function EmptyShopSlot() {
+  const ref = usePlayOnMount<HTMLSpanElement>(FRAMES.pop, { speed: "base", id: "slot-pop" });
   return (
-    <span className="flex h-full animate-shop-pop flex-col overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] motion-reduce:animate-none">
+    <span ref={ref} className="flex h-full flex-col overflow-hidden rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06]">
       {/* The same boxes as a card (art, then a name bar's height), so the row keeps its height. */}
       <span aria-hidden="true" className="block aspect-[16/10]" />
       <span aria-hidden="true" className="block py-1 text-sm leading-tight">&nbsp;</span>
@@ -373,11 +369,13 @@ export function EmptyShopSlot() {
  * its height.
  */
 export function SellZone({ name, value, onSell, aimed = false }: { name: string; value: number; onSell: () => void; aimed?: boolean }) {
+  const ref = usePlayOnMount<HTMLButtonElement>(FRAMES.pop, { speed: "quick", id: "sell-zone" });
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onSell}
-      className={`absolute inset-0 z-10 flex w-full animate-shop-pop cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell text-lg font-extrabold text-ink shadow-game-well transition-colors duration-150 hover:bg-game-sell/30 ${aimed ? "bg-game-sell/30" : "bg-game-sell-tint"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:animate-none`}
+      className={`absolute inset-0 z-10 flex w-full cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell text-lg font-extrabold text-ink shadow-game-well transition-colors duration-150 hover:bg-game-sell/30 ${aimed ? "bg-game-sell/30" : "bg-game-sell-tint"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
     >
       <span>Sell {name} for</span>
       <span className="flex items-center gap-1.5 text-accent tabular">

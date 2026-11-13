@@ -141,7 +141,7 @@ export function HexBoard({
           key={`${row}-${col}`}
           style={style}
           data-drop={onHex ? dropId({ at: "board", row, col }) : undefined}
-          className={`absolute ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
+          className={`absolute transition-[translate,opacity] duration-150 ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
         >
           {piece && card ? (
             <HoverCard

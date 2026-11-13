@@ -16,10 +16,11 @@ const LOOK: Record<Strength, { bars: number; chip: string; bar: string }> = {
  */
 const SIZE = { sm: "gap-1.5 px-2 py-0.5 text-xs", md: "gap-1.5 px-2.5 py-0.5 text-sm", lg: "gap-2 px-3.5 py-1 text-lg" } as const;
 
-export function StrengthChip({ strength, size = "md" }: { strength: Strength; size?: keyof typeof SIZE }) {
+/** `solid`: sits on a picture, so the outlined Not rated yet chip gets a ground too. */
+export function StrengthChip({ strength, size = "md", solid = false }: { strength: Strength; size?: keyof typeof SIZE; solid?: boolean }) {
   const look = LOOK[strength];
   return (
-    <span className={`inline-flex items-center rounded-full font-bold ${look.chip} ${SIZE[size]}`}>
+    <span className={`inline-flex items-center rounded-full font-bold ${look.chip} ${solid && strength === "unrated" ? "bg-surface" : ""} ${SIZE[size]}`}>
       <span aria-hidden="true" className={`flex items-end gap-[2px] ${size === "lg" ? "h-3.5" : "h-2.5"}`}>
         {[0, 1, 2].map((i) => (
           <span key={i} className={`${size === "lg" ? "w-1" : "w-[3px]"} rounded-[1px] ${i < look.bars ? look.bar : "bg-current opacity-25"}`} style={{ height: `${50 + i * 25}%` }} />

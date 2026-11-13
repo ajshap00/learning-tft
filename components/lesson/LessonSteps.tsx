@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeftIcon, ArrowRightIcon } from "./icons";
+import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "./icons";
 
 export type LessonStep = {
   id: string;
@@ -11,8 +11,6 @@ export type LessonStep = {
   /** Short name for the tab on a phone: "In game". */
   shortLabel: string;
   content: ReactNode;
-  /** What to do on this step right now, shown in the strip that opens it: "Read the cards below, then ...". */
-  instruction: string;
   /** Left out of the Next and Back walk; reached from its tab or the quiet link under the other steps. */
   optional?: boolean;
   /** The step reports when its work is done (see useStepReady); until then Next is quieter. */
@@ -45,12 +43,14 @@ export function useStepNext() {
  * jump around; Next and Back buttons walk the steps that are not optional,
  * and a quiet link under them opens the optional one. Every step stays
  * mounted, so a visual or a practice round keeps its state while the player
- * reads another step. Each step opens with a strip that says where the player
- * is ("Step 1 of 3"), what to do now, and what comes next.
+ * reads another step. The tabs read as a stepper: steps already passed carry
+ * a green tick, the open one a yellow dot, the ones ahead an empty ring.
  */
 export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const baseId = useId();
   const [active, setActive] = useState(0);
+  /** The furthest step opened so far (index into steps); the walk steps before it count as done. */
+  const [furthest, setFurthest] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const topRef = useRef<HTMLDivElement | null>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -69,9 +69,14 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const walk = steps.map((step, i) => ({ step, i })).filter(({ step }) => !step.optional);
   const extra = steps.findIndex((step) => step.optional);
 
+  function show(index: number) {
+    setActive(index);
+    if (!steps[index]?.optional) setFurthest((f) => Math.max(f, index));
+  }
+
   /** Opens a step from a Next or Back button: bring its top into view and move focus to it. */
   function walkTo(index: number) {
-    setActive(index);
+    show(index);
     requestAnimationFrame(() => {
       const top = topRef.current;
       if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: "start" });
@@ -88,7 +93,7 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
     if (event.key === "End") next = last;
     if (next === null) return;
     event.preventDefault();
-    setActive(next);
+    show(next);
     tabRefs.current[next]?.focus();
   }
 
@@ -97,11 +102,15 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
       <div
         role="tablist"
         aria-label="Steps in this lesson"
-        className="grid gap-1.5 rounded-card bg-sunken p-1.5"
+        className="grid gap-1 rounded-card bg-sunken p-1.5"
         style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
       >
         {steps.map((step, i) => {
           const selected = i === active;
+          const done = !step.optional && !selected && i < furthest;
+          let marker = "border-2 border-line-strong";
+          if (selected) marker = "border-[5px] border-accent bg-on-accent";
+          if (done) marker = "bg-correct text-correct-tint";
           return (
             <button
               key={step.id}
@@ -114,14 +123,21 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
               aria-selected={selected}
               aria-controls={`${baseId}-panel-${step.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(i)}
+              onClick={() => show(i)}
               onKeyDown={(event) => onTabKey(event, i)}
-              className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-1.5 text-sm leading-tight font-bold transition-colors duration-150 sm:gap-3 sm:px-2 sm:text-base ${
+              className={`flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-control px-1 text-sm leading-tight font-bold transition-colors duration-150 sm:gap-2.5 sm:px-2 sm:text-base ${
                 selected ? "bg-raised text-ink shadow-lift" : "bg-transparent text-ink-muted hover:bg-surface hover:text-ink"
-              }`}
+              } ${step.optional && !selected ? "font-semibold" : ""}`}
             >
+              {!step.optional && (
+                <span aria-hidden="true" className={`flex size-4 shrink-0 items-center justify-center rounded-full sm:size-5 ${marker}`}>
+                  {done && <CheckIcon size={11} />}
+                </span>
+              )}
               <span className="whitespace-nowrap sm:hidden">{step.shortLabel}</span>
               <span className="hidden sm:inline">{step.label}</span>
+              {done && <span className="sr-only">, done</span>}
+              {step.optional && <span className="sr-only">, optional</span>}
             </button>
           );
         })}
@@ -145,17 +161,8 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
             aria-labelledby={`${baseId}-tab-${step.id}`}
             tabIndex={-1}
             hidden={i !== active}
-            className="pt-6 outline-none sm:pt-8"
+            className="pt-5 outline-none sm:pt-6"
           >
-            <div className="mb-6 flex flex-col gap-2 rounded-card bg-accent-tint px-4 py-3 sm:mb-8 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
-              <p className="shrink-0 font-display text-base text-accent">
-                {step.optional ? "Optional extra" : `Step ${at + 1} of ${walk.length}`}
-              </p>
-              <p className="text-lg leading-snug text-ink">
-                {step.instruction}
-                {next && <span className="text-ink-muted"> Up next: {next.step.label}.</span>}
-              </p>
-            </div>
             <StepReadyContext.Provider value={readySetters[step.id]}>
               <StepNextContext.Provider value={stepNext}>
                 <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
@@ -163,7 +170,7 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
             </StepReadyContext.Provider>
 
             {(previous || showNext) && (
-              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                 {previous ? (
                   <button
                     type="button"

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { ArrowLeftIcon } from "./icons";
 
-/** The lessons' second row, under the shared header: "All lessons" back to the lesson list. */
+/** The finish page's row under the shared header: "All lessons" back to the lesson list. (A lesson has its own in LessonNav.) */
 export function LessonBar() {
   return (
     <nav aria-label="Lesson list" className="pb-1">

@@ -14,7 +14,6 @@ import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
-import { ideaStepHint } from "@/lib/lessons/idea-cards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -42,9 +41,6 @@ export default function LessonPage({ params }: LessonPageProps) {
     </Suspense>
   );
 }
-
-const COUNT_WORDS = ["Zero", "One", "Two", "Three", "Four"];
-const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 
 function LessonSkeleton() {
   return (
@@ -104,12 +100,11 @@ async function LessonContent({ params }: LessonPageProps) {
       <TryIt key={lesson.id} lessonId={lesson.id} kit={kit} screen={screen} example={art.boards.practice} fallbackArea={screenArea} />
     ) : null;
 
-  /** Optional step: when it shows up in a real game, as tip tiles, with the common mistake last. */
-  const tipsEven = lesson.inGame.length % 2 === 0;
+  /** Optional step: when it shows up in a real game, as tip tiles in one column, with the common mistake last. */
   const inGame = (
-    <>
+    <div className="max-w-2xl">
       <h2 className="mb-4 text-2xl">In a real game</h2>
-      <ol className="m-0 grid list-none gap-3 p-0 sm:gap-4 md:grid-cols-2">
+      <ol className="m-0 grid list-none gap-3 p-0">
         {lesson.inGame.map((line, i) => (
           <li key={line} className="flex gap-4 rounded-card bg-surface p-5 shadow-card">
             <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-sky">
@@ -119,7 +114,7 @@ async function LessonContent({ params }: LessonPageProps) {
           </li>
         ))}
         {lesson.mistake && (
-          <li className={`rounded-card bg-surface p-5 ring-2 ring-retry/60 ring-inset ${tipsEven ? "md:col-span-2" : ""}`}>
+          <li className="rounded-card bg-surface p-5 ring-2 ring-retry/60 ring-inset">
             <h2 className="text-xl text-retry">Watch out for this</h2>
             <p className="mt-2 text-lg leading-normal">{lesson.mistake}</p>
           </li>
@@ -131,11 +126,11 @@ async function LessonContent({ params }: LessonPageProps) {
         </Button>
         <p className="max-w-prose text-base text-ink-muted">The whole screen, item recipes, traits and units.</p>
       </div>
-    </>
+    </div>
   );
 
   const check = (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <LessonCheck
         key={lesson.id}
         lessonId={lesson.id}
@@ -150,16 +145,16 @@ async function LessonContent({ params }: LessonPageProps) {
     <Container className="pt-1 pb-12 sm:pt-2 sm:pb-16">
       <LessonNav basePath={BASE} lessons={lessons.map(({ id, title }) => ({ id, title }))} currentIndex={index} />
 
-      <article className="mt-5 sm:mt-7">
-        <header className="mb-5 sm:mb-6">
-          <h1 className="flex items-baseline gap-4 text-4xl sm:text-5xl">
+      <article className="mt-2 sm:mt-3">
+        <header className="mb-4 sm:mb-5">
+          <h1 className="flex items-baseline gap-3 text-3xl sm:text-4xl">
             <span aria-hidden="true" className="font-display text-accent">
               {String(index + 1).padStart(2, "0")}
             </span>
             {lesson.title}
           </h1>
-          <p className="mt-2 max-w-prose text-xl leading-snug text-ink">{lesson.subtitle}</p>
-          <p className="mt-3 max-w-prose text-base text-ink-muted">
+          <p className="mt-1.5 max-w-prose text-lg leading-snug text-ink">{lesson.subtitle}</p>
+          <p className="mt-1 max-w-4xl text-base text-ink-muted">
             <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
           </p>
         </header>
@@ -173,7 +168,6 @@ async function LessonContent({ params }: LessonPageProps) {
               shortLabel: "Idea",
               content: idea,
               nextInContent: true,
-              instruction: ideaStepHint(lesson.sections.length),
             },
             ...(tryIt
               ? [
@@ -183,7 +177,6 @@ async function LessonContent({ params }: LessonPageProps) {
                     shortLabel: "Try it",
                     content: tryIt,
                     waitsForReady: true,
-                    instruction: "Your turn. Follow the coach's tasks on the practice round, one at a time.",
                   },
                 ]
               : []),
@@ -192,7 +185,6 @@ async function LessonContent({ params }: LessonPageProps) {
               label: "Quick check",
               shortLabel: "Check",
               content: check,
-              instruction: `${countWord(lesson.checks.length)} quick ${lesson.checks.length === 1 ? "question" : "questions"} to check it stuck. Answer them to finish the lesson.`,
             },
             {
               id: "more",
@@ -200,7 +192,6 @@ async function LessonContent({ params }: LessonPageProps) {
               shortLabel: "More",
               content: inGame,
               optional: true,
-              instruction: "Tips for when you play a real game. Read them now or come back later.",
             },
           ]}
         />

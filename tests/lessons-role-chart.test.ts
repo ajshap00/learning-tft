@@ -101,7 +101,8 @@ describe("roleChart", () => {
     expect([...rows("tank")]).toEqual([0]);
     expect([...rows("fighter")].every((r) => r <= 1)).toBe(true);
     expect([...rows("marksman")].every((r) => r >= 2)).toBe(true);
-    expect([...rows("caster")].every((r) => r >= 2)).toBe(true);
+    // Casters stand in the back row, not the row in front of it (owner, 2026-11-12).
+    expect([...rows("caster")]).toEqual([3]);
     expect(JOB_PLACE.specialist.spaces).toEqual([]);
   });
 });

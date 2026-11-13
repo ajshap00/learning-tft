@@ -47,7 +47,7 @@ export const JOB_PLACE: Record<RoleJob, { spaces: [number, number][]; words: str
   tank: { spaces: row(0), words: "in the front row, where enemies reach it first" },
   fighter: { spaces: [...row(0), ...row(1)], words: "in the front rows, beside or just behind the tanks" },
   marksman: { spaces: row(3), words: "in the back row, hitting from a distance" },
-  caster: { spaces: [...row(2), ...row(3)], words: "in the back rows, safe while its mana fills" },
+  caster: { spaces: row(3), words: "in the back row, safe while its mana fills" },
   assassin: { spaces: [[0, 0], [1, 0], [0, 6], [1, 6]], words: "where you place it, often at a side of the front" },
   specialist: { spaces: [], words: "wherever its ability works best, so read its card" },
 };

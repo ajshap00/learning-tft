@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type MouseEvent } from "react";
+import { useEffect, useId, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
+import { PlusIcon } from "@/components/lesson/icons";
 import type { Glossary, GlossaryEntry } from "@/lib/glossary";
 
 function matches(entry: GlossaryEntry, query: string): boolean {
@@ -10,15 +11,29 @@ function matches(entry: GlossaryEntry, query: string): boolean {
   return [entry.term, ...entry.alsoCalled, entry.meaning].some((text) => text.toLowerCase().includes(query));
 }
 
+/** Opens the fold around a word (its group's <details>; onToggle keeps the state in step) and scrolls to it. */
+function reveal(anchor: string) {
+  const word = document.getElementById(anchor);
+  const fold = word?.closest("details");
+  if (fold && !fold.open) fold.open = true;
+  word?.scrollIntoView({ block: "start" });
+}
+
 /**
- * The cheat sheet's glossary: every word grouped, with a search box that
- * filters as you type (term, other names and meaning) and a live count. The
- * full list is rendered on the server, so it reads fine without JavaScript.
- * "See" links jump to the related word, clearing the search first if needed.
+ * The cheat sheet's glossary: every word in its group, each group a fold
+ * (closed at first, so the list stays short on a phone), with a search box
+ * that filters as you type (term, other names and meaning) and opens every
+ * group with a match, plus a live count. The full list is rendered on the
+ * server inside native <details>, so it reads fine without JavaScript; the
+ * browser's own find reaches every word (Chrome and Edge open a closed group
+ * for a match; Ctrl+F or Cmd+F, and printing, open them all). A link to a word
+ * (`#word-...`, from a "See" link, a board card or a lesson) opens its group
+ * first; "See" also clears the search if needed.
  */
 export function GlossaryList({ glossary }: { glossary: Glossary }) {
   const [query, setQuery] = useState("");
   const [lit, setLit] = useState<string | null>(null);
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const inputId = useId();
   const q = query.trim().toLowerCase();
   const groups = glossary.groups
@@ -26,14 +41,46 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
     .filter((g) => g.entries.length > 0);
   const shown = groups.reduce((n, g) => n + g.entries.length, 0);
 
+  const setGroupOpen = (name: string, isOpen: boolean) =>
+    setOpen((prev) => {
+      if (prev.has(name) === isOpen) return prev;
+      const next = new Set(prev);
+      if (isOpen) next.add(name);
+      else next.delete(name);
+      return next;
+    });
+
+  // Arriving at, or moving to, a word's address opens its group and brings the word into view.
+  useEffect(() => {
+    const show = () => {
+      const anchor = decodeURIComponent(window.location.hash.slice(1));
+      if (anchor.startsWith("word-")) reveal(anchor);
+    };
+    // The browser's own find (Ctrl+F or Cmd+F) and printing see every word: all groups open.
+    // Browsers that open a closed <details> for a find match do so anyway; this covers the rest.
+    const openAll = () => setOpen(new Set(glossary.groups.map((g) => g.name)));
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") openAll();
+    };
+    show();
+    window.addEventListener("hashchange", show);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("beforeprint", openAll);
+    return () => {
+      window.removeEventListener("hashchange", show);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("beforeprint", openAll);
+    };
+  }, [glossary]);
+
   const jump = (event: MouseEvent<HTMLAnchorElement>, anchor: string) => {
-    if (q === "") return;
     event.preventDefault();
+    // Clear the search first, so the word is on the page to scroll to.
     flushSync(() => {
       setQuery("");
       setLit(anchor);
     });
-    document.getElementById(anchor)?.scrollIntoView({ block: "start" });
+    reveal(anchor);
     window.history.pushState(null, "", `#${anchor}`);
   };
 
@@ -72,60 +119,82 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
         </div>
       )}
 
-      {groups.map((group) => (
-        <div key={group.name} className="mt-8">
-          <h3 className="text-xl">
-            {group.name}
-            <span className="ml-2 text-base font-normal text-ink-muted tabular">{group.entries.length}</span>
-          </h3>
-          <dl className="mt-3 grid gap-x-8 md:grid-cols-2">
-            {group.entries.map((entry) => (
-              <div
-                key={entry.term}
-                id={entry.anchor}
-                className={`scroll-mt-20 border-t border-line py-3 target:rounded-control target:bg-raised target:px-3 target:ring-2 target:ring-accent ${
-                  lit === entry.anchor ? "rounded-control bg-raised px-3 ring-2 ring-accent" : ""
-                }`}
-              >
-                <dt>
-                  <span className="text-lg font-extrabold">{entry.term}</span>
-                  {entry.alsoCalled.length > 0 && (
-                    <span className="text-sm text-ink-muted"> · also {entry.alsoCalled.join(", ")}</span>
-                  )}
-                </dt>
-                <dd className="mt-1 max-w-prose text-base">{entry.meaning}</dd>
-                {(entry.lesson || entry.see.length > 0) && (
-                  <dd className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
-                    {entry.lesson && (
-                      <Link
-                        href={entry.lesson.href}
-                        className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
-                      >
-                        Lesson: {entry.lesson.title}
-                      </Link>
-                    )}
-                    {entry.see.length > 0 && (
-                      <span className="inline-flex flex-wrap items-center gap-x-2 text-ink-muted">
-                        See
-                        {entry.see.map((s) => (
-                          <a
-                            key={s.anchor}
-                            href={`#${s.anchor}`}
-                            onClick={(e) => jump(e, s.anchor)}
-                            className="inline-flex min-h-11 items-center text-ink underline decoration-ink-muted underline-offset-2 hover:decoration-ink"
+      <div className="mt-6 space-y-3">
+        {groups.map((group) => (
+          <details
+            key={group.name}
+            open={q !== "" || open.has(group.name)}
+            // While searching, every group with a match is open for the search only; the folds remember the rest.
+            onToggle={(event) => {
+              if (q === "") setGroupOpen(group.name, event.currentTarget.open);
+            }}
+            className="group/words rounded-card bg-surface shadow-card"
+          >
+            <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 hover:bg-raised sm:px-5 [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0 flex-1">
+                <h3 className="text-xl">
+                  {group.name}
+                  <span className="ml-2 text-base font-normal text-ink-muted tabular">{group.entries.length}</span>
+                </h3>
+                <span className="mt-0.5 block truncate text-sm text-ink-muted group-open/words:hidden">
+                  {group.entries.map((e) => e.term).join(", ")}
+                </span>
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-accent transition-transform duration-200 group-open/words:rotate-45">
+                <PlusIcon size={20} />
+              </span>
+            </summary>
+            <div className="px-4 pb-2 sm:px-5">
+              <dl className="m-0 grid gap-x-8 md:grid-cols-2">
+                {group.entries.map((entry) => (
+                  <div
+                    key={entry.term}
+                    id={entry.anchor}
+                    className={`scroll-mt-20 border-t border-line py-3 target:rounded-control target:bg-raised target:px-3 target:ring-2 target:ring-accent ${
+                      lit === entry.anchor ? "rounded-control bg-raised px-3 ring-2 ring-accent" : ""
+                    }`}
+                  >
+                    <dt>
+                      <span className="text-lg font-extrabold">{entry.term}</span>
+                      {entry.alsoCalled.length > 0 && (
+                        <span className="text-sm text-ink-muted"> · also {entry.alsoCalled.join(", ")}</span>
+                      )}
+                    </dt>
+                    <dd className="mt-1 max-w-prose text-base">{entry.meaning}</dd>
+                    {(entry.lesson || entry.see.length > 0) && (
+                      <dd className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
+                        {entry.lesson && (
+                          <Link
+                            href={entry.lesson.href}
+                            className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
                           >
-                            {s.term}
-                          </a>
-                        ))}
-                      </span>
+                            Lesson: {entry.lesson.title}
+                          </Link>
+                        )}
+                        {entry.see.length > 0 && (
+                          <span className="inline-flex flex-wrap items-center gap-x-2 text-ink-muted">
+                            See
+                            {entry.see.map((s) => (
+                              <a
+                                key={s.anchor}
+                                href={`#${s.anchor}`}
+                                onClick={(e) => jump(e, s.anchor)}
+                                className="inline-flex min-h-11 items-center text-ink underline decoration-ink-muted underline-offset-2 hover:decoration-ink"
+                              >
+                                {s.term}
+                              </a>
+                            ))}
+                          </span>
+                        )}
+                      </dd>
                     )}
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
-        </div>
-      ))}
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </details>
+        ))}
+      </div>
     </div>
   );
 }

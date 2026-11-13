@@ -15,7 +15,8 @@
       "lines": [
         "Tempo is how strong your board is right now, compared with the other players at the same point in the game.",
         "It's about the fights happening now, not how good your board might become later."
-      ]
+      ],
+      "figure": {"kind": "health", "show": "lobby"}
     },
     {
       "heading": "High tempo or greedy",
@@ -23,15 +24,18 @@
         "High tempo means spending gold and items early to win fights now, which saves health and can build a win streak.",
         "Low tempo, also called greedy play, means saving for later and accepting some losses now.",
         "Health is something you spend, and greedy play spends it on purpose."
-      ]
+      ],
+      "figure": {"kind": "streak", "results": "WWWWW"}
     },
     {
       "heading": "What slamming is",
       "lines": [
         "Slamming means making a finished item straight away from the parts you have.",
         "You build it now instead of waiting for the parts of the perfect item.",
-        "When you hold several parts, look at which one you'll have left after building, because that part decides what you can finish next."
-      ]
+        "When you hold several parts, look at which one you'll have left after building, because that part decides what you can finish next.",
+        "For example, with three parts you choose which two to build, so pick the pair that leaves the part your carry's item needs."
+      ],
+      "figure": {"kind": "recipe", "item": "opening"}
     },
     {
       "heading": "Why slam",
@@ -39,22 +43,35 @@
         "An item on a unit helps in every fight from then on, while parts on the bench help in none.",
         "The cost is that your final items may be less perfect, but for a beginner that trade is usually worth it.",
         "If you can't make the exact item you wanted, one that does the same job, like a different damage item for your carry, is usually fine."
-      ]
+      ],
+      "figure": {"kind": "items", "show": "holder"}
     },
     {
       "heading": "When to slam",
       "lines": [
         "Your health decides most of it: when it's low, build now, and when it's high, you can afford to wait.",
+        "Early losses are cheap and late ones aren't: a stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, a stage 5 loss with three left costs {{lossStage5With3Units}}.",
         "Slam early in the game too, because almost any finished item makes your board stronger then.",
         "A finished item can't be split back into parts, so early on prefer items that many units can use."
-      ]
+      ],
+      "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 3}
+    },
+    {
+      "heading": "A stage 2 moment",
+      "lines": [
+        "Say it's stage 2, you've lost two fights in a row, and two parts sit on your bench.",
+        "Build the item now and give it to your strongest unit, because from the next fight on it helps, while parts on the bench never do.",
+        "If a better holder comes later, sell this one and the item goes back to your bench to move."
+      ],
+      "figure": {"kind": "board", "step": "early", "highlight": "carry"}
     },
     {
       "heading": "When to wait",
       "lines": [
         "Holding a part can make sense when it's needed for your carry's most important item, and you're healthy and winning anyway.",
         "Otherwise, slamming is usually the better choice."
-      ]
+      ],
+      "figure": {"kind": "recipe", "item": "carry"}
     }
   ],
   "terms": [
@@ -75,7 +92,8 @@
     "In stage 2, almost any finished item makes your board stronger.",
     "If you're losing health fast, an item now is worth more than the perfect item later.",
     "A slammed item isn't stuck where it is: sell its holder later and you get the item back to move.",
-    "Greedy play works best while your health is high, so once it's low, it's time to play for tempo."
+    "Greedy play works best while your health is high, so once it's low, it's time to play for tempo.",
+    "Try this next game: when you hold two parts in stage 2, build an item and put it on a unit on your board."
   ],
   "mistake": "Holding a pile of parts on the bench while you wait for the perfect item means they help in no fights at all. Slam them instead, so they help you win fights now.",
   "checks": [

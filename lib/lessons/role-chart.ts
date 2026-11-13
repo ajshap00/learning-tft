@@ -39,16 +39,15 @@ export function roleChart(units: readonly UnitView[], saved: Record<string, Role
 
 /**
  * Where a job normally stands on your half of the board (row 0 is the front,
- * 3 the back; 7 spaces a row). Assassins stand where you place them (the
- * game's rule only cuts damage from enemies they are not hitting), usually
- * at a side of the front so they reach enemies early. Specialists vary.
+ * 3 the back; 7 spaces a row). Casters stand in the back row and assassins
+ * in a back corner (owner, 2026-11-12). Specialists vary.
  */
 export const JOB_PLACE: Record<RoleJob, { spaces: [number, number][]; words: string }> = {
   tank: { spaces: row(0), words: "in the front row, where enemies reach it first" },
   fighter: { spaces: [...row(0), ...row(1)], words: "in the front rows, beside or just behind the tanks" },
   marksman: { spaces: row(3), words: "in the back row, hitting from a distance" },
   caster: { spaces: row(3), words: "in the back row, safe while its mana fills" },
-  assassin: { spaces: [[0, 0], [1, 0], [0, 6], [1, 6]], words: "where you place it, often at a side of the front" },
+  assassin: { spaces: [[3, 0], [3, 6]], words: "in a back corner, ready to reach the enemy's back line" },
   specialist: { spaces: [], words: "wherever its ability works best, so read its card" },
 };
 

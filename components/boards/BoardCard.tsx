@@ -4,6 +4,7 @@ import type { TextPart } from "@/lib/boards/tips";
 import { getGlossary } from "@/lib/glossary";
 import { AugmentChips } from "./AugmentChips";
 import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
+import { StrengthChip } from "./StrengthChip";
 
 /** Accent colour of each "How to play it" block, in game order: the same four colours on every card. */
 const STEP_DOT: Record<string, string> = {
@@ -105,9 +106,9 @@ function BlockLabel({ step }: { step: PlayStep }) {
 }
 
 /**
- * One recommended board, as one wide card: a header line (popularity
- * number, our name for it, the source's difficulty, the "Good first board"
- * mark), "When to play it" (play and skip signals, side by side from tablet width), the
+ * One recommended board, as one wide card: a header line (our name for it,
+ * its strength right now, the "Good first board" mark, the source's
+ * difficulty), "When to play it" (play and skip signals, side by side from tablet width), the
  * board picture under "Positioning" with example augments under it ("Good augments"), beside the carry and traits (side by side from laptop
  * width), then "How to play it": the Plan line and four blocks, one per
  * stage, each at most three short lines (one column on phones, two balanced
@@ -126,32 +127,24 @@ export function BoardCard({ board }: { board: BoardView }) {
       className="flex min-w-0 scroll-mt-20 sm:scroll-mt-36 flex-col gap-5 rounded-card bg-surface p-4 shadow-card sm:gap-6 sm:p-6"
     >
       <header className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-lg text-accent tabular"
-        >
-          {board.popularity}
-        </span>
-        <div className="flex min-w-0 flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
+        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
           <h2 id={headingId} className="min-w-0 text-xl leading-tight sm:text-2xl">
-            <span className="sr-only">Board {board.popularity}: </span>
             {board.name}
           </h2>
-          {(board.difficulty || board.goodFirst) && (
-            <p className="m-0 flex flex-wrap gap-2">
-              {board.goodFirst && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-correct-tint px-2.5 py-0.5 text-sm font-bold text-correct">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-correct" />
-                  Good first board
-                </span>
-              )}
-              {board.difficulty && (
-                <span className="inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-sm font-bold text-ink-muted">
-                  {DIFFICULTY_WORDS[board.difficulty]}
-                </span>
-              )}
-            </p>
-          )}
+          <p className="m-0 flex flex-wrap gap-2">
+            <StrengthChip strength={board.strength} />
+            {board.goodFirst && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-correct-tint px-2.5 py-0.5 text-sm font-bold text-correct">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-correct" />
+                Good first board
+              </span>
+            )}
+            {board.difficulty && (
+              <span className="inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-sm font-bold text-ink-muted">
+                {DIFFICULTY_WORDS[board.difficulty]}
+              </span>
+            )}
+          </p>
         </div>
       </header>
 

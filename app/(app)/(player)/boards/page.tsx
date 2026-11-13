@@ -6,8 +6,10 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
-import { BoardsFilter } from "@/components/boards/BoardsFilter";
+import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
+import { BoardTile } from "@/components/boards/BoardTile";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
+import { styleGroups } from "@/lib/boards/styles";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
 
@@ -39,12 +41,17 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): stri
  * data/sets/<set>/meta-boards.json and board-notes.json. A reference to read
  * between games; it never reads a live game. No data-source credits (owner,
  * 2026-11-12): one "checked on" line, and a plain pointer to the big stats
- * sites at the bottom. Fully static: every card is drawn once, and the
- * "Good first boards" filter (?show=first) is applied in the browser by
- * BoardsFilter.
+ * sites at the bottom. Boards are grouped by play style (lib/boards/styles):
+ * a sticky bar of groups, each group's boards as summary tiles (Strong,
+ * then Playable, then Niche), one full card at a time; a board's variations
+ * are tabs on its card. Fully static: every tile and card is drawn once on
+ * the server, and BoardsBrowser picks the group (?style=) and the open board
+ * or variation (#id) in the browser.
  */
 export default function BoardsPage() {
   const data = getRecommendedBoards();
+  const mains = data?.boards.filter((b) => !b.variantOf) ?? [];
+  const byId = new Map(data?.boards.map((b) => [b.id, b]));
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -58,7 +65,7 @@ export default function BoardsPage() {
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
             <SectionHeading id="how-heading" title="How to use this" />
             <p className="m-0 mt-2 text-base">
-              {pickAdvice(data.boards)} New words are in the{" "}
+              {pickAdvice(mains)} Strong, Playable and Niche say how well each board is doing this patch. New words are in the{" "}
               <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
                 cheat sheet
               </Link>
@@ -66,14 +73,23 @@ export default function BoardsPage() {
             </p>
           </section>
 
-          <BoardsFilter boards={data.boards.map((b) => ({ id: b.id, name: b.name, popularity: b.popularity, goodFirst: b.goodFirst }))}>
-            {data.boards.map((board) => (
-              // Cards other than good first boards hide while the filter shows good first boards only.
-              <li key={board.id} className={`min-w-0 ${board.goodFirst ? "" : "group-data-[first-only]/boards:hidden"}`}>
-                <BoardCard board={board} />
-              </li>
-            ))}
-          </BoardsFilter>
+          <BoardsBrowser
+            groups={styleGroups(data.boards).map(({ id, label, name, note, boardIds }) => ({ id, label, name, ...(note ? { note } : {}), boardIds }))}
+            total={mains.length}
+            tiles={Object.fromEntries(mains.map((board) => [board.id, <BoardTile key={board.id} board={board} />]))}
+            cards={Object.fromEntries(data.boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
+            tabs={Object.fromEntries(
+              mains
+                .filter((board) => board.variants.length > 0)
+                .map((board) => [
+                  board.id,
+                  [
+                    { id: board.id, label: "Main" },
+                    ...board.variants.map((id) => ({ id, label: `Variation: ${byId.get(id)?.variation ?? ""}` })),
+                  ],
+                ]),
+            )}
+          />
         </>
       ) : (
         <Card padding="lg" className="mt-8">

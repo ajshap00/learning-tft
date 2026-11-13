@@ -141,7 +141,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                   <li key={lesson.id} className="animate-flip-in" style={{ animationDelay: `${80 + i * 35}ms` }}>
                     <Link
                       href={`/lessons/${track.id}/${lesson.id}`}
-                      className={`grid h-full grid-cols-[auto_1fr_auto] content-start items-start gap-x-3 rounded-card p-3.5 text-ink no-underline transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 sm:grid-cols-[1fr_auto] sm:p-4 ${look}`}
+                      className={`grid h-full grid-cols-[auto_1fr_auto] content-start items-start gap-x-3 rounded-card p-3.5 text-ink no-underline transition-[translate,background-color] duration-150 ease-snap hover:-translate-y-0.5 sm:grid-cols-[1fr_auto] sm:p-4 ${look}`}
                     >
                       <span className={`col-start-1 row-start-1 flex items-center gap-2 sm:gap-3 ${done ? "text-ink-muted" : a.text}`}>
                         <span

@@ -143,7 +143,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
             return (
               <label
                 key={option.id}
-                className={`flex min-h-16 items-center gap-4 rounded-card border-2 px-4 py-3 text-lg leading-snug font-bold transition-[transform,background-color,border-color] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${locked ? "cursor-default" : "cursor-pointer"}`}
+                className={`flex min-h-16 items-center gap-4 rounded-card border-2 px-4 py-3 text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${locked ? "cursor-default" : "cursor-pointer"}`}
               >
                 <input
                   ref={(el) => {

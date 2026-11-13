@@ -191,7 +191,7 @@ function SubjectTile({
   const share = grade?.share ?? null;
   return (
     <label
-      className={`relative flex min-h-18 cursor-pointer items-center gap-3 rounded-card border-2 px-4 py-3 sm:min-h-24 sm:py-4 text-left transition-[transform,background-color,border-color] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${
+      className={`relative flex min-h-18 cursor-pointer items-center gap-3 rounded-card border-2 px-4 py-3 sm:min-h-24 sm:py-4 text-left transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${
         on ? "border-accent bg-raised shadow-lift" : "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised"
       } ${id === "mixed" ? "ruled" : ""}`}
     >

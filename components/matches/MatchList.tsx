@@ -63,7 +63,7 @@ function GameCard({ game }: { game: GameRow }) {
   const suffix = ordinal(game.placement).slice(String(game.placement).length);
 
   return (
-    <div className="group flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card transition-[transform,background-color,box-shadow] duration-200 ease-out has-[>a:hover]:-translate-y-1 has-[>a:hover]:bg-raised has-[>a:hover]:shadow-lift">
+    <div className="group flex h-full flex-col overflow-hidden rounded-card bg-surface shadow-card transition-[translate,background-color,box-shadow] duration-150 ease-snap has-[>a:hover]:-translate-y-1 has-[>a:hover]:bg-raised has-[>a:hover]:shadow-lift">
       <Link
         href={`/matches/${game.matchId}`}
         className="flex flex-1 flex-col text-ink no-underline"

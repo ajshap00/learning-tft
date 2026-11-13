@@ -29,7 +29,7 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
   "inline-flex select-none items-center justify-center gap-2.5 rounded-control " +
-  "leading-tight text-center no-underline transition-[transform,box-shadow,background-color,color] duration-150 ease-out";
+  "leading-tight text-center no-underline transition-[translate,box-shadow,background-color,color] duration-150 ease-snap";
 
 const sizes: Record<ButtonSize, string> = {
   md: "min-h-12 px-5 py-3 font-sans text-base font-bold",

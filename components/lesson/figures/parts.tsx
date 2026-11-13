@@ -24,18 +24,19 @@ export function ItemPic({ item, size }: { item: FigureItem; size: number }) {
   );
 }
 
+/* `width` is the tile's least width; a name's longest word widens it (up to 6rem), so names show in full and wrap at spaces. */
 const FACE_SIZE = {
-  sm: { box: "size-10", px: "40px", width: "w-12" },
-  md: { box: "size-12 sm:size-14", px: "56px", width: "w-16" },
-  lg: { box: "size-16 sm:size-[4.5rem]", px: "72px", width: "w-20" },
+  sm: { box: "size-10", px: "40px", width: "min-w-12" },
+  md: { box: "size-12 sm:size-14", px: "56px", width: "min-w-16" },
+  lg: { box: "size-16 sm:size-[4.5rem]", px: "72px", width: "min-w-20" },
 } as const;
 
-/** A unit as a figure shows it: face in its cost frame, stars on top, items along the bottom, then its name and a note. */
+/** A unit as a figure shows it: face in its cost frame, stars on top, items along the bottom, then its name (never cut short) and a note. */
 export function FaceTile({ unit, size = "md", name = true, dim = false }: { unit: FigureUnit; size?: keyof typeof FACE_SIZE; name?: boolean; dim?: boolean }) {
   const s = FACE_SIZE[size];
   const items = unit.items ?? [];
   return (
-    <span className={`flex ${s.width} shrink-0 flex-col items-center text-center`}>
+    <span className={`flex w-min max-w-24 ${s.width} shrink-0 flex-col items-center text-center`}>
       <span className={`relative ${unit.lit ? "rounded-game-sm ring-2 ring-accent ring-offset-2 ring-offset-game-deep" : ""}`}>
         <UnitPortrait unit={unit.face} card={false} sizes={s.px} quality={75} edge dim={dim} className={`${s.box} rounded-game-sm`} />
         {unit.stars >= 2 && (
@@ -51,7 +52,7 @@ export function FaceTile({ unit, size = "md", name = true, dim = false }: { unit
           </span>
         )}
       </span>
-      {name && <span className={`w-full truncate text-xs leading-tight font-bold text-ink ${items.length > 0 ? "mt-3.5" : "mt-1.5"}`}>{unit.face.name}</span>}
+      {name && <span className={`w-full text-xs leading-tight font-bold text-balance break-words text-ink ${items.length > 0 ? "mt-3.5" : "mt-1.5"}`}>{unit.face.name}</span>}
       {unit.note && <span className="mt-0.5 text-xs leading-tight text-ink-muted">{unit.note}</span>}
     </span>
   );

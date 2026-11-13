@@ -1,6 +1,11 @@
 import "server-only";
 
+import { QUIZ } from "@/config/quiz";
+import type { LearningStore, LearningTx } from "@/lib/account/learning";
 import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
+import { emptyProgress } from "@/lib/lessons/progress";
+import { emptyGradebook } from "@/lib/quizzes/gradebook";
+import { isQuizSubject } from "@/lib/account/parse";
 import { toMatchRecord } from "@/lib/matches/extract";
 import type { SyncStore } from "@/lib/matches/sync";
 import type { ClaimStore, ClaimTx } from "@/lib/player/claim";
@@ -193,6 +198,61 @@ export function createPrismaClaimStore(prisma: PrismaClient): ClaimStore {
           },
           async deleteUser(userId) {
             await db.user.deleteMany({ where: { id: userId } });
+          },
+        };
+        return work(tx);
+      }, PLAYER_TRANSACTION);
+    },
+  };
+}
+
+/** Database version of the storage server-side lessons and quiz answers need (see lib/account/learning.ts). */
+export function createPrismaLearningStore(prisma: PrismaClient): LearningStore {
+  return {
+    transaction(work) {
+      return prisma.$transaction((db) => {
+        const tx: LearningTx = {
+          async lockUser(userId) {
+            await db.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+          },
+          async getProgress(userId) {
+            const rows = await db.lessonProgress.findMany({ where: { userId } });
+            const progress = emptyProgress();
+            for (const row of rows) {
+              progress.completed[row.lessonId] = { firstTryCorrect: row.firstTryCorrect, at: row.completedAt.getTime() };
+            }
+            return progress;
+          },
+          async putLessons(userId, lessons) {
+            for (const [lessonId, { firstTryCorrect, at }] of Object.entries(lessons)) {
+              const data = { firstTryCorrect, completedAt: new Date(at) };
+              await db.lessonProgress.upsert({
+                where: { userId_lessonId: { userId, lessonId } },
+                create: { userId, lessonId, ...data },
+                update: data,
+              });
+            }
+          },
+          async deleteLessons(userId, lessonIds) {
+            await db.lessonProgress.deleteMany({ where: { userId, lessonId: { in: [...lessonIds] } } });
+          },
+          async getGradebook(userId) {
+            const rows = await db.quizAnswer.findMany({ where: { userId }, orderBy: [{ answeredAt: "asc" }, { id: "asc" }] });
+            const book = emptyGradebook();
+            for (const row of rows) {
+              if (isQuizSubject(row.subject)) book.answers[row.subject].push({ correct: row.correct, at: row.answeredAt.getTime() });
+            }
+            for (const id of Object.keys(book.answers) as (keyof typeof book.answers)[]) {
+              book.answers[id] = book.answers[id].slice(-QUIZ.windowSize);
+            }
+            return book;
+          },
+          async replaceAnswers(userId, subject, answers) {
+            await db.quizAnswer.deleteMany({ where: { userId, subject } });
+            if (answers.length === 0) return;
+            await db.quizAnswer.createMany({
+              data: answers.map((a) => ({ userId, subject, correct: a.correct, answeredAt: new Date(a.at) })),
+            });
           },
         };
         return work(tx);

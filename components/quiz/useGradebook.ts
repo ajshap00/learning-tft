@@ -1,10 +1,12 @@
 "use client";
 
-// Browser side of the quiz gradebook, the same way as lesson progress: read
+// Browser side of the quiz gradebook, the same way as lesson progress (and,
+// signed in, each answer is also sent to the account): read
 // from localStorage through useSyncExternalStore (server and first client
 // render see an empty gradebook, so no hydration mismatch); when storage is
 // blocked, answers are kept in memory for this visit.
 import { useMemo, useSyncExternalStore } from "react";
+import { sendQuizAnswer } from "@/components/account/sync";
 import {
   GRADEBOOK_KEY,
   loadGradebook,
@@ -63,6 +65,20 @@ export function recordQuizAnswer(subject: QuizSubject, correct: boolean) {
   const next = recordAnswer(currentGradebook(), subject, correct);
   memoryRaw = serializeGradebook(next);
   if (!saveGradebook(getStorage(), next)) useMemory = true;
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  const answer = next.answers[subject].at(-1);
+  if (answer) sendQuizAnswer(subject, answer.correct, answer.at);
+}
+
+/** The raw stored string, to tell whether the gradebook changed while something was in flight. */
+export function gradebookSnapshot(): string | null {
+  return readRaw();
+}
+
+/** Replace this browser's copy with the account's (signed in: the server copy wins after the first upload). */
+export function replaceGradebook(book: Gradebook) {
+  memoryRaw = serializeGradebook(book);
+  if (!saveGradebook(getStorage(), book)) useMemory = true;
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 

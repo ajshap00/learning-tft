@@ -313,6 +313,11 @@ export function getLessons(track: TrackId): Lesson[] {
     .map(copyLesson);
 }
 
+/** Every lesson ID in the course (IDs are unique across tracks), e.g. to check what a browser sends. */
+export function allLessonIds(): Set<string> {
+  return new Set(load().lessons.map((lesson) => lesson.id));
+}
+
 export function getLesson(track: TrackId, lessonId: string): Lesson | undefined {
   const lesson = load().lessons.find((l) => l.track === track && l.id === lessonId);
   return lesson ? copyLesson(lesson) : undefined;

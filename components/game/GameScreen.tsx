@@ -45,6 +45,7 @@ import { StarMark } from "./StarMark";
 import { TeamSizeMark } from "./TeamSizeMark";
 import { TraitList } from "./TraitList";
 import { COST_FILL, UnitPortrait } from "./UnitPortrait";
+import { calm } from "./motion";
 import { DragGhost, useDrag } from "./useDrag";
 
 const ORDER: ScreenAreaId[] = ["stage", "items", "traits", "board", "players", "bench", "gold", "level", "odds", "shop"];
@@ -152,6 +153,15 @@ export function GameScreen({
     watch.observe(box);
     return () => watch.disconnect();
   }, [highlight]);
+  // On a phone the part buttons are one sideways row: keep the picked one in view (sideways only, never the page).
+  const partRow = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const row = partRow.current;
+    const chip = row?.querySelector<HTMLElement>(`[data-area="${picked}"]`);
+    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
+    const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: calm() ? "auto" : "smooth" });
+  }, [picked]);
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const arena = useRef<HTMLDivElement | null>(null);
@@ -179,8 +189,7 @@ export function GameScreen({
     pick(id);
     const target = scroller.current?.querySelector<HTMLElement>(`[data-part="${id}"]`);
     if (!target) return;
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ block: "nearest", inline: "center", behavior: still ? "auto" : "smooth" });
+    target.scrollIntoView({ block: "nearest", inline: "center", behavior: calm() ? "auto" : "smooth" });
   }
 
   /** Takes the next state; a refusal keeps what the player is holding so they can try another spot. */
@@ -310,6 +319,7 @@ export function GameScreen({
         card: <UnitInfo unit={p.unit} items={p.items} />,
         held: held?.kind === "unit" && samePlace(held.place, { at: "board", row: p.row, col: p.col }),
         dimmed: isCarried({ at: "board", row: p.row, col: p.col }),
+        id: p.uid,
         unit: { ...p.unit, stars: p.stars, items: p.items },
       }))
     : screen.board.map((b) => ({
@@ -325,26 +335,37 @@ export function GameScreen({
 
   return (
     <div>
-      <div role="group" aria-label="Parts of the game screen" className="flex flex-wrap gap-2">
-        {ORDER.map((id) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={id === picked}
-            onClick={() => pickAndShow(id)}
-            className={`inline-flex min-h-12 cursor-pointer items-center rounded-control px-3.5 text-sm font-bold transition-colors duration-150 sm:text-base ${
-              id === picked ? "bg-accent text-on-accent" : "bg-surface text-ink shadow-card hover:bg-raised"
-            }`}
-          >
-            {SCREEN_AREAS[id].label}
-          </button>
-        ))}
+      {/*
+        One control deck above the picture: the part buttons on a sunken track (one sideways-scrolling row on
+        phones, wrapping from sm), and the picked part's explanation under them in the same panel.
+      */}
+      <div className="rounded-card bg-surface shadow-card">
+        <div
+          ref={partRow}
+          role="group"
+          aria-label="Parts of the game screen"
+          className="relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line bg-sunken/60 p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+        >
+          {ORDER.map((id) => (
+            <button
+              key={id}
+              type="button"
+              data-area={id}
+              aria-pressed={id === picked}
+              onClick={() => pickAndShow(id)}
+              className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-sm font-bold whitespace-nowrap transition-colors duration-150 sm:text-[0.9375rem] ${
+                id === picked ? "bg-accent text-on-accent" : "bg-transparent text-ink-muted hover:bg-raised hover:text-ink"
+              }`}
+            >
+              {SCREEN_AREAS[id].label}
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite" className="m-0 px-4 py-2.5 text-base">
+          <strong className="font-bold text-accent">{area.name}. </strong>
+          {area.text}
+        </p>
       </div>
-
-      <p aria-live="polite" className="mt-3 rounded-control bg-surface px-4 py-3 text-base shadow-card">
-        <strong className="font-bold text-accent">{area.name}. </strong>
-        {area.text}
-      </p>
 
       {/*
         The picture, laid out like the game's HUD on one grid: two narrow rails of the same width (item column
@@ -356,35 +377,42 @@ export function GameScreen({
         (outside the scrolling box, so it never scrolls away): quiet "Look around" on the still picture, a pink
         "Your turn" with one entrance pop in the practice round, whose frame also gets a pink ring.
       */}
-      <div className="relative mt-6">
+      <div className="relative mt-5">
         <p
           key={playing ? "play" : "look"}
-          className={`pointer-events-none absolute -top-4 left-3 z-10 m-0 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
+          className={`pointer-events-none absolute -top-3.5 left-3 z-10 m-0 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
             playing ? "animate-pop bg-primary text-on-primary shadow-press" : "bg-surface text-ink-muted ring-1 ring-line-strong"
           }`}
         >
           {playing ? "Your turn: buy, drag and sell" : "Look around: pick a part"}
         </p>
-        <div
-          ref={scroller}
-          className={`relative overflow-x-auto rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"}`}
-        >
+        {/* The frame: the picture (scrolling sideways on a phone) with the status strip fixed under it. */}
+        <div className={`overflow-hidden rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"}`}>
+        <div ref={scroller} className="relative overflow-x-auto">
           <div
             aria-hidden={playing || asking ? undefined : true}
             role={playing || asking ? "group" : undefined}
             aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
             ref={arena}
             onKeyDown={playing ? onKey : undefined}
-            className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-3 [--game-rail:14.5rem] gap-y-3 px-4 pt-3 text-ink"
+            className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-2 [--game-rail:14rem] gap-y-2.5 px-3 pt-3 text-ink"
           >
+            {/*
+              The stage the board and bench stand on: one dark plate behind both, lit from above with a soft
+              rim, so board and bench read as one piece and the shop bar below continues it. Decoration only.
+            */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none relative col-start-2 row-span-2 row-start-2 -mx-2 mt-5 -mb-1 rounded-[1.75rem] bg-gradient-to-b from-game-navy-hi/45 via-game-deep/50 to-game-deep/80 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.07),inset_0_-24px_40px_-28px_rgb(0_0_0/0.9),0_28px_40px_-26px_rgb(0_0_0/0.9)] ring-1 ring-ink/[0.06]"
+            />
             {part(
               "stage",
-              "col-span-3 row-start-1 justify-self-center",
+              "col-start-2 row-start-1 justify-self-center",
               <StageBar stage={screen.stage} rounds={screen.rounds} seconds={screen.seconds} spoken={playing} />,
             )}
 
-            {/* Left rail, from the top of the board down: the item column against the frame's edge, then the trait list. */}
-            <div className="col-start-1 row-span-2 row-start-2 flex min-w-0 items-start gap-1 self-start">
+            {/* Left rail, from the top of the frame down: the item column against the frame's edge, then the trait list. */}
+            <div className="col-start-1 row-span-3 row-start-1 flex min-w-0 items-start gap-0.5 self-start">
               {part(
                 "items",
                 "shrink-0",
@@ -410,7 +438,7 @@ export function GameScreen({
               <div className="relative pt-7">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(150_140_255/0.2),rgb(150_140_255/0.07)_60%,transparent)]"
+                  className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(150_140_255/0.22),rgb(150_140_255/0.06)_62%,transparent)]"
                 />
                 <span className="absolute inset-x-0 top-0 flex justify-center">
                   <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} compact />
@@ -433,7 +461,7 @@ export function GameScreen({
               </div>,
             )}
 
-            {part("players", "col-start-3 row-span-2 row-start-2 self-start justify-self-end", <PlayerList players={screen.players} />)}
+            {part("players", "col-start-3 row-span-3 row-start-1 self-start justify-self-end", <PlayerList players={screen.players} />)}
 
             {part(
               "bench",
@@ -572,6 +600,45 @@ export function GameScreen({
             </div>
           </div>
         </div>
+        {/* The status strip under the picture: the same in both modes, so switching does not make the page jump. */}
+        <div className="flex flex-col gap-1 border-t border-line bg-surface px-2 py-2 sm:flex-row sm:items-stretch sm:gap-2 sm:px-3">
+          <p
+            role={playing ? "status" : undefined}
+            aria-live={playing ? "polite" : undefined}
+            className="m-0 flex min-h-11 flex-1 items-center px-1.5 text-base leading-snug"
+          >
+            {playing && notice ? (
+              <span>
+                {notice.tone === "no" && (
+                  <strong className="mr-1.5 inline-flex items-center gap-1 align-[-0.15em] font-bold text-retry">
+                    <RetryIcon size={16} />
+                    Not yet.
+                  </strong>
+                )}
+                {notice.text}
+              </span>
+            ) : (
+              <span className="text-ink-muted">
+                {playing
+                  ? "Press a shop card to buy it. Drag a unit to move it or onto the shop to sell it, and drag an item onto a unit."
+                  : "Press a part of the picture, or a button above it, to learn what it does. Point at a unit, a trait or an item to read about it."}
+              </span>
+            )}
+          </p>
+          {/* Start over only works in the practice round; the still picture keeps its space so nothing moves. */}
+          <button
+            type="button"
+            onClick={startOver}
+            disabled={!playing}
+            aria-hidden={playing ? undefined : true}
+            tabIndex={playing ? undefined : -1}
+            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-end rounded-control px-3 font-bold sm:self-center text-ink ring-1 ring-line-strong transition-[background-color,scale] duration-150 hover:bg-raised active:scale-[0.97] ${playing ? "" : "invisible"}`}
+          >
+            <RetryIcon size={18} />
+            Start over
+          </button>
+        </div>
+        </div>
       </div>
 
       {drag && game && (
@@ -588,44 +655,6 @@ export function GameScreen({
         </DragGhost>
       )}
 
-      {/* Under the picture: the same layout in both modes, so switching does not make the page jump. */}
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <p
-          role={playing ? "status" : undefined}
-          aria-live={playing ? "polite" : undefined}
-          className="min-h-[4.5rem] flex-1 rounded-control bg-surface px-4 py-3 text-base shadow-card"
-        >
-          {playing && notice ? (
-            <>
-              {notice.tone === "no" && (
-                <strong className="mr-1.5 inline-flex items-center gap-1 font-bold text-retry">
-                  <RetryIcon size={16} />
-                  Not yet.
-                </strong>
-              )}
-              {notice.text}
-            </>
-          ) : (
-            <span className="text-ink-muted">
-              {playing
-                ? "Press a shop card to buy it. Drag a unit to move it or onto the shop to sell it, and drag an item onto a unit."
-                : "Press a part of the picture, or a button above it, to learn what it does. Point at a unit, a trait or an item to read about it."}
-            </span>
-          )}
-        </p>
-        {/* Start over only works in the practice round; the still picture keeps its space so nothing moves. */}
-        <button
-          type="button"
-          onClick={startOver}
-          disabled={!playing}
-          aria-hidden={playing ? undefined : true}
-          tabIndex={playing ? undefined : -1}
-          className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 font-bold text-ink shadow-card hover:bg-raised ${playing ? "" : "invisible"}`}
-        >
-          <RetryIcon size={18} />
-          Start over
-        </button>
-      </div>
       <details className="group/about mt-2 max-w-prose text-sm text-ink-muted">
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold hover:text-ink [&::-webkit-details-marker]:hidden">
           <span aria-hidden="true" className="transition-transform group-open/about:rotate-90">
@@ -747,7 +776,7 @@ function Part({
       }
       className={`${/\babsolute\b/.test(className) ? "" : "relative"} scroll-mt-24 scroll-mb-6 cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
         on
-          ? "bg-accent/10 ring-2 ring-accent"
+          ? "bg-accent/[0.05] ring-2 ring-accent"
           : asking
             ? "ring-1 ring-sky/40 hover:bg-sky/10 hover:ring-2 hover:ring-sky"
             : "hover:ring-1 hover:ring-ink/40"

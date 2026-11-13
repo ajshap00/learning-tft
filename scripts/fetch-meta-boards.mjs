@@ -20,9 +20,12 @@
  * and for a TFT Academy board the guide's structured fields (style,
  * difficulty, early units with the items the guide gives them, late upgrades, carousel items, augment kinds,
  * up to five example augments that resolve in the set data)
- * plus MetaTFT's reroll level. No text (tips, titles, guide names),
- * pictures or tier labels are copied. Every board shown on
- * at least two of the three sites is kept, up to a safety cap (rules in
+ * plus MetaTFT's reroll level, and each board's play numbers where MetaTFT
+ * and tactics.tools give them (games, share of games, average place). No
+ * text (tips, titles, guide names), pictures or tier labels are copied.
+ * Every board shown on at least two of the three sites is kept, thin play
+ * styles are filled with boards one site lists, and slight variations of a
+ * board are linked to it (`variantOf`), up to a safety cap (rules in
  * scripts/lib/meta-boards.mjs); the page groups them by play style.
  *
  * Politeness: each site's robots.txt is read first and disallowed paths are
@@ -36,7 +39,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { MAX_BOARDS, fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
+import { MAX_BOARDS, MIN_PER_STYLE, fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -270,13 +273,13 @@ async function main() {
   // Boards whose cards fail the page's checks, left out by hand (id -> reason); see the file's note.
   const skipFile = path.join(setDir, "meta-boards-skip.json");
   const skip = existsSync(skipFile) ? (await readJson(skipFile)).boards ?? {} : {};
-  const { boards, dropped, skipped, variants, groups, seenOnEnough, droppedAugments } = mergeBoards(
-    read.map(({ name, boards }) => ({ name, boards })),
+  const { boards, dropped, skipped, duplicates, filled, groups, seenOnEnough, droppedAugments } = mergeBoards(
+    read.map(({ name, boards, totalGames }) => ({ name, boards, ...(totalGames ? { totalGames } : {}) })),
     catalog,
     { rollLevelFor, skip },
   );
   console.log(
-    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${variants} skipped as another take on a kept board; ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}).`,
+    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
   );
   for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
   for (const s of skipped) console.log(`  left out ${s.id}: ${s.reason}`);
@@ -285,7 +288,7 @@ async function main() {
   console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
   for (const b of boards) {
     const g = b.guide;
-    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}`);
+    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}`).join(", ")}` : ""}`);
   }
 
   const patch = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch

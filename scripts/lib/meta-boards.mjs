@@ -16,14 +16,21 @@
  * late upgrades (unit and what it replaces), carousel items, augment kinds, example augments (api ids, the main one first).
  * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean, items?: string[] }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[], augments?: string[] }} RawGuide
  */
-/** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string }} SourceBoard */
-/** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[] }} SourceRead */
+/** How often a board was played on a stats site, as the site reports it: games and average place (1 to 8). */
+/** @typedef {{ games: number, avgPlace: number }} SourceStats */
+/** @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string, stats?: SourceStats }} SourceBoard */
+/** @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[], totalGames?: number }} SourceRead */
 /** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * A kept board's guide facts, every unit and item resolved in the catalogue.
  * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true, items?: string[] }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
  */
-/** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string } }} MergedBoard */
+/**
+ * A saved board's play numbers from one stats site: games, that site's share of all its games
+ * (0..1, four decimals) and average place (two decimals). Plain facts; the page's labels are worked out from them.
+ * @typedef {{ from: string, games: number, share: number, avgPlace: number }} SavedStats
+ */
+/** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string }, variantOf?: string, stats?: SavedStats[] }} MergedBoard */
 /** Where a reroll level comes from when no source tags one: the level guide's level for the carry's cost. */
 export const LEVEL_GUIDE_SOURCE = "data/levelling.json";
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
@@ -34,10 +41,22 @@ export const SAME_BOARD_OVERLAP = 0.6;
 export const MIN_SOURCES = 2;
 /**
  * At most this many boards are saved: a safety cap above what the sites
- * usually agree on (about 25 boards a patch), so every board seen on
- * MIN_SOURCES sites is kept and the page groups them by play style.
+ * usually agree on (about 25 boards a patch) plus the fill below, so every
+ * board seen on MIN_SOURCES sites is kept and the page groups them by play style.
  */
-export const MAX_BOARDS = 30;
+export const MAX_BOARDS = 40;
+/**
+ * A play style shown on at least one board from MIN_SOURCES sites is filled
+ * up to this many distinct boards (variants not counted) with boards only
+ * one site lists that carry a guide (TFT Academy), in that site's order.
+ */
+export const MIN_PER_STYLE = 5;
+/**
+ * A board is a variant of an earlier kept one (saved with `variantOf`) when
+ * both have the same carry (by name) and play style, and share at least this
+ * many units by name, the carry included.
+ */
+export const VARIANT_MIN_SHARED = 3;
 /** MetaTFT lists many small clusters; ignore those played in under this share of games. */
 export const METATFT_MIN_SHARE = 0.01;
 /** Most items a unit holds. */
@@ -180,12 +199,18 @@ export function fromTftAcademy(dataJson) {
   return { sets, patch, boards };
 }
 
+/** A source board's play numbers, when the site gives both as numbers. */
+const statsOf = (games, avgPlace) =>
+  typeof games === "number" && games > 0 && typeof avgPlace === "number" && avgPlace >= 1 && avgPlace <= 8 ? { stats: { games, avgPlace } } : {};
+
 /**
  * MetaTFT: the `comps_data` JSON their comps page loads. Each cluster has
  * `units_string`, its play count and average place, and `builds` (a unit
  * with its most played items, most played first). Clusters under
  * METATFT_MIN_SHARE of games are left out; the rest are ordered by average
  * place, as the site orders them. The carry is the unit of the first build.
+ * Each board keeps its games and average place (`stats`); `totalGames` is
+ * the sum over every cluster, for the board's share.
  */
 /** @returns {SourceRead} */
 export function fromMetaTft(json) {
@@ -207,11 +232,12 @@ export function fromMetaTft(json) {
           carry: builds[0].unit,
           units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
           ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
+          ...statsOf(c.overall?.count, c.overall?.avg),
         },
       ];
     })
     .map((board, order) => ({ order, ...board }));
-  return { sets: set ? [set] : [], patch: null, boards };
+  return { sets: set ? [set] : [], patch: null, boards, ...(total > 0 ? { totalGames: total } : {}) };
 }
 
 /**
@@ -219,7 +245,8 @@ export function fromMetaTft(json) {
  * (and each of its sub-groups) has `comps` (the most played exact teams),
  * `carryUnits` (most likely carry first) and `unitItems` (unit and item
  * play counts). The board is the most played exact team, in the page's own
- * order. Returns { sets, patch, boards }.
+ * order, with the group's games and average place (`stats`); `totalGames` is
+ * the page's count over all groups. Returns { sets, patch, boards, totalGames }.
  */
 /** @returns {SourceRead} */
 export function fromTacticsTools(nextData) {
@@ -246,10 +273,11 @@ export function fromTacticsTools(nextData) {
         if (list.length < MAX_ITEMS && !list.includes(entry.itemId)) list.push(entry.itemId);
         itemsFor.set(entry.unitId, list);
       }
-      return [{ carry, units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })) }];
+      return [{ carry, units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })), ...statsOf(g.count, g.place) }];
     })
     .map((board, order) => ({ order, ...board }));
-  return { sets, patch, boards };
+  const total = props.initialData?.count;
+  return { sets, patch, boards, ...(typeof total === "number" && total > 0 ? { totalGames: total } : {}) };
 }
 
 /** Share of two sets that overlap: |A and B| / |A or B|. */
@@ -313,8 +341,26 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedA
 }
 
 /**
+ * The play-style key a board is grouped under on the page, from its parsed
+ * guide style and reroll level: the same ids as `styleGroup` in
+ * lib/boards/styles.ts ("fast-8", "reroll-7-3", "slow-roll-7", "other");
+ * tests/boards-styles.test.ts checks the two agree.
+ * @param {ParsedStyle | null | undefined} style
+ * @param {number | null | undefined} rollLevel
+ */
+export function styleKey(style, rollLevel) {
+  if (style?.kind === "fast-level" && style.level) return `fast-${style.level}`;
+  if (style?.kind === "reroll") return ["reroll", rollLevel, style.carryCost].filter(Boolean).join("-");
+  if (style?.kind === "slow-roll") return style.level ? `slow-roll-${style.level}` : "slow-roll";
+  return "other";
+}
+
+/** Rounds to `places` decimals. */
+const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+
+/**
  * Groups the boards the sources agree on. `sources` is a list of
- * { name, boards } in priority order (the first source's version of a board
+ * { name, boards, totalGames? } in priority order (the first source's version of a board
  * is preferred: it carries board positions). `catalog` answers
  * `unit(id)` -> { key, cost, melee } | undefined (key: the unit's name, so
  * two forms of one unit match) and `item(id)` -> boolean.
@@ -323,7 +369,11 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedA
  * more, against the group's first board), one board per source per group.
  * Groups seen on MIN_SOURCES or more are kept, most sources first, then by
  * the best position any source gives them, then by the sum of positions,
- * MAX_BOARDS at most. Each kept group uses the first version (by source
+ * MAX_BOARDS at most. Then each play style that has a saved board from
+ * MIN_SOURCES sites is filled up to MIN_PER_STYLE distinct boards with
+ * groups only one site lists whose version carries a guide, in the same
+ * order; such a board is not added when it would be a variant or a second
+ * take of a kept board. Each kept group uses the first version (by source
  * priority) whose carry resolves in the catalogue; units not in the
  * catalogue (summons) are left off and listed in the guide's `leftOut`,
  * unknown items are dropped. A group with no usable version is dropped and
@@ -333,23 +383,27 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedA
  * one tank (the dearest melee unit with items). The reroll level comes from
  * the group's MetaTFT version when it gives one ("lvl 7"), else, for a
  * reroll guide that names its carry's cost, from `rollLevelFor(cost)` (the
- * level guide in data/levelling.json). A kept group
- * that overlaps an earlier kept one as much (two takes on one board from
- * the same sources) is skipped and counted in `variants`. A board whose id
+ * level guide in data/levelling.json). Each board saves the play numbers of
+ * the versions that give them (`stats`: games, share of that site's games,
+ * average place). A board with the same carry and play style as an earlier
+ * saved board that is not itself a variant, sharing VARIANT_MIN_SHARED
+ * units or more, is saved with `variantOf` = that board's id. A kept group
+ * that overlaps an earlier kept one as much (two takes on one board) and is
+ * not a variant is skipped and counted in `duplicates`. A board whose id
  * is in `skip` (id -> reason: a card that fails the page's checks, kept by
  * hand in data/sets/<set>/meta-boards-skip.json) is left out and listed in
  * `skipped`; it keeps its id, so the others' ids do not move.
  */
 /**
- * @param {{ name: string, boards: SourceBoard[] }[]} sources
+ * @param {{ name: string, boards: SourceBoard[], totalGames?: number }[]} sources
  * @param {BoardCatalog} catalog
- * @param {{ overlap?: number, minSources?: number, max?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string> }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], variants: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
+ * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string> }} [options]
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
  */
 export function mergeBoards(
   sources,
   catalog,
-  { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS, rollLevelFor = () => null, skip = {} } = {},
+  { overlap = SAME_BOARD_OVERLAP, minSources = MIN_SOURCES, max = MAX_BOARDS, perStyle = MIN_PER_STYLE, rollLevelFor = () => null, skip = {} } = {},
 ) {
   const keyOf = (id) => catalog.unit(id)?.key ?? id;
   const groups = [];
@@ -375,36 +429,36 @@ export function mergeBoards(
   }
 
   const positions = (g) => g.versions.map((v) => v.board.order);
-  const kept = groups
-    .filter((g) => unique(g.versions.map((v) => v.source)).length >= minSources)
-    .sort(
-      (a, b) =>
-        b.versions.length - a.versions.length ||
-        Math.min(...positions(a)) - Math.min(...positions(b)) ||
-        positions(a).reduce((s, n) => s + n, 0) - positions(b).reduce((s, n) => s + n, 0),
-    );
+  const sourceCount = (g) => unique(g.versions.map((v) => v.source)).length;
+  const byRank = (a, b) =>
+    b.versions.length - a.versions.length ||
+    Math.min(...positions(a)) - Math.min(...positions(b)) ||
+    positions(a).reduce((s, n) => s + n, 0) - positions(b).reduce((s, n) => s + n, 0);
+  const kept = groups.filter((g) => sourceCount(g) >= minSources).sort(byRank);
+  const fill = groups.filter((g) => sourceCount(g) < minSources && g.versions.some((v) => v.board.guide)).sort(byRank);
 
   const usable = (board) => Boolean(catalog.unit(board.carry)) && board.units.some((u) => u.unit === board.carry);
+  const totals = new Map(sources.map((s) => [s.name, s.totalGames]));
   const boards = [];
   const dropped = [];
   const skipped = [];
   const usedIds = new Set();
   const keptKeys = [];
-  let variants = 0;
-  for (const group of kept) {
-    if (boards.length >= max) break;
-    // A source can list two takes on one board; the later take is the same board, so skip it.
-    if (keptKeys.some((keys) => jaccard(keys, group.keys) >= overlap)) {
-      variants++;
-      continue;
-    }
+  /** Saved boards that are not variants: { id, style, carry key, unit keys }. */
+  const mains = [];
+  /** Play styles with a saved board from MIN_SOURCES sites. */
+  const sharedStyles = new Set();
+  let duplicates = 0;
+  let filled = 0;
+
+  const consider = (group, filling) => {
     const seenOn = sources.map((s) => s.name).filter((name) => group.versions.some((v) => v.source === name));
     const chosen = sources
       .map((s) => group.versions.find((v) => v.source === s.name))
-      .find((v) => v && usable(v.board));
+      .find((v) => v && usable(v.board) && (!filling || v.board.guide));
     if (!chosen) {
-      dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "the carry is not in the set catalogue" });
-      continue;
+      if (!filling) dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "the carry is not in the set catalogue" });
+      return;
     }
     const source = chosen.board;
     const leftOut = unique(source.units.filter((u) => !catalog.unit(u.unit)).map((u) => u.unit));
@@ -412,6 +466,23 @@ export function mergeBoards(
       ...source,
       units: source.units.filter((u) => catalog.unit(u.unit)).map((u) => ({ ...u, items: u.items.filter((id) => catalog.item(id)) })),
     };
+    const tagged = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
+    const style = board.guide ? parseStyle(board.guide.style) : null;
+    const guideLevel = !tagged && style?.kind === "reroll" && style.carryCost ? rollLevelFor(style.carryCost) : null;
+    const rollLevel = tagged ?? (guideLevel ? { source: LEVEL_GUIDE_SOURCE, level: guideLevel } : null);
+    const key = styleKey(style, rollLevel?.level);
+    const carryKey = keyOf(board.carry);
+    const unitKeys = unique(board.units.map((u) => keyOf(u.unit)));
+    const main = mains.find((m) => m.style === key && m.carry === carryKey && unitKeys.filter((k) => m.units.includes(k)).length >= VARIANT_MIN_SHARED);
+    const secondTake = keptKeys.some((keys) => jaccard(keys, group.keys) >= overlap);
+    if (filling) {
+      // Only new distinct boards, in styles boards from several sites already show, up to the per-style count.
+      if (main || secondTake || !sharedStyles.has(key) || mains.filter((m) => m.style === key).length >= perStyle) return;
+    } else if (secondTake && !main) {
+      // A source can list two takes on one board; a later take that is no variant is the same board, so skip it.
+      duplicates++;
+      return;
+    }
     const tank = board.units
       .filter((u) => u.unit !== board.carry && catalog.unit(u.unit)?.melee && u.items.length > 0)
       .sort((a, b) => (catalog.unit(b.unit)?.cost ?? 0) - (catalog.unit(a.unit)?.cost ?? 0))[0]?.unit;
@@ -422,12 +493,20 @@ export function mergeBoards(
     keptKeys.push(group.keys);
     if (Object.hasOwn(skip, id)) {
       skipped.push({ id, reason: skip[id] });
-      continue;
+      return;
     }
-    const tagged = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
-    const style = board.guide ? parseStyle(board.guide.style) : null;
-    const guideLevel = !tagged && style?.kind === "reroll" && style.carryCost ? rollLevelFor(style.carryCost) : null;
-    const rollLevel = tagged ?? (guideLevel ? { source: LEVEL_GUIDE_SOURCE, level: guideLevel } : null);
+    const stats = sources.flatMap((s) => {
+      const v = group.versions.find((x) => x.source === s.name);
+      const total = totals.get(s.name);
+      if (!v?.board.stats || !total) return [];
+      const { games, avgPlace } = v.board.stats;
+      return [{ from: s.name, games, share: round(games / total, 4), avgPlace: round(avgPlace, 2) }];
+    });
+    if (!main) {
+      mains.push({ id, style: key, carry: carryKey, units: unitKeys });
+      if (!filling) sharedStyles.add(key);
+    }
+    if (filling) filled++;
     boards.push({
       id,
       units: board.units.map((u) => ({
@@ -441,7 +520,11 @@ export function mergeBoards(
       popularity: boards.length + 1,
       ...(board.guide ? { guide: resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog, (aug) => droppedAugments.push(aug)) } : {}),
       ...(rollLevel ? { rollLevel: { level: rollLevel.level, from: rollLevel.source } } : {}),
+      ...(main ? { variantOf: main.id } : {}),
+      ...(stats.length > 0 ? { stats } : {}),
     });
-  }
-  return { boards, dropped, skipped, variants, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+  };
+  for (const group of kept) if (boards.length < max) consider(group, false);
+  for (const group of fill) if (boards.length < max) consider(group, true);
+  return { boards, dropped, skipped, duplicates, filled, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
 }

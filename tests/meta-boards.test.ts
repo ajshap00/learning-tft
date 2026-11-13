@@ -10,7 +10,9 @@ import {
   rerollLevelOf,
   resolveGuide,
   SAME_BOARD_OVERLAP,
+  styleKey,
   unflattenDevalue,
+  VARIANT_MIN_SHARED,
 } from "../scripts/lib/meta-boards.mjs";
 
 /** Made-up catalogue: units U1..U9 (U9 is a second form of U8), items I1..I4. */
@@ -175,15 +177,92 @@ describe("mergeBoards", () => {
     expect(tagged.boards[0].rollLevel).toEqual({ level: 5, from: "MetaTFT" });
   });
 
-  it("skips a second take on a kept board and caps the list", () => {
+  it("keeps a second take with the same carry and style as a variant, skips one with another carry, and caps the list", () => {
     const sources = [
-      { name: "A", boards: [board(0, "U1", ["U1", "U2", "U3", "U4", "U5"]), board(1, "U1", ["U1", "U2", "U3", "U4", "U7"])] },
-      { name: "B", boards: [board(0, "U1", ["U1", "U2", "U3", "U4", "U5"]), board(1, "U1", ["U1", "U2", "U3", "U4", "U7"])] },
+      { name: "A", boards: [board(0, "U1", ["U1", "U2", "U3", "U4", "U5"]), board(1, "U1", ["U1", "U2", "U3", "U4", "U7"]), board(2, "U2", ["U1", "U2", "U3", "U4", "U6"])] },
+      { name: "B", boards: [board(0, "U1", ["U1", "U2", "U3", "U4", "U5"]), board(1, "U1", ["U1", "U2", "U3", "U4", "U7"]), board(2, "U2", ["U1", "U2", "U3", "U4", "U6"])] },
     ];
     const result = mergeBoards(sources, catalog);
-    expect(result.boards).toHaveLength(1);
-    expect(result.variants).toBe(1);
+    expect(result.boards.map((b) => [b.id, b.variantOf ?? null])).toEqual([
+      ["u1", null],
+      ["u1-2", "u1"],
+    ]);
+    expect(result.duplicates).toBe(1);
     expect(mergeBoards(sources, catalog, { max: 0 }).boards).toHaveLength(0);
+  });
+
+  it("links variants by carry, style and shared units, never in a chain or across styles", () => {
+    expect(VARIANT_MIN_SHARED).toBe(3);
+    const guide = (style: string) => ({ style, difficulty: "MEDIUM", early: [], late: [], carousel: [], augmentKinds: [] });
+    const g = (order: number, carry: string, ids: string[], style = "4-Cost Fast 8") => ({ ...board(order, carry, ids), guide: guide(style) });
+    const boards = [
+      g(0, "U4", ["U4", "U1", "U2", "U3"]),
+      // Same carry and style, three units shared (U4, U1, U2): a variant, though most units differ.
+      g(1, "U4", ["U4", "U1", "U2", "U7", "U8"]),
+      // Same carry and style, only two shared: a board of its own.
+      g(2, "U4", ["U4", "U1", "U5", "U6"]),
+      // Same units as the first, another style: a board of its own.
+      g(3, "U4", ["U4", "U1", "U2", "U3", "U5"], "Fast 9"),
+    ];
+    const { boards: saved } = mergeBoards([{ name: "A", boards }, { name: "B", boards }], catalog, { overlap: 0.99 });
+    expect(saved.map((b) => [b.id, b.variantOf ?? null])).toEqual([
+      ["u4", null],
+      ["u4-2", "u4"],
+      ["u4-3", null],
+      ["u4-4", null],
+    ]);
+  });
+
+  it("fills a play style shown by several sites with guide boards one site lists, up to the per-style count", () => {
+    const guide = (style: string) => ({ style, difficulty: "EASY", early: [], late: [], carousel: [], augmentKinds: [] });
+    const g = (order: number, carry: string, ids: string[], style = "Fast 9") => ({ ...board(order, carry, ids), guide: guide(style) });
+    const sources = [
+      {
+        name: "A",
+        boards: [
+          g(0, "U1", ["U1", "U2"]),
+          g(1, "U3", ["U3", "U4"]),
+          // Fast 9 already has two boards: not added.
+          g(2, "U5", ["U5", "U6"]),
+          // A style no board from two sites shows: not added.
+          g(3, "U7", ["U7", "U8"], "2-Cost Reroll"),
+        ],
+      },
+      { name: "B", boards: [board(0, "U1", ["U1", "U2"])] },
+      // Seen on one site without a guide: not added.
+      { name: "C", boards: [board(0, "U6", ["U6", "U7", "U3"])] },
+    ];
+    const { boards, filled } = mergeBoards(sources, catalog, { perStyle: 2, overlap: 0.99 });
+    expect(boards.map((b) => [b.id, b.seenOn])).toEqual([
+      ["u1", ["A", "B"]],
+      ["u3", ["A"]],
+    ]);
+    expect(filled).toBe(1);
+  });
+
+  it("saves each site's games, share of its games and average place as plain numbers", () => {
+    const withStats = (games: number, avgPlace: number) => ({ ...board(0, "U3", ["U1", "U2", "U3"]), stats: { games, avgPlace } });
+    const { boards } = mergeBoards(
+      [
+        { name: "A", boards: [board(0, "U3", ["U1", "U2", "U3"])] },
+        { name: "B", boards: [withStats(250, 4.23456)], totalGames: 10000 },
+        { name: "C", boards: [withStats(30, 4.1)] },
+      ],
+      catalog,
+    );
+    // C gives no total, so its share is unknown and its numbers are not saved.
+    expect(boards[0].stats).toEqual([{ from: "B", games: 250, share: 0.025, avgPlace: 4.23 }]);
+  });
+});
+
+describe("styleKey", () => {
+  it("names play styles the way the page groups them", () => {
+    expect(styleKey(parseStyle("4-Cost Fast 8"), null)).toBe("fast-8");
+    expect(styleKey(parseStyle("3-Cost Reroll"), 7)).toBe("reroll-7-3");
+    expect(styleKey(parseStyle("Reroll"), 6)).toBe("reroll-6");
+    expect(styleKey(parseStyle("Slow Roll 7"), null)).toBe("slow-roll-7");
+    expect(styleKey(parseStyle("Lose Streak"), null)).toBe("other");
+    expect(styleKey(null, null)).toBe("other");
   });
 });
 
@@ -296,11 +375,16 @@ describe("source readers", () => {
       { unit: "U3", items: ["I1", "I2"] },
       { unit: "U4", items: [] },
     ]);
+    // Games and average place as the site gives them; the total counts every cluster, rare ones too.
+    expect(result.boards[0].stats).toEqual({ games: 400, avgPlace: 4.1 });
+    expect(result.totalGames).toBe(901);
   });
 
   it("reads tactics.tools groups and sub-groups in page order", () => {
     const group = (units: string[], carry: string) => ({
       code: "abcTFTSet18",
+      count: 120,
+      place: 4.4,
       comps: [{ units }],
       carryUnits: [[carry, 2]],
       unitItems: [
@@ -312,7 +396,7 @@ describe("source readers", () => {
       props: {
         pageProps: {
           aperture: { patch: { _0: 16220 } },
-          initialData: { groups: [{ full: group(["U1", "U2"], "U2"), children: [group(["U3", "U4"], "U3")] }] },
+          initialData: { count: 6000, groups: [{ full: group(["U1", "U2"], "U2"), children: [group(["U3", "U4"], "U3")] }] },
         },
       },
     });
@@ -320,5 +404,7 @@ describe("source readers", () => {
     expect(result.sets).toEqual(["TFTSet18"]);
     expect(result.boards.map((b) => b.carry)).toEqual(["U2", "U3"]);
     expect(result.boards[0].units[1]).toEqual({ unit: "U2", items: ["I1", "I2"] });
+    expect(result.boards[0].stats).toEqual({ games: 120, avgPlace: 4.4 });
+    expect(result.totalGames).toBe(6000);
   });
 });

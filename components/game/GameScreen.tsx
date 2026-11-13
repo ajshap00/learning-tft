@@ -124,15 +124,25 @@ export function GameScreen({
     mode === "play" && kit && setup ? createSandbox(kit, setup, seededRng(seed)) : null,
   );
   const rng = useRef(seededRng(seed * 7919 + 13));
-  // On a narrow screen the picture scrolls sideways in its box: start at the middle, where the board is.
+  // On a narrow screen the picture scrolls sideways in its box: start with the highlighted part (the board when
+  // none is given) in the middle of the box, as far as the box's edges allow.
   const scroller = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const box = scroller.current;
     if (!box) return;
-    // A picture in a hidden step (a lesson's Try it) has no size yet: centre it the first time it gets one.
+    // A picture in a hidden step (a lesson's Try it) has no size yet: place it the first time it gets one.
     const centre = () => {
       if (box.clientWidth === 0) return false;
-      if (box.scrollWidth > box.clientWidth) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+      const room = box.scrollWidth - box.clientWidth;
+      if (room <= 0) return true;
+      const target = box.querySelector<HTMLElement>(`[data-part="${highlight ?? "board"}"]`);
+      if (!target) {
+        box.scrollLeft = room / 2;
+        return true;
+      }
+      const part = target.getBoundingClientRect();
+      const middle = part.left - box.getBoundingClientRect().left + box.scrollLeft + part.width / 2;
+      box.scrollLeft = Math.min(room, Math.max(0, middle - box.clientWidth / 2));
       return true;
     };
     if (centre()) return;
@@ -141,7 +151,7 @@ export function GameScreen({
     });
     watch.observe(box);
     return () => watch.disconnect();
-  }, []);
+  }, [highlight]);
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const arena = useRef<HTMLDivElement | null>(null);
@@ -332,7 +342,7 @@ export function GameScreen({
         and trait list at left, player list at right, each against its outer edge) around a wide centre column
         that holds the stage bar, the board (with its team-size mark over its top edge), the bench and the
         shop's cards on one centre line; the shop bar runs along the bottom. It keeps a readable size and, on a phone,
-        scrolls sideways in its box, starting at the middle so the board shows first.
+        scrolls sideways in its box, starting with the highlighted part (the board by default) in view.
       */}
       <div ref={scroller} className="relative mt-3 overflow-x-auto rounded-card shadow-lift">
         <div

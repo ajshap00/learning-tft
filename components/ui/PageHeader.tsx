@@ -27,7 +27,7 @@ export function PageHeader({
 
 /**
  * A section heading inside a page, with its optional intro line: the one size
- * for app sections (cheat sheet, your games, match detail), so pages share a
+ * for app sections (cheat sheet, profile, match detail), so pages share a
  * rhythm. `id` goes on the heading for `aria-labelledby`.
  */
 export function SectionHeading({

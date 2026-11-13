@@ -1,4 +1,5 @@
 import { LOBBY_SIZE } from "@/config/rating";
+import type { UnitView } from "@/lib/sets/catalog";
 import { letterFor, round1 } from "@/lib/rating/areas";
 import { AREA_KEYS, type AreaKey, type AreaResult, type GradeLetter } from "@/lib/rating/types";
 import { toSubjectDetail, type SubjectDetail } from "./subject-report";
@@ -10,9 +11,6 @@ import { toSubjectDetail, type SubjectDetail } from "./subject-report";
  */
 export type PlayerProfile = {
   games: number;
-  averagePlacement: number;
-  /** Share of games finished in the top 4, 0 to 100. */
-  top4Rate: number;
   areas: Record<AreaKey, { average: number | null; letter: GradeLetter | null; detail: SubjectDetail | null }>;
   /** Different main units (the most valuable unit) across graded games. */
   variety: { mainUnits: number; games: number };
@@ -51,12 +49,53 @@ export function toProfile(games: ProfileGame[]): PlayerProfile | null {
     }
   }
 
-  const placements = graded.map((g) => g.placement);
   return {
     games: graded.length,
-    averagePlacement: round1(placements.reduce((a, b) => a + b, 0) / placements.length),
-    top4Rate: Math.round((placements.filter((p) => p <= LOBBY_SIZE / 2).length / placements.length) * 100),
     areas,
     variety: { mainUnits: mainUnits.size, games: withCore },
+  };
+}
+
+/**
+ * Plain results over the player's stored games (normal and ranked, as listed):
+ * how often they finished top 4 and 1st, their average place and the main
+ * unit they ended on most. From this site's own records, not Riot's ranked
+ * figures. Null with no games.
+ */
+export type PlayStats = {
+  games: number;
+  topFours: number;
+  /** Share of games finished in the top 4, 0 to 100, whole number. */
+  top4Rate: number;
+  /** Games finished 1st. */
+  wins: number;
+  /** Share of games finished 1st, 0 to 100, whole number. */
+  winRate: number;
+  averagePlacement: number;
+  /** The main unit (most valuable at the end) seen most often, when it led at least 2 games. */
+  mostPlayed: { unit: UnitView; games: number } | null;
+};
+
+export function toPlayStats(games: { placement: number; mainUnit: UnitView | null }[]): PlayStats | null {
+  if (games.length === 0) return null;
+  const topFours = games.filter((g) => g.placement <= LOBBY_SIZE / 2).length;
+  const wins = games.filter((g) => g.placement === 1).length;
+  const counts = new Map<string, { unit: UnitView; games: number }>();
+  for (const { mainUnit } of games) {
+    if (!mainUnit) continue;
+    const seen = counts.get(mainUnit.id);
+    counts.set(mainUnit.id, { unit: seen?.unit ?? mainUnit, games: (seen?.games ?? 0) + 1 });
+  }
+  // Ties keep the unit seen first (games are newest first, so the more recent one).
+  let mostPlayed: PlayStats["mostPlayed"] = null;
+  for (const entry of counts.values()) if (!mostPlayed || entry.games > mostPlayed.games) mostPlayed = entry;
+  return {
+    games: games.length,
+    topFours,
+    top4Rate: Math.round((topFours / games.length) * 100),
+    wins,
+    winRate: Math.round((wins / games.length) * 100),
+    averagePlacement: round1(games.reduce((sum, g) => sum + g.placement, 0) / games.length),
+    mostPlayed: mostPlayed && mostPlayed.games >= 2 ? mostPlayed : null,
   };
 }

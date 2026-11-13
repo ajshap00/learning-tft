@@ -70,7 +70,6 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
   const { asked, situation: s } = walkPath(health, answers);
   const { move, reason } = decide(s);
   const change = whatWouldChange(s);
-  const enter = touched ? "animate-rise" : "";
 
   const cheap = units.filter((u) => u.cost <= 2).slice(0, 3);
   const strong = units.find((u) => u.cost >= 3 && !cheap.includes(u)) ?? units.find((u) => !cheap.includes(u));
@@ -114,7 +113,7 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
 
       <ol aria-label="From your health to the move" className="m-0 mt-5 list-none p-0">
         <Step mark={1}>
-          <Question ask="How much health do you have?" />
+          <Ask ask="How much health do you have?" />
           <Choice
             label="How much health do you have?"
             showLabel={false}
@@ -127,8 +126,8 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
           />
         </Step>
         {asked.map((q, i) => (
-          <Step key={`${health}-${q}`} mark={i + 2} className={enter}>
-            <Question ask={QUESTION_WORDS[q].ask} hint={QUESTION_WORDS[q].hint} />
+          <Step key={`${health}-${q}`} mark={i + 2} enter={touched}>
+            <Ask ask={QUESTION_WORDS[q].ask} hint={QUESTION_WORDS[q].hint} />
             <Choice
               label={QUESTION_WORDS[q].ask}
               showLabel={false}
@@ -142,14 +141,16 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
           </Step>
         ))}
         <Step mark={<ArrowRightIcon size={16} />} last>
-          <div aria-live="polite" key={`${move}-${reason}`} className={`rounded-control bg-accent-tint px-4 py-3 ${touched ? "animate-pop" : ""}`}>
-            <p className="m-0 text-sm font-bold text-accent">So the move is</p>
-            <p className="m-0 mt-0.5 font-display text-3xl leading-tight text-ink">{MOVE_WORDS[move]}</p>
-            <p className="m-0 mt-2 text-base leading-normal text-ink">{reason}</p>
-            <p className="m-0 mt-2 text-sm leading-snug text-ink">
-              <span className="font-bold text-accent">What would change it: </span>
-              {change ? `${change.text}, it would be ${MOVE_WORDS[change.move]}.` : "No single change would give another move."}
-            </p>
+          <div aria-live="polite">
+            <Pop key={`${move}-${reason}`} enter={touched} className="rounded-control bg-accent-tint px-4 py-3">
+              <p className="m-0 text-sm font-bold text-accent">So the move is</p>
+              <p className="m-0 mt-0.5 font-display text-3xl leading-tight text-ink">{MOVE_WORDS[move]}</p>
+              <p className="m-0 mt-2 text-base leading-normal text-ink">{reason}</p>
+              <p className="m-0 mt-2 text-sm leading-snug text-ink">
+                <span className="font-bold text-accent">What would change it: </span>
+                {change ? `${change.text}, it would be ${MOVE_WORDS[change.move]}.` : "No single change would give another move."}
+              </p>
+            </Pop>
           </div>
         </Step>
       </ol>
@@ -157,10 +158,14 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
   );
 }
 
-/** One step on the path: a lit mark joined to the next step by a line. */
-function Step({ mark, last = false, className = "", children }: { mark: ReactNode; last?: boolean; className?: string; children: ReactNode }) {
+/**
+ * One step on the path: a lit mark joined to the next step by a line. `enter`
+ * is read once, when the step first appears, so only new steps rise in.
+ */
+function Step({ mark, last = false, enter = false, children }: { mark: ReactNode; last?: boolean; enter?: boolean; children: ReactNode }) {
+  const [rise] = useState(enter);
   return (
-    <li className={`relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 ${last ? "" : "pb-5"} ${className}`}>
+    <li className={`relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 ${last ? "" : "pb-5"} ${rise ? "animate-rise" : ""}`}>
       {!last && <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-0.5 bg-accent/50" />}
       <span
         aria-hidden="true"
@@ -173,7 +178,13 @@ function Step({ mark, last = false, className = "", children }: { mark: ReactNod
   );
 }
 
-function Question({ ask, hint }: { ask: string; hint?: string }) {
+/** The result card's body; it pops in when a new move replaces the old one (keyed by the move). */
+function Pop({ enter, className, children }: { enter: boolean; className: string; children: ReactNode }) {
+  const [pop] = useState(enter);
+  return <div className={`${className} ${pop ? "animate-pop" : ""}`}>{children}</div>;
+}
+
+function Ask({ ask, hint }: { ask: string; hint?: string }) {
   return (
     <div className="pt-1">
       <p className="m-0 text-base leading-snug font-bold text-ink">{ask}</p>

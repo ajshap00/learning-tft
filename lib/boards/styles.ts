@@ -15,20 +15,24 @@ export type StyleGroup = {
   id: string;
   /** What the page calls the group. */
   label: string;
+  /** The label in two parts, for a tight bar: "Level 7 reroll" and "3-cost carry" (no note for "Fast 8"). */
+  name: string;
+  note?: string;
 };
 
 /** The group a board belongs to, from its guide style and its saved reroll level. */
 export function styleGroup(style: StyleFacts | null | undefined, rollLevel: number | null | undefined): StyleGroup {
-  if (style?.kind === "fast-level" && style.level) return { id: `fast-${style.level}`, label: `Fast ${style.level}` };
+  const plain = (id: string, name: string): StyleGroup => ({ id, label: name, name });
+  if (style?.kind === "fast-level" && style.level) return plain(`fast-${style.level}`, `Fast ${style.level}`);
   if (style?.kind === "reroll") {
-    const cost = style.carryCost ? ` (${style.carryCost}-cost carry)` : "";
-    if (rollLevel) return { id: `reroll-${rollLevel}${style.carryCost ? `-${style.carryCost}` : ""}`, label: `Level ${rollLevel} reroll${cost}` };
-    return { id: `reroll${style.carryCost ? `-${style.carryCost}` : ""}`, label: `Reroll${cost}` };
+    const name = rollLevel ? `Level ${rollLevel} reroll` : "Reroll";
+    const id = ["reroll", rollLevel, style.carryCost].filter(Boolean).join("-");
+    if (!style.carryCost) return plain(id, name);
+    const note = `${style.carryCost}-cost carry`;
+    return { id, label: `${name} (${note})`, name, note };
   }
-  if (style?.kind === "slow-roll") {
-    return style.level ? { id: `slow-roll-${style.level}`, label: `Slow roll at level ${style.level}` } : { id: "slow-roll", label: "Slow roll" };
-  }
-  return { id: "other", label: "Other boards" };
+  if (style?.kind === "slow-roll") return style.level ? plain(`slow-roll-${style.level}`, `Slow roll at level ${style.level}`) : plain("slow-roll", "Slow roll");
+  return plain("other", "Other boards");
 }
 
 const DIFFICULTY_SCORE: Record<Difficulty, number> = { EASY: 1, MEDIUM: 2, HARD: 3 };
@@ -36,7 +40,7 @@ const DIFFICULTY_SCORE: Record<Difficulty, number> = { EASY: 1, MEDIUM: 2, HARD:
 const UNKNOWN_SCORE = 2;
 
 export type StyleGroupSummary = StyleGroup & {
-  /** Board ids in the group, most popular first. */
+  /** The group's boards (variations left out: they show as tabs on their main board), most popular first. */
   boardIds: string[];
   /** Mean difficulty, 1 (easy) to 3 (hard). */
   difficulty: number;
@@ -48,11 +52,13 @@ export type StyleGroupSummary = StyleGroup & {
  * The groups the boards fall into, easiest to start with first: groups with
  * a "Good first board" first (the page tells newcomers to start there), then
  * by mean difficulty, then the bigger group, then the group whose best board
- * is the most popular. "Other boards" always comes last.
+ * is the most popular. "Other boards" always comes last. Variations
+ * (`variantOf`) are left out of every count and list.
  */
 export function styleGroups(
-  boards: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number }[],
+  all: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number; variantOf: string | null }[],
 ): StyleGroupSummary[] {
+  const boards = all.filter((b) => !b.variantOf);
   const groups = new Map<string, { group: StyleGroup; boards: typeof boards }>();
   for (const b of boards) {
     const entry = groups.get(b.style.id) ?? { group: b.style, boards: [] };
@@ -68,7 +74,7 @@ export function styleGroups(
       hasGoodFirst: sorted.some((b) => b.goodFirst),
     };
   });
-  const best = (g: StyleGroupSummary) => boards.find((b) => b.id === g.boardIds[0])?.popularity ?? Infinity;
+  const best = (g: StyleGroupSummary) => Math.min(...g.boardIds.map((id) => boards.find((b) => b.id === id)?.popularity ?? Infinity));
   return summaries.sort(
     (a, b) =>
       Number(a.id === "other") - Number(b.id === "other") ||

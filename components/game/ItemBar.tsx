@@ -4,42 +4,42 @@ import { ItemIcon } from "./ItemIcon";
 /** Slots in the item column at the far left edge, as in the game. */
 export const ITEM_SLOTS = 10;
 
-const SLOT = "flex shrink-0 items-center justify-center rounded-game game-well shadow-game-well ring-1 ring-game-trim/30";
+/** A filled slot: a recessed well holding the item's icon. */
+const FILLED = "flex shrink-0 items-center justify-center rounded-game game-well shadow-game-well ring-1 ring-game-trim/30";
+/** An empty slot: a quiet outline, so the column does not read as a stack of dark squares. */
+const EMPTY = "block shrink-0 rounded-game bg-ink/[0.03] ring-1 ring-inset ring-ink/10";
 
 /**
- * The item storage: square slots at the far left edge of the game screen,
- * beside the trait list (one column, or two columns of five). Stored item parts and finished items
- * fill the top slots; the rest are empty dark squares. In the practice round
- * (`onItem`) each stored item is a 48px button: press it to pick it up.
+ * The item storage at the far left edge of the game screen, beside the trait
+ * list. Stored item parts and finished items fill the top slots; the rest are
+ * quiet outlines: one column of ten slots, as in the game, 32px on the still
+ * picture and 40px in the practice round (`onItem`), where each stored item
+ * is a button: press it to pick it up.
  */
 export function ItemBar({
   items,
   held,
   onItem,
-  columns = 1,
 }: {
-  /** 2: two columns of five (the game screen picture, so the slots fit beside the board and bench). */
-  columns?: 1 | 2;
   items: ItemView[];
   /** Index of the item being held, if any. */
   held?: number | null;
   onItem?: (index: number) => void;
 }) {
   const playing = onItem !== undefined;
-  // Two columns keep to 40px slots in both modes (still a comfortable target inside the picture).
-  const big = playing && columns === 1;
+  const size = playing ? "size-10" : "size-8";
   return (
-    <div className={columns === 2 ? "grid grid-cols-2 gap-1.5" : "flex flex-col gap-1.5"} role={playing ? "group" : undefined} aria-label={playing ? "Item storage" : undefined}>
+    <div className="flex flex-col gap-1" role={playing ? "group" : undefined} aria-label={playing ? "Item storage" : undefined}>
       {Array.from({ length: ITEM_SLOTS }, (_, i) => {
         const item = items[i];
+        if (!item) return <span key={i} className={`${size} ${EMPTY}`} />;
         if (!playing) {
           return (
-            <span key={i} className={`size-10 ${SLOT}`}>
-              {item && <ItemIcon item={item} size={36} className="rounded-game-sm" />}
+            <span key={i} className={`${size} ${FILLED}`}>
+              <ItemIcon item={item} size={28} className="rounded-game-sm" />
             </span>
           );
         }
-        if (!item) return <span key={i} className={`${big ? "size-12" : "size-10"} ${SLOT}`} />;
         const on = held === i;
         return (
           <button
@@ -48,11 +48,11 @@ export function ItemBar({
             onClick={() => onItem(i)}
             aria-pressed={on}
             aria-label={`${item.name}${item.isComponent ? ", an item part" : ""}. ${on ? "Picked up" : "Pick up"}`}
-            className={`${big ? "size-12" : "size-10"} cursor-pointer transition-[box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${SLOT} ${
+            className={`${size} cursor-pointer transition-[box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${FILLED} ${
               on ? "-translate-y-0.5 ring-2 ring-accent" : "hover:ring-game-trim"
             }`}
           >
-            <ItemIcon item={item} size={big ? 42 : 36} />
+            <ItemIcon item={item} size={36} />
           </button>
         );
       })}

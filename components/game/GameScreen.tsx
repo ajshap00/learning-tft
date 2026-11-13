@@ -57,14 +57,17 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * A picture of the game screen as it looks on a computer, drawn with the
  * current set's real units, traits and items and laid out like the real
  * screen: the stage tracker at the top, the item column at the far left
- * beside the trait list, the board with its team-size mark, the bench, the player list on the right, and the navy shop panel (level
+ * beside the trait list, the board (the largest, brightest part, on a soft
+ * lit ground with its team-size mark over its top edge), the bench, the
+ * player list on the right, and the navy shop panel (level
  * and XP with Buy XP and Reroll, the shop odds for the level, the gold tab
  * with the streak, five shop cards). Parts live in their own files
  * (StageBar, ItemBar, TraitList, PlayerList, ShopPanel, TeamSizeMark).
  * Panels are drawn with the game-* tokens (lit navy panels, recessed slots,
  * bevelled buttons). Every part can be picked (on the picture or from the row of
  * names) and is then outlined and explained. Pointing at a unit, a trait or
- * an item shows its card, as the game does. `highlight` starts on one part.
+ * an item shows its card, as the game does. `highlight` starts on one part
+ * (the board when not given).
  *
  * `mode="look"` (default) is a still picture, hidden from screen readers and
  * described by the row of part buttons. `mode="play"` makes it a practice
@@ -107,7 +110,7 @@ export function GameScreen({
    */
   asking?: boolean;
 }) {
-  const [picked, setPicked] = useState<ScreenAreaId>(highlight ?? "shop");
+  const [picked, setPicked] = useState<ScreenAreaId>(highlight ?? "board");
   const area = SCREEN_AREAS[picked];
   const playing = mode === "play" && kit !== undefined && setup !== undefined;
 
@@ -288,10 +291,10 @@ export function GameScreen({
       </p>
 
       {/*
-        The picture, laid out like the game's HUD on one grid: two rails of the same width (item bench and
-        trait list at left, player list at right, each against its outer edge) around a centre column that
-        holds the stage bar, the team-size mark, the board, the bench and the shop's cards on one centre
-        line; the shop bar runs the full width along the bottom. It keeps a readable size and, on a phone,
+        The picture, laid out like the game's HUD on one grid: two narrow rails of the same width (item column
+        and trait list at left, player list at right, each against its outer edge) around a wide centre column
+        that holds the stage bar, the board (with its team-size mark over its top edge), the bench and the
+        shop's cards on one centre line; the shop bar runs along the bottom. It keeps a readable size and, on a phone,
         scrolls sideways in its box, starting at the middle so the board shows first.
       */}
       <div ref={scroller} className="relative mt-3 overflow-x-auto rounded-card shadow-lift">
@@ -300,7 +303,7 @@ export function GameScreen({
           role={playing || asking ? "group" : undefined}
           aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
           onKeyDown={playing ? onKey : undefined}
-          className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-4 [--game-rail:17.5rem] gap-y-3 px-4 pt-3 text-ink"
+          className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-3 [--game-rail:14.5rem] gap-y-3 px-4 pt-3 text-ink"
         >
           {part(
             "stage",
@@ -308,12 +311,12 @@ export function GameScreen({
             <StageBar stage={screen.stage} rounds={screen.rounds} seconds={playing ? null : screen.seconds} spoken={playing} />,
           )}
 
-          {/* Left rail, from the top row of hexes down: the item bench against the frame's edge, then the trait list. */}
-          <div className="col-start-1 row-span-2 row-start-3 flex min-w-0 items-start gap-2 self-start">
+          {/* Left rail, from the top of the board down: the item column against the frame's edge, then the trait list. */}
+          <div className="col-start-1 row-span-2 row-start-2 flex min-w-0 items-start gap-1 self-start">
             {part(
               "items",
               "shrink-0",
-              <ItemBar columns={2} items={storage} held={held?.kind === "item" ? held.index : null} onItem={playing ? onItem : undefined} />,
+              <ItemBar items={storage} held={held?.kind === "item" ? held.index : null} onItem={playing ? onItem : undefined} />,
             )}
             {part(
               "traits",
@@ -322,15 +325,20 @@ export function GameScreen({
             )}
           </div>
 
-          <div className="col-start-2 row-start-2 flex justify-center">
-            <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} />
-          </div>
-
           {part(
             "board",
-            "col-start-2 row-start-3",
-            <div className="px-2">
+            "col-start-2 row-start-2",
+            // The board's own ground: a soft lit platform behind the hexes, and the team-size mark over its top edge.
+            <div className="relative pt-7">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(150_140_255/0.2),rgb(150_140_255/0.07)_60%,transparent)]"
+              />
+              <span className="absolute inset-x-0 top-0 flex justify-center">
+                <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} compact />
+              </span>
               <HexBoard
+                lit
                 pieces={boardPieces}
                 onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
                 inviting={held !== null}
@@ -345,14 +353,14 @@ export function GameScreen({
             </div>,
           )}
 
-          {part("players", "col-start-3 row-span-2 row-start-3 self-start justify-self-end", <PlayerList players={screen.players} />)}
+          {part("players", "col-start-3 row-span-2 row-start-2 self-start justify-self-end", <PlayerList players={screen.players} />)}
 
           {part(
             "bench",
-            "col-start-2 row-start-4",
+            "col-start-2 row-start-3",
             // Nine equal slots centred under the board, as wide as its rows (7 of the board's 7.5 hex widths).
             <div
-              className="mx-auto grid w-[calc((100%-1rem)*14/15)] grid-cols-9 gap-1.5"
+              className="mx-auto grid w-[calc(100%*14/15)] grid-cols-9 gap-2"
               role={playing ? "group" : undefined}
               aria-label={playing ? "Your bench" : undefined}
             >
@@ -399,14 +407,14 @@ export function GameScreen({
           )}
 
           {/*
-            The shop bar: a dark panel with a thin trim across the bottom of the frame (equal margins). Inside,
-            two side columns of the same width (the level box at left, the odds at right) around the five
-            cards, so the cards centre on the frame's centre line, wider than the board as in the game. The gold
-            tab sits on its top edge at the same centre line.
+            The shop bar: a dark panel with a thin trim along the bottom of the frame, centred. Inside, two
+            side columns of the same width (the level box at left, the odds at right, both close to the cards)
+            around the five cards, so the cards centre on the frame's centre line, about as wide as the board.
+            The gold tab sits on its top edge at the same centre line.
           */}
           <div
             data-part="shop-panel"
-            className="relative col-span-3 row-start-5 mt-6 grid grid-cols-[12rem_minmax(0,1fr)_12rem] gap-x-4 rounded-t-game border-x border-t border-game-trim/80 bg-gradient-to-b from-game-navy-hi/95 via-game-navy/95 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.08),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-10px_24px_-14px_rgb(0_0_0/0.8)]"
+            className="relative col-span-3 row-start-4 mx-auto mt-4 grid w-full max-w-[60rem] grid-cols-[10rem_minmax(0,1fr)_10rem] gap-x-3 rounded-t-game border-x border-t border-game-trim/45 bg-gradient-to-b from-game-navy-hi/85 via-game-navy/90 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-8px_20px_-14px_rgb(0_0_0/0.7)]"
           >
             {part(
               "gold",
@@ -428,7 +436,7 @@ export function GameScreen({
                 onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
               />,
             )}
-            {part("odds", "col-start-3 row-start-1 self-center justify-self-end", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
+            {part("odds", "col-start-3 row-start-1 self-center", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
             {part(
               "shop",
               "col-start-2 row-start-1 self-center",

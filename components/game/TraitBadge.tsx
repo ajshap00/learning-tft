@@ -171,7 +171,7 @@ export function TraitBadge({
       )}
       {layout === "stack" ? (
         <span aria-hidden="true" className="min-w-0 leading-tight">
-          <span className={`block truncate text-sm font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>{name}</span>
+          <span className={`block text-[0.8125rem] break-words hyphens-auto font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>{name}</span>
           {stepLine}
         </span>
       ) : (

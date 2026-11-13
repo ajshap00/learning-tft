@@ -18,7 +18,7 @@ Plan: build with a development key, register a personal key once the prototype r
 
 - Platform hosts: `{platform}.api.riotgames.com`, for example `na1`, `euw1`, `kr`.
 - Regional hosts: `americas`, `europe`, `asia`, `sea` + `.api.riotgames.com`.
-- Account lookups and TFT match endpoints use regional hosts. League (rank) endpoints use platform hosts.
+- Account lookups and TFT match endpoints use regional hosts. League (rank) endpoints use platform hosts (confirmed 2026-11-13 for tft-league-v1 on `na1`). The app sends both through one limiter, which is stricter than Riot's per-routing-value limits.
 - Version 1 supports NA only: platform `na1`, region `americas`. Keep both as config values so more regions can be added.
 
 ## Endpoints needed for version 1
@@ -33,8 +33,10 @@ All requests send the key in the `X-Riot-Token` header, from the server only.
    `GET https://americas.api.riotgames.com/tft/match/v1/matches/{matchId}`
 4. Current Riot ID for a PUUID (names in a game's lobby)
    `GET https://americas.api.riotgames.com/riot/account/v1/accounts/by-puuid/{puuid}`, response `{ puuid, gameName, tagLine }`. Checked live 2026-11-12 with one call: matched. PUUIDs are tied to the app that owns the API key, so a key from another app cannot look up stored PUUIDs (Riot answers 400); the lobby then shows "Player N". Counts against the same app rate limits as every call. Results are kept in memory for 12 minutes, never stored.
-5. Current rank (optional, for the timeline)
-   `GET https://na1.api.riotgames.com/tft/league/v1/by-puuid/{puuid}` (confirm exact path in the API Reference)
+5. Current rank (tft-league-v1, lobby ranks and the Profile summary)
+   `GET https://{platform}.api.riotgames.com/tft/league/v1/by-puuid/{puuid}` on the PLATFORM host (`RIOT_PLATFORM`, default `na1`), not the regional one. Checked live 2026-11-13 (status 200): an array with one entry per ranked queue played this set, empty when unranked. A RANKED_TFT entry had `puuid`, `queueType`, `tier` (for example MASTER), `rank` (division, "I" even for Master and above), `leaguePoints`, `wins`, `losses`, `veteran`, `inactive`, `freshBlood`, `hotStreak`. Riot's API page (api-details/tft-league-v1) also lists `leagueId` and `miniSeries`; neither came back. Turbo (Hyper Roll) entries carry `ratedTier` / `ratedRating` instead of a tier. Method limit seen in the headers: 20,000 per 10 s and 1,200,000 per 10 min; the app limit applies as for every call.
+   - `wins` / `losses`: Riot's page says "First placement" and "Second through eighth placement", but the live entry showed 72 wins of 125 games for a Master player whose stored games are 56% top 4, which reads like top 4s. Unclear, so the app uses only `wins + losses` (ranked games this set); top 4 and 1st place rates come from the games stored here.
+   - The app calls it through `getLeagueEntries` in `lib/riot` (same shared limiter as the regional calls), only when a game page or the Profile page is opened, and keeps the slimmed entries in the `LeagueEntries` table for an hour (`LEAGUE_CACHE_MAX_AGE_MS` in `config/riot.ts`). A failed lookup is not stored. A first open of a game page costs up to 8 league calls plus up to 7 name calls.
 
 Cost per new player: 1 account call + 1 list call + 1 call per match. Twenty matches is 22 calls, which fits the development limit. Cache every match forever: finished matches never change.
 
@@ -115,6 +117,7 @@ Consequences for this app:
 - **Game rating**: present it as a private coaching grade on skill areas. Never present it as a rank, MMR, or ELO. No leaderboards comparing players.
 - **In-game tips**: fixed tips per stage that the player steps through. Nothing reads the live game. An overlay drawn over the game counts as a production use that needs RSO, so version 1 uses a companion page on a second screen or phone instead.
 - **Lobby comparison**: only after the game ends, and only shown to the linked player.
+- **Other players' ranks** (2026-11-13): the game page shows each lobby player's CURRENT standard ranked tier, division and LP, after the game, only to the linked player who played in it. This is match information about one finished game, not a leaderboard or a comparison between the site's users; the page says the rank is today's, not the rank at game time. Ranks are Riot's own (no MMR or ELO estimate), and are kept for an hour in the database by PUUID, without names.
 - **Other players' names**: never stored. Only the CURRENT Riot ID from account-v1 is shown, looked up when the game is opened, so a past Riot ID is never shown. Players Riot returns without a name stay "Player N".
 - Add the "not endorsed by Riot Games" notice from Riot's Legal Notices page to the site footer.
 

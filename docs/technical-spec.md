@@ -143,10 +143,15 @@ Screens (`components/quiz/QuizHome.tsx`): the home is a tile per subject that ca
 
 Gradebook: pure logic in `lib/quizzes/gradebook.ts`, stored on this device under `learning-tft:quiz-gradebook:v1` (same approach as lesson progress; accounts come later). Subjects added later start empty in a saved gradebook; nothing else changes. `practiseNext` names the first subject still short of a letter, else the lowest share, among the subjects that can ask questions, skipping the one just played. Per subject it keeps the last `QUIZ.windowSize` answers; the score is the share right; the letter comes from `QUIZ.letterCutoffs` once there are `QUIZ.minAnswers` answers. All in `config/quiz.ts`, separate from `config/rating.ts`: quiz grades are not the coaching grade, never a rank, never compared.
 
+### Profile (was "Your games", renamed 2026-11-13)
+The page at `/matches` (the route is unchanged so every link keeps working) is titled Profile, and the nav says Profile. Top to bottom: Riot ID and the sync button, then `matches/ProfileStats`: "Ranked now · from Riot" (standard ranked tier, division (none for Master and above), LP and ranked games this set = `wins + losses`, or Unranked, or "Ranked data unavailable" when Riot cannot be reached and nothing is stored; streamed in so the page never waits on Riot) beside "Your last N games here · normal and ranked" (top 4 rate, 1st place rate, average place and the most played carry, the main unit seen most when it led at least 2 games; `toPlayStats` in `lib/matches/profile.ts`, over the listed games). Then the student card, report card (coaching grades, kept separate) and the games. Nothing is compared with other users.
+
 ### Player card on the games list (added 2026-11-12)
 A paper student card left of the report card (above it on phones): the player's tactician picture, Riot ID, date of the last stored game and the number of graded normal and ranked games. The tactician is read from `info.participants[].companion.content_ID` of the player's own participant (by PUUID) in the most recent stored `Match.raw`; no Riot call, no schema change. `data/companions.json` (saved by `npm run fetch-set-data` from CommunityDragon's `companions.json`) maps the content ID to a name and picture path. Without a match or a mapping the card shows the name's first letter.
 
 ### The whole lobby (match page and games list, added 2026-11-12)
+Layout (2026-11-13): from `xl` the test paper (and "What this grade can't see") sits in a 27rem side column beside the lobby, so the lobby shows without scrolling past the paper; the column sticks (`matches/StickySide`: top-aligned when it fits the window, else it scrolls until its bottom is in view and holds there). Below `xl` the paper and the lobby stack with a 40px gap.
+Ranks (2026-11-13): each lobby row shows the player's CURRENT standard ranked standing ("Gold II · 45 LP", "Master · 134 LP" or "Unranked") from tft-league-v1, stored for an hour in `LeagueEntries` and streamed in like the names; nothing shows for a player whose rank could not be looked up. The games list's lobby fold has no ranks.
 The match page ends with "The whole lobby": all eight players of that one game in finishing order (place, tactician, name, level, round they went out, gold left, active traits, final units with stars and items), built by `lib/matches/lobby.ts` from the stored `Match.raw` with the same query as the page; the games list has a "Lobby" fold per game that fetches a small version (`GET /api/matches/[id]/lobby`) only when opened. No grade or score for anyone but the player; damage dealt and players knocked out are hidden while Riot reports 0 for everyone.
 Names (owner, 2026-11-12): stored matches hold no names for the other players, only their PUUIDs. When a game is opened, their CURRENT game names are looked up with account-v1 by PUUID (`getAccountByPuuid` in `lib/riot`, through the shared rate limiter): at most 7 calls for a first open, none when the names are in the in-memory cache (`lib/riot/accountNames.ts`: 12 minutes, at most 500 names, per server process; failed lookups are not cached). The page shows "Player N" at once and each name streams in (Suspense); the fold's route waits for the names. The game name shows alone, with "#tag" only when two players in the lobby share a game name. A lookup that fails (no key, expired key, Riot down) leaves "Player N". Names are never written to the database or logs, and PUUIDs never reach the browser.
 
@@ -201,6 +206,7 @@ Match           id (Riot match_id), region, setNumber, patch, queueId, playedAt,
 PlayerMatch     id, userId, matchId, placement, level, lastRound, goldLeft,
                 damageToPlayers, playersEliminated, units (JSON), traits (JSON)
 Grade           id, playerMatchId, overall, letter, areas (JSON), summary (JSON), configVersion
+LeagueEntries   platform + puuid (key), entries (JSON: queueType, tier, rank, leaguePoints, wins, losses), fetchedAt
 LessonProgress  id, userId, lessonId, status, checkCorrect, completedAt
 Review          id, userId, createdAt, matchIds, focusAreas (JSON)
 Milestone       id, userId, type, achievedAt
@@ -210,6 +216,7 @@ Notes:
 - Store the full raw match once in `Match.raw`. Finished matches never change.
 - `Grade.configVersion` lets grades be recomputed when thresholds are tuned.
 - Lessons live in files, not the database.
+- `LeagueEntries` (migration `league_entries`, 2026-11-13) caches each player's tft-league-v1 answer for an hour, the lobby's other players included; an empty list means unranked. No names. Fetched only when a game page or the Profile page is opened (`lib/riot/league.ts`, `lib/matches/ranks.ts`).
 
 ## Server routes
 

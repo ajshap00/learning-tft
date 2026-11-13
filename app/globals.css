@@ -1,6 +1,94 @@
 @import "tailwindcss";
 
 /*
+ * Size-matched stand-ins while Bricolage Grotesque and Bungee download, for
+ * devices without Arial. next/font's own fallback ("... Fallback") is Arial
+ * resized, so on Android, ChromeOS and Linux it matched nothing: text painted
+ * in a wider system font, then reflowed when the web font arrived (layout
+ * shift). These come next in the font stacks below; the first one the device
+ * has wins (Roboto on Android and ChromeOS, DejaVu Sans on Linux). Same
+ * formula as next/font: size-adjust = the web font's average letter width /
+ * the stand-in's, ascent and descent = the web font's / size-adjust. Bold
+ * (700, body text) and extra bold (800, headings at opsz 72) get their own
+ * faces, since a resized regular face would set them too wide. Roboto's
+ * widths come from next's capsize metrics (not tested on a device). DejaVu
+ * Sans is not in that list, so its widths were measured in Chrome against
+ * Bricolage and Bungee on the site's own text (the Boards and home pages,
+ * 2026-11-13); bold labels carry more capitals and digits than prose, which
+ * Bricolage draws wide, hence its larger size-adjust.
+ */
+@font-face {
+  font-family: "Body Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  font-weight: 100 500;
+  ascent-override: 88.02%;
+  descent-override: 25.55%;
+  line-gap-override: 0%;
+  size-adjust: 105.66%;
+}
+@font-face {
+  font-family: "Body Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 600 700;
+  ascent-override: 85.99%;
+  descent-override: 24.97%;
+  line-gap-override: 0%;
+  size-adjust: 108.15%;
+}
+@font-face {
+  font-family: "Body Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 800 900;
+  ascent-override: 91.55%;
+  descent-override: 26.58%;
+  line-gap-override: 0%;
+  size-adjust: 101.58%;
+}
+@font-face {
+  font-family: "Body Fallback DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  font-weight: 100 500;
+  ascent-override: 100.3%;
+  descent-override: 29.12%;
+  line-gap-override: 0%;
+  size-adjust: 92.72%;
+}
+@font-face {
+  font-family: "Body Fallback DejaVu";
+  src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold");
+  font-weight: 600 700;
+  ascent-override: 101.47%;
+  descent-override: 29.46%;
+  line-gap-override: 0%;
+  size-adjust: 91.65%;
+}
+@font-face {
+  font-family: "Body Fallback DejaVu";
+  src: local("DejaVu Sans Bold"), local("DejaVuSans-Bold");
+  font-weight: 800 900;
+  ascent-override: 112.99%;
+  descent-override: 32.8%;
+  line-gap-override: 0%;
+  size-adjust: 82.31%;
+}
+@font-face {
+  font-family: "Marquee Fallback Roboto";
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+  ascent-override: 73.42%;
+  descent-override: 21.59%;
+  line-gap-override: 0%;
+  size-adjust: 138.93%;
+}
+@font-face {
+  font-family: "Marquee Fallback DejaVu";
+  src: local("DejaVu Sans"), local("DejaVuSans");
+  ascent-override: 79.07%;
+  descent-override: 23.26%;
+  line-gap-override: 0%;
+  size-adjust: 129%;
+}
+
+/*
  * Learning TFT design tokens: the "Studio Board" world, a TV quiz-show set at
  * night, on a near-black ground ruled like graph paper (palette 2026-11-11).
  * See docs/design-system.md. Default Tailwind colours are cleared on
@@ -123,8 +211,8 @@
 
   /* Type: Bungee is the marquee voice (big headings, numbers, grade letters);
      Bricolage Grotesque carries everything else. */
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-marquee), var(--font-body), ui-sans-serif, sans-serif;
+  --font-sans: var(--font-body), "Body Fallback Roboto", "Body Fallback DejaVu", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-marquee), "Marquee Fallback Roboto", "Marquee Fallback DejaVu", var(--font-body), ui-sans-serif, sans-serif;
   /* Paper only (report card, test papers): handwriting, and the teacher's red marker for grades. */
   --font-hand: var(--font-handwriting), "Comic Sans MS", cursive;
   --font-marker: var(--font-red-pen), var(--font-handwriting), cursive;

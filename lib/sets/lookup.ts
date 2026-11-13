@@ -213,6 +213,27 @@ export type SetAugment = {
 };
 const AUGMENT_TIERS = { 1: "silver", 2: "gold", 3: "prismatic" } as const;
 
+/** The game's stand-in picture for an augment with no icon of its own ("Missing-T2.png"): treated as no picture. */
+export const PLACEHOLDER_AUGMENT_ICON = /missing-t\d/i;
+
+/**
+ * Data Dragon's augment text as plain lines for the cards: <br> becomes a line
+ * break, flavour lines such as "<rules>Fates Championship, 2021</rules>" go
+ * (scripts/lib/augments.mjs drops them too), other tags go with their words
+ * kept, and blank lines and doubled spaces are tidied away.
+ */
+export function augmentText(raw: string): string {
+  return raw
+    .replace(/<rules>[\s\S]*?<\/rules>/gi, "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
 export type SetRecipe = { item: SetItem; parts: [SetItem, SetItem] };
 
 /**
@@ -424,10 +445,10 @@ export function createSetLookup(files: SetFiles): SetLookup {
     augments.set(id, {
       id,
       name: tidyName(entry?.name ?? saved.name),
-      imageUrl: dataDragonImageUrl(version, entry?.image),
+      imageUrl: PLACEHOLDER_AUGMENT_ICON.test(entry?.image?.full ?? "") ? null : dataDragonImageUrl(version, entry?.image),
       tier: saved.tier ? AUGMENT_TIERS[saved.tier] : null,
       // Data Dragon's text has its numbers filled in; the saved text is the fallback.
-      description: entry?.description?.trim() || saved.text || null,
+      description: augmentText(entry?.description ?? "") || saved.text || null,
     });
   }
 

@@ -4,6 +4,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import type { SetAugment } from "@/lib/sets/lookup";
 import { HoverCard, useHoverScope } from "./HoverCard";
+import { AugmentIcon as AugmentGlyph } from "./icons";
 
 /** Thin ring in the tier's colour (the game's silver, gold and prismatic), none when the tier is unknown. */
 const TIER_RING: Record<NonNullable<SetAugment["tier"]>, string> = {
@@ -11,9 +12,19 @@ const TIER_RING: Record<NonNullable<SetAugment["tier"]>, string> = {
   gold: "ring-game-tier-gold",
   prismatic: "ring-game-tier-prism-deep",
 };
+/** The fallback glyph's colour, matching the ring. */
+const TIER_TEXT: Record<NonNullable<SetAugment["tier"]>, string> = {
+  silver: "text-game-tier-silver",
+  gold: "text-game-tier-gold",
+  prismatic: "text-game-tier-prism-deep",
+};
 const TIER_WORD: Record<NonNullable<SetAugment["tier"]>, string> = { silver: "Silver", gold: "Gold", prismatic: "Prismatic" };
 
-/** An augment's round icon, ringed in its tier's colour; `fallback` is drawn inside the ring when there is no picture. */
+/**
+ * An augment's round icon, ringed in its tier's colour. With no picture (or the
+ * game's stand-in one), `fallback` is drawn inside the ring, else the augment
+ * glyph in the tier's colour.
+ */
 export function AugmentIcon({ augment, size, fallback }: { augment: Pick<SetAugment, "imageUrl" | "tier">; size: number; fallback?: ReactNode }) {
   const ring = augment.tier ? `ring-2 ${TIER_RING[augment.tier]}` : "";
   return augment.imageUrl ? (
@@ -28,7 +39,7 @@ export function AugmentIcon({ augment, size, fallback }: { augment: Pick<SetAugm
     />
   ) : (
     <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-game-deep ${ring}`} style={{ width: size, height: size }}>
-      {fallback}
+      {fallback ?? <AugmentGlyph size={Math.round(size * 0.6)} className={augment.tier ? TIER_TEXT[augment.tier] : "text-ink-muted"} />}
     </span>
   );
 }
@@ -44,7 +55,13 @@ export function AugmentInfo({ augment }: { augment: SetAugment }) {
           <p className="m-0 mt-0.5 text-xs text-ink-muted">{augment.tier ? `${TIER_WORD[augment.tier]} augment` : "Augment"}</p>
         </div>
       </div>
-      <p className="m-0 mt-3 text-ink-muted">{augment.description ?? "What it does is shown in the game."}</p>
+      <div className="mt-3">
+        {(augment.description ?? "What it does is shown in the game.").split("\n").map((line, i) => (
+          <p key={i} className={`m-0 text-ink-muted ${i > 0 ? "mt-1" : ""}`}>
+            {line}
+          </p>
+        ))}
+      </div>
     </div>
   );
 }

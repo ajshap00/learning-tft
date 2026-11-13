@@ -6,7 +6,7 @@ import rules from "@/data/rules.json";
 import type { MetaBoardsFile } from "@/lib/boards";
 import { loadSetFile } from "@/lib/sets";
 import { getCatalog, toUnitView, type UnitView } from "@/lib/sets/catalog";
-import type { SetDetails, SetLookup } from "@/lib/sets/lookup";
+import { PLACEHOLDER_AUGMENT_ICON, type SetDetails, type SetLookup } from "@/lib/sets/lookup";
 import {
   SLOTS,
   fitOf,
@@ -22,9 +22,6 @@ import {
 
 const setFile = (setNumber: number, name: string) => path.join(process.cwd(), "data", "sets", String(setNumber), name);
 
-/** Data Dragon's stand-in picture for an augment with no icon of its own. */
-const PLACEHOLDER_ICON = /missing-t\d/i;
-
 /** What the checks need from the set data and the saved boards. */
 export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null, boards: MetaBoardsFile | null): ExamplesCatalogue {
   const catalog = getCatalog(lookup);
@@ -38,7 +35,7 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
         name: augment.name,
         tier: augment.tier,
         text: saved?.text ?? augment.description ?? "",
-        placeholderIcon: !augment.imageUrl || PLACEHOLDER_ICON.test(augment.imageUrl) || PLACEHOLDER_ICON.test(saved?.icon ?? ""),
+        placeholderIcon: !augment.imageUrl || PLACEHOLDER_AUGMENT_ICON.test(saved?.icon ?? ""),
       };
     },
     unit: (id) => {

@@ -15,14 +15,16 @@
       "lines": [
         "Your carry is your main damage dealer, and your main tank is the front unit that takes the most hits.",
         "These two get items before anyone else."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "carry-and-tank"}
     },
     {
       "heading": "Stack items on one unit",
       "lines": [
         "A unit holds at most {{itemsPerUnit}} items, and {{itemsPerUnit}} good items on one carry beat one item each on {{itemsPerUnit}} units.",
         "That's because items add up, so a stacked carry can win fights almost alone."
-      ]
+      ],
+      "figure": {"kind": "items", "show": "stacked"}
     },
     {
       "heading": "Match item and unit",
@@ -30,7 +32,17 @@
         "Damage items go on your carry, defensive items go on your main tank, and leftover or support items go on other units.",
         "A damage item also works best when it matches the carry's role: attack damage for Attack units, ability power for Magic units.",
         "A matching item on a weaker unit even beats a mismatched one on your best unit."
-      ]
+      ],
+      "figure": {"kind": "units", "pick": "damage-types"}
+    },
+    {
+      "heading": "Hand out two items",
+      "lines": [
+        "Say you've just built one damage item and one defensive item.",
+        "The damage item goes on your carry, and the defensive item goes on your main tank, the front unit that takes the most hits.",
+        "If your carry hasn't arrived yet, give the damage item to a holder with the same job and move it later."
+      ],
+      "figure": {"kind": "recipe", "item": "tank"}
     },
     {
       "heading": "Build what's missing",
@@ -38,7 +50,8 @@
         "Build what your board lacks, not more of what it already has: if a trait already gives plenty of one stat, items that add something else help more.",
         "A tank wants a mix of health, armor and magic resist rather than three of one kind, because each kind makes the others count for more.",
         "A melee carry needs something that keeps it alive and hitting, such as protection or healing, because it fights up close."
-      ]
+      ],
+      "figure": {"kind": "items", "show": "tank"}
     },
     {
       "heading": "Use an item holder",
@@ -46,14 +59,17 @@
         "An item holder is an early unit that carries items for now, until you move them to a stronger unit later.",
         "That works because an item stays on a unit until you sell it, and selling puts its items back on your bench.",
         "A unit also keeps its items when it upgrades, and a 2-star, or a pricier unit with the same job, makes a better holder."
-      ]
+      ],
+      "figure": {"kind": "items", "show": "holder"}
     },
     {
       "heading": "When two units want it",
       "lines": [
         "If two units could use the same finished item, ask which one stays alive and fighting the longest.",
-        "That unit gets the most out of the item."
-      ]
+        "That unit gets the most out of the item.",
+        "A unit that falls in the first seconds of a fight gets little from any item, while a carry kept safe behind its tanks uses it all fight."
+      ],
+      "figure": {"kind": "board", "step": "final", "highlight": "carry"}
     }
   ],
   "terms": [

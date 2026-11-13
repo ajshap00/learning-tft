@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TRACK_IDS, getLessons, validateLesson } from "@/lib/lessons";
-import { FIGURE_CHOICES, FIGURE_KINDS, type FigureSpec } from "@/lib/lessons/figures";
+import { FIGURE_CHOICES, FIGURE_KINDS, figureText, type FigureSpec } from "@/lib/lessons/figures";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog } from "@/lib/sets/catalog";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import rawGold from "@/content/lessons/quick-start/03-gold.json";
 
@@ -64,6 +66,18 @@ describe("card figures", () => {
           if (!section.figure) return;
           expect(resolveFigure(section.figure), `${lesson.id} card ${i + 1}`).not.toBeNull();
         });
+      }
+    }
+  });
+
+  it("checklist text never names a unit, trait or item (pictures pick those from set data)", () => {
+    const catalog = getCatalog(getSetLookup(currentSetNumber())!);
+    const names = [...catalog.units, ...catalog.traits, ...catalog.components, ...catalog.recipes].map((x) => x.name).filter((n) => n.length >= 3);
+    for (const track of TRACK_IDS) {
+      for (const lesson of getLessons(track)) {
+        for (const text of lesson.sections.flatMap((s) => figureText(s.figure))) {
+          for (const name of names) expect(new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text), `${lesson.id}: "${text}" names ${name}`).toBe(false);
+        }
       }
     }
   });

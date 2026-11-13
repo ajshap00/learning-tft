@@ -185,7 +185,8 @@ function resolveUnits(ctx: Context, spec: Extract<FigureSpec, { kind: "units" }>
       const chart = roleChart(ctx.catalog.units, ctx.lookup.roleRules());
       const ofJob = (job: (typeof ROLE_JOBS)[number]) => {
         const row = chart.rows.find((r) => r.job === job);
-        return row ? [...row.units.attack, ...row.units.magic, ...row.units.hybrid].filter(pictured).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)) : [];
+        // Only roles the set's files state: an old download's estimated roles are not shown as facts.
+        return row ? [...row.units.attack, ...row.units.magic, ...row.units.hybrid].filter((u) => pictured(u) && !u.role?.estimated).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)) : [];
       };
       const tagged = (u: UnitView) => one(u, u.role ? roleName(u.role) : undefined);
       let units: UnitView[] = [];
@@ -193,7 +194,7 @@ function resolveUnits(ctx: Context, spec: Extract<FigureSpec, { kind: "units" }>
       if (spec.pick === "front-line") units = [...ofJob("tank").slice(0, 2), ...ofJob("fighter").slice(0, 2)];
       if (spec.pick === "back-line") units = [...ofJob("marksman").slice(0, 2), ...ofJob("caster").slice(0, 2)];
       if (spec.pick === "damage-types") {
-        const all = chart.rows.flatMap((r) => [...r.units.attack, ...r.units.magic, ...r.units.hybrid]).filter(pictured);
+        const all = chart.rows.flatMap((r) => [...r.units.attack, ...r.units.magic, ...r.units.hybrid]).filter((u) => pictured(u) && !u.role?.estimated);
         units = (["attack", "magic", "hybrid"] as RoleDamage[]).flatMap((d) => all.filter((u) => u.role?.damage === d).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name)).slice(0, 1));
         if (units.length < 2) return null;
         return {

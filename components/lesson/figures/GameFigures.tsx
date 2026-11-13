@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { AugmentIcon } from "@/components/game/AugmentCard";
 import { RoundIcon } from "@/components/game/icons";
@@ -6,7 +8,7 @@ import { CheckIcon } from "@/components/lesson/icons";
 import rules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
 import type { FigureView } from "@/lib/lessons/figure-resolve";
-import { FaceTile, Tag } from "./parts";
+import { FaceTile, FigureFrame, Tag } from "./parts";
 
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
@@ -167,4 +169,22 @@ export function ChecklistFigure({ view }: { view: View<"checklist"> }) {
       </ul>
     </div>
   );
+}
+
+/** This file's kinds (stages, health, augments, checklist) in the shared frame: what the server's CardFigure hands a figure of these kinds to. */
+export function GameCardFigure({ view }: { view: Extract<FigureView, { kind: "stages" | "health" | "augments" | "checklist" }> }) {
+  return <FigureFrame view={view}>{body(view)}</FigureFrame>;
+}
+
+function body(view: Extract<FigureView, { kind: "stages" | "health" | "augments" | "checklist" }>) {
+  switch (view.kind) {
+    case "stages":
+      return <StagesFigure view={view} />;
+    case "health":
+      return <HealthFigure view={view} />;
+    case "augments":
+      return <AugmentsFigure view={view} />;
+    case "checklist":
+      return <ChecklistFigure view={view} />;
+  }
 }

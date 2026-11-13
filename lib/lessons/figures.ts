@@ -246,3 +246,8 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
     }
   }
 }
+
+/** The lesson text a figure carries (a checklist's title and lines), for the wording tests; empty for picture kinds. */
+export function figureText(spec: FigureSpec | undefined): string[] {
+  return spec?.kind === "checklist" ? [spec.title, ...spec.items] : [];
+}

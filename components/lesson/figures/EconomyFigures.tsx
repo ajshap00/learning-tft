@@ -1,10 +1,12 @@
+"use client";
+
 import { GoldTab, LevelBox, OddsStrip } from "@/components/game/ShopPanel";
 import { TeamSizeMark } from "@/components/game/TeamSizeMark";
 import { COST_FILL } from "@/components/game/UnitPortrait";
 import { CoinIcon } from "@/components/lesson/icons";
 import rules from "@/data/rules.json";
 import type { FigureView } from "@/lib/lessons/figure-resolve";
-import { Tag } from "./parts";
+import { FigureFrame, Tag } from "./parts";
 
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
@@ -174,4 +176,22 @@ export function StreakFigure({ view }: { view: View<"streak"> }) {
       </ol>
     </div>
   );
+}
+
+/** This file's kinds (gold, level, odds, streak) in the shared frame: what the server's CardFigure hands a figure of these kinds to. */
+export function EconomyCardFigure({ view }: { view: Extract<FigureView, { kind: "gold" | "level" | "odds" | "streak" }> }) {
+  return <FigureFrame view={view}>{body(view)}</FigureFrame>;
+}
+
+function body(view: Extract<FigureView, { kind: "gold" | "level" | "odds" | "streak" }>) {
+  switch (view.kind) {
+    case "gold":
+      return <GoldFigure view={view} />;
+    case "level":
+      return <LevelFigure view={view} />;
+    case "odds":
+      return <OddsFigure view={view} />;
+    case "streak":
+      return <StreakFigure view={view} />;
+  }
 }

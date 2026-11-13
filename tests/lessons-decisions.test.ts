@@ -26,6 +26,7 @@ import rules from "@/data/rules.json";
 import { getLessonArt } from "@/lib/lessons/art";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
+import { figureText } from "@/lib/lessons/figures";
 
 const catalog = getCatalog(getSetLookup(currentSetNumber())!);
 
@@ -36,7 +37,7 @@ function allText(lesson: Lesson): string {
     lesson.goal,
     lesson.visualAlt,
     lesson.pictureTask,
-    ...lesson.sections.flatMap((s) => [s.heading, ...s.lines]),
+    ...lesson.sections.flatMap((s) => [s.heading, ...s.lines, ...figureText(s.figure)]),
     ...(lesson.terms ?? []).flatMap((t) => [t.term, t.meaning]),
     ...lesson.inGame,
     lesson.mistake ?? "",

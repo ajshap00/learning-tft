@@ -16,7 +16,7 @@ import {
   type Gradebook,
 } from "@/lib/quizzes/gradebook";
 import type { StorageLike } from "@/lib/lessons/progress";
-import type { QuizSubject } from "@/lib/quizzes/types";
+import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 
 function answers(book: Gradebook, subject: QuizSubject, list: boolean[]): Gradebook {
   return list.reduce((b, right) => recordAnswer(b, subject, right), book);
@@ -47,17 +47,34 @@ describe("gradebook", () => {
 
   it("practise next: the first subject still short of a letter, then the lowest share", () => {
     let book = emptyGradebook();
-    expect(practiseNext(book)).toBe("items");
+    const order = QUIZ_SUBJECTS.map((s) => s.id);
+    expect(allGrades(book).map((g) => g.subject)).toEqual(order);
+    expect(practiseNext(book)).toBe(order[0]);
     const full = (right: number) => Array.from({ length: QUIZ.minAnswers }, (_, i) => i < right);
-    book = answers(book, "items", full(5));
-    expect(practiseNext(book)).toBe("traits");
-    book = answers(book, "traits", full(4));
-    book = answers(book, "levelling", full(2));
-    book = answers(book, "gold", full(3));
-    expect(practiseNext(book)).toBe("decisions");
-    book = answers(book, "decisions", full(4));
-    expect(practiseNext(book)).toBe("levelling");
-    expect(allGrades(book).map((g) => g.subject)).toEqual(["items", "traits", "levelling", "gold", "decisions"]);
+    book = answers(book, order[0], full(5));
+    expect(practiseNext(book)).toBe(order[1]);
+    const rights = [5, 4, 2, 3, 4, 5, 4, 5, 5];
+    order.forEach((id, i) => (book = i === 0 ? book : answers(book, id, full(rights[i]))));
+    expect(practiseNext(book)).toBe(order[2]);
+  });
+
+  it("practise next keeps to the subjects that can ask questions, and skips the one just played", () => {
+    const book = emptyGradebook();
+    expect(practiseNext(book, { among: ["gold", "boards"] })).toBe("gold");
+    expect(practiseNext(book, { among: ["gold", "boards"], exclude: "gold" })).toBe("boards");
+    expect(practiseNext(book, { exclude: "items" })).toBe("traits");
+    // The only subject left is still suggested.
+    expect(practiseNext(book, { among: ["gold"], exclude: "gold" })).toBe("gold");
+  });
+
+  it("reads a gradebook saved before the newer subjects: old answers kept, new subjects empty", () => {
+    const old = JSON.stringify({ version: 1, answers: { items: [true, false], traits: [true], levelling: [], gold: [false], decisions: [true, true] } });
+    const book = parseGradebook(old);
+    expect(book.answers.items).toEqual([true, false]);
+    expect(book.answers.decisions).toEqual([true, true]);
+    for (const id of ["positioning", "shop", "augments", "boards"] as const) expect(book.answers[id]).toEqual([]);
+    expect(allGrades(book)).toHaveLength(QUIZ_SUBJECTS.length);
+    expect(practiseNext(book)).toBe("items");
   });
 
   it("reports which subjects changed, with before and after", () => {

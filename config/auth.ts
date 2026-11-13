@@ -10,3 +10,6 @@ export const SESSION_UPDATE_AGE_SECONDS = 24 * 60 * 60;
 
 /** What we ask Discord for: who you are and your email address, nothing else. */
 export const DISCORD_SCOPE = "identify email";
+
+/** The one-time note about what moved into the account on sign-in waits this long for a page to show it. */
+export const CLAIM_NOTE_MAX_AGE_SECONDS = 5 * 60;

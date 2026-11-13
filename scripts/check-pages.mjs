@@ -10,7 +10,9 @@
  *
  * Pages: /, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, every lesson in
  * content/lessons, and the first stored game page when /matches lists one.
- * A guest cookie is sent when LTFT_GUEST is set (matches pages need a player).
+ * A guest cookie is sent when LTFT_GUEST is set (matches pages need a player),
+ * and a sign-in session cookie when LTFT_SESSION is set (signed-in pages; make
+ * a test session with `node scripts/dev-session.mjs`).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -18,7 +20,11 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const base = (process.argv[2] ?? "http://localhost:3000").replace(/\/$/, "");
-const headers = process.env.LTFT_GUEST ? { cookie: `ltft_guest=${process.env.LTFT_GUEST}` } : {};
+const cookies = [
+  process.env.LTFT_GUEST && `ltft_guest=${process.env.LTFT_GUEST}`,
+  process.env.LTFT_SESSION && `authjs.session-token=${process.env.LTFT_SESSION}`,
+].filter(Boolean);
+const headers = cookies.length ? { cookie: cookies.join("; ") } : {};
 
 const BAD = [
   "Functions cannot be passed directly to Client Components",

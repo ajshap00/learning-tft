@@ -1,58 +1,63 @@
 import "server-only";
 
-import { cookies } from "next/headers";
+import { cache } from "react";
+import { auth } from "@/lib/auth";
 import { getPrisma } from "@/lib/db/prisma";
 import type { RiotAccount } from "@/lib/generated/prisma/client";
-import { isUserId } from "./userId";
+import { readGuestUserId, setGuestCookie } from "./cookies";
+import { resolvePlayer, type PlayerRow } from "./resolve";
 
 /**
- * Until accounts arrive (milestone 4), a player is a "guest" User row whose
- * ID is kept in an httpOnly cookie. All data hangs off that user ID, so
- * milestone 4 only adds an email and password to the same row.
+ * The current player, in one place (docs/milestone-4-plan.md, section 6).
+ * A signed-in user (Auth.js session) comes first. Without one, a "guest"
+ * User row whose ID is kept in the httpOnly `ltft_guest` cookie, accepted
+ * only while that row has no sign-in methods. Every page and route that
+ * shows a player's data asks here; none takes a user ID from the browser.
  */
 
-export const GUEST_COOKIE = "ltft_guest";
-const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+export type SessionUser = { id: string; email: string | null };
 
-/** The guest user ID from the cookie, if it looks valid. Does not touch the database. */
-export async function readGuestUserId(): Promise<string | null> {
-  const value = (await cookies()).get(GUEST_COOKIE)?.value;
-  return value && isUserId(value) ? value : null;
-}
+/** The signed-in user, or null. Read once per request. */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  const session = await auth();
+  const id = session?.user?.id;
+  return id ? { id, email: session.user?.email ?? null } : null;
+});
 
-export type CurrentPlayer = { userId: string; riotAccount: RiotAccount | null };
-
-/** The current guest and their linked Riot account. Safe to call from pages. */
-export async function getCurrentPlayer(): Promise<CurrentPlayer | null> {
-  const userId = await readGuestUserId();
-  if (!userId) return null;
+async function loadPlayerRow(userId: string): Promise<PlayerRow<RiotAccount> | null> {
   const user = await getPrisma().user.findUnique({
     where: { id: userId },
-    select: { id: true, riotAccount: true },
+    select: { id: true, riotAccount: true, _count: { select: { accounts: true } } },
   });
-  return user ? { userId: user.id, riotAccount: user.riotAccount } : null;
+  return user ? { id: user.id, riotAccount: user.riotAccount, accounts: user._count.accounts } : null;
+}
+
+export type CurrentPlayer = { userId: string; riotAccount: RiotAccount | null; signedIn: boolean };
+
+/** The current player and their linked Riot account, or null. Safe to call from pages; read once per request. */
+export const getCurrentPlayer = cache(async (): Promise<CurrentPlayer | null> => {
+  const [user, guestCookie] = await Promise.all([getSessionUser(), readGuestUserId()]);
+  return resolvePlayer({ sessionUserId: user?.id, guestCookie }, loadPlayerRow);
+});
+
+/** The current player's user ID, or null (for routes that only act on an existing player). */
+export async function readPlayerUserId(): Promise<string | null> {
+  return (await getCurrentPlayer())?.userId ?? null;
 }
 
 /**
- * The current guest's user ID, creating the guest (and setting the cookie)
- * when there is none. Cookies can only be set from route handlers and server
- * functions, so only call this from there.
+ * The current player's user ID, creating a guest (and setting its cookie)
+ * when there is no player. Signed in, it is always the session's user: a
+ * guest is never created then. Cookies can only be set from route handlers
+ * and server functions, so only call this from there.
  */
-export async function getOrCreateGuestUserId(): Promise<string> {
-  const prisma = getPrisma();
-  const existing = await readGuestUserId();
-  if (existing) {
-    const user = await prisma.user.findUnique({ where: { id: existing }, select: { id: true } });
-    if (user) return user.id;
-  }
+export async function getOrCreatePlayerUserId(): Promise<string> {
+  const existing = await getCurrentPlayer();
+  if (existing) return existing.userId;
+  const signedIn = await getSessionUser();
+  if (signedIn) return signedIn.id;
 
-  const user = await prisma.user.create({ data: {}, select: { id: true } });
-  (await cookies()).set(GUEST_COOKIE, user.id, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: ONE_YEAR_SECONDS,
-  });
+  const user = await getPrisma().user.create({ data: {}, select: { id: true } });
+  await setGuestCookie(user.id);
   return user.id;
 }

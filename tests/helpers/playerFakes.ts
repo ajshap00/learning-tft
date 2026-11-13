@@ -9,8 +9,8 @@ type FakePlayerMatch = { id: string; userId: string; matchId: string; grade: str
 
 /** The tables the player stores touch, as plain Maps. */
 export type FakeDb = {
-  /** User ID to email (null for a guest). */
-  users: Map<string, string | null>;
+  /** User ID to how many sign-in methods (Account rows) it has: 0 for a guest. */
+  users: Map<string, number>;
   /** User ID to its one Riot link. */
   riotAccounts: Map<string, FakeRiotAccount>;
   /** PlayerMatch ID to row; (userId, matchId) is unique. */
@@ -120,7 +120,7 @@ export function createPlayerFake(db: FakeDb = emptyDb()) {
   const tx: ClaimTx & LinkTx = {
     ...forget,
     async isGuest(userId) {
-      return db.users.has(userId) && db.users.get(userId) === null;
+      return db.users.get(userId) === 0;
     },
     async userExists(userId) {
       return db.users.has(userId);

@@ -5,7 +5,7 @@ import { createPrismaStore } from "@/lib/db/store";
 import { ensureGrades } from "@/lib/matches/grades";
 import { describeSyncResult } from "@/lib/matches/rows";
 import { syncMatches } from "@/lib/matches/sync";
-import { readGuestUserId } from "@/lib/player/session";
+import { readPlayerUserId } from "@/lib/player/session";
 import { getRiotClient } from "@/lib/riot";
 import { standardQueueIds } from "@/lib/sets";
 
@@ -17,7 +17,7 @@ import { standardQueueIds } from "@/lib/sets";
  */
 export async function POST() {
   try {
-    const userId = await readGuestUserId();
+    const userId = await readPlayerUserId();
     const prisma = getPrisma();
     const account = userId
       ? await prisma.riotAccount.findUnique({ where: { userId } })

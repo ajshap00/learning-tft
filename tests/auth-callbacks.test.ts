@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sessionCallback, signInCallback } from "@/lib/auth/callbacks";
+import { claimOnSignIn, sessionCallback, signInCallback, type ClaimOnSignInTools } from "@/lib/auth/callbacks";
+import type { ClaimResult } from "@/lib/player/claim";
 import { signInErrorMessage } from "@/lib/auth/sign-in";
 
 describe("signInCallback", () => {
@@ -73,5 +74,45 @@ describe("sessionCallback", () => {
   it("keeps an expiry that is already a string", () => {
     const result = sessionCallback({ session: { expires: "2026-12-13T00:00:00.000Z" }, user: { id: "u1", email: null } });
     expect(result).toEqual({ user: { id: "u1", email: null }, expires: "2026-12-13T00:00:00.000Z" });
+  });
+});
+
+describe("claimOnSignIn", () => {
+  function tools(guestId: string | null, result: ClaimResult | Error = { outcome: "moved" }) {
+    const log: string[] = [];
+    const t: ClaimOnSignInTools = {
+      readGuestId: async () => guestId,
+      claim: async (ids) => {
+        log.push(`claim ${ids.guestId} -> ${ids.userId}`);
+        if (result instanceof Error) throw result;
+        return result;
+      },
+      clearGuestCookie: async () => void log.push("clear guest cookie"),
+      saveClaimNote: async (r) => void log.push(`note ${r.outcome}`),
+      logError: (detail) => log.push(`error ${detail}`),
+    };
+    return { t, log };
+  }
+
+  it("claims the guest in this browser and asks for the guest cookie to be cleared", async () => {
+    const { t, log } = tools("guest-1", { outcome: "kept-account", droppedRiotId: { gameName: "A", tagLine: "B" } });
+    const result = await claimOnSignIn({ user: { id: "user-1" } }, t);
+    expect(result?.outcome).toBe("kept-account");
+    expect(log).toEqual(["claim guest-1 -> user-1", "clear guest cookie", "note kept-account"]);
+  });
+
+  it("does nothing without a guest cookie", async () => {
+    const { t, log } = tools(null);
+    expect(await claimOnSignIn({ user: { id: "user-1" } }, t)).toBeNull();
+    expect(log).toEqual([]);
+  });
+
+  it("never lets a failed claim break signing in, and logs only the error's name", async () => {
+    const error = new Error("user me@example.com had a problem");
+    error.name = "PrismaClientKnownRequestError";
+    const { t, log } = tools("guest-1", error);
+    expect(await claimOnSignIn({ user: { id: "user-1" } }, t)).toBeNull();
+    expect(log).toEqual(["claim guest-1 -> user-1", "error PrismaClientKnownRequestError"]);
+    expect(log.join(" ")).not.toContain("example.com");
   });
 });

@@ -8,8 +8,8 @@ const OTHER = "puuid-other";
 /** User u1 had OLD linked and played M1 (alone) and M2 (with OTHER, whose user u2 also has it). */
 function setup() {
   const db = emptyDb();
-  db.users.set("u1", null);
-  db.users.set("u2", null);
+  db.users.set("u1", 0);
+  db.users.set("u2", 0);
   link(db, "u2", OTHER);
   db.matches.set("M1", storedMatch("M1", [{ puuid: OLD, name: "Old Name" }, { puuid: "p3" }]));
   db.matches.set("M2", storedMatch("M2", [{ puuid: OLD, name: "Old Name" }, { puuid: OTHER, name: "Kept" }]));

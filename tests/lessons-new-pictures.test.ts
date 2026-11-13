@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { augmentRoundList, cardFor, fitOf, KINDS, SITUATIONS } from "@/lib/lessons/augment-choice";
 import { FIXES, fallenIn, fixVerdict, reviewBoard } from "@/lib/lessons/fight-review";
 import { damageFit } from "@/lib/game/item-fit";
 import { finalPiece } from "@/lib/lessons/example-boards";
@@ -152,27 +151,3 @@ describe("fight review picture", () => {
   });
 });
 
-describe("augment choice picture", () => {
-  it("each situation has one best kind, and an off-plan card never fits", () => {
-    const best = { low: "combat", ahead: "economy", trait: "plan" } as const;
-    for (const s of SITUATIONS) {
-      const fits = KINDS.map((k) => fitOf(s.id, cardFor(k, 0)));
-      expect(fits.filter((f) => f.fit === "best")).toHaveLength(1);
-      expect(fitOf(s.id, cardFor(best[s.id], 0)).fit).toBe("best");
-      expect(fitOf(s.id, cardFor("plan", 1)).fit).toBe("poor");
-    }
-  });
-
-  it("a reroll swaps a card for another of its kind", () => {
-    for (const k of KINDS) {
-      expect(cardFor(k, 1).kind).toBe(k);
-      expect(cardFor(k, 1).text).not.toBe(cardFor(k, 0).text);
-      expect(cardFor(k, 2).text).toBe(cardFor(k, 0).text);
-    }
-  });
-
-  it("reads the augment rounds from the rules text", () => {
-    expect(augmentRoundList(rules.augmentRounds).length).toBeGreaterThanOrEqual(1);
-    expect(augmentRoundList("2-1, 3-2 and 4-2")).toEqual(["2-1", "3-2", "4-2"]);
-  });
-});

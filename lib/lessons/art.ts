@@ -6,6 +6,8 @@ import { leanExample, type ExampleBoard } from "@/lib/boards/examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import { teachingBoards } from "@/lib/sets/demo-screen";
+import type { AugmentChoiceView } from "./augment-choice";
+import { augmentChoiceView } from "./augment-examples";
 import { boardStagesFrom, type BoardStages } from "./board-stages";
 import { boardUnits, carryBuilds, finalPiece, tankBuild, type Build } from "./example-boards";
 import { pickExamples, type ExampleUse } from "./example-needs";
@@ -58,6 +60,8 @@ export type LessonArt = {
   spend: { units: UnitView[]; madeUp: boolean };
   /** The enemy that reaches the carry in the fight-review picture: the dearest melee unit not on that board. */
   spare: UnitView[];
+  /** The augment picture's hand-picked real augments and situations (./augment-examples), or null for the generic cards. */
+  augments: AugmentChoiceView | null;
 };
 
 const EMPTY: LessonArt = {
@@ -76,6 +80,7 @@ const EMPTY: LessonArt = {
   tank: null,
   spend: { units: [], madeUp: true },
   spare: [],
+  augments: null,
 };
 
 export function getLessonArt(): LessonArt {
@@ -124,5 +129,6 @@ export function getLessonArt(): LessonArt {
       .filter((u) => !onFight.has(u.id) && !u.ranged && (u.portraitUrl ?? u.splashUrl))
       .sort((a, b) => b.cost - a.cost || a.name.localeCompare(b.name))
       .slice(0, 1),
+    augments: augmentChoiceView(setNumber, lookup),
   };
 }

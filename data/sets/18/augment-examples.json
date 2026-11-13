@@ -1,0 +1,189 @@
+{
+  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts.",
+  "_sources": {
+    "augments": "Names, tiers, icons and game text: data/sets/18/set-details.json (CommunityDragon) and tft-augments.json (Data Dragon), read 2026-11-12. Kinds chosen by hand from each augment's own text.",
+    "units and traits": "Boards and benches: units from the saved recommended boards in meta-boards.json (final board, the guide's early board and late upgrades); trait counts worked out from set-details.json.",
+    "facts": "Rounds, health, streaks and bench size checked against data/rules.json by the tests."
+  },
+  "checkedOn": "2026-11-12",
+  "augments": {
+    "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 XP." },
+    "DA_FeelingLucky": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold, plus 4 more if a coin flip lands heads." },
+    "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item components." },
+    "DA_FocusedFire": { "kind": "combat", "short": "Your team gains 10% Attack Damage, and 5% more every 5 seconds of a fight." },
+    "DA_18_InfernoTraitAugment": { "kind": "trait", "trait": "DA_18_Inferno", "short": "Your 1- and 2-cost Inferno units hit harder. Gain a Varus and an Akali." },
+    "DA_18_BranchingOut": { "kind": "direction", "short": "Gain a random emblem." },
+    "DA_18_BranchingOutPlus": { "kind": "direction", "short": "Gain a random emblem and a Reforger." },
+
+    "DA_BacklineBlueprint": { "kind": "direction", "short": "Gain a 3-cost unit that isn't a tank, and an emblem for its class." },
+    "DA_SpreadingRootsPlus": { "kind": "direction", "short": "Gain 2 random emblems and 2 gold." },
+    "DA_MoneyHungry_NotBroken": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now, and 7 more at the start of every stage." },
+    "DA_ExplosiveGrowth": { "kind": "economy", "pays": "xp", "short": "Gain 7 XP now and at the start of each of the next 3 rounds." },
+    "DA_BodyguardTraining": { "kind": "combat", "short": "Your units gain 15 Armor and Magic Resist, plus 2 for each player level." },
+    "DA_Swordsmith": { "kind": "item", "short": "Gain 2 random finished items made with a B.F. Sword." },
+
+    "DA_18_ElderwoodTraitAugment": { "kind": "trait", "trait": "DA_18_Elderwood", "short": "Units next to an Elderwood plant gain 15% Attack Speed and heal over time." },
+    "DA_18_FaeTraitAugment": { "kind": "trait", "trait": "DA_18_Fae", "short": "Fae units gain 18% Attack Damage and Ability Power, and Fae pixies get stronger." },
+    "DA_GainGold": { "kind": "economy", "pays": "gold", "short": "Gain 21 gold." },
+    "DA_TradeSectorPlus": { "kind": "economy", "pays": "rerolls", "short": "Gain a free shop reroll every round, and 8 gold now." },
+    "DA_CelestialBlessingII": { "kind": "combat", "short": "Your units heal for 18% of the damage they deal; extra healing becomes a shield." },
+    "DA_Staffsmith": { "kind": "item", "short": "Gain 2 random finished items made with a Needlessly Large Rod." },
+
+    "DA_RollingForDays": { "kind": "economy", "pays": "rerolls", "short": "Gain 10 free shop rerolls." },
+    "DA_PatienceIsAVirtue": { "kind": "economy", "pays": "rerolls", "short": "Gain 5 rerolls now, and 1 free each round after a round you bought no unit." },
+    "DA_CognitiveTax": { "kind": "economy", "pays": "gold", "short": "Gain 8 gold and 1 XP." },
+    "DA_CelestialBlessingI": { "kind": "combat", "short": "Your units heal for 12% of the damage they deal; extra healing becomes a shield." },
+    "DA_ExtraBuckles": { "kind": "item", "short": "Gain a Giant's Belt, and 2 more once your units have taken 75000 damage." },
+
+    "DA_TonsOfStatsII": { "kind": "combat", "short": "Your team gains 88 Health, plus 8 or 8% of every other stat." },
+    "DA_RadiantRelic": { "kind": "item", "short": "Choose 1 of 5 Radiant items, and gain a Magnetic Remover." },
+    "DA_HedgeFund": { "kind": "economy", "pays": "gold", "short": "Gain 22 gold, and your interest can go up to 10 gold a round." },
+    "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 XP now, and 2 extra each time you buy XP." },
+    "DA_TheTraitTree": { "kind": "direction", "short": "Gain 3 random emblems and 2 gold." },
+    "DA_Flexible": { "kind": "direction", "short": "Gain an emblem now and one each stage. Units gain 30 Health per emblem held." }
+  },
+  "situations": [
+    {
+      "id": "early",
+      "label": "Fresh start",
+      "rule": "early",
+      "tier": "silver",
+      "round": "2-1",
+      "health": 100,
+      "gold": 8,
+      "level": 4,
+      "streak": 0,
+      "from": "da-18-alune",
+      "board": ["DA_Karma18", "DA_18_Rakan", "DA_18_Yorick", "DA_18_Yunara"],
+      "bench": [],
+      "offers": {
+        "economy": [
+          { "id": "DA_CognitiveTaxPlus", "why": "You're at full health with few upgrades yet, so gold now keeps paying off for the rest of the game." },
+          { "id": "DA_FeelingLucky", "why": "Same idea: full health and early on, gold now pays off later." }
+        ],
+        "fight": [
+          { "id": "DA_SmallGrabBag", "why": "Item parts always help, but at full health this early, economy pays more." },
+          { "id": "DA_FocusedFire", "why": "Stronger fights are nice, but you're at full health. This early, economy pays more." }
+        ],
+        "plan": [
+          { "id": "DA_18_InfernoTraitAugment", "why": "Your board has no Inferno units, and you've started on Blossom. It does little for the board you have." },
+          { "id": "DA_18_BranchingOut", "why": "An emblem could point you somewhere later, but at full health this early, economy pays more." }
+        ]
+      }
+    },
+    {
+      "id": "no-plan",
+      "label": "No plan yet",
+      "rule": "no-plan",
+      "tier": "gold",
+      "round": "3-2",
+      "health": 72,
+      "gold": 18,
+      "level": 5,
+      "streak": -2,
+      "from": "da-18-ahri",
+      "board": ["DA_18_Rakan", "DA_Karma18", "DA_18_Yunara", "DA_18_Sentry", "DA_Krug18"],
+      "bench": [],
+      "offers": {
+        "economy": [
+          { "id": "DA_MoneyHungry_NotBroken", "why": "Gold helps, but with no plan yet you don't know what to spend it on. A direction helps more." },
+          { "id": "DA_ExplosiveGrowth", "why": "Levels help, but with no plan yet, a direction helps more." }
+        ],
+        "fight": [
+          { "id": "DA_BodyguardTraining", "why": "Tougher units won't fix a board with no traits switched on. Find a plan first." },
+          { "id": "DA_Swordsmith", "why": "Finished items help whatever board you end up with, but a direction helps more right now." }
+        ],
+        "plan": [
+          { "id": "DA_BacklineBlueprint", "why": "No traits are on yet, so a unit plus an emblem gives you something to build around." },
+          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems give you a direction to build towards while you still have no plan." }
+        ]
+      }
+    },
+    {
+      "id": "trait",
+      "label": "Strong trait",
+      "rule": "trait",
+      "tier": "gold",
+      "round": "3-2",
+      "health": 80,
+      "gold": 26,
+      "level": 6,
+      "streak": 3,
+      "from": "da-crimsonraptor18",
+      "trait": "DA_18_Elderwood",
+      "board": ["DA_18_Ornn", "DA_18_Xayah", "DA_18_Alistar", "DA_18_Hecarim", "DA_18_Shen", "DA_Krug18"],
+      "bench": [],
+      "offers": {
+        "economy": [
+          { "id": "DA_GainGold", "why": "Gold is fine while your health is good, but a boost for your Elderwood helps every fight." },
+          { "id": "DA_TradeSectorPlus", "why": "Rerolls are fine, but a boost for your Elderwood helps every fight." }
+        ],
+        "fight": [
+          { "id": "DA_CelestialBlessingII", "why": "Stronger fights always help, but a boost for your Elderwood fits even better." },
+          { "id": "DA_Staffsmith", "why": "Items help any board, but a boost for your Elderwood fits even better." }
+        ],
+        "plan": [
+          { "id": "DA_18_ElderwoodTraitAugment", "why": "Your board already has Elderwood switched on, so this boosts the trait every fight leans on." },
+          { "id": "DA_18_FaeTraitAugment", "why": "Only Xayah plays Fae on your board, so this does little for the board you have." }
+        ]
+      }
+    },
+    {
+      "id": "pairs",
+      "label": "Pairs on the bench",
+      "rule": "pairs",
+      "tier": "silver",
+      "round": "4-2",
+      "health": 58,
+      "gold": 34,
+      "level": 6,
+      "streak": 0,
+      "from": "da-karma18",
+      "board": ["DA_Karma18", "DA_18_Yorick", "DA_18_Yunara", "DA_18_Leona", "DA_18_Sejuani", "DA_18_Kayle"],
+      "bench": ["DA_18_LeBlanc", "DA_18_LeBlanc", "DA_18_Azir", "DA_18_Azir", "DA_Fiddlesticks18", "DA_Fiddlesticks18"],
+      "offers": {
+        "economy": [
+          { "id": "DA_RollingForDays", "why": "Three pairs are waiting for a third copy, and every free reroll is another look for one." },
+          { "id": "DA_PatienceIsAVirtue", "why": "Rerolls suit a bench of pairs: each one is a chance to finish an upgrade." },
+          { "id": "DA_CognitiveTax", "why": "Gold is fine, but with three pairs waiting, free rerolls would finish them faster." }
+        ],
+        "fight": [
+          { "id": "DA_CelestialBlessingI", "why": "Stronger fights help, but with three pairs waiting, rerolls help more." },
+          { "id": "DA_ExtraBuckles", "why": "An item part helps, but with three pairs waiting, rerolls help more." }
+        ],
+        "plan": [
+          { "id": "DA_18_InfernoTraitAugment", "why": "No Inferno units on your board, so it does little for the board you have." },
+          { "id": "DA_18_BranchingOutPlus", "why": "You can pass on this: your Blossom board already has a plan, and your pairs need rerolls." }
+        ]
+      }
+    },
+    {
+      "id": "low",
+      "label": "Low and losing",
+      "rule": "low",
+      "tier": "prismatic",
+      "round": "4-2",
+      "health": 26,
+      "gold": 12,
+      "level": 7,
+      "streak": -5,
+      "from": "da-brambleback18",
+      "board": ["DA_18_Sentry", "DA_Murkwolf18", "DA_Krug18", "DA_Scuttlecrab18", "DA_Sentinel18", "DA_18_Yorick", "DA_18_Rakan"],
+      "bench": [],
+      "offers": {
+        "economy": [
+          { "id": "DA_HedgeFund", "why": "Risky: interest only pays if you live long enough to collect it. At this health, fight now." },
+          { "id": "DA_LevelUp", "why": "Levels help later, but your health is low. You need fights won now." }
+        ],
+        "fight": [
+          { "id": "DA_TonsOfStatsII", "why": "Your health is low, so you need wins now, and this makes every unit stronger from the next fight." },
+          { "id": "DA_RadiantRelic", "why": "A strong item now makes your fights better right away, which is what low health needs." }
+        ],
+        "plan": [
+          { "id": "DA_TheTraitTree", "why": "Too slow: building around new emblems takes rounds you don't have." },
+          { "id": "DA_Flexible", "why": "Too slow: an emblem a stage won't save you this low." }
+        ]
+      }
+    }
+  ]
+}

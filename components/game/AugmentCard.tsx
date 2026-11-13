@@ -13,8 +13,8 @@ const TIER_RING: Record<NonNullable<SetAugment["tier"]>, string> = {
 };
 const TIER_WORD: Record<NonNullable<SetAugment["tier"]>, string> = { silver: "Silver", gold: "Gold", prismatic: "Prismatic" };
 
-/** An augment's round icon, ringed in its tier's colour. */
-export function AugmentIcon({ augment, size }: { augment: SetAugment; size: number }) {
+/** An augment's round icon, ringed in its tier's colour; `fallback` is drawn inside the ring when there is no picture. */
+export function AugmentIcon({ augment, size, fallback }: { augment: Pick<SetAugment, "imageUrl" | "tier">; size: number; fallback?: ReactNode }) {
   const ring = augment.tier ? `ring-2 ${TIER_RING[augment.tier]}` : "";
   return augment.imageUrl ? (
     <Image
@@ -27,7 +27,9 @@ export function AugmentIcon({ augment, size }: { augment: SetAugment; size: numb
       style={{ width: size, height: size }}
     />
   ) : (
-    <span aria-hidden="true" className={`block shrink-0 rounded-full bg-game-deep ${ring}`} style={{ width: size, height: size }} />
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center rounded-full bg-game-deep ${ring}`} style={{ width: size, height: size }}>
+      {fallback}
+    </span>
   );
 }
 

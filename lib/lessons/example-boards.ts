@@ -96,12 +96,17 @@ export function carryBuilds(board: ExampleBoard, components: readonly ItemView[]
   });
 }
 
-/** The tank, its saved build, and whether that build covers health, armor and magic resist (a mix). */
-export function tankBuild(board: ExampleBoard): { unit: UnitView; items: ItemView[]; mixed: boolean } | null {
+/**
+ * The tank, its saved build, its star level (the board's when it saves one
+ * above 1 star, else 2 stars: saved boards give a star level only for 3-star
+ * units), and whether that build covers health, armor and magic resist (a mix).
+ */
+export function tankBuild(board: ExampleBoard): { unit: UnitView; items: ItemView[]; stars: number; mixed: boolean } | null {
   const tank = finalPiece(board, board.tankId);
   if (!tank) return null;
   const words = new Set(tank.items.flatMap((i) => i.statWords ?? []));
-  return { unit: tank.unit, items: tank.items, mixed: ["health", "armor", "magic resist"].every((w) => words.has(w)) };
+  const stars = tank.stars > 1 ? tank.stars : 2;
+  return { unit: tank.unit, items: tank.items, stars, mixed: ["health", "armor", "magic resist"].every((w) => words.has(w)) };
 }
 
 /** The guide's early holder's first item made from two different parts (else from two of one part), or null. */

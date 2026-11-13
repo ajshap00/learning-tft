@@ -6,8 +6,8 @@
   "subtitle": "The kinds of augments, and how to choose between them.",
   "goal": "choose an augment that suits your health and your board.",
   "visual": "augment-choice",
-  "visualAlt": "Three augment cards to choose from, one economy, one combat and one trait, each with a reroll, under a made-up situation.",
-  "pictureTask": "Pick a situation, then the card that fits it. Try a reroll too.",
+  "visualAlt": "Moments at the augment rounds, each with its round, health, gold, level, streak, board and bench, and three real augments of one tier to choose from: one economy, one combat or item, and one trait or direction, each with a reroll.",
+  "pictureTask": "Pick a moment and read its health, gold and board, then pick the augment that fits. Try a reroll too.",
   "sections": [
     {
       "heading": "What augments are",

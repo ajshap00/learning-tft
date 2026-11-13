@@ -6,6 +6,7 @@ import { TestPaper } from "@/components/grade/TestPaper";
 import { ArrowLeftIcon, PlusIcon } from "@/components/lesson/icons";
 import { Lobby } from "@/components/matches/Lobby";
 import { LocalTime } from "@/components/matches/LocalTime";
+import { MatchDetailSkeleton } from "@/components/matches/MatchDetailSkeleton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -40,20 +41,10 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
         <ArrowLeftIcon size={20} />
         Your games
       </Link>
-      <Suspense fallback={<DetailSkeleton />}>
+      <Suspense fallback={<MatchDetailSkeleton />}>
         <DetailContent params={params} />
       </Suspense>
     </Container>
-  );
-}
-
-function DetailSkeleton() {
-  return (
-    <div aria-hidden="true" className="mt-3">
-      <div className="h-24 rounded-card bg-surface/60" />
-      <div className="mt-6 h-[36rem] rounded-card bg-surface/60" />
-      <p className="sr-only">Loading this game…</p>
-    </div>
   );
 }
 

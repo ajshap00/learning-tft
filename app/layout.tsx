@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Bungee, Itim, Permanent_Marker } from "next/font/google";
+import { NavProgress } from "@/components/site/NavProgress";
 import "./globals.css";
 
 /** Marquee voice: big headings, numbers and grade letters. */
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* The four accents as a thin stripe across the top of every page. */}
         <div aria-hidden="true" className="stripe h-1" />
+        <NavProgress />
         {children}
       </body>
     </html>

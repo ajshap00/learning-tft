@@ -216,6 +216,38 @@ export function GameScreen({
   const arena = useRef<HTMLDivElement | null>(null);
   const shopRow = useRef<HTMLDivElement | null>(null);
   const motion = usePracticeMotion(arena, shopRow, game);
+  // Keeps keyboard focus on a place whose button is redrawn or whose control goes away: a slot or space that
+  // gains a unit is drawn anew (so a placed unit's new spot takes focus), and the sell zone goes away once nothing
+  // is held (selling there or pressing Escape there lands on the place the unit came from, empty after a sale).
+  const refocus = useRef<Place | null>(null);
+  function keepFocus(place: Place, from: "picture" | "sell") {
+    const active = document.activeElement;
+    const there = from === "sell" ? active?.closest(`[data-drop="${dropId({ at: "sell" })}"]`) : arena.current?.contains(active);
+    if (there) refocus.current = place;
+  }
+  useEffect(() => {
+    const place = refocus.current;
+    if (!place || held) return;
+    refocus.current = null;
+    const spot = arena.current?.querySelector<HTMLElement>(`[data-drop="${dropId(place)}"]`);
+    (spot?.matches("button") ? spot : spot?.querySelector<HTMLElement>("button"))?.focus();
+  });
+  // When a "press the part" task is done the parts stop being buttons and the browser drops focus from the one
+  // just pressed: a keyboard player there moves to the same part's button above the picture (the picture is hidden
+  // from screen readers again) instead of nowhere.
+  const keyPart = useRef<ScreenAreaId | null>(null);
+  const wasAsking = useRef(asking);
+  useLayoutEffect(() => {
+    const id = keyPart.current;
+    if (wasAsking.current && !asking && id) {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || active === document.body || active.dataset.part === id) {
+        partRow.current?.querySelector<HTMLElement>(`[data-area="${id}"]`)?.focus();
+      }
+    }
+    if (!asking) keyPart.current = null;
+    wasAsking.current = asking;
+  }, [asking]);
   const { drag, bind } = useDrag<Carried>({
     root: arena,
     onStart: () => setHeld(null),
@@ -231,6 +263,8 @@ export function GameScreen({
   }, [game]);
 
   function pick(id: ScreenAreaId) {
+    const active = document.activeElement as HTMLElement | null;
+    keyPart.current = asking && active?.dataset.part === id && active.matches(":focus-visible") ? id : null;
     setPicked(id);
     onPick?.(id);
   }
@@ -271,11 +305,15 @@ export function GameScreen({
         setNotice({ tone: "info", text: `Put ${piece?.unit.name ?? "the unit"} back down.` });
         return;
       }
-      apply(move(game, held.place, place));
+      const next = move(game, held.place, place);
+      if (next.event?.ok) keepFocus(place, "picture");
+      apply(next);
       return;
     }
     if (held?.kind === "item") {
-      apply(giveItem(game, kit, held.index, place));
+      const next = giveItem(game, kit, held.index, place);
+      if (next.event?.ok) keepFocus(place, "picture");
+      apply(next);
       return;
     }
     if (piece) {
@@ -308,7 +346,9 @@ export function GameScreen({
       setNotice({ tone: "info", text: "Pick up a unit first, then press Sell." });
       return;
     }
-    apply(sell(game, kit, held.place));
+    const next = sell(game, kit, held.place);
+    if (next.event?.ok) keepFocus(held.place, "sell");
+    apply(next);
   }
 
   function onShop(slot: number) {
@@ -344,6 +384,7 @@ export function GameScreen({
 
   function onKey(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Escape" && held) {
+      if (held.kind === "unit") keepFocus(held.place, "sell");
       setHeld(null);
       setNotice({ tone: "info", text: "Put it back down." });
     }
@@ -503,6 +544,7 @@ export function GameScreen({
                 </span>
                 <HexBoard
                   lit
+                  cardFocus={false}
                   pieces={boardPieces}
                   onHex={playing ? (row, col) => onPlace({ at: "board", row, col }) : undefined}
                   pieceProps={playing ? (row, col, piece) => (piece ? bind({ kind: "unit", place: { at: "board", row, col } }) : undefined) : undefined}
@@ -627,7 +669,8 @@ export function GameScreen({
                     className="grid grid-cols-5 gap-1.5"
                     role={playing ? "group" : undefined}
                     aria-label={playing ? "The shop" : undefined}
-                    aria-hidden={heldPiece ? true : undefined}
+                    // Covered by the sell zone while a unit is held: out of the Tab order and hidden from screen readers.
+                    inert={heldPiece ? true : undefined}
                   >
                     {game && kit
                       ? game.shop.map((unit, i) =>

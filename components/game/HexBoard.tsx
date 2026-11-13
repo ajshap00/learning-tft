@@ -89,6 +89,7 @@ export function HexBoard({
   pieceProps,
   target,
   glow,
+  cardFocus = true,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -107,6 +108,8 @@ export function HexBoard({
   target?: { row: number; col: number } | null;
   /** Spaces tinted in the accent colour (a lesson figure lighting the front rows, say); a unit there keeps its look. */
   glow?: { row: number; col: number }[];
+  /** On a still picture, units take keyboard focus to show their card; false inside a picture that is hidden from screen readers (the game screen). */
+  cardFocus?: boolean;
   className?: string;
 }) {
   const cells = [];
@@ -149,7 +152,7 @@ export function HexBoard({
             <HoverCard
               card={card}
               shy={!piece.card}
-              focusable={!onHex}
+              focusable={!onHex && cardFocus}
               label={describe(piece)}
               className="absolute inset-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >

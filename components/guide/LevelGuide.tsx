@@ -109,6 +109,10 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
             ))}
           </ul>
           <p className="mt-3 text-sm text-ink-muted">{levelling.pageNote}</p>
+          {/* Here rather than beside the shop odds, so the two columns end close together on a wide screen. */}
+          <div className="mt-8">
+            <SellTable />
+          </div>
         </div>
 
         <div className="grid content-start gap-8">
@@ -123,7 +127,6 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
               </div>
             </div>
           )}
-          <SellTable />
           <LossTable />
         </div>
       </div>

@@ -25,3 +25,11 @@ export function timeAgo(then: Date, now: Date): string {
   const days = Math.round(hours / 24);
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
+
+/** A saved day ("2026-11-12") as "12 November 2026"; anything else comes back unchanged. */
+export function longDate(day: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  return Number.isNaN(date.getTime())
+    ? day
+    : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}

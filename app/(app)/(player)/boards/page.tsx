@@ -9,18 +9,11 @@ import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
 import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
 import { BoardTile } from "@/components/boards/BoardTile";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
+import { longDate } from "@/lib/format";
 import { STRENGTH_MEANING, strengthTiers } from "@/lib/boards/strength";
 import { styleGroups } from "@/lib/boards/styles";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
-
-/** Shows "2026-11-12" as "12 November 2026". */
-function longDate(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  return Number.isNaN(date.getTime())
-    ? day
-    : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-}
 
 /**
  * Which board a newcomer should pick, from the marks the boards really carry:
@@ -68,7 +61,7 @@ export default function BoardsPage() {
             <SectionHeading id="how-heading" title="How to use this" />
             {/* One text node, and the link on its own line: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
             <p className="m-0 mt-2 text-base">
-              {`${pickAdvice(mains)} Boards are sorted into Strong, Playable and Niche by how well they are doing this patch. Pick a play style to light up its boards.`}
+              {`${pickAdvice(mains)} We sort boards into Strong, Playable and Niche by how well they are doing this patch. Pick a play style to light up its boards.`}
             </p>
             <p className="m-0 mt-2 text-base">
               New words are in the{" "}

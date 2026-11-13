@@ -69,7 +69,7 @@ async function LinkContent() {
         </p>
         <p className="mt-2">
           <Button href="/matches" variant="ghost" className="-ml-5">
-            Go to your games
+            Go to your profile
           </Button>
         </p>
       </Card>

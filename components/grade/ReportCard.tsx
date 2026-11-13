@@ -44,7 +44,6 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
   const best: AreaKey | undefined = byScore[0];
   const focus: AreaKey | undefined = byScore.length > 1 ? byScore[byScore.length - 1] : undefined;
   const focusLesson = focus && AREA_INFO[focus].lessonId ? getLesson("quick-start", AREA_INFO[focus].lessonId!) : undefined;
-  const topFours = Math.round((profile.top4Rate / 100) * profile.games);
 
   const subjects: SheetSubject[] = AREA_KEYS.map((key) => {
     const area = profile.areas[key];
@@ -120,7 +119,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
       footLine={
         <>
           <span className="sr-only">Attendance: </span>
-          {profile.games} games · average place {profile.averagePlacement} · top 4 in {topFours} of {profile.games}
+          {profile.games} games marked
           {profile.variety.games > 0 && ` · built around ${profile.variety.mainUnits} different units`}
         </>
       }

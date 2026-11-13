@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PlayerCard } from "@/components/grade/PlayerCard";
 import { ReportCard } from "@/components/grade/ReportCard";
 import { MatchList } from "@/components/matches/MatchList";
+import { ProfileStats } from "@/components/matches/ProfileStats";
 import { SyncButton } from "@/components/matches/SyncButton";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -12,20 +13,24 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { getPrisma } from "@/lib/db/prisma";
 import { timeAgo } from "@/lib/format";
 import { listPlayerGames } from "@/lib/matches/list";
+import { lookupStandings } from "@/lib/matches/ranks";
 import { getPlayerCard } from "@/lib/player/card";
 import { getCurrentPlayer } from "@/lib/player/session";
 
-export const metadata: Metadata = { title: "Your games · Learning TFT" };
+export const metadata: Metadata = { title: "Profile · Learning TFT" };
 
 /**
- * Match list: the linked player's finished normal and ranked games, with the
- * sync button. Reads the guest cookie and the database, so everything below
- * the heading streams in inside Suspense (Cache Components rule).
+ * Profile (route /matches, kept so every link still works): the linked
+ * player's current ranked standing from Riot and plain results from their
+ * stored games, the student card and report card (coaching grades), then
+ * their finished normal and ranked games with the sync button. Reads the
+ * guest cookie and the database, so everything below the heading streams in
+ * inside Suspense (Cache Components rule).
  */
 export default function MatchesPage() {
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Your games" />
+      <PageHeader title="Profile" />
       <Suspense fallback={<ListSkeleton />}>
         <MatchesContent />
       </Suspense>
@@ -38,8 +43,9 @@ function ListSkeleton() {
     <div aria-hidden="true" className="mt-6">
       <div className="h-5 w-56 rounded-full bg-sunken" />
       <div className="mt-6 h-14 w-60 rounded-control bg-sunken" />
+      <div className="mt-8 h-32 rounded-card bg-sunken" />
       <div className="mt-8 h-80 rounded-card bg-sunken" />
-      <p className="sr-only">Loading your games…</p>
+      <p className="sr-only">Loading your profile…</p>
     </div>
   );
 }
@@ -65,7 +71,9 @@ async function MatchesContent() {
     );
   }
 
-  const { games, otherModeCount, profile } = await listPlayerGames(getPrisma(), player.userId);
+  // Started before the database reads, streamed into the ranked tile.
+  const standing = lookupStandings([account.puuid], account.region).then((found) => found.get(account.puuid) ?? null);
+  const { games, otherModeCount, profile, stats } = await listPlayerGames(getPrisma(), player.userId);
   const card = games.length > 0 ? await getPlayerCard(getPrisma(), player.userId, account.puuid) : null;
   const now = new Date();
 
@@ -94,6 +102,8 @@ async function MatchesContent() {
           You can check once every 2 minutes.
         </p>
       </div>
+
+      <ProfileStats standing={standing} stats={stats} />
 
       {games.length === 0 ? (
         <Card padding="lg" className="mt-8 text-center">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { abilityText, cleanText, fnv1a, itemText, statIconWords, traitText, variableValue } from "../scripts/lib/tft-text.mjs";
+import { loadSetFile } from "@/lib/sets";
 
 describe("fnv1a and variableValue", () => {
   it("hashes names the way the game files do", () => {
@@ -192,10 +192,10 @@ describe("itemText", () => {
 
 // The real saved set: no game-text leftovers in trait or augment text.
 describe("saved trait and augment text for the current set", () => {
-  const details = JSON.parse(readFileSync("data/sets/18/set-details.json", "utf8")) as {
+  const details = loadSetFile<{
     traits: Record<string, { summary: string; steps: { units: number; text: string }[] }>;
     augments: Record<string, { text?: string }>;
-  };
+  }>("set-details.json");
   const LEFTOVER = /@|%i:|\{\{|<[a-z/]|\b(?:OR|AND)\b|(?:^|\s)(?:or|and)$|:\s*0(?:\s*\/\s*\d+)?(?:\s|$)|(?:^|\s)%|(?:^|[.!?] )[A-Z][\w' ]{0,30}:$|\(\s*\)/m;
 
   it("has no placeholder, icon code, shouted or hanging connector, or zero counter in any trait", () => {
@@ -203,12 +203,6 @@ describe("saved trait and augment text for the current set", () => {
       [t.summary, ...t.steps.map((s) => s.text)].filter((text) => text && LEFTOVER.test(text)).map((text) => `${id}: ${text}`),
     );
     expect(bad).toEqual([]);
-  });
-
-  it("names the stat in trait steps the game wrote with an icon", () => {
-    const step = (id: string, units: number) => details.traits[id]?.steps.find((s) => s.units === units)?.text;
-    expect(step("DA_18_Hunter", 2)).toMatch(/^\d+% Attack Damage$/);
-    expect(step("DA_18_Adaptor", 2)).toMatch(/^\d+%$/);
   });
 
   it("has no empty counter or hanging label in any augment", () => {

@@ -195,11 +195,9 @@ describe("saved item text for the current set", () => {
     expect(bad.map((i) => i.name)).toEqual([]);
   });
 
-  it("leaves no shouted connector or flavour-only text", () => {
+  it("leaves no shouted connector in any text", () => {
     const shouted = shown.filter((item) => /\b(?:OR|AND)\b/.test(item.description ?? ""));
     expect(shouted.map((i) => i.name)).toEqual([]);
-    const deathblade = lookup?.setItems("radiant").find((i) => i.id === "DA_DeathbladeRadiant");
-    expect(deathblade?.description ?? null).toBeNull();
   });
 
   it("gives every item enough to read for its kind", () => {

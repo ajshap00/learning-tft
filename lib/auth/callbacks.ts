@@ -1,12 +1,35 @@
 import type { Session } from "next-auth";
+import { UNVERIFIED_EMAIL_ERRORS } from "./sign-in";
 
 /**
  * The Auth.js callbacks we own, as plain functions so tests can call them
  * without Auth.js or a database.
- *
- * Step 6 of docs/milestone-4-plan.md adds `events.signIn` here (moving guest
- * data into the account with `claimGuest`, lib/player/claim.ts).
  */
+
+/**
+ * Whether this sign-in may go ahead. The email decides which account is
+ * yours, so it must be one the provider has checked: Discord can hand over
+ * an address its owner never confirmed (`verified`), and Google says so with
+ * `email_verified`. A missing flag counts as not checked. Returning a path
+ * makes Auth.js send the browser there, so /sign-in shows our own message
+ * instead of the general "not allowed" one.
+ */
+export function signInCallback({
+  account,
+  profile,
+}: {
+  account?: { provider?: string } | null;
+  profile?: Record<string, unknown> | null;
+}): true | string {
+  switch (account?.provider) {
+    case "discord":
+      return profile?.verified === true ? true : `/sign-in?error=${UNVERIFIED_EMAIL_ERRORS.discord}`;
+    case "google":
+      return profile?.email_verified === true ? true : `/sign-in?error=${UNVERIFIED_EMAIL_ERRORS.google}`;
+    default:
+      return true;
+  }
+}
 
 /**
  * What a session shows the page and `/api/auth/session`: the user's ID and

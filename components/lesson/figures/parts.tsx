@@ -1,6 +1,5 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
-import { ItemFrame } from "@/components/game/ItemIcon";
+import { ItemArt, ItemFrame } from "@/components/game/ItemIcon";
 import { StarMark } from "@/components/game/StarMark";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { PictureLabel } from "@/components/lesson/visuals/Stage";
@@ -19,11 +18,7 @@ export function ItemPic({ item, size }: { item: FigureItem; size: number }) {
   const box = { width: size, height: size };
   return (
     <span title={item.name} style={box} className="relative inline-flex shrink-0 rounded-md shadow-game-lift ring-1 ring-game-deep">
-      {item.imageUrl ? (
-        <Image src={item.imageUrl} alt="" width={size} height={size} quality={size > 40 ? 90 : 75} style={box} className="rounded-[inherit]" />
-      ) : (
-        <span style={box} className="rounded-[inherit] bg-sunken" />
-      )}
+      <ItemArt src={item.imageUrl} size={size} quality={size > 40 ? 90 : 75} />
       <ItemFrame category={item.category} unframed={item.unframedIcon} />
     </span>
   );

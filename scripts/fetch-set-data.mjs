@@ -14,13 +14,14 @@
  * unit's role, its ability numbers, its attack damage per star level), it is
  * taken from MetaTFT's public set lookup and marked with that source; a value
  * from the game files always wins. It also saves data/companions.json (each tactician's
- * name and picture path) so the games list can show the player's own one.
- * Nothing is fetched while the app runs.
+ * name and picture path) and small copies of the tactician pictures in public/companions/
+ * so the games list and the game pictures can show them. Nothing is fetched while the app runs.
  *
- *   npm run fetch-set-data -- <setNumber> [dataDragonVersion] [--portraits]
+ *   npm run fetch-set-data -- <setNumber> [dataDragonVersion] [--portraits] [--companions]
  *
  * Unit portraits already in public/sets/<set>/units are kept; --portraits
- * downloads them all again.
+ * downloads them all again. Tactician pictures already saved are kept too;
+ * --companions downloads only the missing ones (for the saved companions list).
  *
  * Example: npm run fetch-set-data -- 18
  *
@@ -77,6 +78,8 @@ const CDRAGON_STRINGS = `${CDRAGON_GAME}en_us/data/menu/en_us/tft.stringtable.js
 const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/companions.json";
 /** Only pictures under this folder are kept (next.config.ts allows only this path). */
 const COMPANION_ICON_PREFIX = "/lol-game-data/assets/ASSETS/Loadouts/Companions/";
+/** Saved tactician pictures are this many pixels square: sharp in the 144px student card, small in round frames. */
+const COMPANION_PICTURE_SIZE = 144;
 /** Standard items (shared by sets, including radiant and artifact versions) carry IDs like this; a set's own copies do not. */
 const STANDARD_ITEM_ID = /^TFT\d*_Item_/;
 /** The two standard special parts (shared by every set), by the job they do in item lists. */
@@ -459,6 +462,77 @@ function buildCompanions(list) {
   return { source: CDRAGON_COMPANIONS, fetchedAt: new Date().toISOString(), companions };
 }
 
+/** A download's bytes, retried with growing waits (slow or failing mirrors); null when it never works. */
+async function getBytes(url, tries = 4) {
+  for (let attempt = 1; attempt <= tries; attempt++) {
+    try {
+      const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
+      if (response.ok) return Buffer.from(await response.arrayBuffer());
+      if (response.status < 500 && response.status !== 429) return null;
+    } catch {
+      // Timed out or the connection dropped: wait and try again.
+    }
+    if (attempt < tries) await new Promise((resolve) => setTimeout(resolve, 3000 * 2 ** (attempt - 1)));
+  }
+  return null;
+}
+
+/**
+ * Small square tactician pictures saved into public/companions/ (<icon file name>.webp,
+ * COMPANION_PICTURE_SIZE px, centred like the round frames crop them), so the site serves
+ * them itself. The same pictures as CommunityDragon's, from Data Dragon (Riot's own CDN,
+ * by the file name with its original capitals). Pictures saved by an earlier run are kept,
+ * so a cut-off run picks up where it stopped. Each companion whose picture is on disk is
+ * marked `local: true` (lib/player/companion.ts then uses /companions/<name>.webp).
+ * Resized with sharp, which comes with Next.js (its image optimizer uses it).
+ */
+async function saveCompanionPictures(file, version) {
+  const folder = path.join(root, "public", "companions");
+  await mkdir(folder, { recursive: true });
+  const tacticians = await getJson(`${DDRAGON}/cdn/${version}/data/en_US/tft-tactician.json`);
+  const spelled = new Map(
+    Object.values(tacticians?.data ?? {})
+      .map((t) => t?.image?.full)
+      .filter((full) => typeof full === "string")
+      .map((full) => [full.toLowerCase(), full]),
+  );
+  const { default: sharp } = await import("sharp");
+  const count = { saved: 0, kept: 0, missing: [] };
+  const queue = Object.values(file.companions);
+  const worker = async () => {
+    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+      delete entry.local;
+      const name = entry.icon.split("/").pop();
+      if (!/^[a-z0-9_.-]+\.png$/.test(name)) continue;
+      const target = path.join(folder, name.replace(/\.png$/, ".webp"));
+      if (existsSync(target)) {
+        entry.local = true;
+        count.kept++;
+        continue;
+      }
+      const bytes = spelled.has(name) ? await getBytes(`${DDRAGON}/cdn/${version}/img/tft-tactician/${spelled.get(name)}`) : null;
+      if (!bytes) {
+        count.missing.push(name);
+        continue;
+      }
+      const small = await sharp(bytes).resize(COMPANION_PICTURE_SIZE, COMPANION_PICTURE_SIZE, { fit: "cover" }).webp({ quality: 80 }).toBuffer();
+      await writeFile(target, small);
+      entry.local = true;
+      count.saved++;
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
+  console.log(
+    `  saved ${count.saved} tactician pictures into public/companions/ (kept ${count.kept} already there; ${count.missing.length} not found${count.missing.length ? `: ${count.missing.slice(0, 5).join(", ")}${count.missing.length > 5 ? ", ..." : ""}` : ""})`,
+  );
+}
+
+/** Writes data/companions.json. */
+async function writeCompanions(companions) {
+  await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}\n`);
+  console.log(`  saved data/companions.json (${Object.keys(companions.companions).length} tacticians)`);
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const refreshPortraits = args.includes("--portraits");
@@ -466,6 +540,16 @@ async function main() {
   const setNumber = Number(setArg);
   if (!Number.isInteger(setNumber) || setNumber < 1) {
     fail("give the live set number, for example: npm run fetch-set-data -- 18");
+  }
+
+  // --companions: only the tactician pictures, for the saved companions list and the set's saved Data Dragon version.
+  if (args.includes("--companions")) {
+    const file = path.join(root, "data", "companions.json");
+    const companions = JSON.parse(await readFile(file, "utf8"));
+    const saved = JSON.parse(await readFile(path.join(root, "data", "sets", String(setNumber), "manifest.json"), "utf8"));
+    await saveCompanionPictures(companions, versionArg ?? saved.dataDragonVersion);
+    await writeCompanions(companions);
+    return;
   }
 
   let version = versionArg;
@@ -561,9 +645,8 @@ async function main() {
   );
 
   const companions = buildCompanions(await getJson(CDRAGON_COMPANIONS));
-  await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}
-`);
-  console.log(`  saved data/companions.json (${Object.keys(companions.companions).length} tacticians)`);
+  await saveCompanionPictures(companions, version);
+  await writeCompanions(companions);
 
   // Artifact and radiant icons: most have their kind's frame baked in, some are bare art the game
   // frames on top. Each bare one is marked unframedIcon, and the frame itself (the pixels every framed

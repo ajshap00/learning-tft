@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { AugmentIcon } from "@/components/game/AugmentCard";
 import { RoundIcon } from "@/components/game/icons";
 import { StageBar } from "@/components/game/StageBar";
+import { TacticianPicture } from "@/components/game/TacticianPicture";
 import { CheckIcon } from "@/components/lesson/icons";
 import rules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
@@ -39,7 +39,7 @@ export function StagesFigure({ view }: { view: View<"stages"> }) {
 function Tactician({ picture, you, size = 32 }: { picture: string | null; you: boolean; size?: number }) {
   return (
     <span style={{ width: size, height: size }} className={`relative block shrink-0 overflow-hidden rounded-full bg-game-navy ring-2 ${you ? "ring-game-trim" : "ring-game-ring"}`}>
-      {picture && <Image src={picture} alt="" fill sizes={`${size}px`} quality={75} className="object-cover" />}
+      <TacticianPicture src={picture} sizes={`${size}px`} />
     </span>
   );
 }

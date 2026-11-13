@@ -1,11 +1,10 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
 import type { ItemRef, ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
 import type { AbilitySegment, UnitAbility } from "@/lib/sets/lookup";
 import { roleName } from "@/lib/sets/roles";
 import { stepTiers, tierAt, TIER_WORD } from "@/lib/sets/tiers";
 import { CardClamp } from "./HoverCard";
-import { ItemFrame, ItemIcon } from "./ItemIcon";
+import { ItemArt, ItemFrame, ItemIcon } from "./ItemIcon";
 import { ItemStats } from "./ItemStats";
 import { StepHex, TraitHex } from "./TraitBadge";
 import { COST_RING, UnitPortrait } from "./UnitPortrait";
@@ -386,11 +385,7 @@ export function ItemPicture({ item, size }: { item: ItemRef & { category?: strin
   const box = { width: size, height: size };
   return (
     <span style={box} className="relative inline-flex shrink-0 rounded-md">
-      {item.imageUrl ? (
-        <Image src={item.imageUrl} alt="" width={size} height={size} quality={90} style={box} className="shrink-0 rounded-md ring-1 ring-game-deep" />
-      ) : (
-        <span aria-hidden="true" style={box} className="shrink-0 rounded-md bg-sunken" />
-      )}
+      <ItemArt src={item.imageUrl} size={size} className="shrink-0 rounded-md ring-1 ring-game-deep" />
       <ItemFrame category={item.category} unframed={item.unframedIcon} />
     </span>
   );

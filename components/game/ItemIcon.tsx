@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useState } from "react";
 import type { ItemView } from "@/lib/sets/catalog";
 import { HoverCard, useHoverScope } from "./HoverCard";
 import { ItemInfo } from "./InfoCards";
@@ -23,6 +24,25 @@ export function ItemFrame({ category, unframed = false }: { category?: string; u
       className="pointer-events-none absolute inset-0 rounded-[inherit] bg-cover"
       style={{ backgroundImage: `url(/item-frames/${category}.png)` }}
     />
+  );
+}
+
+/**
+ * An item's picture at a fixed size (quality 90 unless given). With no picture,
+ * or when it fails to load, a quiet sunken square with a small diamond instead
+ * of a broken or empty box. Shared by every item picture (ItemIcon, the item
+ * lists' ItemPicture, the lesson figures).
+ */
+export function ItemArt({ src, size, quality = 90, className = "rounded-[inherit]" }: { src: string | null; size: number; quality?: 75 | 90; className?: string }) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const box = { width: size, height: size };
+  if (src && failed !== src) {
+    return <Image src={src} alt="" width={size} height={size} quality={quality} style={box} onError={() => setFailed(src)} className={className} />;
+  }
+  return (
+    <span aria-hidden="true" style={box} className={`flex items-center justify-center bg-sunken ${className}`}>
+      {size >= 14 && <span className="size-[30%] rotate-45 rounded-[2px] border border-ink-muted/60" />}
+    </span>
   );
 }
 
@@ -50,12 +70,7 @@ export function ItemIcon({
   focusable?: boolean;
 }) {
   const scope = useHoverScope();
-  const box = { width: size, height: size };
-  const picture = item.imageUrl ? (
-    <Image src={item.imageUrl} alt="" width={size} height={size} quality={90} style={box} className="rounded-[inherit]" />
-  ) : (
-    <span aria-hidden="true" style={box} className="rounded-[inherit] bg-sunken" />
-  );
+  const picture = <ItemArt src={item.imageUrl} size={size} />;
   if (scope === "card") {
     return (
       <span title={item.name} className={`relative inline-flex shrink-0 rounded-md ${className}`}>

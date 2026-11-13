@@ -6,8 +6,11 @@ import Discord from "next-auth/providers/discord";
 import Google from "next-auth/providers/google";
 import { DISCORD_SCOPE, SESSION_MAX_AGE_SECONDS, SESSION_UPDATE_AGE_SECONDS } from "@/config/auth";
 import { getPrisma } from "@/lib/db/prisma";
+import { createPrismaClaimStore } from "@/lib/db/store";
+import { claimGuest } from "@/lib/player/claim";
+import { clearGuestCookie, readGuestUserId, saveClaimNote } from "@/lib/player/cookies";
 import { wrapAdapter } from "./adapter";
-import { sessionCallback, signInCallback } from "./callbacks";
+import { claimOnSignIn, sessionCallback, signInCallback } from "./callbacks";
 import { providerCredentials } from "./sign-in";
 
 /**
@@ -34,6 +37,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => {
     session: { strategy: "database", maxAge: SESSION_MAX_AGE_SECONDS, updateAge: SESSION_UPDATE_AGE_SECONDS },
     pages: { signIn: "/sign-in", error: "/sign-in" },
     callbacks: { signIn: signInCallback, session: sessionCallback },
-    // events.signIn: step 6 calls claimGuest here (lib/player/claim.ts).
+    events: {
+      async signIn(message) {
+        await claimOnSignIn(message, {
+          readGuestId: readGuestUserId,
+          claim: (ids) => claimGuest(createPrismaClaimStore(getPrisma()), ids),
+          clearGuestCookie,
+          saveClaimNote,
+          logError: (detail) => console.error(`[auth/claim] ${detail}`),
+        });
+      },
+    },
   };
 });

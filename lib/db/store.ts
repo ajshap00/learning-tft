@@ -161,13 +161,13 @@ export function createPrismaClaimStore(prisma: PrismaClient): ClaimStore {
           ...createForgetStore(db),
           async isGuest(userId) {
             if (!isUserId(userId)) return false;
-            // Locks the guest row until the transaction ends, so a second
-            // claim of the same guest waits and then finds it gone.
-            // TODO(milestone 4 step 4): a guest is a user with no Account
-            // rows. Until that table exists, a guest is a user with no email.
-            const rows = await db.$queryRaw<{ email: string | null }[]>`
-              SELECT "email" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
-            return rows.length === 1 && rows[0].email === null;
+            // A guest is a user with no sign-in method (Account rows). Locks
+            // the guest row until the transaction ends, so a second claim of
+            // the same guest waits and then finds it gone.
+            const rows = await db.$queryRaw<{ accounts: number }[]>`
+              SELECT (SELECT count(*)::int FROM "Account" a WHERE a."userId" = u."id") AS "accounts"
+              FROM "User" u WHERE u."id" = ${userId}::uuid FOR UPDATE OF u`;
+            return rows.length === 1 && rows[0].accounts === 0;
           },
           async userExists(userId) {
             if (!isUserId(userId)) return false;

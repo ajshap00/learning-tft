@@ -6,7 +6,7 @@ const WHERE = { platform: "na1", region: "americas" };
 
 function setup() {
   const db = emptyDb();
-  db.users.set("u1", null);
+  db.users.set("u1", 0);
   return createPlayerFake(db);
 }
 
@@ -31,7 +31,7 @@ describe("saveRiotLink", () => {
 
   it("replacing with a different account forgets the old one's games, matches, name and ranks", async () => {
     const { db, store } = setup();
-    db.users.set("u2", null);
+    db.users.set("u2", 0);
     link(db, "u1", "A");
     link(db, "u2", "B");
     db.matches.set("M1", storedMatch("M1", [{ puuid: "A", name: "Ann" }]));

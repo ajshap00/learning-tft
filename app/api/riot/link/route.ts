@@ -3,7 +3,7 @@ import { errorResponse, failureResponse, readJson } from "@/lib/api/respond";
 import { getPrisma } from "@/lib/db/prisma";
 import { createPrismaLinkStore } from "@/lib/db/store";
 import { saveRiotLink } from "@/lib/player/link";
-import { getOrCreateGuestUserId } from "@/lib/player/session";
+import { getOrCreatePlayerUserId } from "@/lib/player/session";
 import { getRiotClient } from "@/lib/riot";
 import { parseRiotId } from "@/lib/riot/riotId";
 
@@ -13,7 +13,8 @@ import { parseRiotId } from "@/lib/riot/riotId";
  *
  * "lookup" asks Riot whether the ID exists and returns the account's exact
  * name and tag so the player can confirm it. "save" looks it up again and
- * links it to the current guest (creating the guest and its cookie if needed).
+ * links it to the current player: the signed-in user, or else the guest
+ * (creating the guest and its cookie if needed; never while signed in).
  * The PUUID never leaves the server.
  */
 export async function POST(request: Request) {
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
 
     if (body.action === "lookup") return Response.json({ account: found });
 
-    const userId = await getOrCreateGuestUserId();
+    const userId = await getOrCreatePlayerUserId();
     const { replaced } = await saveRiotLink(createPrismaLinkStore(getPrisma()), userId, account, {
       platform: getRiotPlatform(),
       region,

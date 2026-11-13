@@ -5,11 +5,11 @@ import { addGame, createPlayerFake, emptyDb, gamesOf, link, storedMatch } from "
 const GUEST = "guest";
 const ACCOUNT = "account";
 
-/** A guest (no email) and a signed-in account (with an email). */
+/** A guest (no sign-in method) and a signed-in account (one sign-in method). */
 function setup() {
   const db = emptyDb();
-  db.users.set(GUEST, null);
-  db.users.set(ACCOUNT, "me@example.com");
+  db.users.set(GUEST, 0);
+  db.users.set(ACCOUNT, 1);
   return createPlayerFake(db);
 }
 
@@ -125,7 +125,7 @@ describe("claimGuest", () => {
 
   it("refuses a 'guest' that has signed in, touching nothing", async () => {
     const fake = setup();
-    fake.db.users.set("other-account", "other@example.com");
+    fake.db.users.set("other-account", 1);
     link(fake.db, "other-account", "A");
     addMatch(fake, "M1", "A", "Ann");
     addGame(fake.db, "other-account", "M1");

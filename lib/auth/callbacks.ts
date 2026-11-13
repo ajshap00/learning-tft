@@ -1,4 +1,5 @@
 import type { Session } from "next-auth";
+import type { ClaimResult } from "@/lib/player/claim";
 import { UNVERIFIED_EMAIL_ERRORS } from "./sign-in";
 
 /**
@@ -45,4 +46,40 @@ export function sessionCallback({
 }): Session {
   const expires = session.expires instanceof Date ? session.expires.toISOString() : session.expires;
   return { user: { id: user.id, email: user.email ?? null }, expires };
+}
+
+/** What the sign-in event needs, passed in so tests use fakes (lib/auth/index.ts wires the real ones). */
+export type ClaimOnSignInTools = {
+  /** The guest user ID in this browser's cookie, or null. */
+  readGuestId: () => Promise<string | null>;
+  claim: (ids: { guestId: string; userId: string }) => Promise<ClaimResult>;
+  clearGuestCookie: () => Promise<void>;
+  /** Keeps the one-time note for Profile (does nothing for a claim that moved nothing). */
+  saveClaimNote: (result: ClaimResult) => Promise<void>;
+  /** Told the error's name only, never the user. */
+  logError: (detail: string) => void;
+};
+
+/**
+ * Auth.js `events.signIn`: moves this browser's guest data (Riot ID and
+ * games) into the account that just signed in, then forgets the guest
+ * cookie. Safe to repeat (claimGuest leaves anything but a guest alone), and
+ * it runs again from POST /api/account/import, so a failure here is logged
+ * and swallowed: signing in must never break because of it.
+ */
+export async function claimOnSignIn(
+  { user }: { user: { id?: string | null } },
+  tools: ClaimOnSignInTools,
+): Promise<ClaimResult | null> {
+  try {
+    const guestId = await tools.readGuestId();
+    if (!guestId || !user.id) return null;
+    const result = await tools.claim({ guestId, userId: user.id });
+    await tools.clearGuestCookie();
+    await tools.saveClaimNote(result);
+    return result;
+  } catch (error) {
+    tools.logError(error instanceof Error ? error.name : "non-error thrown");
+    return null;
+  }
 }

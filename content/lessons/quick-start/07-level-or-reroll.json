@@ -14,7 +14,6 @@
       "heading": "Your level",
       "lines": [
         "Your level is how many units can fight on your board, so at level 6 you can put 6 units on the board.",
-        "Higher levels also show expensive units in the shop more often, so levelling up helps you find them.",
         "You get {{passiveXpPerRound}} experience free every round, and levels go up to {{maxLevel}}."
       ],
       "figure": {"kind": "level", "level": 6}
@@ -51,7 +50,7 @@
       "heading": "A steady pace",
       "lines": [
         "Higher levels need more experience: {{xpToLevel4}} for level 4, {{xpToLevel6}} for level 6 and {{xpToLevel8}} for level 8.",
-        "Level 9 needs {{xpToLevel9}} and level {{maxLevel}}, the highest, needs {{xpToLevel10}}, so the last levels take the longest.",
+        "From there it climbs to {{xpToLevel9}} for level 9 and {{xpToLevel10}} for level {{maxLevel}}, the highest, so the last levels take the longest.",
         "Rolling down usually comes right after you level up, so know which units you want before you start."
       ],
       "figure": {"kind": "level", "level": 8}

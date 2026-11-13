@@ -33,7 +33,7 @@
       "lines": [
         "Gold buys three things: units, rerolls and experience.",
         "A reroll costs {{rerollCost}} gold and fills the shop with new units.",
-        "Experience costs {{xpCost}} gold and raises your level, which lets more of your units fight at once."
+        "Buying experience costs {{xpCost}} gold for {{xpPerBuy}} experience, and enough experience raises your level, which lets more of your units fight at once."
       ],
       "figure": {"kind": "shop", "show": "buttons"}
     },
@@ -42,7 +42,6 @@
       "lines": [
         "Early on, saving beats spending every coin, because saved gold earns interest and that extra gold adds up fast.",
         "That's also why gold is worth more early than late: a coin you save now can earn interest in every round still to come.",
-        "Say you have spare gold in the early rounds: holding on to it pays you a little more every round, while spending it all pays you nothing extra.",
         "The price is health, because holding gold usually means a weaker team that loses some fights, while spending it usually saves some health."
       ],
       "figure": {"kind": "gold", "show": "growth"}
@@ -79,7 +78,7 @@
     "Interest is counted on the gold you hold when the round ends, so that is the number to watch.",
     "In stages 2 and 3, try to build up to {{maxInterestGold}} gold, because from then on you earn the full +{{maxInterest}} every round.",
     "Health matters too: if you're losing a lot of health, spending some savings on a big upgrade is fine. Spend down to 0 only when you're about to be knocked out.",
-    "Streak gold starts at {{streakStep1Length}} in a row and grows to +{{maxStreakGold}} a round at {{streakStep3Length}} or more, and it keeps paying through monster rounds. Even on a losing streak, play your strongest team, because that saves health.",
+    "Streak gold starts at {{streakStep1Length}} in a row and grows to +{{maxStreakGold}} a round at {{streakStep3Length}} or more. Even on a losing streak, play your strongest team, because that saves health.",
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],
   "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",

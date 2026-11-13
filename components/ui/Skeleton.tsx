@@ -14,7 +14,7 @@ export function Skeleton({ label, className = "", children }: { label: string; c
   );
 }
 
-/** One placeholder block. Size and shape it with `className` (height, width, rounding, margin). */
+/** One placeholder block. Size and shape it with `className` (height, width, rounding, margin). The raised tone keeps it visible under the page's top glow, where `surface` blends into the ground. */
 export function Bone({ className = "" }: { className?: string }) {
-  return <div className={`rounded-control bg-surface/60 ${className}`} />;
+  return <div className={`rounded-control bg-raised/60 ${className}`} />;
 }

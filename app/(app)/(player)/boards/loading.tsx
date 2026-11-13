@@ -23,7 +23,7 @@ export default function BoardsLoading() {
       <Skeleton label="Loading the boards…">
         <Bone className="mt-3 h-14 max-w-prose sm:h-7" />
         <Bone className="mt-3 h-5 w-64" />
-        <Bone className="mt-6 h-60 max-w-prose rounded-card sm:h-40" />
+        <Bone className="mt-6 h-62.5 max-w-prose rounded-card sm:h-47.5" />
         <div className="mt-6 grid grid-cols-2 gap-2 sm:hidden">
           {Array.from({ length: chips }, (_, i) => (
             <Bone key={i} className="h-14" />

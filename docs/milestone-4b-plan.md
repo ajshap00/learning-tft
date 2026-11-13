@@ -217,6 +217,12 @@ Start with k = 200 boards (config). Below a minimum (config, e.g. 300 boards in 
 
 **Timing:** Set 19 starts 2026-12-01. Phases 2 and 3 can be built and tested on set 18 now, so collection runs from day one of set 19. The early days of a set are noisy (section 6 shrinkage), and set 19's seeds come from its first `fetch-meta-boards` run.
 
+## Owner answers (2026-11-13)
+- Runner: **GitHub Actions** schedule (private repo, ~1,400 of ~2,000 free minutes a month).
+- Riot key: **register a personal key now** (section 10 text, checked with the owner first).
+- Raw copies: **last 2 patches in Neon**, trimmed and compressed; older patches keep compact rows and stats.
+- Rank band: **Emerald and above** (Emerald, Diamond, Master, Grandmaster, Challenger), not Master+ only. Emerald and Diamond come from the paged `entries/{tier}/{division}` league endpoint (confirm live before use); sample across the tiers so the lower, larger tiers don't swamp the top, and keep the tier on each sampled board so stats can be shown per band later.
+
 ## Owner decisions, all in one place
 
 1. Register the product and request a personal key (section 10).

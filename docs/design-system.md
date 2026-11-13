@@ -31,7 +31,7 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 ## Type
 - **Bungee** (`font-display`, var `--font-marquee`): marquee capitals for big headings in signs, numbers, lesson numbers and grade letters. Short words only; never paragraphs.
 - **Bricolage Grotesque** (`font-sans`, var `--font-body`, variable opsz and width): everything else. Headings use weight 800, opsz 72, width 92. Body 18px, line height 1.6.
-- **Patrick Hand** (`font-hand`, var `--font-handwriting`): only what a teacher writes on the school sheets: the teacher's note (20px or larger) and "try this next!". Titles, subject names, labels and numbers use Bricolage.
+- **Itim** (`font-hand`, var `--font-handwriting`; replaced Patrick Hand 2026-11-12; owner found Caveat hard to read, so readability comes first): only what a teacher writes on the school sheets: the teacher's note (20px or larger) and "try this next!". Titles, subject names, labels and numbers use Bricolage.
 - **Permanent Marker** (`font-marker`, var `--font-red-pen`): the teacher's marker for grade letters (sheets, quiz result, grade tags on game cards).
 
 ## Components

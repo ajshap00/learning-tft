@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Bungee, Patrick_Hand, Permanent_Marker } from "next/font/google";
+import { Bricolage_Grotesque, Bungee, Itim, Permanent_Marker } from "next/font/google";
 import "./globals.css";
 
 /** Marquee voice: big headings, numbers and grade letters. */
@@ -18,8 +18,8 @@ const body = Bricolage_Grotesque({
   display: "swap",
 });
 
-/** Handwriting on the report card and test papers. */
-const handwriting = Patrick_Hand({
+/** The teacher's handwriting on the report card and test papers: an upright printed hand, chosen for easy reading. */
+const handwriting = Itim({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-handwriting",

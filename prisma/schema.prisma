@@ -91,3 +91,17 @@ model Grade {
   summary       Json
   configVersion Int
 }
+
+/// One player's league entries (their current TFT rank) as Riot last gave
+/// them, for the ranks on a game's lobby and the Profile summary. Asked for
+/// again once older than LEAGUE_CACHE_MAX_AGE_MS (config/riot.ts), only when
+/// such a page is opened. No names: the PUUID is already in the stored match.
+model LeagueEntries {
+  puuid     String
+  platform  String
+  /// Slim RiotLeagueEntryDto list (lib/riot/types.ts); empty when unranked.
+  entries   Json
+  fetchedAt DateTime
+
+  @@id([platform, puuid])
+}

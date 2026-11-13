@@ -3,7 +3,8 @@ import "server-only";
 import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
 import { toMatchRecord } from "@/lib/matches/extract";
 import type { SyncStore } from "@/lib/matches/sync";
-import type { RiotMatchDto } from "@/lib/riot/types";
+import type { LeagueStore } from "@/lib/riot/league";
+import type { RiotLeagueEntryDto, RiotMatchDto } from "@/lib/riot/types";
 
 function asJson(value: unknown): Prisma.InputJsonValue {
   return value as Prisma.InputJsonValue;
@@ -48,6 +49,31 @@ export function createPrismaStore(prisma: PrismaClient, region: string): SyncSto
 
     async markSynced(riotAccountId, at) {
       await prisma.riotAccount.update({ where: { id: riotAccountId }, data: { lastSyncAt: at } });
+    },
+  };
+}
+
+/** Database version of the league entry store (see lib/riot/league.ts), for one platform. */
+export function createPrismaLeagueStore(prisma: PrismaClient, platform: string): LeagueStore {
+  return {
+    async getMany(puuids) {
+      if (puuids.length === 0) return new Map();
+      const rows = await prisma.leagueEntries.findMany({
+        where: { platform, puuid: { in: puuids } },
+        select: { puuid: true, entries: true, fetchedAt: true },
+      });
+      return new Map(
+        rows.map((row) => [row.puuid, { entries: row.entries as unknown as RiotLeagueEntryDto[], fetchedAt: row.fetchedAt }]),
+      );
+    },
+
+    async put(puuid, entries, fetchedAt) {
+      const data = { entries: asJson(entries), fetchedAt };
+      await prisma.leagueEntries.upsert({
+        where: { platform_puuid: { platform, puuid } },
+        create: { platform, puuid, ...data },
+        update: data,
+      });
     },
   };
 }

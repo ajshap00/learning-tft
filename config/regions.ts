@@ -3,7 +3,7 @@
  * the environment so more regions can be added later without code changes.
  *
  * - region: regional host used for account lookups and TFT match data.
- * - platform: platform host used for League (rank) endpoints. Not called yet.
+ * - platform: platform host used for League (rank) endpoints (tft-league-v1).
  */
 
 export const RIOT_REGIONS = ["americas", "europe", "asia", "sea"] as const;
@@ -29,4 +29,9 @@ export function getRiotPlatform(env: Record<string, string | undefined> = proces
 /** Base address for a regional Riot host, for example https://americas.api.riotgames.com */
 export function regionalHost(region: RiotRegion): string {
   return `https://${region}.api.riotgames.com`;
+}
+
+/** Base address for a platform Riot host, for example https://na1.api.riotgames.com */
+export function platformHost(platform: string): string {
+  return `https://${platform}.api.riotgames.com`;
 }

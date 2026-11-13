@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getRiotRegion, type RiotRegion } from "@/config/regions";
+import { getRiotPlatform, getRiotRegion, type RiotRegion } from "@/config/regions";
 import { MAX_LIMITER_WAIT_MS, RATE_LIMIT_WINDOWS } from "@/config/riot";
 import { createNameCache, type NameCache } from "./accountNames";
 import { createRiotClient, type RiotClient } from "./client";
@@ -35,7 +35,8 @@ function limiterFor(region: RiotRegion): RateLimiter {
 export function getRiotClient(region: RiotRegion = getRiotRegion()): RiotClient {
   const apiKey = process.env.RIOT_API_KEY?.trim();
   if (!apiKey) throw new RiotKeyError("RIOT_API_KEY is not set.");
-  return createRiotClient({ apiKey, region, limiter: limiterFor(region) });
+  // League calls go to the platform host (RIOT_PLATFORM) through this same limiter.
+  return createRiotClient({ apiKey, region, platform: getRiotPlatform(), limiter: limiterFor(region) });
 }
 
 /** The one in-memory cache of current Riot IDs for this server process (lib/riot/accountNames.ts). */

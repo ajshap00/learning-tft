@@ -77,3 +77,24 @@ export type RiotMatchDto = {
     [extra: string]: unknown;
   };
 };
+
+/**
+ * GET https://{platform}.api.riotgames.com/tft/league/v1/by-puuid/{puuid}
+ * returns an array of these, one per ranked queue the player has played this
+ * set (empty when unranked). Checked live 2026-11-13: a RANKED_TFT entry had
+ * puuid, queueType, tier, rank, leaguePoints, wins, losses, veteran, inactive,
+ * freshBlood, hotStreak (no leagueId or miniSeries, which Riot's page lists).
+ * Only the fields the app reads are kept. Riot's page says `wins` is first
+ * places and `losses` second to eighth, but live numbers look like top 4s, so
+ * the app uses only their sum (ranked games played).
+ */
+export type RiotLeagueEntryDto = {
+  queueType: string;
+  /** IRON ... CHALLENGER. Missing for RANKED_TFT_TURBO. */
+  tier: string | null;
+  /** Division I to IV. Missing for RANKED_TFT_TURBO. */
+  rank: string | null;
+  leaguePoints: number | null;
+  wins: number | null;
+  losses: number | null;
+};

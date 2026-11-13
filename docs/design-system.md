@@ -30,7 +30,7 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 
 ## Type
 - **Bungee** (`font-display`, var `--font-marquee`): marquee capitals for big headings in signs, numbers, lesson numbers and grade letters. Short words only; never paragraphs.
-- **Bricolage Grotesque** (`font-sans`, var `--font-body`, variable opsz and width): everything else. Headings use weight 800, opsz 72, width 92. Body 18px, line height 1.6.
+- **Bricolage Grotesque** (`font-sans`, var `--font-body`, variable opsz only, about 77KB; the width axis was dropped 2026-11-13 to halve the download): everything else. Headings use weight 800, opsz 72. Body 18px, line height 1.6. Itim and Permanent Marker are not preloaded (only the school sheets use them); every face keeps next/font's size-matched fallback so the swap does not move text.
 - **Itim** (`font-hand`, var `--font-handwriting`; replaced Patrick Hand 2026-11-12; owner found Caveat hard to read, so readability comes first): only what a teacher writes on the school sheets: the teacher's note (20px or larger) and "try this next!". Titles, subject names, labels and numbers use Bricolage.
 - **Permanent Marker** (`font-marker`, var `--font-red-pen`): the teacher's marker for grade letters (sheets, quiz result, grade tags on game cards).
 
@@ -82,7 +82,7 @@ Other tokens: `rounded-control` (0.875rem), `rounded-card` (1.25rem); `shadow-pr
 ## Rules for screens
 1. One `primary` button per screen. Repeats and alternatives are `secondary` or `ghost`.
 2. Never colour alone: grades show a letter and a word; correct/try-again show an icon and a word.
-3. Motion is welcome but authored: one entrance per screen (pop, flip-in, bulb chase), snappy ease-out, never looping. Interactive visuals may animate on each interaction. The global reduced-motion rule shortens everything; do not override it.
+3. Motion is welcome but authored: one entrance per screen (pop, flip-in, bulb chase), snappy ease-out, never looping. Interactive visuals may animate on each interaction. The global reduced-motion rule shortens everything; do not override it. Navigation: a thin cream bar along the top stripe while the next page loads (`site/NavProgress`, after 150ms, never loops), and `loading.tsx` skeletons shaped like the page (`ui/Skeleton`, no shimmer) for a lesson, a game and the cheat sheet. No page cross-fade: React view transitions held the next page back by about 3s on a throttled phone (tested 2026-11-13).
 4. Phone first for lessons; desktop first for match detail. Tap targets at least 48px. Player screens keep the "Skip to content" link and `<main id="main">`.
 5. Use tokens, not raw hex. New colour → a semantic token in `globals.css`, this table, and a pair in `tests/contrast.test.ts`.
 6. Nothing that resembles TFT or the Riot client: no navy and gold, no hexagon boards or frames, no metallic borders (the `game-*` and `cost-*` tokens exist only for the game pictures). Unit and item pictures only from Data Dragon through `next/image`, only to identify things. Exception (owner, 2026-11-12): game pictures inside lessons and the cheat sheet (`components/game/*`) show the game as it looks, on the `arena` background, with hex spaces and cost-coloured outlines (`cost-1`, `correct`, `sky`, `cost-4`, `accent` for 1 to 5 gold). Nothing outside those pictures may use them.

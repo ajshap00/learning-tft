@@ -124,10 +124,10 @@ export function ShopFigure({ view }: { view: View<"shop"> }) {
           ))}
         </div>
       )}
-      {/* Five across once the picture is wide enough for the cards' names; three and two on a phone. */}
-      <div className="grid grid-cols-3 gap-1 @[22rem]:grid-cols-5">
+      {/* Three over two, centred, so each card has room for its name; five across only in a wide picture. */}
+      <div className="flex flex-wrap justify-center gap-1">
         {view.cards.map((unit, i) => (
-          <span key={unit.id} className="block min-w-0">
+          <span key={unit.id} className="block w-[calc((100%-0.5rem)/3)] min-w-0 @[42rem]:w-[calc((100%-1rem)/5)]">
             <ShopCard unit={cardUnit(unit)} traitIcons={{}} upgrade={i === view.upgradeAt} />
           </span>
         ))}

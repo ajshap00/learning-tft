@@ -115,7 +115,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
       <SectionHeading
         id="pick-quiz"
         title="Pick a quiz"
-        intro={<>Five questions about moments from a real game, with this set&apos;s units and items. Each answer says why, and links to the lesson.</>}
+        intro={<>Five questions about moments from a game, with this set&apos;s units and items. Each answer says why, and links to the lesson.</>}
         aside={total > 0 ? `${total} ${total === 1 ? "answer" : "answers"} so far` : undefined}
       />
       <fieldset className="m-0 mt-6 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2 lg:grid-cols-3">

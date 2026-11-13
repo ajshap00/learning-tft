@@ -131,7 +131,7 @@ describe("the stage walk", () => {
     const out = playSteps(reroll);
     expect(checkTips(reroll, out)).toEqual([]);
     expect(textOf(out, "Plan")).toBe("A reroll board: spend gold on rerolls to get key units to 3 stars.");
-    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2. If Unit C is still losing at 3-2, play a 4-cost carry instead. If you're winning, save gold for Stage 4.");
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2. If Unit C is still losing at 3-2, play a 4-cost carry instead. If you're winning, save gold for stage 4.");
     expect(textOf(out, "Stage 4")).toBe("Slow roll at level 6 for 3-star Unit C. If Unit C misses 3 stars, a 2-star Unit D can do the damage instead. Add Unit F as you find one.");
     expect(out.find((s) => s.label === "Stage 4")!.sentences[0].parts).toEqual([{ term: "slow roll", text: "Slow roll" }, " at level 6 for 3-star Unit C."]);
     expect(textOf(out, "Stage 5 and later")).toMatch(/^With the 3-stars done, level to 7 and add Unit E and Unit G for 4 Wide\./);

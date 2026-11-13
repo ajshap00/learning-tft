@@ -160,6 +160,7 @@ describe("keep-interest", () => {
       expect(spend).toBeGreaterThan(0);
       expect(interestFor(q.picture.gold - spend, r)).toBe(interestFor(q.picture.gold, r));
       expect(interestFor(q.picture.gold - spend - 1, r)).toBeLessThan(interestFor(q.picture.gold, r));
+      expect(q.explanation).not.toMatch(/\b1 full/);
     }
   });
 });

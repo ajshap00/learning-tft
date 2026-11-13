@@ -24,7 +24,7 @@ export default function TrackDonePage({ params }: DonePageProps) {
   return (
     <>
       <LessonBar />
-      <Suspense fallback={<div className="min-h-96" />}>
+      <Suspense fallback={<div className="min-h-dvh" />}>
         <TrackDone params={params} />
       </Suspense>
     </>
@@ -66,7 +66,7 @@ async function TrackDone({ params }: DonePageProps) {
         </p>
       ) : (
         <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
-          Quizzes ask about real moments from a game, with this set&apos;s units and items. Your grades stay on this
+          Quizzes ask about moments from a game, with this set&apos;s units and items. Your grades stay on this
           device.
         </p>
       )}
@@ -83,7 +83,7 @@ async function TrackDone({ params }: DonePageProps) {
         )}
         {nextTrack ? (
           <Button href={`/lessons/${nextTrack}`} variant="secondary" size="lg" fullWidth className="sm:w-auto">
-            {getTrack(nextTrack).title}
+            Next: {getTrack(nextTrack).title}
           </Button>
         ) : (
           <Button href="/" variant="secondary" size="lg" fullWidth className="sm:w-auto">

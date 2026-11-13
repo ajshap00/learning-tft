@@ -67,42 +67,6 @@ export const MAX_AUGMENTS = 5;
 const BOARD_COLS = 7;
 const BOARD_ROWS = 4;
 
-/**
- * SvelteKit's `__data.json` stores each page node as one flat array where
- * objects and arrays hold indexes into that array (the "devalue" format).
- * This rebuilds the plain value. Only plain JSON values are supported.
- */
-export function unflattenDevalue(values) {
-  if (!Array.isArray(values) || values.length === 0) return undefined;
-  const done = new Map();
-  const hydrate = (index) => {
-    if (index === -1) return undefined;
-    if (index < 0) return null;
-    if (done.has(index)) return done.get(index);
-    const value = values[index];
-    if (value === null || typeof value !== "object") {
-      done.set(index, value);
-      return value;
-    }
-    if (Array.isArray(value)) {
-      // Typed values (dates, maps) start with a type name; keep them as they are.
-      if (typeof value[0] === "string") {
-        done.set(index, value);
-        return value;
-      }
-      const list = [];
-      done.set(index, list);
-      for (const i of value) list.push(hydrate(i));
-      return list;
-    }
-    const object = {};
-    done.set(index, object);
-    for (const [key, i] of Object.entries(value)) object[key] = hydrate(i);
-    return object;
-  };
-  return hydrate(0);
-}
-
 const unique = (list) => [...new Set(list)];
 const itemsOf = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === "string").slice(0, MAX_ITEMS) : []);
 
@@ -145,15 +109,25 @@ const tierIndex = (tier) => {
 };
 
 /**
- * TFT Academy: the comps page's `__data.json`. Each public guide has a
- * `finalComp` (units with stars, items and a `boardIndex` 0..27) and a
- * `mainChampion`. Returns { set, patch, boards }.
+ * TFT Academy: the comps page itself. The page carries its guides inline, as
+ * the answer to its own `/api/tierlist/comps` request (a SvelteKit
+ * `data-sveltekit-fetched` script), and its patch in its start data. Each
+ * public guide has a `finalComp` (units with stars, items and a `boardIndex`
+ * 0..27) and a `mainChampion`. Returns { sets, patch, boards }.
+ * (Until 2026-11-13 the guides came from the page's `__data.json`, which now
+ * leaves them out.)
  */
 /** @returns {SourceRead} */
-export function fromTftAcademy(dataJson) {
-  const nodes = (dataJson?.nodes ?? []).map((node) => (node?.type === "data" ? unflattenDevalue(node.data) : null));
-  const patch = nodes.find((n) => typeof n?.patch === "string")?.patch ?? null;
-  const guides = nodes.find((n) => Array.isArray(n?.guides))?.guides ?? [];
+export function fromTftAcademy(html) {
+  const text = String(html ?? "");
+  const fetched = [...text.matchAll(/<script\b[^>]*\bdata-sveltekit-fetched\b[^>]*\bdata-url="([^"]*)"[^>]*>([\s\S]*?)<\/script>/g)].find((m) =>
+    m[1].startsWith("/api/tierlist/comps"),
+  );
+  if (!fetched) throw new Error("the page no longer carries its guides inline");
+  const response = JSON.parse(fetched[2]);
+  const body = typeof response?.body === "string" ? JSON.parse(response.body) : response?.body;
+  const guides = Array.isArray(body?.guides) ? body.guides : [];
+  const patch = /\bpatch"?\s*:\s*"(\d+\.\d+)"/.exec(text)?.[1] ?? null;
   const sets = unique(guides.map((g) => g?.set).filter((s) => typeof s === "number"));
   const boards = guides
     .filter((g) => g && g.isPublic !== false && Array.isArray(g.finalComp) && g.mainChampion?.apiName)

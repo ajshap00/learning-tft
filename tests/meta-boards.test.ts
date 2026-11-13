@@ -11,7 +11,6 @@ import {
   resolveGuide,
   SAME_BOARD_OVERLAP,
   styleKey,
-  unflattenDevalue,
   VARIANT_MIN_SHARED,
 } from "../scripts/lib/meta-boards.mjs";
 
@@ -288,10 +287,6 @@ describe("parseStyle", () => {
 });
 
 describe("source readers", () => {
-  it("rebuilds SvelteKit's flat data", () => {
-    expect(unflattenDevalue([{ a: 1, b: 2 }, "x", [3, 4], 5, true])).toEqual({ a: "x", b: [5, true] });
-  });
-
   it("reads TFT Academy guides in tier then page order, with spaces", () => {
     const guide = (tier: string, displayIndex: number, carry: string) => ({
       tier,
@@ -310,27 +305,11 @@ describe("source readers", () => {
       augments: [{ apiName: "A1", disabled: false }, { apiName: "A2", disabled: true }, { apiName: "A3", disabled: false }],
       tips: [{ stage: "Stage 2", tip: "prose that must not be read" }],
     });
-    /** Encodes a value the way SvelteKit does: every object and array holds indexes. */
-    const encode = (value: unknown, out: unknown[]): number => {
-      const index = out.length;
-      out.push(null);
-      if (Array.isArray(value)) out[index] = value.map((v) => encode(v, out));
-      else if (value && typeof value === "object")
-        out[index] = Object.fromEntries(Object.entries(value).map(([k, v]) => [k, encode(v, out)]));
-      else out[index] = value;
-      return index;
-    };
-    const flat = (value: unknown) => {
-      const out: unknown[] = [];
-      encode(value, out);
-      return out;
-    };
-    const nodes = [
-      { type: "data", data: flat({ patch: "18.6" }) },
-      { type: "data", data: flat({ guides: [guide("B", 0, "U2"), guide("A", 5, "U1")] }) },
-    ];
+    /** The page as SvelteKit serves it: the guides inline as the answer to its own API request, the patch in its start data. */
+    const body = JSON.stringify({ guides: [guide("B", 0, "U2"), guide("A", 5, "U1")] });
+    const page = `<html><head><script type="application/json" data-sveltekit-fetched data-url="/api/tierlist/comps?set=18" data-ttl="300">${JSON.stringify({ status: 200, statusText: "", headers: {}, body })}</script></head><body><script>kit.start(app, { data: [{ type: "data", data: { patch: "18.6" } }] });</script></body></html>`;
 
-    const result = fromTftAcademy({ nodes });
+    const result = fromTftAcademy(page);
     expect(result.patch).toBe("18.6");
     expect(result.sets).toEqual([18]);
     expect(result.boards.map((b) => b.carry)).toEqual(["U1", "U2"]);
@@ -349,6 +328,7 @@ describe("source readers", () => {
       augments: ["A3", "A1"],
     });
     expect(JSON.stringify(result)).not.toContain("prose");
+    expect(() => fromTftAcademy("<html></html>")).toThrow(/no longer carries/);
   });
 
   it("reads MetaTFT clusters by average place and drops rare ones", () => {

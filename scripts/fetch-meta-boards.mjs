@@ -56,8 +56,8 @@ const SOURCES = [
     name: "TFT Academy",
     origin: "https://tftacademy.com",
     page: "/tierlist/comps",
-    data: "/tierlist/comps/__data.json",
-    read: (text) => fromTftAcademy(JSON.parse(text)),
+    data: "/tierlist/comps",
+    read: (text) => fromTftAcademy(text),
   },
   {
     name: "MetaTFT",

@@ -86,9 +86,9 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
                   type="button"
                   aria-pressed={isOn}
                   disabled={full}
-                  aria-label={`${u.name}: ${u.traits.map((t) => t.name).join(", ")}. ${isOn ? "On the board" : "On the bench"}`}
+                  aria-label={`${u.name}: ${u.traits.map((t) => t.name).join(", ")}. ${isOn ? "On the board" : full ? "On the bench; the board is full" : "On the bench"}`}
                   onClick={() => toggle(u.id)}
-                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${
                     isOn ? "-translate-y-0.5 bg-game-navy ring-2 ring-game-trim" : "bg-game-navy/50 hover:bg-game-navy"
                   }`}
                 >
@@ -101,7 +101,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
                       ) : null,
                     )}
                   </span>
-                  <span className="text-xs text-ink-muted">{isOn ? "On board" : "Bench"}</span>
+                  <span className="text-xs text-ink-muted">{isOn ? "On board" : full ? "Board full" : "Bench"}</span>
                 </button>
               );
             })}

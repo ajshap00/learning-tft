@@ -6,12 +6,19 @@ import { MOVES, allSituations, decide, isClearCut, situationKey, whatWouldChange
 import {
   CHECKLIST,
   EXAMPLE_BOARD_TICKS,
+  EXAMPLE_ITEM_ADDS,
+  TOUGH_KINDS,
+  TOUGH_STAT,
   allBuilds,
   baseline,
+  bestWorst,
+  buildVerdict,
   damageTakenMultiplier,
   effectiveHealth,
-  toughParts,
+  itemAdds,
+  toughItems,
   toughness,
+  type ItemAdds,
 } from "@/lib/lessons/team-strength";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
@@ -159,27 +166,84 @@ describe("team strength: mix beats stack", () => {
     expect(new Set(builds.map(key)).size).toBe(10);
   });
 
-  it("three health items are not the best against either damage type", () => {
-    const stack = toughness(["health", "health", "health"]);
-    expect(Math.max(...builds.map((b) => toughness(b).vsAttack))).toBeGreaterThan(stack.vsAttack);
-    expect(Math.max(...builds.map((b) => toughness(b).vsMagic))).toBeGreaterThan(stack.vsMagic);
-  });
+  const items = toughItems(catalog.components, catalog.recipes);
+  const real = itemAdds(items);
+  // The real items' values and the fallback example numbers must both show the lesson's point.
+  for (const [name, adds] of [
+    ["the set's items", real],
+    ["the example numbers", EXAMPLE_ITEM_ADDS],
+  ] as [string, ItemAdds][]) {
+    it(`three health items are not the best against either damage type (${name})`, () => {
+      const stack = toughness(["health", "health", "health"], adds);
+      expect(Math.max(...builds.map((b) => toughness(b, adds).vsAttack))).toBeGreaterThan(stack.vsAttack);
+      expect(Math.max(...builds.map((b) => toughness(b, adds).vsMagic))).toBeGreaterThan(stack.vsMagic);
+    });
 
-  it("one of each kind gives the best weaker bar, and beats any stack of one kind", () => {
-    const mix = toughness(["health", "armor", "magicResist"]);
-    for (const b of builds) {
-      if (key(b) === key(["health", "armor", "magicResist"])) continue;
-      expect(toughness(b).worst, key(b)).toBeLessThan(mix.worst);
+    it(`one of each kind gives the best weaker bar, and beats any stack of one kind (${name})`, () => {
+      const mix = toughness(["health", "armor", "magicResist"], adds);
+      expect(mix.worst).toBe(bestWorst(adds));
+      for (const b of builds) {
+        if (key(b) === key(["health", "armor", "magicResist"])) continue;
+        expect(toughness(b, adds).worst, key(b)).toBeLessThan(mix.worst);
+      }
+      expect(buildVerdict(["health", "armor", "magicResist"], adds)).toMatch(/^A mix/);
+    });
+  }
+
+  it("picks one finished item per kind from the catalogue, each giving its kind's stat", () => {
+    expect(items).not.toBeNull();
+    const chosen = TOUGH_KINDS.map((kind) => items![kind]);
+    expect(new Set(chosen.map((i) => i.id)).size).toBe(3);
+    for (const kind of TOUGH_KINDS) {
+      const item = items![kind];
+      expect(item.category, kind).toBe("finished");
+      expect(item.isComponent, kind).toBe(false);
+      expect(item.recipe, kind).not.toBeNull();
+      expect(item.stats?.find((s) => s.key === TOUGH_STAT[kind])?.value ?? 0, kind).toBeGreaterThan(0);
+      expect(real[kind], kind).toBe(item.stats!.find((s) => s.key === TOUGH_STAT[kind])!.value);
     }
+    expect(toughItems([], [])).toBeNull();
   });
 
-  it("picks one item part per kind from the catalogue by saved stats", () => {
-    const parts = toughParts(catalog.components)!;
-    expect(parts).not.toBeNull();
-    expect(parts.health.statWords).toEqual(["health"]);
-    expect(parts.armor.statWords).toEqual(["armor"]);
-    expect(parts.magicResist.statWords).toEqual(["magic resist"]);
-    expect(toughParts([])).toBeNull();
+  it("prefers the item made from two of the kind's part, else the one giving the most of the stat", () => {
+    const part = (id: string, key: string) => ({ ...catalog.components[0], id, name: id, stats: [{ key, value: 20 }] });
+    const ref = (id: string) => ({ id, name: id, imageUrl: "x" });
+    const made = (id: string, recipe: [string, string], stats: { key: string; value: number }[]) => ({
+      ...items!.health,
+      id,
+      name: id,
+      imageUrl: "x",
+      category: "finished" as const,
+      recipe: [ref(recipe[0]), ref(recipe[1])] as [ReturnType<typeof ref>, ReturnType<typeof ref>],
+      stats,
+    });
+    const parts = [part("vest", "Armor"), part("cloak", "MagicResist"), part("belt", "Health"), part("gloves", "CritChance")];
+    const pool = [
+      made("double-vest", ["vest", "vest"], [{ key: "Armor", value: 40 }]),
+      made("big-armor", ["vest", "belt"], [{ key: "Armor", value: 45 }, { key: "Health", value: 100 }]),
+      // Two of the health part, but mainly another stat: not chosen for health.
+      made("double-belt", ["belt", "belt"], [{ key: "AD", value: 30 }, { key: "Health", value: 50 }]),
+      made("most-health", ["belt", "gloves"], [{ key: "Health", value: 300 }, { key: "CritChance", value: 20 }]),
+      made("double-cloak", ["cloak", "cloak"], [{ key: "MagicResist", value: 60 }]),
+    ];
+    const picked = toughItems(parts, pool)!;
+    expect(picked.armor.id).toBe("double-vest");
+    expect(picked.health.id).toBe("most-health");
+    expect(picked.magicResist.id).toBe("double-cloak");
+    expect(itemAdds(picked)).toEqual({ health: 300, armor: 40, magicResist: 60 });
+  });
+
+  it("the bars follow the items' stats: an armor item raises only the attack bar, a magic resist item only the magic bar", () => {
+    const base = toughness(["health", "health", "health"], real);
+    const armor = toughness(["health", "health", "armor"], real);
+    const mr = toughness(["health", "health", "magicResist"], real);
+    expect(armor.armor - base.armor).toBe(real.armor);
+    expect(armor.health).toBe(base.health - real.health);
+    expect(armor.vsAttack).toBe(effectiveHealth(armor.health, armor.armor));
+    expect(armor.vsMagic).toBe(effectiveHealth(armor.health, armor.magicResist));
+    expect(armor.vsAttack).toBeGreaterThan(armor.vsMagic);
+    expect(mr.vsMagic).toBeGreaterThan(mr.vsAttack);
+    expect(mr.magicResist - base.magicResist).toBe(real.magicResist);
   });
 
   it("the checklist's baseline needs every box that is not optional", () => {

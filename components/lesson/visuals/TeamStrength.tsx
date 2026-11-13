@@ -283,9 +283,10 @@ function Bar({ label, value, scale, worst }: { label: string; value: number; sca
         </span>
       </div>
       <div className="mt-1 h-3 overflow-hidden rounded-full bg-game-navy" aria-hidden="true">
+        {/* Full width, slid in from the left: a transform animates smoothly where width would re-lay out the page. */}
         <div
-          className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${worst ? "bg-retry" : "bg-correct"}`}
-          style={{ width: `${pct}%` }}
+          className={`h-full w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${worst ? "bg-retry" : "bg-correct"}`}
+          style={{ transform: `translateX(${pct - 100}%)` }}
         />
       </div>
     </div>

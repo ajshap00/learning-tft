@@ -106,9 +106,10 @@ export function LevelBox({
           </span>
         </p>
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-game-deep ring-1 ring-ink/10">
+          {/* A full-width fill slid in from the left (transform, not width, so it animates off the main thread); the track's rounding clips its left end. */}
           <span
-            className="block h-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp transition-[width] duration-300 motion-reduce:transition-none"
-            style={{ width: `${Math.round(xpShare * 100)}%` }}
+            className="block h-full w-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp transition-transform duration-300 ease-out motion-reduce:transition-none"
+            style={{ transform: `translateX(${Math.round(xpShare * 100) - 100}%)` }}
           />
         </span>
       </div>

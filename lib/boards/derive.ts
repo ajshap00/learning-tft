@@ -328,6 +328,7 @@ export function notesCatalogue(lookup: SetLookup, file: MetaBoardsFile): NotesCa
       return trait ? { breakpoints: trait.breakpoints } : null;
     },
     augment: (id) => lookup.augment(id) !== undefined,
+    emblem: (id) => EMBLEM.test(lookup.item(id)?.name ?? ""),
     boardIds: new Set(file.boards.map((b) => b.id)),
   };
 }
@@ -461,6 +462,7 @@ export function toBoardViews(
       emblems: views.flatMap((v) => v.items.filter((i) => EMBLEM.test(i.name)).map((i) => ({ item: i.id, holder: v.entry.unit }))),
       pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
       copiesToUpgrade: rules.copiesToUpgrade ?? null,
+      emblemRequired: notes?.emblemRequired?.[board.id] ?? [],
     };
     return {
       steps: playSteps(tipInput),

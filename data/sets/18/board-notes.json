@@ -88,6 +88,20 @@
     "'Play it when / Skip it when' (owner, 2026-11-13: 'the tips should be actual real conditions'): item lines only where the carry's two main items share a part (lib/boards/when partDependency), emblem lines only where the data backs them, a contested carry only when it needs 3 stars or carries alone, and no augment lines. Removed: da-brambleback18's Guinsoo's Rageblade play and skip lines, its item-or-combat augment line and its 'if your early items don't suit' step; da-18-masteryi-ad's two-Recurve-Bow line; da-18-ahri's Jeweled Gauntlet play and skip lines and its 'if your early items don't suit' step; da-18-ahri-2's item augment line and its contested Ahri line (Zyra holds a second full set of damage items). Added: da-brambleback18's level 9 by 5-2 (its plan levels to 9 at 5-2).",
     "'Play it when / Skip it when' (owner, 2026-11-13, later: judge the game state, not a checklist): the box is now built for every board from its facts (lib/boards/when whenSignals), so the hand-entered `when` lines are gone. Lost hand facts with no data to rebuild them: da-karma18's '3 Blossom units by 2-5 help pay for the rolling' and 'low on health at 3-2: needs time to come online' (its plan rolls in stage 3, so the box now says it stabilises early); da-18-ahri's 'low on health at 3-5' (now 'low on health before 4-2', its roll); da-18-masteryi-ad's '2-star Master Yi by 3-2', 'nobody else collects Master Yi or Vi at 3-2' and 'low on health at 4-1: weak from behind' (now its 3-2 fallback, contest odds and 'low on health before 4-1'); da-18-ahri-2's '3 Blossom units by 2-5'. Kept through the plan: da-brambleback18's win streak (its streak step) and Krug's 3-star roll."
   ],
+  "_sources": {
+    "emblemRequired": "MetaTFT comps page '<Trait> Emblem required' (owner paste 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), only for saved boards with the comp's carry and core units: 'Elderwood Ezreal Aphelios ... Elderwood Emblem required' (da-18-aphelios; the paste puts it on Aphelios), 'Fae Tristana Sivir ... Fae Emblem required' (da-18-tristana; the saved board puts it on Sivir) and 'Adaptor Master Yi ... Brawler Emblem required' (da-18-masteryi-ad, same seven units; the saved board shows no Brawler Emblem, so it gives no line). The other flagged comps match no saved board."
+  },
+  "emblemRequired": {
+    "da-18-aphelios": [
+      "DA_18_EmblemElderwood"
+    ],
+    "da-18-masteryi-ad": [
+      "DA_18_EmblemBrawler"
+    ],
+    "da-18-tristana": [
+      "DA_18_EmblemFae"
+    ]
+  },
   "boards": {
     "da-brambleback18": {
       "pattern": "fast-8-9",

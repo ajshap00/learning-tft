@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HEALTH_BANDS } from "@/config/quiz";
-import { TRACK_IDS, getLessons, getTrack, type Lesson } from "@/lib/lessons";
+import { TRACK_IDS, TRACK_SHAPE, getLessons, getTrack, type Lesson } from "@/lib/lessons";
 import { CHECK_ORDER, openingBoard, openingVerdict, type OpeningCheck } from "@/lib/lessons/opening-check";
 import { MOVES, allSituations, decide, isClearCut, situationKey, whatWouldChange, type Situation } from "@/lib/lessons/spend-or-save";
 import {
@@ -59,7 +59,7 @@ describe("decisions track", () => {
   it("each lesson has 4 to 6 sections, 3 to 5 tips, a mistake, terms and exactly 3 checks", () => {
     for (const lesson of lessons) {
       expect(lesson.sections.length, lesson.id).toBeGreaterThanOrEqual(4);
-      expect(lesson.sections.length, lesson.id).toBeLessThanOrEqual(6);
+      expect(lesson.sections.length, lesson.id).toBeLessThanOrEqual(TRACK_SHAPE.decisions.sections.max);
       expect(lesson.inGame.length, lesson.id).toBeGreaterThanOrEqual(3);
       expect(lesson.inGame.length, lesson.id).toBeLessThanOrEqual(5);
       expect(lesson.mistake, lesson.id).toBeTruthy();

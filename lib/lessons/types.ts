@@ -67,11 +67,13 @@ export const LESSON_LIMITS = {
  * How many sections, and lines (sentences) per section, each track allows.
  * A section reads as one short paragraph of 2 to 4 sentences. Next steps
  * and Decisions lessons go deeper with more sections, never longer paragraphs.
+ * Raised 2026-11-13 (quick start 4 → 6, deeper tracks 6 → 8): the card reader
+ * shows one section at a time, so more cards no longer mean a longer page.
  */
 type TrackShape = { sections: { min: number; max: number }; linesPerSection: { min: number; max: number } };
-const DEEP_SHAPE: TrackShape = { sections: { min: 2, max: 6 }, linesPerSection: { min: 2, max: 4 } };
+const DEEP_SHAPE: TrackShape = { sections: { min: 2, max: 8 }, linesPerSection: { min: 2, max: 4 } };
 export const TRACK_SHAPE: Record<TrackId, TrackShape> = {
-  "quick-start": { sections: { min: 2, max: 4 }, linesPerSection: { min: 2, max: 4 } },
+  "quick-start": { sections: { min: 2, max: 6 }, linesPerSection: { min: 2, max: 4 } },
   "next-steps": DEEP_SHAPE,
   decisions: DEEP_SHAPE,
 };
@@ -113,7 +115,7 @@ export interface Lesson {
   visualAlt: string;
   /** One line telling the learner what to do with the picture: "Press ... and watch ...". */
   pictureTask: string;
-  /** The idea, in order: what it is, how it works, what you do. 2 to 4 sections (6 in Next steps), see TRACK_SHAPE. */
+  /** The idea, in order: what it is, how it works, what you do. 2 to 6 sections (8 in Next steps and Decisions), see TRACK_SHAPE. */
   sections: LessonSection[];
   /** "New words": game words this lesson teaches first. Not repeated in later lessons. */
   terms?: LessonTerm[];

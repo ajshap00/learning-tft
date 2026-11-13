@@ -15,14 +15,16 @@
       "lines": [
         "A streak is several wins in a row or several losses in a row, and both kinds pay bonus gold each round.",
         "It starts paying at {{streakStep1Length}} in a row with +{{streakStep1Gold}} gold a round, then {{streakStep2Length}} in a row pays +{{streakStep2Gold}}, and {{streakStep3Length}} or more pays +{{maxStreakGold}}."
-      ]
+      ],
+      "figure": {"kind": "streak", "results": "WWWWWW"}
     },
     {
       "heading": "The worst spot",
       "lines": [
         "Mixed results, like win, lose, win, pay the least: no streak gold at all, so you lose some health and get no bonus for it.",
         "Monster rounds don't break a streak, whichever kind you're on."
-      ]
+      ],
+      "figure": {"kind": "streak", "results": "WLWLW"}
     },
     {
       "heading": "A win streak",
@@ -30,7 +32,8 @@
         "On a win streak you get bonus gold and keep your health, and each win also takes health from another player.",
         "Before you try to keep one going, check you have an item on an upgraded unit and that the players you'll meet look beatable.",
         "The cost is that you have to keep spending gold to stay the strongest."
-      ]
+      ],
+      "figure": {"kind": "streak", "results": "LWWWW"}
     },
     {
       "heading": "A loss streak",
@@ -38,7 +41,8 @@
         "A loss streak pays bonus gold too.",
         "At the carousel the players with the least health pick first, so a loss streak gets you an earlier pick.",
         "The cost is that every loss spends some of your health."
-      ]
+      ],
+      "figure": {"kind": "stages", "stage": "3-4", "focus": "carousel"}
     },
     {
       "heading": "Turning it around",
@@ -47,7 +51,8 @@
         "By about stage 3 or 4, spend your saved gold to get strong, which is called stabilising: getting strong enough to stop losing.",
         "After a long loss streak you'll have less health than most players, so you need to win most of stage 4.",
         "That's why many players in that spot spend their gold a round earlier than the others, often around 4-1."
-      ]
+      ],
+      "figure": {"kind": "health", "show": "loss", "stage": 4, "survivors": 4}
     },
     {
       "heading": "What beginners should do",
@@ -55,7 +60,8 @@
         "Don't lose on purpose; play your strongest board.",
         "If you're losing anyway, take the streak gold and plan when you'll spend it.",
         "If you're winning, keep spending enough to keep the streak alive."
-      ]
+      ],
+      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board, never lose on purpose", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend enough to keep the streak alive"]}
     }
   ],
   "terms": [

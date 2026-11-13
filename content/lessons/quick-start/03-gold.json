@@ -16,14 +16,16 @@
         "Most rounds pay you {{baseIncome}} gold to spend, though the first few rounds pay a little less.",
         "On top of that you earn interest on the gold you're holding, plus bonus gold for a streak, which is several wins or several losses in a row.",
         "Winning a fight against another player also pays +{{pvpWinGold}} gold."
-      ]
+      ],
+      "figure": {"kind": "gold", "show": "income"}
     },
     {
       "heading": "Interest",
       "lines": [
         "Interest is free gold for saving: you get +{{interestPerStep}} for every {{interestPerGold}} gold you hold.",
         "It stops growing at +{{maxInterest}}, once you hold {{maxInterestGold}} gold, so saving beyond that earns nothing extra."
-      ]
+      ],
+      "figure": {"kind": "gold", "show": "interest", "gold": 34}
     },
     {
       "heading": "What to spend on",
@@ -31,7 +33,8 @@
         "Gold buys three things: units, rerolls and experience.",
         "A reroll costs {{rerollCost}} gold and fills the shop with new units.",
         "Experience costs {{xpCost}} gold and raises your level, which lets more of your units fight at once."
-      ]
+      ],
+      "figure": {"kind": "shop", "show": "buttons"}
     },
     {
       "heading": "Save first",
@@ -40,7 +43,8 @@
         "That's also why gold is worth more early than late: a coin you save now can earn interest in every round still to come.",
         "Say you have spare gold in the early rounds: holding on to it pays you a little more every round, while spending it all pays you nothing extra.",
         "The price is health, because holding gold usually means a weaker team that loses some fights, while spending it usually saves some health."
-      ]
+      ],
+      "figure": {"kind": "gold", "show": "growth"}
     }
   ],
   "terms": [

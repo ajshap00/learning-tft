@@ -98,3 +98,26 @@ export type RiotLeagueEntryDto = {
   wins: number | null;
   losses: number | null;
 };
+
+/** Apex ladders, each read whole: GET /tft/league/v1/{challenger|grandmaster|master}?queue= */
+export type ApexTier = "CHALLENGER" | "GRANDMASTER" | "MASTER";
+
+/** Tiers below Master that the sample reads page by page. */
+export type LadderTier = "DIAMOND" | "EMERALD";
+
+export type LadderDivision = "I" | "II" | "III" | "IV";
+
+/**
+ * One player on a ladder list or entries page, slimmed to what the sample
+ * collector needs. Checked live 2026-11-13: apex list entries have puuid,
+ * rank, leaguePoints, wins, losses, veteran, inactive, freshBlood, hotStreak
+ * (tier is on the list); entries pages add queueType and tier. Neither has
+ * leagueId, summonerId or miniSeries. Held in memory during a run only.
+ */
+export type RiotLadderEntryDto = {
+  puuid: string;
+  tier: string;
+  /** Division; "I" for apex tiers, which have none. */
+  rank: string | null;
+  leaguePoints: number;
+};

@@ -1,5 +1,5 @@
 import { DEFAULT_PLATFORM, platformHost, regionalHost, type RiotRegion } from "@/config/regions";
-import { DEFAULT_RETRY_AFTER_SECONDS, MAX_RATE_LIMIT_RETRIES } from "@/config/riot";
+import { DEFAULT_RETRY_AFTER_SECONDS, MAX_RATE_LIMIT_RETRIES, RANKED_QUEUE_TYPE } from "@/config/riot";
 import {
   RiotKeyError,
   RiotNotFoundError,
@@ -8,16 +8,46 @@ import {
   RiotUnavailableError,
 } from "./errors";
 import type { RateLimiter } from "./rateLimiter";
-import type { RiotAccountDto, RiotAccountNameDto, RiotLeagueEntryDto, RiotMatchDto } from "./types";
+import { readRateLimitHeaders, type RateLimitReading } from "./rateLimitHeaders";
+import type {
+  ApexTier,
+  LadderDivision,
+  LadderTier,
+  RiotAccountDto,
+  RiotAccountNameDto,
+  RiotLadderEntryDto,
+  RiotLeagueEntryDto,
+  RiotMatchDto,
+} from "./types";
 
 export type RiotClient = {
   getAccountByRiotId(gameName: string, tagLine: string): Promise<RiotAccountDto>;
   /** The account's CURRENT Riot ID. Name and tag are null when Riot leaves them out. */
   getAccountByPuuid(puuid: string): Promise<RiotAccountNameDto>;
-  getMatchIds(puuid: string, page: { start: number; count: number }): Promise<string[]>;
+  /** Match IDs, newest first. startTime / endTime are epoch seconds (Riot's units). */
+  getMatchIds(
+    puuid: string,
+    page: { start: number; count: number; startTime?: number; endTime?: number },
+  ): Promise<string[]>;
   getMatch(matchId: string): Promise<RiotMatchDto>;
   /** The player's league entries on the platform (one per ranked queue; empty when unranked everywhere). */
   getLeagueEntries(puuid: string): Promise<RiotLeagueEntryDto[]>;
+  /**
+   * A whole apex ladder (Challenger, Grandmaster or Master) on the platform.
+   * Checked live 2026-11-13: { tier, queue, entries }, no leagueId or name.
+   */
+  getApexLeague(tier: ApexTier, queue?: string): Promise<RiotLadderEntryDto[]>;
+  /**
+   * One page of a tier and division below Master (Emerald IV ... Diamond I).
+   * Checked live 2026-11-13: a bare array, 205 entries on page 1. An empty
+   * page means past the end.
+   */
+  getLeagueEntriesPage(
+    tier: LadderTier,
+    division: LadderDivision,
+    page: number,
+    queue?: string,
+  ): Promise<RiotLadderEntryDto[]>;
 };
 
 type ClientOptions = {
@@ -29,6 +59,12 @@ type ClientOptions = {
   fetch?: typeof fetch;
   maxRetries?: number;
   defaultRetryAfterSeconds?: number;
+  /**
+   * Called with Riot's rate-limit headers after every answer (ok or not), so
+   * a long job can slow down when other processes share the key. Never sees
+   * the key or the URL's query.
+   */
+  onRateLimit?: (reading: RateLimitReading) => void;
 };
 
 /**
@@ -44,6 +80,7 @@ export function createRiotClient({
   fetch: fetchFn = globalThis.fetch,
   maxRetries = MAX_RATE_LIMIT_RETRIES,
   defaultRetryAfterSeconds = DEFAULT_RETRY_AFTER_SECONDS,
+  onRateLimit,
 }: ClientOptions): RiotClient {
   const host = regionalHost(region);
   const leagueHost = platformHost(platform);
@@ -66,6 +103,14 @@ export function createRiotClient({
       } catch {
         // The original error can echo request details, so it is not passed on.
         throw new RiotUnavailableError("Could not reach Riot (network error).");
+      }
+
+      if (onRateLimit) {
+        try {
+          onRateLimit(readRateLimitHeaders(response.headers, base, response.status));
+        } catch {
+          // A faulty hook must not break the request.
+        }
       }
 
       if (response.ok) {
@@ -121,8 +166,10 @@ export function createRiotClient({
       return { puuid: body.puuid, gameName: text(body.gameName), tagLine: text(body.tagLine) };
     },
 
-    async getMatchIds(puuid, { start, count }) {
+    async getMatchIds(puuid, { start, count, startTime, endTime }) {
       const query = new URLSearchParams({ start: String(start), count: String(count) });
+      if (startTime !== undefined) query.set("startTime", String(Math.floor(startTime)));
+      if (endTime !== undefined) query.set("endTime", String(Math.floor(endTime)));
       const body = await request(
         `/tft/match/v1/matches/by-puuid/${encodeURIComponent(puuid)}/ids?${query}`,
       );
@@ -146,7 +193,36 @@ export function createRiotClient({
         return parsed ? [parsed] : [];
       });
     },
+
+    async getApexLeague(tier, queue = RANKED_QUEUE_TYPE) {
+      const query = new URLSearchParams({ queue });
+      const body = await request(`/tft/league/v1/${tier.toLowerCase()}?${query}`, leagueHost);
+      if (!isRecord(body) || !Array.isArray(body.entries)) {
+        throw new RiotResponseError("League list has an unexpected shape.");
+      }
+      const listTier = typeof body.tier === "string" && body.tier ? body.tier.toUpperCase() : tier;
+      return toLadderEntries(body.entries, listTier);
+    },
+
+    async getLeagueEntriesPage(tier, division, page, queue = RANKED_QUEUE_TYPE) {
+      if (!Number.isInteger(page) || page < 1) throw new RangeError(`page must be 1 or more, got ${page}`);
+      const query = new URLSearchParams({ queue, page: String(page) });
+      const body = await request(`/tft/league/v1/entries/${tier}/${division}?${query}`, leagueHost);
+      if (!Array.isArray(body)) throw new RiotResponseError("League entries page has an unexpected shape.");
+      return toLadderEntries(body, tier);
+    },
   };
+}
+
+/** Ladder entries with a PUUID; anything else is dropped. Tier falls back to the list's. */
+function toLadderEntries(values: unknown[], fallbackTier: string): RiotLadderEntryDto[] {
+  return values.flatMap((value) => {
+    if (!isRecord(value) || typeof value.puuid !== "string" || !value.puuid) return [];
+    const tier = typeof value.tier === "string" && value.tier ? value.tier.toUpperCase() : fallbackTier;
+    const rank = typeof value.rank === "string" && value.rank ? value.rank : null;
+    const lp = typeof value.leaguePoints === "number" && Number.isFinite(value.leaguePoints) ? value.leaguePoints : 0;
+    return [{ puuid: value.puuid, tier, rank, leaguePoints: lp }];
+  });
 }
 
 function parseRetryAfter(header: string | null, fallback: number): number {

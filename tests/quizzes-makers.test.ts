@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import levelOrRoll from "@/content/quizzes/level-or-roll.json";
-import rules from "@/data/rules.json";
 import { QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
-import { toQuizKit, validateScenarios } from "@/lib/quizzes/kit";
 import {
   availableKinds,
   holdableItems,
@@ -17,14 +14,13 @@ import {
   makeSpendOrSave,
   makeWhoHoldsIt,
   spendableKeepingInterest,
+  MAKERS,
 } from "@/lib/quizzes/makers";
-import type { QuizQuestion } from "@/lib/quizzes/types";
+import { getQuizKit } from "@/lib/quizzes/load";
+import { QUIZ_SUBJECTS, type QuizKind, type QuizQuestion } from "@/lib/quizzes/types";
 import { MOVE_WORDS, allSituations, decide, situationKey } from "@/lib/lessons/spend-or-save";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { getCatalog } from "@/lib/sets/catalog";
 
-const catalog = getCatalog(getSetLookup(currentSetNumber())!);
-const kit = toQuizKit(catalog, validateScenarios(levelOrRoll, rules), rules);
+const kit = getQuizKit()!;
 
 function many(make: (seed: number) => QuizQuestion | null, n = 40): QuizQuestion[] {
   return Array.from({ length: n }, (_, i) => make(i + 1)).filter((q): q is QuizQuestion => q !== null);
@@ -51,7 +47,8 @@ describe("quiz kit", () => {
   });
 
   it("every question kind can be made from the current set", () => {
-    expect(availableKinds(kit).sort()).toEqual(["completes-trait", "keep-interest", "level-or-roll", "parts-make", "spend-or-save", "who-holds-it"]);
+    expect(availableKinds(kit).sort()).toEqual((Object.keys(MAKERS) as QuizKind[]).sort());
+    expect(Object.keys(MAKERS)).toHaveLength(16);
   });
 });
 
@@ -175,7 +172,7 @@ describe("spend-or-save", () => {
       wellFormed(q);
       expect(q.subject).toBe("decisions");
       expect(q.prompt).toBe("What is the best move?");
-      expect(q.options.map((o) => o.text)).toEqual(["Hold", "Level up", "Roll", "Level and roll"]);
+      expect(q.options.map((o) => o.text).sort()).toEqual(["Hold", "Level and roll", "Level up", "Roll"]);
       const situation = byKey.get(q.key)!;
       expect(situation, q.key).toBeDefined();
       expect(q.correctOptionId).toBe(decide(situation).move);
@@ -206,10 +203,12 @@ describe("runs", () => {
   });
 
   it("a subject run only asks that subject", () => {
-    for (const subject of ["items", "traits", "levelling", "gold", "decisions"] as const) {
-      const run = makeRun(kit, subject, 7);
-      expect(run.length, subject).toBe(QUIZ.questionsPerRun);
-      expect(run.every((q) => q.subject === subject), subject).toBe(true);
+    for (const { id: subject } of QUIZ_SUBJECTS) {
+      for (const seed of [1, 7, 23, 99]) {
+        const run = makeRun(kit, subject, seed);
+        expect(run.length, `${subject} ${seed}`).toBe(QUIZ.questionsPerRun);
+        expect(run.every((q) => q.subject === subject), subject).toBe(true);
+      }
     }
   });
 

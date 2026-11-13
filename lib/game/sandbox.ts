@@ -139,9 +139,14 @@ export function maxLevel(rules: SandboxRules): number {
  * (a 2-star 3-cost cost 9 gold and sells for 8; a 2-star 1-cost sells for 3).
  */
 export function sellValue(piece: Piece, rules: SandboxRules): number {
-  const paid = piece.unit.cost * rules.copiesToUpgrade ** (piece.stars - 1);
-  const loses = piece.stars > 1 && piece.unit.cost > gameRules.fullSellBackCost;
-  return loses ? paid - gameRules.upgradedSellLoss : paid;
+  return sellBackFor(piece.unit.cost, piece.stars, { copiesToUpgrade: rules.copiesToUpgrade, upgradedSellLoss: gameRules.upgradedSellLoss, fullSellBackCost: gameRules.fullSellBackCost });
+}
+
+/** The same sell rule from plain numbers (the quizzes use it with the rules in their kit). */
+export function sellBackFor(cost: number, stars: number, rules: { copiesToUpgrade: number; upgradedSellLoss: number; fullSellBackCost: number }): number {
+  const paid = cost * rules.copiesToUpgrade ** (stars - 1);
+  const loses = stars > 1 && cost > rules.fullSellBackCost;
+  return loses ? paid - rules.upgradedSellLoss : paid;
 }
 
 /** Odds as whole percentages for the shop's odds strip: [0.55, 0.3, 0.15, 0, 0] -> [55, 30, 15, 0, 0]. */

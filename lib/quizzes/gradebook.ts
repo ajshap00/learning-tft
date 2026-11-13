@@ -29,7 +29,9 @@ export type SubjectGrade = {
 const SUBJECT_IDS = QUIZ_SUBJECTS.map((s) => s.id);
 
 export function emptyGradebook(): Gradebook {
-  return { version: 1, answers: { items: [], traits: [], levelling: [], gold: [], decisions: [] } };
+  const answers = {} as Record<QuizSubject, boolean[]>;
+  for (const id of SUBJECT_IDS) answers[id] = [];
+  return { version: 1, answers };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -96,9 +98,16 @@ export function allGrades(book: Gradebook): SubjectGrade[] {
 /**
  * The subject to practise next: the first (in gradebook order) that still
  * needs answers for a letter; otherwise the one with the lowest share right.
+ * `among` limits it to subjects that can ask questions now; `exclude` skips
+ * one (the subject just played), unless it is the only one left.
  */
-export function practiseNext(book: Gradebook): QuizSubject {
-  const grades = allGrades(book);
+export function practiseNext(
+  book: Gradebook,
+  { among = SUBJECT_IDS, exclude }: { among?: readonly QuizSubject[]; exclude?: QuizSubject } = {},
+): QuizSubject {
+  const pool = among.filter((id) => id !== exclude);
+  const ids = new Set(pool.length > 0 ? pool : among.length > 0 ? among : SUBJECT_IDS);
+  const grades = allGrades(book).filter((g) => ids.has(g.subject));
   const unfinished = grades.find((g) => g.letter === null);
   if (unfinished) return unfinished.subject;
   return grades.reduce((low, g) => ((g.share ?? 0) < (low.share ?? 0) ? g : low)).subject;

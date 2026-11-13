@@ -12,6 +12,8 @@ export const QUIZ = {
   windowSize: 20,
   /** Answers a subject needs before it shows a letter. */
   minAnswers: 5,
+  /** Most saved recommended boards the board questions use (the most played first), so the page stays small. */
+  maxBoards: 24,
   /** Lowest share correct (0 to 1) for each letter, best first; below the last cutoff is D. */
   letterCutoffs: [
     { letter: "S", min: 0.9 },

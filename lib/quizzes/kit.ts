@@ -1,6 +1,10 @@
+import { QUIZ } from "@/config/quiz";
+import type rulesFile from "@/data/rules.json";
+import type { BoardView } from "@/lib/boards/derive";
 import { resolvePlaceholders } from "@/lib/lessons";
-import type { Catalog } from "@/lib/sets/catalog";
-import type { LevelOrRollScenario, QuizKit, QuizRules } from "./types";
+import { SLOTS, type AugmentChoiceView } from "@/lib/lessons/augment-choice";
+import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
+import type { LevelOrRollScenario, QuizAugmentMoment, QuizBoardData, QuizKit, QuizRules, QuizUnit } from "./types";
 
 const ANSWERS = ["level", "roll", "save"] as const;
 const STAGE = /^[1-9]-[1-9]$/;
@@ -53,24 +57,168 @@ export function validateScenarios(raw: unknown, rules: Record<string, unknown>):
   });
 }
 
-/** The quiz kit from the set's catalogue, the scenarios and the rules. Only pictured things are used. */
-export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], rules: QuizRules): QuizKit {
+/** A unit cut down to what the quizzes picture and test (no ability text, stats or item lists). */
+export function quizUnit(unit: UnitView): QuizUnit {
+  return {
+    id: unit.id,
+    name: unit.name,
+    cost: unit.cost,
+    portraitUrl: unit.portraitUrl,
+    splashUrl: unit.splashUrl,
+    traits: unit.traits,
+    ranged: unit.ranged,
+    ...(unit.role ? { role: unit.role } : {}),
+    ...(unit.forms && unit.forms.length > 0 ? { forms: unit.forms } : {}),
+  };
+}
+
+/** An item cut down to its picture, recipe and stat kind (no game text). */
+export function quizItem(item: ItemView): ItemView {
+  return {
+    id: item.id,
+    name: item.name,
+    imageUrl: item.imageUrl,
+    ...(item.unframedIcon ? { unframedIcon: true } : {}),
+    isComponent: item.isComponent,
+    ...(item.category ? { category: item.category } : {}),
+    recipe: item.recipe,
+    madeFromText: item.madeFromText,
+    description: null,
+    descriptionFromStandard: false,
+    ...(item.statKind ? { statKind: item.statKind } : {}),
+    ...(item.statWords ? { statWords: item.statWords } : {}),
+  };
+}
+
+/** The augment lesson's real moments as plain quiz values (units by id); none for the generic picture. */
+export function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[] } {
+  if (!view || !view.real) return { moments: [], units: [] };
+  const units: UnitView[] = [];
+  const moments = view.situations.flatMap((s) => {
+    if (!s.facts) return [];
+    units.push(...s.board);
+    return [
+      {
+        id: s.id,
+        rule: s.rule,
+        facts: s.facts,
+        board: s.board.map((u) => u.id),
+        traitsOn: s.traitsOn,
+        offers: SLOTS.map((slot) =>
+          s.offers[slot].map((c) => ({ id: c.id, name: c.name, short: c.short, tier: c.tier, imageUrl: c.imageUrl, kind: c.kind, fit: c.fit, why: c.why })),
+        ),
+      },
+    ];
+  });
+  return { moments, units };
+}
+
+/**
+ * The saved recommended boards as plain quiz values: positions, stars, the
+ * carry, and unit and item ids. Questions use only main boards (not those
+ * marked as another board's variant), the most played first, up to
+ * `QUIZ.maxBoards`, so the page stays small however many boards are saved.
+ * `heldItems` lists, for each of those carries, every item any saved board
+ * (variants and boards past the cap included) puts on that unit, so a wrong
+ * answer is never an item some board gives it.
+ */
+export function toQuizBoards(
+  views: readonly BoardView[],
+  variantIds: ReadonlySet<string> = new Set(),
+): { boards: QuizBoardData[]; heldItems: Record<string, string[]>; units: UnitView[]; items: ItemView[] } {
+  const main = views
+    .filter((v) => !variantIds.has(v.id))
+    .sort((a, b) => a.popularity - b.popularity)
+    .slice(0, QUIZ.maxBoards);
+  const units = main.flatMap((v) => v.pieces.map((p) => p.unit));
+  const items = main.flatMap((v) => v.pieces.flatMap((p) => p.items));
+  const boards = main.map((v) => ({
+    id: v.id,
+    name: v.name,
+    carryId: v.carry.unit.id,
+    pieces: v.pieces.map((p) => ({ unitId: p.unit.id, row: p.row, col: p.col, stars: p.stars ?? 1, itemIds: p.items.map((i) => i.id) })),
+  }));
+  const held = new Map<string, Set<string>>(boards.map((b) => [b.carryId, new Set<string>()]));
+  for (const v of views) for (const p of v.pieces) for (const i of p.items) held.get(p.unit.id)?.add(i.id);
+  const heldItems = Object.fromEntries([...held].map(([id, set]) => [id, [...set]]));
+  return { boards, heldItems, units, items };
+}
+
+/** Ids of saved boards marked as a variant of another board (`variantOf` in meta-boards.json). */
+export function variantBoardIds(raw: unknown): Set<string> {
+  const boards = isRecord(raw) && Array.isArray(raw.boards) ? raw.boards : [];
+  return new Set(boards.flatMap((b) => (isRecord(b) && typeof b.id === "string" && b.variantOf ? [b.id] : [])));
+}
+
+/** One of each, by id, leaving out ids already in `have`. */
+function extra<T extends { id: string }>(list: readonly T[], have: ReadonlySet<string>): T[] {
+  const out = new Map<string, T>();
+  for (const x of list) if (!have.has(x.id) && !out.has(x.id)) out.set(x.id, x);
+  return [...out.values()];
+}
+
+/** The numbers the makers read from data/rules.json. */
+export function quizRules(rules: typeof rulesFile): QuizRules {
+  return {
+    interestPerGold: rules.interestPerGold,
+    interestPerStep: rules.interestPerStep,
+    maxInterest: rules.maxInterest,
+    maxInterestGold: rules.maxInterestGold,
+    copiesToUpgrade: rules.copiesToUpgrade,
+    copiesForThreeStar: rules.copiesForThreeStar,
+    upgradedSellLoss: rules.upgradedSellLoss,
+    fullSellBackCost: rules.fullSellBackCost,
+    minUnitCost: rules.minUnitCost,
+    maxUnitCost: rules.maxUnitCost,
+    streakSteps: [
+      { from: rules.streakStep1Length, gold: rules.streakStep1Gold },
+      { from: rules.streakStep2Length, gold: rules.streakStep2Gold },
+      { from: rules.streakStep3Length, gold: rules.maxStreakGold },
+    ],
+    playerDamageBaseByStage: [...rules.playerDamageBaseByStage],
+    playerDamagePerUnit: rules.playerDamagePerUnit,
+    startingHealth: rules.startingHealth,
+  };
+}
+
+export type KitExtras = {
+  shopOdds?: number[][] | null;
+  augments?: AugmentChoiceView | null;
+  boards?: readonly BoardView[];
+  /** Saved boards marked as variants, left out of the questions. */
+  variantIds?: ReadonlySet<string>;
+  lessons?: QuizKit["lessons"];
+};
+
+/**
+ * The quiz kit from the set's catalogue, the scenarios, the rules and the
+ * extras (shop odds, augment moments, saved boards, lesson links). Only
+ * pictured things are used, cut down to what the questions need, so the
+ * page stays small. Missing extras leave their kinds unavailable.
+ */
+export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], rules: typeof rulesFile, extras: KitExtras = {}): QuizKit {
   const parts = new Map(catalog.components.map((c) => [c.id, c]));
   const recipes = catalog.recipes.filter(
     (item) => item.imageUrl && item.recipe && item.recipe.every((p) => p.imageUrl && parts.has(p.id)),
   );
   const used = new Set(recipes.flatMap((item) => item.recipe!.map((p) => p.id)));
+  const units = catalog.units.filter((u) => u.portraitUrl || u.splashUrl);
+  const components = catalog.components.filter((c) => used.has(c.id));
+  const augments = toAugmentMoments(extras.augments ?? null);
+  const saved = toQuizBoards(extras.boards ?? [], extras.variantIds);
   return {
-    units: catalog.units.filter((u) => u.portraitUrl || u.splashUrl),
-    traits: catalog.traits,
-    recipes,
-    components: catalog.components.filter((c) => used.has(c.id)),
+    units: units.map(quizUnit),
+    traits: catalog.traits.map((t) => ({ id: t.id, name: t.name, iconUrl: t.iconUrl, breakpoints: t.breakpoints })),
+    recipes: recipes.map(quizItem),
+    components: components.map(quizItem),
     scenarios,
-    rules: {
-      interestPerGold: rules.interestPerGold,
-      interestPerStep: rules.interestPerStep,
-      maxInterest: rules.maxInterest,
-      maxInterestGold: rules.maxInterestGold,
-    },
+    rules: quizRules(rules),
+    shopOdds: extras.shopOdds ?? null,
+    augmentMoments: augments.moments,
+    boards: saved.boards,
+    heldItems: saved.heldItems,
+    extraUnits: extra([...saved.units, ...augments.units], new Set(units.map((u) => u.id))).map(quizUnit),
+    extraItems: extra(saved.items, new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
+    lessons: extras.lessons ?? {},
   };
 }

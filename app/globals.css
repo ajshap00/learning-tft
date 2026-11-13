@@ -336,7 +336,7 @@
   h3 {
     font-family: var(--font-sans);
     font-weight: 800;
-    font-variation-settings: "opsz" 72, "wdth" 92;
+    font-variation-settings: "opsz" 72;
     line-height: 1.05;
     letter-spacing: -0.02em;
     text-wrap: balance;

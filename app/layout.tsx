@@ -10,10 +10,10 @@ const marquee = Bungee({
   display: "swap",
 });
 
-/** Everything else. Variable optical size and width. */
+/** Everything else. Variable weight and optical size. */
 const body = Bricolage_Grotesque({
   subsets: ["latin"],
-  axes: ["opsz", "wdth"],
+  axes: ["opsz"],
   variable: "--font-body",
   display: "swap",
 });
@@ -24,6 +24,8 @@ const handwriting = Itim({
   weight: "400",
   variable: "--font-handwriting",
   display: "swap",
+  // Only the school sheets use it, so other pages don't download it.
+  preload: false,
 });
 
 /** The teacher's red marker: grades on the report card and test papers. */
@@ -32,6 +34,7 @@ const marker = Permanent_Marker({
   weight: "400",
   variable: "--font-red-pen",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

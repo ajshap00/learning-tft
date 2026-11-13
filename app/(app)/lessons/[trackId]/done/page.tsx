@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LessonBar } from "@/components/lesson/LessonBar";
@@ -94,13 +93,12 @@ async function TrackDone({ params }: DonePageProps) {
         {first && <StartAgainButton firstLessonHref={`${base}/${first.id}`} lessonIds={lessonIds} />}
       </div>
       {trackId === "quick-start" && (
-        <p className="mt-6 text-center text-base text-ink-muted">
-          Want to check what stuck?{" "}
-          <Link href="/quizzes" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          <p className="text-base text-ink-muted">Want to check what stuck?</p>
+          <Button href="/quizzes" variant="secondary" fullWidth className="sm:w-auto">
             Take a quiz
-          </Link>
-          .
-        </p>
+          </Button>
+        </div>
       )}
     </Container>
   );

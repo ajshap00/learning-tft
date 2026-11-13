@@ -10,6 +10,7 @@ import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
 import { StickyAside } from "@/components/lesson/StickyAside";
 import { TryIt } from "@/components/lesson/TryIt";
+import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId } from "@/lib/lessons";
@@ -75,25 +76,38 @@ async function LessonContent({ params }: LessonPageProps) {
 
   /**
    * Step 1: the idea as small numbered cards in reading order (what it is, how
-   * it works, what you do), the new words, then the picture with one line
-   * saying what to do with it.
+   * it works, what you do), the new words, and the picture with one line saying
+   * what to do with it. On phones the picture comes right after the first card,
+   * so it is seen early; on wide screens it sits beside the cards (column 2,
+   * across both rows) and stays in view while they scroll.
    */
-  const idea = (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
+  const card = (section: (typeof lesson.sections)[number], i: number) => (
+    <li key={section.heading} className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
+      <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
+        {i + 1}
+      </span>
       <div className="min-w-0">
-        <ol className="m-0 grid list-none gap-3 p-0">
-          {lesson.sections.map((section, i) => (
-            <li key={section.heading} className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
-              <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
-                {i + 1}
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-xl leading-tight">{section.heading}</h2>
-                <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <h2 className="text-xl leading-tight">{section.heading}</h2>
+        <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
+      </div>
+    </li>
+  );
+  const [firstSection, ...otherSections] = lesson.sections;
+  const idea = (
+    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
+      <ol className="m-0 grid min-w-0 list-none gap-3 p-0 lg:col-start-1 lg:row-start-1">{firstSection && card(firstSection, 0)}</ol>
+      <StickyAside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <p className="mb-3 text-lg leading-snug">
+          <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
+        </p>
+        <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
+      </StickyAside>
+      <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-3">
+        {otherSections.length > 0 && (
+          <ol start={2} className="m-0 grid list-none gap-3 p-0">
+            {otherSections.map((section, i) => card(section, i + 1))}
+          </ol>
+        )}
         {lesson.seeAlso && (
           <Link
             href={lesson.seeAlso.href}
@@ -119,12 +133,6 @@ async function LessonContent({ params }: LessonPageProps) {
           </section>
         )}
       </div>
-      <StickyAside className="min-w-0">
-        <p className="mb-3 text-lg leading-snug">
-          <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
-        </p>
-        <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
-      </StickyAside>
     </div>
   );
 
@@ -158,12 +166,12 @@ async function LessonContent({ params }: LessonPageProps) {
           </li>
         )}
       </ol>
-      <p className="mt-6 max-w-prose text-base text-ink-muted">
-        <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <Button href="/cheat-sheet" variant="secondary" className="sm:shrink-0">
           Open the cheat sheet
-        </Link>{" "}
-        for the whole screen, item recipes, traits and units.
-      </p>
+        </Button>
+        <p className="max-w-prose text-base text-ink-muted">The whole screen, item recipes, traits and units.</p>
+      </div>
     </>
   );
 

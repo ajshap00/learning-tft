@@ -86,6 +86,7 @@ export function HexBoard({
   lit = false,
   pieceProps,
   target,
+  glow,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -102,6 +103,8 @@ export function HexBoard({
   pieceProps?: (row: number, col: number, piece: HexPiece | undefined) => HTMLAttributes<HTMLButtonElement> | undefined;
   /** The space a drag would land on: it lights up like an inviting space. */
   target?: { row: number; col: number } | null;
+  /** Spaces tinted in the accent colour (a lesson figure lighting the front rows, say); a unit there keeps its look. */
+  glow?: { row: number; col: number }[];
   className?: string;
 }) {
   const cells = [];
@@ -115,9 +118,10 @@ export function HexBoard({
         height: `${H}%`,
       };
       const aimed = target?.row === row && target.col === col;
+      const glowing = glow?.some((g) => g.row === row && g.col === col) ?? false;
       const inner = (
         <>
-          <Hex piece={piece} inviting={inviting || aimed} lit={lit} row={row} />
+          <Hex piece={piece} inviting={inviting || aimed} lit={lit} row={row} glowing={glowing} />
           {aimed && piece && <span aria-hidden="true" style={{ clipPath: HEX }} className="pointer-events-none absolute inset-[5%] z-10 bg-ink/30" />}
           {onHex && (
             <button
@@ -186,7 +190,15 @@ const ROW_LIGHT = ["bg-ink/[0.05]", "bg-ink/[0.06]", "bg-ink/[0.075]", "bg-ink/[
 /** The same, a step brighter, for a `lit` board. */
 const ROW_LIGHT_LIT = ["bg-ink/[0.08]", "bg-ink/[0.095]", "bg-ink/[0.11]", "bg-ink/[0.13]"];
 
-function Hex({ piece, inviting, lit, row }: { piece: HexPiece | undefined; inviting: boolean; lit: boolean; row: number }) {
+function Hex({ piece, inviting, lit, row, glowing = false }: { piece: HexPiece | undefined; inviting: boolean; lit: boolean; row: number; glowing?: boolean }) {
+  if (!piece && glowing) {
+    return (
+      <span aria-hidden="true" className="absolute inset-[5%]">
+        <span style={{ clipPath: HEX }} className="absolute inset-0 bg-accent/45" />
+        <span style={{ clipPath: HEX }} className="absolute inset-[6%] bg-radial from-accent/10 to-accent/25" />
+      </span>
+    );
+  }
   if (!piece) {
     const rows = lit ? ROW_LIGHT_LIT : ROW_LIGHT;
     return (
@@ -214,6 +226,7 @@ function Hex({ piece, inviting, lit, row }: { piece: HexPiece | undefined; invit
       {/* The unit's shadow on its space. */}
       <span className="absolute inset-x-[14%] -bottom-[3%] h-[16%] rounded-full bg-radial from-game-deep/80 to-transparent to-70%" />
       {marked && <span style={{ clipPath: HEX }} className="animate-pop absolute -inset-[4%] bg-accent" />}
+      {glowing && !marked && <span style={{ clipPath: HEX }} className="absolute -inset-[4%] bg-accent/45" />}
       {/* A 3-star unit wears a gold rim with a soft glow outside its cost ring, so it stands out at a glance. */}
       {stars >= 3 && !marked && (
         <span className="absolute -inset-[3.5%] [filter:drop-shadow(0_0_0.3rem_color-mix(in_srgb,var(--color-game-tier-gold)_60%,transparent))]">

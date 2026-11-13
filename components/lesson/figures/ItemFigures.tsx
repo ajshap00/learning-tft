@@ -1,0 +1,160 @@
+import { HexBoard } from "@/components/game/HexBoard";
+import { StepHex, TraitBadge } from "@/components/game/TraitBadge";
+import { CheckIcon } from "@/components/lesson/icons";
+import type { FigureView } from "@/lib/lessons/figure-resolve";
+import { Arrow, FaceTile, ItemPic, Mark, Tag } from "./parts";
+
+type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
+
+/** A trait: the units that share it with its badge, a unit on the bench that does not count, or its ladder of steps. */
+export function TraitFigure({ view }: { view: View<"trait"> }) {
+  const { trait } = view;
+  const badge = (
+    <TraitBadge
+      name={trait.name}
+      iconUrl={trait.iconUrl}
+      tier={view.tier}
+      count={view.count}
+      breakpoints={trait.breakpoints}
+      tiers={trait.tiers}
+      nextAt={view.tier === "inactive" ? trait.breakpoints[0] : null}
+      steps
+      size={30}
+      className="text-base"
+    />
+  );
+  if (view.show === "ladder") {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex justify-center">{badge}</div>
+        <ol className="m-0 flex list-none justify-center gap-2 p-0">
+          {trait.breakpoints.map((n, i) => {
+            const reached = view.count >= n;
+            return (
+              <li key={n} className={`flex flex-col items-center gap-1 rounded-game px-2.5 py-2 ${reached ? "bg-ink/10" : ""}`}>
+                <StepHex units={n} tier={trait.tiers[i] ?? "bronze"} size={30} faded={!reached} />
+                <span className={`text-xs font-bold ${reached ? "text-ink" : "text-ink-muted"}`}>{n} units</span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    );
+  }
+  if (view.show === "bench") {
+    return (
+      <div className="flex flex-col items-center gap-3">
+        {badge}
+        <div className="flex items-end justify-center gap-5">
+          <span className="flex flex-col items-center gap-1.5">
+            <Tag>Board</Tag>
+            <span className="arena rounded-control p-2">
+              {view.board.map((unit) => (
+                <FaceTile key={unit.face.name} unit={unit} />
+              ))}
+            </span>
+          </span>
+          <span className="flex flex-col items-center gap-1.5">
+            <Tag>Bench</Tag>
+            <span className="rounded-control game-well p-2 shadow-game-well">
+              {view.bench.map((unit) => (
+                <FaceTile key={unit.face.name} unit={unit} dim />
+              ))}
+            </span>
+          </span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex justify-center gap-1.5">
+        {view.board.map((unit) => (
+          <FaceTile key={unit.face.name} unit={unit} />
+        ))}
+      </div>
+      {badge}
+    </div>
+  );
+}
+
+/** Part + part = item, with the unit it is built for under it. */
+export function RecipeFigure({ view }: { view: View<"recipe"> }) {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex items-center gap-1.5">
+        <ItemPic item={view.parts[0]} size={40} />
+        <Mark>+</Mark>
+        <ItemPic item={view.parts[1]} size={40} />
+        <Mark>=</Mark>
+        <ItemPic item={view.item} size={52} />
+      </div>
+      <p className="m-0 text-center text-sm leading-snug">
+        <span className="font-bold text-ink">{view.item.name}</span>
+        {view.makes && <span className="block text-xs text-ink-muted">{view.makes}</span>}
+      </p>
+      {view.holder && (
+        <span className="flex items-center gap-3">
+          <Tag>Built on</Tag>
+          <FaceTile unit={{ ...view.holder, items: [view.item] }} size="md" />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Items on units: one unit holding its full build (with the stats they cover), the same items spread out, or a holder passing them on. */
+export function ItemsFigure({ view }: { view: View<"items"> }) {
+  const holders = view.holders;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {holders.map((unit, i) => (
+          <span key={`${unit.face.name}-${i}`} className="flex items-center gap-3">
+            {view.show === "holder" && i > 0 && <Arrow />}
+            <FaceTile unit={unit} size={holders.length === 1 ? "lg" : "md"} />
+          </span>
+        ))}
+      </div>
+      {holders.length === 1 && (
+        <ul className="m-0 flex list-none flex-wrap justify-center gap-1.5 p-0">
+          {holders[0].items?.map((item, i) => (
+            <li key={`${item.name}-${i}`} className="flex items-center gap-1.5 rounded-full bg-ink/[0.07] py-0.5 pr-2.5 pl-0.5 text-xs font-bold text-ink">
+              <ItemPic item={item} size={20} />
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      )}
+      {view.stats.length > 0 && (
+        <ul className="m-0 flex list-none flex-wrap justify-center gap-1.5 p-0">
+          {view.stats.map((stat) => (
+            <li
+              key={stat.words}
+              className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${stat.have ? "bg-correct-tint text-correct" : "bg-ink/[0.06] text-ink-muted line-through"}`}
+            >
+              {stat.have && <CheckIcon size={11} />}
+              {stat.words}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** Your half of the board with units on their saved spaces, rows lit or one unit outlined. */
+export function BoardFigure({ view }: { view: View<"board"> }) {
+  return (
+    <div className="mx-auto w-full max-w-[22rem]">
+      <Tag className="block text-center">Front · nearest the enemy</Tag>
+      <HexBoard
+        className="mt-1"
+        pieces={view.pieces.map((p) => ({ row: p.row, col: p.col, marked: p.marked, unit: { ...p.face, stars: p.stars } }))}
+        glow={view.glow}
+      />
+      <Tag className="mt-1 block text-center">Back</Tag>
+      {view.note && <p className="m-0 mt-1.5 text-center text-xs font-bold text-accent">{view.note}</p>}
+    </div>
+  );
+}

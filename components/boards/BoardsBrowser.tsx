@@ -194,7 +194,8 @@ export function BoardsBrowser({
               >
                 {/* Two short lines ("Level 7 reroll" over "3-cost carry") so every group fits the bar on a laptop. */}
                 <span className="flex flex-col items-start leading-tight">
-                  <span className={on ? BAR_LINK_ON_WORDS : ""}>{t.name}</span>
+                  {/* With a second line under it, the underline sits close so it does not strike through that line. */}
+                  <span className={on ? (t.note ? "underline decoration-accent decoration-[3px] underline-offset-[3px]" : BAR_LINK_ON_WORDS) : ""}>{t.name}</span>
                   {t.note && <span className="text-xs font-bold text-ink-muted">{t.note}</span>}
                 </span>
                 <span className={`tabular flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-xs ${on ? "bg-accent text-surface" : "bg-sunken text-ink-muted"}`}>

@@ -135,7 +135,7 @@ async function MatchesContent() {
             how you played with the team you had, so a low place can still earn a good grade.
             Open a game to see its marked test paper.{" "}
             <strong className="text-ink">Level</strong> is how big your team could be;{" "}
-            <strong className="text-ink">ended</strong> 5-3 means stage 5, round 3.
+            <strong className="text-ink">ended</strong> <span className="whitespace-nowrap">5-3</span> means stage 5, round 3.
           </p>
           <MatchList games={games} />
         </section>

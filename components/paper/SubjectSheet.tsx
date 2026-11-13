@@ -180,7 +180,7 @@ function SubjectRow({ subject, index, showAction }: { subject: SheetSubject; ind
   );
   const action = subject.action;
   const actionClass =
-    "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-control bg-transparent px-2.5 text-sm font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink";
+    "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-control bg-transparent px-2.5 text-sm font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink";
   const actionInner = action && (
     <>
       <span aria-hidden="true">{action.label}</span>

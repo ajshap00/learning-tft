@@ -27,7 +27,7 @@ Built for complete beginners, not ranked grinders: one idea per screen, every ga
 - Unit and item pictures from Riot's official Data Dragon, used to identify things in match history. The one addition: square unit portraits for the board pictures are downloaded from CommunityDragon (the public mirror of the game's files) by `npm run fetch-set-data` and served by this site.
 - No set-specific names in code; units, traits and items load from downloaded set data.
 - The interface must not resemble TFT or the Riot client. One exception (owner, 2026-11-12): pictures inside lessons and the cheat sheet show the game as it looks (hex board, shop, trait list, cost colours) with real units, so beginners recognise it. They are labelled as pictures and built from set data; the site's own screens, menus and buttons stay our own look.
-- Free. Accounts arrive in milestone 4; until then a player is a guest.
+- Free. No account is needed: a guest's progress stays in that browser. Signing in with Google or Discord keeps lessons, quiz grades, the Riot ID and games on any device; Settings can sign out everywhere or delete the account.
 
 ## Brand Commitments
 Name: Learning TFT. Voice: plain words, calm and encouraging; never "bad" or "wrong", say "next time, try". "Not endorsed by Riot Games" notice in the footer.

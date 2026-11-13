@@ -36,6 +36,9 @@ four bright accents (`docs/design-system.md`).
   list), pointing at it shows the same card: a unit's cost, traits and ability, what a trait does and
   which units have it, or what an item is made from and what it does. All of it comes from one
   catalogue (`lib/sets/catalog.ts`).
+- **Sign in** (`/sign-in`, optional): Google or Discord. The first sign-in makes your account and
+  moves this browser's lessons, quiz grades, Riot ID and games into it. The header's Account menu
+  has Profile, Settings and Sign out.
 - **Link your Riot ID** (`/link`): type your name and tag, confirm the account, save it.
 - **Your games** (`/matches`): a paper student card with your tactician picture (from your last
   saved game), Riot ID, last game date and games graded, next to a small report card of your recent games (six subjects, one per
@@ -112,7 +115,11 @@ you open your games.
 - When a game is saved, the other seven players' Riot IDs are removed. Their numbers are used
   only to compare your final team with the top 4 in that game; their names are never shown.
 - Only you can open your games: a game's address shows nothing to anyone else.
-- Until accounts arrive (milestone 4), the app remembers you with a cookie. Clearing cookies
-  means linking your Riot ID again; saved games are reused.
+- No account is needed. As a guest the app remembers you with a cookie and keeps lessons and quiz
+  grades in this browser. Signing in (Google or Discord) moves them, with your Riot ID and games,
+  into your account, so they follow you to any device. We keep your email and the provider's ID
+  for you, nothing else from Google or Discord.
+- Settings (`/settings`) can sign you out on every device or delete your account and everything
+  tied to it (guests can delete their data too).
 
 Learning TFT isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

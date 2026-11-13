@@ -19,13 +19,28 @@ describe("board stages: one recommended board at three points", () => {
     expect(mid.pieces.length).toBeLessThan(late.pieces.length);
   });
 
-  it("is the guide's early board, the board at the end of stage 3 and the saved final board, unit for unit", () => {
+  it("shows a real transition: early units make way, dearer units come in, the items move from the early holder to the carry", () => {
+    expect(early.stage).toBe(2);
+    expect(mid.stage!).toBeGreaterThan(early.stage!);
+    expect(late.stage!).toBeGreaterThanOrEqual(mid.stage!);
+    const removed = [...mid.removed, ...late.removed].filter((u) => board.early.pieces.some((p) => p.unit.id === u.id));
+    expect(removed.length).toBeGreaterThanOrEqual(2);
+    expect(Math.max(...late.pieces.map((p) => p.unit.cost))).toBeGreaterThanOrEqual(Math.min(...early.pieces.map((p) => p.unit.cost)) + 2);
+    expect(early.carryId).toBe(board.holderId);
+    expect(early.pieces.find((p) => p.unit.id === board.holderId)!.items.length).toBeGreaterThan(0);
+    expect(board.holderId).not.toBe(board.carryId);
+    expect(late.carryId).toBe(board.carryId);
+    expect(late.pieces.find((p) => p.unit.id === board.carryId)!.items.length).toBe(3);
+    for (const stage of result.stages) expect(stage.pieces.some((p) => !p.unit.ranged), `${stage.id} has a front line`).toBe(true);
+  });
+
+  it("is the guide's early board, the board once its swaps are done and the saved final board, unit for unit", () => {
     const same = (stage: typeof early, step: typeof board.early) =>
       expect(stage.pieces.map((p) => [p.unit.id, p.row, p.col, p.stars, p.items.map((i) => i.id)])).toEqual(
         step.pieces.map((p) => [p.unit.id, p.row, p.col, p.stars, p.items.map((i) => i.id)]),
       );
     same(early, board.early);
-    same(mid, board.stage3);
+    same(mid, board.transition);
     same(late, board.final);
   });
 
@@ -42,7 +57,7 @@ describe("board stages: one recommended board at three points", () => {
 
   it("lists the switched-on traits of each step and hands the items to the carry once it is there", () => {
     for (const stage of result.stages) {
-      const step = stage.id === "early" ? board.early : stage.id === "mid" ? board.stage3 : board.final;
+      const step = stage.id === "early" ? board.early : stage.id === "mid" ? board.transition : board.final;
       expect(stage.active.map((t) => t.id)).toEqual(step.traits.filter((t) => t.active).map((t) => t.id));
     }
     expect(late.carryId).toBe(board.carryId);

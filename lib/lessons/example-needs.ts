@@ -31,12 +31,8 @@ export function exampleNeeds(components: readonly ItemView[]): Record<ExampleUse
   return {
     "game-screen": GAME_SCREEN_NEED,
     "board-stages": {
-      says: "an early board of 3 or more units, a stage 3 board (its walk at the end of stage 3) that adds a unit to it, and a bigger final board",
-      test: (b) =>
-        b.early.pieces.length >= 3 &&
-        b.stage3.pieces.length > b.early.pieces.length &&
-        b.stage3.pieces.some((p) => !b.early.pieces.some((e) => e.unit.id === p.unit.id)) &&
-        b.stage3.pieces.length < b.final.pieces.length,
+      says: "a board whose stage walk swaps 2 or more early units out, whose final board has a unit costing at least 2 more than the cheapest early unit, whose early item holder is not the carry (so the items move), and with a front-line unit at each of its three steps",
+      test: boardStagesNeed,
     },
     "level-slots": {
       says: `a final board of level 8 or more, so most levels show a change, whose stage walk fills level ${LEVEL_SLOTS_START} (the level the picture opens at)`,
@@ -67,6 +63,22 @@ export function exampleNeeds(components: readonly ItemView[]): Record<ExampleUse
   };
 }
 
+/** The board-stages picture's need: a board whose plan visibly transitions (see its `says`). */
+export function boardStagesNeed(b: ExampleBoard): boolean {
+  if (!b.walk || !b.holderId || b.holderId === b.carryId) return false;
+  const earlyIds = new Set(b.early.pieces.map((p) => p.unit.id));
+  const swappedOut = new Set(b.walk.leaves.filter((l) => earlyIds.has(l.id)).map((l) => l.id));
+  const cheapestEarly = Math.min(...b.early.pieces.map((p) => p.unit.cost));
+  const dearestFinal = Math.max(...b.final.pieces.map((p) => p.unit.cost));
+  const frontLine = (pieces: ExampleBoard["final"]["pieces"]) => pieces.some((p) => !p.unit.ranged);
+  return (
+    swappedOut.size >= 2 &&
+    dearestFinal >= cheapestEarly + 2 &&
+    [b.early.pieces, b.transition.pieces, b.final.pieces].every(frontLine) &&
+    b.transition.pieces.some((p) => !earlyIds.has(p.unit.id))
+  );
+}
+
 /** The example board for each use (null when none qualifies; the test fails then). */
 export function pickExamples(boards: readonly ExampleBoard[], components: readonly ItemView[]): Record<ExampleUse, ExampleBoard | null> {
   const needs = exampleNeeds(components);
@@ -87,7 +99,7 @@ export const EXAMPLE_STATES: Record<ExampleUse, ExampleState[]> = {
   "game-screen": [{ state: "the board at its mid step, as its stage walk has it at that round, with bench, items and shop that agree with it", kind: "subset" }],
   "board-stages": [
     { state: "early: the guide's early board", kind: "subset" },
-    { state: "mid: the board at the end of stage 3, as its stage walk has it", kind: "subset" },
+    { state: "mid: the board at the end of the stage where its walk swaps early units out, swaps done", kind: "subset" },
     { state: "late: the final board", kind: "saved" },
   ],
   "level-slots": [{ state: "the board at each level, as its stage walk has it while it holds that level; final once the walk has added every unit", kind: "subset" }],

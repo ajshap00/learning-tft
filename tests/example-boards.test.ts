@@ -41,10 +41,11 @@ const views = getRecommendedBoards(setNumber)!.boards;
 const viewOf = (b: ExampleBoard) => views.find((v) => v.id === b.id)!;
 /** The board's stage walk read back from its /boards card (tests/helpers/walk-check), independently of the step builder. */
 const walkFor = (b: ExampleBoard) => walkOf(viewOf(b));
-const checked = (label: string, level: number, list: { unit: { id: string; name: string; cost: number }; stars?: number }[], stage?: number): CheckedStep => ({
+const checked = (label: string, level: number, list: { unit: { id: string; name: string; cost: number }; stars?: number }[], stage?: number, settled = false): CheckedStep => ({
   label,
   level,
   ...(stage !== undefined ? { stage } : {}),
+  ...(settled ? { settled } : {}),
   pieces: list.map((p) => ({ id: p.unit.id, name: p.unit.name, cost: p.unit.cost, stars: p.stars ?? 1 })),
 });
 /** Problems of a step against its board's walk, each with the step's name. */
@@ -155,7 +156,7 @@ describe("the saved boards as example boards", () => {
   it("makes the mid and stage 3 steps a part of the saved boards: their spaces, stars and items at most as saved, no more units than the level", () => {
     for (const b of boards.filter((x) => x.problems.length === 0)) {
       expect(b.midLevel).toBe(Math.min(MID_LEVEL, b.final.level - 1));
-      for (const step of [b.mid, b.stage3]) {
+      for (const step of [b.mid, b.transition]) {
         const label = `${b.id} ${step.id}`;
         for (const p of step.pieces) {
           const saved = finalPiece(b, p.unit.id);
@@ -190,7 +191,7 @@ describe("the saved boards as example boards", () => {
     for (const b of boards.filter((x) => x.problems.length === 0)) {
       wrong.push(...disagree(b, checked("early", b.early.pieces.length, b.early.pieces, 0)));
       wrong.push(...disagree(b, checked(`mid ${b.midRound}`, b.midLevel, b.mid.pieces, walkStageOf(b.midRound))));
-      wrong.push(...disagree(b, checked("end of stage 3", b.stage3.level, b.stage3.pieces, 1)));
+      wrong.push(...disagree(b, checked("end of the swap stage", b.transition.level, b.transition.pieces, b.transitionStage, true)));
       for (let level = 1; level <= rules.maxLevel; level++) wrong.push(...disagree(b, checked(`level ${level}`, level, stepAt(b, level))));
     }
     expect(wrong).toEqual([]);
@@ -291,8 +292,8 @@ describe("each picture draws its board's own units, items and spaces", () => {
     const bs = picked["board-stages"]!;
     const [early, mid, late] = boardStagesFrom(bs).stages;
     wrong.push(...disagree(bs, checked("board stages early", early.level, early.pieces, 0)));
-    wrong.push(...disagree(bs, checked("board stages mid (stage 3)", mid.level, mid.pieces, 1)));
-    wrong.push(...disagree(bs, checked("board stages late", late.level, late.pieces)));
+    wrong.push(...disagree(bs, checked(`board stages mid (end of stage ${mid.stage})`, mid.level, mid.pieces, bs.transitionStage, true)));
+    wrong.push(...disagree(bs, checked(`board stages late (stage ${late.stage})`, late.level, late.pieces, late.stage! - 2)));
     const ls = picked["level-slots"]!;
     for (let level = 1; level <= rules.maxLevel; level++) wrong.push(...disagree(ls, checked(`level slots ${level}`, level, stepAt(ls, level))));
     const oc = picked["opening-check"]!;

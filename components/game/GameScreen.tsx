@@ -753,11 +753,15 @@ function Part({
             : "hover:ring-1 hover:ring-ink/40"
       }`}
     >
-      {/* The tag rides a zero-height strip over the part's top edge and sticks inside the scroll box, so a
-          part wider than a phone screen (the board, the bench, the shop) never has its tag cut off at the left. */}
+      {/* The tag rides a zero-height strip over the part's top edge and sticks inside the scroll box, so on a
+          phone it is never cut off: a part wider than the screen (board, bench, shop) keeps it at the box's left
+          edge, and a part coming into view at the right edge slides it back in. The strip starts 6rem before the
+          part (never past its right edge, so the scroll width stays the same), and a spacer puts the tag 0.5rem
+          inside the part, leaving it room to slide left. */}
       {on && (
-        <span className="pointer-events-none absolute inset-x-0 -top-2.5 z-20 h-0">
-          <span className="sticky left-2 ml-2 inline-block rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">
+        <span className="pointer-events-none absolute -top-2.5 right-0 -left-24 z-20 flex h-0 items-start">
+          <span aria-hidden="true" className="w-26 shrink-0" />
+          <span className="sticky right-2 left-2 shrink-0 rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">
             {SCREEN_AREAS[id].label}
           </span>
         </span>

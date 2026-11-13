@@ -12,7 +12,7 @@ export default function GameNotFound() {
       />
       <div className="mt-8">
         <Button href="/matches" size="lg" fullWidth className="sm:w-auto">
-          Go to your games
+          Go to your profile
         </Button>
       </div>
     </Container>

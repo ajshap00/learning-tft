@@ -5,20 +5,23 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { StarMark } from "@/components/game/StarMark";
 import { ordinal } from "@/lib/format";
-import type { LobbyNames, LobbyPlayer, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
+import type { LobbyNames, LobbyPlayer, LobbyRanks, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
 import { LobbyTraits } from "./LobbyTraits";
+import { RankBadge } from "./RankBadge";
 
 /** Places that count as the good half of the lobby. */
 const TOP_HALF = 4;
 
 /**
  * One grid for every row, so place, name, traits and the first unit start at
- * the same x in all eight: on phones the place sits beside the name and the
- * traits and units run full width under them; from `lg` the name gets its own
- * column and traits and units share the right-hand one.
+ * the same x in all eight: in a narrow box (phones, or beside the test paper)
+ * the place sits beside the name and the traits and units run full width
+ * under them; once the list is at least 48rem wide (a container query, so it
+ * follows the column it sits in) the name gets its own column and traits and
+ * units share the right-hand one.
  */
 const ROW_GRID =
-  "grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 lg:grid-cols-[3.25rem_14rem_minmax(0,1fr)] lg:items-start lg:gap-x-5";
+  "grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3 @3xl:grid-cols-[3.25rem_14rem_minmax(0,1fr)] @3xl:items-start @3xl:gap-x-5";
 
 /**
  * The whole lobby of one game: every player in finishing order, one row each:
@@ -31,11 +34,20 @@ const ROW_GRID =
  * rows around them are the site's own look. Riot's record has no positions,
  * so the units are a list, not a board. Other players start as "Player N";
  * `names` (their current names, looked up from Riot when the page opens)
- * streams each name in without holding up the page.
+ * streams each name in without holding up the page, and `ranks` (each
+ * player's rank now, from Riot or stored for an hour) streams in the same way.
  */
-export function Lobby({ lobby, names }: { lobby: LobbyView; names?: Promise<LobbyNames> }) {
+export function Lobby({
+  lobby,
+  names,
+  ranks,
+}: {
+  lobby: LobbyView;
+  names?: Promise<LobbyNames>;
+  ranks?: Promise<LobbyRanks>;
+}) {
   return (
-    <ol className="m-0 mt-6 list-none space-y-2 p-0" aria-label="Players in finishing order">
+    <ol className="@container m-0 mt-6 list-none space-y-2 p-0" aria-label="Players in finishing order">
       {lobby.players.map((player, i) => (
         <li
           key={`${player.placement}-${i}`}
@@ -49,14 +61,24 @@ export function Lobby({ lobby, names }: { lobby: LobbyView; names?: Promise<Lobb
               <span className="h-px flex-1 bg-line" />
             </p>
           )}
-          <PlayerRow player={player} lobby={lobby} names={names} />
+          <PlayerRow player={player} lobby={lobby} names={names} ranks={ranks} />
         </li>
       ))}
     </ol>
   );
 }
 
-function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: LobbyView; names?: Promise<LobbyNames> }) {
+function PlayerRow({
+  player,
+  lobby,
+  names,
+  ranks,
+}: {
+  player: LobbyPlayer;
+  lobby: LobbyView;
+  names?: Promise<LobbyNames>;
+  ranks?: Promise<LobbyRanks>;
+}) {
   const topHalf = player.placement <= TOP_HALF;
   const headingId = `lobby-player-${player.placement}`;
   return (
@@ -66,7 +88,7 @@ function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: Lobby
     >
       <span
         aria-hidden="true"
-        className={`font-display text-2xl leading-none tabular lg:pt-2 ${topHalf ? "text-correct" : "text-ink-muted"}`}
+        className={`font-display text-2xl leading-none tabular @3xl:pt-2 ${topHalf ? "text-correct" : "text-ink-muted"}`}
       >
         {ordinal(player.placement)}
       </span>
@@ -91,11 +113,16 @@ function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: Lobby
               <span className="shrink-0 rounded-full bg-accent px-2 py-px text-xs font-extrabold text-on-accent">You</span>
             )}
           </h3>
+          {ranks && (
+            <Suspense fallback={null}>
+              <LookedUpRank ranks={ranks} placement={player.placement} />
+            </Suspense>
+          )}
           <Facts player={player} lobby={lobby} />
         </div>
       </div>
 
-      <div className="col-span-2 min-w-0 space-y-2.5 lg:col-span-1">
+      <div className="col-span-2 min-w-0 space-y-2.5 @3xl:col-span-1">
         {player.traits.length > 0 && <LobbyTraits traits={player.traits} placement={player.placement} />}
         {player.augments.length > 0 && (
           <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-muted">
@@ -125,6 +152,12 @@ function PlayerRow({ player, lobby, names }: { player: LobbyPlayer; lobby: Lobby
 /** A player's current name once the lookup is done, or the "Player N" it started with. */
 async function LookedUpName({ names, placement, fallback }: { names: Promise<LobbyNames>; placement: number; fallback: string }) {
   return (await names)[placement] ?? fallback;
+}
+
+/** The player's rank now, once the lookup is done (nothing while it runs or when it failed). */
+async function LookedUpRank({ ranks, placement }: { ranks: Promise<LobbyRanks>; placement: number }) {
+  const standing = (await ranks)[placement];
+  return standing ? <RankBadge standing={standing} className="mt-1" /> : null;
 }
 
 function Tactician({ player }: { player: LobbyPlayer }) {

@@ -7,6 +7,7 @@ import { ArrowLeftIcon, PlusIcon } from "@/components/lesson/icons";
 import { Lobby } from "@/components/matches/Lobby";
 import { LocalTime } from "@/components/matches/LocalTime";
 import { MatchDetailSkeleton } from "@/components/matches/MatchDetailSkeleton";
+import { StickySide } from "@/components/matches/StickySide";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -18,7 +19,7 @@ import { ordinal } from "@/lib/format";
 import { toAreaTiles } from "@/lib/matches/area-tiles";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
-import type { LobbyNames, LobbyView } from "@/lib/matches/lobby";
+import type { LobbyNames, LobbyRanks, LobbyView } from "@/lib/matches/lobby";
 import { getCurrentPlayer } from "@/lib/player/session";
 import { SectionHeading } from "@/components/ui/PageHeader";
 
@@ -26,9 +27,10 @@ export const metadata: Metadata = { title: "Game details · Learning TFT" };
 
 /**
  * Match detail: one of the player's games. Scoreboard strip, then the coaching
- * grade as a marked test paper (six subjects, teacher's comments), then the
- * whole lobby (all eight players in finishing order with their final units,
- * from the stored match record; the player's own team is their row there). Reads the guest cookie, the database and the
+ * grade as a marked test paper (six subjects, teacher's comments) beside the
+ * whole lobby on wide screens, above it on narrow ones (all eight players in
+ * finishing order with their final units and current ranks, from the stored
+ * match record; the player's own team is their row there). Reads the guest cookie, the database and the
  * route's ID, so the content streams in inside Suspense (Cache Components rule).
  */
 export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) {
@@ -39,7 +41,7 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
         className="inline-flex min-h-12 items-center gap-2 rounded-control px-1 font-bold text-ink-muted no-underline hover:text-ink"
       >
         <ArrowLeftIcon size={20} />
-        Your games
+        Profile
       </Link>
       <Suspense fallback={<MatchDetailSkeleton />}>
         <DetailContent params={params} />
@@ -79,42 +81,46 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
     <article aria-labelledby="game-title">
       <Scoreboard game={game} />
 
-      {game.grade ? (
-        <div className="mt-6">
-          <TestPaper
-            grade={game.grade}
-            tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)}
-            student={`${player.riotAccount.gameName}#${player.riotAccount.tagLine}`}
-            queueLabel={game.queueLabel}
-            placement={game.placement}
-          />
-        </div>
-      ) : (
-        <StatusNotice tone="info" className="mt-6">
-          This game has no coaching grade, because the game data for its set isn&apos;t
-          downloaded. Your team is in your row of the lobby below, and your other games are on the games list.
-        </StatusNotice>
-      )}
+      {/* Test paper and lobby side by side on wide screens (the lobby's rows switch to their narrow layout in that column), stacked below. */}
+      <div className="mt-6 grid items-start gap-x-8 gap-y-10 xl:grid-cols-[27rem_minmax(0,1fr)]">
+        <StickySide className="min-w-0">
+          {game.grade ? (
+            <TestPaper
+              grade={game.grade}
+              tiles={toAreaTiles(game.grade.areas, game.grade.summary.nextTime?.area ?? null)}
+              student={`${player.riotAccount.gameName}#${player.riotAccount.tagLine}`}
+              queueLabel={game.queueLabel}
+              placement={game.placement}
+              className="mx-auto max-w-3xl xl:max-w-none"
+            />
+          ) : (
+            <StatusNotice tone="info">
+              This game has no coaching grade, because the game data for its set isn&apos;t
+              downloaded. Your team is in your row of the lobby, and your other games are on your profile.
+            </StatusNotice>
+          )}
 
-      <details className="group mt-6 rounded-card bg-sunken">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 text-lg font-extrabold sm:px-7 [&::-webkit-details-marker]:hidden">
-          What this grade can&apos;t see
-          <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
-            <PlusIcon size={20} />
-          </span>
-        </summary>
-        <ul className="m-0 max-w-prose list-disc space-y-2 px-5 pb-6 pl-10 text-base marker:text-ink-muted sm:px-7 sm:pl-12">
-          {GRADE_LIMITS.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </details>
+          <details className="group mx-auto mt-4 max-w-3xl rounded-card bg-sunken xl:max-w-none">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 text-lg font-extrabold sm:px-7 [&::-webkit-details-marker]:hidden">
+              What this grade can&apos;t see
+              <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
+                <PlusIcon size={20} />
+              </span>
+            </summary>
+            <ul className="m-0 max-w-prose list-disc space-y-2 px-5 pb-6 pl-10 text-base marker:text-ink-muted sm:px-7 sm:pl-12">
+              {GRADE_LIMITS.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        </StickySide>
 
-      {game.lobby && <LobbySection lobby={game.lobby} names={game.lobbyNames} />}
+        {game.lobby && <LobbySection lobby={game.lobby} names={game.lobbyNames} ranks={game.lobbyRanks} />}
+      </div>
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <Button href="/matches" variant="secondary" size="lg" fullWidth className="sm:w-auto">
-          Back to your games
+          Back to your profile
         </Button>
         <p className="text-base text-ink-muted">
           Every game you finish is practice. Play another, then check for new games.
@@ -125,9 +131,17 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
 }
 
 /** Every player's result in this one game, in finishing order. Holds the player's own final team too. */
-function LobbySection({ lobby, names }: { lobby: LobbyView; names?: Promise<LobbyNames> }) {
+function LobbySection({
+  lobby,
+  names,
+  ranks,
+}: {
+  lobby: LobbyView;
+  names?: Promise<LobbyNames>;
+  ranks?: Promise<LobbyRanks>;
+}) {
   return (
-    <section id="lobby" aria-labelledby="lobby-heading" className="mt-16 scroll-mt-6">
+    <section id="lobby" aria-labelledby="lobby-heading" className="min-w-0 scroll-mt-6">
       <SectionHeading
         id="lobby-heading"
         title="The whole lobby"
@@ -135,7 +149,8 @@ function LobbySection({ lobby, names }: { lobby: LobbyView; names?: Promise<Lobb
         intro="Everyone in this game in the order they finished, with the team they ended on. We look up players' names from Riot when you open a game and don't keep them. If a name can't be found, that player is shown by place."
       />
       <p className="mt-1 text-sm text-ink-muted">
-        Riot&apos;s match record lists each player&apos;s units and items, not where they stood.
+        Ranks are each player&apos;s rank now, not when this game was played. Riot&apos;s match record lists each
+        player&apos;s units and items, not where they stood.
       </p>
       {!lobby.setKnown && (
         <StatusNotice tone="info" className="mt-4">
@@ -143,7 +158,7 @@ function LobbySection({ lobby, names }: { lobby: LobbyView; names?: Promise<Lobb
           and traits are named from Riot&apos;s record.
         </StatusNotice>
       )}
-      <Lobby lobby={lobby} names={names} />
+      <Lobby lobby={lobby} names={names} ranks={ranks} />
     </section>
   );
 }

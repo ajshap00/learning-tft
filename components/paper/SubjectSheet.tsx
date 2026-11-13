@@ -120,7 +120,8 @@ export function SubjectSheet({
         <p className="mx-5 mb-4 rounded-control bg-sunken px-4 py-2.5 text-base leading-snug sm:mx-6">{notice}</p>
       )}
 
-      <ul id={listId} className="m-0 list-none px-5 sm:px-6">
+      {/* A container, so each row puts its bar beside the words only when the sheet itself is wide (it can sit in a narrow column). */}
+      <ul id={listId} className="@container m-0 list-none px-5 sm:px-6">
         {subjects.map((subject, i) => (
           <li
             key={subject.key}
@@ -191,7 +192,7 @@ function SubjectRow({ subject, index, showAction }: { subject: SheetSubject; ind
   return (
     <div className="flex items-center gap-3">
       <MarkerGrade letter={subject.letter} index={index} />
-      <div className="grid min-w-0 flex-1 items-center gap-x-5 gap-y-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(4rem,9rem)]">
+      <div className="grid min-w-0 flex-1 items-center gap-x-5 gap-y-1.5 @lg:grid-cols-[minmax(0,1fr)_minmax(4rem,9rem)]">
         <div className="min-w-0">
           <h3 className="flex flex-wrap items-baseline gap-x-2 text-base leading-tight font-extrabold">
             {subject.name}

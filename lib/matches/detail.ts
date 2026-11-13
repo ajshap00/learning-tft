@@ -7,6 +7,7 @@ import { getNameCache, getRiotClient } from "@/lib/riot";
 import { getQueueLabel, getSetLookup, standardQueueIds } from "@/lib/sets";
 import { toGameDetail, type GameDetail, type StoredDetailRow } from "./detail-view";
 import { ensureGrades } from "./grades";
+import { lookupLobbyRanks } from "./ranks";
 import {
   displayNames,
   ownGameName,
@@ -16,6 +17,7 @@ import {
   withNames,
   type LobbyNames,
   type LobbyPeek,
+  type LobbyRanks,
   type LobbyView,
 } from "./lobby";
 
@@ -49,14 +51,18 @@ export async function lookupLobbyNames(raw: unknown, region: string, viewerPuuid
  * With `viewerPuuid` the same query also reads the stored raw match and adds
  * the whole lobby (every player's result), with that player's row marked, and
  * `lobbyNames`: a lookup of the other players' current names, already started,
- * for the page to stream in without waiting for it.
+ * for the page to stream in without waiting for it, and `lobbyRanks`: every
+ * player's current rank (stored for an hour, lib/matches/ranks.ts), started
+ * the same way.
  */
 export async function getPlayerGameDetail(
   prisma: PrismaClient,
   userId: string,
   matchId: string,
   viewerPuuid?: string,
-): Promise<(GameDetail & { lobby?: LobbyView | null; lobbyNames?: Promise<LobbyNames> }) | null> {
+): Promise<
+  (GameDetail & { lobby?: LobbyView | null; lobbyNames?: Promise<LobbyNames>; lobbyRanks?: Promise<LobbyRanks> }) | null
+> {
   await ensureGrades(prisma, userId);
   const withLobby = viewerPuuid !== undefined;
   const row = await prisma.playerMatch.findUnique({
@@ -84,6 +90,7 @@ export async function getPlayerGameDetail(
       companions: companionsFile(),
     }),
     lobbyNames: lookupLobbyNames(row.match.raw, row.match.region ?? "", viewerPuuid),
+    lobbyRanks: lookupLobbyRanks(row.match.raw, row.match.region ?? ""),
   };
 }
 

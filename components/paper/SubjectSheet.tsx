@@ -22,10 +22,8 @@ export type SheetSubject = {
   detail: ReactNode;
   /** The small line beside the bar, such as "8 of 10 right". Defaults to the score out of 100. */
   note?: ReactNode;
-  /** Said instead of "Not enough data" when there is no letter yet. */
-  emptyLabel?: string;
-  /** The row's link to its lesson or quiz: a short visible word plus a full label for screen readers. */
-  action?: { label: string; srLabel: string; href?: string; onClick?: () => void };
+  /** The row's link to its lesson: a short visible word plus a full label for screen readers. */
+  action?: { label: string; srLabel: string; href: string };
 };
 
 /** Small printed label: crisp capitals in the body face. */
@@ -33,12 +31,12 @@ export const SHEET_LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted u
 
 /**
  * One sheet for the school pieces: the report card (many games), a game's
- * test results (one game) and the quiz gradebook. A lit tile with a faint
+ * test results (one game). A lit tile with a faint
  * squared ruling; the site's own type for the title, labels, subjects and
  * numbers; the teacher's hand only for what a teacher writes (the circled
  * marker grades, "try this next!", the teacher's note). Each subject is one
  * tidy row: grade, name and word, a small bar with its count, and a link to
- * its lesson or quiz. The unfold button (optional) adds each subject's detail
+ * its lesson. The unfold button (optional) adds each subject's detail
  * under its row and keeps the reader at the top of the sheet.
  */
 export function SubjectSheet({
@@ -53,7 +51,6 @@ export function SubjectSheet({
   footLine,
   openLabel,
   closeLabel,
-  signature = true,
   className = "",
 }: {
   headingId: string;
@@ -74,8 +71,6 @@ export function SubjectSheet({
   /** Labels of the unfold button; leave both out for a sheet that does not unfold. */
   openLabel?: string;
   closeLabel?: string;
-  /** The "Parent's signature" line at the foot (on by default). */
-  signature?: boolean;
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -154,12 +149,10 @@ export function SubjectSheet({
         </div>
 
         <p className="mt-3 border-t border-line pt-3 text-sm leading-snug text-ink-muted">{footLine}</p>
-        {signature && (
-          <p aria-hidden="true" className={`mt-3 flex items-end gap-3 ${SHEET_LABEL}`}>
-            Parent&apos;s signature
-            <span className="mb-1 h-px flex-1 bg-line-strong" />
-          </p>
-        )}
+        <p aria-hidden="true" className={`mt-3 flex items-end gap-3 ${SHEET_LABEL}`}>
+          Parent&apos;s signature
+          <span className="mb-1 h-px flex-1 bg-line-strong" />
+        </p>
       </footer>
     </Sheet>
   );
@@ -213,7 +206,7 @@ function SubjectRow({ subject, index, showAction }: { subject: SheetSubject; ind
                 {score !== null && <span className="sr-only">{Math.floor(score)} out of 100</span>}
               </>
             ) : (
-              (subject.emptyLabel ?? "Not enough data")
+              "Not enough data"
             )}
             {note && (
               <span aria-hidden={subject.note ? undefined : true} className="tabular">
@@ -225,17 +218,11 @@ function SubjectRow({ subject, index, showAction }: { subject: SheetSubject; ind
         </div>
         {bar}
       </div>
-      {showAction &&
-        action &&
-        (action.href ? (
-          <Link href={action.href} className={actionClass}>
-            {actionInner}
-          </Link>
-        ) : (
-          <button type="button" onClick={action.onClick} className={actionClass}>
-            {actionInner}
-          </button>
-        ))}
+      {showAction && action && (
+        <Link href={action.href} className={actionClass}>
+          {actionInner}
+        </Link>
+      )}
     </div>
   );
 }

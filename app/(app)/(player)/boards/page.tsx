@@ -35,8 +35,8 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): stri
  * data/sets/<set>/meta-boards.json and board-notes.json. A reference to read
  * between games; it never reads a live game. No data-source credits (owner,
  * 2026-11-12): one "checked on" line, and a plain pointer to the big stats
- * sites at the bottom. Boards sit in three sections, Strong, then Playable,
- * then Niche (lib/boards/strength), as summary tiles; play-style chips
+ * sites at the bottom. Boards sit in sections, Strong, then Playable,
+ * then Niche, then Not rated yet (lib/boards/strength), as summary tiles; play-style chips
  * (lib/boards/styles) in a sticky bar pick out one style's boards in every
  * section and grey out the rest. A tile opens the board's full card; a
  * board's variations are versions on its card. Fully static: every tile and
@@ -61,7 +61,7 @@ export default function BoardsPage() {
             <SectionHeading id="how-heading" title="How to use this" />
             {/* One text node, and the link on its own line: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
             <p className="m-0 mt-2 text-base">
-              {`${pickAdvice(mains)} We sort boards into Strong, Playable and Niche by how well they are doing this patch. Pick a play style to light up its boards.`}
+              {`${pickAdvice(mains)} We sort boards into Strong, Playable and Niche by how well they are doing this patch; boards without enough games yet come last. Pick a play style to light up its boards.`}
             </p>
             <p className="m-0 mt-2 text-base">
               New words are in the{" "}

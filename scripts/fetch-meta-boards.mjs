@@ -308,8 +308,15 @@ async function main() {
   if (!Number.isInteger(setNumber) || setNumber < 1) fail("give the set number, like: npm run fetch-meta-boards -- 18");
   const setDir = path.join(root, "data", "sets", String(setNumber));
   if (!existsSync(path.join(setDir, "set-details.json"))) fail(`no set files in data/sets/${setNumber}; run npm run fetch-set-data -- ${setNumber} first`);
-  const { patch: currentPatchLabel, start: patchStart } = await currentPatch(setNumber);
+  const { patch: currentPatchLabel, start: liveStart } = await currentPatch(setNumber);
   patchCacheDir = path.join(CACHE_DIR, `${setNumber}-${currentPatchLabel}`);
+  // The patch's start is kept with its copies, so a --cache-patch rebuild still knows it.
+  const patchFile = path.join(patchCacheDir, "patch.json");
+  if (!CACHE_PATCH) {
+    await mkdir(patchCacheDir, { recursive: true });
+    await writeFile(patchFile, `${JSON.stringify({ patch: currentPatchLabel, start: liveStart })}\n`);
+  }
+  const patchStart = liveStart ?? (existsSync(patchFile) ? (await readJson(patchFile)).start ?? null : null);
   console.log(`Patch ${currentPatchLabel}${patchStart ? `, started ${patchStart}` : ""}; copies in ${path.relative(root, patchCacheDir)}${REFRESH ? " (refreshing)" : ""}`);
   if (patchStart && daysBetween(patchStart, today()) > METATFT_DAYS) {
     console.log(`  note: the patch is over ${METATFT_DAYS} days old, so MetaTFT's numbers cover only its last ${METATFT_DAYS} days`);

@@ -172,6 +172,8 @@
   --animate-drift-left: drift-left 120s linear infinite;
   --animate-drift-right: drift-right 140s linear infinite;
   --animate-cue: cue 2.4s var(--ease-snap) infinite;
+  /* A lesson's reading card sliding in from the side it was asked for (--card-from: 16px forward, -16px back). */
+  --animate-card-in: card-in 280ms var(--ease-snap) both;
   /* The shop bar: cards slide in after a reroll, a bought slot pops in, gold and experience tick. */
   --animate-shop-deal: shop-deal 180ms var(--ease-snap) both;
   --animate-shop-pop: shop-pop 200ms var(--ease-snap) both;
@@ -204,6 +206,16 @@
     }
   }
 
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateX(var(--card-from, 16px));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;

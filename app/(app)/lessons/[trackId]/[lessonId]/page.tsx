@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
@@ -8,13 +7,14 @@ import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
-import { StickyAside } from "@/components/lesson/StickyAside";
+import { IdeaCards } from "@/components/lesson/IdeaCards";
 import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
+import { ideaStepHint } from "@/lib/lessons/idea-cards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -76,64 +76,23 @@ async function LessonContent({ params }: LessonPageProps) {
 
   /**
    * Step 1: the idea as small numbered cards in reading order (what it is, how
-   * it works, what you do), the new words, and the picture with one line saying
-   * what to do with it. On phones the picture comes right after the first card,
-   * so it is seen early; on wide screens it sits beside the cards (column 2,
-   * across both rows) and stays in view while they scroll.
+   * it works, what you do) and the new words, opened one at a time from a menu
+   * (IdeaCards), with the picture and one line saying what to do with it.
    */
-  const card = (section: (typeof lesson.sections)[number], i: number) => (
-    <li key={section.heading} className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
-      <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
-        {i + 1}
-      </span>
-      <div className="min-w-0">
-        <h2 className="text-xl leading-tight">{section.heading}</h2>
-        <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
-      </div>
-    </li>
-  );
-  const [firstSection, ...otherSections] = lesson.sections;
   const idea = (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
-      <ol className="m-0 grid min-w-0 list-none gap-3 p-0 lg:col-start-1 lg:row-start-1">{firstSection && card(firstSection, 0)}</ol>
-      <StickyAside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <p className="mb-3 text-lg leading-snug">
-          <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
-        </p>
-        <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
-      </StickyAside>
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-3">
-        {otherSections.length > 0 && (
-          <ol start={2} className="m-0 grid list-none gap-3 p-0">
-            {otherSections.map((section, i) => card(section, i + 1))}
-          </ol>
-        )}
-        {lesson.seeAlso && (
-          <Link
-            href={lesson.seeAlso.href}
-            className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-primary no-underline shadow-card transition-colors duration-150 hover:bg-raised hover:text-ink"
-          >
-            {lesson.seeAlso.label}
-            <span aria-hidden="true">&rarr;</span>
-          </Link>
-        )}
-        {lesson.terms && (
-          <section aria-labelledby="new-words" className="mt-6">
-            <h2 id="new-words" className="text-base font-bold text-ink-muted">
-              New words
-            </h2>
-            <dl className="m-0 mt-2 grid gap-x-4 gap-y-1.5 text-base sm:grid-cols-[max-content_minmax(0,1fr)]">
-              {lesson.terms.map((term) => (
-                <div key={term.term} className="contents">
-                  <dt className="font-bold text-sky">{term.term}</dt>
-                  <dd className="m-0 mb-1.5 text-ink sm:mb-0">{term.meaning}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-      </div>
-    </div>
+    <IdeaCards
+      sections={lesson.sections}
+      terms={lesson.terms}
+      seeAlso={lesson.seeAlso}
+      picture={
+        <>
+          <p className="mb-3 text-lg leading-snug">
+            <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
+          </p>
+          <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
+        </>
+      }
+    />
   );
 
   /** Step 2: try it on the practice round, with the coach giving one task at a time. Left out when the lesson has nothing to do there. */
@@ -213,7 +172,8 @@ async function LessonContent({ params }: LessonPageProps) {
               label: "The idea",
               shortLabel: "Idea",
               content: idea,
-              instruction: `Read the ${countWord(lesson.sections.length).toLowerCase()} cards in order, then play with the picture. Press Next when you are ready.`,
+              nextInContent: true,
+              instruction: ideaStepHint(lesson.sections.length),
             },
             ...(tryIt
               ? [

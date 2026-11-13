@@ -17,13 +17,25 @@ export type LessonStep = {
   optional?: boolean;
   /** The step reports when its work is done (see useStepReady); until then Next is quieter. */
   waitsForReady?: boolean;
+  /** The step's content shows the Next button itself (see useStepNext), so the step adds none below it. */
+  nextInContent?: boolean;
 };
+
+/** The step after this one in the Next walk: its name, and how to open it. */
+export type StepNext = { label: string; go: () => void };
+
+const StepNextContext = createContext<StepNext | null>(null);
 
 const StepReadyContext = createContext<(ready: boolean) => void>(() => {});
 
 /** For content inside a step: report that the step's work is done, which lights up its Next button. */
 export function useStepReady() {
   return useContext(StepReadyContext);
+}
+
+/** For content inside a step that places its own Next button (nextInContent): the step it leads to, or null. */
+export function useStepNext() {
+  return useContext(StepNextContext);
 }
 
 /**
@@ -120,6 +132,8 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
         const previous = step.optional ? walk[walk.length - 1] : at > 0 ? walk[at - 1] : undefined;
         const next = step.optional || at < 0 ? undefined : walk[at + 1];
         const lit = !step.waitsForReady || ready[step.id];
+        const showNext = Boolean(next) && !step.nextInContent;
+        const stepNext = next ? { label: next.step.label, go: () => walkTo(next.i) } : null;
         return (
           <div
             key={step.id}
@@ -143,36 +157,40 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
               </p>
             </div>
             <StepReadyContext.Provider value={readySetters[step.id]}>
-              <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
+              <StepNextContext.Provider value={stepNext}>
+                <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
+              </StepNextContext.Provider>
             </StepReadyContext.Provider>
 
-            <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-              {previous ? (
-                <button
-                  type="button"
-                  onClick={() => walkTo(previous.i)}
-                  className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink sm:justify-start"
-                >
-                  <ArrowLeftIcon size={18} />
-                  Back: {previous.step.label}
-                </button>
-              ) : (
-                <span />
-              )}
-              {next && (
-                <Button
-                  key={lit ? "lit" : "quiet"}
-                  size="lg"
-                  variant={lit ? "primary" : "secondary"}
-                  fullWidth
-                  className={`sm:w-auto ${lit && step.waitsForReady ? "animate-pop" : ""}`}
-                  onClick={() => walkTo(next.i)}
-                >
-                  Next: {next.step.label}
-                  <ArrowRightIcon />
-                </Button>
-              )}
-            </div>
+            {(previous || showNext) && (
+              <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                {previous ? (
+                  <button
+                    type="button"
+                    onClick={() => walkTo(previous.i)}
+                    className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink sm:justify-start"
+                  >
+                    <ArrowLeftIcon size={18} />
+                    Back: {previous.step.label}
+                  </button>
+                ) : (
+                  <span />
+                )}
+                {next && !step.nextInContent && (
+                  <Button
+                    key={lit ? "lit" : "quiet"}
+                    size="lg"
+                    variant={lit ? "primary" : "secondary"}
+                    fullWidth
+                    className={`sm:w-auto ${lit && step.waitsForReady ? "animate-pop" : ""}`}
+                    onClick={() => walkTo(next.i)}
+                  >
+                    Next: {next.step.label}
+                    <ArrowRightIcon />
+                  </Button>
+                )}
+              </div>
+            )}
             {extra >= 0 && !step.optional && i > 0 && (
               <p className="mt-4 text-center sm:text-right">
                 <button

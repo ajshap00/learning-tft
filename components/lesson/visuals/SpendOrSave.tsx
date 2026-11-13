@@ -60,7 +60,18 @@ const YES_NO = [
  * picture of that moment (gold tab, health tag, a bench from a recommended
  * board's units) follows the answers. Study material: nothing reads a live game.
  */
-export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units: UnitView[]; madeUp?: boolean }) {
+export function SpendOrSave({
+  alt,
+  units,
+  madeUp = false,
+  picture = null,
+}: {
+  alt: string;
+  units: UnitView[];
+  madeUp?: boolean;
+  /** Your tactician picture, the same one the game screen picture gives "You". */
+  picture?: string | null;
+}) {
   const [health, setHealth] = useState<HealthBand>("medium");
   const [answers, setAnswers] = useState<Answers>({ pairs: true, unitReady: false, gold: false, winStreak: false });
   // Steps animate in only after the first pick, so the page opens still.
@@ -85,7 +96,7 @@ export function SpendOrSave({ alt, units, madeUp = false }: { alt: string; units
           <GoldTab gold={EXAMPLE_GOLD[s.gold]} streak={s.winStreak ? EXAMPLE_STREAK : undefined} streakKind="win" spoken />
           <div className="flex items-center gap-2">
             <span className="text-xs text-ink-muted">{HEALTH_WORDS[s.health]} health</span>
-            <PlayerList players={[{ name: "You", health: HEALTH_BANDS.example[s.health], you: true, level: EXAMPLE_LEVEL, picture: null, next: false }]} />
+            <PlayerList players={[{ name: "You", health: HEALTH_BANDS.example[s.health], you: true, level: EXAMPLE_LEVEL, picture, next: false }]} />
           </div>
         </div>
         <SceneLabel className="mt-3">Bench</SceneLabel>

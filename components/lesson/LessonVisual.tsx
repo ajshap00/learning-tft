@@ -78,7 +78,7 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "augment-choice":
       return <AugmentChoice alt={alt} view={art.augments} />;
     case "spend-or-save":
-      return <SpendOrSave alt={alt} units={art.spend.units} madeUp={art.spend.madeUp} />;
+      return <SpendOrSave alt={alt} units={art.spend.units} madeUp={art.spend.madeUp} picture={screen?.players.find((p) => p.you)?.picture} />;
     case "team-strength":
       return <TeamStrength alt={alt} setup={art.tough} tank={art.tank} madeUp={art.tank?.madeUp} />;
     case "opening-check":

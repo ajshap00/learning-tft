@@ -537,7 +537,11 @@ export function toBoardViews(
           view: {
             id: board.id,
             popularity: board.popularity,
-            style: styleGroup(board.guide?.style, board.rollLevel?.level),
+            // The chip names the carry's own cost: a source's "2-Cost Reroll" tag can sit on a board whose carry costs 1.
+            style: styleGroup(
+              board.guide?.style?.kind === "reroll" ? { ...board.guide.style, carryCost: carry.view.cost } : board.guide?.style,
+              board.rollLevel?.level,
+            ),
             strength: boardStrength({ seenOn: board.seenOn, stats: board.stats }),
             pieces,
             traits,

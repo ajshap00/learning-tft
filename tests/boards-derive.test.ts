@@ -284,7 +284,7 @@ describe("the saved boards' cards stay short", () => {
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
       "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 at 2-1, 5 at 2-5.",
-      "Stage 3: Level to 6 at 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for Stage 4.",
+      "Stage 3: Level to 6 at 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for stage 4.",
       "Stage 4: Level to 7 at 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
       "Stage 5 and later: With the 3-stars done, level to 8 and bring Gromp back for 4 Adaptor.",
     ]);
@@ -308,6 +308,12 @@ describe("example augments", () => {
     expect(checkAugments([known.A, known.B], resolve)).toEqual([]);
     expect(checkAugments([{ id: "Nope" }, known.A, known.A], resolve)).toEqual([expect.stringMatching(/Nope is not in the set data/), expect.stringMatching(/A is listed twice/)]);
     expect(checkAugments(Object.values(known).slice(0, 6), resolve)).toEqual([expect.stringMatching(/6 augments, over 5/)]);
+  });
+
+  it("a reroll board's chip names its carry's own cost", () => {
+    for (const b of getRecommendedBoards()?.boards ?? []) {
+      if (b.style.note) expect(b.style.note, b.id).toBe(`${b.carry.unit.cost}-cost carry`);
+    }
   });
 
   it("every saved board's augments resolve in the set data, at most five, none twice", () => {

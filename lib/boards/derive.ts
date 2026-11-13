@@ -454,9 +454,11 @@ export function toBoardViews(
         return t ? { name: t.name, breakpoints: t.breakpoints } : null;
       },
       carryItems: views.find((v) => v.entry.unit === carryId)?.items.map((i) => i.id) ?? [],
+      recommended: lookup.recommendedItems(carryId),
+      emblems: views.flatMap((v) => v.items.filter((i) => EMBLEM.test(i.name)).map((i) => ({ item: i.id, holder: v.entry.unit }))),
+      singleCarry: !views.some((v) => v.entry.unit !== carryId && v.items.length >= 3 && v.view.role?.job !== "tank"),
       augmentRounds: String(rules.augmentRounds ?? "").split(/,\s*|\s+and\s+/).map((x) => x.trim()).filter(Boolean),
       augmentGroups: note ? note.augmentPriority : [(guide?.augmentKinds ?? []).filter((k): k is AugmentKind => (AUGMENT_KINDS as readonly string[]).includes(k))],
-      carousel: guide?.carousel ?? [],
       carouselRound: rules.carouselRound ?? 4,
       ...(tipNotes && notes?.timings?.[tipNotes.pattern] ? { timings: notes.timings[tipNotes.pattern] } : {}),
     };

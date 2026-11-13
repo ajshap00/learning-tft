@@ -59,18 +59,22 @@ export type WhenSignal =
   | { kind: "contested"; units: string[]; at: string; why?: WhyKey }
   /** Skip: neither the item nor its parts by a round. */
   | { kind: "no-item"; item: string; by: string }
+  /** Skip: no copy of an item part by a round (a part the carry's main items depend on). */
+  | { kind: "no-part"; item: string; by: string }
+  /** Skip: no emblem by a round (an emblem the board's trait step depends on). */
+  | { kind: "no-emblem"; item: string; by: string }
   /** Skip: still losing at a round with no 2-star carry (the stage plan's fallback). */
   | { kind: "losing"; by: string; then: "other-board" | "four-cost-board" }
   /** Skip: already low on health at a round. */
   | { kind: "low-health"; by: string; why?: WhyKey };
 
 /** Our fixed reasons a signal may pick (wording in lib/boards/when). */
-export const WHY_KEYS = ["three-star", "carry-needs", "carry-uses", "carry-items", "much-stronger", "item-hungry", "early-lead", "economy", "opening", "levels", "rolling", "weak-behind", "needs-time", "carry", "suits"] as const;
+export const WHY_KEYS = ["three-star", "carry-needs", "carry-uses", "carry-items", "much-stronger", "emblem-step", "depends", "item-hungry", "early-lead", "economy", "opening", "levels", "rolling", "weak-behind", "needs-time", "carry", "suits"] as const;
 export type WhyKey = (typeof WHY_KEYS)[number];
 export const PLAY_KINDS = ["unit", "pairs", "early", "item", "part", "emblem", "trait", "augment", "streak", "save", "gold", "level-9", "open"] as const;
-export const SKIP_KINDS = ["contested", "no-item", "losing", "low-health"] as const;
-/** Lines in the box: play and skip. */
-export const WHEN_LIMITS = { play: [1, 3], skip: [1, 2], notesPlay: [2, 3], words: 16 } as const;
+export const SKIP_KINDS = ["contested", "no-item", "no-part", "no-emblem", "losing", "low-health"] as const;
+/** Lines in the box: play and skip. A box may have no skip line: only real conditions are listed (owner, 2026-11-13). */
+export const WHEN_LIMITS = { play: [1, 3], skip: [0, 3], notesPlay: [2, 3], words: 16 } as const;
 export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[] };
 
 /** One step of a stage, as entered. Units are catalogue ids. */
@@ -227,9 +231,9 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
       if ("item" in c) {
         const item = cat.item(c.item);
         if (!item) at(`${where}: item ${c.item} is not in the catalogue`);
-        else if (c.kind === "part" && !item.component) at(`${where}: ${c.item} is not an item part`);
+        else if ((c.kind === "part" || c.kind === "no-part") && !item.component) at(`${where}: ${c.item} is not an item part`);
         else if ((c.kind === "item" || c.kind === "no-item") && (item.component || item.emblem)) at(`${where}: ${c.item} is not a finished item`);
-        else if (c.kind === "emblem" && !item.emblem) at(`${where}: ${c.item} is not an emblem`);
+        else if ((c.kind === "emblem" || c.kind === "no-emblem") && !item.emblem) at(`${where}: ${c.item} is not an emblem`);
       }
       if (c.kind === "augment") for (const k of c.kinds) if (!AUGMENT_KINDS.includes(k)) at(`${where}: augment kind ${k} is unknown`);
     };

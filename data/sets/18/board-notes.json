@@ -84,7 +84,8 @@
     "da-karma18: Leona is not in the notes' rolls (the notes roll for Karma and Yorick at 5 and the 2-cost 3-stars at 6); the card tells the player to keep buying Leona copies instead of listing it among the 2-cost rolls.",
     "da-18-masteryi-ad: the Stage 4 roll for a 2-star Master Yi at 4-1 before the slow roll is from the levelling guide's 3-cost reroll timing ('find the carry at 2 stars to steady, then slow roll').",
     "'Play it when / Skip it when' (owner, 2026-11-12): signals rewritten as checkable go / no-go lines. Not turned into signals: da-brambleback18's spell-shield item (no single catalogue item); da-18-masteryi-ad's early Rengar or special item (Rengar is not on the shown board; 'special item' names nothing); da-18-ahri's 'Bronze for Life' augment (augments are not conditions here) and 'lots of items' (not checkable on screen); da-karma18's 'two sets of carry items' (no item list to check against).",
-    "bestAugments (owner, 2026-11-12): da-18-ahri's notes name the 'Bronze for Life' augment; the set has Bronze For Life I and II, and II is the one the board's other guide marks as its main augment, so II is used. No other matched entry names an augment."
+    "bestAugments (owner, 2026-11-12): da-18-ahri's notes name the 'Bronze for Life' augment; the set has Bronze For Life I and II, and II is the one the board's other guide marks as its main augment, so II is used. No other matched entry names an augment.",
+    "'Play it when / Skip it when' (owner, 2026-11-13: 'the tips should be actual real conditions'): item lines only where the carry's two main items share a part (lib/boards/when partDependency), emblem lines only where the data backs them, a contested carry only when it needs 3 stars or carries alone, and no augment lines. Removed: da-brambleback18's Guinsoo's Rageblade play and skip lines, its item-or-combat augment line and its 'if your early items don't suit' step; da-18-masteryi-ad's two-Recurve-Bow line; da-18-ahri's Jeweled Gauntlet play and skip lines and its 'if your early items don't suit' step; da-18-ahri-2's item augment line and its contested Ahri line (Zyra holds a second full set of damage items). Added: da-brambleback18's level 9 by 5-2 (its plan levels to 9 at 5-2)."
   ],
   "boards": {
     "da-brambleback18": {
@@ -93,29 +94,15 @@
       "when": {
         "play": [
           {
-            "kind": "item",
-            "item": "DA_GuinsoosRageblade",
-            "by": "2-5"
-          },
-          {
             "kind": "streak",
             "by": "2-5"
           },
           {
-            "kind": "augment",
-            "kinds": [
-              "ITEMS",
-              "COMBAT"
-            ],
-            "at": "2-1"
+            "kind": "level-9",
+            "by": "5-2"
           }
         ],
         "skip": [
-          {
-            "kind": "no-item",
-            "item": "DA_GuinsoosRageblade",
-            "by": "3-1"
-          },
           {
             "kind": "contested",
             "units": [
@@ -136,11 +123,6 @@
           },
           {
             "do": "holdItems"
-          },
-          {
-            "do": "fallback",
-            "if": "items-missing",
-            "then": "other-board"
           }
         ],
         "3": [
@@ -236,12 +218,6 @@
             "unit": "DA_18_MasterYi_AD",
             "stars": 2,
             "by": "3-2"
-          },
-          {
-            "kind": "part",
-            "item": "DA_Component_RecurveBow",
-            "count": 2,
-            "by": "2-5"
           },
           {
             "kind": "open",
@@ -374,11 +350,6 @@
       "when": {
         "play": [
           {
-            "kind": "item",
-            "item": "DA_JeweledGauntlet",
-            "by": "2-5"
-          },
-          {
             "kind": "emblem",
             "item": "DA_18_EmblemInvoker",
             "by": "4-2"
@@ -389,11 +360,6 @@
           }
         ],
         "skip": [
-          {
-            "kind": "no-item",
-            "item": "DA_JeweledGauntlet",
-            "by": "3-1"
-          },
           {
             "kind": "low-health",
             "by": "3-5",
@@ -409,11 +375,6 @@
         "1-2": [
           {
             "do": "holdItems"
-          },
-          {
-            "do": "fallback",
-            "if": "items-missing",
-            "then": "other-board"
           }
         ],
         "3": [
@@ -489,27 +450,11 @@
             "by": "2-5"
           },
           {
-            "kind": "augment",
-            "kinds": [
-              "ITEMS"
-            ],
-            "at": "2-1",
-            "why": "item-hungry"
-          },
-          {
             "kind": "level-9",
             "by": "5-2"
           }
         ],
-        "skip": [
-          {
-            "kind": "contested",
-            "units": [
-              "DA_18_Ahri"
-            ],
-            "at": "3-5"
-          }
-        ]
+        "skip": []
       },
       "itemHolders": [
         "DA_Karma18",

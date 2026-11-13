@@ -259,7 +259,7 @@ export function GoldTab({
  * no wide art), its traits as small plates with names in the lower left
  * over a dark fade (hidden on cards too small to read them: the unit's card
  * lists them), a subtle sheen, and a name bar in its cost colour with the
- * name at left and the cost at right. `short` dims it and turns the cost
+ * name at left and the cost at right (under the name when both do not fit). `short` dims it and turns the cost
  * red-pink (not enough gold); `upgrade` adds the game's gold glow (buying it
  * completes a star-up); `deal` staggers its entrance after a reroll. With
  * `onClick` it is a button labelled `label`.
@@ -314,10 +314,11 @@ export function ShopCard({
         )}
       </span>
       <span
-        className={`flex items-center justify-between gap-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1.5 py-1 text-xs leading-tight font-extrabold text-ink @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
+        className={`flex flex-1 flex-wrap items-center justify-between gap-x-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1 py-1 text-[0.6875rem] leading-tight font-extrabold text-ink @[6.5rem]:px-1.5 @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
       >
-        <span className="truncate">{unit.name}</span>
-        <span className={`flex shrink-0 items-center gap-0.5 text-xs tabular ${short ? "rounded-full bg-game-deep px-1 text-game-short" : ""}`}>
+        {/* The name is never cut short: a small card sets it a little smaller, and when it and the cost do not fit on one line, the cost moves under it. */}
+        <span className="min-w-0 break-words">{unit.name}</span>
+        <span className={`ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular ${short ? "rounded-full bg-game-deep px-1 text-game-short" : ""}`}>
           <CoinIcon size={12} />
           {unit.cost}
         </span>

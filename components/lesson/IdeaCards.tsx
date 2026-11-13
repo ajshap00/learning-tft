@@ -50,7 +50,22 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
   const menuRef = useRef<HTMLUListElement | null>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  /** The button bar is held at the bottom of the window (its card runs past the fold), so it is drawn solid. */
+  const [stuck, setStuck] = useState(false);
   const stepNext = useStepNext();
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || typeof IntersectionObserver === "undefined") return;
+    // The bar sticks 1px past the window's bottom edge, so it is never wholly in view while it is held there.
+    const observer = new IntersectionObserver(
+      ([entry]) => setStuck(entry.intersectionRatio < 1 && entry.boundingClientRect.bottom > (entry.rootBounds?.bottom ?? window.innerHeight)),
+      { threshold: [1] },
+    );
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
 
   const item = items[current];
   const isLast = current === items.length - 1;
@@ -86,8 +101,14 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
       );
     }
     if (move.focus) {
+      // Bring the card menu to the top when it is above the window, or when the new card would run under the button
+      // bar: the page's header scrolls away and the card and its picture get the window.
       const nav = navRef.current;
-      if (nav && nav.getBoundingClientRect().top < 0) nav.scrollIntoView({ block: "start" });
+      const panel = panelRef.current;
+      const room = window.innerHeight - (barRef.current?.offsetHeight ?? 0);
+      if (nav && (nav.getBoundingClientRect().top < 0 || (panel && panel.getBoundingClientRect().bottom > room))) {
+        nav.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      }
       headingRef.current?.focus({ preventScroll: true });
     }
   }, [current]);
@@ -183,9 +204,10 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
                 <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight text-sky outline-none">
                   New words
                 </h2>
-                <dl className="m-0 mt-2 divide-y divide-line text-base">
+                {/* One grid so the meanings line up; each word is a ruled row of it (subgrid). The word column fits the longest word up to 10rem. */}
+                <dl className="m-0 mt-2 grid text-base sm:grid-cols-[fit-content(10rem)_minmax(0,1fr)] sm:gap-x-5">
                   {terms?.map((term) => (
-                    <div key={term.term} className="py-2.5 last:pb-0">
+                    <div key={term.term} className="grid border-t border-line py-2 first:border-t-0 last:pb-0 sm:col-span-2 sm:grid-cols-subgrid">
                       <dt className="font-bold text-sky">{term.term}</dt>
                       <dd className="m-0 text-ink">{term.meaning}</dd>
                     </div>
@@ -201,11 +223,16 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
         {picture}
       </StickyAside>
 
-      {/* Phones: a bar along the bottom of the screen while the card and picture are in view. Wide screens: right under the card. */}
+      {/*
+        A bar along the bottom of the screen while the card is in view, so Next card never falls below the fold.
+        Phones: always a solid bar. Wide screens: it sits right under the card, and only when a tall card pushes it
+        down does it stay at the bottom of the window, drawn solid then (`stuck`).
+      */}
       <div
-        className={`sticky bottom-0 z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-8 sm:px-8 lg:static lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-4 lg:justify-between lg:border-0 lg:bg-transparent lg:p-0 ${
-          wide ? "lg:max-w-2xl" : ""
-        }`}
+        ref={barRef}
+        className={`sticky bottom-[-1px] z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors duration-150 motion-reduce:transition-none sm:-mx-8 sm:px-8 lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-1 lg:justify-between lg:px-0 lg:py-3 ${
+          stuck ? "" : "lg:border-transparent lg:bg-transparent"
+        } ${wide ? "lg:max-w-2xl" : ""}`}
       >
         {current > 0 ? (
           <button

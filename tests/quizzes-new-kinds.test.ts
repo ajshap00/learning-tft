@@ -265,6 +265,7 @@ describe("boards: the carry and its items", () => {
       for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) {
         expect(everHeld.has(o.id), `${q.key} ${o.text}`).toBe(false);
         expect(o.item!.statKind).toBe("defensive");
+        expect(o.item!.category ?? "finished", `${q.key} ${o.text}`).toBe("finished");
       }
       expect(q.options.find((o) => o.id === q.correctOptionId)!.item!.statKind).toBe("offensive");
       // The picture hides the items, so it does not show the answer.
@@ -338,20 +339,22 @@ describe("missing data makes a kind unavailable, not broken", () => {
 
   it("boards marked as variants are not asked, but their items still count as held by the carry", async () => {
     const { getRecommendedBoards } = await import("@/lib/boards");
-    const { toQuizBoards, variantBoardIds } = await import("@/lib/quizzes/kit");
-    const views = getRecommendedBoards()!.boards;
+    const { toQuizBoards } = await import("@/lib/quizzes/kit");
+    const views = getRecommendedBoards()!.boards.filter((v) => !v.variantOf);
     const [first, second] = views;
-    const raw = { boards: [{ id: first.id }, { id: second.id, variantOf: first.id }, { id: "x", group: "g" }] };
-    const variants = variantBoardIds(raw);
-    expect([...variants]).toEqual([second.id]);
-    // A variant that gives the first board's carry an extra item it never holds elsewhere.
+    // A variant of the first board that gives its carry an item no saved board gives it.
     const carry = first.carry.unit;
     const extraItem = kit.recipes.find((i) => !views.some((v) => v.pieces.some((p) => p.unit.id === carry.id && p.items.some((x) => x.id === i.id))))!;
-    const variant = { ...second, pieces: [...second.pieces, { ...first.pieces.find((p) => p.unit.id === carry.id)!, items: [extraItem] }] } as typeof second;
-    const out = toQuizBoards([first, variant, ...views.slice(2)], variants);
+    const variant = { ...second, variantOf: first.id, pieces: [...second.pieces, { ...first.pieces.find((p) => p.unit.id === carry.id)!, items: [extraItem] }] };
+    const out = toQuizBoards([first, variant, ...views.slice(2)]);
     expect(out.boards.map((b) => b.id)).not.toContain(second.id);
     expect(out.heldItems[carry.id]).toContain(extraItem.id);
-    expect(toQuizBoards(views).boards.length).toBeLessThanOrEqual(QUIZ.maxBoards);
+    // The saved file's own variants are left out too, and the count is capped.
+    const all = getRecommendedBoards()!.boards;
+    const sent = new Set(toQuizBoards(all).boards.map((b) => b.id));
+    for (const v of all.filter((b) => b.variantOf)) expect(sent.has(v.id), v.id).toBe(false);
+    expect(sent.size).toBeLessThanOrEqual(QUIZ.maxBoards);
+    expect(kit.boards.every((b) => !all.find((v) => v.id === b.id)!.variantOf)).toBe(true);
   });
 
   it("units without roles: no positioning questions", () => {

@@ -122,12 +122,9 @@ export function toAugmentMoments(view: AugmentChoiceView | null): { moments: Qui
  * (variants and boards past the cap included) puts on that unit, so a wrong
  * answer is never an item some board gives it.
  */
-export function toQuizBoards(
-  views: readonly BoardView[],
-  variantIds: ReadonlySet<string> = new Set(),
-): { boards: QuizBoardData[]; heldItems: Record<string, string[]>; units: UnitView[]; items: ItemView[] } {
+export function toQuizBoards(views: readonly BoardView[]): { boards: QuizBoardData[]; heldItems: Record<string, string[]>; units: UnitView[]; items: ItemView[] } {
   const main = views
-    .filter((v) => !variantIds.has(v.id))
+    .filter((v) => !v.variantOf)
     .sort((a, b) => a.popularity - b.popularity)
     .slice(0, QUIZ.maxBoards);
   const units = main.flatMap((v) => v.pieces.map((p) => p.unit));
@@ -142,12 +139,6 @@ export function toQuizBoards(
   for (const v of views) for (const p of v.pieces) for (const i of p.items) held.get(p.unit.id)?.add(i.id);
   const heldItems = Object.fromEntries([...held].map(([id, set]) => [id, [...set]]));
   return { boards, heldItems, units, items };
-}
-
-/** Ids of saved boards marked as a variant of another board (`variantOf` in meta-boards.json). */
-export function variantBoardIds(raw: unknown): Set<string> {
-  const boards = isRecord(raw) && Array.isArray(raw.boards) ? raw.boards : [];
-  return new Set(boards.flatMap((b) => (isRecord(b) && typeof b.id === "string" && b.variantOf ? [b.id] : [])));
 }
 
 /** One of each, by id, leaving out ids already in `have`. */
@@ -185,8 +176,6 @@ export type KitExtras = {
   shopOdds?: number[][] | null;
   augments?: AugmentChoiceView | null;
   boards?: readonly BoardView[];
-  /** Saved boards marked as variants, left out of the questions. */
-  variantIds?: ReadonlySet<string>;
   lessons?: QuizKit["lessons"];
 };
 
@@ -205,7 +194,7 @@ export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], ru
   const units = catalog.units.filter((u) => u.portraitUrl || u.splashUrl);
   const components = catalog.components.filter((c) => used.has(c.id));
   const augments = toAugmentMoments(extras.augments ?? null);
-  const saved = toQuizBoards(extras.boards ?? [], extras.variantIds);
+  const saved = toQuizBoards(extras.boards ?? []);
   return {
     units: units.map(quizUnit),
     traits: catalog.traits.map((t) => ({ id: t.id, name: t.name, iconUrl: t.iconUrl, breakpoints: t.breakpoints })),

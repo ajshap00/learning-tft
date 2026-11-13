@@ -108,8 +108,11 @@ export const makePartsMake: Maker = (kit, rng) => {
 
 /** Items whose stats are clearly defensive or clearly offensive (the fetch script saves them). */
 export function holdableItems(kit: QuizKit): ItemView[] {
-  return kit.recipes.filter((item) => item.statKind && item.statWords && item.statWords.length > 0);
+  return kit.recipes.filter((item) => isPlainItem(item) && item.statKind && item.statWords && item.statWords.length > 0);
 }
+
+/** A finished item made for stats, not an emblem (which mainly gives a trait) or another special kind. */
+const isPlainItem = (item: ItemView) => !item.category || item.category === "finished";
 
 /** Prefer the units that pass `best`; fall back to the whole list when none do (a set without roles). */
 function preferred(units: QuizUnit[], best: (u: QuizUnit) => boolean): QuizUnit[] {
@@ -679,8 +682,8 @@ export function savedBoards(kit: QuizKit): QuizBoard[] {
   return lookups(kit).boards;
 }
 
-const isTankItem = (item: ItemView) => item.statKind === "defensive";
-const isDamageItem = (item: ItemView) => item.statKind === "offensive";
+const isTankItem = (item: ItemView) => isPlainItem(item) && item.statKind === "defensive";
+const isDamageItem = (item: ItemView) => isPlainItem(item) && item.statKind === "offensive";
 
 /** The board's carry piece, when it is a damage dealer holding at least one damage item. */
 function damageCarry(board: QuizBoard): QuizBoardPiece | null {
@@ -770,7 +773,7 @@ export const makeCarryItem: Maker = (kit, rng) => {
     subject: "boards",
     prompt: `Which item belongs on ${carry.unit.name}, this board's carry?`,
     context: carry.unit.role ? `${carry.unit.name} is ${withArticle(roleName(carry.unit.role))}, outlined on the board.` : undefined,
-    picture: { type: "board", board: pieces, caption: "Picture: a recommended board, the carry outlined", label: describeBoard(pieces) },
+    picture: { type: "board", board: pieces, caption: "Picture: a recommended board, the carry outlined", label: describeBoard(pieces), focus: { unit: carry.unit, words: "the carry, outlined" } },
     options: shuffle(rng, [answer, ...wrong]).map((item) => ({ id: item.id, text: item.name, item })),
     correctOptionId: answer.id,
     explanation: `${answer.name} gives ${words}, and this board puts it on ${carry.unit.name}. The others give ${listWords([...new Set(wrong.flatMap((w) => w.statWords ?? []))])}, which suit a tank in front.`,

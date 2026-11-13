@@ -4,6 +4,7 @@
   "order": 2,
   "title": "What makes a team strong",
   "subtitle": "Damage and tank checklists, mixing stats, and units that earn their place.",
+  "icon": "strength",
   "goal": "check a team against the damage and tank checklists and spot what it's missing.",
   "visual": "team-strength",
   "visualAlt": "Part one: a recommended board's tank with three item slots, each filled with a finished health, armor or magic resist item, and two bars for how much attack and magic damage it can take, from the tank's own numbers and what the items give; the tank's own build from that board is shown under the slots. Part two: the damage and tank checklists as tick boxes for a made-up board.",

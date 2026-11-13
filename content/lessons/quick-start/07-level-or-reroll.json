@@ -4,6 +4,7 @@
   "order": 7,
   "title": "Bigger team or stronger units?",
   "subtitle": "When to buy experience to level up, and when to reroll.",
+  "icon": "level-or-reroll",
   "goal": "choose between levelling up and rerolling.",
   "visual": "level-bar",
   "visualAlt": "At level 6, 6 board slots hold units and the next slots stay locked until you level up.",

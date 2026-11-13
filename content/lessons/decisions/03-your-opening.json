@@ -4,6 +4,7 @@
   "order": 3,
   "title": "Start strong: your first two stages",
   "subtitle": "Finding a direction, your first item, and whether to play for wins.",
+  "icon": "flag",
   "goal": "read your opening and choose whether to play for wins or save and accept some losses.",
   "visual": "opening-check",
   "visualAlt": "A recommended board's opening drawn like the game: a small board with its early units, item parts on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save and accept some losses, shows with its reason and what each choice sets up.",

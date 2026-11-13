@@ -4,6 +4,7 @@
   "order": 6,
   "title": "Give items to the right unit",
   "subtitle": "Which units get items first, and how to move items later.",
+  "icon": "handout",
   "goal": "decide which unit holds each item, and when to move it.",
   "visual": "item-handout",
   "visualAlt": "A recommended board with its carry, its main tank and the others, and a bench of the damage and defensive items its carry and tank hold. A unit holds up to {{itemsPerUnit}} items.",

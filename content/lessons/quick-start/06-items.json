@@ -4,6 +4,7 @@
   "order": 6,
   "title": "Combine parts into finished items",
   "subtitle": "Where item parts come from, how they combine, and who holds them.",
+  "icon": "combine",
   "goal": "combine item parts and choose which unit holds them.",
   "visual": "item-combine",
   "visualAlt": "{{componentsPerItem}} item parts combining into 1 completed item, which goes on a unit with {{itemsPerUnit}} item slots.",

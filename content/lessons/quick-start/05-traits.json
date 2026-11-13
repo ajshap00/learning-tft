@@ -4,6 +4,7 @@
   "order": 5,
   "title": "Build a team that works together",
   "subtitle": "How traits turn on, and why shared traits beat random units.",
+  "icon": "trait-link",
   "goal": "spot the traits your units share and turn them on.",
   "visual": "trait-tracker",
   "visualAlt": "A board with 2 units that share a trait, so the trait is on (2 of 2). A third unit with the trait sits on the bench and does not count.",

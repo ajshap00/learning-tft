@@ -4,6 +4,7 @@
   "order": 1,
   "title": "Be the last one standing",
   "subtitle": "How fights cost health, and what counts as a good finish.",
+  "icon": "health",
   "goal": "say how a game is won and what counts as a good finish.",
   "visual": "health-bars",
   "visualAlt": "The game's player list for {{players}} made-up players with their health. Each round you win or lose a fight: players who lose show a down arrow with the health they lost, the list re-sorts by health, and a player at 0 is out with their finishing place.",

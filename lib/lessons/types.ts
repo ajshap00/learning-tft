@@ -7,6 +7,36 @@ export const TRACK_IDS: readonly TrackId[] = ["quick-start", "next-steps", "deci
 export const MIN_CHECKS = 1;
 export const MAX_CHECKS = 4;
 
+/**
+ * The small picture on each lesson tile, named by the lesson's idea (never by
+ * a unit, trait or set name). Drawn in components/lesson/LessonIcon.tsx.
+ */
+export const LESSON_ICONS = [
+  "health",
+  "stages",
+  "interest",
+  "stars",
+  "trait-link",
+  "combine",
+  "level-or-reroll",
+  "board-rows",
+  "checklist",
+  "sprout",
+  "transition",
+  "streak",
+  "tempo",
+  "role",
+  "handout",
+  "front-back",
+  "odds",
+  "hexcore",
+  "scout",
+  "scales",
+  "strength",
+  "flag",
+] as const;
+export type LessonIconName = (typeof LESSON_ICONS)[number];
+
 export interface CheckOption {
   id: string;
   text: string;
@@ -71,6 +101,8 @@ export interface Lesson {
   title: string;
   /** One line under the title that says exactly what the lesson covers. */
   subtitle: string;
+  /** The tile's small picture of the lesson's idea, one of LESSON_ICONS. */
+  icon: LessonIconName;
   /** Finishes "After this lesson you can ...". */
   goal: string;
   visual: string;

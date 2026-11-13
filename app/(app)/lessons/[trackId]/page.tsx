@@ -34,7 +34,7 @@ export default function TrackPage({ params }: TrackPageProps) {
 const tracks = () =>
   TRACK_IDS.map((id) => {
     const { title, description } = getTrack(id);
-    const lessons = getLessons(id).map(({ id: lessonId, title, subtitle }) => ({ id: lessonId, title, subtitle }));
+    const lessons = getLessons(id).map(({ id: lessonId, title, subtitle, icon }) => ({ id: lessonId, title, subtitle, icon }));
     return { id, title, description, lessons };
   });
 

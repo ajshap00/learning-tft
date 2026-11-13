@@ -4,6 +4,7 @@
   "order": 4,
   "title": "Be strong now, not just later",
   "subtitle": "Tempo, slamming items early, and when waiting is worth it.",
+  "icon": "tempo",
   "goal": "decide when to make an item now and when to wait.",
   "visual": "slam-or-wait",
   "visualAlt": "Two item parts on the bench beside a carry. Slam them into an item now, or wait for a better part, then play a few rounds and compare health.",

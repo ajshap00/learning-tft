@@ -3,22 +3,24 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { firstUncompletedLessonId, isCompleted, type Progress } from "@/lib/lessons/progress";
+import type { LessonIconName } from "@/lib/lessons/types";
 import { ArrowRightIcon, CheckIcon } from "./icons";
+import { LessonIcon } from "./LessonIcon";
 import { useProgress } from "./useProgress";
 
-type LessonTile = { id: string; title: string; subtitle: string };
+type LessonTile = { id: string; title: string; subtitle: string; icon: LessonIconName };
 export type TrackBoard = { id: string; title: string; description: string; lessons: LessonTile[] };
 
 /**
  * Each track's accent, by course position, used the same way on its overview
- * card and its section (kicker, bar, tile numbers, next-up outline).
+ * card and its section (kicker, bar, tile numbers and icon badges, next-up outline).
  * Green and pink are left out: they already mean "done" and "the action".
  * Full class strings so Tailwind sees them.
  */
 const ACCENTS = [
-  { text: "text-accent", bg: "bg-accent", ring: "ring-accent" },
-  { text: "text-sky", bg: "bg-sky", ring: "ring-sky" },
-  { text: "text-retry", bg: "bg-retry", ring: "ring-retry" },
+  { text: "text-accent", bg: "bg-accent", tint: "bg-accent-tint", ring: "ring-accent" },
+  { text: "text-sky", bg: "bg-sky", tint: "bg-sky-tint", ring: "ring-sky" },
+  { text: "text-retry", bg: "bg-retry", tint: "bg-retry-tint", ring: "ring-retry" },
 ] as const;
 
 /** One summary per track, shared by its card and its section so they never disagree. */
@@ -139,14 +141,19 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                   <li key={lesson.id} className="animate-flip-in" style={{ animationDelay: `${80 + i * 35}ms` }}>
                     <Link
                       href={`/lessons/${track.id}/${lesson.id}`}
-                      className={`grid h-full grid-cols-[2.75rem_1fr_auto] content-start items-start gap-x-3 rounded-card p-3.5 text-ink no-underline transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 sm:grid-cols-[1fr_auto] sm:p-4 ${look}`}
+                      className={`grid h-full grid-cols-[auto_1fr_auto] content-start items-start gap-x-3 rounded-card p-3.5 text-ink no-underline transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 sm:grid-cols-[1fr_auto] sm:p-4 ${look}`}
                     >
-                      <span
-                        className={`col-start-1 row-start-1 font-display text-2xl leading-none ${
-                          done ? "text-ink-muted" : a.text
-                        }`}
-                      >
-                        {String(i + 1).padStart(2, "0")}
+                      <span className={`col-start-1 row-start-1 flex items-center gap-2 sm:gap-3 ${done ? "text-ink-muted" : a.text}`}>
+                        <span
+                          className={`inline-flex size-9 shrink-0 items-center justify-center rounded-control sm:size-10 ${
+                            done ? "bg-sunken" : a.tint
+                          }`}
+                        >
+                          <LessonIcon name={lesson.icon} className="size-5.5 sm:size-6" />
+                        </span>
+                        <span className="w-6 font-display text-xl leading-none sm:w-auto sm:text-2xl">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
                       </span>
                       {done ? (
                         <span className="col-start-3 row-start-1 inline-flex items-center gap-1 rounded-full bg-correct-tint px-2 py-1 text-sm font-bold text-correct sm:col-start-2 sm:px-2.5">
@@ -162,7 +169,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                           </span>
                         )
                       )}
-                      <span className="col-start-2 row-start-1 block sm:col-span-2 sm:col-start-1 sm:row-start-2 sm:mt-2.5">
+                      <span className="col-start-2 row-start-1 block pt-1.5 sm:col-span-2 sm:pt-0 sm:col-start-1 sm:row-start-2 sm:mt-2.5">
                         <span
                           className={`block text-lg leading-tight font-extrabold sm:text-xl ${done ? "text-ink-muted" : ""}`}
                         >

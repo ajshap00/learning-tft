@@ -4,6 +4,7 @@
   "order": 8,
   "title": "Place tanks in front, damage behind",
   "subtitle": "Where to stand each unit on the board, and why.",
+  "icon": "board-rows",
   "goal": "set up your board so tanks protect your damage dealers.",
   "visual": "board-rows",
   "visualAlt": "A recommended board seen from behind, with the enemy ahead, its tank and carry swapped. Tanks belong in the front rows and damage dealers in the back rows.",

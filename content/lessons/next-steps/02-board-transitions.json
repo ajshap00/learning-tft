@@ -4,6 +4,7 @@
   "order": 2,
   "title": "Grow your board through the game",
   "subtitle": "How to change your board step by step, from early to late game.",
+  "icon": "transition",
   "goal": "change your board a few units at a time as the game goes on.",
   "visual": "board-stages",
   "visualAlt": "One recommended board from this set at three points, following its own plan: the cheap units it opens with, the board once early units have made way for stronger ones, and the finished board with its expensive units and the items on its carry.",

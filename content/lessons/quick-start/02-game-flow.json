@@ -4,6 +4,7 @@
   "order": 2,
   "title": "Know what each round brings",
   "subtitle": "Stages, rounds, monster rounds and the carousel.",
+  "icon": "stages",
   "goal": "read a round number and know what kind of round it is.",
   "visual": "stage-timeline",
   "visualAlt": "The stage tracker from the top of the game screen, one icon per round: the opening encounter, monster rounds, fights against players, the carousel and augment rounds. Next round walks through the rounds one at a time; Next stage jumps to the next stage.",

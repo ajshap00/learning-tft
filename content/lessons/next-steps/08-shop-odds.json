@@ -4,6 +4,7 @@
   "order": 8,
   "title": "Find units at the right level",
   "subtitle": "How your level changes which unit costs the shop offers.",
+  "icon": "odds",
   "goal": "pick the right level to look for the units you need.",
   "visual": "shop-odds",
   "visualAlt": "A table from the game's files: for each level, how often the shop offers units of each cost. Each row adds up to 100%.",

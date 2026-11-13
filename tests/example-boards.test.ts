@@ -5,15 +5,20 @@ import levelling from "@/data/levelling.json";
 import rules from "@/data/rules.json";
 import { getExampleBoards, getRecommendedBoards } from "@/lib/boards";
 import { emblemTraits, unitEffects, type MetaBoardsFile } from "@/lib/boards/derive";
-import { MID_LEVEL, TANK_ITEMS, levelRound, nextRound, offeredAt, pickExample, stepAt, type ExampleBoard, type ExamplePiece } from "@/lib/boards/examples";
+import { MID_LEVEL, TANK_ITEMS, earlyOrder, finishedLevel, levelRound, nextRound, offeredAt, pickExample, stepAt, walkStageOf, type ExampleBoard, type ExamplePiece } from "@/lib/boards/examples";
 import { xpToNextLevel } from "@/lib/game/sandbox";
 import { getLessonArt } from "@/lib/lessons/art";
+import { boardStagesFrom } from "@/lib/lessons/board-stages";
 import { boardUnits, carryBehindTank, finalPiece, openingItem, tankBuild, traitTrio } from "@/lib/lessons/example-boards";
 import { EXAMPLE_STATES, exampleNeeds, pickExamples, type ExampleUse } from "@/lib/lessons/example-needs";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 import { teachingBoards, toDemoScreen } from "@/lib/sets/demo-screen";
 import { traitRows } from "@/lib/sets/trait-rows";
+import { practicePlan } from "@/content/lessons/practice";
+import { getLessons } from "@/lib/lessons";
+import { toSandboxKit } from "@/lib/sets/demo-screen";
+import { walkOf, walkProblems, type CheckedStep } from "./helpers/walk-check";
 
 /**
  * "Always a strong board": every example board the site draws is a saved
@@ -32,6 +37,18 @@ const boards = getExampleBoards(setNumber);
 const needs = exampleNeeds(parts);
 const picked = pickExamples(teachingBoards(lookup), parts);
 const rawOf = (b: ExampleBoard) => raw.boards.find((r) => r.id === b.id)!;
+const views = getRecommendedBoards(setNumber)!.boards;
+const viewOf = (b: ExampleBoard) => views.find((v) => v.id === b.id)!;
+/** The board's stage walk read back from its /boards card (tests/helpers/walk-check), independently of the step builder. */
+const walkFor = (b: ExampleBoard) => walkOf(viewOf(b));
+const checked = (label: string, level: number, list: { unit: { id: string; name: string; cost: number }; stars?: number }[], stage?: number): CheckedStep => ({
+  label,
+  level,
+  ...(stage !== undefined ? { stage } : {}),
+  pieces: list.map((p) => ({ id: p.unit.id, name: p.unit.name, cost: p.unit.cost, stars: p.stars ?? 1 })),
+});
+/** Problems of a step against its board's walk, each with the step's name. */
+const disagree = (b: ExampleBoard, step: CheckedStep) => walkProblems(walkFor(b)!, step).map((p) => `${step.label} [${b.id}]: ${p}`);
 const ids = (items: { id: string }[]) => items.map((i) => i.id);
 const isSubset = (part: string[], whole: string[]) => {
   const left = [...whole];
@@ -86,14 +103,19 @@ describe("the saved boards as example boards", () => {
     for (const b of boards) {
       const r = rawOf(b);
       const carry = b.final.pieces.find((p) => p.unit.id === r.carry)!;
-      const tanks = b.final.pieces.filter((p) => p !== carry && !p.unit.ranged && p.items.length >= TANK_ITEMS);
+      // The tank is the one the /boards card shows.
+      const shownTank = viewOf(b).tank;
+      const tankOk = !!shownTank && shownTank.items.length >= TANK_ITEMS;
+      expect(b.tankId, `${b.id} tank is the /boards tank`).toBe(shownTank?.unit.id ?? null);
+      const walk = walkFor(b);
+      const walkAddsAll = !!walk && b.final.pieces.every((p) => walk.events.some((e) => e.id === p.unit.id && e.kind === "in"));
       const allHexes = r.units.every((u) => u.hex && u.hex.row >= 0 && u.hex.row < 4 && u.hex.col >= 0 && u.hex.col < 7);
       const oneSlot = b.final.pieces.every((p) => unitEffects(p.unit, catalog.traits).slots === 1);
       const noneLeftOut = (r.guide?.leftOut.length ?? 0) === 0;
       const catalogForms = b.final.pieces.every((p) => catalog.units.some((u) => u.id === p.unit.id));
       const without = activeIds(countTraits(b.final.pieces, false));
       const noEmblemOnly = activeIds(countTraits(b.final.pieces)).every((id) => without.includes(id));
-      const qualifies = allHexes && carry.items.length === rules.itemsPerUnit && tanks.length > 0 && oneSlot && noneLeftOut && catalogForms && noEmblemOnly && b.early.pieces.length >= 2;
+      const qualifies = allHexes && carry.items.length === rules.itemsPerUnit && tankOk && walkAddsAll && oneSlot && noneLeftOut && catalogForms && noEmblemOnly && b.early.pieces.length >= 2;
       expect(b.problems.length === 0, `${b.id}: ${b.problems.join("; ") || "qualifies"}`).toBe(qualifies);
     }
   });
@@ -130,24 +152,25 @@ describe("the saved boards as example boards", () => {
     }
   });
 
-  it("makes the mid step a subset of the final board at its level: saved spaces, stars at most 2, items a subset, costs the shop offers", () => {
+  it("makes the mid and stage 3 steps a part of the saved boards: their spaces, stars and items at most as saved, no more units than the level", () => {
     for (const b of boards.filter((x) => x.problems.length === 0)) {
       expect(b.midLevel).toBe(Math.min(MID_LEVEL, b.final.level - 1));
-      expect(b.mid.pieces.length, `${b.id} mid fills its level`).toBe(b.midLevel);
-      for (const p of b.mid.pieces) {
-        const saved = finalPiece(b, p.unit.id)!;
-        expect(saved, `${b.id} mid ${p.unit.name} is on the final board`).toBeDefined();
-        expect([p.row, p.col]).toEqual([saved.row, saved.col]);
-        expect(p.stars).toBe(Math.min(saved.stars, 2));
-        const held = ids(p.items);
-        const allowed = p.unit.id === b.holderId && !b.mid.pieces.some((q) => q.unit.id === b.carryId) ? ids(b.early.pieces.find((e) => e.unit.id === p.unit.id)?.items ?? []) : ids(saved.items);
-        expect(isSubset(held, allowed), `${b.id} mid ${p.unit.name} items ${held} within ${allowed}`).toBe(true);
-        expect(offeredAt(b.odds, b.midLevel, p.unit.cost) || b.early.pieces.some((e) => e.unit.id === p.unit.id), `${b.id} mid ${p.unit.name}'s cost is offered`).toBe(true);
+      for (const step of [b.mid, b.stage3]) {
+        const label = `${b.id} ${step.id}`;
+        for (const p of step.pieces) {
+          const saved = finalPiece(b, p.unit.id);
+          const early = b.early.pieces.find((e) => e.unit.id === p.unit.id);
+          expect(saved ?? early, `${label} ${p.unit.name} comes from the board`).toBeDefined();
+          const from = saved ?? early!;
+          expect([p.row, p.col], `${label} ${p.unit.name} space`).toEqual([from.row, from.col]);
+          expect(p.stars).toBeLessThanOrEqual(saved?.stars ?? 1);
+          const held = ids(p.items);
+          const allowed = [...ids(saved?.items ?? []), ...ids(early?.items ?? [])];
+          expect(isSubset(held, allowed), `${label} ${p.unit.name} items ${held} within ${allowed}`).toBe(true);
+        }
+        expectLegal(step.pieces, step.level, label);
+        expectTraits(step.pieces, step.traits, label);
       }
-      // Early units the final board keeps are all there.
-      for (const e of b.early.pieces) if (finalPiece(b, e.unit.id)) expect(b.mid.pieces.some((p) => p.unit.id === e.unit.id)).toBe(true);
-      expectLegal(b.mid.pieces, b.midLevel, `${b.id} mid`);
-      expectTraits(b.mid.pieces, b.mid.traits, `${b.id} mid`);
       // The item storage holds parts of saved carry or tank items not held yet.
       const notBuilt = [b.carryId, b.tankId].flatMap((id) => {
         const saved = finalPiece(b, id)?.items ?? [];
@@ -160,11 +183,24 @@ describe("the saved boards as example boards", () => {
     }
   });
 
+  it("keeps every partial board in step with the board's own stage walk on /boards", () => {
+    // A unit shown before the walk adds it, one dropped before the walk swaps it out, more units than the
+    // level allows, a 5-cost before the level the walk adds it at, or more stars than the walk has rolled for.
+    const wrong: string[] = [];
+    for (const b of boards.filter((x) => x.problems.length === 0)) {
+      wrong.push(...disagree(b, checked("early", b.early.pieces.length, b.early.pieces, 0)));
+      wrong.push(...disagree(b, checked(`mid ${b.midRound}`, b.midLevel, b.mid.pieces, walkStageOf(b.midRound))));
+      wrong.push(...disagree(b, checked("end of stage 3", b.stage3.level, b.stage3.pieces, 1)));
+      for (let level = 1; level <= rules.maxLevel; level++) wrong.push(...disagree(b, checked(`level ${level}`, level, stepAt(b, level))));
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it("dates the mid step by the board's own stage plan, else the level guide", () => {
-    const views = getRecommendedBoards(setNumber)!.boards;
     for (const b of boards) {
       const reached = levelRound(b.midLevel, views.find((v) => v.id === b.id)!.tipInput.notes?.stages, levelling.normal);
       expect(b.midRound).toBe(reached ? nextRound(reached) : "3-3");
+      expect(finishedLevel(b)).toBeGreaterThanOrEqual(b.final.level);
     }
   });
 
@@ -178,7 +214,7 @@ describe("the saved boards as example boards", () => {
           expect(from, `${b.id} level ${level}: ${p.unit.name} comes from the board`).toBeDefined();
           expect([p.row, p.col]).toEqual([from!.row, from!.col]);
         }
-        if (level >= b.final.level) expect(pieces).toBe(b.final.pieces);
+        if (level >= finishedLevel(b)) expect(pieces).toBe(b.final.pieces);
       }
     }
   });
@@ -236,11 +272,41 @@ describe("each picture draws its board's own units, items and spaces", () => {
       expect(copies.length).toBeLessThan(rules.copiesToUpgrade);
       expect(offeredAt(b.odds, screen.level, u.cost), u.name).toBe(true);
     }
+    // The bench's first unit is the next one the board's walk adds (that the shop offers at this level).
+    const walk = walkFor(b)!;
+    const onScreen = new Set(screen.board.map((p) => p.unit.id));
+    const nextUp = walk.events.find((e) => e.kind === "in" && !onScreen.has(e.id) && finalPiece(b, e.id) && offeredAt(b.odds, screen.level, finalPiece(b, e.id)!.unit.cost));
+    expect(screen.bench[0]?.id).toBe(nextUp?.id);
     // Item storage: parts of the board's saved items.
     expect(ids(screen.itemBench)).toEqual(ids(b.midParts));
     // The trait list the look-around shows equals the practice round's own recount.
     const recount = traitRows(screen.board.map((p) => p.unit), catalog.traits, catalog.units);
     expect(screen.traits.map((t) => [t.id, t.count])).toEqual(recount.map((t) => [t.id, t.count]));
+  });
+
+  it("every partial board a picture or the coach draws agrees with its board's stage walk", () => {
+    const wrong: string[] = [];
+    const sb = picked["game-screen"]!;
+    wrong.push(...disagree(sb, checked(`game screen ${screen.stage} (and the practice round's start)`, screen.level, screen.board, walkStageOf(screen.stage))));
+    const bs = picked["board-stages"]!;
+    const [early, mid, late] = boardStagesFrom(bs).stages;
+    wrong.push(...disagree(bs, checked("board stages early", early.level, early.pieces, 0)));
+    wrong.push(...disagree(bs, checked("board stages mid (stage 3)", mid.level, mid.pieces, 1)));
+    wrong.push(...disagree(bs, checked("board stages late", late.level, late.pieces)));
+    const ls = picked["level-slots"]!;
+    for (let level = 1; level <= rules.maxLevel; level++) wrong.push(...disagree(ls, checked(`level slots ${level}`, level, stepAt(ls, level))));
+    const oc = picked["opening-check"]!;
+    wrong.push(...disagree(oc, checked("opening check", oc.early.pieces.length, earlyOrder(oc), 0)));
+    // The coach's starts: the board and the bench units the tasks move onto it, in Stages 1-2.
+    const pr = picked.practice!;
+    const ctx = { kit: toSandboxKit(lookup), screen, example: art.boards.practice };
+    for (const lesson of [...getLessons("quick-start"), ...getLessons("next-steps")]) {
+      const setup = practicePlan(lesson.id, ctx)?.setup;
+      if (!setup?.board || lesson.id === "positioning") continue;
+      const all = [...setup.board, ...(setup.bench ?? [])];
+      wrong.push(...disagree(pr, checked(`coach ${lesson.id}`, Math.max(setup.level ?? 1, all.length), all, 0)));
+    }
+    expect(wrong).toEqual([]);
   });
 
   it("level slots and trait tracker use their boards' units", () => {

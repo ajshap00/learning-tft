@@ -22,8 +22,9 @@ import type { DemoScreen } from "@/lib/sets/demo-screen";
  * the "practice" need in lib/lessons/example-needs): its item holder, a melee
  * unit and the others, each on its early space, and parts of the items the
  * guide gives the holder or the board's tank and carry. The traits task uses
- * the final board's units on their saved spaces. Shops the plans fill are
- * any units of a cost, as a shop is. The positioning task starts from a
+ * early units too, on their early spaces (at levels 2 and 3 the board's
+ * stage walk has no other units). Shops the plans fill are any units of a
+ * cost, as a shop is. The positioning task starts from a
  * deliberate mistake (melee behind, ranged in front) for the player to fix.
  * Nothing is named in code, so a new set needs no change here. Words: plain,
  * calm, kind; a game word is explained where it first appears. Tasks never
@@ -228,8 +229,9 @@ function shopAndUpgrades(ctx: PracticeContext): PracticePlan | null {
 }
 
 function traits({ kit, example }: PracticeContext): PracticePlan | null {
-  // A trait the final board switches on at 2 or 3, with its units on their saved spaces.
-  const board = example?.final.pieces ?? [];
+  // A trait the early board switches on at 2 or 3, with its units on their early spaces: at level 2 or 3
+  // the board's stage walk has only its early units (the final board's units come later).
+  const board = example?.early.pieces ?? [];
   const candidates = kit.traits
     .map((trait) => {
       const first = trait.breakpoints[0] ?? 0;

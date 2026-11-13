@@ -6,29 +6,28 @@ import { UnitInfo } from "@/components/game/InfoCards";
 import { LevelBox, OddsStrip } from "@/components/game/ShopPanel";
 import { TeamSizeMark } from "@/components/game/TeamSizeMark";
 import rules from "@/data/rules.json";
-import { stepAt, type ExampleBoard } from "@/lib/boards/example-steps";
+import { finishedLevel, stepAt, type ExampleBoard } from "@/lib/boards/example-steps";
 import { oddsPercents, shopOddsFor, xpToNextLevel } from "@/lib/game/sandbox";
-import { boardLabel } from "@/lib/lessons/example-boards";
+import { boardLabel, LEVEL_SLOTS_START } from "@/lib/lessons/example-boards";
 import { Delta, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 
 const FALLBACK_TOP_LEVEL = 10;
-/** The level the picture opens at: the usual stage 3 level. */
-const START_LEVEL = 6;
 
 /**
  * The level box from the game's shop panel (level, experience bar, Buy XP
  * and Reroll with their costs), the shop odds for that level, and your
  * board with the team-size mark: one more unit fits for every level. Buy
  * XP works; Level up / Level down jump a whole level. The board is one
- * recommended board at each level (lib/boards/example-steps `stepAt`): its
- * guide's early units first, then its final units on their saved spaces,
- * until the saved final board.
+ * recommended board at each level (lib/boards/example-steps `stepAt`), as
+ * its own stage walk on /boards has it while it holds that level: its
+ * guide's early units first, then the units the walk adds, on their saved
+ * spaces, until the saved final board.
  */
 export function LevelSlots({ alt, levels, board }: { alt: string; levels: number[][] | null; board: ExampleBoard | null }) {
   // The highest level is rules.maxLevel, never the number of odds rows.
   const top = levels ? Math.min(levels.length, rules.maxLevel) : FALLBACK_TOP_LEVEL;
-  const [level, setLevel] = useState(START_LEVEL);
+  const [level, setLevel] = useState(LEVEL_SLOTS_START);
   const [xp, setXp] = useState(0);
   const need = xpToNextLevel(level);
   const odds = oddsPercents(shopOddsFor(level, { shopOdds: levels }));
@@ -50,6 +49,7 @@ export function LevelSlots({ alt, levels, board }: { alt: string; levels: number
   }
 
   const levelChange = useChange(level);
+  const finished = board ? finishedLevel(board, top) : null;
   const pieces: HexPiece[] = (board ? stepAt(board, level) : []).map((p) => ({
     row: p.row,
     col: p.col,
@@ -66,7 +66,7 @@ export function LevelSlots({ alt, levels, board }: { alt: string; levels: number
     <Stage
       alt={alt}
       picture={boardLabel(board)}
-      caption={`Level ${level}: up to ${level} units on the board${board && level >= board.final.level ? `; this board is finished at level ${board.final.level}` : ""}. Buy XP costs ${rules.xpCost} gold for ${rules.xpPerBuy} experience${
+      caption={`Level ${level}: up to ${level} units on the board${finished !== null && level >= finished ? `; this board is finished at level ${finished}` : ""}. Buy XP costs ${rules.xpCost} gold for ${rules.xpPerBuy} experience${
         level < top ? `, and level ${level + 1} needs ${need} more` : ""
       }. Shop odds at this level: ${shown}.`}
       controls={

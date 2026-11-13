@@ -1,5 +1,5 @@
 import { damageFit } from "@/lib/game/item-fit";
-import { earlyOrder, type ExampleBoard, type ExamplePiece } from "@/lib/boards/example-steps";
+import { earlyOrder, walkOrder, type ExampleBoard, type ExamplePiece } from "@/lib/boards/example-steps";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
 import type { StarterTrait } from "./starter-boards";
@@ -22,6 +22,9 @@ export const PICTURE_WHAT = {
   lostFight: "a recommended board after a made-up lost fight",
   madeUpMoment: "made-up moment, a recommended board's units",
 } as const;
+
+/** The level the level-slots picture (components/lesson/visuals/LevelSlots) opens at: the usual stage 3 level. */
+export const LEVEL_SLOTS_START = 6;
 
 /** The small "Picture of the game" label: what a recommended-board picture shows, or the made-up fallback. */
 export function boardLabel(board: Pick<ExampleBoard, "madeUp"> | null, what: string = PICTURE_WHAT.board): string {
@@ -108,13 +111,9 @@ export function openingItem(board: ExampleBoard): ItemView | null {
   return made.find((i) => i.recipe![0].id !== i.recipe![1].id) ?? made[0] ?? null;
 }
 
-/** The early units in fill order, then the final units in the order they join: every unit the board uses. */
+/** The early units in fill order, then the final units in the order the board's stage walk adds them: every unit the board uses. */
 export function boardUnits(board: ExampleBoard): UnitView[] {
-  const out: UnitView[] = [];
-  for (const unit of [...earlyOrder(board).map((p) => p.unit), ...board.joinOrder.map((id) => finalPiece(board, id)?.unit)]) {
-    if (unit && !out.some((u) => u.id === unit.id)) out.push(unit);
-  }
-  return out;
+  return walkOrder(board).map((p) => p.unit);
 }
 
 /** Every member of these traits, once each (for lib/sets/trait-rows' trait cards). */

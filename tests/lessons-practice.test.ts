@@ -93,10 +93,12 @@ describe("practice plans for the quick-start lessons", () => {
         expect([p.row, p.col], `${id}: ${p.unit.name}`).toEqual([early.row, early.col]);
       }
     }
+    // The traits task uses early units too: at its level the board's stage walk has only those.
     const traits = start(practicePlan("traits", ctx)!);
+    for (const p of [...traits.board, ...traits.bench.filter((b) => b !== null)]) expect(example.early.pieces.some((e) => e.unit.id === p!.unit.id), p!.unit.name).toBe(true);
     for (const p of traits.board) {
-      const saved = example.final.pieces.find((e) => e.unit.id === p.unit.id)!;
-      expect([p.row, p.col]).toEqual([saved.row, saved.col]);
+      const early = example.early.pieces.find((e) => e.unit.id === p.unit.id)!;
+      expect([p.row, p.col]).toEqual([early.row, early.col]);
     }
   });
 

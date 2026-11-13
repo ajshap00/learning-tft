@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: TrackPageProps): Promise<Meta
  */
 export default function TrackPage({ params }: TrackPageProps) {
   return (
-    <Suspense fallback={<div className="min-h-96" />}>
+    <Suspense fallback={<div className="min-h-dvh" />}>
       <TrackBoard params={params} />
     </Suspense>
   );

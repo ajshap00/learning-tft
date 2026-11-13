@@ -72,7 +72,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                 </p>
                 <a
                   href={`#track-${track.id}`}
-                  className="mt-1 text-xl leading-tight font-extrabold text-ink no-underline hover:underline"
+                  className="-my-1.5 py-2.5 text-xl leading-tight font-extrabold text-ink no-underline hover:underline"
                 >
                   {track.title}
                 </a>
@@ -163,13 +163,13 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                       ) : (
                         lit && (
                           <span
-                            className={`col-start-3 row-start-1 rounded-full px-2.5 py-1 text-sm font-bold text-on-accent sm:col-start-2 ${a.bg}`}
+                            className={`col-start-2 row-start-2 mt-2 justify-self-start rounded-full px-2.5 py-1 text-sm font-bold text-on-accent sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-self-auto ${a.bg}`}
                           >
                             {s.done === 0 ? "Start here" : "Up next"}
                           </span>
                         )
                       )}
-                      <span className="col-start-2 row-start-1 block pt-1.5 sm:col-span-2 sm:pt-0 sm:col-start-1 sm:row-start-2 sm:mt-2.5">
+                      <span className={`col-start-2 row-start-1 block pt-1.5 sm:col-span-2 sm:pt-0 sm:col-start-1 sm:row-start-2 sm:mt-2.5 ${done ? "" : "col-span-2"}`}>
                         <span
                           className={`block text-lg leading-tight font-extrabold sm:text-xl ${done ? "text-ink-muted" : ""}`}
                         >

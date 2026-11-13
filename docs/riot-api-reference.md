@@ -6,9 +6,9 @@ Researched 2026-11-10. Riot changes APIs and policies. Confirm every endpoint in
 
 | Key | Use | Limits | Notes |
 |---|---|---|---|
-| Development | Local tinkering | 20 requests / 1 s, 100 requests / 2 min | Expires every 24 hours. Not allowed for a public product. |
-| Personal | Small personal project, proof of concept for a production request | Same as development | Needs a registered product in the Developer Portal. Does not include RSO. |
-| Production | Public product | Starts at 500 requests / 10 s, 30,000 requests / 10 min | Needs Riot approval, usually with a working prototype. Required for RSO. One product per key. |
+| Development | Local tinkering | 20 requests / 1 s, 100 requests / 2 min (the portal page gives no numbers; seen in this key's `X-App-Rate-Limit: 100:120,20:1` header, 2026-11-13) | "They also deactivate every 24 hours" (portal). "You may not maintain a public product with a development API key." |
+| Personal | "Products that are intended for just the developer or a small private community" | 20 / 1 s, 100 / 2 min (portal) | Needs a registered product ("Register Product" in the portal, personal project); "require a detailed description of the product", "can be registered without the verification process". No public use, "including open alpha or beta tests". Not approved for rate-limit increases. The portal states no expiry for personal keys (only development keys deactivate every 24 hours). Does not include RSO. |
+| Production | "Products that are intended for large communities or the Internet as a whole" | Starts at 500 requests / 10 s, 30,000 requests / 10 min | Needs Riot approval, "typically requires a working prototype". Required for RSO. One product per key. |
 
 Rate limits are enforced per region. A 429 response carries a `Retry-After` header: wait that long, then retry.
 
@@ -44,7 +44,7 @@ Cost per new player: 1 account call + 1 list call + 1 call per match. Twenty mat
 
 `metadata`: `data_version`, `match_id`, `participants` (list of PUUIDs).
 
-`info`: game datetime, game length, game version (patch), `queue_id`, `tft_set_number`, `participants`.
+`info`: game datetime, game length, `game_version` (NOT the patch: live data carries the literal "TFT Unreal Version ?.?.?.?", checked 2026-11-11 and again 2026-11-13), `queue_id`, `tft_set_number`, `tft_set_core_name`, `tft_game_type`, `endOfGameResult`, `participants`. Full live field list: "Live check 2026-11-13 (milestone 4b)" below.
 
 Each participant:
 
@@ -73,6 +73,34 @@ Not available: round-by-round gold, shop contents, rerolls, when the player leve
 - For `last_round` r of 5 or more: stage = 2 + floor((r - 5) / 7), round = ((r - 5) mod 7) + 1.
 
 Filter matches to standard queues (ranked and normal). Read queue IDs from `tft-queues.json` in Data Dragon rather than hard-coding them.
+
+## Live check 2026-11-13 (milestone 4b)
+
+Eight calls through `lib/riot` (`createRiotClient` with a `RateLimiter` on the app's windows; the two league-list and startTime calls used the same limiter and header) from a scratch script, owner's key from `.env.local` (never printed). PUUIDs are written `{puuid}` here. Plan: `docs/milestone-4b-plan.md`.
+
+| Call | Status | Rate-limit headers |
+|---|---|---|
+| `GET https://na1.api.riotgames.com/tft/league/v1/challenger?queue=RANKED_TFT` | 200 | app `100:120,20:1` (count `9:120,1:1`: another process was using the key), method `500:600,30:10` |
+| `GET https://na1.api.riotgames.com/tft/league/v1/grandmaster?queue=RANKED_TFT` | 200 | method `500:600,30:10` |
+| `GET https://na1.api.riotgames.com/tft/league/v1/master?queue=RANKED_TFT` | 200 | method `500:600,30:10` |
+| `GET https://americas.api.riotgames.com/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=20` | 200, 20 ids | app count `8:120` (lower than na1's 11 at the same moment, so app counters look per routing host; 8 calls only, not proven), method `400:10` |
+| `GET https://americas.api.riotgames.com/tft/match/v1/matches/by-puuid/{puuid}/ids?start=0&count=100&startTime=<now − 3 days, epoch s>` | 200, 13 ids | method `400:10` |
+| `GET https://americas.api.riotgames.com/tft/match/v1/matches/{matchId}` × 3 | 200 each, 18.1 to 18.7 KB JSON | method `200:10` |
+
+League lists (tft-league-v1, platform host; Riot's page also lists `entries/{tier}/{division}?queue=&page=` for Diamond and below and `rated-ladders/RANKED_TFT_TURBO/top`):
+- Body keys `tier`, `queue`, `entries`. Riot's LeagueListDTO also lists `leagueId` and `name`: **not returned**.
+- Entries: Challenger 250, Grandmaster 500, Master 6,154. Every entry had `puuid`, `leaguePoints`, `rank`, `wins`, `losses`, `veteran`, `inactive`, `freshBlood`, `hotStreak`. **No `summonerId`** (Riot's page no longer lists it either) and no `miniSeries`. The ladder gives PUUIDs directly; no summoner step.
+
+Match IDs: Riot's page lists `start` (default 0), `count` (default 20, no maximum stated), `startTime` and `endTime` (epoch seconds; "The matchlist started storing timestamps on June 16th, 2021"). Both forms worked.
+
+Match detail (3 ranked set 18 games, queue 1100, played 2026-11-12):
+- `metadata`: `data_version` ("6"), `match_id`, `participants`.
+- `info`: `endOfGameResult` ("GameComplete"), `gameCreation`, `gameId`, `game_datetime`, `game_length`, `game_version` ("TFT Unreal Version ?.?.?.?"), `mapId` (22), `matchId` (a UUID, **not in Riot's docs**), `participants`, `product_id` ("teamfighttactics", **not in Riot's docs**), `queueId` (deprecated) and `queue_id` (both 1100), `tft_game_type` ("standard"), `tft_set_core_name` ("TFTSet18"), `tft_set_number` (18). Documented but absent: `game_variation` (deprecated).
+- Participant: `companion`, `gold_left`, `last_round`, `level`, `missions` (`PlayerScore2`, not in Riot's docs), `placement`, `players_eliminated` (0 for all 24), `puuid`, `riotIdGameName`, `riotIdTagline`, `time_eliminated`, `total_damage_to_players` (0 for all 24), `traits`, `units`, `win`.
+- Unit: `character_id`, `itemNames`, `name` (empty), `rarity`, `tier`. Documented but absent: `items` (int ids), `chosen`.
+- Trait: `name`, `num_units`, `style`, `tier_current`, `tier_total`.
+- **Augments: absent** from every participant, and not in Riot's ParticipantDto any more.
+- Size: 18.1 to 18.7 KB of JSON, gzip 3.2 to 3.4 KB; stored in `Match.raw` (jsonb, pglz) 7.2 KB on average over our 47 games.
 
 ## Static game data
 
@@ -120,6 +148,12 @@ From Riot's General Policies and TFT page (read 2026-11-13, developer.riotgames.
 - Review evidence: a "Prototype that is mostly testable by Riot" or "Mockups where Riot can clearly express your intent and the user flow".
 - Assets: Data Dragon, the Press Kit and "TFT Assets" may be used; the non-endorsement boilerplate must be "readily visible to players".
 
+From Riot's TFT page, "Game Policy" → "Use Cases" (read 2026-11-13), for production keys:
+- "Examples of Approved Use Cases for Production Keys requiring RSO integration": "Showing (self) player stats", "Running tournaments", "Training tools that allow players to view their own match histories and aggregate stats", "LFG tools", "Game overlays that provide static data that is available prior to the game".
+- "Examples of Approved Use Cases for Production Keys not requiring RSO integration": "Aggregate player stats (no specific players)", "Official Ladder Leaderboards".
+- So milestone 4b's comp stats need no RSO, but showing a player their own games on a production key probably does (milestone 8 already plans RSO).
+- "Products cannot display win rates for Legends and Legend-based Augments"; augment statistics as pre-game metadata are allowed.
+
 Consequences for this app:
 - **Game pictures** (owner, 2026-11-13): lesson and cheat-sheet pictures may look authentic to TFT so beginners recognise the game; the site's own navigation and controls keep the site's identity. The practice round stays a labelled teaching tool (no round timer, fights, opponents or game loop), never a playable recreation of the client. Before launch, register the product and submit a working prototype showing the user flows (milestone 8).
 - **Game rating**: present it as a private coaching grade on skill areas. Never present it as a rank, MMR, or ELO. No leaderboards comparing players.
@@ -139,4 +173,5 @@ Set 18 (Enchanted Wilds) is live. Set 19 is scheduled for 2026-12-01 with patch 
 - https://support-developer.riotgames.com/hc/en-us/articles/22698732381587-Teamfight-Tactics
 - https://developer.riotgames.com/docs/portal
 - https://developer.riotgames.com/apis
+- https://developer.riotgames.com/api-details/tft-league-v1 and /api-details/tft-match-v1 (read 2026-11-13)
 - https://support.riotgames.com/en-us/tft/events/patch-schedule-teamfight-tactics

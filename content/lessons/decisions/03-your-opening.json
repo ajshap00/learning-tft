@@ -73,8 +73,19 @@
         "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
       ],
       "figure": {
-        "kind": "units",
-        "pick": "upgraded-vs-dearer"
+        "kind": "checklist",
+        "title": "Play for wins?",
+        "items": [
+          "An item on a 2-star unit",
+          "Some upgrades",
+          "An item or combat augment",
+          "The next opponents look beatable"
+        ],
+        "ticked": [
+          0,
+          1,
+          2
+        ]
       }
     },
     {
@@ -82,7 +93,7 @@
       "lines": [
         "Saving and accepting some losses suits an opening with no clear direction, few upgrades and an economy augment.",
         "Saving means holding your gold while you still play your strongest board, not losing on purpose.",
-        "Losing early gets you earlier carousel picks, so better parts, plus streak gold and interest.",
+        "The losses bring earlier carousel picks and streak gold, while the gold you hold earns interest.",
         "The risk is real: you must be strong by stage 4, because from far behind there's no reliable way back."
       ],
       "figure": {

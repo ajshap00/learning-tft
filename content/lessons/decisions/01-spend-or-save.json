@@ -26,10 +26,10 @@
     {
       "heading": "Rolling or levelling",
       "lines": [
-        "Rolling, which means paying {{rerollCost}} gold to refresh the shop, can improve your board a lot, but it's never guaranteed.",
-        "It works best when your bench holds several pairs, because every refresh is a chance to finish one.",
-        "Levelling is a sure gain, one more unit on the board and better shop odds, but it's small unless you have a good unit ready to add.",
-        "Say two pairs sit on your bench: each refresh shows {{shopSize}} new units, and any of them could be the copy that finishes one."
+        "Rolling means paying {{rerollCost}} gold a time to reroll the shop, and it can improve your board a lot, but it's never guaranteed.",
+        "It works best when your bench holds several pairs, because every reroll is a chance to finish one.",
+        "Levelling is a sure gain, one more unit on the board and better odds for pricier units, but it's small unless you have a good unit ready to add.",
+        "Say two pairs sit on your bench: each reroll shows {{shopSize}} new units, and any of them could be the copy that finishes one."
       ],
       "figure": {
         "kind": "bench",
@@ -54,7 +54,7 @@
       "lines": [
         "Think of your health as high, medium or low, compared with how the game is going.",
         "High health means you can hold gold and let your health pay for a few losses.",
-        "Spend only to keep a long win streak going, or on experience for a strong unit that's waiting, if it doesn't drop you below an interest step.",
+        "Spend only to keep a long win streak going, or on experience for a strong unit that's waiting, using only the gold above {{maxInterestGold}}.",
         "Gold above {{maxInterestGold}} earns no extra interest, so that spare is the gold to spend first."
       ],
       "figure": {
@@ -67,7 +67,7 @@
       "heading": "Medium and low health",
       "lines": [
         "With medium health, level up if a strong unit is waiting, or roll if you hold several pairs; with neither, wait for pairs to arrive before rolling.",
-        "With low health there's no room left, so act now: roll hard, or level and roll.",
+        "With low health there's no room left, so act now: roll hard or level and roll, or level if you're short on gold and a strong unit is waiting.",
         "Sitting still, or levelling slowly with nothing to add, only costs more health.",
         "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
       ],
@@ -99,7 +99,10 @@
       ],
       "figure": {
         "kind": "health",
-        "show": "lobby"
+        "show": "loss",
+        "stage": 4,
+        "survivors": 3,
+        "health": 20
       }
     },
     {
@@ -126,12 +129,12 @@
     },
     {
       "term": "level and roll",
-      "meaning": "Buying a level, then refreshing the shop in the same round."
+      "meaning": "Buying a level, then rerolling the shop in the same round."
     }
   ],
   "inGame": [
     "These choices come up a few times a game, often around the start of stages 3, 4 and 5.",
-    "Say your health is medium, two pairs sit on your bench and no strong unit is waiting: roll, because each refresh can finish one of them.",
+    "Say your health is medium, two pairs sit on your bench and no strong unit is waiting: roll, because each reroll can finish one of them.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
     "Next game, before you spend, name your health as high, medium or low, count your pairs and check for a strong unit waiting."
@@ -174,7 +177,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Every refresh is a chance to finish a pair, so rolling pays off most when you hold several."
+      "explanation": "Every reroll is a chance to finish a pair, so rolling pays off most when you hold several."
     },
     {
       "question": "Your health is high. Which spend does the lesson still allow?",

@@ -1,6 +1,6 @@
 import { HEALTH_BANDS, QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
-import { seededRng, type Rng } from "@/lib/game/sandbox";
+import { seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
 import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import {
@@ -28,15 +28,6 @@ const COLS = 7;
 
 function pick<T>(rng: Rng, list: readonly T[]): T | undefined {
   return list.length === 0 ? undefined : list[Math.floor(rng() * list.length)];
-}
-
-function shuffle<T>(rng: Rng, list: readonly T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }
 
 /** "a", "a and b", "a, b and c". */

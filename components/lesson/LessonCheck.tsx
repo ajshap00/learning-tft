@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
 import { completeLesson } from "./useProgress";
@@ -38,7 +39,9 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
   const questionRef = useRef<HTMLSpanElement | null>(null);
 
   const check = checks[index];
-  const { question, options, correctOptionId, explanation } = check;
+  const { question, correctOptionId, explanation } = check;
+  // Shown in a fixed shuffled order (seeded from the question), so the answer is not always on top.
+  const options = orderedOptions(check);
   const total = checks.length;
   const isLast = index === total - 1;
   const solved = feedback === "correct";

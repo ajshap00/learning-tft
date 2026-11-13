@@ -5,6 +5,7 @@ import {
   fromTftAcademy,
   jaccard,
   LEVEL_GUIDE_SOURCE,
+  attachStats,
   mergeBoards,
   parseStyle,
   rerollLevelOf,
@@ -239,18 +240,73 @@ describe("mergeBoards", () => {
     expect(filled).toBe(1);
   });
 
-  it("saves each site's games, share of its games and average place as plain numbers", () => {
-    const withStats = (games: number, avgPlace: number) => ({ ...board(0, "U3", ["U1", "U2", "U3"]), stats: { games, avgPlace } });
-    const { boards } = mergeBoards(
+  it("saves each site's numbers for the comp that fits, with its id and overlap, as plain numbers", () => {
+    const withStats = (games: number, avgPlace: number, comp: string) => ({ ...board(0, "U3", ["U1", "U2", "U3"]), comp, stats: { games, avgPlace, winRate: 0.123456, top4Rate: 0.5 } });
+    const { boards, statsMatches } = mergeBoards(
       [
         { name: "A", boards: [board(0, "U3", ["U1", "U2", "U3"])] },
-        { name: "B", boards: [withStats(250, 4.23456)], totalGames: 10000 },
-        { name: "C", boards: [withStats(30, 4.1)] },
+        { name: "B", boards: [withStats(250, 4.23456, "b1")], totalGames: 10000 },
+        { name: "C", boards: [withStats(30, 4.1, "c1")] },
       ],
       catalog,
     );
     // C gives no total, so its share is unknown and its numbers are not saved.
-    expect(boards[0].stats).toEqual([{ from: "B", games: 250, share: 0.025, avgPlace: 4.23 }]);
+    expect(boards[0].stats).toEqual([{ from: "B", comp: "b1", overlap: 1, games: 250, share: 0.025, avgPlace: 4.23, winRate: 0.1235, top4Rate: 0.5 }]);
+    expect(statsMatches).toEqual([{ id: "u3", from: "B", comp: "b1", overlap: 1, compCarry: "U3", tie: false }]);
+  });
+});
+
+describe("attachStats", () => {
+  /** A saved board with only what the lookup reads (a guide's style kind, when given). */
+  const saved = (id: string, carry: string, ids: string[], style?: "reroll" | "fast-level") =>
+    ({
+      id,
+      carry,
+      units: ids.map((unit) => ({ unit, items: [] })),
+      seenOn: ["A"],
+      popularity: 1,
+      ...(style ? { guide: { style: { raw: style, kind: style } } } : {}),
+    }) as unknown as Parameters<typeof attachStats>[0][number];
+  const comp = (id: string, carry: string, ids: string[], games: number, extra: Record<string, unknown> = {}) => ({
+    order: 0,
+    comp: id,
+    carry,
+    units: ids.map((unit) => ({ unit, items: [] })),
+    stats: { games, avgPlace: 4.4, winRate: 0.1 },
+    ...extra,
+  });
+  const site = (comps: ReturnType<typeof comp>[]) => [{ name: "M", boards: [], comps, totalGames: 100000 }];
+  const from = (boards: { stats?: { comp?: string }[] }[]) => boards.map((b) => b.stats?.[0]?.comp ?? null);
+
+  it("finds numbers among the site's unlisted comps too, needing the carry on the comp and the overlap threshold", () => {
+    const boards = [saved("a", "U1", ["U1", "U2", "U3", "U4"]), saved("b", "U5", ["U5", "U6", "U7"]), saved("c", "U8", ["U8", "U1", "U2"])];
+    attachStats(boards, site([comp("m1", "U1", ["U1", "U2", "U3", "U4", "U5"], 500), comp("m2", "U6", ["U6", "U7", "U3"], 900), comp("m3", "U2", ["U1", "U2", "U3"], 900)]), catalog);
+    // a: 4 of 5 shared. b: its carry U5 is not on m2. c: U8 is not on m3.
+    expect(from(boards)).toEqual(["m1", null, null]);
+    expect(jaccard(["U5", "U6", "U7"], ["U6", "U7", "U3"])).toBeLessThan(SAME_BOARD_OVERLAP);
+  });
+
+  it("takes the largest overlap, then the comp with the board's carry, then the most games; never a contradicting play style", () => {
+    const boards = [saved("a", "U1", ["U1", "U2", "U3"], "reroll")];
+    const result = attachStats(
+      boards,
+      site([
+        comp("fast", "U1", ["U1", "U2", "U3"], 9000, { levelling: "Fast 9" }),
+        comp("other-carry", "U2", ["U1", "U2", "U3"], 5000, { levelling: "lvl 6" }),
+        comp("small", "U1", ["U1", "U2", "U3"], 100, { levelling: "lvl 6" }),
+        comp("big", "U1", ["U1", "U2", "U3"], 800, { levelling: "lvl 6" }),
+        comp("looser", "U1", ["U1", "U2", "U3", "U4"], 99999),
+      ]),
+      catalog,
+    );
+    expect(from(boards)).toEqual(["big"]);
+    expect(result[0]).toMatchObject({ comp: "big", tie: true, overlap: 1 });
+  });
+
+  it("gives each comp to one board, the first saved, and matches unit forms by name", () => {
+    const boards = [saved("main", "U1", ["U1", "U2", "U8"]), saved("variant", "U1", ["U1", "U2", "U9"])];
+    attachStats(boards, site([comp("only", "U1", ["U1", "U2", "U8"], 500)]), catalog);
+    expect(from(boards)).toEqual(["only", null]);
   });
 });
 
@@ -331,40 +387,63 @@ describe("source readers", () => {
     expect(() => fromTftAcademy("<html></html>")).toThrow(/no longer carries/);
   });
 
-  it("reads MetaTFT clusters by average place and drops rare ones", () => {
-    const cluster = (units: string, count: number, avg: number, carry: string) => ({
+  it("reads MetaTFT clusters by average place, drops rare ones from the list and takes whole-patch numbers from its placements", () => {
+    const cluster = (id: number, units: string, count: number, avg: number, carry: string) => ({
+      Cluster: id,
       units_string: units,
       overall: { count, avg },
       builds: [{ unit: carry, buildName: ["I1", "I2"] }],
+      levelling: "lvl 7",
     });
-    const result = fromMetaTft({
+    const comps = {
+      cluster_id: 7,
       results: {
         data: {
           tft_set: "TFTSet18",
           cluster_details: {
-            a: cluster("U1, U2", 500, 4.5, "U1"),
-            b: cluster("U3, U4", 400, 4.1, "U3"),
-            c: cluster("U5, U6", 1, 3.0, "U5"),
+            a: cluster(7000, "U1, U2", 500, 4.5, "U1"),
+            b: cluster(7001, "U3, U4", 400, 4.1, "U3"),
+            c: cluster(7002, "U5, U6", 1, 3.0, "U5"),
           },
         },
       },
-    });
+    };
+    const numbers = {
+      cluster_id: 7,
+      filter_adjustment: { rank_filter: "DIAMOND,MASTER" },
+      results: [
+        { cluster: "", places: [1600] },
+        { cluster: "7000", places: [100, 100, 100, 100, 100, 100, 100, 100, 800], count: 800 },
+        { cluster: "7001", places: [200, 0, 0, 0, 0, 0, 0, 0, 200], count: 200 },
+        { cluster: "7002", places: [100, 100, 100, 100, 100, 100, 100, 0, 700], count: 700 },
+        // Counts that do not add up are left out.
+        { cluster: "7003", places: [1, 1, 1, 1, 1, 1, 1, 1, 9], count: 9 },
+      ],
+    };
+    const result = fromMetaTft(comps, numbers);
     expect(result.sets).toEqual(["TFTSet18"]);
     expect(result.boards.map((b) => b.carry)).toEqual(["U3", "U1"]);
     expect(result.boards[0].units).toEqual([
       { unit: "U3", items: ["I1", "I2"] },
       { unit: "U4", items: [] },
     ]);
-    // Games and average place as the site gives them; the total counts every cluster, rare ones too.
-    expect(result.boards[0].stats).toEqual({ games: 400, avgPlace: 4.1 });
-    expect(result.totalGames).toBe(901);
+    expect(result.boards[0]).toMatchObject({ comp: "7001", levelling: "lvl 7", stats: { games: 200, avgPlace: 1, winRate: 1, top4Rate: 1 } });
+    expect(result.boards[1].stats).toEqual({ games: 800, avgPlace: 4.5, winRate: 0.125, top4Rate: 0.5 });
+    // Every cluster with numbers is a comp to look numbers up in, the rare one too; the total counts them all.
+    expect(result.comps?.map((c) => c.comp).sort()).toEqual(["7000", "7001", "7002"]);
+    expect(result.totalGames).toBe(1700);
+    expect(result.ranks).toBe("DIAMOND,MASTER");
+    expect(() => fromMetaTft(comps, { ...numbers, cluster_id: 8 })).toThrow(/do not match/);
   });
 
   it("reads tactics.tools groups and sub-groups in page order", () => {
     const group = (units: string[], carry: string) => ({
-      code: "abcTFTSet18",
+      code: `${carry}TFTSet18`,
       count: 120,
       place: 4.4,
+      win: 18,
+      top4: 66,
+      dateStats: [["2026-11-06", 0.1, 4.4], ["2026-11-05", 0.1, 4.4]],
       comps: [{ units }],
       carryUnits: [[carry, 2]],
       unitItems: [
@@ -384,7 +463,10 @@ describe("source readers", () => {
     expect(result.sets).toEqual(["TFTSet18"]);
     expect(result.boards.map((b) => b.carry)).toEqual(["U2", "U3"]);
     expect(result.boards[0].units[1]).toEqual({ unit: "U2", items: ["I1", "I2"] });
-    expect(result.boards[0].stats).toEqual({ games: 120, avgPlace: 4.4 });
+    expect(result.boards[0].stats).toEqual({ games: 120, avgPlace: 4.4, winRate: 0.15, top4Rate: 0.55 });
+    expect(result.boards[0].comp).toBe("U2TFTSet18");
     expect(result.totalGames).toBe(6000);
+    // The first day the page's numbers cover.
+    expect(result.since).toBe("2026-11-05");
   });
 });

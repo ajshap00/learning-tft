@@ -95,11 +95,11 @@ describe("variations", () => {
 
   it("groups the owner's examples and nothing with a different carry", () => {
     // Owner, 2026-11-13: the two Mama Beak boards, Master Yi with Rengar or Kog'Maw, and the two Ahri boards are one board each.
+    // (The second Mama Beak board left the saved list on the 2026-11-13 refresh: only one site lists it now.)
     const groups = boards.filter((b) => b.variants.length > 0).map((b) => [b.id, ...b.variants]);
     expect(groups).toEqual(
       expect.arrayContaining([
         ["da-18-masteryi-ad", "da-18-masteryi-ad-2"],
-        ["da-crimsonraptor18", "da-crimsonraptor18-2"],
         ["da-18-ahri", "da-18-ahri-2"],
       ]),
     );

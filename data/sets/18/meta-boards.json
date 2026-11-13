@@ -1,21 +1,30 @@
 {
-  "checkedOn": "2026-11-12",
+  "checkedOn": "2026-11-13",
   "patch": "16.22",
   "sources": [
     {
       "name": "TFT Academy",
       "url": "https://tftacademy.com/tierlist/comps",
-      "how": "fetched"
+      "how": "fetched",
+      "patch": "18.6",
+      "fetchedOn": "2026-11-13"
     },
     {
       "name": "MetaTFT",
       "url": "https://www.metatft.com/comps",
-      "how": "fetched"
+      "how": "fetched",
+      "patch": "18.6",
+      "since": "2026-11-06",
+      "ranks": "CHALLENGER,DIAMOND,EMERALD,GRANDMASTER,MASTER,PLATINUM",
+      "fetchedOn": "2026-11-13"
     },
     {
       "name": "tactics.tools",
       "url": "https://tactics.tools/team-compositions",
-      "how": "fetched"
+      "how": "fetched",
+      "patch": "16.22",
+      "since": "2026-11-04",
+      "fetchedOn": "2026-11-13"
     }
   ],
   "boards": [
@@ -167,162 +176,23 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 83897,
-          "share": 0.0732,
-          "avgPlace": 4.16
+          "comp": "426007",
+          "overlap": 0.78,
+          "games": 944818,
+          "share": 0.0827,
+          "avgPlace": 4.22,
+          "winRate": 0.1378,
+          "top4Rate": 0.5511
         },
         {
           "from": "tactics.tools",
-          "games": 30967,
-          "share": 0.0651,
-          "avgPlace": 4.15
-        }
-      ]
-    },
-    {
-      "id": "da-18-masteryi-ad",
-      "units": [
-        {
-          "unit": "DA_18_Yorick",
-          "items": [],
-          "hex": {
-            "row": 3,
-            "col": 6
-          }
-        },
-        {
-          "unit": "DA_Krug18",
-          "items": [],
-          "hex": {
-            "row": 1,
-            "col": 6
-          }
-        },
-        {
-          "unit": "DA_KogMaw18_AD",
-          "stars": 3,
-          "items": [
-            "DA_SpearOfShojin",
-            "DA_RedBuff",
-            "DA_GiantSlayer"
-          ],
-          "hex": {
-            "row": 3,
-            "col": 0
-          }
-        },
-        {
-          "unit": "DA_18_MasterYi_AD",
-          "stars": 3,
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_EdgeOfNight",
-            "DA_TitansResolve"
-          ],
-          "hex": {
-            "row": 1,
-            "col": 0
-          }
-        },
-        {
-          "unit": "DA_Vi18",
-          "stars": 3,
-          "items": [
-            "DA_WarmogsArmor",
-            "DA_GargoyleStoneplate",
-            "DA_GargoyleStoneplate"
-          ],
-          "hex": {
-            "row": 0,
-            "col": 1
-          }
-        },
-        {
-          "unit": "DA_18_Sett",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 6
-          }
-        },
-        {
-          "unit": "DA_Nidalee18_AP",
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_RabadonsDeathcap"
-          ],
-          "hex": {
-            "row": 3,
-            "col": 1
-          }
-        }
-      ],
-      "carry": "DA_18_MasterYi_AD",
-      "seenOn": [
-        "TFT Academy",
-        "MetaTFT",
-        "tactics.tools"
-      ],
-      "popularity": 2,
-      "guide": {
-        "from": "TFT Academy",
-        "style": {
-          "raw": "3-Cost Reroll",
-          "kind": "reroll",
-          "carryCost": 3
-        },
-        "difficulty": "MEDIUM",
-        "early": [
-          {
-            "unit": "DA_Karma18"
-          },
-          {
-            "unit": "DA_18_Yorick"
-          },
-          {
-            "unit": "DA_Gromp18_AP"
-          },
-          {
-            "unit": "DA_18_MasterYi_AD"
-          }
-        ],
-        "lateUpgrades": [],
-        "carousel": [
-          "DA_GuinsoosRageblade",
-          "DA_EdgeOfNight",
-          "DA_Component_ChainVest",
-          "DA_Component_RecurveBow"
-        ],
-        "augmentKinds": [
-          "ECON",
-          "ITEMS",
-          "COMBAT"
-        ],
-        "augments": [
-          "DA_PortableForge",
-          "DA_LatentForge",
-          "DA_ForgedInStrength",
-          "DA_LivingForge",
-          "DA_NestingAnvils"
-        ],
-        "leftOut": []
-      },
-      "rollLevel": {
-        "level": 7,
-        "from": "MetaTFT"
-      },
-      "stats": [
-        {
-          "from": "MetaTFT",
-          "games": 16974,
-          "share": 0.0148,
-          "avgPlace": 4.19
-        },
-        {
-          "from": "tactics.tools",
-          "games": 17071,
-          "share": 0.0359,
-          "avgPlace": 4.29
+          "comp": "023f742940241942640f3ed4283f3430TFTSet18",
+          "overlap": 1,
+          "games": 32242,
+          "share": 0.0654,
+          "avgPlace": 4.14,
+          "winRate": 0.1363,
+          "top4Rate": 0.5692
         }
       ]
     },
@@ -422,7 +292,7 @@
         "MetaTFT",
         "tactics.tools"
       ],
-      "popularity": 3,
+      "popularity": 2,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -487,15 +357,178 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 50304,
-          "share": 0.0439,
-          "avgPlace": 4.24
+          "comp": "426008",
+          "overlap": 1,
+          "games": 420553,
+          "share": 0.0368,
+          "avgPlace": 4.14,
+          "winRate": 0.2031,
+          "top4Rate": 0.5512
         },
         {
           "from": "tactics.tools",
-          "games": 21888,
-          "share": 0.046,
-          "avgPlace": 4.18
+          "comp": "024203fd3fa4004033e94284124183ecTFTSet18",
+          "overlap": 0.89,
+          "games": 14669,
+          "share": 0.0298,
+          "avgPlace": 4.12,
+          "winRate": 0.2136,
+          "top4Rate": 0.5543
+        }
+      ]
+    },
+    {
+      "id": "da-18-masteryi-ad",
+      "units": [
+        {
+          "unit": "DA_18_Yorick",
+          "items": [],
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_Krug18",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_KogMaw18_AD",
+          "stars": 3,
+          "items": [
+            "DA_SpearOfShojin",
+            "DA_RedBuff",
+            "DA_GiantSlayer"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_MasterYi_AD",
+          "stars": 3,
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_EdgeOfNight",
+            "DA_TitansResolve"
+          ],
+          "hex": {
+            "row": 1,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_Vi18",
+          "stars": 3,
+          "items": [
+            "DA_WarmogsArmor",
+            "DA_GargoyleStoneplate",
+            "DA_GargoyleStoneplate"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 1
+          }
+        },
+        {
+          "unit": "DA_18_Sett",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_Nidalee18_AP",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_RabadonsDeathcap"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 1
+          }
+        }
+      ],
+      "carry": "DA_18_MasterYi_AD",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 3,
+      "guide": {
+        "from": "TFT Academy",
+        "style": {
+          "raw": "3-Cost Reroll",
+          "kind": "reroll",
+          "carryCost": 3
+        },
+        "difficulty": "MEDIUM",
+        "early": [
+          {
+            "unit": "DA_Karma18"
+          },
+          {
+            "unit": "DA_18_Yorick"
+          },
+          {
+            "unit": "DA_Gromp18_AP"
+          },
+          {
+            "unit": "DA_18_MasterYi_AD"
+          }
+        ],
+        "lateUpgrades": [],
+        "carousel": [
+          "DA_GuinsoosRageblade",
+          "DA_EdgeOfNight",
+          "DA_Component_ChainVest",
+          "DA_Component_RecurveBow"
+        ],
+        "augmentKinds": [
+          "ECON",
+          "ITEMS",
+          "COMBAT"
+        ],
+        "augments": [
+          "DA_PortableForge",
+          "DA_LatentForge",
+          "DA_ForgedInStrength",
+          "DA_LivingForge",
+          "DA_NestingAnvils"
+        ],
+        "leftOut": []
+      },
+      "rollLevel": {
+        "level": 7,
+        "from": "MetaTFT"
+      },
+      "stats": [
+        {
+          "from": "MetaTFT",
+          "comp": "426029",
+          "overlap": 1,
+          "games": 184616,
+          "share": 0.0162,
+          "avgPlace": 4.2,
+          "winRate": 0.1026,
+          "top4Rate": 0.5658
+        },
+        {
+          "from": "tactics.tools",
+          "comp": "0243a40e40f4164244373e942841b42aTFTSet18",
+          "overlap": 0.88,
+          "games": 17628,
+          "share": 0.0358,
+          "avgPlace": 4.29,
+          "winRate": 0.1139,
+          "top4Rate": 0.5431
         }
       ]
     },
@@ -650,15 +683,23 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 47082,
-          "share": 0.0411,
-          "avgPlace": 4.41
+          "comp": "426010",
+          "overlap": 1,
+          "games": 298999,
+          "share": 0.0262,
+          "avgPlace": 4.39,
+          "winRate": 0.1157,
+          "top4Rate": 0.527
         },
         {
           "from": "tactics.tools",
-          "games": 7605,
+          "comp": "024074293fa40f3e93ed42841842a430TFTSet18",
+          "overlap": 1,
+          "games": 7889,
           "share": 0.016,
-          "avgPlace": 4.26
+          "avgPlace": 4.26,
+          "winRate": 0.1299,
+          "top4Rate": 0.5475
         }
       ]
     },
@@ -809,15 +850,201 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 30735,
-          "share": 0.0268,
-          "avgPlace": 4.3
+          "comp": "426022",
+          "overlap": 1,
+          "games": 294304,
+          "share": 0.0258,
+          "avgPlace": 4.27,
+          "winRate": 0.1188,
+          "top4Rate": 0.5478
         },
         {
           "from": "tactics.tools",
-          "games": 5816,
-          "share": 0.0122,
-          "avgPlace": 4.28
+          "comp": "0243a40e40f4164244373e942841b42aTFTSet18",
+          "overlap": 0.88,
+          "games": 11647,
+          "share": 0.0236,
+          "avgPlace": 4.29,
+          "winRate": 0.1238,
+          "top4Rate": 0.5391
+        }
+      ]
+    },
+    {
+      "id": "da-draven18-2",
+      "units": [
+        {
+          "unit": "DA_Amumu18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_Sentinel18",
+          "items": [
+            "DA_ProtectorsVow"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 3
+          }
+        },
+        {
+          "unit": "DA_Taric18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 1
+          }
+        },
+        {
+          "unit": "DA_18_Kennen",
+          "items": [
+            "DA_ThiefsGloves"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 2
+          }
+        },
+        {
+          "unit": "DA_Draven18",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_LastWhisper",
+            "DA_KrakensFury"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_ElderDragon",
+          "items": [
+            "DA_InfinityEdge",
+            "DA_Deathblade",
+            "DA_StrikersFlail"
+          ],
+          "hex": {
+            "row": 2,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_Ivern",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_SpearOfShojin",
+            "DA_AdaptiveHelm"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Maokai",
+          "items": [
+            "DA_WarmogsArmor",
+            "DA_Crownguard",
+            "DA_Evenshroud"
+          ],
+          "hex": {
+            "row": 0,
+            "col": 5
+          }
+        }
+      ],
+      "carry": "DA_Draven18",
+      "seenOn": [
+        "TFT Academy",
+        "MetaTFT",
+        "tactics.tools"
+      ],
+      "popularity": 6,
+      "guide": {
+        "from": "TFT Academy",
+        "style": {
+          "raw": "Fast 9",
+          "kind": "fast-level",
+          "level": 9
+        },
+        "difficulty": "HARD",
+        "early": [
+          {
+            "unit": "DA_Cinderling18"
+          },
+          {
+            "unit": "DA_18_Sentry"
+          },
+          {
+            "unit": "DA_18_Yorick"
+          },
+          {
+            "unit": "DA_Scuttlecrab18"
+          }
+        ],
+        "lateUpgrades": [
+          {
+            "unit": "DA_18_Morgana",
+            "replaces": "DA_Draven18"
+          },
+          {
+            "unit": "DA_18_Alune",
+            "atLevel": 9
+          },
+          {
+            "unit": "DA_18_Ashe",
+            "replaces": "DA_18_Ivern"
+          },
+          {
+            "unit": "DA_Lux18_Base",
+            "atLevel": 9
+          }
+        ],
+        "carousel": [
+          "DA_InfinityEdge",
+          "DA_Component_BFSword",
+          "DA_Component_SparringGloves",
+          "DA_Component_GiantsBelt"
+        ],
+        "augmentKinds": [
+          "ECON",
+          "ITEMS",
+          "COMBAT"
+        ],
+        "augments": [
+          "DA_BirthdayReunion",
+          "DA_BirthdayPresent",
+          "DA_LevelUp",
+          "DA_LuxurySubscription",
+          "DA_18_DuoQueue"
+        ],
+        "leftOut": []
+      },
+      "stats": [
+        {
+          "from": "MetaTFT",
+          "comp": "426030",
+          "overlap": 1,
+          "games": 1210229,
+          "share": 0.1059,
+          "avgPlace": 4.43,
+          "winRate": 0.2,
+          "top4Rate": 0.501
+        },
+        {
+          "from": "tactics.tools",
+          "comp": "0241f4393eb4104004033ed3ff4123fbTFTSet18",
+          "overlap": 0.6,
+          "games": 20338,
+          "share": 0.0413,
+          "avgPlace": 4.25,
+          "winRate": 0.2028,
+          "top4Rate": 0.5306
         }
       ]
     },
@@ -901,7 +1128,7 @@
         "MetaTFT",
         "tactics.tools"
       ],
-      "popularity": 6,
+      "popularity": 7,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -969,15 +1196,23 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 11595,
-          "share": 0.0101,
-          "avgPlace": 4.38
+          "comp": "426033",
+          "overlap": 1,
+          "games": 97465,
+          "share": 0.0085,
+          "avgPlace": 4.3,
+          "winRate": 0.0917,
+          "top4Rate": 0.5496
         },
         {
           "from": "tactics.tools",
-          "games": 4900,
-          "share": 0.0103,
-          "avgPlace": 4.29
+          "comp": "024393eb3f140340f4223ed42843cTFTSet18",
+          "overlap": 0.88,
+          "games": 5015,
+          "share": 0.0102,
+          "avgPlace": 4.28,
+          "winRate": 0.0989,
+          "top4Rate": 0.55
         }
       ]
     },
@@ -1078,7 +1313,7 @@
         "TFT Academy",
         "MetaTFT"
       ],
-      "popularity": 7,
+      "popularity": 8,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -1145,9 +1380,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 39392,
-          "share": 0.0344,
-          "avgPlace": 4.64
+          "comp": "426020",
+          "overlap": 0.7,
+          "games": 229220,
+          "share": 0.0201,
+          "avgPlace": 4.57,
+          "winRate": 0.0998,
+          "top4Rate": 0.4918
         }
       ]
     },
@@ -1244,7 +1483,7 @@
         "TFT Academy",
         "MetaTFT"
       ],
-      "popularity": 8,
+      "popularity": 9,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -1312,9 +1551,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 69192,
-          "share": 0.0604,
-          "avgPlace": 4.41
+          "comp": "426035",
+          "overlap": 0.88,
+          "games": 527101,
+          "share": 0.0461,
+          "avgPlace": 4.51,
+          "winRate": 0.1244,
+          "top4Rate": 0.5055
         }
       ]
     },
@@ -1415,7 +1658,7 @@
         "TFT Academy",
         "MetaTFT"
       ],
-      "popularity": 9,
+      "popularity": 10,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -1482,9 +1725,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 41572,
-          "share": 0.0363,
-          "avgPlace": 4.27
+          "comp": "426002",
+          "overlap": 0.8,
+          "games": 325937,
+          "share": 0.0285,
+          "avgPlace": 4.22,
+          "winRate": 0.1368,
+          "top4Rate": 0.5516
         }
       ]
     },
@@ -1578,7 +1825,7 @@
         "TFT Academy",
         "MetaTFT"
       ],
-      "popularity": 10,
+      "popularity": 11,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -1645,151 +1892,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 28584,
-          "share": 0.0249,
-          "avgPlace": 4.3
-        }
-      ]
-    },
-    {
-      "id": "da-18-elise",
-      "units": [
-        {
-          "unit": "DA_18_Elise",
-          "stars": 3,
-          "items": [
-            "DA_TitansResolve",
-            "DA_GuinsoosRageblade",
-            "DA_GargoyleStoneplate"
-          ],
-          "hex": {
-            "row": 0,
-            "col": 4
-          }
-        },
-        {
-          "unit": "DA_18_Diana",
-          "items": [],
-          "hex": {
-            "row": 1,
-            "col": 3
-          }
-        },
-        {
-          "unit": "DA_18_Hecarim",
-          "items": [],
-          "hex": {
-            "row": 2,
-            "col": 3
-          }
-        },
-        {
-          "unit": "DA_18_Cassiopeia",
-          "stars": 3,
-          "items": [
-            "DA_SpearOfShojin",
-            "DA_HextechGunblade",
-            "DA_ArchangelsStaff"
-          ],
-          "hex": {
-            "row": 3,
-            "col": 6
-          }
-        },
-        {
-          "unit": "DA_Sentinel18",
-          "items": [],
-          "hex": {
-            "row": 1,
-            "col": 4
-          }
-        },
-        {
-          "unit": "DA_18_Morgana",
-          "items": [
-            "DA_VoidStaff",
-            "DA_Morellonomicon",
-            "DA_JeweledGauntlet"
-          ],
-          "hex": {
-            "row": 2,
-            "col": 4
-          }
-        },
-        {
-          "unit": "DA_18_Alune",
-          "items": [],
-          "hex": {
-            "row": 3,
-            "col": 5
-          }
-        }
-      ],
-      "carry": "DA_18_Elise",
-      "seenOn": [
-        "TFT Academy",
-        "MetaTFT"
-      ],
-      "popularity": 11,
-      "guide": {
-        "from": "TFT Academy",
-        "style": {
-          "raw": "2-Cost Reroll",
-          "kind": "reroll",
-          "carryCost": 2
-        },
-        "difficulty": "MEDIUM",
-        "early": [
-          {
-            "unit": "DA_18_Camille"
-          },
-          {
-            "unit": "DA_18_Caitlyn"
-          },
-          {
-            "unit": "DA_18_Elise",
-            "holdsItems": true,
-            "items": [
-              "DA_GuinsoosRageblade",
-              "DA_TitansResolve",
-              "DA_GargoyleStoneplate"
-            ]
-          },
-          {
-            "unit": "DA_18_Diana"
-          }
-        ],
-        "lateUpgrades": [],
-        "carousel": [
-          "DA_GuinsoosRageblade",
-          "DA_TitansResolve",
-          "DA_Component_NegatronCloak",
-          "DA_Component_ChainVest"
-        ],
-        "augmentKinds": [
-          "EMBLEM",
-          "ECON",
-          "ITEMS"
-        ],
-        "augments": [
-          "DA_18_CovenTraitAugment_LootToAP",
-          "DA_18_CovenTraitAugment",
-          "DA_WorththeWaitII",
-          "DA_CookingPot",
-          "DA_HeroicGrabBagPlus"
-        ],
-        "leftOut": []
-      },
-      "rollLevel": {
-        "level": 6,
-        "from": "data/levelling.json"
-      },
-      "stats": [
-        {
-          "from": "MetaTFT",
-          "games": 23882,
-          "share": 0.0208,
-          "avgPlace": 4.32
+          "comp": "426006",
+          "overlap": 1,
+          "games": 307402,
+          "share": 0.0269,
+          "avgPlace": 4.15,
+          "winRate": 0.0746,
+          "top4Rate": 0.5906
         }
       ]
     },
@@ -1936,57 +2045,55 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 23714,
-          "share": 0.0207,
-          "avgPlace": 4.34
+          "comp": "426003",
+          "overlap": 1,
+          "games": 303751,
+          "share": 0.0266,
+          "avgPlace": 4.24,
+          "winRate": 0.1262,
+          "top4Rate": 0.5524
         }
       ]
     },
     {
-      "id": "da-draven18-2",
+      "id": "da-18-elise",
       "units": [
         {
-          "unit": "DA_Amumu18",
-          "items": [],
+          "unit": "DA_18_Elise",
+          "stars": 3,
+          "items": [
+            "DA_TitansResolve",
+            "DA_GuinsoosRageblade",
+            "DA_GargoyleStoneplate"
+          ],
           "hex": {
             "row": 0,
             "col": 4
           }
         },
         {
-          "unit": "DA_Sentinel18",
-          "items": [
-            "DA_ProtectorsVow"
-          ],
+          "unit": "DA_18_Diana",
+          "items": [],
           "hex": {
-            "row": 0,
+            "row": 1,
             "col": 3
           }
         },
         {
-          "unit": "DA_Taric18",
+          "unit": "DA_18_Hecarim",
           "items": [],
           "hex": {
-            "row": 0,
-            "col": 1
+            "row": 2,
+            "col": 3
           }
         },
         {
-          "unit": "DA_18_Kennen",
+          "unit": "DA_18_Cassiopeia",
+          "stars": 3,
           "items": [
-            "DA_ThiefsGloves"
-          ],
-          "hex": {
-            "row": 0,
-            "col": 2
-          }
-        },
-        {
-          "unit": "DA_Draven18",
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_LastWhisper",
-            "DA_KrakensFury"
+            "DA_SpearOfShojin",
+            "DA_HextechGunblade",
+            "DA_ArchangelsStaff"
           ],
           "hex": {
             "row": 3,
@@ -1994,43 +2101,35 @@
           }
         },
         {
-          "unit": "DA_18_ElderDragon",
+          "unit": "DA_Sentinel18",
+          "items": [],
+          "hex": {
+            "row": 1,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_18_Morgana",
           "items": [
-            "DA_InfinityEdge",
-            "DA_Deathblade",
-            "DA_StrikersFlail"
+            "DA_VoidStaff",
+            "DA_Morellonomicon",
+            "DA_JeweledGauntlet"
           ],
           "hex": {
             "row": 2,
-            "col": 6
+            "col": 4
           }
         },
         {
-          "unit": "DA_18_Ivern",
-          "items": [
-            "DA_GuinsoosRageblade",
-            "DA_SpearOfShojin",
-            "DA_AdaptiveHelm"
-          ],
+          "unit": "DA_18_Alune",
+          "items": [],
           "hex": {
             "row": 3,
-            "col": 0
-          }
-        },
-        {
-          "unit": "DA_18_Maokai",
-          "items": [
-            "DA_WarmogsArmor",
-            "DA_Crownguard",
-            "DA_Evenshroud"
-          ],
-          "hex": {
-            "row": 0,
             "col": 5
           }
         }
       ],
-      "carry": "DA_Draven18",
+      "carry": "DA_18_Elise",
       "seenOn": [
         "TFT Academy",
         "MetaTFT"
@@ -2039,102 +2138,86 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 9",
-          "kind": "fast-level",
-          "level": 9
+          "raw": "2-Cost Reroll",
+          "kind": "reroll",
+          "carryCost": 2
         },
-        "difficulty": "HARD",
+        "difficulty": "MEDIUM",
         "early": [
           {
-            "unit": "DA_Cinderling18"
+            "unit": "DA_18_Camille"
           },
           {
-            "unit": "DA_18_Sentry"
+            "unit": "DA_18_Caitlyn"
           },
           {
-            "unit": "DA_18_Yorick"
+            "unit": "DA_18_Elise",
+            "holdsItems": true,
+            "items": [
+              "DA_GuinsoosRageblade",
+              "DA_TitansResolve",
+              "DA_GargoyleStoneplate"
+            ]
           },
           {
-            "unit": "DA_Scuttlecrab18"
+            "unit": "DA_18_Diana"
           }
         ],
-        "lateUpgrades": [
-          {
-            "unit": "DA_18_Morgana",
-            "replaces": "DA_Draven18"
-          },
-          {
-            "unit": "DA_18_Alune",
-            "atLevel": 9
-          },
-          {
-            "unit": "DA_18_Ashe",
-            "replaces": "DA_18_Ivern"
-          },
-          {
-            "unit": "DA_Lux18_Base",
-            "atLevel": 9
-          }
-        ],
+        "lateUpgrades": [],
         "carousel": [
-          "DA_InfinityEdge",
-          "DA_Component_BFSword",
-          "DA_Component_SparringGloves",
-          "DA_Component_GiantsBelt"
+          "DA_GuinsoosRageblade",
+          "DA_TitansResolve",
+          "DA_Component_NegatronCloak",
+          "DA_Component_ChainVest"
         ],
         "augmentKinds": [
+          "EMBLEM",
           "ECON",
-          "ITEMS",
-          "COMBAT"
+          "ITEMS"
         ],
         "augments": [
-          "DA_BirthdayReunion",
-          "DA_BirthdayPresent",
-          "DA_LevelUp",
-          "DA_LuxurySubscription",
-          "DA_18_DuoQueue"
+          "DA_18_CovenTraitAugment_LootToAP",
+          "DA_18_CovenTraitAugment",
+          "DA_WorththeWaitII",
+          "DA_CookingPot",
+          "DA_HeroicGrabBagPlus"
         ],
         "leftOut": []
+      },
+      "rollLevel": {
+        "level": 6,
+        "from": "data/levelling.json"
       },
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 140828,
-          "share": 0.1229,
-          "avgPlace": 4.44
+          "comp": "426054",
+          "overlap": 0.67,
+          "games": 524918,
+          "share": 0.0459,
+          "avgPlace": 5.64,
+          "winRate": 0.0817,
+          "top4Rate": 0.2781
         }
       ]
     },
     {
-      "id": "da-crimsonraptor18-2",
+      "id": "da-18-zyra",
       "units": [
         {
-          "unit": "DA_18_Alistar",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 4
-          }
-        },
-        {
-          "unit": "DA_CrimsonRaptor18",
-          "stars": 3,
-          "items": [
-            "DA_18_EmblemFae",
-            "DA_GuinsoosRageblade",
-            "DA_TitansResolve"
-          ],
-          "hex": {
-            "row": 3,
-            "col": 6
-          }
-        },
-        {
-          "unit": "DA_18_Lillia",
+          "unit": "DA_18_Rakan",
           "items": [],
           "hex": {
             "row": 0,
             "col": 0
+          }
+        },
+        {
+          "unit": "DA_18_Yorick",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 1
           }
         },
         {
@@ -2146,7 +2229,7 @@
           }
         },
         {
-          "unit": "DA_18_Rakan",
+          "unit": "DA_Vi18",
           "items": [],
           "hex": {
             "row": 0,
@@ -2154,23 +2237,11 @@
           }
         },
         {
-          "unit": "DA_18_Hecarim",
-          "stars": 3,
+          "unit": "DA_Amumu18",
           "items": [
-            "DA_ProtectorsVow",
             "DA_WarmogsArmor",
-            "DA_SpiritVisage"
-          ],
-          "hex": {
-            "row": 0,
-            "col": 6
-          }
-        },
-        {
-          "unit": "DA_Krug18",
-          "items": [
-            "DA_SunfireCape",
-            "DA_Evenshroud"
+            "DA_BrambleVest",
+            "DA_DragonsClaw"
           ],
           "hex": {
             "row": 0,
@@ -2178,61 +2249,106 @@
           }
         },
         {
-          "unit": "DA_18_Xayah",
-          "items": [],
+          "unit": "DA_Nidalee18_AP",
+          "items": [
+            "DA_GuinsoosRageblade",
+            "DA_ArchangelsStaff",
+            "DA_VoidStaff"
+          ],
           "hex": {
             "row": 3,
             "col": 5
           }
+        },
+        {
+          "unit": "DA_18_Zyra",
+          "items": [
+            "DA_SpearOfShojin",
+            "DA_ArchangelsStaff",
+            "DA_HextechGunblade"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 6
+          }
+        },
+        {
+          "unit": "DA_18_Maokai",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 4
+          }
+        },
+        {
+          "unit": "DA_18_Ivern",
+          "items": [
+            "DA_SpearOfShojin",
+            "DA_GuinsoosRageblade"
+          ],
+          "hex": {
+            "row": 3,
+            "col": 0
+          }
         }
       ],
-      "carry": "DA_CrimsonRaptor18",
+      "carry": "DA_18_Zyra",
       "seenOn": [
         "TFT Academy",
-        "tactics.tools"
+        "MetaTFT"
       ],
       "popularity": 14,
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
-          "kind": "reroll",
-          "carryCost": 3
+          "raw": "4-Cost Fast 8",
+          "kind": "fast-level",
+          "level": 8,
+          "carryCost": 4
         },
-        "difficulty": "MEDIUM",
+        "difficulty": "HARD",
         "early": [
           {
             "unit": "DA_18_Rakan"
           },
           {
-            "unit": "DA_18_Xayah"
+            "unit": "DA_18_Yorick"
           },
           {
-            "unit": "DA_Scuttlecrab18"
-          },
-          {
-            "unit": "DA_CrimsonRaptor18",
+            "unit": "DA_Karma18",
             "holdsItems": true,
             "items": [
-              "DA_GuinsoosRageblade"
+              "DA_SpearOfShojin",
+              "DA_ArchangelsStaff"
             ]
+          },
+          {
+            "unit": "DA_18_Yunara"
           }
         ],
         "lateUpgrades": [
           {
-            "unit": "DA_18_Zyra",
+            "unit": "DA_18_Sivir",
+            "replaces": "DA_Nidalee18_AP"
+          },
+          {
+            "unit": "DA_18_Ashe",
+            "replaces": "DA_18_Ivern"
+          },
+          {
+            "unit": "DA_18_Kennen",
             "atLevel": 9
           },
           {
-            "unit": "DA_18_GnarSmall",
-            "replaces": "DA_18_Hecarim"
+            "unit": "DA_Lux18_Base",
+            "replaces": "DA_18_Ivern"
           }
         ],
         "carousel": [
-          "DA_ProtectorsVow",
-          "DA_GuinsoosRageblade",
-          "DA_Component_RecurveBow",
-          "DA_Component_GiantsBelt"
+          "DA_ArchangelsStaff",
+          "DA_WarmogsArmor",
+          "DA_Component_TearOfTheGoddess",
+          "DA_Component_NeedlesslyLargeRod"
         ],
         "augmentKinds": [
           "ITEMS",
@@ -2240,28 +2356,24 @@
           "COMBAT"
         ],
         "augments": [
-          "DA_URF",
-          "DA_UrfsGrabBag",
-          "DA_18_FaeTraitAugment",
-          "DA_RadiantRelic",
-          "DA_PandorasItemsIII"
+          "DA_BlackthornTraitAugment",
+          "DA_18_BigGrabBag",
+          "DA_CyberneticUplink_Gold",
+          "DA_CommerceCore",
+          "DA_SeraphimsStaff"
         ],
-        "leftOut": [
-          "DA_Elderwood18_Lifeblossom",
-          "DA_Elderwood18_StonebarkTree"
-        ]
+        "leftOut": []
       },
-      "rollLevel": {
-        "level": 7,
-        "from": "data/levelling.json"
-      },
-      "variantOf": "da-crimsonraptor18",
       "stats": [
         {
-          "from": "tactics.tools",
-          "games": 48,
-          "share": 0.0001,
-          "avgPlace": 4.8
+          "from": "MetaTFT",
+          "comp": "426015",
+          "overlap": 0.7,
+          "games": 85943,
+          "share": 0.0075,
+          "avgPlace": 4.49,
+          "winRate": 0.0983,
+          "top4Rate": 0.5052
         }
       ]
     },
@@ -2412,33 +2524,21 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 27689,
-          "share": 0.0242,
-          "avgPlace": 4.56
+          "comp": "426028",
+          "overlap": 1,
+          "games": 184895,
+          "share": 0.0162,
+          "avgPlace": 4.49,
+          "winRate": 0.0898,
+          "top4Rate": 0.5116
         }
       ]
     },
     {
-      "id": "da-18-zyra",
+      "id": "da-18-ashe",
       "units": [
         {
           "unit": "DA_18_Rakan",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 0
-          }
-        },
-        {
-          "unit": "DA_18_Yorick",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 1
-          }
-        },
-        {
-          "unit": "DA_Scuttlecrab18",
           "items": [],
           "hex": {
             "row": 0,
@@ -2466,27 +2566,23 @@
           }
         },
         {
-          "unit": "DA_Nidalee18_AP",
+          "unit": "DA_18_Sivir",
           "items": [
-            "DA_GuinsoosRageblade",
-            "DA_ArchangelsStaff",
-            "DA_VoidStaff"
+            "DA_InfinityEdge",
+            "DA_StrikersFlail",
+            "DA_SpearOfShojin"
           ],
           "hex": {
             "row": 3,
-            "col": 5
+            "col": 4
           }
         },
         {
-          "unit": "DA_18_Zyra",
-          "items": [
-            "DA_SpearOfShojin",
-            "DA_ArchangelsStaff",
-            "DA_HextechGunblade"
-          ],
+          "unit": "DA_18_Ivern",
+          "items": [],
           "hex": {
             "row": 3,
-            "col": 6
+            "col": 0
           }
         },
         {
@@ -2498,18 +2594,27 @@
           }
         },
         {
-          "unit": "DA_18_Ivern",
+          "unit": "DA_Taric18",
+          "items": [],
+          "hex": {
+            "row": 0,
+            "col": 1
+          }
+        },
+        {
+          "unit": "DA_18_Ashe",
           "items": [
             "DA_SpearOfShojin",
-            "DA_GuinsoosRageblade"
+            "DA_LastWhisper",
+            "DA_RedBuff"
           ],
           "hex": {
             "row": 3,
-            "col": 0
+            "col": 6
           }
         }
       ],
-      "carry": "DA_18_Zyra",
+      "carry": "DA_18_Ashe",
       "seenOn": [
         "TFT Academy",
         "MetaTFT"
@@ -2526,30 +2631,26 @@
         "difficulty": "HARD",
         "early": [
           {
+            "unit": "DA_Karma18"
+          },
+          {
             "unit": "DA_18_Rakan"
           },
           {
             "unit": "DA_18_Yorick"
           },
           {
-            "unit": "DA_Karma18",
+            "unit": "DA_18_Yunara",
             "holdsItems": true,
             "items": [
               "DA_SpearOfShojin",
-              "DA_ArchangelsStaff"
+              "DA_InfinityEdge"
             ]
-          },
-          {
-            "unit": "DA_18_Yunara"
           }
         ],
         "lateUpgrades": [
           {
-            "unit": "DA_18_Sivir",
-            "replaces": "DA_Nidalee18_AP"
-          },
-          {
-            "unit": "DA_18_Ashe",
+            "unit": "DA_Lux18_Base",
             "replaces": "DA_18_Ivern"
           },
           {
@@ -2557,15 +2658,15 @@
             "atLevel": 9
           },
           {
-            "unit": "DA_Lux18_Base",
-            "replaces": "DA_18_Ivern"
+            "unit": "DA_18_ElderDragon",
+            "replaces": "DA_18_Sivir"
           }
         ],
         "carousel": [
-          "DA_ArchangelsStaff",
+          "DA_InfinityEdge",
           "DA_WarmogsArmor",
-          "DA_Component_TearOfTheGoddess",
-          "DA_Component_NeedlesslyLargeRod"
+          "DA_Component_RecurveBow",
+          "DA_Component_BFSword"
         ],
         "augmentKinds": [
           "ITEMS",
@@ -2577,16 +2678,20 @@
           "DA_18_BigGrabBag",
           "DA_CyberneticUplink_Gold",
           "DA_CommerceCore",
-          "DA_SeraphimsStaff"
+          "DA_SpreadingRoots"
         ],
         "leftOut": []
       },
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 11963,
-          "share": 0.0104,
-          "avgPlace": 4.45
+          "comp": "426040",
+          "overlap": 0.89,
+          "games": 253552,
+          "share": 0.0222,
+          "avgPlace": 4.56,
+          "winRate": 0.1275,
+          "top4Rate": 0.4818
         }
       ]
     },
@@ -2748,166 +2853,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 14112,
-          "share": 0.0123,
-          "avgPlace": 4.48
-        }
-      ]
-    },
-    {
-      "id": "da-18-ashe",
-      "units": [
-        {
-          "unit": "DA_18_Rakan",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 2
-          }
-        },
-        {
-          "unit": "DA_Vi18",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 3
-          }
-        },
-        {
-          "unit": "DA_Amumu18",
-          "items": [
-            "DA_WarmogsArmor",
-            "DA_BrambleVest",
-            "DA_DragonsClaw"
-          ],
-          "hex": {
-            "row": 0,
-            "col": 5
-          }
-        },
-        {
-          "unit": "DA_18_Sivir",
-          "items": [
-            "DA_InfinityEdge",
-            "DA_StrikersFlail",
-            "DA_SpearOfShojin"
-          ],
-          "hex": {
-            "row": 3,
-            "col": 4
-          }
-        },
-        {
-          "unit": "DA_18_Ivern",
-          "items": [],
-          "hex": {
-            "row": 3,
-            "col": 0
-          }
-        },
-        {
-          "unit": "DA_18_Maokai",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 4
-          }
-        },
-        {
-          "unit": "DA_Taric18",
-          "items": [],
-          "hex": {
-            "row": 0,
-            "col": 1
-          }
-        },
-        {
-          "unit": "DA_18_Ashe",
-          "items": [
-            "DA_SpearOfShojin",
-            "DA_LastWhisper",
-            "DA_RedBuff"
-          ],
-          "hex": {
-            "row": 3,
-            "col": 6
-          }
-        }
-      ],
-      "carry": "DA_18_Ashe",
-      "seenOn": [
-        "TFT Academy",
-        "MetaTFT"
-      ],
-      "popularity": 18,
-      "guide": {
-        "from": "TFT Academy",
-        "style": {
-          "raw": "4-Cost Fast 8",
-          "kind": "fast-level",
-          "level": 8,
-          "carryCost": 4
-        },
-        "difficulty": "HARD",
-        "early": [
-          {
-            "unit": "DA_Karma18"
-          },
-          {
-            "unit": "DA_18_Rakan"
-          },
-          {
-            "unit": "DA_18_Yorick"
-          },
-          {
-            "unit": "DA_18_Yunara",
-            "holdsItems": true,
-            "items": [
-              "DA_SpearOfShojin",
-              "DA_InfinityEdge"
-            ]
-          }
-        ],
-        "lateUpgrades": [
-          {
-            "unit": "DA_Lux18_Base",
-            "replaces": "DA_18_Ivern"
-          },
-          {
-            "unit": "DA_18_Kennen",
-            "atLevel": 9
-          },
-          {
-            "unit": "DA_18_ElderDragon",
-            "replaces": "DA_18_Sivir"
-          }
-        ],
-        "carousel": [
-          "DA_InfinityEdge",
-          "DA_WarmogsArmor",
-          "DA_Component_RecurveBow",
-          "DA_Component_BFSword"
-        ],
-        "augmentKinds": [
-          "ITEMS",
-          "ECON",
-          "COMBAT"
-        ],
-        "augments": [
-          "DA_BlackthornTraitAugment",
-          "DA_18_BigGrabBag",
-          "DA_CyberneticUplink_Gold",
-          "DA_CommerceCore",
-          "DA_SpreadingRoots"
-        ],
-        "leftOut": []
-      },
-      "stats": [
-        {
-          "from": "MetaTFT",
-          "games": 28100,
-          "share": 0.0245,
-          "avgPlace": 4.65
+          "comp": "426005",
+          "overlap": 1,
+          "games": 115481,
+          "share": 0.0101,
+          "avgPlace": 4.37,
+          "winRate": 0.0933,
+          "top4Rate": 0.5363
         }
       ]
     },
@@ -2991,7 +2943,7 @@
         "TFT Academy",
         "MetaTFT"
       ],
-      "popularity": 19,
+      "popularity": 18,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -3047,9 +2999,13 @@
       "stats": [
         {
           "from": "MetaTFT",
-          "games": 17799,
-          "share": 0.0155,
-          "avgPlace": 4.59
+          "comp": "426048",
+          "overlap": 0.88,
+          "games": 187440,
+          "share": 0.0164,
+          "avgPlace": 4.42,
+          "winRate": 0.12,
+          "top4Rate": 0.5147
         }
       ]
     },
@@ -3135,7 +3091,7 @@
       "seenOn": [
         "TFT Academy"
       ],
-      "popularity": 20,
+      "popularity": 19,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -3191,7 +3147,19 @@
       "rollLevel": {
         "level": 7,
         "from": "data/levelling.json"
-      }
+      },
+      "stats": [
+        {
+          "from": "MetaTFT",
+          "comp": "426018",
+          "overlap": 1,
+          "games": 156706,
+          "share": 0.0137,
+          "avgPlace": 4.64,
+          "winRate": 0.0693,
+          "top4Rate": 0.4795
+        }
+      ]
     },
     {
       "id": "da-18-caitlyn",
@@ -3272,7 +3240,7 @@
       "seenOn": [
         "TFT Academy"
       ],
-      "popularity": 21,
+      "popularity": 20,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -3328,7 +3296,19 @@
       "rollLevel": {
         "level": 6,
         "from": "data/levelling.json"
-      }
+      },
+      "stats": [
+        {
+          "from": "MetaTFT",
+          "comp": "426039",
+          "overlap": 0.67,
+          "games": 89776,
+          "share": 0.0079,
+          "avgPlace": 4.6,
+          "winRate": 0.0778,
+          "top4Rate": 0.493
+        }
+      ]
     },
     {
       "id": "da-18-kayle-2",
@@ -3419,7 +3399,7 @@
       "seenOn": [
         "TFT Academy"
       ],
-      "popularity": 22,
+      "popularity": 21,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -3479,7 +3459,19 @@
       "rollLevel": {
         "level": 6,
         "from": "data/levelling.json"
-      }
+      },
+      "stats": [
+        {
+          "from": "MetaTFT",
+          "comp": "426021",
+          "overlap": 1,
+          "games": 290968,
+          "share": 0.0255,
+          "avgPlace": 4.36,
+          "winRate": 0.1203,
+          "top4Rate": 0.5292
+        }
+      ]
     },
     {
       "id": "da-18-warwick",
@@ -3570,7 +3562,7 @@
       "seenOn": [
         "TFT Academy"
       ],
-      "popularity": 23,
+      "popularity": 22,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -3632,7 +3624,19 @@
       "rollLevel": {
         "level": 6,
         "from": "data/levelling.json"
-      }
+      },
+      "stats": [
+        {
+          "from": "MetaTFT",
+          "comp": "426023",
+          "overlap": 0.78,
+          "games": 101781,
+          "share": 0.0089,
+          "avgPlace": 4.39,
+          "winRate": 0.068,
+          "top4Rate": 0.5366
+        }
+      ]
     },
     {
       "id": "da-18-ashe-2",
@@ -3718,7 +3722,7 @@
       "seenOn": [
         "TFT Academy"
       ],
-      "popularity": 24,
+      "popularity": 23,
       "guide": {
         "from": "TFT Academy",
         "style": {
@@ -3771,12 +3775,12 @@
   ],
   "skipped": [
     {
-      "id": "da-18-sivir",
-      "reason": "a stage line lists eleven units to add and swap, over the 14-word bullet limit"
-    },
-    {
       "id": "da-draven18",
       "reason": "the Stage 5 roll line names six units, over the 14-word bullet limit"
+    },
+    {
+      "id": "da-18-sivir",
+      "reason": "a stage line lists eleven units to add and swap, over the 14-word bullet limit"
     },
     {
       "id": "da-18-veigar",

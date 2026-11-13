@@ -6,12 +6,13 @@
  * data/sets/{set}/unit-items.json, for the unit and item cards (MetaTFT's
  * per-unit item data, scripts/lib/unit-items.mjs).
  *
- *   npm run fetch-meta-boards -- <setNumber> [--unit-items-only] [--cache-day=YYYY-MM-DD]
+ *   npm run fetch-meta-boards -- <setNumber> [--unit-items-only] [--refresh] [--cache-patch=<patch>]
  *
  * --unit-items-only refreshes unit-items.json and leaves the boards alone.
- * --cache-day rebuilds the boards from that day's cached responses only (no
- * network, unit-items.json left alone), dated that day: for changing the
- * keep rules without fetching again.
+ * --refresh fetches every page again even when this patch's copies are saved.
+ * --cache-patch rebuilds the boards from that patch's saved copies only (no
+ * network, unit-items.json left alone): for changing the keep rules without
+ * fetching again.
  *
  * Run by hand when a patch lands; never on a schedule, at build time or
  * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
@@ -20,8 +21,10 @@
  * and for a TFT Academy board the guide's structured fields (style,
  * difficulty, early units with the items the guide gives them, late upgrades, carousel items, augment kinds,
  * up to five example augments that resolve in the set data)
- * plus MetaTFT's reroll level, and each board's play numbers where MetaTFT
- * and tactics.tools give them (games, share of games, average place). No
+ * plus MetaTFT's reroll level, and each board's play numbers over the whole
+ * current patch where MetaTFT and tactics.tools give them (games, share of
+ * games, average place, 1st-place and top-4 rates; which patch, from which
+ * day and which ranks they cover is saved with each source). No
  * text (tips, titles, guide names), pictures or tier labels are copied.
  * Every board shown on at least two of the three sites is kept, thin play
  * styles are filled with boards one site lists, and slight variations of a
@@ -30,13 +33,17 @@
  *
  * Politeness: each site's robots.txt is read first and disallowed paths are
  * skipped; one request at a time with a pause between them; a plain
- * User-Agent; raw responses are cached under .cache/meta-boards/ (gitignored),
- * so a re-run the same day does not fetch again. Delete that folder to fetch
- * fresh copies.
+ * User-Agent. Every run first asks MetaTFT which patch is current (one small
+ * request); raw responses are cached per patch under
+ * .cache/meta-boards/<set>-<patch>/ (gitignored), so a re-run on any day of
+ * the same patch does not fetch again (--refresh does). Numbers from any day
+ * of the patch are equally valid; numbers from two patches are never mixed:
+ * the run stops when the stats sites' patches start more than
+ * PATCH_START_SLACK_DAYS apart.
  */
 
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { MAX_BOARDS, MIN_PER_STYLE, fromMetaTft, fromTacticsTools, fromTftAcademy, mergeBoards } from "./lib/meta-boards.mjs";
@@ -45,6 +52,25 @@ import { buildUnitItems } from "./lib/unit-items.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_DIR = path.join(root, ".cache", "meta-boards");
 const USER_AGENT = "Mozilla/5.0 (compatible; meta-boards-fetch/1.0)";
+/**
+ * MetaTFT's numbers: the current patch, over this many days back, at the
+ * ranks its comps page shows by default. The patch filter cuts the window at
+ * the patch's start, so a window longer than any patch gives the whole patch
+ * (checked 2026-11-13, day 8 of patch 18.6: 8, 14 and 30 days gave the same
+ * counts; with no days the site gives the last 7).
+ */
+const METATFT_DAYS = 30;
+const METATFT_RANKS = "CHALLENGER,DIAMOND,EMERALD,GRANDMASTER,MASTER,PLATINUM";
+/** Where MetaTFT says which patch is current and when it started. */
+const PATCH_SOURCE = { origin: "https://api-hc.metatft.com", path: "/tft-stat-api/patch" };
+/**
+ * The stats sites' first days of the patch may differ by a day or two (region
+ * roll-out, time zones; 2026-11-13: tactics.tools 11-04, MetaTFT 11-06 for
+ * the same patch, 16.22 in tactics.tools' and Data Dragon's numbering, 18.6
+ * in MetaTFT's and TFT Academy's). Patches last about two weeks, so further
+ * apart means two patches: stop.
+ */
+const PATCH_START_SLACK_DAYS = 3;
 /** Pause between requests, in milliseconds. */
 const PAUSE_MS = 2500;
 /** A unit this many spaces away or more attacks from range (same rule as lib/sets/catalog.ts). */
@@ -56,23 +82,26 @@ const SOURCES = [
     name: "TFT Academy",
     origin: "https://tftacademy.com",
     page: "/tierlist/comps",
-    data: "/tierlist/comps",
-    read: (text) => fromTftAcademy(text),
+    data: ["/tierlist/comps"],
+    read: ([page]) => fromTftAcademy(page),
   },
   {
     name: "MetaTFT",
     origin: "https://www.metatft.com",
     page: "/comps",
     dataOrigin: "https://api-hc.metatft.com",
-    data: "/tft-comps-api/comps_data?queue=1100",
-    read: (text) => fromMetaTft(JSON.parse(text)),
+    data: [
+      "/tft-comps-api/comps_data?queue=1100",
+      `/tft-comps-api/comps_stats?queue=1100&patch=current&days=${METATFT_DAYS}&rank=${METATFT_RANKS}&permit_filter_adjustment=true`,
+    ],
+    read: ([comps, numbers]) => fromMetaTft(JSON.parse(comps), JSON.parse(numbers)),
   },
   {
     name: "tactics.tools",
     origin: "https://tactics.tools",
     page: "/team-compositions",
-    data: "/team-compositions",
-    read: (text) => {
+    data: ["/team-compositions"],
+    read: ([text]) => {
       const match = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(text);
       if (!match) throw new Error("the page no longer carries its data inline");
       return fromTacticsTools(JSON.parse(match[1]));
@@ -86,12 +115,16 @@ function fail(message) {
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-/** `--cache-day=YYYY-MM-DD`: read only that day's cache, never the network. */
-const CACHE_DAY = process.argv.find((a) => a.startsWith("--cache-day="))?.slice("--cache-day=".length) ?? null;
-if (CACHE_DAY !== null && !/^\d{4}-\d{2}-\d{2}$/.test(CACHE_DAY)) {
-  console.error("fetch-meta-boards: give the day as --cache-day=YYYY-MM-DD");
+/** `--cache-patch=<patch>`: read only that patch's saved copies, never the network. */
+const CACHE_PATCH = process.argv.find((a) => a.startsWith("--cache-patch="))?.slice("--cache-patch=".length) ?? null;
+if (CACHE_PATCH !== null && !/^\d+\.\d+$/.test(CACHE_PATCH)) {
+  console.error("fetch-meta-boards: give the patch as --cache-patch=18.6");
   process.exit(1);
 }
+const REFRESH = process.argv.includes("--refresh");
+const today = () => new Date().toISOString().slice(0, 10);
+/** This patch's cache folder, set once the patch is known. */
+let patchCacheDir = null;
 let lastRequest = 0;
 
 async function politeGet(url) {
@@ -102,20 +135,43 @@ async function politeGet(url) {
   return { status: response.status, text: await response.text() };
 }
 
-/** Today's cached copy of a URL, or a fresh fetch saved to the cache. */
+/** This patch's saved copy of a URL (with the day it was fetched), or a fresh fetch saved to the cache. */
 async function cachedGet(url) {
-  const day = CACHE_DAY ?? new Date().toISOString().slice(0, 10);
-  const file = path.join(CACHE_DIR, `${day}-${url.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9.-]+/g, "_")}`);
-  if (existsSync(file)) return { status: 200, text: await readFile(file, "utf8"), cached: true };
+  if (!patchCacheDir) throw new Error("the patch is not known yet");
+  const file = path.join(patchCacheDir, url.replace(/^https?:\/\//, "").replace(/[^a-zA-Z0-9.-]+/g, "_"));
+  if (existsSync(file) && (!REFRESH || CACHE_PATCH)) {
+    return { status: 200, text: await readFile(file, "utf8"), cached: true, fetchedOn: (await stat(file)).mtime.toISOString().slice(0, 10) };
+  }
   // A cache-only run treats a missing copy as no answer (a missing robots.txt as no rules).
-  if (CACHE_DAY) return { status: 404, text: "", cached: true };
+  if (CACHE_PATCH) return { status: 404, text: "", cached: true };
   const result = await politeGet(url);
   if (result.status === 200) {
-    await mkdir(CACHE_DIR, { recursive: true });
+    await mkdir(patchCacheDir, { recursive: true });
     await writeFile(file, result.text);
   }
-  return { ...result, cached: false };
+  return { ...result, cached: false, fetchedOn: today() };
 }
+
+/** The current patch and the day it started, from MetaTFT (never cached), or from --cache-patch. */
+async function currentPatch(setNumber) {
+  if (CACHE_PATCH) return { patch: CACHE_PATCH, start: null };
+  const check = await allowedBy(PATCH_SOURCE.origin, PATCH_SOURCE.path, { fresh: true });
+  console.log(`Current patch, ${PATCH_SOURCE.origin}${PATCH_SOURCE.path}: ${check.note}`);
+  if (!check.allowed) fail(`cannot ask which patch is current (${check.note}). Nothing saved.`);
+  const response = await politeGet(`${PATCH_SOURCE.origin}${PATCH_SOURCE.path}`);
+  let answer = null;
+  try {
+    answer = response.status === 200 ? JSON.parse(response.text) : null;
+  } catch {}
+  const patch = typeof answer?.patch === "string" && /^\d+\.\d+$/.test(answer.patch) ? answer.patch : null;
+  if (!patch) fail(`could not read the current patch (the site answered ${response.status}). Nothing saved; --cache-patch=<patch> rebuilds from saved copies.`);
+  if (!patch.startsWith(`${setNumber}.`)) fail(`the current patch is ${patch}, not a set ${setNumber} patch. Nothing saved.`);
+  const start = typeof answer.start === "string" && !Number.isNaN(Date.parse(answer.start)) ? answer.start.slice(0, 10) : null;
+  return { patch, start };
+}
+
+/** Whole days between two YYYY-MM-DD dates. */
+const daysBetween = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 86400000;
 
 /** Disallow rules for all user agents (`User-agent: *`) in a robots.txt. */
 function disallowedPaths(robots) {
@@ -140,8 +196,8 @@ function disallowedPaths(robots) {
   return rules;
 }
 
-async function allowedBy(origin, pathname) {
-  const robots = await cachedGet(`${origin}/robots.txt`);
+async function allowedBy(origin, pathname, { fresh = false } = {}) {
+  const robots = fresh ? await politeGet(`${origin}/robots.txt`) : await cachedGet(`${origin}/robots.txt`);
   // No robots.txt (404) means no rules.
   if (robots.status !== 200) return { allowed: true, note: `no robots.txt (${robots.status})` };
   const blocked = disallowedPaths(robots.text).find((rule) => pathname.startsWith(rule.replace(/\*.*$/, "")));
@@ -150,18 +206,25 @@ async function allowedBy(origin, pathname) {
 
 async function readSource(source) {
   const dataOrigin = source.dataOrigin ?? source.origin;
-  for (const [origin, pathname] of [
-    [source.origin, source.page],
-    [dataOrigin, source.data.split("?")[0]],
-  ]) {
+  const checks = [[source.origin, source.page], ...source.data.map((data) => [dataOrigin, data.split("?")[0]])];
+  for (const [origin, pathname] of checks.filter(([o, p], i) => checks.findIndex(([o2, p2]) => o2 === o && p2 === p) === i)) {
     const check = await allowedBy(origin, pathname);
     console.log(`  ${origin}${pathname}: ${check.note}`);
     if (!check.allowed) return { ...source, error: check.note };
   }
-  const response = await cachedGet(`${dataOrigin}${source.data}`);
-  if (response.status !== 200) return { ...source, error: `the site answered ${response.status}` };
+  const responses = [];
+  for (const data of source.data) {
+    const response = await cachedGet(`${dataOrigin}${data}`);
+    if (response.status !== 200) return { ...source, error: `the site answered ${response.status} for ${data.split("?")[0]}` };
+    responses.push(response);
+  }
   try {
-    return { ...source, ...source.read(response.text), cached: response.cached };
+    return {
+      ...source,
+      ...source.read(responses.map((r) => r.text)),
+      cached: responses.every((r) => r.cached),
+      fetchedOn: responses.map((r) => r.fetchedOn).sort()[0],
+    };
   } catch (error) {
     return { ...source, error: error.message };
   }
@@ -245,7 +308,13 @@ async function main() {
   if (!Number.isInteger(setNumber) || setNumber < 1) fail("give the set number, like: npm run fetch-meta-boards -- 18");
   const setDir = path.join(root, "data", "sets", String(setNumber));
   if (!existsSync(path.join(setDir, "set-details.json"))) fail(`no set files in data/sets/${setNumber}; run npm run fetch-set-data -- ${setNumber} first`);
-  if (!CACHE_DAY) await saveUnitItems(setNumber, setDir);
+  const { patch: currentPatchLabel, start: patchStart } = await currentPatch(setNumber);
+  patchCacheDir = path.join(CACHE_DIR, `${setNumber}-${currentPatchLabel}`);
+  console.log(`Patch ${currentPatchLabel}${patchStart ? `, started ${patchStart}` : ""}; copies in ${path.relative(root, patchCacheDir)}${REFRESH ? " (refreshing)" : ""}`);
+  if (patchStart && daysBetween(patchStart, today()) > METATFT_DAYS) {
+    console.log(`  note: the patch is over ${METATFT_DAYS} days old, so MetaTFT's numbers cover only its last ${METATFT_DAYS} days`);
+  }
+  if (!CACHE_PATCH) await saveUnitItems(setNumber, setDir);
   if (process.argv.includes("--unit-items-only")) return;
   const catalog = await loadCatalog(setDir);
   const manifest = await readJson(path.join(setDir, "manifest.json"));
@@ -262,10 +331,23 @@ async function main() {
     if (result.sets.length === 0 || wrongSet !== undefined) {
       fail(`${source.name} is on set ${wrongSet ?? "unknown"}, not set ${setNumber}. Stopping so no boards from another set are saved.`);
     }
-    console.log(`  ${result.boards.length} boards${result.cached ? " (from the cache)" : ""}`);
+    console.log(`  ${result.boards.length} boards${result.comps ? ` (${result.comps.length} comps with numbers)` : ""}${result.cached ? ` (saved copy from ${result.fetchedOn})` : ""}`);
     read.push(result);
   }
   if (read.length < 2) fail(`only ${read.length} source(s) could be read; at least 2 are needed. Nothing saved.`);
+
+  // Which patch and days each source's numbers cover. MetaTFT's start comes from its patch answer.
+  for (const r of read) if (r.name === "MetaTFT") Object.assign(r, { patch: currentPatchLabel, since: patchStart ?? r.since ?? null });
+  const starts = read.filter((r) => r.since);
+  for (const a of starts) {
+    for (const b of starts) {
+      if (daysBetween(a.since, b.since) > PATCH_START_SLACK_DAYS) {
+        fail(`${a.name}'s numbers start on ${a.since} and ${b.name}'s on ${b.since}: two different patches. Nothing saved; try again once both show the new patch.`);
+      }
+    }
+  }
+  const academy = read.find((r) => r.name === "TFT Academy");
+  if (academy?.patch && academy.patch !== currentPatchLabel) console.log(`  note: TFT Academy's guides are for patch ${academy.patch}, the numbers for ${currentPatchLabel}`);
 
   // A reroll board no source tags with a level stays at the level guide's level for its carry's cost.
   const levelling = await readJson(path.join(root, "data", "levelling.json"));
@@ -273,8 +355,8 @@ async function main() {
   // Boards whose cards fail the page's checks, left out by hand (id -> reason); see the file's note.
   const skipFile = path.join(setDir, "meta-boards-skip.json");
   const skip = existsSync(skipFile) ? (await readJson(skipFile)).boards ?? {} : {};
-  const { boards, dropped, skipped, duplicates, filled, groups, seenOnEnough, droppedAugments } = mergeBoards(
-    read.map(({ name, boards, totalGames }) => ({ name, boards, ...(totalGames ? { totalGames } : {}) })),
+  const { boards, dropped, skipped, duplicates, filled, groups, seenOnEnough, droppedAugments, statsMatches } = mergeBoards(
+    read.map(({ name, boards, comps, totalGames }) => ({ name, boards, ...(comps ? { comps } : {}), ...(totalGames ? { totalGames } : {}) })),
     catalog,
     { rollLevelFor, skip },
   );
@@ -286,17 +368,31 @@ async function main() {
   const stale = Object.keys(skip).filter((id) => !skipped.some((s) => s.id === id));
   if (stale.length) console.log(`  meta-boards-skip.json names boards no longer found (remove them): ${stale.join(", ")}`);
   console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
+  console.log(`  play numbers: ${boards.filter((b) => b.stats).length} of ${boards.length} boards have some; none for ${boards.filter((b) => !b.stats).map((b) => b.id).join(", ") || "none"}`);
+  for (const m of statsMatches) {
+    const listed = boards.find((b) => b.id === m.id)?.seenOn.includes(m.from);
+    const flags = [listed ? "" : "not listed there", m.compCarry !== boards.find((b) => b.id === m.id)?.carry ? `comp's carry ${m.compCarry}` : "", m.tie ? "tie decided by games" : ""].filter(Boolean);
+    if (flags.length || m.overlap < 0.75) console.log(`    ${m.id}: ${m.from} comp ${m.comp ?? "?"}, overlap ${m.overlap}${flags.length ? ` (${flags.join("; ")})` : ""}`);
+  }
   for (const b of boards) {
     const g = b.guide;
-    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}`).join(", ")}` : ""}`);
+    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}${x.winRate !== undefined ? ` 1st ${(x.winRate * 100).toFixed(1)}%` : ""}`).join(", ")}` : ""}`);
   }
 
   const patch = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
     ?? manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
   const out = {
-    checkedOn: CACHE_DAY ?? new Date().toISOString().slice(0, 10),
+    checkedOn: read.map((r) => r.fetchedOn).filter(Boolean).sort()[0] ?? today(),
     patch,
-    sources: read.map((r) => ({ name: r.name, url: `${r.origin}${r.page}`, how: "fetched" })),
+    sources: read.map((r) => ({
+      name: r.name,
+      url: `${r.origin}${r.page}`,
+      how: "fetched",
+      ...(r.patch ? { patch: r.patch } : {}),
+      ...(r.since ? { since: r.since } : {}),
+      ...(r.ranks ? { ranks: r.ranks } : {}),
+      ...(r.fetchedOn ? { fetchedOn: r.fetchedOn } : {}),
+    })),
     boards,
     ...(skipped.length ? { skipped } : {}),
   };

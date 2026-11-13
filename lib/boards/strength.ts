@@ -14,6 +14,30 @@ export const STRENGTH_ORDER: readonly Strength[] = ["strong", "playable", "niche
 
 export const STRENGTH_WORDS: Record<Strength, string> = { strong: "Strong", playable: "Playable", niche: "Niche" };
 
+/** What each label means, in one plain line, true to the rule in config/boards.ts (Niche covers both "below average" and "too rarely seen to judge"). */
+export const STRENGTH_MEANING: Record<Strength, string> = {
+  strong: "Does better than average in lots of games right now.",
+  playable: "Does about average right now.",
+  niche: "Does worse than average right now, or is seen too rarely to judge.",
+};
+
+/**
+ * The boards page's three sections: Strong, then Playable, then Niche, each
+ * with its main boards most popular first (variations are left out: they
+ * show as versions on their main board, which sets the section). Sections
+ * with no boards are left out.
+ */
+export function strengthTiers(boards: readonly { id: string; strength: Strength; popularity: number; variantOf: string | null }[]): { strength: Strength; boardIds: string[] }[] {
+  const mains = boards.filter((b) => !b.variantOf);
+  return STRENGTH_ORDER.map((strength) => ({
+    strength,
+    boardIds: mains
+      .filter((b) => b.strength === strength)
+      .sort((a, b) => a.popularity - b.popularity)
+      .map((b) => b.id),
+  })).filter((tier) => tier.boardIds.length > 0);
+}
+
 export type StrengthFacts = {
   /** Sites that list the board. */
   seenOn: readonly string[];

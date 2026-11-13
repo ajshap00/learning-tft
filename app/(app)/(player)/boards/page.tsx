@@ -9,6 +9,7 @@ import { DIFFICULTY_WORDS } from "@/components/boards/BoardCard";
 import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
 import { BoardTile } from "@/components/boards/BoardTile";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
+import { STRENGTH_MEANING, strengthTiers } from "@/lib/boards/strength";
 import { styleGroups } from "@/lib/boards/styles";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
@@ -41,12 +42,13 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty">[]): stri
  * data/sets/<set>/meta-boards.json and board-notes.json. A reference to read
  * between games; it never reads a live game. No data-source credits (owner,
  * 2026-11-12): one "checked on" line, and a plain pointer to the big stats
- * sites at the bottom. Boards are grouped by play style (lib/boards/styles):
- * a sticky bar of groups, each group's boards as summary tiles (Strong,
- * then Playable, then Niche), one full card at a time; a board's variations
- * are tabs on its card. Fully static: every tile and card is drawn once on
- * the server, and BoardsBrowser picks the group (?style=) and the open board
- * or variation (#id) in the browser.
+ * sites at the bottom. Boards sit in three sections, Strong, then Playable,
+ * then Niche (lib/boards/strength), as summary tiles; play-style chips
+ * (lib/boards/styles) in a sticky bar pick out one style's boards in every
+ * section and grey out the rest. A tile opens the board's full card; a
+ * board's variations are versions on its card. Fully static: every tile and
+ * card is drawn once on the server, and BoardsBrowser reads the picked style
+ * (?style=) and the open board or version (#id) in the browser.
  */
 export default function BoardsPage() {
   const data = getRecommendedBoards();
@@ -65,7 +67,7 @@ export default function BoardsPage() {
           <section aria-labelledby="how-heading" className="mt-6 max-w-prose rounded-card border border-line p-4 sm:p-5">
             <SectionHeading id="how-heading" title="How to use this" />
             <p className="m-0 mt-2 text-base">
-              {pickAdvice(mains)} Strong, Playable and Niche say how well each board is doing this patch. New words are in the{" "}
+              {pickAdvice(mains)} Boards are sorted into Strong, Playable and Niche by how well they are doing this patch. Pick a play style to light up its boards. New words are in the{" "}
               <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
                 cheat sheet
               </Link>
@@ -74,8 +76,8 @@ export default function BoardsPage() {
           </section>
 
           <BoardsBrowser
-            groups={styleGroups(data.boards).map(({ id, label, name, note, boardIds }) => ({ id, label, name, ...(note ? { note } : {}), boardIds }))}
-            total={mains.length}
+            styles={styleGroups(data.boards).map(({ id, label, name, note, boardIds }) => ({ id, label, name, ...(note ? { note } : {}), boardIds }))}
+            tiers={strengthTiers(data.boards).map(({ strength, boardIds }) => ({ strength, meaning: STRENGTH_MEANING[strength], boardIds }))}
             tiles={Object.fromEntries(mains.map((board) => [board.id, <BoardTile key={board.id} board={board} />]))}
             cards={Object.fromEntries(data.boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
             tabs={Object.fromEntries(
@@ -85,7 +87,10 @@ export default function BoardsPage() {
                   board.id,
                   [
                     { id: board.id, label: "Main" },
-                    ...board.variants.map((id) => ({ id, label: `Variation: ${byId.get(id)?.variation ?? ""}` })),
+                    ...board.variants.map((id) => {
+                      const change = byId.get(id)?.variation ?? "";
+                      return { id, label: change.charAt(0).toUpperCase() + change.slice(1), change };
+                    }),
                   ],
                 ]),
             )}

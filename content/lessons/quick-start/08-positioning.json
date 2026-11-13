@@ -45,7 +45,7 @@
         "Some enemy units jump straight to your back row, so a tank next to your carry helps there too.",
         "You can move units freely between fights, so you can change your layout every round."
       ],
-      "figure": {"kind": "units", "pick": "carry-and-tank"}
+      "figure": {"kind": "board", "step": "final", "highlight": "melee-carry"}
     },
     {
       "heading": "Read the enemy board",

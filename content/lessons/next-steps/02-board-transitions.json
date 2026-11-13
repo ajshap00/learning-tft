@@ -16,7 +16,7 @@
         "In stage 2, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
         "Any trait that turns on helps, and pairs can wait on your bench while you look for the third copy."
       ],
-      "figure": {"kind": "board", "step": "early", "highlight": "none"}
+      "figure": {"kind": "board", "step": "early", "highlight": "none", "traits": true}
     },
     {
       "heading": "Mid game: stage 3",
@@ -24,7 +24,7 @@
         "In stage 3, start moving towards your planned board.",
         "Replace your weakest unit with a stronger one that shares a trait, and make only one or two swaps at a time."
       ],
-      "figure": {"kind": "trait", "show": "members"}
+      "figure": {"kind": "board", "step": "mid", "highlight": "none", "traits": true}
     },
     {
       "heading": "Late game: from stage 4",

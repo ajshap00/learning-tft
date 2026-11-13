@@ -59,7 +59,7 @@
         "A melee carry fights up close, so if it falls before it deals much damage, the fix may be cover rather than more damage.",
         "Keep a tank right beside it, so enemies reach and hit the tank first, or give it an item that keeps it alive."
       ],
-      "figure": {"kind": "checklist", "title": "If your melee carry falls first", "items": ["Did it fall before dealing much damage?", "Put a tank right beside it", "Or give it an item that keeps it alive"]}
+      "figure": {"kind": "board", "step": "final", "highlight": "melee-carry"}
     },
     {
       "heading": "Keep a balance",

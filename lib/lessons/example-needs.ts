@@ -1,7 +1,7 @@
 import { pickExample, stepAt, type ExampleBoard, type ExampleNeed } from "@/lib/boards/examples";
 import type { ItemView } from "@/lib/sets/catalog";
 import { GAME_SCREEN_NEED } from "@/lib/sets/demo-screen";
-import { carryBehindTank, carryBuilds, finalPiece, itemsMatchJobs, LEVEL_SLOTS_START, openingItem, PICTURE_WHAT, practiceUnits, tankBuild, traitTrio } from "./example-boards";
+import { carryBehindTank, carryBuilds, finalPiece, itemsMatchJobs, LEVEL_SLOTS_START, meleeCarryCover, openingItem, PICTURE_WHAT, practiceUnits, tankBuild, traitTrio } from "./example-boards";
 import { slamFromCarry } from "./slam-or-wait";
 
 /**
@@ -18,6 +18,7 @@ export type ExampleUse =
   | "level-slots"
   | "trait-tracker"
   | "positioning"
+  | "melee-carry"
   | "fight-review"
   | "item-handout"
   | "item-combine"
@@ -40,6 +41,7 @@ export function exampleNeeds(components: readonly ItemView[]): Record<ExampleUse
     },
     "trait-tracker": { says: "a trait that switches on at 2 with 3 or more units on the final board", test: (b) => traitTrio(b) !== null },
     positioning: { says: "a ranged carry in the back two rows and the tank in the front two, by their saved spaces", test: carryBehindTank },
+    "melee-carry": { says: "a melee carry with the main tank on a space touching it, by their saved spaces", test: (b) => meleeCarryCover(b) !== null },
     "fight-review": { says: "a ranged carry in the back two rows and the tank in the front two, by their saved spaces", test: carryBehindTank },
     "item-handout": { says: "the carry's saved items all damage items that suit it, the tank's all defensive", test: itemsMatchJobs },
     "item-combine": { says: "a carry holding items made from two pictured parts", test: (b) => carryBuilds(b, components).length >= 2 },
@@ -111,6 +113,7 @@ export const EXAMPLE_STATES: Record<ExampleUse, ExampleState[]> = {
     { state: "tank and carry on their saved spaces (the answer)", kind: "saved" },
     { state: "tank and carry swapped at the start", kind: "mistake", shownAs: PICTURE_WHAT.swapped },
   ],
+  "melee-carry": [{ state: "the final board, the melee carry and the tank beside it outlined", kind: "saved" }],
   "fight-review": [
     { state: "the final board on its saved spaces", kind: "saved" },
     { state: "a lost fight: fallen units greyed", kind: "mistake", shownAs: PICTURE_WHAT.lostFight },

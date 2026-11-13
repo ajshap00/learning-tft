@@ -43,7 +43,7 @@ export const FIGURE_CHOICES = {
   items: { show: ["stacked", "spread", "carry", "tank", "holder"] },
   board: {
     step: ["early", "mid", "final"],
-    highlight: ["none", "front", "back", "carry", "tank", "weak-side"],
+    highlight: ["none", "front", "back", "carry", "tank", "weak-side", "carry-and-tank", "melee-carry"],
   },
   gold: { show: ["income", "interest", "growth"] },
   health: { show: ["lobby", "loss", "places"] },
@@ -76,17 +76,17 @@ export type FigureSpec =
   | { kind: "units"; pick: UnitsPick; show?: "pool" }
   | { kind: "starup"; stars: 2 | 3 }
   | { kind: "bench"; show: BenchShow }
-  | { kind: "shop"; show: ShopShow }
+  | { kind: "shop"; show: ShopShow; level?: number }
   | { kind: "trait"; show: TraitShow }
   | { kind: "recipe"; item: RecipeItem }
   | { kind: "items"; show: ItemsShow }
-  | { kind: "board"; step: BoardStep; highlight: BoardHighlight }
+  | { kind: "board"; step: BoardStep; highlight: BoardHighlight; traits?: true }
   | { kind: "stages"; stage: string; focus?: StageFocus }
   | { kind: "gold"; show: GoldShow; gold?: number }
   | { kind: "level"; level: number }
   | { kind: "odds"; levels: number[]; cost?: number }
   | { kind: "streak"; results: string }
-  | { kind: "health"; show: HealthShow; stage?: number; survivors?: number }
+  | { kind: "health"; show: HealthShow; stage?: number; survivors?: number; health?: number }
   | { kind: "augments"; show: AugmentsShow }
   | { kind: "checklist"; title: string; items: string[]; ticked?: number[] };
 
@@ -101,22 +101,24 @@ export const MAX_STREAK_ROUNDS = 10;
 const DAMAGE_STAGES = rules.playerDamageBaseByStage.length;
 /** Most enemy units left standing a loss picture may show (a full late board). */
 export const MAX_SURVIVORS = rules.maxLevel;
+/** Highlights that outline the finished board's carry and its tank together (early boards have neither yet). */
+export const FINAL_ONLY_HIGHLIGHTS: readonly BoardHighlight[] = ["carry-and-tank", "melee-carry"];
 
 const PARAMS: Record<FigureKind, { required: string[]; optional: string[] }> = {
   units: { required: ["pick"], optional: ["show"] },
   starup: { required: ["stars"], optional: [] },
   bench: { required: ["show"], optional: [] },
-  shop: { required: ["show"], optional: [] },
+  shop: { required: ["show"], optional: ["level"] },
   trait: { required: ["show"], optional: [] },
   recipe: { required: ["item"], optional: [] },
   items: { required: ["show"], optional: [] },
-  board: { required: ["step", "highlight"], optional: [] },
+  board: { required: ["step", "highlight"], optional: ["traits"] },
   stages: { required: ["stage"], optional: ["focus"] },
   gold: { required: ["show"], optional: ["gold"] },
   level: { required: ["level"], optional: [] },
   odds: { required: ["levels"], optional: ["cost"] },
   streak: { required: ["results"], optional: [] },
-  health: { required: ["show"], optional: ["stage", "survivors"] },
+  health: { required: ["show"], optional: ["stage", "survivors", "health"] },
   augments: { required: ["show"], optional: [] },
   checklist: { required: ["title", "items"], optional: ["ticked"] },
 };
@@ -164,16 +166,27 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
       return { kind, stars: choice("stars", C.starup.stars) };
     case "bench":
       return { kind, show: choice("show", C.bench.show) };
-    case "shop":
-      return { kind, show: choice("show", C.shop.show) };
+    case "shop": {
+      const show = choice("show", C.shop.show);
+      if (raw.level === undefined) return { kind, show };
+      if (show !== "buttons") fail(`"${at}.level" goes only with show "buttons"`);
+      if (!isWhole(raw.level, 1, rules.maxLevel)) fail(`"${at}.level" must be a whole number from 1 to ${rules.maxLevel}`);
+      return { kind, show, level: raw.level as number };
+    }
     case "trait":
       return { kind, show: choice("show", C.trait.show) };
     case "recipe":
       return { kind, item: choice("item", C.recipe.item) };
     case "items":
       return { kind, show: choice("show", C.items.show) };
-    case "board":
-      return { kind, step: choice("step", C.board.step), highlight: choice("highlight", C.board.highlight) };
+    case "board": {
+      const step = choice("step", C.board.step);
+      const highlight = choice("highlight", C.board.highlight);
+      if (FINAL_ONLY_HIGHLIGHTS.includes(highlight) && step !== "final") fail(`"${at}.highlight" "${highlight}" goes only with step "final"`);
+      if (raw.traits === undefined) return { kind, step, highlight };
+      if (raw.traits !== true) fail(`"${at}.traits" must be true (or left out)`);
+      return { kind, step, highlight, traits: true };
+    }
     case "stages": {
       const stage = raw.stage;
       const match = typeof stage === "string" ? /^(\d+)-(\d+)$/.exec(stage) : null;
@@ -218,9 +231,12 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
       if (show === "loss") {
         if (!isWhole(raw.stage, 1, DAMAGE_STAGES)) fail(`"${at}.stage" must be a stage from 1 to ${DAMAGE_STAGES}`);
         if (!isWhole(raw.survivors, 1, MAX_SURVIVORS)) fail(`"${at}.survivors" must be a whole number from 1 to ${MAX_SURVIVORS}`);
-        return { kind, show, stage: raw.stage as number, survivors: raw.survivors as number };
+        const loss = { kind, show, stage: raw.stage as number, survivors: raw.survivors as number } as const;
+        if (raw.health === undefined) return loss;
+        if (!isWhole(raw.health, 1, rules.startingHealth)) fail(`"${at}.health" must be a whole number from 1 to ${rules.startingHealth}`);
+        return { ...loss, health: raw.health as number };
       }
-      if (raw.stage !== undefined || raw.survivors !== undefined) fail(`"${at}.stage" and "survivors" go only with show "loss"`);
+      if (raw.stage !== undefined || raw.survivors !== undefined || raw.health !== undefined) fail(`"${at}.stage", "survivors" and "health" go only with show "loss"`);
       return { kind, show };
     }
     case "augments":

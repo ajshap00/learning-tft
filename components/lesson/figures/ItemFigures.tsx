@@ -145,10 +145,15 @@ export function ItemsFigure({ view }: { view: View<"items"> }) {
   );
 }
 
-/** Your half of the board with units on their saved spaces, rows lit or one unit outlined. */
+/**
+ * Your half of the board with units on their saved spaces, rows lit or units
+ * outlined. With a trait list, the step's traits sit beside the board as the
+ * game lists them down the left of the screen (switched-on first, the count
+ * on each badge); under the board where the picture is narrow.
+ */
 export function BoardFigure({ view }: { view: View<"board"> }) {
-  return (
-    <div className="mx-auto w-full max-w-[22rem]">
+  const board = (
+    <div className="mx-auto w-full max-w-[22rem] min-w-0">
       <Tag className="block text-center">Front · nearest the enemy</Tag>
       <HexBoard
         className="mt-1"
@@ -157,6 +162,34 @@ export function BoardFigure({ view }: { view: View<"board"> }) {
       />
       <Tag className="mt-1 block text-center">Back</Tag>
       {view.note && <p className="m-0 mt-1.5 text-center text-xs font-bold text-accent">{view.note}</p>}
+    </div>
+  );
+  if (!view.traitList) return board;
+  return (
+    <div className="@container">
+      <div className="flex flex-col gap-2.5 @[30rem]:flex-row-reverse @[30rem]:items-center @[30rem]:gap-4">
+        {board}
+        <ul className="m-0 flex list-none flex-wrap justify-center gap-1.5 p-0 @[30rem]:w-40 @[30rem]:shrink-0 @[30rem]:flex-col @[30rem]:flex-nowrap">
+          {view.traitList.map(({ trait, count, tier }) => (
+            <li
+              key={trait.name}
+              className={`rounded-l-game rounded-r-full py-0.5 pr-2 pl-0.5 ${tier === "inactive" ? "bg-game-navy/50 opacity-70" : "bg-gradient-to-r from-game-navy-hi to-game-navy/70 shadow-game-panel"}`}
+            >
+              <TraitBadge
+                name={trait.name}
+                iconUrl={trait.iconUrl}
+                tier={tier}
+                count={count}
+                breakpoints={trait.breakpoints}
+                tiers={trait.tiers}
+                nextAt={tier === "inactive" ? (trait.breakpoints.find((n) => n > count) ?? null) : null}
+                size={22}
+                className="text-xs"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

@@ -57,8 +57,8 @@ async function main() {
   }
   const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL_UNPOOLED or DATABASE_URL is not set.");
-  // One connection: the run lock is a session advisory lock.
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 1 }) });
+  // One connection, never closed while idle: the run lock is a session advisory lock.
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 1, idleTimeoutMillis: 0 }) });
 
   try {
     if (flag("clean-old-raw")) {

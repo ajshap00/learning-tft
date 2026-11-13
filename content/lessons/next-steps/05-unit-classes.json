@@ -104,6 +104,14 @@
       "meaning": "Cuts the damage a unit takes from magic."
     },
     {
+      "term": "front line",
+      "meaning": "Your tanks and fighters, standing in the front rows."
+    },
+    {
+      "term": "back line",
+      "meaning": "Your damage dealers, standing in the back rows."
+    },
+    {
       "term": "fighter",
       "meaning": "A front-line unit that deals damage and takes some hits."
     },

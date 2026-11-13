@@ -70,16 +70,6 @@
       "figure": {"kind": "units", "pick": "carry-and-tank"}
     }
   ],
-  "terms": [
-    {
-      "term": "front line",
-      "meaning": "Your tanks, standing in the front rows."
-    },
-    {
-      "term": "back line",
-      "meaning": "Your damage dealers, standing in the back rows."
-    }
-  ],
   "inGame": [
     "Now and then, watch a whole fight, not only the result.",
     "An upgrade can be a 2-star, a finished item or one more unit, so you have more than one way to strengthen a side.",

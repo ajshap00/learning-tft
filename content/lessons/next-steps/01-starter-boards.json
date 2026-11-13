@@ -8,7 +8,7 @@
   "goal": "pick one or two boards and learn to play them well.",
   "visual": "starter-boards",
   "visualAlt": "Strong finished boards that other players are winning with in this set: every unit in its place, the units that hold items listed beside the board, the traits it switches on, the level it needs and its plan.",
-  "pictureTask": "Press each board, then check its carry, its front line and the level it needs.",
+  "pictureTask": "Press each board, then check its carry, its tanks and the level it needs.",
   "sections": [
     {
       "heading": "Pick one or two boards",
@@ -43,7 +43,7 @@
       "heading": "How to pick a board",
       "lines": [
         "A good first board has few traits to keep track of, and a cheaper carry, because a cheaper carry is easier to find and upgrade.",
-        "Look for a clear carry and a clear front line to protect it.",
+        "Look for a clear carry and a sturdy tank to protect it.",
         "Here you see one recommended board's carry and main tank, and the main picture shows more strong finished boards that players are winning with."
       ],
       "figure": {"kind": "units", "pick": "carry-and-tank"}
@@ -53,7 +53,7 @@
       "lines": [
         "Say your board's core units don't show up in stage 2.",
         "Play the strongest units the shop gives you, keep any pairs, and move towards your board in stage 3 as its units appear.",
-        "Your first items go on a holder for now, and move to your carry once it arrives."
+        "Your first items go on an item holder for now, an early unit that keeps them until your carry arrives."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "carry"}
     },
@@ -84,6 +84,10 @@
     {
       "term": "core units",
       "meaning": "The units a board always needs; the rest can change."
+    },
+    {
+      "term": "item holder",
+      "meaning": "An early unit that keeps items for a stronger unit."
     }
   ],
   "inGame": [

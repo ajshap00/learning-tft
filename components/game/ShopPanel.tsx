@@ -196,7 +196,7 @@ export function OddsStrip({
   percents: number[];
   level: number;
   spoken?: boolean;
-  /** One pip under the other (the game screen's right rail) instead of a row. */
+  /** One pip under the other, each as wide as its column with the percentage at its right (the shop bar's right column), instead of a row. */
   vertical?: boolean;
 }) {
   return (
@@ -205,7 +205,7 @@ export function OddsStrip({
       {percents.map((percent, i) => (
         <span
           key={i}
-          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-50" : ""}`}
+          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${vertical ? "justify-between" : ""} ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-50" : ""}`}
         >
           <CostShape cost={i + 1} size={8} />
           <span className="sr-only">{i + 1}-cost units </span>

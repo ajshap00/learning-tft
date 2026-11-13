@@ -78,6 +78,7 @@ export function HexBoard({
   hexLabel,
   label,
   inviting = false,
+  lit = false,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -88,6 +89,8 @@ export function HexBoard({
   label?: string;
   /** Something is picked up: empty spaces light up as places to put it. */
   inviting?: boolean;
+  /** Empty spaces drawn a little brighter (the game screen picture, where the board is the stage). */
+  lit?: boolean;
   className?: string;
 }) {
   const cells = [];
@@ -102,7 +105,7 @@ export function HexBoard({
       };
       const inner = (
         <>
-          <Hex piece={piece} inviting={inviting} row={row} />
+          <Hex piece={piece} inviting={inviting} lit={lit} row={row} />
           {onHex && (
             <button
               type="button"
@@ -161,17 +164,23 @@ function describe(piece: HexPiece): string {
 
 /** Empty-space light per row, front (0) to back (3): nearer your side reads a touch brighter. */
 const ROW_LIGHT = ["bg-ink/[0.05]", "bg-ink/[0.06]", "bg-ink/[0.075]", "bg-ink/[0.09]"];
+/** The same, a step brighter, for a `lit` board. */
+const ROW_LIGHT_LIT = ["bg-ink/[0.08]", "bg-ink/[0.095]", "bg-ink/[0.11]", "bg-ink/[0.13]"];
 
-function Hex({ piece, inviting, row }: { piece: HexPiece | undefined; inviting: boolean; row: number }) {
+function Hex({ piece, inviting, lit, row }: { piece: HexPiece | undefined; inviting: boolean; lit: boolean; row: number }) {
   if (!piece) {
+    const rows = lit ? ROW_LIGHT_LIT : ROW_LIGHT;
     return (
       <span aria-hidden="true" className="absolute inset-[5%]">
         {/* A lighter rim, then the face with a faint glow in its middle. */}
-        <span style={{ clipPath: HEX }} className={`absolute inset-0 transition-colors duration-150 ${inviting ? "bg-ink/30" : "bg-ink/[0.12]"}`} />
         <span
           style={{ clipPath: HEX }}
-          className={`absolute inset-[3%] bg-radial from-ink/[0.07] to-transparent to-75% transition-colors duration-150 ${
-            inviting ? "bg-ink/[0.16]" : (ROW_LIGHT[row] ?? ROW_LIGHT[0])
+          className={`absolute inset-0 transition-colors duration-150 ${inviting ? "bg-ink/30" : lit ? "bg-ink/[0.18]" : "bg-ink/[0.12]"}`}
+        />
+        <span
+          style={{ clipPath: HEX }}
+          className={`absolute inset-[3%] bg-radial to-transparent to-75% transition-colors duration-150 ${lit ? "from-ink/[0.1]" : "from-ink/[0.07]"} ${
+            inviting ? "bg-ink/[0.16]" : (rows[row] ?? rows[0])
           }`}
         />
       </span>

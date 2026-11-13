@@ -15,40 +15,68 @@
       "lines": [
         "Every game you manage three resources, gold, health and item parts, and each one can be traded for the others.",
         "Spend gold now and you usually keep health, because a stronger board loses fewer fights.",
-        "Hold gold instead and you usually lose some health, but the gold keeps earning interest for later."
-      ]
+        "Hold gold instead and you usually lose some health, but the gold keeps earning interest for later.",
+        "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} every round, so held gold keeps growing while you wait."
+      ],
+      "figure": {
+        "kind": "gold",
+        "show": "growth"
+      }
     },
     {
       "heading": "Rolling or levelling",
       "lines": [
         "Rolling, which means paying {{rerollCost}} gold to refresh the shop, can improve your board a lot, but it's never guaranteed.",
         "It works best when your bench holds several pairs, because every refresh is a chance to finish one.",
-        "Levelling is a sure gain, one more unit on the board and better shop odds, but it's small unless you have a good unit ready to add."
-      ]
+        "Levelling is a sure gain, one more unit on the board and better shop odds, but it's small unless you have a good unit ready to add.",
+        "Say two pairs sit on your bench: each refresh shows {{shopSize}} new units, and any of them could be the copy that finishes one."
+      ],
+      "figure": {
+        "kind": "bench",
+        "show": "pairs"
+      }
     },
     {
       "heading": "Doing both at once",
       "lines": [
         "Levelling and then rolling in the same round gives you the sure gain and the chance of a big one.",
         "It's the strongest move and the most expensive, so save it for a weak board and a lot of gold.",
-        "Otherwise you level, run out of gold, and the rolls never happen."
-      ]
+        "Levels cost more later on: each {{xpCost}} gold buys {{xpPerBuy}} experience, and going from level 6 to 7 takes {{xpToLevel7}}.",
+        "Without gold for both, you level, run out, and the rolls never happen."
+      ],
+      "figure": {
+        "kind": "shop",
+        "show": "buttons"
+      }
     },
     {
       "heading": "Let your health decide",
       "lines": [
         "Think of your health as high, medium or low, compared with how the game is going.",
         "High health means you can hold gold and let your health pay for a few losses.",
-        "Spend only to keep a long win streak going, or on experience for a strong unit that's waiting, if it doesn't drop you below an interest step."
-      ]
+        "Spend only to keep a long win streak going, or on experience for a strong unit that's waiting, if it doesn't drop you below an interest step.",
+        "Gold above {{maxInterestGold}} earns no extra interest, so that spare is the gold to spend first."
+      ],
+      "figure": {
+        "kind": "gold",
+        "show": "interest",
+        "gold": 56
+      }
     },
     {
       "heading": "Medium and low health",
       "lines": [
         "With medium health, level up if a strong unit is waiting, or roll if you hold several pairs; with neither, wait for pairs to arrive before rolling.",
         "With low health there's no room left, so act now: roll hard, or level and roll.",
-        "Sitting still, or levelling slowly with nothing to add, only costs more health."
-      ]
+        "Sitting still, or levelling slowly with nothing to add, only costs more health.",
+        "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 5,
+        "survivors": 3
+      }
     },
     {
       "heading": "Item parts work the same",
@@ -56,7 +84,11 @@
         "Holding parts for perfect items is like holding gold: it buys strength later and costs health now.",
         "Building an item straight away saves health, because an item helps only once it's on a unit.",
         "So with low health, build now; with high health, you can afford to wait for a better part."
-      ]
+      ],
+      "figure": {
+        "kind": "recipe",
+        "item": "carry"
+      }
     }
   ],
   "terms": [
@@ -75,9 +107,10 @@
   ],
   "inGame": [
     "These choices come up a few times a game, often around the start of stages 3, 4 and 5.",
-    "Before you spend, count your pairs and check whether a strong unit is waiting on the bench.",
+    "Say your health is medium, two pairs sit on your bench and no strong unit is waiting: roll, because each refresh can finish one of them.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
-    "After a game, look back at your health in stage 3 and ask whether you spent at the right time."
+    "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
+    "Next game, before you spend, name your health as high, medium or low, count your pairs and check for a strong unit waiting."
   ],
   "mistake": "Levelling because a guide said it's time, then adding a unit that brings nothing, wastes gold you needed for rolls. A level only helps if the new slot gets a unit that makes your board better. Instead, roll at your current level, or level and then roll.",
   "checks": [

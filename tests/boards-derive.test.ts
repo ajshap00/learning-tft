@@ -273,6 +273,18 @@ describe("the saved boards' cards stay short", () => {
     }
   });
 
+  it("says 'depends on it' only for an emblem a source calls required: Aphelios yes, Kayle and Ezreal only stronger", () => {
+    for (const [id, emblem] of [["da-18-kayle-2", "Lunar Emblem"], ["da-18-ezreal", "Executioner Emblem"]]) {
+      const b = boards.find((x) => x.id === id);
+      expect(b, `${id} is saved`).toBeDefined();
+      if (!b) continue;
+      expect(box(b).filter((l) => l.includes(emblem))).toEqual([expect.stringMatching(new RegExp(`^PLAY You hold an? ${emblem}.*: this board is stronger with it on \\S+\\.$`))]);
+      expect(b.when.skip.filter((l) => l.signal.kind === "no-emblem")).toEqual([]);
+    }
+    const aphelios = boards.find((x) => x.id === "da-18-aphelios");
+    if (aphelios) expect(box(aphelios)).toContain("SKIP You have no Elderwood Emblem by 4-2: this board depends on it.");
+  });
+
   it("judges contest by the star target: Alune as a 2-star carry, a 3-star reroll carry with the pool odds", () => {
     const alune = boards.find((x) => x.id === "da-18-alune");
     expect(alune, "the Alune board is saved").toBeDefined();

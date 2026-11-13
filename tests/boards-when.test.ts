@@ -59,6 +59,7 @@ const ctx = (over: Partial<WhenContext> = {}, input: Partial<TipInput> = {}): Wh
   emblems: [],
   pool: [30, 25, 18, 10, 9],
   copiesToUpgrade: 3,
+  emblemRequired: [],
   ...over,
 });
 
@@ -171,8 +172,8 @@ describe("When to play it: the box from the board's facts", () => {
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
   });
 
-  it("an emblem the board depends on comes first, play and skip, with the step it holds up", () => {
-    const held = ctx({ emblems: [{ item: "badge", holder: "A" }] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
+  it("an emblem a source says the board needs comes first, play and skip, with the step it holds up", () => {
+    const held = ctx({ emblems: [{ item: "badge", holder: "A" }], emblemRequired: ["badge"] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
     expect(texts(held)).toEqual([
       "PLAY You hold a Wide Emblem by 4-2: on Unit A it takes Wide to 4.",
       "PLAY You have a Bow: Unit E's two main items need it.",
@@ -183,8 +184,17 @@ describe("When to play it: the box from the board's facts", () => {
     ]);
     expect(checkWhen(held, whenLines(held, whenSignals(held)))).toEqual([]);
     // A board that rolls in stage 3 gives the emblem no round.
-    const early = ctx({ ...spread, emblems: [{ item: "badge", holder: "A" }] }, { ...reroll2, board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
+    const early = ctx({ ...spread, emblems: [{ item: "badge", holder: "A" }], emblemRequired: ["badge"] }, { ...reroll2, board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
     expect(signalText(early, whenSignals(early).skip[0])).toBe("You have no Wide Emblem: this board depends on it.");
+  });
+
+  it("an emblem on the board that no source calls required only makes it stronger: a play line, no skip", () => {
+    const held = ctx({ emblems: [{ item: "badge", holder: "A" }] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
+    const lines = texts(held);
+    expect(lines).toContain("PLAY You hold a Wide Emblem by 4-2: this board is stronger with it on Unit A.");
+    expect(lines.filter((l) => /depends on it/.test(l))).toEqual([]);
+    expect(checkWhen(held, whenLines(held, whenSignals(held)))).toEqual([]);
+    expect(check(held, [{ kind: "emblem", item: "badge", by: "4-2" }], [{ kind: "no-emblem", item: "badge", by: "4-2" }])).toEqual([expect.stringMatching(/does not depend on Wide Emblem/)]);
   });
 });
 
@@ -198,12 +208,13 @@ describe("item, emblem and contest facts", () => {
     expect(partDependency(ctx({ recommended: ["blade"] }))).toBeNull();
   });
 
-  it("backs an emblem when the board's trait step depends on it, or when on the carry it reaches the next step", () => {
-    expect(emblemFact(ctx(), "bloomBadge")).toEqual({ trait: "bloom", holder: "E", step: 3, depends: false });
+  it("backs an emblem a source calls required, one on the board that holds up a step, or one that on the carry reaches the next step", () => {
+    expect(emblemFact(ctx(), "bloomBadge")).toEqual({ trait: "bloom", holder: "E", step: 3, depends: false, held: false });
     expect(emblemFact(ctx({ recommended: ["blade", "string"] }), "bloomBadge")).toBeNull();
     expect(emblemFact(ctx(), "badge")).toBeNull();
     const held = ctx({ emblems: [{ item: "badge", holder: "A" }] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
-    expect(emblemFact(held, "badge")).toEqual({ trait: "wide", holder: "A", step: 4, depends: true });
+    expect(emblemFact(held, "badge")).toEqual({ trait: "wide", holder: "A", step: 4, depends: false, held: true });
+    expect(emblemFact({ ...held, emblemRequired: ["badge"] }, "badge")).toEqual({ trait: "wide", holder: "A", step: 4, depends: true, held: true });
     // Without the emblem the trait still reaches its step, or the holder has the trait already: no dependency.
     expect(emblemFact(ctx({ emblems: [{ item: "badge", holder: "A" }] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E] }), "badge")).toBeNull();
     expect(emblemFact(ctx({ emblems: [{ item: "badge", holder: "E" }] }), "badge")).toBeNull();

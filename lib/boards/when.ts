@@ -5,8 +5,9 @@
  * reads, specific to the board, and only real conditions. Every line is built
  * from the board's facts (`whenSignals`), in four groups:
  *
- * - what the board depends on: an emblem its trait step needs, or an item
- *   part its carry's main items need (`emblemFact`, `partDependency`);
+ * - what the board depends on: an emblem a source says it needs, or an item
+ *   part its carry's main items need (`emblemFact`, `partDependency`); an
+ *   emblem that only makes it stronger gets a play line, no skip;
  * - economy: a fast board needs strong econ (an econ augment helps) to reach
  *   its level and roll; a board that rolls in stage 4 saves through stage 3;
  * - health and tempo: a fast board likes a win streak, a board that rolls in
@@ -43,6 +44,8 @@ export type WhenContext = {
   pool: number[];
   /** Copies that make a 2-star (data/rules.json copiesToUpgrade); a 3-star takes `tipInput.copiesForThreeStar`. */
   copiesToUpgrade: number | null;
+  /** Emblems a source says this board needs (board-notes.json `emblemRequired`). */
+  emblemRequired: string[];
 };
 
 /** One line of the box. Units and items are catalogue ids; the sentence is written by `signalText`. */
@@ -187,14 +190,17 @@ export function partDependency(ctx: WhenContext): { part: string; share: number 
 }
 
 /**
- * What an emblem does for this board, or null when nothing the data shows:
- * `depends` when it is on the shown board and taking it away drops its trait
- * below the step the board shows (Elderwood 7 falls to 5); otherwise, when it
- * is one of the carry's recommended items, the carry lacks the trait and one
- * more unit reaches the trait's next step, an upgrade on the carry. `step`:
- * the step the trait reaches with it.
+ * What an emblem does for this board, or null when nothing the data shows.
+ * `depends`: it is on the shown board and a source says the board needs it
+ * (`emblemRequired`; the step it holds up alone cannot tell a need from a
+ * boost: Lunar 3 falling to 2 still leaves a step). `held`: it is on the
+ * shown board, not required, and taking it away drops its trait below the
+ * step shown, so the board is stronger with it. Otherwise, when it is one of
+ * the carry's recommended items, the carry lacks the trait and one more unit
+ * reaches the trait's next step, an upgrade on the carry. `step`: the step
+ * the trait reaches with it.
  */
-export function emblemFact(ctx: WhenContext, id: string): { trait: string; holder: string; step: number; depends: boolean } | null {
+export function emblemFact(ctx: WhenContext, id: string): { trait: string; holder: string; step: number; depends: boolean; held: boolean } | null {
   const trait = ctx.item(id)?.emblemTraitId;
   const tr = trait ? ctx.trait(trait) : null;
   if (!trait || !tr) return null;
@@ -203,12 +209,13 @@ export function emblemFact(ctx: WhenContext, id: string): { trait: string; holde
   const held = ctx.emblems.find((e) => e.item === id && ctx.tipInput.board.some((u) => u.id === e.holder && u.emblemTraitIds?.includes(trait)));
   if (held) {
     const step = reachedAt(tr.breakpoints, count);
-    return step > reachedAt(tr.breakpoints, count - 1) ? { trait, holder: held.holder, step, depends: true } : null;
+    if (ctx.emblemRequired.includes(id)) return { trait, holder: held.holder, step, depends: true, held: true };
+    return step > reachedAt(tr.breakpoints, count - 1) ? { trait, holder: held.holder, step, depends: false, held: true } : null;
   }
   const carry = ctx.tipInput.board.find((u) => u.id === ctx.tipInput.carryId);
   if (!carry || carry.traitIds.includes(trait) || count === 0 || !ctx.recommended.includes(id)) return null;
   const step = reachedAt(tr.breakpoints, count + 1);
-  return step > reachedAt(tr.breakpoints, count) ? { trait, holder: carry.id, step, depends: false } : null;
+  return step > reachedAt(tr.breakpoints, count) ? { trait, holder: carry.id, step, depends: false, held: false } : null;
 }
 
 /**
@@ -256,7 +263,11 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
   switch (c.kind) {
     case "emblem": {
       const fact = emblemFact(ctx, c.item);
-      const why = fact?.depends ? `on ${unitName(fact.holder)} it takes ${ctx.trait(fact.trait)?.name ?? fact.trait} to ${fact.step}` : `on ${carry} it makes this board much stronger`;
+      const why = fact?.depends
+        ? `on ${unitName(fact.holder)} it takes ${ctx.trait(fact.trait)?.name ?? fact.trait} to ${fact.step}`
+        : fact?.held
+          ? `this board is stronger with it on ${unitName(fact.holder)}`
+          : `on ${carry} it makes this board much stronger`;
       return `You hold ${article(itemName(c.item))}${by}: ${why}.`;
     }
     case "part":

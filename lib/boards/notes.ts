@@ -74,6 +74,14 @@ export type BoardNotesFile = {
   timings?: Partial<Record<Pattern, Timing[]>>;
   /** What was left out of the notes and why (for the record; not shown). */
   dropped?: string[];
+  /** Where single fields come from (for the record; not shown). */
+  _sources?: Record<string, string>;
+  /**
+   * Emblems a board needs, by board id (emblem item ids), from a source
+   * that says so ("<Trait> Emblem required"). Only these give the "this board
+   * depends on it" line; any other emblem only makes a board stronger.
+   */
+  emblemRequired?: Record<string, string[]>;
   boards: Record<string, BoardNote>;
 };
 
@@ -83,6 +91,8 @@ export type NotesCatalogue = {
   trait(id: string): { breakpoints: number[] } | null;
   /** Whether an augment id is in the set data. Optional: without it augment ids are not checked. */
   augment?(id: string): boolean;
+  /** Whether an item id is an emblem in the set data. Optional: without it `emblemRequired` items are not checked. */
+  emblem?(id: string): boolean;
   boardIds: Set<string>;
 };
 
@@ -133,6 +143,10 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
       if (last && (t.level <= last.level || roundOrder(t.at, last.at) <= 0)) problems.push(`timings ${pattern}: level ${t.level} at ${t.at} does not come after level ${last.level} at ${last.at}`);
       last = t;
     }
+  }
+  for (const [boardId, ids] of Object.entries(file.emblemRequired ?? {})) {
+    if (!cat.boardIds.has(boardId)) problems.push(`emblemRequired: ${boardId} is not a saved board`);
+    for (const id of ids) if (cat.emblem && !cat.emblem(id)) problems.push(`emblemRequired ${boardId}: ${id} is not an emblem`);
   }
   for (const [boardId, note] of Object.entries(file.boards ?? {})) {
     const at = (what: string) => problems.push(`${boardId}: ${what}`);

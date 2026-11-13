@@ -52,11 +52,11 @@ async function TrackBoard({ params }: TrackPageProps) {
 
       <p className="mt-12 max-w-prose text-base text-ink-muted">
         Want to test yourself?{" "}
-        <Link href="/quizzes" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+        <Link href="/quizzes" className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
           Take a quiz
         </Link>{" "}
         and fill in your gradebook. Need to look something up?{" "}
-        <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+        <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
           Open the cheat sheet
         </Link>{" "}
         for a map of the game screen, item recipes, traits and units.

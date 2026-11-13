@@ -58,7 +58,7 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
             <SectionHeading id="how-heading" title="How to use this" />
             <p className="m-0 mt-2 text-base">
               {pickAdvice(data.boards)} New words are in the{" "}
-              <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
+              <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
                 cheat sheet
               </Link>
               .
@@ -90,7 +90,7 @@ export default function BoardsPage({ searchParams }: { searchParams: Promise<{ s
           {data.sources.map((source, i) => (
             <span key={source.name}>
               {i > 0 && (i === data.sources.length - 1 ? " and " : ", ")}
-              <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4">
+              <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
                 {source.name}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>

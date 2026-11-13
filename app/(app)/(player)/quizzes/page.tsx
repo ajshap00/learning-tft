@@ -23,7 +23,7 @@ export default function QuizzesPage() {
         ) : (
           <p className="max-w-prose text-lg">
             The set data is not downloaded yet, so there are no questions to ask. Meanwhile, the{" "}
-            <Link href="/lessons/quick-start" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+            <Link href="/lessons/quick-start" className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
               lessons
             </Link>{" "}
             are ready.

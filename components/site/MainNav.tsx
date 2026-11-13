@@ -7,7 +7,7 @@ import { Suspense, useEffect, useId, useRef, useState, type KeyboardEvent } from
 /** The five sections, in order. Every page offers all five. */
 const SECTIONS = [
   { href: "/lessons/quick-start", match: "/lessons", label: "Lessons", short: "Lessons" },
-  { href: "/matches", match: "/matches", label: "Your games", short: "Games" },
+  { href: "/matches", match: "/matches", label: "Profile", short: "Profile" },
   { href: "/quizzes", match: "/quizzes", label: "Quizzes", short: "Quizzes" },
   { href: "/cheat-sheet", match: "/cheat-sheet", label: "Cheat sheet", short: "Cheat sheet" },
   { href: "/boards", match: "/boards", label: "Boards", short: "Boards" },

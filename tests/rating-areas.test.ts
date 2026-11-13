@@ -15,7 +15,7 @@ import {
   unitValue,
 } from "@/lib/rating/areas";
 import { upgradeValue } from "@/lib/rating/board";
-import type { AreaResult, GradeUnit, LobbyBoard } from "@/lib/rating/types";
+import type { AreaFacts, AreaResult, GradeItem, GradeUnit, LobbyBoard } from "@/lib/rating/types";
 import { components, defensive, finished, input, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
 
 const score = (result: AreaResult) => (result.status === "graded" ? result.score : null);
@@ -169,13 +169,16 @@ describe("Upgrades", () => {
 
 describe("Items", () => {
   const late = roundOfStage(5, 1);
-  const tank = () => unit(4, 2, defensive(2), { name: "Tank", side: "front" });
+  const tank = () => unit(4, 2, defensive(3), { name: "Tank", side: "front" });
   const carry = () => unit(4, 2, offensive(3), { name: "Carry", side: "back" });
+  const items = (result: AreaResult) => facts(result) as unknown as AreaFacts["items"];
+  const damageItems = (n: number, damage: "attack" | "magic", name: string): GradeItem[] =>
+    Array.from({ length: n }, (_, i) => ({ id: `${name}_${i}`, name: `${name} ${i}`, isComponent: false, kind: "offensive", damage }));
 
-  it("starts at 100 with a full carry, an itemized tank and nothing loose", () => {
+  it("starts at 100 with a full main carry, an itemized front line and nothing loose", () => {
     const result = scoreItems(input(player({ lastRound: late, units: [carry(), tank(), ...units(6, 2)] })));
     expect(score(result)).toBe(100);
-    expect(facts(result)).toMatchObject({ carry: { name: "Carry" }, tank: { name: "Tank" }, hasFrontLine: true });
+    expect(facts(result)).toMatchObject({ carry: { name: "Carry" }, carryItems: 3, tank: { name: "Tank" }, frontLineDefensive: 3, hasFrontLine: true });
   });
 
   it("does not count a single loose part (nothing to combine it with)", () => {
@@ -190,11 +193,20 @@ describe("Items", () => {
     expect(facts(result)?.looseOn).toEqual(["Holder"]);
   });
 
-  it("takes 20 off with no full carry once the game reached stage 4, not before", () => {
+  it("takes 10 off for each finished item the main carry is short of 3, from stage 4", () => {
     const stage4 = player({ lastRound: roundOfStage(4, 1), units: [unit(4, 2, offensive(2)), tank(), ...units(6, 2)] });
-    expect(score(scoreItems(input(stage4)))).toBe(80);
+    expect(score(scoreItems(input(stage4)))).toBe(90);
+    const nobody = player({ lastRound: late, units: units(8, 3, 2) });
+    expect(items(scoreItems(input(nobody)))).toMatchObject({ carry: null, penalties: { noFullCarry: 30 } });
     const stage3 = player({ level: 6, lastRound: roundOfStage(3, 7), units: [unit(4, 2, finished(2)), ...units(5, 2)] });
     expect(score(scoreItems(input(stage3)))).toBe(100);
+  });
+
+  it("picks the main carry: the unit, not a tank, holding the most finished items, ties to the more valuable", () => {
+    const board = [unit(5, 2, finished(1), { name: "Big" }), unit(2, 2, finished(3), { name: "Holder" }), tank(), ...units(5, 2)];
+    expect(items(scoreItems(input(player({ lastRound: late, units: board })))).carry?.name).toBe("Holder");
+    const tie = [unit(2, 2, finished(3), { name: "Cheap" }), unit(4, 2, finished(3), { name: "Dear" }), tank(), ...units(5, 2)];
+    expect(items(scoreItems(input(player({ lastRound: late, units: tie })))).carry?.name).toBe("Dear");
   });
 
   it("counts emblems and other flexible items toward a full carry", () => {
@@ -202,15 +214,53 @@ describe("Items", () => {
     expect(score(scoreItems(input(me)))).toBe(100);
   });
 
-  it("takes 10 off when no unit holds 2 defensive items, from stage 4", () => {
-    const me = player({ lastRound: late, units: [carry(), unit(4, 2, defensive(1)), ...units(6, 2)] });
-    expect(score(scoreItems(input(me)))).toBe(90);
-    expect(facts(scoreItems(input(me)))?.hasFrontLine).toBe(false);
+  it("takes 10 off when the main carry holds 2 damage items of the other type and none of its own", () => {
+    const magic = (held: GradeItem[], extra: Partial<GradeUnit> = {}) =>
+      unit(4, 2, held, { name: "Mage", side: "back", damage: "magic", job: "caster", ...extra });
+    const wrong = scoreItems(input(player({ lastRound: late, units: [magic(damageItems(3, "attack", "Blade")), tank(), ...units(6, 2)] })));
+    expect(score(wrong)).toBe(90);
+    expect(items(wrong).wrongDamage).toEqual({ unit: "Mage", damage: "magic", items: ["Blade 0", "Blade 1", "Blade 2"] });
+    const mixed = [...damageItems(2, "attack", "Blade"), ...damageItems(1, "magic", "Staff")];
+    expect(score(scoreItems(input(player({ lastRound: late, units: [magic(mixed), tank(), ...units(6, 2)] }))))).toBe(100);
+    const one = [...damageItems(1, "attack", "Blade"), ...offensive(2)];
+    expect(score(scoreItems(input(player({ lastRound: late, units: [magic(one), tank(), ...units(6, 2)] }))))).toBe(100);
+    const marksman = magic(damageItems(3, "attack", "Blade"), { job: "marksman" });
+    expect(score(scoreItems(input(player({ lastRound: late, units: [marksman, tank(), ...units(6, 2)] }))))).toBe(100);
+  });
+
+  it("takes 5 off for each defensive item the front line is short of 3, from stage 4", () => {
+    const me = player({ lastRound: late, units: [carry(), unit(4, 2, defensive(1), { side: "front" }), ...units(6, 2)] });
+    const result = scoreItems(input(me));
+    expect(score(result)).toBe(90);
+    expect(items(result)).toMatchObject({ frontLineDefensive: 1, hasFrontLine: false });
+    const fighters = [carry(), unit(3, 2, defensive(2), { side: "either" }), unit(3, 2, defensive(1)), ...units(5, 2)];
+    expect(score(scoreItems(input(player({ lastRound: late, units: fighters }))))).toBe(100);
+  });
+
+  it("takes 5 off for each finished item on a 1-star unit costing 3 or less, up to 15, from stage 4", () => {
+    const parked = unit(2, 1, finished(2), { name: "Parked" });
+    const result = scoreItems(input(player({ lastRound: late, units: [carry(), tank(), parked, ...units(5, 2)] })));
+    expect(score(result)).toBe(90);
+    expect(items(result).lowValue).toEqual([{ unit: "Parked", items: ["Finished_0", "Finished_1"] }]);
+    const many = [carry(), tank(), unit(1, 1, finished(3)), unit(3, 1, finished(2)), ...units(4, 2)];
+    expect(items(scoreItems(input(player({ lastRound: late, units: many })))).penalties.lowValue).toBe(15);
+    expect(score(scoreItems(input(player({ lastRound: late, units: [carry(), tank(), unit(4, 1, finished(2)), ...units(5, 2)] }))))).toBe(100);
+  });
+
+  it("compares finished items with the top 4: 6 off for every 10% below their median, up to 30", () => {
+    const me = player({ placement: 6, lastRound: late, units: [carry(), tank(), ...units(6, 2)] }); // 6 finished items
+    const top = (placement: number, perUnit: number): LobbyBoard => ({ placement, level: 8, units: Array.from({ length: 8 }, () => unit(1, 1, finished(perUnit))) });
+    const lobby = (perUnit: number): LobbyBoard[] => [me, top(1, perUnit), top(2, perUnit), top(3, perUnit), top(4, perUnit)];
+    const f = (perUnit: number) => items(scoreItems(input(me, lobby(perUnit))));
+    expect(f(1)).toMatchObject({ finishedItems: 6, top4MedianFinishedItems: 8 });
+    expect(f(1).penalties.fewItems).toBe(15); // (1 − 6/8) × 60
+    expect(f(3).penalties.fewItems).toBe(30); // capped
+    expect(f(0).penalties.fewItems).toBe(0); // the top 4 held none
   });
 
   it("worked example 8: takes 15 off for a caster holding 2 defensive items and nothing for damage", () => {
     const caster = unit(3, 2, defensive(2), { name: "Caster", side: "back" });
-    const result = scoreItems(input(player({ lastRound: late, units: [carry(), caster, ...units(6, 2)] })));
+    const result = scoreItems(input(player({ lastRound: late, units: [carry(), tank(), caster, ...units(5, 2)] })));
     expect(score(result)).toBe(85);
     expect(facts(result)?.wrongRole).toEqual([{ unit: "Caster", items: ["Def 0", "Def 1"] }]);
   });
@@ -233,7 +283,7 @@ describe("Items", () => {
     expect(score(result)).toBe(100);
   });
 
-  it("no longer marks finished items spread over many units", () => {
+  it("does not mark finished items spread over many units", () => {
     const spread = [carry(), tank(), ...Array.from({ length: 4 }, () => unit(2, 2, finished(1))), ...units(2, 2)];
     expect(score(scoreItems(input(player({ lastRound: late, units: spread }))))).toBe(100);
   });

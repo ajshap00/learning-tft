@@ -13,9 +13,10 @@ import { lastRoundToStage } from "@/lib/riot/stage";
 import {
   boardStyle,
   boardValue,
-  findCarry,
+  findMainCarry,
   findTank,
   finishedItems,
+  holdsRandomItems,
   itemsOfKind,
   named,
   STANDARD_STYLE,
@@ -31,6 +32,7 @@ import type {
   GradeInput,
   GradeLetter,
   GradeUnit,
+  ItemPenalties,
   LobbyBoard,
   NotEnoughDataReason,
 } from "./types";
@@ -38,7 +40,7 @@ import type {
 export { boardValue, unitValue };
 
 /**
- * The six subjects of the coaching grade (docs/rating-spec.md, version 4).
+ * The six subjects of the coaching grade (docs/rating-spec.md, version 4.1).
  * Pure functions: every number comes from config/rating.ts.
  */
 
@@ -182,26 +184,55 @@ export function scoreUpgrades(input: GradeInput): AreaResult {
   });
 }
 
+/** The main carry's damage items of the other damage type, when they count against it (ITEMS.wrongDamageFrom). */
+function wrongDamageOf(carry: GradeUnit | null): AreaFacts["items"]["wrongDamage"] {
+  if (!carry || (carry.damage !== "attack" && carry.damage !== "magic")) return null;
+  const own = carry.damage;
+  const other = own === "attack" ? "magic" : "attack";
+  // A marksman deals its damage by attacking, so attack items never count against it.
+  if (other === "attack" && carry.job === "marksman") return null;
+  const damageItems = itemsOfKind(carry, "offensive");
+  const wrong = damageItems.filter((item) => item.damage === other);
+  if (wrong.length < ITEMS.wrongDamageFrom || damageItems.some((item) => item.damage === own)) return null;
+  return { unit: carry.name ?? carry.characterId, damage: own, items: wrong.map((item) => item.name ?? item.id) };
+}
+
+function finishedCount(units: GradeUnit[]): number {
+  return units.reduce((sum, unit) => sum + finishedItems(unit).length, 0);
+}
+
 /**
- * Items: unbuilt parts, a full carry, an itemized front line, and defensive
- * items stacked on a caster or marksman.
+ * Items: item slots used against the top 4, a main carry with 3 finished
+ * items whose damage items suit it, an itemized front line, items left on
+ * low-value units, unbuilt parts, and defensive items stacked on a caster or
+ * marksman (rating spec "Items").
  */
 export function scoreItems(input: GradeInput): AreaResult {
   if (isSparseBoard(input.player)) return notEnoughData("items", "sparse-board");
   const { units } = input.player;
+  const carryRuleApplies = stageOf(input) >= ITEMS.fullCarryFromStage;
   const looseUnits = units.filter((unit) => unit.items.some((item) => item.isComponent));
   const looseComponents = units.reduce((sum, unit) => sum + unit.items.filter((item) => item.isComponent).length, 0);
-  const finishedPerUnit = units.map((unit) => finishedItems(unit).length);
-  const unitsWithFinishedItems = finishedPerUnit.filter((count) => count > 0).length;
-  const hasFullCarry = finishedPerUnit.some((count) => count >= ITEMS.fullCarryItems);
-  const tank = findTank(units);
-  const hasFrontLine = tank !== null;
-  const carryRuleApplies = stageOf(input) >= ITEMS.fullCarryFromStage;
+  const finished = finishedCount(units);
+  const tops = topBoards(input);
+  const top4 = tops.length > 0 ? median(tops.map((b) => finishedCount(b.units))) : 0;
+
+  const carry = findMainCarry(units);
+  const carryItems = carry ? finishedItems(carry).length : 0;
+  const wrongDamage = wrongDamageOf(carry);
+  const frontLineDefensive = units
+    .filter((unit) => unit !== carry && unit.side !== "back")
+    .reduce((sum, unit) => sum + itemsOfKind(unit, "defensive").length, 0);
+  const lowValue = units
+    .filter((unit) => unit !== carry && unit.stars === 1 && unit.cost <= ITEMS.lowValueMaxCost && !holdsRandomItems(unit))
+    .filter((unit) => finishedItems(unit).length > 0)
+    .map((unit) => ({ unit: unit.name ?? unit.characterId, items: finishedItems(unit).map((item) => item.name ?? item.id) }));
+  const lowValueItems = lowValue.reduce((sum, entry) => sum + entry.items.length, 0);
   const wrongRole = units
     .filter(
       (unit) =>
         unit.side === "back" &&
-        itemsOfKind(unit, "defensive").length >= ITEMS.frontLineItems &&
+        itemsOfKind(unit, "defensive").length >= ITEMS.wrongRoleItems &&
         itemsOfKind(unit, "offensive").length === 0,
     )
     .map((unit) => ({
@@ -209,23 +240,33 @@ export function scoreItems(input: GradeInput): AreaResult {
       items: itemsOfKind(unit, "defensive").map((item) => item.name ?? item.id),
     }));
 
-  const penalties = {
+  const late = (points: number) => (carryRuleApplies ? points : 0);
+  const penalties: ItemPenalties = {
+    fewItems: top4 > 0 ? clamp((1 - finished / top4) * ITEMS.fewItemsPenaltyScale, 0, ITEMS.fewItemsMaxPenalty) : 0,
+    noFullCarry: late(Math.max(0, ITEMS.fullCarryItems - carryItems) * ITEMS.carryMissingItemPenalty),
+    wrongDamage: wrongDamage ? ITEMS.wrongDamagePenalty : 0,
+    noFrontLine: late(Math.max(0, ITEMS.frontLineItems - frontLineDefensive) * ITEMS.frontLineMissingPenalty),
+    lowValue: late(Math.min(lowValueItems * ITEMS.lowValuePenalty, ITEMS.lowValueMaxPenalty)),
     looseComponents: looseComponents >= ITEMS.looseComponentsFrom ? looseComponents * ITEMS.looseComponentPenalty : 0,
-    noFullCarry: carryRuleApplies && !hasFullCarry ? ITEMS.noFullCarryPenalty : 0,
-    noFrontLine: carryRuleApplies && !hasFrontLine ? ITEMS.noFrontLinePenalty : 0,
     wrongRole: wrongRole.length * ITEMS.wrongRolePenalty,
   };
-  const total = penalties.looseComponents + penalties.noFullCarry + penalties.noFrontLine + penalties.wrongRole;
-  const carry = findCarry(units);
+  const total = Object.values(penalties).reduce((sum, points) => sum + points, 0);
+  const tank = findTank(units);
   return graded("items", ITEMS.startScore - total, {
     looseComponents,
     looseOn: looseUnits.map((unit) => unit.name ?? unit.characterId),
-    unitsWithFinishedItems,
-    hasFullCarry,
-    hasFrontLine,
-    carryRuleApplies,
+    unitsWithFinishedItems: units.filter((unit) => finishedItems(unit).length > 0).length,
+    finishedItems: finished,
+    top4MedianFinishedItems: top4,
     carry: carry ? named(carry) : null,
+    carryItems,
+    hasFullCarry: carryItems >= ITEMS.fullCarryItems,
+    carryRuleApplies,
+    wrongDamage,
+    frontLineDefensive,
+    hasFrontLine: frontLineDefensive >= ITEMS.frontLineItems,
     tank: tank ? named(tank) : null,
+    lowValue,
     wrongRole,
     penalties,
   });

@@ -1,7 +1,7 @@
 import type { RiotMatchDto, RiotParticipantDto } from "@/lib/riot/types";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { parseRole } from "@/lib/sets/roles";
-import { itemRoleKind, roleSide } from "./board";
+import { itemDamage, itemRoleKind, roleSide } from "./board";
 import type { GradeInput, GradeItem, GradeUnit, LobbyBoard } from "./types";
 
 /**
@@ -16,6 +16,11 @@ export function buildGradeInput(raw: RiotMatchDto, puuid: string, lookup: SetLoo
   const me = raw.info.participants.find((p) => p.puuid === puuid);
   if (!me) return null;
 
+  const roleFacts = (saved: ReturnType<SetLookup["item"]>): Pick<GradeItem, "kind" | "damage"> => {
+    const kind = itemRoleKind({ stats: saved?.stats, category: saved?.category, description: saved?.description });
+    const damage = kind === "offensive" ? itemDamage(saved?.stats) : null;
+    return damage ? { kind, damage } : { kind };
+  };
   const item = (id: string): GradeItem => {
     const saved = lookup.item(id);
     const isComponent = lookup.isComponent(id);
@@ -23,7 +28,7 @@ export function buildGradeInput(raw: RiotMatchDto, puuid: string, lookup: SetLoo
       id,
       isComponent,
       name: saved?.name ?? id,
-      ...(isComponent ? {} : { kind: itemRoleKind({ stats: saved?.stats, category: saved?.category, description: saved?.description }) }),
+      ...(isComponent ? {} : roleFacts(saved)),
       ...(saved?.trait ? { trait: saved.trait } : {}),
     };
   };
@@ -38,6 +43,7 @@ export function buildGradeInput(raw: RiotMatchDto, puuid: string, lookup: SetLoo
         stars: unit.tier,
         items: (unit.itemNames ?? []).map(item),
         side: roleSide(role === "unknown" ? "unknown" : role.job),
+        ...(role === "unknown" ? {} : { damage: role.damage, job: role.job }),
         traits: saved?.traits ?? [],
       };
     });

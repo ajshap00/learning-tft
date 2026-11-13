@@ -36,16 +36,18 @@ describe("buildGradeInput on the sample match", () => {
     for (const item of items) expect(item.isComponent).toBe(item.id.includes("_Component_"));
   });
 
-  it("resolves unit names, role sides and traits, item names and kinds, and trait breakpoints from set data", () => {
+  it("resolves unit names, roles and traits, item names, kinds and damage types, and trait breakpoints from set data", () => {
     for (const [i, unit] of input.player.units.entries()) {
       const saved = lookup.unit(raw.units[i].character_id)!;
       expect(unit.name).toBe(saved.name);
       expect(unit.traits).toEqual(saved.traits);
       expect(["front", "back", "either"]).toContain(unit.side);
+      if (unit.job) expect(["attack", "magic", "hybrid"]).toContain(unit.damage);
       for (const item of unit.items) {
         expect(item.name).toBe(lookup.item(item.id)?.name ?? item.id);
         if (item.isComponent) expect(item.kind).toBeUndefined();
         else expect(["offensive", "defensive", "flexible", "random"]).toContain(item.kind);
+        if (item.damage) expect(item.kind).toBe("offensive");
       }
     }
     const withBreakpoints = input.player.traits.filter((t) => (t.breakpoints?.length ?? 0) > 0);

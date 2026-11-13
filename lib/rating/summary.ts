@@ -2,7 +2,7 @@ import { AREA_WEIGHTS, ITEMS, LOBBY_SIZE, SUMMARY } from "@/config/rating";
 import { AREA_INFO, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
 import { ordinal } from "@/lib/format";
 import { round1 } from "./areas";
-import { listText, placeText, styleText } from "./describe";
+import { biggestItemProblem, listText, placeText, styleText } from "./describe";
 import {
   AREA_KEYS,
   type AreaKey,
@@ -46,12 +46,12 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
   items: ({ looseComponents, hasFullCarry, unitsWithFinishedItems }, score) => {
     if (looseComponents === 0 && hasFullCarry) {
-      return `You built your items well: one unit carried ${ITEMS.fullCarryItems} finished items, and no item parts were left unbuilt.`;
+      return `You built your items well: your main carry held ${ITEMS.fullCarryItems} finished items, and no item parts were left unbuilt.`;
     }
     if (looseComponents === 0 && unitsWithFinishedItems > 0) {
       return `You combined every item part into a finished item, and gave them to ${plural(unitsWithFinishedItems, "unit", "units")}.`;
     }
-    if (hasFullCarry) return `You gave one unit ${ITEMS.fullCarryItems} finished items, so it could carry your team.`;
+    if (hasFullCarry) return `You gave your main carry ${ITEMS.fullCarryItems} finished items, so it could carry your team.`;
     return `Your items scored ${num(score)} out of 100.`;
   },
 
@@ -76,18 +76,23 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
   upgrades: ({ upgradeValue, top4MedianUpgradeValue }) =>
     `Next time, try upgrading more of your stronger units to 2 stars. Your upgrades were worth ${num(upgradeValue)}; the top-4 teams' about ${num(top4MedianUpgradeValue)}.`,
 
-  items: ({ looseComponents, penalties, wrongRole }) => {
-    const biggest = Math.max(penalties.wrongRole, penalties.looseComponents, penalties.noFullCarry, penalties.noFrontLine);
-    if (penalties.wrongRole === biggest && wrongRole.length > 0) {
-      return `Next time, try giving defensive items to your front line. ${listText(wrongRole.map((w) => w.unit))} held defensive items and nothing for damage.`;
+  items: (f) => {
+    switch (biggestItemProblem(f.penalties)) {
+      case "wrongRole":
+        return `Next time, try giving defensive items to your front line. ${listText(f.wrongRole.map((w) => w.unit))} held defensive items and nothing for damage.`;
+      case "wrongDamage":
+        return `Next time, try giving your main carry items for its damage type. ${f.wrongDamage!.unit} deals ${f.wrongDamage!.damage} damage and held ${listText(f.wrongDamage!.items)}.`;
+      case "looseComponents":
+        return `Next time, try combining item parts into finished items. ${plural(f.looseComponents, "item part was", "item parts were")} still unbuilt when your game ended.`;
+      case "noFullCarry":
+        return `Next time, try putting ${ITEMS.fullCarryItems} finished items on one strong unit. Your main carry had ${f.carryItems} when your game ended.`;
+      case "fewItems":
+        return `Next time, try building item parts into finished items as soon as they help. Your team held ${f.finishedItems}; the top-4 teams about ${num(f.top4MedianFinishedItems)}.`;
+      case "lowValue":
+        return `Next time, try keeping finished items on units that stay on your final team. ${listText(f.lowValue.map((w) => w.unit))} held items as 1-star units.`;
+      default:
+        return `Next time, try giving your tanks ${ITEMS.frontLineItems} or more defensive items. Your front line held ${f.frontLineDefensive} when your game ended.`;
     }
-    if (penalties.looseComponents === biggest) {
-      return `Next time, try combining item parts into finished items. ${plural(looseComponents, "item part was", "item parts were")} still unbuilt when your game ended.`;
-    }
-    if (penalties.noFullCarry === biggest) {
-      return `Next time, try putting ${ITEMS.fullCarryItems} finished items on one strong unit. No unit had ${ITEMS.fullCarryItems} when your game ended.`;
-    }
-    return `Next time, try giving a tank ${ITEMS.frontLineItems} defensive items. No unit held ${ITEMS.frontLineItems} when your game ended.`;
   },
 
   positioning: ({ placement, expectedPlacement, boardsRanked }) =>

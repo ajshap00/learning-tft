@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LEVELLING } from "@/config/rating";
 import { getLevelling } from "@/lib/levelling";
-import { boardStyle, findCarry, findTank, itemRoleKind, roleSide } from "@/lib/rating/board";
+import { boardStyle, findCarry, findMainCarry, findTank, itemDamage, itemRoleKind, roleSide } from "@/lib/rating/board";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 import type { SetDetails } from "@/lib/sets/lookup";
 import { defensive, finished, offensive, unit, units } from "./helpers/ratingFakes";
@@ -20,6 +20,19 @@ describe("item kinds for roles", () => {
     expect(itemRoleKind({ stats: ["Health"], category: "emblem" })).toBe("flexible");
     expect(itemRoleKind({ stats: [], category: "tactician" })).toBe("flexible");
     expect(itemRoleKind({ stats: ["CritChance", "Health"], description: "Each round: Equip 2 random items." })).toBe("random");
+  });
+
+  it("reads an item's damage type: attack damage alone, ability power alone, or both", () => {
+    expect(itemDamage(["AD"])).toBe("attack");
+    expect(itemDamage(["AD", "CritChance"])).toBe("attack");
+    expect(itemDamage(["AD", "AS", "CritChance"])).toBe("attack");
+    expect(itemDamage(["AP"])).toBe("magic");
+    expect(itemDamage(["AP", "CritChance"])).toBe("magic");
+    // Attack speed with ability power feeds attack carries too; attack speed or crit alone suit any carry.
+    expect(itemDamage(["AP", "AS"])).toBe("mixed");
+    expect(itemDamage(["AD", "AP", "ManaRegen"])).toBe("mixed");
+    expect(itemDamage(["AS", "DamageAmp"])).toBeNull();
+    expect(itemDamage(["AS", "CritChance"])).toBeNull();
   });
 
   it("classifies the saved set's items sensibly", () => {
@@ -62,6 +75,13 @@ describe("carry and tank", () => {
     expect(findCarry([a, b, c])?.name).toBe("B");
     expect(findCarry([c, unit(3, 2, defensive(3))])).toBeNull();
     expect(findTank([unit(3, 2, defensive(3), { name: "T" }), a])?.name).toBe("T");
+  });
+
+  it("takes the main carry from units that are not tanks, unless only tanks hold items", () => {
+    const tank = unit(5, 2, defensive(3), { name: "Tank", side: "front" });
+    expect(findMainCarry([tank, unit(3, 2, finished(2), { name: "Dps" })])?.name).toBe("Dps");
+    expect(findMainCarry([tank, unit(3, 2)])?.name).toBe("Tank");
+    expect(findMainCarry(units(3, 2))).toBeNull();
   });
 });
 

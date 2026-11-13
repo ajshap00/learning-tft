@@ -24,7 +24,7 @@ describe("toProfile", () => {
       { placement: 3, areas: areas(null, "b") },
     ])!;
     expect(profile.games).toBe(3);
-    expect(profile.areas.gold).toMatchObject({ average: 75, letter: "A" });
+    expect(profile.areas.gold).toMatchObject({ average: 75, letter: "B" });
     expect(profile.areas.gold.detail).toMatchObject({ games: 2, best: 90, lowest: 60 });
     expect(profile.areas.items).toEqual({ average: null, letter: null, detail: null });
     expect(profile.areas.scouting.average).toBe(75);

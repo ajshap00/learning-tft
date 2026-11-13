@@ -1,6 +1,8 @@
-# Rating Spec — Version 4
+# Rating Spec — Version 4.1
 
-Version 4 (2026-11-13) keeps the six report-card subjects of version 3 and makes three of them know more about the game: Levelling expects the level that suits the board's style, Upgrades weighs each upgrade by the unit's cost, and Items looks at which units hold defensive items. It adds display-only team notes, a lobby line and per-game self-checks to the test results. Every rule below was checked against the stored games before it was kept (see "Validation"). Milestone 4b will judge boards against the comps being played, using our own stats from high-ranked games (see "Comp stats" in `technical-spec.md`).
+Version 4.1 (2026-11-13) is a calibration pass over every board of every stored lobby (360 boards, not only the owner's 45). Version 4 had lost discrimination: Items scored 100 in 93% of games, and 8th places mostly earned A or B. Version 4.1 rebuilds Items from checks that vary between games, reweights the subjects by how well each separates top-4 from bottom-4 boards, and narrows the letter bands to 10 points, so letters follow a gradient by place (see "Calibration targets" and "Validation").
+
+Version 4 (2026-11-13) kept the six report-card subjects of version 3 and makes three of them know more about the game: Levelling expects the level that suits the board's style, Upgrades weighs each upgrade by the unit's cost, and Items looks at which units hold defensive items. It adds display-only team notes, a lobby line and per-game self-checks to the test results. Every rule below was checked against the stored games before it was kept (see "Validation"). Milestone 4b will judge boards against the comps being played, using our own stats from high-ranked games (see "Comp stats" in `technical-spec.md`).
 
 ## What it is
 
@@ -30,9 +32,13 @@ A board with fewer units than level − 2 is not a real final board: subjects th
 
 **Item kind for roles.** Stats are sorted into offensive (attack damage, ability power, attack speed, critical strike chance, damage amp, omnivamp) and defensive (health, armor, magic resist); mana regeneration counts for neither. A finished item, radiant item or artifact is *offensive* when it gives more offensive stat kinds than defensive ones, *defensive* when it gives more defensive kinds, otherwise *flexible*. Emblems, tactician's items and support items are *flexible*. An item whose text says it equips random items each round (Thief's Gloves and its radiant form) makes its holder's items *random*: they are not judged, because the player did not choose them. Lists in `ITEM_STATS` (`config/rating.ts`).
 
+**Item damage type.** An offensive item feeds *attack* when it gives attack damage and no ability power, *magic* when it gives ability power and neither attack damage nor attack speed, and both otherwise. Attack speed and crit alone suit every carry (attack speed also fills mana, so casters use it), so they never make an item attack-only. This is narrower than the unit-classes lesson's rule of thumb on purpose: in the stored lobbies, attack-speed and crit items on magic carries were as common in the top 4 as in the bottom 4. Lists in `ITEM_STATS`.
+
 **Role side.** Tank = front line. Caster and marksman = back line. Fighter, assassin, specialist and unknown = either side (fighters and assassins often carry or dive, so they are never called out).
 
-**Carry and tank.** The carry is the unit holding the most offensive items (at least 2), ties going to the more valuable unit. The tank is the unit holding the most defensive items (at least 2), same tie rule.
+**Main carry** (Items): the unit, not a tank, holding the most finished items, ties going to the more valuable unit (cost × star multiplier). When only tanks hold items, the tank holding the most. A holder of random items counts its items like any other.
+
+**Carry and tank** (lines and team notes): the carry is the unit holding the most offensive items (at least 2), ties going to the more valuable unit. The tank is the unit holding the most defensive items (at least 2), same tie rule.
 
 **Board style** (final board only, `BOARD_STYLE`):
 - *Reroll*: a 3-star unit costing 1 to 3 that holds 2 or more finished items, or two or more 3-star units costing 1 to 3. Its reroll cost is the highest cost among those units (the itemized ones first).
@@ -45,10 +51,12 @@ Each subject scores 0 to 100. All numbers live in `config/rating.ts`.
 
 Each subject's lesson is set by id in `AREA_INFO` (`content/grading`). A lesson may sit in any track: ids are unique across tracks, and `lessonLink` (`lib/lessons`) builds the URL with the right track. `tests/grading-lessons.test.ts` checks every link. Changing a link changes stored summaries, so it bumps `RATING_CONFIG_VERSION`.
 
-### 1. Gold (weight 15) — lesson: Gold
-Unchanged. Gold left when the game ended: 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100). The line turns leftover gold into shop refreshes (`rerollCost`, 2 gold) and experience buys (`xpCost`, 4 gold) from `data/rules.json`.
+### 1. Gold (weight 5) — lesson: Gold
+Unchanged rules; weight 15 → 5 in version 4.1 (it barely relates to placement, see "Validation"). Gold left when the game ended: 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100). The line turns leftover gold into shop refreshes (`rerollCost`, 2 gold) and experience buys (`xpCost`, 4 gold) from `data/rules.json`.
 
-### 2. Levelling (weight 15) — lesson: Level up or reroll
+### 2. Levelling (weight 10) — lesson: Level up or reroll
+Unchanged rules; weight 15 → 10 in version 4.1.
+
 Expected level by stage reached and board style. Stage 1 has no expectation ("not enough data"). Later stages use the last column.
 
 | Board | Stage 2 | 3 | 4 | 5 | 6+ |
@@ -63,26 +71,33 @@ Score by levels below expected: at or above = 100, one below = 65, two below = 3
 
 Where the numbers come from: the standard row is version 3's. High-cost boards add level 9 from stage 6: the levelling guide reaches 9 at 5-2 to 5-5, and like the other rows this allows about one stage of slack. Reroll rows follow the guide's stay-at levels (1-cost stays at 4 until the 1-cost units are 3-star, 2-cost rolls at 6, 3-cost reaches 7 around 4-1 and slow rolls there); the guide gives no later timings for 1-cost boards and only "7 near 4-5, 8 near 5-2" for 2-cost, so the later reroll columns (one level a stage after the 3-stars, one stage of slack) are our choice, checked against the stored games.
 
-### 3. Upgrades (weight 20) — lesson: The shop and upgrading units
+### 3. Upgrades (weight 35) — lesson: The shop and upgrading units
+Unchanged rules; weight 20 → 35 in version 4.1 (the subject that separates best).
+
 Upgrade value = Σ over the final board of the unit's cost × 1 for a 2-star, × 3 for a 3-star (a 3-star is three 2-stars joined). A 2-star 4-cost counts 4, a 2-star 1-cost 1, a 3-star 1-cost 3, a 3-star 3-cost 9. `clamp(value / medianValueOfTop4 × 75)`. If the top-4 median is 0, any upgrade scores 100 and none scores 75. Not enough data for a sparse board. The line names the most valuable upgrade on the board.
 
-### 4. Items (weight 20) — lesson: Items
-Start at 100, then take off:
-- 15 per item part still unbuilt on a unit, when 2 or more are (a single part had nothing to combine with; parts on the bench are not in Riot's record);
-- 20 when no unit holds 3 finished items (emblems, tactician's items, radiant items and artifacts count) — only when the game reached stage 4;
-- 10 when no unit holds 2 or more defensive items (a front line with no defensive items) — only when the game reached stage 4;
-- 15 for each caster or marksman holding 2 or more defensive items and no offensive item (defensive items stacked on a back-line unit);
+### 4. Items (weight 25) — lesson: Items
+Version 4.1. Start at 100, then take off (`ITEMS` in `config/rating.ts`):
+- **Item slots used**: finished items on the board (emblems, radiant items, artifacts and random items count) against the median of the lobby's usable top-4 boards: (1 − yours ÷ top-4 median) × 60, up to 30. Nothing when the top 4 held none. 6 off for every 10% below the top 4.
+- **Full main carry** (from stage 4): 10 for each finished item the main carry is short of 3 (no unit holding a finished item: 30).
+- **Damage type**: 10 when the main carry holds 2 or more damage items of the other damage type and none of its own (attack items on a magic carry, magic items on an attack carry). Hybrid carries and units without a role are not judged; attack items never count against a marksman, which deals its damage by attacking.
+- **Front line** (from stage 4): 5 for each defensive item short of 3 on the front line: units that are not back line (tanks, fighters, assassins, specialists), other than the main carry.
+- **Items on low-value units** (from stage 4): 5 for each finished item on a 1-star unit costing 1 to 3 that is not the main carry, up to 15 (those units rarely stay on the final team).
+- **Loose parts**: 15 per item part still unbuilt on a unit, when 2 or more are (a single part had nothing to combine with; parts on the bench are not in Riot's record).
+- **Defensive items on a back-line unit**: 15 for each caster or marksman holding 2 or more defensive items and no offensive item.
 
-floor 0. Version 3's "finished items spread over more than 4 units" penalty is gone: in the stored games 36 of 44 winners spread items over 5 or more units. The line names the biggest problem with its unit names, or, when nothing was taken off, the carry and tank.
+Floor 0. The line names the rule that took off the most, with its units and numbers; when nothing was taken off, the carry and tank. Ties go in this order: back-line defensive items, damage type, loose parts, full carry, item slots, front line, low-value units.
+
+Players knocked out early had less time to build items, so item slots used partly reflects how long a player lasted (within the same stage reached it barely separates places); it is still the plainest item habit the record shows: finished items help in every fight, parts on the bench do not.
 
 ### 5. Positioning (weight 20) — lesson: Positioning
-Unchanged.
+Unchanged (weight 20).
 - Unit value = cost × star multiplier (1-star 1, 2-star 3, 3-star 9). Board value = sum over fielded units.
 - Expected place = where the player's board value ranks among the lobby's usable final boards (1 = strongest; ties share the average place).
 - `score = 75 + (expected place − actual place) × 12.5`, clamped. A win scores 100.
 
-### 6. Scouting (weight 10) — lesson: See what others build, then adapt (Next steps track)
-Unchanged.
+### 6. Scouting (weight 5) — lesson: See what others build, then adapt (Next steps track)
+Unchanged rules; weight 10 → 5 in version 4.1.
 - Core = the player's 3 most valuable distinct units. Another player contests the core when their board holds at least 2 of them.
 - Score by contesting players: 0 = 100, 1 = 75, 2 = 45, 3+ = 20.
 
@@ -95,10 +110,19 @@ Traits are not scored (2026-11-11, owner): strong comps can run few traits on pu
 | Overall | Grade |
 |---|---|
 | 90+ | S |
-| 75 to 89 | A |
-| 60 to 74 | B |
-| 45 to 59 | C |
-| below 45 | D |
+| 80 to 89 | A |
+| 70 to 79 | B |
+| 60 to 69 | C |
+| below 60 | D |
+
+Version 4.1 narrowed the bands from 15 to 10 points: with 15-point bands no choice of weights gave 7th and 8th places mostly C or D, because the stored boards' overall scores run from about 94 (median winner) to about 64 (median 8th). A score of 75, meeting the top-4 median in Upgrades or finishing where your team's strength put you, now reads as B ("steady").
+
+### Calibration targets (version 4.1)
+
+Checked over every board of every stored lobby, never only the owner's games:
+- Each subject separates: its top-4 median above its bottom-4 median, with a real spread (no subject at 100 for most boards). Subjects that do not separate get a small weight instead (reported in "Validation").
+- Overall letters follow a gradient: 1st–2nd mostly S/A, 3rd–4th mostly A/B, 5th–6th mostly B/C, 7th–8th mostly C/D, while an 8th place with genuinely good numbers can still earn a B.
+- Placement stays out of the formula directly: Positioning already compares place with team strength.
 
 Each subject gets its own letter from the same table. When 2 or more subjects have no data, the letter stops at A and the screen says "Marked on N of 6 subjects".
 
@@ -136,11 +160,40 @@ Unfolded, each subject shows a deeper look built in `lib/matches/subject-report.
 - a trend line once 8 games graded the subject: the average of the last 5 against the games before, "getting better" or "lower lately" when they differ by 5 points or more, otherwise "steady" (`REPORT` in `config/rating.ts`);
 - one thing to practise (`REPORT_TIPS` in `content/grading`) and the lesson.
 
-## Validation (2026-11-13)
+## Validation (version 4.1, 2026-11-13)
 
-Checked against the 45 stored normal and ranked games and all 357 usable final boards in their lobbies (`scratchpad` scripts, read-only):
+Over all 360 boards of the 45 stored normal and ranked lobbies (every player of every game, `scratchpad` scripts, read-only). "Correlation" is with finishing higher (Pearson, −placement).
+
+| Subject | v4 top-4 / bottom-4 median | v4.1 top-4 / bottom-4 median | Correlation v4 → v4.1 | At 100, v4 → v4.1 |
+|---|---|---|---|---|
+| Gold | 100 / 100 | 100 / 100 | 0.21 | 70% |
+| Levelling | 100 / 100 | 100 / 100 | 0.12 | 93% |
+| Upgrades | 75 / 47.6 | 75 / 47.6 | 0.72 | 6% |
+| Items | 100 / 100 | 100 / 85.2 | 0.25 → 0.55 | 93% → 34% |
+| Positioning | 87.5 / 75 | 87.5 / 75 | 0.46 | 23% |
+| Scouting | 100 / 100 | 100 / 100 | 0.11 | 57% |
+| Overall | 88.9 / 78.9 | 85.5 / 70.4 | 0.77 → 0.88 | |
+
+Gold, Levelling and Scouting do not separate places in the stored lobbies: bottom-4 players mostly spend their gold before they go out, reach the level expected for the stage they went out in, and are contested as often as winners (a round-by-round levelling table from the levelling guide was tried and separated no better). They stay as coaching habits with small weights (5, 10, 5). Upgrades (35), Items (25) and Positioning (20) carry the grade.
+
+Letters by place (S/A/B/C/D, 45 boards each):
+
+| Place | v4 | v4.1 |
+|---|---|---|
+| 1st | 43/2/0/0/0 | 36/9/0/0/0 |
+| 2nd | 23/21/1/0/0 | 9/36/0/0/0 |
+| 3rd | 9/34/2/0/0 | 1/37/6/1/0 |
+| 4th | 1/40/4/0/0 | 0/13/30/2/0 |
+| 5th | 0/42/3/0/0 | 0/11/31/3/0 |
+| 6th | 0/35/10/0/0 | 0/1/27/17/0 |
+| 7th | 0/32/13/0/0 | 0/0/18/22/5 |
+| 8th | 0/21/19/5/0 | 0/0/5/24/16 |
+
+Items rules over the 360 boards (boards where each took points off; average points off, top 4 against bottom 4): item slots used 215 (3.2 against 12.8); full main carry 11 (none in the top 4); front line 53 (0.5 against 1.7); low-value units 22 (0.4 against 0.6); loose parts 9 (all bottom 4); damage type 1; back-line defensive items 0. Items correlates 0.43 with Upgrades.
+
+Earlier checks (version 4, same boards):
 - Wrong-role items: a single defensive item on a back-line unit is as common on top-4 boards as on bottom-4 ones, and tanks holding offensive items include carry tanks, so neither is penalised. Only a caster or marksman with 2+ defensive and no offensive items is; it did not occur in the sample.
-- No unit with 2+ defensive items (graded from stage 4, the shipped rule over all 360 lobby boards): 10 of 45 eighth places, 0 to 3 of 45 at each other place (3 winners).
+- Damage type: a single item of the other damage type on a unit is common at every place (often a tank's utility item, or attack-speed and crit items on casters under a wider rule), so only 2+ such items on the main carry with none of its own count. Magic marksmen holding attack items placed well, hence the marksman exception.
 - Thief's Gloves and its radiant form are the items read as random in the stored games.
 - High-cost level 9 from stage 6: 11 of 180 top-4 boards (1 winner) were high-cost at level 8 in stage 6 and score 65 for Levelling; we keep the rule because the levelling guide reaches 9 by 5-5.
 - Loose parts: a single part is as common for winners as for eighth places; 2 or more occurred only at 6th to 8th.
@@ -155,15 +208,16 @@ Checked against the 45 stored normal and ranked games and all 357 usable final b
 - Players knocked out early leave earlier boards, so team comparisons, Upgrades and Positioning are rough.
 - Board style is read from the final board, so a reroll that never reached 3 stars reads as a standard board.
 - It does not yet know which comps are strong this patch (milestone 4b).
-- Thresholds are first guesses. Plan a tuning pass once 50 or more real games are stored.
+- Thresholds were tuned on 45 lobbies (360 boards). Tune again as more games are stored.
 
 ## Worked examples (tests in `tests/rating-grade.test.ts` and `tests/rating-areas.test.ts`)
 
-1. **Strong win.** 1st on a high-cost board, level 9 in stage 6, more upgrade value than the top 4, a carry with 3 offensive items, a tank with 2 defensive items, nothing loose, nobody contesting. Every subject 100 → 100, S.
-2. **Rough loss.** 8th, out in stage 4 at level 5 on a standard board with 45 gold, 3 loose parts, no full carry, no defensive items, no upgrades (top 4 have upgrade value 8 each), weakest board in the lobby, 2 players contesting. Gold 35, Levelling 30 (expected 7), Upgrades 0, Items 100 − 45 − 20 − 10 = 25, Positioning 75, Scouting 45 → 34.3, D. Weakest: Upgrades.
-3. **Average game.** Every subject 75 → 75, A.
+1. **Strong win.** 1st on a high-cost board, level 9 in stage 6, more upgrade value than the top 4, a main carry with 3 offensive items, a tank with 3 defensive items, nothing loose, nobody contesting. Every subject 100 → 100, S.
+2. **Rough loss.** 8th, out in stage 4 at level 5 on a standard board with 45 gold, 3 loose parts, no finished items, no defensive items, no upgrades (top 4 have upgrade value 8 each and no items), weakest board in the lobby, 2 players contesting. Gold 35, Levelling 30 (expected 7), Upgrades 0, Items 100 − 45 − 30 − 15 = 10, Positioning 75, Scouting 45 → 35 × .05 + 30 × .10 + 0 × .35 + 10 × .25 + 75 × .20 + 45 × .05 = 24.5, D. Weakest: Upgrades.
+3. **Average game.** Every subject 75 → 75, B.
 4. **Short game.** Ended in stage 3 with no unit holding 3 finished items and no defensive items → neither the full-carry nor the front-line penalty applies.
 5. **Reroll levelling.** A 3-star 2-cost unit holding 3 finished items makes a 2-cost reroll board: level 7 in stage 5 meets the expected 7 → 100. The same level on a standard board → 65.
 6. **High-cost levelling.** Six of eight units cost 4 or 5, no low-cost 3-star: level 8 in stage 6 → expected 9 → 65.
 7. **Upgrade value.** Two 2-star 4-costs and a 3-star 1-cost = 4 + 4 + 3 = 11; top-4 median 22 → 37.5.
-8. **Items.** One loose part alone → no penalty; two → 30 off. A caster holding two defensive items and nothing offensive → 15 off, and the line says "Defensive items on <caster>: give them to your front line".
+8. **Items.** One loose part alone → no penalty; two → 30 off. A caster holding two defensive items and nothing offensive → 15 off, and the line says "Defensive items on <caster>: give them to your front line". 6 finished items against a top-4 median of 8 → (1 − 6/8) × 60 = 15 off. A magic caster as main carry holding 3 attack-damage items → 10 off; the same items on a magic marksman → nothing.
+9. **Good numbers, 8th place.** Gold 100, Levelling 100, Upgrades 45, Items 90, Positioning 75 (the weakest team, finishing where its strength put it), Scouting 100 → 5 + 10 + 15.75 + 22.5 + 15 + 5 = 73.3, B.

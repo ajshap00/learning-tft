@@ -84,7 +84,8 @@ export type LobbyBoard = {
 export type PlayerBoard = LobbyBoard & {
   /** Riot's last_round: rounds counted from the start of the game. */
   lastRound: number;
-  goldLeft: number;
+  /** Gold left when the game ended; null when Riot's record has no number for it. */
+  goldLeft: number | null;
   traits: GradeTrait[];
 };
 
@@ -154,6 +155,7 @@ export type AreaFacts = {
     wrongRole: { unit: string; items: string[] }[];
     penalties: ItemPenalties;
   };
+  /** Shown as "Result for your team"; the key stays "positioning" so stored grades keep working. */
   positioning: {
     placement: number;
     /** Where your team's strength ranked among the lobby's final boards (1 = strongest). */
@@ -161,8 +163,9 @@ export type AreaFacts = {
     /** How many boards were ranked (sparse boards are left out). */
     boardsRanked: number;
   };
+  /** Shown as "Contested units"; the key stays "scouting" so stored grades keep working. */
   scouting: {
-    /** Other players whose board held at least SCOUTING.contestedFrom of your core units. */
+    /** Other players whose usable final board held at least SCOUTING.contestedFrom of your core units. */
     contesters: number;
     /** Unit IDs of your core (most valuable units). */
     coreUnitIds: string[];
@@ -188,7 +191,9 @@ export type NotEnoughDataReason =
   /** No usable top-4 boards in the lobby to compare with. */
   | "no-lobby-data"
   /** The game ended too early for this area to mean anything. */
-  | "too-short";
+  | "too-short"
+  /** Riot's record of the game has no number for what this area needs (gold left at the end). */
+  | "not-recorded";
 
 export type UngradedArea = {
   area: AreaKey;

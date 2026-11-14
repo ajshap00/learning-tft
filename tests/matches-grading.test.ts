@@ -15,6 +15,14 @@ describe("gradeStoredGame", () => {
     expect(grade?.areas.find((a) => a.area === "gold")).toMatchObject({ status: "graded" });
   });
 
+  it("leaves Gold out, not at full marks, when the stored game has no gold number", () => {
+    const copy = structuredClone(raw);
+    const me = copy.info.participants.find((p) => p.puuid === LINKED_PUUID)!;
+    delete (me as { gold_left?: number }).gold_left;
+    const grade = gradeStoredGame({ raw: copy, setNumber: copy.info.tft_set_number }, LINKED_PUUID, getSetLookup);
+    expect(grade?.areas.find((a) => a.area === "gold")).toEqual({ area: "gold", status: "not-enough-data", reason: "not-recorded" });
+  });
+
   it("skips games from a set whose files were never downloaded", () => {
     expect(gradeStoredGame({ raw, setNumber: 999 }, LINKED_PUUID, getSetLookup)).toBeNull();
   });

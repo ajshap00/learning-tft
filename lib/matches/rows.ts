@@ -54,7 +54,7 @@ export function toGradeBrief(grade: { letter: string; overall: number } | null |
   return { letter: grade.letter as GradeLetter, overall: grade.overall };
 }
 
-/** The final team's most valuable unit (cost times star weight), as the grade's Scouting subject counts it. */
+/** The final team's most valuable unit (cost times star weight), as the grade's Contested units subject counts it. */
 export function mainUnitOf(units: unknown, setNumber: number | undefined, unitInfo: UnitInfoFor | undefined): UnitView | null {
   if (!Array.isArray(units) || setNumber === undefined || !unitInfo) return null;
   let best: { value: number; unit: UnitView } | null = null;

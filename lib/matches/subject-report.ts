@@ -51,11 +51,11 @@ function goldFacts(games: Graded<"gold">[]): string[] {
 function levellingFacts(games: Graded<"levelling">[]): string[] {
   const behind = games.map((g) => Math.max(0, g.facts.expectedLevel - g.facts.level));
   const onPace = behind.filter((b) => b === 0).length;
-  const facts = [`Your level was on pace or ahead in ${ofGames(onPace, games.length)}.`];
+  const facts = [`You reached the level that matches how long you lasted, or higher, in ${ofGames(onPace, games.length)}.`];
   const one = behind.filter((b) => b === 1).length;
   const more = behind.filter((b) => b >= 2).length;
-  if (one > 0) facts.push(`You were 1 level behind in ${ofGames(one, games.length)}.`);
-  if (more > 0) facts.push(`You were 2 or more levels behind in ${ofGames(more, games.length)}.`);
+  if (one > 0) facts.push(`You were 1 level short in ${ofGames(one, games.length)}.`);
+  if (more > 0) facts.push(`You were 2 or more levels short in ${ofGames(more, games.length)}.`);
   return facts;
 }
 
@@ -109,10 +109,10 @@ function scoutingFacts(games: Graded<"scouting">[]): string[] {
   const contesters = games.map((g) => g.facts.contesters);
   const alone = contesters.filter((c) => c === 0).length;
   const most = Math.max(...contesters);
-  const facts = [`Nobody else was building around your strongest units in ${ofGames(alone, games.length)}.`];
+  const facts = [`No other final team held 2 or more of your strongest units in ${ofGames(alone, games.length)}.`];
   if (most > 0) {
     facts.push(
-      `In your most crowded game, ${most} other ${most === 1 ? "player was" : "players were"} building around the same units.`,
+      `In your most shared game, ${most} other ${most === 1 ? "final team" : "final teams"} held 2 or more of the same units.`,
     );
   }
   return facts;

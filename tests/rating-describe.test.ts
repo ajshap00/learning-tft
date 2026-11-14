@@ -41,11 +41,11 @@ describe("detail screen wording", () => {
   it("names the board style and the level to aim for", () => {
     const highCost = { kind: "high-cost", rerollCost: null } as const;
     expect(areaFactLine(area("levelling", { level: 7, expectedLevel: 8, stage: 5, style: highCost }))).toBe(
-      "Level 7 in stage 5 on a high-cost board: aim for 8.",
+      "Level 7 in stage 5 on a high-cost board: the goal for a game that long is 8.",
     );
     expect(
       areaFactLine(area("levelling", { level: 7, expectedLevel: 7, stage: 5, style: { kind: "reroll", rerollCost: 2 } })),
-    ).toBe("Level 7 in stage 5 on a 2-cost reroll board: on pace (the goal is 7).");
+    ).toBe("Level 7 in stage 5 on a 2-cost reroll board: right for how long you lasted (the goal is 7).");
   });
 
   it("names the best upgrade", () => {
@@ -79,16 +79,21 @@ describe("detail screen wording", () => {
     expect(areaFactLine(area("items", low))).toMatch(/^Items on Poppy, a 1-star unit \(Bramble Vest\): put them on units/);
   });
 
-  it("says how many places the fights won or lost against team strength", () => {
+  it("says how many places above or below team strength you finished", () => {
     expect(areaFactLine(area("positioning", { placement: 3, expectedPlacement: 5, boardsRanked: 8 }))).toBe(
-      "Your team was about the 5th strongest of 8 and you finished 3rd: your fights won you 2 places.",
+      "Your team was about the 5th strongest of 8 and you finished 3rd, 2 places higher than its strength suggested.",
     );
-    expect(areaFactLine(area("positioning", { placement: 6, expectedPlacement: 3, boardsRanked: 8 }))).toMatch(/but you finished 6th/);
+    expect(areaFactLine(area("positioning", { placement: 6, expectedPlacement: 3, boardsRanked: 8 }))).toBe(
+      "Your team was about the 3rd strongest of 8 but you finished 6th, 3 places lower than its strength suggested.",
+    );
   });
 
-  it("names the core units in the scouting line", () => {
+  it("names the core units in the contested-units line, as overlap between final teams", () => {
     expect(areaFactLine(area("scouting", { contesters: 1, coreUnitIds: ["a", "b", "c"], coreNames: ["A", "B", "C"] }))).toBe(
-      "1 other player also held 2 or more of A, B and C, so copies were harder to find.",
+      "1 other final team also held 2 or more of A, B and C. Units in more than one team share the same copies.",
+    );
+    expect(areaFactLine(area("scouting", { contesters: 0, coreUnitIds: ["a"], coreNames: ["A"] }))).toBe(
+      "No other final team held 2 or more of A.",
     );
   });
 
@@ -100,11 +105,14 @@ describe("detail screen wording", () => {
 
   it("writes self-checks that name the carry and the gold held", () => {
     const checks = selfChecks([area("items", ITEM_FACTS), area("gold", { goldLeft: 12, placement: 5 })]);
-    expect(checks[0]).toMatch(/did Jinx die before it cast/);
-    expect(checks[1]).toMatch(/the 12 gold you held at the end/);
+    expect(checks[0]).toMatch(/no unit positions, no timing, no scouting and no shop history/);
+    expect(checks[1]).toMatch(/did Jinx die before it cast/);
+    expect(checks[2]).toMatch(/the 12 gold you held at the end/);
+    expect(checks.some((c) => /^Contested units compares final teams only/.test(c))).toBe(true);
+    expect(checks.some((c) => /Result for your team is a rough guide/.test(c))).toBe(true);
     expect(checks.some((c) => /bench/.test(c))).toBe(true);
     expect(checks.some((c) => /later update/.test(c))).toBe(true);
-    expect(selfChecks([])[0]).toMatch(/your main damage dealer/);
+    expect(selfChecks([])[1]).toMatch(/your main damage dealer/);
   });
 
   it("compares team strength with the top 4 in percent", () => {
@@ -120,9 +128,10 @@ describe("detail screen wording", () => {
   });
 
   it("explains every 'not enough data' reason", () => {
-    for (const reason of ["sparse-board", "no-lobby-data", "too-short"] as const) {
+    for (const reason of ["sparse-board", "no-lobby-data", "too-short", "not-recorded"] as const) {
       expect(notEnoughDataLine(reason)).toMatch(/left out/);
     }
+    expect(notEnoughDataLine("not-recorded")).toMatch(/doesn.t say how much gold you had left/);
   });
 
   it("never uses banned words in area names, letter labels or self-checks", () => {

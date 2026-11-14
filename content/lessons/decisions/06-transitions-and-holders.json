@@ -94,6 +94,11 @@
     "Next game, write down the round you moved your items, then ask whether the carry was ready."
   ],
   "mistake": "Rolling for a 3-star of an early unit you plan to sell spends gold that the final board needed. Upgrade early units only as far as keeps you healthy. Save the big rolls for the units that stay.",
+  "recap": [
+    "In a good transition your board never gets weaker, because each new unit comes in only once it's better.",
+    "A holder that uses the same kind of items lets your carry's items win fights before the carry even arrives.",
+    "Stay flexible early, but commit on a clear signal, because by stage 4 you need one board's pieces, not maybes."
+  ],
   "checks": [
     {
       "question": "Your 4-cost carry has just gone on the board at 1-star, and an early unit holds its items. What does the lesson suggest?",

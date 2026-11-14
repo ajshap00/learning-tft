@@ -148,6 +148,11 @@
     "Next game, before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board."
   ],
   "mistake": "Leveling because a guide said it's time, then adding a unit that brings nothing, wastes gold you needed for rolls. A level only helps if the new slot gets a unit that makes your board better. Instead, roll at your current level, or level and then roll.",
+  "recap": [
+    "Holding gold or item parts buys strength later and costs health now, so your health decides how long you can hold.",
+    "Rolling is never guaranteed but pays best with pairs to finish; leveling is sure but small unless a strong unit is ready.",
+    "Save leveling and rolling together for a weak board and plenty of gold, because it's the strongest move and the costliest."
+  ],
   "checks": [
     {
       "question": "Your health is low. What does the lesson say about holding your gold?",

@@ -403,3 +403,43 @@ describe("validator", () => {
     expect(() => validateLessons([a, b], rules)).toThrow(/other.*duplicate order/);
   });
 });
+
+describe("What you learned (recap)", () => {
+  const all = [...getLessons("quick-start"), ...getLessons("next-steps"), ...getLessons("decisions")];
+  const norm = (text: string) => text.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+
+  it("gives every lesson 2 to 3 takeaways within the word limit", () => {
+    expect(all).toHaveLength(29);
+    for (const lesson of all) {
+      expect(lesson.recap, lesson.id).toBeDefined();
+      expect(lesson.recap!.length, lesson.id).toBeGreaterThanOrEqual(LESSON_LIMITS.recapItems.min);
+      expect(lesson.recap!.length, lesson.id).toBeLessThanOrEqual(LESSON_LIMITS.recapItems.max);
+      for (const line of lesson.recap!) expect(line.trim().split(/\s+/).length, `${lesson.id}: ${line}`).toBeLessThanOrEqual(LESSON_LIMITS.recapWords);
+    }
+  });
+
+  it("types no game numbers: every number comes from a {{placeholder}} (N-cost, N-star, level N and stage N are names)", () => {
+    for (const raw of rawLessons as Array<{ id: string; recap?: string[] }>) {
+      for (const line of raw.recap ?? []) {
+        const left = line
+          .replace(/\{\{[^}]*\}\}/g, "")
+          .replace(/\b\d-(cost|stars?)\b/g, "")
+          .replace(/\b(level|stage) \d+\b/gi, "");
+        expect(left, `${raw.id}: ${line}`).not.toMatch(/\d/);
+      }
+    }
+  });
+
+  it("repeats no heading, card opening or closing line, tip or mistake word for word", () => {
+    for (const lesson of all) {
+      const taken = [
+        ...lesson.sections.flatMap((s) => [s.heading, s.lines[0], s.lines[s.lines.length - 1]]),
+        ...lesson.inGame,
+        ...(lesson.mistake ? lesson.mistake.split(/(?<=[.?!])\s+/) : []),
+      ].map(norm);
+      for (const line of lesson.recap ?? []) {
+        expect(taken, `${lesson.id}: ${line}`).not.toContain(norm(line));
+      }
+    }
+  });
+});

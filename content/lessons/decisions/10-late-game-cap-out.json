@@ -114,6 +114,11 @@
     "Next game, after you're knocked out or win, look at whether the last of your gold made the board stronger."
   ],
   "mistake": "Leveling late for a bigger board while your carry is still 1-star adds a unit and leaves the board's core weak. Upgrade the carry and main tank first. Then level when a strong unit is ready for the new slot.",
+  "recap": [
+    "Late gold goes first to whatever your final board still lacks, and essential units get upgraded before flex slots.",
+    "Once your board is capped, gold matters less and positioning more, because matchups decide the remaining fights.",
+    "With your place nearly secured, a bold try for the win costs little; when someone below could pass you, play safe."
+  ],
   "checks": [
     {
       "question": "Stage 5, level 9, medium health, your carry and main tank both 1-star, a little over {{maxInterestGold}} gold. What fits?",

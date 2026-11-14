@@ -110,6 +110,11 @@
     "Next game, note your health and gold at each big roll, then check afterward whether the moment matched your plan."
   ],
   "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
+  "recap": [
+    "Saving only makes sense while a round's interest is worth more than the health a weak board loses that round.",
+    "A roll-down works best right after a level up, where your units are common and pairs already sit on your bench.",
+    "Tempo is worth little early and a lot late, because each round on a weak board costs more health as stages pass."
+  ],
   "checks": [
     {
       "question": "Round 4-1, three losses in a row at medium health, plenty of gold, two pairs and a strong unit ready on your bench. Your board levels to 8 first. What fits?",

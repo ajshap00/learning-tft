@@ -1,6 +1,8 @@
 import "server-only";
 
 import type { PrismaClient } from "@/lib/generated/prisma/client";
+import { ownPuuid } from "@/lib/matches/extract";
+import type { RiotMatchDto } from "@/lib/riot/types";
 import { standardQueueIds } from "@/lib/sets";
 import { companionPicture, ownCompanionId, type CompanionPicture } from "./companion";
 import { companionsFile } from "./companions-file";
@@ -30,13 +32,18 @@ export async function getPlayerCard(prisma: PrismaClient, userId: string, puuid:
     prisma.playerMatch.findFirst({
       where: { userId },
       orderBy: { match: { playedAt: "desc" } },
-      select: { match: { select: { playedAt: true, raw: true } } },
+      select: { placement: true, level: true, lastRound: true, match: { select: { playedAt: true, raw: true } } },
     }),
     countGradedGames(prisma, userId),
   ]);
   return {
     lastPlayedAt: latest?.match.playedAt ?? null,
     gamesGraded,
-    companion: latest ? companionPicture(ownCompanionId(latest.match.raw, puuid), companionsFile()) : null,
+    companion: latest
+      ? companionPicture(
+          ownCompanionId(latest.match.raw, ownPuuid(latest.match.raw as unknown as RiotMatchDto, latest, puuid) ?? puuid),
+          companionsFile(),
+        )
+      : null,
   };
 }

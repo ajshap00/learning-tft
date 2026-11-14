@@ -9,7 +9,6 @@ export type GameDetail = {
   level: number;
   /** Stage-round the player's game ended at, like "5-3". */
   lastStage: string;
-  goldLeft: number;
   /** ISO date-time. */
   playedAt: string;
   queueLabel: string;
@@ -21,7 +20,6 @@ export type StoredDetailRow = {
   placement: number;
   level: number;
   lastRound: number;
-  goldLeft: number;
   match: { playedAt: Date; queueId: number; setNumber: number };
   grade: { letter: string; overall: number; areas: unknown; summary: unknown } | null;
 };
@@ -34,7 +32,6 @@ export function toGameDetail(row: StoredDetailRow, queueLabel: (queueId: number)
     placement: row.placement,
     level: row.level,
     lastStage: lastRoundToStage(row.lastRound).label,
-    goldLeft: row.goldLeft,
     playedAt: row.match.playedAt.toISOString(),
     queueLabel: queueLabel(row.match.queueId),
     grade:

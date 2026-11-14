@@ -59,7 +59,8 @@ export type LobbyPlayer = {
   level: number;
   /** Stage-round the player went out at (or the game ended at, for 1st), like "5-3", or null when unknown. */
   lastStage: string | null;
-  goldLeft: number;
+  /** Null when the record has no gold number (never shown as 0). */
+  goldLeft: number | null;
   damageToPlayers: number;
   playersEliminated: number;
   /**
@@ -229,7 +230,7 @@ export function toLobbyView({
         tactician: companionPicture(contentId, companions),
         level: num(p.level),
         lastStage: stageOf(num(p.last_round)),
-        goldLeft: num(p.gold_left),
+        goldLeft: typeof p.gold_left === "number" && Number.isFinite(p.gold_left) ? p.gold_left : null,
         damageToPlayers: num(p.total_damage_to_players),
         playersEliminated: num(p.players_eliminated),
         traits,

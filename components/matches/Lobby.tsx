@@ -178,7 +178,7 @@ function Tactician({ player }: { player: LobbyPlayer }) {
 function Facts({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView }) {
   const facts = [`Level ${player.level}`];
   if (player.lastStage) facts.push(`${player.placement === 1 ? "ended" : "out at"} ${player.lastStage}`);
-  facts.push(`${player.goldLeft} gold left`);
+  if (player.goldLeft !== null) facts.push(`${player.goldLeft} gold left`);
   if (lobby.reports.damage) facts.push(`${player.damageToPlayers} damage`);
   if (lobby.reports.knockouts) facts.push(`${player.playersEliminated} knocked out`);
   return (

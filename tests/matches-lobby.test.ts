@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { removeOtherPlayersNames } from "@/lib/matches/extract";
+import { removeOtherPlayersNames, removePlayerName } from "@/lib/matches/extract";
 import { displayNames, lobbySeats, nameFromId, ownGameName, PEEK_UNITS, toLobbyPeek, toLobbyView, withNames } from "@/lib/matches/lobby";
 import type { CompanionsFile } from "@/lib/player/companion";
 import { getSetLookup } from "@/lib/sets";
@@ -78,6 +78,26 @@ describe("toLobbyView", () => {
     expect(first.level).toBe(raw.level);
     expect(first.goldLeft).toBe(raw.gold_left);
     expect(first.lastStage).toMatch(/^\d-\d$/);
+  });
+
+  it("marks a game kept from an earlier Riot ID as yours even with that name removed", () => {
+    const kept = removePlayerName(stored, LINKED_PUUID);
+    const you = lobbyOf(kept)!.players.filter((p) => p.isYou);
+    expect(you).toHaveLength(1);
+    expect(you[0].name).toBe(`Player ${you[0].placement}`);
+    expect(ownGameName(kept, LINKED_PUUID)).toBeNull();
+  });
+
+  it("leaves gold unknown, not 0, when the record has no gold number", () => {
+    const noGold = withParticipants((ps) =>
+      ps.map((p) => {
+        if (p.placement !== 1) return p;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { gold_left, ...rest } = p;
+        return rest as typeof p;
+      }),
+    );
+    expect(lobbyOf(noGold)!.players[0].goldLeft).toBeNull();
   });
 
   it("orders units: three-item units first, then cost, then stars", () => {

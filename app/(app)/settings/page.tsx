@@ -80,7 +80,7 @@ async function SettingsContent() {
       <section aria-labelledby="account-heading" className="mt-10">
         <SectionHeading id="account-heading" title="Your account" />
         <Card className="mt-5">
-          <dl className="m-0 grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-x-6">
+          <dl className="m-0 grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-6">
             <dt className="text-base text-ink-muted">Email</dt>
             <dd className="m-0 text-lg font-bold break-all">{user.email ?? "No email"}</dd>
             <dt className="text-base text-ink-muted">Sign-in method</dt>
@@ -118,7 +118,7 @@ async function SettingsContent() {
 
       <DeleteSection
         title="Delete account"
-        text={`Deletes your account: your email, sign-in methods, Riot ID link, your games and their coaching grades, lesson progress, quiz grades and final quiz results. ${SHARED_GAMES} This cannot be undone.`}
+        text={`Deletes your account: your email, sign-in methods, Riot ID link, your games and their coaching grades (from every Riot ID you've linked), lesson progress, quiz grades and final quiz results. ${SHARED_GAMES} This cannot be undone.`}
         action="Delete my account"
       />
     </>

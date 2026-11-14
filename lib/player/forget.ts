@@ -22,7 +22,8 @@ export interface ForgetStore {
 /**
  * Forgets what we stored about one Riot account once no user of ours links
  * it any more: used when a guest's games are dropped on sign-in, when a
- * different Riot ID replaces the old one, and (later) on delete account.
+ * different Riot ID replaces the old one (without `userId`: the user keeps
+ * those games as history), and on delete account.
  *
  * - With `userId`, first deletes that user's games for these matches.
  * - Deletes matches nobody has a game for any more (the spec's privacy rule).

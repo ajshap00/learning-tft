@@ -39,7 +39,8 @@ export function AccountMenu({ email }: { email: string | null }) {
   const initial = (email?.trim()[0] ?? "?").toUpperCase();
 
   return (
-    <div className="relative" onKeyDown={onKeyDown} onBlur={onBlur}>
+    // On phones the button sits left of Menu, so the panel hangs from the header across the width (like the Menu panel) instead of off the screen's left edge.
+    <div className="relative max-sm:static" onKeyDown={onKeyDown} onBlur={onBlur}>
       <button
         ref={button}
         type="button"
@@ -61,7 +62,7 @@ export function AccountMenu({ email }: { email: string | null }) {
         id={panelId}
         data-state={open ? "open" : "closed"}
         inert={!open}
-        className="motion-pop absolute top-full right-0 z-40 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right pt-2"
+        className="motion-pop absolute top-full right-0 z-40 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right pt-2 max-sm:inset-x-0 max-sm:w-auto max-sm:max-w-none max-sm:px-5"
       >
         <div className="rounded-card bg-surface p-2 shadow-lift">
           {email && (
@@ -81,11 +82,17 @@ export function AccountMenu({ email }: { email: string | null }) {
                     href={item.href}
                     aria-current={current ? "page" : undefined}
                     onClick={() => close(true)}
-                    className={`flex min-h-12 items-center rounded-control px-4 text-lg font-bold no-underline transition-colors duration-150 ${
+                    className={`flex min-h-12 items-center justify-between rounded-control px-4 text-lg font-bold no-underline transition-colors duration-150 ${
                       current ? "bg-accent text-on-accent" : "text-ink hover:bg-raised"
                     }`}
                   >
                     {item.label}
+                    {/* Said in words too, as in the Menu panel, so the current page never rests on color alone. */}
+                    {current && (
+                      <span aria-hidden="true" className="text-sm font-bold">
+                        You are here
+                      </span>
+                    )}
                   </Link>
                 </li>
               );

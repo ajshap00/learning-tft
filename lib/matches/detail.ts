@@ -1,11 +1,13 @@
 import "server-only";
 
 import type { PrismaClient } from "@/lib/generated/prisma/client";
+import type { RiotMatchDto } from "@/lib/riot/types";
 import { RIOT_REGIONS, type RiotRegion } from "@/config/regions";
 import { companionsFile } from "@/lib/player/companions-file";
 import { getNameCache, getRiotClient } from "@/lib/riot";
 import { getQueueLabel, getSetLookup, standardQueueIds } from "@/lib/sets";
 import { toGameDetail, type GameDetail, type StoredDetailRow } from "./detail-view";
+import { ownPuuid } from "./extract";
 import { ensureGrades } from "./grades";
 import { lookupLobbyRanks } from "./ranks";
 import {
@@ -72,7 +74,6 @@ export async function getPlayerGameDetail(
       placement: true,
       level: true,
       lastRound: true,
-      goldLeft: true,
       match: { select: { playedAt: true, queueId: true, setNumber: true, region: withLobby, raw: withLobby } },
       grade: { select: { letter: true, overall: true, areas: true, summary: true } },
     },
@@ -80,16 +81,18 @@ export async function getPlayerGameDetail(
   if (!row || !standardQueueIds().has(row.match.queueId)) return null;
   const detail = toGameDetail(row as unknown as StoredDetailRow, getQueueLabel);
   if (!withLobby) return detail;
+  // A game kept from a Riot ID linked before marks that account's seat as "you".
+  const you = ownPuuid(row.match.raw as unknown as RiotMatchDto, row, viewerPuuid) ?? viewerPuuid;
   return {
     ...detail,
     lobby: toLobbyView({
       raw: row.match.raw,
       setNumber: row.match.setNumber,
       lookup: getSetLookup(row.match.setNumber),
-      viewerPuuid,
+      viewerPuuid: you,
       companions: companionsFile(),
     }),
-    lobbyNames: lookupLobbyNames(row.match.raw, row.match.region ?? "", viewerPuuid),
+    lobbyNames: lookupLobbyNames(row.match.raw, row.match.region ?? "", you),
     lobbyRanks: lookupLobbyRanks(row.match.raw, row.match.region ?? ""),
   };
 }
@@ -108,16 +111,22 @@ export async function getLobbyPeek(
 ): Promise<LobbyPeek | null> {
   const row = await prisma.playerMatch.findUnique({
     where: { userId_matchId: { userId, matchId } },
-    select: { match: { select: { queueId: true, setNumber: true, region: true, raw: true } } },
+    select: {
+      placement: true,
+      level: true,
+      lastRound: true,
+      match: { select: { queueId: true, setNumber: true, region: true, raw: true } },
+    },
   });
   if (!row || !standardQueueIds().has(row.match.queueId)) return null;
+  const you = ownPuuid(row.match.raw as unknown as RiotMatchDto, row, viewerPuuid) ?? viewerPuuid;
   const lobby = toLobbyView({
     raw: row.match.raw,
     setNumber: row.match.setNumber,
     lookup: getSetLookup(row.match.setNumber),
-    viewerPuuid,
+    viewerPuuid: you,
     companions: null,
   });
   if (!lobby) return null;
-  return withNames(toLobbyPeek(lobby), await lookupLobbyNames(row.match.raw, row.match.region, viewerPuuid));
+  return withNames(toLobbyPeek(lobby), await lookupLobbyNames(row.match.raw, row.match.region, you));
 }

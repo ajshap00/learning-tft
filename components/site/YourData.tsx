@@ -29,7 +29,10 @@ export function YourData({ settingsLink = false }: { settingsLink?: boolean }) {
           for new games, we fetch your recent finished TFT games.
         </li>
         <li>When you open your profile or a game, we fetch current ranked standings for you and the players in that game.</li>
-        <li>Your game history and coaching grades are shown only to you.</li>
+        <li>
+          Your game history and coaching grades are shown only to you. They stay in your account if you link a different Riot ID,
+          until you delete your account.
+        </li>
         <li>
           When we store a game, we keep only the Riot ID of the player who brought it in and remove everyone else&apos;s. We look
           up other players&apos; current names from Riot when you open a game and don&apos;t keep them.

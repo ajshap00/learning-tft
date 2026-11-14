@@ -92,7 +92,7 @@ export function LinkRiotIdForm({ replacing }: { replacing: boolean }) {
           </p>
           <p className="mx-auto mt-4 max-w-md text-base text-ink-muted">
             {replacing
-              ? "Linking it replaces your current Riot ID. Games from the old one will be removed from your list."
+              ? "Linking it replaces your current Riot ID. Games and grades you already have stay in your history."
               : "Is this you? We'll only look at games you have already finished."}
           </p>
         </Card>

@@ -27,9 +27,12 @@ export interface LinkStore {
 
 /**
  * Saves the user's one linked Riot account. Linking a different account
- * replaces the old link, removes the user's games from the old account and
- * forgets the old account's data (lib/player/forget.ts): matches nobody else
- * has are deleted, and the old Riot ID is removed from the ones others have.
+ * replaces the old link but keeps the user's games and coaching grades from
+ * the old one as account history (owner, 2026-11-14); only deleting the
+ * account removes them (lib/player/delete.ts). The old account's Riot ID is
+ * removed from those matches and its cached ranks go (lib/player/forget.ts),
+ * unless another user links it. Stored games know their own player
+ * (`ownPuuid` in lib/matches/extract.ts), so they stay graded and shown.
  */
 export async function saveRiotLink(
   store: LinkStore,
@@ -58,9 +61,10 @@ export async function saveRiotLink(
       return { replaced: false };
     }
 
-    const oldGames = await tx.listMatchIds(userId);
+    const games = await tx.listMatchIds(userId);
     await tx.updateRiotAccount(userId, details, { relinked: true });
-    await forgetPlayerData(tx, { userId, puuid: existing.puuid, matchIds: oldGames });
+    // No userId: the user's games stay; only the old Riot ID and cached ranks go.
+    await forgetPlayerData(tx, { puuid: existing.puuid, matchIds: games });
     return { replaced: true };
   });
 }

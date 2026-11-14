@@ -20,7 +20,7 @@ export async function getRiotTester(): Promise<SessionUser | null> {
 export const RIOT_PRIVATE_TEST_CODE = "riot-private-test";
 
 export const RIOT_PRIVATE_TEST_MESSAGE =
-  "Riot-powered coaching is in a private test for now. Lessons, quizzes, the cheat sheet with its practice round, and boards are open to everyone.";
+  "Riot-powered coaching is for invited testers for now. Lessons, quizzes, the cheat sheet with its practice round, and boards are open to everyone.";
 
 /** The API answer for anyone who is not a tester. */
 export function riotPrivateTestResponse() {

@@ -1,0 +1,422 @@
+{
+  "lessonId": "who-gets-the-item",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: where a third item goes",
+      "situations": [
+        {
+          "id": "items-third-on-carry",
+          "title": "Your carry's third item at 3-5",
+          "setup": [
+            "It's 3-5. Your board stays at level 6 and rolls for a 2-cost carry, which is 1-star and holds two items.",
+            "Two item parts sit on your bench, and together they make your carry's third item, another damage item.",
+            "Your 3-cost back-row unit holds nothing yet, and your 2-star main tank holds one item."
+          ],
+          "state": {
+            "stage": "3-5",
+            "health": 68,
+            "gold": 30,
+            "level": 6,
+            "xp": 12,
+            "results": "WWLWLWWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "parts": 2,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Who gets the item these parts make?",
+          "options": [
+            {
+              "id": "carry",
+              "text": "Your carry, as its third item",
+              "risk": "With all three items on one unit, a lot rides on keeping that unit alive."
+            },
+            {
+              "id": "spread",
+              "text": "Your 3-cost back-row unit, so more units hold items",
+              "risk": "Items add up best on one unit, so one item each on several units wins fewer fights than a stacked carry."
+            },
+            {
+              "id": "tank",
+              "text": "Your 2-star main tank",
+              "risk": "It's a damage item, and your tank's job is to take hits, so it does far less there."
+            }
+          ],
+          "bestOptionId": "carry",
+          "matters": [
+            "Your carry holds two items, and a unit can hold at most {{itemsPerUnit}}, so it has room for one more.",
+            "Damage items go on your carry, and defensive items on your main tank.",
+            "Items add up, so each extra item on the same carry makes it a bigger threat than the same item would on a second unit."
+          ],
+          "why": [
+            "Your carry and main tank come first, and this is a damage item, so it belongs on your carry.",
+            "A stacked carry can win fights almost alone, which a spread of single items rarely does.",
+            "Your carry stays the same unit when it upgrades, so these items keep working as it gets stronger."
+          ],
+          "changes": [
+            {
+              "if": "If your carry already held three items",
+              "then": "Give it to your next best damage dealer, because the carry has no room left."
+            },
+            {
+              "if": "If the parts made a defensive item",
+              "then": "Give it to your main tank, the front unit that takes the most hits."
+            },
+            {
+              "if": "If your carry weren't on the board yet",
+              "then": "Give it to a holder with the same job, and move it when the carry arrives."
+            }
+          ],
+          "figure": {
+            "kind": "items",
+            "show": "spread"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You've built three damage items. Which way of handing them out usually wins more fights?",
+          "options": [
+            {
+              "id": "a",
+              "text": "All three on your carry"
+            },
+            {
+              "id": "b",
+              "text": "One each on three different units"
+            },
+            {
+              "id": "c",
+              "text": "Two on your carry and one on your tank"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Items add up, so {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units. A damage item on a tank also does little, because its job is taking hits."
+        },
+        {
+          "question": "Your carry's card says Magic. Which kind of damage item suits it best?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One that adds ability power"
+            },
+            {
+              "id": "b",
+              "text": "One that adds attack damage"
+            },
+            {
+              "id": "c",
+              "text": "Any item, because the role doesn't matter"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A damage item works best when it matches the carry's role: ability power for Magic units, attack damage for Attack units."
+        },
+        {
+          "question": "Two units could use the same finished item: your carry kept safe behind your tanks, or a front unit that falls in the first seconds. Who gets it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The carry kept safe behind the tanks"
+            },
+            {
+              "id": "b",
+              "text": "The front unit that falls first"
+            },
+            {
+              "id": "c",
+              "text": "Neither, so keep it on the bench"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Ask which unit stays alive and fighting the longest. A unit that falls in the first seconds gets little from any item, while a carry kept safe uses it all fight."
+        }
+      ],
+      "figures": {
+        "Stack items on one unit": {
+          "kind": "items",
+          "show": "carry"
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: upgrading your item holder",
+      "situations": [
+        {
+          "id": "items-holder-upgrade",
+          "title": "Your holder's third copy at 2-5",
+          "setup": [
+            "It's 2-5. Your board levels to 8 later for a 4-cost carry, so for now an early unit with the same job holds its first two items.",
+            "A second copy of that holder sits on your bench, and the shop now offers the third.",
+            "Your health is high, and you have a little gold saved towards interest."
+          ],
+          "state": {
+            "stage": "2-5",
+            "health": 94,
+            "gold": 12,
+            "level": 4,
+            "xp": 2,
+            "results": "WLW"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "pairs": 1,
+            "highlight": "carry"
+          },
+          "question": "What do you do with the third copy?",
+          "options": [
+            {
+              "id": "buy",
+              "text": "Buy it, so the holder becomes 2-star and keeps its items",
+              "risk": "It costs a little of the gold you're saving towards interest."
+            },
+            {
+              "id": "move",
+              "text": "Sell the holder and give its items to a front-row unit",
+              "risk": "Your front units are tanks, and these items are for a damage dealer like your carry, so they'd do far less there."
+            },
+            {
+              "id": "skip",
+              "text": "Skip it and keep your gold",
+              "risk": "Your holder stays 1-star, so its items sit on a unit that falls sooner and hits softer than a 2-star would."
+            }
+          ],
+          "bestOptionId": "buy",
+          "matters": [
+            "A unit keeps its items when it upgrades, so the 2-star holder still has both items with no moving needed.",
+            "A 2-star has much more health and attack damage than the same unit at 1 star, so it makes a better holder.",
+            "The holder has the same job as your future carry, so the items suit it until the carry arrives."
+          ],
+          "why": [
+            "An item holder carries items for now, and the stronger the holder, the more those items do in every fight.",
+            "One unit's price upgrades the holder, so its items do more in every fight from now on.",
+            "Your carry is still stages away, so the items will sit on this holder for a while yet."
+          ],
+          "changes": [
+            {
+              "if": "If a 2-star unit with the same job appeared",
+              "then": "Sell the holder and give its items to the 2-star, because selling puts the items back on your bench."
+            },
+            {
+              "if": "Once your carry is on the board",
+              "then": "Sell the holder and move its items to the carry, because the carry is where they do the most."
+            },
+            {
+              "if": "If the holder had a different job",
+              "then": "Still upgrade it for now, but plan to move its items to a unit with your carry's job."
+            }
+          ],
+          "figure": {
+            "kind": "starup",
+            "stars": 2
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your item holder upgrades to 2-star. What happens to its items?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It keeps them"
+            },
+            {
+              "id": "b",
+              "text": "They drop back onto the bench"
+            },
+            {
+              "id": "c",
+              "text": "They're lost"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A unit keeps its items when it upgrades, which is part of why a 2-star makes a good item holder."
+        },
+        {
+          "question": "You sell a unit that's holding two items. Where do the items go?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Back to your bench, ready to give to another unit"
+            },
+            {
+              "id": "b",
+              "text": "Back into item parts"
+            },
+            {
+              "id": "c",
+              "text": "They're sold along with the unit"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "An item usually stays on a unit until you sell it, and selling puts its items back on your bench. That's how you move items from a holder."
+        },
+        {
+          "question": "Your carry hasn't arrived yet, and you've built a damage item for it. Who holds it for now?",
+          "options": [
+            {
+              "id": "a",
+              "text": "An early unit with the same job as your carry"
+            },
+            {
+              "id": "b",
+              "text": "Your main tank in the front row"
+            },
+            {
+              "id": "c",
+              "text": "Nobody, so it waits on the bench"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Give the damage item to a holder with the same job and move it later. It helps in every fight meanwhile, while an item on the bench helps in none."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: your tank's second item",
+      "situations": [
+        {
+          "id": "items-tank-mix",
+          "title": "Your main tank's next item at 4-5",
+          "setup": [
+            "It's 4-5. Your board levels high for a 5-cost carry, and your main tank holds one item, which adds health.",
+            "Most of the boards that have beaten you lately deal attack damage.",
+            "Your next two parts could make either an item that adds more health or one that adds armor."
+          ],
+          "state": {
+            "stage": "4-5",
+            "health": 50,
+            "gold": 36,
+            "level": 8,
+            "xp": 30,
+            "results": "WLLWLWLLWL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 5,
+            "highlight": "tank"
+          },
+          "question": "Which item do you build, and for whom?",
+          "options": [
+            {
+              "id": "armor",
+              "text": "The armor item, for your main tank",
+              "risk": "Armor does nothing against magic damage, so watch whether the boards you meet change."
+            },
+            {
+              "id": "health",
+              "text": "A second health item, for your main tank",
+              "risk": "More health helps, but armor would cut every hit from those attack damage boards, so a mix lasts longer."
+            },
+            {
+              "id": "holder",
+              "text": "The armor item, for your back-row holder",
+              "risk": "Defensive items belong on the main tank, the front unit that takes the most hits, not on a back-row unit."
+            }
+          ],
+          "bestOptionId": "armor",
+          "matters": [
+            "Your main tank already has health, so a second health item adds more of what it has.",
+            "Armor only cuts attack damage and magic resist only cuts magic damage, so what you face decides which helps.",
+            "The boards beating you deal attack damage, which is exactly what armor cuts."
+          ],
+          "why": [
+            "Build what your board lacks, not more of what it already has.",
+            "A tank wants a mix of health, armor and magic resist rather than three of one kind.",
+            "Against attack damage boards, armor on top of health keeps your main tank standing longest."
+          ],
+          "changes": [
+            {
+              "if": "If the boards beating you dealt magic damage",
+              "then": "Build the item with magic resist instead, because armor does nothing against magic damage."
+            },
+            {
+              "if": "If your tank already had health and armor",
+              "then": "Look for magic resist next, which completes the mix."
+            },
+            {
+              "if": "If you had a damage item instead",
+              "then": "It would go to your carry, or to a holder with the carry's job until the carry arrives."
+            }
+          ],
+          "figure": {
+            "kind": "items",
+            "show": "tank"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "A trait already gives your board lots of armor. Which item helps your main tank more?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One that adds health or magic resist"
+            },
+            {
+              "id": "b",
+              "text": "One that adds even more armor"
+            },
+            {
+              "id": "c",
+              "text": "A damage item"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "If a trait already gives plenty of one stat, items that add something else help more. Build what the board lacks."
+        },
+        {
+          "question": "Your carry fights up close and keeps falling quickly. What kind of item helps it most?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One that keeps it alive, such as protection or healing"
+            },
+            {
+              "id": "b",
+              "text": "Another pure damage item"
+            },
+            {
+              "id": "c",
+              "text": "None, so move its items to the tank"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A melee carry fights up close, so it needs something that keeps it alive and hitting. Damage does little on a carry that falls before it can use it."
+        },
+        {
+          "question": "You've built one damage item and one defensive item. Your board has a carry, a main tank and a support unit. Where do they go?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Damage on the carry, defensive on the main tank"
+            },
+            {
+              "id": "b",
+              "text": "Both on the carry"
+            },
+            {
+              "id": "c",
+              "text": "Both on the support unit"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Your carry and main tank get items before anyone else: damage items on the carry, defensive items on the main tank, and leftovers on other units."
+        }
+      ],
+      "figures": {
+        "Hand out two items": {
+          "kind": "recipe",
+          "item": "carry"
+        }
+      }
+    }
+  ]
+}

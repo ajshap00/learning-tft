@@ -368,7 +368,10 @@ function RunResults({
                     <div className="flex items-start gap-2">
                       <CheckIcon size={16} className="mt-1 shrink-0 text-correct" />
                       <dt className="shrink-0 font-bold text-correct">Answer:</dt>
-                      <dd className="m-0 font-bold">{answer.text}</dd>
+                      <dd className="m-0">
+                        <span className="font-bold">{answer.text}</span>
+                        {q.answerNote && <span className="text-ink-muted">: {q.answerNote}</span>}
+                      </dd>
                     </div>
                   </dl>
                   <p className="m-0 mt-3 mb-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>

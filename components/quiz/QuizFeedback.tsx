@@ -19,7 +19,7 @@ export function QuizFeedback({ question, picked, openOthers = false }: { questio
     <div className="grid gap-3">
       {pickedOption && pickedNote && (
         <p className="m-0 max-w-prose leading-snug">
-          <span className="font-bold text-retry">Your pick, {pickedOption.text}: </span>
+          <span className="font-bold text-retry">Why not your pick: </span>
           {pickedNote}
         </p>
       )}

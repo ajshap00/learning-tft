@@ -4,7 +4,7 @@ import type { BoardView } from "@/lib/boards/derive";
 import { resolvePlaceholders } from "@/lib/lessons";
 import { SLOTS, type AugmentChoiceView } from "@/lib/lessons/augment-choice";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
-import type { LevelOrRollScenario, QuizAugmentMoment, QuizBoardData, QuizKit, QuizRules, QuizUnit } from "./types";
+import type { LevelOrRollScenario, QuizAugmentMoment, QuizBoardData, QuizKit, QuizRules, QuizScenarioData, QuizUnit } from "./types";
 
 const ANSWERS = ["level", "roll", "save"] as const;
 const STAGE = /^[1-9]-[1-9]$/;
@@ -174,6 +174,8 @@ export function quizRules(rules: typeof rulesFile): QuizRules {
 
 export type KitExtras = {
   shopOdds?: number[][] | null;
+  /** Advanced scenarios with the units and items they use. */
+  advanced?: { scenarios: QuizScenarioData[]; units: UnitView[]; items: ItemView[] };
   augments?: AugmentChoiceView | null;
   boards?: readonly BoardView[];
   lessons?: QuizKit["lessons"];
@@ -181,7 +183,8 @@ export type KitExtras = {
 
 /**
  * The quiz kit from the set's catalogue, the scenarios, the rules and the
- * extras (shop odds, augment moments, saved boards, lesson links). Only
+ * extras (shop odds, augment moments, advanced scenarios, saved boards,
+ * lesson links). Only
  * pictured things are used, cut down to what the questions need, so the
  * page stays small. Missing extras leave their kinds unavailable.
  */
@@ -204,10 +207,11 @@ export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], ru
     rules: quizRules(rules),
     shopOdds: extras.shopOdds ?? null,
     augmentMoments: augments.moments,
+    advanced: extras.advanced?.scenarios ?? [],
     boards: saved.boards,
     heldItems: saved.heldItems,
-    extraUnits: extra([...saved.units, ...augments.units], new Set(units.map((u) => u.id))).map(quizUnit),
-    extraItems: extra(saved.items, new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
+    extraUnits: extra([...saved.units, ...augments.units, ...(extras.advanced?.units ?? [])], new Set(units.map((u) => u.id))).map(quizUnit),
+    extraItems: extra([...saved.items, ...(extras.advanced?.items ?? [])], new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
     lessons: extras.lessons ?? {},
   };
 }

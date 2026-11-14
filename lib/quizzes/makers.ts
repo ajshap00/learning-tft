@@ -8,6 +8,7 @@ import type { ItemView } from "@/lib/sets/catalog";
 import { roleName, type RoleJob } from "@/lib/sets/roles";
 import {
   KIND_SUBJECT,
+  SCENARIO_KINDS,
   sectionOf,
   type GeneratedKind,
   type QuizAugment,
@@ -19,9 +20,11 @@ import {
   type QuizOption,
   type QuizPiece,
   type QuizQuestion,
+  type QuizScenarioData,
   type QuizSection,
   type QuizSubject,
   type QuizUnit,
+  type ScenarioKind,
 } from "./types";
 
 /**
@@ -740,7 +743,7 @@ function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQues
 // Boards: the carry of a saved recommended board, and an item for it
 
 /** The kit's units and items by id, and its saved boards and augment boards looked up (made once per kit). */
-const looked = new WeakMap<QuizKit, { boards: QuizBoard[]; unit: Map<string, QuizUnit> }>();
+const looked = new WeakMap<QuizKit, { boards: QuizBoard[]; unit: Map<string, QuizUnit>; item: Map<string, ItemView> }>();
 function lookups(kit: QuizKit) {
   const cached = looked.get(kit);
   if (cached) return cached;
@@ -755,7 +758,7 @@ function lookups(kit: QuizKit) {
     const whole = pieces.length === b.pieces.length && pieces.every((p, i) => p.items.length === b.pieces[i].itemIds.length);
     return whole ? [{ id: b.id, name: b.name, carryId: b.carryId, pieces }] : [];
   });
-  const out = { boards, unit };
+  const out = { boards, unit, item };
   looked.set(kit, out);
   return out;
 }
@@ -870,6 +873,63 @@ export const makeCarryItem: Maker = (kit, rng) => {
 };
 
 // ---------------------------------------------------------------------------
+// Advanced scenarios (data/sets/<set>/advanced-quiz.json): one question each
+
+/** The facts row of a moment: round, level, health, gold and streak. */
+function momentFacts(f: { round: string; level: number; health: number; gold: number; streak: number }) {
+  return [
+    { label: "Round", value: f.round },
+    { label: "Level", value: String(f.level) },
+    { label: "Health", value: String(f.health) },
+    { label: "Gold", value: String(f.gold) },
+    { label: "Streak", value: f.streak === 0 ? "None" : `${Math.abs(f.streak)} ${f.streak > 0 ? "W" : "L"}` },
+  ];
+}
+
+/** A scenario as a question, or null when a unit or item it pictures is missing from the kit. */
+export function scenarioQuestion(kit: QuizKit, s: QuizScenarioData, rng: Rng): QuizQuestion | null {
+  const { unit, item } = lookups(kit);
+  const present = <T>(list: (T | undefined)[]): list is T[] => list.every((x) => x !== undefined);
+  const board = s.board.map((p) => {
+    const u = unit.get(p.unitId);
+    const items = p.itemIds.map((id) => item.get(id));
+    return u && present(items) ? { unit: u, row: p.row, col: p.col, stars: p.stars, items } : undefined;
+  });
+  const bench = s.bench.map((b) => (unit.get(b.unitId) ? { unit: unit.get(b.unitId)!, stars: b.stars } : undefined));
+  const components = s.components.map((id) => item.get(id));
+  const items = s.items.map((id) => item.get(id));
+  const options = s.options.map((o): QuizOption | undefined => {
+    const u = o.unitId ? unit.get(o.unitId) : undefined;
+    const i = o.itemId ? item.get(o.itemId) : undefined;
+    if ((o.unitId && !u) || (o.itemId && !i)) return undefined;
+    const detail = i?.madeFromText ?? (u ? `${u.cost}-cost unit${u.role ? ` · ${roleName(u.role)}` : ""}` : undefined);
+    return { id: o.id, text: o.text, ...(detail ? { detail } : {}), ...(u ? { unit: u } : {}), ...(i ? { item: i } : {}) };
+  });
+  if (!present(board) || !present(bench) || !present(components) || !present(items) || !present(options)) return null;
+  const pieces: QuizPiece[] = board;
+  return {
+    key: `${s.kind}:${s.id}`,
+    kind: s.kind,
+    subject: s.subject,
+    prompt: s.prompt,
+    context: s.context,
+    picture: { type: "scenario", facts: momentFacts(s.facts), board: pieces, bench, components, items, traitsOn: s.traitsOn, label: describeBoard(pieces) },
+    options: shuffle(rng, options),
+    correctOptionId: s.answer,
+    explanation: s.explanation,
+    optionNotes: Object.fromEntries(s.options.filter((o) => o.id !== s.answer).map((o) => [o.id, o.note])),
+    answerNote: s.options.find((o) => o.id === s.answer)?.note,
+    takeaway: s.takeaway,
+    lesson: s.lesson,
+    difficulty: s.difficulty,
+  };
+}
+
+/** Every question the kit's scenarios of one kind make. */
+const scenarioPool = (kind: ScenarioKind) => (kit: QuizKit, rng: Rng) =>
+  kit.advanced.filter((s) => s.kind === kind).flatMap((s) => scenarioQuestion(kit, s, rng) ?? []);
+
+// ---------------------------------------------------------------------------
 // Runs
 
 export const MAKERS: Record<GeneratedKind, Maker> = {
@@ -898,9 +958,10 @@ export const MAKERS: Record<GeneratedKind, Maker> = {
  */
 const POOLS: Partial<Record<QuizKind, (kit: QuizKit, rng: Rng) => QuizQuestion[]>> = {
   "augment-fit": allAugmentFit,
+  ...Object.fromEntries(SCENARIO_KINDS.map((kind) => [kind, scenarioPool(kind)])),
 };
 
-const KINDS = Object.keys(MAKERS) as QuizKind[];
+const KINDS: QuizKind[] = [...(Object.keys(MAKERS) as GeneratedKind[]), ...SCENARIO_KINDS];
 
 /** Make one question of a kind (pool kinds pick one of their pool). */
 function makeOne(kind: QuizKind, kit: QuizKit, rng: Rng): QuizQuestion | null {

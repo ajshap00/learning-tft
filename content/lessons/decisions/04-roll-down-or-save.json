@@ -111,7 +111,7 @@
   "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
   "checks": [
     {
-      "question": "Stage 4-1, medium health, plenty of gold, two pairs and a strong unit on your bench ready for the board, on a board that levels to 8 first. What fits?",
+      "question": "Stage 4-1, three losses in a row at medium health, plenty of gold, two pairs and a strong unit ready on your bench. Your board levels to 8 first. What fits?",
       "options": [
         {
           "id": "a",
@@ -127,7 +127,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. Holding at medium health in stage 4 lets losses pile up."
+      "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the 4-2 augment or the next stage only lets them pile higher."
     },
     {
       "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the spare gold?",

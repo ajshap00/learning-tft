@@ -162,6 +162,8 @@ describe("validateAdvancedQuiz catches", () => {
     ["a streak longer than the fights", (s) => (s.facts.streak = 9), /longer than/],
     ["health a win streak could not leave you with", (s) => (s.facts.health = 84), /last 2 were wins/],
     ["health higher than a loss streak allows", (s) => ((s.facts.round = "4-1"), (s.facts.streak = -6), (s.facts.health = 80)), /higher than 6 lost fights/],
+    ["experience the level does not hold", (s) => (s.facts.xp = rules.xpToLevel5), new RegExp(`below the ${rules.xpToLevel5} experience`)],
+    ["experience at the top level", (s) => ((s.facts.level = rules.maxLevel), (s.facts.xp = 0)), /top level/],
     ["an unknown placeholder", (s) => (s.prompt = "{{item:nothing}}"), /unknown item/],
     ["three copies that would combine", (s) => (s.bench = [{ unitId: "tank", stars: 1 }, { unitId: "tank", stars: 1 }]), /would have combined/],
   ];

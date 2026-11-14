@@ -25,7 +25,8 @@ export type AdvancedScenario = {
   subject: QuizSubject;
   kind: ScenarioKind;
   difficulty: Difficulty;
-  facts: { round: string; level: number; health: number; gold: number; streak?: number };
+  /** `xp`: experience already gained towards the next level (shown with what that level takes). */
+  facts: { round: string; level: number; health: number; gold: number; streak?: number; xp?: number };
   board: ScenarioPiece[];
   bench?: ScenarioBenchUnit[];
   /** Item parts on the bench. */
@@ -136,11 +137,18 @@ function fail(problem: string): never {
 const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n);
 const isText = (t: unknown): t is string => typeof t === "string" && t.trim() !== "";
 
+/** Experience the level after `level` takes (data/rules.json xpToLevelN), or undefined at the top level. */
+export function xpToNext(level: number, rules: Record<string, unknown>): number | undefined {
+  const need = rules[`xpToLevel${level + 1}`];
+  return typeof need === "number" ? need : undefined;
+}
+
 /**
  * Checks an advanced quiz file against the set data, the lessons and
  * data/rules.json. Returns the problems (empty when good):
  * ids unique; subject and kind known and agreeing; difficulty 1 to 3; facts
- * possible by the rules (a round like 3-2, level 1 to max, health above 0
+ * possible by the rules (a round like 3-2, level 1 to max, `xp` below what
+ * the next level takes, health above 0
  * and no lower than the fights so far allow, a win streak's fights costing
  * nothing, no higher than a loss streak allows, a streak no longer than those
  * fights); board positions on your half (rows 0 to 3, columns 0 to 6), one
@@ -177,6 +185,10 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
     if (!isInt(f.health) || f.health <= rules.eliminatedAtHealth || f.health > rules.startingHealth)
       say(`health ${f.health} is not above ${rules.eliminatedAtHealth} and at most ${rules.startingHealth}`);
     if (!isInt(f.gold) || f.gold < 0) say(`gold ${f.gold} is not a whole number of 0 or more`);
+    if (f.xp !== undefined) {
+      const need = xpToNext(f.level, rules);
+      if (need === undefined || !isInt(f.xp) || f.xp < 0 || f.xp >= need) say(`xp ${f.xp} must be a whole number below the ${need ?? "(none at the top level)"} experience the next level takes`);
+    }
     if (!isInt(streak) || Math.abs(streak) > fights.length) say(`a streak of ${streak} is longer than the ${fights.length} player fights before ${f.round}`);
     const base = (stage: number) => rules.playerDamageBaseByStage[Math.min(stage, rules.playerDamageBaseByStage.length) - 1] ?? 0;
     // The last `streak` fights of a win streak were won and cost nothing.

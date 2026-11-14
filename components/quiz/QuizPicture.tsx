@@ -218,7 +218,7 @@ export function QuizPicture({ picture }: { picture: Picture }) {
 }
 
 function Facts({ facts }: { facts: { label: string; value: string }[] }) {
-  const cols = facts.length >= 5 ? "grid-cols-3 sm:grid-cols-5" : facts.length === 1 ? "max-w-48 grid-cols-1" : "max-w-md grid-cols-2";
+  const cols = facts.length >= 6 ? "grid-cols-3 sm:grid-cols-6" : facts.length === 5 ? "grid-cols-3 sm:grid-cols-5" : facts.length === 1 ? "max-w-48 grid-cols-1" : "max-w-md grid-cols-2";
   return (
     <dl className={`m-0 grid gap-2 ${cols}`}>
       {facts.map((f) => (

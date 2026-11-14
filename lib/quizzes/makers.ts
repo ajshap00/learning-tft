@@ -227,7 +227,7 @@ export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
 
 /** One line per answer, from the quick-start lesson "Level up or reroll". */
 const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
-  level: "Level up when one more unit would switch on a trait, or a strong unit is already on your bench, ready for the board.",
+  level: "Behind the usual level? Level up when one more unit would switch on a trait, or a strong unit is already on your bench, ready for the board.",
   roll: "Losing health with several pairs on the bench? Refresh the shop: each refresh is a chance to finish one.",
   save: "Healthy with nothing to finish? Hold your gold, so it keeps earning interest for later.",
 };
@@ -343,7 +343,8 @@ export const makeSpendOrSave: Maker = (_kit, rng) => {
     kind: "spend-or-save",
     subject: "decisions",
     prompt: "What is the best move?",
-    context: `${describeSituation(s)} Your health is ${health}.`,
+    // The table reads one round alone; the lesson adds that an augment round next can be worth waiting for.
+    context: `${describeSituation(s)} Your health is ${health}, and the next round brings no augment.`,
     picture: {
       type: "facts",
       facts: [
@@ -912,11 +913,12 @@ export const makeCarryItem: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Advanced scenarios (data/sets/<set>/advanced-quiz.json): one question each
 
-/** The facts row of a moment: round, level, health, gold and streak. */
-function momentFacts(f: { round: string; level: number; health: number; gold: number; streak: number }) {
+/** The facts row of a moment: round, level, experience towards the next level (when given), health, gold and streak. */
+function momentFacts(f: { round: string; level: number; health: number; gold: number; streak: number; xp?: { have: number; need: number } }) {
   return [
     { label: "Round", value: f.round },
     { label: "Level", value: String(f.level) },
+    ...(f.xp ? [{ label: "XP", value: `${f.xp.have}/${f.xp.need}` }] : []),
     { label: "Health", value: String(f.health) },
     { label: "Gold", value: String(f.gold) },
     { label: "Streak", value: f.streak === 0 ? "None" : `${Math.abs(f.streak)} ${f.streak > 0 ? "W" : "L"}` },

@@ -214,7 +214,7 @@
       ],
       "why": [
         "This contest is fine: plenty of copies are left for what you need, and your carry already wins fights at 2-star.",
-        "Slow rolling keeps your interest while still finding copies, and scouting each round tells you if the rival starts taking them faster.",
+        "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while still finding copies, and scouting each round tells you if the rival starts taking them faster.",
         "If the count drops so far that the 3-star is out of reach, settle for the 2-star and level to add stronger units instead."
       ],
       "changes": [

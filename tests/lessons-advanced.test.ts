@@ -6,6 +6,9 @@ import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import { figureText } from "@/lib/lessons/figures";
 import { resolveScene, sceneBoard, sceneFacts } from "@/lib/lessons/scenario-scene";
 import { BAND_MARGIN, SITUATIONS_VISUAL, bandOf, scenarioText, scenarioValues } from "@/lib/lessons/scenarios";
+import { readFileSync } from "node:fs";
+import { boardAt, walkStageOf } from "@/lib/boards/example-steps";
+import type { LessonScenario } from "@/lib/lessons/scenarios";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -215,5 +218,76 @@ describe("the loader checks situations", () => {
   it("keeps the track levels in course order", () => {
     expect(["quick-start", "next-steps", "decisions"].map((t) => getTrack(t as "decisions").level)).toEqual(["Fundamentals", "Intermediate", "Advanced"]);
     expect(getTrack("decisions").needs).toMatch(/Fundamentals and Intermediate/);
+  });
+});
+
+/**
+ * What each situation's words say about its picture, checked against the
+ * board the scene actually draws, so a refresh of the saved boards that makes
+ * the words untrue fails here instead of shipping.
+ */
+describe("situation words match their pictures", () => {
+  type Seen = { carry: { cost: number; stars: number; items: number } | null; holderItems: number; tank: { cost: number; stars: number; items: number } | null; waitingIsCarry: boolean; twoStars: number; boardItems: number; lowestStars: number };
+  function seen(s: LessonScenario): Seen {
+    const b = sceneBoard(s.scene)!;
+    const view = resolveScene(s.scene, s.state)!;
+    const raw = boardAt(b, walkStageOf(s.state.stage), s.state.level);
+    const name = (id: string | null) => raw.find((p) => p.unit.id === id)?.unit.name ?? b.final.pieces.find((p) => p.unit.id === id)?.unit.name;
+    const piece = (id: string | null) => view.pieces.find((p) => p.face.name === name(id) && raw.some((r) => r.unit.id === id));
+    const carry = piece(b.carryId);
+    const tank = piece(b.tankId);
+    const holder = piece(b.holderId);
+    const waiting = view.bench.find((u) => u?.waiting);
+    return {
+      carry: carry ? { cost: carry.face.cost, stars: carry.stars, items: carry.items.length } : null,
+      holderItems: holder && b.holderId !== b.carryId ? holder.items.length : 0,
+      tank: tank ? { cost: tank.face.cost, stars: tank.stars, items: tank.items.length } : null,
+      waitingIsCarry: waiting?.face.name === name(b.carryId),
+      twoStars: view.pieces.filter((p) => p.stars >= 2).length,
+      boardItems: view.pieces.reduce((n, p) => n + p.items.length, 0),
+      lowestStars: Math.min(...view.pieces.filter((p) => p !== carry).map((p) => p.stars)),
+    };
+  }
+  const CLAIMS: Record<string, (v: Seen) => boolean> = {
+    "level-8-moment": (v) => v.carry === null && v.holderItems === 2,
+    "slow-roll-moment": (v) => v.carry?.cost === 2 && v.carry.stars === 1,
+    "spend-it-moment": (v) => v.carry?.cost === 4 && v.carry.stars === 1,
+    "protect-streak": (v) => v.carry?.stars === 1 && v.carry.items === 2,
+    "cash-in": (v) => v.carry === null && v.holderItems > 0,
+    "stay-flexible": (v) => v.twoStars === 0 && v.holderItems === 2,
+    "carry-arrives": (v) => v.carry === null && v.waitingIsCarry && v.holderItems > 0,
+    "three-parts": (v) => v.carry?.cost === 3 && v.carry.stars === 2,
+    "carry-or-tank": (v) => v.carry?.cost === 4 && v.carry.items === 2 && v.tank?.items === 1,
+    "fair-contest": (v) => v.carry?.cost === 2 && v.carry.stars === 2,
+    "lost-race": (v) => v.carry?.cost === 3 && v.carry.stars === 1,
+    "strong-opening": (v) => v.boardItems === 0 && v.carry?.stars === 2,
+    "low-late": (v) => v.carry?.cost === 4 && v.carry.stars === 1,
+    "roll-or-level-9": (v) => v.carry?.cost === 5 && v.carry.stars === 1 && v.carry.items > 0 && v.tank?.cost === 4 && v.tank.stars === 1 && v.tank.items > 0,
+    matchup: (v) => v.lowestStars >= 2 && (v.carry?.stars ?? 0) >= 2,
+    "go-for-first": (v) => v.carry?.stars === 1 && v.lowestStars >= 2,
+  };
+
+  it("has a claim check for every situation", () => {
+    const ids = advanced.flatMap((l) => l.scenarios!.map((s) => s.id));
+    expect(Object.keys(CLAIMS).sort()).toEqual([...ids].sort());
+  });
+
+  for (const lesson of advanced) {
+    for (const s of lesson.scenarios!) {
+      it(`${lesson.id}/${s.id}: the picture shows what the words say`, () => {
+        expect(CLAIMS[s.id]?.(seen(s)), JSON.stringify(seen(s))).toBe(true);
+      });
+    }
+  }
+
+  it("the shop odds the lessons describe hold for the current set", () => {
+    const details = JSON.parse(readFileSync(`data/sets/${currentSetNumber()}/set-details.json`, "utf8")) as { shopOdds: { levels: number[][] } };
+    const at = (level: number, cost: number) => details.shopOdds.levels[level - 1][cost - 1];
+    const peak = (cost: number) => details.shopOdds.levels.map((row) => row[cost - 1]).reduce((best, v, i, all) => (v > all[best] ? i : best), 0) + 1;
+    expect(peak(2), "2-cost units are most common at level 6").toBe(6);
+    expect(peak(3), "3-cost units are most common at level 7").toBe(7);
+    expect(at(8, 4), "4-cost units far more common at 8 than 7").toBeGreaterThan(2 * at(7, 4));
+    expect(at(6, 4), "4-cost units rare at level 6").toBeLessThan(0.1);
+    expect(at(9, 4), "4-cost above 5-cost at level 9").toBeGreaterThan(at(9, 5));
   });
 });

@@ -277,8 +277,8 @@
       "options": [
         {
           "id": "level",
-          "text": "Hold it all and level to 7 on time",
-          "risk": "Level 7 makes 2-cost units rarer in your shop, so you'd be walking away from the level where your carry is easiest to find."
+          "text": "Level to 7 on time",
+          "risk": "It spends gold on a level this plan doesn't want, and level 7 makes 2-cost units rarer in your shop, so the carry gets harder to find."
         },
         {
           "id": "roll-down",
@@ -300,7 +300,7 @@
       ],
       "why": [
         "Rolling only the spare gold, called slow rolling, keeps +{{interest}} interest coming every round while each round still gives you a few chances at copies.",
-        "Your health pays for the slower search, which is exactly what high health is for.",
+        "The spend-or-save rule says hold at high health, and slow rolling still holds: your interest stays the same, because only the gold that earns nothing is spent.",
         "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than levelling away from it."
       ],
       "changes": [
@@ -332,7 +332,7 @@
       "id": "spend-it-moment",
       "title": "Low health and gold in the bank",
       "setup": [
-        "It's 4-5, you're level 8 and your 4-cost carry is on the board, still 1-star, with one more copy on the bench.",
+        "It's 4-5, you're level 8 and your 4-cost carry is on the board, still 1-star, with one more copy on the bench and another unit's pair beside it.",
         "Your health is low after three losses in a row, and you still hold {{maxInterestGold}} gold and a little more."
       ],
       "state": {
@@ -347,7 +347,7 @@
         "plan": "fast-level",
         "carryCost": 4,
         "carryStars": 1,
-        "pairs": 1,
+        "pairs": 2,
         "highlight": "carry"
       },
       "question": "What do you do now?",
@@ -372,7 +372,7 @@
       "matters": [
         "Your health is low, and stage 4 losses take the stage's {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left.",
         "Interest pays +{{interest}} a round, small next to what one loss costs you now.",
-        "Your carry is 1-star with a pair, so the next copy you find makes it much stronger."
+        "Your carry and another unit have pairs, so the next copies you find make the board much stronger."
       ],
       "why": [
         "This is the moment an economy decision stops being worth making: interest can't win the next fight, and a stronger carry can.",

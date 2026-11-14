@@ -136,6 +136,10 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
   const notes: string[] = [];
   let madeUp = false;
 
+  if (spec.upgraded) {
+    if (pieces.some((p) => p.stars < 2)) madeUp = true;
+    pieces = pieces.map((p) => (p.stars < 2 ? { ...p, stars: 2 } : p));
+  }
   const carry = pieces.find((p) => p.unit.id === b.carryId);
   if (spec.carryStars) {
     if (!carry) return null;

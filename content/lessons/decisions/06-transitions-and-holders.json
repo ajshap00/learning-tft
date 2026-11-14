@@ -157,7 +157,7 @@
       "id": "stay-flexible",
       "title": "An opening that points two ways",
       "setup": [
-        "It's 2-5 and your four units have no 2-stars yet, but one of them already holds two magic items from early parts.",
+        "It's 2-5 and your four units have no 2-stars yet, but one of them already holds two finished items from early parts.",
         "Your health is high, your gold is building, and two of your units could fit more than one final board."
       ],
       "state": {
@@ -194,12 +194,12 @@
       "bestOptionId": "flexible",
       "matters": [
         "Your health is high and stage 2 losses are small, so there's no rush to spend.",
-        "Your holder's items are magic items, which many casters use, so they keep several plans open.",
+        "Your holder's items are ones several possible carries can use, so they keep more than one plan open.",
         "Nothing on your board is a clear signal yet: no 2-star key unit and no augment pointing one way."
       ],
       "why": [
         "With no clear signal, the strongest move is to keep playing your best units while your items and gold keep several plans possible.",
-        "The holder keeps those items winning fights now, and whichever caster becomes your carry can take them later.",
+        "The holder keeps those items winning fights now, and whichever carry you end up with can take them later.",
         "Commit as soon as a signal arrives, such as a key unit at 2-star or a fitting augment, ideally before stage 3 ends."
       ],
       "changes": [
@@ -212,8 +212,8 @@
           "then": "Spend to stabilise with what you have, because staying alive matters more than keeping options open."
         },
         {
-          "if": "If your items were attack items",
-          "then": "The same advice holds, but look at plans whose carry uses attack items, since a finished item can't be split."
+          "if": "If your items suited only one carry",
+          "then": "Lean towards the plans whose carry can use them, since a finished item can't be split back into parts."
         }
       ],
       "figure": {
@@ -270,7 +270,7 @@
       "why": [
         "This is the moment the holder was for: once the carry is on the board, the items do far more on it than on a unit you'll sell.",
         "Selling the holder puts its items on your bench, so they go straight onto the carry in the same planning time.",
-        "Then use the spare gold to roll for the carry's second copy, which is the next big upgrade for this board."
+        "Then keep the rest of your gold to rebuild interest, and roll only if the board still looks too weak to win."
       ],
       "changes": [
         {

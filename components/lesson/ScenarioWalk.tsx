@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { SceneFacts, SceneView } from "@/lib/lessons/scenario-scene";
+import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonScenario } from "@/lib/lessons/scenarios";
 import { ArrowRightIcon, CheckIcon, CoinIcon, RetryIcon } from "./icons";
 import { ScenarioScene } from "./ScenarioScene";
@@ -168,6 +169,8 @@ function Situation({
   const best = s.options.find((o) => o.id === s.bestOptionId)!;
   const picked = progress.picked ? s.options.find((o) => o.id === progress.picked) : undefined;
   const right = picked?.id === s.bestOptionId;
+  // Shuffled, seeded from the situation, so the best move is not always in the same place (same order on server and client).
+  const options = orderedOptions({ question: `${s.id} ${s.question}`, options: s.options }).map((o) => s.options.find((x) => x.id === o.id)!);
 
   return (
     <article aria-labelledby={`${baseId}-title`} className="animate-rise">
@@ -193,7 +196,7 @@ function Situation({
           <fieldset className="m-0 mt-5 min-w-0 border-0 p-0">
             <legend className="mb-3 p-0 text-xl leading-tight font-extrabold">{s.question}</legend>
             <div className="grid gap-2.5">
-              {s.options.map((o) => {
+              {options.map((o) => {
                 const isPicked = picked?.id === o.id;
                 const isBest = Boolean(picked) && o.id === s.bestOptionId;
                 let look = "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised cursor-pointer";
@@ -205,9 +208,12 @@ function Situation({
                     key={o.id}
                     type="button"
                     aria-pressed={isPicked}
-                    disabled={Boolean(picked)}
-                    onClick={() => onPick(o.id)}
-                    className={`flex min-h-14 w-full items-center gap-3 rounded-card border-2 px-4 py-2.5 text-left text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap disabled:opacity-100 ${look}`}
+                    aria-disabled={picked ? true : undefined}
+                    onClick={() => {
+                      // Locked once picked; the buttons stay focusable so keyboard focus is never dropped.
+                      if (!picked) onPick(o.id);
+                    }}
+                    className={`flex min-h-14 w-full items-center gap-3 rounded-card border-2 px-4 py-2.5 text-left text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap ${look}`}
                   >
                     <span
                       aria-hidden="true"
@@ -276,7 +282,7 @@ function Situation({
             </Panel>
             <Panel title="Your options and their risks" accent="text-sky">
               <ul className="m-0 grid list-none gap-3 p-0">
-                {s.options.map((o) => (
+                {options.map((o) => (
                   <li key={o.id} className={`rounded-control px-3 py-2.5 ${o.id === s.bestOptionId ? "bg-correct-tint" : "bg-sunken"}`}>
                     <p className="flex flex-wrap items-baseline gap-x-2 text-lg leading-snug font-bold">
                       {o.text}

@@ -221,7 +221,8 @@
       ],
       "why": [
         "Upgrading the essential units does more for the board than one extra unit in a flex slot.",
-        "You hold {{rolls}} rerolls' worth of gold; each one can show copies for the carry, the tank or a flex upgrade.",
+        "You hold {{rolls}} rerolls' worth of gold, and this late interest has few rounds left to pay you back, so spending beats holding.",
+        "Each reroll can show copies for the carry, the tank or a flex upgrade.",
         "Once the tank is upgraded and the board starts winning, levelling becomes the next upgrade."
       ],
       "changes": [
@@ -258,7 +259,8 @@
       "scene": {
         "plan": "fast-level",
         "carryCost": 5,
-        "highlight": "carry-and-tank"
+        "highlight": "carry-and-tank",
+        "upgraded": true
       },
       "question": "What do you change before the fight?",
       "options": [
@@ -310,7 +312,7 @@
       "title": "Three left: settle or go for first",
       "setup": [
         "It's 6-2 and three players are left: the leader with plenty of health, you with medium health, and a third player close to knocked out.",
-        "Your board beats the third player but has lost to the leader each time you've met.",
+        "Your board beats the third player but has lost to the leader each time you've met, and your 5-cost carry is still 1-star.",
         "You have some gold, and one bold move left: selling two upgraded flex units to fund a big roll for your carry's next upgrade."
       ],
       "state": {
@@ -324,7 +326,9 @@
       "scene": {
         "plan": "fast-level",
         "carryCost": 5,
-        "highlight": "carry"
+        "highlight": "carry",
+        "upgraded": true,
+        "carryStars": 1
       },
       "question": "Which way do you play it?",
       "options": [

@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { emptyGradebook, practiseNext, recordAnswer, type Gradebook } from "@/lib/quizzes/gradebook";
+import { lastAnswered, quizHubState, subjectLessons } from "@/lib/quizzes/hub";
+import type { QuizKit, QuizScenarioData, QuizSubject } from "@/lib/quizzes/types";
+
+const OFFERED: QuizSubject[] = ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "boards", "augments", "item-decisions", "game-decisions"];
+
+/** A book with these answers ("1" right, "0" not) per subject, timed from `at` up, one second apart. */
+function book(answers: Partial<Record<QuizSubject, string>>, at = 1_000_000): Gradebook {
+  let b = emptyGradebook();
+  for (const [subject, pattern] of Object.entries(answers) as [QuizSubject, string][]) {
+    [...pattern].forEach((c, i) => {
+      b = recordAnswer(b, subject, c === "1", undefined, at + i * 1000);
+    });
+  }
+  return b;
+}
+
+describe("quizHubState", () => {
+  it("starts a new visitor at the first subject, nothing graded", () => {
+    const s = quizHubState(OFFERED, emptyGradebook());
+    expect(s).toMatchObject({ graded: 0, total: 11, answered: 0, allGraded: false, next: { lane: 0, index: 0, subject: "items" } });
+    expect(s.lanes.map((l) => [l.section, l.total])).toEqual([
+      ["fundamentals", 8],
+      ["advanced", 3],
+    ]);
+  });
+
+  it("suggests the first subject still short of a letter, in level order", () => {
+    const s = quizHubState(OFFERED, book({ items: "11011", traits: "1111101111", positioning: "101" }));
+    expect(s.next).toEqual({ lane: 0, index: 2, subject: "positioning" });
+    expect(s.lanes[0].graded).toBe(2);
+    expect(s.answered).toBe(18);
+  });
+
+  it("suggests the weakest subject once every one is graded, like the results screen", () => {
+    const all = Object.fromEntries(OFFERED.map((id) => [id, id === "gold" ? "10100" : "11110"])) as Record<QuizSubject, string>;
+    const b = book(all);
+    const s = quizHubState(OFFERED, b);
+    expect(s.allGraded).toBe(true);
+    expect(s.next.subject).toBe("gold");
+    expect(s.next.subject).toBe(practiseNext(b, { among: OFFERED }));
+    expect(s.next).toMatchObject({ lane: 0, index: 5 });
+  });
+
+  it("lists only the subjects that can ask questions, dropping an empty section", () => {
+    const s = quizHubState(["items", "gold"], book({ augments: "11111" }));
+    expect(s.lanes).toHaveLength(1);
+    expect(s.total).toBe(2);
+    expect(s.graded).toBe(0);
+    expect(s.answered).toBe(0);
+  });
+
+  it("puts an advanced suggestion in the advanced lane", () => {
+    const fundamentals = Object.fromEntries(OFFERED.slice(0, 8).map((id) => [id, "11111"]));
+    expect(quizHubState(OFFERED, book(fundamentals)).next).toEqual({ lane: 1, index: 0, subject: "augments" });
+  });
+});
+
+describe("lastAnswered", () => {
+  it("is the newest timed answer, or null", () => {
+    expect(lastAnswered(book({ items: "101" }, 5000), "items")).toBe(7000);
+    expect(lastAnswered(emptyGradebook(), "items")).toBeNull();
+    const untimed: Gradebook = { ...emptyGradebook(), answers: { ...emptyGradebook().answers, gold: [{ correct: true, at: null }] } };
+    expect(lastAnswered(untimed, "gold")).toBeNull();
+  });
+});
+
+describe("subjectLessons", () => {
+  const lesson = (id: string) => ({ title: id, href: `/lessons/t/${id}` });
+  const scenario = (subject: QuizSubject, id: string) => ({ subject, lesson: lesson(id) }) as unknown as QuizScenarioData;
+
+  it("collects each subject's lessons once, most linked first", () => {
+    const kit: Pick<QuizKit, "lessons" | "advanced"> = {
+      lessons: { "parts-make": lesson("items"), "who-holds-it": lesson("who-gets"), "carry-item": lesson("who-gets"), "board-carry": lesson("starter") },
+      advanced: [scenario("game-decisions", "tempo"), scenario("game-decisions", "streaks"), scenario("game-decisions", "streaks")],
+    };
+    const out = subjectLessons(kit);
+    expect(out.items?.map((l) => l.title)).toEqual(["items", "who-gets"]);
+    expect(out.boards?.map((l) => l.title)).toEqual(["starter", "who-gets"]);
+    expect(out["game-decisions"]?.map((l) => l.title)).toEqual(["streaks", "tempo"]);
+    expect(out.gold).toBeUndefined();
+  });
+});

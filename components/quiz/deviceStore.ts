@@ -105,3 +105,16 @@ export function useHydrated(): boolean {
     () => false,
   );
 }
+
+let nowCache = 0;
+/** The clock, moved on at most every 30 seconds, so a render reads one steady value. */
+function readNow(): number {
+  const t = Date.now();
+  if (t - nowCache > 30_000) nowCache = t;
+  return nowCache;
+}
+
+/** The time for "2 days ago" lines: null on the server and during hydration, so render stays pure and matches. */
+export function useNow(): number | null {
+  return useSyncExternalStore(subscribeNothing, readNow, () => null);
+}

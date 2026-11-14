@@ -3,49 +3,49 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
-import { LETTER_FILL, MarkerGrade } from "@/components/paper/MarkerGrade";
+import { MarkerGrade } from "@/components/paper/MarkerGrade";
 import { Button } from "@/components/ui/Button";
-import { SectionHeading } from "@/components/ui/PageHeader";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { timeAgo } from "@/lib/format";
 import { seededRng } from "@/lib/game/sandbox";
 import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
 import { choiceSection, offeredKinds, withPart, type RunChoice } from "@/lib/quizzes/bank";
-import { allGrades, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
+import { gradebookChanges, practiseNext, type Gradebook } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
 import { seenWith } from "@/lib/quizzes/select";
-import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, sectionOf, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
+import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
+import { choiceName, LoadFailed, QuizHub, type HubLessons } from "./QuizHub";
 import { QuizQuestionView } from "./QuizQuestionView";
-import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useSavedAttempt } from "./useAttempt";
+import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useDeviceHistory, useSavedAttempt } from "./useAttempt";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
 
 /** A finished attempt on its results screen, with this quiz's earlier results (most recent first). */
 type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptResult[] };
 
 /**
- * The quizzes screen. Home: two sections, Fundamentals and Advanced
- * decisions, each a tile per subject (its grade letter and how far it has
- * got, the suggested subject marked) plus one to mix the section, and one
- * Start button. An attempt: up to five questions one at a time, made once
+ * The quizzes screen. Home: the quizzes hub (./QuizHub: the quiz to take
+ * next, a meter, both sections as lanes of subjects that each start their
+ * quiz in one tap, and the gradebook). An attempt: up to five questions one at a time, made once
  * when it starts (lib/quizzes/attempt.ts) from questions this device has not
  * seen lately, and saved here, so a refresh or a later visit carries on at
- * the same question; pausing leaves a "carry on" card on the home. Then the
+ * the same question; pausing puts "Carry on" in the hub's panel. Then the
  * results: the score against last time, each missed question with the right
  * answer and its lesson, "Try again" (new questions) and the next subject to
  * practise. Every answer counts toward its subject at once (stored on this
  * device), so leaving early keeps what was answered. Private: nothing is
  * compared with anyone.
  */
-export function QuizHome({ kit }: { kit: QuizKit }) {
-  const { book } = useGradebook();
+export function QuizHome({ kit, lessons = {} }: { kit: QuizKit; lessons?: HubLessons }) {
+  const { book, ready } = useGradebook();
   const { attempt: saved } = useSavedAttempt();
-  const [choice, setChoice] = useState<RunChoice>("mixed");
+  const history = useDeviceHistory();
   const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState<Finished | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [loadFailed, setLoadFailed] = useState(false);
+  /** The quiz whose questions are loading, and the one whose questions could not load. */
+  const [busy, setBusy] = useState<RunChoice | null>(null);
+  const [failed, setFailed] = useState<RunChoice | null>(null);
   const topRef = useRef<HTMLDivElement | null>(null);
   /** The kit with the advanced banks, once fetched (shared by every later advanced start). */
   const advancedRef = useRef<Promise<QuizKit | null> | null>(null);
@@ -67,9 +67,8 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     return advancedRef.current;
   }
 
-  /** Pick a tile; an advanced one starts fetching its banks, so Start is quick. */
-  function pick(next: RunChoice) {
-    setChoice(next);
+  /** Pointer over or focus on an advanced quiz: start fetching its banks, so the start is quick. */
+  function prefetch(next: RunChoice) {
     if (choiceSection(next) === "advanced") void kitFor(next);
   }
 
@@ -79,13 +78,13 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
 
   /** Make a new attempt (replacing any unfinished one, whose questions then count as just seen). */
   async function start(next: RunChoice) {
-    if (loading) return;
-    setLoadFailed(false);
-    setLoading(true);
+    if (busy) return;
+    setFailed(null);
+    setBusy(next);
     const source = await kitFor(next);
-    setLoading(false);
+    setBusy(null);
     if (!source) {
-      setLoadFailed(true);
+      setFailed(next);
       return;
     }
     const history = deviceHistory();
@@ -94,7 +93,6 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     const attempt = makeAttempt(source, next, { rng: seededRng(Math.floor(Math.random() * 2 ** 31)), seen, now: Date.now(), before: currentGradebook() });
     if (!attempt) return;
     saveAttempt(attempt);
-    setChoice(next);
     setFinished(null);
     setPaused(false);
     scrollTop();
@@ -141,7 +139,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     return (
       <div ref={topRef} className="scroll-mt-4">
         <RunResults finished={finished} after={book} next={suggestion} onAgain={() => start(attempt.choice)} onNext={() => start(suggestion)} onHome={home} />
-        {loadFailed && <LoadFailed />}
+        {failed && <LoadFailed className="mx-auto max-w-3xl" />}
       </div>
     );
   }
@@ -176,80 +174,21 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     );
   }
 
-  const suggestion = practiseNext(book, { among: subjects });
-  const grades = new Map(allGrades(book).map((g) => [g.subject, g]));
-  const total = subjects.reduce((sum, id) => sum + (grades.get(id)?.answered ?? 0), 0);
-
   return (
     <div ref={topRef} className="scroll-mt-4">
-      <p className="max-w-prose text-lg">
-        Up to {QUIZ.questionsPerRun} questions a run, picked from ones you have not seen lately. After each answer you see why the best one wins and what the others miss.
-        {total > 0 && <span className="text-ink-muted"> {total} {total === 1 ? "answer" : "answers"} so far.</span>}
-      </p>
-      {saved && <ResumeCard attempt={saved} onResume={() => setPaused(false)} onRestart={() => start(saved.choice)} />}
-      {QUIZ_SECTIONS.map((section) => {
-        const ids = subjects.filter((id) => sectionOf(id) === section.id);
-        if (ids.length === 0) return null;
-        const mixed: RunChoice = section.id === "fundamentals" ? "mixed" : "mixed-advanced";
-        const advanced = section.id === "advanced";
-        return (
-          <section key={section.id} aria-labelledby={`quiz-${section.id}`} className={advanced ? "mt-12" : "mt-8"}>
-            <SectionHeading
-              id={`quiz-${section.id}`}
-              title={section.name}
-              intro={section.blurb}
-              aside={
-                advanced ? <span className="font-bold text-sky">Best after a few games</span> : <span className="font-bold text-accent">Start here</span>
-              }
-            />
-            <fieldset className="m-0 mt-5 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              <legend className="sr-only">{section.name}: pick a quiz</legend>
-              {ids.length > 1 && (
-                <SubjectTile
-                  id={mixed}
-                  name={advanced ? "All advanced" : "Mixed"}
-                  blurb={advanced ? "A bit of each, easiest first." : `A bit of all ${ids.length} subjects.`}
-                  on={choice === mixed}
-                  onPick={() => pick(mixed)}
-                  index={0}
-                  advanced={advanced}
-                />
-              )}
-              {ids.map((id) => {
-                const s = QUIZ_SUBJECTS.find((x) => x.id === id)!;
-                return (
-                  <SubjectTile
-                    key={id}
-                    id={id}
-                    name={s.name}
-                    blurb={s.blurb}
-                    grade={grades.get(id)}
-                    suggested={id === suggestion}
-                    on={choice === id}
-                    onPick={() => pick(id)}
-                    index={Math.min(subjects.indexOf(id) + 1, 4)}
-                    advanced={advanced}
-                  />
-                );
-              })}
-            </fieldset>
-          </section>
-        );
-      })}
-      <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:flex-wrap sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0">
-        <Button size="lg" fullWidth className="sm:w-auto sm:min-w-64" disabled={loading} onClick={() => start(choice)}>
-          {loading ? "Loading the questions…" :`Start: ${choiceName(choice)}`}
-          <ArrowRightIcon />
-        </Button>
-        {loadFailed && <LoadFailed />}
-        <p className="mt-2 hidden max-w-prose text-base text-ink-muted sm:mt-0 sm:block">
-          {choice === suggestion ? "Good pick: this is the subject to practice next." : `Not sure? ${choiceName(suggestion)} is the one to practice next.`}
-        </p>
-      </div>
-      <p className="mt-8 max-w-prose text-base text-ink-muted">
-        Your last {QUIZ.windowSize} answers in each subject count, and a letter shows after {QUIZ.minAnswers}. Quiz grades are private and
-        separate from the coaching grade on your games.
-      </p>
+      <QuizHub
+        subjects={subjects}
+        book={book}
+        history={history}
+        saved={saved}
+        ready={ready}
+        lessons={lessons}
+        busy={busy}
+        failed={failed}
+        onStart={start}
+        onPrefetch={prefetch}
+        onResume={() => setPaused(false)}
+      />
     </div>
   );
 }
@@ -263,116 +202,6 @@ function LevelTag({ choice }: { choice: RunChoice }) {
       {name}
       <span className="sr-only">:</span>
     </span>
-  );
-}
-
-function choiceName(choice: RunChoice): string {
-  if (choice === "mixed") return "Mixed";
-  if (choice === "mixed-advanced") return "All advanced";
-  return QUIZ_SUBJECTS.find((s) => s.id === choice)?.name ?? choice;
-}
-
-/** One subject (or Mixed) as a radio tile: grade letter, name, one line, and progress toward a letter. */
-function SubjectTile({
-  id,
-  name,
-  blurb,
-  grade,
-  suggested = false,
-  on,
-  onPick,
-  index,
-  advanced = false,
-}: {
-  id: RunChoice;
-  name: string;
-  blurb: string;
-  grade?: SubjectGrade;
-  suggested?: boolean;
-  on: boolean;
-  onPick: () => void;
-  index: number;
-  /** An advanced subject: the "Mix" badge takes the advanced section's sky. */
-  advanced?: boolean;
-}) {
-  const needed = grade ? QUIZ.minAnswers - grade.answered : 0;
-  const share = grade?.share ?? null;
-  return (
-    <label
-      className={`relative flex min-h-18 cursor-pointer items-center gap-3 rounded-card border-2 px-4 py-3 sm:min-h-24 sm:py-4 text-left transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${
-        on ? "border-accent bg-raised shadow-lift" : "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised"
-      } ${id === "mixed" || id === "mixed-advanced" ? "ruled" : ""}`}
-    >
-      <input type="radio" name="quiz-subject" value={id} checked={on} onChange={onPick} className="sr-only" />
-      {grade ? (
-        <MarkerGrade letter={grade.letter} index={index} label={false} />
-      ) : (
-        <span
-          aria-hidden="true"
-          className={`flex size-12 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-lg ${advanced ? "text-sky" : "text-accent"}`}
-        >
-          Mix
-        </span>
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-lg leading-tight font-extrabold">{name}</span>
-          {suggested && <span className="font-hand text-lg leading-tight text-marker">try this next!</span>}
-        </span>
-        <span className="mt-0.5 hidden text-base leading-snug text-ink-muted sm:block">{blurb}</span>
-        {grade && grade.answered > 0 && (
-          <span className="mt-1.5 block text-sm text-ink-muted">
-            {grade.letter ? (
-              <>
-                <span className="font-bold text-ink">{LETTER_LABELS[grade.letter]}</span>
-                <span className="sr-only"> (quiz grade {grade.letter})</span> · {grade.correct} of {grade.answered} right
-              </>
-            ) : (
-              `${grade.correct} of ${grade.answered} right · ${needed} more for a grade`
-            )}
-            <span aria-hidden="true" className="mt-1.5 block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-sunken">
-              <span
-                className={`block h-full origin-left animate-fill rounded-full ${grade.letter ? LETTER_FILL[grade.letter] : "bg-accent"}`}
-                style={{ width: `${Math.max((share ?? 0) * 100, 4)}%` }}
-              />
-            </span>
-          </span>
-        )}
-      </span>
-      <span
-        aria-hidden="true"
-        className={`flex size-6 shrink-0 items-center justify-center self-start rounded-full border-2 ${on ? "border-accent" : "border-line-strong bg-sunken"}`}
-      >
-        {on && <span className="size-3 rounded-full bg-accent" />}
-      </span>
-    </label>
-  );
-}
-
-/** A paused, unfinished attempt on the home: carry on where it stopped, or start the same quiz over with new questions. */
-function ResumeCard({ attempt, onResume, onRestart }: { attempt: QuizAttempt; onResume: () => void; onRestart: () => void }) {
-  const { answered, total } = attemptScore(attempt);
-  return (
-    <section aria-labelledby="quiz-resume" className="ruled mt-6 max-w-3xl animate-rise rounded-card bg-surface p-5 shadow-card sm:p-6">
-      <p className="text-sm font-bold text-ink-muted">
-        <LevelTag choice={attempt.choice} />
-      </p>
-      <h2 id="quiz-resume" className="mt-1 text-xl">
-        Your {choiceName(attempt.choice)} quiz is waiting
-      </h2>
-      <p className="mt-1 text-base text-ink-muted">
-        {answered} of {total} answered. Starting another quiz drops the rest of this one; the answers you gave still count.
-      </p>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-        <Button size="lg" fullWidth className="sm:w-auto" onClick={onResume}>
-          Carry on
-          <ArrowRightIcon />
-        </Button>
-        <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" onClick={onRestart}>
-          Start over
-        </Button>
-      </div>
-    </section>
   );
 }
 
@@ -557,14 +386,5 @@ function RecentTries({ now, earlier }: { now: AttemptResult; earlier: AttemptRes
         ))}
       </ol>
     </div>
-  );
-}
-
-/** Shown when the advanced questions could not be fetched. */
-function LoadFailed() {
-  return (
-    <p role="alert" className="mx-auto mt-3 max-w-3xl text-base font-bold text-retry sm:mt-0">
-      We couldn&apos;t load those questions. Check your connection and try again.
-    </p>
   );
 }

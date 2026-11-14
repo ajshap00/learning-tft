@@ -74,7 +74,9 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
           : `On: ${active.map((t) => `${t.name} (${t.count}, ${TIER_WORD[t.tier]})`).join(", ")}. Board: ${onBoard.length} of ${BOARD_SIZE} spaces.`)
       }
     >
-      <Scene className="grid gap-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
+      {/* Trait list beside the units once the picture is 32rem wide (a container query: it follows the column, not the window). */}
+      <div className="@container">
+      <Scene className="grid gap-4 @lg:grid-cols-[13rem_minmax(0,1fr)]">
         <div className="min-h-24">
           <TraitList traits={traits} spoken emptyText="No units on the board yet." />
         </div>
@@ -105,7 +107,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
           </div>
         </div>
         {last && (
-          <p key={last.key} className="m-0 flex animate-rise flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted sm:col-span-2" aria-hidden="true">
+          <p key={last.key} className="m-0 flex animate-rise flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted @lg:col-span-2" aria-hidden="true">
             <span className="font-bold text-ink">
               {last.name} {last.on ? "on the board" : "to the bench"}
             </span>
@@ -119,6 +121,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
           </p>
         )}
       </Scene>
+      </div>
     </Stage>
   );
 }

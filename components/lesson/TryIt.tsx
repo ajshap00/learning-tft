@@ -154,7 +154,7 @@ function Coach({
   return (
     <aside
       aria-label="Coach"
-      className="rounded-card bg-surface p-5 shadow-card ring-1 ring-line-strong lg:sticky lg:top-2 lg:z-30 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-8 lg:shadow-lift"
+      className="rounded-card bg-surface p-5 shadow-card lg:sticky lg:top-2 lg:z-30 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-8 lg:shadow-lift"
     >
       <div className="min-w-0">
       <p className="text-sm font-bold tracking-wide text-ink-muted uppercase">

@@ -180,20 +180,21 @@ async function LessonContent({ params }: LessonPageProps) {
             <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
           </p>
           {lesson.buildsOn && (
-            <p className="mt-1 max-w-4xl text-base text-ink-muted">
-              <span className="font-bold text-ink">Builds on</span>{" "}
-              {lesson.buildsOn.map((id, i) => {
+            <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-sm font-bold text-ink-muted">Builds on</span>
+              {lesson.buildsOn.map((id) => {
                 const link = lessonLink(id);
                 return link ? (
-                  <span key={id}>
-                    {i > 0 && <span aria-hidden="true"> · </span>}
-                    <Link href={link.href} className="py-1 font-bold text-primary underline underline-offset-4 hover:text-ink">
-                      {link.title}
-                    </Link>
-                  </span>
+                  <Link
+                    key={id}
+                    href={link.href}
+                    className="inline-flex min-h-11 items-center rounded-control bg-surface px-3 text-sm font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
+                  >
+                    {link.title}
+                  </Link>
                 ) : null;
               })}
-            </p>
+            </div>
           )}
         </header>
 

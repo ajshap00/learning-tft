@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { flipFrom } from "@/components/game/motion";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { ItemIcon } from "@/components/game/ItemIcon";
@@ -37,6 +38,15 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
   const [handout, setHandout] = useState<Handout>({});
   const [picked, setPicked] = useState<string | null>(null);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  /** The item just handed out: where it was on the bench, and the slot it went to, so it can fly there. */
+  const flight = useRef<{ from: DOMRect; to: string } | null>(null);
+  useLayoutEffect(() => {
+    const f = flight.current;
+    flight.current = null;
+    const slot = f ? rootRef.current?.querySelector<HTMLElement>(`[data-held="${f.to}"]`) : null;
+    if (f && slot) flipFrom(slot, f.from, "item-handout");
+  }, [handout]);
   const team = board ? handoutTeam(board) : null;
   const items = board ? handoutItems(board) : [];
   const cap = rules.itemsPerUnit;
@@ -62,6 +72,8 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
     const v = verdictFor(pickedItem, member, held, cap);
     setVerdict(v);
     if (v.tone === "full") return;
+    const icon = rootRef.current?.querySelector<HTMLElement>(`[data-bench-item="${pickedEntry!.key}"]`);
+    if (icon) flight.current = { from: icon.getBoundingClientRect(), to: `${unitId}-${held}` };
     setHandout(give(handout, pickedEntry!.key, unitId, cap));
     setPicked(null);
   }
@@ -110,6 +122,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
         ) : undefined
       }
     >
+      <div ref={rootRef}>
       <Scene ground="arena" region="board">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
@@ -138,7 +151,9 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
                   }}
                   className={`flex w-full flex-col items-center gap-1 p-1.5 disabled:cursor-default disabled:opacity-30 ${pickLook(on)} ${on ? "-translate-y-1" : ""}`}
                 >
-                  <ItemIcon item={item} size={40} className="rounded-md ring-1 ring-game-trim/50" />
+                  <span data-bench-item={key} className="flex">
+                    <ItemIcon item={item} size={40} className="rounded-md ring-1 ring-game-trim/50" />
+                  </span>
                   <span className={`text-xs leading-tight font-bold ${item.statKind === "defensive" ? "text-ink-muted" : "text-ink"}`}>
                     {item.statKind ? KIND_WORDS[item.statKind] : "Item"}
                   </span>
@@ -173,7 +188,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
                 <span aria-hidden="true" className="flex shrink-0 gap-0.5">
                   {Array.from({ length: cap }, (_, i) =>
                     held[i]?.imageUrl ? (
-                      <Image key={i} src={held[i].imageUrl!} alt="" width={18} height={18} className="animate-pop rounded-[3px] ring-1 ring-paper" />
+                      <Image key={i} data-held={`${m.unit.id}-${i}`} src={held[i].imageUrl!} alt="" width={18} height={18} className="relative rounded-[3px] ring-1 ring-paper" />
                     ) : (
                       <span key={i} className="size-[18px] rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
                     ),
@@ -199,6 +214,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
         <p className="mt-2 mb-0 text-xs text-ink-muted">
           Matched to the unit&apos;s job: {sum.matched} of {sum.given}. A unit holds at most {cap} items.
         </p>
+      </div>
       </div>
     </Stage>
   );

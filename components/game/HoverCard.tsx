@@ -326,10 +326,22 @@ export function HoverCard({
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") store.closeAll();
     };
+    // Where the trigger was when the card was placed: the card follows it, and only a scroll that moves it counts.
+    const spot = () => {
+      const box = ref.current?.getBoundingClientRect();
+      return box ? `${box.left} ${box.top}` : undefined;
+    };
+    let lastSpot = spot();
     // Scrolling the page closes the card, except while the trigger has keyboard focus (focusing
-    // it may scroll it into view): then the card follows it. Scrolling inside a tall card does neither.
+    // it may scroll it into view): then the card follows it. Scrolling inside a tall card does neither,
+    // and nor does a scroll that leaves the trigger where it was: a box that does not hold it (on a phone,
+    // a press on a game picture picks its part, and the row of part names above slides sideways to that
+    // name), or the browser keeping the page still while the content above grows.
     const onScroll = (event: Event) => {
-      if (cardRef.current?.contains(event.target as Node)) return;
+      const target = event.target as Node;
+      if (cardRef.current?.contains(target)) return;
+      if (target !== document && ref.current && !target.contains(ref.current)) return;
+      if (spot() === lastSpot) return;
       if (ref.current && document.activeElement === ref.current) setPlace(placeFor(ref.current));
       else store.close(me);
     };
@@ -338,10 +350,20 @@ export function HoverCard({
       const target = event.target as Node;
       if (!ref.current?.contains(target) && !cardRef.current?.contains(target)) store.close(me);
     };
+    // The page above the trigger can change height while the card is open (a press on a game picture
+    // shows that part's explanation above it): the card moves with its trigger.
+    const moved = new ResizeObserver(() => {
+      const now = spot();
+      if (now === undefined || now === lastSpot) return;
+      lastSpot = now;
+      setPlace(placeFor(ref.current));
+    });
+    moved.observe(document.body);
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, true);
     document.addEventListener("pointerdown", onDown);
     return () => {
+      moved.disconnect();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll, true);
       document.removeEventListener("pointerdown", onDown);

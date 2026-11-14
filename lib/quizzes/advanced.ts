@@ -141,7 +141,8 @@ const isText = (t: unknown): t is string => typeof t === "string" && t.trim() !=
  * data/rules.json. Returns the problems (empty when good):
  * ids unique; subject and kind known and agreeing; difficulty 1 to 3; facts
  * possible by the rules (a round like 3-2, level 1 to max, health above 0
- * and no lower than the fights so far allow, a streak no longer than those
+ * and no lower than the fights so far allow, a win streak's fights costing
+ * nothing, no higher than a loss streak allows, a streak no longer than those
  * fights); board positions on your half (rows 0 to 3, columns 0 to 6), one
  * unit a hex, no more units than the level, stars 1 to 3, at most
  * `itemsPerUnit` finished items each and no emblems (traits are counted from
@@ -178,8 +179,11 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
     if (!isInt(f.gold) || f.gold < 0) say(`gold ${f.gold} is not a whole number of 0 or more`);
     if (!isInt(streak) || Math.abs(streak) > fights.length) say(`a streak of ${streak} is longer than the ${fights.length} player fights before ${f.round}`);
     const base = (stage: number) => rules.playerDamageBaseByStage[Math.min(stage, rules.playerDamageBaseByStage.length) - 1] ?? 0;
-    const mostLost = fights.reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit * rules.maxLevel, 0);
-    if (isInt(f.health) && f.health < rules.startingHealth - mostLost) say(`health ${f.health} is lower than ${fights.length} player fights can take you`);
+    // The last `streak` fights of a win streak were won and cost nothing.
+    const losable = streak > 0 ? fights.slice(0, Math.max(0, fights.length - streak)) : fights;
+    const mostLost = losable.reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit * rules.maxLevel, 0);
+    if (isInt(f.health) && f.health < rules.startingHealth - mostLost)
+      say(`health ${f.health} is lower than ${losable.length} lost player fights can take you${streak > 0 ? ` (the last ${streak} were wins)` : ""}`);
     if (streak < 0 && isInt(f.health)) {
       const leastLost = fights.slice(streak).reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit, 0);
       if (f.health > rules.startingHealth - leastLost) say(`health ${f.health} is higher than ${-streak} lost fights allow`);

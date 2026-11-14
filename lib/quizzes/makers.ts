@@ -11,6 +11,7 @@ import {
   SCENARIO_KINDS,
   sectionOf,
   type GeneratedKind,
+  type LevelOrRollScenario,
   type QuizAugmentMoment,
   type QuizBoard,
   type QuizBoardPiece,
@@ -225,6 +226,13 @@ export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
   { id: "save", text: "Hold" },
 ];
 
+/** One line per answer, from the quick-start lesson "Level up or reroll". */
+const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
+  level: "Level up when one more unit would switch on a trait, or a good unit is already waiting on your bench.",
+  roll: "Refresh the shop when your bench holds several pairs: each refresh is a chance to finish one.",
+  save: "Healthy with nothing to finish? Hold your gold, so it keeps earning interest for later.",
+};
+
 export const makeLevelOrRoll: Maker = (kit, rng) => {
   const s = pick(rng, kit.scenarios);
   if (!s) return null;
@@ -247,7 +255,7 @@ export const makeLevelOrRoll: Maker = (kit, rng) => {
     options: shuffle(rng, LEVEL_OR_ROLL_OPTIONS).map((o) => ({ ...o })),
     correctOptionId: s.answer,
     explanation: s.explanation,
-    takeaway: "Roll when your bench holds several pairs; level when one more unit switches on a trait or a good unit is waiting.",
+    takeaway: LEVEL_OR_ROLL_TAKEAWAY[s.answer],
   };
 };
 

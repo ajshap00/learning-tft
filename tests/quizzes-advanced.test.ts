@@ -6,8 +6,8 @@ import rules from "@/data/rules.json";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
-import { partsLeft, validateAdvancedQuiz, type AdvancedQuizFile, type AdvancedScenario } from "@/lib/quizzes/advanced";
-import { advancedCatalogue, getQuizKit, loadAdvancedQuiz } from "@/lib/quizzes/load";
+import { partsLeft, resolveScenarioText, validateAdvancedQuiz, type AdvancedCatalogue, type AdvancedQuizFile, type AdvancedScenario } from "@/lib/quizzes/advanced";
+import { getQuizKit, loadAdvancedQuiz } from "@/lib/quizzes/load";
 import { makeRun, scenarioQuestion } from "@/lib/quizzes/makers";
 import { KIND_SUBJECT } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
@@ -19,14 +19,6 @@ const kit = getQuizKit()!;
 const raw = loadSetFile<AdvancedQuizFile>("advanced-quiz.json");
 const details = loadSetFile<SetDetails>("set-details.json");
 const unitItems = loadSetFile<{ units: Record<string, string[]> }>("unit-items.json");
-const cat = advancedCatalogue(lookup);
-
-/** A copy of the first scenario with a change, checked on its own. */
-function problemsWith(change: (s: AdvancedScenario) => void, index = 0): string[] {
-  const s = structuredClone(raw.scenarios[index]);
-  change(s);
-  return validateAdvancedQuiz({ ...raw, scenarios: [s] }, cat, rules);
-}
 
 describe("advanced-quiz.json", () => {
   it("passes every check, and the kit holds each scenario", () => {
@@ -95,28 +87,86 @@ describe("advanced-quiz.json", () => {
 });
 
 describe("validateAdvancedQuiz catches", () => {
+  // A made-up set, so these cases never depend on the real file's scenarios.
+  const UNITS: Record<string, string[]> = { tank: ["guard"], mage: ["spark"], mage2: ["spark"], archer: ["guard"] };
+  const ITEMS: Record<string, { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null }> = {
+    rod: { name: "Rod", isComponent: true, recipe: null },
+    tear: { name: "Tear", isComponent: true, recipe: null },
+    glove: { name: "Glove", isComponent: true, recipe: null },
+    vest: { name: "Vest", isComponent: true, recipe: null },
+    staff: { name: "Staff", isComponent: false, category: "finished", recipe: ["rod", "tear"] },
+    gauntlet: { name: "Gauntlet", isComponent: false, category: "finished", recipe: ["rod", "glove"] },
+    justice: { name: "Justice", isComponent: false, category: "finished", recipe: ["tear", "glove"] },
+    blue: { name: "Blue", isComponent: false, category: "finished", recipe: ["tear", "tear"] },
+    plate: { name: "Plate", isComponent: false, category: "finished", recipe: ["vest", "vest"] },
+    badge: { name: "Spark Badge", isComponent: false, category: "emblem", recipe: ["rod", "vest"] },
+  };
+  const fake: AdvancedCatalogue = {
+    unit: (id) => (UNITS[id] ? { name: id[0].toUpperCase() + id.slice(1), traits: UNITS[id] } : null),
+    item: (id) => ITEMS[id] ?? null,
+    trait: (id) => ({ guard: { name: "Guard", breakpoints: [2] }, spark: { name: "Spark", breakpoints: [2] } })[id] ?? null,
+    recommendedItems: (id) => (id === "mage" ? ["gauntlet", "blue"] : []),
+    lessonExists: (track, id) => track === "decisions" && id === "item-calls",
+  };
+  const scenario = (): AdvancedScenario => ({
+    id: "three-parts",
+    subject: "item-decisions",
+    kind: "item-from-parts",
+    difficulty: 2,
+    facts: { round: "2-5", level: 4, health: 92, gold: 20, streak: 2 },
+    board: [
+      { unitId: "tank", row: 0, col: 3, stars: 1 },
+      { unitId: "mage", row: 3, col: 6, stars: 2 },
+    ],
+    components: ["rod", "tear", "glove"],
+    carry: "mage",
+    prompt: "Which item do you build for {{unit:mage}}?",
+    context: "You hold {{item:rod}}, {{item:tear}} and {{item:glove}}.",
+    options: [
+      { id: "staff", itemId: "staff", note: "Not one of its items; it leaves {{left:staff}}." },
+      { id: "gauntlet", itemId: "gauntlet", note: "One of its items ({{parts:gauntlet}})." },
+      { id: "justice", itemId: "justice", note: "Not one of its items either." },
+    ],
+    answer: "gauntlet",
+    explanation: "{{item:gauntlet}} leaves {{left:gauntlet}}.",
+    takeaway: "Keep the part your carry's next item needs.",
+    lesson: { track: "decisions", id: "item-calls" },
+  });
+  const check = (change: (s: AdvancedScenario) => void = () => {}) => {
+    const s = scenario();
+    change(s);
+    return validateAdvancedQuiz({ checkedOn: "2026-01-01", scenarios: [s] }, fake, rules).join("\n");
+  };
+
+  it("accepts a good scenario, and fills its placeholders", () => {
+    expect(check()).toBe("");
+    expect(resolveScenarioText("{{left:gauntlet}} after {{parts:gauntlet}}; {{maxLevel}}", scenario(), fake, rules)).toBe(`Tear after Rod + Glove; ${rules.maxLevel}`);
+  });
+
   const cases: [string, (s: AdvancedScenario) => void, RegExp][] = [
-    ["an unknown unit", (s) => (s.board[0].unitId = "DA_Nobody"), /not in the set data/],
+    ["an unknown unit", (s) => (s.board[0].unitId = "nobody"), /not in the set data/],
     ["a unit off the board", (s) => (s.board[0].row = 4), /off your half/],
     ["two units on one hex", (s) => ((s.board[1].row = s.board[0].row), (s.board[1].col = s.board[0].col)), /shares a hex/],
     ["more units than the level", (s) => (s.facts.level = 1), /more than level/],
-    ["a finished item among the parts", (s) => (s.components = ["DA_JeweledGauntlet"]), /not an item part/],
-    ["a part among the finished items", (s) => (s.items = ["DA_Component_TearOfTheGoddess"]), /not a finished item/],
-    ["an emblem on a unit", (s) => (s.board[0].itemIds = ["DA_18_EmblemSpellweaver"]), /emblem/],
-    ["an item the parts can't build", (s) => (s.components = ["DA_Component_ChainVest", "DA_Component_ChainVest", "DA_Component_ChainVest"]), /can't be built/],
+    ["a finished item among the parts", (s) => (s.components = ["gauntlet"]), /not an item part/],
+    ["a part among the finished items", (s) => (s.items = ["tear"]), /not a finished item/],
+    ["an emblem on a unit", (s) => (s.board[0].itemIds = ["badge"]), /emblem/],
+    ["an item the parts can't build", (s) => (s.components = ["vest", "vest", "vest"]), /can't be built/],
     ["an answer that is no option", (s) => (s.answer = "nope"), /not one of the options/],
     ["an option without a note", (s) => (s.options[0].note = ""), /has no note/],
     ["a lesson that does not exist", (s) => (s.lesson = { track: "decisions", id: "no-such-lesson" }), /does not exist/],
     ["a difficulty out of range", (s) => ((s as { difficulty: number }).difficulty = 4), /difficulty/],
     ["a kind from the other subject", (s) => (s.kind = "game-tempo"), /belongs to game-decisions/],
-    ["two options the carry wants", (s) => (s.options[0].itemId = "DA_BlueBuff"), /recommended items|can't be built/],
+    ["two options the carry wants", (s) => ((s.components = ["rod", "tear", "glove", "tear"]), (s.options[0].itemId = "blue")), /recommended items/],
     ["a streak longer than the fights", (s) => (s.facts.streak = 9), /longer than/],
-    ["an unknown placeholder", (s) => (s.prompt = "{{item:DA_Nothing}}"), /unknown item/],
-    ["three copies that would combine", (s) => (s.bench = [{ unitId: s.board[0].unitId, stars: 1 }, { unitId: s.board[0].unitId, stars: 1 }]), /would have combined/],
+    ["health a win streak could not leave you with", (s) => (s.facts.health = 84), /last 2 were wins/],
+    ["health higher than a loss streak allows", (s) => ((s.facts.round = "4-1"), (s.facts.streak = -6), (s.facts.health = 80)), /higher than 6 lost fights/],
+    ["an unknown placeholder", (s) => (s.prompt = "{{item:nothing}}"), /unknown item/],
+    ["three copies that would combine", (s) => (s.bench = [{ unitId: "tank", stars: 1 }, { unitId: "tank", stars: 1 }]), /would have combined/],
   ];
   for (const [what, change, message] of cases) {
     it(what, () => {
-      expect(problemsWith(change).join("\n")).toMatch(message);
+      expect(check(change)).toMatch(message);
     });
   }
 

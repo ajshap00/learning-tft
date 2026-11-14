@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CHEAT_SEARCH_ID, CheatSheetSearch } from "@/components/guide/CheatSheetSearch";
+import { CheatSheetSearch } from "@/components/guide/CheatSheetSearch";
 import { RecipePicker } from "@/components/guide/RecipePicker";
 import { LearnLink, ScopeTag } from "@/components/guide/ReferenceTags";
 import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
@@ -44,7 +44,7 @@ const SECTIONS = [
  * counts, every unit by cost), the same source every other screen uses,
  * then a rough guide to when to level (with the set's shop odds) and a
  * glossary of TFT words. Reference to read between games; it never reads a
- * live game. A search box at the top finds any unit, item, trait, augment or
+ * live game. A search box at the start of the sticky section bar finds any unit, item, trait, augment or
  * word (index built here, lib/search) and opens its entry on the page. Set
  * sections carry the set and patch; the rest say they hold for every set.
  * "Learn it" links come from the lessons' taught words (lib/search/lesson-links).
@@ -86,9 +86,10 @@ export default function CheatSheetPage() {
         }
       />
 
-      <CheatSheetSearch payload={reference.search} setLabel={`set ${setNumber}, patch ${patch}`} augmentsLesson={topics.augments} />
-
-      <SectionNav sections={SECTIONS.filter((s) => shown(s.id))} searchId={CHEAT_SEARCH_ID} />
+      <SectionNav
+        sections={SECTIONS.filter((s) => shown(s.id))}
+        search={<CheatSheetSearch payload={reference.search} setLabel={`set ${setNumber}, patch ${patch}`} augmentsLesson={topics.augments} />}
+      />
 
       {screen && (
         <section id="screen" aria-labelledby="screen-heading" className="mt-10 scroll-mt-20">

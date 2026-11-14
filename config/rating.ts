@@ -9,7 +9,7 @@
  */
 
 /** Stored on each grade. Grades from an older version are recomputed. */
-export const RATING_CONFIG_VERSION = 13;
+export const RATING_CONFIG_VERSION = 14;
 
 /**
  * How much each subject counts toward the overall grade. Sums to 100.
@@ -61,7 +61,7 @@ export const LOBBY_SIZE = 8;
  */
 export const SPARSE_BOARD_SLACK = 2;
 
-/** Team strength, used by Positioning: board value against the lobby. */
+/** Team strength, used by Result for your team (key "positioning"): board value against the lobby. */
 export const TEAM = {
   /** Unit value = cost × this, by star level (index 0 = 1 star). Higher stars use the last value. */
   starMultipliers: [1, 3, 9],
@@ -215,9 +215,10 @@ export const ITEM_COMPONENT_ID_PATTERN = /_Component_/;
 export const MIN_COMPONENTS_PER_SET = 8;
 
 /**
- * Positioning: your team's strength ranked against the lobby's final boards
- * gives an expected place; finishing better than that means the fights went
- * your way (placement, scouting, saving health).
+ * Result for your team (key "positioning"): your final team's strength (board
+ * value) ranked against the lobby's final boards gives an expected place, and
+ * the score compares your finish with it. Riot's record has no board
+ * positions, so this measures the finish against board value only.
  * score = matchScore + (expected place − actual place) × perPlace.
  */
 export const POSITIONING = {
@@ -228,9 +229,10 @@ export const POSITIONING = {
 } as const;
 
 /**
- * Scouting (one game): how many other players were building around your core
- * units. Your core is your coreSize most valuable distinct units; another
- * player contests you when their board holds at least contestedFrom of them.
+ * Contested units (key "scouting"): how many other final boards shared your
+ * core units. Your core is your coreSize most valuable distinct units; another
+ * player contests you when their usable (not sparse) final board holds at
+ * least contestedFrom of them.
  * Score by number of contesting players: index 0 = nobody, beyond the end the last value.
  */
 export const SCOUTING = {

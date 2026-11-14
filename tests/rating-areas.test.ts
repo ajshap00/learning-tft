@@ -83,6 +83,16 @@ describe("Gold", () => {
   it("never penalises the winner", () => {
     expect(score(scoreGold(input(player({ placement: 1, goldLeft: 80 }))))).toBe(100);
   });
+
+  it("leaves Gold out when Riot's record has no gold number, instead of scoring it as 0 gold", () => {
+    for (const placement of [1, 5]) {
+      expect(scoreGold(input(player({ placement, goldLeft: null })))).toEqual({
+        area: "gold",
+        status: "not-enough-data",
+        reason: "not-recorded",
+      });
+    }
+  });
 });
 
 describe("Levelling", () => {
@@ -298,7 +308,7 @@ function kindRandom(): GradeUnit["items"] {
   return [{ id: "Random", isComponent: false, kind: "random" }];
 }
 
-describe("Positioning", () => {
+describe("Result for your team (key positioning)", () => {
   it("scores 75 when you finish where your team's strength put you", () => {
     const me = player({ placement: 8, units: units(4, 1, 1), level: 6 }); // weakest board → expected 8th
     expect(score(scorePositioning(input(me)))).toBe(75);
@@ -314,7 +324,7 @@ describe("Positioning", () => {
   });
 });
 
-describe("Scouting", () => {
+describe("Contested units (key scouting)", () => {
   const core = [named("x", 5, 2), named("y", 4, 2), named("z", 4, 1), ...units(5, 1, 1)];
 
   it.each([
@@ -337,6 +347,19 @@ describe("Scouting", () => {
     expect(score(result)).toBe(expected);
     expect(facts(result)?.coreNames).toEqual(["x", "y", "z"]);
     expect(facts(result)?.contesters).toBe(count);
+  });
+
+  it("leaves sparse final boards out, as in every lobby comparison", () => {
+    const me = player({ placement: 6, units: core });
+    const sharing = [named("x", 5), named("z", 4)];
+    const lobby: LobbyBoard[] = [
+      me,
+      // Level 9 with 3 units: fewer than level − 2, so not a real final board.
+      { placement: 7, level: 9, units: [...sharing, ...units(1, 1)] },
+      // Level 8 with 6 units: exactly level − 2, still a real final board.
+      { placement: 1, level: 8, units: [...sharing, ...units(4, 1)] },
+    ];
+    expect(facts(scoreScouting(input(me, lobby)))?.contesters).toBe(1);
   });
 
   it("needs at least 2 of your 3 core units to count as contested", () => {

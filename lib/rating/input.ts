@@ -59,7 +59,8 @@ export function buildGradeInput(raw: RiotMatchDto, puuid: string, lookup: SetLoo
       placement: me.placement,
       level: me.level,
       lastRound: me.last_round,
-      goldLeft: me.gold_left ?? 0,
+      // A missing number stays unknown (null), so Gold is left out instead of scoring as 0 gold.
+      goldLeft: typeof me.gold_left === "number" ? me.gold_left : null,
       units: units(me),
       traits: (me.traits ?? []).map((trait) => {
         const saved = lookup.trait(trait.name);

@@ -142,9 +142,14 @@ export function coreUnitIds(units: GradeUnit[]): string[] {
 
 // ---------------------------------------------------------------- subjects
 
-/** Gold: gold left unspent when the game ended. The winner is never penalised. */
+/**
+ * Gold: gold left unspent when the game ended (the only gold number Riot's
+ * record has). The winner is never penalised. A missing number is left out
+ * of the grade, not scored as 0 gold.
+ */
 export function scoreGold(input: GradeInput): AreaResult {
   const { goldLeft, placement } = input.player;
+  if (goldLeft === null) return notEnoughData("gold", "not-recorded");
   const band = GOLD.bands.find((b) => goldLeft <= b.maxGold);
   const score = placement === 1 ? GOLD.winnerScore : band ? band.score : GOLD.overflowScore;
   return graded("gold", score, { goldLeft, placement });
@@ -275,9 +280,10 @@ export function scoreItems(input: GradeInput): AreaResult {
 }
 
 /**
- * Positioning: the place your team's strength predicted (its rank among the
- * lobby's final boards) against the place you got. Finishing above the
- * prediction means the fights went your way: placement, scouting, saving health.
+ * Result for your team (key "positioning"): the place your final team's
+ * strength predicted (its board value ranked among the lobby's usable final
+ * boards) against the place you got. There are no board positions in Riot's
+ * record, so this measures only the finish against board value.
  */
 export function scorePositioning(input: GradeInput): AreaResult {
   if (isSparseBoard(input.player)) return notEnoughData("positioning", "sparse-board");
@@ -293,13 +299,18 @@ export function scorePositioning(input: GradeInput): AreaResult {
   return graded("positioning", score, { placement, expectedPlacement: expected, boardsRanked: others.length + 1 });
 }
 
-/** Scouting (one game): how many other players were building around the same core units. */
+/**
+ * Contested units (key "scouting"): how many other usable final boards held
+ * at least SCOUTING.contestedFrom of your core units. Sparse boards are left
+ * out, as in every lobby comparison. It compares final boards only: it cannot
+ * see who scouted or what the shops offered.
+ */
 export function scoreScouting(input: GradeInput): AreaResult {
   if (isSparseBoard(input.player)) return notEnoughData("scouting", "sparse-board");
   const core = coreUnitIds(input.player.units);
   if (core.length === 0) return notEnoughData("scouting", "sparse-board");
   const contesters = input.lobby.filter((b) => {
-    if (b.placement === input.player.placement) return false;
+    if (b.placement === input.player.placement || isSparseBoard(b)) return false;
     const ids = new Set(b.units.map((u) => u.characterId));
     return core.filter((id) => ids.has(id)).length >= SCOUTING.contestedFrom;
   }).length;

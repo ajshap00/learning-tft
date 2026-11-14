@@ -103,11 +103,11 @@ export function PracticePeek({ board }: { board: NonNullable<LandingPreview["boa
 /** A made-up example game, labelled as one, to show what a coaching grade looks like. */
 const exampleSubjects: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
   { area: "gold", letter: "C", fact: "38 gold left over" },
-  { area: "levelling", letter: "A", fact: "Level 8 on time" },
+  { area: "levelling", letter: "A", fact: "Level 8 in stage 5" },
   { area: "upgrades", letter: "B", fact: "4 star upgrades" },
   { area: "items", letter: "S", fact: "3 items on the carry" },
-  { area: "positioning", letter: "A", fact: "Beat your team's odds" },
-  { area: "scouting", letter: "A", fact: "Nobody copied your units" },
+  { area: "positioning", letter: "A", fact: "Above your team's strength" },
+  { area: "scouting", letter: "A", fact: "Main units not shared" },
 ];
 
 /** The test paper a game comes back as, with made-up numbers: circled grades, then the teacher's note. */

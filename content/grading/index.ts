@@ -15,37 +15,38 @@ export type AreaInfo = {
 export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   gold: {
     name: "Gold",
-    measures: "How much gold was left unspent when your game ended. Gold you still hold at the end buys nothing.",
+    measures:
+      "How much gold you still held when your game ended: gold left over at the end buys nothing. Riot's record shows only that last number, not when you spent.",
     lessonId: "gold",
   },
   levelling: {
     name: "Levelling",
     measures:
-      "Whether your level kept up with how long your game lasted, for the kind of board you played: reroll boards stay lower on purpose, boards of 4-cost and 5-cost units aim for level 9.",
+      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards of 4-cost and 5-cost units aim for level 9. Riot's record shows only your final level, not when you levelled.",
     lessonId: "level-or-reroll",
   },
   upgrades: {
     name: "Upgrades",
     measures:
-      "How much your 2-star and 3-star units were worth, next to the top 4 teams in your game. Each upgrade counts its unit's cost (a 3-star three times), so upgrading a 4-cost unit counts for more than a 1-cost.",
+      "How much the 2-star and 3-star units on your final team were worth, next to the top 4 teams in your game. Each upgrade counts its unit's cost (a 3-star three times), so upgrading a 4-cost unit counts for more than a 1-cost.",
     lessonId: "shop-and-upgrades",
   },
   items: {
     name: "Items",
     measures:
-      "How many finished items your team held next to the top 4 teams in your game, whether your main damage dealer held 3 that suit its damage type, whether your front line held defensive items, and whether items sat unbuilt or on cheap 1-star units.",
+      "The items on your final team: how many finished items it held next to the top 4 teams in your game, whether your main damage dealer (the unit holding the most damage items) ended with 3 that suit its damage type, whether your front line held defensive items, and whether parts sat unbuilt or items sat on cheap 1-star units. It sees the items at the end, not when you built them.",
     lessonId: "items",
   },
   positioning: {
-    name: "Positioning",
+    name: "Result for your team",
     measures:
-      "Where your team's strength said you would finish, against where you did. Finishing higher means your fights went well: where you placed units, and how you saved health.",
+      "Where you finished, against where your final team's strength said you would. Strength adds up each unit's cost and star level, next to the other final teams in your game. It can't see where units stood or how fights went, and players knocked out early leave earlier teams, so it's a rough guide.",
     lessonId: "positioning",
   },
   scouting: {
-    name: "Scouting",
+    name: "Contested units",
     measures:
-      "How many other players were building around the same main units as you. Looking at other boards early helps you pick units nobody else wants.",
+      "How many other players' final teams held 2 or more of your 3 strongest units. Units in more than one team share the same copies. It compares final teams only: it can't see whose boards you looked at or what your shops offered.",
     lessonId: "scouting-and-pivoting",
   },
 };
@@ -57,14 +58,14 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
  */
 export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; practice: string }> = {
   gold: {
-    strong: "Spends gold well and rarely ends a game holding any.",
-    steady: "Usually spends gold, but some games end with gold left over.",
-    practice: "Often finishes with gold unspent. Spend it before the end.",
+    strong: "Rarely ends a game with gold left over.",
+    steady: "Usually ends with little gold, but some games end with gold left over.",
+    practice: "Often ends with gold left over. Spend it before your last fights.",
   },
   levelling: {
-    strong: "Keeps their level on pace with the game.",
-    steady: "Mostly on pace, sometimes a level behind.",
-    practice: "Often a level or two behind. Level up a little sooner.",
+    strong: "Usually reaches a level that matches how long the game lasted.",
+    steady: "Mostly reaches that level, sometimes ends a level short.",
+    practice: "Often ends a level or two short for how long the game lasted. Try buying experience a little earlier.",
   },
   upgrades: {
     strong: "Builds well-upgraded teams with plenty of 2-stars.",
@@ -72,19 +73,19 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
     practice: "Few 2-star units. Buy pairs early and finish the set of three.",
   },
   items: {
-    strong: "Builds items quickly, stacks them on one strong unit and gives the tank defensive ones.",
-    steady: "Builds most items; sometimes falls behind the top 4's item count, misses a full carry or leaves the front line without defensive items.",
-    practice: "Leaves item parts unbuilt. Combine them early.",
+    strong: "Ends games with items finished: three on one strong unit and defensive ones on the tank.",
+    steady: "Ends with most items finished; sometimes fewer than the top 4, no full carry or a front line without defensive items.",
+    practice: "Often ends with item parts unbuilt. Combine them early.",
   },
   positioning: {
-    strong: "Wins more fights than the team's strength suggests.",
+    strong: "Often finishes higher than the team's strength suggests.",
     steady: "Finishes about where the team's strength suggests.",
-    practice: "Finishes below the team's strength. Watch other boards and move units between rounds.",
+    practice: "Often finishes below the team's strength. Check other boards and move units between rounds.",
   },
   scouting: {
-    strong: "Usually has their main units to themselves.",
-    steady: "Sometimes shares main units with another player.",
-    practice: "Often fights others for the same units. Look at other boards early.",
+    strong: "Usually the only one in the game ending with their main units.",
+    steady: "Sometimes ends sharing main units with another player.",
+    practice: "Often ends sharing main units with other players. Look at other boards early.",
   },
 };
 

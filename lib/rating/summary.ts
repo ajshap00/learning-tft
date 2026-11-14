@@ -34,19 +34,19 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
   gold: ({ goldLeft, placement }) => {
     if (placement === 1) return `You won, so the ${goldLeft} gold you had left doesn't count against you.`;
     return goldLeft === 0
-      ? "You spent all your gold: 0 was left when your game ended."
-      : `You spent your gold well: only ${goldLeft} gold was left when your game ended.`;
+      ? "You ended with 0 gold left over: every coin went into your team."
+      : `You ended with little gold left over: only ${goldLeft} when your game ended.`;
   },
 
   levelling: ({ level, stage, expectedLevel, style }) =>
-    `You levelled on time: level ${level} by stage ${stage} on ${styleText(style)}, where level ${expectedLevel} is the goal.`,
+    `You reached a level that matches how long you lasted: level ${level} by stage ${stage} on ${styleText(style)}, where level ${expectedLevel} is the goal.`,
 
   upgrades: ({ upgradeValue, top4MedianUpgradeValue }) =>
     `You upgraded your team well: upgrades worth ${num(upgradeValue)}, against about ${num(top4MedianUpgradeValue)} for the top-4 teams.`,
 
   items: ({ looseComponents, hasFullCarry, unitsWithFinishedItems }, score) => {
     if (looseComponents === 0 && hasFullCarry) {
-      return `You built your items well: your main carry held ${ITEMS.fullCarryItems} finished items, and no item parts were left unbuilt.`;
+      return `You ended with your items built: your main carry held ${ITEMS.fullCarryItems} finished items, and no item parts were left unbuilt.`;
     }
     if (looseComponents === 0 && unitsWithFinishedItems > 0) {
       return `You combined every item part into a finished item, and gave them to ${plural(unitsWithFinishedItems, "unit", "units")}.`;
@@ -57,13 +57,13 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
   positioning: ({ placement, expectedPlacement, boardsRanked }) =>
     expectedPlacement > placement
-      ? `You beat your team's odds: its strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`
+      ? `You finished higher than your team's strength suggested: it put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`
       : `You finished right where your team's strength put you: about ${placeText(expectedPlacement)} of ${boardsRanked}.`,
 
   scouting: ({ contesters }) =>
     contesters === 0
-      ? "Your main units were all yours: 0 other players were building around them."
-      : `Only ${plural(contesters, "other player was", "other players were")} building around your main units.`,
+      ? "No other final team shared your main units: 0 other players ended with 2 or more of them."
+      : `Only ${plural(contesters, "other player", "other players")} ended with 2 or more of your main units.`,
 };
 
 const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
@@ -71,7 +71,7 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
     `Next time, try spending more of your gold before your game ends. You finished ${ordinal(placement)} holding ${goldLeft} gold, which could have bought upgrades.`,
 
   levelling: ({ level, stage, expectedLevel, style }) =>
-    `Next time, try levelling up sooner. You ended at level ${level} in stage ${stage} on ${styleText(style)}; level ${expectedLevel} is the goal by then.`,
+    `Next time, try buying experience a little earlier. You ended at level ${level} in stage ${stage} on ${styleText(style)}; level ${expectedLevel} is the goal for a game that long.`,
 
   upgrades: ({ upgradeValue, top4MedianUpgradeValue }) =>
     `Next time, try upgrading more of your stronger units to 2 stars. Your upgrades were worth ${num(upgradeValue)}; the top-4 teams' about ${num(top4MedianUpgradeValue)}.`,
@@ -100,14 +100,14 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
     `Next time, try looking at other boards between rounds and moving your units to match. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`,
 
   scouting: ({ contesters }) =>
-    `Next time, try checking other boards early for players building the same units. ${plural(contesters, "other player was", "other players were")} after your main units, so copies were scarce.`,
+    `Next time, try checking other boards early for players going for the same units. ${plural(contesters, "other player", "other players")} ended with 2 or more of your main units, and they share the same copies.`,
 };
 
 /**
  * True when a subject's own facts show something to improve: gold left that
  * cost points, a level below the goal, upgrades or items below the top 4 or
- * an item rule that fired, a finish below the team's strength, or players
- * contesting the core.
+ * an item rule that fired, a finish below the team's strength, or other final
+ * boards sharing the core.
  */
 export function hasShortfall(area: GradedArea): boolean {
   switch (area.area) {

@@ -47,16 +47,16 @@ describe("subjectFacts", () => {
     expect(facts[2]).toBe("The most you had left over in one game was 40 gold.");
   });
 
-  it("says how often the level kept pace", () => {
+  it("says how often the level matched how long the game lasted", () => {
     const facts = subjectFacts("levelling", [
       { area: "levelling", status: "graded", score: 100, letter: "S", facts: { level: 8, expectedLevel: 8, stage: 5, style: STD } },
       { area: "levelling", status: "graded", score: 65, letter: "B", facts: { level: 6, expectedLevel: 7, stage: 4, style: STD } },
       { area: "levelling", status: "graded", score: 30, letter: "D", facts: { level: 5, expectedLevel: 7, stage: 4, style: STD } },
     ]);
     expect(facts).toEqual([
-      "Your level was on pace or ahead in 1 of 3 games.",
-      "You were 1 level behind in 1 of 3 games.",
-      "You were 2 or more levels behind in 1 of 3 games.",
+      "You reached the level that matches how long you lasted, or higher, in 1 of 3 games.",
+      "You were 1 level short in 1 of 3 games.",
+      "You were 2 or more levels short in 1 of 3 games.",
     ]);
   });
 
@@ -95,14 +95,14 @@ describe("subjectFacts", () => {
     expect(facts.join(" ")).not.toMatch(/\brank/i);
   });
 
-  it("says how often the player's units were uncontested", () => {
+  it("says how often no other final team shared the player's units", () => {
     const facts = subjectFacts("scouting", [
       { area: "scouting", status: "graded", score: 100, letter: "S", facts: { contesters: 0, coreUnitIds: ["a"], coreNames: ["A"] } },
       { area: "scouting", status: "graded", score: 45, letter: "C", facts: { contesters: 2, coreUnitIds: ["b"], coreNames: ["B"] } },
     ]);
     expect(facts).toEqual([
-      "Nobody else was building around your strongest units in 1 of 2 games.",
-      "In your most crowded game, 2 other players were building around the same units.",
+      "No other final team held 2 or more of your strongest units in 1 of 2 games.",
+      "In your most shared game, 2 other final teams held 2 or more of the same units.",
     ]);
   });
 });

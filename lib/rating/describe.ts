@@ -1,4 +1,5 @@
 import { ITEMS } from "@/config/rating";
+import { AREA_INFO } from "@/content/grading";
 import gameRules from "@/data/rules.json";
 import { ordinal } from "@/lib/format";
 import type { BoardStyle, GradedArea, ItemPenalties, NamedUnit, NotEnoughDataReason } from "./types";
@@ -46,8 +47,8 @@ export function styleText(style: BoardStyle): string {
 
 function goldLine(goldLeft: number, placement: number): string {
   if (placement === 1) return `Won with ${goldLeft} gold left: the winner is never marked down for gold.`;
-  if (goldLeft === 0) return "Ended with 0 gold: every coin went into your team.";
-  if (goldLeft <= 9) return `Ended with ${goldLeft} gold: you spent nearly all of it.`;
+  if (goldLeft === 0) return "Ended with 0 gold: nothing left over.";
+  if (goldLeft <= 9) return `Ended with ${goldLeft} gold: almost nothing left over.`;
   const refreshes = Math.floor(goldLeft / gameRules.rerollCost);
   const buys = Math.floor(goldLeft / gameRules.xpCost);
   return `Ended with ${goldLeft} gold: ${plural(refreshes, "shop refresh", "shop refreshes")} or ${plural(buys, "experience buy", "experience buys")} left unspent.`;
@@ -110,7 +111,9 @@ export function areaFactLine(area: GradedArea): string {
     case "levelling": {
       const f = area.facts;
       const start = `Level ${f.level} in stage ${f.stage} on ${styleText(f.style)}`;
-      return f.level >= f.expectedLevel ? `${start}: on pace (the goal is ${f.expectedLevel}).` : `${start}: aim for ${f.expectedLevel}.`;
+      return f.level >= f.expectedLevel
+        ? `${start}: right for how long you lasted (the goal is ${f.expectedLevel}).`
+        : `${start}: the goal for a game that long is ${f.expectedLevel}.`;
     }
     case "upgrades": {
       const f = area.facts;
@@ -128,16 +131,16 @@ export function areaFactLine(area: GradedArea): string {
           : `Your team was about the ${placeText(f.expectedPlacement)} strongest of ${f.boardsRanked}`;
       const gap = Math.round(f.expectedPlacement - f.placement);
       if (f.placement === 1) return `${team}, and you won.`;
-      if (gap >= 1) return `${team} and you finished ${ordinal(f.placement)}: your fights won you ${plural(gap, "place", "places")}.`;
-      if (gap <= -1) return `${team} but you finished ${ordinal(f.placement)}: check where your units stood in your last fights.`;
+      if (gap >= 1) return `${team} and you finished ${ordinal(f.placement)}, ${plural(gap, "place", "places")} higher than its strength suggested.`;
+      if (gap <= -1) return `${team} but you finished ${ordinal(f.placement)}, ${plural(-gap, "place", "places")} lower than its strength suggested.`;
       return `${team} and you finished ${ordinal(f.placement)}, right where its strength put you.`;
     }
     case "scouting": {
       const f = area.facts;
       const names = listText(f.coreNames ?? f.coreUnitIds);
       return f.contesters === 0
-        ? `Nobody else held 2 or more of ${names}: your main units were all yours.`
-        : `${plural(f.contesters, "other player", "other players")} also held 2 or more of ${names}, so copies were harder to find.`;
+        ? `No other final team held 2 or more of ${names}.`
+        : `${plural(f.contesters, "other final team", "other final teams")} also held 2 or more of ${names}. Units in more than one team share the same copies.`;
     }
   }
 }
@@ -152,12 +155,15 @@ export function notEnoughDataLine(reason: NotEnoughDataReason, count = 1): strin
       return `There weren't enough complete teams in this game to compare with, so ${left}.`;
     case "too-short":
       return `The game ended too early to judge this, so ${left}.`;
+    case "not-recorded":
+      return "Riot's record of this game doesn't say how much gold you had left, so Gold is left out of the grade.";
   }
 }
 
 /**
- * "What this grade can't see": questions to ask yourself about this game,
- * because the grade only sees how it ended.
+ * "What this grade can't see": what finished match data leaves out, and
+ * questions to ask yourself about this game, because the grade only sees how
+ * it ended.
  */
 export function selfChecks(areas: { area: string; status: string; facts?: unknown }[]): string[] {
   const items = areas.find((a) => a.area === "items" && a.status === "graded")?.facts as
@@ -168,6 +174,7 @@ export function selfChecks(areas: { area: string; status: string; facts?: unknow
     | undefined;
   const carry = items?.carry?.name;
   return [
+    "Riot's record of a finished game has no unit positions, no timing, no scouting and no shop history. Every subject here is read from how the game ended, so treat it as a guide, not a verdict.",
     carry
       ? `Think back to your last fights: did ${carry} die before it cast its ability? If so, next game move it to a back corner, away from the enemy's strongest side.`
       : "Think back to your last fights: did your main damage dealer die before it cast its ability? If so, next game move it to a back corner.",
@@ -175,7 +182,8 @@ export function selfChecks(areas: { area: string; status: string; facts?: unknow
       ? `When did you spend? The grade only sees the ${gold.goldLeft} gold you held at the end, not whether you sat on gold while your health dropped.`
       : "When did you spend? The grade only sees the gold you held at the end.",
     "Item parts on your bench aren't in Riot's record, so only parts on your units count here.",
-    "Team strength comes from the final boards. Players knocked out early leave earlier, weaker teams, so Positioning is a rough guide.",
+    `Team strength comes from the final boards. Players knocked out early leave earlier, weaker teams, so ${AREA_INFO.positioning.name} is a rough guide.`,
+    `${AREA_INFO.scouting.name} compares final teams only. It can't see whose boards you looked at, what your shops offered or who changed plans during the game.`,
     "It doesn't judge yet how strong your team plan was this patch. That comes in a later update.",
   ];
 }

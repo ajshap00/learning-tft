@@ -52,24 +52,20 @@ export const SORT_WORDS: Record<Sort, string> = {
 export type Filters = {
   q: string;
   style: string[];
-  trait: string[];
-  carry: string[];
   difficulty: Difficulty[];
   emblem: EmblemNeed[];
 };
 export type FilterKey = Exclude<keyof Filters, "q">;
-export const FILTER_KEYS: readonly FilterKey[] = ["style", "trait", "carry", "difficulty", "emblem"];
-export const FILTER_WORDS: Record<FilterKey, string> = { style: "Play style", trait: "Main trait", carry: "Carry", difficulty: "Difficulty", emblem: "Emblem" };
+export const FILTER_KEYS: readonly FilterKey[] = ["style", "difficulty", "emblem"];
+export const FILTER_WORDS: Record<FilterKey, string> = { style: "Play style", difficulty: "Difficulty", emblem: "Emblem" };
 export const DIFFICULTY_WORD: Record<Difficulty, string> = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
 export const EMBLEM_WORD: Record<EmblemNeed, string> = { required: "Needs an emblem", optional: "Stronger with one", none: "No emblem needed" };
 
-export const NO_FILTERS: Filters = { q: "", style: [], trait: [], carry: [], difficulty: [], emblem: [] };
+export const NO_FILTERS: Filters = { q: "", style: [], difficulty: [], emblem: [] };
 
-/** A record's value for one filter (several for traits: only the leading one counts). */
+/** A record's value for one filter. */
 export function facetValue(r: MasterRecord, key: FilterKey): string | null {
   if (key === "style") return r.style.id;
-  if (key === "trait") return r.traits[0] ?? null;
-  if (key === "carry") return r.carry.name;
   if (key === "difficulty") return r.difficulty;
   return r.emblem.need;
 }
@@ -141,8 +137,6 @@ export function filtersFromQuery(params: URLSearchParams): Filters {
   return {
     q: params.get("q") ?? "",
     style: list("style"),
-    trait: list("trait"),
-    carry: list("carry"),
     difficulty: list("difficulty").filter((d): d is Difficulty => d === "EASY" || d === "MEDIUM" || d === "HARD"),
     emblem: list("emblem").filter((e): e is EmblemNeed => e === "required" || e === "optional" || e === "none"),
   };

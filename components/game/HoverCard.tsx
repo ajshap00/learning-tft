@@ -10,6 +10,7 @@ import {
   useState,
   type CSSProperties,
   type FocusEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
@@ -167,7 +168,8 @@ const store = {
  * focus with `focusable`, and on a tap on touch screens (a second tap or a
  * tap elsewhere closes it). One card is open at a time. The card is placed
  * against the window and drawn at the end of the page, never runs off
- * screen (a tall card scrolls inside), and closes on Escape or page scroll.
+ * screen (a tall card scrolls inside; opened by keyboard, the arrow and page
+ * keys scroll it), and closes on Escape or page scroll.
  * `card` can be a function so its content is only built while it is open
  * (pages with hundreds of units would otherwise carry hundreds of cards).
  */
@@ -337,6 +339,18 @@ export function HoverCard({
           : undefined
       }
       onFocus={canFocus ? (event: FocusEvent) => event.target === event.currentTarget && store.open(me, true) : undefined}
+      onKeyDown={
+        canFocus && place && byFocus
+          ? (event: ReactKeyboardEvent) => {
+              // A card opened by keyboard shows all its text; when that runs past the window, the arrow and page keys scroll it.
+              const el = cardRef.current;
+              const step = { ArrowDown: 40, ArrowUp: -40, PageDown: 0.9, PageUp: -0.9 }[event.key];
+              if (!el || step === undefined || el.scrollHeight <= el.clientHeight + 1) return;
+              event.preventDefault();
+              el.scrollBy({ top: Math.abs(step) < 1 ? step * el.clientHeight : step });
+            }
+          : undefined
+      }
       onBlur={
         canFocus
           ? (event: FocusEvent) =>

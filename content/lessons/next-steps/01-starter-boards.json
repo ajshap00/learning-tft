@@ -109,7 +109,7 @@
   "mistake": "Copying a new board every game means starting from zero each time, so you never learn any of them well. Pick one or two instead and stay with them for several games.",
   "recap": [
     "Playing the same board again makes its choices faster each time, which frees you to notice more of the game.",
-    "A good first board has few traits and a cheaper carry, because cheaper units are easier to find and upgrade.",
+    "A first board should be easy to run: fewer traits to watch and a carry cheap enough to find and upgrade.",
     "Change one thing per game after looking back, so you can tell whether that fix actually helped."
   ],
   "checks": [

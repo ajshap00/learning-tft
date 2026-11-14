@@ -86,7 +86,7 @@
   ],
   "mistake": "Panicking after a few early losses is easy to do, but those losses cost very little health. Keep building a strong team for the later stages instead, because each new stage makes a loss cost more.",
   "recap": [
-    "Your place comes from when you're knocked out, so a top-{{topPlacementCutoff}} finish is a good game even if you don't win.",
+    "Each player knocked out before you moves you up a place, so a good game doesn't need a win.",
     "Losses cost more every stage, plus more for each enemy unit left standing, so early losses matter far less than late ones."
   ],
   "checks": [

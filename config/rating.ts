@@ -1,5 +1,5 @@
 /**
- * Every number the coaching grade uses (docs/rating-spec.md, version 4.1). This
+ * Every number the coaching grade uses (docs/rating-spec.md, version 4.2). This
  * is the only place they live. Version 4.1 tuned them on every board of the 45
  * stored lobbies (360 boards); tune again as more games are stored.
  *

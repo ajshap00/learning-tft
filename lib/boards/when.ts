@@ -132,7 +132,14 @@ export type WhenSignal =
    */
   | { kind: "commit"; unit?: string; copies?: number; emblem?: string; items: string[]; level?: number }
   /** Pivot: if the carry is contested, another saved board (`pivotFact`) shares its items or most of its units. */
-  | { kind: "pivot"; unit: string; board: string; name: string; items: string[]; of: number; sharedUnits: number; match: "items" | "units"; named: boolean; lead: boolean };
+  | { kind: "pivot"; unit: string; board: string; name: string; items: string[]; of: number; sharedUnits: number; match: "items" | "units"; reason: PivotReason };
+
+/**
+ * How much of the pivot line's reason fits the word budget: the shared items
+ * by name, how many it shares, or none. "{carry} is contested: pivot to
+ * {board}" always stays (owner's lead, 2026-11-14); only the reason shrinks.
+ */
+export type PivotReason = "named" | "count" | "none";
 
 /** `decide`: the commit and pivot lines, under the play and skip lists. */
 export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[]; decide?: WhenSignal[] };
@@ -388,17 +395,18 @@ export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | n
   return best ? { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match } : null;
 }
 
-/** The pivot line for the board's `pivot` fact, or null: the items named when they fit, else how many it shares. */
+/**
+ * The pivot line for the board's `pivot` fact, or null. It always says
+ * "{carry} is contested: pivot to {board}"; the reason after it names the
+ * shared items when they fit, else says how many it shares, else is dropped.
+ */
 export function pivotSignal(ctx: WhenContext): WhenSignal | null {
   const p = ctx.pivot;
   if (!p) return null;
   const base = { kind: "pivot" as const, unit: ctx.tipInput.carryId, board: p.board, name: p.name, items: p.items, of: p.of, sharedUnits: p.units, match: p.match };
   const all = p.match === "items" && p.items.length === p.of;
-  const tries: WhenSignal[] =
-    p.match === "units" || all
-      ? [{ ...base, named: false, lead: true }]
-      : [{ ...base, named: true, lead: true }, { ...base, named: true, lead: false }, { ...base, named: false, lead: true }];
-  return tries.find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words) ?? null;
+  const reasons: PivotReason[] = p.match === "units" || all ? ["count", "none"] : ["named", "count", "none"];
+  return reasons.map((reason): WhenSignal => ({ ...base, reason })).find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words) ?? null;
 }
 
 /** The unit whose contest the board bears worst: the carry or a 3-star target, fewest rivals first, the carry on a tie. */
@@ -472,11 +480,12 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "pivot": {
       const lead = `${unitName(c.unit)} is ${term(WHEN_TERMS.contested, "contested")}: `;
-      const to = `${term(WHEN_TERMS.pivot, "pivot")} to ${c.name}, which`;
-      if (c.match === "units") return `${lead}${to} keeps ${c.sharedUnits} of these units.`;
-      if (!c.named && c.items.length === c.of) return `${lead}${to} uses the same main items.`;
-      if (!c.named) return `${lead}${to} uses ${NUMBER_WORDS[c.items.length] ?? c.items.length} of the same items.`;
-      return `${lead}${c.lead ? to : c.name} uses ${listWords(c.items.map(itemName))} too.`;
+      const to = `${lead}${term(WHEN_TERMS.pivot, "pivot")} to ${c.name}`;
+      if (c.reason === "none") return `${to}.`;
+      if (c.match === "units") return `${to}, which keeps ${c.sharedUnits} of these units.`;
+      if (c.reason === "count" && c.items.length === c.of) return `${to}, which uses the same main items.`;
+      if (c.reason === "count") return `${to}, which uses ${NUMBER_WORDS[c.items.length] ?? c.items.length} of the same items.`;
+      return `${to}, which uses ${listWords(c.items.map(itemName))} too.`;
     }
   }
 }
@@ -741,9 +750,9 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           if (c.unit !== t.carryId) problems.push(`${at}: a pivot is for a contested carry`);
           if (c.board !== p.board || c.name !== p.name || c.items.join() !== p.items.join() || c.of !== p.of || c.sharedUnits !== p.units || c.match !== p.match) problems.push(`${at}: the pivot rule picks ${p.name}`);
           if (c.match === "items" ? c.items.length < BOARD_DECIDE.pivotSharedItems : c.sharedUnits < BOARD_DECIDE.pivotSharedUnits) problems.push(`${at}: the overlap is under the pivot threshold`);
-          if (!text.includes(c.name)) problems.push(`${at} does not write ${c.name}`);
+          if (!text.includes(`pivot to ${c.name}`)) problems.push(`${at} does not say "pivot to ${c.name}"`);
           if (/same main items/.test(text) && (p.match !== "items" || p.items.length !== p.of)) problems.push(`${at}: "the same main items" only when all ${p.of} are shared`);
-          if (c.named) for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
+          if (c.reason === "named") for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
           break;
         }
       }

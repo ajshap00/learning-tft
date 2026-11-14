@@ -103,17 +103,17 @@ export default function BoardsPage() {
 
       {data && data.sources.length > 0 && (
         <p className="mt-6 max-w-prose text-sm text-ink-muted">
-          Want more detail?{" "}
+          For more detailed data, see{" "}
           {data.sources.map((source, i) => (
             <span key={source.name}>
-              {i > 0 && (i === data.sources.length - 1 ? " and " : ", ")}
+              {i > 0 && (i === data.sources.length - 1 ? " or " : ", ")}
               <a href={source.url} rel="noopener noreferrer" target="_blank" className="font-bold text-ink underline decoration-accent underline-offset-4 py-1">
                 {source.name}
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </span>
-          ))}{" "}
-          have deeper stats.
+          ))}
+          .
         </p>
       )}
     </Container>

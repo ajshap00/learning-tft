@@ -16,7 +16,7 @@ export function CompNumbers({ record, headingId }: { record: MasterRecord; headi
   return (
     <section aria-labelledby={headingId} className="rounded-card bg-sunken/60 p-4 sm:p-5">
       <h3 id={headingId} className={`m-0 ${LABEL}`}>
-        How it&rsquo;s doing
+        How it&apos;s doing
       </h3>
       <p className="m-0 mt-2 max-w-prose text-base">{record.assessment}</p>
       {numbers.avgPlace !== null && (

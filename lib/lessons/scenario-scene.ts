@@ -222,7 +222,7 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
   const back = pieces.filter((p) => p.row >= 2).map(describe);
   const benchWords = [
     ...pairIds.map((id) => `a second copy of ${pieces.find((p) => p.unit.id === id)!.unit.name}`),
-    ...(waiting ? [`${waiting.unit.name}, waiting to go on the board`] : []),
+    ...(waiting ? [`${waiting.unit.name}, a strong unit ready for the board once you level up`] : []),
   ];
   const on = traitList?.filter((t) => t.tier !== "inactive") ?? [];
   const alt = [

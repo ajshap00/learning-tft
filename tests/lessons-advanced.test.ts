@@ -88,6 +88,18 @@ describe("advanced lessons with worked situations", () => {
     }
   });
 
+  it("keep stage 2 health reachable: no more lost than the losses in its results could cost", () => {
+    // Stage 2 boards field at most a handful of units, so a loss there costs at most the stage's damage plus one per unit of a level 6 board.
+    const worst = rules.playerDamageBaseByStage[1] + 6 * rules.playerDamagePerUnit;
+    for (const lesson of advanced) {
+      for (const s of lesson.scenarios!) {
+        if (!s.state.stage.startsWith("2-")) continue;
+        const losses = [...(s.state.results ?? "")].filter((c) => c === "L").length;
+        expect(s.state.health, `${lesson.id}/${s.id}`).toBeGreaterThanOrEqual(rules.startingHealth - losses * worst);
+      }
+    }
+  });
+
   it("keep each situation's health clearly inside one band", () => {
     for (const lesson of advanced) {
       for (const s of lesson.scenarios!) {
@@ -256,11 +268,11 @@ describe("situation words match their pictures", () => {
     "cash-in": (v) => v.carry === null && v.holderItems > 0,
     "stay-flexible": (v) => v.twoStars === 0 && v.holderItems === 2,
     "carry-arrives": (v) => v.carry === null && v.waitingIsCarry && v.holderItems > 0,
-    "three-parts": (v) => v.carry?.cost === 3 && v.carry.stars === 2,
+    "three-parts": (v) => v.carry?.cost === 3 && v.carry.stars === 1,
     "carry-or-tank": (v) => v.carry?.cost === 4 && v.carry.items === 2 && v.tank?.items === 1,
     "fair-contest": (v) => v.carry?.cost === 2 && v.carry.stars === 2,
     "lost-race": (v) => v.carry?.cost === 3 && v.carry.stars === 1,
-    "strong-opening": (v) => v.boardItems === 0 && v.carry?.stars === 2,
+    "strong-opening": (v) => v.carry?.cost === 1 && v.carry.stars === 2 && v.carry.items > 0,
     "low-late": (v) => v.carry?.cost === 4 && v.carry.stars === 1,
     "roll-or-level-9": (v) => v.carry?.cost === 5 && v.carry.stars === 1 && v.carry.items > 0 && v.tank?.cost === 4 && v.tank.stars === 1 && v.tank.items > 0,
     matchup: (v) => v.lowestStars >= 2 && (v.carry?.stars ?? 0) >= 2,

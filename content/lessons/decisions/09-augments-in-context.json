@@ -164,18 +164,18 @@
       "id": "strong-opening",
       "title": "A strong opening at 2-1",
       "setup": [
-        "It's 2-1, your first augment round, and your opening is strong: your best unit is already 2-star, and two more units have pairs.",
-        "Your health is still high and you have no items built yet. You're offered an economy card, a combat card and a trait card for a trait one of your units has."
+        "It's 2-1, your first augment round, and your opening is strong: your best unit is a 2-star 1-cost unit holding an item, and two more units have pairs.",
+        "Your health is full, and you're offered an economy card, a combat card and a trait card for a trait one of your units has."
       ],
       "state": {
         "stage": "2-1",
-        "health": 92,
+        "health": 100,
         "gold": 12,
         "level": 4
       },
       "scene": {
         "plan": "reroll",
-        "carryCost": 3,
+        "carryCost": 1,
         "carryStars": 2,
         "pairs": 2,
         "highlight": "carry"
@@ -200,7 +200,7 @@
       ],
       "bestOptionId": "combat",
       "matters": [
-        "Your opening is strong: a 2-star unit and two pairs, which is the start of a win streak.",
+        "Your opening is strong: an item on a 2-star unit and two pairs, which is the start of a win streak.",
         "Your health is high, so an economy card would be safe, but it would waste the lead your board already has.",
         "The trait card fits only one of your units, so it doesn't fit your board yet."
       ],

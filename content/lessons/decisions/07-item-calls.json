@@ -161,12 +161,12 @@
       "title": "Three parts at 2-5",
       "setup": [
         "It's 2-5 and you hold three item parts, so you can build one finished item and keep one part.",
-        "Your strongest unit is a 2-star 3-cost unit, the carry of a board that stays at level 7 and rolls there.",
+        "Your strongest unit is a 3-cost unit with a second copy on the bench, the carry of a board that stays at level 7 and rolls there.",
         "Your health is high after a mixed stage."
       ],
       "state": {
         "stage": "2-5",
-        "health": 72,
+        "health": 90,
         "gold": 22,
         "level": 4,
         "xp": 4,
@@ -175,15 +175,15 @@
       "scene": {
         "plan": "reroll",
         "carryCost": 3,
-        "carryStars": 2,
-        "parts": 3,
+        "carryStars": 1,
+        "pairs": 1,
         "highlight": "carry"
       },
       "question": "What's the item call?",
       "options": [
         {
           "id": "build-for-it",
-          "text": "Build an item your 2-star unit uses, keep the most useful part",
+          "text": "Build an item your 3-cost unit uses, keep the most useful part",
           "risk": "If you later switch to another carry, the item may not suit it, though you can move it to whichever unit fits best."
         },
         {
@@ -199,7 +199,7 @@
       ],
       "bestOptionId": "build-for-it",
       "matters": [
-        "Your strongest unit is a 2-star, which is the kind of unit an early item helps most.",
+        "Your 3-cost unit is the strongest you have and one copy from a 2-star, so an item on it helps now and grows with it.",
         "In stage 2, almost any finished item on a unit that can use it makes the board stronger.",
         "With three parts, the one you keep decides what you can finish when the next part arrives."
       ],

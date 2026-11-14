@@ -75,7 +75,7 @@ export function ScenarioScene({ view }: { view: SceneView }) {
             </div>
             <p className="m-0 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold">
               {view.bench.some((u) => u?.pair) && <span className="text-accent">Ringed yellow: a copy that pairs with a unit on the board</span>}
-              {view.bench.some((u) => u?.waiting) && <span className="text-sky">Ringed blue: a unit waiting for a level up</span>}
+              {view.bench.some((u) => u?.waiting) && <span className="text-sky">Ringed blue: a strong unit on the bench, ready once you level up</span>}
             </p>
             {view.parts.length > 0 && (
               <div className="mt-2.5 flex flex-wrap items-center gap-2">

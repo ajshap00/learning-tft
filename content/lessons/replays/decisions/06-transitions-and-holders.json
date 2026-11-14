@@ -1,0 +1,329 @@
+{
+  "lessonId": "transitions-and-holders",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: where the rolls go",
+      "situations": [
+        {
+          "id": "aim-the-rolls",
+          "title": "The carry is in: what to roll for",
+          "setup": [
+            "It's 4-2 and you've levelled to 8, so your 4-cost carry is on the board at 1-star holding two items.",
+            "The carry has a second copy on the bench, and a 1-cost unit has a pair there too.",
+            "Your health is medium and you have some gold to roll with."
+          ],
+          "state": {
+            "stage": "4-2",
+            "health": 48,
+            "gold": 44,
+            "level": 8,
+            "xp": 10,
+            "results": "LWL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "pairs": 2,
+            "highlight": "carry"
+          },
+          "question": "What do your rolls aim for?",
+          "options": [
+            {
+              "id": "carry",
+              "text": "Roll until the carry is 2-star, then stop",
+              "risk": "If the copy doesn't show early, the roll can eat most of your gold."
+            },
+            {
+              "id": "cheap",
+              "text": "Roll until the 1-cost pair becomes a 3-star",
+              "risk": "At level 8, 1-cost units are rare in the shop and a 3-star takes {{copiesForThreeStar}} copies, so the gold goes while the carry stays 1-star."
+            },
+            {
+              "id": "hold",
+              "text": "Hold and wait for copies to turn up",
+              "risk": "Medium health in stage 4 can't wait long: a loss with four enemy units left costs {{lossWith4}} health."
+            }
+          ],
+          "bestOptionId": "carry",
+          "matters": [
+            "Your carry will be on your final board, and it's the unit your items were built for.",
+            "At level 8 the shop shows 4-cost units far more often than 1-cost units.",
+            "Your health is medium, so the board needs to get stronger this stage."
+          ],
+          "why": [
+            "Save the big rolls for the units that stay: your carry, your main tank and the units that switch on your main traits.",
+            "A 2-star carry with its items does more for the board than any 1-cost 3-star.",
+            "Once the carry is 2-star, stop and rebuild interest, or roll on for the main tank only if the board still loses."
+          ],
+          "changes": [
+            {
+              "if": "If the carry were already 2-star",
+              "then": "Turn the rolls to your main tank's 2-star, because it's the other unit the board stands on."
+            },
+            {
+              "if": "If the 1-cost unit were your carry",
+              "then": "Then its 3-star would be the plan, and you'd have stayed at a low level to roll for it."
+            },
+            {
+              "if": "With low health",
+              "then": "Roll deeper, for the carry and then the tank, because the next losses could knock you out."
+            }
+          ],
+          "figure": {
+            "kind": "odds",
+            "levels": [
+              4,
+              8
+            ],
+            "cost": 1
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your final carry will be a caster. Which early unit should hold its magic items until it arrives?",
+          "options": [
+            { "id": "a", "text": "Your sturdiest front-line unit" },
+            { "id": "b", "text": "An early caster that can use them" },
+            { "id": "c", "text": "Any unit, since holders don't need the items" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A good holder uses the same kind of items, magic items on a caster and attack items on an attack unit, so the items win fights before the carry arrives."
+        },
+        {
+          "question": "A unit for your final board has arrived. When does it go on the board?",
+          "options": [
+            { "id": "a", "text": "Once it's better than the unit it replaces" },
+            { "id": "b", "text": "Straight away, whatever it replaces" },
+            { "id": "c", "text": "Only once every final unit is collected" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Done well, a transition never makes your board weaker: new units come in only once they're better than what they replace."
+        },
+        {
+          "question": "You swapped a final-board unit in, and your board got weaker. What should you check first?",
+          "options": [
+            { "id": "a", "text": "Whether the new unit cost enough" },
+            { "id": "b", "text": "How much gold you have left" },
+            { "id": "c", "text": "Whether the swap switched a trait off" }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A new unit that switches a trait off can leave the whole board weaker, so check your traits after each swap."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: the carry arrives early",
+      "situations": [
+        {
+          "id": "carry-before-the-level",
+          "title": "Your 5-cost carry, one level too soon",
+          "setup": [
+            "It's 4-3, you're level 8, and an early unit in your back row holds two items your 5-cost carry uses.",
+            "You've just bought that carry, and it sits on your bench at 1-star.",
+            "Level 9 would make room for it, but that costs more gold than you have."
+          ],
+          "state": {
+            "stage": "4-3",
+            "health": 52,
+            "gold": 30,
+            "level": 8,
+            "xp": 20,
+            "results": "WLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 5,
+            "waiting": true,
+            "highlight": "carry"
+          },
+          "question": "What do you do with the carry?",
+          "options": [
+            {
+              "id": "wait",
+              "text": "Keep it on the bench until you reach level 9",
+              "risk": "The carry does nothing for several rounds, and its items stay on a unit you plan to sell."
+            },
+            {
+              "id": "swap",
+              "text": "Sell the holder, put the carry in, move the items",
+              "risk": "The board loses whatever the holder added, such as a trait it switched on, until you cover it."
+            },
+            {
+              "id": "itemless",
+              "text": "Swap the carry in for another unit, leaving the items on the holder",
+              "risk": "Your carry fights with no items while a unit you'll sell keeps them, so neither does its best."
+            }
+          ],
+          "bestOptionId": "swap",
+          "matters": [
+            "The carry is ready now, and the items were built for it.",
+            "Level 9 takes {{xpToNext}} experience, and buying what's missing would cost {{levelGold}} gold, more than you hold.",
+            "Your board is full, so the carry needs a unit to leave."
+          ],
+          "why": [
+            "This is what the holder was for: once the carry can play, the items do far more on it than on a unit you'll sell.",
+            "Selling the holder returns its items to your bench, so they go straight onto the carry in the same planning time.",
+            "Check your traits after the swap, because the holder may have switched one on."
+          ],
+          "changes": [
+            {
+              "if": "If you could afford level 9",
+              "then": "Level, add the carry, sell the holder and move its items, all in the same round."
+            },
+            {
+              "if": "If the holder switched on a key trait",
+              "then": "Sell a weaker unit for the carry's slot, move only the items, and keep the holder for its trait for now."
+            },
+            {
+              "if": "If the holder carried the tank's items",
+              "then": "Keep it in front until the final tank arrives, because moving those items early leaves the front line bare."
+            }
+          ],
+          "figure": {
+            "kind": "items",
+            "show": "holder"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "It's stage 4 and your bench holds units for three different plans. What's the risk?",
+          "options": [
+            { "id": "a", "text": "None, because more options are always safer" },
+            { "id": "b", "text": "You've left it too late: you need one board's pieces now" },
+            { "id": "c", "text": "Your interest stops" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Committing too late costs you too. By stage 4 you need the pieces of one board, not a bench full of maybes."
+        },
+        {
+          "question": "Your bench is full and a unit you want shows up. Which units do you sell first?",
+          "options": [
+            { "id": "a", "text": "The ones your final board won't use" },
+            { "id": "b", "text": "Your most expensive units" },
+            { "id": "c", "text": "Your carry's spare copies" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Your bench holds only {{benchSize}} units, so keep the pieces you'll use and sell the rest."
+        },
+        {
+          "question": "Before you roll for an upgrade, which question comes first?",
+          "options": [
+            { "id": "a", "text": "Is this the cheapest unit to upgrade?" },
+            { "id": "b", "text": "Will this unit still be on my final board?" },
+            { "id": "c", "text": "Does this unit have the most health?" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Big rolls belong to the units that stay: your carry, your main tank and the units that switch on your main traits."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: a final unit shows early",
+      "situations": [
+        {
+          "id": "collect-then-swap",
+          "title": "A final-board unit in a stage 3 shop",
+          "setup": [
+            "It's 3-5 and your board stays at level 6 for now to roll for a 2-cost carry, which is 1-star with two items.",
+            "Your final board adds a 4-cost unit once you level to 7 in stage 4, and one has just shown up in your shop.",
+            "Your board is full, your bench is empty and your health is high."
+          ],
+          "state": {
+            "stage": "3-5",
+            "health": 70,
+            "gold": 46,
+            "level": 6,
+            "xp": 12,
+            "results": "WWLWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "highlight": "carry"
+          },
+          "question": "What do you do with the 4-cost unit?",
+          "options": [
+            {
+              "id": "swap-now",
+              "text": "Buy it and swap it in for one of your 2-star units",
+              "risk": "A 1-star unit isn't automatically better than the 2-star it replaces, and the swap can switch a trait off."
+            },
+            {
+              "id": "collect",
+              "text": "Buy it and keep it on the bench until you level",
+              "risk": "It costs some gold now and sits unused for a while."
+            },
+            {
+              "id": "skip",
+              "text": "Skip it to keep your gold earning",
+              "risk": "You may not see it again when you need it, and buying it here leaves your interest the same."
+            }
+          ],
+          "bestOptionId": "collect",
+          "matters": [
+            "Your current board keeps fighting, and the 4-cost unit isn't needed until you level.",
+            "Your bench has room, so keeping the unit there costs only the gold to buy it.",
+            "Swapping a 1-star unit in for a 2-star one can leave the board weaker, especially if a trait switches off."
+          ],
+          "why": [
+            "Collect the final board's units on your bench while your current board keeps fighting, then swap them in when they make it better.",
+            "Done well, a transition never weakens your board, because new units come in only once they beat what they replace.",
+            "When you reach level 7, the unit goes straight into the new slot without anything leaving."
+          ],
+          "changes": [
+            {
+              "if": "If your bench were nearly full",
+              "then": "Sell the pieces you won't use first, because your bench holds only {{benchSize}} units."
+            },
+            {
+              "if": "If it switched a main trait up a step",
+              "then": "Swapping it in now can be right, because the trait step may make the board stronger at once."
+            },
+            {
+              "if": "With low health",
+              "then": "Spend on what makes the board stronger now, and pick up final-board units only with gold to spare."
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "You sold three early units at once to make room for your final board, then lost the next two fights while rebuilding. What went wrong?",
+          "options": [
+            { "id": "a", "text": "You sold too early, so the board got weaker during the switch" },
+            { "id": "b", "text": "You should have sold more units" },
+            { "id": "c", "text": "Nothing, because losses are normal" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A transition done badly sells too early, loses fights during the rebuild and pays in health. Swap units in one or two at a time instead."
+        },
+        {
+          "question": "A 2-star of an early unit would save you health now, but you'll replace that unit in stage 4. Do you buy the third copy?",
+          "options": [
+            { "id": "a", "text": "No, never upgrade a unit you'll replace" },
+            { "id": "b", "text": "Yes, and roll for its 3-star too" },
+            { "id": "c", "text": "Yes, if it keeps you healthy, but don't roll for its 3-star" }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A 2-star early unit is worth finding if it saves health now. Rolling for the 3-star of a unit you'll sell soon throws gold away."
+        },
+        {
+          "question": "It's 3-6. A 2-star key unit with fitting items has been on your board since 3-2, but you still haven't picked a plan. What's the problem?",
+          "options": [
+            { "id": "a", "text": "You committed too early" },
+            { "id": "b", "text": "You missed a clear signal, and by stage 4 you need one board's pieces" },
+            { "id": "c", "text": "There's no problem, because staying open is safest" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A 2-star key unit with items that suit it is the clear signal to commit. Waiting longer leaves you without one board's pieces when stage 4 arrives."
+        }
+      ]
+    }
+  ]
+}

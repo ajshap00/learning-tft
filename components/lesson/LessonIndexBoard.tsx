@@ -67,7 +67,7 @@ function TrackGround({
   t,
   strong,
   className = "",
-  fade = "to bottom, black 20%, transparent 95%",
+  fade = "to bottom, black 35%, transparent",
 }: {
   t: number;
   strong: boolean;
@@ -124,6 +124,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
             current={t === hub.current && hub.next !== undefined}
             nextId={hub.tracks[t].nextId}
             done={hub.tracks[t].done}
+            started={hub.done > 0}
             progress={progress}
             ready={ready}
           />
@@ -144,7 +145,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
       aria-labelledby="hub-next-title"
       className={`relative isolate flex flex-col justify-center overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-7 ${ready ? "animate-rise" : "opacity-0"}`}
     >
-      {next && <TrackGround t={next.track} strong className="inset-0 -z-10" fade="to right, black, transparent 38%" />}
+      {next && <TrackGround t={next.track} strong className="inset-0 -z-10" fade="135deg, black, transparent 28%" />}
       <h2 id="hub-next-title" className="sr-only">
         {lesson ? (hub.done === 0 ? "Start here" : "Your next lesson") : "Every lesson done"}
       </h2>
@@ -284,6 +285,7 @@ function TrackLane({
   current,
   nextId,
   done,
+  started,
   progress,
   ready,
 }: {
@@ -293,6 +295,8 @@ function TrackLane({
   current: boolean;
   nextId?: string;
   done: number;
+  /** Any lesson in the course done: the lit row then says "Up next", like the panel says "Continue". */
+  started: boolean;
   progress: Progress;
   ready: boolean;
 }) {
@@ -304,7 +308,7 @@ function TrackLane({
       aria-labelledby={`track-${track.id}-title`}
       className="relative isolate scroll-mt-6 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-8 lg:row-span-2 lg:grid-cols-1 lg:grid-rows-subgrid"
     >
-      <TrackGround t={t} strong={current} className="-inset-x-3 top-0 -z-10 h-44 rounded-t-card md:right-auto md:h-64 md:w-[17rem] lg:-right-3 lg:h-56 lg:w-auto" />
+      <TrackGround t={t} strong={current} className="-inset-x-3 top-0 -z-10 h-28 rounded-t-card md:right-auto md:w-[17rem] lg:-right-3 lg:w-auto" />
       <header className="pt-1 md:sticky md:top-6 md:self-start lg:static lg:pb-6">
         <h2 id={`track-${track.id}-title`}>
           {/* The level sits beside its number, or under it in the narrow tablet column; a smaller size where lanes are narrow. */}
@@ -383,7 +387,7 @@ function TrackLane({
                     {isDone && <span className="text-sm leading-none font-bold text-correct">Done</span>}
                     {lit && (
                       <span className={`rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>
-                        {done === 0 ? "Start here" : "Up next"}
+                        {started ? "Up next" : "Start here"}
                       </span>
                     )}
                   </span>

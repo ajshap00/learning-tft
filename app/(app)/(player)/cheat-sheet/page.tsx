@@ -205,7 +205,7 @@ export default function CheatSheetPage() {
         </>
       )}
 
-      <LevelGuide levelling={getLevelling()} odds={odds} aside={anySetTag} learn={<LearnLink lesson={topics.levels} />} />
+      <LevelGuide levelling={getLevelling()} odds={odds} aside={anySetTag} learn={<LearnLink lesson={topics.levels} />} oddsTag={setTag} />
 
       <section id="words" aria-labelledby="words-heading" className="mt-16 scroll-mt-20">
         <SectionHeading

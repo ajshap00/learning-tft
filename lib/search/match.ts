@@ -50,7 +50,7 @@ export type SearchEntry = {
 
 /**
  * Lower case, accents and apostrophes gone, every other run of punctuation a
- * single space: "Guinsoo's Rageblade" and "guinsoos rage-blade" compare alike.
+ * single space: "Unit's Long-Blade" and "units long blade" compare alike.
  */
 export function normalize(text: string): string {
   return text
@@ -149,7 +149,7 @@ export function scoreEntry(p: PreparedEntry, q: string): number {
 /**
  * Small typo tolerance, used only when nothing matches directly: a query of 4
  * or more letters one edit away from a word of the name (or from the start of
- * a longer word, so "ragblade" still finds "rageblade").
+ * a longer word, so "longblad" still finds "longblade").
  */
 export function fuzzyScore(p: PreparedEntry, q: string): number {
   if (q.length < 4 || q.includes(" ")) return 0;

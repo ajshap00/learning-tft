@@ -194,7 +194,7 @@
             {
               "id": "roll7",
               "text": "Roll at level 7",
-              "risk": "You stay a space short of level 8, so your board doesn't grow this round."
+              "risk": "You don't get the extra space level 8 gives, so your board doesn't grow this round."
             },
             {
               "id": "level8",
@@ -204,7 +204,7 @@
             {
               "id": "hold",
               "text": "Hold your gold and roll next round",
-              "risk": "With low health, a stage 4 loss costs at least {{stageDamage}} plus the enemy units left, and saved gold is no use once you're out."
+              "risk": "With low health, a stage 4 loss costs at least {{stageDamage}} plus the enemy units left, and saved gold is no use once you're knocked out."
             }
           ],
           "bestOptionId": "roll7",
@@ -373,11 +373,11 @@
             },
             {
               "if": "With a strong unit ready on the bench",
-              "then": "Level and put it on, because that's a sure gain while the carry's copies are scarce."
+              "then": "Level and put it on the board, because that's a sure gain while the carry's copies are scarce."
             },
             {
               "if": "With low health",
-              "then": "Spend now on whatever upgrades you can find, because saved gold is no use once you're out."
+              "then": "Spend now on whatever upgrades you can find, because saved gold is no use once you're knocked out."
             }
           ],
           "figure": {
@@ -401,7 +401,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, the shop gives you extra copies to make up"
+              "text": "Yes, the shop gives you extra copies to make up for it"
             }
           ],
           "correctOptionId": "a",

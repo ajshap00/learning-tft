@@ -9,7 +9,7 @@
       "situations": [
         {
           "id": "starter-boards-slow-start",
-          "title": "Your board's units haven't shown by 2-5",
+          "title": "Your board's units haven't shown up by 2-5",
           "setup": [
             "It's 2-5 and you're playing your usual board, one that levels high for a 5-cost carry.",
             "None of its core units has shown up yet, so you're playing the strongest units the shop has given you.",
@@ -97,7 +97,7 @@
           "explanation": "A cheaper carry is easier to find and upgrade, and fewer traits leave less to keep track of, so you can focus on learning to play the board well."
         },
         {
-          "question": "It's stage 2, your carry hasn't shown up, and you've made its first item. Where does the item go?",
+          "question": "It's stage 2, your carry hasn't shown up and you've made its first item. Where does the item go?",
           "options": [
             {
               "id": "a",
@@ -166,7 +166,7 @@
             {
               "id": "one-fix",
               "text": "Put a tank right beside your carry and see if it lasts longer",
-              "risk": "Moving a tank changes your front line, so the fix may not work, and that's exactly what your next note will tell you."
+              "risk": "Moving a tank changes your layout, so the fix may not work, and that's exactly what your next note will tell you."
             },
             {
               "id": "many",
@@ -233,7 +233,7 @@
             },
             {
               "id": "c",
-              "text": "A brand new board instead"
+              "text": "A brand-new board instead"
             }
           ],
           "correctOptionId": "a",
@@ -248,7 +248,7 @@
             },
             {
               "id": "b",
-              "text": "Which player finished first"
+              "text": "Which player finished 1st"
             },
             {
               "id": "c",
@@ -347,7 +347,7 @@
           "why": [
             "Every player buys from one shared pool, so copies others hold are copies you can't find, however much you roll.",
             "This is what a second board is for: when others crowd your first one, you switch to a plan you already know how to play.",
-            "A board you've never played would cost you the head start that practice gives, which is why the second board beats a brand new one."
+            "A board you've never played would cost you the head start that practice gives, which is why the second board beats a brand-new one."
           ],
           "changes": [
             {

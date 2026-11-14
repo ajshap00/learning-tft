@@ -12,7 +12,7 @@
           "title": "Three losses and a falling front",
           "setup": [
             "It's 4-3 and you've lost your last three fights, with a board that levelled to 8 for its 4-cost carry, which holds two items.",
-            "Each time, your front line fell in seconds, the enemy reached your carry, and it barely cast.",
+            "Each time, your front line fell in seconds, the enemy reached your carry and it barely cast.",
             "A strong 5-cost unit whose card says Magic Tank sits on your bench, and it's the tank your board's plan uses instead of your 1-cost front-row tank."
           ],
           "state": {
@@ -56,7 +56,7 @@
           "why": [
             "If your front falls fast and the enemy reaches your back line, strengthen the front.",
             "Tanks buy time, and once the front holds longer, your carry gets the time it needs to cast.",
-            "A stage 4 loss costs at least {{stageDamage}} health plus every enemy unit left. So a front that holds a little longer saves health even in fights you lose."
+            "A stage 4 loss costs at least {{stageDamage}} health plus every enemy unit left, so a front that holds a little longer saves health even in fights you lose."
           ],
           "changes": [
             {

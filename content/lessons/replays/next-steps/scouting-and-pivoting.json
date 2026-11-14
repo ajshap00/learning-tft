@@ -197,7 +197,7 @@
             {
               "id": "hold",
               "text": "Hold your gold and wait a few rounds for better shops",
-              "risk": "With low health you may not have a few rounds, and saved gold is no use once you're out."
+              "risk": "With low health you may not have a few rounds, and saved gold is no use once you're knocked out."
             }
           ],
           "bestOptionId": "keep",

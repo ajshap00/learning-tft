@@ -212,7 +212,7 @@
             },
             {
               "if": "With low health",
-              "then": "Roll now and keep rolling until the board can win, because saved gold is no use once you're out."
+              "then": "Roll now and keep rolling until the board can win, because saved gold is no use once you're knocked out."
             }
           ],
           "figure": {
@@ -317,7 +317,7 @@
           "options": [
             {
               "id": "level",
-              "text": "Level to 7 and put the unit from your bench on",
+              "text": "Level to 7 and put the unit from your bench on the board",
               "risk": "It costs {{levelGold}} gold, so you earn a little less interest for a round or two."
             },
             {

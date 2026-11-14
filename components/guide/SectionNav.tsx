@@ -14,9 +14,9 @@ const BAR_LINK_ON_WORDS = "underline decoration-accent decoration-[3px] underlin
 /**
  * "On this page" for a long page (the cheat sheet), in a translucent lit bar
  * that sticks 8px below the top of the window while you scroll, so every
- * section (and the top) is one tap away. From `md` the section links sit in
- * the bar and wrap to a second line when they do not fit, so none is hidden.
- * On phones the bar is one row: "Jump to" with the section in view opens
+ * section (and the top) is one tap away. From `xl`, where they fit on one
+ * line, the section links sit in the bar. Below that the bar stays one row
+ * (56px, so `scroll-mt-20` headings clear it): "Jump to" with the section in view opens
  * every section as a two-column list (a native disclosure, so it works
  * without JavaScript), and a tap on a section closes it again.
  * The section in view is marked like the main nav's current link: cream
@@ -69,7 +69,7 @@ export function SectionNav({ sections, topId = "main", label = "On this page" }:
     <nav aria-label={label} className="sticky top-2 z-30 mt-6 flex items-start rounded-card bg-surface/85 p-1 shadow-card backdrop-blur-md">
       <details
         ref={menu}
-        className="group min-w-0 flex-1 md:hidden"
+        className="group min-w-0 flex-1 xl:hidden"
         onKeyDown={(e) => e.key === "Escape" && close(true)}
         onToggle={(e) => setMenuOpen(e.currentTarget.open)}
       >
@@ -96,7 +96,7 @@ export function SectionNav({ sections, topId = "main", label = "On this page" }:
           })}
         </ul>
       </details>
-      <ul className="m-0 hidden min-w-0 flex-1 list-none flex-wrap items-center gap-0.5 p-0 md:flex">
+      <ul className="m-0 hidden min-w-0 flex-1 list-none items-center gap-0.5 p-0 xl:flex">
         {sections.map((s) => {
           const on = s.id === current;
           return (

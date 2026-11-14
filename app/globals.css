@@ -249,8 +249,15 @@
   /* A yellow glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
   --shadow-glow: 0 8px 20px -12px rgb(255 202 44 / 0.55);
 
-  /* Motion: snappy, played once. Reduced motion shortens all of it (below). */
+  /* Motion: snappy, played once. Reduced motion shortens all of it (below). The system (docs/design-system.md,
+     "Motion"): three durations, the same as components/game/motion.ts (quick 150, base 220, move 340), read
+     by Tailwind's duration-fast, duration-base and duration-slow; ease-snap (ease-out) for anything that
+     arrives or answers a press, ease-glide (ease-in-out) for things that change size in place or leave. */
+  --transition-duration-fast: 150ms; /* hover, press, small cues, a menu closing */
+  --transition-duration-base: 220ms; /* open and close: menus, folds, a version fade */
+  --transition-duration-slow: 340ms; /* large panels arriving (the board details) */
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
   --animate-rise: rise 560ms var(--ease-snap) both;
   --animate-pop: pop 520ms var(--ease-snap) both;
   --animate-flip-in: flip-in 640ms var(--ease-snap) both;
@@ -504,6 +511,149 @@
 @utility backface-hidden {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+/*
+ * Motion patterns (docs/design-system.md, "Motion"). Each one is instant under reduced motion through the
+ * rule below, and only opacity, translate and scale move, except the folds, which animate their height.
+ */
+
+/* Held while a fold opens, so its content is clipped only while it moves (an animation, not a transition,
+   so it ends by itself; at rest the content is not clipped and focus rings and shadows show whole). */
+@keyframes motion-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+/*
+ * A fold (ui/Collapse): the height animates through grid rows 0fr to 1fr, no measuring, and reverses smoothly
+ * when toggled again mid-way. The one child is the clipping box: give it no padding or margin (put spacing on
+ * an element inside it). Closed: zero height, faded, hidden from assistive tech once the fold has shut (set
+ * `inert` too, as ui/Collapse does, so focus can never land inside while it closes).
+ */
+@utility motion-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition-property: grid-template-rows, visibility;
+  transition-duration: var(--transition-duration-base), 0s;
+  transition-timing-function: var(--ease-glide);
+  & > * {
+    min-height: 0;
+    min-width: 0;
+    transition-property: opacity, translate;
+    transition-duration: var(--transition-duration-base);
+    transition-timing-function: var(--ease-snap);
+    animation: motion-clip var(--transition-duration-base);
+  }
+  &[data-state="closed"] {
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition-delay: 0s, var(--transition-duration-base);
+  }
+  &[data-state="closed"] > * {
+    overflow: hidden;
+    opacity: 0;
+    translate: 0 -0.25rem;
+    animation: none;
+    transition-duration: var(--transition-duration-fast);
+  }
+}
+
+/*
+ * A native <details> fold, where the browser can animate to `auto` (Chromium today); elsewhere it opens at
+ * once, as before. Put the class on the <details>.
+ */
+@utility motion-details {
+  @supports (interpolate-size: allow-keywords) {
+    interpolate-size: allow-keywords;
+    &::details-content {
+      block-size: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition-property: block-size, opacity, content-visibility;
+      transition-duration: var(--transition-duration-base), var(--transition-duration-fast), var(--transition-duration-base);
+      transition-timing-function: var(--ease-glide);
+      transition-behavior: allow-discrete;
+    }
+    &[open]::details-content {
+      block-size: auto;
+      overflow: visible;
+      opacity: 1;
+      animation: motion-clip var(--transition-duration-base);
+    }
+    /* The global reduced-motion rule below reaches *, ::before and ::after only, not ::details-content (and
+       naming it there would void that whole rule in browsers that lack it). */
+    @media (prefers-reduced-motion: reduce) {
+      &::details-content,
+      &[open]::details-content {
+        transition-duration: 0s;
+        animation: none;
+      }
+    }
+  }
+}
+
+/*
+ * A popover, menu or list that drops from a control. Keep it mounted and set data-state="open" or "closed"
+ * (plus `inert` while closed): it fades and drops 6px in, and fades back out quicker before it is hidden.
+ * Drawn only while open instead? It still fades in (@starting-style), but leaves at once.
+ */
+@utility motion-pop {
+  transition-property: opacity, translate, scale, visibility;
+  transition-duration: var(--transition-duration-base), var(--transition-duration-base), var(--transition-duration-base), 0s;
+  transition-timing-function: var(--ease-snap);
+  @starting-style {
+    opacity: 0;
+    translate: 0 -0.375rem;
+    scale: 0.98;
+  }
+  &[data-state="closed"] {
+    opacity: 0;
+    translate: 0 -0.375rem;
+    scale: 0.98;
+    visibility: hidden;
+    pointer-events: none;
+    transition-duration: var(--transition-duration-fast), var(--transition-duration-fast), var(--transition-duration-fast), 0s;
+    transition-delay: 0s, 0s, 0s, var(--transition-duration-fast);
+    transition-timing-function: var(--ease-glide);
+  }
+}
+
+/* A native modal <dialog> (showModal/close): rises 16px in and fades, its backdrop fading with it; on close it
+   fades back out before it leaves. Browsers without discrete transitions open and close it at once. */
+@utility motion-dialog {
+  opacity: 0;
+  translate: 0 1rem;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: var(--transition-duration-fast);
+  transition-timing-function: var(--ease-glide);
+  transition-behavior: allow-discrete;
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: var(--transition-duration-base);
+    transition-timing-function: var(--ease-snap);
+    @starting-style {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+  &::backdrop {
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-glide);
+    transition-behavior: allow-discrete;
+  }
+  &[open]::backdrop {
+    opacity: 1;
+    transition-duration: var(--transition-duration-base);
+    @starting-style {
+      opacity: 0;
+    }
+  }
 }
 
 /* Less motion: animations end at once and changes are instant. Transitions get 0s, not a tiny duration: every

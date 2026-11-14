@@ -22,6 +22,7 @@ import {
   type Sort,
 } from "@/lib/boards/filters";
 import { STRENGTH_ORDER, type RatedStrength } from "@/lib/boards/strength";
+import { Collapse } from "@/components/ui/Collapse";
 import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompareView } from "./CompareView";
 import { CompCard } from "./CompCard";
@@ -65,8 +66,8 @@ function go(href: string, state: unknown = null, replace = false) {
 const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 /** Marks a history entry made by opening a board from the page, so closing it can simply go back. */
 const OPENED = { boardsOpened: true };
-/** How long the details panel takes to slide away on close (its transition below is 200ms). */
-const LEAVE_MS = 220;
+/** How long the details panel stays drawn on close: its exit below runs for the base duration (220ms). */
+const LEAVE_MS = 240;
 
 /** Shows its children once the box scrolls into view (one entrance per section; none with reduced motion or before the script runs). */
 function useInView<T extends Element>() {
@@ -251,6 +252,13 @@ export function BoardsBrowser({
 
   const filterDialog = useRef<HTMLDialogElement>(null);
 
+  // The picked-filter chips fold open and shut (ui/Collapse). While the row folds away after "Clear all" or
+  // the last chip, it keeps showing the chips it had, so it shrinks instead of emptying at once.
+  const anyPicked = picked + picks > 0;
+  const [lastPicked, setLastPicked] = useState<Filters | null>(anyPicked ? filters : null);
+  if (anyPicked && JSON.stringify(lastPicked) !== JSON.stringify(filters)) setLastPicked(filters);
+  const chips = anyPicked ? filters : lastPicked;
+
   return (
     <>
       <div ref={list}>
@@ -303,58 +311,60 @@ export function BoardsBrowser({
         </div>
 
         {/* Picked units and traits (from the search box), then picked filters, each removable. */}
-        {picked + picks > 0 && (
-          <ul aria-label="Picked filters" className="m-0 mt-3 flex list-none flex-wrap items-center gap-2 p-0">
-            {PICK_KEYS.flatMap((key) =>
-              filters[key].map((value) => {
-                const known = findPick(pool, key, value);
-                return (
+        <Collapse open={anyPicked}>
+          {chips && (
+            <ul aria-label="Picked filters" className="m-0 flex list-none flex-wrap items-center gap-2 p-0 pt-3">
+              {PICK_KEYS.flatMap((key) =>
+                chips[key].map((value) => {
+                  const known = findPick(pool, key, value);
+                  return (
+                    <li key={`${key}-${value}`}>
+                      <button
+                        type="button"
+                        onClick={() => setFilters({ ...filters, [key]: filters[key].filter((v) => v !== value) })}
+                        className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
+                      >
+                        {/* The pill keeps its 36px look; the button around it is the 44px touch target. */}
+                        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
+                          <PickIcon kind={key} name={known?.name ?? value} face={known?.face} size={28} />
+                          <span className="sr-only">Remove {PICK_WORDS[key].toLowerCase()}: </span>
+                          {known?.name ?? value}
+                          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                            <path d="m4 4 6 6M10 4l-6 6" />
+                          </svg>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                }),
+              )}
+              {FILTER_KEYS.flatMap((key) =>
+                (chips[key] as string[]).map((value) => (
                   <li key={`${key}-${value}`}>
                     <button
                       type="button"
-                      onClick={() => setFilters({ ...filters, [key]: filters[key].filter((v) => v !== value) })}
+                      onClick={() => setFilters({ ...filters, [key]: (filters[key] as string[]).filter((v) => v !== value) })}
                       className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
                     >
-                      {/* The pill keeps its 36px look; the button around it is the 44px touch target. */}
-                      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
-                        <PickIcon kind={key} name={known?.name ?? value} face={known?.face} size={28} />
-                        <span className="sr-only">Remove {PICK_WORDS[key].toLowerCase()}: </span>
-                        {known?.name ?? value}
+                      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
+                        <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
+                        {facetWord(records, key, value)}
                         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                           <path d="m4 4 6 6M10 4l-6 6" />
                         </svg>
                       </span>
                     </button>
                   </li>
-                );
-              }),
-            )}
-            {FILTER_KEYS.flatMap((key) =>
-              (filters[key] as string[]).map((value) => (
-                <li key={`${key}-${value}`}>
-                  <button
-                    type="button"
-                    onClick={() => setFilters({ ...filters, [key]: (filters[key] as string[]).filter((v) => v !== value) })}
-                    className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
-                  >
-                    <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
-                      <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
-                      {facetWord(records, key, value)}
-                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                        <path d="m4 4 6 6M10 4l-6 6" />
-                      </svg>
-                    </span>
-                  </button>
-                </li>
-              )),
-            )}
-            <li>
-              <button type="button" onClick={() => setFilters(clearPicks(filters))} className="min-h-11 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
-                Clear all
-              </button>
-            </li>
-          </ul>
-        )}
+                )),
+              )}
+              <li>
+                <button type="button" onClick={() => setFilters(clearPicks(filters))} className="min-h-11 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
+                  Clear all
+                </button>
+              </li>
+            </ul>
+          )}
+        </Collapse>
 
         {view === "cards" ? (
           <>
@@ -375,7 +385,8 @@ export function BoardsBrowser({
       {/*
         The details panel: from the right over the dimmed page, the whole screen below laptop width, then all
         but a strip of the page (4rem, 6rem from xl, up to 90rem wide: wider only stretched the reading lines) so the board, item cards and traits get
-        room and the page behind stays in sight. It slides in a little and fades (instant under reduced motion).
+        room and the page behind stays in sight. It slides in a little and fades (the slow duration; it leaves in the
+        base one, which LEAVE_MS waits for; instant under reduced motion).
       */}
       {panelOpen && (
         <div className={`fixed inset-0 z-40 flex justify-end ${leaving ? "pointer-events-none" : ""}`} {...(leaving ? { inert: true, "aria-hidden": true } : {})}>
@@ -384,7 +395,7 @@ export function BoardsBrowser({
             tabIndex={-1}
             aria-hidden="true"
             onClick={close}
-            className={`absolute inset-0 cursor-default bg-sunken/80 backdrop-blur-[2px] transition-opacity duration-200 ease-snap starting:opacity-0 ${leaving ? "opacity-0" : ""}`}
+            className={`absolute inset-0 cursor-default bg-sunken/80 backdrop-blur-[2px] transition-opacity starting:opacity-0 ${leaving ? "opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
           />
           <div
             ref={panel}
@@ -392,7 +403,7 @@ export function BoardsBrowser({
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] duration-200 ease-snap starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:border-l lg:border-line xl:w-[calc(100vw-6rem)] xl:max-w-[90rem] ${leaving ? "translate-x-8 opacity-0" : ""}`}
+            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:border-l lg:border-line xl:w-[calc(100vw-6rem)] xl:max-w-[90rem] ${leaving ? "translate-x-8 opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
           >
             <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
               <button
@@ -469,7 +480,7 @@ export function BoardsBrowser({
               <div
                 key={shownCard}
                 {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})}
-                className="flex flex-col gap-4 transition-opacity duration-200 ease-snap starting:opacity-0"
+                className="flex flex-col gap-4 transition-opacity duration-base ease-snap starting:opacity-0"
               >
                 {shownCard && cards[shownCard]}
                 {shownRecord && <CompNumbers record={shownRecord} headingId={`numbers-${shownRecord.id}`} />}
@@ -520,7 +531,7 @@ function Tier({
                 href={hrefFor(id)}
                 onClick={onOpen(id)}
                 data-tile={id}
-                className="group/tile flex w-full min-w-0 overflow-hidden rounded-card bg-surface no-underline shadow-card transition-[background-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="group/tile flex w-full min-w-0 overflow-hidden rounded-card bg-surface no-underline shadow-card transition-[background-color,translate,box-shadow] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 <CompCard record={r} versions={tabs[id]?.length ?? 0} />
               </a>
@@ -560,7 +571,7 @@ function FilterDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) dialogRef.current?.close();
       }}
-      className="m-auto w-full max-w-2xl rounded-card bg-paper p-0 text-ink shadow-lift backdrop:bg-sunken/75 max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:max-w-none max-sm:rounded-b-none sm:max-h-[85dvh] open:motion-safe:animate-rise"
+      className="m-auto w-full max-w-2xl rounded-card bg-paper p-0 text-ink shadow-lift backdrop:bg-sunken/75 max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:max-w-none max-sm:rounded-b-none sm:max-h-[85dvh] motion-dialog"
     >
       <div className="flex max-h-[inherit] flex-col">
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">

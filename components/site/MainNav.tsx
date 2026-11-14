@@ -85,8 +85,9 @@ function NavView({ pathname }: { pathname: string | null }) {
         <div
           ref={panel}
           id={panelId}
-          hidden={!open}
-          className="absolute inset-x-0 top-full z-40 px-5 pt-1 sm:px-8 motion-safe:animate-rise motion-safe:[animation-duration:180ms]"
+          data-state={open ? "open" : "closed"}
+          inert={!open}
+          className="motion-pop absolute inset-x-0 top-full z-40 origin-top px-5 pt-1 sm:px-8"
         >
           <ul className="m-0 list-none space-y-1 rounded-card bg-surface p-2 shadow-lift">
             {SECTIONS.map((s) => {

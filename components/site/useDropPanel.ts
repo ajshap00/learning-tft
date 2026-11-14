@@ -8,6 +8,8 @@ import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent
  * another page closes it; a tap outside the panel and its button closes it
  * (the tap still reaches what it hit); Escape closes it and returns focus to
  * the button; and tabbing out of the wrapper closes it without moving focus.
+ * The panel stays drawn with data-state="open" or "closed" and `inert` while
+ * closed, so it fades in and out (`motion-pop` in globals.css).
  */
 export function useDropPanel(pathname: string | null) {
   const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);

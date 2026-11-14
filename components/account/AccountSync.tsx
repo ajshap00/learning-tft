@@ -121,6 +121,8 @@ async function syncAccount(userId: string, refresh: () => void) {
 export function AccountSync({ userId }: { userId: string | null }) {
   const router = useRouter();
   const [flash, setFlashText] = useState<string | null>(null);
+  // Close fades the note out (motion-pop) rather than dropping it at once; it then stays hidden and inert.
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     setAccountState(userId ? { status: "signed-in", userId } : { status: "guest" });
@@ -145,15 +147,19 @@ export function AccountSync({ userId }: { userId: string | null }) {
 
   if (!flash) return null;
   return (
-    <div className="fixed inset-x-0 top-3 z-50 flex justify-center px-4">
-      <div className="flex max-w-xl items-start gap-2 rounded-control bg-surface shadow-lift motion-safe:animate-rise">
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4">
+      <div
+        data-state={closed ? "closed" : "open"}
+        inert={closed}
+        className="motion-pop pointer-events-auto flex max-w-xl items-start gap-2 rounded-control bg-surface shadow-lift"
+      >
         <StatusNotice tone="success" className="flex-1">
           {flash}
         </StatusNotice>
         <button
           type="button"
-          onClick={() => setFlashText(null)}
-          className="m-1 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 text-base font-bold text-ink-muted hover:bg-raised hover:text-ink"
+          onClick={() => setClosed(true)}
+          className="m-1 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 text-base font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
         >
           Close
         </button>

@@ -101,6 +101,11 @@
     "Next game, after each augment pick, say in one sentence why it fit this board at this moment."
   ],
   "mistake": "Taking the card that sounds strongest, whatever your board, often leaves you with a bonus that does little. A trait card for a trait you don't play, or an economy card at low health, rarely pays off. Pick for the board and moment you have.",
+  "recap": [
+    "Scaling augments need time to pay, so they suit high health and early rounds; low health or late rounds want power now.",
+    "Early, a card that points one way can set your plan; by the third augment round, switching boards rarely pays.",
+    "Judge a new augment by what your units, traits and items already do, and prefer the one that fills a checklist gap."
+  ],
   "checks": [
     {
       "question": "Third augment round, low health, a mostly built board. Which kind of card fits best?",

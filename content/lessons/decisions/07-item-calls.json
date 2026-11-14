@@ -98,6 +98,11 @@
     "Next game, before each item, say out loud who will hold it now and who will hold it later."
   ],
   "mistake": "Building the strongest-looking item for a unit that can't use it wastes both parts, because a finished item can't be split. Check the holder's damage type and job first. If no one on your board fits, hold the parts or build a flexible item.",
+  "recap": [
+    "Flexible items are safe early, since your eventual carry can probably use them; specific ones wait until you know the holder.",
+    "Between two good items, build the one that fixes how you're losing, whether that's your front line or your carry's damage.",
+    "An item can set your plan early, but late in the game it should fit the board you've built, not reshape it."
+  ],
   "checks": [
     {
       "question": "Stage 4: your front line keeps falling before your carry gets going. You can build your carry's third item or your main tank's second. Which?",

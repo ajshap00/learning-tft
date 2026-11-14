@@ -37,13 +37,13 @@ describe("requiredEmblems", () => {
     expect(requiredEmblems(records, { need: "required", items: ["X_EmblemGlade"] })).toEqual(["X_EmblemGlade"]);
   });
 
-  it("labels a flagged emblem another site tags emblem-dependent", () => {
+  it("does not let an emblem-dependent tag back a flag the games do not", () => {
     const records = [
       record("page", { emblems: [{ item: "X_EmblemGlade", required: true }] }),
       record("stats", { stats, emblems: [{ item: "X_EmblemGlade", share: 0.58 }] }),
       record("tags", { tags: { emblemsDependent: true }, matchedBy: "named" }),
     ];
-    expect(requiredEmblems(records, { need: "required", items: ["X_EmblemGlade"] })).toEqual(["X_EmblemGlade"]);
+    expect(requiredEmblems(records, { need: "required", items: ["X_EmblemGlade"] })).toEqual([]);
   });
 
   it("does not label a flag the games contradict (half the games without it) and nothing backs", () => {

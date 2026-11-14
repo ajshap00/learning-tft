@@ -14,19 +14,17 @@ import type { CompRecord, Consensus } from "./consensus";
 type Rule = typeof BOARD_REQUIRES;
 
 /**
- * The emblems a board requires: each one a site flags required, backed by a
- * second source, either a stats site that sees it in at least
- * `emblemShare` of the board's games or another site tagging the board
- * emblem-dependent. An emblem-dependent tag that names no emblem labels nothing.
+ * The emblems a board requires: each one a site flags required that a stats
+ * site also sees in at least `emblemShare` of the board's games. A flag alone,
+ * or an emblem-dependent tag (it names no emblem and matches by name only),
+ * labels nothing.
  */
 export function requiredEmblems(records: CompRecord[], emblem: Consensus["emblem"], rule: Rule = BOARD_REQUIRES): string[] {
   if (emblem.need !== "required") return [];
   return emblem.items.filter((item) => {
-    const flaggedBy = new Set(records.filter((r) => r.emblems.some((e) => e.item === item && e.required)).map((r) => r.source));
-    if (flaggedBy.size === 0) return false;
+    if (!records.some((r) => r.emblems.some((e) => e.item === item && e.required))) return false;
     const share = Math.max(0, ...records.filter((r) => r.stats).flatMap((r) => r.emblems.filter((e) => e.item === item).map((e) => e.share ?? 0)));
-    const tagged = records.some((r) => r.tags?.emblemsDependent && !flaggedBy.has(r.source));
-    return share >= rule.emblemShare || tagged;
+    return share >= rule.emblemShare;
   });
 }
 

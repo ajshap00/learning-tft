@@ -50,6 +50,8 @@
     "DA_18_SprykinAugment": { "kind": "trait", "trait": "DA_18_Sprykin", "short": "With Sprykin on, gain a second BFF summon, 45% as strong. Gain a Teemo, Veigar and Kobuko." },
     "DA_MoneyMonsoon": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now and every round for the rest of the game." },
     "DA_InvestedPlus": { "kind": "economy", "pays": "gold", "short": "Gain 26 gold, and a free reroll each round per 10 gold held above 50 (up to 80)." },
+    "DA_ShoppingSpree": { "kind": "economy", "pays": "rerolls", "short": "Gain 6 gold, and free shop refreshes each time you level up." },
+    "DA_HardCommit": { "kind": "direction", "short": "Gain a random emblem, plus a unit of that trait now and at each stage, and 3 gold." },
     "DA_GiantAndMighty": { "kind": "combat", "short": "Your team gains 225 Health and 10% max Health." },
     "DA_18_LunarTraitAugment": { "kind": "trait", "trait": "DA_18_Lunar", "short": "Lunar units gain 100 Health and 8% Damage Amp for each Solar unit you field." }
   },
@@ -72,7 +74,7 @@
         "best": "DA_CognitiveTaxPlus",
         "notes": {
           "DA_FocusedFire": "Stronger fights help a strong opening, but with no 2-stars and no items yet you'll drop some early fights anyway. It's the pick when your opening already has an item on a 2-star unit.",
-          "DA_18_BranchingOut": "One random emblem may never fit what the shops give you, while gold now pays off all game. A direction card helps most at 3-2 with no plan."
+          "DA_18_BranchingOut": "At 2-1 it's too early to know your board, so an emblem is a guess, while gold now pays off all game. A direction card helps most at 3-2 with no plan."
         },
         "takeaway": "Full health and a weak start at the first augment? Take the economy card.",
         "difficulty": 1,
@@ -194,7 +196,7 @@
         },
         "takeaway": "Several pairs on the bench? Free rerolls finish them; take the reroll card.",
         "difficulty": 2,
-        "extra": { "direction": "Three pairs on the bench, each one copy from a 2-star" }
+        "extra": { "direction": "Reroll board staying at 6; three pairs on the bench, each one copy from a 2-star" }
       },
       "offers": {
         "economy": [
@@ -253,27 +255,27 @@
     },
     {
       "id": "low-at-3-2",
-      "label": "Losing early",
+      "label": "Losing at 4-2",
       "rule": "low",
       "tier": "silver",
-      "round": "3-2",
+      "round": "4-2",
       "health": 34,
       "gold": 14,
-      "level": 5,
+      "level": 7,
       "streak": -5,
-      "from": "da-brambleback18",
-      "board": ["DA_18_Sentry", "DA_Scuttlecrab18", "DA_Murkwolf18", "DA_Krug18", "DA_18_Yorick"],
+      "from": "da-18-masteryi-ad",
+      "board": ["DA_Karma18", "DA_18_Yorick", "DA_Krug18", "DA_KogMaw18_AD", "DA_18_MasterYi_AD", "DA_Vi18", "DA_18_Sett"],
       "bench": [],
       "quiz": {
         "offer": ["DA_LateGameSpecialist", "DA_ItemGrabBag", "DA_18_BranchingOut"],
         "best": "DA_ItemGrabBag",
         "notes": {
-          "DA_LateGameSpecialist": "It pays only once you reach level 9, many rounds away, and at 34 health on a five-loss streak you may not get there. Gold that comes later suits a healthy board.",
+          "DA_LateGameSpecialist": "It pays only once you reach level 9, rounds away, and at 34 health on a five-loss streak you may not get there. Gold that comes later suits a healthy board.",
           "DA_18_BranchingOut": "A random emblem may need units you don't have, and you have no rounds to spare for a new plan. It suits a board with no traits on and health to spare."
         },
-        "takeaway": "Losing and low by 3-2? A finished item now beats gold later.",
+        "takeaway": "Low and losing at an augment pick? A finished item now beats gold later.",
         "difficulty": 1,
-        "extra": { "direction": "Riftbeast, still building" }
+        "extra": { "direction": "Blossom, mostly built" }
       },
       "offers": {
         "economy": [
@@ -466,7 +468,7 @@
         "best": "DA_MoneyMonsoon",
         "notes": {
           "DA_GiantAndMighty": "Tougher units help an opening that's already winning, but yours has no 2-stars yet. A combat card fits a strong opening, or low health later.",
-          "DA_TheTraitTree": "Random emblems may never match what the shops give you, while gold every round pays off all game. Emblems help most at 3-2 with no plan."
+          "DA_TheTraitTree": "At 2-1 it's too early to know your board, so emblems are a guess, while gold every round pays off all game. Emblems help most at 3-2 with no plan."
         },
         "takeaway": "First augment, full health, weak start? Gold that keeps coming pays off the longest.",
         "difficulty": 1,
@@ -505,7 +507,7 @@
         "best": "DA_GainGold",
         "notes": {
           "DA_BodyguardTraining": "Tougher units help a board that's ready to win, but with no items or 2-stars you'll drop some fights anyway. It fits a strong opening, or low health later.",
-          "DA_SpreadingRootsPlus": "Two random emblems may not fit the units you find, while gold now keeps earning interest. Emblems help most at 3-2 with no plan."
+          "DA_SpreadingRootsPlus": "At 2-1 it's too early to know your board, so emblems are a guess, while gold now keeps earning interest. Emblems help most at 3-2 with no plan."
         },
         "takeaway": "Weak start at full health? Gold early earns interest for the rest of the game.",
         "difficulty": 1,
@@ -540,11 +542,11 @@
       "board": ["DA_18_Camille", "DA_18_Leona", "DA_Vi18", "DA_KogMaw18_AD", "DA_18_Varus"],
       "bench": [],
       "quiz": {
-        "offer": ["DA_InvestedPlus", "DA_TonsOfStatsII", "DA_TheTraitTree"],
-        "best": "DA_TheTraitTree",
+        "offer": ["DA_ShoppingSpree", "DA_TonsOfStatsII", "DA_HardCommit"],
+        "best": "DA_HardCommit",
         "notes": {
-          "DA_InvestedPlus": "Gold is welcome, but with no trait switched on you don't yet know what to spend it on. It fits a healthy board that already has its plan.",
-          "DA_TonsOfStatsII": "Stats on a board with no traits on still leave it weak; you need a direction first. It's the pick when you're low and your board is set."
+          "DA_ShoppingSpree": "Its refreshes come only as you level, and with no trait of two or more units on you don't know what to roll for. Rerolls suit a board with pairs waiting.",
+          "DA_TonsOfStatsII": "Stats on a board with no real trait on still leave it weak; you need a direction first. It's the pick when you're low and your board is set."
         },
         "takeaway": "Nothing switched on at 3-2? Emblems or units to build around come first.",
         "difficulty": 2,
@@ -552,7 +554,7 @@
       },
       "offers": {
         "economy": [
-          { "id": "DA_InvestedPlus", "why": "Gold helps, but with no plan yet you don't know what to spend it on. A direction helps more." },
+          { "id": "DA_ShoppingSpree", "why": "Refreshes help, but with no plan yet you don't know what to roll for. A direction helps more." },
           { "id": "DA_MoneyMonsoon", "why": "Gold every round helps, but with no plan yet, a direction helps more." }
         ],
         "fight": [
@@ -560,8 +562,8 @@
           { "id": "DA_RadiantRelic", "why": "A strong item helps any board you end up with, but a direction helps more right now." }
         ],
         "plan": [
-          { "id": "DA_TheTraitTree", "why": "No traits are on yet, so three emblems give you something to build around." },
-          { "id": "DA_Flexible", "why": "Emblems now and each stage give you a direction while you still have no plan." }
+          { "id": "DA_HardCommit", "why": "No trait of two or more units is on yet, so an emblem with units of that trait every stage hands you a plan." },
+          { "id": "DA_TheTraitTree", "why": "Three emblems give you a direction to build towards while you still have no plan." }
         ]
       }
     }

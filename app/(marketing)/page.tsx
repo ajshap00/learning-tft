@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
 import { TRACK_IDS } from "@/lib/lessons";
-import { QUIZ_SUBJECTS } from "@/lib/quizzes/types";
+import { QUIZ_SECTIONS, QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
 const TUTORIAL_HREF = "/lessons/quick-start";
@@ -287,22 +287,28 @@ function QuizTile() {
         Quizzes
       </h3>
       <p className="mt-1 text-base text-ink-muted">
-        Short quizzes in {QUIZ_SUBJECTS.length} subjects. Each subject gets its own line in your gradebook.
+        Short quizzes in {QUIZ_SUBJECTS.length} subjects, from how the game works to judging real game moments. Each subject gets its own line in
+        your gradebook.
       </p>
-      <ul className="m-0 mt-4 grid flex-1 list-none grid-cols-2 content-start gap-x-4 gap-y-2.5 p-0">
-        {QUIZ_SUBJECTS.map((subject) => (
-          <li key={subject.id} className="flex items-center gap-2.5 font-bold leading-tight">
-            {/* An empty mark waiting for its grade, as on the gradebook. */}
-            <span
-              aria-hidden="true"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-ink-muted/60 font-marker text-base text-ink-muted"
-            >
-              ?
-            </span>
-            {subject.name}
-          </li>
-        ))}
-      </ul>
+      {QUIZ_SECTIONS.map((section, i) => (
+        <div key={section.id} className={`mt-4 ${i === QUIZ_SECTIONS.length - 1 ? "flex-1" : ""}`}>
+          <h4 className="text-sm font-bold tracking-[0.12em] text-ink-muted uppercase">{section.name}</h4>
+          <ul className="m-0 mt-2 grid list-none grid-cols-2 content-start gap-x-4 gap-y-2.5 p-0">
+            {QUIZ_SUBJECTS.filter((subject) => subject.section === section.id).map((subject) => (
+              <li key={subject.id} className="flex items-center gap-2.5 font-bold leading-tight">
+                {/* An empty mark waiting for its grade, as on the gradebook. */}
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-ink-muted/60 font-marker text-base text-ink-muted"
+                >
+                  ?
+                </span>
+                {subject.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
       <Button href="/quizzes" variant="secondary" size="lg" className="mt-5 w-full sm:w-auto sm:self-start">
         Try a quiz
       </Button>

@@ -352,8 +352,11 @@ export function toBoardViews(
   rules: TipRules = {},
   notes: BoardNotesFile | null = null,
   levelGuide: LevelGuideRows | undefined = undefined,
+  rerollGuide: { stayAt: number; rollAt?: string }[] = [],
 ): BoardView[] {
   const guideRounds = levelGuideRounds(levelGuide);
+  // The levelling guide's reroll round per level it stays at ("level 5, roll around 3-1"), for plans built without notes.
+  const rollAt = Object.fromEntries(rerollGuide.flatMap((r) => (r.rollAt ? [[r.stayAt, r.rollAt]] : [])));
   const tipTraits = catalog.traits.map((t) => ({
     id: t.id,
     name: t.name,
@@ -442,7 +445,7 @@ export function toBoardViews(
       ...(guideRounds ? { levelGuide: guideRounds } : {}),
     };
     // Without notes, a stage plan from the guide and the usual timings, when the style has a pattern.
-    const tipNotes = handNotes ?? (notes ? derivedNotes(tipInput, notes.timings) : undefined);
+    const tipNotes = handNotes ?? (notes ? derivedNotes(tipInput, notes.timings, rollAt) : undefined);
     if (tipNotes) tipInput.notes = tipNotes;
     const augmentLine = note ? augmentPriorityLine(note.augmentPriority) : null;
     const lines = factLines({

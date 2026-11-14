@@ -45,7 +45,7 @@
 import { BOARD_DECIDE, BOARD_WHEN } from "@/config/boards";
 import { parseRound, roundOrder, type StageKey } from "./notes";
 import type { Strength } from "./strength";
-import { reachedAt, splitTerms, term, traitCounts, wordCount, type TextPart, type TipInput, type TipUnit } from "./tips";
+import { reachedAt, spacesOf, splitTerms, term, traitCounts, wordCount, type TextPart, type TipInput, type TipUnit } from "./tips";
 
 /** An item as the box needs it. */
 export type WhenItem = { id: string; name: string; component: boolean; emblemTraitId?: string; parts: string[] };
@@ -84,7 +84,7 @@ export type WhenContext = {
   itemUsers?(itemId: string): string[];
   /** Carries of saved boards that take them to 3 stars: their worth is the 3-star, so they are no holder to switch to. */
   rerollCarries?: string[];
-  /** The carry of the `pivot` board, so the stop line does not name the unit the long-term line already leads to. */
+  /** The carry of the `pivot` board: the stop line may name it as the holder when the long-term pivot's level finds it. */
   pivotCarry?: string;
 };
 
@@ -98,6 +98,14 @@ export type PivotBoard = {
   units: string[];
   /** The carry's most recommended finished items (emblems aside), at most `BOARD_DECIDE.pivotTopItems`, best first. */
   items: string[];
+  /** All the carry's recommended finished items (emblems aside), best first: what a carry moving here can hand over. */
+  allItems: string[];
+  /** The carry's cost: a 1- or 2-cost carry may sit on another board that a pivot moves to. */
+  carryCost: number;
+  /** The level the plan finds the carry at (`carryLevelOf`), or null. */
+  carryLevel: number | null;
+  /** That level's shop share (per 100) at the carry's cost: under `BOARD_WHEN.econMinShare` the board is a high roll, no rescue. */
+  carryShare: number | null;
   strength: Strength;
   /** The level the board rolls at (`rollLevelOf`), or null. */
   level: number | null;
@@ -120,7 +128,7 @@ export type PivotFact = {
   units: number;
   match: "items" | "units";
   rerolls: boolean;
-  /** The level the board rolls at. */
+  /** The level the board finds its carry at (`carryLevelOf`). */
   level: number | null;
   /**
    * "now": a fast board at this board's level or lower, playable with what you have; "later": one that needs more
@@ -130,7 +138,7 @@ export type PivotFact = {
 };
 
 /** A unit that can hold the carry's items: its id, the carry's top items it uses (best first), and whether it is on the board. */
-export type HolderFact = { unit: string; items: string[]; onBoard: boolean };
+export type HolderFact = { unit: string; items: string[]; onBoard: boolean; level?: true };
 
 /** A condition under which the board's games place better than its own average: an emblem, the carry's full build, or an item. */
 export type Lift = { kind: "emblem" | "item" | "build"; items: string[]; unit?: string; count: number; avgPlace: number; base: number };
@@ -144,7 +152,19 @@ export type WhenSignal =
   /** Play: you have the item part the carry's main items share. */
   | { kind: "part"; item: string }
   /** Play, fast board: you can bank gold for the roll at its level; `odds` is the share of that level's shop slots (per 100) at `cost`. */
-  | { kind: "econ"; level: number; at?: string; cost: number; odds: number }
+  | {
+      kind: "econ";
+      level: number;
+      at?: string;
+      cost: number;
+      odds: number;
+      /** The roll's 2-star targets, when it looks for two or more: what the banked gold has to find. */
+      targets?: string[];
+      /** The carry's cost is under `BOARD_WHEN.econMinShare` of this level's shops: the next level that shows it more, and its share. */
+      rare?: { level: number; odds: number };
+      /** The plan's next level after the roll and its round, said in place of the shop share. */
+      then?: { level: number; at: string };
+    }
   /** Play, a board that rolls in stage 4: you can bank gold through stage `through` while buying copies for the roll. */
   | { kind: "save"; level: number; through: number; at?: string }
   /** Play, fast board: a strong start (or the plan's win streak) lets you wait for the roll at `level`. */
@@ -154,7 +174,7 @@ export type WhenSignal =
   /** Play: the early units that lead into the board (the line says which of them stay). */
   | { kind: "path"; units: string[] }
   /** Play, a Niche board: a condition its games place clearly better under (`lifts`): places better by `gain`; `also` on the second one. */
-  | { kind: "viable"; lift: "emblem" | "item" | "build"; items: string[]; unit?: string; gain: number; also?: true }
+  | { kind: "viable"; lift: "emblem" | "item" | "build"; items: string[]; unit?: string; gain: number; also?: true; team?: true }
   /** Skip: no copy of the emblem the board depends on (by the round the board rolls, when that is in stage 4 or later). */
   | { kind: "no-emblem"; item: string; by?: string }
   /** Skip: no copy of the item part the carry's main items share, by the plan's first roll. */
@@ -162,9 +182,9 @@ export type WhenSignal =
   /** Skip: the stage plan's own fallback (still losing at a round), and the roll it would otherwise save for. */
   | { kind: "losing"; by: string; then: "other-board" | "four-cost-board"; roll?: string }
   /** Skip: how many rivals the carry's star target bears (`contestFact`). */
-  | { kind: "contested"; unit: string; stars: 2 | 3; need: number; pool: number; rivals: number }
+  | { kind: "contested"; units: string[]; stars: 2 | 3; need: number; pool: number; rivals: number }
   /** Skip, a board that rolls in stage 4 or later: low on health in the stage before its roll at `by`. */
-  | { kind: "low-health"; by: string; level: number }
+  | { kind: "low-health"; by: string; level: number; twoStars?: number }
   /**
    * Commit: for a carry the plan takes to 3 stars, a few copies with fewer rivals than `rivals` (the carry's
    * `contestFact`) collecting them (`unit`); the emblem the board depends on; parts for the carry's most recommended
@@ -176,7 +196,7 @@ export type WhenSignal =
    * hold fewer than `keep` copies), stop rolling for it: give its items to `holder` (`holderFact`), naming the items
    * it uses as far as fits (`reason`), or with no holder, level and play your strongest board around the items.
    */
-  | { kind: "stop"; unit: string; rivals: number; keep?: number; holder?: string; items: string[]; onBoard?: boolean; reroll: boolean; reason: PivotReason }
+  | { kind: "stop"; unit: string; rivals: number; keep?: number; holder?: string; items: string[]; onBoard?: boolean; level?: true; short?: true; reroll: boolean; reason: PivotReason }
   /**
    * Pivot: another saved board (`pivotFact`) that shares the carry's items or most of its units. "now": with the skip
    * line's rivals on the carry, play it at its level; "later": long-term, if healthy with gold for its level.
@@ -368,7 +388,7 @@ export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need:
   const pool = unit ? ctx.pool[unit.cost - 1] : undefined;
   if (!need || !pool || pool <= need) return null;
   let rivals = 1;
-  while (rivals * need < pool - need) rivals++;
+  while (pool - (rivals + 1) * need > BOARD_DECIDE.contestSpare * pool) rivals++;
   return { stars, need, pool, rivals };
 }
 
@@ -431,14 +451,40 @@ export function commitSignal(ctx: WhenContext): WhenSignal | null {
   return tries.find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.decideWords) ?? null;
 }
 
+/**
+ * The level the plan finds the carry at: the first roll that looks for it,
+ * else the level reached by the stage of a step that buys every copy of it
+ * (a key unit), else the board's roll level.
+ */
+export function carryLevelOf(ctx: WhenContext): number | null {
+  const id = ctx.tipInput.carryId;
+  const steps = planSteps(ctx);
+  const roll = steps.find(({ step }) => step.do === "roll" && step.for.some((f) => f.unit === id));
+  if (roll && roll.step.do === "roll") return roll.step.level;
+  const key = steps.findIndex(({ step }) => step.do === "key" && step.unit === id);
+  if (key >= 0) {
+    const order = ["1-2", "3", "4", "5+"];
+    const upTo = steps.filter(({ key: k }) => order.indexOf(k) <= order.indexOf(steps[key].key));
+    const levels = upTo.flatMap(({ step }) => (step.do === "level" ? [step.to] : []));
+    if (levels.length > 0) return Math.max(...levels);
+  }
+  return rollLevelOf(ctx);
+}
+
 /** A saved board as the pivot rule weighs it. */
 export function pivotBoard(ctx: WhenContext, board: { id: string; name: string; variant: boolean; popularity: number }): PivotBoard {
   const t = ctx.tipInput;
+  const carry = t.board.find((u) => u.id === t.carryId);
+  const carryLevel = carryLevelOf(ctx);
   return {
     ...board,
     carry: t.carryId,
     units: [...new Set(t.board.map((u) => u.id))],
     items: topItems(ctx, BOARD_DECIDE.pivotTopItems),
+    allItems: topItems(ctx, 99),
+    carryCost: carry?.cost ?? 0,
+    carryLevel,
+    carryShare: carry && carryLevel ? shopShare(ctx, carryLevel, carry.cost) : null,
     strength: ctx.strength ?? "unrated",
     level: rollLevelOf(ctx),
     rerolls: targetStars(ctx, t.carryId) >= 3,
@@ -458,16 +504,22 @@ export function pivotBoard(ctx: WhenContext, board: { id: string; name: string; 
 export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | null {
   const targets: readonly Strength[] = BOARD_DECIDE.pivotTargets;
   const scored = boards.flatMap((b) => {
-    if (b.id === from.id || b.variant || !targets.includes(b.strength) || b.carry === from.carry || b.units.includes(from.carry) || b.needsEmblem) return [];
+    if (b.id === from.id || b.variant || !targets.includes(b.strength) || b.carry === from.carry || b.needsEmblem) return [];
+    // A 3-cost or dearer carry is the contested unit, so a board that fields it is no escape; a 1- or 2-cost carry on it is just a unit.
+    if (b.units.includes(from.carry) && from.carryCost >= BOARD_DECIDE.pivotFieldsCarryFromCost) return [];
     if (b.rerolls && (from.rerolls || (b.level ?? 0) < (from.level ?? 0))) return [];
-    const items = from.items.filter((id) => b.items.includes(id));
+    // A board whose carry its own level rarely shows is a high roll, not a rescue.
+    if ((b.carryShare ?? 0) < BOARD_WHEN.econMinShare) return [];
+    const items = from.items.filter((id) => b.allItems.includes(id));
     const units = from.units.filter((id) => b.units.includes(id)).length;
     const match: PivotFact["match"] | null = items.length >= BOARD_DECIDE.pivotSharedItems ? "items" : units >= BOARD_DECIDE.pivotSharedUnits ? "units" : null;
     return match ? [{ b, items, units, match }] : [];
   });
   const rank = (s: Strength) => targets.indexOf(s);
+  // From a reroll board every pivot means leveling: the fewest levels to climb comes first.
   scored.sort(
     (x, y) =>
+      (from.rerolls ? (x.b.carryLevel ?? 99) - (y.b.carryLevel ?? 99) : 0) ||
       y.items.length - x.items.length ||
       Number(y.b.rerolls === from.rerolls) - Number(x.b.rerolls === from.rerolls) ||
       y.units - x.units ||
@@ -476,8 +528,8 @@ export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | n
   );
   const best = scored[0];
   if (!best) return null;
-  const when: PivotFact["when"] = !from.rerolls && !best.b.rerolls && (best.b.level ?? 0) <= (from.level ?? 0) ? "now" : "later";
-  return { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match, rerolls: best.b.rerolls, level: best.b.level, when };
+  const when: PivotFact["when"] = !from.rerolls && !best.b.rerolls && (best.b.carryLevel ?? 99) <= (from.level ?? 0) ? "now" : "later";
+  return { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match, rerolls: best.b.rerolls, level: best.b.carryLevel, when };
 }
 
 /**
@@ -505,9 +557,10 @@ export function pivotSignal(ctx: WhenContext): WhenSignal | null {
  * `BOARD_DECIDE.holderSharedItems` of the carry's top
  * `BOARD_DECIDE.pivotTopItems` items, no cheaper than the carry, and either
  * on the board already or one this board's roll level shows in at least
- * `BOARD_WHEN.econMinShare` of its shop slots. Off the board, never the
- * 3-star carry of another saved board (switching to it is starting a new
- * reroll), nor the carry of the long-term pivot (that line names it).
+ * `BOARD_WHEN.econMinShare` of its shop slots (the long-term pivot's carry:
+ * at that pivot's level, and then the line says to level), off the board
+ * never cheaper than `BOARD_DECIDE.holderMinCost`. Never the 3-star carry of another saved board,
+ * even on this one: handing it the items is starting a new reroll.
  * Ranked: on the board, more of the items shared, best user of more of them
  * (`itemUsers`), dearer, by name.
  */
@@ -518,19 +571,21 @@ export function holderFact(ctx: WhenContext): HolderFact | null {
   if (!carry || !level || !ctx.holderPool) return null;
   const top = topItems(ctx, BOARD_DECIDE.pivotTopItems);
   const reroll = new Set(ctx.rerollCarries ?? []);
-  const pivotCarry = ctx.pivot?.when === "later" ? ctx.pivotCarry : undefined;
+  const later = ctx.pivot?.when === "later" && ctx.pivot.level ? { carry: ctx.pivotCarry, level: ctx.pivot.level } : null;
   const scored = ctx.holderPool.flatMap((u) => {
-    if (u.id === carry.id || u.cost < carry.cost) return [];
+    if (u.id === carry.id || u.cost < carry.cost || reroll.has(u.id)) return [];
     const items = top.filter((id) => u.items.includes(id));
     if (items.length < BOARD_DECIDE.holderSharedItems) return [];
     const onBoard = t.board.some((b) => b.id === u.id);
-    if (!onBoard && (reroll.has(u.id) || u.id === pivotCarry || (shopShare(ctx, level, u.cost) ?? 0) < BOARD_WHEN.econMinShare)) return [];
+    const now = (shopShare(ctx, level, u.cost) ?? 0) >= BOARD_WHEN.econMinShare;
+    const atPivot = u.id === later?.carry && (shopShare(ctx, later.level, u.cost) ?? 0) >= BOARD_WHEN.econMinShare;
+    if (!onBoard && ((!now && !atPivot) || u.cost < BOARD_DECIDE.holderMinCost)) return [];
     const best = items.filter((id) => (ctx.itemUsers?.(id) ?? []).includes(u.id)).length;
-    return [{ u, items, onBoard, best }];
+    return [{ u, items, onBoard, best, level: !onBoard && !now }];
   });
   scored.sort((x, y) => Number(y.onBoard) - Number(x.onBoard) || y.items.length - x.items.length || y.best - x.best || y.u.cost - x.u.cost || x.u.name.localeCompare(y.u.name));
   const pick = scored[0];
-  return pick ? { unit: pick.u.id, items: pick.items, onBoard: pick.onBoard } : null;
+  return pick ? { unit: pick.u.id, items: pick.items, onBoard: pick.onBoard, ...(pick.level ? { level: true } : {}) } : null;
 }
 
 /**
@@ -550,7 +605,15 @@ export function stopSignal(ctx: WhenContext): WhenSignal | null {
   const holder = holderFact(ctx);
   const base = { kind: "stop" as const, unit: t.carryId, rivals, ...(reroll ? { keep: BOARD_DECIDE.keepContestingCopies } : {}), reroll };
   const tries: WhenSignal[] = holder
-    ? (["named", "count"] as const).map((reason) => ({ ...base, holder: holder.unit, items: holder.items.slice(0, 2), onBoard: holder.onBoard, reason }))
+    ? (["named", "short", "count"] as const).map((r) => ({
+        ...base,
+        holder: holder.unit,
+        items: holder.items.slice(0, 2),
+        onBoard: holder.onBoard,
+        ...(holder.level ? { level: true as const } : {}),
+        reason: r === "short" ? ("named" as const) : r,
+        ...(r === "short" ? { short: true as const } : {}),
+      }))
     : [];
   tries.push({ ...base, items: [], reason: "none" });
   return tries.find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.decideWords) ?? null;
@@ -590,6 +653,62 @@ function partDeadline(ctx: WhenContext): string | undefined {
   return eight && stageOf(eight) <= 4 ? eight : undefined;
 }
 
+/**
+ * The units whose contest the board bears worst: of the carry and every unit
+ * the plan takes to 3 stars (coordinator, 2026-11-14), those with the fewest
+ * rivals (`contestFact`), sharing one pool, star target and threshold; the
+ * carry first, then in board order.
+ */
+export function contestUnits(ctx: WhenContext): { units: string[]; fact: { stars: 2 | 3; need: number; pool: number; rivals: number } } | null {
+  const t = ctx.tipInput;
+  const ids = [...new Set([t.carryId, ...t.board.filter((u) => targetStars(ctx, u.id) >= 3).map((u) => u.id)])];
+  const facts = ids.flatMap((id) => {
+    const f = contestFact(ctx, id);
+    return f ? [{ id, f }] : [];
+  });
+  if (facts.length === 0) return null;
+  const worst = facts.reduce((a, b) => (b.f.rivals < a.f.rivals ? b : a));
+  const same = facts.filter((x) => x.f.rivals === worst.f.rivals && x.f.pool === worst.f.pool && x.f.stars === worst.f.stars && x.f.need === worst.f.need);
+  return { units: same.map((x) => x.id), fact: worst.f };
+}
+
+/** A fast board's roll targets wanted at 2 stars, in the roll's order. */
+function twoStarTargets(ctx: WhenContext, roll: Roll | null): string[] {
+  if (!roll) return [];
+  for (const { step } of planSteps(ctx)) if (step.do === "roll" && step.level === roll.level && (step.at ?? levelRound(ctx, step.level)) === roll.at) return [...new Set(step.for.filter((f) => f.stars === 2).map((f) => f.unit))];
+  return [];
+}
+
+/**
+ * A fast board's gold line: bank to the interest cap for the roll, with that
+ * level's shop share for the cost it rolls for (`econCost`), or the 2-star
+ * targets the roll must find when there are two or more. When the carry
+ * itself is under `BOARD_WHEN.econMinShare` of that level's shops, the line
+ * says so and names the next level that shows it more.
+ */
+function econSignal(ctx: WhenContext, roll: Roll): Extract<WhenSignal, { kind: "econ" }> | null {
+  const carry = ctx.tipInput.board.find((u) => u.id === ctx.tipInput.carryId);
+  const at = roll.at ? { at: roll.at } : {};
+  if (carry && roll.units.includes(carry.id)) {
+    const odds = shopShare(ctx, roll.level, carry.cost);
+    if (odds !== null && odds < BOARD_WHEN.econMinShare) {
+      for (let level = roll.level + 1; level <= (ctx.tipInput.shopOdds?.length ?? 0); level++) {
+        const more = shopShare(ctx, level, carry.cost);
+        if (more !== null && more >= BOARD_WHEN.econMinShare) return { kind: "econ", level: roll.level, ...at, cost: carry.cost, odds, rare: { level, odds: more } };
+      }
+    }
+  }
+  const cost = econCost(ctx, roll);
+  const odds = cost ? shopShare(ctx, roll.level, cost) : null;
+  if (!cost || odds === null) return null;
+  const targets = twoStarTargets(ctx, roll);
+  const next = planSteps(ctx).flatMap(({ step }) => (step.do === "level" && step.to > roll.level && step.at ? [{ level: step.to, at: step.at }] : []))[0];
+  return { kind: "econ", level: roll.level, ...at, cost, odds, ...(targets.length >= 2 ? { targets } : {}), ...(next && roll.at ? { then: next } : {}) };
+}
+
+/** Early units a later upgrade takes the place of (the guide's late upgrades): they stay only as far as the shown board. */
+const replacedLater = (ctx: WhenContext) => new Set(ctx.tipInput.upgrades.flatMap((up) => ("replaces" in up ? [up.replaces.id] : [])));
+
 /** The early units that stay on the final board. */
 const staying = (ctx: WhenContext, ids: string[]) => ids.filter((id) => ctx.tipInput.board.some((u) => u.id === id));
 
@@ -612,12 +731,16 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "part": {
       const name = itemName(c.item);
-      return `Your early parts include ${some(name)}: both core items build from ${plural(name) ? "them" : "one"}.`;
+      return `Your early parts include ${some(name)}: each core item uses ${plural(name) ? "them" : "one"}.`;
     }
-    case "econ":
+    case "econ": {
+      if (c.rare) return `You can level past ${c.at ?? `level ${c.level}`}: ${c.cost}-costs are ${c.odds}% of level ${c.level} shops, ${c.rare.odds}% at level ${c.rare.level}.`;
       if (!gold) return `You have strong economy: the big roll is at level ${c.level}${c.at ? `, ${c.at}` : ""}.`;
-      if (c.level >= 9 || !c.at) return `You can level on time and still bank ${gold} gold: level ${c.level} shops are ${c.odds}% ${c.cost}-costs.`;
-      return `You can bank ${gold} gold before the ${c.at} roll: level ${c.level} shops are ${c.odds}% ${c.cost}-costs.`;
+      // Why 50: interest stops growing there (data/rules.json maxInterestGold).
+      const why = c.targets ? `the roll needs 2-star ${listWords(c.targets.map(unitName))}` : c.then ? `then reach level ${c.then.level} at ${c.then.at}` : `level ${c.level} shops are ${c.odds}% ${c.cost}-costs`;
+      if (c.level >= 9 || !c.at) return `You can reach level ${c.level}${c.at ? ` by ${c.at}` : ""} with ${gold} gold, the interest cap, in hand.`;
+      return c.then && !c.targets ? `You can hold ${gold} gold, the interest cap, until ${c.at}, ${why}.` : `You can hold ${gold} gold, the interest cap, until ${c.at}: ${why}.`;
+    }
     case "save": {
       const roll = c.at ? `the ${c.at} roll` : `the level ${c.level} roll`;
       return gold ? `You can bank ${gold} gold through stage ${c.through} while buying copies for ${roll}.` : `You can save gold through stage ${c.through} while buying copies for ${roll}.`;
@@ -633,6 +756,8 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const gain = `${c.gain.toFixed(2)} places better`;
       if (c.lift === "build") return `You can ${c.also ? "also " : ""}build ${listWords(c.items.map(itemName))}: those games average ${gain}.`;
       const one = article(itemName(c.items[0]));
+      // An item not on the carry's own list is a team item, never a dependency of the carry.
+      if (c.team) return `${cap(one)} on ${c.also ? "the team helps too" : "the team"}: games with one average ${gain}.`;
       if (c.also) return `${c.lift === "emblem" ? `You also hold ${one}` : `You can also build ${one}`}: games with one average ${gain}.`;
       return `Worth it if you ${c.lift === "emblem" ? "hold" : "can build"} ${one}: games with one average ${gain}.`;
     }
@@ -640,7 +765,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const list = listWords(c.units.map(unitName), "or");
       const stay = staying(ctx, c.units);
       // Every early unit stays: each early copy counts. None stays: an opener that gives way. Some: which ones stay.
-      if (stay.length === c.units.length) return `You find early ${list}: ${c.units.length === 2 ? "both" : `all ${count(c.units.length)}`} stay to the end.`;
+      if (stay.length === c.units.length) return `You find early ${list}: ${c.units.length === 2 ? "both" : `all ${count(c.units.length)}`} stay ${stay.some((id) => replacedLater(ctx).has(id)) ? `into level ${spacesOf(ctx.tipInput.board)}` : "to the end"}.`;
       if (stay.length === 0) return `You open with ${list}: they lead in, then give way.`;
       const leave = c.units.filter((id) => !stay.includes(id));
       // The carry is already named in the list: the second mention says "the carry".
@@ -650,7 +775,9 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
         stay.length === 1 ? `${stay[0] === ctx.tipInput.carryId ? "only the carry" : unitName(stay[0])} stays` :
         `${listWords(stay.map(stayName))} stay`;
       const lead = `You open with ${list}: ${who}`;
-      return wordCount(`${lead} to the end.`) <= WHEN_LIMITS.words ? `${lead} to the end.` : `${lead}.`;
+      // An early unit a later upgrade replaces stays only as far as the shown board's level.
+      const tail = stay.some((id) => replacedLater(ctx).has(id)) ? ` into level ${spacesOf(ctx.tipInput.board)}` : " to the end";
+      return wordCount(`${lead}${tail}.`) <= WHEN_LIMITS.words ? `${lead}${tail}.` : `${lead}.`;
     }
     case "no-emblem": {
       const fact = emblemFact(ctx, c.item);
@@ -661,19 +788,21 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       return `No ${itemName(c.item)}${by}: neither core item ${c.by && stageOf(c.by) === 4 && (firstRoll(ctx)?.stage ?? 0) >= 5 ? "is ready for stage 4" : "is ready for the roll"}.`;
     case "losing": {
       const then = c.then === "four-cost-board" ? "play a 4-cost carry" : "play another board";
-      return `Still losing at ${c.by}: ${then} instead${c.roll ? ` of saving for the ${c.roll} roll` : ""}.`;
+      // Low health, not losing: a reroll board may lose on purpose for the streak gold.
+      return `Low on health at ${c.by}: ${then} instead${c.roll ? ` of saving for the ${c.roll} roll` : ""}.`;
     }
     case "contested": {
       // The fewest rivals that leave no spare copy: fewer than that is workable, so the line names this many.
       const who = c.rivals === 1 ? `Another player ${term(WHEN_TERMS.contested, "contests")}` : `${cap(count(c.rivals))} or more rivals ${term(WHEN_TERMS.contested, "contest")}`;
       const players = c.rivals + 1;
       const total = players * c.need;
-      const why = total === c.pool ? `would use all ${c.pool} copies` : `need ${total} copies, and only ${c.pool} exist`;
-      return `${who} ${unitName(c.unit)}: ${count(players)} ${c.stars}-stars ${why}.`;
+      const why = total === c.pool ? `would use all ${c.pool} copies` : total < c.pool ? `need ${total} of ${c.pool} copies` : `need ${total} copies, and only ${c.pool} exist`;
+      return `${who} ${listWords(c.units.map(unitName), "or")}: ${count(players)} ${c.stars}-stars ${why}.`;
     }
     case "low-health": {
       const stage = stageOf(c.by) - 1;
       if (isFast(ctx) && c.level >= 9) return `Your health is low in stage ${stage}: you can't hold out for level ${c.level} at ${c.by}.`;
+      if (isFast(ctx) && c.twoStars) return `Your health is low in stage ${stage}: the ${c.by} roll still has to find ${count(c.twoStars)} 2-stars.`;
       if (isFast(ctx)) return `Your health is low in stage ${stage}: holding gold until the ${c.by} roll costs too much.`;
       return `Your health is low in stage ${stage}: saving for the ${c.by} roll costs too many fights.`;
     }
@@ -690,7 +819,9 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const rivals = c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`;
       const trigger = `With ${rivals} on ${unitName(c.unit)}${c.keep ? ` and under ${c.keep} copies` : ""}`;
       if (!c.holder) return `${trigger}, ${c.reroll ? "stop, level" : "stop rolling for it"} and play your strongest board with the items.`;
-      const stop = c.reroll && !c.onBoard ? "stop and level" : c.reroll ? "stop" : "stop rolling for it";
+      const floor = c.holder ? (shopShare(ctx, rollLevelOf(ctx) ?? 0, [...(ctx.holderPool ?? [])].find((u) => u.id === c.holder)?.cost ?? 0) ?? 0) <= BOARD_WHEN.econMinShare : false;
+      // "level up" is the short form of "stop and level", so the items can still be named.
+      const stop = c.level || (c.reroll && (!c.onBoard || floor)) ? (c.short ? "level up" : "stop and level") : c.reroll ? "stop" : "stop rolling for it";
       const uses = c.reason === "named" ? listWords(c.items.map(itemName)) : `${count(c.items.length)} of its items`;
       return `${trigger}, ${stop}: ${unitName(c.holder)} uses ${uses}.`;
     }
@@ -731,6 +862,18 @@ function fit(ctx: WhenContext, ids: string[], make: (ids: string[]) => WhenSigna
 /** A signal when it fits the word budget, else null. */
 const fits = (ctx: WhenContext, c: WhenSignal): WhenSignal | null => (wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words ? c : null);
 
+/** Whether one more unit of an emblem's trait reaches a step the shown board does not. */
+function emblemAddsStep(ctx: WhenContext, id: string): boolean {
+  const trait = ctx.item(id)?.emblemTraitId;
+  const tr = trait ? ctx.trait(trait) : null;
+  if (!trait || !tr) return false;
+  const count = traitCounts(ctx.tipInput.board).get(trait) ?? 0;
+  return reachedAt(tr.breakpoints, count + 1) > reachedAt(tr.breakpoints, count);
+}
+
+/** Whether an item is on the carry's own list: its recommended items or the items it holds in the picture. */
+const carryUses = (ctx: WhenContext, id: string) => ctx.recommended.includes(id) || ctx.carryItems.includes(id);
+
 /** A Niche board's viability conditions, best first: an item already in an earlier full build says nothing new and is left out. */
 function viabilitySignals(ctx: WhenContext): WhenSignal[] {
   const out: WhenSignal[] = [];
@@ -738,7 +881,10 @@ function viabilitySignals(ctx: WhenContext): WhenSignal[] {
   for (const l of ctx.lifts ?? []) {
     if (out.length >= NICHE_VIABILITY_LINES) break;
     if (l.kind === "item" && l.items.every((id) => built.has(id))) continue;
-    const c: WhenSignal = { kind: "viable", lift: l.kind, items: l.items, ...(l.unit ? { unit: l.unit } : {}), gain: Math.round((l.base - l.avgPlace) * 100) / 100, ...(out.length > 0 ? { also: true as const } : {}) };
+    // An emblem whose trait reaches no new step with one more unit is a correlation, not a condition.
+    if (l.kind === "emblem" && !emblemAddsStep(ctx, l.items[0])) continue;
+    const team = l.kind === "item" && !carryUses(ctx, l.items[0]) ? { team: true as const } : {};
+    const c: WhenSignal = { kind: "viable", lift: l.kind, items: l.items, ...(l.unit ? { unit: l.unit } : {}), gain: Math.round((l.base - l.avgPlace) * 100) / 100, ...(out.length > 0 ? { also: true as const } : {}), ...team };
     if (!fits(ctx, c)) continue;
     out.push(c);
     if (l.kind === "build") for (const id of l.items) built.add(id);
@@ -795,10 +941,13 @@ export function whenSignals(ctx: WhenContext): BoardWhen {
   }
   for (const e of emblems.filter((x) => !x.depends)) play.push(fits(ctx, { kind: "emblem", item: e.id }));
 
+  const early = [...new Set(t.early.map((u) => u.id))];
+  const path = early.length >= 2 ? fit(ctx, early, (units) => ({ kind: "path", units }), 2) : null;
   if (fast && roll) {
-    const cost = econCost(ctx, roll);
-    const odds = cost ? shopShare(ctx, roll.level, cost) : null;
-    if (cost && odds !== null) play.push(fits(ctx, { kind: "econ", level: roll.level, ...(roll.at ? { at: roll.at } : {}), cost, odds }));
+    const econ = econSignal(ctx, roll);
+    play.push(econ ? (fits(ctx, econ) ?? (econ.targets ? fits(ctx, { ...econ, targets: undefined }) : null)) : null);
+    // The early units come before the strong-start line: that line's other half is the low-health skip line.
+    play.push(path);
     const streakInPlan = planSteps(ctx).some(({ step }) => step.do === "streak");
     if (roll.level >= 9 || streakInPlan) play.push(fits(ctx, { kind: "streak", level: roll.level, ...(roll.at ? { at: roll.at } : {}), plan: streakInPlan }));
   } else if (roll && roll.stage <= 3) {
@@ -806,19 +955,22 @@ export function whenSignals(ctx: WhenContext): BoardWhen {
   } else if (roll) {
     play.push(fits(ctx, { kind: "save", level: roll.level, through: roll.stage - 1, ...(roll.at ? { at: roll.at } : {}) }));
   }
-  const early = [...new Set(t.early.map((u) => u.id))];
-  if (early.length >= 2) play.push(fit(ctx, early, (units) => ({ kind: "path", units }), 2));
+  if (!(fast && roll)) play.push(path);
 
   const fallbacks = planSteps(ctx).flatMap(({ step }) => (step.do === "fallback" && step.if === "shaky" && step.by ? [step] : []));
   for (const step of fallbacks) {
     const roll = first?.at && roundOrder(step.by!, first.at) < 0 ? { roll: first.at } : {};
     skip.push(fits(ctx, { kind: "losing", by: step.by!, then: step.then, ...roll }) ?? fits(ctx, { kind: "losing", by: step.by!, then: step.then }));
   }
-  const fact = contestFact(ctx, t.carryId);
-  if (fact) skip.push(fits(ctx, { kind: "contested", unit: t.carryId, ...fact }));
+  const contest = contestUnits(ctx);
+  if (contest) skip.push(fit(ctx, contest.units, (units) => ({ kind: "contested", ...contest.fact, units })));
   // Low health before the roll is the same idea as a fallback that already says what to do when losing before it.
   const fallbackFirst = fallbacks.some((s) => first?.at && roundOrder(s.by!, first.at) < 0);
-  if (late && first?.at && !fallbackFirst) skip.push(fits(ctx, { kind: "low-health", by: first.at, level: first.level }));
+  const twoStars = fast ? twoStarTargets(ctx, first) : [];
+  // On a fast board that rolls in stage 4, the gold line already says it waits for that roll; the health line
+  // stays only where it adds something: the 2-stars the roll must find.
+  const saidWait = fast && first?.stage === 4 && twoStars.length < 2 && play.some((c) => c?.kind === "econ");
+  if (late && first?.at && !fallbackFirst && !saidWait) skip.push(fits(ctx, { kind: "low-health", by: first.at, level: first.level, ...(twoStars.length >= 2 ? { twoStars: twoStars.length } : {}) }));
 
   // A board with no play numbers says only what its own units and items show: lines from the play style alone,
   // and low health before a roll from the usual timings, go while the list keeps another line.
@@ -968,10 +1120,13 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           if (c.level !== roll.level) problems.push(`${at}: level ${c.level} is not the level the board rolls at`);
           if (c.at !== undefined && c.at !== roll.at) problems.push(`${at}: the board rolls at ${roll.at ?? "no round"}`);
           if (c.kind === "econ" && c.level === roll.level) {
-            const cost = econCost(ctx, roll);
-            const odds = cost ? shopShare(ctx, roll.level, cost) : null;
-            if (c.cost !== cost || c.odds !== odds) problems.push(`${at}: level ${roll.level} shops are ${odds}% ${cost}-costs`);
-            else if (t.maxInterestGold && !text.includes(`${c.odds}% ${c.cost}-costs`)) problems.push(`${at}: the shop share is not written`);
+            const want = econSignal(ctx, roll);
+            if (!want || c.cost !== want.cost || c.odds !== want.odds || JSON.stringify(c.rare) !== JSON.stringify(want.rare)) problems.push(`${at}: level ${roll.level} shops are ${want?.odds}% ${want?.cost}-costs${want?.rare ? `, ${want.rare.odds}% at level ${want.rare.level}` : ""}`);
+            else if (c.targets && c.targets.join() !== (want.targets ?? []).join()) problems.push(`${at}: the roll's 2-star targets are ${(want.targets ?? []).join(", ") || "none"}`);
+            else if (c.rare && !text.includes(`${c.odds}% of level ${c.level} shops`)) problems.push(`${at}: the carry's shop share is not written`);
+            else if (JSON.stringify(c.then) !== JSON.stringify(want.then)) problems.push(`${at}: the plan's next level is ${want.then ? `${want.then.level} at ${want.then.at}` : "none"}`);
+            else if (c.then && !c.targets && !text.includes(`level ${c.then.level} at ${c.then.at}`)) problems.push(`${at}: the next level is not written`);
+            else if (!c.rare && !c.targets && !c.then && c.level < 9 && c.at && t.maxInterestGold && !text.includes(`${c.odds}% ${c.cost}-costs`)) problems.push(`${at}: the shop share is not written`);
           } else if (c.kind === "streak") {
             const streakInPlan = planSteps(ctx).some(({ step }) => step.do === "streak");
             if (roll.level < 9 && !streakInPlan) problems.push(`${at}: only a level 9 board or a plan that streaks`);
@@ -996,7 +1151,7 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
             const nameOf = (id: string) => (id === t.carryId && !tail.includes(units.find((u) => u.id === id)?.name ?? id) ? "the carry" : (units.find((u) => u.id === id)?.name ?? id));
             const leave = c.units.filter((id) => !stay.includes(id));
             const said =
-              stay.length === c.units.length ? /stay to the end/.test(tail) :
+              stay.length === c.units.length ? /stay (to the end|into level \d+)/.test(tail) :
               stay.length === 0 ? /give way/.test(text) :
               tail.includes(`all but ${nameOf(leave[0])}`) ? leave.length === 1 : stay.every((id) => tail.includes(nameOf(id))) && leave.every((id) => !tail.includes(nameOf(id)));
             if (!said) problems.push(`${at}: the early units that stay are ${stay.map(nameOf).join(", ") || "none"}`);
@@ -1010,6 +1165,8 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
           if (c.lift === "emblem" && !ctx.item(c.items[0])?.emblemTraitId) problems.push(`${at}: ${ctx.item(c.items[0])?.name ?? c.items[0]} is not an emblem`);
           if (c.lift === "build" && c.unit !== t.carryId) problems.push(`${at}: a build line is the carry's`);
+          if (c.lift === "emblem" && !emblemAddsStep(ctx, c.items[0])) problems.push(`${at}: one more ${ctx.item(c.items[0])?.name ?? c.items[0]} unit reaches no new step`);
+          if (Boolean(c.team) !== (c.lift === "item" && !carryUses(ctx, c.items[0]))) problems.push(`${at}: ${c.team ? "the carry uses this item" : "an item off the carry's list is a team item"}`);
           break;
         }
         case "losing":
@@ -1017,14 +1174,18 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           if (c.roll !== undefined && (c.roll !== first?.at || roundOrder(c.by, c.roll) >= 0 || !text.includes(c.roll))) problems.push(`${at}: the roll it saves for is the plan's first, after the fallback`);
           break;
         case "contested": {
-          const fact = contestFact(ctx, c.unit);
-          if (c.unit !== t.carryId) problems.push(`${at}: the contest line is the carry's`);
-          if (!fact || fact.stars !== c.stars || fact.need !== c.need || fact.pool !== c.pool || fact.rivals !== c.rivals) problems.push(`${at}: the pool numbers say ${fact ? `${fact.need} of ${fact.pool} for a ${fact.stars}-star, ${fact.rivals} rivals` : "nothing"}`);
-          else if (!new RegExp(`\\b${c.pool} (copies|exist)`).test(text) || !text.includes(`${c.stars}-stars`)) problems.push(`${at}: the pool numbers are not written`);
+          const worst = contestUnits(ctx);
+          if (!worst || c.rivals !== worst.fact.rivals || c.units.some((id) => !worst.units.includes(id)) || c.units[0] !== worst.units[0]) problems.push(`${at}: the units whose contest the board bears worst are ${worst?.units.join(", ") ?? "none"}`);
+          for (const id of c.units) {
+            const fact = contestFact(ctx, id);
+            if (!fact || fact.stars !== c.stars || fact.need !== c.need || fact.pool !== c.pool || fact.rivals !== c.rivals) problems.push(`${at}: the pool numbers for ${id} say ${fact ? `${fact.need} of ${fact.pool} for a ${fact.stars}-star, ${fact.rivals} rivals` : "nothing"}`);
+          }
+          if (!new RegExp(`\\b${c.pool} (copies|exist)`).test(text) || !text.includes(`${c.stars}-stars`)) problems.push(`${at}: the pool numbers are not written`);
           break;
         }
         case "low-health":
           if (!first || first.stage < 4 || first.at !== c.by || first.level !== c.level) problems.push(`${at}: low health is a reason to skip only before a roll in stage 4 or later`);
+          if (c.twoStars !== undefined && (!fast || twoStarTargets(ctx, first).length !== c.twoStars || c.twoStars < 2)) problems.push(`${at}: the roll looks for ${twoStarTargets(ctx, first).length} 2-stars`);
           break;
         case "commit": {
           const name = (id: string) => ctx.item(id)?.name ?? id;
@@ -1078,6 +1239,7 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
             const nameOf = (id: string) => ctx.holderPool?.find((u) => u.id === id)?.name ?? id;
             if (!text.includes(nameOf(holder.unit))) problems.push(`${at} does not write ${nameOf(holder.unit)}`);
             if (c.items.join() !== holder.items.slice(0, 2).join()) problems.push(`${at}: ${nameOf(holder.unit)} uses ${holder.items.join(", ")}`);
+            if (Boolean(c.level) !== Boolean(holder.level)) problems.push(`${at}: ${nameOf(holder.unit)} is ${holder.level ? "found only at the long-term pivot's level" : "findable now"}`);
             if (c.onBoard !== holder.onBoard) problems.push(`${at}: ${nameOf(holder.unit)} is ${holder.onBoard ? "" : "not "}on the board`);
             if (c.reason === "named") for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
           }

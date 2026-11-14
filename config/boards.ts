@@ -195,6 +195,21 @@ export const BOARD_DECIDE = {
    * Warwick and one variant) has a holder its level can find; at 3 most boards would have none.
    */
   holderSharedItems: 2,
+  /** An item holder bought off the board costs at least this: a 1- or 2-cost unit is a stopgap, not a home for finished items. */
+  holderMinCost: 3,
+  /**
+   * A pivot may move to a board that fields this board's carry only when the carry costs less than this: a 1- or
+   * 2-cost carry there is just a unit (coordinator, 2026-11-14: Karma to Ahri), a dearer one is the contested unit.
+   */
+  pivotFieldsCarryFromCost: 3,
+  /**
+   * Contest (lib/boards/when.ts `contestFact`): the fewest rivals at which every player's copies of a unit's star
+   * target leave no more than this share of its pool spare. Patch 18.6: a 1-cost 3-star skips at two rivals (27 of
+   * 30, 3 spare), a 2-cost 3-star at two (27 of 25), a 3-cost 3-star at one (18 of 18), a 4-cost 2-star at two (9 of
+   * 10, 1 spare) and a 5-cost 2-star at two (9 of 9); with one rival a 5-cost 2-star still leaves 3 of 9 (owner:
+   * 5-cost carries tolerate a contester).
+   */
+  contestSpare: 0.1,
   /**
    * A 3-star carry with a rival on it is still worth finishing from this many copies: two 2-stars in hand
    * (2 x copiesToUpgrade), three copies from done. A judgment, not a game rule; the owner may move it.

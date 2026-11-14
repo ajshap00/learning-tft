@@ -1,6 +1,6 @@
 {
   "_verified": {"patch": "18.6", "checkedOn": "2026-11-12", "scope": "set", "notes": "Rule-of-thumb level timings from a set 18 guide pasted by the owner."},
-  "_note": "About when to reach each level. Rules of thumb, not game rules: checked by lib/levelling. Rounds are stage-round. 'or' cells give a range.",
+  "_note": "About when to reach each level. Rules of thumb, not game rules: checked by lib/levelling. Rounds are stage-round. 'or' cells give a range. A reroll row's rollAt is the round its own line names ('around 3-1'), kept as a field so the boards page can use it.",
   "source": "Rule of thumb from a hand-written guide for set 18, pasted by the owner 2026-11-12 (notes in .cache/reference/bunnymuffins, section 1 'Usual level timings').",
   "pageNote": "A rough guide for set 18, not a rule of the game.",
   "normal": [
@@ -15,16 +15,19 @@
     {
       "cost": 1,
       "stayAt": 5,
+      "rollAt": "3-1",
       "when": "Reach level 5 around 3-1, roll there, and don't buy more levels until the 1-cost units are 3-star."
     },
     {
       "cost": 2,
       "stayAt": 6,
+      "rollAt": "3-2",
       "when": "Reach 6 around 3-2 and roll there, then slow roll; level to 7 near 4-5 and 8 near 5-2."
     },
     {
       "cost": 3,
       "stayAt": 7,
+      "rollAt": "4-1",
       "when": "Reach 7 around 4-1, find your carry at 2 stars, then slow roll for the 3-stars."
     }
   ]

@@ -9,7 +9,7 @@ import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type Play
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards } from "@/lib/boards";
 import { WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards/when";
-import { BOARD_DECIDE } from "@/config/boards";
+import { BOARD_DECIDE, BOARD_WHEN } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -314,7 +314,7 @@ describe("the saved boards' cards stay short", () => {
       expect(dep && whenContextOf(aphelios)!.item(dep.part)?.name).toBe("Recurve Bow");
       expect(box(aphelios).filter((l) => /Emblem|Recurve Bow/.test(l))).toEqual([
         "PLAY You hold an Elderwood Emblem: it takes Elderwood to 7.",
-        "PLAY Your early parts include a Recurve Bow: both core items build from one.",
+        "PLAY Your early parts include a Recurve Bow: each core item uses one.",
         "SKIP No Elderwood Emblem by 4-2: without it Elderwood stops short of 7.",
         "SKIP No Recurve Bow by 4-2: neither core item is ready for the roll.",
         "DECIDE You hold an Elderwood Emblem and parts for Guinsoo's Rageblade: commit to the level 8 roll at 4-2.",
@@ -352,7 +352,8 @@ describe("the saved boards' cards stay short", () => {
     if (yi) {
       // A 3-cost 3-star: two 3-stars take the whole pool, so one rival collecting it is enough to skip.
       expect(2 * rules.copiesForThreeStar).toBe(rules.poolCopiesCost3);
-      expect(box(yi)).toContain(`SKIP Another player contests Master Yi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
+      // Every unit the plan takes to 3 stars is judged: Kog'Maw and Vi are 3-cost 3-stars too.
+      expect(box(yi)).toContain(`SKIP Another player contests Master Yi, Kog'Maw or Vi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
     }
   });
 
@@ -361,15 +362,15 @@ describe("the saved boards' cards stay short", () => {
     const b = boards.find((x) => x.id === "da-brambleback18");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You can level on time and still bank 50 gold: level 9 shops are 15% 5-costs.",
-      "PLAY You open on a win streak: its gold helps pay for level 9 at 5-2.",
+      "PLAY You can reach level 9 by 5-2 with 50 gold, the interest cap, in hand.",
       "PLAY You open with Pebbles, Yorick, Scuttlecrab or Murkwolf: Pebbles and Murkwolf stay to the end.",
-      "SKIP Three or more rivals contest Brambleback: four 2-stars need 12 copies, and only 10 exist.",
-      "SKIP Your health is low in stage 3: holding gold until the 4-2 roll costs too much.",
-      // No commit or pivot line: Brambleback is a 2-star carry with no emblem or item part it depends on, and the
-      // only board with two of its items rerolls at level 7, below this board's level 9. The stop line names the
-      // unit whose own recommended items (unit-items.json) use two of Brambleback's.
-      "DECIDE With three rivals on Brambleback, stop rolling for it: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
+      "PLAY You open on a win streak: its gold helps pay for level 9 at 5-2.",
+      // The first roll (4-2) is for a 3-star Krug: one rival collecting it leaves no spare copy.
+      "SKIP Another player contests Krug: two 3-stars would use all 18 copies.",
+      // No commit or pivot line: Brambleback is a 2-star carry with no emblem or item part it depends on, and no
+      // other board fits the pivot rule. The stop line names the unit whose own recommended items (unit-items.json)
+      // use two of Brambleback's.
+      "DECIDE With two rivals on Brambleback, stop rolling for it: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: level up first, roll later.",
@@ -388,13 +389,15 @@ describe("the saved boards' cards stay short", () => {
       "PLAY You can bank 50 gold through stage 3 while buying copies for the 4-1 roll.",
       "PLAY You open with Karma, Yorick, Gromp or Master Yi: Yorick and the carry stay.",
       // The plan's own fallback, with no upgrade asked for: the 2-star is what the 4-1 roll is for.
-      "SKIP Still losing at 3-2: play a 4-cost carry instead of saving for the 4-1 roll.",
-      "SKIP Another player contests Master Yi: two 3-stars would use all 18 copies.",
+      "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-1 roll.",
+      "SKIP Another player contests Master Yi, Kog'Maw or Vi: two 3-stars would use all 18 copies.",
       "DECIDE A few copies and no rival collecting: commit to the level 7 roll at 4-1.",
       // Close to the 3-star, keep going; otherwise hand the items to Nidalee, already on the board.
-      "DECIDE With a rival on Master Yi and under 6 copies, stop: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
+      // Nidalee is on the board but a 4-cost at level 7 sits at the 10% floor: level up to field it.
+      "DECIDE With a rival on Master Yi and under 6 copies, level up: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
       // Not another reroll board (Mama Beak): a fast 9 board that uses two of the same items, with its condition.
-      "DECIDE Long-term, if you're healthy with gold for level 9: pivot to Riftbeast with Brambleback, keeping two items.",
+      // Brambleback's plan finds it at level 8 (4-2), though that board goes on to level 9.
+      "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast with Brambleback, keeping two items.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
@@ -477,11 +480,16 @@ describe("commit and pivot lines on every saved board", () => {
       expect(to.variantOf, `${b.id}: a pivot names a main board`).toBeNull();
       expect(targets, `${b.id}: ${to.id} is ${to.strength}`).toContain(to.strength);
       expect(to.carry.unit.id, b.id).not.toBe(b.carry.unit.id);
-      expect(unitsOf(to).has(b.carry.unit.id), `${b.id}: ${to.id} fields ${b.carry.unit.name}`).toBe(false);
+      // A 1- or 2-cost carry on the other board is just a unit there; a dearer one is the contested unit.
+      if (b.carry.unit.cost >= BOARD_DECIDE.pivotFieldsCarryFromCost) expect(unitsOf(to).has(b.carry.unit.id), `${b.id}: ${to.id} fields ${b.carry.unit.name}`).toBe(false);
+      // A board whose own level rarely shows its carry is a high roll, not a rescue.
+      const toLevel = p.level;
+      expect((lookup.shopOdds()?.[toLevel - 1]?.[to.carry.unit.cost - 1] ?? 0) * 100, `${b.id}: ${to.id}'s carry at level ${toLevel}`).toBeGreaterThanOrEqual(BOARD_WHEN.econMinShare);
       expect(emblemRequired[to.id] ?? [], `${b.id}: ${to.id} needs an emblem`).toEqual([]);
       expect(to.when.skip.some((l) => l.signal.kind === "no-emblem"), `${b.id}: ${to.id} depends on an emblem`).toBe(false);
       const mine = finished(b.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
-      const theirs = finished(to.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
+      // The carry's top items, found anywhere on the other carry's recommended list.
+      const theirs = finished(to.carry.unit.id);
       const shared = mine.filter((id) => theirs.includes(id));
       const units = [...unitsOf(b)].filter((id) => unitsOf(to).has(id)).length;
       if (p.match === "items") {

@@ -263,6 +263,12 @@ describe("usual timings", () => {
     const out = playSteps(input);
     expect(checkTips(input, out)).toEqual([]);
     expect(textOf(out, "Stage 3")).toBe("Level to 6 at 3-2 and roll for 2-star Unit C. Then slow roll at level 6 for 3-star Unit C.");
+    // The levelling guide's reroll round wins over the round the level is reached when it is later (level 5 rolls around 3-1).
+    const five = { ...base, rollLevel: 5 };
+    const late = derivedNotes(five, timings, { 5: "3-1" })!;
+    expect(late.stages["3"].find((s) => s.do === "roll")).toMatchObject({ level: 5, at: "3-1" });
+    expect(late.stages["1-2"].some((s) => s.do === "roll")).toBe(false);
+    expect(checkTips({ ...five, notes: late }, playSteps({ ...five, notes: late }))).toEqual([]);
     // No pattern timings, or no reroll level: no derived plan.
     expect(derivedNotes({ ...base, rollLevel: null }, timings)).toBeUndefined();
     expect(derivedNotes(base, {})).toBeUndefined();

@@ -13,8 +13,8 @@
   "reroll": [
     {
       "cost": 1,
-      "stayAt": 4,
-      "when": "Roll from 3-1 and don't buy levels until the 1-cost units are 3-star."
+      "stayAt": 5,
+      "when": "Reach level 5 around 3-1, roll there, and don't buy more levels until the 1-cost units are 3-star."
     },
     {
       "cost": 2,

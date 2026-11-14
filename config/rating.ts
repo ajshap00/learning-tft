@@ -109,9 +109,9 @@ export const LEVELLING = {
   expectedLevelByStage: { 2: 4, 3: 5, 4: 7, 5: 8, 6: 8 } as Readonly<Record<number, number>>,
   /** High-cost boards: level 9 from stage 6. */
   highCostByStage: { 2: 4, 3: 5, 4: 7, 5: 8, 6: 9 } as Readonly<Record<number, number>>,
-  /** Reroll boards by reroll cost: the guide's stay-at levels (4, 6, 7), then one level a stage. */
+  /** Reroll boards by reroll cost: the guide's stay-at levels (5, 6, 7), then one level a stage. */
   rerollByCost: {
-    1: { 2: 4, 3: 4, 4: 6, 5: 7, 6: 8 },
+    1: { 2: 4, 3: 5, 4: 6, 5: 7, 6: 8 },
     2: { 2: 4, 3: 5, 4: 6, 5: 7, 6: 8 },
     3: { 2: 4, 3: 5, 4: 7, 5: 7, 6: 7 },
   } as Readonly<Record<number, Readonly<Record<number, number>>>>,

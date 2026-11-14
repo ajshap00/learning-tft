@@ -12,6 +12,13 @@ export type PlayerCardData = {
   companion: CompanionPicture | null;
 };
 
+/** How many of the player's normal and ranked games carry a coaching grade (the report card needs PROFILE_MIN_GAMES). */
+export function countGradedGames(prisma: PrismaClient, userId: string): Promise<number> {
+  return prisma.grade.count({
+    where: { playerMatch: { userId, match: { queueId: { in: [...standardQueueIds()] } } } },
+  });
+}
+
 /**
  * What the player card on the games list shows: the date of the player's
  * most recent stored game, how many normal and ranked games carry a coaching
@@ -25,9 +32,7 @@ export async function getPlayerCard(prisma: PrismaClient, userId: string, puuid:
       orderBy: { match: { playedAt: "desc" } },
       select: { match: { select: { playedAt: true, raw: true } } },
     }),
-    prisma.grade.count({
-      where: { playerMatch: { userId, match: { queueId: { in: [...standardQueueIds()] } } } },
-    }),
+    countGradedGames(prisma, userId),
   ]);
   return {
     lastPlayedAt: latest?.match.playedAt ?? null,

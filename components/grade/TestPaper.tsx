@@ -25,6 +25,7 @@ export function TestPaper({
   student,
   queueLabel,
   placement,
+  reportHref,
   className = "mx-auto max-w-3xl",
 }: {
   grade: Grade;
@@ -33,12 +34,18 @@ export function TestPaper({
   queueLabel: string;
   /** Where the player finished, 1 to 8. Shown beside the grade. */
   placement: number;
+  /** Where the player's report card is, when they have one (it needs a few graded games); otherwise the link goes to their profile. */
+  reportHref?: string;
   className?: string;
 }) {
   const { summary } = grade;
   const missing = missingAreaCount(grade.areas);
   const capped = isLetterCapped(grade);
   const lesson = summary.lessonId ? lessonLink(summary.lessonId) : undefined;
+  const graded = tiles.filter((t) => t.letter !== null);
+  // "Strongest" only when there is a real comparison: two or more graded subjects and one clearly on top.
+  const top = graded.length > 1 ? [...graded].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)) : [];
+  const strongest = top.length > 1 && (top[0].score ?? 0) > (top[1].score ?? 0) && !top[0].focus ? top[0].area : null;
 
   const subjects: SheetSubject[] = tiles.map((tile) => ({
     key: tile.area,
@@ -46,6 +53,7 @@ export function TestPaper({
     letter: tile.letter,
     score: tile.score,
     focus: tile.focus,
+    strongest: tile.area === strongest,
     action: tile.lesson ? { label: "Lesson", srLabel: `Revise ${tile.name}: ${tile.lesson.title}`, href: tile.lesson.href } : undefined,
     line: tile.fact,
     detail: (
@@ -89,6 +97,7 @@ export function TestPaper({
           <GameNotes notes={summary.teamNotes ?? []} lobby={summary.lobby ?? null} />
         ) : undefined
       }
+      subjectsLabel="Subjects · from this game"
       openLabel="See how it was marked"
       closeLabel="Fold the test"
       teacher={
@@ -100,13 +109,19 @@ export function TestPaper({
             </span>
             {summary.praise.text}
           </p>
-          {summary.nextTime && <p className={`${TEACHER_HAND} mt-1 text-marker`}>{summary.nextTime.text}</p>}
+          {/* The fix is a few sentences with a number: printed for reading, in the marker's colour. The hand stays for the short praise. */}
+          {summary.nextTime && <p className="mt-2 text-base leading-snug font-semibold text-marker">{summary.nextTime.text}</p>}
           {lesson && (
             <Link href={lesson.href} className={paperLinkClass(true)}>
               Open the lesson: {lesson.title}
             </Link>
           )}
         </>
+      }
+      nav={
+        <Link href={reportHref ?? "/matches"} className={paperLinkClass(false)}>
+          {reportHref ? "Your report card" : "Your profile"}
+        </Link>
       }
       footLine={
         <>

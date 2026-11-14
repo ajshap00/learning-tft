@@ -3,6 +3,7 @@ import { paperLinkClass, TEACHER_HAND } from "@/components/paper/links";
 import { SubjectSheet, type SheetSubject } from "@/components/paper/SubjectSheet";
 import { AREA_INFO, REPORT_COMMENTS, REPORT_TIPS } from "@/content/grading";
 import { lessonLink } from "@/lib/lessons";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import type { PlayerProfile } from "@/lib/matches/profile";
 import type { SubjectDetail } from "@/lib/matches/subject-report";
 import { AREA_KEYS, type AreaKey, type GradeLetter } from "@/lib/rating/types";
@@ -43,6 +44,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
   const byScore = [...graded].sort((a, b) => (profile.areas[b].average ?? 0) - (profile.areas[a].average ?? 0));
   const best: AreaKey | undefined = byScore[0];
   const focus: AreaKey | undefined = byScore.length > 1 ? byScore[byScore.length - 1] : undefined;
+  const apart = best !== undefined && focus !== undefined && (profile.areas[best].average ?? 0) > (profile.areas[focus].average ?? 0);
   const focusLesson = focus && AREA_INFO[focus].lessonId ? lessonLink(AREA_INFO[focus].lessonId!) : undefined;
 
   const subjects: SheetSubject[] = AREA_KEYS.map((key) => {
@@ -56,6 +58,8 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
       letter: area.letter,
       score: area.average,
       focus: key === focus,
+      // Only with a real gap: two equal averages are neither strongest nor weakest.
+      strongest: apart && key === best,
       action: lesson
         ? { label: "Lesson", srLabel: `Revise ${info.name}: ${lesson.title}`, href: lesson.href }
         : undefined,
@@ -95,18 +99,19 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
 
   return (
     <SubjectSheet
-      className="mx-auto max-w-3xl"
+      className="max-w-3xl"
       headingId="report-heading"
-      title="Report card"
+      title="Coaching report card"
       kicker={`Your last ${profile.games} games · private to you`}
       meta={<span className="font-bold break-all text-ink">{student}</span>}
       subjects={subjects}
+      subjectsLabel={`Subjects · averaged over ${profile.games} games`}
       openLabel="Read the full report"
       closeLabel="Fold the report"
       teacher={
         <>
+          {apart && best && <p className={`${TEACHER_HAND} mt-1 text-ink`}>Best subject: {AREA_INFO[best].name}.</p>}
           <p className={`${TEACHER_HAND} mt-1 text-marker`}>
-            {best ? `Best subject: ${AREA_INFO[best].name}. ` : ""}
             {focus ? `This term, work on ${AREA_INFO[focus].name.toLowerCase()}.` : "Keep playing to fill in your report."}
           </p>
           {focusLesson && (
@@ -114,6 +119,16 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
               Open the lesson: {focusLesson.title}
             </Link>
           )}
+        </>
+      }
+      nav={
+        <>
+          <Link href={LESSONS_HREF} className={paperLinkClass(false)}>
+            All lessons
+          </Link>
+          <Link href="#games-heading" className={paperLinkClass(false)}>
+            Open a game&apos;s test results
+          </Link>
         </>
       }
       footLine={

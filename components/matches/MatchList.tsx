@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRightIcon } from "@/components/lesson/icons";
+import { LETTER_INK } from "@/components/paper/grades";
 import { LETTER_LABELS } from "@/content/grading";
 import { ordinal } from "@/lib/format";
 import type { GameRow } from "@/lib/matches/rows";
@@ -136,7 +137,7 @@ function GameCard({ game }: { game: GameRow }) {
   );
 }
 
-/** The coaching grade on a small tag: the red-marker letter and its word, as on the test results. */
+/** The coaching grade on a small tag: the marker letter in its own colour (components/paper/grades) and its word, as on the test results. */
 function GradeTag({ game }: { game: GameRow }) {
   if (!game.grade) {
     return (
@@ -148,7 +149,7 @@ function GradeTag({ game }: { game: GameRow }) {
   const { letter } = game.grade;
   return (
     <span className="ruled absolute top-3 right-3 flex min-w-20 rotate-3 flex-col items-center rounded-control bg-surface/95 px-2 pt-1 pb-1.5 text-center whitespace-nowrap shadow-lift transition-transform duration-200 ease-out group-has-[>a:hover]:rotate-0">
-      <span aria-hidden="true" className="font-marker text-5xl leading-none text-marker">
+      <span aria-hidden="true" className={`font-marker text-5xl leading-none ${LETTER_INK[letter]}`}>
         {letter}
       </span>
       <span aria-hidden="true" className="text-xs leading-none font-bold text-ink">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ClaimNote } from "@/components/account/ClaimNote";
+import { LearningReport } from "@/components/grade/LearningReport";
 import { PlayerCard } from "@/components/grade/PlayerCard";
 import { ReportCard } from "@/components/grade/ReportCard";
 import { MatchList } from "@/components/matches/MatchList";
@@ -11,32 +12,48 @@ import { RiotPrivateTestNotice } from "@/components/riot/RiotPrivateTestNotice";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import { getRiotTester } from "@/lib/access/riot-gate";
 import { getPrisma } from "@/lib/db/prisma";
 import { timeAgo } from "@/lib/format";
+import { TRACK_IDS, getLessons, getTrack } from "@/lib/lessons";
 import { listPlayerGames } from "@/lib/matches/list";
 import { lookupStandings } from "@/lib/matches/ranks";
 import { getPlayerCard } from "@/lib/player/card";
 import { claimNoteText } from "@/lib/player/claim-note";
 import { readClaimNote } from "@/lib/player/cookies";
+import type { ReportTrack } from "@/lib/player/learning-report";
 import { getCurrentPlayer, type SessionUser } from "@/lib/player/session";
 
 export const metadata: Metadata = { title: "Profile · Learning TFT" };
 
+/** The course for the learning report card: each level's name and its lessons' ids, titles and goals (server side, from the lesson registry). */
+function reportTracks(): ReportTrack[] {
+  return TRACK_IDS.map((id) => {
+    const { level, title } = getTrack(id);
+    return { id, level, title, lessons: getLessons(id).map(({ id: lessonId, title, goal }) => ({ id: lessonId, title, goal })) };
+  });
+}
+
 /**
- * Profile (route /matches, kept so every link still works): the linked
- * player's current ranked standing from Riot and plain results from their
- * stored games, the student card and report card (coaching grades), then
- * their finished normal and ranked games with the sync button. Invited
- * testers only; everyone else sees the notice. Reads the session cookies and the
- * database, so everything below the heading streams in inside Suspense
- * (Cache Components rule).
+ * Profile (route /matches, kept so every link still works). First, for
+ * everyone (guests too), the learning report card: lessons, practice quizzes
+ * and final quizzes from this browser (and the account's synced copy). Then
+ * Riot-powered coaching, for invited testers only (everyone else sees the
+ * notice): the linked player's current ranked standing from Riot and plain
+ * results from their stored games, the student card and coaching report card,
+ * then their finished normal and ranked games with the sync button. The
+ * coaching part reads the session cookies and the database, so it streams in
+ * inside Suspense (Cache Components rule); the learning report reads no
+ * cookies and renders with the page.
  */
 export default function MatchesPage() {
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Profile" />
+      <PageHeader title="Profile" intro="Your progress through the lessons and quizzes, all in one place." />
+      <div className="mt-8 max-w-4xl">
+        <LearningReport tracks={reportTracks()} />
+      </div>
       <Suspense fallback={<ListSkeleton />}>
         <MatchesContent />
       </Suspense>
@@ -46,7 +63,7 @@ export default function MatchesPage() {
 
 function ListSkeleton() {
   return (
-    <div aria-hidden="true" className="mt-6">
+    <div aria-hidden="true" className="mt-16">
       <div className="h-5 w-56 rounded-full bg-sunken" />
       <div className="mt-6 h-14 w-60 rounded-control bg-sunken" />
       <div className="mt-8 h-32 rounded-card bg-sunken" />
@@ -83,10 +100,20 @@ async function AccountLine({ user, riotId }: { user: SessionUser; riotId: string
 async function MatchesContent() {
   // Private testers only (lib/access/riot-gate.ts): no Riot ID, games, grades or ranks for anyone else.
   const tester = await getRiotTester();
-  if (!tester) return <RiotPrivateTestNotice />;
+  if (!tester) return <RiotPrivateTestNotice className="mt-16" actions={false} />;
   const player = await getCurrentPlayer();
   const account = player?.riotAccount;
-  const accountLine = <AccountLine user={tester} riotId={account ? `${account.gameName}#${account.tagLine}` : null} />;
+  const accountLine = (
+    <>
+      <SectionHeading
+        id="coaching-heading"
+        title="Coaching from your games"
+        aside="For invited testers"
+        className="mt-16 scroll-mt-6"
+      />
+      <AccountLine user={tester} riotId={account ? `${account.gameName}#${account.tagLine}` : null} />
+    </>
+  );
 
   if (!player || !account) {
     return (
@@ -168,7 +195,7 @@ async function MatchesContent() {
             Recent games
           </h2>
           <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">
-            The red letter on each game is its private{" "}
+            The marker letter on each game is its private{" "}
             <strong className="text-ink">coaching grade</strong>, from S (best) down to D. It marks
             how you played with the team you had, so a low place can still earn a good grade.
             Open a game to see its marked test paper.{" "}

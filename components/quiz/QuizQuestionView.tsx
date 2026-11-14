@@ -6,6 +6,7 @@ import { AugmentIcon } from "@/components/game/AugmentCard";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 import { QuizPicture } from "./QuizPicture";
@@ -171,26 +172,29 @@ export function QuizQuestionView({
       </fieldset>
 
       <div aria-live="polite" ref={feedbackRef} className="scroll-mt-4">
-        {checked && (
-          <div className="mt-5 grid animate-rise gap-4">
-            <div className={`flex items-start gap-3 rounded-control px-4 py-4 text-ink sm:px-5 ${right ? "bg-correct-tint" : "bg-retry-tint"}`}>
-              <span
-                className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${right ? "bg-correct text-correct-tint" : "bg-paper text-retry"}`}
-              >
-                {right ? <CheckIcon size={20} /> : <RetryIcon size={20} />}
-              </span>
-              <div className="leading-snug">
-                <p className="m-0">
-                  <strong className={`block text-lg ${right ? "text-correct" : "text-retry"}`}>
-                    {right ? "Correct" : `Not quite. The answer: ${answerText}`}
-                  </strong>
-                  {question.explanation}
-                </p>
+        {/* The verdict grows in quickly (ui/Collapse) and pushes Next down smoothly; Next is ready at once. */}
+        <Collapse open={checked}>
+          {checked && (
+            <div className="mt-5 grid gap-4">
+              <div className={`flex items-start gap-3 rounded-control px-4 py-4 text-ink sm:px-5 ${right ? "bg-correct-tint" : "bg-retry-tint"}`}>
+                <span
+                  className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${right ? "bg-correct text-correct-tint" : "bg-paper text-retry"}`}
+                >
+                  {right ? <CheckIcon size={20} /> : <RetryIcon size={20} />}
+                </span>
+                <div className="leading-snug">
+                  <p className="m-0">
+                    <strong className={`block text-lg ${right ? "text-correct" : "text-retry"}`}>
+                      {right ? "Correct" : `Not quite. The answer: ${answerText}`}
+                    </strong>
+                    {question.explanation}
+                  </p>
+                </div>
               </div>
+              <QuizFeedback question={question} picked={selected} />
             </div>
-            <QuizFeedback question={question} picked={selected} />
-          </div>
-        )}
+          )}
+        </Collapse>
       </div>
 
       <div ref={actionsRef} className="mt-6">

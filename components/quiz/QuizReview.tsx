@@ -5,7 +5,7 @@ import { ChevronDownIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons
 import { SHEET_LABEL } from "@/components/paper/links";
 import { Sheet } from "@/components/paper/Sheet";
 import { Collapse } from "@/components/ui/Collapse";
-import { reviewItems } from "@/lib/quizzes/review";
+import { reviewItems, type ReviewItem } from "@/lib/quizzes/review";
 import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 
@@ -34,7 +34,9 @@ export function QuizReview({ questions, picks, className = "" }: { questions: Re
   const [onlyMisses, setOnlyMisses] = useState(missed > 0);
   const id = useId();
   const both = missed > 0 && missed < items.length;
-  const shown = both && onlyMisses ? items.filter((i) => !i.correct) : items;
+  // Misses come first, so the filter folds the right answers away under them (ui/Collapse) instead of cutting the list at once.
+  const misses = items.filter((i) => !i.correct);
+  const rights = items.filter((i) => i.correct);
   const summary =
     missed === 0
       ? `All ${items.length} correct`
@@ -69,55 +71,71 @@ export function QuizReview({ questions, picks, className = "" }: { questions: Re
             </button>
           </div>
         )}
-        <ol className="m-0 list-none divide-y divide-line border-t border-line p-0">
-          {shown.map(({ question: q, index, picked, correct }) => {
-            const answer = q.options.find((o) => o.id === q.correctOptionId);
-            const yours = picked ? q.options.find((o) => o.id === picked) : undefined;
-            return (
-              <li key={q.key} className="py-5">
-                <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-1.5 text-sm font-bold ${
-                      correct ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"
-                    }`}
-                  >
-                    {correct ? <CheckIcon size={15} /> : <RetryIcon size={15} />}
-                    {correct ? "Correct" : "Not quite"}
-                  </span>
-                  <span className={SHEET_LABEL}>Question {index + 1}</span>
-                </p>
-                {q.context && <p className="m-0 mt-3 max-w-prose text-base leading-snug text-ink-muted">{q.context}</p>}
-                <p className={`m-0 max-w-prose text-lg leading-snug font-bold ${q.context ? "mt-1" : "mt-3"}`}>{q.prompt}</p>
-                <dl className="m-0 mt-3 grid gap-1.5 text-base">
-                  {!correct && (
-                    <div className="flex items-start gap-2 text-ink-muted">
-                      <RetryIcon size={16} className="mt-1 shrink-0 text-retry" />
-                      <dt className="shrink-0">Your pick:</dt>
-                      <dd className="m-0">{yours ? yours.text : "No answer"}</dd>
-                    </div>
-                  )}
-                  {answer && (
-                    <div className="flex items-start gap-2">
-                      <CheckIcon size={16} className="mt-1 shrink-0 text-correct" />
-                      <dt className="shrink-0 font-bold text-correct">{correct ? "Your answer:" : "Answer:"}</dt>
-                      <dd className="m-0">
-                        <span className="font-bold">{answer.text}</span>
-                        {q.answerNote && <span className="text-ink-muted">: {q.answerNote}</span>}
-                      </dd>
-                    </div>
-                  )}
-                </dl>
-                <p className="m-0 mt-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
-                {!correct && (
-                  <div className="mt-3">
-                    <QuizFeedback question={q} picked={picked} />
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        {misses.length > 0 && (
+          <ol className="m-0 list-none divide-y divide-line border-t border-line p-0">
+            {misses.map((item) => (
+              <ReviewRow key={item.question.key} item={item} />
+            ))}
+          </ol>
+        )}
+        {rights.length > 0 && (
+          <Collapse open={!(both && onlyMisses)}>
+            <ol className="m-0 list-none divide-y divide-line border-t border-line p-0">
+              {rights.map((item) => (
+                <ReviewRow key={item.question.key} item={item} />
+              ))}
+            </ol>
+          </Collapse>
+        )}
       </Collapse>
     </Sheet>
+  );
+}
+
+/** One question of the review: its verdict, the question, the pick and the answer, the why, and for a miss what it teaches. */
+function ReviewRow({ item: { question: q, index, picked, correct } }: { item: ReviewItem<ReviewQuestion> }) {
+  const answer = q.options.find((o) => o.id === q.correctOptionId);
+  const yours = picked ? q.options.find((o) => o.id === picked) : undefined;
+  return (
+    <li className="py-5">
+      <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-1.5 text-sm font-bold ${
+            correct ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"
+          }`}
+        >
+          {correct ? <CheckIcon size={15} /> : <RetryIcon size={15} />}
+          {correct ? "Correct" : "Not quite"}
+        </span>
+        <span className={SHEET_LABEL}>Question {index + 1}</span>
+      </p>
+      {q.context && <p className="m-0 mt-3 max-w-prose text-base leading-snug text-ink-muted">{q.context}</p>}
+      <p className={`m-0 max-w-prose text-lg leading-snug font-bold ${q.context ? "mt-1" : "mt-3"}`}>{q.prompt}</p>
+      <dl className="m-0 mt-3 grid gap-1.5 text-base">
+        {!correct && (
+          <div className="flex items-start gap-2 text-ink-muted">
+            <RetryIcon size={16} className="mt-1 shrink-0 text-retry" />
+            <dt className="shrink-0">Your pick:</dt>
+            <dd className="m-0">{yours ? yours.text : "No answer"}</dd>
+          </div>
+        )}
+        {answer && (
+          <div className="flex items-start gap-2">
+            <CheckIcon size={16} className="mt-1 shrink-0 text-correct" />
+            <dt className="shrink-0 font-bold text-correct">{correct ? "Your answer:" : "Answer:"}</dt>
+            <dd className="m-0">
+              <span className="font-bold">{answer.text}</span>
+              {q.answerNote && <span className="text-ink-muted">: {q.answerNote}</span>}
+            </dd>
+          </div>
+        )}
+      </dl>
+      <p className="m-0 mt-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
+      {!correct && (
+        <div className="mt-3">
+          <QuizFeedback question={q} picked={picked} />
+        </div>
+      )}
+    </li>
   );
 }

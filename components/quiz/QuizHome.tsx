@@ -115,8 +115,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
   return (
     <div ref={topRef} className="scroll-mt-4">
       <p className="max-w-prose text-lg">
-        Up to {QUIZ.questionsPerRun} questions a run, with this set&apos;s units and items. Each answer says why the best one wins, what the others
-        miss, and links to the lesson.
+        Up to {QUIZ.questionsPerRun} questions a run. After each answer you see why the best one wins and what the others miss.
         {total > 0 && <span className="text-ink-muted"> {total} {total === 1 ? "answer" : "answers"} so far.</span>}
       </p>
       {QUIZ_SECTIONS.map((section) => {
@@ -126,13 +125,12 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
         const advanced = section.id === "advanced";
         return (
           <section key={section.id} aria-labelledby={`quiz-${section.id}`} className={advanced ? "mt-12" : "mt-8"}>
-            {advanced && (
-              <p className="mb-1 inline-flex items-center gap-2 text-sm font-bold tracking-wide text-sky uppercase">
-                <span aria-hidden="true" className="h-0.5 w-6 rounded-full bg-sky" />
-                After a few games
-              </p>
-            )}
-            <SectionHeading id={`quiz-${section.id}`} title={section.name} intro={section.blurb} />
+            <SectionHeading
+              id={`quiz-${section.id}`}
+              title={section.name}
+              intro={section.blurb}
+              aside={advanced ? <span className="font-bold text-sky">Best after a few games</span> : undefined}
+            />
             <fieldset className="m-0 mt-5 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2 lg:grid-cols-3">
               <legend className="sr-only">{section.name}: pick a quiz</legend>
               {ids.length > 1 && (

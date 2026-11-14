@@ -3,19 +3,18 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { MarkerGrade } from "@/components/paper/MarkerGrade";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
-import { PlusIcon } from "@/components/lesson/icons";
-import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { QUIZ_SECTIONS, QUIZ_SUBJECTS } from "@/lib/quizzes/types";
+import { CheckIcon, PlusIcon } from "@/components/lesson/icons";
+import { QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import type { LandingPreview } from "@/lib/landing";
 import type { Lesson } from "@/lib/lessons";
-import type { AreaKey, GradeLetter } from "@/lib/rating/types";
+import type { GradeLetter } from "@/lib/rating/types";
 
 /*
  * The landing page's five learning-path pictures. Each is a small, real
  * piece of the product: a lesson's own cards, a picture of the game with a
- * recommended board, the quiz subjects as the gradebook lists them, part of
- * the cheat sheet and a made-up test paper (labelled as one, for invited
- * testers). Captions say what each one is.
+ * recommended board, a real quiz question answered, part of the cheat sheet
+ * and an example gradebook (made-up marks, labelled as such). Captions say
+ * what each one is.
  */
 
 const LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted uppercase";
@@ -102,80 +101,72 @@ export function PracticePeek({ board }: { board: NonNullable<LandingPreview["boa
   );
 }
 
-/** The quiz subjects as the gradebook lists them, each mark still waiting for its grade. */
-export function QuizPeek() {
+/** One real quiz moment: the scene, the three moves, the best one marked, and why it wins. */
+export function QuizMomentPeek({ moment }: { moment: NonNullable<LandingPreview["quizMoment"]> }) {
   return (
     <figure className="m-0">
-      <div className="ruled rounded-card bg-surface p-5 shadow-lift sm:p-6">
-        <p className={LABEL}>Gradebook</p>
-        {QUIZ_SECTIONS.map((section) => (
-          <div key={section.id} className="mt-4">
-            <p className="text-base font-bold">{section.name}</p>
-            <ul className="m-0 mt-2 grid list-none grid-cols-2 content-start gap-x-4 gap-y-2.5 p-0">
-              {QUIZ_SUBJECTS.filter((subject) => subject.section === section.id).map((subject) => (
-                <li key={subject.id} className="flex items-center gap-2.5 leading-tight">
-                  {/* An empty mark waiting for its grade, as on the gradebook. */}
-                  <span
-                    aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-ink-muted/60 font-marker text-base text-ink-muted"
-                  >
-                    ?
+      <div className="rounded-card bg-surface p-5 shadow-lift sm:p-6">
+        <p className={LABEL}>Quiz · {QUIZ_SUBJECTS.find((s) => s.id === moment.subject)?.name ?? "Quizzes"}</p>
+        <dl className="m-0 mt-3 flex flex-wrap gap-2">
+          {moment.facts.map((f) => (
+            <div key={f.label} className="rounded-control bg-sunken px-3 py-1.5">
+              <dt className="text-xs text-ink-muted">{f.label}</dt>
+              <dd className="m-0 font-display text-lg leading-tight text-accent">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {moment.context && <p className="mt-3 text-base text-ink-muted">{moment.context}</p>}
+        <p className="mt-3 text-xl leading-tight font-extrabold">{moment.prompt}</p>
+        <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+          {moment.options.map((o) => {
+            const best = o.id === moment.correctOptionId;
+            return (
+              <li
+                key={o.id}
+                className={`flex min-h-12 items-center justify-between gap-2 rounded-control px-4 py-2 font-bold ${
+                  best ? "bg-correct-tint text-ink ring-2 ring-correct" : "bg-raised/60 text-ink-muted"
+                }`}
+              >
+                {o.text}
+                {best && (
+                  <span className="inline-flex items-center gap-1 text-sm text-correct">
+                    <CheckIcon size={16} /> Correct
                   </span>
-                  {subject.name}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 border-t border-line pt-3 text-base">{moment.explanation}</p>
       </div>
-      <Caption>The {QUIZ_SUBJECTS.length} quiz subjects. Each one gets its own line in your gradebook.</Caption>
+      <Caption>A real question from the quizzes, answered. Every answer comes with why.</Caption>
     </figure>
   );
 }
 
-/** A made-up example game, labelled as one, to show what a coaching grade looks like. */
-const exampleSubjects: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
-  { area: "gold", letter: "C", fact: "38 gold left over" },
-  { area: "levelling", letter: "A", fact: "Level 8 in stage 5" },
-  { area: "upgrades", letter: "B", fact: "4 units upgraded" },
-  { area: "items", letter: "S", fact: "3 items on the carry" },
-  { area: "positioning", letter: "A", fact: "Above your team's strength" },
-  { area: "scouting", letter: "A", fact: "Main units not shared" },
-];
+/** Made-up marks for the example gradebook: the first few subjects graded, the rest waiting. */
+const EXAMPLE_LETTERS: GradeLetter[] = ["B", "A", "C", "S", "B"];
 
-/** The test paper a game comes back as, with made-up numbers: circled grades, then the teacher's note. */
-export function GradePeek() {
+/** The gradebook after a few quizzes (made-up marks), with the subject to practice next picked out. */
+export function GradebookPeek() {
+  const nextIndex = EXAMPLE_LETTERS.length;
   return (
     <figure className="m-0">
-      <div className="ruled relative rounded-card bg-surface p-5 shadow-lift sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className={LABEL}>Test results · example game</p>
-            <p className="mt-1 text-2xl leading-tight font-extrabold sm:text-3xl">Finished 3rd</p>
-            <p className="mt-1 text-sm text-ink-muted">Coaching grade, private to you</p>
-          </div>
-          <MarkerGrade letter="A" size="lg" />
-        </div>
-        <ul className="m-0 mt-5 grid list-none gap-x-6 gap-y-2 border-t border-line p-0 pt-4 sm:grid-cols-2">
-          {exampleSubjects.map((s, i) => (
-            <li key={s.area} className="flex items-center gap-3">
-              <MarkerGrade letter={s.letter} index={i} label={false} />
+      <div className="ruled rounded-card bg-surface p-5 shadow-lift sm:p-6">
+        <p className={LABEL}>Gradebook · example</p>
+        <ul className="m-0 mt-3 grid list-none grid-cols-2 gap-x-4 gap-y-1 p-0">
+          {QUIZ_SUBJECTS.map((subject, i) => (
+            <li key={subject.id} className="flex items-center gap-2 leading-tight">
+              <MarkerGrade letter={EXAMPLE_LETTERS[i] ?? null} index={i} label={i < nextIndex} />
               <span className="min-w-0">
-                <span className="block leading-tight font-bold">{AREA_INFO[s.area].name}</span>
-                <span className="block text-sm text-ink-muted">{s.fact}</span>
-                <span className="sr-only">
-                  Grade {s.letter}, {LETTER_LABELS[s.letter]}.
-                </span>
+                <span className="block font-bold">{subject.name}</span>
+                {i === nextIndex && <span className="block text-sm font-bold text-primary">Practice next</span>}
               </span>
             </li>
           ))}
         </ul>
-        <div className="mt-5 border-t border-line pt-4 font-hand text-xl leading-snug">
-          <p>Well done: one unit carried 3 finished items.</p>
-          <p className="mt-1 text-marker">Next time, try spending more of your gold before your game ends.</p>
-        </div>
       </div>
-      <Caption>For invited testers. Example game, made up for this page.</Caption>
+      <Caption>Example gradebook, made up for this page. Each quiz subject gets its own line.</Caption>
     </figure>
   );
 }

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GradePeek, LessonPeek, LookupPeek, PracticePeek, QuizPeek } from "@/components/home/Peeks";
+import { GradebookPeek, LessonPeek, LookupPeek, PracticePeek, QuizMomentPeek } from "@/components/home/Peeks";
 import { Reveal } from "@/components/home/Reveal";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
@@ -95,18 +95,27 @@ const TONES = [
   { text: "text-correct", bar: "bg-correct", tint: "bg-correct-tint" },
 ];
 
-type Step = { title: string; detail: ReactNode; link: { label: string; href: string }; extra?: ReactNode; picture: ReactNode };
+type Step = {
+  title: string;
+  detail: ReactNode;
+  link: { label: string; href: string };
+  /** Under the text, before the button. */
+  extra?: ReactNode;
+  /** After the button: a side note that is not part of the step's action. */
+  aside?: ReactNode;
+  picture: ReactNode;
+};
 
 const TEXT_LINK = "font-bold text-primary underline underline-offset-4 hover:text-ink";
 
 /** The learning path: learn, practice, test, play, review. One step per purpose, each with a real piece of the product. */
 function LearningPath({ preview }: { preview: LandingPreview }) {
-  const { firstLesson, board, recipe, byCost, tracks } = preview;
+  const { firstLesson, board, recipe, byCost, tracks, quizMoment } = preview;
   const total = tracks.reduce((sum, track) => sum + track.count, 0);
   const steps: Step[] = [
     {
       title: "Learn a concept",
-      detail: `Each lesson teaches one idea on a few short cards and checks it with a few quick questions. There are ${total} lessons in ${countWord(tracks.length)} levels: start with ${tracks[0]?.level ?? "the first"} and move on when you are ready.`,
+      detail: `Each lesson teaches one idea on a few short cards, then checks it with quick questions. There are ${total} lessons in ${countWord(tracks.length)} levels: start with ${tracks[0]?.level ?? "the first"} and move on when you are ready.`,
       link: { label: "Open lesson 1", href: LESSON_HREF(firstLesson.id) },
       extra: <LevelList tracks={tracks} />,
       picture: <LessonPeek lesson={firstLesson} />,
@@ -122,13 +131,13 @@ function LearningPath({ preview }: { preview: LandingPreview }) {
       title: "Test your understanding",
       detail: `Quizzes put you in moments from a game, in ${QUIZ_SUBJECTS.length} subjects. After each answer you see why the best one wins and what the others miss, and every answer counts toward your gradebook.`,
       link: { label: "Try a quiz", href: "/quizzes" },
-      picture: <QuizPeek />,
+      picture: quizMoment ? <QuizMomentPeek moment={quizMoment} /> : null,
     },
     {
       title: "Apply it in a real game",
       detail: (
         <>
-          Play at your own pace: nothing here watches a game while you play. Before you start, pick one of the{" "}
+          Play a real game: nothing here watches it while you play. Before you start, pick one of the{" "}
           <Link href="/boards" className={TEXT_LINK}>
             recommended boards
           </Link>{" "}
@@ -142,9 +151,9 @@ function LearningPath({ preview }: { preview: LandingPreview }) {
       title: "Review and improve",
       detail:
         "After a game, go back to what felt hard. Your gradebook shows which quiz subject to practice next, and every lesson is there to read again.",
-      link: { label: "See your gradebook", href: "/quizzes" },
-      extra: <TesterNote />,
-      picture: <GradePeek />,
+      link: { label: "Pick what to practice next", href: "/quizzes" },
+      aside: <TesterNote />,
+      picture: <GradebookPeek />,
     },
   ];
 
@@ -180,6 +189,7 @@ function LearningPath({ preview }: { preview: LandingPreview }) {
                       {step.link.label}
                       <ArrowRightIcon size={20} className="transition-transform group-hover:translate-x-1" />
                     </Button>
+                    {step.aside}
                   </div>
                   <div className="min-w-0">{step.picture}</div>
                 </Reveal>
@@ -221,7 +231,7 @@ function LevelList({ tracks }: { tracks: LandingPreview["tracks"] }) {
 /** Riot-powered coaching, shown as the extra it is: for invited testers, never needed to learn. */
 function TesterNote() {
   return (
-    <div className="mt-5 max-w-prose rounded-card bg-sunken p-4 sm:p-5">
+    <div className="mt-8 max-w-prose rounded-card bg-sunken p-4 sm:p-5">
       <p className="m-0 inline-flex rounded-full bg-raised px-3 py-0.5 text-sm font-bold text-accent">For invited testers</p>
       <p className="m-0 mt-2 text-base text-ink-muted">
         Riot-powered coaching is for invited testers: link a Riot ID to load your finished games and ranked standings, and get a

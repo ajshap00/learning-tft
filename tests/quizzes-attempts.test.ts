@@ -5,12 +5,12 @@ import { describe, expect, it } from "vitest";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { seededRng } from "@/lib/game/sandbox";
 import { advance, attemptScore, makeAttempt, parseAttempt, serializeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
-import { BANKS, availableKinds, type Candidate, type SeenKeys } from "@/lib/quizzes/bank";
+import { BANKS, availableKinds, choiceSection, choiceTrack, type Candidate, type SeenKeys } from "@/lib/quizzes/bank";
 import { allGrades, emptyGradebook, parseGradebook } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, emptyHistory, markSeen, parseHistory, serializeHistory, type QuizHistory } from "@/lib/quizzes/history";
 import { getQuizKit } from "@/lib/quizzes/load";
 import { arrangeOptions, buildRun, mixTargets, selectQuestions, seenWith } from "@/lib/quizzes/select";
-import { KIND_SUBJECT, QUIZ_SUBJECTS, type Difficulty, type QuizKind, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
+import { KIND_SUBJECT, MIX_CHOICES, QUIZ_SUBJECTS, SUBJECT_TRACK, type Difficulty, type QuizKind, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
 
 const kit = getQuizKit()!;
 const NOW = Date.UTC(2026, 10, 13, 12);
@@ -190,15 +190,15 @@ describe("attempts on the real kit", () => {
     }
   });
 
-  it("Mixed and All advanced use the same picker: new questions on the next attempt", () => {
-    for (const choice of ["mixed", "mixed-advanced"] as const) {
+  it("each track's mix uses the same picker: new questions on the next attempt", () => {
+    for (const choice of MIX_CHOICES) {
       const first = buildRun(kit, choice, { rng: seededRng(5) });
       const seen = seenAfter([first]);
       const next = buildRun(kit, choice, { rng: seededRng(6), seen });
-      const pool = new Set([...subjects.filter((s) => (choice === "mixed") === (QUIZ_SUBJECTS.find((x) => x.id === s)!.section === "fundamentals")).flatMap((s) => [...poolOf(s)])]);
+      const pool = new Set([...subjects.filter((s) => SUBJECT_TRACK[s] === choiceTrack(choice)).flatMap((s) => [...poolOf(s)])]);
       if (pool.size >= first.length * 2) expect(next.filter((q) => first.some((f) => f.key === q.key))).toEqual([]);
-      if (choice === "mixed-advanced") {
-        const levels = next.map((q) => q.difficulty ?? 2);
+      if (choiceSection(choice) === "advanced") {
+        const levels = next.map((q) => q.difficulty ?? QUIZ_SELECTION.kindDifficulty[q.kind as keyof typeof QUIZ_SELECTION.kindDifficulty] ?? 2);
         expect(levels).toEqual([...levels].sort((a, b) => a - b));
       }
     }

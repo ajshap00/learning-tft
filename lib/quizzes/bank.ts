@@ -1,12 +1,18 @@
 import { QUIZ_SELECTION } from "@/config/quiz";
 import { seededRng, type Rng } from "@/lib/game/sandbox";
 import { MAKERS, allAugmentFit, allLevelOrRoll, scenarioPool, type Maker } from "./makers";
+import type { TrackId } from "@/lib/lessons/types";
 import {
   KIND_SUBJECT,
+  MIX_CHOICES,
+  QUIZ_SUBJECTS,
   SCENARIO_KINDS,
+  SUBJECT_TRACK,
+  TRACK_MIX,
   sectionOf,
   type Difficulty,
   type GeneratedKind,
+  type MixChoice,
   type QuizAdvancedPart,
   type QuizKind,
   type QuizKit,
@@ -86,20 +92,35 @@ export function withPart(kit: QuizKit, part: Partial<QuizAdvancedPart> | null | 
   };
 }
 
-/** One subject, or a whole section mixed: "mixed" is every fundamentals subject, "mixed-advanced" every advanced one. */
-export type RunChoice = QuizSubject | "mixed" | "mixed-advanced";
+/** One subject, or a track's mix. */
+export type RunChoice = QuizSubject | MixChoice;
 
-/** The section a run choice draws from. */
+export function isMix(choice: RunChoice): choice is MixChoice {
+  return (MIX_CHOICES as readonly string[]).includes(choice);
+}
+
+/** The lesson track a run choice belongs to. */
+export function choiceTrack(choice: RunChoice): TrackId {
+  if (!isMix(choice)) return SUBJECT_TRACK[choice];
+  return (Object.keys(TRACK_MIX) as TrackId[]).find((t) => TRACK_MIX[t] === choice)!;
+}
+
+/** The section a run choice draws from: a mix that holds any advanced subject counts as advanced (easiest first). */
 export function choiceSection(choice: RunChoice): QuizSection {
-  if (choice === "mixed") return "fundamentals";
-  if (choice === "mixed-advanced") return "advanced";
-  return sectionOf(choice);
+  if (!isMix(choice)) return sectionOf(choice);
+  const track = choiceTrack(choice);
+  return QUIZ_SUBJECTS.some((s) => SUBJECT_TRACK[s.id] === track && s.section === "advanced") ? "advanced" : "fundamentals";
 }
 
 /** Whether a kind belongs in a run choice. */
 export function kindInChoice(kind: QuizKind, choice: RunChoice): boolean {
   const subject = KIND_SUBJECT[kind];
-  return choice === "mixed" || choice === "mixed-advanced" ? sectionOf(subject) === choiceSection(choice) : subject === choice;
+  return isMix(choice) ? SUBJECT_TRACK[subject] === choiceTrack(choice) : subject === choice;
+}
+
+/** Whether a choice needs the banks the page loads later (GET /api/quizzes/advanced) before it can start. */
+export function choiceNeedsPart(kit: QuizKit, choice: RunChoice): boolean {
+  return (kit.deferredKinds ?? []).some((k) => kindInChoice(k, choice));
 }
 
 /** Question keys seen lately on this device, per subject, most recent first. */

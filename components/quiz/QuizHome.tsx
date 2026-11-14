@@ -10,14 +10,13 @@ import { LETTER_LABELS } from "@/content/grading";
 import { timeAgo } from "@/lib/format";
 import { seededRng } from "@/lib/game/sandbox";
 import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
-import { choiceSection, offeredKinds, withPart, type RunChoice } from "@/lib/quizzes/bank";
+import { choiceNeedsPart, isMix, offeredKinds, withPart, type RunChoice } from "@/lib/quizzes/bank";
 import { gradebookChanges, practiseNext, type Gradebook } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
 import { seenWith } from "@/lib/quizzes/select";
-import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
+import { KIND_SUBJECT, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
-import { choiceName, LoadFailed, QuizHub, type HubLessons } from "./QuizHub";
-import type { FinalTrackInfo } from "./final/FinalQuizzes";
+import { choiceName, LevelTag, LoadFailed, QuizHub, type QuizTrackInfo, type SubjectIcons } from "./QuizHub";
 import { QuizQuestionView } from "./QuizQuestionView";
 import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useDeviceHistory, useSavedAttempt } from "./useAttempt";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
@@ -26,19 +25,19 @@ import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook
 type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptResult[] };
 
 /**
- * The quizzes screen. Home: the quizzes hub (./QuizHub: the quiz to take
- * next, a meter, both sections as lanes of subjects that each start their
- * quiz in one tap, and the gradebook). An attempt: up to five questions one at a time, made once
+ * The quizzes screen. Home: the quizzes hub (./QuizHub: a paused quiz to
+ * carry on, practice by lesson track with each track's mixed quiz and its
+ * subjects, the final quizzes, and the gradebook). An attempt: up to five questions one at a time, made once
  * when it starts (lib/quizzes/attempt.ts) from questions this device has not
  * seen lately, and saved here, so a refresh or a later visit carries on at
- * the same question; pausing puts "Carry on" in the hub's panel. Then the
+ * the same question; pausing puts "Carry on" at the top of the hub. Then the
  * results: the score against last time, each missed question with the right
  * answer and its lesson, "Try again" (new questions) and the next subject to
  * practise. Every answer counts toward its subject at once (stored on this
  * device), so leaving early keeps what was answered. Private: nothing is
  * compared with anyone.
  */
-export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; lessons?: HubLessons; finals?: FinalTrackInfo[] }) {
+export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: SubjectIcons; tracks: QuizTrackInfo[] }) {
   const { book, ready } = useGradebook();
   const { attempt: saved } = useSavedAttempt();
   const history = useDeviceHistory();
@@ -55,9 +54,9 @@ export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; les
     return QUIZ_SUBJECTS.filter((s) => kinds.some((k) => KIND_SUBJECT[k] === s.id)).map((s) => s.id);
   }, [kit]);
 
-  /** The kit a choice needs: the page's own for fundamentals; for advanced, with the banks fetched once (null when that fails). */
+  /** The kit a choice needs: the page's own, or, when the choice asks any deferred kind, with the banks fetched once (null when that fails). */
   function kitFor(next: RunChoice): Promise<QuizKit | null> {
-    if (choiceSection(next) === "fundamentals" || !kit.deferredKinds?.length) return Promise.resolve(kit);
+    if (!choiceNeedsPart(kit, next)) return Promise.resolve(kit);
     advancedRef.current ??= fetch("/api/quizzes/advanced")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((part) => withPart(kit, part))
@@ -68,9 +67,9 @@ export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; les
     return advancedRef.current;
   }
 
-  /** Pointer over or focus on an advanced quiz: start fetching its banks, so the start is quick. */
+  /** Pointer over or focus on a quiz that needs the deferred banks: start fetching them, so the start is quick. */
   function prefetch(next: RunChoice) {
-    if (choiceSection(next) === "advanced") void kitFor(next);
+    if (choiceNeedsPart(kit, next)) void kitFor(next);
   }
 
   function scrollTop() {
@@ -136,10 +135,10 @@ export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; les
 
   if (finished) {
     const { attempt } = finished;
-    const suggestion = practiseNext(book, { among: subjects, exclude: attempt.choice === "mixed" || attempt.choice === "mixed-advanced" ? undefined : attempt.choice });
+    const suggestion = practiseNext(book, { among: subjects, exclude: isMix(attempt.choice) ? undefined : attempt.choice });
     return (
       <div ref={topRef} className="scroll-mt-4">
-        <RunResults finished={finished} after={book} next={suggestion} onAgain={() => start(attempt.choice)} onNext={() => start(suggestion)} onHome={home} />
+        <RunResults tracks={tracks} finished={finished} after={book} next={suggestion} onAgain={() => start(attempt.choice)} onNext={() => start(suggestion)} onHome={home} />
         {failed && <LoadFailed className="mx-auto max-w-3xl" />}
       </div>
     );
@@ -151,7 +150,7 @@ export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; les
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">
         <div className="mb-5 flex items-center justify-between gap-3">
           <p className="flex min-w-0 flex-col items-start gap-1 text-base font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
-            <LevelTag choice={saved.choice} />
+            <LevelTag choice={saved.choice} tracks={tracks} />
             <span>{choiceName(saved.choice)} quiz</span>
           </p>
           <button
@@ -183,27 +182,15 @@ export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; les
         history={history}
         saved={saved}
         ready={ready}
-        lessons={lessons}
+        icons={icons}
+        tracks={tracks}
         busy={busy}
         failed={failed}
         onStart={start}
         onPrefetch={prefetch}
         onResume={() => setPaused(false)}
-        finals={finals}
       />
     </div>
-  );
-}
-
-/** The quiz's level as a small tag in the section's colour ("Fundamentals", "Advanced decisions"), on a run, its results and the resume card. */
-function LevelTag({ choice }: { choice: RunChoice }) {
-  const section = choiceSection(choice);
-  const name = QUIZ_SECTIONS.find((s) => s.id === section)?.name ?? section;
-  return (
-    <span className={`mr-1 inline-block shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold ${section === "advanced" ? "bg-sky-tint text-sky" : "bg-accent-tint text-accent"}`}>
-      {name}
-      <span className="sr-only">:</span>
-    </span>
   );
 }
 
@@ -219,6 +206,7 @@ function progressLine(now: AttemptResult, last: AttemptResult | undefined): stri
 
 /** The end of a run: the score against last time, how the gradebook moved, each missed question to review, then what next. */
 function RunResults({
+  tracks,
   finished,
   after,
   next,
@@ -226,6 +214,7 @@ function RunResults({
   onNext,
   onHome,
 }: {
+  tracks: QuizTrackInfo[];
   finished: Finished;
   after: Gradebook;
   next: QuizSubject;
@@ -255,7 +244,7 @@ function RunResults({
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl animate-rise">
       <div className="ruled rounded-card bg-surface p-6 shadow-lift sm:p-8">
         <p className="flex flex-col items-start gap-1 text-sm font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
-          <LevelTag choice={run.choice} />
+          <LevelTag choice={run.choice} tracks={tracks} />
           <span>{choiceName(run.choice)} quiz</span>
         </p>
         <h2 id="run-score" ref={headingRef} tabIndex={-1} className="mt-1 text-2xl outline-none sm:text-3xl">

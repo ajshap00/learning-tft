@@ -20,9 +20,10 @@ describe("quizHubState", () => {
   it("starts a new visitor at the first subject, nothing graded", () => {
     const s = quizHubState(OFFERED, emptyGradebook());
     expect(s).toMatchObject({ graded: 0, total: 11, answered: 0, allGraded: false, next: { lane: 0, index: 0, subject: "items" } });
-    expect(s.lanes.map((l) => [l.section, l.total])).toEqual([
-      ["fundamentals", 8],
-      ["advanced", 3],
+    expect(s.lanes.map((l) => [l.track, l.total])).toEqual([
+      ["quick-start", 7],
+      ["next-steps", 2],
+      ["decisions", 2],
     ]);
   });
 
@@ -43,7 +44,7 @@ describe("quizHubState", () => {
     expect(s.next).toMatchObject({ lane: 0, index: 5 });
   });
 
-  it("lists only the subjects that can ask questions, dropping an empty section", () => {
+  it("lists only the subjects that can ask questions, dropping an empty track", () => {
     const s = quizHubState(["items", "gold"], book({ augments: "11111" }));
     expect(s.lanes).toHaveLength(1);
     expect(s.total).toBe(2);
@@ -51,9 +52,11 @@ describe("quizHubState", () => {
     expect(s.answered).toBe(0);
   });
 
-  it("puts an advanced suggestion in the advanced lane", () => {
-    const fundamentals = Object.fromEntries(OFFERED.slice(0, 8).map((id) => [id, "11111"]));
-    expect(quizHubState(OFFERED, book(fundamentals)).next).toEqual({ lane: 1, index: 0, subject: "augments" });
+  it("puts a suggestion in its track's lane", () => {
+    const fundamentals = Object.fromEntries(OFFERED.slice(0, 7).map((id) => [id, "11111"]));
+    expect(quizHubState(OFFERED, book(fundamentals)).next).toEqual({ lane: 1, index: 0, subject: "boards" });
+    const throughBoards = Object.fromEntries(OFFERED.slice(0, 9).map((id) => [id, "11111"]));
+    expect(quizHubState(OFFERED, book(throughBoards)).next).toEqual({ lane: 2, index: 0, subject: "item-decisions" });
   });
 });
 

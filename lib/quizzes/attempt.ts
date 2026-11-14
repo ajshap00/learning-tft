@@ -9,7 +9,7 @@ import type { StorageLike } from "@/lib/lessons/progress";
 import type { RunChoice, SeenKeys } from "./bank";
 import { parseGradebook, type Gradebook } from "./gradebook";
 import { buildRun } from "./select";
-import { KIND_SUBJECT, PICTURE_TYPES, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion } from "./types";
+import { KIND_SUBJECT, PICTURE_TYPES, MIX_CHOICES, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion } from "./types";
 
 export const ATTEMPT_KEY = "learning-tft:quiz-attempt";
 
@@ -77,7 +77,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
-const CHOICES = new Set<string>([...QUIZ_SUBJECTS.map((s) => s.id), "mixed", "mixed-advanced"]);
+const CHOICES = new Set<string>([...QUIZ_SUBJECTS.map((s) => s.id), ...MIX_CHOICES]);
 const PICTURES = new Set<string>(PICTURE_TYPES);
 
 function isQuestion(q: unknown): q is QuizQuestion {

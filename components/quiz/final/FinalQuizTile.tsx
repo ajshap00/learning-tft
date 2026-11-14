@@ -8,25 +8,22 @@ import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
 import { finalQuizHref, finalStatusLine, useFinalStatus } from "./status";
 
 /**
- * A track's final quiz as one small linked row: a flag tile, "Final quiz"
- * (with the level when `level` is given), then one status line: locked
+ * A track's final quiz as one small linked row: a flag tile, "Final quiz",
+ * then one status line: locked
  * "3 lessons to go", "All lessons done · ready", or "Passed · best 11 of 12"
  * with a green check. Waits for stored progress (an empty line keeps its
- * height until then). Used at the end of each lessons hub lane, on the
- * quizzes hub's "Final quizzes" group and wherever a track's final quiz is named.
+ * height until then). Used at the end of each lessons hub lane and wherever a
+ * track's final quiz is named (the quizzes hub has its own fuller FinalQuizzesGroup).
  */
 export function FinalQuizTile({
   trackId,
   lessonIds,
-  level,
   compact = false,
   className = "",
 }: {
   trackId: TrackId;
   /** The track's lesson ids (unlock needs every one done). */
   lessonIds: readonly string[];
-  /** The track's level ("Fundamentals"), shown before "final quiz" where tiles of several tracks sit together. */
-  level?: string;
   /** Tighter padding for a lane's end. */
   compact?: boolean;
   className?: string;
@@ -58,7 +55,7 @@ export function FinalQuizTile({
         )}
       </span>
       <span className="min-w-0 py-1">
-        <span className="block text-lg leading-tight font-extrabold">{level ? `${level} final quiz` : "Final quiz"}</span>
+        <span className="block text-lg leading-tight font-extrabold">Final quiz</span>
         <span className={`mt-0.5 block min-h-6 text-base leading-snug ${passed ? "font-bold text-correct" : open ? "font-bold text-ink" : "text-ink-muted"}`}>
           {ready ? finalStatusLine(status) : ""}
         </span>

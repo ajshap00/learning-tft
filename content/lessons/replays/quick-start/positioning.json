@@ -1,0 +1,257 @@
+{
+  "lessonId": "positioning",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: placing a new tank",
+      "situations": [
+        {
+          "id": "positioning-r1-new-tank",
+          "title": "A tough 5-cost unit on the bench",
+          "setup": [
+            "It's 4-5 and you're level 8, with your carry in the back rows.",
+            "A tough 5-cost melee unit, built to take hits, sits on your bench and will join the board when you reach level 9.",
+            "Your health is medium."
+          ],
+          "state": { "stage": "4-5", "health": 46, "gold": 34, "level": 8, "xp": 30, "results": "WLLWW" },
+          "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true, "highlight": "carry" },
+          "question": "Where will you put the tough unit when it joins?",
+          "options": [
+            {
+              "id": "front",
+              "text": "In the front rows, where it takes the first hits",
+              "risk": "Your other front units share the space, so you may shuffle one back a little to make room."
+            },
+            {
+              "id": "back",
+              "text": "In the back rows, where it stays safe",
+              "risk": "A tank is there to take hits, and in the back it does nothing until enemies have already reached your damage dealers."
+            },
+            {
+              "id": "swap",
+              "text": "On your carry's space, sending the carry to the bench",
+              "risk": "Your carry deals most of your damage, so benching it for a tank leaves your team with far less damage."
+            }
+          ],
+          "bestOptionId": "front",
+          "matters": [
+            "Units mostly attack the nearest enemy, so whoever stands in front takes the first hits.",
+            "The new unit is a melee tank, so it has to be close to the enemy to do its job.",
+            "Your carry is already safe in the back rows, behind your front line."
+          ],
+          "why": [
+            "Tanks go in the front rows and damage dealers in the back, so a new tank strengthens the wall that protects your carry.",
+            "Put it where the enemy will reach first, so it soaks up hits that would otherwise land on your back row."
+          ],
+          "changes": [
+            { "if": "If the new unit were a ranged caster", "then": "It would go in the back rows instead, where it can work from range behind your tanks." },
+            { "if": "If enemies jump to your back row", "then": "Keep a tank right beside your carry too, so the jumpers hit the tank first." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "Which units usually stand in your back rows?",
+          "options": [
+            { "id": "a", "text": "Marksmen and casters, which work from range" },
+            { "id": "b", "text": "Your toughest tanks" },
+            { "id": "c", "text": "Melee units that must walk up close" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Marksmen hit again and again from range, and casters win fights with their ability, so both do their job from the back rows."
+        },
+        {
+          "question": "Why do tanks in the front rows protect your back row?",
+          "options": [
+            { "id": "a", "text": "Units mostly attack the nearest enemy" },
+            { "id": "b", "text": "Tanks heal the units behind them" },
+            { "id": "c", "text": "Enemies can never reach the back rows" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Because units mostly attack the nearest enemy, tanks standing in front take the first hits while your damage dealers work behind them."
+        },
+        {
+          "question": "How much does it cost to move your units around between fights?",
+          "options": [
+            { "id": "a", "text": "Nothing, it's free" },
+            { "id": "b", "text": "{{rerollCost}} gold for each move" },
+            { "id": "c", "text": "One item part" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Moving units between fights is free, so it's worth adjusting your layout every round."
+        }
+      ],
+      "figures": {
+        "Who goes where": { "kind": "board", "step": "mid", "highlight": "front" }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: placing a ranged unit",
+      "situations": [
+        {
+          "id": "positioning-r2-new-caster",
+          "title": "A ranged 4-cost unit joins at 2-5",
+          "setup": [
+            "It's 2-5, and you've bought a strong 4-cost unit that attacks from range and wins fights with its ability.",
+            "It's on your bench for now, and you're working out where it should stand once it's on the board."
+          ],
+          "state": { "stage": "2-5", "health": 95, "gold": 6, "level": 4, "xp": 6, "results": "WWL" },
+          "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true },
+          "question": "Where should the ranged unit stand?",
+          "options": [
+            {
+              "id": "back",
+              "text": "In the back rows, behind your tough front units",
+              "risk": "Units that jump to the back row can still reach it, so keep an eye on enemy boards that have them."
+            },
+            {
+              "id": "front",
+              "text": "In the front row, so it attacks first",
+              "risk": "Units mostly attack the nearest enemy, so in front it takes the first hits and may fall before its ability matters."
+            },
+            {
+              "id": "middle",
+              "text": "Alone in a front corner, away from everyone",
+              "risk": "It would still be one of the nearest units to the enemy, with no tank in front of it to take the hits."
+            }
+          ],
+          "bestOptionId": "back",
+          "matters": [
+            "Ranged units can hit from far away, so they don't need to stand near the enemy.",
+            "Casters, which win fights with their ability, are one of the usual back-row units.",
+            "Your front rows already hold tough melee units that can take the first hits."
+          ],
+          "why": [
+            "In the back rows, the new unit works from range while your front units take the hits, which is the whole idea of front and back.",
+            "Moving it later is free, so you can still adjust after you've seen where the enemy attacks."
+          ],
+          "changes": [
+            { "if": "If it were a melee unit", "then": "It would have to walk up to hit, so it would stand nearer the front, with a tank right beside it." },
+            { "if": "If the enemy's strongest units attack one side", "then": "Put it in the back corner on the other side, away from them." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "An enemy unit tends to jump straight to your back row. What helps your carry?",
+          "options": [
+            { "id": "a", "text": "A tank right beside it" },
+            { "id": "b", "text": "Moving it to the front row" },
+            { "id": "c", "text": "Leaving it alone in a corner" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Some enemy units jump straight to your back row, and a tank next to your carry gets hit by them first."
+        },
+        {
+          "question": "How do you see another player's board between rounds?",
+          "options": [
+            { "id": "a", "text": "Click them in the player list" },
+            { "id": "b", "text": "Wait until you fight them" },
+            { "id": "c", "text": "You can't see other boards" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Between rounds, click a player in the player list to see their board and where their strongest units stand."
+        },
+        {
+          "question": "Your board has no tanks in the front rows. What happens when the fight starts?",
+          "options": [
+            { "id": "a", "text": "Enemies reach your damage dealers at once" },
+            { "id": "b", "text": "Your damage dealers step back to stay safe" },
+            { "id": "c", "text": "Nothing changes" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Without tanks in front, nothing stands between the enemy and your damage dealers, so they're hit straight away."
+        }
+      ],
+      "figures": {
+        "Why it works": { "kind": "units", "pick": "front-line" },
+        "A common mistake": { "kind": "board", "step": "mid", "highlight": "back" }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: the enemy targets your corner",
+      "situations": [
+        {
+          "id": "positioning-r3-strong-side",
+          "title": "Enemy strength facing your carry",
+          "setup": [
+            "It's 5-2, your health is low, and your carry stands in one back corner of your board.",
+            "Scouting your next opponent, you see their strongest units, and a unit that jumps to the back row, lined up on the side facing your carry."
+          ],
+          "state": { "stage": "5-2", "health": 33, "gold": 18, "level": 9, "xp": 20, "results": "LWLL" },
+          "scene": { "plan": "fast-level", "carryCost": 5, "highlight": "carry-and-tank" },
+          "question": "What do you do before the fight?",
+          "options": [
+            {
+              "id": "move",
+              "text": "Swap your carry into the back corner on the other side",
+              "risk": "The unit you swap moves into the danger instead, so check it can handle being hit."
+            },
+            {
+              "id": "stay",
+              "text": "Leave your carry where it is",
+              "risk": "Their strongest units and the jumper reach your carry first, and at low health a heavy loss could knock you out."
+            },
+            {
+              "id": "front",
+              "text": "Move your carry to the front row to strike first",
+              "risk": "In front, your carry becomes the first unit the enemy hits, so it may fall before it does its job."
+            }
+          ],
+          "bestOptionId": "move",
+          "matters": [
+            "Keep your carry away from the side the enemy attacks.",
+            "The enemy's strongest units and a unit that jumps to the back row are aimed at your carry's corner.",
+            "Moving units between fights is free, and your low health means this fight matters."
+          ],
+          "why": [
+            "Moving your carry to the far corner makes the enemy's strongest units fight through more of your team before they reach it.",
+            "If you can, keep a tank right beside your carry in its new corner, so the jumper hits the tank first."
+          ],
+          "changes": [
+            { "if": "If their strength faced your other side", "then": "Leave your carry where it is, because it's already away from the attack." },
+            { "if": "If your carry hits back-row enemies well", "then": "Many players put it on the same side as the enemy's carry, so it reaches that carry sooner." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "An enemy board has two units on its left side and five on its right. Which is its weak side?",
+          "options": [
+            { "id": "a", "text": "The left, with fewer units" },
+            { "id": "b", "text": "The right, with more units" },
+            { "id": "c", "text": "Neither, because every board is even" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The weak side is the side of a board with fewer or weaker units, and many players aim units that jump into the back row at it."
+        },
+        {
+          "question": "Your carry is good at hitting back-row enemies. Where do many players put it?",
+          "options": [
+            { "id": "a", "text": "On the same side as the enemy's carry" },
+            { "id": "b", "text": "Facing the enemy's toughest tanks" },
+            { "id": "c", "text": "In the front row" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Putting it on the same side as the enemy carry means it reaches that carry sooner."
+        },
+        {
+          "question": "Which can do its job from the back row: a melee unit or a ranged unit?",
+          "options": [
+            { "id": "a", "text": "The ranged unit" },
+            { "id": "b", "text": "The melee unit" },
+            { "id": "c", "text": "Both equally" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Melee units have to walk up close to hit, while ranged units can hit from far away, so a ranged unit can work from the back."
+        }
+      ],
+      "figures": {
+        "Read the enemy board": { "kind": "board", "step": "mid", "highlight": "weak-side" }
+      }
+    }
+  ]
+}

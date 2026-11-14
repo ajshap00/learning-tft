@@ -293,7 +293,7 @@
           "setup": [
             "It's 3-2 and your board rolls for a 2-cost carry at level 6; it's 1-star with two items and a second copy on the bench.",
             "Scouting shows two other players collecting the same carry, with 12 copies between them, and both are rolling.",
-            "Another 2-cost unit with the same job uses your carry's items, and nobody else is collecting it.",
+            "Another carry with the same job uses your carry's items, and nobody else is collecting it.",
             "Your health is high."
           ],
           "state": {

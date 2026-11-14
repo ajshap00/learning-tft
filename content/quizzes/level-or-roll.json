@@ -1,4 +1,6 @@
-[
+{
+  "_verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "scenarios": [
   {
     "id": "behind-at-6-1",
     "stage": "6-1",
@@ -175,4 +177,5 @@
     "answer": "save",
     "explanation": "Your health is still high, so it can pay for a loss or two while your gold grows. With nothing to finish and no unit to add, a refresh or a level buys little, so hold."
   }
-]
+  ]
+}

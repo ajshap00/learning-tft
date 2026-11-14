@@ -1,4 +1,5 @@
 {
+  "_verified": {"patch": "18.6", "checkedOn": "2026-11-12", "scope": "patch", "notes": "Stage plans from a hand-written tier list for patch 18.6."},
   "_note": "Hand-entered stage plans for the Recommended boards page, keyed by meta-boards.json board id. Entered by hand from our own-words notes on a hand-written tier list (never fetched); only structured fields, no source sentences. Rounds and levels for steps the notes give without a round come from the same author's usual level timings for the board's pattern; `timings` holds those timings (levelling guide, 'Usual level timings': fast 8/9 uses the mixed-results column's first round, which also fits a win streak except level 6, given per board where it differs), used for levels a board's notes leave out and for boards with no notes. Refreshed only when the owner pastes a new version; npm run fetch-meta-boards and fetch-set-data never touch this file. Shape: lib/boards/notes.ts.",
   "source": "hand-written tier list for patch 18.6, pasted by the owner 2026-11-12",
   "patch": "18.6",

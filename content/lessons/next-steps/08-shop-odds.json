@@ -1,5 +1,6 @@
 {
   "id": "shop-odds",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 8,
   "title": "Find units at the right level",

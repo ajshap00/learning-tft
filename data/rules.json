@@ -1,4 +1,5 @@
 {
+  "_verified": {"patch": "18.6", "checkedOn": "2026-11-12", "scope": "set", "notes": "Core game rules checked for set 18; each key's source is in _sources."},
   "_note": "Core TFT rules used in the lessons, quizzes and practice round. Checked 2026-11-12 for set 18 (League of Legends wiki read the same day, plus the owner's answers on streaks, star multipliers and experience); each key's source is in _sources. Keys marked UNVERIFIED there could not be confirmed and must not be stated as fact in lesson text. beginnerGoldFloor and practiceGames are teaching choices, not game rules.",
   "_sources": {
     "players, startingHealth, eliminatedAtHealth, topPlacementCutoff": "League of Legends wiki, Teamfight Tactics (game) page; Riot match data places players 1 to 8.",

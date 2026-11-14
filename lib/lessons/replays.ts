@@ -10,6 +10,7 @@
 // lesson page picks out one lesson's replays, so the files never reach a
 // client bundle (see content/lessons/replays/index.ts).
 import { rawReplays } from "@/content/lessons/replays";
+import { verifiedProblems } from "@/lib/sets/verified";
 import { validateFigure, type FigureSpec } from "./figures";
 import { validateScenario, type LessonScenario } from "./scenarios";
 import {
@@ -70,7 +71,12 @@ export function validateReplayFile(raw: unknown, lessons: readonly Lesson[], rul
   const lesson = lessons.find((l) => l.id === raw.lessonId);
   if (!lesson) return fileFail(`"lessonId" must name a lesson`);
   if (raw.track !== lesson.track) fileFail(`"track" must be "${lesson.track}", the lesson's track`);
-  for (const key of Object.keys(raw)) if (!["lessonId", "track", "replays"].includes(key)) fileFail(`unknown field "${key}"`);
+  for (const key of Object.keys(raw)) if (!["lessonId", "track", "replays", "verified"].includes(key)) fileFail(`unknown field "${key}"`);
+  // Internal "last checked" metadata for npm run review-content (lib/sets/verified.ts); not part of the replays shown.
+  if (raw.verified !== undefined) {
+    const problems = verifiedProblems(raw.verified);
+    if (problems.length > 0) fileFail(`"verified": ${problems.join("; ")}`);
+  }
   if (!Array.isArray(raw.replays) || raw.replays.length < REPLAY_LIMITS.replays.min) {
     fileFail(`"replays" must be an array of at least ${REPLAY_LIMITS.replays.min} replays`);
   }

@@ -1,5 +1,6 @@
 {
   "id": "spend-or-save",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 1,
   "title": "Spend or save? Let health decide",

@@ -17,11 +17,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /**
  * Validate the authored "level or roll" scenarios and fill {{placeholders}}
  * from data/rules.json. Throws naming the scenario when anything is off.
+ * Takes the file (`{ _verified, scenarios }`; `_verified` is the internal
+ * last-checked block, lib/sets/verified.ts) or the scenarios array itself.
  */
 export function validateScenarios(raw: unknown, rules: Record<string, unknown>): LevelOrRollScenario[] {
-  if (!Array.isArray(raw)) throw new Error("level-or-roll.json must be an array");
+  const list = isRecord(raw) ? raw.scenarios : raw;
+  if (!Array.isArray(list)) throw new Error(`level-or-roll.json must hold a "scenarios" array`);
   const ids = new Set<string>();
-  return raw.map((entry, i) => {
+  return list.map((entry, i) => {
     const label = isRecord(entry) && typeof entry.id === "string" ? entry.id : `#${i}`;
     const fail = (problem: string): never => {
       throw new Error(`Scenario "${label}": ${problem}`);

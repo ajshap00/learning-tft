@@ -1,5 +1,6 @@
 {
   "id": "starter-boards",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 1,
   "title": "Learn two boards well",

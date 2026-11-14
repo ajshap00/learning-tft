@@ -12,6 +12,11 @@
  * Edit by hand at every patch, after checking the live game. 18.7 is left out
  * on purpose: Riot's schedule lists it from 2026-11-11, but the live game is
  * still 18.6 (owner, 2026-11-13). Add it with its real date once it ships.
+ *
+ * Which patch is current is not worked out from this list (it holds a future
+ * set's first patch, and a scheduled patch can slip): data/sets/current.json
+ * says it, read through `currentPatch()` in lib/sets, and this list gives
+ * each patch's start date. A test checks the current patch is listed here.
  */
 
 export type PatchStart = {

@@ -2,6 +2,7 @@ import "server-only";
 
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { PATCH_CALENDAR } from "@/config/patches";
 import { EXTRA_STANDARD_QUEUE_IDS, STANDARD_QUEUE_NAMES } from "@/config/riot";
 import { createSetLookup, type DataDragonFile, type SetDetails, type SetLookup, type UnitItemsFile, type ItemEffectsFile } from "./lookup";
 import { queueLabel, resolveStandardQueueIds, type QueuesFile } from "./queues";
@@ -23,9 +24,32 @@ function readJson<T>(...parts: string[]): T {
   return cache.get(file) as T;
 }
 
+/**
+ * data/sets/current.json: the one place that says which set and patch the
+ * site is on. `setNumber` is written by `npm run fetch-set-data`; `patch` is
+ * edited by hand at every patch, after checking the live game (the same day
+ * config/patches.ts gets the patch's start date). Every page that shows a
+ * patch reads it through `currentPatch()`.
+ */
+type CurrentFile = { setNumber: number; patch: string };
+
 /** The live set, as chosen when set data was last downloaded. */
 export function currentSetNumber(): number {
-  return readJson<{ setNumber: number }>("current.json").setNumber;
+  return readJson<CurrentFile>("current.json").setNumber;
+}
+
+export type CurrentPatch = {
+  setNumber: number;
+  /** Set-style patch number, like "18.6". */
+  patch: string;
+  /** When the patch started (config/patches.ts), ISO with offset, or null when the calendar does not list it. */
+  startsAt: string | null;
+};
+
+/** The current set and patch (data/sets/current.json) with the patch's start date from the patch calendar. */
+export function currentPatch(): CurrentPatch {
+  const { setNumber, patch } = readJson<CurrentFile>("current.json");
+  return { setNumber, patch, startsAt: PATCH_CALENDAR.find((p) => p.set === setNumber && p.patch === patch)?.startsAt ?? null };
 }
 
 export type SetManifest = {

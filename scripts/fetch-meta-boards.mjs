@@ -126,6 +126,11 @@ if (CACHE_PATCH !== null && !/^\d+\.\d+$/.test(CACHE_PATCH)) {
 }
 const REFRESH = process.argv.includes("--refresh");
 const today = () => new Date().toISOString().slice(0, 10);
+/**
+ * The `_verified` block each saved file carries (scripts/lib/content-review.mjs): fetched for this patch,
+ * so `npm run review-content` lists the file once the site moves to a newer patch.
+ */
+const fetchedVerified = (patch, checkedOn) => ({ patch, checkedOn, scope: "patch", notes: "Fetched by npm run fetch-meta-boards." });
 /** This patch's cache folder, set once the patch is known. */
 let patchCacheDir = null;
 let lastRequest = 0;
@@ -285,7 +290,7 @@ const UNIT_ITEMS_SOURCE = {
 };
 
 /** Saves data/sets/{set}/unit-items.json from MetaTFT's per-unit item data. */
-async function saveUnitItems(setNumber, setDir) {
+async function saveUnitItems(setNumber, setDir, patch) {
   const source = UNIT_ITEMS_SOURCE;
   console.log(`${source.name} (unit items):`);
   for (const [origin, pathname] of [
@@ -305,7 +310,8 @@ async function saveUnitItems(setNumber, setDir) {
   const items = new Map(Object.entries(details.items ?? {}));
   const { units, itemUsers, dropped } = buildUnitItems(raw, { unitIds, items });
   const out = {
-    checkedOn: new Date().toISOString().slice(0, 10),
+    _verified: fetchedVerified(patch, today()),
+    checkedOn: today(),
     source: {
       name: source.name,
       url: `${source.dataOrigin}${source.data}`,
@@ -338,11 +344,15 @@ async function main() {
     await writeFile(patchFile, `${JSON.stringify({ patch: currentPatchLabel, start: liveStart })}\n`);
   }
   const patchStart = liveStart ?? (existsSync(patchFile) ? (await readJson(patchFile)).start ?? null : null);
+  const current = await readJson(path.join(root, "data", "sets", "current.json"));
+  if (current.setNumber === setNumber && current.patch !== currentPatchLabel) {
+    console.log(`  note: data/sets/current.json says patch ${current.patch}; change it to ${currentPatchLabel} once the live game is on it`);
+  }
   console.log(`Patch ${currentPatchLabel}${patchStart ? `, started ${patchStart}` : ""}; copies in ${path.relative(root, patchCacheDir)}${REFRESH ? " (refreshing)" : ""}`);
   if (patchStart && daysBetween(patchStart, today()) > METATFT_DAYS) {
     console.log(`  note: the patch is over ${METATFT_DAYS} days old, so MetaTFT's numbers cover only its last ${METATFT_DAYS} days`);
   }
-  if (!CACHE_PATCH) await saveUnitItems(setNumber, setDir);
+  if (!CACHE_PATCH) await saveUnitItems(setNumber, setDir, currentPatchLabel);
   if (process.argv.includes("--unit-items-only")) return;
   const catalog = await loadCatalog(setDir);
   const manifest = await readJson(path.join(setDir, "manifest.json"));
@@ -436,11 +446,15 @@ async function main() {
     console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}${x.winRate !== undefined ? ` 1st ${(x.winRate * 100).toFixed(1)}%` : ""}`).join(", ")}` : ""}`);
   }
 
-  const patch = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
+  // `patch` is the set-style patch ("18.6"); the game client's own number ("16.22", which tactics.tools and
+  // Data Dragon use) is kept beside it for the record.
+  const clientVersion = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
     ?? manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
   const out = {
-    checkedOn: read.map((r) => r.fetchedOn).filter(Boolean).sort()[0] ?? today(),
-    patch,
+    _verified: fetchedVerified(currentPatchLabel, checkedOn),
+    checkedOn,
+    patch: currentPatchLabel,
+    clientVersion,
     sources: read.map((r) => ({
       name: r.name,
       url: `${r.origin}${r.page}`,
@@ -495,7 +509,7 @@ async function gatherResults({ setDir, read, catalog, patch }) {
 
 /** Saves data/sets/{set}/meta-comps.json, the meta database (scripts/lib/meta-comps.mjs), linked to the saved boards. */
 async function saveComps({ setDir, results, catalog, boards, patch, checkedOn }) {
-  const comps = buildCompsFile({ results, catalog, boards, patch, checkedOn });
+  const comps = { _verified: fetchedVerified(patch, checkedOn), ...buildCompsFile({ results, catalog, boards, patch, checkedOn }) };
   const file = path.join(setDir, "meta-comps.json");
   await writeFile(file, `${JSON.stringify(comps, null, 1)}\n`);
   const linked = comps.comps.filter((c) => c.boardId).length;

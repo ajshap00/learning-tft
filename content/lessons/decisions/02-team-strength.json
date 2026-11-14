@@ -1,5 +1,6 @@
 {
   "id": "team-strength",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 2,
   "title": "What makes a team strong",

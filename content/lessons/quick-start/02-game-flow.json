@@ -1,5 +1,6 @@
 {
   "id": "game-flow",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 2,
   "title": "Know what each round brings",

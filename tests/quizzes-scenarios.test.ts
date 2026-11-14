@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
-import levelOrRoll from "@/content/quizzes/level-or-roll.json";
+import levelOrRollFile from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { LEVEL_OR_ROLL_GUIDE } from "@/config/quiz";
 import { LEVELLING } from "@/config/rating";
 import { validateScenarios } from "@/lib/quizzes/kit";
 import type { LevelOrRollScenario } from "@/lib/quizzes/types";
 
-const scenarios = validateScenarios(levelOrRoll, rules);
+const levelOrRoll = levelOrRollFile.scenarios;
+const scenarios = validateScenarios(levelOrRollFile, rules);
 
 /** Expected level for a stage, as config/rating.ts has it (later stages use the last value). */
 function expectedLevel(stage: string): number {

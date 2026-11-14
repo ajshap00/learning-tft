@@ -1,5 +1,6 @@
 {
   "id": "items",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 6,
   "title": "Combine parts into finished items",

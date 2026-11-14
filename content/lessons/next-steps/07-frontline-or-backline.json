@@ -1,5 +1,6 @@
 {
   "id": "frontline-or-backline",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 7,
   "title": "Fix the side that keeps losing",

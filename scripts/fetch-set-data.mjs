@@ -711,10 +711,13 @@ async function main() {
     files: [...FILES, DETAILS_FILE],
   };
   await writeFile(path.join(folder, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  await writeFile(
-    path.join(root, "data", "sets", "current.json"),
-    `${JSON.stringify({ setNumber }, null, 2)}\n`,
-  );
+  // current.json also holds the current patch, edited by hand (lib/sets currentPatch): keep it for the same set.
+  const currentFile = path.join(root, "data", "sets", "current.json");
+  const before = existsSync(currentFile) ? JSON.parse(await readFile(currentFile, "utf8")) : {};
+  const sameSet = before.setNumber === setNumber && typeof before.patch === "string";
+  const current = { ...(sameSet ? before : {}), setNumber, patch: sameSet ? before.patch : `${setNumber}.1` };
+  await writeFile(currentFile, `${JSON.stringify(current, null, 2)}\n`);
+  if (!sameSet) console.log(`  data/sets/current.json now says patch ${current.patch}: check it against the live game, and list the patch in config/patches.ts`);
   console.log(`Set ${setNumber} data saved from Data Dragon ${version} into data/sets/${setNumber}/`);
 }
 

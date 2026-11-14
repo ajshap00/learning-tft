@@ -1,5 +1,6 @@
 {
   "id": "traits",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 5,
   "title": "Build a team that works together",

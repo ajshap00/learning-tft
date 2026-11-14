@@ -9,6 +9,7 @@ import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { getMetaDatabase } from "@/lib/boards/database";
 import { longDate } from "@/lib/format";
+import { currentPatch } from "@/lib/sets";
 import { STRENGTH_MEANING } from "@/lib/boards/strength";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
@@ -28,12 +29,12 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">
 }
 
 /**
- * Recommended boards: the boards popular right now, read on the server from
+ * Recommended boards: the boards doing best this patch, read on the server from
  * data/sets/<set>/meta-boards.json (each board's full plan), board-notes.json
  * and meta-comps.json (the cross-site meta database, ranked by
  * lib/boards/consensus). A reference to read between games; it never reads a
- * live game. No data-source credits (owner, 2026-11-12): one "checked on"
- * line and a plain pointer to the big stats sites at the bottom; which sites
+ * live game. No data-source credits (owner, 2026-11-12): one set and patch
+ * line (lib/sets currentPatch) with the day the numbers were checked, and a plain pointer to the big stats sites at the bottom; which sites
  * a board's numbers come from stays in the data (owner, 2026-11-13).
  * Fully static: every card is drawn once on the server, and BoardsBrowser
  * reads the search, filters, sort, view and open board from the address in
@@ -44,22 +45,23 @@ export default function BoardsPage() {
   const db = getMetaDatabase();
   const mains = data?.boards.filter((b) => !b.variantOf) ?? [];
   const byId = new Map(data?.boards.map((b) => [b.id, b]));
+  const now = currentPatch();
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Recommended boards" intro={data && data.boards.length > 0 ? "Popular boards right now, each with a short plan to follow." : undefined} />
+      <PageHeader title="Recommended boards" intro={data && data.boards.length > 0 ? "The boards doing best this patch, each with a short plan to follow." : undefined} />
       {data && db && data.boards.length > 0 ? (
         <>
           {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
           <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
-            {`${pickAdvice(mains)} Boards are sorted by how well they are doing this patch. Pick one for its plan. New words are in the `}
+            {`${pickAdvice(mains)} Boards are grouped by strength (average place and 1st-place rate this patch), then ordered by our ranking. Each card shows how many games back its numbers. Pick one for its plan. New words are in the `}
             <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
               cheat sheet
             </Link>
             .
           </p>
           <p className="m-0 mt-2 text-sm text-ink-muted">
-            Checked on {longDate(data.checkedOn)}, patch {data.shownPatch}.
+            Set {now.setNumber}, patch {now.patch}. {data.patch === now.patch ? "Numbers checked" : `Numbers from patch ${data.patch}, checked`} on {longDate(data.checkedOn)}.
           </p>
 
           <BoardsBrowser

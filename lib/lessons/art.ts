@@ -9,7 +9,7 @@ import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import { teachingBoards } from "@/lib/sets/demo-screen";
 import type { AugmentChoiceView } from "./augment-choice";
-import { augmentChoiceView } from "./augment-examples";
+import { lessonAugmentView } from "./augment-examples";
 import { boardStagesFrom, type BoardStages } from "./board-stages";
 import { boardUnits, carryBuilds, finalPiece, tankBuild, type Build } from "./example-boards";
 import { pickExamples, type ExampleUse } from "./example-needs";
@@ -134,6 +134,6 @@ export function getLessonArt(): LessonArt {
       .filter((u) => !onFight.has(u.id) && !u.ranged && (u.portraitUrl ?? u.splashUrl))
       .sort((a, b) => b.cost - a.cost || a.name.localeCompare(b.name))
       .slice(0, 1),
-    augments: augmentChoiceView(setNumber, lookup),
+    augments: lessonAugmentView(setNumber, lookup),
   };
 }

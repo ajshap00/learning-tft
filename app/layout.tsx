@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Bricolage_Grotesque, Bungee, Itim, Permanent_Marker } from "next/font/google";
 import { NavProgress } from "@/components/site/NavProgress";
 import "./globals.css";
@@ -59,6 +60,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div aria-hidden="true" className="stripe h-1" />
         <NavProgress />
         {children}
+        {/* Vercel Web Analytics: page views only, no cookies. Sends nothing in development. */}
+        <Analytics />
       </body>
     </html>
   );

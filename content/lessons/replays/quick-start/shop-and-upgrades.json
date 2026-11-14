@@ -1,0 +1,255 @@
+{
+  "lessonId": "shop-and-upgrades",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: cheap copy or pricier unit",
+      "situations": [
+        {
+          "id": "shop-and-upgrades-r1-cheap-copy",
+          "title": "Enough gold for only one unit",
+          "setup": [
+            "It's 2-5, your health is high, and two of your units each have a second copy on the bench, one of them a 1-cost unit.",
+            "The shop shows the third copy of that 1-cost unit, and a 3-cost unit you don't own yet.",
+            "You hold 3 gold, so you can afford only one of them."
+          ],
+          "state": { "stage": "2-5", "health": 93, "gold": 3, "level": 4, "xp": 6, "results": "WLW" },
+          "scene": { "plan": "reroll", "carryCost": 3, "pairs": 2 },
+          "question": "Which do you buy?",
+          "options": [
+            {
+              "id": "copy",
+              "text": "The third copy, for a 1-cost 2-star",
+              "risk": "You pass on the 3-cost unit, which might have fitted your team later."
+            },
+            {
+              "id": "dearer",
+              "text": "The 3-cost unit, because pricier units are stronger",
+              "risk": "It's only 1-star, and a cheap 2-star often has more health than a pricier 1-star, so your board may end up weaker."
+            },
+            {
+              "id": "save",
+              "text": "Neither, and keep the gold",
+              "risk": "3 gold earns no interest, so saving gains nothing, and you miss a 2-star that makes your board stronger right now."
+            }
+          ],
+          "bestOptionId": "copy",
+          "matters": [
+            "Three copies of the same unit combine into a 2-star straight away, with about 1.8 times the health and 1.5 times the attack damage of one copy.",
+            "The copy costs 1 gold, while the 3-cost unit takes all 3.",
+            "With 3 gold you earn no interest either way."
+          ],
+          "why": [
+            "A cheap 2-star is often stronger than a pricier 1-star, and this one costs a third of the price.",
+            "If you're unsure, right-click both units and compare their health, but early on the 2-star usually wins.",
+            "The 3-cost unit can turn up again in a later shop if your team needs it."
+          ],
+          "changes": [
+            { "if": "With 4 gold", "then": "Buy both: the copy finishes your 2-star, and the 3-cost unit can sit on your bench until you need it." },
+            { "if": "If you didn't own that pair", "then": "A single copy is a long way from a 2-star, so the 3-cost unit becomes the better buy." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "You sell a 1-star 4-cost unit. How much gold do you get back?",
+          "options": [
+            { "id": "a", "text": "4" },
+            { "id": "b", "text": "3" },
+            { "id": "c", "text": "2" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Selling a 1-star unit gives back all the gold you paid, so a 4-cost unit returns 4."
+        },
+        {
+          "question": "You sell a 2-star 2-cost unit. How much gold do you get back?",
+          "options": [
+            { "id": "a", "text": "5" },
+            { "id": "b", "text": "6" },
+            { "id": "c", "text": "2" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Its three copies cost 6 gold, and an upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so you get 5."
+        },
+        {
+          "question": "Early on, which is often stronger: a 2-star 1-cost unit or a 1-star 3-cost unit?",
+          "options": [
+            { "id": "a", "text": "Often the 2-star 1-cost unit" },
+            { "id": "b", "text": "Always the 3-cost unit" },
+            { "id": "c", "text": "They're always equal" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A cheap 2-star is often stronger than a pricier 1-star, and both cost the same {{copiesToUpgrade}} gold. Right-click each to compare their health."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: other players want your unit",
+      "situations": [
+        {
+          "id": "shop-and-upgrades-r2-contested",
+          "title": "Two rivals collecting your best unit",
+          "setup": [
+            "It's 3-5 and your team is built around a 2-cost unit that's already 2-star.",
+            "Two other players are collecting the same unit, and you've counted 12 copies on their boards.",
+            "Your health is medium, and you hold 34 gold."
+          ],
+          "state": { "stage": "3-5", "health": 50, "gold": 34, "level": 6, "xp": 20, "results": "WLLWLW", "copies": { "mine": 3, "seen": 12 } },
+          "scene": { "plan": "reroll", "carryCost": 2, "carryStars": 2 },
+          "question": "How do you keep making your team stronger?",
+          "options": [
+            {
+              "id": "chase",
+              "text": "Spend all your gold chasing its 3-star",
+              "risk": "Only {{poolLeft}} copies are left and two players keep buying them, so you could spend everything and still fall short."
+            },
+            {
+              "id": "keep",
+              "text": "Keep the 2-star and upgrade your other units instead",
+              "risk": "Your best unit stays at 2 stars, so its own strength stops growing for now."
+            },
+            {
+              "id": "sell",
+              "text": "Sell it and start collecting a different unit",
+              "risk": "You'd throw away a finished 2-star, and selling puts its copies back in the pool for the other two players."
+            }
+          ],
+          "bestOptionId": "keep",
+          "matters": [
+            "Each 2-cost unit has {{pool}} copies in the shared pool, and you and the two other players already hold 15 of them.",
+            "A 3-star needs {{toThreeStar}} more copies out of the {{poolLeft}} left, while two other players buy from the same few.",
+            "Your 2-star is already a big step up from a single copy."
+          ],
+          "why": [
+            "When a unit is contested, its copies run out faster, and a 3-star needing {{copiesForThreeStar}} copies gets hard to finish.",
+            "Your gold does more on units nobody else is collecting, where the copies for a 2-star are easy to find.",
+            "Still buy a copy of your best unit when one turns up in a free shop, but don't spend everything chasing them."
+          ],
+          "changes": [
+            { "if": "If nobody else collected it", "then": "The pool would still hold most of its copies, so going for the 3-star becomes a fair plan." },
+            { "if": "If your best unit were still 1-star", "then": "Finish the 2-star first: {{copiesToUpgrade}} copies are far easier to find than {{copiesForThreeStar}}." }
+          ],
+          "figure": { "kind": "units", "pick": "costs", "show": "pool" }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your bench is full, and the third copy of one of your pairs shows up in the shop. Can you buy it?",
+          "options": [
+            { "id": "a", "text": "Yes, because the copies join straight away" },
+            { "id": "b", "text": "No, you must sell a unit first" },
+            { "id": "c", "text": "Only if it's a 1-cost unit" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A full bench never blocks an upgrade: the copy that finishes it combines with the other two at once, so it needs no space of its own."
+        },
+        {
+          "question": "You sell a 2-star 4-cost unit. How much gold do you get back?",
+          "options": [
+            { "id": "a", "text": "11" },
+            { "id": "b", "text": "12" },
+            { "id": "c", "text": "4" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Three copies of a 4-cost unit cost 12 gold, and an upgraded unit gives back {{upgradedSellLoss}} gold less, so you get 11."
+        },
+        {
+          "question": "Two other players are collecting the same 4-cost unit as you. Why is its 3-star hard to finish?",
+          "options": [
+            { "id": "a", "text": "Only {{poolCopiesCost4}} copies exist, and a 3-star needs {{copiesForThreeStar}}" },
+            { "id": "b", "text": "4-cost units can't reach 3 stars" },
+            { "id": "c", "text": "The shop stops showing contested units" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The shared pool holds only {{poolCopiesCost4}} copies of each 4-cost unit, so when others buy them too, the {{copiesForThreeStar}} you need run out fast."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: a unit nobody else wants",
+      "situations": [
+        {
+          "id": "shop-and-upgrades-r3-uncontested",
+          "title": "A 2-star 1-cost unit at 3-2",
+          "setup": [
+            "It's 3-2 and your team is built around a 1-cost unit that's already 2-star.",
+            "You've seen only 2 copies on other boards, so the pool still holds {{poolLeft}} of its {{pool}} copies.",
+            "Your health is high, and you hold 32 gold."
+          ],
+          "state": { "stage": "3-2", "health": 72, "gold": 32, "level": 5, "xp": 8, "results": "WLWWLW", "copies": { "mine": 3, "seen": 2 } },
+          "scene": { "plan": "reroll", "carryCost": 1 },
+          "question": "Do you keep collecting copies of it?",
+          "options": [
+            {
+              "id": "collect",
+              "text": "Yes, buy every copy the shop shows",
+              "risk": "Copies you buy before the 3-star sit on your bench and take up space until you have enough."
+            },
+            {
+              "id": "sell",
+              "text": "Sell the 2-star to free up gold",
+              "risk": "It gives back its full 3 gold, but you'd lose your strongest unit for almost nothing."
+            },
+            {
+              "id": "stop",
+              "text": "Stop buying copies, because a 3-star is out of reach",
+              "risk": "Hardly anyone else is collecting it, so a 3-star is well within reach, and it would be far stronger than the 2-star."
+            }
+          ],
+          "bestOptionId": "collect",
+          "matters": [
+            "A 3-star takes {{copiesForThreeStar}} copies, and you need {{toThreeStar}} more.",
+            "Each 1-cost unit has {{pool}} copies in the pool, and other players have taken very few of these.",
+            "Your health is high, so you can collect copies from the free shop each round without touching your savings."
+          ],
+          "why": [
+            "A unit nobody else collects keeps its copies in the pool for you, so a 3-star is a realistic goal.",
+            "Each copy costs only {{minUnitCost}} gold, so buying them as they turn up barely slows your saving."
+          ],
+          "changes": [
+            { "if": "If two players were collecting it too", "then": "Its copies would run out faster, so settle for the 2-star and upgrade other units." },
+            { "if": "If your bench filled up", "then": "You can still buy a copy that finishes an upgrade, because it joins straight away, but loose copies need room, so sell units you won't upgrade." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "You sell a 2-star 1-cost unit. How much gold do you get back?",
+          "options": [
+            { "id": "a", "text": "3" },
+            { "id": "b", "text": "2" },
+            { "id": "c", "text": "1" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "{{fullSellBackCost}}-cost units always give back everything their copies cost, so three copies return all 3 gold."
+        },
+        {
+          "question": "Three copies combine into a 2-star. How does it compare with one copy?",
+          "options": [
+            { "id": "a", "text": "About 1.8 times the health and 1.5 times the attack damage" },
+            { "id": "b", "text": "Exactly three times as strong" },
+            { "id": "c", "text": "The same, only with a new look" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A 2-star has about 1.8 times the health and 1.5 times the attack damage of one copy, which is why upgrading is worth so much."
+        },
+        {
+          "question": "Another player sells a unit you're collecting. What happens to its copies?",
+          "options": [
+            { "id": "a", "text": "They go back into the pool, so you can find them" },
+            { "id": "b", "text": "They leave the game for good" },
+            { "id": "c", "text": "They go straight to your bench" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Selling a unit puts its copies back in the shared pool, so any player, you included, can find them again."
+        }
+      ],
+      "figures": {
+        "Upgrading": { "kind": "starup", "stars": 3 }
+      }
+    }
+  ]
+}

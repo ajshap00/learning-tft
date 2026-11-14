@@ -48,12 +48,13 @@ function allText(lesson: Lesson): string {
 describe("decisions track", () => {
   const lessons = getLessons("decisions");
 
-  it("is the third track, with three lessons in order and new pictures", () => {
+  it("is the third track, Advanced, opening with three lessons in order and new pictures", () => {
     expect(TRACK_IDS).toEqual(["quick-start", "next-steps", "decisions"]);
-    expect(getTrack("decisions").title).toBe("Make better decisions");
-    expect(lessons.map((l) => l.id)).toEqual(["spend-or-save", "team-strength", "your-opening"]);
-    expect(lessons.map((l) => l.order)).toEqual([1, 2, 3]);
-    expect(lessons.map((l) => l.visual)).toEqual(["spend-or-save", "team-strength", "opening-check"]);
+    expect(getTrack("decisions").title).toBe("Judge the moment");
+    expect(getTrack("decisions").level).toBe("Advanced");
+    expect(lessons.slice(0, 3).map((l) => l.id)).toEqual(["spend-or-save", "team-strength", "your-opening"]);
+    expect(lessons.map((l) => l.order)).toEqual(lessons.map((_, i) => i + 1));
+    expect(lessons.slice(0, 3).map((l) => l.visual)).toEqual(["spend-or-save", "team-strength", "opening-check"]);
   });
 
   it("each lesson has 4 to 6 sections, 3 to 5 tips, a mistake, terms and exactly 3 checks", () => {

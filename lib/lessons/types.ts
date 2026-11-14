@@ -1,4 +1,5 @@
 import type { FigureSpec } from "./figures";
+import type { LessonScenario } from "./scenarios";
 
 export type TrackId = "quick-start" | "next-steps" | "decisions";
 
@@ -36,6 +37,13 @@ export const LESSON_ICONS = [
   "scales",
   "strength",
   "flag",
+  "roll-down",
+  "streak-shield",
+  "holder-swap",
+  "item-call",
+  "contested",
+  "augment-fit",
+  "crown",
 ] as const;
 export type LessonIconName = (typeof LESSON_ICONS)[number];
 
@@ -127,10 +135,20 @@ export interface Lesson {
   seeAlso?: LessonLink;
   /** The quick check: 1 to 4 questions, asked one at a time. */
   checks: LessonCheck[];
+  /** Lessons this one builds on, by id (any track), named and linked under the title. */
+  buildsOn?: string[];
+  /** Worked situations (./scenarios), drawn as the lesson's picture when `visual` is "situations". */
+  scenarios?: LessonScenario[];
 }
 
 export interface Track {
   id: TrackId;
+  /** The track's level in the course: "Fundamentals", "Intermediate", "Advanced". */
+  level: string;
+  /** What that level is about, one short line: "How TFT works". */
+  levelLine: string;
+  /** What to finish first, for a track that builds on others; shown on its card. */
+  needs?: string;
   title: string;
   description: string;
   finishTitle: string;

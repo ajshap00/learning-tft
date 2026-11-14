@@ -7,6 +7,7 @@ import rules from "@/data/rules.json";
 import { playerDamagePlaceholders } from "@/lib/game/player-damage";
 import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import { validateFigure } from "./figures";
+import { SCENARIO_COUNT, SITUATIONS_VISUAL, validateScenario, type LessonScenario } from "./scenarios";
 import {
   LESSON_ICONS,
   LESSON_LIMITS,
@@ -25,6 +26,7 @@ import {
   type TrackId,
 } from "./types";
 
+export type { LessonScenario } from "./scenarios";
 export type { CheckOption, Lesson, LessonCheck, LessonIconName, LessonLink, LessonSection, LessonTerm, Track, TrackId };
 export { LESSON_ICONS, TRACK_IDS, TRACK_SHAPE };
 
@@ -66,12 +68,12 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const fail = (problem: string): never => {
     throw new Error(`Lesson "${label}": ${problem}`);
   };
-  const text = (value: unknown, field: string): string => {
+  const text = (value: unknown, field: string, extra?: Rules): string => {
     if (typeof value !== "string" || value.trim() === "") {
       return fail(`"${field}" must be a non-empty string`);
     }
     try {
-      return resolvePlaceholders(value, rulesData);
+      return resolvePlaceholders(value, extra ? { ...rulesData, ...extra } : rulesData);
     } catch (error) {
       return fail(`"${field}": ${(error as Error).message}`);
     }
@@ -186,6 +188,26 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     return { question, options, correctOptionId, explanation };
   });
 
+  let buildsOn: string[] | undefined;
+  if (lesson.buildsOn !== undefined) {
+    if (!Array.isArray(lesson.buildsOn) || lesson.buildsOn.length === 0 || lesson.buildsOn.length > 4) fail(`"buildsOn" must list 1 to 4 lesson ids`);
+    buildsOn = (lesson.buildsOn as unknown[]).map((v, i) => text(v, `buildsOn[${i}]`));
+    if (buildsOn.includes(id)) fail(`"buildsOn" lists the lesson itself`);
+  }
+
+  // Worked situations: required exactly when the lesson's picture is its situations.
+  let scenarios: LessonScenario[] | undefined;
+  if (lesson.scenarios !== undefined || visual === SITUATIONS_VISUAL) {
+    if (visual !== SITUATIONS_VISUAL) fail(`"scenarios" go only with "visual": "${SITUATIONS_VISUAL}"`);
+    if (!Array.isArray(lesson.scenarios) || lesson.scenarios.length < SCENARIO_COUNT.min || lesson.scenarios.length > SCENARIO_COUNT.max) {
+      fail(`"scenarios" must be an array of ${SCENARIO_COUNT.min} to ${SCENARIO_COUNT.max} situations`);
+    }
+    scenarios = (lesson.scenarios as unknown[]).map((raw, n) =>
+      validateScenario(raw, `scenarios[${n}]`, fail, text, checkSentences, (spec, at) => validateFigure(spec, at, fail, text)),
+    );
+    if (new Set(scenarios.map((s) => s.id)).size !== scenarios.length) fail(`"scenarios" has two situations with the same id`);
+  }
+
   return {
     id,
     track,
@@ -203,6 +225,8 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     ...(mistake ? { mistake } : {}),
     ...(seeAlso ? { seeAlso } : {}),
     checks,
+    ...(buildsOn ? { buildsOn } : {}),
+    ...(scenarios ? { scenarios } : {}),
   };
 }
 
@@ -227,6 +251,9 @@ export function validateLessons(raws: unknown[], rulesData: Rules = rules): Less
       );
     }
     orders.add(orderKey);
+  }
+  for (const lesson of lessons) {
+    for (const other of lesson.buildsOn ?? []) if (!ids.has(other)) throw new Error(`Lesson "${lesson.id}": "buildsOn" names an unknown lesson "${other}"`);
   }
   return lessons.sort((a, b) => {
     const byTrack = TRACK_IDS.indexOf(a.track) - TRACK_IDS.indexOf(b.track);
@@ -255,8 +282,12 @@ function validateTracks(raw: unknown, rulesData: Rules): Record<TrackId, Track> 
         return fail(`"${field}": ${(error as Error).message}`);
       }
     };
+    const needs = track.needs === undefined ? undefined : text("needs");
     result[id] = {
       id,
+      level: text("level"),
+      levelLine: text("levelLine"),
+      ...(needs ? { needs } : {}),
       title: text("title"),
       description: text("description"),
       finishTitle: text("finishTitle"),
@@ -297,6 +328,8 @@ function copyLesson(lesson: Lesson): Lesson {
     inGame: [...lesson.inGame],
     ...(lesson.seeAlso ? { seeAlso: { ...lesson.seeAlso } } : {}),
     checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })) })),
+    ...(lesson.buildsOn ? { buildsOn: [...lesson.buildsOn] } : {}),
+    ...(lesson.scenarios ? { scenarios: structuredClone(lesson.scenarios) } : {}),
   };
 }
 

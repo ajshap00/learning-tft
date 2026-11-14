@@ -33,9 +33,9 @@ export default function TrackPage({ params }: TrackPageProps) {
 
 const tracks = () =>
   TRACK_IDS.map((id) => {
-    const { title, description } = getTrack(id);
+    const { title, description, level, levelLine, needs } = getTrack(id);
     const lessons = getLessons(id).map(({ id: lessonId, title, subtitle, icon }) => ({ id: lessonId, title, subtitle, icon }));
-    return { id, title, description, lessons };
+    return { id, title, description, level, levelLine, ...(needs ? { needs } : {}), lessons };
   });
 
 async function TrackBoard({ params }: TrackPageProps) {
@@ -46,7 +46,8 @@ async function TrackBoard({ params }: TrackPageProps) {
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Lessons</h1>
       <p className="mt-3 max-w-prose text-lg text-ink-muted">
-        Three tracks, in order. Start with the basics; the other two are for after your first few games.
+        Three levels, in order: Fundamentals teaches how TFT works, Intermediate how the mechanics work together, and Advanced how to judge the
+        moment. Each level builds on the one before, so start at the top.
       </p>
       <LessonIndexBoard tracks={tracks()} trackId={trackId} />
 

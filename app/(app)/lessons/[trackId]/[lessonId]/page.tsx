@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
@@ -7,6 +8,7 @@ import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual, isWideVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSkeleton } from "@/components/lesson/LessonSkeleton";
+import { ScenarioWalk } from "@/components/lesson/ScenarioWalk";
 import { LessonSteps } from "@/components/lesson/LessonSteps";
 import { IdeaCards } from "@/components/lesson/IdeaCards";
 import { CardFigure } from "@/components/lesson/figures/CardFigure";
@@ -14,9 +16,10 @@ import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
-import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId } from "@/lib/lessons";
+import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId, lessonLink } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
+import { resolveScenarios } from "@/lib/lessons/scenario-scene";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -65,6 +68,23 @@ async function LessonContent({ params }: LessonPageProps) {
     return view ? <CardFigure key={i} view={view} /> : null;
   });
 
+  /** Advanced lessons: worked situations take the picture's place, under the cards at full width (components/lesson/ScenarioWalk). */
+  const situations = lesson.scenarios ? (
+    <>
+      <p className="mb-3 max-w-prose text-lg leading-snug">
+        <span className="font-bold text-accent">Work through the situations.</span> {lesson.pictureTask}
+      </p>
+      <ScenarioWalk
+        scenarios={lesson.scenarios}
+        views={resolveScenarios(lesson.scenarios)}
+        figures={lesson.scenarios.map((s, i) => {
+          const view = s.figure ? resolveFigure(s.figure) : null;
+          return view ? <CardFigure key={i} view={view} /> : null;
+        })}
+      />
+    </>
+  ) : null;
+
   /**
    * Step 1: the idea as small numbered cards in reading order (what it is, how
    * it works, what you do) and the new words, opened one at a time from a menu
@@ -76,14 +96,16 @@ async function LessonContent({ params }: LessonPageProps) {
       figures={figures}
       terms={lesson.terms}
       seeAlso={lesson.seeAlso}
-      wide={isWideVisual(lesson.visual)}
+      wide={situations ? true : isWideVisual(lesson.visual)}
       picture={
-        <>
-          <p className="mb-3 max-w-prose text-lg leading-snug">
-            <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
-          </p>
-          <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
-        </>
+        situations ?? (
+          <>
+            <p className="mb-3 max-w-prose text-lg leading-snug">
+              <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
+            </p>
+            <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
+          </>
+        )
       }
     />
   );
@@ -154,6 +176,22 @@ async function LessonContent({ params }: LessonPageProps) {
           <p className="mt-1 max-w-4xl text-base text-ink-muted">
             <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
           </p>
+          {lesson.buildsOn && (
+            <p className="mt-1 max-w-4xl text-base text-ink-muted">
+              <span className="font-bold text-ink">Builds on</span>{" "}
+              {lesson.buildsOn.map((id, i) => {
+                const link = lessonLink(id);
+                return link ? (
+                  <span key={id}>
+                    {i > 0 && <span aria-hidden="true"> · </span>}
+                    <Link href={link.href} className="py-1 font-bold text-primary underline underline-offset-4 hover:text-ink">
+                      {link.title}
+                    </Link>
+                  </span>
+                ) : null;
+              })}
+            </p>
+          )}
         </header>
 
         <LessonSteps

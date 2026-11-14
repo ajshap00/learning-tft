@@ -23,6 +23,7 @@ import scoutingAndPivoting from "./next-steps/10-scouting-and-pivoting.json";
 import spendOrSave from "./decisions/01-spend-or-save.json";
 import teamStrength from "./decisions/02-team-strength.json";
 import yourOpening from "./decisions/03-your-opening.json";
+import rollDownOrSave from "./decisions/04-roll-down-or-save.json";
 import tracks from "./tracks.json";
 
 // Typed as unknown on purpose: lib/lessons validates every file before use.
@@ -49,6 +50,7 @@ export const rawLessons: unknown[] = [
   spendOrSave,
   teamStrength,
   yourOpening,
+  rollDownOrSave,
 ];
 
 export const rawTracks: unknown = tracks;

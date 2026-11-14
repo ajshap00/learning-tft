@@ -168,6 +168,60 @@ const GLYPHS: Record<LessonIconName, ReactNode> = {
       <path d="M5.5 4h12l-2.5 4 2.5 4h-12" />
     </>
   ),
+  /** Roll now or keep saving: a refresh arrow over a falling coin pile. */
+  "roll-down": (
+    <>
+      <path d="M19 8.5A7 7 0 0 0 6 6.5" />
+      <path d="M5.5 2.5v4.2h4.2" />
+      <ellipse cx="12" cy="14" rx="6" ry="2.2" />
+      <path d="M6 14v3.5c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2V14" />
+    </>
+  ),
+  /** Keep the streak or stabilise: a shield over a rising line. */
+  "streak-shield": (
+    <>
+      <path d="M12 2.5l7.5 2.8v5.5c0 4.6-3.2 8.1-7.5 9.8-4.3-1.7-7.5-5.2-7.5-9.8V5.3z" />
+      <path d="M8 13.5l2.7-2.7 2 2 3.3-3.6" />
+    </>
+  ),
+  /** Swap holders: two spaces with arrows passing items between them. */
+  "holder-swap": (
+    <>
+      <path d="M6.5 3l3.9 2.25v4.5L6.5 12 2.6 9.75v-4.5z" />
+      <path d="M17.5 12l3.9 2.25v4.5L17.5 21l-3.9-2.25v-4.5z" />
+      <path d="M12.5 6.5h4.5l-1.8-1.8M11.5 17.5H7l1.8 1.8" />
+    </>
+  ),
+  /** Item calls: a finished item with a tick beside it. */
+  "item-call": (
+    <>
+      <rect x="2.5" y="6" width="11" height="11" rx="2" />
+      <path d="M8 8.8l2.4 2.7L8 14.2l-2.4-2.7z" />
+      <path d="M15.5 12.5l2.3 2.3 4-4.8" />
+    </>
+  ),
+  /** Contested boards: two arrows reaching for the same unit. */
+  contested: (
+    <>
+      <circle cx="12" cy="12" r="3.6" />
+      <path d="M2.5 12h4.6M4.8 9.7L7.1 12l-2.3 2.3M21.5 12h-4.6M19.2 9.7L16.9 12l2.3 2.3" />
+      <path d="M12 3v2.5M12 18.5V21" />
+    </>
+  ),
+  /** Augments in context: an augment's hexagon slotting into place. */
+  "augment-fit": (
+    <>
+      <path d="M12 2.5l7.8 4.5v9L12 20.5 4.2 16V7z" />
+      <path d="M12 7.5v4.5l3.9 2.25M12 12l-3.9 2.25" />
+    </>
+  ),
+  /** The late game: a crown for the board that finishes first. */
+  crown: (
+    <>
+      <path d="M3.5 8l4 3.5L12 5l4.5 6.5 4-3.5-1.8 10H5.3z" />
+      <path d="M6 20.5h12" />
+    </>
+  ),
 };
 
 export function LessonIcon({ name, size = 24, className }: { name: LessonIconName; size?: number; className?: string }) {

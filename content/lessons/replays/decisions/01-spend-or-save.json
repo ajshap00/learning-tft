@@ -191,7 +191,7 @@
             "Nothing on your bench is ready to fill a new slot."
           ],
           "why": [
-            "With medium health, the rule rolls for pairs and levels for a strong unit, and you have neither, so hold.",
+            "With medium health, the rule says to roll for pairs or level for a strong unit, and you have neither, so hold.",
             "The free shop still offers a few units each round, and buying a copy of your carry makes a pair, which is when rolling starts to pay.",
             "Meanwhile your gold grows towards {{maxInterestGold}}, so the roll you make later has more behind it."
           ],
@@ -237,7 +237,7 @@
           "explanation": "With high health, a level is worth buying with the gold above {{maxInterestGold}}, which earns no extra interest. Below that, your health can pay for a loss while the gold keeps earning."
         },
         {
-          "question": "Low health, plenty of gold, several pairs, and a strong unit ready on your bench. What fits?",
+          "question": "Low health, plenty of gold, several pairs and a strong unit ready on your bench. What fits?",
           "options": [
             {
               "id": "a",
@@ -338,7 +338,7 @@
             },
             {
               "if": "With medium health",
-              "then": "Roll for the pairs, past the spare if needed, because medium health rolls whenever pairs are there."
+              "then": "Roll for the pairs, past the spare if needed, because at medium health you roll whenever pairs are there."
             },
             {
               "if": "With low health",

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { StarMark } from "@/components/game/StarMark";
 import { ArrowRightIcon, PlusIcon } from "@/components/lesson/icons";
+import { Collapse } from "@/components/ui/Collapse";
 import { ordinal } from "@/lib/format";
 import type { LobbyPeek as LobbyPeekData } from "@/lib/matches/lobby";
 
@@ -50,18 +51,20 @@ export function LobbyPeek({ matchId }: { matchId: string }) {
         </span>
       </summary>
       <div className="px-4 pb-4" aria-live="polite" aria-busy={state.status === "loading"}>
-        {state.status === "ready" ? (
-          <Peek lobby={state.lobby} matchId={matchId} />
-        ) : state.status === "failed" ? (
-          <p className="m-0 text-sm text-ink-muted">
-            {state.message}{" "}
-            <button type="button" onClick={() => void load()} className="cursor-pointer font-bold text-primary underline underline-offset-4">
-              Try again
-            </button>
-          </p>
-        ) : (
-          <p className="m-0 text-sm text-ink-muted">Loading the lobby…</p>
-        )}
+        {/* The players grow in when they arrive while the loading line folds away, so the card never jumps. */}
+        <Collapse open={state.status !== "ready"}>
+          {state.status === "failed" ? (
+            <p className="m-0 text-sm text-ink-muted">
+              {state.message}{" "}
+              <button type="button" onClick={() => void load()} className="cursor-pointer font-bold text-primary underline underline-offset-4">
+                Try again
+              </button>
+            </p>
+          ) : (
+            <p className="m-0 text-sm text-ink-muted">Loading the lobby…</p>
+          )}
+        </Collapse>
+        <Collapse open={state.status === "ready"}>{state.status === "ready" && <Peek lobby={state.lobby} matchId={matchId} />}</Collapse>
       </div>
     </details>
   );

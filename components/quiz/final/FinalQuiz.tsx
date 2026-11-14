@@ -200,7 +200,7 @@ function Locked({ track, remaining, passedBest }: { track: FinalTrack; remaining
       <h2 className="mt-7 text-lg">Still to do</h2>
       <LessonLinks lessons={remaining.slice(0, 3)} />
       {n > 3 && (
-        <details className="group">
+        <details className="motion-details group">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-2 text-base font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
             <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none" />
             And {n - 3} more

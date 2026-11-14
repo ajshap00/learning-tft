@@ -195,22 +195,26 @@ export function QuizHub(props: Props) {
 
   return (
     <>
-      {saved && ready && (
-        <PausedBanner
-          attempt={saved}
-          tracks={tracks}
-          busy={busy}
-          failed={from === "banner" ? shownFailed : null}
-          onResume={props.onResume}
-          onStart={(c) => onStart(c, "banner")}
-        />
-      )}
-      <div className={saved && ready ? "mt-8" : ""}>
+      {/* The banner is known only once this browser's storage is read, so it grows in rather than pushing the page down at once. */}
+      <Collapse open={Boolean(saved && ready)} className="pb-8">
+        {saved && ready && (
+          <PausedBanner
+            attempt={saved}
+            tracks={tracks}
+            busy={busy}
+            failed={from === "banner" ? shownFailed : null}
+            onResume={props.onResume}
+            onStart={(c) => onStart(c, "banner")}
+          />
+        )}
+      </Collapse>
+      <div>
         {tracks.map((track, t) => (
           <TrackPractice
             key={track.id}
             track={track}
             open={isOpen(track.id)}
+            instant={!settled}
             onToggle={() => toggle(track.id)}
             lane={hub.lanes.find((l) => l.track === track.id)}
             next={
@@ -326,7 +330,7 @@ function PausedBanner({
   const t = TRACK_IDS.indexOf(choiceTrack(attempt.choice));
   const name = isMix(attempt.choice) ? "mixed" : choiceName(attempt.choice);
   return (
-    <section aria-labelledby="quiz-paused-title" className="relative isolate animate-rise overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-6">
+    <section aria-labelledby="quiz-paused-title" className="relative isolate overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-6">
       <LaneGround t={t} strong className="inset-0 -z-10" fade="120deg, black, transparent 40%" />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="min-w-0">
@@ -364,6 +368,7 @@ function PausedBanner({
 function TrackPractice({
   track,
   open,
+  instant,
   onToggle,
   startHere,
   lane,
@@ -379,6 +384,8 @@ function TrackPractice({
 }: {
   track: QuizTrackInfo;
   open: boolean;
+  /** Before the stored open sections are known: a track opening then does so without animation. */
+  instant: boolean;
   onToggle: () => void;
   /** A new player: the first track says "Start here". */
   startHere: boolean;
@@ -459,7 +466,7 @@ function TrackPractice({
         </button>
         {failedHere !== null && failedHere === main && <LoadFailed className="order-last basis-full" />}
       </header>
-      <div id={`${id}-body`} hidden={!open} className="pb-8">
+      <Collapse open={open} instant={instant} id={`${id}-body`} className="pb-8">
         <p className="max-w-prose text-base leading-relaxed text-ink-muted">
           <span className="font-bold text-ink">{track.title}.</span>
           {names.length > 0 && ` Covers ${subjectList(names)}.`} {track.needs}
@@ -506,7 +513,7 @@ function TrackPractice({
             </ul>
           </>
         )}
-      </div>
+      </Collapse>
     </section>
   );
 }

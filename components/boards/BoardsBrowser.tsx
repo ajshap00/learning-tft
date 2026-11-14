@@ -263,7 +263,7 @@ export function BoardsBrowser({
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => go(listHref(filters, sort, v), window.history.state, true)}
-                className={`min-h-10 cursor-pointer rounded-full px-4 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
+                className={`min-h-11 cursor-pointer rounded-full px-4 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
                   view === v ? "bg-ink text-surface" : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -313,14 +313,17 @@ export function BoardsBrowser({
                     <button
                       type="button"
                       onClick={() => setFilters({ ...filters, [key]: filters[key].filter((v) => v !== value) })}
-                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-150 hover:bg-line motion-reduce:transition-none"
+                      className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
                     >
-                      <PickIcon kind={key} name={known?.name ?? value} face={known?.face} size={28} />
-                      <span className="sr-only">Remove {PICK_WORDS[key].toLowerCase()}: </span>
-                      {known?.name ?? value}
-                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                        <path d="m4 4 6 6M10 4l-6 6" />
-                      </svg>
+                      {/* The pill keeps its 36px look; the button around it is the 44px touch target. */}
+                      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
+                        <PickIcon kind={key} name={known?.name ?? value} face={known?.face} size={28} />
+                        <span className="sr-only">Remove {PICK_WORDS[key].toLowerCase()}: </span>
+                        {known?.name ?? value}
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                          <path d="m4 4 6 6M10 4l-6 6" />
+                        </svg>
+                      </span>
                     </button>
                   </li>
                 );
@@ -332,19 +335,21 @@ export function BoardsBrowser({
                   <button
                     type="button"
                     onClick={() => setFilters({ ...filters, [key]: (filters[key] as string[]).filter((v) => v !== value) })}
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 hover:bg-line motion-reduce:transition-none"
+                    className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
                   >
-                    <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
-                    {facetWord(records, key, value)}
-                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <path d="m4 4 6 6M10 4l-6 6" />
-                    </svg>
+                    <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
+                      <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
+                      {facetWord(records, key, value)}
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <path d="m4 4 6 6M10 4l-6 6" />
+                      </svg>
+                    </span>
                   </button>
                 </li>
               )),
             )}
             <li>
-              <button type="button" onClick={() => setFilters(clearPicks(filters))} className="min-h-9 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
+              <button type="button" onClick={() => setFilters(clearPicks(filters))} className="min-h-11 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
                 Clear all
               </button>
             </li>
@@ -424,6 +429,7 @@ export function BoardsBrowser({
                     <p id="versions-label" className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">
                       {openTabs.length} versions
                     </p>
+                    {/* The row scrolls, so it clips past its 4px padding: each tab's focus ring sits 1px out (3px + 1px fits). */}
                     <div role="tablist" aria-labelledby="versions-label" className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                       {openTabs.map((t) => {
                         const on = t.id === shownCard;
@@ -438,7 +444,7 @@ export function BoardsBrowser({
                             tabIndex={on ? 0 : -1}
                             onClick={() => pickTab(t.id)}
                             onKeyDown={tabKeys}
-                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${
+                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors focus-visible:outline-offset-1 duration-150 motion-reduce:transition-none ${
                               on ? "bg-accent text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
                             }`}
                           >

@@ -1,0 +1,430 @@
+{
+  "lessonId": "board-transitions",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: a new unit, no space",
+      "situations": [
+        {
+          "id": "transitions-full-board",
+          "title": "A new unit for a full board",
+          "setup": [
+            "It's 3-3. Your board stays at level 6 and rolls for a 2-cost carry, and three traits are switched on.",
+            "A 3-cost unit from your board's plan sits on your bench, ready for the board once you level up.",
+            "Every space on the board is taken, and two of your units are 2-star."
+          ],
+          "state": {
+            "stage": "3-3",
+            "health": 74,
+            "gold": 28,
+            "level": 6,
+            "xp": 10,
+            "results": "WWLWWLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "waiting": true,
+            "traits": true
+          },
+          "question": "What do you do with the new unit?",
+          "options": [
+            {
+              "id": "bench",
+              "text": "Keep it on the bench until you level and have a space",
+              "risk": "It helps in no fights until then, and it takes up a bench space you might want for pairs."
+            },
+            {
+              "id": "swap",
+              "text": "Swap it in now for one of your 2-star units",
+              "risk": "A 1-star swapped in for a 2-star is often weaker, and if the 2-star keeps a trait on, every unit sharing that trait loses its bonus."
+            },
+            {
+              "id": "sell",
+              "text": "Sell it, because the board is full",
+              "risk": "You'd get its gold back, but you'd have to find it again later, when your board's plan adds it."
+            }
+          ],
+          "bestOptionId": "bench",
+          "matters": [
+            "Your board is full, so the new unit can only go on by taking another unit's space.",
+            "Two of your units are 2-star, and early on an upgraded cheap unit often beats a 1-star more expensive one.",
+            "Your health is high and your gold is below the top interest step, so there's no rush to level this round."
+          ],
+          "why": [
+            "Collect the next pieces on your bench before you swap them in, so your board stays strong the whole way.",
+            "Swapping out a 2-star now could make the board weaker, and a swap that turns a trait off weakens every unit sharing it.",
+            "When you do level, the new unit gets its own space and nothing has to leave."
+          ],
+          "changes": [
+            {
+              "if": "With low health",
+              "then": "Level now if you can afford it, because the sure extra unit is the quickest way to stop losing."
+            },
+            {
+              "if": "With gold above the top interest step",
+              "then": "Spend the gold above it on experience and put the new unit on, because your interest stays at its most."
+            },
+            {
+              "if": "If the new unit were 2-star",
+              "then": "Swap it in once it's clearly stronger than the unit it replaces, after checking that no trait would switch off."
+            }
+          ],
+          "figure": {
+            "kind": "units",
+            "pick": "upgraded-vs-dearer"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You want to swap in a stronger unit, but the unit it replaces is one of the two keeping a trait on. What do you check first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Whether the trait would switch off, and wait if it would"
+            },
+            {
+              "id": "b",
+              "text": "Nothing, because a stronger unit always helps"
+            },
+            {
+              "id": "c",
+              "text": "Only whether the new unit costs more"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A new unit can be stronger while the whole board gets weaker, because a trait that switches off takes its bonus from every unit sharing it. Wait until you hold the unit that keeps it on."
+        },
+        {
+          "question": "It's stage 2. Which board usually does best?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Cheap units upgraded to 2-star, with any traits you can turn on"
+            },
+            {
+              "id": "b",
+              "text": "The most expensive 1-star units you can afford"
+            },
+            {
+              "id": "c",
+              "text": "Only units that appear in your final board"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "In stage 2 you play the strongest board the shop gives you, and cheap 2-star units with a trait or two switched on are usually that board."
+        },
+        {
+          "question": "It's stage 3 and you've collected three units for your planned board. How do you add them?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One or two at a time, replacing your weakest units"
+            },
+            {
+              "id": "b",
+              "text": "All at once, by selling half your board"
+            },
+            {
+              "id": "c",
+              "text": "Not until stage 5, then all together"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Swapping one or two units at a time keeps your board strong while it changes, so you don't lose fights in the middle of a rebuild."
+        }
+      ],
+      "figures": {
+        "Don't switch traits off": {
+          "kind": "trait",
+          "show": "bench"
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: saved gold in stage 5",
+      "situations": [
+        {
+          "id": "transitions-stage-5-gold",
+          "title": "Gold saved and a unit ready at 5-2",
+          "setup": [
+            "It's 5-2. Your board rolled early for a 1-cost carry, and your carry, your main tank and two more units are now 3-star.",
+            "You've saved up plenty of gold, and a strong 3-cost unit sits on your bench, ready for the board once you level up.",
+            "Your health has slipped to medium over the last few stages."
+          ],
+          "state": {
+            "stage": "5-2",
+            "health": 50,
+            "gold": 58,
+            "level": 7,
+            "xp": 30,
+            "results": "WLLWWLWLLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "waiting": true,
+            "highlight": "carry-and-tank"
+          },
+          "question": "What do you do with your gold?",
+          "options": [
+            {
+              "id": "level",
+              "text": "Level to 8 and put the strong unit from your bench on",
+              "risk": "It costs {{levelGold}} gold and leaves {{goldAfterLevel}}, so you earn less interest from here on."
+            },
+            {
+              "id": "hold",
+              "text": "Hold your gold so the interest keeps coming",
+              "risk": "By stage 5, saved gold does little for you, and the strong unit stays on the bench while you keep losing health."
+            },
+            {
+              "id": "swap-carry",
+              "text": "Swap your 3-star carry out for the new unit",
+              "risk": "Your carry is the core of the board, and taking it out throws away the upgrade the whole board was built around."
+            }
+          ],
+          "bestOptionId": "level",
+          "matters": [
+            "It's stage 5, when saved gold does little, because there are few rounds left for its interest to pay you back.",
+            "Your core units are already upgraded, so the next gain comes from adding a strong unit rather than more copies.",
+            "Level 8 costs {{levelGold}} gold and leaves you {{goldAfterLevel}}, enough to keep buying upgrades afterwards."
+          ],
+          "why": [
+            "Adding the strong unit makes the board better at once, which medium health needs this late in the game.",
+            "Levelling gives the new unit its own space, so no core unit has to leave.",
+            "Late in the game, gold is worth what it buys, so turn it into board strength instead of holding it."
+          ],
+          "changes": [
+            {
+              "if": "With low health",
+              "then": "Level and keep spending on upgrades until the board can win, because saved gold is no use once you're out."
+            },
+            {
+              "if": "If your carry were still 1-star",
+              "then": "Spend on your carry's copies first, because core units come before nice-to-have extras."
+            },
+            {
+              "if": "With high health",
+              "then": "Still level with the gold above the top interest step, because by stage 5 interest has few rounds left to pay you back."
+            }
+          ],
+          "figure": {
+            "kind": "level",
+            "level": 8
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "It's stage 5, your health is medium and you're holding a lot of gold. What is that saved gold doing for you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Little, so spend it on upgrades"
+            },
+            {
+              "id": "b",
+              "text": "More than ever, because interest grows late"
+            },
+            {
+              "id": "c",
+              "text": "Protecting your health while it sits there"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "By stage 5 there are few rounds left for interest to pay you back, so gold is worth what it buys. Turn it into upgrades that win fights."
+        },
+        {
+          "question": "Your final board's expensive units arrive in stage 4. What happens to the early units that were holding your items?",
+          "options": [
+            {
+              "id": "a",
+              "text": "They're replaced, and their items move to your carry and tank"
+            },
+            {
+              "id": "b",
+              "text": "They stay on the board, because items can't move"
+            },
+            {
+              "id": "c",
+              "text": "They go to the bench and keep the items there"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The expensive units that finish your board take the places of the early units, and the items those early units held go to your final carry and tank."
+        },
+        {
+          "question": "Late in the game, a new 4-cost unit is clearly stronger than one of your 2-star 1-cost units, and no trait would switch off. What do you do?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Swap it in, because it's now clearly stronger"
+            },
+            {
+              "id": "b",
+              "text": "Keep the 2-star for the rest of the game"
+            },
+            {
+              "id": "c",
+              "text": "Sell both and buy something new"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "You keep a 2-star only until the new unit is clearly stronger. Once it is, and no trait switches off, make the swap."
+        }
+      ],
+      "figures": {
+        "Late game: from stage 4": {
+          "kind": "board",
+          "step": "final",
+          "highlight": "carry-and-tank"
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: carry upgrade or bigger board",
+      "situations": [
+        {
+          "id": "transitions-core-first",
+          "title": "Carry upgrade or level 9 at 4-5",
+          "setup": [
+            "It's 4-5. Your board levelled to 8 for its 4-cost carry, which is on the board at 1 star holding two items.",
+            "A second copy of your carry and a second copy of another unit sit on your bench.",
+            "You have gold for either level 9 or a good number of rerolls, and your health is medium."
+          ],
+          "state": {
+            "stage": "4-5",
+            "health": 46,
+            "gold": 52,
+            "level": 8,
+            "xp": 36,
+            "results": "LWLLWWLWLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "pairs": 2,
+            "highlight": "carry"
+          },
+          "question": "Where does your gold go?",
+          "options": [
+            {
+              "id": "roll",
+              "text": "Roll at level 8 for your carry's third copy",
+              "risk": "If the copy doesn't show, you've spent gold you could have put towards a level."
+            },
+            {
+              "id": "level",
+              "text": "Level to 9 for one more unit",
+              "risk": "It costs {{levelGold}} gold and leaves only {{rollsAfterLevel}} rerolls, so your carry likely stays 1-star."
+            },
+            {
+              "id": "hold",
+              "text": "Hold your gold and keep your interest",
+              "risk": "With medium health in stage 4, a weak carry keeps costing you health, and saved gold doesn't win fights."
+            }
+          ],
+          "bestOptionId": "roll",
+          "matters": [
+            "Your carry is a core unit, and it's 1-star with a second copy already on the bench, so one more copy upgrades it.",
+            "A 2-star has much more health and attack damage than the same unit at 1 star, so that upgrade changes every fight.",
+            "You hold {{rolls}} rerolls' worth of gold, or level 9 for {{levelGold}} with {{rollsAfterLevel}} rerolls left after it."
+          ],
+          "why": [
+            "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
+            "An extra unit at level 9 helps a little, but a 2-star carry is the bigger jump in strength.",
+            "Once the carry is 2-star, the next gold you earn can go towards level 9."
+          ],
+          "changes": [
+            {
+              "if": "If your carry were already 2-star",
+              "then": "Level to 9 for an extra unit, because the core is in place and a bigger board now adds the most."
+            },
+            {
+              "if": "With high health and no pairs",
+              "then": "Hold and keep your interest for a round or two, then level once you can afford it without emptying your gold."
+            },
+            {
+              "if": "With low health",
+              "then": "Roll now and don't hold back, because a stronger carry is the quickest way to stop losing."
+            }
+          ],
+          "figure": {
+            "kind": "starup",
+            "stars": 2
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your new carry is on the bench and your holder still has its items. When do you move them?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Once the carry is on the board"
+            },
+            {
+              "id": "b",
+              "text": "Right away, even while the carry sits on the bench"
+            },
+            {
+              "id": "c",
+              "text": "Never, because the holder should keep them"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Until the new carry is on the board, the holder's items keep winning you fights. Move them only once the carry is ready to use them."
+        },
+        {
+          "question": "Your new carry is now on the board. How do you get the holder's items onto it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Sell the holder, which puts its items on your bench, then give them to the carry"
+            },
+            {
+              "id": "b",
+              "text": "Wait, because items move to the strongest unit by themselves"
+            },
+            {
+              "id": "c",
+              "text": "Buy another copy of the holder"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Selling the old holder puts its items back on your bench, and from there you give them to the new carry."
+        },
+        {
+          "question": "Why is selling your whole board to start your final one a bad idea in stage 3?",
+          "options": [
+            {
+              "id": "a",
+              "text": "You lose fights while you rebuild"
+            },
+            {
+              "id": "b",
+              "text": "The game doesn't let you sell units in stage 3"
+            },
+            {
+              "id": "c",
+              "text": "Units you sell come back weaker later"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A half-built board loses fights, and every loss costs health. Collecting the next pieces on the bench and swapping a few at a time avoids that."
+        }
+      ],
+      "figures": {
+        "Moving your items": {
+          "kind": "items",
+          "show": "carry"
+        }
+      }
+    }
+  ]
+}

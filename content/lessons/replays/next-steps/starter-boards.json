@@ -1,0 +1,445 @@
+{
+  "lessonId": "starter-boards",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: core units haven't come",
+      "situations": [
+        {
+          "id": "starter-boards-slow-start",
+          "title": "Your board's units haven't shown by 2-5",
+          "setup": [
+            "It's 2-5 and you're playing your usual board, one that levels high for a 5-cost carry.",
+            "None of its core units has shown up yet, so you're playing the strongest units the shop has given you.",
+            "An early unit holds the carry's first two items, and you've lost two of your three fights."
+          ],
+          "state": {
+            "stage": "2-5",
+            "health": 90,
+            "gold": 18,
+            "level": 4,
+            "xp": 4,
+            "results": "WLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "highlight": "carry"
+          },
+          "question": "What do you do with this board?",
+          "options": [
+            {
+              "id": "keep",
+              "text": "Keep your strongest units and leave the items on the holder",
+              "risk": "The board is weaker than the finished one will be, so you may lose a fight or two before its units appear."
+            },
+            {
+              "id": "bench",
+              "text": "Sell the holder and keep its items on the bench",
+              "risk": "Items on the bench help in no fights, so you'd be weaker every round until your carry finally arrives."
+            },
+            {
+              "id": "copy",
+              "text": "Switch to a board that matches what the shop offered",
+              "risk": "You'd start from zero on a board you don't know, and lose the head start that playing your own board gives you."
+            }
+          ],
+          "bestOptionId": "keep",
+          "matters": [
+            "It's still stage 2, so your board's core units have plenty of time to show up in stage 3 and later.",
+            "Your early unit already holds the carry's two items, so those items help in every fight while you wait.",
+            "Your health is high, so a loss or two now won't hurt much."
+          ],
+          "why": [
+            "Playing the strongest units the shop gives you keeps you in the fights now, without giving up your plan for later.",
+            "The item holder's job is to keep the carry's items working until the carry arrives, and then you move them across.",
+            "Staying with a board you know means you already know which units to look for when they start to appear."
+          ],
+          "changes": [
+            {
+              "if": "If the shop offers a core unit",
+              "then": "Buy it, because every copy you hold now is one less to find later, and you'll add it once it's stronger than what it replaces."
+            },
+            {
+              "if": "If it were stage 3 with no core units",
+              "then": "Start moving towards your board as its units appear, and keep any pairs you've collected on the bench meanwhile."
+            },
+            {
+              "if": "With low health",
+              "then": "Still keep the items on the holder and buy the strongest upgrades you can, because items on a unit help in every fight."
+            }
+          ],
+          "figure": {
+            "kind": "items",
+            "show": "holder"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You're choosing your first board to learn. Which is the better pick?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One with a cheaper carry and few traits to track"
+            },
+            {
+              "id": "b",
+              "text": "One with a 5-cost carry and many traits"
+            },
+            {
+              "id": "c",
+              "text": "Whichever board you saw win most recently"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A cheaper carry is easier to find and upgrade, and fewer traits leave less to keep track of, so you can focus on learning to play the board well."
+        },
+        {
+          "question": "It's stage 2, your carry hasn't shown up, and you've made its first item. Where does the item go?",
+          "options": [
+            {
+              "id": "a",
+              "text": "On an early unit that holds it until the carry arrives"
+            },
+            {
+              "id": "b",
+              "text": "On the bench, until the carry arrives"
+            },
+            {
+              "id": "c",
+              "text": "On whichever unit cost the least"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "An item holder keeps the item working in every fight. When the carry arrives, you move the item across, so nothing is wasted while you wait."
+        },
+        {
+          "question": "Your board has four core units, and the rest can change. What does that mean when you play it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Always look for the core units, and fill other spaces with what the shop offers"
+            },
+            {
+              "id": "b",
+              "text": "Every unit must be exactly the one listed, or the board fails"
+            },
+            {
+              "id": "c",
+              "text": "The core units matter least, so skip them if they're slow to come"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A board always needs its core units, while the other spaces can change with what the shop gives you. That keeps the plan steady without needing perfect shops."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: using last game's notes",
+      "situations": [
+        {
+          "id": "starter-boards-one-fix",
+          "title": "Last game's notes at 3-2",
+          "setup": [
+            "It's 3-2 and you're on the board you've played for your last few games, with a 2-cost carry that stays at level 6 and rolls.",
+            "Your notes from last game say your carry kept falling before it did much damage, and your main tank stood far away from it.",
+            "This game the same carry and main tank are on your board again, and things are going well so far."
+          ],
+          "state": {
+            "stage": "3-2",
+            "health": 88,
+            "gold": 30,
+            "level": 6,
+            "xp": 2,
+            "results": "WWLWLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "highlight": "carry-and-tank"
+          },
+          "question": "What do you try this game?",
+          "options": [
+            {
+              "id": "one-fix",
+              "text": "Put a tank right beside your carry and see if it lasts longer",
+              "risk": "Moving a tank changes your front line, so the fix may not work, and that's exactly what your next note will tell you."
+            },
+            {
+              "id": "many",
+              "text": "Change the tank's spot, the carry's items and two units at once",
+              "risk": "If the game goes better, you won't know which change helped, so your notes can't teach you anything."
+            },
+            {
+              "id": "new-board",
+              "text": "Drop this board and try a new one",
+              "risk": "You'd start from zero on a board you don't know and throw away what your notes have taught you."
+            }
+          ],
+          "bestOptionId": "one-fix",
+          "matters": [
+            "Your note names one clear problem: the carry fell before it could do its job.",
+            "You've played this board for a few games, so you already know its units and items, and the notes show what's left to improve.",
+            "Trying one fix at a time is how you tell whether it worked."
+          ],
+          "why": [
+            "Notes after each game turn a bad game into a plan, and one fix per game shows you exactly what made the difference.",
+            "A tank right beside the carry is the fix your note points to, and if the carry lasts longer, you've learned something you'll use every game.",
+            "Dropping the board would throw away the head start you've built by playing it again and again."
+          ],
+          "changes": [
+            {
+              "if": "If the carry lived but dealt little damage",
+              "then": "Try its items next game instead, because the problem is damage, not staying alive, and your notes should say which items worked."
+            },
+            {
+              "if": "If this fix doesn't help",
+              "then": "Write that down and try one different fix next game, such as another spot for the carry."
+            },
+            {
+              "if": "If the board feels easy now",
+              "then": "That's a good moment to start learning a second board, so you can switch when a game calls for it."
+            }
+          ],
+          "figure": {
+            "kind": "checklist",
+            "title": "Notes from last game",
+            "items": [
+              "Carry fell before it did much damage",
+              "Main tank stood far from the carry",
+              "Next game: a tank right beside the carry"
+            ],
+            "ticked": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your notes say your tank fell first, your carry had weak items and two units were in odd spots. What do you try next game?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One fix, so you can tell whether it helped"
+            },
+            {
+              "id": "b",
+              "text": "All three fixes at once, to save time"
+            },
+            {
+              "id": "c",
+              "text": "A brand new board instead"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Changing one thing per game shows you whether that change helped. Fix the biggest problem first, then try the next one in a later game."
+        },
+        {
+          "question": "Which note is most useful to write after a game?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Which items worked on your carry and your tank"
+            },
+            {
+              "id": "b",
+              "text": "Which player finished first"
+            },
+            {
+              "id": "c",
+              "text": "How many minutes the game lasted"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Notes about your own board, such as where it felt weak and which items worked, are what you can act on next game."
+        },
+        {
+          "question": "You know your board is weak in stage 2 and strong once its carry is upgraded. You lose two fights at 2-3. What does that tell you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It's the weak stretch you expected, so stay with the plan"
+            },
+            {
+              "id": "b",
+              "text": "The board doesn't work, so switch right away"
+            },
+            {
+              "id": "c",
+              "text": "You should stop buying units until stage 3"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Piloting a board includes knowing when it's strong and when it's weak. A loss in a weak stretch you expected is no reason to give up the plan."
+        }
+      ],
+      "figures": {
+        "Notes after each game": {
+          "kind": "checklist",
+          "title": "Notes from one game",
+          "items": [
+            "Where did the board start losing?",
+            "Did the carry live long enough?",
+            "Did the tank hold the front?",
+            "One fix to try next game"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: three rivals want your carry",
+      "situations": [
+        {
+          "id": "starter-boards-crowded-carry",
+          "title": "Three players collect your carry",
+          "setup": [
+            "It's 3-3 and you're on your main board, with a 2-cost carry that stays at level 6 and rolls for a 3-star.",
+            "Three other players are collecting the same carry, as their boards show, and it has happened in several recent games.",
+            "You've also been learning a second board, and a few of its units have turned up in your shop this game."
+          ],
+          "state": {
+            "stage": "3-3",
+            "health": 70,
+            "gold": 36,
+            "level": 6,
+            "xp": 2,
+            "results": "WWLWLWL",
+            "copies": {
+              "mine": 1,
+              "seen": 14
+            }
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "highlight": "carry"
+          },
+          "question": "Which way do you take this game?",
+          "options": [
+            {
+              "id": "second",
+              "text": "Move towards your second board as its units show up",
+              "risk": "The board is weaker for a few rounds while you switch, and its carry may want different items."
+            },
+            {
+              "id": "force",
+              "text": "Keep rolling for your carry's 3-star",
+              "risk": "Only {{poolLeft}} copies are left while three other players buy them too, and you need {{toThreeStar}} more."
+            },
+            {
+              "id": "new",
+              "text": "Try a board you've never played, one nobody is collecting",
+              "risk": "You'd start from zero, without knowing its units, its items or when it's strong."
+            }
+          ],
+          "bestOptionId": "second",
+          "matters": [
+            "There are {{pool}} copies of each 2-cost unit, and with three players collecting yours, only {{poolLeft}} are left.",
+            "Your board wants its carry at 3 stars, which needs {{toThreeStar}} more copies, almost every one still in the pool.",
+            "You already know a second board, and its units are showing up, so switching doesn't mean starting from zero."
+          ],
+          "why": [
+            "Every player buys from one shared pool, so copies others hold are copies you can't find, however much you roll.",
+            "This is what a second board is for: when others crowd your first one, you switch to a plan you already know how to play.",
+            "A board you've never played would cost you the head start that practice gives, which is why the second board beats a brand new one."
+          ],
+          "changes": [
+            {
+              "if": "If only one other player wanted it",
+              "then": "Keep your main board, because enough copies would be left to find."
+            },
+            {
+              "if": "If you knew only one board",
+              "then": "Play it anyway and aim lower, such as a 2-star carry with good items, and start learning a second board after this game."
+            },
+            {
+              "if": "If it happens in most games",
+              "then": "Make the second board a regular part of your games, so you're ready to switch whenever your first board is crowded."
+            }
+          ],
+          "figure": {
+            "kind": "units",
+            "pick": "costs",
+            "show": "pool"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "In your last few games, two other players often took the same units as you. What's a good next step?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Learn a second board, so you can switch when it happens"
+            },
+            {
+              "id": "b",
+              "text": "Keep only your first board and roll harder"
+            },
+            {
+              "id": "c",
+              "text": "Pick a random board every game"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "When other players often collect your units, fewer copies are left for you. A second board you know gives you somewhere to go in those games."
+        },
+        {
+          "question": "Your first board now feels easy: you buy, place and give items without stopping to think. What now?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It's a good time to add a second board"
+            },
+            {
+              "id": "b",
+              "text": "Switch to a new board every game from now on"
+            },
+            {
+              "id": "c",
+              "text": "Stop writing notes after games"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Add a second board once the first feels easy. You keep the first one, and now you have a plan to switch to when a game calls for it."
+        },
+        {
+          "question": "Why are units that others collect harder for you to find?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Every player buys from one shared pool, so their copies are gone for you"
+            },
+            {
+              "id": "b",
+              "text": "The shop hides a unit once two players own it"
+            },
+            {
+              "id": "c",
+              "text": "Those units cost more gold to buy"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "All players share one pool of copies. Every copy another player holds is one you can't find, however often you reroll."
+        }
+      ],
+      "figures": {
+        "Why repeating works": {
+          "kind": "checklist",
+          "title": "Signs a board feels easy",
+          "items": [
+            "You buy its units without checking",
+            "You know which items it wants",
+            "You place every unit without thinking",
+            "You know when it's weak"
+          ]
+        }
+      }
+    }
+  ]
+}

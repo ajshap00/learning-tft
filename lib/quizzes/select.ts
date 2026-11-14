@@ -14,7 +14,8 @@ import { type Difficulty, type GeneratedKind, type QuizKind, type QuizKit, type 
  *    least, so the run takes the subjects and kinds in turns.
  * 3. Difficulty: one whose difficulty the run's mix still needs
  *    (`QUIZ_SELECTION.difficultyMix`).
- * 4. Otherwise at random.
+ * 4. Otherwise at random: a subject first, then a kind, then a question (so a
+ *    kind with many variants is not picked more often than one with few).
  * A pool smaller than the run gives a shorter run, never a repeat. Advanced
  * runs are then ordered easiest first; fundamentals keep the mixed order.
  */
@@ -55,9 +56,13 @@ export function selectQuestions(
   const subjects = new Map<string, number>();
   const kinds = new Map<string, number>();
   const levels = new Map<Difficulty, number>();
+  // A random order of subjects and of kinds for this run, for ties.
+  const subjectOrder = new Map(shuffle(rng, [...new Set(left.map((c) => c.subject))]).map((id, i) => [id, i]));
+  const kindOrder = new Map(shuffle(rng, [...new Set(left.map((c) => c.kind))]).map((id, i) => [id, i]));
   const spread = (c: Candidate) => [subjects.get(c.subject) ?? 0, kinds.get(c.kind) ?? 0];
   const needed = (c: Candidate) => ((levels.get(c.difficulty) ?? 0) < targets[c.difficulty] ? 0 : 1);
-  const rank = (c: Candidate, fresh: boolean) => (fresh ? [...spread(c), needed(c)] : [-age(c), ...spread(c), needed(c)]);
+  const tie = (c: Candidate) => [subjectOrder.get(c.subject)!, kindOrder.get(c.kind)!];
+  const rank = (c: Candidate, fresh: boolean) => [...(fresh ? [] : [-age(c)]), ...spread(c), needed(c), ...tie(c)];
   const before = (a: number[], b: number[]) => {
     for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i];
     return false;

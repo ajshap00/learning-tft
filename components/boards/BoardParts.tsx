@@ -15,14 +15,15 @@ import { TraitBadge } from "@/components/game/TraitBadge";
  * One trait as a chip: its badge in the tier colour, the unit count, the
  * name and the steps (the one reached bright). Inactive traits are quieter.
  * Pointing at it opens the trait's card with this board's units marked.
+ * `fill`: a tile of a trait grid (the Boards page details): the name over
+ * its steps, so tiles stay narrow, line up in columns and stay a
+ * comfortable tap target; without it, a compact chip for a wrapping row
+ * (the lesson picture).
  */
-export function TraitChip({ trait }: { trait: DemoTrait }) {
+export function TraitChip({ trait, fill = false }: { trait: DemoTrait; fill?: boolean }) {
+  const look = fill ? (trait.active ? "bg-sunken" : "ring-1 ring-line ring-inset") : trait.active ? "bg-sunken ring-1 ring-line-strong" : "bg-sunken/50";
   return (
-    <li
-      className={`inline-flex min-w-0 items-center rounded-full py-1 pr-3 pl-1.5 text-sm ${
-        trait.active ? "bg-sunken ring-1 ring-line-strong" : "bg-sunken/50"
-      }`}
-    >
+    <li className={fill ? `flex min-w-0 items-center rounded-control px-2 ${look}` : `inline-flex min-w-0 items-center rounded-full py-1 pr-3 pl-1.5 text-sm ${look}`}>
       <TraitBadge
         id={trait.id}
         onBoard={trait.onBoard}
@@ -33,7 +34,10 @@ export function TraitChip({ trait }: { trait: DemoTrait }) {
         breakpoints={trait.breakpoints}
         tiers={trait.tiers}
         steps
-        size={22}
+        layout={fill ? "stack" : "row"}
+        size={fill ? 26 : 22}
+        // The whole tile is the tap target: at least 44px tall.
+        className={fill ? "min-h-11 w-full" : ""}
       />
     </li>
   );
@@ -46,10 +50,13 @@ const SHOWN_STARS = 3;
 export function BoardPicture({
   board,
   tag = null,
+  fill = false,
 }: {
   board: BoardView;
   /** Optional words for a picture tag above the board; left out by default (owner, 2026-11-12: unneeded on board cards). */
   tag?: string | null;
+  /** Stretch the board's dark ground to the height of its grid row (the board centred in it), so a column beside it that runs longer leaves no hole. */
+  fill?: boolean;
 }) {
   const described = board.pieces
     .map(
@@ -58,14 +65,14 @@ export function BoardPicture({
     )
     .join(", ");
   return (
-    <figure className="m-0 min-w-0">
+    <figure className={`m-0 min-w-0 ${fill ? "flex flex-1 flex-col" : ""}`}>
       {tag && (
         <figcaption className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-muted">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-game-timer" />
           {tag}
         </figcaption>
       )}
-      <div className="arena rounded-card px-2 pt-3 pb-5 sm:px-4">
+      <div className={`arena rounded-card px-2 pt-3 pb-5 sm:px-4 ${fill ? "flex flex-1 flex-col justify-center" : ""}`}>
         <HexBoard
           label={`Picture of the game board: ${described}.`}
           pieces={board.pieces.map((p) => ({
@@ -80,40 +87,49 @@ export function BoardPicture({
   );
 }
 
+/** The role mark on a unit's item card: the carry in yellow, a tank (its game role) in sky. */
+const ROLE_MARK = { carry: "bg-accent-tint text-accent", tank: "bg-sky-tint text-sky" } as const;
+
 /**
- * Every unit on the board that holds items, each with its picture, name and
- * items in a fixed three-slot strip so rows line up. The carry comes first
- * and is marked; the rest follow with the most items first.
+ * Every unit on the board that holds items, each a card with its picture,
+ * name, role mark and its items (36px, each a 44px tap target) so cards line up.
+ * The carry comes first, outlined and marked "Carry"; units whose game role
+ * is a tank are marked "Tank" and follow it; the rest follow with the most
+ * items first. Cards fill a grid that fits as many as the space allows
+ * (one column in a narrow lesson picture, two or three across in the wide
+ * Boards details).
  */
 export function ItemHolders({ board }: { board: BoardView }) {
   const carryId = board.carry.unit.id;
-  const holders = board.pieces
-    .filter((p) => p.items.length > 0)
-    .sort((a, b) => Number(b.unit.id === carryId) - Number(a.unit.id === carryId) || b.items.length - a.items.length);
+  const roleOf = (unit: BoardView["carry"]["unit"]): keyof typeof ROLE_MARK | null =>
+    unit.id === carryId ? "carry" : unit.role && !unit.role.estimated && unit.role.job === "tank" ? "tank" : null;
+  const rank = (unit: BoardView["carry"]["unit"]) => ({ carry: 0, tank: 1, none: 2 })[roleOf(unit) ?? "none"];
+  const holders = board.pieces.filter((p) => p.items.length > 0).sort((a, b) => rank(a.unit) - rank(b.unit) || b.items.length - a.items.length);
   // A board saved without items on its pieces still shows its carry.
   const rows = holders.length > 0 ? holders.map((p) => ({ unit: p.unit, items: p.items })) : [board.carry];
   return (
-    <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+    <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] gap-2 p-0">
       {rows.map((row) => {
         const name = baseName(row.unit.name);
-        const isCarry = row.unit.id === carryId;
+        const role = roleOf(row.unit);
         return (
-          <li key={row.unit.id} className="flex items-center gap-3 rounded-control bg-sunken p-2">
-            <UnitPortrait unit={row.unit} items={row.items} sizes="44px" quality={75} edge className="size-11 shrink-0 rounded-md" />
+          <li
+            key={row.unit.id}
+            className={`flex min-w-0 items-center gap-2.5 rounded-control p-1.5 pr-2 ${role === "carry" ? "bg-accent-tint/40 ring-1 ring-accent/50" : "bg-sunken"}`}
+          >
+            <UnitPortrait unit={row.unit} items={row.items} sizes="48px" quality={75} edge className="size-12 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
-              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="leading-tight font-bold">{name}</span>
-                {isCarry && (
-                  <span className="shrink-0 rounded-full bg-accent-tint px-2 py-0.5 text-xs font-bold text-accent">Carry</span>
+              <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="min-w-0 truncate leading-tight font-bold">{name}</span>
+                {role && (
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${ROLE_MARK[role]}`}>{role === "carry" ? "Carry" : "Tank"}</span>
                 )}
               </p>
-              <ul
-                className="m-0 mt-1 grid w-fit list-none grid-cols-[repeat(3,1.75rem)] gap-1 p-0"
-                aria-label={`Items on ${name}`}
-              >
+              <ul className="m-0 mt-1 flex list-none gap-2 p-0" aria-label={`Items on ${name}`}>
                 {row.items.slice(0, 3).map((item, i) => (
                   <li key={`${item.id}-${i}`} className="flex">
-                    <ItemIcon item={item} size={28} focusable className="ring-1 ring-game-deep" />
+                    {/* 36px icons with a hit area 4px beyond them on every side: 44px targets that never overlap (the gap is 8px). */}
+                    <ItemIcon item={item} size={36} focusable className="ring-1 ring-game-deep before:absolute before:-inset-1 before:content-['']" />
                   </li>
                 ))}
               </ul>

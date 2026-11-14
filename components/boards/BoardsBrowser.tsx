@@ -60,6 +60,8 @@ function go(href: string, state: unknown = null, replace = false) {
 const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 /** Marks a history entry made by opening a board from the page, so closing it can simply go back. */
 const OPENED = { boardsOpened: true };
+/** How long the details panel takes to slide away on close (its transition below is 200ms). */
+const LEAVE_MS = 220;
 
 /** Shows its children once the box scrolls into view (one entrance per section; none with reduced motion or before the script runs). */
 function useInView<T extends Element>() {
@@ -127,12 +129,30 @@ export function BoardsBrowser({
   const sort: Sort = (SORTS as readonly string[]).includes(params.get("sort") ?? "") ? (params.get("sort") as Sort) : "rank";
   const view = params.get("view") === "compare" ? "compare" : "cards";
   const hash = decodeURIComponent(where.split("#")[1] ?? "");
-  const shownCard = Object.hasOwn(cards, hash) ? hash : null;
-  const open = shownCard ? (Object.keys(tabs).find((main) => tabs[main].some((t) => t.id === shownCard)) ?? shownCard) : null;
-  const openTabs = open ? (tabs[open] ?? null) : null;
+  const addressCard = Object.hasOwn(cards, hash) ? hash : null;
+  const open = addressCard ? (Object.keys(tabs).find((main) => tabs[main].some((t) => t.id === addressCard)) ?? addressCard) : null;
+
+  // Closing keeps the panel drawn for a moment while it slides away (not under reduced motion), showing the
+  // board it had; it is inert and hidden from assistive tech meanwhile, and the page is live again at once.
+  const [was, setWas] = useState<{ open: string | null; card: string | null }>({ open, card: addressCard });
+  const [leaving, setLeaving] = useState<{ open: string; card: string | null } | null>(null);
+  if (was.open !== open || was.card !== addressCard) {
+    setWas({ open, card: addressCard });
+    const calm = typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setLeaving(!open && was.open && !calm ? { open: was.open, card: was.card } : null);
+  }
+  useEffect(() => {
+    if (!leaving) return;
+    const done = window.setTimeout(() => setLeaving(null), LEAVE_MS);
+    return () => window.clearTimeout(done);
+  }, [leaving]);
+
+  const panelOpen = open ?? leaving?.open ?? null;
+  const shownCard = open ? addressCard : (leaving?.card ?? null);
+  const openTabs = panelOpen ? (tabs[panelOpen] ?? null) : null;
   const shownTab = openTabs?.find((t) => t.id === shownCard) ?? null;
   const shownRecord = shownCard ? (records.find((r) => r.cardId === shownCard) ?? null) : null;
-  const openRecord = open ? (records.find((r) => r.cardId === open) ?? shownRecord) : null;
+  const openRecord = panelOpen ? (records.find((r) => r.cardId === panelOpen) ?? shownRecord) : null;
 
   const listHref = (f: Filters = filters, s: Sort = sort, v: "cards" | "compare" = view) => `${PAGE}${queryOf(f, s, v)}`;
   const setFilters = (f: Filters) => go(listHref(f), window.history.state, true);
@@ -179,7 +199,10 @@ export function BoardsBrowser({
     last.current = open;
     const root = document.documentElement;
     if (open) {
+      // Lock the page under the panel; pad for the scrollbar that goes away so the page does not shift sideways.
+      const gutter = window.innerWidth - root.clientWidth;
       root.style.overflow = "hidden";
+      if (gutter > 0) root.style.paddingRight = `${gutter}px`;
       list.current?.setAttribute("inert", "");
       if (open !== before) {
         panel.current?.scrollTo({ top: 0 });
@@ -187,17 +210,20 @@ export function BoardsBrowser({
       }
     } else {
       root.style.overflow = "";
+      root.style.paddingRight = "";
       list.current?.removeAttribute("inert");
       if (before) document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(before)}"], [href$="#${CSS.escape(before)}"]`)?.focus({ preventScroll: false });
     }
     return () => {
       root.style.overflow = "";
+      root.style.paddingRight = "";
     };
   }, [open]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Escape" && !e.defaultPrevented) close();
+      // Escape with a unit, item, trait or augment card open closes only that card.
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector('[role="tooltip"]')) close();
       // Tab stays inside the panel: from its last control back to its first, and the other way round.
       if (e.key === "Tab" && panel.current) {
         const focusable = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"]), input, select')].filter((el) => el.offsetParent !== null);
@@ -347,34 +373,55 @@ export function BoardsBrowser({
 
       <FilterDialog dialogRef={filterDialog} filters={filters} options={options} records={universe} onChange={setFilters} matching={(f) => universe.filter((r) => matches(r, f)).length} />
 
-      {/* The details panel. */}
-      {open && (
-        <div className="fixed inset-0 z-40 flex justify-end">
-          <button type="button" tabIndex={-1} aria-hidden="true" onClick={close} className="absolute inset-0 cursor-default bg-sunken/75 backdrop-blur-[2px]" />
+      {/*
+        The details panel: from the right over the dimmed page, the whole screen below laptop width, then all
+        but a strip of the page (4rem, 6rem from xl, up to 100rem wide) so the board, item cards and traits get
+        room and the page behind stays in sight. It slides in a little and fades (instant under reduced motion).
+      */}
+      {panelOpen && (
+        <div className={`fixed inset-0 z-40 flex justify-end ${leaving ? "pointer-events-none" : ""}`} {...(leaving ? { inert: true, "aria-hidden": true } : {})}>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={close}
+            className={`absolute inset-0 cursor-default bg-sunken/80 backdrop-blur-[2px] transition-opacity duration-200 ease-snap starting:opacity-0 ${leaving ? "opacity-0" : ""}`}
+          />
           <div
             ref={panel}
             role="dialog"
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none motion-safe:animate-rise lg:w-[84vw] xl:w-[78vw] 2xl:max-w-[88rem]"
+            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] duration-200 ease-snap starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:border-l lg:border-line xl:w-[calc(100vw-6rem)] xl:max-w-[100rem] ${leaving ? "translate-x-8 opacity-0" : ""}`}
           >
-            <div className="sticky top-0 z-10 flex items-center gap-3 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8">
+            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
               <button
                 type="button"
                 onClick={close}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-base font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-base font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10 3 5 8l5 5" />
                 </svg>
                 All boards
               </button>
-              <p id="panel-title" className="m-0 min-w-0 truncate text-base font-bold text-ink">
+              <p id="panel-title" className="m-0 min-w-0 flex-1 truncate text-base font-bold text-ink">
                 {openRecord?.name ?? "Board"}
               </p>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close"
+                title="Close (Esc)"
+                className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-raised hover:text-ink motion-reduce:transition-none"
+              >
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                  <path d="m4.5 4.5 9 9M13.5 4.5l-9 9" />
+                </svg>
+              </button>
             </div>
-            <div className="flex flex-col gap-5 px-4 pt-2 pb-10 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
               {openTabs && (
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -395,7 +442,7 @@ export function BoardsBrowser({
                             tabIndex={on ? 0 : -1}
                             onClick={() => pickTab(t.id)}
                             onKeyDown={tabKeys}
-                            className={`min-h-10 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${
+                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none ${
                               on ? "bg-accent text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
                             }`}
                           >
@@ -416,7 +463,12 @@ export function BoardsBrowser({
                   </p>
                 </div>
               )}
-              <div {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})} className="flex flex-col gap-5">
+              {/* Switching version fades the new board in (instant under reduced motion). */}
+              <div
+                key={shownCard}
+                {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})}
+                className="flex flex-col gap-4 transition-opacity duration-200 ease-snap starting:opacity-0"
+              >
                 {shownCard && cards[shownCard]}
                 {shownRecord && <CompNumbers record={shownRecord} headingId={`numbers-${shownRecord.id}`} />}
               </div>

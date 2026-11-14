@@ -1,9 +1,8 @@
 {
-  "_verified": {"patch": "18.1", "checkedOn": "2026-11-12", "scope": "patch", "notes": "From wiki pages describing patch 18.1; not yet checked against later patches."},
-  "_note": "Hand-written notes on what is new in this set, shown on the cheat sheet under \"New in this set\". Our own words, from the League of Legends wiki pages TFT:Enchanted_Wilds and TFT:Encounter (Set 18 tab), read 2026-11-12. Only what those pages state clearly. Checked by lib/sets/set-notes.ts.",
+  "_verified": {"patch": "18.1", "checkedOn": "2026-11-12", "scope": "patch", "notes": "From wiki pages describing patch 18.1. Rechecked 2026-11-14 against 18.6 game data (MetaTFT's set lookup for release 18.6, cached 2026-11-12): seven Wisp kinds, later Wisps stronger and pricier, 20 encounters and every example named hold. Not in any data we have, so the file stays on 18.1: one Wisp every other shop in the right-most slot, one buy a round in planning only, the unit shown behind it, most lasting one round, every other Wisp a combat one after stage 5, the Wisp shown by health, equal encounter chances, the encounter shown on the carousel stage."},
+  "_note": "Hand-written notes on what is new in this set, shown on the cheat sheet under \"New in this set\". Our own words, from the League of Legends wiki pages TFT:Enchanted_Wilds and TFT:Encounter (Set 18 tab), read 2026-11-12. Only what those pages state clearly. Checked by lib/sets/set-notes.ts; the page's patch and \"Checked on\" day come from `_verified`.",
   "title": "Wisps and opening encounters",
-  "source": "League wiki, read 2026-11-12, patch 18.1",
-  "checkedOn": "2026-11-12",
+  "source": "League wiki, read 2026-11-12 (pages describing patch 18.1)",
   "paragraphs": [
     "This set's twist is the Wisp, a one-use buy that turns up in your shop. One appears in every other shop, always in the right-most slot.",
     "You can buy one Wisp a round, and only between fights, while you plan. Once the fight starts it disappears and shows the unit that was hidden behind it.",

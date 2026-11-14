@@ -41,11 +41,6 @@ describe("last-checked metadata", () => {
     }
   });
 
-  it("names the same patch in the set notes' source line", () => {
-    const notes = json(`data/sets/${currentSetNumber()}/set-notes.json`);
-    expect(notes.source).toContain(`patch ${notes._verified.patch}`);
-  });
-
   it("saves the boards' patch set-style, with the client's own number apart", () => {
     const file = json(`data/sets/${currentSetNumber()}/meta-boards.json`);
     expect(file.patch).toMatch(new RegExp(`^${currentSetNumber()}\\.\\d+$`));

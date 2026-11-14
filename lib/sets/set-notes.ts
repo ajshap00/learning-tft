@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { verifiedProblems, type Verified } from "./verified";
 
 /**
  * "New in this set": hand-written notes on the set's own mechanic, saved as
@@ -10,10 +11,12 @@ import path from "node:path";
 export type SetNotes = {
   title: string;
   paragraphs: string[];
-  /** Where the facts came from, with the patch they describe. */
+  /** Where the facts came from. */
   source: string;
-  /** The day the notes were checked, YYYY-MM-DD. */
-  checkedOn: string;
+  /** The patch the notes were last checked against ("18.1"), from the file's `_verified` block; null when never checked. */
+  patch: string | null;
+  /** The day of that check, YYYY-MM-DD, from `_verified`; null when never checked. */
+  checkedOn: string | null;
 };
 
 export const SET_NOTES_LIMITS = { paragraphs: { min: 3, max: 6 }, sentenceWords: 30, titleChars: 60 } as const;
@@ -39,9 +42,9 @@ export function validateSetNotes(raw: unknown): SetNotes {
   const title = text("title");
   if (title.length > SET_NOTES_LIMITS.titleChars) fail(`"title" must be at most ${SET_NOTES_LIMITS.titleChars} characters`);
   const source = text("source");
-  if (!/\bpatch\s+\d+(\.\d+)*\b/i.test(source)) fail(`"source" must name the patch the notes describe`);
-  const checkedOn = text("checkedOn");
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(checkedOn)) fail(`"checkedOn" must be a date, YYYY-MM-DD`);
+  const problems = verifiedProblems(raw._verified);
+  if (problems.length > 0) fail(`"_verified" ${problems.join("; ")}`);
+  const { patch, checkedOn } = raw._verified as Verified;
   const { min, max } = SET_NOTES_LIMITS.paragraphs;
   if (!Array.isArray(raw.paragraphs) || raw.paragraphs.length < min || raw.paragraphs.length > max) {
     fail(`"paragraphs" must hold ${min} to ${max} entries`);
@@ -56,7 +59,7 @@ export function validateSetNotes(raw: unknown): SetNotes {
     if (RANK_WORDS.test(p)) fail(`paragraph ${i + 1} uses a rank word`);
     return p.trim();
   });
-  return { title, paragraphs, source, checkedOn };
+  return { title, paragraphs, source, patch, checkedOn };
 }
 
 /** The notes for a set, or null when the set has no set-notes.json. Throws when the file is invalid. */
@@ -66,7 +69,3 @@ export function getSetNotes(setNumber: number, setsDir = path.join(process.cwd()
   return validateSetNotes(JSON.parse(readFileSync(file, "utf8")));
 }
 
-/** "patch 18.1" from the source line, for the page's "as of" note, or null. */
-export function notesPatch(notes: SetNotes): string | null {
-  return /\bpatch\s+(\d+(?:\.\d+)*)/i.exec(notes.source)?.[1] ?? null;
-}

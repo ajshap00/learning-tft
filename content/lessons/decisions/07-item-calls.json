@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 7,
   "title": "Make item calls for your board",
-  "subtitle": "When to slam, what to build, and when an item sets your plan.",
+  "subtitle": "When to slam, what to build and when an item sets your plan.",
   "icon": "item-call",
   "goal": "choose which item to build, and when, by looking at the board you actually have.",
   "buildsOn": [
@@ -235,7 +235,7 @@
       "setup": [
         "It's 4-2, you're level 8, and your 4-cost carry holds two items while your main tank holds one.",
         "You can build one more finished item this round.",
-        "In the last two fights your front line fell early and your carry died soon after, and your health is medium."
+        "Your health is medium, and in the last two fights your front line fell early and your carry died soon after."
       ],
       "state": {
         "stage": "4-2",
@@ -290,7 +290,7 @@
         },
         {
           "if": "With high health",
-          "then": "Holding one part for the carry's perfect item can work, but only if the front line problem is solved another way."
+          "then": "Holding one part for the carry's perfect item can work, but only if the front-line problem is solved another way."
         }
       ],
       "exception": "Some carries are built to fight in front, and for them a defensive item can be part of the carry's own build. Read the carry's role before splitting items into tank and carry.",

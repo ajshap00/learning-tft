@@ -27,7 +27,7 @@
     {
       "heading": "The damage checklist",
       "lines": [
-        "Your carry needs a damage stat, attack damage or ability power, plus attack speed or mana so it attacks or casts often.",
+        "Your carry needs a damage stat, either attack damage or ability power, plus attack speed or mana so it attacks or casts often.",
         "Critical strike makes some hits bigger, and damage amplification makes all of them bigger.",
         "Lowering enemy resistances makes every hit count for more, and anti-heal stops enemies healing that damage back.",
         "Last, your carry must be able to deal damage at all: it has range, or something protects it while it hits."
@@ -51,7 +51,7 @@
       "lines": [
         "To stay alive, your front line needs health and resistances.",
         "Healing on your damage dealer keeps it working for longer.",
-        "Ways to stop enemy damage count too: a stun, weakening effects, or units that reach the enemy back line."
+        "Ways to stop enemy damage count too: a stun, weakening effects or units that reach the enemy back line."
       ],
       "figure": {
         "kind": "units",
@@ -151,7 +151,7 @@
   ],
   "inGame": [
     "Point at an item or a trait to read what it gives, then tick it off in your head.",
-    "When a fight goes badly, look for the missing box: often anti-heal, resistances, or a carry that never got to hit.",
+    "When a fight goes badly, look for the missing box: often anti-heal, resistances or a carry that never got to hit.",
     "Scout enemy boards, because if they barely heal, anti-heal can wait.",
     "In the late game, before adding a new unit, ask what it brings from the checklists.",
     "Next game, after each fight you lose in stage 4, name one unticked box and fill it with your next item or unit."

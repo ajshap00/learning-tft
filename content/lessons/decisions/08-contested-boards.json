@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 8,
   "title": "When others want your units",
-  "subtitle": "Counting copies, when contesting is fine, and positioning against the lobby.",
+  "subtitle": "Counting copies, when contesting is fine and positioning against the lobby.",
   "icon": "contested",
   "goal": "count how contested your board really is, decide whether to keep going or adapt, and place your units against the boards you'll meet.",
   "buildsOn": [
@@ -19,7 +19,7 @@
     {
       "heading": "Count, don't guess",
       "lines": [
-        "Contested isn't a feeling, it's a number: the copies you hold, the copies you can see on other boards and benches, and the pool's size.",
+        "Contested isn't a feeling but a number: the copies you hold, the copies you can see on other boards and benches, and the pool's size.",
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost.",
         "Take away every copy you can see: what's left is the most you can ever find, and often fewer, since some sit on unscouted benches or in other shops."
       ],
@@ -34,7 +34,7 @@
       "lines": [
         "A 2-star takes {{copiesToUpgrade}} copies and a 3-star takes {{copiesForThreeStar}}, so the same contest hurts very differently.",
         "Chasing a 3-star of a 3-cost unit while another player rolls for it is a race for half the pool, and both of you usually lose.",
-        "Needing only a 2-star of a 4-cost unit is far easier, even with a rival, because you need just a few of the copies left."
+        "Needing only a 2-star of a 4-cost unit is far easier, even with a rival, because a few of the copies left are enough."
       ],
       "figure": {
         "kind": "starup",
@@ -44,7 +44,7 @@
     {
       "heading": "When contesting is fine",
       "lines": [
-        "Contesting is fine when plenty of copies are left for what you need, when you already hold more copies than your rival, or when you only need 2-stars.",
+        "Contesting is fine when plenty of copies are left for what you need, when you already hold more copies than your rival or when you only need 2-stars.",
         "It's a problem when two or more other players roll for the same cheap 3-star, or when your rival is ahead and rolling first.",
         "When it's a problem, keep your items and change the carry, choosing one with the same job, as the scouting lesson shows."
       ],

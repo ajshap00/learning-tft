@@ -4,16 +4,16 @@
   "track": "decisions",
   "order": 10,
   "title": "Build the board that wins late",
-  "subtitle": "Final boards, rolling or levelling late, matchups, and playing for first.",
+  "subtitle": "Final boards, rolling or levelling late, matchups and playing for 1st place.",
   "icon": "crown",
-  "goal": "finish your board in the late game, position for the matchups that decide places, and judge when to play safe and when to go for first.",
+  "goal": "finish your board in the late game, position for the matchups that decide places, and judge when to play safe and when to go for 1st place.",
   "buildsOn": [
     "team-strength",
     "roll-down-or-save",
     "contested-boards"
   ],
   "visual": "situations",
-  "visualAlt": "Three worked late-game situations: rolling or levelling at level 9, positioning against a board that jumps to your back line, and playing for first with three players left. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "visualAlt": "Three worked late-game situations: rolling or levelling at level 9, positioning against a board that jumps to your back line, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
   "pictureTask": "Pick a move in each one, then read the walkthrough to see what decides the late game.",
   "sections": [
     {
@@ -76,7 +76,7 @@
       "lines": [
         "With few players left, you know who you'll meet, so scout them and position against their board, not against boards in general.",
         "Look at where their damage comes from and where their units jumped last time, then move your carry and tank to meet it.",
-        "Places are decided now, and the difference between finishing second and first is often a positioning change."
+        "Places are decided now, and the difference between finishing 2nd and 1st is often a positioning change."
       ],
       "figure": {
         "kind": "health",
@@ -86,7 +86,7 @@
     {
       "heading": "Safe or bold",
       "lines": [
-        "When your place is nearly secured, a bold move that could win you first costs little if it fails.",
+        "When your place is nearly secured, a bold move that could win you 1st place costs little if it fails.",
         "When the player below you could still pass you, keep the board that beats them and spend gold only on safe upgrades.",
         "So look at the health of the players around you before you take a risk, not only at your own."
       ],
@@ -151,7 +151,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With second place nearly secured, a bold move costs little if it fails and could win first, so it's worth taking."
+      "explanation": "With 2nd place nearly secured, a bold move costs little if it fails and could win 1st place, so it's worth taking."
     },
     {
       "question": "Your board is capped. What matters most in the remaining fights?",
@@ -228,7 +228,7 @@
       ],
       "changes": [
         {
-          "if": "If carry and tank were already 2-star",
+          "if": "If your carry and tank were already 2-star",
           "then": "Level to {{maxLevel}}, because the core is done and one more strong unit is now the biggest gain."
         },
         {
@@ -273,7 +273,7 @@
         {
           "id": "move",
           "text": "Move the carry away from where they landed, beside the tank",
-          "risk": "The units you move leave gaps, so check the rest of the board still covers its weak side."
+          "risk": "The units you move leave gaps, so check that the rest of the board still covers its weak side."
         },
         {
           "id": "front",
@@ -310,7 +310,7 @@
     },
     {
       "id": "go-for-first",
-      "title": "Three left: settle or go for first",
+      "title": "Three left: settle or go for 1st place",
       "setup": [
         "It's 6-2 and three players are left: the leader with plenty of health, you with medium health, and a third player close to knocked out.",
         "Your board beats the third player but has lost to the leader each time you've met, and your 5-cost carry is still 1-star.",
@@ -336,7 +336,7 @@
         {
           "id": "safe",
           "text": "Keep the board and spend only on small upgrades",
-          "risk": "Second place is very likely, but a board that keeps losing to the leader rarely wins first."
+          "risk": "Finishing 2nd is very likely, but a board that keeps losing to the leader rarely wins 1st place."
         },
         {
           "id": "bold",
@@ -351,19 +351,19 @@
       ],
       "bestOptionId": "bold",
       "matters": [
-        "The third player is close to knocked out, so your second place is nearly secure.",
-        "Your board loses to the leader, so staying as you are probably means finishing second.",
+        "The third player is close to knocked out, so your 2nd place is nearly secure.",
+        "Your board loses to the leader, so staying as you are probably means finishing 2nd.",
         "In stage 6 a loss takes {{stageDamage}} before the enemy units are counted, so you can afford only a few."
       ],
       "why": [
-        "When your place is nearly secured, a bold move costs little if it fails and is the only real chance at first.",
+        "When your place is nearly secured, a bold move costs little if it fails and is the only real chance at 1st place.",
         "Selling flex units, not essential ones, keeps the board's core while funding the roll.",
         "If the roll hits, position against the leader's board for the deciding fights."
       ],
       "changes": [
         {
           "if": "If the third player had more health than you",
-          "then": "Play safe: keep the board that beats them, because a weaker board could drop you to third."
+          "then": "Play safe: keep the board that beats them, because a weaker board could drop you to 3rd place."
         },
         {
           "if": "If you'd already beaten the leader once",

@@ -31,7 +31,7 @@
     {
       "heading": "What a streak is worth",
       "lines": [
-        "A win streak pays three ways: streak gold on top of +{{pvpWinGold}} for each win, health you keep, and health the other player loses.",
+        "A win streak pays three ways: streak gold on top of +{{pvpWinGold}} for each win, health you keep and health the other player loses.",
         "The bonus grows to +{{maxStreakGold}} a round at {{streakStep3Length}} wins in a row, so the longer it runs the more each win is worth.",
         "The price is gold spent on upgrades instead of interest, so it pays only while that spending keeps you winning."
       ],
@@ -225,7 +225,7 @@
         },
         {
           "if": "On a board that levels to 8 first",
-          "then": "Don't roll at 6 for it; level when a strong unit on your bench is ready for the board, and otherwise keep the gold for your stage 4 spike."
+          "then": "Don't roll at level 6 to keep the streak. Level when a strong unit on your bench is ready for the board, and otherwise keep the gold for your stage 4 spike."
         }
       ],
       "exception": "If the streak came from lucky matchups rather than a strong board, it isn't worth protecting: let it end, keep the interest and plan your own spike.",

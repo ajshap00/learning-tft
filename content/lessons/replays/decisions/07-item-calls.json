@@ -34,7 +34,7 @@
             {
               "id": "step",
               "text": "Give it to a unit whose trait it lifts a step",
-              "risk": "If no trait would go up a step it adds little, so check the trait list before you place it."
+              "risk": "If no trait would go up a step, it adds little, so check the trait list before you place it."
             },
             {
               "id": "rebuild",
@@ -54,7 +54,7 @@
             "Your board is mostly built, so a new plan would cost rounds you don't have."
           ],
           "why": [
-            "Early, an emblem can point you at a trait; late, its job is to push a trait you already play up a step.",
+            "Early on, an emblem can point you at a trait, but late in the game its job is to push a trait you already play up a step.",
             "Look at the trait list, find a unit with a free slot whose new trait counts towards a step, and place it there.",
             "Don't tear apart a mostly built board for one item."
           ],
@@ -84,7 +84,7 @@
             },
             {
               "id": "b",
-              "text": "Treat it as a signal: following it is often the easiest direction"
+              "text": "Treat it as a signal to follow"
             },
             {
               "id": "c",
@@ -142,7 +142,7 @@
           "id": "carry-jumped",
           "title": "Your carry keeps dying first",
           "setup": [
-            "It's 4-6, you're level 8, and your 4-cost carry holds two items while your main tank holds one.",
+            "It's 4-6, you're level 8 and your 4-cost carry holds two items while your main tank holds one.",
             "In the last two fights, enemy units jumped onto your carry in the back row and it died first, while your front line barely took a hit.",
             "You can build one more item this round."
           ],
@@ -226,7 +226,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Holding parts is like holding gold: it costs strength now and buys a better item later. With high health and the key item one part away, waiting can be right; otherwise build now."
+          "explanation": "Holding parts is like holding gold: it costs strength now and buys a better item later. With high health and the key item one part away, waiting can be right. Otherwise, build now."
         },
         {
           "question": "You built the strongest-looking item for a unit that can't use it. What did that cost you?",
@@ -314,11 +314,11 @@
           "bestOptionId": "front",
           "matters": [
             "An item is only as good as the unit holding it, and a tank item needs a unit that gets hit.",
-            "Your front row takes the first hits, and none of it holds an item.",
+            "Your front row takes the first hits, and no unit there holds an item.",
             "Stage 4 losses cost {{stageDamage}} plus the enemy units left, so an item working now beats one waiting on the bench."
           ],
           "why": [
-            "A tank item on a front-row unit wins fights from the next round, the same reason a holder carries your carry's items.",
+            "A tank item on a front-row unit wins fights from the next round, for the same reason a holder carries your carry's items.",
             "When the main tank arrives, sell the front-row unit and its item comes back to your bench, ready for the tank.",
             "A back-row unit is rarely hit, so the same item there would do little."
           ],

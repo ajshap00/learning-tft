@@ -51,7 +51,7 @@
           "matters": [
             "Your health is medium, and from stage 4 every loss starts at {{damageStage4}} before the enemy units are counted.",
             "Your plan rolls at level 6, and boards that roll for cheap 3-stars spike in stage 3.",
-            "Two pairs, your carry's among them, mean many shops hold a copy that upgrades something.",
+            "Two pairs, one of them your carry's, mean many shops hold a copy that upgrades something.",
             "One more loss pays only +{{streakGold}}."
           ],
           "why": [
@@ -147,7 +147,7 @@
           "id": "upgraded-streak",
           "title": "Five wins and nothing left to buy",
           "setup": [
-            "It's 4-2 and you've won five in a row with a board that levelled to 8 early in stage 4.",
+            "It's 4-2 and you've won five in a row with a board that leveled to 8 early in stage 4.",
             "Every unit on your board is 2-star, your 4-cost carry included, and nothing on your bench is ready for the board.",
             "Your health is high, and you hold less than {{maxInterestGold}} gold."
           ],
@@ -205,7 +205,7 @@
             },
             {
               "if": "If the next opponents had just spiked",
-              "then": "Still hold: spending can't change this board much, and your high health can absorb the loss."
+              "then": "Still hold: spending can't change this board much, and your high health can pay for the loss."
             }
           ],
           "figure": {
@@ -282,7 +282,7 @@
           "id": "streak-before-the-spike",
           "title": "A streak just as the lobby levels",
           "setup": [
-            "It's 4-1 and you've won five in a row, and your 2-cost carry is already 3-star with two items.",
+            "It's 4-1, you've won five in a row and your 2-cost carry is already 3-star with two items.",
             "A strong unit sits on your bench ready for the board, but you're level 6 with every slot taken.",
             "Your health is high, and scouting shows most players are about to level to 8 this stage."
           ],
@@ -326,7 +326,7 @@
           ],
           "why": [
             "A streak is worth paying for when the spend makes you stronger, and a level with a strong unit ready is a sure gain.",
-            "Levelling now meets the lobby's spike with a bigger board instead of waiting for the streak to break.",
+            "Leveling now meets the lobby's spike with a bigger board instead of waiting for the streak to break.",
             "Your carry is finished, so the low level your plan needed has done its job, and the level no longer hurts it."
           ],
           "changes": [
@@ -355,7 +355,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Other boards spike, for example right after a big roll or a level up"
+              "text": "Other boards spike, like right after a big roll or a level up"
             },
             {
               "id": "b",
@@ -386,10 +386,10 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A streak from lucky matchups isn't worth protecting. Let it end, keep earning interest, and spend at your own board's spike."
+          "explanation": "A streak from lucky matchups isn't worth protecting. Let it end, keep earning interest and spend at your own board's spike."
         },
         {
-          "question": "After a long loss streak, what does it mean to stabilise?",
+          "question": "After a long loss streak, what does it mean to stabilize?",
           "options": [
             {
               "id": "a",
@@ -405,7 +405,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss streak's gold is there for one big spend. Stabilising means turning it into a board that stops the losses while you still have health to play with."
+          "explanation": "A loss streak's gold is there for one big spend. Stabilizing means turning it into a board that stops the losses while you still have health to play with."
         }
       ]
     }

@@ -11,7 +11,7 @@
           "id": "aim-the-rolls",
           "title": "The carry is in: what to roll for",
           "setup": [
-            "It's 4-2 and you've levelled to 8, so your 4-cost carry is on the board at 1-star holding two items.",
+            "It's 4-2 and you've leveled to 8, so your 4-cost carry is on the board at 1-star holding two items.",
             "The carry has a second copy on the bench, and a 1-cost unit has a pair there too.",
             "Your health is medium and you have some gold to roll with."
           ],
@@ -150,7 +150,7 @@
           "id": "carry-before-the-level",
           "title": "Your 5-cost carry, one level too soon",
           "setup": [
-            "It's 4-3, you're level 8, and an early unit in your back row holds two items your 5-cost carry uses.",
+            "It's 4-3, you're level 8 and an early unit in your back row holds two items your 5-cost carry uses.",
             "You've just bought that carry, and it sits on your bench at 1-star.",
             "Level 9 would make room for it, but that costs more gold than you have."
           ],
@@ -204,7 +204,7 @@
             },
             {
               "if": "If the holder switched on a key trait",
-              "then": "Sell a weaker unit for the carry's slot, move only the items, and keep the holder for its trait for now."
+              "then": "Sell a weaker unit for the carry's slot, move only the items and keep the holder for its trait for now."
             },
             {
               "if": "If the holder carried the tank's items",
@@ -353,7 +353,7 @@
           "options": [
             {
               "id": "a",
-              "text": "You sold too early, so the board got weaker during the switch"
+              "text": "You sold too early and weakened the board"
             },
             {
               "id": "b",

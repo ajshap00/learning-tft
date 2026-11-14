@@ -56,7 +56,7 @@
           "why": [
             "Tempo is worth little early: a loss now costs little, while gold saved now makes the roll that matters much bigger.",
             "A roll-down works best at the level where the cost you need is common, and level 4 isn't that level for a 2-cost carry.",
-            "Keep the pairs on the bench, buy copies the free shop offers, and plan the big roll for level 6."
+            "Keep the pairs on the bench, buy copies the free shop offers and plan the big roll for level 6."
           ],
           "changes": [
             {
@@ -100,7 +100,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A 4-cost carry hides at level 7, and level 8 makes 4-cost units far more common. Get to the right level first, then roll."
+          "explanation": "A 4-cost carry is harder to find at level 7, and level 8 makes 4-cost units far more common. Get to the right level first, then roll."
         },
         {
           "question": "It's stage 5, your health is low, and your board is at its final level with upgrades still to find. How much interest do you protect?",
@@ -152,7 +152,7 @@
           "setup": [
             "It's 5-1 and your 2-cost carry is 3-star with three items, and every other unit on your board is at least 2-star.",
             "You've stayed at level 7, and you still hold more than {{maxInterestGold}} gold.",
-            "Your health is low after losses to boards that levelled higher than yours."
+            "Your health is low after losses to boards that leveled higher than yours."
           ],
           "state": {
             "stage": "5-1",
@@ -194,7 +194,7 @@
           ],
           "why": [
             "This is when saving stops mattering: your health is low and few rounds are left for interest to pay you back.",
-            "Your plan stayed low only until its carry was 3-star, and that's done, so levelling no longer hurts it.",
+            "Your plan stayed low only until its carry was 3-star, and that's done, so leveling no longer hurts it.",
             "Level for the sure gain of an eighth unit, then roll for stronger ones, and stop once the board starts winning."
           ],
           "changes": [
@@ -204,11 +204,11 @@
             },
             {
               "if": "If your carry were still 2-star",
-              "then": "Roll at 7 for its 3-star first, because levelling makes 2-cost units rarer in your shop."
+              "then": "Roll at 7 for its 3-star first, because leveling makes 2-cost units rarer in your shop."
             },
             {
               "if": "If a strong unit were ready on the bench",
-              "then": "Level all the more surely, because the eighth slot goes straight to it."
+              "then": "Then leveling is even clearer, because the eighth slot goes straight to it."
             }
           ],
           "figure": {
@@ -245,7 +245,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Fewer copies are left to find, so expect less from each reroll"
+              "text": "Fewer copies are left to find"
             },
             {
               "id": "b",
@@ -288,7 +288,7 @@
           "id": "ahead-at-level-8",
           "title": "Level 8 and already winning",
           "setup": [
-            "It's 4-3, your board levelled to 8 first, and your 4-cost carry is already 2-star with two items.",
+            "It's 4-3, your board leveled to 8 first, and your 4-cost carry is already 2-star with two items.",
             "Your main tank is still 1-star, and nothing on your bench is ready to go in.",
             "You've won four fights in a row, your health is high, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
@@ -342,7 +342,7 @@
             },
             {
               "if": "With medium health and a tank pair",
-              "then": "Roll for the pair now, past the spare if needed, because medium health rolls when pairs are there."
+              "then": "Roll for the pair now, past the spare if needed, because at medium health you roll when pairs are there."
             }
           ],
           "figure": {

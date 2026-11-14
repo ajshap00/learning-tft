@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
-import { damageFit, holderFit } from "@/lib/game/item-fit";
+import { damageFit, holderFit, statFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import {
   holdableItems,
   interestFor,
   listWords,
   makeCompletesTrait,
+  makeCarryItem,
   makeKeepInterest,
   makePartsMake,
   makeSpendOrSave,
@@ -19,6 +20,7 @@ import { makeRun } from "@/lib/quizzes/select";
 import { getQuizKit } from "@/lib/quizzes/load";
 import { KIND_SUBJECT, QUIZ_SUBJECTS, sectionOf, type QuizQuestion } from "@/lib/quizzes/types";
 import { MOVE_WORDS, allSituations, decide, situationKey } from "@/lib/lessons/spend-or-save";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
 
 const kit = getQuizKit()!;
 
@@ -131,6 +133,14 @@ describe("who-holds-it", () => {
       const [right, other] = q.correctOptionId === "front" ? [front, back] : [back, front];
       expect(holderFit(q.picture.item, right), `${q.key} ${right.name}`).toBe("good");
       expect(holderFit(q.picture.item, other), `${q.key} ${other.name}`).toBe("poor");
+    }
+  });
+
+  it("the right unit fits by the plain rule the lessons teach, not only by a usual-items list", () => {
+    for (const q of many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80)) {
+      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      const right = q.picture.board.find((p) => p.row === (q.correctOptionId === "front" ? 0 : 3))!.unit;
+      expect(statFit(q.picture.item, right), `${q.key} ${right.name}`).toBe("good");
     }
   });
 
@@ -268,5 +278,37 @@ describe("runs", () => {
     expect(listWords(["health"])).toBe("health");
     expect(listWords(["health", "armor"])).toBe("health and armor");
     expect(listWords(["a", "b", "c"])).toBe("a, b and c");
+  });
+});
+
+describe("usual holders are never a wrong answer", () => {
+  // Checked against the set's own lists (lib/sets/lookup), not the kit's copy:
+  // a unit's recommended items, and each item's best holders.
+  const lookup = getSetLookup(currentSetNumber())!;
+  const usual = (unitId: string, itemId: string) => lookup.recommendedItems(unitId).includes(itemId) || lookup.itemUsers(itemId).includes(unitId);
+
+  it("the kit's units carry their usual items, so the makers can see them", () => {
+    for (const u of [...kit.units, ...kit.extraUnits]) {
+      for (const id of lookup.recommendedItems(u.id)) expect(u.usualItems ?? [], `${u.name} ${id}`).toContain(id);
+    }
+  });
+
+  it("who holds it: the wrong unit never has the item among its usual items", () => {
+    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 400);
+    expect(qs.length).toBeGreaterThan(300);
+    for (const q of qs) {
+      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      const wrong = q.picture.board.find((p) => p.row === (q.correctOptionId === "front" ? 3 : 0))!.unit;
+      expect(usual(wrong.id, q.picture.item.id), `${q.key} ${wrong.name}`).toBe(false);
+    }
+  });
+
+  it("carry item: no wrong item is one of the carry's usual items", () => {
+    const qs = many((s) => makeCarryItem(kit, seededRng(s)), 400);
+    expect(qs.length).toBeGreaterThan(300);
+    for (const q of qs) {
+      const carryId = q.key.split(":")[1];
+      for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) expect(usual(carryId, o.id), `${q.key} ${o.text}`).toBe(false);
+    }
   });
 });

@@ -118,7 +118,7 @@ describe("validateAdvancedQuiz catches", () => {
   };
   const fake: AdvancedCatalogue = {
     unit: (id) => (UNITS[id] ? { name: id[0].toUpperCase() + id.slice(1), ...UNITS[id] } : null),
-    item: (id) => ITEMS[id] ?? null,
+    item: (id) => (ITEMS[id] ? { id, ...ITEMS[id] } : null),
     trait: (id) => ({ guard: { name: "Guard", breakpoints: [2] }, spark: { name: "Spark", breakpoints: [2] } })[id] ?? null,
     lessonExists: (track, id) => track === "decisions" && id === "item-calls",
   };

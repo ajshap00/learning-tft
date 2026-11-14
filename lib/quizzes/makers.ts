@@ -1,5 +1,5 @@
 import { HEALTH_BANDS } from "@/config/quiz";
-import { holderFit } from "@/lib/game/item-fit";
+import { holderFit, statFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
 import { streakWords, type Need } from "@/lib/lessons/augment-choice";
 import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
@@ -129,13 +129,14 @@ export const makeWhoHoldsIt: Maker = (kit, rng) => {
   const item = pick(rng, holdableItems(kit));
   if (!item) return null;
   // One clear answer, a beginner's fit or misfit (lesson "Know each unit's role"):
-  // the unit it goes on uses its stats, and the other gets nothing from them
-  // (lib/game/item-fit holderFit). Never a good holder shown as the wrong one.
+  // the unit it goes on uses its stats by the plain rule (lib/game/item-fit
+  // statFit), and the other gets nothing from them and does not have the item
+  // on its usual list (holderFit poor). Never a good holder shown as the wrong one.
   const defensive = item.statKind === "defensive";
   const tanks = kit.units.filter((u) => !u.ranged && u.cost <= CHEAP && u.role?.job === "tank");
   const backs = kit.units.filter((u) => u.ranged && u.cost <= CHEAP && !!u.role && BACK_JOBS.has(u.role.job));
-  const melee = pick(rng, tanks.filter((u) => holderFit(item, u) === (defensive ? "good" : "poor")));
-  const ranged = pick(rng, backs.filter((u) => holderFit(item, u) === (defensive ? "poor" : "good")));
+  const melee = pick(rng, tanks.filter((u) => (defensive ? statFit(item, u) === "good" : holderFit(item, u) === "poor")));
+  const ranged = pick(rng, backs.filter((u) => (defensive ? holderFit(item, u) === "poor" : statFit(item, u) === "good")));
   if (!melee || !ranged) return null;
   const [a, b] = item.recipe!.map((p) => parts.get(p.id)!) as [ItemView, ItemView];
   const front: QuizOption = { id: "front", text: `${melee.name}, in the front row`, detail: "Melee: fights up close", unit: melee };
@@ -861,12 +862,13 @@ export const makeBoardCarry: Maker = (kit, rng) => {
 
 export const makeCarryItem: Maker = (kit, rng) => {
   // The answer is a damage item the board puts on its carry and the carry uses
-  // (holderFit good); each wrong choice is a tank item it gets nothing from
-  // (holderFit poor) and that no saved board puts on it. A carry that fights up
+  // by the plain rule (statFit good); each wrong choice is a tank item it gets
+  // nothing from and that is not on its usual list (holderFit poor) and that
+  // no saved board puts on it. A carry that fights up
   // close uses tank items too, so its boards are left out.
   const held = new Map(Object.entries(kit.heldItems).map(([id, items]) => [id, new Set(items)]));
   const tankItems = kit.recipes.filter(isTankItem);
-  const answers = (carry: QuizBoardPiece) => carry.items.filter((i) => isDamageItem(i) && holderFit(i, carry.unit) === "good");
+  const answers = (carry: QuizBoardPiece) => carry.items.filter((i) => isDamageItem(i) && statFit(i, carry.unit) === "good");
   const misfits = (carry: QuizBoardPiece, items: ItemView[]) => {
     const mine = held.get(carry.unit.id) ?? new Set<string>();
     return items.filter((i) => !mine.has(i.id) && holderFit(i, carry.unit) === "poor");

@@ -41,17 +41,26 @@ export function advancedCatalogue(lookup: SetLookup, catalog: Catalog = getCatal
   return {
     unit: (id) => {
       const u = units.get(id);
-      return u ? { name: u.name, traits: lookup.unit(id)?.traits ?? [], ...(u.role ? { role: u.role } : {}) } : null;
+      return u
+        ? {
+            name: u.name,
+            traits: lookup.unit(id)?.traits ?? [],
+            ...(u.role ? { role: u.role } : {}),
+            ...(u.recommendedItems ? { usualItems: u.recommendedItems.map((r) => r.id) } : {}),
+          }
+        : null;
     },
     item: (id) => {
       const i = items.get(id);
       return i
         ? {
+            id: i.id,
             name: i.name,
             isComponent: i.isComponent,
             ...(i.category ? { category: i.category } : {}),
             recipe: i.recipe ? [i.recipe[0].id, i.recipe[1].id] : null,
             ...(i.stats ? { stats: i.stats } : {}),
+            ...(i.radiantOf ? { radiantOf: { id: i.radiantOf.id } } : {}),
           }
         : null;
     },

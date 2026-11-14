@@ -38,10 +38,11 @@ export type AdvancedScenario = {
   items?: string[];
   /**
    * The unit the item choice serves (it may not be on the board yet). When
-   * given, the answer's item must be a good fit for it by its role and the
-   * item's stats (lib/game/item-fit holderFit), whether or not it is on the
-   * unit's usual list; at difficulty 1 every other item option must be a poor
-   * fit, so the one idea asked is clear.
+   * given, the answer's item must be a good fit for it (lib/game/item-fit
+   * holderFit: on the unit's usual list, or good by its role and the item's
+   * stats); at difficulty 1 every other item option must be a poor fit (off
+   * the list, and nothing in its stats serves the unit), so the one idea
+   * asked is clear.
    */
   carry?: string;
   prompt: string;
@@ -63,9 +64,9 @@ export type AdvancedQuizFile = {
 /** What the checks need from the set data and the lessons. */
 export type AdvancedCatalogue = {
   /** A unit of the current set with a picture, or null; its role judges which items it uses. */
-  unit(id: string): { name: string; traits: string[]; role?: UnitRole } | null;
+  unit(id: string): { name: string; traits: string[]; role?: UnitRole; usualItems?: string[] } | null;
   /** An item of the current set (parts, finished, radiant, artifacts), or null; its stat values judge who uses it. */
-  item(id: string): { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null; stats?: ItemStat[] } | null;
+  item(id: string): { id: string; name: string; isComponent: boolean; category?: string; recipe: [string, string] | null; stats?: ItemStat[]; radiantOf?: { id: string } } | null;
   trait(id: string): { name: string; breakpoints: number[] } | null;
   lessonExists(track: string, id: string): boolean;
 };

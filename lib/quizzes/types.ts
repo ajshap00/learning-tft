@@ -149,7 +149,10 @@ export type QuizLesson = { title: string; href: string };
  * full catalogue unit (ability text, stats, recommended items) stays on the
  * server, so the page sends only this.
  */
-export type QuizUnit = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl" | "traits" | "ranged" | "role" | "forms">;
+export type QuizUnit = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl" | "traits" | "ranged" | "role" | "forms"> & {
+  /** Its usual item ids (unit-items.json): always good fits, never a quiz's wrong holder (lib/game/item-fit holderFit). */
+  usualItems?: string[];
+};
 
 /** A trait as the quizzes need it. */
 export type QuizTrait = { id: string; name: string; iconUrl: string | null; breakpoints: number[] };

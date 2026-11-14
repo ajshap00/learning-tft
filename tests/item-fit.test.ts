@@ -1,10 +1,12 @@
 // Item fit (lib/game/item-fit.ts): whether a holder's role uses an item's
-// stats. Fixed cases pin the rule; the set check makes sure it agrees with
-// the units' usual items without depending on them.
+// stats. Fixed cases pin the rule; the set check goes through every pair in
+// the set's unit-items.json and makes sure none of them comes out poor, so a
+// quiz never shows a recommended holder as a wrong one.
 import { describe, expect, it } from "vitest";
-import { damageFit, holderFit, itemDamageLean } from "@/lib/game/item-fit";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { getCatalog } from "@/lib/sets/catalog";
+import { damageFit, holderFit, itemDamageLean, statFit } from "@/lib/game/item-fit";
+import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
+import { toItemView, toUnitView } from "@/lib/sets/catalog";
+import type { UnitItemsFile } from "@/lib/sets/lookup";
 import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
 
 const unit = (damage: RoleDamage, job: RoleJob) => ({ role: { damage, job } });
@@ -70,23 +72,45 @@ describe("holderFit", () => {
     expect(holderFit({}, unit("magic", "caster"))).toBe("unknown");
   });
 
-  it("agrees with the set's usual items: almost none of them comes out poor for its unit", () => {
-    const lookup = getSetLookup(currentSetNumber())!;
-    const catalog = getCatalog(lookup);
-    const items = new Map(catalog.recipes.map((i) => [i.id, i]));
-    let pairs = 0;
+  it("a usual item is always good, whatever its stats; emblems and artifacts are judged by their trait or effect", () => {
+    const listed = { ...unit("magic", "caster"), usualItems: ["edge"] };
+    const edge = { id: "edge", ...item({ AD: 35, CritChance: 35 }) };
+    expect(statFit(edge, listed)).toBe("poor");
+    expect(holderFit(edge, listed)).toBe("good");
+    expect(holderFit({ ...edge, id: "radiant-edge", radiantOf: { id: "edge" } }, listed)).toBe("good");
+    expect(holderFit({ ...edge, id: "other" }, listed)).toBe("poor");
+    expect(holderFit(edge, { ...unit("magic", "caster"), recommendedItems: [{ id: "edge" }] })).toBe("good");
+    expect(holderFit({ id: "badge", category: "emblem", ...item({ CritChance: 20 }) }, unit("magic", "caster"))).toBe("unknown");
+    expect(holderFit({ id: "relic", category: "artifact", ...item({ AD: 30, AS: 20 }) }, unit("magic", "caster"))).toBe("unknown");
+    expect(holderFit({ id: "deathblade", category: "finished", ...deathblade }, unit("magic", "caster"))).toBe("poor");
+  });
+
+  it("never calls a holder in the set's unit-items.json poor: every unit's items and every item's holders", () => {
+    const set = currentSetNumber();
+    const lookup = getSetLookup(set)!;
+    const file = loadSetFile<UnitItemsFile>("unit-items.json", set);
+    const pairs: [string, string][] = [
+      ...Object.entries(file.units ?? {}).flatMap(([unitId, ids]) => ids.map((id): [string, string] => [unitId, id])),
+      ...Object.entries(file.itemUsers ?? {}).flatMap(([id, { units }]) => units.map((unitId): [string, string] => [unitId, id])),
+    ];
     const poor: string[] = [];
-    for (const u of catalog.units) {
-      if (!u.role) continue;
-      for (const id of lookup.recommendedItems(u.id)) {
-        const it = items.get(id);
-        if (!it || (it.category && it.category !== "finished") || !it.stats) continue;
-        pairs++;
-        if (holderFit(it, u) === "poor") poor.push(`${u.name}: ${it.name}`);
+    const missing: string[] = [];
+    let checked = 0;
+    for (const [unitId, itemId] of pairs) {
+      const u = lookup.unit(unitId);
+      const it = lookup.item(itemId);
+      if (!u || !it) {
+        missing.push(`${unitId}: ${itemId}`);
+        continue;
       }
+      checked++;
+      const holder = toUnitView(u, lookup);
+      const view = toItemView(it, lookup);
+      if (holderFit(view, holder) === "poor") poor.push(`${holder.name}: ${view.name}`);
     }
-    expect(pairs).toBeGreaterThan(100);
-    // Units that change form between damage types share one list, so a few pairs disagree.
-    expect(poor.length / pairs, poor.join("; ")).toBeLessThan(0.05);
+    expect(checked).toBeGreaterThan(500);
+    // Only ids the set data lacks are skipped (nothing can picture or quiz them).
+    expect(missing.length / pairs.length, missing.join("; ")).toBeLessThan(0.02);
+    expect(poor, poor.join("; ")).toEqual([]);
   });
 });

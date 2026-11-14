@@ -1,5 +1,5 @@
 import type { ItemView } from "@/lib/sets/catalog";
-import type { ItemStat } from "@/lib/sets/lookup";
+import type { ItemCategory, ItemStat } from "@/lib/sets/lookup";
 import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
 
 /**
@@ -17,8 +17,20 @@ export type DamageFit = "fits" | "mismatch" | "unknown";
 const ATTACK_WORDS = ["attack damage", "critical strike chance"];
 const MAGIC_WORDS = ["ability power"];
 
-type FitItem = Pick<ItemView, "statWords"> & { stats?: readonly ItemStat[] };
-type FitUnit = { role?: { damage: RoleDamage; job: RoleJob } };
+type FitItem = Pick<ItemView, "statWords"> & {
+  stats?: readonly ItemStat[];
+  id?: string;
+  category?: ItemCategory | string;
+  /** For a radiant item: the ordinary item it upgrades, which shares its holders. */
+  radiantOf?: { id: string } | null;
+};
+type FitUnit = {
+  role?: { damage: RoleDamage; job: RoleJob };
+  /** The unit's usual item ids (unit-items.json), as a quiz unit carries them. */
+  usualItems?: readonly string[];
+  /** The same list as a catalogue unit carries it. */
+  recommendedItems?: readonly { id: string }[];
+};
 
 /**
  * The damage type an item leans to, if any. From stat values when saved:
@@ -57,8 +69,15 @@ export function damageFit(item: FitItem, unit: FitUnit): DamageFit {
 /**
  * A holder's fit for an item: "good" when the item's stats serve the unit's
  * job, "poor" when nothing in it does, "unknown" when it is mixed or the data
- * is missing. Never decided by whether the item is on the unit's usual list.
+ * is missing.
  *
+ * - On the unit's usual list (or the radiant form of an item on it): always
+ *   good. Top players build it there, so a quiz never shows it as a wrong
+ *   holder, even when the stats alone point the other way (a unit whose
+ *   ability changes with its higher damage stat, a tank whose attacks deal
+ *   magic damage).
+ * - Emblems, artifacts and other special items: unknown off the list. Their
+ *   point is the trait or the effect, which stats do not measure.
  * - Tank: good with any health, armor or magic resist; poor when it gives
  *   damage stats only.
  * - Fighter or assassin (fights up close, so defences help it too): good with
@@ -82,7 +101,28 @@ const USES: Record<RoleDamage, readonly string[]> = {
   hybrid: ["AD", "AP", "AS", "CritChance", "DamageAmp", "ManaRegen"],
 };
 
+/** Kinds of item judged by their stats; the rest are judged by their trait or effect. */
+const STAT_KINDS = new Set<string>(["part", "finished", "radiant"]);
+
+/** Whether the item, or the ordinary item a radiant one upgrades, is on the unit's usual list. */
+export function isUsualItem(item: FitItem, unit: FitUnit): boolean {
+  const ids = unit.usualItems ?? unit.recommendedItems?.map((i) => i.id) ?? [];
+  return ids.some((id) => id === item.id || id === item.radiantOf?.id);
+}
+
 export function holderFit(item: FitItem, unit: FitUnit): HolderFit {
+  return isUsualItem(item, unit) ? "good" : statFit(item, unit);
+}
+
+/**
+ * The fit by the item's kind and stats alone (every rule above but the usual
+ * list). A beginner question's right answer uses this, so the answer follows
+ * the plain rule the lessons teach (attack damage for Attack units, ability
+ * power for Magic units); its wrong answers use holderFit, so a usual holder
+ * is never one of them.
+ */
+export function statFit(item: FitItem, unit: FitUnit): HolderFit {
+  if (item.category && !STAT_KINDS.has(item.category)) return "unknown";
   const keys = (item.stats ?? []).map((s) => s.key);
   if (!unit.role || keys.length === 0 || keys.some((k) => !KNOWN.has(k))) return "unknown";
   const { damage, job } = unit.role;

@@ -9,6 +9,7 @@ import { assessmentOf, consensus, type MetaComp, type MetaCompsFile } from "./co
 import { boardName, type BoardView } from "./derive";
 import type { MasterRecord, UnitFace } from "./filters";
 import { getRecommendedBoards } from "./index";
+import { requirementsOf } from "./requirements";
 import { styleGroup } from "./styles";
 
 /**
@@ -104,6 +105,7 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
     const faces = idByName(comp);
     const toFaces = (list: string[]) => list.flatMap((name) => (name === carry.name ? [] : [faceOf(faces.get(name) ?? "", lookup)].filter((f): f is UnitFace => f !== null)));
     const emblemNames = c.emblem.items.map((id) => lookup.item(id)?.name ?? "").filter(Boolean);
+    const requires = requirementsOf(comp, c.emblem, (id) => lookup.item(id)?.category).flatMap((id) => lookup.item(id)?.name ?? []);
     const name = names.get(c.id)!;
     const core = toFaces(comp.core).sort((a, b) => b.cost - a.cost);
     const flex = toFaces(comp.flex).sort((a, b) => b.cost - a.cost);
@@ -120,6 +122,7 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       difficulty: view?.difficulty ?? c.difficulty,
       emblem: { need: c.emblem.need, items: emblemNames },
       itemsDependent: c.itemsDependent,
+      ...(requires.length ? { requires } : {}),
       strength: c.strength,
       numbers: c.numbers,
       traits,

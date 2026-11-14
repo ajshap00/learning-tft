@@ -2,6 +2,7 @@ import Image from "next/image";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { FEW_GAMES, shortGames } from "@/lib/boards/consensus";
 import type { MasterRecord } from "@/lib/boards/filters";
+import { requiresLine } from "@/lib/boards/requirements";
 import { DifficultyChip } from "./DifficultyChip";
 import { StrengthChip } from "./StrengthChip";
 
@@ -10,13 +11,15 @@ const percent = (x: number) => `${Math.round(x * 100)}%`;
 
 /**
  * One board on the Boards page's grid, the face of the link that opens its
- * details: the carry's picture as the hero, our name, its play style and
+ * details: the carry's picture as the hero, our name, what it cannot be played without (the "Requires:"
+ * line, only when the data shows a real dependency: lib/boards/requirements.ts), its play style and
  * difficulty, the "Good first board" mark, its strength chip, at most two numbers (average place and
  * 1st-place rate) and the games behind them (the sample size, marked when it is small). Everything else
  * waits for the details panel. Plain pictures only: the whole card is one link.
  */
 export function CompCard({ record, versions = 0, goodFirst = false }: { record: MasterRecord; versions?: number; goodFirst?: boolean }) {
   const { carry, numbers } = record;
+  const requires = requiresLine(record.requires ?? []);
   return (
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="relative block aspect-[5/2] overflow-hidden bg-sunken sm:aspect-[16/9]">
@@ -39,6 +42,7 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
       </span>
       <span className="relative -mt-5 flex flex-1 flex-col gap-2 px-4 pb-4">
         <span className="text-lg leading-tight font-bold text-ink">{record.name}</span>
+        {requires && <span className="-mt-1 text-sm leading-snug font-bold text-primary">{requires}</span>}
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-tight text-ink-muted">
           <span className="font-bold text-ink">{record.style.label}</span>
           {record.difficulty && (

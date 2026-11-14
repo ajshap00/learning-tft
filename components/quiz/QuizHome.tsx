@@ -238,7 +238,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
       })}
       <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:flex-wrap sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0">
         <Button size="lg" fullWidth className="sm:w-auto sm:min-w-64" disabled={loading} onClick={() => start(choice)}>
-          {loading ? "Getting the questions…" : `Start: ${choiceName(choice)}`}
+          {loading ? "Loading the questions…" :`Start: ${choiceName(choice)}`}
           <ArrowRightIcon />
         </Button>
         {loadFailed && <LoadFailed />}
@@ -411,7 +411,7 @@ function RunResults({
     right === total
       ? "Every answer right. Lovely work."
       : right === 0
-        ? "None this time, and that is how learning starts. Each one below links to its lesson."
+        ? "None right this time, and that is how learning starts. Each one below links to its lesson."
         : `${right} right. Have a look at the ${missed.length === 1 ? "one" : missed.length} below, then go again.`;
   const sameAsNext = run.choice === next;
 
@@ -559,7 +559,7 @@ function RecentTries({ now, earlier }: { now: AttemptResult; earlier: AttemptRes
 function LoadFailed() {
   return (
     <p role="alert" className="mx-auto mt-3 max-w-3xl text-base font-bold text-retry sm:mt-0">
-      Those questions did not load. Check your connection and try again.
+      We couldn&apos;t load those questions. Check your connection and try again.
     </p>
   );
 }

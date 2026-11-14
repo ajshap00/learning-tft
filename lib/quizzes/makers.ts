@@ -235,14 +235,14 @@ export const makeCompletesTrait: Maker = (kit, rng) => {
 
 export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
   { id: "level", text: "Buy experience" },
-  { id: "roll", text: "Refresh the shop" },
+  { id: "roll", text: "Reroll" },
   { id: "save", text: "Hold" },
 ];
 
 /** One line per answer, from the quick-start lesson "Level up or reroll". */
 const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
   level: "Behind the usual level? Level up when one more unit would switch on a trait, or a strong unit is already on your bench, ready for the board.",
-  roll: "Losing health with several pairs on the bench? Refresh the shop: each refresh is a chance to finish one.",
+  roll: "Losing health with several pairs on the bench? Reroll: each reroll is a chance to finish one.",
   save: "Healthy with nothing to finish? Hold your gold, so it keeps earning interest for later.",
 };
 
@@ -719,7 +719,7 @@ export const makeLossDamage: Maker = (kit, rng) => {
     ...(options.some((o) => o.id === `n${base}`)
       ? { optionNotes: { [`n${base}`]: `${base} is only the stage's base; each enemy unit left adds ${r.playerDamagePerUnit}.` } }
       : {}),
-    takeaway: "Each enemy unit still standing costs you more health, so even a close loss is cheaper than a big one.",
+    takeaway: "Each enemy unit still standing costs you more health, so a close loss costs less than a big one.",
   };
 };
 

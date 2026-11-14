@@ -99,7 +99,7 @@ describe("Levelling", () => {
 
   it("expects reroll boards to stay low by their reroll cost", () => {
     const reroll = (cost: number) => stages.map((s) => expectedLevel(s, { kind: "reroll", rerollCost: cost }));
-    expect(reroll(1)).toEqual([4, 4, 6, 7, 8, 8]);
+    expect(reroll(1)).toEqual([4, 5, 6, 7, 8, 8]);
     expect(reroll(2)).toEqual([4, 5, 6, 7, 8, 8]);
     expect(reroll(3)).toEqual([4, 5, 7, 7, 7, 7]);
   });

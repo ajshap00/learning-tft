@@ -2,7 +2,7 @@ import type { BoardView } from "@/lib/boards";
 import type { PlayStep } from "@/lib/boards/derive";
 import type { TextPart } from "@/lib/boards/tips";
 import { getGlossary } from "@/lib/glossary";
-import { splitCondition } from "@/lib/boards/present";
+import { splitCondition, traitsForDetails } from "@/lib/boards/present";
 import { AugmentChips } from "./AugmentChips";
 import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
 import { StrengthChip } from "./StrengthChip";
@@ -124,14 +124,18 @@ function BlockLabel({ step }: { step: PlayStep }) {
 /**
  * One recommended board, as one wide card: a header line (our name for it,
  * its strength right now, the "Good first board" mark, the source's
- * difficulty), "When to play it" (play and skip signals, side by side from tablet width), the
- * board picture under "Positioning" with example augments under it ("Good augments"), beside the carry and traits (side by side from laptop
- * width), then "How to play it": the Plan line and four blocks, one per
- * stage, each at most three short lines (one column on phones, two balanced
- * columns from tablet width), with glossary words linked to the cheat sheet.
+ * difficulty), "When to play it" (play and skip signals, side by side once
+ * the card is wide enough), the board picture ("Positioning") with the
+ * units' items and the traits beside or under it, "Good augments" across
+ * the width, then "How to play it": the Plan line and four blocks, one per
+ * stage, each at most three short lines (one column on narrow cards, two
+ * balanced columns, then one row of four on wide ones), with glossary words
+ * linked to the cheat sheet. Everything is laid out by the card's own width
+ * (container queries), so it fits the details panel at any screen size.
  * Then the carousel and augment lines. The words are built by lib/boards from the
  * saved guide facts, the notes and the set catalogue.
  */
+// On phones the card drops its own tile and padding: the details panel already frames it, so the board gets the width.
 export function BoardCard({ board }: { board: BoardView }) {
   const headingId = `board-${board.id}`;
   const plan = board.steps.find((s) => s.label === "Plan");
@@ -140,7 +144,7 @@ export function BoardCard({ board }: { board: BoardView }) {
     <article
       id={board.id}
       aria-labelledby={headingId}
-      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 rounded-card bg-surface p-4 shadow-card sm:scroll-mt-36 sm:p-6"
+      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 sm:scroll-mt-36 sm:rounded-card sm:bg-surface sm:p-6 sm:shadow-card"
     >
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
@@ -207,7 +211,7 @@ export function BoardCard({ board }: { board: BoardView }) {
             Traits
           </h3>
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-1.5 p-0">
-            {board.traits.map((trait) => (
+            {traitsForDetails(board.traits).map((trait) => (
               <TraitChip key={trait.id} trait={trait} fill />
             ))}
           </ul>

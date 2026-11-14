@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getRecommendedBoards } from "@/lib/boards";
-import { partsText, splitCondition } from "@/lib/boards/present";
+import { partsText, splitCondition, traitsForDetails } from "@/lib/boards/present";
 
 describe("splitCondition", () => {
   it("splits at the first colon and keeps the words", () => {
@@ -31,5 +31,13 @@ describe("splitCondition", () => {
         if (s) expect(partsText([...s.lead, ...s.rest])).toBe(line.text);
       }
     }
+  });
+});
+
+describe("traitsForDetails", () => {
+  it("puts switched-on traits with steps first, then uniques, then the rest, keeping saved order", () => {
+    const t = (name: string, active: boolean, breakpoints: number[]) => ({ name, active, breakpoints });
+    const out = traitsForDetails([t("Unique", true, [1]), t("Vanguard", true, [2, 4, 6]), t("Off", false, [2, 4]), t("Fae", true, [2, 4])]);
+    expect(out.map((x) => x.name)).toEqual(["Vanguard", "Fae", "Unique", "Off"]);
   });
 });

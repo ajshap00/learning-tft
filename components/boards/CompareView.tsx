@@ -63,7 +63,7 @@ export function CompareView({
         Every comp, ranked
       </h2>
       <p className="m-0 mt-1 max-w-prose text-base text-ink-muted">
-        Our ranking puts first the comps that place high (average place and top 4) and take 1st often, weighed with how widely each is recommended, how many games back the numbers and whether it needs an emblem. Boards with a full plan open when you pick their name.
+        Our ranking puts first the comps that place high (average place and top 4) and take 1st often, also counting how many games back the numbers and whether a comp needs an emblem. Boards with a full plan open when you pick their name.
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="tabular w-full border-collapse text-sm">

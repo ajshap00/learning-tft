@@ -1,20 +1,28 @@
 {
   "quick-start": {
+    "level": "Fundamentals",
+    "levelLine": "How TFT works",
     "title": "Learn the basics",
-    "description": "Nine short lessons that teach you enough to play your first game.",
+    "description": "Nine short lessons on how the game works, from health and rounds to gold, the shop, traits, items, levels and positioning. Enough to play your first game.",
     "finishTitle": "You are ready to play",
     "finishMessage": "That's enough to get you started. Now go and play {{practiceGames}} games without worrying about winning, then come back and we'll look at them together."
   },
   "next-steps": {
-    "title": "Plan your games",
-    "description": "Ten lessons for after your first few games, to help you plan a game rather than only play it.",
+    "level": "Intermediate",
+    "levelLine": "How the mechanics work together",
+    "needs": "Best after Fundamentals and a few games of your own.",
+    "title": "See how it fits together",
+    "description": "Ten lessons for after your first few games, on how boards, streaks, items, roles, shop odds, augments and scouting work together, so you can plan a game rather than only play it.",
     "finishTitle": "You can plan a game now",
-    "finishMessage": "You know how to plan a game now, not only play it. Play a few games with one idea in mind, then try a quiz to keep it fresh."
+    "finishMessage": "You know how the parts of a game work together now, not only what each one does. Play a few games with one idea in mind, then try a quiz to keep it fresh."
   },
   "decisions": {
-    "title": "Make better decisions",
-    "description": "Three lessons for after you've played a handful of games: when to spend, what makes a team strong, and how to open a game.",
+    "level": "Advanced",
+    "levelLine": "Judge the moment and make better decisions",
+    "needs": "Best after Fundamentals and Intermediate, once you've played a handful of games.",
+    "title": "Judge the moment",
+    "description": "Ten lessons built around real game moments. Each one weighs your health, gold, board and the lobby, walks through a few situations step by step, and shows how the answer changes when the moment does.",
     "finishTitle": "You can weigh up a decision now",
-    "finishMessage": "You know how to let your health decide your spending, check what your team is missing, and read your opening. After your next game, look back at one decision and ask what the lessons would have said."
+    "finishMessage": "You've worked through moments from every part of a game, from the opening to the final fights. After your next game, pick one decision you made, write down your health, gold and board at the time, and ask what these lessons would have said."
   }
 }

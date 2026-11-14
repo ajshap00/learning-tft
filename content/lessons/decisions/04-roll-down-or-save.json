@@ -1,0 +1,405 @@
+{
+  "id": "roll-down-or-save",
+  "track": "decisions",
+  "order": 4,
+  "title": "Roll now or keep saving?",
+  "subtitle": "Levelling hard, rolling down, and when giving up interest pays off.",
+  "icon": "roll-down",
+  "goal": "judge when to level hard, when to roll down, and when keeping interest stops being worth it.",
+  "buildsOn": [
+    "spend-or-save",
+    "shop-odds",
+    "level-or-reroll"
+  ],
+  "visual": "situations",
+  "visualAlt": "Three worked situations. Each shows the moment's stage, health, gold, level and recent results as fact tiles, a picture of your board at that moment built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "pictureTask": "Pick a move in each one, then read the walkthrough to see what decides it.",
+  "sections": [
+    {
+      "heading": "Gold buys a board",
+      "lines": [
+        "Saved gold isn't a score: it's there to buy a strong board at the moment that board matters most.",
+        "Interest pays up to +{{maxInterest}} a round once you hold {{maxInterestGold}} gold, but a weak board loses health every round you wait.",
+        "So every saving decision asks one question: is this round's interest worth the health this round will cost?"
+      ],
+      "figure": {
+        "kind": "gold",
+        "show": "growth"
+      }
+    },
+    {
+      "heading": "What a roll-down needs",
+      "lines": [
+        "Rolling down means spending most of your gold in one round, rerolling at {{rerollCost}} gold a time to find upgrades.",
+        "It works best right after a level up, at the level where the cost you need is common, with pairs already on your bench.",
+        "Without those, the same gold buys shop after shop of units you can't use."
+      ],
+      "figure": {
+        "kind": "odds",
+        "levels": [
+          6,
+          7,
+          8
+        ],
+        "cost": 3
+      }
+    },
+    {
+      "heading": "Two plans, two moments",
+      "lines": [
+        "Boards built on cheap 3-stars stay at one level and roll there, because their units are most common at a low level.",
+        "Boards built on a 4-cost or 5-cost carry level first, usually to 8, and do their big roll there.",
+        "Each plan has its own moment to spend, and spending at the other plan's moment wastes gold.",
+        "The recommended boards page says which plan each board follows."
+      ],
+      "figure": {
+        "kind": "level",
+        "level": 8
+      }
+    },
+    {
+      "heading": "What tempo is worth",
+      "lines": [
+        "In stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, so saving is cheap.",
+        "In stage 5 a loss with three left costs {{lossStage5With3Units}}, so each round on a weak board costs far more.",
+        "That's why tempo is worth little early and a lot late, and why saved gold must become a strong board by stage 4."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 4,
+        "survivors": 4,
+        "health": 47
+      }
+    },
+    {
+      "heading": "When saving stops mattering",
+      "lines": [
+        "Late in the game few rounds are left for interest to pay you back, while every loss costs more.",
+        "Once your health is low, or your board is at its final level with upgrades still to find, winning the next fight matters more than interest.",
+        "Gold you still hold when you're knocked out is wasted, so spend it while it can still win fights."
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Before a big roll",
+        "items": [
+          "Am I at the level where my units are common?",
+          "Do I hold pairs, or a strong unit waiting?",
+          "Will waiting cost more health than interest pays?",
+          "How much gold will I keep afterwards?"
+        ]
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "fast 8",
+      "meaning": "Levelling to 8 early, then rolling there for pricier units."
+    },
+    {
+      "term": "gold floor",
+      "meaning": "The amount you decide not to spend below."
+    }
+  ],
+  "inGame": [
+    "The big spending moments come right after a level up, and for boards that level first, often around {{level8Round}}.",
+    "Before a big roll, pick your gold floor, so one unlucky roll doesn't leave you with nothing.",
+    "Scout before you roll: copies other players hold are copies you can't find.",
+    "After the roll, if your board now wins, stop and let your interest build back up.",
+    "Next game, note your health and gold at each big roll, then check afterwards whether the moment matched your plan."
+  ],
+  "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
+  "checks": [
+    {
+      "question": "Stage 4-1, medium health, plenty of gold, two pairs and a strong unit waiting, on a board that levels to 8 first. What fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Level to 8, then roll most of what's left"
+        },
+        {
+          "id": "b",
+          "text": "Roll at level 7 until the gold runs out"
+        },
+        {
+          "id": "c",
+          "text": "Hold for interest and level next stage"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Level 8 adds the waiting unit straight away and makes 4-cost units far more common, so each reroll after it is worth more. Holding at medium health in stage 4 lets losses pile up."
+    },
+    {
+      "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the spare gold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "High health lets you keep full interest while still looking for copies"
+        },
+        {
+          "id": "b",
+          "text": "2-cost units get more common at higher levels"
+        },
+        {
+          "id": "c",
+          "text": "Rolling down never finds copies early in the game"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "With high health you can afford a slower search. Rolling only the gold above {{maxInterestGold}} keeps +{{maxInterest}} interest coming, while each round still gives you a few chances."
+    },
+    {
+      "question": "When is keeping your interest worth the least?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Late in the game with low health, when a loss costs more than interest pays"
+        },
+        {
+          "id": "b",
+          "text": "In stage 2, when losses cost little health"
+        },
+        {
+          "id": "c",
+          "text": "Whenever your board is winning its fights"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Late losses are big and few rounds are left for interest to pay back, so at low health the gold should become a stronger board now."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "level-8-moment",
+      "title": "A 4-cost carry, stuck at level 7",
+      "setup": [
+        "It's 4-1 and your board is the kind that levels to 8 first, so your carry is a 4-cost unit.",
+        "Right now an early unit holds the carry's items, a strong unit waits on your bench and two pairs sit beside it.",
+        "Your health is medium after a run of mixed results, and level 8 takes {{xpToNext}} experience, some of which you already have."
+      ],
+      "state": {
+        "stage": "4-1",
+        "health": 47,
+        "gold": 64,
+        "level": 7,
+        "xp": 24,
+        "results": "WLLWL"
+      },
+      "scene": {
+        "plan": "fast-level",
+        "carryCost": 4,
+        "pairs": 2,
+        "waiting": true,
+        "highlight": "carry"
+      },
+      "question": "What do you do with your gold this round?",
+      "options": [
+        {
+          "id": "hold",
+          "text": "Hold it and keep full interest",
+          "risk": "Your board stays as weak as it is now, and a stage 4 loss with three enemy units left already costs {{lossWith3}} health."
+        },
+        {
+          "id": "roll7",
+          "text": "Roll at level 7 for upgrades",
+          "risk": "At level 7 the shop rarely shows 4-cost units, so most of the gold goes on shops of cheaper units, and the waiting unit stays on the bench."
+        },
+        {
+          "id": "level-roll",
+          "text": "Level to 8, then roll most of the rest",
+          "risk": "You end the round with little gold and no interest for a while, so if the rolls miss there's not much left to try again."
+        }
+      ],
+      "bestOptionId": "level-roll",
+      "matters": [
+        "Your health is medium and it's stage 4, where every loss costs more than it did in stage 3.",
+        "Buying level 8 costs {{levelGold}} gold from where you are, which leaves {{goldAfterLevel}} for {{rollsAfterLevel}} rerolls.",
+        "A strong unit is ready to go straight on the board, and two pairs mean many units in the shop can upgrade something.",
+        "Your carry costs 4, and the picture of the shop odds shows how much more often 4-cost units turn up at level 8."
+      ],
+      "why": [
+        "Level and roll is the strongest move and the most expensive, so it's saved for exactly this: medium health, pairs, a unit waiting and gold for both.",
+        "Level 8 adds the waiting unit at once, which is a sure gain, and then every reroll has a far better chance of showing your carry.",
+        "Stop rolling once your carry and main tank are upgraded and the board looks able to win, and keep what's left to rebuild interest."
+      ],
+      "changes": [
+        {
+          "if": "With high health and a win streak",
+          "then": "Level to 8 for the waiting unit, keep the rest and roll only a little each round, because your health can absorb a loss while interest keeps paying."
+        },
+        {
+          "if": "With low health",
+          "then": "Same move, but roll nearly everything: there's no point keeping gold if the next few losses knock you out."
+        },
+        {
+          "if": "If your carry cost 3",
+          "then": "Stay at 7 and roll there instead, because 3-cost units are most common at level 7 and get rarer at 8."
+        },
+        {
+          "if": "If two players hold your carry",
+          "then": "Fewer copies are left to find, so roll less and think about a carry with the same job, as the contested boards lesson shows."
+        }
+      ],
+      "exception": "If your board already wins its fights at 4-1, you don't need the full roll. Level, put in the waiting unit, and roll only until the board stays ahead, so your interest builds back.",
+      "figure": {
+        "kind": "odds",
+        "levels": [
+          7,
+          8
+        ],
+        "cost": 4
+      }
+    },
+    {
+      "id": "slow-roll-moment",
+      "title": "A 2-cost carry with health to spare",
+      "setup": [
+        "It's 3-3 and your board is built around a 2-cost carry, the kind that stays at level 6 and rolls there.",
+        "Your carry is still 1-star with one more copy on the bench, and another unit has a pair too.",
+        "Your health is high, and you hold a little over {{maxInterestGold}} gold."
+      ],
+      "state": {
+        "stage": "3-3",
+        "health": 76,
+        "gold": 56,
+        "level": 6,
+        "xp": 8,
+        "results": "WLLW"
+      },
+      "scene": {
+        "plan": "reroll",
+        "carryCost": 2,
+        "carryStars": 1,
+        "pairs": 2,
+        "highlight": "carry"
+      },
+      "question": "How do you spend this round?",
+      "options": [
+        {
+          "id": "level",
+          "text": "Hold it all and level to 7 on time",
+          "risk": "Level 7 makes 2-cost units rarer in your shop, so you'd be walking away from the level where your carry is easiest to find."
+        },
+        {
+          "id": "roll-down",
+          "text": "Roll down now until the carry is 3-star",
+          "risk": "A 3-star takes {{copiesForThreeStar}} copies, more than one roll usually finds, and spending to nothing gives up interest you don't need to give up yet."
+        },
+        {
+          "id": "slow",
+          "text": "Roll only the gold above {{maxInterestGold}}",
+          "risk": "It's slower, so a player rolling hard for the same unit could take copies first, and your board stays a little weaker for a few rounds."
+        }
+      ],
+      "bestOptionId": "slow",
+      "matters": [
+        "Your health is high, so a loss or two costs you less than throwing away interest would.",
+        "This plan stays at level 6, where the picture shows 2-cost units turn up most often.",
+        "You hold {{spareGold}} gold above {{maxInterestGold}}, which is gold that earns no extra interest.",
+        "Your carry and another unit have pairs, so every shop has a few units worth buying."
+      ],
+      "why": [
+        "Rolling only the spare gold, called slow rolling, keeps +{{interest}} interest coming every round while each round still gives you a few chances at copies.",
+        "Your health pays for the slower search, which is exactly what high health is for.",
+        "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than levelling away from it."
+      ],
+      "changes": [
+        {
+          "if": "With low health",
+          "then": "Roll down now: with pairs on the bench, finding those copies is the quickest way to stop losing, and stop once your carry and tank are 2-star."
+        },
+        {
+          "if": "With well under {{maxInterestGold}} gold",
+          "then": "Build up to {{maxInterestGold}} first while your health is high, then slow roll from there."
+        },
+        {
+          "if": "If another player rolls for your carry",
+          "then": "Waiting lets them take copies first, so roll sooner or move to a carry with the same job."
+        }
+      ],
+      "exception": "Boards that stay at a low level skip the usual level timings on purpose: levelling to 7 on time would only make this carry harder to find.",
+      "figure": {
+        "kind": "odds",
+        "levels": [
+          5,
+          6,
+          7
+        ],
+        "cost": 2
+      }
+    },
+    {
+      "id": "spend-it-moment",
+      "title": "Low health and gold in the bank",
+      "setup": [
+        "It's 4-5, you're level 8 and your 4-cost carry is on the board, still 1-star, with one more copy on the bench.",
+        "Your health is low after three losses in a row, and you still hold {{maxInterestGold}} gold and a little more."
+      ],
+      "state": {
+        "stage": "4-5",
+        "health": 27,
+        "gold": 52,
+        "level": 8,
+        "xp": 10,
+        "results": "WLLL"
+      },
+      "scene": {
+        "plan": "fast-level",
+        "carryCost": 4,
+        "carryStars": 1,
+        "pairs": 1,
+        "highlight": "carry"
+      },
+      "question": "What do you do now?",
+      "options": [
+        {
+          "id": "hold",
+          "text": "Hold and keep the interest",
+          "risk": "A loss with five enemy units left costs {{lossWith5}} health here, so two more losses could leave you close to knocked out."
+        },
+        {
+          "id": "xp",
+          "text": "Buy experience towards level 9",
+          "risk": "Level 9 takes {{xpToNext}} experience, and buying the rest costs {{levelGold}} gold, more than you hold, so it adds nothing to this fight."
+        },
+        {
+          "id": "roll",
+          "text": "Roll down for the carry and tank",
+          "risk": "You end with little gold and no interest, and if the rolls miss, the next round has less to work with."
+        }
+      ],
+      "bestOptionId": "roll",
+      "matters": [
+        "Your health is low, and stage 4 losses take the stage's {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left.",
+        "Interest pays +{{interest}} a round, small next to what one loss costs you now.",
+        "Your carry is 1-star with a pair, so the next copy you find makes it much stronger."
+      ],
+      "why": [
+        "This is the moment an economy decision stops being worth making: interest can't win the next fight, and a stronger carry can.",
+        "Level 8 is already where your 4-cost units are common, so every reroll now is well spent.",
+        "Roll for the carry's copies first and your main tank's next, because the board stands or falls on those two."
+      ],
+      "changes": [
+        {
+          "if": "With high health",
+          "then": "Keep {{maxInterestGold}} and roll only the rest each round, because your health can take a loss while the interest keeps paying."
+        },
+        {
+          "if": "If your carry were already 2-star",
+          "then": "Still roll, but for your main tank and the units that complete your traits, then stop once the board wins."
+        },
+        {
+          "if": "In stage 5 with every unit upgraded",
+          "then": "The shop has little left to give, so levelling to 9 for one more unit becomes the upgrade worth buying."
+        }
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 4,
+        "survivors": 5,
+        "health": 27
+      }
+    }
+  ]
+}

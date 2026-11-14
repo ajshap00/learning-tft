@@ -9,7 +9,18 @@ import { LessonIcon } from "./LessonIcon";
 import { useProgress } from "./useProgress";
 
 type LessonTile = { id: string; title: string; subtitle: string; icon: LessonIconName };
-export type TrackBoard = { id: string; title: string; description: string; lessons: LessonTile[] };
+export type TrackBoard = {
+  id: string;
+  /** The course level: "Fundamentals", "Intermediate", "Advanced". */
+  level: string;
+  /** What the level is about, one short line. */
+  levelLine: string;
+  /** What to finish first, for a level that builds on others. */
+  needs?: string;
+  title: string;
+  description: string;
+  lessons: LessonTile[];
+};
 
 /**
  * Each track's accent, by course position, used the same way on its overview
@@ -65,7 +76,9 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
               >
                 <p className="flex items-baseline justify-between gap-3 text-sm font-bold">
                   <span>
-                    <span className={`font-display text-base ${a.text}`}>Track {t + 1}</span>
+                    <span className={`font-display text-base ${a.text}`}>
+                      {t + 1} · {track.level}
+                    </span>
                     <span className="text-ink-muted"> · {s.total} lessons</span>
                   </span>
                   {current && <span className="text-ink-muted">You are here</span>}
@@ -76,6 +89,10 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                 >
                   {track.title}
                 </a>
+                <p className="text-base leading-snug text-ink-muted">{track.levelLine}</p>
+                {track.needs && (
+                  <p className="mt-2 text-sm leading-snug font-bold text-ink">{track.needs}</p>
+                )}
                 <div className="mt-3 flex items-center gap-x-4 gap-y-4 md:mt-auto md:flex-wrap md:pt-3">
                   <div className="flex flex-1 items-center gap-3 md:basis-full">
                     <span className="h-2 flex-1 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
@@ -111,7 +128,9 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
             aria-labelledby={`track-${track.id}-title`}
             className="mt-12 scroll-mt-6 border-t border-line pt-8 sm:mt-14 sm:pt-10"
           >
-            <p className={`font-display text-base ${a.text}`}>Track {t + 1}</p>
+            <p className={`font-display text-base ${a.text}`}>
+              {t + 1} · {track.level}: {track.levelLine}
+            </p>
             <h2
               id={`track-${track.id}-title`}
               className="mt-1 font-display text-3xl font-normal tracking-normal sm:text-4xl"
@@ -124,6 +143,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                 {s.done} of {s.total} done.
               </span>
             </p>
+            {track.needs && <p className="mt-2 max-w-prose text-base font-bold text-ink">{track.needs}</p>}
 
             <ol className="perspective-stage mt-6 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {track.lessons.map((lesson, i) => {

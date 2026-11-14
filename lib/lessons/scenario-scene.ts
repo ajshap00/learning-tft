@@ -1,0 +1,250 @@
+import "server-only";
+
+import rules from "@/data/rules.json";
+import { getExampleBoards, getRecommendedBoards } from "@/lib/boards";
+import { boardAt, walkOrder, walkStageOf, type ExampleBoard, type ExamplePiece } from "@/lib/boards/example-steps";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog, type Catalog, type ItemView } from "@/lib/sets/catalog";
+import { traitRows } from "@/lib/sets/trait-rows";
+import { stepTiers, type TraitTier } from "@/lib/sets/tiers";
+import type { FigureFace, FigureItem, FigureTrait } from "./figure-resolve";
+import { PICTURE_WHAT } from "./example-boards";
+import { bandOf, type LessonScenario, type SceneSpec, type ScenarioState } from "./scenarios";
+
+/*
+ * Turns a situation's scene spec (./scenarios) into the plain props its
+ * picture draws (components/lesson/ScenarioScene), on the server, from the
+ * current set's saved recommended boards. The board is picked by rule (the
+ * first general example board of the spec's plan and carry cost, most popular
+ * first) and shown at the situation's own stage and level as the board's
+ * stage walk has it then (lib/boards/example-steps `boardAt`), so its units
+ * and items are a saved board's. Extras (a carry's star level, pairs, a unit
+ * waiting, item parts) make it a made-up moment, and the label says so.
+ * Nothing is chosen by name. A spec the set cannot fill resolves to null and
+ * tests/lessons-advanced.test.ts fails.
+ */
+
+/** A unit on the scene's board. Items are the catalogue's views (the board shows each item's card on hover). */
+export type ScenePiece = { row: number; col: number; face: FigureFace; stars: number; marked: boolean; items: ItemView[] };
+export type SceneBenchUnit = { face: FigureFace; stars: number; pair: boolean; waiting: boolean };
+
+export type SceneView = {
+  label: string;
+  alt: string;
+  pieces: ScenePiece[];
+  /** The bench, `rules.benchSize` slots, empty ones null. */
+  bench: (SceneBenchUnit | null)[];
+  parts: FigureItem[];
+  note: string | null;
+  traitList?: { trait: FigureTrait; count: number; tier: TraitTier }[];
+};
+
+/** The facts strip over the picture: the moment's numbers, the derived ones worked out from data/rules.json. */
+export type SceneFacts = {
+  stage: string;
+  health: number;
+  band: "high" | "medium" | "low";
+  gold: number;
+  interest: number;
+  level: number;
+  /** Experience towards the next level, and what that level takes; null at the top level. */
+  xp: { have: number; need: number } | null;
+  /** The streak the results end on ("mixed" below the first streak step), with its length; null without results. */
+  streak: { kind: "win" | "loss" | "mixed"; length: number } | null;
+};
+
+const PICTURE = "Picture of the game";
+const BOARD_TRAITS = 6;
+
+type Context = { catalog: Catalog; boards: ExampleBoard[]; styleOf: Map<string, string> };
+const contexts = new Map<number, Context | null>();
+
+function context(): Context | null {
+  const setNumber = currentSetNumber();
+  if (!contexts.has(setNumber)) {
+    const lookup = getSetLookup(setNumber);
+    const saved = getRecommendedBoards(setNumber);
+    if (!lookup || !saved) contexts.set(setNumber, null);
+    else {
+      contexts.set(setNumber, {
+        catalog: getCatalog(lookup),
+        boards: getExampleBoards(setNumber).filter((b) => !b.madeUp && b.problems.length === 0),
+        styleOf: new Map(saved.boards.map((b) => [b.id, b.style.id])),
+      });
+    }
+  }
+  return contexts.get(setNumber) ?? null;
+}
+
+const face = (p: ExamplePiece["unit"]): FigureFace => ({ name: p.name, cost: p.cost, portraitUrl: p.portraitUrl, splashUrl: p.portraitUrl ? null : p.splashUrl });
+const figureItem = (i: ItemView): FigureItem => ({
+  name: i.name,
+  imageUrl: i.imageUrl,
+  ...(i.category ? { category: i.category } : {}),
+  ...(i.unframedIcon ? { unframedIcon: true } : {}),
+});
+const list = (words: string[]) => (words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
+const interestOn = (gold: number) => Math.min(Math.floor(gold / rules.interestPerGold) * rules.interestPerStep, rules.maxInterest);
+
+/** Whether a board's play style is the plan's: "fast-8" and "fast-9" level first; "reroll-…" stays and rolls. */
+const planOf = (styleId: string | undefined) => (styleId?.startsWith("fast-") ? "fast-level" : styleId?.startsWith("reroll") ? "reroll" : null);
+
+/** The board a spec picks: the first general example board of its plan (and carry cost), most popular first. */
+export function sceneBoard(spec: Pick<SceneSpec, "plan" | "carryCost">): ExampleBoard | null {
+  const ctx = context();
+  if (!ctx) return null;
+  return (
+    ctx.boards.find((b) => {
+      if (planOf(ctx.styleOf.get(b.id)) !== spec.plan) return false;
+      const carry = b.final.pieces.find((p) => p.unit.id === b.carryId);
+      return !spec.carryCost || carry?.unit.cost === spec.carryCost;
+    }) ?? null
+  );
+}
+
+/** The moment's numbers for the facts strip. */
+export function sceneFacts(state: ScenarioState): SceneFacts {
+  let streak: SceneFacts["streak"] = null;
+  if (state.results) {
+    const last = state.results[state.results.length - 1];
+    let length = 0;
+    for (let i = state.results.length - 1; i >= 0 && state.results[i] === last; i--) length++;
+    streak = { kind: length < rules.streakStep1Length ? "mixed" : last === "W" ? "win" : "loss", length };
+  }
+  const need = (rules as Record<string, unknown>)[`xpToLevel${state.level + 1}`] as number | undefined;
+  return {
+    stage: state.stage,
+    health: state.health,
+    band: bandOf(state.health),
+    gold: state.gold,
+    interest: interestOn(state.gold),
+    level: state.level,
+    xp: need === undefined ? null : { have: state.xp ?? 0, need },
+    streak,
+  };
+}
+
+/** The pieces of the board at the situation's stage and level, with the spec's extras applied. */
+export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView | null {
+  const ctx = context();
+  const b = sceneBoard(spec);
+  if (!ctx || !b) return null;
+  const stage = walkStageOf(state.stage);
+  const base = boardAt(b, stage, state.level);
+  if (base.length !== state.level) return null;
+  let pieces = base.map((p) => ({ ...p }));
+  const notes: string[] = [];
+  let madeUp = false;
+
+  const carry = pieces.find((p) => p.unit.id === b.carryId);
+  if (spec.carryStars) {
+    if (!carry) return null;
+    if (carry.stars !== spec.carryStars) madeUp = true;
+    carry.stars = spec.carryStars;
+  }
+
+  // Pairs: a board unit at 1 star plus one copy on the bench. The carry first when it is drawn at 1 star; then the cheapest others.
+  const pairs = spec.pairs ?? 0;
+  const pairIds: string[] = [];
+  if (pairs > 0) {
+    madeUp = true;
+    if (carry && carry.stars === 1) pairIds.push(carry.unit.id);
+    const others = pieces
+      .filter((p) => p.unit.id !== b.carryId && p.unit.id !== b.tankId)
+      .sort((x, y) => x.stars - y.stars || x.unit.cost - y.unit.cost || x.unit.name.localeCompare(y.unit.name));
+    for (const p of others) if (pairIds.length < pairs) pairIds.push(p.unit.id);
+    if (pairIds.length < pairs) return null;
+    pieces = pieces.map((p) => (pairIds.includes(p.unit.id) ? { ...p, stars: 1 } : p));
+  }
+
+  let waiting: ExamplePiece | null = null;
+  if (spec.waiting) {
+    madeUp = true;
+    const here = new Set(pieces.map((p) => p.unit.id));
+    waiting = walkOrder(b).find((p) => !here.has(p.unit.id) && b.final.pieces.includes(p)) ?? null;
+    if (!waiting) return null;
+  }
+
+  let parts: ItemView[] = [];
+  if (spec.parts) {
+    madeUp = true;
+    const finalCarry = b.final.pieces.find((p) => p.unit.id === b.carryId);
+    const held = new Set(pieces.flatMap((p) => p.items.map((i) => i.id)));
+    const missing = (finalCarry?.items ?? []).filter((i) => !held.has(i.id) && i.recipe);
+    const byId = new Map(ctx.catalog.components.map((c) => [c.id, c]));
+    parts = missing.flatMap((i) => i.recipe!.map((r) => byId.get(r.id)).filter((c): c is ItemView => Boolean(c))).slice(0, spec.parts);
+    if (parts.length < spec.parts) return null;
+  }
+
+  // Highlights: before the carry arrives, the early item holder stands in for it.
+  const marked = new Set<string>();
+  if (spec.highlight === "carry" || spec.highlight === "carry-and-tank") {
+    const who = carry ?? pieces.find((p) => p.unit.id === b.holderId);
+    if (!who) return null;
+    marked.add(who.unit.id);
+    notes.push(carry ? `Outlined: ${who.unit.name}, the carry` : `Outlined: ${who.unit.name}, holding the carry's items`);
+  }
+  if (spec.highlight === "tank" || spec.highlight === "carry-and-tank") {
+    const tank = pieces.find((p) => p.unit.id === b.tankId);
+    if (!tank) return null;
+    marked.add(tank.unit.id);
+    notes.push(`Outlined: ${tank.unit.name}, the main tank`);
+  }
+
+  const bench: (SceneBenchUnit | null)[] = [];
+  for (const id of pairIds) {
+    const p = pieces.find((q) => q.unit.id === id)!;
+    bench.push({ face: face(p.unit), stars: 1, pair: true, waiting: false });
+  }
+  if (waiting) bench.push({ face: face(waiting.unit), stars: 1, pair: false, waiting: true });
+  while (bench.length < rules.benchSize) bench.push(null);
+
+  const traitList = spec.traits
+    ? traitRows(
+        pieces.map((p) => p.unit),
+        ctx.catalog.traits,
+        ctx.catalog.units,
+        99,
+      )
+        .map((t, i) => ({ t, i }))
+        .sort((x, y) => Number(!x.t.active) - Number(!y.t.active) || x.i - y.i)
+        .slice(0, BOARD_TRAITS)
+        .map(({ t }) => ({ trait: { name: t.name, iconUrl: t.iconUrl, breakpoints: t.breakpoints, tiers: stepTiers(t) }, count: t.count, tier: t.tier }))
+    : undefined;
+
+  const describe = (p: ExamplePiece) =>
+    `${p.unit.name}${p.stars >= 2 ? ` (${p.stars}-star)` : ""}${p.items.length ? ` holding ${list(p.items.map((i) => i.name))}` : ""}`;
+  const front = pieces.filter((p) => p.row <= 1).map(describe);
+  const back = pieces.filter((p) => p.row >= 2).map(describe);
+  const benchWords = [
+    ...pairIds.map((id) => `a second copy of ${pieces.find((p) => p.unit.id === id)!.unit.name}`),
+    ...(waiting ? [`${waiting.unit.name}, waiting to go on the board`] : []),
+  ];
+  const on = traitList?.filter((t) => t.tier !== "inactive") ?? [];
+  const alt = [
+    `${PICTURE}: your board at level ${state.level}, ${pieces.length} units.`,
+    `Front rows: ${list(front) || "empty"}.`,
+    `Back rows: ${list(back) || "empty"}.`,
+    benchWords.length ? `Bench: ${list(benchWords)}.` : "",
+    parts.length ? `Item parts waiting: ${list(parts.map((i) => i.name))}.` : "",
+    notes.length ? `${notes.join(". ")}.` : "",
+    traitList ? (on.length ? `Traits switched on: ${list(on.map((t) => `${t.trait.name} with ${t.count}`))}.` : "No trait is switched on yet.") : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return {
+    label: madeUp ? `${PICTURE} · ${PICTURE_WHAT.madeUpMoment}` : `${PICTURE} · a recommended board at this stage`,
+    alt,
+    pieces: pieces.map((p) => ({ row: p.row, col: p.col, face: face(p.unit), stars: p.stars, marked: marked.has(p.unit.id), items: p.items })),
+    bench,
+    parts: parts.map(figureItem),
+    note: notes.length ? notes.join(" · ") : null,
+    ...(traitList ? { traitList } : {}),
+  };
+}
+
+/** Every situation of a lesson resolved, for the page; a situation whose picture cannot be drawn keeps its text and facts. */
+export function resolveScenarios(scenarios: LessonScenario[]): { scene: SceneView | null; facts: SceneFacts }[] {
+  return scenarios.map((s) => ({ scene: resolveScene(s.scene, s.state), facts: sceneFacts(s.state) }));
+}

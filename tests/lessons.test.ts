@@ -3,6 +3,7 @@ import rules from "@/data/rules.json";
 import { rawLessons } from "@/content/lessons";
 import { LESSON_ICONS, LESSON_LIMITS, TRACK_SHAPE } from "@/lib/lessons/types";
 import { figureText } from "@/lib/lessons/figures";
+import { SITUATIONS_VISUAL } from "@/lib/lessons/scenarios";
 import {
   getLesson,
   getLessons,
@@ -170,7 +171,8 @@ describe("next-steps lessons", () => {
     expect(lessons.map((l) => l.visual)).toEqual(
       expect.arrayContaining(["look-around", "role-chart", "shop-odds", "starter-boards", "board-stages", "streak-track"]),
     );
-    expect(getTrack("next-steps").title).toBe("Plan your games");
+    expect(getTrack("next-steps").title).toBe("See how it fits together");
+    expect(getTrack("next-steps").level).toBe("Intermediate");
   });
 
   it("has no unresolved placeholders and fills the augment rounds from rules", () => {
@@ -225,16 +227,16 @@ describe("next-steps lessons", () => {
     }
   });
 
-  it("gives every lesson its own picture: no two lessons share a visual", () => {
+  it("gives every lesson its own picture: no two lessons share a visual (the Advanced lessons' worked situations are each lesson's own)", () => {
     const all = [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")];
-    expect(all).toHaveLength(22);
-    const visuals = all.map((l) => l.visual);
+    expect(all).toHaveLength(rawLessons.length);
+    const visuals = all.map((l) => l.visual).filter((v) => v !== SITUATIONS_VISUAL);
     expect(new Set(visuals).size).toBe(visuals.length);
   });
 
   it("gives every lesson file a known tile icon, and no two lessons share one", () => {
     const icons = rawLessons.map((raw) => (raw as { icon?: unknown }).icon);
-    expect(icons).toHaveLength(22);
+    expect(icons).toHaveLength(getLessons("quick-start").length + lessons.length + getLessons("decisions").length);
     for (const icon of icons) expect(LESSON_ICONS).toContain(icon);
     expect(new Set(icons).size).toBe(icons.length);
   });

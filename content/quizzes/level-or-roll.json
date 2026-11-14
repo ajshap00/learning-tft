@@ -65,7 +65,7 @@
     "pairs": 2,
     "context": "One more copy of each pair would upgrade them.",
     "answer": "roll",
-    "explanation": "Buying your way to level 8 would eat the gold you need for rerolls, and your health is low. Spend it on rerolls to upgrade your pairs and win fights now."
+    "explanation": "Buying your way to level 8 would eat the gold you need for rerolls, and your health is low. Spend your gold on rerolls to upgrade your pairs and win fights now."
   },
   {
     "id": "pairs-low-health-3-3",
@@ -76,7 +76,7 @@
     "pairs": 2,
     "context": "Two of your units are one copy away from a 2-star, and you've lost most of your fights so far.",
     "answer": "roll",
-    "explanation": "Low health is the time to spend below {{beginnerGoldFloor}} gold. Rerolling helps you find the copies that upgrade them."
+    "explanation": "Low health is the time to spend below {{beginnerGoldFloor}} gold. Rerolling helps you find the copies that upgrade your pairs."
   },
   {
     "id": "healthy-nothing-2-5",

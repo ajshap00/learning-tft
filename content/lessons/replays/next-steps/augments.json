@@ -1,0 +1,432 @@
+{
+  "lessonId": "augments",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: the first pick, no upgrades",
+      "situations": [
+        {
+          "id": "augments-first-pick",
+          "title": "The first augment with a plain board",
+          "setup": [
+            "It's 2-1, the first augment round, and your health is still full.",
+            "Your board has four 1-star units and no items yet, so there's little in it to boost.",
+            "You're offered an economy augment, a combat augment and a trait augment for a trait only one of your units has."
+          ],
+          "state": {
+            "stage": "2-1",
+            "health": 100,
+            "gold": 10,
+            "level": 4
+          },
+          "scene": {
+            "plan": "reroll"
+          },
+          "question": "Which augment do you take?",
+          "options": [
+            {
+              "id": "economy",
+              "text": "The economy augment",
+              "risk": "It does nothing for your fights now, so you may lose a few early rounds while it pays you."
+            },
+            {
+              "id": "combat",
+              "text": "The combat augment",
+              "risk": "With no upgrades or items yet, there's little for it to boost, and you give up gold that builds the board later."
+            },
+            {
+              "id": "trait",
+              "text": "The trait augment",
+              "risk": "It boosts a trait only one of your units has, so it does little for the board you hold now."
+            }
+          ],
+          "bestOptionId": "economy",
+          "matters": [
+            "Augments last the whole game, so this pick shapes everything after it.",
+            "It's early and your board has no upgrades, so a fight boost has little to work with.",
+            "Your health is full, so you have health to spare while an economy augment pays off."
+          ],
+          "why": [
+            "Economy fits when it's early and you have few upgrades anyway, because you lose little fight strength by taking it.",
+            "Stage 2 losses are cheap, so health spent while the gold builds up is health you can afford.",
+            "A trait augment helps only a board that already plays the trait, and one unit isn't that."
+          ],
+          "changes": [
+            {
+              "if": "With two 2-star units holding items",
+              "then": "The combat augment gets better, because your board can already win and the boost has upgrades to work with."
+            },
+            {
+              "if": "With several units of that trait",
+              "then": "Take the trait augment, because it boosts a trait your board already plays."
+            },
+            {
+              "if": "If it were 4-2 with low health",
+              "then": "Take the combat augment, because you need fights won soon and economy only pays if you survive to use it."
+            }
+          ],
+          "figure": {
+            "kind": "augments",
+            "show": "kinds"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You pick an augment at 3-2. How long does it last?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The whole game"
+            },
+            {
+              "id": "b",
+              "text": "Until the end of stage 3"
+            },
+            {
+              "id": "c",
+              "text": "Until your next loss"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Augments are bonuses that last the whole game, which is why it pays to pick one that fits your board and your health."
+        },
+        {
+          "question": "You plan to save gold towards interest. Which kind of economy augment suits that?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One that gives gold"
+            },
+            {
+              "id": "b",
+              "text": "One that gives free rerolls"
+            },
+            {
+              "id": "c",
+              "text": "One that gives experience"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Economy augments pay in different ways: gold suits saving up, rerolls suit a bench full of pairs, and experience pushes you to higher levels."
+        },
+        {
+          "question": "Which kind of augment helps only a board that already plays one particular trait?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A trait augment"
+            },
+            {
+              "id": "b",
+              "text": "An economy augment"
+            },
+            {
+              "id": "c",
+              "text": "A combat augment"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Trait augments boost one trait, so they only help when you already hold many units of it."
+        }
+      ],
+      "figures": {
+        "What augments are": {
+          "kind": "stages",
+          "stage": "4-2",
+          "focus": "augment"
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: four units share a trait",
+      "situations": [
+        {
+          "id": "augments-trait-pick",
+          "title": "A trait card at 3-2",
+          "setup": [
+            "It's 3-2, the second augment round. You lost most of stage 2, but your health is still high.",
+            "Your board stays at level 6 and rolls for a 2-cost carry, and four of your units share one trait, which is switched on.",
+            "You're offered an economy augment, a trait augment for that trait, and one that hands you a new set of units to build around."
+          ],
+          "state": {
+            "stage": "3-2",
+            "health": 70,
+            "gold": 26,
+            "level": 6,
+            "xp": 2,
+            "results": "LLLLLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "traits": true
+          },
+          "question": "Which augment do you take?",
+          "options": [
+            {
+              "id": "trait",
+              "text": "The trait augment for the trait four units share",
+              "risk": "It ties you a little more to this trait, so a later change of plan would waste some of it."
+            },
+            {
+              "id": "economy",
+              "text": "The economy augment",
+              "risk": "Economy pays best when you're healthy and ahead, and you've lost five of six, so your board needs strength more than gold."
+            },
+            {
+              "id": "units",
+              "text": "The augment that hands you new units",
+              "risk": "It helps most when you have no plan, and yours already has its carry, items and a trait switched on."
+            }
+          ],
+          "bestOptionId": "trait",
+          "matters": [
+            "Four of your units share the trait, so a boost to it reaches a big part of your board.",
+            "Your health is high, but you've lost most fights so far, so you're not ahead.",
+            "You already have a plan: a carry holding two items and a trait that's switched on."
+          ],
+          "why": [
+            "A trait augment fits when you already hold many units of that trait, and four is many.",
+            "It makes the board you already have stronger now, which your recent results say you need.",
+            "Augments that hand you a direction are for when you don't have one yet, so you can pass on it."
+          ],
+          "changes": [
+            {
+              "if": "If only one unit had the trait",
+              "then": "Skip the trait augment, because it would do little for the board you hold."
+            },
+            {
+              "if": "If you'd won most of stage 2",
+              "then": "The economy augment would be closer, because healthy and ahead is when economy can pay off."
+            },
+            {
+              "if": "With no plan and mixed units",
+              "then": "The augment that hands you new units would fit, because it gives you a direction to build around."
+            }
+          ],
+          "figure": {
+            "kind": "trait",
+            "show": "ladder"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Some augments hand you a set of units or an item that adds a trait. When do they help most?",
+          "options": [
+            {
+              "id": "a",
+              "text": "When you don't have a plan yet"
+            },
+            {
+              "id": "b",
+              "text": "When your board is nearly finished"
+            },
+            {
+              "id": "c",
+              "text": "Only when your health is low"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Augments that hand you a direction help most when you have no plan yet, and you can pass on them when you already have a strong one."
+        },
+        {
+          "question": "Why is taking only economy augments risky?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Other players reach the late game too, with boards that fight better"
+            },
+            {
+              "id": "b",
+              "text": "Economy augments stop paying after stage 3"
+            },
+            {
+              "id": "c",
+              "text": "You can only hold one economy augment"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "You may find all your units and still lose to boards that fight better. Late losses hurt too: in stage 6 a loss costs {{damageStage6}} health before the enemy units left are counted."
+        },
+        {
+          "question": "An augment for a trait you don't play sounds very strong. Should you take it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Usually not, because one that fits your board helps more"
+            },
+            {
+              "id": "b",
+              "text": "Yes, strong augments are always worth it"
+            },
+            {
+              "id": "c",
+              "text": "Yes, and switch your whole board to that trait at once"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A trait augment does little for a board that doesn't play the trait. An augment that fits the board you already have helps more."
+        }
+      ],
+      "figures": {
+        "How to choose": {
+          "kind": "checklist",
+          "title": "Before you pick",
+          "items": [
+            "How much health do I have?",
+            "Am I ahead or behind?",
+            "Do many of my units share a trait?",
+            "Do I already have a plan?"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: healthy, ahead, levelling soon",
+      "situations": [
+        {
+          "id": "augments-experience",
+          "title": "Economy kinds at 4-2",
+          "setup": [
+            "It's 4-2, the third augment round, and you've won most of your fights, so your health is high.",
+            "Your board levels to 8 for a 4-cost carry that hasn't arrived yet, so an early unit holds its items, and your bench has no pairs.",
+            "You're offered two economy augments, one that gives experience and one that gives free rerolls, and a combat augment."
+          ],
+          "state": {
+            "stage": "4-2",
+            "health": 76,
+            "gold": 40,
+            "level": 7,
+            "xp": 20,
+            "results": "WWLWWWLWWW"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "highlight": "carry"
+          },
+          "question": "Which augment do you take?",
+          "options": [
+            {
+              "id": "xp",
+              "text": "The economy augment that gives experience",
+              "risk": "It doesn't make this round's fight any stronger, so it pays off only once you've levelled."
+            },
+            {
+              "id": "rerolls",
+              "text": "The economy augment that gives free rerolls",
+              "risk": "Free rerolls work best when your bench holds several pairs, and yours holds none."
+            },
+            {
+              "id": "combat",
+              "text": "The combat augment",
+              "risk": "You're already winning, and your board's big jump comes from levelling for its carry, which a fight boost doesn't speed up."
+            }
+          ],
+          "bestOptionId": "xp",
+          "matters": [
+            "Your health is high and you're ahead, which is when an economy augment can pay off.",
+            "Your board needs level 8, where its carry starts showing up, and level 8 takes {{xpToNext}} experience.",
+            "Your bench has no pairs, so rerolls have nothing nearly finished to look for."
+          ],
+          "why": [
+            "Each kind of economy suits a different spot, and experience pushes you towards the higher levels your board is built for.",
+            "With health to spare, you can afford a pick that pays off over the next few rounds.",
+            "Pick the economy that fits your board: experience for a board that levels first, rerolls for a bench full of pairs."
+          ],
+          "changes": [
+            {
+              "if": "With several pairs on the bench",
+              "then": "The free rerolls would fit better, because each reroll has real chances to finish a pair."
+            },
+            {
+              "if": "With low health",
+              "then": "Take the combat augment, because you need fights won soon and economy only pays if you survive to use it."
+            },
+            {
+              "if": "If your board stayed at level 6 to roll",
+              "then": "Experience would fit poorly, because your plan wants copies at a low level, not a higher level."
+            }
+          ],
+          "figure": {
+            "kind": "augments",
+            "show": "economy"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You're offered an economy augment that gives free units, and your board is decent but not yet strong. Does that kind suit you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, free units help a decent board get strong"
+            },
+            {
+              "id": "b",
+              "text": "No, free units only help at low health"
+            },
+            {
+              "id": "c",
+              "text": "No, free units only suit a board with no plan"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Economy augments pay in different ways, and free units help a decent board get strong, while gold suits saving and rerolls suit a bench of pairs."
+        },
+        {
+          "question": "It's 3-2, your board already has upgrades and wins its fights, and your health is medium. Which kind helps most?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A combat or item augment"
+            },
+            {
+              "id": "b",
+              "text": "An economy augment that gives gold"
+            },
+            {
+              "id": "c",
+              "text": "A trait augment for a trait you don't play"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Combat and item augments help most when you need fights won soon, or when you already have upgrades and can win now."
+        },
+        {
+          "question": "What do item augments do for you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Make your fights stronger now"
+            },
+            {
+              "id": "b",
+              "text": "Give you more gold each round"
+            },
+            {
+              "id": "c",
+              "text": "Boost one trait only"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Combat and item augments make your fights stronger now, while economy augments give gold, experience, units or rerolls for later."
+        }
+      ],
+      "figures": {
+        "Mix them": {
+          "kind": "health",
+          "show": "loss",
+          "stage": 6,
+          "survivors": 6,
+          "health": 40
+        }
+      }
+    }
+  ]
+}

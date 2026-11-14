@@ -1,0 +1,458 @@
+{
+  "lessonId": "shop-odds",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: rolling for cheap copies",
+      "situations": [
+        {
+          "id": "odds-cheap-copies",
+          "title": "Pairs to finish at level 4",
+          "setup": [
+            "It's 3-1. Your board rolls early for a 1-cost carry, now 2-star, and its plan is to roll at a low level for cheap 3-stars.",
+            "Two other units have pairs on your bench, and you've won your last four fights.",
+            "You hold a little more gold than the top interest step, and you want to spend that extra on rerolls."
+          ],
+          "state": {
+            "stage": "3-1",
+            "health": 96,
+            "gold": 58,
+            "level": 4,
+            "xp": 6,
+            "results": "LWWWW",
+            "copies": {
+              "mine": 3,
+              "seen": 4
+            }
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "pairs": 2,
+            "highlight": "carry"
+          },
+          "question": "Where do you spend the extra gold?",
+          "options": [
+            {
+              "id": "roll4",
+              "text": "Roll the gold above {{maxInterestGold}} at level 4",
+              "risk": "Only {{spareGold}} gold is spare, so you get a few rerolls, and they may miss."
+            },
+            {
+              "id": "level6",
+              "text": "Level up first, then roll",
+              "risk": "Higher levels offer fewer 1-cost units, and the experience costs the gold your rolls needed."
+            },
+            {
+              "id": "hold",
+              "text": "Hold everything and keep building interest",
+              "risk": "Your pairs stay unfinished, and with a win streak to keep, a few rolls for upgrades help more."
+            }
+          ],
+          "bestOptionId": "roll4",
+          "matters": [
+            "At low levels the shop is mostly cheap units, and from level 4 on, 1-cost units get rarer with every level you add.",
+            "You need {{toThreeStar}} more copies of your carry for its 3-star, and {{poolLeft}} of its {{pool}} are still in the pool.",
+            "You hold {{spareGold}} gold above the top interest step, which buys a few rerolls without lowering your interest."
+          ],
+          "why": [
+            "To find a particular unit, reroll at a level where its cost is common, and for 1-cost units that means a low level.",
+            "Your streak is worth keeping, and your pairs give each reroll real chances to upgrade something.",
+            "Rolling only the spare gold keeps your interest at its most while you look."
+          ],
+          "changes": [
+            {
+              "if": "If your carry were a 4-cost unit",
+              "then": "Level up first, because at level 4 the shop almost never offers 4-cost units."
+            },
+            {
+              "if": "If the 3-stars were already done",
+              "then": "Start levelling, because the cheap copies you needed are found and higher levels bring stronger units."
+            },
+            {
+              "if": "If others held most copies",
+              "then": "Think twice before rolling for the 3-star, because copies others hold are copies you can't find."
+            }
+          ],
+          "figure": {
+            "kind": "odds",
+            "levels": [
+              4,
+              6,
+              8
+            ],
+            "cost": 1
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You're at level 3 and reroll five times hoping for a 4-cost unit. What will you mostly see?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Cheap units"
+            },
+            {
+              "id": "b",
+              "text": "Mostly 4-cost units"
+            },
+            {
+              "id": "c",
+              "text": "An even mix of every cost"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "At low levels the shop is mostly cheap units, however often you reroll. Expensive units show up more often only as you level."
+        },
+        {
+          "question": "Your carry is a 2-cost unit. Where do you reroll for its copies?",
+          "options": [
+            {
+              "id": "a",
+              "text": "At a level where 2-cost units are common"
+            },
+            {
+              "id": "b",
+              "text": "At the highest level you can reach"
+            },
+            {
+              "id": "c",
+              "text": "At any level, because the odds are the same"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Each cost is common at some levels and rare at others. Rolling where yours is common gives each reroll a good chance of showing the copy you need."
+        },
+        {
+          "question": "You level from 6 to 8. Besides two more spaces on the board, what changes?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The costs of the units your shop offers"
+            },
+            {
+              "id": "b",
+              "text": "The price of a reroll"
+            },
+            {
+              "id": "c",
+              "text": "Nothing else changes"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Each level changes the shop odds, so levelling changes what the shop offers you, not only how big your board is."
+        }
+      ],
+      "figures": {
+        "Roll at the right level": {
+          "kind": "odds",
+          "levels": [
+            5,
+            6,
+            7
+          ],
+          "cost": 2
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: a 3-cost carry, low health",
+      "situations": [
+        {
+          "id": "odds-three-cost-level-7",
+          "title": "A 2-star 3-cost carry at level 7",
+          "setup": [
+            "It's 4-1. Your board stays at level 7 and rolls for a 3-cost carry, which is 2-star and holds three items.",
+            "Two other units have pairs on your bench, and your health is low after a rough stage 3.",
+            "You've seen only a few copies of your carry on other players' boards."
+          ],
+          "state": {
+            "stage": "4-1",
+            "health": 30,
+            "gold": 48,
+            "level": 7,
+            "xp": 10,
+            "results": "WLLLWLLWLL",
+            "copies": {
+              "mine": 3,
+              "seen": 3
+            }
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 3,
+            "carryStars": 2,
+            "pairs": 2,
+            "highlight": "carry"
+          },
+          "question": "Where do you roll for upgrades?",
+          "options": [
+            {
+              "id": "roll7",
+              "text": "Roll at level 7",
+              "risk": "You stay a space short of level 8, so your board doesn't grow this round."
+            },
+            {
+              "id": "level8",
+              "text": "Level to 8, then roll",
+              "risk": "Level 8 offers 3-cost units less often than level 7, and the level costs {{levelGold}} of the gold your rolls need."
+            },
+            {
+              "id": "hold",
+              "text": "Hold your gold and roll next round",
+              "risk": "With low health, a stage 4 loss costs at least {{stageDamage}} plus the enemy units left, and saved gold is no use once you're out."
+            }
+          ],
+          "bestOptionId": "roll7",
+          "matters": [
+            "3-cost units show up most often at level 7, so you're already at the best level for your carry's copies.",
+            "Your health is low, so this round's gold has to make the board stronger now.",
+            "{{poolLeft}} of the {{pool}} copies are still in the pool, and you need {{toThreeStar}} more for the 3-star, while your pairs also need copies."
+          ],
+          "why": [
+            "Reroll at a level where the cost you need is common, and level 7 is the best of all for 3-cost units.",
+            "Levelling to 8 would cost gold and make each reroll less likely to show your carry.",
+            "With your pairs on the bench, every reroll here can upgrade something that already fights."
+          ],
+          "changes": [
+            {
+              "if": "If your carry were a 4-cost unit",
+              "then": "Level to 8 first, because 4-cost units are far more common there than at level 7."
+            },
+            {
+              "if": "If two players held most copies",
+              "then": "Stop chasing the 3-star and spend on your pairs and a level instead, because those copies are gone for you."
+            },
+            {
+              "if": "With high health and no pairs",
+              "then": "Keep your gold and let it earn interest, then roll here when you have more to spend."
+            }
+          ],
+          "figure": {
+            "kind": "odds",
+            "levels": [
+              7,
+              8
+            ],
+            "cost": 3
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Why do some plans stay at one level and roll there, while others level up first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Each cost is common at different levels"
+            },
+            {
+              "id": "b",
+              "text": "Rerolls cost less at low levels"
+            },
+            {
+              "id": "c",
+              "text": "Levelling is only allowed after stage 4"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Each cost is common at some levels and rare at others. Plans built on cheap units roll at a low level, while plans built on expensive units level first."
+        },
+        {
+          "question": "You're rolling for a 3-cost unit. Compared with level 7, how often does it show up at level 9?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Less often, because level 9 favours pricier units"
+            },
+            {
+              "id": "b",
+              "text": "More often, because higher is always better"
+            },
+            {
+              "id": "c",
+              "text": "Exactly as often"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Higher levels shift the shop towards expensive units, so past the level where a cost peaks, that cost shows up less often."
+        },
+        {
+          "question": "You reroll ten times at a level where the cost you need is rare. What has that cost you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A lot of gold for very few chances to see it"
+            },
+            {
+              "id": "b",
+              "text": "Nothing, because rerolls are free at that level"
+            },
+            {
+              "id": "c",
+              "text": "Some experience, but no gold"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Every reroll costs {{rerollCost}} gold, so rolling where your cost is rare spends gold on shops full of units you don't need."
+        }
+      ],
+      "figures": {
+        "A level for each cost": {
+          "kind": "level",
+          "level": 7
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: a crowded 4-cost carry",
+      "situations": [
+        {
+          "id": "odds-crowded-four-cost",
+          "title": "Few copies left of your carry",
+          "setup": [
+            "It's 4-3. Your board levelled to 8 for its 4-cost carry, which is 1-star and holds two items.",
+            "Two other players hold three copies of your carry each.",
+            "A strong 5-cost unit sits on your bench, ready for the board once you level up, and your health is medium."
+          ],
+          "state": {
+            "stage": "4-3",
+            "health": 50,
+            "gold": 44,
+            "level": 8,
+            "xp": 40,
+            "results": "WLWLLWWLWL",
+            "copies": {
+              "mine": 1,
+              "seen": 6
+            }
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "waiting": true,
+            "highlight": "carry"
+          },
+          "question": "Where does your gold go?",
+          "options": [
+            {
+              "id": "level",
+              "text": "Level to 9 and put the strong unit on",
+              "risk": "Your carry stays 1-star for now, and the level costs {{levelGold}} of your gold."
+            },
+            {
+              "id": "roll",
+              "text": "Roll everything at level 8 for your carry's 2-star",
+              "risk": "Only {{poolLeft}} copies are left and you need {{toTwoStar}}, so most rerolls will show nothing you want."
+            },
+            {
+              "id": "hold",
+              "text": "Hold your gold and keep your interest",
+              "risk": "Medium health in stage 4 can't wait long, and the strong unit stays on your bench."
+            }
+          ],
+          "bestOptionId": "level",
+          "matters": [
+            "The pool holds only {{pool}} copies of each 4-cost unit, and with six on other boards and one on yours, {{poolLeft}} are left.",
+            "Level 8 is a good level for 4-cost units, but good odds can't show you copies that other players hold.",
+            "Levelling costs {{levelGold}} gold and adds a strong unit for sure, leaving {{goldAfterLevel}}."
+          ],
+          "why": [
+            "Spend big on rerolls only when enough copies are left to find, and here almost none are.",
+            "Levelling is a sure gain, because the strong unit makes your board better at once.",
+            "Keep buying your carry's copies when the shop offers them, without rolling everything for them."
+          ],
+          "changes": [
+            {
+              "if": "If nobody else held your carry",
+              "then": "Rolling at level 8 for the 2-star would be a strong choice, with nearly all its copies still in the pool."
+            },
+            {
+              "if": "With low health",
+              "then": "Level and then roll some gold for whatever upgrades you can find, because you need strength now."
+            },
+            {
+              "if": "If your carry were 2-star already",
+              "then": "Level to 9, because the carry is upgraded and a bigger board adds the most now."
+            }
+          ],
+          "figure": {
+            "kind": "units",
+            "pick": "costs",
+            "show": "pool"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Two other players hold three copies each of a 4-cost unit you want. What does that leave you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only a few of its {{poolCopiesCost4}} copies to find"
+            },
+            {
+              "id": "b",
+              "text": "The same chances as before"
+            },
+            {
+              "id": "c",
+              "text": "Better chances, because the shop makes up for it"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The pool holds only {{poolCopiesCost4}} copies of each 4-cost unit, and every copy another player holds is one you can't find, however often you reroll."
+        },
+        {
+          "question": "Why do copies of expensive units run out quickest?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The pool holds fewer copies of each expensive unit"
+            },
+            {
+              "id": "b",
+              "text": "Expensive units are removed after stage 4"
+            },
+            {
+              "id": "c",
+              "text": "Each player may buy only one copy"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost, so a few players buying them empties it fast."
+        },
+        {
+          "question": "You're about to spend a lot of gold rolling for your carry. What should you check first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Who else holds copies of it"
+            },
+            {
+              "id": "b",
+              "text": "Which player has the most gold"
+            },
+            {
+              "id": "c",
+              "text": "Nothing, because the odds are all that matter"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The odds aren't the whole story. If others hold most of the copies, a big roll finds little, so count before you roll."
+        }
+      ],
+      "figures": {
+        "Count before you roll": {
+          "kind": "shop",
+          "show": "buttons",
+          "level": 8
+        }
+      }
+    }
+  ]
+}

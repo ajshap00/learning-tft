@@ -5,15 +5,17 @@ import { MarkerGrade } from "@/components/paper/MarkerGrade";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
 import { PlusIcon } from "@/components/lesson/icons";
 import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
+import { QUIZ_SECTIONS, QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import type { LandingPreview } from "@/lib/landing";
 import type { Lesson } from "@/lib/lessons";
 import type { AreaKey, GradeLetter } from "@/lib/rating/types";
 
 /*
- * The landing page's four "How it works" pictures. Each is a small, real
+ * The landing page's five learning-path pictures. Each is a small, real
  * piece of the product: a lesson's own cards, a picture of the game with a
- * recommended board, a made-up test paper (labelled as one) and part of the
- * cheat sheet. Captions say what each one is.
+ * recommended board, the quiz subjects as the gradebook lists them, part of
+ * the cheat sheet and a made-up test paper (labelled as one, for invited
+ * testers). Captions say what each one is.
  */
 
 const LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted uppercase";
@@ -100,6 +102,37 @@ export function PracticePeek({ board }: { board: NonNullable<LandingPreview["boa
   );
 }
 
+/** The quiz subjects as the gradebook lists them, each mark still waiting for its grade. */
+export function QuizPeek() {
+  return (
+    <figure className="m-0">
+      <div className="ruled rounded-card bg-surface p-5 shadow-lift sm:p-6">
+        <p className={LABEL}>Gradebook</p>
+        {QUIZ_SECTIONS.map((section) => (
+          <div key={section.id} className="mt-4">
+            <p className="text-base font-bold">{section.name}</p>
+            <ul className="m-0 mt-2 grid list-none grid-cols-2 content-start gap-x-4 gap-y-2.5 p-0">
+              {QUIZ_SUBJECTS.filter((subject) => subject.section === section.id).map((subject) => (
+                <li key={subject.id} className="flex items-center gap-2.5 leading-tight">
+                  {/* An empty mark waiting for its grade, as on the gradebook. */}
+                  <span
+                    aria-hidden="true"
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-ink-muted/60 font-marker text-base text-ink-muted"
+                  >
+                    ?
+                  </span>
+                  {subject.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <Caption>The {QUIZ_SUBJECTS.length} quiz subjects. Each one gets its own line in your gradebook.</Caption>
+    </figure>
+  );
+}
+
 /** A made-up example game, labelled as one, to show what a coaching grade looks like. */
 const exampleSubjects: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
   { area: "gold", letter: "C", fact: "38 gold left over" },
@@ -142,7 +175,7 @@ export function GradePeek() {
           <p className="mt-1 text-marker">Next time, try spending more of your gold before your game ends.</p>
         </div>
       </div>
-      <Caption>Example game, made up for this page.</Caption>
+      <Caption>For invited testers. Example game, made up for this page.</Caption>
     </figure>
   );
 }

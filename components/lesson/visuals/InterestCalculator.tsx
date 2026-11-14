@@ -6,7 +6,7 @@ import rules from "@/data/rules.json";
 import { interestFor } from "@/lib/quizzes/makers";
 import { CoinIcon } from "../icons";
 import { Delta, useChange } from "./Change";
-import { Scene, Stage } from "./Stage";
+import { Scene, Stage, StageButton } from "./Stage";
 
 /** A small pile of coins, one per interest step, like the piles beside your board in the game. */
 function CoinPile({ lit }: { lit: boolean }) {
@@ -27,7 +27,10 @@ function CoinPile({ lit }: { lit: boolean }) {
  * Gold as the game shows it: the coin and number on the gold tab above the
  * shop, and a coin pile for every step of interest at the side of the board
  * (lit when earned). Drag the gold you hold and watch interest and next
- * round's income change. Interest maths from data/rules.json.
+ * round's income change, or make a choice and see the gold move: Reroll
+ * spends the reroll cost, End the round adds the round's income (base plus
+ * interest), so saving visibly grows the next income. Interest maths from
+ * data/rules.json.
  */
 export function InterestCalculator({ alt }: { alt: string }) {
   const id = useId();
@@ -36,10 +39,38 @@ export function InterestCalculator({ alt }: { alt: string }) {
   const income = rules.baseIncome + interest;
   const interestChange = useChange(interest);
   const max = rules.maxInterestGold + 30;
+  /** The last choice, said under the controls: what it did to the gold. */
+  const [said, setSaid] = useState<{ key: number; text: string } | null>(null);
+
+  function reroll() {
+    if (gold < rules.rerollCost) return;
+    setGold(gold - rules.rerollCost);
+    setSaid((p) => ({ key: (p?.key ?? 0) + 1, text: `Rerolled: ${rules.rerollCost} gold spent.` }));
+  }
+  function endRound() {
+    const to = Math.min(max, gold + income);
+    setGold(to);
+    setSaid((p) => ({ key: (p?.key ?? 0) + 1, text: `Round over: +${rules.baseIncome} base and +${interest} interest.` }));
+  }
 
   return (
     <Stage
       alt={alt}
+      controls={
+        <>
+          <StageButton onClick={reroll} disabled={gold < rules.rerollCost}>
+            Reroll (−{rules.rerollCost} gold)
+          </StageButton>
+          <StageButton onClick={endRound} disabled={gold >= max}>
+            End the round (+{income})
+          </StageButton>
+          {said && (
+            <span key={said.key} aria-hidden="true" className="animate-rise text-sm text-ink-muted">
+              {said.text}
+            </span>
+          )}
+        </>
+      }
       picture
       caption={
         gold >= rules.maxInterestGold
@@ -58,7 +89,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
           <p className="m-0 text-xs font-bold text-ink-muted">Interest piles: one for every {rules.interestPerGold} gold held, up to {rules.maxInterest}.</p>
           <div className="flex justify-center">
-            <GoldTab gold={gold} spoken />
+            <GoldTab gold={gold} spoken floats />
           </div>
           <p className="m-0 flex flex-wrap items-center justify-center gap-x-1.5 rounded-sm bg-game-navy px-2 py-1.5 text-sm font-bold text-ink">
             {/* Each group stays on one line, so a narrow screen wraps between terms, never inside one. */}

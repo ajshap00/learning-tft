@@ -189,7 +189,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
               <li
                 key={p.name}
                 data-player={p.name}
-                className={`grid min-h-11 grid-cols-[1.25rem_auto_minmax(0,6.5rem)_minmax(0,1fr)_2.5rem_2.75rem] items-center gap-x-2 rounded-control px-1.5 py-1 sm:gap-x-3 sm:px-2 ${
+                className={`grid min-h-11 grid-cols-[1.25rem_auto_minmax(0,1fr)_2.5rem_2.75rem] items-center gap-x-2 rounded-control px-1.5 py-1 sm:gap-x-3 sm:px-2 ${
                   p.you ? "bg-ink/[0.07] ring-1 ring-accent/60" : ""
                 } ${isOut ? "opacity-55" : ""}`}
               >
@@ -203,31 +203,34 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
                     <span className="sr-only">, level {level}</span>
                   </span>
                 </span>
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className={`truncate text-sm font-bold ${p.you ? "text-accent" : "text-ink"} ${isOut ? "line-through" : ""}`}>{p.name}</span>
-                  {next && (
-                    <span className="flex items-center gap-1 text-xs text-ink-muted">
-                      <SwordsIcon size={11} />
-                      Your next fight
-                    </span>
-                  )}
-                  {isOut && <span className="text-xs text-ink-muted">Out · {ordinal(p.place!)}</span>}
-                  {winner && <span className="text-xs font-bold text-accent">1st place</span>}
-                </span>
-                {/* The bar: the lost part shows in orange for a moment, then drains after the health. */}
-                <span className="relative h-2.5 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
-                  <span
-                    key={`ghost-${state.round}`}
-                    className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-retry"
-                    style={{ scale: `${share} 1` }}
-                    data-drain={hit ? `${before} ${share}` : undefined}
-                  />
-                  <span
-                    className={`absolute inset-y-0 left-0 w-full origin-left rounded-full transition-[scale] duration-300 ease-snap ${
-                      winner ? "bg-accent" : p.you ? "bg-game-trim" : "bg-correct"
-                    }`}
-                    style={{ scale: `${share} 1` }}
-                  />
+                {/* Name and notes on one line, the health bar under them across the row. */}
+                <span className="flex min-w-0 flex-col gap-1 leading-tight">
+                  <span className="flex min-w-0 items-baseline gap-x-2">
+                    <span className={`truncate text-sm font-bold ${p.you ? "text-accent" : "text-ink"} ${isOut ? "line-through" : ""}`}>{p.name}</span>
+                    {next && (
+                      <span className="flex shrink-0 items-center gap-1 text-xs text-ink-muted">
+                        <SwordsIcon size={11} />
+                        Your next fight
+                      </span>
+                    )}
+                    {isOut && <span className="shrink-0 text-xs text-ink-muted">Out · {ordinal(p.place!)}</span>}
+                    {winner && <span className="shrink-0 text-xs font-bold text-accent">1st place</span>}
+                  </span>
+                  {/* The bar: the lost part shows in orange for a moment, then drains after the health. */}
+                  <span className="relative h-2 overflow-hidden rounded-full bg-sunken" aria-hidden="true">
+                    <span
+                      key={`ghost-${state.round}`}
+                      className="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-retry"
+                      style={{ scale: `${share} 1` }}
+                      data-drain={hit ? `${before} ${share}` : undefined}
+                    />
+                    <span
+                      className={`absolute inset-y-0 left-0 w-full origin-left rounded-full transition-[scale] duration-300 ease-snap ${
+                        winner ? "bg-accent" : p.you ? "bg-game-trim" : "bg-correct"
+                      }`}
+                      style={{ scale: `${share} 1` }}
+                    />
+                  </span>
                 </span>
                 <span className="text-right font-display text-base leading-none text-ink tabular sm:text-lg">
                   {isOut ? "0" : <TickNumber value={p.health} />}

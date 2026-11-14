@@ -53,6 +53,7 @@ function allText(lesson: Lesson): string[] {
     ...(lesson.terms ?? []).flatMap((t) => [t.term, t.meaning]),
     ...lesson.inGame,
     ...(lesson.mistake ? [lesson.mistake] : []),
+    ...(lesson.recap ?? []),
     ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
   ];
 }
@@ -360,6 +361,11 @@ describe("validator", () => {
     ["an outside seeAlso link", (r) => ({ ...r, seeAlso: { label: "Elsewhere", href: "https://example.com" } })],
     ["a protocol-relative seeAlso link", (r) => ({ ...r, seeAlso: { label: "Elsewhere", href: "//example.com" } })],
     ["a seeAlso link without a label", (r) => ({ ...r, seeAlso: { href: "/boards" } })],
+    ["a one-line recap", (r) => ({ ...r, recap: ["Only one takeaway."] })],
+    ["a four-line recap", (r) => ({ ...r, recap: ["One.", "Two.", "Three.", "Four."] })],
+    ["a recap line over the word limit", (r) => ({ ...r, recap: [Array.from({ length: LESSON_LIMITS.recapWords + 1 }, () => "word").join(" "), "Two."] })],
+    ["an empty recap line", (r) => ({ ...r, recap: ["One.", " "] })],
+    ["a recap that is not a list", (r) => ({ ...r, recap: "One takeaway." })],
   ];
 
   for (const [name, breakIt] of broken) {
@@ -367,6 +373,11 @@ describe("validator", () => {
       expect(() => validateLesson(breakIt(validRawLesson()), rules)).toThrow(/sample/);
     });
   }
+
+  it("accepts a recap of two takeaways and fills its placeholders", () => {
+    const lesson = validateLesson({ ...validRawLesson(), recap: ["You start on {{startingHealth}} health.", "Two."] }, rules);
+    expect(lesson.recap).toEqual([`You start on ${rules.startingHealth} health.`, "Two."]);
+  });
 
   it("accepts an internal seeAlso link", () => {
     const lesson = validateLesson({ ...validRawLesson(), seeAlso: { label: "See the boards", href: "/boards" } }, rules);

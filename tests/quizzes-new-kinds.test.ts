@@ -30,7 +30,7 @@ import {
 import { availableKinds, offeredKinds, withPart } from "@/lib/quizzes/bank";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { arrangeOptions, makeRun } from "@/lib/quizzes/select";
-import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, sectionOf, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
+import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, quizSubjectForLesson, sectionOf, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 
 const kit = getQuizKit()!;
@@ -340,6 +340,14 @@ describe("every kind", () => {
       expect(kit.lessons[kind]).toEqual({ title: lesson!.title, href: `/lessons/${track}/${id}` });
     }
     for (const q of makeRun(kit, "mixed", 5)) expect(q.lesson).toEqual(kit.lessons[q.kind as keyof typeof MAKERS]);
+  });
+
+  it("names the quiz subject that practices a lesson, read backward from the kinds (first kind wins)", () => {
+    expect(quizSubjectForLesson("gold")).toEqual({ id: "gold", name: "Gold" });
+    expect(quizSubjectForLesson("how-you-win")).toEqual({ id: "decisions", name: "Health and spending" });
+    expect(quizSubjectForLesson("who-gets-the-item")).toEqual({ id: "items", name: "Items" });
+    expect(quizSubjectForLesson("item-calls")).toBeUndefined();
+    for (const kind of KINDS) expect(quizSubjectForLesson(KIND_LESSON[kind].id), kind).toBeDefined();
   });
 
   it("every subject has at least one kind", () => {

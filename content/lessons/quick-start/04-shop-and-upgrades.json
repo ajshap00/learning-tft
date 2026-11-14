@@ -98,6 +98,11 @@
     "Try it next game: in stages 1 and 2, buy pairs of cheap units, and count how many 2-stars you finish."
   ],
   "mistake": "Holding one or two copies of lots of different units fills your bench, but an upgrade needs {{copiesToUpgrade}} copies of the same unit. Pick a few units to upgrade instead, and sell the rest.",
+  "recap": [
+    "{{copiesToUpgrade}} copies of one unit combine into a much stronger unit, so a cheap 2-star often beats a pricier 1-star early on.",
+    "Selling a 1-star gives back everything you paid, so a unit you won't upgrade costs you nothing to let go.",
+    "The pool every player buys from holds a fixed number of copies, so each one someone else holds leaves fewer for you."
+  ],
   "checks": [
     {
       "question": "How many copies of a unit make a 3-star?",

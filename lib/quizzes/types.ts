@@ -142,6 +142,17 @@ export const KIND_LESSON: Record<GeneratedKind, { track: TrackId; id: string }> 
   "carry-item": { track: "next-steps", id: "who-gets-the-item" },
 };
 
+/**
+ * The quiz subject that practices a lesson, read backward from KIND_LESSON and KIND_SUBJECT (the first kind
+ * that names the lesson wins), or undefined for a lesson no generated kind points at. Shown after a lesson's
+ * recap as a pointer to the quizzes page.
+ */
+export function quizSubjectForLesson(lessonId: string): { id: QuizSubject; name: string } | undefined {
+  const kind = (Object.keys(KIND_LESSON) as GeneratedKind[]).find((k) => KIND_LESSON[k].id === lessonId);
+  const subject = kind ? QUIZ_SUBJECTS.find((s) => s.id === KIND_SUBJECT[kind]) : undefined;
+  return subject ? { id: subject.id, name: subject.name } : undefined;
+}
+
 /** A lesson as a question links to it. */
 export type QuizLesson = { title: string; href: string };
 

@@ -41,6 +41,7 @@ function allText(lesson: Lesson): string {
     ...(lesson.terms ?? []).flatMap((t) => [t.term, t.meaning]),
     ...lesson.inGame,
     lesson.mistake ?? "",
+    ...(lesson.recap ?? []),
     ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
   ].join(" ");
 }

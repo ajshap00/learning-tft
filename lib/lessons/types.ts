@@ -72,6 +72,9 @@ export const LESSON_LIMITS = {
   termMeaningWords: 11,
   /** No sentence in sections, inGame or mistake may run longer than this. */
   sentenceWords: 30,
+  /** "What you learned": 2 to 3 takeaways, each at most this many words once placeholders are filled. */
+  recapItems: { min: 2, max: 3 },
+  recapWords: 22,
 } as const;
 
 /**
@@ -139,6 +142,11 @@ export interface Lesson {
   inGame: string[];
   /** One common beginner mistake and what to do instead. Optional. */
   mistake?: string;
+  /**
+   * "What you learned": 2 to 3 short takeaways shown once the quick check is finished. Each one restates a
+   * reason the lesson taught (never a new fact), without repeating a heading, `inGame` or `mistake`.
+   */
+  recap?: string[];
   /** Optional link to another page of the site, shown at the end of "The idea". Internal hrefs only ("/boards"). */
   seeAlso?: LessonLink;
   /** The quick check: 1 to 4 questions, asked one at a time. */

@@ -26,6 +26,12 @@ export function TraitCatalogProvider({ catalog, children }: { catalog: TraitCata
   return <Catalog.Provider value={map}>{children}</Catalog.Provider>;
 }
 
+/** Trait pictures by name from the page's catalogue, for places that know a trait only by its name (the boards search). */
+export function useTraitIconsByName(): Map<string, string | null> {
+  const map = useContext(Catalog);
+  return useMemo(() => new Map([...(map?.values() ?? [])].map(({ trait }) => [trait.name, trait.iconUrl])), [map]);
+}
+
 /**
  * A trait's card for a badge: the full card when the page's catalogue knows
  * the id, else (a trait from another set) a small card with its name and

@@ -1,3 +1,4 @@
+import { normalize } from "@/lib/search/match";
 import type { Difficulty, EmblemNeed } from "./consensus";
 import type { Strength } from "./strength";
 import type { StyleGroup } from "./styles";
@@ -28,6 +29,7 @@ export type MasterRecord = {
   difficulty: Difficulty | null;
   emblem: { need: EmblemNeed; items: string[] };
   itemsDependent: boolean | null;
+  /** What it cannot be played without, by name, for the tile's "Requires:" line (./requirements.ts); absent or empty: nothing. */ requires?: string[];
   strength: Strength;
   /** Our consensus numbers (lib/boards/consensus.ts): which sites they come from stays in the data files, never on the page. `games`: the sample size behind them (how often it is played), shown beside them, never a ranking. */
   numbers: { games: number; share: number | null; avgPlace: number | null; top4Rate: number | null; winRate: number | null };
@@ -54,14 +56,32 @@ export type Filters = {
   style: string[];
   difficulty: Difficulty[];
   emblem: EmblemNeed[];
+  /** Units picked from the search box's suggestions (names): each must be on the board. */
+  unit: string[];
+  /** Traits picked from the search box's suggestions (names): each must be switched on. */
+  trait: string[];
 };
-export type FilterKey = Exclude<keyof Filters, "q">;
+/** The Filters dialog's facets: values within one, any of them; across them, all. */
+export type FilterKey = "style" | "difficulty" | "emblem";
 export const FILTER_KEYS: readonly FilterKey[] = ["style", "difficulty", "emblem"];
+/** The search box's facets (picked from its suggestions, shown as chips, not in the dialog): every picked value must be in the board. */
+export type PickKey = "unit" | "trait";
+export const PICK_KEYS: readonly PickKey[] = ["unit", "trait"];
+export const PICK_WORDS: Record<PickKey, string> = { unit: "Unit", trait: "Trait" };
 export const FILTER_WORDS: Record<FilterKey, string> = { style: "Play style", difficulty: "Difficulty", emblem: "Emblem" };
 export const DIFFICULTY_WORD: Record<Difficulty, string> = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
 export const EMBLEM_WORD: Record<EmblemNeed, string> = { required: "Needs an emblem", optional: "Stronger with one", none: "No emblem needed" };
 
-export const NO_FILTERS: Filters = { q: "", style: [], difficulty: [], emblem: [] };
+export const NO_FILTERS: Filters = { q: "", style: [], difficulty: [], emblem: [], unit: [], trait: [] };
+
+/** Every unit on a record's board (carry, core and flex), one per name, the carry first. */
+export function boardUnits(r: MasterRecord): UnitFace[] {
+  const seen = new Set<string>();
+  return [r.carry, ...r.core, ...r.flex].filter((u) => !seen.has(u.name) && Boolean(seen.add(u.name)));
+}
+
+/** The names a record offers for one search facet: its board's units, or its switched-on traits. */
+const pickNames = (r: MasterRecord, key: PickKey): string[] => (key === "unit" ? boardUnits(r).map((u) => u.name) : r.traits);
 
 /** A record's value for one filter. */
 export function facetValue(r: MasterRecord, key: FilterKey): string | null {
@@ -78,10 +98,20 @@ export function facetWord(records: readonly MasterRecord[], key: FilterKey, valu
   return value;
 }
 
-/** Whether a record passes the search and every filter (values within one filter: any of them; across filters: all). */
+/**
+ * Whether a record passes the search and every filter: each picked unit and
+ * trait must be in the board (all of them, compared case- and
+ * accent-insensitively); values within one dialog filter, any of them;
+ * across filters, all.
+ */
 export function matches(r: MasterRecord, f: Filters): boolean {
   const words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (words.some((w) => !r.search.includes(w))) return false;
+  for (const key of PICK_KEYS) {
+    if (f[key].length === 0) continue;
+    const has = new Set(pickNames(r, key).map(normalize));
+    if (!f[key].every((name) => has.has(normalize(name)))) return false;
+  }
   return FILTER_KEYS.every((key) => {
     const picked = f[key] as string[];
     if (picked.length === 0) return true;
@@ -139,6 +169,8 @@ export function filtersFromQuery(params: URLSearchParams): Filters {
     style: list("style"),
     difficulty: list("difficulty").filter((d): d is Difficulty => d === "EASY" || d === "MEDIUM" || d === "HARD"),
     emblem: list("emblem").filter((e): e is EmblemNeed => e === "required" || e === "optional" || e === "none"),
+    unit: list("unit"),
+    trait: list("trait"),
   };
 }
 
@@ -146,12 +178,76 @@ export function filtersFromQuery(params: URLSearchParams): Filters {
 export function queryOf(f: Filters, sort: Sort, view: "cards" | "compare"): string {
   const params = new URLSearchParams();
   if (f.q.trim()) params.set("q", f.q.trim());
-  for (const key of FILTER_KEYS) if ((f[key] as string[]).length) params.set(key, (f[key] as string[]).join(","));
+  for (const key of [...FILTER_KEYS, ...PICK_KEYS]) if ((f[key] as string[]).length) params.set(key, (f[key] as string[]).join(","));
   if (sort !== "rank") params.set("sort", sort);
   if (view === "compare") params.set("view", "compare");
   const s = params.toString().replace(/%2C/g, ",");
   return s ? `?${s}` : "";
 }
 
-/** How many filter values are picked (the Filters button's count). */
+/** How many Filters-dialog values are picked (the Filters button's count; picked units and traits are not counted there). */
 export const activeCount = (f: Filters) => FILTER_KEYS.reduce((n, key) => n + (f[key] as string[]).length, 0);
+
+/** The filters with every dialog value and every picked unit and trait cleared (the search text kept). */
+export const clearPicks = (f: Filters): Filters => ({ ...NO_FILTERS, q: f.q });
+
+/* ---------- the search box's suggestions ---------- */
+
+/** One unit or trait the search box can offer: its name, how many of the records have it, and (a unit) its face. */
+export type Suggestion = { kind: PickKey; name: string; count: number; face?: UnitFace };
+
+/** Every unit and trait in these records' boards, each with how many records have it (most first, then by name). */
+export function suggestionPool(records: readonly MasterRecord[]): Suggestion[] {
+  const out: Suggestion[] = [];
+  for (const kind of PICK_KEYS) {
+    const found = new Map<string, Suggestion>();
+    for (const r of records) {
+      const faces = kind === "unit" ? new Map(boardUnits(r).map((u) => [u.name, u])) : null;
+      for (const name of new Set(pickNames(r, kind))) {
+        const s = found.get(name) ?? { kind, name, count: 0, ...(faces ? { face: faces.get(name) } : {}) };
+        s.count++;
+        found.set(name, s);
+      }
+    }
+    out.push(...[...found.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)));
+  }
+  return out;
+}
+
+/**
+ * How well a name matches typed text (both normalized: case, accents and
+ * punctuation ignored): 0 the name starts with it, 1 a later word does, 2 it
+ * is inside a word, null no match.
+ */
+export function suggestionRank(name: string, query: string): 0 | 1 | 2 | null {
+  const n = normalize(name);
+  const q = normalize(query);
+  if (!q) return null;
+  // Spaces count for nothing at the start, so "kog maw" and "kogmaw" both start a name written either way.
+  const [n0, q0] = [n.replace(/ /g, ""), q.replace(/ /g, "")];
+  if (n0.startsWith(q0)) return 0;
+  if (n.includes(` ${q}`)) return 1;
+  return n0.includes(q0) ? 2 : null;
+}
+
+/**
+ * The suggestions for typed text: units and traits whose names match, not
+ * already picked, best match first, then the most boards, then by name; at
+ * most `limit` of each kind.
+ */
+export function suggest(pool: readonly Suggestion[], query: string, picked: Pick<Filters, PickKey>, limit = 6): Record<PickKey, Suggestion[]> {
+  const out = { unit: [], trait: [] } as Record<PickKey, Suggestion[]>;
+  for (const kind of PICK_KEYS) {
+    const taken = new Set(picked[kind].map(normalize));
+    out[kind] = pool
+      .filter((s) => s.kind === kind && !taken.has(normalize(s.name)))
+      .flatMap((s) => {
+        const rank = suggestionRank(s.name, query);
+        return rank === null ? [] : [{ s, rank }];
+      })
+      .sort((a, b) => a.rank - b.rank || b.s.count - a.s.count || a.s.name.localeCompare(b.s.name))
+      .slice(0, limit)
+      .map(({ s }) => s);
+  }
+  return out;
+}

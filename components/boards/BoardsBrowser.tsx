@@ -3,21 +3,26 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import {
   activeCount,
+  clearPicks,
   facetOptions,
   facetWord,
   FILTER_KEYS,
   FILTER_WORDS,
   filtersFromQuery,
   matches,
+  PICK_KEYS,
+  PICK_WORDS,
   queryOf,
   SORTS,
   sortRecords,
+  suggestionPool,
   type FilterKey,
   type Filters,
   type MasterRecord,
   type Sort,
 } from "@/lib/boards/filters";
 import { STRENGTH_ORDER, type RatedStrength } from "@/lib/boards/strength";
+import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompareView } from "./CompareView";
 import { CompCard } from "./CompCard";
 import { CompNumbers } from "./CompNumbers";
@@ -93,7 +98,8 @@ function useInView<T extends Element>() {
  * The Boards page's browser. One calm default view: the boards with a full
  * plan in Strong, Playable and Niche sections, each a grid of
  * compact cards (./CompCard). One tidy control bar, sticky at the top: a
- * search box, a single Filters button (play style, difficulty, emblem;
+ * search box that also suggests the boards' units and traits to pick as
+ * chips (./BoardSearch), a single Filters button (play style, difficulty, emblem;
  * picked values show as removable chips under the bar)
  * and a sort menu (./SortMenu). "Compare" swaps the grid for every comp in the meta
  * database as one sortable table of our consensus numbers (./CompareView).
@@ -163,7 +169,9 @@ export function BoardsBrowser({
   const shownAll = sortRecords(records.filter((r) => matches(r, filters)), sort);
   const universe = view === "compare" ? records : cardRecords;
   const options = facetOptions(universe);
+  const pool = suggestionPool(universe);
   const picked = activeCount(filters);
+  const picks = PICK_KEYS.reduce((n, key) => n + filters[key].length, 0);
   const total = view === "compare" ? records.length : cardRecords.length;
   const count = view === "compare" ? shownAll.length : shownCards.length;
 
@@ -273,20 +281,7 @@ export function BoardsBrowser({
 
         {/* The one control bar: search, Filters, sort. Sticky on every screen. */}
         <div className="sticky top-2 z-30 mt-3 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 shadow-card backdrop-blur-md">
-          <label className="relative flex min-w-0 flex-1 items-center">
-            <span className="sr-only">Search boards by name, unit or trait</span>
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 text-ink-muted">
-              <circle cx="8" cy="8" r="5.5" />
-              <path d="m12.5 12.5 3.5 3.5" />
-            </svg>
-            <input
-              type="search"
-              value={filters.q}
-              onChange={(e) => setFilters({ ...filters, q: e.target.value })}
-              placeholder="Search units, traits…"
-              className="min-h-12 w-full min-w-0 rounded-control bg-sunken pr-3 pl-10 text-base text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-focus"
-            />
-          </label>
+          <BoardSearch filters={filters} pool={pool} noun={view === "compare" ? ["comp", "comps"] : ["board", "boards"]} onChange={setFilters} />
           <button
             type="button"
             onClick={() => filterDialog.current?.showModal()}
@@ -310,9 +305,30 @@ export function BoardsBrowser({
           <SortMenu sort={sort} onSort={(s) => go(listHref(filters, s), window.history.state, true)} />
         </div>
 
-        {/* Picked filters, each removable. */}
-        {picked > 0 && (
+        {/* Picked units and traits (from the search box), then picked filters, each removable. */}
+        {picked + picks > 0 && (
           <ul aria-label="Picked filters" className="m-0 mt-3 flex list-none flex-wrap items-center gap-2 p-0">
+            {PICK_KEYS.flatMap((key) =>
+              filters[key].map((value) => {
+                const known = findPick(pool, key, value);
+                return (
+                  <li key={`${key}-${value}`}>
+                    <button
+                      type="button"
+                      onClick={() => setFilters({ ...filters, [key]: filters[key].filter((v) => v !== value) })}
+                      className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-150 hover:bg-line motion-reduce:transition-none"
+                    >
+                      <PickIcon kind={key} name={known?.name ?? value} face={known?.face} size={28} />
+                      <span className="sr-only">Remove {PICK_WORDS[key].toLowerCase()}: </span>
+                      {known?.name ?? value}
+                      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <path d="m4 4 6 6M10 4l-6 6" />
+                      </svg>
+                    </button>
+                  </li>
+                );
+              }),
+            )}
             {FILTER_KEYS.flatMap((key) =>
               (filters[key] as string[]).map((value) => (
                 <li key={`${key}-${value}`}>
@@ -331,7 +347,7 @@ export function BoardsBrowser({
               )),
             )}
             <li>
-              <button type="button" onClick={() => setFilters({ ...filters, style: [], difficulty: [], emblem: [] })} className="min-h-9 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
+              <button type="button" onClick={() => setFilters(clearPicks(filters))} className="min-h-9 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
                 Clear all
               </button>
             </li>

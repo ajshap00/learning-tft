@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { BOARD_CONSENSUS, BOARD_STRENGTH } from "@/config/boards";
 import { assessmentOf, consensus, emblemNeed, normalShare, sitesDiffer, weightedSpread, type CompRecord, type MetaComp, type MetaCompsFile } from "@/lib/boards/consensus";
-import { facetOptions, filtersFromQuery, matches, NO_FILTERS, queryOf, sortRecords, type MasterRecord } from "@/lib/boards/filters";
+import { boardUnits, clearPicks, facetOptions, filtersFromQuery, matches, NO_FILTERS, queryOf, sortRecords, suggest, suggestionPool, suggestionRank, type MasterRecord, type UnitFace } from "@/lib/boards/filters";
 import { carriesFit, matchComps, overlap, styleFit } from "../scripts/lib/comp-match.mjs";
 import { boardStatsFromComp, listedOn, promotedGuides } from "../scripts/lib/meta-comps.mjs";
 import { readMetaTftPagePaste, readMobalyticsPaste, readTacticsTagsPaste, namesInTitle } from "../scripts/lib/sources/pasted.mjs";
@@ -431,6 +431,84 @@ describe("filters", () => {
     expect(queryOf(NO_FILTERS, "rank", "cards")).toBe("");
     // The old style links (?style=fast-8) still pick a style.
     expect(filtersFromQuery(new URLSearchParams("?style=fast-8")).style).toEqual(["fast-8"]);
+  });
+});
+
+/* ---------- the search box's unit and trait picks ---------- */
+
+describe("unit and trait picks", () => {
+  const face = (name: string, cost = 2): UnitFace => ({ id: name, name, cost, portraitUrl: `/${name}.png`, splashUrl: null });
+  const one = record("one", { carry: face("Alune", 5), core: [face("Morgana", 4), face("Diana")], flex: [face("Lillia", 3)], traits: ["Lunar", "Vanguard"] });
+  const two = record("two", { carry: face("Morgana", 4), core: [face("Taric", 4)], flex: [face("Alune", 5)], traits: ["Vanguard"] });
+  const three = record("three", { carry: face("Draven", 4), core: [face("Amumu")], flex: [], traits: ["Inferno", "Lunar"] });
+  const all = [one, two, three];
+  const ids = (f: typeof NO_FILTERS) => all.filter((r) => matches(r, f)).map((r) => r.id);
+
+  it("finds a unit anywhere on the board (carry, core or flex) and a trait among the switched-on ones", () => {
+    expect(boardUnits(one).map((u) => u.name)).toEqual(["Alune", "Morgana", "Diana", "Lillia"]);
+    expect(ids({ ...NO_FILTERS, unit: ["Alune"] })).toEqual(["one", "two"]);
+    expect(ids({ ...NO_FILTERS, unit: ["Lillia"] })).toEqual(["one"]);
+    expect(ids({ ...NO_FILTERS, trait: ["Lunar"] })).toEqual(["one", "three"]);
+    // Names from a hand-typed address match whatever their case or accents.
+    expect(ids({ ...NO_FILTERS, unit: ["alüne"] })).toEqual(["one", "two"]);
+    expect(ids({ ...NO_FILTERS, unit: ["Nobody"] })).toEqual([]);
+  });
+
+  it("needs every picked unit and trait (all of them), with the text search and the dialog filters on top", () => {
+    expect(ids({ ...NO_FILTERS, unit: ["Alune", "Morgana"] })).toEqual(["one", "two"]);
+    expect(ids({ ...NO_FILTERS, unit: ["Alune", "Diana"] })).toEqual(["one"]);
+    expect(ids({ ...NO_FILTERS, unit: ["Alune"], trait: ["Lunar"] })).toEqual(["one"]);
+    expect(ids({ ...NO_FILTERS, unit: ["Morgana"], trait: ["Inferno"] })).toEqual([]);
+    expect(ids({ ...NO_FILTERS, trait: ["Lunar"], difficulty: ["HARD"], q: "three" })).toEqual(["three"]);
+    expect(clearPicks({ ...NO_FILTERS, q: "x", unit: ["Alune"], trait: ["Lunar"], emblem: ["none"] })).toEqual({ ...NO_FILTERS, q: "x" });
+  });
+
+  it("builds suggestions only from the boards, each with how many boards have it", () => {
+    const pool = suggestionPool(all);
+    const units = pool.filter((s) => s.kind === "unit");
+    expect(units.slice(0, 2).map((s) => [s.name, s.count])).toEqual([["Alune", 2], ["Morgana", 2]]);
+    expect(units.map((s) => s.name).sort()).toEqual(["Alune", "Amumu", "Diana", "Draven", "Lillia", "Morgana", "Taric"]);
+    expect(units.find((s) => s.name === "Alune")?.face?.portraitUrl).toBe("/Alune.png");
+    expect(pool.filter((s) => s.kind === "trait").map((s) => [s.name, s.count])).toEqual([["Lunar", 2], ["Vanguard", 2], ["Inferno", 1]]);
+  });
+
+  it("matches typed text by prefix, word start or inside a word, ignoring case and accents", () => {
+    expect(suggestionRank("Alune", "alu")).toBe(0);
+    expect(suggestionRank("Miss Fortune", "for")).toBe(1);
+    expect(suggestionRank("Morgana", "rga")).toBe(2);
+    expect(suggestionRank("Kog'Maw", "kogm")).toBe(0);
+    expect(suggestionRank("Kog'Maw", "KOG MAW")).toBe(0);
+    expect(suggestionRank("Nidalée", "nidalee")).toBe(0);
+    expect(suggestionRank("Alune", "xyz")).toBeNull();
+    expect(suggestionRank("Alune", "  ")).toBeNull();
+  });
+
+  it("suggests the best matches first, grouped by kind, leaving out what is already picked", () => {
+    const pool = suggestionPool(all);
+    const words = (q: string, picked = { unit: [] as string[], trait: [] as string[] }) => {
+      const found = suggest(pool, q, picked);
+      return { unit: found.unit.map((s) => s.name), trait: found.trait.map((s) => s.name) };
+    };
+    expect(words("Alu")).toEqual({ unit: ["Alune"], trait: [] });
+    expect(words("van")).toEqual({ unit: [], trait: ["Vanguard"] });
+    expect(words("Mor")).toEqual({ unit: ["Morgana"], trait: [] });
+    // Word starts before matches inside a word: "a" starts Alune and Amumu, and sits inside Diana and the rest.
+    expect(words("a").unit.slice(0, 2)).toEqual(["Alune", "Amumu"]);
+    expect(words("a").unit).toContain("Diana");
+    // Equal ranks: the unit on more boards first.
+    expect(words("na")).toEqual({ unit: ["Morgana", "Diana"], trait: ["Lunar"] });
+    expect(words("alu", { unit: ["alune"], trait: [] })).toEqual({ unit: [], trait: [] });
+    expect(suggest(pool, "a", { unit: [], trait: [] }, 2).unit).toHaveLength(2);
+  });
+
+  it("round-trips picked units and traits through the address, old links unchanged", () => {
+    const f = { ...NO_FILTERS, unit: ["Alune", "Morgana"], trait: ["Vanguard"] };
+    const q = queryOf(f, "rank", "cards");
+    expect(q).toBe("?unit=Alune,Morgana&trait=Vanguard");
+    expect(filtersFromQuery(new URLSearchParams(q))).toEqual(f);
+    expect(filtersFromQuery(new URLSearchParams("?q=draven&style=fast-8"))).toEqual({ ...NO_FILTERS, q: "draven", style: ["fast-8"] });
+    const spaced = { ...NO_FILTERS, unit: ["Miss Fortune", "Kog'Maw"] };
+    expect(filtersFromQuery(new URLSearchParams(queryOf(spaced, "rank", "cards")))).toEqual(spaced);
   });
 });
 

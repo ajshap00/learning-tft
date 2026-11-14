@@ -163,28 +163,49 @@ export const BOARD_REQUIRES = {
  * Playable (`pivotTargets`: no numbers is no recommendation, and a Niche
  * board is no rescue), whose carry is a different unit, that does not field
  * this board's carry either (it is the contested unit), that needs no emblem,
- * and that does not reroll at a lower level than this board rolls at (you
- * cannot go back down a level to 3-star cheaper units). It must share at least `pivotSharedItems` of the carry's
- * `pivotTopItems` most recommended finished items, or at least
- * `pivotSharedUnits` units of the final board. Patch 18.6: item overlaps
- * between different carries run 0 to 3 of 3, and at 2 of 3 a carry's items
- * already fit the other carry; unit overlaps between main boards run 0 to
- * 5, and of the three pairs at 5 only one passes the other checks (in the
- * others one board fields the other's carry, or is Niche). The line reads
- * "If {n} rivals contest {carry}, pivot to {board}, keeping {items}." Its
- * trigger is the skip line's contest threshold; a reroll carry pivoting to
- * another reroll board says "before {roll}", and one moving to a fast board
- * "level up and". Over the word budget only the reason after the board
- * shrinks (the shared items by name, then how many, then none), never
- * "pivot to" or the board (owner's lead, 2026-11-14).
+ * that does not reroll at a lower level than this board rolls at (you cannot
+ * go back down a level to 3-star cheaper units), and, from a reroll board,
+ * that does not reroll at all (owner's brief, 2026-11-14: once the gold is in
+ * one reroll, starting another is no recovery). It must share at least
+ * `pivotSharedItems` of the carry's `pivotTopItems` most recommended finished
+ * items, or at least `pivotSharedUnits` units of the final board. Patch 18.6:
+ * item overlaps between different carries run 0 to 3 of 3, and at 2 of 3 a
+ * carry's items already fit the other carry; unit overlaps between main
+ * boards run 0 to 5. A fast board at this board's level or lower is a pivot
+ * for now ("With two rivals on {carry}, pivot to {board} at level 8,
+ * keeping {items}."); one that needs more levels, or any fast board from a
+ * reroll board, is long-term and says its condition ("Long-term, if you're
+ * healthy with gold for level 9: pivot to {board}, ..."). Over the word
+ * budget only the reason after the board shrinks (the shared items by name,
+ * then how many, then none), never "pivot to" or the board (owner's lead,
+ * 2026-11-14).
+ *
+ * Stop: unless the pivot is for now, a line says when to stop chasing the
+ * carry (the skip line's rivals; a 3-star carry while fewer than
+ * `keepContestingCopies` copies are in hand) and who takes its items: a unit
+ * whose own recommended items use `holderSharedItems` of the carry's top
+ * items (lib/boards/when.ts `holderFact`), or with none, level and play the
+ * strongest board with the items.
  */
 export const BOARD_DECIDE = {
   commitItems: 2,
+  /**
+   * The stop line's holder (lib/boards/when.ts `holderFact`): a unit whose own recommended items include at least
+   * this many of the carry's top `pivotTopItems` items. Patch 18.6: at 2 every main board but four (Kayle twice,
+   * Warwick and one variant) has a holder its level can find; at 3 most boards would have none.
+   */
+  holderSharedItems: 2,
+  /**
+   * A 3-star carry with a rival on it is still worth finishing from this many copies: two 2-stars in hand
+   * (2 x copiesToUpgrade), three copies from done. A judgment, not a game rule; the owner may move it.
+   */
+  keepContestingCopies: 6,
   pivotTopItems: 3,
   pivotSharedItems: 2,
   pivotSharedUnits: 5,
   pivotTargets: ["strong", "playable"],
 } as const;
+
 
 /**
  * The "Play it when" box (lib/boards/when.ts). A fast board's gold line says
@@ -198,4 +219,11 @@ export const BOARD_DECIDE = {
  */
 export const BOARD_WHEN = {
   econMinShare: 10,
+  /**
+   * Words a commit, stop or pivot line (play and skip lines keep 16, lib/boards/when.ts `WHEN_LIMITS`). Owner's
+   * brief, 2026-11-14: a stop line names its trigger (rivals, copies in hand), the holder and the items it uses, and a
+   * pivot line its condition, the board and what carries over; board and item names alone run to four words each,
+   * so 16 left no room for the reason.
+   */
+  decideWords: 20,
 } as const;

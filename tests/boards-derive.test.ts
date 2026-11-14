@@ -345,16 +345,16 @@ describe("the saved boards' cards stay short", () => {
       // A 2-star needs only 3 copies: one other player on Alune is no reason to skip.
       expect(fact).toMatchObject({ stars: 2, need: rules.copiesToUpgrade });
       expect(fact.rivals).toBeGreaterThan(1);
-      expect(box(alune)).toContain(`SKIP Two or more rivals collect Alune: three 2-stars would use all ${fact.pool} copies.`);
+      expect(box(alune)).toContain(`SKIP Two or more rivals contest Alune: three 2-stars would use all ${fact.pool} copies.`);
       // The pivot fires on the same threshold, not on any rival.
-      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE If two rivals contest Alune, pivot to /));
+      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker with Ahri at level 8, /));
     }
     const yi = boards.find((x) => x.id === "da-18-masteryi-ad");
     expect(yi, "the Master Yi board is saved").toBeDefined();
     if (yi) {
       // A 3-cost 3-star: two 3-stars take the whole pool, so one rival collecting it is enough to skip.
       expect(2 * rules.copiesForThreeStar).toBe(rules.poolCopiesCost3);
-      expect(box(yi)).toContain(`SKIP Another player collects Master Yi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
+      expect(box(yi)).toContain(`SKIP Another player contests Master Yi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
     }
   });
 
@@ -364,12 +364,14 @@ describe("the saved boards' cards stay short", () => {
     if (!b) return;
     expect(box(b)).toEqual([
       "PLAY You can level on time and still bank 50 gold: level 9 shops are 15% 5-costs.",
-      "PLAY You can win streak early: the streak gold helps pay for level 9 at 5-2.",
+      "PLAY You open on a win streak: its gold helps pay for level 9 at 5-2.",
       "PLAY You open with Pebbles, Yorick, Scuttlecrab or Murkwolf: Pebbles and Murkwolf stay to the end.",
-      "SKIP Three or more rivals collect Brambleback: four 2-stars need 12 copies, and only 10 exist.",
+      "SKIP Three or more rivals contest Brambleback: four 2-stars need 12 copies, and only 10 exist.",
       "SKIP Your health is low in stage 3: holding gold until the 4-2 roll costs too much.",
       // No commit or pivot line: Brambleback is a 2-star carry with no emblem or item part it depends on, and the
-      // only board with two of its items rerolls at level 7, below this board's level 9.
+      // only board with two of its items rerolls at level 7, below this board's level 9. The stop line names the
+      // unit whose own recommended items (unit-items.json) use two of Brambleback's.
+      "DECIDE With three rivals on Brambleback, stop rolling for it: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: level up first, roll later.",
@@ -389,9 +391,12 @@ describe("the saved boards' cards stay short", () => {
       "PLAY You open with Karma, Yorick, Gromp or Master Yi: Yorick and the carry stay.",
       // The plan's own fallback, with no upgrade asked for: the 2-star is what the 4-1 roll is for.
       "SKIP Still losing at 3-2: play a 4-cost carry instead of saving for the 4-1 roll.",
-      "SKIP Another player collects Master Yi: two 3-stars would use all 18 copies.",
+      "SKIP Another player contests Master Yi: two 3-stars would use all 18 copies.",
       "DECIDE A few copies and no rival collecting: commit to the level 7 roll at 4-1.",
-      "DECIDE If a rival contests Master Yi before 4-1, pivot to Elderwood with Mama Beak, keeping two items.",
+      // Close to the 3-star, keep going; otherwise hand the items to Nidalee, already on the board.
+      "DECIDE With a rival on Master Yi and under 6 copies, stop: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
+      // Not another reroll board (Mama Beak): a fast 9 board that uses two of the same items, with its condition.
+      "DECIDE Long-term, if you're healthy with gold for level 9: pivot to Riftbeast with Brambleback, keeping two items.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
@@ -494,6 +499,37 @@ describe("commit and pivot lines on every saved board", () => {
       expect(line.text, b.id).toContain(`pivot to ${to.name}`);
     }
     expect(pivots).toBeGreaterThan(0);
+  });
+
+  // Owner's brief, 2026-11-14: shared items alone are no pivot.
+  it("never pivots one reroll board to another, and labels a pivot that needs more levels as long-term", () => {
+    for (const b of boards) {
+      const line = lineOf(b, "pivot");
+      if (!line || line.signal.kind !== "pivot") continue;
+      const signal = line.signal;
+      const to = boards.find((x) => x.id === signal.board)!;
+      const rerolls = (x: (typeof boards)[number]) => x.when.decide.some((l) => l.signal.kind === "commit" && l.signal.unit !== undefined) || x.pieces.some((p) => p.unit.id === x.carry.unit.id && (p.stars ?? 1) >= 3);
+      expect(rerolls(b) && rerolls(to), `${b.id} -> ${to.id}`).toBe(false);
+      if (signal.when === "later") expect(line.text, b.id).toMatch(/^Long-term, if you're healthy with gold for level \d+: pivot to /);
+      else expect(line.text, b.id).toMatch(new RegExp(`^With (a rival|\\w+ rivals) on ${b.carry.unit.name}, pivot to `));
+    }
+  });
+
+  it("names as the stop line's holder only a unit whose own recommended items use two of the carry's top items", () => {
+    let named = 0;
+    for (const b of boards) {
+      const line = b.when.decide.find((l) => l.signal.kind === "stop");
+      if (!line || line.signal.kind !== "stop" || !line.signal.holder) continue;
+      named++;
+      const mine = finished(b.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
+      const theirs = lookup.recommendedItems(line.signal.holder);
+      const shared = mine.filter((id) => theirs.includes(id));
+      expect(shared.length, `${b.id}: ${line.signal.holder}`).toBeGreaterThanOrEqual(BOARD_DECIDE.holderSharedItems);
+      for (const id of line.signal.items) expect(shared, b.id).toContain(id);
+      expect(lookup.unit(line.signal.holder)!.cost, b.id).toBeGreaterThanOrEqual(b.carry.unit.cost);
+      expect(unitsOf(b).has(line.signal.holder), b.id).toBe(line.signal.onBoard === true);
+    }
+    expect(named).toBeGreaterThan(0);
   });
 
   it("an unrated board's box says only what its own units and items show", () => {

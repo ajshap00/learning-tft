@@ -55,7 +55,7 @@
         {
           "question": "You finish 5th. Is that a good game?",
           "options": [
-            { "id": "a", "text": "Not quite: a good finish is the top {{topPlacementCutoff}}" },
+            { "id": "a", "text": "No, a good finish is the top {{topPlacementCutoff}}" },
             { "id": "b", "text": "Yes, anything but last is good" },
             { "id": "c", "text": "No, only first place counts" }
           ],

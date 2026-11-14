@@ -375,7 +375,7 @@ export function BoardsBrowser({
 
       {/*
         The details panel: from the right over the dimmed page, the whole screen below laptop width, then all
-        but a strip of the page (4rem, 6rem from xl, up to 100rem wide) so the board, item cards and traits get
+        but a strip of the page (4rem, 6rem from xl, up to 90rem wide: wider only stretched the reading lines) so the board, item cards and traits get
         room and the page behind stays in sight. It slides in a little and fades (instant under reduced motion).
       */}
       {panelOpen && (
@@ -393,7 +393,7 @@ export function BoardsBrowser({
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] duration-200 ease-snap starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:border-l lg:border-line xl:w-[calc(100vw-6rem)] xl:max-w-[100rem] ${leaving ? "translate-x-8 opacity-0" : ""}`}
+            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] duration-200 ease-snap starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:border-l lg:border-line xl:w-[calc(100vw-6rem)] xl:max-w-[90rem] ${leaving ? "translate-x-8 opacity-0" : ""}`}
           >
             <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
               <button
@@ -424,7 +424,8 @@ export function BoardsBrowser({
             </div>
             <div className="flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
               {openTabs && (
-                <div className="flex flex-col gap-2">
+                // The switch and its one line share a row when there is room, so the board comes up sooner.
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <p id="versions-label" className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">
                       {openTabs.length} versions

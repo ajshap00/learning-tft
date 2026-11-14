@@ -60,7 +60,7 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
     patch: data.patch,
     sources: data.sources,
     notes: notes ? { source: notes.source, patch: notes.patch, checkedOn: notes.checkedOn } : null,
-    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal),
+    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll),
   };
 }
 

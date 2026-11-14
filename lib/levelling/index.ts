@@ -4,7 +4,8 @@
 import raw from "@/data/levelling.json";
 
 export type LevelRow = { level: number; winning: string; mixed: string; losing: string };
-export type RerollRow = { cost: number; stayAt: number; when: string };
+/** `rollAt`: the round the row's own line says to roll at ("around 3-1"), when given. */
+export type RerollRow = { cost: number; stayAt: number; when: string; rollAt?: string };
 export type Levelling = { source: string; pageNote: string; normal: LevelRow[]; reroll: RerollRow[] };
 
 /** "3-2" or "2-5 or 3-1". */
@@ -68,7 +69,9 @@ export function validateLevelling(data: unknown): Levelling {
     ) {
       throw new Error(`Levelling: reroll row ${i + 1} needs cost, stayAt and when`);
     }
-    return { cost: row.cost, stayAt: row.stayAt, when: row.when };
+    if (row.rollAt !== undefined && (typeof row.rollAt !== "string" || !/^[1-9]-[1-7]$/.test(row.rollAt) || !row.when.includes(row.rollAt)))
+      throw new Error(`Levelling: reroll row ${i + 1} rollAt must be a round its line names`);
+    return { cost: row.cost, stayAt: row.stayAt, when: row.when, ...(row.rollAt ? { rollAt: row.rollAt } : {}) };
   });
 
   return { source: data.source, pageNote: data.pageNote, normal, reroll };

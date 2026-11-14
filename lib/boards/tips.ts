@@ -501,10 +501,13 @@ export function fillTimings(stages: Record<StageKey, NoteStep[]>, timings: Timin
  * fast board, the roll at its style level for its roll targets; on a reroll
  * board, at its reroll level, a roll for the carry at 2 stars and then a slow
  * roll for the 3-star units (the levelling guide's 3-cost plan), and the
- * levels the rest of the board needs. Undefined when the style has no
- * pattern, the pattern has no timings, or a reroll level is unknown.
+ * levels the rest of the board needs. The reroll's round is the levelling
+ * guide's for that level (`rollAt`, data/levelling.json `reroll`: level 5
+ * rolls around 3-1, though the timings reach level 5 at 2-5), else the round
+ * the level is reached. Undefined when the style has no pattern, the pattern
+ * has no timings, or a reroll level is unknown.
  */
-export function derivedNotes(input: TipInput, timings: Partial<Record<Pattern, Timing[]>> | undefined): TipNotes | undefined {
+export function derivedNotes(input: TipInput, timings: Partial<Record<Pattern, Timing[]>> | undefined, rollAt: Record<number, string> = {}): TipNotes | undefined {
   const style = input.style;
   const pattern = patternOf(style);
   const table = pattern ? timings?.[pattern] : undefined;
@@ -529,8 +532,9 @@ export function derivedNotes(input: TipInput, timings: Partial<Record<Pattern, T
   for (const t of table.filter((x) => x.level <= Math.max(stay, spaces))) {
     push(t.at, { do: "level", to: t.level, at: t.at });
     if (t.level !== stay) continue;
-    if (carry.cost === style.carryCost) push(t.at, { do: "roll", level: stay, at: t.at, for: [{ unit: carry.id, stars: 2 }] });
-    if (threeStars.length > 0) push(t.at, { do: "roll", level: stay, slow: true, for: threeStars.map((u) => ({ unit: u.id, stars: 3 })) });
+    const at = rollAt[stay] && roundOrder(rollAt[stay], t.at) > 0 ? rollAt[stay] : t.at;
+    if (carry.cost === style.carryCost) push(at, { do: "roll", level: stay, at, for: [{ unit: carry.id, stars: 2 }] });
+    if (threeStars.length > 0) push(at, { do: "roll", level: stay, slow: true, for: threeStars.map((u) => ({ unit: u.id, stars: 3 })) });
   }
   return { pattern, derived: true, stages, holders: [], units: [] };
 }

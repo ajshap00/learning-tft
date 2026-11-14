@@ -108,5 +108,9 @@ describe("levelling loader", () => {
     expect(() => validateLevelling(file([row(4, "2-x")]))).toThrow(/stage-round/);
     expect(() => validateLevelling(file([row(4, "3-1 or 2-5")]))).toThrow(/backwards/);
     expect(() => validateLevelling({ pageNote: "n", normal: [row(4, "2-1")], reroll: [] })).toThrow(/source/);
+    // A reroll row's rollAt is a round its own line names.
+    const reroll = (rollAt: string) => ({ source: "s", pageNote: "n", normal: [row(4, "2-1")], reroll: [{ cost: 1, stayAt: 5, when: "Reach level 5 around 3-1.", rollAt }] });
+    expect(validateLevelling(reroll("3-1")).reroll[0].rollAt).toBe("3-1");
+    expect(() => validateLevelling(reroll("3-2"))).toThrow(/rollAt/);
   });
 });

@@ -1,28 +1,34 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDownIcon } from "@/components/lesson/icons";
 
 export type Section = { id: string; label: string };
 
-/** Link look shared by the bar's links: the current one in cream with a yellow underline on its words. */
-const BAR_LINK =
-  "inline-flex min-h-12 items-center rounded-control px-3 text-base font-bold whitespace-nowrap focus-visible:-outline-offset-3 no-underline transition-colors duration-150 hover:bg-raised";
-const barLinkTone = (on: boolean) => (on ? "text-ink" : "text-ink-muted hover:text-ink");
-const BAR_LINK_ON_WORDS = "underline decoration-accent decoration-[3px] underline-offset-[8px]";
+/** The two icon links at the bar's end (Search, Top): 44px, icon only, the word kept for screen readers and a tooltip. */
+const END_LINK =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink focus-visible:-outline-offset-3";
+
+/** Fades the strip's edge where more links are hidden past it (none at an end it has reached). */
+const FADE = {
+  both: "[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-2rem),transparent)]",
+  start: "[mask-image:linear-gradient(to_right,transparent,black_1.5rem)]",
+  end: "[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]",
+  none: "",
+};
 
 /**
- * "On this page" for a long page (the cheat sheet), in a translucent lit bar
- * that sticks 8px below the top of the window while you scroll, so every
- * section (and the top) is one tap away. From `xl`, where they fit on one
- * line, the section links sit in the bar. Below that the bar stays one row
- * (56px, so `scroll-mt-20` headings clear it): "Jump to" with the section in view opens
- * every section as a two-column list (a native disclosure, so it works
- * without JavaScript), and a tap on a section closes it again.
- * The section in view is marked like the main nav's current link: cream
- * text with a yellow underline, plus `aria-current`. Without JavaScript the
- * links still jump; only the marking needs it. With `searchId`, a "Search"
- * link before "Top" brings the page's search box into view and focuses it.
+ * "On this page" for a long page (the cheat sheet): a slim table of contents
+ * that sticks to the top of the window while you scroll, so every section
+ * (and the top, and the page's search) is one press away. It is quieter than
+ * the page's search and content on purpose: no tile, just the page ground
+ * (nearly opaque, so nothing reads through it) with a hairline under it,
+ * small muted links and one yellow bar under the section in view (cream text
+ * plus `aria-current`). One row at every width (44px, so `scroll-mt-20`
+ * headings clear it): when the links do not fit they scroll sideways, the
+ * hidden side fades, and the strip keeps the section in view centred.
+ * Without JavaScript the links still jump; only the marking needs it.
+ * With `searchId`, a Search link before Top brings the page's search box into
+ * view and focuses it.
  */
 export function SectionNav({
   sections,
@@ -37,7 +43,8 @@ export function SectionNav({
   searchId?: string;
 }) {
   const [current, setCurrent] = useState<string | null>(null);
-  const menu = useRef<HTMLDetailsElement>(null);
+  const [fade, setFade] = useState<keyof typeof FADE>("none");
+  const strip = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => el !== null);
@@ -59,100 +66,99 @@ export function SectionNav({
     };
   }, [sections]);
 
-  const close = (focusSummary = false) => {
-    if (!menu.current?.open) return;
-    menu.current.open = false;
-    if (focusSummary) menu.current.querySelector("summary")?.focus();
-  };
-  const currentLabel = sections.find((s) => s.id === current)?.label;
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  // While the phone list is open, a tap anywhere else closes it (it covers the page under the bar).
+  // Which edges of the strip hide links (for the fade).
   useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (event: PointerEvent) => {
-      if (!menu.current?.contains(event.target as Node)) close();
+    const el = strip.current;
+    if (!el) return;
+    const measure = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setFade(start && end ? "both" : start ? "start" : end ? "end" : "none");
     };
-    document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
-  }, [menuOpen]);
+    measure();
+    el.addEventListener("scroll", measure, { passive: true });
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => {
+      el.removeEventListener("scroll", measure);
+      watch.disconnect();
+    };
+  }, []);
+
+  // The strip (never the page) slides the section in view to its middle when that section changes.
+  useEffect(() => {
+    const el = strip.current;
+    if (!el || !current || el.scrollWidth <= el.clientWidth) return;
+    const link = el.querySelector<HTMLElement>(`[data-section="${current}"]`);
+    if (!link) return;
+    const offset = link.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: Math.max(0, offset - (el.clientWidth - link.offsetWidth) / 2), behavior: reduce ? "auto" : "smooth" });
+  }, [current]);
 
   return (
-    <nav aria-label={label} className="sticky top-2 z-30 mt-6 flex items-start rounded-card bg-surface/85 p-1 shadow-card backdrop-blur-md">
-      <details
-        ref={menu}
-        className="group min-w-0 flex-1 xl:hidden"
-        onKeyDown={(e) => e.key === "Escape" && close(true)}
-        onToggle={(e) => setMenuOpen(e.currentTarget.open)}
-      >
-        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-base font-bold hover:bg-raised [&::-webkit-details-marker]:hidden">
-          <span className="shrink-0 text-ink-muted">Jump to</span>
-          <span className="min-w-0 truncate text-ink">{currentLabel ?? `${sections.length} sections`}</span>
-          <ChevronDownIcon size={16} className="ml-auto shrink-0 text-ink-muted transition-transform duration-150 ease-snap group-open:rotate-180" />
-        </summary>
-        <ul className="m-0 grid list-none grid-cols-2 gap-0.5 border-t border-line p-0 pt-1 pb-1">
+    <nav
+      aria-label={label}
+      className="sticky top-0 z-30 -mx-5 mt-8 flex items-center gap-2 border-b border-line bg-paper/95 px-5 backdrop-blur-md sm:mx-0 sm:px-0"
+    >
+      <span aria-hidden="true" className="hidden shrink-0 text-sm text-ink-muted lg:block">
+        {label}
+      </span>
+      <div ref={strip} className={`min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${FADE[fade]}`}>
+        <ul className="m-0 flex w-max list-none items-center p-0">
           {sections.map((s) => {
             const on = s.id === current;
             return (
-              <li key={s.id} className="min-w-0">
+              <li key={s.id} className="shrink-0">
                 <a
                   href={`#${s.id}`}
-                  onClick={() => close()}
+                  data-section={s.id}
                   aria-current={on ? "location" : undefined}
-                  className={`${BAR_LINK} w-full whitespace-normal ${barLinkTone(on)}`}
+                  className={`relative inline-flex min-h-11 items-center rounded-control px-2.5 text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:-outline-offset-3 ${
+                    on ? "text-ink" : "text-ink-muted hover:text-ink"
+                  }`}
                 >
-                  <span className={on ? BAR_LINK_ON_WORDS : ""}>{s.label}</span>
+                  {s.label}
+                  {/* The section in view: a short yellow bar resting on the hairline, like the main nav's mark. */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-2.5 bottom-0 h-[3px] rounded-full bg-accent transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}
+                  />
                 </a>
               </li>
             );
           })}
         </ul>
-      </details>
-      <ul className="m-0 hidden min-w-0 flex-1 list-none items-center gap-0.5 p-0 xl:flex">
-        {sections.map((s) => {
-          const on = s.id === current;
-          return (
-            <li key={s.id} className="shrink-0">
-              <a href={`#${s.id}`} aria-current={on ? "location" : undefined} className={`${BAR_LINK} ${barLinkTone(on)}`}>
-                <span className={on ? BAR_LINK_ON_WORDS : ""}>{s.label}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-      {searchId && (
-        <a
-          href={`#${searchId}`}
-          title="Search the cheat sheet"
-          onClick={(event) => {
-            const box = document.getElementById(searchId);
-            if (!box) return;
-            event.preventDefault();
-            close();
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
-            box.focus({ preventScroll: true });
-          }}
-          className="ml-1 inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink"
-        >
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="8" cy="8" r="5.5" />
-            <path d="m12.5 12.5 3.5 3.5" />
+      </div>
+      <div className="flex shrink-0 items-center border-l border-line pl-1">
+        {searchId && (
+          <a
+            href={`#${searchId}`}
+            title="Search the cheat sheet"
+            onClick={(event) => {
+              const box = document.getElementById(searchId);
+              if (!box) return;
+              event.preventDefault();
+              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+              box.focus({ preventScroll: true });
+            }}
+            className={END_LINK}
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <circle cx="8" cy="8" r="5.5" />
+              <path d="m12.5 12.5 3.5 3.5" />
+            </svg>
+            <span className="sr-only">Search</span>
+          </a>
+        )}
+        <a href={`#${topId}`} title="Back to the top" className={END_LINK}>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" />
           </svg>
-          {/* Icon only on phones (room for "Jump to <section>") and from `xl` (room for the section links). */}
-          <span className="max-sm:sr-only xl:sr-only">Search</span>
+          <span className="sr-only">Top</span>
         </a>
-      )}
-      <a
-        href={`#${topId}`}
-        title="Back to the top"
-        className={`${searchId ? "" : "ml-1 "}inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink`}
-      >
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" />
-        </svg>
-        <span className={searchId ? "max-sm:sr-only xl:sr-only" : ""}>Top</span>
-      </a>
+      </div>
     </nav>
   );
 }

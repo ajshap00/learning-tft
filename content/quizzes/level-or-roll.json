@@ -1,25 +1,25 @@
 [
   {
-    "id": "behind-at-2-5",
-    "stage": "2-5",
-    "health": 80,
-    "gold": 58,
-    "level": 3,
+    "id": "behind-at-6-1",
+    "stage": "6-1",
+    "health": 46,
+    "gold": 60,
+    "level": 7,
     "pairs": 1,
-    "context": "Your board has room for only three units, and most players have more.",
+    "context": "Your units are all upgraded, most players left are level 8 or 9, and one more unit would switch on a trait.",
     "answer": "level",
-    "explanation": "You are behind for stage 2. Buying experience gives you one more unit in every fight. Stop once you level, so the rest of your gold keeps earning interest."
+    "explanation": "Your board has nothing left to find at this level, and it fields one unit fewer than the boards you meet. Buying experience adds the unit that switches on your trait, and higher levels show you pricier units too."
   },
   {
-    "id": "behind-at-3-2",
-    "stage": "3-2",
-    "health": 70,
-    "gold": 60,
-    "level": 4,
+    "id": "healthy-quiet-4-1",
+    "stage": "4-1",
+    "health": 78,
+    "gold": 46,
+    "level": 7,
     "pairs": 1,
-    "context": "Most players around you field more units than you.",
-    "answer": "level",
-    "explanation": "Level 4 in stage 3 is behind. Buying experience makes your board bigger, and higher levels show you more expensive units too."
+    "context": "Your board won its last fight comfortably, and nothing on your bench or in your shop would improve it.",
+    "answer": "save",
+    "explanation": "You're healthy, on pace, and nothing you could buy adds much this round. Hold and reach {{maxInterestGold}} gold, so when you level to 8 you have the gold to roll there."
   },
   {
     "id": "behind-at-4-1",
@@ -28,9 +28,9 @@
     "gold": 62,
     "level": 6,
     "pairs": 1,
-    "context": "Stage 4 has started, and fights now cost more health.",
+    "context": "Stage 4 has started, fights now cost more health, and a strong 4-cost unit waits on your bench with no room on the board.",
     "answer": "level",
-    "explanation": "Level 7 around 4-1 is a common pace, and you are at 6. Buy experience first: one more unit helps every fight from here on."
+    "explanation": "Level 7 around 4-1 is a common pace, and you're at 6 with a strong unit waiting for a slot. Buy experience first: one more unit helps every fight from here on."
   },
   {
     "id": "behind-at-5-1",
@@ -39,20 +39,20 @@
     "gold": 60,
     "level": 7,
     "pairs": 1,
-    "context": "Stage 5, and your board is one unit smaller than most.",
+    "context": "Stage 5, your board is one unit smaller than most, and one more unit would switch on a trait.",
     "answer": "level",
-    "explanation": "Most players reach level 8 by early stage 5. Levelling gives you one more unit and makes expensive units show up more often."
+    "explanation": "Most players reach level 8 by early stage 5. Levelling adds the unit that switches on your trait and makes expensive units show up more often."
   },
   {
     "id": "pairs-low-health-3-5",
     "stage": "3-5",
-    "health": 28,
+    "health": 36,
     "gold": 34,
-    "level": 6,
+    "level": 7,
     "pairs": 3,
     "context": "You hold three pairs and lost the last four fights.",
     "answer": "roll",
-    "explanation": "You are at a good level and losing a lot of health. Refreshing the shop finds the third copies that turn your pairs into 2-stars."
+    "explanation": "Level 7 is the usual level here, and you're losing a lot of health. Refreshing the shop finds the third copies that turn your pairs into 2-stars."
   },
   {
     "id": "pairs-low-health-4-2",
@@ -63,16 +63,16 @@
     "pairs": 2,
     "context": "One more copy of each pair would upgrade them.",
     "answer": "roll",
-    "explanation": "Your level is on pace, but your health is low. Spend on refreshing the shop to upgrade your pairs and win fights now."
+    "explanation": "Buying your way to level 8 would eat the gold you need for refreshes, and your health is low. Spend on refreshing the shop to upgrade your pairs and win fights now."
   },
   {
     "id": "pairs-low-health-3-3",
     "stage": "3-3",
-    "health": 35,
+    "health": 40,
     "gold": 45,
     "level": 6,
     "pairs": 2,
-    "context": "Two of your units are one copy away from a 2-star.",
+    "context": "Two of your units are one copy away from a 2-star, and you've lost most of your fights so far.",
     "answer": "roll",
     "explanation": "Low health is the time to spend below {{beginnerGoldFloor}} gold. Refreshing the shop helps you find copies to upgrade."
   },
@@ -81,11 +81,11 @@
     "stage": "2-5",
     "health": 85,
     "gold": 41,
-    "level": 4,
+    "level": 5,
     "pairs": 0,
     "context": "Your shop has nothing that pairs with your units.",
     "answer": "save",
-    "explanation": "You are healthy, at a fair level, and have little to buy. Buying experience would drop you below an interest step, so hold: {{maxInterestGold}} gold pays the full +{{maxInterest}} each round."
+    "explanation": "You're healthy, already at the usual level for 2-5, and have little to buy. Hold: each {{interestPerGold}} gold you keep adds interest, and {{maxInterestGold}} gold pays the full +{{maxInterest}} each round."
   },
   {
     "id": "healthy-winning-3-1",
@@ -94,7 +94,7 @@
     "gold": 42,
     "level": 5,
     "pairs": 1,
-    "context": "You won one and lost one of your last two fights.",
+    "context": "You won one and lost one of your last two fights, and nothing on your bench would add much to your board.",
     "answer": "save",
     "explanation": "You are healthy and on pace, with no streak to protect. At this point of the game, keep building towards {{maxInterestGold}} gold rather than spending it."
   },
@@ -110,15 +110,15 @@
     "explanation": "You are healthy and on pace. Holding gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
   },
   {
-    "id": "behind-at-3-6",
+    "id": "pairs-reroll-3-6",
     "stage": "3-6",
-    "health": 45,
-    "gold": 52,
-    "level": 4,
-    "pairs": 1,
-    "context": "You've lost three of your last four fights, each time with one unit fewer than the board you met.",
-    "answer": "level",
-    "explanation": "Level 4 this late in stage 3 is a level behind, and the missing unit is costing you fights. Buy experience until you level, then keep the rest so it still earns interest."
+    "health": 38,
+    "gold": 38,
+    "level": 6,
+    "pairs": 2,
+    "context": "Your board rolls for 2-cost units at level 6, two of them are one copy from a 2-star, and you've lost three in a row.",
+    "answer": "roll",
+    "explanation": "Your plan stays at level 6, where 2-cost units are most common, and your health is low. Refreshing the shop now finds the third copies that turn your pairs into 2-stars."
   },
   {
     "id": "behind-at-4-5",
@@ -127,9 +127,9 @@
     "gold": 56,
     "level": 6,
     "pairs": 1,
-    "context": "Late in stage 4, most boards around you field seven or eight units, and you field six.",
+    "context": "Late in stage 4, most boards around you field seven or eight units, you field six, and a strong unit waits on your bench with no room on the board.",
     "answer": "level",
-    "explanation": "Level 7 is the usual pace for stage 4, and you're a level short. Every fight from here costs more health, and one more unit on the board helps all of them, so buy experience first."
+    "explanation": "Most boards reach level 8 during stage 4, and you're two levels short. Every fight from here costs more health, and one more unit on the board helps all of them, so buy experience first."
   },
   {
     "id": "pairs-low-health-4-5",
@@ -140,7 +140,7 @@
     "pairs": 3,
     "context": "Three units on your board each have a copy waiting on the bench, and you've lost three in a row.",
     "answer": "roll",
-    "explanation": "Level 7 is on pace for stage 4, and your health is low. With three pairs, every refresh has a real chance of finishing one, which makes your board stronger right away."
+    "explanation": "Levelling would spend your little gold on one more slot, and your health is low. With three pairs, every refresh has a real chance of finishing one, which makes your board stronger right away."
   },
   {
     "id": "pairs-low-health-5-2",
@@ -151,7 +151,7 @@
     "pairs": 2,
     "context": "Two units on your board each have a copy waiting on the bench.",
     "answer": "roll",
-    "explanation": "You're at the usual stage 5 level and very low on health. Refreshing the shop for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
+    "explanation": "Level 9 takes {{xpToLevel9}} experience, a big spend for one slot, and you're very low on health. Refreshing the shop for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
   },
   {
     "id": "healthy-quiet-3-3",

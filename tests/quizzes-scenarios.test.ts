@@ -50,7 +50,7 @@ describe("level-or-roll scenarios", () => {
 
   it("rejects a malformed scenario, naming it", () => {
     const broken = [{ ...levelOrRoll[0], answer: "sell" }];
-    expect(() => validateScenarios(broken, rules)).toThrow(/behind-at-2-5/);
+    expect(() => validateScenarios(broken, rules)).toThrow(new RegExp(levelOrRoll[0].id));
     expect(() => validateScenarios([{ ...levelOrRoll[0], stage: "late" }], rules)).toThrow(/stage/);
     expect(() => validateScenarios([levelOrRoll[0], levelOrRoll[0]], rules)).toThrow(/duplicate/);
   });

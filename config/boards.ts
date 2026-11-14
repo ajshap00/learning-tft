@@ -108,3 +108,41 @@ export const BOARD_CONSENSUS = {
   optionalEmblemShare: 0.25,
 } as const;
 
+/**
+ * The "Commit or pivot" lines in a board's When box (lib/boards/when.ts):
+ * when the game has given you enough to go all in on the board, and which
+ * other saved board to move to if its carry is contested. Both are built
+ * only from facts we already save; nothing is typed in per board.
+ *
+ * Commit: "You hold a 2-star {carry} and parts for {item}: commit and roll at
+ * level {level}." (the level only when the line has room). The copies part
+ * is only for a carry the plan takes to 3 stars (a reroll carry shows up in
+ * shops well before its roll; a 4- or 5-cost carry on a fast board mostly
+ * does not), and asks for a 2-star (`copiesToUpgrade` copies). Then the emblem the board depends on, and,
+ * only when the carry depends on an item part (its two most recommended
+ * items share it), parts for those items, at most `commitItems`. A carry
+ * that can use a variety of items gets no item part (owner, 2026-11-13: tips
+ * only for real item or emblem dependencies), and a board with no copies,
+ * emblem or item part to name gets no commit line.
+ *
+ * Pivot: another saved main board (never a variation), rated Strong or
+ * Playable (`pivotTargets`: no numbers is no recommendation, and a Niche
+ * board is no rescue), whose carry is a different unit, that does not field
+ * this board's carry either (it is the contested unit), that needs no emblem,
+ * and that does not reroll at a lower level than this board rolls at (you
+ * cannot go back down a level to 3-star cheaper units). It must share at least `pivotSharedItems` of the carry's
+ * `pivotTopItems` most recommended finished items, or at least
+ * `pivotSharedUnits` units of the final board. Patch 18.6: item overlaps
+ * between different carries run 0 to 3 of 3, and at 2 of 3 a carry's items
+ * already fit the other carry; unit overlaps between main boards run 0 to
+ * 5, and of the three pairs at 5 only one passes the other checks (in the
+ * others one board fields the other's carry, or is Niche).
+ */
+export const BOARD_DECIDE = {
+  commitItems: 2,
+  pivotTopItems: 3,
+  pivotSharedItems: 2,
+  pivotSharedUnits: 5,
+  pivotTargets: ["strong", "playable"],
+} as const;
+

@@ -21,11 +21,18 @@
  * carry's full build or an item with which its games place clearly better
  * than its own average (`lifts`, saved by `npm run fetch-meta-boards`).
  *
+ * Under both lists, "Commit or pivot" (config/boards.ts `BOARD_DECIDE`): when
+ * the game has given you enough to go all in (a 2-star of a carry the plan
+ * takes to 3 stars, the emblem the board depends on, parts for the items of a
+ * carry that depends on an item part), and the saved board to move to if the
+ * carry is contested (`pivotFact`, worked out over every saved board).
+ *
  * A round is written only where the stage plan has one (a level, a roll, a
  * fallback). `checkWhen` rebuilds each fact and tests every line against it.
  * Pure: names come from the context, never from code.
  */
 
+import { BOARD_DECIDE } from "@/config/boards";
 import { parseRound, type StageKey } from "./notes";
 import type { Strength } from "./strength";
 import { reachedAt, splitTerms, term, traitCounts, wordCount, type TextPart, type TipInput, type TipUnit } from "./tips";
@@ -56,7 +63,35 @@ export type WhenContext = {
   strength?: Strength;
   /** When the board places clearly better than its own average (meta-boards.json `lifts`), best first. */
   lifts?: Lift[];
+  /** The saved board to move to if the carry is contested (`pivotFact` over every saved board), or null when none fits. */
+  pivot?: PivotFact | null;
 };
+
+/** A saved board as the pivot rule weighs it (`pivotBoard`). */
+export type PivotBoard = {
+  id: string;
+  /** The board's name on the page. */
+  name: string;
+  carry: string;
+  /** Every unit on the final board. */
+  units: string[];
+  /** The carry's most recommended finished items (emblems aside), at most `BOARD_DECIDE.pivotTopItems`, best first. */
+  items: string[];
+  strength: Strength;
+  /** The level the board rolls at (`rollLevelOf`), or null. */
+  level: number | null;
+  /** The plan takes the carry to 3 stars. */
+  rerolls: boolean;
+  /** A source says it needs an emblem, or an emblem on it holds up a step it depends on. */
+  needsEmblem: boolean;
+  /** A variation, shown as a tab on its main board. */
+  variant: boolean;
+  /** 1 is the most played. */
+  popularity: number;
+};
+
+/** The board to move to: its id and name, the carry's items it shares (best first) out of how many, and the units both boards field. */
+export type PivotFact = { board: string; name: string; items: string[]; of: number; units: number; match: "items" | "units" };
 
 /** A condition under which the board's games place better than its own average: an emblem, the carry's full build, or an item. */
 export type Lift = { kind: "emblem" | "item" | "build"; items: string[]; unit?: string; count: number; avgPlace: number; base: number };
@@ -90,20 +125,31 @@ export type WhenSignal =
   /** Skip: the key unit is held by this many rivals or more (`contestFact`). */
   | { kind: "contested"; unit: string; stars: 2 | 3; need: number; pool: number; rivals: number }
   /** Skip, a board that rolls in stage 4 or later: low on health before it rolls. */
-  | { kind: "low-health"; by: string; units: string[] };
+  | { kind: "low-health"; by: string; units: string[] }
+  /**
+   * Commit: you hold a 2-star carry (`copies` copies, for a carry the plan takes to 3 stars), the emblem the board
+   * depends on and parts for the carry's most recommended items; then roll at `level` when it fits the line.
+   */
+  | { kind: "commit"; unit?: string; copies?: number; emblem?: string; items: string[]; level?: number }
+  /** Pivot: if the carry is contested, another saved board (`pivotFact`) shares its items or most of its units. */
+  | { kind: "pivot"; unit: string; board: string; name: string; items: string[]; of: number; sharedUnits: number; match: "items" | "units"; named: boolean; lead: boolean };
 
-export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[] };
+/** `decide`: the commit and pivot lines, under the play and skip lists. */
+export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[]; decide?: WhenSignal[] };
 export type WhenLine = { text: string; parts?: TextPart[]; signal: WhenSignal };
-export type WhenBox = { play: WhenLine[]; skip: WhenLine[] };
+export type WhenBox = { play: WhenLine[]; skip: WhenLine[]; decide: WhenLine[] };
 
-/** Lines in the box (play, skip) and words a line. */
-export const WHEN_LIMITS = { play: [1, 3], skip: [1, 3], words: 16 } as const;
+/** Lines in the box (play, skip, commit and pivot) and words a line. */
+export const WHEN_LIMITS = { play: [1, 3], skip: [1, 3], decide: [0, 2], words: 16 } as const;
 export const PLAY_KINDS: readonly WhenSignal["kind"][] = ["viable", "emblem", "part", "econ", "save", "streak", "stabilise", "path"];
 export const SKIP_KINDS: readonly WhenSignal["kind"][] = ["no-emblem", "no-part", "losing", "contested", "low-health"];
+export const DECIDE_KINDS: readonly WhenSignal["kind"][] = ["commit", "pivot"];
+/** Lines that come only from the play style and the usual timings: an unrated board leaves them out while it has others. */
+const STYLE_KINDS: readonly WhenSignal["kind"][] = ["econ", "streak", "save", "stabilise"];
 /** Signals about items and emblems: listed first, since the board depends on them. */
 const DEPENDENCY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "no-emblem", "part", "no-part"];
 /** Glossary terms the box links. */
-export const WHEN_TERMS = { econ: "econ", streak: "streak", stabilise: "stabilise", contested: "contested" } as const;
+export const WHEN_TERMS = { econ: "econ", streak: "streak", stabilise: "stabilise", contested: "contested", pivot: "pivot" } as const;
 
 const listWords = (words: string[], joiner = "and") =>
   words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;
@@ -255,6 +301,106 @@ export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need:
   return { stars, need, pool, rivals };
 }
 
+/** The level the board rolls at: a fast board's roll at its level, else the plan's first roll, the reroll tag or the style's level; null when none says. */
+export function rollLevelOf(ctx: WhenContext): number | null {
+  const t = ctx.tipInput;
+  if (isFast(ctx)) return fastRoll(ctx)?.level ?? t.style?.level ?? null;
+  return firstRoll(ctx)?.level ?? t.rollLevel ?? t.style?.level ?? null;
+}
+
+/** The carry's most recommended finished items (emblems and parts aside), best first, at most `n`. */
+export function topItems(ctx: WhenContext, n: number): string[] {
+  return ctx.recommended.flatMap((id) => (builtItem(ctx, id) ? [id] : [])).slice(0, n);
+}
+
+/** The emblem the board depends on (`emblemFact` depends), or undefined. */
+function neededEmblem(ctx: WhenContext): string | undefined {
+  return [...new Set([...ctx.emblems.map((e) => e.item), ...ctx.recommended])].find((id) => emblemFact(ctx, id)?.depends);
+}
+
+/**
+ * The commit line, or null: a 2-star carry when the plan takes it to 3 stars,
+ * the emblem the board depends on, and, only when the carry depends on an
+ * item part (`partDependency`), parts for its most recommended items
+ * (`BOARD_DECIDE.commitItems`, all built from that part), with the roll
+ * level, as much as fits the word budget (the second item first, then the
+ * level go when it does not). A carry that can use a variety of items gets
+ * no item part (owner, 2026-11-13), and a board with none of the three gets
+ * no commit line: the play style alone is no condition.
+ */
+export function commitSignal(ctx: WhenContext): WhenSignal | null {
+  const t = ctx.tipInput;
+  const unit = targetStars(ctx, t.carryId) >= 3 && ctx.copiesToUpgrade ? { unit: t.carryId, copies: ctx.copiesToUpgrade } : {};
+  const emblemId = neededEmblem(ctx);
+  const emblem = emblemId ? { emblem: emblemId } : {};
+  const items = partDependency(ctx) ? topItems(ctx, BOARD_DECIDE.commitItems) : [];
+  const level = rollLevelOf(ctx);
+  const tries: WhenSignal[] = [];
+  for (let n = items.length; n >= 0; n--) {
+    if (n === 0 && !("unit" in unit) && !emblemId) break;
+    if (level) tries.push({ kind: "commit", ...unit, ...emblem, items: items.slice(0, n), level });
+    tries.push({ kind: "commit", ...unit, ...emblem, items: items.slice(0, n) });
+  }
+  return tries.find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words) ?? null;
+}
+
+/** A saved board as the pivot rule weighs it. */
+export function pivotBoard(ctx: WhenContext, board: { id: string; name: string; variant: boolean; popularity: number }): PivotBoard {
+  const t = ctx.tipInput;
+  return {
+    ...board,
+    carry: t.carryId,
+    units: [...new Set(t.board.map((u) => u.id))],
+    items: topItems(ctx, BOARD_DECIDE.pivotTopItems),
+    strength: ctx.strength ?? "unrated",
+    level: rollLevelOf(ctx),
+    rerolls: targetStars(ctx, t.carryId) >= 3,
+    needsEmblem: ctx.emblemRequired.length > 0 || neededEmblem(ctx) !== undefined,
+  };
+}
+
+/**
+ * The board to move to if `from`'s carry is contested, or null (the rule and
+ * thresholds: config/boards.ts `BOARD_DECIDE`). Most shared items first,
+ * then a board played the same way (both reroll or both not), most shared
+ * units, Strong before Playable, most played.
+ */
+export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | null {
+  const targets: readonly Strength[] = BOARD_DECIDE.pivotTargets;
+  const scored = boards.flatMap((b) => {
+    if (b.id === from.id || b.variant || !targets.includes(b.strength) || b.carry === from.carry || b.units.includes(from.carry) || b.needsEmblem) return [];
+    if (b.rerolls && (b.level ?? 0) < (from.level ?? 0)) return [];
+    const items = from.items.filter((id) => b.items.includes(id));
+    const units = from.units.filter((id) => b.units.includes(id)).length;
+    const match: PivotFact["match"] | null = items.length >= BOARD_DECIDE.pivotSharedItems ? "items" : units >= BOARD_DECIDE.pivotSharedUnits ? "units" : null;
+    return match ? [{ b, items, units, match }] : [];
+  });
+  const rank = (s: Strength) => targets.indexOf(s);
+  scored.sort(
+    (x, y) =>
+      y.items.length - x.items.length ||
+      Number(y.b.rerolls === from.rerolls) - Number(x.b.rerolls === from.rerolls) ||
+      y.units - x.units ||
+      rank(x.b.strength) - rank(y.b.strength) ||
+      x.b.popularity - y.b.popularity,
+  );
+  const best = scored[0];
+  return best ? { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match } : null;
+}
+
+/** The pivot line for the board's `pivot` fact, or null: the items named when they fit, else how many it shares. */
+export function pivotSignal(ctx: WhenContext): WhenSignal | null {
+  const p = ctx.pivot;
+  if (!p) return null;
+  const base = { kind: "pivot" as const, unit: ctx.tipInput.carryId, board: p.board, name: p.name, items: p.items, of: p.of, sharedUnits: p.units, match: p.match };
+  const all = p.match === "items" && p.items.length === p.of;
+  const tries: WhenSignal[] =
+    p.match === "units" || all
+      ? [{ ...base, named: false, lead: true }]
+      : [{ ...base, named: true, lead: true }, { ...base, named: true, lead: false }, { ...base, named: false, lead: true }];
+  return tries.find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.words) ?? null;
+}
+
 /** The unit whose contest the board bears worst: the carry or a 3-star target, fewest rivals first, the carry on a tie. */
 function contestedUnit(ctx: WhenContext): string | null {
   const t = ctx.tipInput;
@@ -316,6 +462,22 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "low-health":
       return `Your health is low before ${c.by}: you can't wait that long to roll for ${units}.`;
+    case "commit": {
+      const held = [
+        ...(c.unit ? [`a 2-star ${unitName(c.unit)}`] : []),
+        ...(c.emblem ? [article(itemName(c.emblem))] : []),
+        ...(c.items.length > 0 ? [`parts for ${listWords(c.items.map(itemName))}`] : []),
+      ];
+      return `You hold ${listWords(held)}: ${c.level ? `commit and roll at level ${c.level}` : "commit to this board"}.`;
+    }
+    case "pivot": {
+      const lead = `${unitName(c.unit)} is ${term(WHEN_TERMS.contested, "contested")}: `;
+      const to = `${term(WHEN_TERMS.pivot, "pivot")} to ${c.name}, which`;
+      if (c.match === "units") return `${lead}${to} keeps ${c.sharedUnits} of these units.`;
+      if (!c.named && c.items.length === c.of) return `${lead}${to} uses the same main items.`;
+      if (!c.named) return `${lead}${to} uses ${NUMBER_WORDS[c.items.length] ?? c.items.length} of the same items.`;
+      return `${lead}${c.lead ? to : c.name} uses ${listWords(c.items.map(itemName))} too.`;
+    }
   }
 }
 
@@ -326,7 +488,7 @@ export const signalText = (ctx: WhenContext, c: WhenSignal): string => splitTerm
 export function whenLines(ctx: WhenContext, when: BoardWhen): WhenBox {
   const seen = new Set<string>();
   const line = (signal: WhenSignal): WhenLine => ({ ...splitTerms(markedText(ctx, signal), seen), signal });
-  return { play: when.play.map(line), skip: when.skip.map(line) };
+  return { play: when.play.map(line), skip: when.skip.map(line), decide: (when.decide ?? []).map(line) };
 }
 
 /** As many of `ids` as keep the line within the word budget (at least `min`), or null. */
@@ -349,6 +511,11 @@ function fit(ctx: WhenContext, ids: string[], make: (ids: string[]) => WhenSigna
  * Skip: the missing emblem or part, the plan's fallback, contest on the
  * unit that bears it worst, and on a board that rolls in stage 4 or later,
  * low health before the roll.
+ * Decide: when to commit (`commitSignal`) and, when `ctx.pivot` names one,
+ * the board to pivot to if the carry is contested (`pivotSignal`).
+ * A board with no play numbers (unrated) drops lines from the play style
+ * alone (econ, streak, save, stabilise, and low health before a roll from the
+ * usual timings) while the list keeps a line of its own.
  */
 export function whenSignals(ctx: WhenContext): BoardWhen {
   const t = ctx.tipInput;
@@ -402,8 +569,16 @@ export function whenSignals(ctx: WhenContext): BoardWhen {
   if (contested && fact) skip.push({ kind: "contested", unit: contested, ...fact });
   if (late && first?.at) skip.push(fit(ctx, first.units.length > 0 ? first.units : [t.carryId], (units) => ({ kind: "low-health", by: first.at!, units })));
 
-  const keep = (list: (WhenSignal | null)[], max: number) => list.filter((c): c is WhenSignal => c !== null).slice(0, max);
-  return { play: keep(play, WHEN_LIMITS.play[1]), skip: keep(skip, WHEN_LIMITS.skip[1]) };
+  // A board with no play numbers says only what its own units and items show: lines from the play style alone,
+  // and low health before a roll from the usual timings, go while the list keeps another line.
+  const generic = (c: WhenSignal) => STYLE_KINDS.includes(c.kind) || (c.kind === "low-health" && t.notes?.derived === true);
+  const keep = (list: (WhenSignal | null)[], max: number) => {
+    const all = list.filter((c): c is WhenSignal => c !== null);
+    const own = ctx.strength === "unrated" ? all.filter((c) => !generic(c)) : all;
+    return (own.length >= 1 ? own : all).slice(0, max);
+  };
+  const decide = [commitSignal(ctx), pivotSignal(ctx)].filter((c): c is WhenSignal => c !== null);
+  return { play: keep(play, WHEN_LIMITS.play[1]), skip: keep(skip, WHEN_LIMITS.skip[1]), decide };
 }
 
 /**
@@ -418,7 +593,11 @@ export function whenSignals(ctx: WhenContext): BoardWhen {
  * at its level; early units only from the guide's early board; the plan's own
  * fallback; contest numbers as `contestFact` works them out; low health only
  * before a roll in stage 4 or later; every round one the plan names; item and
- * emblem lines first.
+ * emblem lines first. Commit: copies only for a carry the plan takes to 3
+ * stars (a 2-star's copies), only the emblem the board depends on, the
+ * carry's most recommended items in order, the board's roll level. Pivot:
+ * the board `pivotFact` picks, over the thresholds, with its items written.
+ * An unrated board keeps no play-style line beside lines of its own.
  */
 export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
   const problems: string[] = [];
@@ -431,7 +610,7 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
   const fast = isFast(ctx);
   const first = firstRoll(ctx);
   const dep = partDependency(ctx);
-  const texts = [...box.play, ...box.skip].map((l) => l.text);
+  const texts = [...box.play, ...box.skip, ...box.decide].map((l) => l.text);
 
   // A Niche board leads with a viability condition backed by its numbers, when it has one; one with none is reported.
   const viableLines = box.play.filter((l) => l.signal.kind === "viable");
@@ -441,7 +620,18 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
   } else if (viableLines.length > 0) problems.push("play: viability lines are only for Niche boards");
   if (viableLines.length > NICHE_VIABILITY_LINES) problems.push(`play: ${viableLines.length} viability lines, over ${NICHE_VIABILITY_LINES}`);
 
-  const lists: ["play" | "skip", WhenLine[]][] = [["play", box.play], ["skip", box.skip]];
+  // Commit and pivot lines: at most two, at most one of each.
+  if (box.decide.length > WHEN_LIMITS.decide[1]) problems.push(`${box.decide.length} commit and pivot lines, over ${WHEN_LIMITS.decide[1]}`);
+  for (const kind of DECIDE_KINDS) if (box.decide.filter((l) => l.signal.kind === kind).length > 1) problems.push(`decide: more than one ${kind} line`);
+  // A board with no play numbers keeps lines from the play style alone only when it has nothing of its own to say.
+  if (ctx.strength === "unrated") {
+    for (const [name, lines] of [["play", box.play], ["skip", box.skip]] as const) {
+      const generic = lines.filter((l) => STYLE_KINDS.includes(l.signal.kind) || (l.signal.kind === "low-health" && t.notes?.derived === true));
+      if (generic.length > 0 && generic.length < lines.length) problems.push(`${name}: an unrated board says what its own units and items show, not ${generic.map((l) => l.signal.kind).join(", ")}`);
+    }
+  }
+
+  const lists: ["play" | "skip" | "decide", WhenLine[]][] = [["play", box.play], ["skip", box.skip], ["decide", box.decide]];
   for (const [list, lines] of lists) {
     // Viability lines lead a Niche board's list; the item and emblem lines come first after them.
     const rest = lines.filter((l) => l.signal.kind !== "viable");
@@ -457,10 +647,10 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
       if (/[.?!]\s+\S/.test(bare)) problems.push(`${at} is more than one sentence`);
       if (texts.filter((x) => x === text).length > 1) problems.push(`${at} is in the box twice`);
       if (/\brank|\bmmr\b|\belo\b|\bclimb|hand-written|tier list|metatft|tactics\.tools|tft academy/i.test(text)) problems.push(`${at} has banned wording`);
-      const kinds = list === "play" ? PLAY_KINDS : SKIP_KINDS;
+      const kinds = list === "play" ? PLAY_KINDS : list === "skip" ? SKIP_KINDS : DECIDE_KINDS;
       if (!kinds.includes(c.kind)) problems.push(`${at} is a ${c.kind} signal in the ${list} list`);
       // Units.
-      const ids = "units" in c ? c.units : "unit" in c ? [c.unit] : [];
+      const ids = "units" in c ? c.units : "unit" in c && c.unit ? [c.unit] : [];
       for (const id of ids) {
         const u = units.find((x) => x.id === id);
         if (!u) problems.push(`${at} names ${id}, which is on neither the early nor the final board`);
@@ -522,6 +712,40 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
         case "low-health":
           if (!first || first.stage < 4 || first.at !== c.by) problems.push(`${at}: low health is a reason to skip only before a roll in stage 4 or later`);
           break;
+        case "commit": {
+          const name = (id: string) => ctx.item(id)?.name ?? id;
+          if (!c.unit && !c.emblem && c.items.length === 0) problems.push(`${at}: a commit line names copies, an emblem or an item`);
+          if (c.unit !== undefined) {
+            if (c.unit !== t.carryId || targetStars(ctx, c.unit) < 3) problems.push(`${at}: copies are asked only of a carry the plan takes to 3 stars`);
+            if (c.copies !== ctx.copiesToUpgrade || !ctx.copiesToUpgrade || ctx.copiesToUpgrade >= (t.copiesForThreeStar ?? 0)) problems.push(`${at}: a 2-star is ${ctx.copiesToUpgrade} copies, not ${c.copies}`);
+            const u = units.find((x) => x.id === c.unit);
+            if (u && !text.includes(`2-star ${u.name}`)) problems.push(`${at} does not write 2-star ${u.name}`);
+          }
+          if (c.emblem !== undefined) {
+            if (!emblemFact(ctx, c.emblem)?.depends) problems.push(`${at}: the board does not depend on ${name(c.emblem)}`);
+            if (!text.includes(name(c.emblem))) problems.push(`${at} does not write ${name(c.emblem)}`);
+          }
+          const top = topItems(ctx, BOARD_DECIDE.commitItems);
+          if (c.items.length > 0 && !dep) problems.push(`${at}: the carry depends on no item part, so the line names no item`);
+          if (c.items.join() !== top.slice(0, c.items.length).join()) problems.push(`${at}: the items are not the carry's most recommended (${top.map(name).join(", ")})`);
+          for (const id of c.items) if (!text.includes(name(id))) problems.push(`${at} does not write ${name(id)}`);
+          if (c.level !== undefined && (c.level !== rollLevelOf(ctx) || !text.includes(`level ${c.level}`))) problems.push(`${at}: the board rolls at level ${rollLevelOf(ctx)}`);
+          break;
+        }
+        case "pivot": {
+          const p = ctx.pivot;
+          if (!p) {
+            problems.push(`${at}: no saved board fits the pivot rule`);
+            break;
+          }
+          if (c.unit !== t.carryId) problems.push(`${at}: a pivot is for a contested carry`);
+          if (c.board !== p.board || c.name !== p.name || c.items.join() !== p.items.join() || c.of !== p.of || c.sharedUnits !== p.units || c.match !== p.match) problems.push(`${at}: the pivot rule picks ${p.name}`);
+          if (c.match === "items" ? c.items.length < BOARD_DECIDE.pivotSharedItems : c.sharedUnits < BOARD_DECIDE.pivotSharedUnits) problems.push(`${at}: the overlap is under the pivot threshold`);
+          if (!text.includes(c.name)) problems.push(`${at} does not write ${c.name}`);
+          if (/same main items/.test(text) && (p.match !== "items" || p.items.length !== p.of)) problems.push(`${at}: "the same main items" only when all ${p.of} are shared`);
+          if (c.named) for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
+          break;
+        }
       }
     }
   }

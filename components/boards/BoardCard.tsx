@@ -73,16 +73,22 @@ function Sentences({ step }: { step: PlayStep }) {
   );
 }
 
-/** One half of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
-function WhenList({ title, lines, tone, id }: { title: string; lines: BoardView["when"]["play"]; tone: "play" | "skip"; id: string }) {
+/** Colours of each part of the "When to play it" box: heading text, heading mark, line dot. */
+const WHEN_TONE = {
+  play: { text: "text-correct", mark: "bg-correct-tint text-correct", dot: "bg-correct", glyph: "\u2713" },
+  skip: { text: "text-retry", mark: "bg-retry-tint text-retry", dot: "bg-retry", glyph: "\u2715" },
+  decide: { text: "text-accent", mark: "bg-accent-tint text-accent", dot: "bg-accent", glyph: "\u2192" },
+} as const;
+
+/** One part of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
+function WhenList({ title, lines, tone, id }: { title: string; lines: BoardView["when"]["play"]; tone: keyof typeof WHEN_TONE; id: string }) {
   if (lines.length === 0) return null;
-  const text = tone === "play" ? "text-correct" : "text-retry";
-  const mark = tone === "play" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry";
+  const { text, mark, dot, glyph } = WHEN_TONE[tone];
   return (
     <div className="min-w-0">
       <p id={id} className={`m-0 mb-2 flex items-center gap-2 text-sm font-bold tracking-wide uppercase ${text}`}>
         <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full text-xs leading-none ${mark}`}>
-          {tone === "play" ? "\u2713" : "\u2715"}
+          {glyph}
         </span>
         {title}
       </p>
@@ -91,7 +97,7 @@ function WhenList({ title, lines, tone, id }: { title: string; lines: BoardView[
           const split = splitCondition(line);
           return (
             <li key={line.text} className="flex gap-2.5">
-              <span aria-hidden="true" className={`mt-[0.5em] size-1.5 shrink-0 rounded-full ${tone === "play" ? "bg-correct" : "bg-retry"}`} />
+              <span aria-hidden="true" className={`mt-[0.5em] size-1.5 shrink-0 rounded-full ${dot}`} />
               <span className="min-w-0 text-ink-muted">
                 {split ? (
                   <>
@@ -183,6 +189,12 @@ export function BoardCard({ board }: { board: BoardView }) {
               <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} />
             </div>
           </div>
+          {/* When to go all in, and where to go if the carry is contested: across the whole box, under both halves. */}
+          {board.when.decide.length > 0 && (
+            <div className="mt-4 border-t border-line pt-4">
+              <WhenList title="Commit or pivot" lines={board.when.decide} tone="decide" id={`${headingId}-decide`} />
+            </div>
+          )}
         </section>
       )}
 

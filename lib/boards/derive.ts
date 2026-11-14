@@ -4,7 +4,7 @@ import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { augmentPriorityLine, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
-import { whenLines, whenSignals, type WhenBox, type WhenContext } from "./when";
+import { pivotBoard, pivotFact, whenLines, whenSignals, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep, TextPart } from "./tips";
@@ -154,7 +154,7 @@ export type BoardView = {
    * left out.
    */
   steps: PlayStep[];
-  /** "Play it when" / "Skip it when" lines (./when), built from the board's facts. */
+  /** "Play it when" / "Skip it when" lines, then the commit and pivot lines (./when), built from the board's facts and the other saved boards. */
   when: WhenBox;
   /** Carousel and augment-kind lines, when the guide gives them (at most two). */
   facts: string[];
@@ -474,7 +474,6 @@ export function toBoardViews(
     };
     return {
       steps: playSteps(tipInput),
-      when: whenLines(whenContext, whenSignals(whenContext)),
       whenContext,
       facts: lines.map((l) => l.text),
       factParts: lines.map((l) => l.parts ?? [l.text]),
@@ -578,14 +577,18 @@ export function toBoardViews(
     const main = d.board.variantOf ? byId.get(d.board.variantOf) : undefined;
     return main && !main.board.variantOf ? main : undefined;
   };
+  // Two boards with the same short name get their second trait too.
+  const names = drafts.map((d, i) => boardName(d.traitNames, d.carryName, oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i])));
+  // The pivot line weighs every saved board, so it is worked out once all are built and named.
+  const pivotBoards = drafts.map((d, i) => pivotBoard(d.view.whenContext, { id: d.board.id, name: names[i], variant: mainOf(d) !== undefined, popularity: d.board.popularity }));
   return drafts.map((d, i) => {
-    // Two boards with the same short name get their second trait too.
-    const clash = oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i]);
-    const { whenContext, ...rest } = d.view;
+    const { whenContext: base, ...rest } = d.view;
+    const whenContext: WhenContext = { ...base, pivot: pivotFact(pivotBoards[i], pivotBoards) };
     const main = mainOf(d);
     const view: BoardView = {
       ...rest,
-      name: boardName(d.traitNames, d.carryName, clash),
+      when: whenLines(whenContext, whenSignals(whenContext)),
+      name: names[i],
       goodFirst: good.has(d.board.id),
       variantOf: main ? main.board.id : null,
       variation: main ? variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }) : null,

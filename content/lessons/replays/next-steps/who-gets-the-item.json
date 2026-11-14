@@ -16,7 +16,7 @@
           ],
           "state": {
             "stage": "3-5",
-            "health": 68,
+            "health": 74,
             "gold": 30,
             "level": 6,
             "xp": 12,
@@ -288,7 +288,7 @@
           "setup": [
             "It's 4-5. Your board levels high for a 5-cost carry, and your main tank holds one item, which adds health.",
             "Most of the boards that have beaten you lately deal attack damage.",
-            "Your next two parts could make either an item that adds more health or one that adds armor."
+            "You'll build one more defensive item soon, and you can aim for one that adds more health or one that adds armor."
           ],
           "state": {
             "stage": "4-5",

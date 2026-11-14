@@ -399,23 +399,23 @@
           "explanation": "A finished item stays an item. That's why, early on, it pays to build items that many units can use."
         },
         {
-          "question": "It's stage 3, your health is low, and you hold two parts that make a useful item. What does your health tell you?",
+          "question": "You can't build your carry's exact item, but your parts make a different damage item it can use. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Build the item now"
+              "text": "Build the different damage item now"
             },
             {
               "id": "b",
-              "text": "Wait for a better item"
+              "text": "Keep the parts until the exact item's parts turn up"
             },
             {
               "id": "c",
-              "text": "Keep the parts for the late game"
+              "text": "Build it and give it to your tank"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Health decides most of it: when it's low, build now, because you need to win fights soon and the item helps from the next fight on."
+          "explanation": "If you can't make the exact item, one that does the same job is usually fine, such as a different damage item for your carry. It helps from the next fight on."
         }
       ],
       "figures": {

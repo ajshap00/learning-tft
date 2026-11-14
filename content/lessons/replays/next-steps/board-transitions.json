@@ -16,7 +16,7 @@
           ],
           "state": {
             "stage": "3-3",
-            "health": 74,
+            "health": 82,
             "gold": 28,
             "level": 6,
             "xp": 10,
@@ -321,7 +321,7 @@
             {
               "id": "level",
               "text": "Level to 9 for one more unit",
-              "risk": "It costs {{levelGold}} gold and leaves only {{rollsAfterLevel}} rerolls, so your carry likely stays 1-star."
+              "risk": "It costs {{levelGold}} gold, leaving {{rollsAfterLevel}} rerolls instead of {{rolls}}, so your carry is less likely to reach 2-star."
             },
             {
               "id": "hold",

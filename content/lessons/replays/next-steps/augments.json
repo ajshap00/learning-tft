@@ -299,7 +299,7 @@
           ],
           "state": {
             "stage": "4-2",
-            "health": 76,
+            "health": 84,
             "gold": 40,
             "level": 7,
             "xp": 20,
@@ -331,7 +331,7 @@
           "bestOptionId": "xp",
           "matters": [
             "Your health is high and you're ahead, which is when an economy augment can pay off.",
-            "Your board needs level 8, where its carry starts showing up, and level 8 takes {{xpToNext}} experience.",
+            "Your board needs level 8, where 4-cost units are far more common than at level 7, and you need {{levelGold}} gold's worth of experience to get there.",
             "Your bench has no pairs, so rerolls have nothing nearly finished to look for."
           ],
           "why": [

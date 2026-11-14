@@ -18,8 +18,7 @@ export function AppHeader({ className = "py-3 sm:py-4" }: { className?: string }
           href="/"
           className="inline-flex min-h-12 shrink-0 items-center rounded-control text-ink no-underline"
         >
-          <Wordmark />
-          <span className="sr-only">, home</span>
+          <Wordmark spoken="Learning TFT, home" />
         </Link>
         <div className="flex items-center gap-2 lg:gap-3">
           <MainNav />

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import { CoinIcon } from "@/components/lesson/icons";
+import { ChevronDownIcon, CoinIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { DotList } from "@/components/ui/DotList";
 import { SectionHeading } from "@/components/ui/PageHeader";
@@ -19,8 +19,15 @@ import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
  * button to show all again. Picking the same trait again clears it. Trait
  * tiles show their units as portraits; unit tiles show one sharp portrait
  * per unit with its name and traits, and its card on hover or focus. The
- * data is built on the server from the set's catalogue.
+ * data is built on the server from the set's catalogue. On phones the page
+ * would be very long, so the traits after the first few wait behind "Show all"
+ * and each cost group after the first folds behind its heading's button
+ * (CSS hides them below `sm`, so the server and browser agree); picking a
+ * trait opens every group so its units show.
  */
+
+/** Trait tiles a phone shows before "Show all". */
+const PHONE_TRAITS = 6;
 export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: UnitView[] }) {
   const [picked, setPicked] = useState<string | null>(null);
   const byId = new Map(units.map((u) => [u.id, u]));
@@ -28,6 +35,14 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
   const members = new Set(pickedTrait?.unitIds ?? []);
   const costs = [...new Set(units.map((u) => u.cost))].sort((a, b) => a - b);
   const toggle = (id: string) => setPicked((current) => (current === id ? null : id));
+  const [allTraits, setAllTraits] = useState(false);
+  const [openCosts, setOpenCosts] = useState<Set<number>>(() => new Set(costs.slice(0, 1)));
+  const flipCost = (cost: number) =>
+    setOpenCosts((open) => {
+      const next = new Set(open);
+      if (!next.delete(cost)) next.add(cost);
+      return next;
+    });
 
   return (
     <>
@@ -38,7 +53,7 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
           intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to pick out its units in the list below."
         />
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {traits.map((trait) => {
+          {traits.map((trait, index) => {
             const on = trait.id === picked;
             const tiers = stepTiers(trait);
             const traitUnits = trait.unitIds.map((id) => byId.get(id)).filter((u): u is UnitView => Boolean(u));
@@ -47,7 +62,7 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                 key={trait.id}
                 className={`relative rounded-card p-4 shadow-card transition-colors duration-150 ${
                   on ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
-                }`}
+                } ${!allTraits && !on && index >= PHONE_TRAITS ? "hidden sm:block" : ""}`}
               >
                 <div className="flex items-center gap-3">
                   <TraitHex tier="inactive" iconUrl={trait.iconUrl} size={30} />
@@ -109,6 +124,16 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
             );
           })}
         </ul>
+        {traits.length > PHONE_TRAITS && (
+          <button
+            type="button"
+            onClick={() => setAllTraits((v) => !v)}
+            aria-expanded={allTraits}
+            className="mt-3 min-h-12 cursor-pointer rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised sm:hidden"
+          >
+            {allTraits ? "Show fewer traits" : `Show all ${traits.length} traits`}
+          </button>
+        )}
       </section>
 
       <section id="units" aria-labelledby="units-heading" className="mt-16 scroll-mt-20">
@@ -132,17 +157,36 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
         </div>
         {costs.map((cost) => {
           const group = units.filter((u) => u.cost === cost);
+          const open = pickedTrait !== null || openCosts.has(cost);
           return (
             <div key={cost} className="mt-7">
-              <h3 className="flex items-center gap-2 text-xl">
-                <span className="flex items-center gap-1 font-display text-accent">
-                  <CoinIcon size={20} />
-                  {cost}-cost
-                </span>
-                units
-                <span className="text-base font-normal text-ink-muted">({group.length})</span>
-              </h3>
-              <ul className="mt-3 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="flex items-center gap-2 text-xl">
+                  <span className="flex items-center gap-1 font-display text-accent">
+                    <CoinIcon size={20} />
+                    {cost}-cost
+                  </span>
+                  units
+                  <span className="text-base font-normal text-ink-muted">({group.length})</span>
+                </h3>
+                {pickedTrait === null && (
+                  <button
+                    type="button"
+                    onClick={() => flipCost(cost)}
+                    aria-expanded={open}
+                    aria-controls={`units-cost-${cost}`}
+                    className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised sm:hidden"
+                  >
+                    {open ? "Hide" : "Show"}
+                    <span className="sr-only"> {cost}-cost units</span>
+                    <ChevronDownIcon size={16} className={`transition-transform duration-150 ease-snap ${open ? "rotate-180" : ""}`} />
+                  </button>
+                )}
+              </div>
+              <ul
+                id={`units-cost-${cost}`}
+                className={`mt-3 list-none grid-cols-2 gap-3 p-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 ${open ? "grid" : "hidden"}`}
+              >
                 {group.map((unit) => {
                   const dim = pickedTrait !== null && !members.has(unit.id);
                   const hit = pickedTrait !== null && members.has(unit.id);

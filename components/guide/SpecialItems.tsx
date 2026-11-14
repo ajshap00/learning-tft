@@ -6,24 +6,24 @@ import { ItemInfo, ItemPicture } from "@/components/game/InfoCards";
 import { ItemStats } from "@/components/game/ItemStats";
 import type { ItemView } from "@/lib/sets/catalog";
 
-/** Entries a phone shows before "Show all" (desktop shows every entry). */
-const PHONE_FIRST = 3;
+/** Entries a phone or tablet shows before "Show all" (from `lg` every entry shows). */
+const FIRST = 4;
 
 /**
  * A compact grid of items that are not built from parts (radiant items,
- * artifacts): picture, name, the stats it gives, what it does (clipped to a
- * few lines; the full text is on its card), and for a radiant item the
- * ordinary item it upgrades. Each entry opens the item's card on hover, tap
- * or keyboard focus. On a phone only the first few show until "Show all".
+ * artifacts): picture, name, the stats it gives, what it does (in full), and
+ * for a radiant item the ordinary item it upgrades. Each entry opens the
+ * item's card on hover, tap or keyboard focus. Below `lg` only the first few
+ * show until "Show all" (CSS hides the rest, so the server and browser agree).
  */
 export function SpecialItems({ items, label }: { items: ItemView[]; label: string }) {
   const [open, setOpen] = useState(false);
-  const hidden = items.length - PHONE_FIRST;
+  const hidden = items.length - FIRST;
   return (
     <div>
       <ul aria-label={label} className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item, i) => (
-          <li key={item.id} className={!open && i >= PHONE_FIRST ? "hidden sm:block" : undefined}>
+          <li key={item.id} className={!open && i >= FIRST ? "hidden lg:block" : undefined}>
             <HoverCard
               focusable
               label={item.name}
@@ -34,7 +34,7 @@ export function SpecialItems({ items, label }: { items: ItemView[]; label: strin
               <div className="min-w-0">
                 <p className="m-0 text-base leading-tight font-bold">{item.name}</p>
                 {item.stats && item.stats.length > 0 && <ItemStats stats={item.stats} size={14} className="mt-1" />}
-                {item.description && <p className="m-0 mt-1 line-clamp-3 text-sm text-ink-muted">{item.description.replace(/\n+/g, " ")}</p>}
+                {item.description && <p className="m-0 mt-1 text-sm text-ink-muted">{item.description.replace(/\n+/g, " ")}</p>}
                 {item.radiantOf && (
                   <p className="m-0 mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
                     Upgrades
@@ -52,9 +52,9 @@ export function SpecialItems({ items, label }: { items: ItemView[]; label: strin
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="mt-3 min-h-11 cursor-pointer rounded-control bg-surface px-4 text-sm font-bold text-ink shadow-card hover:bg-raised sm:hidden"
+          className="mt-3 min-h-12 cursor-pointer rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised lg:hidden"
         >
-          {open ? "Show fewer" : `Show all ${items.length}`}
+          {open ? "Show fewer" : `Show all ${items.length} ${label.toLowerCase()}`}
         </button>
       )}
     </div>

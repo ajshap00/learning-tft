@@ -10,29 +10,52 @@ import { BOARD_STRENGTH } from "@/config/boards";
 
 export type Strength = "strong" | "playable" | "niche" | "unrated";
 
-/** Display order: Strong boards first, boards with no numbers last. */
-export const STRENGTH_ORDER: readonly Strength[] = ["strong", "playable", "niche", "unrated"];
+/** A label the boards page shows. "unrated" (no play numbers) is never shown: such boards are left off the page. */
+export type RatedStrength = Exclude<Strength, "unrated">;
 
-export const STRENGTH_WORDS: Record<Strength, string> = { strong: "Strong", playable: "Playable", niche: "Niche", unrated: "Not rated yet" };
+/** Display order: Strong boards first. */
+export const STRENGTH_ORDER: readonly RatedStrength[] = ["strong", "playable", "niche"];
+
+export const STRENGTH_WORDS: Record<RatedStrength, string> = { strong: "Strong", playable: "Playable", niche: "Niche" };
 
 /** What each label means, in one plain line, true to the rule in config/boards.ts. */
-export const STRENGTH_MEANING: Record<Strength, string> = {
+export const STRENGTH_MEANING: Record<RatedStrength, string> = {
   strong: "Finishes high on average this patch, or takes 1st place unusually often.",
   playable: "Does about average this patch.",
   niche: "Does worse than average this patch.",
-  unrated: "We have no play numbers for it this patch yet.",
 };
 
+export const isRated = <T extends { strength: Strength }>(b: T): b is T & { strength: RatedStrength } => b.strength !== "unrated";
+
+type PageBoard = { id: string; strength: Strength; variantOf: string | null; variants?: string[]; variation?: string | null };
+
 /**
- * The boards page's sections: Strong, Playable, Niche, then Not rated yet,
- * each with its main boards (variations are left out: they show as versions
- * on their main board, which sets the section). Sections with no boards are
- * left out. The loading skeleton uses it for how many cards each section
- * holds; the page itself orders a section's cards by the chosen sort (our
- * ranking by default, lib/boards/filters `sortRecords`), never by popularity.
+ * The saved boards the boards page shows: rated ones only (owner,
+ * 2026-11-14: boards with no play numbers are left off the page, "it's
+ * filling room"). Rated variations of a left-off main board stand as boards
+ * of their own; a main board keeps only its rated variations. The data files
+ * keep every board. Pure.
  */
-export function strengthTiers(boards: readonly { id: string; strength: Strength; variantOf: string | null }[]): { strength: Strength; boardIds: string[] }[] {
-  const mains = boards.filter((b) => !b.variantOf);
+export function ratedBoards<T extends PageBoard>(boards: readonly T[]): T[] {
+  const shown = new Set(boards.filter(isRated).map((b) => b.id));
+  return boards
+    .filter((b) => shown.has(b.id))
+    .map((b) => {
+      if (b.variantOf && !shown.has(b.variantOf)) return { ...b, variantOf: null, ...(b.variation !== undefined ? { variation: null } : {}) };
+      return b.variants ? { ...b, variants: b.variants.filter((id) => shown.has(id)) } : b;
+    });
+}
+
+/**
+ * The boards page's sections: Strong, Playable, Niche, each with its main
+ * rated boards (variations are left out: they show as versions on their main
+ * board, which sets the section). Sections with no boards are left out. The
+ * loading skeleton uses it for how many cards each section holds; the page
+ * itself orders a section's cards by the chosen sort (our ranking by
+ * default, lib/boards/filters `sortRecords`), never by popularity.
+ */
+export function strengthTiers(boards: readonly PageBoard[]): { strength: RatedStrength; boardIds: string[] }[] {
+  const mains = ratedBoards(boards).filter((b) => !b.variantOf);
   return STRENGTH_ORDER.map((strength) => ({
     strength,
     boardIds: mains.filter((b) => b.strength === strength).map((b) => b.id),

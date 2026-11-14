@@ -7,8 +7,8 @@ import { strengthTiers } from "@/lib/boards/strength";
 /**
  * The Boards page while it loads: its real title, then blocks where the
  * intro and "checked on" lines, the view switch, the control bar and the
- * Strong, Playable, Niche (and Not rated yet) sections go, with as many
- * cards as each section holds. Static, like the page.
+ * Strong, Playable and Niche sections go, with as many cards as each
+ * section holds. Static, like the page.
  */
 export default function BoardsLoading() {
   const data = getRecommendedBoards();

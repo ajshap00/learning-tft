@@ -1,7 +1,8 @@
 import Image from "next/image";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { FEW_GAMES, shortGames } from "@/lib/boards/consensus";
-import { DIFFICULTY_WORD, type MasterRecord } from "@/lib/boards/filters";
+import type { MasterRecord } from "@/lib/boards/filters";
+import { DifficultyChip } from "./DifficultyChip";
 import { StrengthChip } from "./StrengthChip";
 
 const placeWord = (n: number) => n.toFixed(2);
@@ -33,7 +34,7 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
         )}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent transition-colors duration-200 group-hover/tile:from-raised" />
         <span className="absolute top-2.5 left-2.5">
-          <StrengthChip strength={record.strength} size="sm" solid />
+          <StrengthChip strength={record.strength} size="sm" />
         </span>
       </span>
       <span className="relative -mt-5 flex flex-1 flex-col gap-2 px-4 pb-4">
@@ -43,10 +44,7 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
           {record.difficulty && (
             <>
               <span aria-hidden="true">·</span>
-              <span>
-                <span className="sr-only">Difficulty: </span>
-                {DIFFICULTY_WORD[record.difficulty]}
-              </span>
+              <DifficultyChip difficulty={record.difficulty} bare />
             </>
           )}
           {goodFirst && (
@@ -66,17 +64,12 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
           )}
         </span>
         <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-          {numbers.avgPlace !== null ? (
-            <>
-              <Pill value={placeWord(numbers.avgPlace)} label="avg place" />
-              {numbers.winRate !== null && <Pill value={percent(numbers.winRate)} label="1st" />}
-              <span className="tabular text-xs text-ink-muted">
-                {shortGames(numbers.games)} games{numbers.games < FEW_GAMES ? ", few so far" : ""}
-              </span>
-            </>
-          ) : (
-            <span className="text-sm text-ink-muted">{numbers.games > 0 ? `${shortGames(numbers.games)} games, too few to rate` : "No numbers yet"}</span>
-          )}
+          {/* The page shows rated boards only, so every card has an average place. */}
+          {numbers.avgPlace !== null && <Pill value={placeWord(numbers.avgPlace)} label="avg place" />}
+          {numbers.winRate !== null && <Pill value={percent(numbers.winRate)} label="1st" />}
+          <span className="tabular text-xs text-ink-muted">
+            {shortGames(numbers.games)} games{numbers.games < FEW_GAMES ? ", few so far" : ""}
+          </span>
         </span>
       </span>
     </span>

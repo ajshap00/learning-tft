@@ -55,7 +55,7 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | Coaching grade | Coaching grade | your coaching grade | rank, rating, MMR, ELO, score as a standalone name |
 | Grade subjects | Gold, Leveling, Upgrades, Items, Result for your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
 | Grade words | Excellent, Strong, Solid, Getting there, Room to grow (`LETTER_LABELS`) | | |
-| Board strength | Strong, Playable, Niche, Not rated yet | | |
+| Board strength | Strong, Playable, Niche | | "Not rated yet" on the page (boards with no play numbers are left off) |
 | School sheets | Report card, Test results, Student card | the report card, your gradebook | |
 | Profile | Profile (nav) | your profile, your games | match history |
 

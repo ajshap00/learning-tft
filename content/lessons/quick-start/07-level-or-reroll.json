@@ -6,7 +6,7 @@
   "title": "Bigger team or stronger units?",
   "subtitle": "When to buy experience to level up, and when to reroll.",
   "icon": "level-or-reroll",
-  "goal": "choose between levelling up and rerolling.",
+  "goal": "choose between leveling up and rerolling.",
   "visual": "level-bar",
   "visualAlt": "At level 6, 6 board slots hold units and the next slots stay locked until you level up.",
   "pictureTask": "Press Level up and watch new board slots open.",
@@ -42,8 +42,8 @@
       "lines": [
         "Before you level, ask three questions: how much gold will be left, will you still be able to roll, and which units are you looking for?",
         "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to turn a pair into a 2-star.",
-        "Levelling pays off when one more unit would switch on a trait, or when a strong unit is already on your bench with no room on the board yet.",
-        "Levelling only because it's the usual time, with nothing good to add, spends gold for very little."
+        "Leveling pays off when one more unit would switch on a trait, or when a strong unit is already on your bench with no room on the board yet.",
+        "Leveling only because it's the usual time, with nothing good to add, spends gold for very little."
       ],
       "figure": {"kind": "bench", "show": "pairs"}
     },
@@ -87,10 +87,10 @@
   ],
   "inGame": [
     "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}. The cheat sheet has a fuller table.",
-    "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep levelling at a steady pace.",
+    "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep leveling at a steady pace.",
     "Try it next game: once you reach {{maxInterestGold}} gold, slow roll with only the gold above it, and count the 2-stars you finish."
   ],
-  "mistake": "Levelling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra board slot only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
+  "mistake": "Leveling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra board slot only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
   "checks": [
     {
       "question": "You are level 5. How many units can you put on the board?",
@@ -139,7 +139,7 @@
         },
         {
           "id": "b",
-          "text": "Levelling anyway, because it's the usual time"
+          "text": "Leveling anyway, because it's the usual time"
         },
         {
           "id": "c",

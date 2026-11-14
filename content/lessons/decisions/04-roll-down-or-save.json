@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 4,
   "title": "Roll now or keep saving?",
-  "subtitle": "Levelling hard, rolling down and when giving up interest pays off.",
+  "subtitle": "Leveling hard, rolling down and when giving up interest pays off.",
   "icon": "roll-down",
   "goal": "judge when to level hard, when to roll down and when keeping interest stops being worth it.",
   "buildsOn": [
@@ -95,7 +95,7 @@
   "terms": [
     {
       "term": "fast 8",
-      "meaning": "Levelling to 8 early, then rolling there for pricier units."
+      "meaning": "Leveling to 8 early, then rolling there for pricier units."
     },
     {
       "term": "gold floor",
@@ -302,7 +302,7 @@
       "why": [
         "Rolling only the spare gold, called slow rolling, keeps +{{interest}} interest coming every round while each round still gives you a few chances at copies.",
         "The spend-or-save rule says hold at high health, and slow rolling still holds: your interest stays the same, because only the gold that earns nothing is spent.",
-        "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than levelling away from it."
+        "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than leveling away from it."
       ],
       "changes": [
         {
@@ -318,7 +318,7 @@
           "then": "Waiting lets them take copies first, so roll sooner or move to a carry with the same job."
         }
       ],
-      "exception": "Boards that stay at a low level skip the usual level timings on purpose: levelling to 7 on time would only make this carry harder to find.",
+      "exception": "Boards that stay at a low level skip the usual level timings on purpose: leveling to 7 on time would only make this carry harder to find.",
       "figure": {
         "kind": "odds",
         "levels": [
@@ -360,7 +360,7 @@
         },
         {
           "id": "xp",
-          "text": "Buy experience towards level 9",
+          "text": "Buy experience toward level 9",
           "risk": "Level 9 takes {{xpToNext}} experience, and buying the rest costs {{levelGold}} gold, more than you hold, so it adds nothing to this fight."
         },
         {
@@ -391,7 +391,7 @@
         },
         {
           "if": "In stage 5 with every unit upgraded",
-          "then": "The shop has little left to give, so levelling to 9 for one more unit becomes the upgrade worth buying."
+          "then": "The shop has little left to give, so leveling to 9 for one more unit becomes the upgrade worth buying."
         }
       ],
       "figure": {

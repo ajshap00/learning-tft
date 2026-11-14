@@ -56,7 +56,7 @@
       "heading": "When the units don't come",
       "lines": [
         "Say your board's core units don't show up in stage 2.",
-        "Play the strongest units the shop gives you, keep any pairs and move towards your board in stage 3 as its units appear.",
+        "Play the strongest units the shop gives you, keep any pairs and move toward your board in stage 3 as its units appear.",
         "Your first items go on an item holder for now, an early unit that keeps them until your carry arrives."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "carry"}
@@ -97,7 +97,7 @@
   ],
   "inGame": [
     "Give a board {{practiceGames}} games or more before you judge it.",
-    "Pick one or two of the boards in the picture and practise them over many games.",
+    "Pick one or two of the boards in the picture and practice them over many games.",
     "If the units for your board don't show up early on, play the strongest units you have. The next lesson shows how to grow a board from there.",
     "Give items to the units that use them, as the item lessons show.",
     "Try this next game: before it starts, note your board's carry, its main tank and the items each one wants."

@@ -154,7 +154,7 @@
           "setup": [
             "It's 2-5. Your board levels to 8 later for a 4-cost carry, so for now an early unit with the same job holds its first two items.",
             "A second copy of that holder sits on your bench, and the shop now offers the third.",
-            "Your health is high, and you have a little gold saved towards interest."
+            "Your health is high, and you have a little gold saved toward interest."
           ],
           "state": {
             "stage": "2-5",
@@ -175,7 +175,7 @@
             {
               "id": "buy",
               "text": "Buy it, so the holder becomes 2-star and keeps its items",
-              "risk": "It costs a little of the gold you're saving towards interest."
+              "risk": "It costs a little of the gold you're saving toward interest."
             },
             {
               "id": "move",

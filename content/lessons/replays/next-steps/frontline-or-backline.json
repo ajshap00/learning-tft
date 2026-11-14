@@ -11,7 +11,7 @@
           "id": "sides-front-gives-way",
           "title": "Three losses and a falling front",
           "setup": [
-            "It's 4-3 and you've lost your last three fights, with a board that levelled to 8 for its 4-cost carry, which holds two items.",
+            "It's 4-3 and you've lost your last three fights, with a board that leveled to 8 for its 4-cost carry, which holds two items.",
             "Each time, your front line fell in seconds, the enemy reached your carry and it barely cast.",
             "A strong 5-cost unit whose card says Magic Tank sits on your bench, and it's the tank your board's plan uses instead of your 1-cost front-row tank."
           ],
@@ -342,7 +342,7 @@
           ],
           "why": [
             "Tanks buy time and damage dealers use that time to win, so each side needs the other.",
-            "Your carry is the damage your board is missing, and levelling puts it on without taking anyone off.",
+            "Your carry is the damage your board is missing, and leveling puts it on without taking anyone off.",
             "Once the carry is on, the front you've built finally has something to protect."
           ],
           "changes": [

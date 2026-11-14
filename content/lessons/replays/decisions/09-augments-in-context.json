@@ -316,7 +316,7 @@
             },
             {
               "id": "trait",
-              "text": "The trait card, then build towards that trait",
+              "text": "The trait card, then build toward that trait",
               "risk": "Your board is mostly built, and switching to a new trait now costs rounds and health it rarely pays back."
             }
           ],
@@ -353,7 +353,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Early on, if building towards it costs little"
+              "text": "Early on, if building toward it costs little"
             },
             {
               "id": "b",

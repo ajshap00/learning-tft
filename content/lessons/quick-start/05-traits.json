@@ -33,7 +33,7 @@
       "heading": "Stronger bonuses",
       "lines": [
         "Adding more units with that trait makes the bonus stronger, one step at a time.",
-        "The trait's colour shows how far along it is, from bronze to silver to gold, and a few traits have a rarer top step beyond gold.",
+        "The trait's color shows how far along it is, from bronze to silver to gold, and a few traits have a rarer top step beyond gold.",
         "The trait list shows how many units you have and how many the next step needs, so you know what to look for."
       ],
       "figure": {"kind": "trait", "show": "ladder"}
@@ -43,18 +43,18 @@
       "lines": [
         "A team whose units share traits beats a team of random strong units, because shared traits switch on bonuses.",
         "Spread your units across many traits and few of them turn on, so your team gets few bonuses.",
-        "That's why it helps to pick one or two traits and build towards them."
+        "That's why it helps to pick one or two traits and build toward them."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "none", "traits": true}
     },
     {
       "heading": "Build from your first units",
       "lines": [
-        "Early on, look at the traits your first few units share, and pick one or two to build towards.",
+        "Early on, look at the traits your first few units share, and pick one or two to build toward.",
         "Then buy units with those traits when the shop offers them, and put them on the board so the traits count.",
         "A few strong teams use very few traits on purpose and rely on a handful of very strong units instead, but learn traits first."
       ],
-      "figure": {"kind": "checklist", "title": "Your first few units", "items": ["Check which traits they share", "Pick one or two traits to build towards", "Buy units with those traits", "Put them on the board so they count"]}
+      "figure": {"kind": "checklist", "title": "Your first few units", "items": ["Check which traits they share", "Pick one or two traits to build toward", "Buy units with those traits", "Put them on the board so they count"]}
     }
   ],
   "terms": [
@@ -85,7 +85,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Only units on the board count towards a trait, so move the second unit onto the board and the trait turns on."
+      "explanation": "Only units on the board count toward a trait, so move the second unit onto the board and the trait turns on."
     },
     {
       "question": "How do you make a trait's bonus stronger?",

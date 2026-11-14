@@ -191,7 +191,7 @@
             {
               "id": "sell",
               "text": "Sell the early unit and give its items to your carry",
-              "risk": "You lose the early unit, so check the trait list in case it was counting towards something your carry doesn't cover."
+              "risk": "You lose the early unit, so check the trait list in case it was counting toward something your carry doesn't cover."
             },
             {
               "id": "keep",

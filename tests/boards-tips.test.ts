@@ -147,7 +147,7 @@ describe("what changes the level", () => {
 
   it("a fast board bigger than its level says to keep levelling", () => {
     const steps = run(base({ board: [A, B, C, D, E, F, G, X, H], style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 } }));
-    expect(textOf(steps, "Late")).toMatch(/^Keep levelling up to 9 for the full board\./);
+    expect(textOf(steps, "Late")).toMatch(/^Keep leveling up to 9 for the full board\./);
   });
 
   it("a swap that removes a unit the card sends you looking for is written as a fallback", () => {

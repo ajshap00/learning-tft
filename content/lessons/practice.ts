@@ -268,7 +268,7 @@ function traits({ kit, example }: PracticeContext): PracticePlan | null {
       {
         instruction: `Now move ${joiner.name} back to the bench and watch ${trait.name} switch off.`,
         hint: `Press ${joiner.name} on the board, then press an empty bench slot.`,
-        praise: "Only units on the board count towards traits. The bench never does.",
+        praise: "Only units on the board count toward traits. The bench never does.",
         done: (s) => !isOn(s),
       },
     ],
@@ -343,7 +343,7 @@ function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
       {
         instruction: `Move ${waiting.name} from your bench onto the board.`,
         hint: `Press ${waiting.name} on the bench, then press an empty space on the board.`,
-        praise: `${level + 1} units fighting instead of ${level}. That is what levelling buys you.`,
+        praise: `${level + 1} units fighting instead of ${level}. That is what leveling buys you.`,
         done: (s) => (s?.board.length ?? 0) >= level + 1,
       },
     ],
@@ -370,8 +370,8 @@ function shopOdds(ctx: PracticeContext): PracticePlan | null {
       {
         instruction: `${press} the shop odds on the picture.`,
         why: "They tell you how often each unit cost shows up in your shop at your level.",
-        hint: `Look at the top of the shop panel, beside your level: five coloured shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of buttons above.`,
-        praise: "Right, that's the shop odds strip. One entry per cost, from 1-cost units (grey) to 5-cost units (gold).",
+        hint: `Look at the top of the shop panel, beside your level: five colored shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of buttons above.`,
+        praise: "Right, that's the shop odds strip. One entry per cost, from 1-cost units (gray) to 5-cost units (gold).",
         done: (_s, picked) => picked === "odds",
         target: "odds",
       },

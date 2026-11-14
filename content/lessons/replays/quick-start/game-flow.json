@@ -132,7 +132,7 @@
           ],
           "changes": [
             { "if": "If no card fitted your team", "then": "Reroll the card that fits least and see whether the new one suits your team better." },
-            { "if": "At 4-2, the last augment round", "then": "The same rule holds, and fit matters even more, because there are fewer rounds left to build towards something new." }
+            { "if": "At 4-2, the last augment round", "then": "The same rule holds, and fit matters even more, because there are fewer rounds left to build toward something new." }
           ],
           "figure": { "kind": "stages", "stage": "3-2", "focus": "augment" }
         }

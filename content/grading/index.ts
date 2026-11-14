@@ -20,9 +20,9 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
     lessonId: "gold",
   },
   levelling: {
-    name: "Levelling",
+    name: "Leveling",
     measures:
-      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards of 4-cost and 5-cost units aim for level 9. Riot's record shows only your final level, not when you levelled.",
+      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards of 4-cost and 5-cost units aim for level 9. Riot's record shows only your final level, not when you leveled.",
     lessonId: "level-or-reroll",
   },
   upgrades: {

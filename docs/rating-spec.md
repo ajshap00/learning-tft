@@ -4,7 +4,7 @@ Version 4.2 (2026-11-14, config version 14) is an honesty pass: the grade now on
 
 Version 4.1 (2026-11-13) is a calibration pass over every board of every stored lobby (360 boards, not only the owner's 45). Version 4 had lost discrimination: Items scored 100 in 93% of games, and 8th places mostly earned A or B. Version 4.1 rebuilds Items from checks that vary between games, reweights the subjects by how well each separates top-4 from bottom-4 boards, and narrows the letter bands to 10 points, so letters follow a gradient by place (see "Calibration targets" and "Validation").
 
-Version 4 (2026-11-13) kept the six report-card subjects of version 3 and makes three of them know more about the game: Levelling expects the level that suits the board's style, Upgrades weighs each upgrade by the unit's cost, and Items looks at which units hold defensive items. It adds display-only team notes, a lobby line and per-game self-checks to the test results. Every rule below was checked against the stored games before it was kept (see "Validation"). Milestone 4b will judge boards against the comps being played, using our own stats from high-ranked games (see "Comp stats" in `technical-spec.md`).
+Version 4 (2026-11-13) kept the six report-card subjects of version 3 and makes three of them know more about the game: Leveling expects the level that suits the board's style, Upgrades weighs each upgrade by the unit's cost, and Items looks at which units hold defensive items. It adds display-only team notes, a lobby line and per-game self-checks to the test results. Every rule below was checked against the stored games before it was kept (see "Validation"). Milestone 4b will judge boards against the comps being played, using our own stats from high-ranked games (see "Comp stats" in `technical-spec.md`).
 
 ## What it is
 
@@ -56,7 +56,7 @@ Each subject's lesson is set by id in `AREA_INFO` (`content/grading`). A lesson 
 ### 1. Gold (weight 5) — lesson: Make your gold earn gold (`gold`)
 Unchanged rules; weight 15 → 5 in version 4.1 (it barely relates to placement, see "Validation"). Gold left when the game ended, the only gold number Riot's record has (not when it was spent): 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100). No gold number in the record (version 4.2) → "not enough data", left out of the overall like any other missing subject; before 4.2 it was read as 0 gold and scored 100. The line turns leftover gold into shop refreshes (`rerollCost`, 2 gold) and experience buys (`xpCost`, 4 gold) from `data/rules.json`.
 
-### 2. Levelling (weight 10) — lesson: Bigger team or stronger units? (`level-or-reroll`)
+### 2. Leveling (weight 10) — lesson: Bigger team or stronger units? (`level-or-reroll`)
 Unchanged rules; weight 15 → 10 in version 4.1. It compares the final level with the stage reached; the record has no timing, so the wording says "a level that matches how long you lasted", never "on time" or "on pace".
 
 Expected level by stage reached and board style. Stage 1 has no expectation ("not enough data"). Later stages use the last column.
@@ -124,7 +124,7 @@ Version 4.1 narrowed the bands from 15 to 10 points: with 15-point bands no choi
 ### Calibration targets (version 4.1)
 
 Checked over every board of every stored lobby, never only the owner's games:
-- Each subject separates: its top-4 median is clearly above its bottom-4 median (both reported, with the correlation with placement), with a real spread (no subject at 100 for most boards). **Not met** for Gold, Levelling and Contested units (at 100 for 70%, 93% and 57% of boards, equal medians): they were down-weighted, not fixed (see "Validation").
+- Each subject separates: its top-4 median is clearly above its bottom-4 median (both reported, with the correlation with placement), with a real spread (no subject at 100 for most boards). **Not met** for Gold, Leveling and Contested units (at 100 for 70%, 93% and 57% of boards, equal medians): they were down-weighted, not fixed (see "Validation").
 - Overall letters follow a gradient: 1st–2nd mostly S/A, 3rd–4th mostly A/B, 5th–6th mostly B/C, 7th–8th mostly C/D, while an 8th place with genuinely good numbers can still earn a B.
 - Placement stays out of the formula directly: Result for your team already compares place with team strength.
 
@@ -134,7 +134,7 @@ Each subject gets its own letter from the same table. When 2 or more subjects ha
 
 Templates, no AI:
 1. Something that went well: a top-4 finish first; otherwise the best-scoring subject with its number.
-2. One "next time, try" sentence for the weakest subject with its number, chosen only among subjects scoring under 90 whose own facts show a real shortfall (version 4.1, config version 13): Gold left gold that cost points; Levelling below the expected level; Upgrades below the top-4 median; Items with any rule taking points off (the item count is itself a comparison with the top 4); Result for your team finished below the place the team's strength predicted; Contested units with at least one other final board sharing the core. A subject that matched or beat the top 4 is never the nudge, even when it is the lowest score (a winner whose upgrades beat the top 4 is not told to upgrade more). No subject with a shortfall → no line (a top-4 finish is already the praise). A near-empty final board overrides all of this: "try filling every slot your level allows", linked to the level lesson.
+2. One "next time, try" sentence for the weakest subject with its number, chosen only among subjects scoring under 90 whose own facts show a real shortfall (version 4.1, config version 13): Gold left gold that cost points; Leveling below the expected level; Upgrades below the top-4 median; Items with any rule taking points off (the item count is itself a comparison with the top 4); Result for your team finished below the place the team's strength predicted; Contested units with at least one other final board sharing the core. A subject that matched or beat the top 4 is never the nudge, even when it is the lowest score (a winner whose upgrades beat the top 4 is not told to upgrade more). No subject with a shortfall → no line (a top-4 finish is already the praise). A near-empty final board overrides all of this: "try filling every slot your level allows", linked to the level lesson.
 3. Link to that subject's lesson.
 
 ## Test results (one game)
@@ -175,14 +175,14 @@ Over all 360 boards of the 45 stored normal and ranked lobbies (every player of 
 | Subject | v4 top-4 / bottom-4 median | v4.1 top-4 / bottom-4 median | Correlation v4 → v4.1 | At 100, v4 → v4.1 |
 |---|---|---|---|---|
 | Gold | 100 / 100 | 100 / 100 | 0.21 | 70% |
-| Levelling | 100 / 100 | 100 / 100 | 0.12 | 93% |
+| Leveling | 100 / 100 | 100 / 100 | 0.12 | 93% |
 | Upgrades | 75 / 47.6 | 75 / 47.6 | 0.72 | 6% |
 | Items | 100 / 100 | 100 / 85.8 | 0.25 → 0.54 | 93% → 35% |
 | Result for your team (was Positioning) | 87.5 / 75 | 87.5 / 75 | 0.46 | 23% |
 | Contested units (was Scouting) | 100 / 100 | 100 / 100 | 0.11 | 57% |
 | Overall | 88.9 / 78.9 | 85.5 / 70.4 | 0.77 → 0.88 | |
 
-Gold, Levelling and Contested units do not separate places in the stored lobbies: bottom-4 players mostly spend their gold before they go out, reach the level expected for the stage they went out in, and are contested as often as winners (a round-by-round levelling table from the levelling guide was tried and separated no better). They stay as coaching habits with small weights (5, 10, 5). Upgrades (35), Items (25) and Result for your team (20) carry the grade.
+Gold, Leveling and Contested units do not separate places in the stored lobbies: bottom-4 players mostly spend their gold before they go out, reach the level expected for the stage they went out in, and are contested as often as winners (a round-by-round levelling table from the levelling guide was tried and separated no better). They stay as coaching habits with small weights (5, 10, 5). Upgrades (35), Items (25) and Result for your team (20) carry the grade.
 
 Version 4.2 check (2026-11-14, same 45 lobbies, 360 boards, graded before and after with the version 4.2 code): no board's overall score or letter changed, so the tables above still hold. None of the 360 boards lacks a gold number, and the 3 lobbies with a sparse board had none holding 2 of another player's core units.
 
@@ -205,7 +205,7 @@ Earlier checks (version 4, same boards):
 - Wrong-role items: a single defensive item on a back-line unit is as common on top-4 boards as on bottom-4 ones, and tanks holding offensive items include carry tanks, so neither is penalised. Only a caster or marksman with 2+ defensive and no offensive items is; it did not occur in the sample.
 - Damage type: a single item of the other damage type on a unit is common at every place (often a tank's utility item, or attack-speed and crit items on casters under a wider rule), so only 2+ such items on the main carry with none of its own count. Magic marksmen holding attack items placed well, hence the marksman exception.
 - Thief's Gloves and its radiant form are the items read as random in the stored games.
-- High-cost level 9 from stage 6: 11 of 180 top-4 boards (1 winner) were high-cost at level 8 in stage 6 and score 65 for Levelling; we keep the rule because the levelling guide reaches 9 by 5-5.
+- High-cost level 9 from stage 6: 11 of 180 top-4 boards (1 winner) were high-cost at level 8 in stage 6 and score 65 for Leveling; we keep the rule because the levelling guide reaches 9 by 5-5.
 - Loose parts: a single part is as common for winners as for eighth places; 2 or more occurred only at 6th to 8th.
 - Upgrade value (cost-weighted, 3-star × 3) separates top-4 from bottom-4 boards better than star points (0.87 against 0.73, chance a top-4 board scores higher than a bottom-4 one).
 - Low-cost carry below 3 stars: 3 of 177 top-4 boards, 25 of 180 bottom-4 boards.
@@ -223,13 +223,13 @@ Earlier checks (version 4, same boards):
 ## Worked examples (tests in `tests/rating-grade.test.ts` and `tests/rating-areas.test.ts`)
 
 1. **Strong win.** 1st on a high-cost board, level 9 in stage 6, more upgrade value than the top 4, a main carry with 3 offensive items, a tank with 3 defensive items, nothing loose, nobody contesting. Every subject 100 → 100, S.
-2. **Rough loss.** 8th, out in stage 4 at level 5 on a standard board with 45 gold, 3 loose parts, no finished items, no defensive items, no upgrades (top 4 have upgrade value 8 each and no items), weakest board in the lobby, 2 players contesting. Gold 35, Levelling 30 (expected 7), Upgrades 0, Items 100 − 45 − 30 − 15 = 10, Result for your team 75, Contested units 45 → 35 × .05 + 30 × .10 + 0 × .35 + 10 × .25 + 75 × .20 + 45 × .05 = 24.5, D. Weakest: Upgrades.
+2. **Rough loss.** 8th, out in stage 4 at level 5 on a standard board with 45 gold, 3 loose parts, no finished items, no defensive items, no upgrades (top 4 have upgrade value 8 each and no items), weakest board in the lobby, 2 players contesting. Gold 35, Leveling 30 (expected 7), Upgrades 0, Items 100 − 45 − 30 − 15 = 10, Result for your team 75, Contested units 45 → 35 × .05 + 30 × .10 + 0 × .35 + 10 × .25 + 75 × .20 + 45 × .05 = 24.5, D. Weakest: Upgrades.
 3. **Average game.** Every subject 75 → 75, B.
 4. **Short game.** Ended in stage 3 with no unit holding 3 finished items and no defensive items → neither the full-carry nor the front-line penalty applies.
 5. **Reroll levelling.** A 3-star 2-cost unit holding 3 finished items makes a 2-cost reroll board: level 7 in stage 5 meets the expected 7 → 100. The same level on a standard board → 65.
 6. **High-cost levelling.** Six of eight units cost 4 or 5, no low-cost 3-star: level 8 in stage 6 → expected 9 → 65.
 7. **Upgrade value.** Two 2-star 4-costs and a 3-star 1-cost = 4 + 4 + 3 = 11; top-4 median 22 → 37.5.
 8. **Items.** One loose part alone → no penalty; two → 30 off. A caster holding two defensive items and nothing offensive → 15 off, and the line says "Defensive items on <caster>: give them to your front line". 6 finished items against a top-4 median of 8 → (1 − 6/8) × 60 = 15 off. A magic caster as main carry holding 3 attack-damage items → 10 off; the same items on a magic marksman → nothing.
-9. **Good numbers, 8th place.** Gold 100, Levelling 100, Upgrades 45, Items 90, Result for your team 75 (the weakest team, finishing where its strength put it), Contested units 100 → 5 + 10 + 15.75 + 22.5 + 15 + 5 = 73.3, B.
+9. **Good numbers, 8th place.** Gold 100, Leveling 100, Upgrades 45, Items 90, Result for your team 75 (the weakest team, finishing where its strength put it), Contested units 100 → 5 + 10 + 15.75 + 22.5 + 15 + 5 = 73.3, B.
 10. **Missing gold.** A game whose record has no `gold_left` → Gold "not enough data", graded on the other 5 subjects (`tests/rating-areas.test.ts`, `tests/matches-grading.test.ts`).
 11. **Sparse contester.** A level-9 board with 3 units holding 2 of your core units is not counted; a level-8 board with 6 units is (`tests/rating-areas.test.ts`).

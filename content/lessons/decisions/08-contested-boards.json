@@ -290,7 +290,7 @@
       ],
       "why": [
         "The 3-star would take {{toThreeStar}} of at most {{poolLeft}} copies while two rivals roll for them, so it's possible but very unlikely, and chasing it costs your gold.",
-        "Getting the 2-star is cheap, a 2-star carry with its items is still a solid core, and levelling brings pricier units that make up for the missing 3-star.",
+        "Getting the 2-star is cheap, a 2-star carry with its items is still a solid core, and leveling brings pricier units that make up for the missing 3-star.",
         "Keep your items on the carry, and swap the units that only made sense for the 3-star plan for stronger ones."
       ],
       "changes": [
@@ -304,7 +304,7 @@
         },
         {
           "if": "With low health",
-          "then": "Get the 2-star and stabilise with whatever strengthens the board now; a new plan can wait until you stop losing."
+          "then": "Get the 2-star and stabilize with whatever strengthens the board now; a new plan can wait until you stop losing."
         }
       ]
     }

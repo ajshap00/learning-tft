@@ -196,7 +196,7 @@
           ],
           "why": [
             "Adding the strong unit makes the board better at once, which medium health needs this late in the game.",
-            "Levelling gives the new unit its own space, so no core unit has to leave.",
+            "Leveling gives the new unit its own space, so no core unit has to leave.",
             "Late in the game, gold is worth what it buys, so turn it into board strength instead of holding it."
           ],
           "changes": [
@@ -294,7 +294,7 @@
           "id": "transitions-core-first",
           "title": "Carry upgrade or level 9 at 4-5",
           "setup": [
-            "It's 4-5. Your board levelled to 8 for its 4-cost carry, which is on the board at 1 star holding two items.",
+            "It's 4-5. Your board leveled to 8 for its 4-cost carry, which is on the board at 1 star holding two items.",
             "A second copy of your carry and a second copy of another unit sit on your bench.",
             "You have gold for either level 9 or a good number of rerolls, and your health is medium."
           ],
@@ -317,7 +317,7 @@
             {
               "id": "roll",
               "text": "Roll at level 8 for your carry's third copy",
-              "risk": "If the copy doesn't show up, you've spent gold you could have put towards a level."
+              "risk": "If the copy doesn't show up, you've spent gold you could have put toward a level."
             },
             {
               "id": "level",
@@ -339,7 +339,7 @@
           "why": [
             "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
             "An extra unit at level 9 helps a little, but a 2-star carry is the bigger jump in strength.",
-            "Once the carry is 2-star, the next gold you earn can go towards level 9."
+            "Once the carry is 2-star, the next gold you earn can go toward level 9."
           ],
           "changes": [
             {

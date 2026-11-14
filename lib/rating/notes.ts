@@ -68,7 +68,7 @@ export function teamNotes(input: GradeInput): string[] {
     const name = carry.name ?? carry.characterId;
     notes.push(
       plan
-        ? `Your carry ${name} was ${unitKind(named(carry))}. Low-cost carries usually need 3 stars to keep up late: the levelling guide's plan for ${carry.cost}-cost carries is to roll at level ${plan.stayAt} until they get there.`
+        ? `Your carry ${name} was ${unitKind(named(carry))}. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for ${carry.cost}-cost carries is to roll at level ${plan.stayAt} until they get there.`
         : `Your carry ${name} was ${unitKind(named(carry))}. Low-cost carries usually need 3 stars to keep up late.`,
     );
   }

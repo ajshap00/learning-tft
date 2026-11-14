@@ -48,7 +48,7 @@
           "bestOptionId": "save",
           "matters": [
             "The win-streak checklist asks for an item on a 2-star unit, some upgrades and an item or combat card, and you tick none of them.",
-            "An economy card pays more the longer you save, so it points towards saving.",
+            "An economy card pays more the longer you save, so it points toward saving.",
             "Stage 2 losses are cheap: one with two enemy units left costs {{lossWith2}} health."
           ],
           "why": [
@@ -300,11 +300,11 @@
           "question": "When does an augment count as a clear signal in the opening?",
           "options": [
             { "id": "a", "text": "Whenever it's a combat card" },
-            { "id": "b", "text": "When it points towards one plan" },
+            { "id": "b", "text": "When it points toward one plan" },
             { "id": "c", "text": "Only at the third augment round" }
           ],
           "correctOptionId": "b",
-          "explanation": "A clear signal is something that points one way: an early key unit with an item it can use, or an augment that points towards one plan."
+          "explanation": "A clear signal is something that points one way: an early key unit with an item it can use, or an augment that points toward one plan."
         },
         {
           "question": "You saved through stage 2 and reach stage 4 with lots of gold but a weak board. What's the danger?",

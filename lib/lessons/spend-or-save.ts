@@ -93,7 +93,7 @@ const REASONS: Record<RuleId, string> = {
   "mid-both":
     "You hold pairs, a strong unit is ready for the board and you have lots of gold, so level to add the unit and roll for the pairs.",
   "mid-roll": "With medium health and several pairs on the bench, rolling has a good chance of finding the copies you need.",
-  "mid-level": "With medium health and a strong unit ready for the board, levelling is a sure gain, because that unit makes your board better at once.",
+  "mid-level": "With medium health and a strong unit ready for the board, leveling is a sure gain, because that unit makes your board better at once.",
   "mid-wait":
     "With medium health, no pairs and nothing to add, a roll or a level would buy little, so hold and let pairs arrive from the shop.",
   "high-streak-roll":

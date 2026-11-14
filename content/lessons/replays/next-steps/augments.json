@@ -96,7 +96,7 @@
           "explanation": "Augments are bonuses that last the whole game, which is why it pays to pick one that fits your board and your health."
         },
         {
-          "question": "You plan to save gold towards interest. Which kind of economy augment suits that?",
+          "question": "You plan to save gold toward interest. Which kind of economy augment suits that?",
           "options": [
             {
               "id": "a",
@@ -290,7 +290,7 @@
     },
     {
       "id": "r3",
-      "label": "New situation: healthy, ahead, levelling soon",
+      "label": "New situation: healthy, ahead, leveling soon",
       "situations": [
         {
           "id": "augments-experience",
@@ -318,7 +318,7 @@
             {
               "id": "xp",
               "text": "The economy augment that gives experience",
-              "risk": "It doesn't make this round's fight any stronger, so it pays off only once you've levelled."
+              "risk": "It doesn't make this round's fight any stronger, so it pays off only once you've leveled."
             },
             {
               "id": "rerolls",
@@ -328,7 +328,7 @@
             {
               "id": "combat",
               "text": "The combat augment",
-              "risk": "You're already winning, and your board's big jump comes from levelling for its carry, which a fight boost doesn't speed up."
+              "risk": "You're already winning, and your board's big jump comes from leveling for its carry, which a fight boost doesn't speed up."
             }
           ],
           "bestOptionId": "xp",
@@ -338,7 +338,7 @@
             "Your bench has no pairs, so rerolls have nothing nearly finished to look for."
           ],
           "why": [
-            "Each kind of economy suits a different spot, and experience pushes you towards the higher levels your board is built for.",
+            "Each kind of economy suits a different spot, and experience pushes you toward the higher levels your board is built for.",
             "With health to spare, you can afford a pick that pays off over the next few rounds.",
             "Pick the economy that fits your board: experience for a board that levels first, rerolls for a bench full of pairs."
           ],

@@ -69,7 +69,7 @@
             },
             {
               "if": "If the 3-stars were already done",
-              "then": "Start levelling, because the cheap copies you needed are found and higher levels bring stronger units."
+              "then": "Start leveling, because the cheap copies you needed are found and higher levels bring stronger units."
             },
             {
               "if": "If others held most copies",
@@ -124,7 +124,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Shop odds are the chances of each cost showing up in your shop, and they change with your level, which is why levelling changes what the shop offers."
+          "explanation": "Shop odds are the chances of each cost showing up in your shop, and they change with your level, which is why leveling changes what the shop offers."
         },
         {
           "question": "You level from 6 to 8. Besides two more spaces on the board, what changes?",
@@ -143,7 +143,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Each level changes the shop odds, so levelling changes what the shop offers you, not only how big your board is."
+          "explanation": "Each level changes the shop odds, so leveling changes what the shop offers you, not only how big your board is."
         }
       ],
       "figures": {
@@ -215,7 +215,7 @@
           ],
           "why": [
             "Reroll at a level where the cost you need is common, and level 7 is the best of all for 3-cost units.",
-            "Levelling to 8 would cost gold and make each reroll less likely to show your carry.",
+            "Leveling to 8 would cost gold and make each reroll less likely to show your carry.",
             "With your pairs on the bench, every reroll here can upgrade something that already fights."
           ],
           "changes": [
@@ -256,7 +256,7 @@
             },
             {
               "id": "c",
-              "text": "Levelling is only allowed after stage 4"
+              "text": "Leveling is only allowed after stage 4"
             }
           ],
           "correctOptionId": "a",
@@ -267,7 +267,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Less often, because level 9 favours pricier units"
+              "text": "Less often, because level 9 favors pricier units"
             },
             {
               "id": "b",
@@ -279,7 +279,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Higher levels shift the shop towards expensive units, so past the level where a cost peaks, that cost shows up less often."
+          "explanation": "Higher levels shift the shop toward expensive units, so past the level where a cost peaks, that cost shows up less often."
         },
         {
           "question": "You reroll ten times at a level where the cost you need is rare. What has that cost you?",
@@ -316,7 +316,7 @@
           "id": "odds-crowded-four-cost",
           "title": "Few copies left of your carry",
           "setup": [
-            "It's 4-3. Your board levelled to 8 for its 4-cost carry, which is 1-star and holds two items.",
+            "It's 4-3. Your board leveled to 8 for its 4-cost carry, which is 1-star and holds two items.",
             "Two other players hold three copies of your carry each.",
             "Your health is medium, and no pairs sit on your bench."
           ],

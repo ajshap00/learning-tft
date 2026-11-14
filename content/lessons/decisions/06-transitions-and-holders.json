@@ -210,11 +210,11 @@
         },
         {
           "if": "With low health",
-          "then": "Spend to stabilise with what you have, because staying alive matters more than keeping options open."
+          "then": "Spend to stabilize with what you have, because staying alive matters more than keeping options open."
         },
         {
           "if": "If your items suited only one carry",
-          "then": "Lean towards the plans whose carry can use them, since a finished item can't be split back into parts."
+          "then": "Lean toward the plans whose carry can use them, since a finished item can't be split back into parts."
         }
       ],
       "figure": {

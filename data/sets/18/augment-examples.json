@@ -131,7 +131,7 @@
         ],
         "plan": [
           { "id": "DA_BacklineBlueprint", "why": "No traits are on yet, so a unit plus an emblem gives you something to build around." },
-          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems give you a direction to build towards while you still have no plan." }
+          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems give you a direction to build toward while you still have no plan." }
         ]
       }
     },
@@ -313,7 +313,7 @@
         "best": "DA_BodyguardTraining",
         "notes": {
           "DA_MoneyHungry_NotBroken": "Most of its gold comes at the start of later stages, and at 22 health you may not reach them. It's a good card early with health to spare.",
-          "DA_SpreadingRootsPlus": "Two random emblems ask you to build towards something new, and at the last augment round with 22 health you don't have the rounds. Emblems suit a board with no plan at 3-2."
+          "DA_SpreadingRootsPlus": "Two random emblems ask you to build toward something new, and at the last augment round with 22 health you don't have the rounds. Emblems suit a board with no plan at 3-2."
         },
         "takeaway": "Last augment and low? Pick the card that wins the next fight.",
         "difficulty": 2,
@@ -572,7 +572,7 @@
         ],
         "plan": [
           { "id": "DA_HardCommit", "why": "No trait of two or more units is on yet, so an emblem with units of that trait every stage hands you a plan." },
-          { "id": "DA_TheTraitTree", "why": "Three emblems give you a direction to build towards while you still have no plan." }
+          { "id": "DA_TheTraitTree", "why": "Three emblems give you a direction to build toward while you still have no plan." }
         ]
       }
     }

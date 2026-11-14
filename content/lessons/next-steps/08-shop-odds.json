@@ -15,7 +15,7 @@
       "heading": "Odds change by level",
       "lines": [
         "Each level changes how often units of each cost show up in your shop, and these chances are called shop odds.",
-        "So levelling changes what the shop offers you, not only how big your board is."
+        "So leveling changes what the shop offers you, not only how big your board is."
       ],
       "figure": {"kind": "odds", "levels": [3, 6, 9]}
     },

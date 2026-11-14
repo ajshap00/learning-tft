@@ -216,8 +216,8 @@ The original plan for lessons the first review unlocks (milestone 5). Most of th
 |---|---|
 | Interest and when to break it | Economy |
 | Win streaks and loss streaks | Economy |
-| Levelling timings: standard, fast 8, slow roll | Levelling |
-| Shop odds by level | Levelling |
+| Levelling timings: standard, fast 8, slow roll | Leveling |
+| Shop odds by level | Leveling |
 | Slamming items versus holding components | Items |
 | Choosing a carry and a tank for items | Items |
 | Trait breakpoints and when to stop chasing a trait | Traits |

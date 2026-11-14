@@ -15,7 +15,7 @@ const CASES: { id: ReviewCase; label: string; tells: string }[] = [
   {
     id: "front-fell",
     label: "Your front line died first",
-    tells: "Your tanks fell first (greyed out), and your back line was left with nobody to hide behind.",
+    tells: "Your tanks fell first (grayed out), and your back line was left with nobody to hide behind.",
   },
   {
     id: "back-fell",

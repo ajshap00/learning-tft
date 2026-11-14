@@ -29,7 +29,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: gold saved early earns interest in every round still to come, and items help in every fight.",
     steps: [
       "Combine item parts into finished items.",
-      `Start saving towards ${rules.maxInterestGold} gold for interest.`,
+      `Start saving toward ${rules.maxInterestGold} gold for interest.`,
       `Pick an augment at ${rules.augmentRounds.split(",")[0]}.`,
     ],
   },

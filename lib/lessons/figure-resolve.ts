@@ -170,7 +170,7 @@ function resolveUnits(ctx: Context, spec: Extract<FigureSpec, { kind: "units" }>
         label: PICTURE,
         alt: pool
           ? `${PICTURE}: one unit of each cost, 1-cost to 5-cost, with how many copies of each the shared pool holds: ${list(units.map((u) => `${copies(u.cost)} of each ${costWords(u.cost)}`))}.`
-          : `${PICTURE}: one unit of each cost in its cost-coloured frame: ${list(units.map((u) => `${u.name}, ${costWords(u.cost)}`))}.`,
+          : `${PICTURE}: one unit of each cost in its cost-colored frame: ${list(units.map((u) => `${u.name}, ${costWords(u.cost)}`))}.`,
         rows: [{ units: units.map((u) => one(u, pool ? `${copies(u.cost)} copies` : costWords(u.cost))) }],
       };
     }

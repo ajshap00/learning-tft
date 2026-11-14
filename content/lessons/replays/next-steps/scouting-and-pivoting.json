@@ -37,7 +37,7 @@
           "options": [
             {
               "id": "same-job",
-              "text": "Build towards the other Magic Caster, and move the items once it's 2-star",
+              "text": "Build toward the other Magic Caster, and move the items once it's 2-star",
               "risk": "It's 1-star for now, so the board may stay a little weaker until its third copy turns up."
             },
             {
@@ -165,7 +165,7 @@
           "id": "scouting-stay-late",
           "title": "Tempted to change plan at 5-2",
           "setup": [
-            "It's 5-2 and your health is low, with a board that levelled high for a 5-cost carry, now on the board holding three items.",
+            "It's 5-2 and your health is low, with a board that leveled high for a 5-cost carry, now on the board holding three items.",
             "Scouting shows another player has started collecting your carry, and this round's shop had no upgrades for you.",
             "This round's shop did offer a different expensive unit you could build a new plan around."
           ],
@@ -203,7 +203,7 @@
           "bestOptionId": "keep",
           "matters": [
             "It's late, your board is nearly finished, and your health and gold are both low, which are the moments not to pivot.",
-            "One player collecting your carry makes its upgrade harder, but your board still has its carry and main tank fully itemised.",
+            "One player collecting your carry makes its upgrade harder, but your board still has its carry and main tank fully itemized.",
             "One unlucky shop is no reason to change anything."
           ],
           "why": [

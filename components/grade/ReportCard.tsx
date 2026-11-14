@@ -80,7 +80,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
             </>
           )}
           <p className="mt-2">
-            <strong className="font-bold">To practise: </strong>
+            <strong className="font-bold">To practice: </strong>
             {REPORT_TIPS[key]}
           </p>
           {lesson && (

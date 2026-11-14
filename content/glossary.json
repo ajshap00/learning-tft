@@ -383,7 +383,7 @@
       "alsoCalled": [
         "reroll comp"
       ],
-      "meaning": "A plan that stays at a low level and rolls for 3-star copies of cheap units, instead of levelling up for expensive ones.",
+      "meaning": "A plan that stays at a low level and rolls for 3-star copies of cheap units, instead of leveling up for expensive ones.",
       "group": "Gold and levels",
       "see": [
         "slow roll",
@@ -393,7 +393,7 @@
     },
     {
       "term": "hyper roll",
-      "meaning": "A cheap reroll plan pushed hard: you skip levelling and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast.",
+      "meaning": "A cheap reroll plan pushed hard: you skip leveling and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast.",
       "group": "Gold and levels",
       "see": [
         "reroll board"
@@ -609,7 +609,7 @@
       "alsoCalled": [
         "angle"
       ],
-      "meaning": "A plan you're leaning towards. \"Playing for that line\" means heading for that board if the game allows it.",
+      "meaning": "A plan you're leaning toward. \"Playing for that line\" means heading for that board if the game allows it.",
       "group": "Your board and plan",
       "see": [
         "comp",
@@ -734,7 +734,7 @@
       ]
     },
     {
-      "term": "stabilise",
+      "term": "stabilize",
       "alsoCalled": [
         "stable"
       ],

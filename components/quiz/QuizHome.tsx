@@ -243,7 +243,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
         </Button>
         {loadFailed && <LoadFailed />}
         <p className="mt-2 hidden max-w-prose text-base text-ink-muted sm:mt-0 sm:block">
-          {choice === suggestion ? "Good pick: this is the subject to practise next." : `Not sure? ${choiceName(suggestion)} is the one to practise next.`}
+          {choice === suggestion ? "Good pick: this is the subject to practice next." : `Not sure? ${choiceName(suggestion)} is the one to practice next.`}
         </p>
       </div>
       <p className="mt-8 max-w-prose text-base text-ink-muted">

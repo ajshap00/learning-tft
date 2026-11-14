@@ -90,7 +90,7 @@
     },
     {
       "id": "r2",
-      "label": "New situation: saving and levelling mid-game",
+      "label": "New situation: saving and leveling mid-game",
       "situations": [
         {
           "id": "first-game-plan-r2-steady-pace",
@@ -127,19 +127,19 @@
             "A strong unit is ready for the board, so the new slot is filled at once."
           ],
           "why": [
-            "The plan for the middle of the game is to save towards {{maxInterestGold}} and level at a steady pace, and this move does both.",
-            "A common pace is level 8 around {{level8Round}}, so levelling now keeps your board growing on time.",
+            "The plan for the middle of the game is to save toward {{maxInterestGold}} and level at a steady pace, and this move does both.",
+            "A common pace is level 8 around {{level8Round}}, so leveling now keeps your board growing on time.",
             "Your health is high, so there's no need to spend your savings on rerolls yet."
           ],
           "changes": [
-            { "if": "With 40 gold instead", "then": "Wait a round: levelling would drop you further from {{maxInterestGold}}, and your high health can wait." },
+            { "if": "With 40 gold instead", "then": "Wait a round: leveling would drop you further from {{maxInterestGold}}, and your high health can wait." },
             { "if": "With low health", "then": "Level and then roll some of your savings too, because a stronger board matters more than interest now." }
           ]
         }
       ],
       "checks": [
         {
-          "question": "Early on, you can make a cheap unit 2-star or buy a pricier unit at 1 star. Which does the plan usually favour?",
+          "question": "Early on, you can make a cheap unit 2-star or buy a pricier unit at 1 star. Which does the plan usually favor?",
           "options": [
             { "id": "a", "text": "The cheap 2-star" },
             { "id": "b", "text": "The pricier 1-star" },
@@ -201,7 +201,7 @@
             },
             {
               "id": "level",
-              "text": "Buy experience towards level 9",
+              "text": "Buy experience toward level 9",
               "risk": "Level 9 takes {{xpToNext}} experience, and buying the rest costs {{levelGold}} gold, more than you hold, so it adds nothing this round."
             }
           ],
@@ -214,7 +214,7 @@
           "why": [
             "Spending your savings to upgrade the units your team relies on is what the plan saves for, and the start of stage 4 is one of those moments.",
             "Start with your carry's copies and your main tank's, and stop once the board looks able to win.",
-            "Keep what's left, so you can start saving towards {{maxInterestGold}} again."
+            "Keep what's left, so you can start saving toward {{maxInterestGold}} again."
           ],
           "changes": [
             { "if": "With high health and a board that wins", "then": "Roll only the gold above {{maxInterestGold}} and keep your savings, because the board is already doing its job." },
@@ -242,7 +242,7 @@
             { "id": "c", "text": "As fast as you can, spending all your gold" }
           ],
           "correctOptionId": "a",
-          "explanation": "Level up at a steady pace while you save towards {{maxInterestGold}}, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
+          "explanation": "Level up at a steady pace while you save toward {{maxInterestGold}}, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
         },
         {
           "question": "After a game, where on this site do you find its coaching grade and a lesson that can help?",

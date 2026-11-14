@@ -26,9 +26,10 @@ import {
   makeWhoMoves,
   oddsLevels,
 } from "@/lib/quizzes/makers";
-import { availableKinds } from "@/lib/quizzes/bank";
+import { availableKinds, offeredKinds, withPart } from "@/lib/quizzes/bank";
+import { splitQuizKit } from "@/lib/quizzes/kit";
 import { arrangeOptions, makeRun } from "@/lib/quizzes/select";
-import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
+import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, sectionOf, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 
 const kit = getQuizKit()!;
@@ -63,9 +64,9 @@ function wellFormed(q: QuizQuestion) {
 describe("positioning: where a unit stands", () => {
   const qs = many((s) => makeWhereStands(kit, seededRng(s)), 120);
 
-  it("tanks stand in front, marksmen and casters behind, assassins in a back corner", () => {
+  it("tanks stand in front, marksmen and casters behind, assassins in the back row's corners", () => {
     // The lesson's rule, written out here: row 0 is the front.
-    const expected = { tank: "front", marksman: "back", caster: "back", assassin: "corner" } as const;
+    const expected = { tank: "front", marksman: "back", caster: "back", assassin: "back" } as const;
     expect(qs.length).toBe(120);
     const jobs = new Set<string>();
     for (const q of qs) {
@@ -74,11 +75,12 @@ describe("positioning: where a unit stands", () => {
       const job = q.picture.unit.role!.job as keyof typeof expected;
       jobs.add(job);
       expect(q.correctOptionId, q.key).toBe(expected[job]);
-      // And JOB_PLACE agrees: every space of the answer is one where the job stands.
-      const spaces = PLACE_OPTIONS[q.correctOptionId as keyof typeof PLACE_OPTIONS].spaces;
-      for (const [r, c] of spaces) expect(JOB_PLACE[job].spaces.some(([jr, jc]) => jr === r && jc === c), q.key).toBe(true);
-      // A back corner and the back row are never offered together (a corner is in the back row).
-      expect(q.options.some((o) => o.id === "corner") && q.options.some((o) => o.id === "back"), q.key).toBe(false);
+      // And JOB_PLACE agrees: every space where the job stands lies in the answer's row, and in no other option.
+      const holds = (id: string) => JOB_PLACE[job].spaces.every(([jr, jc]) => PLACE_OPTIONS[id as keyof typeof PLACE_OPTIONS].spaces.some(([r, c]) => r === jr && c === jc));
+      expect(q.options.filter((o) => holds(o.id)).map((o) => o.id), q.key).toEqual([q.correctOptionId]);
+      // The options never hint at the answer: the same three rows, front to back, every time.
+      expect(q.options.map((o) => o.id), q.key).toEqual(["front", "middle", "back"]);
+      if (job === "assassin") expect(q.explanation, q.key).toMatch(/corner/);
       if (job === "tank") expect(q.picture.unit.ranged).toBe(false);
       if (job === "marksman" || job === "caster") expect(q.picture.unit.ranged).toBe(true);
     }
@@ -311,8 +313,7 @@ describe("every kind", () => {
       expect(made, kind).toBeGreaterThan(seeds * 0.9);
       if (KEEP_ORDER.has(kind)) {
         // A natural order is kept only where the options are always the same full set, so their order gives nothing away.
-        // (Where-stands swaps "back row" for "back corner" when the unit is an assassin.)
-        expect(sets.size, `${kind} offers one fixed set`).toBeLessThanOrEqual(kind === "where-stands" ? 2 : 1);
+        expect(sets.size, `${kind} offers one fixed set`).toBe(1);
         continue;
       }
       expect(Math.max(...counts.filter(Boolean)) / made, `${kind}: ${counts.join(", ")}`).toBeLessThanOrEqual(0.4);
@@ -397,10 +398,29 @@ describe("missing data makes a kind unavailable, not broken", () => {
     expect(availableKinds(without({ rules: { ...kit.rules, streakSteps: [] } }))).not.toContain("streak-gold");
   });
 
-  it("the kit is cut down for the page: no ability text or item descriptions", () => {
-    const json = JSON.stringify(kit);
+  it("the kit is cut down for the page: no ability text or item descriptions, and the advanced banks left for later", () => {
+    const { base, part } = splitQuizKit(kit);
     expect(kit.units.every((u) => !("ability" in u) && !("stats" in u))).toBe(true);
     expect(kit.recipes.every((i) => i.description === null)).toBe(true);
-    expect(json.length).toBeLessThan(200_000);
+    // The page's budget. The advanced banks (which keep growing) load on demand, so they are not counted here.
+    expect(JSON.stringify(base).length).toBeLessThan(200_000);
+    expect(base.advanced).toEqual([]);
+    expect(base.augmentMoments).toEqual([]);
+    expect(part.advanced).toEqual(kit.advanced);
+  });
+
+  it("the page's kit offers every subject, and with the advanced part loaded asks exactly what the full kit asks", () => {
+    const { base, part } = splitQuizKit(kit);
+    const full = availableKinds(kit);
+    expect(base.deferredKinds).toEqual(full.filter((k) => sectionOf(KIND_SUBJECT[k]) === "advanced"));
+    expect(offeredKinds(base).sort()).toEqual([...full].sort());
+    // Fundamentals need nothing from the part: the boards keep their own extra units and items.
+    expect(makeRun(base, "mixed", 11)).toEqual(makeRun(kit, "mixed", 11));
+    expect(makeRun(base, "boards", 12)).toEqual(makeRun(kit, "boards", 12));
+    const joined = withPart(base, JSON.parse(JSON.stringify(part)));
+    expect(availableKinds(joined)).toEqual(full);
+    for (const choice of ["mixed-advanced", "augments", "item-decisions", "game-decisions"] as const) expect(makeRun(joined, choice, 13)).toEqual(makeRun(kit, choice, 13));
+    // A broken part adds nothing rather than breaking the page.
+    expect(availableKinds(withPart(base, { advanced: "junk" } as never))).toEqual(availableKinds(base));
   });
 });

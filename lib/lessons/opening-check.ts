@@ -36,12 +36,12 @@ export const PLAN_WORDS: Record<OpeningPlan, string> = {
 /** What each plan sets up, and what it costs. */
 export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }> = {
   "play-for-wins": {
-    gives: "Streak gold, health kept, and damage dealt to everyone you beat.",
+    gives: "Streak gold, health kept and damage dealt to everyone you beat.",
     costs: "You keep spending gold to stay ahead.",
   },
   save: {
-    gives: "Streak gold, interest, and earlier carousel picks for better parts.",
-    costs: "Health. You must be strong by stage 4, because far behind there's no reliable way back.",
+    gives: "Streak gold, interest and earlier carousel picks for better parts.",
+    costs: "Health. You must be strong by stage 4, because once you fall far behind there's no reliable way back.",
   },
 };
 

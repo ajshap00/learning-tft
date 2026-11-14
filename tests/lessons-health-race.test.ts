@@ -114,7 +114,7 @@ describe("same-round knock-outs", () => {
     expect(raceHeadline(start)).toBe("Press Win a fight or Lose a fight to play the first round.");
     const lost = playRound(start, false);
     expect(raceHeadline(lost)).toContain(`you lost ${fightHit(1)} health.`);
-    expect(raceHeadline(lost)).toMatch(/Press Win or Lose for the next round\.$/);
+    expect(raceHeadline(lost)).toMatch(/Press Win a fight or Lose a fight for the next round\.$/);
     expect(raceHeadline(playRound(start, true))).toContain("you won, no health lost.");
   });
 

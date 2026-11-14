@@ -50,7 +50,7 @@ export function StartAgainButton({ firstLessonHref, lessonIds }: { firstLessonHr
       </Button>
       {state === "failed" && (
         <p role="alert" className="m-0 max-w-xs text-base text-retry">
-          Could not start again just now. Check your connection and try again.
+          We couldn&apos;t start the lesson again just now. Check your connection, then try again.
         </p>
       )}
     </div>

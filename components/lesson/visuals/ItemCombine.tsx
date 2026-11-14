@@ -56,7 +56,7 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
   const [first, second] = build.parts;
 
   let caption = `${first.name} and ${second.name} are item parts. Together they make ${build.item.name}, an item ${name} holds on this board.`;
-  if (ready) caption = `${build.item.name} is ready. Give it to ${name}, your carry, your main damage dealer.`;
+  if (ready) caption = `${build.item.name} is ready. Give it to ${name}, your carry and main damage dealer.`;
   else if (full)
     caption = `${name} is full: ${shown.length} items, the build this board gives it. That is usually stronger than 1 item each on ${shown.length} units.`;
   else if (onCarry > 0) caption = `${name} holds ${onCarry} of ${slots} items. Combine the next two parts: ${first.name} and ${second.name} make ${build.item.name}.`;

@@ -122,9 +122,9 @@ export function buildVerdict(slots: Slots, numbers: Numbers): string {
     );
   }
   if (count("armor") === SLOTS)
-    return "Three armor items: the attack bar is tall, but armor does nothing against magic, so the magic bar stays short. A smart enemy just hits it with magic.";
+    return "Three armor items: the attack bar is tall, but armor does nothing against magic, so the magic bar stays short. A smart enemy hits it with magic instead.";
   if (count("magicResist") === SLOTS)
-    return "Three magic resist items: the magic bar is tall, but magic resist does nothing against attacks, so the attack bar stays short. A smart enemy just hits it with attacks.";
+    return "Three magic resist items: the magic bar is tall, but magic resist does nothing against attacks, so the attack bar stays short. A smart enemy hits it with attacks instead.";
   const weak = weakSpot(t);
   if (weak === "magic") return "The magic bar is the weak spot: armor only guards against attacks, so with more armor than magic resist, magic hits harder.";
   if (weak === "attack") return "The attack bar is the weak spot: magic resist only guards against magic, so with more magic resist than armor, attacks hit harder.";
@@ -210,7 +210,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   { id: "health", group: "tank", label: "Health", hint: "More hits before your front line falls.", kind: "scale" },
   { id: "resists", group: "tank", label: "Resistances", hint: "Armor and magic resist, both.", kind: "scale" },
   { id: "healing", group: "tank", label: "Healing on the damage dealer", hint: "Keeps the carry alive while it works.", kind: "yes-no" },
-  { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, weakening effects, or reaching their back line.", kind: "yes-no" },
+  { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, weakening effects or reaching their back line.", kind: "yes-no" },
 ];
 
 /** What the made-up board already has when the picture opens. */

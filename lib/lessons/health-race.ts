@@ -172,7 +172,7 @@ export function raceHeadline(state: RaceState): string {
   if (state.round === 0) return "Press Win a fight or Lose a fight to play the first round.";
   const at = `Round ${raceRound(state.round).name}`;
   const out = knockedOutThisRound(state);
-  const outLine = out.map((p) => `${p.name === YOU ? "You are" : `${p.name} is`} out and ${p.name === YOU ? "finish" : "finishes"} ${ordinal(p.place)}.`).join(" ");
+  const outLine = out.map((p) => `${p.name === YOU ? "You are" : `${p.name} is`} knocked out and ${p.name === YOU ? "finish" : "finishes"} ${ordinal(p.place)}.`).join(" ");
   if (state.over) {
     const winner = state.players.find((p) => p.place === 1)!;
     return `${outLine ? `${outLine} ` : ""}Game over: ${winner.name === YOU ? "you are" : `${winner.name} is`} the last one standing. Press Start again to play another game.`;
@@ -185,5 +185,5 @@ export function raceHeadline(state: RaceState): string {
   }
   const lost = state.hits[YOU];
   const yours = lost ? `you lost ${lost} health.` : "you won, no health lost.";
-  return `${at}: ${yours} ${outLine || othersLine} Press Win or Lose for the next round.`;
+  return `${at}: ${yours} ${outLine || othersLine} Press Win a fight or Lose a fight for the next round.`;
 }

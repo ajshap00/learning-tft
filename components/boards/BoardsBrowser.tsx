@@ -97,8 +97,8 @@ function useInView<T extends Element>() {
  * difficulty, emblem; picked values show as removable chips under the bar)
  * and a sort menu. "Compare" swaps the grid for every comp in the meta
  * database as one sortable table of our consensus numbers (./CompareView).
- * Picking a board opens its details in a wide panel over the page (most of
- * the screen from laptop width, the whole screen on phones; owner,
+ * Picking a board opens its details in a wide panel over the page (all but
+ * a strip of the page from laptop width, the whole screen below it; owner,
  * 2026-11-13: "only taking half the screen is unnecessary"): its full card
  * (drawn on the server and passed in by board id, so it costs nothing until
  * opened), the versions switch when it has variations, and its consensus
@@ -407,7 +407,8 @@ export function BoardsBrowser({
                 All boards
               </button>
               <p id="panel-title" className="m-0 min-w-0 flex-1 truncate text-base font-bold text-ink">
-                {openRecord?.name ?? "Board"}
+                {/* The version on show, so the line always names the board under it. */}
+                {shownRecord?.name ?? openRecord?.name ?? "Board"}
               </p>
               <button
                 type="button"

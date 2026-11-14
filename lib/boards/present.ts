@@ -33,3 +33,15 @@ export function splitCondition(line: { text: string; parts?: TextPart[] }): { le
 
 /** The plain words of some parts, as one string. */
 export const partsText = (parts: TextPart[]) => parts.map((p) => (typeof p === "string" ? p : p.text)).join("");
+
+/**
+ * A board's traits in the order its details show them: switched-on traits
+ * first, and among them the traits with steps (the board's real synergies,
+ * "Vanguard 4") before one-unit unique traits, which the game lists first by
+ * their gold colour but which say little about how the board is built. The
+ * saved order is kept within each group.
+ */
+export function traitsForDetails<T extends { active: boolean; breakpoints?: number[] }>(traits: T[]): T[] {
+  const group = (t: T) => (t.active ? ((t.breakpoints?.length ?? 0) > 1 ? 0 : 1) : 2);
+  return traits.map((t, i) => ({ t, i })).sort((a, b) => group(a.t) - group(b.t) || a.i - b.i).map(({ t }) => t);
+}

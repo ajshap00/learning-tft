@@ -73,7 +73,7 @@ export function quizUnit(unit: UnitView): QuizUnit {
   };
 }
 
-/** An item cut down to its picture, recipe and stat kind (no game text). */
+/** An item cut down to its picture, recipe and stats (no game text); the stat values judge who uses it (lib/game/item-fit). */
 export function quizItem(item: ItemView): ItemView {
   return {
     id: item.id,
@@ -88,6 +88,7 @@ export function quizItem(item: ItemView): ItemView {
     descriptionFromStandard: false,
     ...(item.statKind ? { statKind: item.statKind } : {}),
     ...(item.statWords ? { statWords: item.statWords } : {}),
+    ...(item.stats ? { stats: item.stats } : {}),
   };
 }
 

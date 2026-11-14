@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
 import rules from "@/data/rules.json";
+import { holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
 import { SLOT_OF, fitOf, plays, traitCounts, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
@@ -283,6 +284,10 @@ describe("boards: the carry and its items", () => {
         expect(o.item!.category ?? "finished", `${q.key} ${o.text}`).toBe("finished");
       }
       expect(q.options.find((o) => o.id === q.correctOptionId)!.item!.statKind).toBe("offensive");
+      // By the carry's role and the items' stats: it uses the answer, and gets nothing from the others.
+      const carry = [...kit.units, ...kit.extraUnits].find((u) => u.id === unitId)!;
+      expect(holderFit(q.options.find((o) => o.id === q.correctOptionId)!.item!, carry), q.key).toBe("good");
+      for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("poor");
       // The picture hides the items, so it does not show the answer.
       if (q.picture.type !== "board") throw new Error("board picture expected");
       expect(q.picture.board.every((p) => (p.items ?? []).length === 0)).toBe(true);

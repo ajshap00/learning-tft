@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
-import { damageFit } from "@/lib/game/item-fit";
+import { damageFit, holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import {
   holdableItems,
@@ -119,6 +119,18 @@ describe("who-holds-it", () => {
       expect(front.role?.job, q.key).toBe("tank");
       expect(["marksman", "caster"], q.key).toContain(back.role?.job);
       if (q.picture.item.statKind === "offensive") expect(damageFit(q.picture.item, back), q.key).toBe("fits");
+    }
+  });
+
+  it("the unit it goes on uses its stats, and the other is a poor holder, never a good one shown as wrong", () => {
+    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80);
+    for (const q of qs) {
+      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      const front = q.picture.board.find((p) => p.row === 0)!.unit;
+      const back = q.picture.board.find((p) => p.row === 3)!.unit;
+      const [right, other] = q.correctOptionId === "front" ? [front, back] : [back, front];
+      expect(holderFit(q.picture.item, right), `${q.key} ${right.name}`).toBe("good");
+      expect(holderFit(q.picture.item, other), `${q.key} ${other.name}`).toBe("poor");
     }
   });
 

@@ -1,31 +1,101 @@
-import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import type { ItemView } from "@/lib/sets/catalog";
+import type { ItemStat } from "@/lib/sets/lookup";
+import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
 
 /**
- * Whether a damage item suits a unit's damage type, from the unit's role
- * (Attack, Magic or Hybrid, from set data) and the item's saved stat words.
- * The unit-classes lesson teaches the rule: attack damage makes Attack units
- * stronger, ability power makes Magic units stronger, Hybrid units use both.
- * Attack speed, mana and defensive stats suit any damage type here.
+ * How well a unit uses an item, judged from set data: the unit's role (damage
+ * type Attack, Magic or Hybrid, and its job) and the item's saved stats. A
+ * unit's usual items (unit-items.json) are its best fits, not the only items
+ * it can use; these rules say whether an item's stats serve the unit's job at
+ * all, so an item off the list can still be a good fit and a quiz never calls
+ * it unusable for that reason alone. The unit-classes lesson teaches the base
+ * rule: attack damage makes Attack units stronger, ability power makes Magic
+ * units stronger, Hybrid units use both.
  */
 export type DamageFit = "fits" | "mismatch" | "unknown";
 
 const ATTACK_WORDS = ["attack damage", "critical strike chance"];
 const MAGIC_WORDS = ["ability power"];
 
-export function damageFit(item: Pick<ItemView, "statWords">, unit: Pick<UnitView, "role">): DamageFit {
-  const words = item.statWords ?? [];
-  if (!unit.role || words.length === 0) return "unknown";
-  const attack = words.some((w) => ATTACK_WORDS.includes(w));
-  const magic = words.some((w) => MAGIC_WORDS.includes(w));
-  if (unit.role.damage === "hybrid" || attack === magic) return "fits";
-  if (attack) return unit.role.damage === "attack" ? "fits" : "mismatch";
-  return unit.role.damage === "magic" ? "fits" : "mismatch";
-}
+type FitItem = Pick<ItemView, "statWords"> & { stats?: readonly ItemStat[] };
+type FitUnit = { role?: { damage: RoleDamage; job: RoleJob } };
 
-/** The damage type an item leans to, if any: "attack" for attack damage or crit, "magic" for ability power. */
-export function itemDamageLean(item: Pick<ItemView, "statWords">): "attack" | "magic" | null {
+/**
+ * The damage type an item leans to, if any. From stat values when saved:
+ * "attack" when its attack damage plus attack speed is more than twice its
+ * ability power (attack speed multiplies attack damage), "magic" when its
+ * ability power is more than twice its attack damage plus attack speed, else
+ * none (it serves both, like an item giving equal ability power and attack
+ * speed). Without values, from the stat words: attack damage or crit against
+ * ability power.
+ */
+export function itemDamageLean(item: FitItem): "attack" | "magic" | null {
+  if (item.stats && item.stats.length > 0) {
+    const value = (key: string) => item.stats!.find((s) => s.key === key)?.value ?? 0;
+    const ad = value("AD");
+    const ap = value("AP");
+    const attackSide = ad + value("AS");
+    if (ad > 0 && attackSide > 2 * ap) return "attack";
+    if (ap > 0 && ap > 2 * attackSide) return "magic";
+    return null;
+  }
   const words = item.statWords ?? [];
   const attack = words.some((w) => ATTACK_WORDS.includes(w));
   const magic = words.some((w) => MAGIC_WORDS.includes(w));
   return attack === magic ? null : attack ? "attack" : "magic";
+}
+
+/** Whether a damage item suits a unit's damage type: an item leaning to one type does little for a unit of the other. */
+export function damageFit(item: FitItem, unit: FitUnit): DamageFit {
+  const known = (item.stats?.length ?? 0) > 0 || (item.statWords?.length ?? 0) > 0;
+  if (!unit.role || !known) return "unknown";
+  const lean = itemDamageLean(item);
+  if (!lean || unit.role.damage === "hybrid") return "fits";
+  return lean === unit.role.damage ? "fits" : "mismatch";
+}
+
+/**
+ * A holder's fit for an item: "good" when the item's stats serve the unit's
+ * job, "poor" when nothing in it does, "unknown" when it is mixed or the data
+ * is missing. Never decided by whether the item is on the unit's usual list.
+ *
+ * - Tank: good with any health, armor or magic resist; poor when it gives
+ *   damage stats only.
+ * - Fighter or assassin (fights up close, so defences help it too): good with
+ *   defences or a damage stat of its type; poor when the item leans to the
+ *   other damage type and gives no defences.
+ * - Marksman, caster or specialist (the back line): poor when the item leans
+ *   to the other damage type or gives none of the stats the unit uses
+ *   (Attack: attack damage, attack speed, crit, damage amp; Magic: ability
+ *   power, mana, damage amp, and attack speed for a marksman or specialist,
+ *   whose attacks carry its damage); unknown when defences outnumber the
+ *   stats it uses; else good.
+ */
+export type HolderFit = "good" | "poor" | "unknown";
+
+const DEFENCE = new Set(["Health", "Armor", "MagicResist"]);
+const DAMAGE = new Set(["AD", "AP", "AS", "CritChance", "DamageAmp"]);
+const KNOWN = new Set([...DEFENCE, ...DAMAGE, "ManaRegen", "Omnivamp"]);
+const USES: Record<RoleDamage, readonly string[]> = {
+  attack: ["AD", "AS", "CritChance", "DamageAmp"],
+  magic: ["AP", "ManaRegen", "DamageAmp"],
+  hybrid: ["AD", "AP", "AS", "CritChance", "DamageAmp", "ManaRegen"],
+};
+
+export function holderFit(item: FitItem, unit: FitUnit): HolderFit {
+  const keys = (item.stats ?? []).map((s) => s.key);
+  if (!unit.role || keys.length === 0 || keys.some((k) => !KNOWN.has(k))) return "unknown";
+  const { damage, job } = unit.role;
+  const defences = keys.filter((k) => DEFENCE.has(k)).length;
+  const lean = itemDamageLean(item);
+  const opposite = lean !== null && damage !== "hybrid" && lean !== damage;
+  if (job === "tank") return defences > 0 ? "good" : keys.some((k) => DAMAGE.has(k)) ? "poor" : "unknown";
+  const uses = new Set([...USES[damage], ...(damage === "magic" && (job === "marksman" || job === "specialist") ? ["AS"] : [])]);
+  const used = keys.filter((k) => uses.has(k)).length;
+  if (job === "fighter" || job === "assassin") {
+    if (opposite && defences === 0) return "poor";
+    return defences > 0 || (used > 0 && !opposite) ? "good" : "unknown";
+  }
+  if (opposite || used === 0) return "poor";
+  return defences > used ? "unknown" : "good";
 }

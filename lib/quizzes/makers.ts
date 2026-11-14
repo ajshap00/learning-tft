@@ -1,5 +1,5 @@
 import { HEALTH_BANDS } from "@/config/quiz";
-import { damageFit } from "@/lib/game/item-fit";
+import { holderFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
 import { streakWords, type Need } from "@/lib/lessons/augment-choice";
 import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
@@ -122,37 +122,25 @@ export function holdableItems(kit: QuizKit): ItemView[] {
 /** A finished item made for stats, not an emblem (which mainly gives a trait) or another special kind. */
 const isPlainItem = (item: ItemView) => !item.category || item.category === "finished";
 
-/** Prefer the units that pass `best`; fall back to the whole list when none do (a set without roles). */
-function preferred(units: QuizUnit[], best: (u: QuizUnit) => boolean): QuizUnit[] {
-  const top = units.filter(best);
-  return top.length > 0 ? top : units;
-}
-
 const BACK_JOBS = new Set(["marksman", "caster"]);
 
 export const makeWhoHoldsIt: Maker = (kit, rng) => {
   const parts = new Map(kit.components.map((c) => [c.id, c]));
   const item = pick(rng, holdableItems(kit));
   if (!item) return null;
-  // One clear answer: the front unit is a tank, and the back unit is a marksman or
-  // caster whose damage type suits an offensive item (lesson "Know each unit's role").
-  const melee = pick(
-    rng,
-    preferred(kit.units.filter((u) => !u.ranged && u.cost <= CHEAP), (u) => u.role?.job === "tank"),
-  );
-  const ranged = pick(
-    rng,
-    preferred(
-      kit.units.filter((u) => u.ranged && u.cost <= CHEAP),
-      (u) => !!u.role && BACK_JOBS.has(u.role.job) && (item.statKind !== "offensive" || damageFit(item, u) === "fits"),
-    ),
-  );
+  // One clear answer, a beginner's fit or misfit (lesson "Know each unit's role"):
+  // the unit it goes on uses its stats, and the other gets nothing from them
+  // (lib/game/item-fit holderFit). Never a good holder shown as the wrong one.
+  const defensive = item.statKind === "defensive";
+  const tanks = kit.units.filter((u) => !u.ranged && u.cost <= CHEAP && u.role?.job === "tank");
+  const backs = kit.units.filter((u) => u.ranged && u.cost <= CHEAP && !!u.role && BACK_JOBS.has(u.role.job));
+  const melee = pick(rng, tanks.filter((u) => holderFit(item, u) === (defensive ? "good" : "poor")));
+  const ranged = pick(rng, backs.filter((u) => holderFit(item, u) === (defensive ? "poor" : "good")));
   if (!melee || !ranged) return null;
   const [a, b] = item.recipe!.map((p) => parts.get(p.id)!) as [ItemView, ItemView];
   const front: QuizOption = { id: "front", text: `${melee.name}, in the front row`, detail: "Melee: fights up close", unit: melee };
   const back: QuizOption = { id: "back", text: `${ranged.name}, in the back row`, detail: "Ranged: attacks from a distance", unit: ranged };
   const bench: QuizOption = { id: "bench", text: "Keep it on the bench for now" };
-  const defensive = item.statKind === "defensive";
   const words = listWords(item.statWords!);
   const one = item.statWords!.length === 1;
   return {
@@ -872,25 +860,30 @@ export const makeBoardCarry: Maker = (kit, rng) => {
 };
 
 export const makeCarryItem: Maker = (kit, rng) => {
-  // Every item any saved board puts on the carry, so a wrong choice is never one it uses.
+  // The answer is a damage item the board puts on its carry and the carry uses
+  // (holderFit good); each wrong choice is a tank item it gets nothing from
+  // (holderFit poor) and that no saved board puts on it. A carry that fights up
+  // close uses tank items too, so its boards are left out.
   const held = new Map(Object.entries(kit.heldItems).map(([id, items]) => [id, new Set(items)]));
-  const boards = savedBoards(kit);
   const tankItems = kit.recipes.filter(isTankItem);
-  const eligible = boards.filter((b) => {
+  const answers = (carry: QuizBoardPiece) => carry.items.filter((i) => isDamageItem(i) && holderFit(i, carry.unit) === "good");
+  const misfits = (carry: QuizBoardPiece, items: ItemView[]) => {
+    const mine = held.get(carry.unit.id) ?? new Set<string>();
+    return items.filter((i) => !mine.has(i.id) && holderFit(i, carry.unit) === "poor");
+  };
+  const eligible = savedBoards(kit).filter((b) => {
     const carry = damageCarry(b);
-    const mine = held.get(carry?.unit.id ?? "");
-    return carry && mine && tankItems.filter((i) => !mine.has(i.id)).length >= 3;
+    return carry && held.has(carry.unit.id) && answers(carry).length > 0 && misfits(carry, tankItems).length >= 3;
   });
   const board = pick(rng, eligible);
   if (!board) return null;
   const carry = damageCarry(board)!;
-  const answer = pick(rng, carry.items.filter(isDamageItem))!;
-  const mine = held.get(carry.unit.id)!;
+  const answer = pick(rng, answers(carry))!;
   const boardTankItems = board.pieces.filter((p) => p !== carry).flatMap((p) => p.items.filter(isTankItem));
   const wrong: ItemView[] = [];
-  for (const item of [...shuffle(rng, boardTankItems), ...shuffle(rng, tankItems)]) {
+  for (const item of [...shuffle(rng, misfits(carry, boardTankItems)), ...shuffle(rng, misfits(carry, tankItems))]) {
     if (wrong.length === 3) break;
-    if (!mine.has(item.id) && !wrong.some((w) => w.name === item.name) && item.name !== answer.name) wrong.push(item);
+    if (!wrong.some((w) => w.name === item.name) && item.name !== answer.name) wrong.push(item);
   }
   if (wrong.length < 3) return null;
   const pieces = boardPieces(board, { items: false, mark: carry.unit.id });

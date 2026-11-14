@@ -10,7 +10,6 @@ import {
   filtersFromQuery,
   matches,
   queryOf,
-  SORT_WORDS,
   SORTS,
   sortRecords,
   type FilterKey,
@@ -22,6 +21,7 @@ import { STRENGTH_ORDER, type RatedStrength } from "@/lib/boards/strength";
 import { CompareView } from "./CompareView";
 import { CompCard } from "./CompCard";
 import { CompNumbers } from "./CompNumbers";
+import { SortMenu } from "./SortMenu";
 import { StrengthChip } from "./StrengthChip";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with what it changes ("Rengar for Kog'Maw"). */
@@ -95,7 +95,7 @@ function useInView<T extends Element>() {
  * compact cards (./CompCard). One tidy control bar, sticky at the top: a
  * search box, a single Filters button (play style, main trait, carry,
  * difficulty, emblem; picked values show as removable chips under the bar)
- * and a sort menu. "Compare" swaps the grid for every comp in the meta
+ * and a sort menu (./SortMenu). "Compare" swaps the grid for every comp in the meta
  * database as one sortable table of our consensus numbers (./CompareView).
  * Picking a board opens its details in a wide panel over the page (all but
  * a strip of the page from laptop width, the whole screen below it; owner,
@@ -307,26 +307,7 @@ export function BoardsBrowser({
               </span>
             )}
           </button>
-          <label className="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-base font-bold text-ink hover:bg-raised has-[select:focus-visible]:outline-3 has-[select:focus-visible]:outline-offset-3 has-[select:focus-visible]:outline-focus">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M5 3v12M2.5 12.5 5 15l2.5-2.5M13 15V3M10.5 5.5 13 3l2.5 2.5" />
-            </svg>
-            <span aria-hidden="true" className="max-sm:hidden">
-              {SORT_WORDS[sort]}
-            </span>
-            <select
-              value={sort}
-              onChange={(e) => go(listHref(filters, e.target.value as Sort), window.history.state, true)}
-              aria-label="Sort boards"
-              className="absolute inset-0 cursor-pointer bg-surface text-base font-bold text-ink opacity-0 [color-scheme:dark]"
-            >
-              {SORTS.map((s) => (
-                <option key={s} value={s} className="bg-surface text-ink checked:bg-raised checked:font-bold">
-                  {SORT_WORDS[s]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SortMenu sort={sort} onSort={(s) => go(listHref(filters, s), window.history.state, true)} />
         </div>
 
         {/* Picked filters, each removable. */}

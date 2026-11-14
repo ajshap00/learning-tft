@@ -2,7 +2,7 @@ import { HubLinks } from "@/components/hub/HubLinks";
 import { Container } from "@/components/ui/Container";
 import { countWord, listWords } from "@/lib/format";
 import { TRACK_IDS, getLessons, getTrack, type TrackId } from "@/lib/lessons";
-import { LessonIndexBoard, type TrackBoard } from "./LessonIndexBoard";
+import { LessonIndexBoard, type TrackBoard, type TrackSlots } from "./LessonIndexBoard";
 
 /** Every level in course order with its lessons, for the board (server side, from the lesson registry). */
 export function trackBoards(): TrackBoard[] {
@@ -24,9 +24,10 @@ export function levelsLine(tracks: Pick<TrackBoard, "level">[]): string {
  * lane in course order. `/lessons`
  * (the canonical page every "all lessons" link uses) and each track URL
  * render the same page; the track in the URL is the current one until it is
- * finished, and `/lessons` starts at the first.
+ * finished, and `/lessons` starts at the first. `finalQuiz` puts a tile at
+ * the end of a track's lane, after its last lesson.
  */
-export function LessonsPage({ trackId = TRACK_IDS[0] }: { trackId?: TrackId }) {
+export function LessonsPage({ trackId = TRACK_IDS[0], finalQuiz }: { trackId?: TrackId; finalQuiz?: TrackSlots }) {
   const tracks = trackBoards();
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -34,7 +35,7 @@ export function LessonsPage({ trackId = TRACK_IDS[0] }: { trackId?: TrackId }) {
       <p className="mt-3 max-w-prose text-lg text-ink-muted">
         {levelsLine(tracks)} Each level builds on the one before, so start with {tracks[0].level}.
       </p>
-      <LessonIndexBoard tracks={tracks} trackId={trackId} />
+      <LessonIndexBoard tracks={tracks} trackId={trackId} finalQuiz={finalQuiz} />
 
       {/* Two ways to keep going besides the lessons. */}
       <HubLinks

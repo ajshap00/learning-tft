@@ -18,10 +18,10 @@ import { getGlossary } from "@/lib/glossary";
 import { getLevelling } from "@/lib/levelling";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { cheatSheetReference } from "@/lib/search/server";
-import { currentPatch, currentSetNumber, getSetLookup } from "@/lib/sets";
+import { currentPatch, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
-import { getSetNotes, notesPatch } from "@/lib/sets/set-notes";
+import { getSetNotes } from "@/lib/sets/set-notes";
 
 export const metadata: Metadata = { title: "Cheat sheet · Learning TFT" };
 
@@ -50,15 +50,14 @@ const SECTIONS = [
  * "Learn it" links come from the lessons' taught words (lib/search/lesson-links).
  */
 export default function CheatSheetPage() {
-  const lookup = getSetLookup(currentSetNumber());
+  const { setNumber, patch } = currentPatch();
+  const lookup = getSetLookup(setNumber);
   const sheet = lookup ? toCheatSheet(lookup) : null;
   const screen = lookup ? toDemoScreen(lookup) : null;
   const kit = lookup && screen ? toSandboxKit(lookup) : null;
   // The game files hold one more odds row than the highest normal level; show up to that level.
   const odds = lookup?.shopOdds()?.slice(0, rules.maxLevel) ?? null;
-  const setNumber = currentSetNumber();
   const notes = getSetNotes(setNumber);
-  const { patch } = currentPatch();
   const reference = cheatSheetReference(setNumber, lookup, sheet, getGlossary());
   const { glossary, topics } = reference;
   const setLabel = `Set ${setNumber} · patch ${patch}`;
@@ -117,7 +116,7 @@ export default function CheatSheetPage() {
           aside={setTag}
           intro={
             notes
-              ? `What set ${setNumber} adds to the usual rules${notesPatch(notes) ? `, as it was in patch ${notesPatch(notes)}${notesPatch(notes) !== patch ? ` (the game is on ${patch} now)` : ""}` : ""}. Later patches can change the details.`
+              ? `What set ${setNumber} adds to the usual rules${notes.patch ? `, as it was in patch ${notes.patch}${notes.patch !== patch ? ` (the game is on ${patch} now)` : ""}` : ""}. Later patches can change the details.`
               : undefined
           }
         />
@@ -131,9 +130,7 @@ export default function CheatSheetPage() {
                 </p>
               ))}
             </div>
-            <p className="mt-4 text-sm text-ink-muted">
-              Checked on {longDate(notes.checkedOn)}.
-            </p>
+            {notes.checkedOn && <p className="mt-4 text-sm text-ink-muted">Checked on {longDate(notes.checkedOn)}.</p>}
           </Card>
         ) : (
           <Card padding="lg" className="mt-5">
@@ -205,7 +202,7 @@ export default function CheatSheetPage() {
         </>
       )}
 
-      <LevelGuide levelling={getLevelling()} odds={odds} aside={anySetTag} learn={<LearnLink lesson={topics.levels} />} oddsTag={setTag} />
+      <LevelGuide levelling={getLevelling()} setNumber={setNumber} odds={odds} aside={anySetTag} learn={<LearnLink lesson={topics.levels} />} oddsTag={setTag} />
 
       <section id="words" aria-labelledby="words-heading" className="mt-16 scroll-mt-20">
         <SectionHeading

@@ -26,9 +26,12 @@ export function LevelGuide({
   aside,
   learn,
   oddsTag,
+  setNumber,
 }: {
   levelling: Levelling;
   odds: number[][] | null;
+  /** The current set (lib/sets currentPatch), filled into the page note's {{set}}. */
+  setNumber: number;
   /** Set to the right of the heading (what the section is about). */
   aside?: ReactNode;
   /** A "Learn it" link under the intro. */
@@ -128,7 +131,7 @@ export function LevelGuide({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-ink-muted">{levelling.pageNote}</p>
+          <p className="mt-3 text-sm text-ink-muted">{levelling.pageNote.replaceAll("{{set}}", String(setNumber))}</p>
           {/* Here rather than beside the shop odds, so the two columns end close together on a wide screen. */}
           <div className="mt-8">
             <SellTable />

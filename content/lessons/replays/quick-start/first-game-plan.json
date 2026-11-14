@@ -76,7 +76,7 @@
         {
           "question": "It's 5-1, your board is solid, and you hold 60 gold. What does the plan say about that gold?",
           "options": [
-            { "id": "a", "text": "Spend it upgrading your team, carry and main tank first" },
+            { "id": "a", "text": "Spend it upgrading your team, starting with your carry and main tank" },
             { "id": "b", "text": "Keep saving it for interest" },
             { "id": "c", "text": "Keep it until you're about to be knocked out" }
           ],
@@ -225,7 +225,7 @@
       ],
       "checks": [
         {
-          "question": "You've lost the first three player fights of the game. What does the plan say?",
+          "question": "You've lost your first three fights against other players. What does the plan say?",
           "options": [
             { "id": "a", "text": "Keep combining items and playing your strongest board" },
             { "id": "b", "text": "Sell your team and start over" },

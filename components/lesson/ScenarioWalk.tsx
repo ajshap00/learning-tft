@@ -198,13 +198,13 @@ function Situation({
         {s.title}
       </h3>
 
-      {/* Phones read facts, the moment and the question first, then the picture; wide screens put the picture under the facts on the left. */}
+      {/* Phones read the facts, the board picture, then the moment and the question (the question depends on the board); wide screens put the picture under the facts on the left. */}
       <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-3">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <Facts facts={facts} />
         </div>
 
-        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="order-2 min-w-0 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <p className="max-w-prose text-lg leading-normal">{s.setup.join(" ")}</p>
           <fieldset className="m-0 mt-5 min-w-0 border-0 p-0">
             <legend className="mb-3 p-0 text-xl leading-tight font-extrabold">{s.question}</legend>
@@ -261,7 +261,7 @@ function Situation({
               <button
                 type="button"
                 onClick={onOpen}
-                className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-1 text-base font-bold text-primary underline underline-offset-4 hover:text-ink"
+                className="-mx-2 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-2 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
               >
                 Show the walkthrough without picking
               </button>
@@ -270,7 +270,7 @@ function Situation({
         </div>
 
         {view.scene && (
-          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          <div className="order-1 min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
             <ScenarioScene view={view.scene} />
           </div>
         )}

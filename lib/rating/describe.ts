@@ -49,9 +49,9 @@ function goldLine(goldLeft: number, placement: number): string {
   if (placement === 1) return `Won with ${goldLeft} gold left: the winner is never marked down for gold.`;
   if (goldLeft === 0) return "Ended with 0 gold: nothing left over.";
   if (goldLeft <= 9) return `Ended with ${goldLeft} gold: almost nothing left over.`;
-  const refreshes = Math.floor(goldLeft / gameRules.rerollCost);
+  const rerolls = Math.floor(goldLeft / gameRules.rerollCost);
   const buys = Math.floor(goldLeft / gameRules.xpCost);
-  return `Ended with ${goldLeft} gold: ${plural(refreshes, "shop refresh", "shop refreshes")} or ${plural(buys, "experience buy", "experience buys")} left unspent.`;
+  return `Ended with ${goldLeft} gold: ${plural(rerolls, "reroll", "rerolls")} or ${plural(buys, "experience buy", "experience buys")} left unspent.`;
 }
 
 /**
@@ -176,14 +176,14 @@ export function selfChecks(areas: { area: string; status: string; facts?: unknow
   return [
     "Riot's record of a finished game has no unit positions, no timing, no scouting and no shop history. Every subject here is read from how the game ended, so treat it as a guide, not a verdict.",
     carry
-      ? `Think back to your last fights: did ${carry} die before it cast its ability? If so, next game move it to a back corner, away from the enemy's strongest side.`
-      : "Think back to your last fights: did your main damage dealer die before it cast its ability? If so, next game move it to a back corner.",
+      ? `Think back to your last fights: did ${carry} die before it cast its ability? If so, next game, move it to a back corner, away from the enemy's strongest side.`
+      : "Think back to your last fights: did your main damage dealer die before it cast its ability? If so, next game, move it to a back corner.",
     gold
       ? `When did you spend? The grade only sees the ${gold.goldLeft} gold you held at the end, not whether you sat on gold while your health dropped.`
       : "When did you spend? The grade only sees the gold you held at the end.",
     "Item parts on your bench aren't in Riot's record, so only parts on your units count here.",
     `Team strength comes from the final boards. Players knocked out early leave earlier, weaker teams, so ${AREA_INFO.positioning.name} is a rough guide.`,
     `${AREA_INFO.scouting.name} compares final teams only. It can't see whose boards you looked at, what your shops offered or who changed plans during the game.`,
-    "It doesn't judge yet how strong your team plan was this patch. That comes in a later update.",
+    "It doesn't yet judge how strong your team plan was this patch. That comes in a later update.",
   ];
 }

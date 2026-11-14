@@ -31,9 +31,9 @@ describe("detail screen wording", () => {
     }
   });
 
-  it("turns leftover gold into shop refreshes and experience buys from the rules", () => {
+  it("turns leftover gold into rerolls and experience buys from the rules", () => {
     expect(areaFactLine(area("gold", { goldLeft: 39, placement: 5 }))).toBe(
-      "Ended with 39 gold: 19 shop refreshes or 9 experience buys left unspent.",
+      "Ended with 39 gold: 19 rerolls or 9 experience buys left unspent.",
     );
     expect(areaFactLine(area("gold", { goldLeft: 40, placement: 1 }))).toMatch(/^Won with 40 gold/);
   });

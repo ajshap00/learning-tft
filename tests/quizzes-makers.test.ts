@@ -52,7 +52,7 @@ describe("quiz kit", () => {
     for (const item of kit.recipes) {
       for (const part of item.recipe!) expect(kit.components.some((c) => c.id === part.id)).toBe(true);
     }
-    expect(kit.scenarios).toHaveLength(10);
+    expect(kit.scenarios.length).toBeGreaterThanOrEqual(12);
   });
 
   it("every generated question kind can be made from the current set", () => {

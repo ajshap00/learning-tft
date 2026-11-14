@@ -16,10 +16,7 @@
         "Your carry is your main damage dealer, and your main tank is the front unit that takes the most hits.",
         "These two get items before anyone else."
       ],
-      "figure": {
-        "kind": "units",
-        "pick": "carry-and-tank"
-      },
+      "figure": {"kind": "units", "pick": "carry-and-tank"},
       "focus": "board"
     },
     {
@@ -28,10 +25,7 @@
         "A unit holds at most {{itemsPerUnit}} items, and {{itemsPerUnit}} good items on one carry beat one item each on {{itemsPerUnit}} units.",
         "That's because items add up, so a stacked carry can win fights almost alone."
       ],
-      "figure": {
-        "kind": "items",
-        "show": "stacked"
-      },
+      "figure": {"kind": "items", "show": "stacked"},
       "focus": "count"
     },
     {
@@ -40,10 +34,7 @@
         "Damage items go on your carry, defensive items go on your main tank, and leftover or support items go on other units.",
         "A damage item also works best when it matches the carry's role: attack damage for Attack units, ability power for Magic units."
       ],
-      "figure": {
-        "kind": "units",
-        "pick": "damage-types"
-      },
+      "figure": {"kind": "units", "pick": "damage-types"},
       "focus": "items"
     },
     {
@@ -53,10 +44,7 @@
         "The damage item goes on your carry, and the defensive item goes on your main tank, the front unit that takes the most hits.",
         "If your carry hasn't arrived yet, give the damage item to a holder with the same job and move it later."
       ],
-      "figure": {
-        "kind": "recipe",
-        "item": "tank"
-      },
+      "figure": {"kind": "recipe", "item": "tank"},
       "focus": "units"
     },
     {
@@ -66,10 +54,7 @@
         "A tank wants a mix of health, armor and magic resist rather than three of one kind, because armor only cuts attack damage and magic resist only cuts magic damage.",
         "A melee carry needs something that keeps it alive and hitting, such as protection or healing, because it fights up close."
       ],
-      "figure": {
-        "kind": "items",
-        "show": "tank"
-      }
+      "figure": {"kind": "items", "show": "tank"}
     },
     {
       "heading": "Use an item holder",
@@ -78,10 +63,7 @@
         "That works because an item usually stays on a unit until you sell it, and selling puts its items back on your bench.",
         "A unit also keeps its items when it upgrades, and a 2-star, or a pricier unit with the same job, makes a better holder."
       ],
-      "figure": {
-        "kind": "items",
-        "show": "holder"
-      }
+      "figure": {"kind": "items", "show": "holder"}
     },
     {
       "heading": "When two units want it",
@@ -90,11 +72,7 @@
         "That unit gets the most out of the item.",
         "A unit that falls in the first seconds of a fight gets little from any item, while a carry kept safe behind its tanks uses it all fight."
       ],
-      "figure": {
-        "kind": "board",
-        "step": "final",
-        "highlight": "carry"
-      },
+      "figure": {"kind": "board", "step": "final", "highlight": "carry"},
       "focus": "units"
     }
   ],

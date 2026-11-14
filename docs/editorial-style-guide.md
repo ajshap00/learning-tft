@@ -105,6 +105,10 @@ Numbers
 - Ranges: "2 to 4", "levels 7 to 8". No en dash for ranges: a dash reads as a stage-round. The en dash "–" appears only as an empty table cell.
 - Percentages: "40%", no space.
 
+Dates
+- American, month spelled out: "November 13, 2026" (owner, 2026-11-14). `longDate` in `lib/format.ts` writes it; use it rather than formatting a date by hand. Saved data keeps "2026-11-13".
+- One exception: a game's start time in the games list (`components/matches/LocalTime.tsx`) follows the reader's own browser language and time zone ("Fri, Nov 13, 8:15 PM"), since it is a moment in their day.
+
 Punctuation
 - Straight quotes and apostrophes everywhere (no curly ones exist on the site today).
 - No Oxford comma: "gold, the shop and items" (82 to 7). Add one only when a list would otherwise misread.

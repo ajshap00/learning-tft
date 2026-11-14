@@ -3,7 +3,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 
 /**
  * primary: pink, the one action on a site screen. advance: yellow, the next step in a lesson (Next card, Next step,
- * Check, Next lesson, Start or Continue a track, the quizzes hub's Start quiz or Carry on), so moving through the
+ * Check, Next lesson, Start or Continue a track, a final quiz's Start), so moving through the
  * course always looks the same. secondary: a quiet lit tile for alternatives. ghost: a pink text button for small extras.
  */
 export type ButtonVariant = "primary" | "advance" | "secondary" | "ghost";

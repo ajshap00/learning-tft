@@ -21,13 +21,13 @@ export type QuizSubject =
   | "item-decisions"
   | "game-decisions";
 
-/** Fundamentals teach how the game works; advanced decisions judge real game moments. */
+/**
+ * Fundamentals teach how the game works; advanced decisions judge real game
+ * moments. Internal: it decides which banks load with the page (advanced ones
+ * load when a quiz that asks them starts) and the run's order. The page groups
+ * subjects by lesson track instead (SUBJECT_TRACK).
+ */
 export type QuizSection = "fundamentals" | "advanced";
-
-export const QUIZ_SECTIONS: ReadonlyArray<{ id: QuizSection; name: string; blurb: string }> = [
-  { id: "fundamentals", name: "Fundamentals", blurb: "Learn how the game works: items, traits, the shop and gold." },
-  { id: "advanced", name: "Advanced decisions", blurb: "Judge real game moments, where several things matter at once." },
-];
 
 export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSection; name: string; blurb: string }> = [
   { id: "items", section: "fundamentals", name: "Items", blurb: "What parts make, and who should hold an item." },
@@ -48,6 +48,41 @@ export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSectio
 export function sectionOf(subject: QuizSubject): QuizSection {
   return QUIZ_SUBJECTS.find((s) => s.id === subject)?.section ?? "fundamentals";
 }
+
+/**
+ * The lesson track each subject is practiced under on the quizzes page (and
+ * whose mixed quiz asks it). Read from the lessons its questions link to: one
+ * link per generated kind (KIND_LESSON) and per authored scenario (its own
+ * lesson). The track with the most links wins; a tie goes to the earlier
+ * track in course order, where the idea is first taught.
+ * tests/quizzes-tracks.test.ts re-derives it from the data, so a new kind or
+ * scenario that tips a subject to another track fails there first. Display
+ * and the mixed quizzes only: the section above still decides loading and
+ * the difficulty mix, and stored ids are unchanged.
+ */
+export const SUBJECT_TRACK: Record<QuizSubject, TrackId> = {
+  items: "quick-start",
+  traits: "quick-start",
+  positioning: "quick-start",
+  shop: "quick-start",
+  levelling: "quick-start",
+  gold: "quick-start",
+  decisions: "quick-start",
+  boards: "next-steps",
+  augments: "next-steps",
+  "item-decisions": "decisions",
+  "game-decisions": "decisions",
+};
+
+/**
+ * Each lesson track's mixed quiz: a bit of every subject practiced under it
+ * (SUBJECT_TRACK). Ids are stored (attempts and finished results), so never
+ * rename one: "mixed" and "mixed-advanced" were the two sections' mixes
+ * before the quizzes page followed the lesson tracks.
+ */
+export const TRACK_MIX = { "quick-start": "mixed", "next-steps": "mixed-intermediate", decisions: "mixed-advanced" } as const satisfies Record<TrackId, string>;
+export type MixChoice = (typeof TRACK_MIX)[TrackId];
+export const MIX_CHOICES: readonly MixChoice[] = Object.values(TRACK_MIX);
 
 /** Kinds made from data by a maker in lib/quizzes/makers.ts. */
 export type GeneratedKind =

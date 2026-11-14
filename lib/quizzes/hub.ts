@@ -1,11 +1,12 @@
 // The quizzes page's progress picture, from the one quiz gradebook
-// (lib/quizzes/gradebook.ts): each section as a lane of its subjects with
-// their grades and when each was last answered, the counts the meter shows,
-// and the subject to practise next. Pure: the subjects that can ask questions
+// (lib/quizzes/gradebook.ts): each lesson track as a lane of the subjects
+// practiced under it (SUBJECT_TRACK) with their grades and when each was last
+// answered, the counts, and the subject to practise next. Pure: the subjects that can ask questions
 // come from the kit and the book from useGradebook, so nothing new is stored
 // or scored. Also, on the server, which lessons each subject comes from.
 import { allGrades, practiseNext, type Gradebook, type SubjectGrade } from "./gradebook";
-import { KIND_LESSON, KIND_SUBJECT, QUIZ_SECTIONS, sectionOf, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSection, type QuizSubject } from "./types";
+import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
+import { KIND_LESSON, KIND_SUBJECT, SUBJECT_TRACK, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSubject } from "./types";
 
 export interface HubSubject {
   id: QuizSubject;
@@ -15,7 +16,7 @@ export interface HubSubject {
 }
 
 export interface HubLane {
-  section: QuizSection;
+  track: TrackId;
   subjects: HubSubject[];
   /** Subjects with a letter. */
   graded: number;
@@ -41,15 +42,15 @@ export function lastAnswered(book: Gradebook, subject: QuizSubject): number | nu
 
 /**
  * The hub for the subjects that can ask questions now (`subjects`, in
- * gradebook order): one lane per section that has any, in section order.
+ * gradebook order): one lane per lesson track that has any, in course order.
  */
 export function quizHubState(subjects: readonly QuizSubject[], book: Gradebook): QuizHubState {
   const grades = new Map(allGrades(book).map((g) => [g.subject, g]));
-  const lanes = QUIZ_SECTIONS.flatMap(({ id: section }) => {
-    const ids = subjects.filter((id) => sectionOf(id) === section);
+  const lanes = TRACK_IDS.flatMap((track) => {
+    const ids = subjects.filter((id) => SUBJECT_TRACK[id] === track);
     if (ids.length === 0) return [];
     const list = ids.map((id) => ({ id, grade: grades.get(id)!, lastAt: lastAnswered(book, id) }));
-    return [{ section, subjects: list, graded: list.filter((s) => s.grade.letter !== null).length, total: list.length }];
+    return [{ track, subjects: list, graded: list.filter((s) => s.grade.letter !== null).length, total: list.length }];
   });
   const subject = practiseNext(book, { among: subjects });
   const lane = Math.max(0, lanes.findIndex((l) => l.subjects.some((s) => s.id === subject)));

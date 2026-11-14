@@ -2,64 +2,99 @@
 
 import Link from "next/link";
 import { lookOf } from "@/components/hub/looks";
-import { CheckIcon } from "@/components/lesson/icons";
-import type { TrackId } from "@/lib/lessons/types";
-import { FinalQuizTile } from "./FinalQuizTile";
-import { finalQuizHref, finalStatusLine, useFinalStatus } from "./status";
+import { ArrowRightIcon, CheckIcon, StarIcon } from "@/components/lesson/icons";
+import { LessonIcon } from "@/components/lesson/LessonIcon";
+import { Button } from "@/components/ui/Button";
+import { FINAL_QUIZ } from "@/config/quiz";
+import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
+import { passMark } from "@/lib/quizzes/final";
+import { finalQuizHref, useFinalStatus } from "./status";
 
 /** A track as the quizzes hub lists its final quiz. */
 export type FinalTrackInfo = { id: TrackId; level: string; lessonIds: string[] };
 
-/** The quizzes hub's "Final quizzes" group: one tile per lesson level, in course order. */
+const lessonsLeft = (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"}`;
+
+/**
+ * The quizzes hub's "Final quizzes": one compact row per lesson level, in
+ * course order, on one squared band split by hairlines. Each row: a flag
+ * badge (grey while locked, the level's colour once open, green with a star
+ * once passed), "<Level> final quiz", its state with best and last in one
+ * line, then Start or Take it again, or a link to the lessons while locked.
+ * From lesson progress and final quiz results only; every state waits for
+ * stored progress.
+ */
 export function FinalQuizzesGroup({ tracks }: { tracks: FinalTrackInfo[] }) {
   if (tracks.length === 0) return null;
   return (
-    <section id="quiz-finals" aria-labelledby="quiz-finals-title" className="mt-14 scroll-mt-6 sm:mt-16">
-      <h2 id="quiz-finals-title" className="text-2xl leading-tight font-extrabold">
+    <section id="quiz-finals" aria-labelledby="quiz-finals-title" className="ruled relative isolate mt-8 scroll-mt-6 rounded-card bg-sunken px-5 pt-5 pb-2 shadow-card sm:px-7">
+      <h2 id="quiz-finals-title" className="font-display text-2xl leading-none font-normal">
         Final quizzes
       </h2>
-      <p className="mt-2 max-w-prose text-base leading-relaxed text-ink-muted">
-        One for each lesson level. It opens once you have done every lesson in that level and covers them all.
+      <p className="mt-2 max-w-prose text-base leading-snug text-ink-muted">
+        One per level. It opens once every lesson in the level is done and passes at {Math.round(FINAL_QUIZ.passShare * 100)}%.
       </p>
-      <ul className="m-0 mt-5 grid list-none gap-3 p-0 md:grid-cols-3">
+      <ul className="m-0 mt-3 list-none divide-y divide-line p-0">
         {tracks.map((t) => (
-          <li key={t.id}>
-            <FinalQuizTile trackId={t.id} lessonIds={t.lessonIds} level={t.level} className="h-full" />
-          </li>
+          <FinalRow key={t.id} track={t} />
         ))}
       </ul>
     </section>
   );
 }
 
-/** One track's row on the gradebook sheet: the level, Passed with a check or the status line, linked to the quiz. */
-function GradebookRow({ track, t }: { track: FinalTrackInfo; t: number }) {
+/** One level's final quiz as a row. */
+function FinalRow({ track }: { track: FinalTrackInfo }) {
   const { status, ready } = useFinalStatus(track.id, track.lessonIds);
-  if (!ready) return null;
-  const passed = status.state === "passed";
+  const look = lookOf(TRACK_IDS.indexOf(track.id));
+  const passed = ready && status.state === "passed";
+  const open = ready && status.state !== "locked";
+  const total = FINAL_QUIZ.questions[track.id];
+  const { best, last } = status;
+  const results = best && last ? `best ${best.right} of ${best.total}${last !== best ? ` · last ${last.right} of ${last.total}` : ""}` : null;
+  const line = !ready
+    ? ""
+    : status.state === "locked"
+      ? `Locked · ${lessonsLeft(status.remaining.length)} to go`
+      : passed
+        ? `Passed · ${results}`
+        : results
+          ? `Not passed yet · ${results} · pass mark ${passMark(total)} of ${total}`
+          : `Open · ${total} questions, pass mark ${passMark(total)}`;
   return (
-    <li className="flex items-center gap-3">
-      <span className={`w-28 shrink-0 text-base font-extrabold ${lookOf(t).text}`}>{track.level}</span>
-      <Link href={finalQuizHref(track.id)} className={`flex min-h-12 min-w-0 flex-1 items-center gap-1 py-1 text-base leading-snug underline-offset-4 hover:underline ${passed ? "font-bold text-correct" : "text-ink-muted"}`}>
-        {passed && <CheckIcon size={14} className="shrink-0" />}
-        {finalStatusLine(status)}
-        <span className="sr-only">, {track.level} final quiz</span>
-      </Link>
-    </li>
-  );
-}
-
-/** The gradebook sheet's "Final quizzes" part: each level's best result and whether it is passed (separate from the subject letters). */
-export function FinalGradebookRows({ tracks }: { tracks: FinalTrackInfo[] }) {
-  if (tracks.length === 0) return null;
-  return (
-    <div className="mt-6">
-      <h3 className="text-base font-bold text-ink">Final quizzes</h3>
-      <ul className="m-0 mt-1 list-none divide-y divide-line p-0">
-        {tracks.map((track, t) => (
-          <GradebookRow key={track.id} track={track} t={t} />
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+      <span
+        aria-hidden="true"
+        className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-300 ${
+          passed ? "bg-correct text-on-accent" : open ? `${look.bg} text-on-accent` : "bg-surface text-ink-muted ring-1 ring-line-strong"
+        }`}
+      >
+        {passed ? <StarIcon size={22} /> : <LessonIcon name="flag" size={20} />}
+      </span>
+      <span className="min-w-0 flex-1 basis-48">
+        <span className="block text-lg leading-tight font-extrabold">
+          <span className={look.text}>{track.level}</span> final quiz
+        </span>
+        <span className={`mt-0.5 flex min-h-6 items-center gap-1.5 text-base leading-snug tabular ${passed ? "font-bold text-correct" : "text-ink-muted"}`}>
+          {passed && <CheckIcon size={14} />}
+          {line}
+        </span>
+      </span>
+      {ready &&
+        (status.state === "locked" ? (
+          <Link
+            href={`/lessons/${track.id}`}
+            className="inline-flex min-h-11 items-center gap-1.5 text-base font-bold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+          >
+            Go to the lessons<span className="sr-only">: {track.level}</span>
+            <ArrowRightIcon size={16} />
+          </Link>
+        ) : (
+          <Button href={finalQuizHref(track.id)} variant={passed ? "secondary" : "advance"} className="w-full sm:w-auto">
+            {best ? "Take it again" : "Start the final quiz"}
+            <span className="sr-only">: {track.level}</span>
+          </Button>
         ))}
-      </ul>
-    </div>
+    </li>
   );
 }

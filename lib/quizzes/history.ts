@@ -6,7 +6,7 @@
 import { QUIZ_SELECTION } from "@/config/quiz";
 import type { StorageLike } from "@/lib/lessons/progress";
 import type { RunChoice } from "./bank";
-import { QUIZ_SUBJECTS, type QuizSubject } from "./types";
+import { MIX_CHOICES, QUIZ_SUBJECTS, type QuizSubject } from "./types";
 
 export const HISTORY_KEY = "learning-tft:quiz-history:v1";
 
@@ -17,12 +17,12 @@ export type QuizHistory = {
   version: 1;
   /** Per subject, question keys answered lately, most recent first, at most `QUIZ_SELECTION.recentPerSubject`. */
   seen: Partial<Record<QuizSubject, string[]>>;
-  /** Per quiz (a subject, "mixed" or "mixed-advanced"), the last finished attempts, most recent first. */
+  /** Per quiz (a subject or a track's mix, lib/quizzes/bank.ts TRACK_MIX), the last finished attempts, most recent first. */
   results: Partial<Record<RunChoice, AttemptResult[]>>;
 };
 
 const SUBJECT_IDS = new Set<string>(QUIZ_SUBJECTS.map((s) => s.id));
-const CHOICES = new Set<string>([...SUBJECT_IDS, "mixed", "mixed-advanced"]);
+const CHOICES = new Set<string>([...SUBJECT_IDS, ...MIX_CHOICES]);
 
 export function emptyHistory(): QuizHistory {
   return { version: 1, seen: {}, results: {} };

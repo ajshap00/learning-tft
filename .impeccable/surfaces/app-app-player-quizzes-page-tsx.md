@@ -2,30 +2,30 @@
 version: 1
 slug: "app-app-player-quizzes-page-tsx"
 primary_target: "app/(app)/(player)/quizzes/page.tsx"
-related_targets: ["components/quiz/QuizHome.tsx","components/quiz/QuizHub.tsx"]
+related_targets: ["components/quiz/QuizHome.tsx","components/quiz/QuizHub.tsx","components/quiz/final/FinalQuizzes.tsx"]
 ---
 
 # Quizzes hub (/quizzes)
 
 Scope: the quizzes overview only (the home view of `quiz/QuizHome`), not a run or its results screen. Mode: Operate. Code-led.
 
-Audience: beginners after a lesson (first quiz), returning players (keep a subject moving, find the weakest). Job: see every quiz subject, what each has scored, what to practise next, start any quiz in one tap. Constraints: two sections and eleven subjects from `QUIZ_SUBJECTS`, progress only from the existing gradebook (plus device history for the mixes), one yellow advance button, Studio Board world unchanged, no new deps or tokens.
+Audience: beginners after a lesson (first quiz), returning players (keep a track moving, find the weakest subject, see which final quiz is open). Job: practice each lesson track with one obvious start, pick a single subject when wanted, see final quiz milestones, read the gradebook. Constraints: three lesson tracks from `TRACK_IDS`, subjects placed by `SUBJECT_TRACK` (lib/quizzes/types.ts: the track whose lessons a subject's questions link to most, ties to the earlier track), one mixed quiz per track (`TRACK_MIX`: "mixed", "mixed-intermediate", "mixed-advanced"), progress only from the existing gradebook, device history and final quiz results, Studio Board world unchanged, no new deps or tokens.
 
-Ask round: inferred from the owner's brief (subagent run, no question tool). Structure pinned by the owner: a sibling of the lessons hub, so no concept tournament.
+Ask round: inferred from the owner's brief, 2026-11-14 reorganization (subagent run, no question tool). Replaces the earlier two-lane sibling of the lessons hub.
 
 ## Direction contract
-seed: none (pinned by the owner's brief: sibling of the lessons hub)
+seed: none (pinned by the owner's brief: practice organized by the three lesson tracks)
 
-THESIS: The quizzes are the same route as the lessons, read as practice: two lanes of subjects in teaching order with the gradebook beside them. Refuses the grid of radio tiles plus a Start button.
+THESIS: Practice follows the course. Each lesson track is one band with one big button, its mixed quiz, and its subjects as quieter row buttons; final quizzes sit apart as milestones; the gradebook comes last. Refuses the competing next-up panel, the meter and duplicate ways to start the same quiz.
 
-OWN-WORLD: Studio Board tokens and the lessons hub's shared parts (components/hub): Fundamentals in yellow on the dot grid, Advanced decisions in sky on diagonal links, Bungee numerals, Bricolage text. The teacher's marker and hand appear only in the gradebook sheet.
+OWN-WORLD: Studio Board tokens and the lessons hub's shared parts (`hub/LaneTitle`, `hub/LaneGround`, `hub/looks`): Fundamentals yellow on the dot grid, Intermediate sky on diagonal links, Advanced orange on contour rings, Bungee numerals, Bricolage text. Track start buttons are filled in the track colour with a darker key edge. The teacher's marker and hand appear only in the gradebook sheet.
 
-STORY: The visitor sees the subject to practise next and starts it, or scans a lane, taps any subject (or a mix) and is in a quiz; afterwards the gradebook shows the letter it earned.
+STORY: The visitor carries on a paused quiz from the banner, or presses a track's "Start a mixed quiz", or picks one subject under it; when a level's lessons are done its final quiz opens below; afterwards the gradebook shows the letter each subject earned.
 
-FIRST VIEWPORT: "Quizzes" marquee and one line, then the next-up panel (the subject's lesson icon large on its lane texture, name, blurb, the yellow Start button, "Fundamentals · Subject 3 of 8") beside the meter (graded count, one pip per subject, a row per lane and one for the gradebook). A paused quiz takes over the panel with Carry on and Start over.
+FIRST VIEWPORT: "Quizzes" marquee and one line, the waiting-quiz banner when a quiz is paused (level tag, "Your <quiz> quiz is waiting", pink Carry on, secondary Start over), then the current track open (Fundamentals for a new visitor: header row with "Start here" and the yellow "Start a mixed quiz", then its subjects in three columns from `lg`) and the other tracks as single header rows.
 
-FORM: lanes with rows on a rail; the short Advanced lane shares its column with the gradebook sheet on wide screens. Pinned form (lessons hub sibling), list position n/a.
+FORM: stacked track sections split by hairlines, each folded to one header row (number, level, status, "Start a mixed quiz", chevron; the whole header toggles except the start button); only the current track (from lesson progress) starts open, and presses are kept on this device. Open: title, "Covers ...", the mix's details, and subject rows in two columns from `sm`, three from `lg`. Then a sunken ruled band with one compact row per final quiz (badge, name, one status line, action), then the ruled gradebook sheet folded to its header and a one-line summary, opening to a column per track from `lg` with "How quiz grades work" folded inside.
 
-SIGNATURE INTERACTION: Once the gradebook loads, pips light in subject order, rails fill between graded subjects and the sheet's marker circles draw once; instant under reduced motion; content never hidden.
+SIGNATURE INTERACTION: Pressing any start button begins that quiz at once (or shows "Loading the questions…" in place while deferred banks load, prefetched on pointer over or focus); once the gradebook loads, the sheet's marker circles draw once; instant under reduced motion; content never hidden.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed and undocumented is unfinished; this build ends with the critique, fixes, and docs/design-system.md updated

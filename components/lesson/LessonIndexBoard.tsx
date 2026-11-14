@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Button } from "@/components/ui/Button";
+import { countWord } from "@/lib/format";
 import { hubState, type HubState } from "@/lib/lessons/hub";
 import { isCompleted, type Progress } from "@/lib/lessons/progress";
 import type { LessonIconName } from "@/lib/lessons/types";
@@ -15,8 +16,6 @@ export type TrackBoard = {
   id: string;
   /** The course level: "Fundamentals", "Intermediate", "Advanced". */
   level: string;
-  /** What the level is about, one short line. */
-  levelLine: string;
   /** What to finish first, for a level that builds on others. */
   needs?: string;
   title: string;
@@ -80,7 +79,7 @@ function TrackGround({
   const style = {
     "--c": look.color,
     background: `radial-gradient(70% 90% at 20% 0%, color-mix(in srgb, var(--c) ${strong ? 16 : 9}%, transparent), transparent 70%), ${look.texture}`,
-    opacity: strong ? 0.75 : 0.45,
+    opacity: strong ? 0.75 : 0.22,
     maskImage: `linear-gradient(${fade})`,
   } as CSSProperties;
   return <span aria-hidden="true" className={`pointer-events-none absolute ${className}`} style={style} />;
@@ -122,7 +121,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
             track={track}
             t={t}
             last={t === tracks.length - 1}
-            current={t === hub.current}
+            current={t === hub.current && hub.next !== undefined}
             nextId={hub.tracks[t].nextId}
             done={hub.tracks[t].done}
             progress={progress}
@@ -143,7 +142,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
   return (
     <section
       aria-labelledby="hub-next-title"
-      className={`relative isolate overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-7 ${ready ? "animate-rise" : "opacity-0"}`}
+      className={`relative isolate flex flex-col justify-center overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-7 ${ready ? "animate-rise" : "opacity-0"}`}
     >
       {next && <TrackGround t={next.track} strong className="inset-0 -z-10" fade="to right, black, transparent 38%" />}
       <h2 id="hub-next-title" className="sr-only">
@@ -209,9 +208,12 @@ function CourseMeter({
   let order = 0;
   return (
     <section aria-labelledby="hub-meter-title" className="rounded-card bg-surface p-5 shadow-card sm:p-6">
-      <h2 id="hub-meter-title" className="flex items-baseline gap-2.5">
-        <span className="font-display text-4xl leading-none text-ink tabular">{hub.done}</span>{" "}
-        <span className="text-lg font-bold text-ink-muted">of {hub.total} lessons done</span>
+      {/* Nothing done yet: the course's size, not a score of zero. Waits for stored progress like the panel. */}
+      <h2 id="hub-meter-title" className={`flex items-baseline gap-2.5 ${ready ? "" : "opacity-0"}`}>
+        <span className="font-display text-4xl leading-none text-ink tabular">{hub.done === 0 ? hub.total : hub.done}</span>{" "}
+        <span className="text-lg font-bold text-ink-muted">
+          {hub.done === 0 ? `lessons in ${countWord(tracks.length)} levels` : `of ${hub.total} lessons done`}
+        </span>
       </h2>
       <div aria-hidden="true" className="mt-4 flex gap-2">
         {tracks.map((track, t) => {
@@ -256,7 +258,7 @@ function CourseMeter({
                       <CheckIcon size={14} /> Done
                     </span>
                   ) : (
-                    `${s.done} of ${s.total}`
+                    `${s.done} of ${s.total} done`
                   )}
                 </span>
                 <span
@@ -302,23 +304,23 @@ function TrackLane({
       aria-labelledby={`track-${track.id}-title`}
       className="relative isolate scroll-mt-6 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-8 lg:row-span-2 lg:grid-cols-1 lg:grid-rows-subgrid"
     >
-      <TrackGround t={t} strong={current} className="-inset-x-3 top-0 -z-10 h-44 rounded-t-card md:right-auto md:h-80 md:w-[17rem] lg:-right-3 lg:w-auto" />
+      <TrackGround t={t} strong={current} className="-inset-x-3 top-0 -z-10 h-44 rounded-t-card md:right-auto md:h-64 md:w-[17rem] lg:-right-3 lg:h-56 lg:w-auto" />
       <header className="pt-1 md:sticky md:top-6 md:self-start lg:static lg:pb-6">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-control font-display text-2xl shadow-card ${look.tint} ${look.text}`}
-          >
-            {t + 1}
+        <h2 id={`track-${track.id}-title`}>
+          {/* The level sits beside its number, or under it in the narrow tablet column; a smaller size where lanes are narrow. */}
+          <span className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
+            <span
+              aria-hidden="true"
+              className={`inline-flex size-12 shrink-0 items-center justify-center rounded-control font-display text-2xl shadow-card ${look.tint} ${look.text}`}
+            >
+              {t + 1}
+            </span>
+            <span className={`font-display text-3xl leading-none font-normal md:basis-full md:text-2xl lg:basis-auto xl:text-3xl ${look.text}`}>{track.level}</span>
+            {/* The route on to the next track, across the gap between lanes. */}
+            {!last && <span aria-hidden="true" className="hidden h-0.5 min-w-6 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block" />}
           </span>
-          {/* The route on to the next track, across the gap between lanes. */}
-          {!last && <span aria-hidden="true" className="hidden h-0.5 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block" />}
-        </div>
-        <h2 id={`track-${track.id}-title`} className="mt-4">
-          <span className={`block font-display text-3xl leading-none font-normal ${look.text}`}>{track.level}</span>
-          <span className="mt-2 block text-2xl leading-tight font-extrabold text-ink">{track.title}</span>
+          <span className="mt-3 block text-2xl leading-tight font-extrabold text-ink">{track.title}</span>
         </h2>
-        <p className="mt-2 text-lg leading-snug font-bold text-ink">{track.levelLine}</p>
         <p className="mt-2 max-w-prose text-base leading-relaxed text-ink-muted">{track.description}</p>
         {track.needs && <p className="mt-3 max-w-prose text-base leading-snug text-ink">{track.needs}</p>}
         <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-bold text-ink-muted tabular">
@@ -334,14 +336,15 @@ function TrackLane({
           const isDone = ready && isCompleted(progress, lesson.id);
           const isNext = ready && lesson.id === nextId;
           const lit = isNext && current;
+          const joined = isDone && ready && isCompleted(progress, track.lessons[i + 1]?.id ?? "");
           return (
             <li key={lesson.id} className="relative pb-2 last:pb-0">
-              {/* Rail to the next lesson: grey, lit in the track colour below a done lesson (fills once progress loads). */}
+              {/* Rail to the next lesson: grey, lit in the track colour when both lessons are done (fills once progress loads). */}
               {i < total - 1 && (
                 <span aria-hidden="true" className="absolute top-[3.75rem] bottom-0 left-[1.875rem] w-0.5 rounded-full bg-line">
                   <span
                     className={`block h-full origin-top rounded-full ${look.bg} transition-[scale] duration-500 ease-snap ${
-                      isDone ? "scale-y-100" : "scale-y-0"
+                      joined ? "scale-y-100" : "scale-y-0"
                     }`}
                     style={{ transitionDelay: `${150 + t * 120 + i * 55}ms` }}
                   />

@@ -106,7 +106,7 @@ describe("guideCss", () => {
 
   it("dims only the outermost parts away from the lit one, and outlines the lit part", () => {
     const css = guideCss("s1", "tank");
-    const dimRule = css.split("\n").find((line) => line.includes("opacity:.75"))!;
+    const dimRule = css.split("\n").find((line) => line.includes("opacity:.8"))!;
     // Not the lit part, not a part holding it, not a part inside it, and not inside another dimmed part.
     expect(dimRule).toContain(':not([data-focus-region="tank"])');
     expect(dimRule).toContain(':not(:has([data-focus-region="tank"]))');

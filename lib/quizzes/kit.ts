@@ -4,7 +4,8 @@ import type { BoardView } from "@/lib/boards/derive";
 import { resolvePlaceholders } from "@/lib/lessons";
 import type { AugmentCardView, AugmentChoiceView } from "@/lib/lessons/augment-choice";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
-import type { LevelOrRollScenario, QuizAugment, QuizAugmentMoment, QuizBoardData, QuizKit, QuizRules, QuizScenarioData, QuizUnit } from "./types";
+import { availableKinds } from "./bank";
+import { KIND_SUBJECT, sectionOf, type LevelOrRollScenario, type QuizAdvancedPart, type QuizAugment, type QuizAugmentMoment, type QuizBoardData, type QuizKit, type QuizRules, type QuizScenarioData, type QuizUnit } from "./types";
 
 const ANSWERS = ["level", "roll", "save"] as const;
 const STAGE = /^[1-9]-[1-9]$/;
@@ -187,6 +188,30 @@ export function quizRules(rules: typeof rulesFile): QuizRules {
     playerDamagePerUnit: rules.playerDamagePerUnit,
     startingHealth: rules.startingHealth,
   };
+}
+
+/**
+ * The kit split for the browser: `base` goes with the page (everything the
+ * fundamentals ask, the saved boards' extra units and items, and the list of
+ * advanced kinds so their subjects still show); `part` holds the advanced
+ * section's authored banks (augment moments, scenarios) with every extra unit
+ * and item, sent by GET /api/quizzes/advanced when an advanced quiz starts.
+ * `withPart` (lib/quizzes/bank.ts) puts them back together.
+ */
+export function splitQuizKit(kit: QuizKit): { base: QuizKit; part: QuizAdvancedPart } {
+  const units = new Set(kit.units.map((u) => u.id));
+  const items = new Set([...kit.recipes, ...kit.components].map((i) => i.id));
+  const boardUnits = new Set(kit.boards.flatMap((b) => b.pieces.map((p) => p.unitId)).filter((id) => !units.has(id)));
+  const boardItems = new Set(kit.boards.flatMap((b) => b.pieces.flatMap((p) => p.itemIds)).filter((id) => !items.has(id)));
+  const base: QuizKit = {
+    ...kit,
+    augmentMoments: [],
+    advanced: [],
+    extraUnits: kit.extraUnits.filter((u) => boardUnits.has(u.id)),
+    extraItems: kit.extraItems.filter((i) => boardItems.has(i.id)),
+    deferredKinds: availableKinds(kit).filter((k) => sectionOf(KIND_SUBJECT[k]) === "advanced"),
+  };
+  return { base, part: { augmentMoments: kit.augmentMoments, advanced: kit.advanced, extraUnits: kit.extraUnits, extraItems: kit.extraItems } };
 }
 
 export type KitExtras = {

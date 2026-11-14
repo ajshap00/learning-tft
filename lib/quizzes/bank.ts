@@ -7,6 +7,7 @@ import {
   sectionOf,
   type Difficulty,
   type GeneratedKind,
+  type QuizAdvancedPart,
   type QuizKind,
   type QuizKit,
   type QuizQuestion,
@@ -64,6 +65,25 @@ export function availableKinds(kit: QuizKit): QuizKind[] {
     if (bank.source === "authored") return bank.all(kit, seededRng(1)).length > 0;
     return PROBE_SEEDS.some((seed) => bank.make(kit, seededRng(seed)) !== null);
   });
+}
+
+/** Kinds the home offers: those this kit can ask now, plus those whose banks load when their section starts. */
+export function offeredKinds(kit: QuizKit): QuizKind[] {
+  const now = availableKinds(kit);
+  return [...now, ...(kit.deferredKinds ?? []).filter((k) => !now.includes(k))];
+}
+
+/** The page's kit with the advanced part loaded (lib/quizzes/kit.ts `splitQuizKit`); anything malformed in the part counts as empty. */
+export function withPart(kit: QuizKit, part: Partial<QuizAdvancedPart> | null | undefined): QuizKit {
+  const list = <T>(value: T[] | undefined, fallback: T[]): T[] => (Array.isArray(value) ? value : fallback);
+  return {
+    ...kit,
+    augmentMoments: list(part?.augmentMoments, kit.augmentMoments),
+    advanced: list(part?.advanced, kit.advanced),
+    extraUnits: list(part?.extraUnits, kit.extraUnits),
+    extraItems: list(part?.extraItems, kit.extraItems),
+    deferredKinds: [],
+  };
 }
 
 /** One subject, or a whole section mixed: "mixed" is every fundamentals subject, "mixed-advanced" every advanced one. */

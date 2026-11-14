@@ -87,7 +87,7 @@ export function StreakTrack({ alt }: { alt: string }) {
               <li
                 key={r ? `${i}-${r}` : i}
                 className={`flex aspect-square items-center justify-center rounded-sm text-xs font-extrabold ${r ? "animate-pop" : ""} ${
-                  r === "win" ? "bg-correct-tint text-correct" : r === "loss" ? "bg-primary-tint text-primary" : "bg-game-navy text-ink-muted/50"
+                  r === "win" ? "bg-correct-tint text-correct" : r === "loss" ? "bg-retry-tint text-retry" : "bg-game-navy text-ink-muted/50"
                 } ${inStreak ? "animate-pop ring-2 ring-accent" : ""}`}
               >
                 <span aria-hidden="true">{r === "win" ? "W" : r === "loss" ? "L" : i + 1}</span>

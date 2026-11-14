@@ -199,7 +199,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
           <p className="leading-snug">
             <strong className="block text-lg text-retry">Not quite</strong>
             That one is marked as tried. Have another look and pick a different answer.
-            <span className="hidden lg:inline"> The key points beside the question can help.</span>
+            <span className="hidden lg:inline"> The cards beside the question can help.</span>
           </p>
         </div>
       )}

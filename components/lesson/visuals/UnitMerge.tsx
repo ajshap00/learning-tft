@@ -62,6 +62,8 @@ export function UnitMerge({
   const cardRef = useRef<HTMLDivElement>(null);
   /** What the last press did, for the motion after it renders. */
   const last = useRef<"bought" | "joined" | null>(null);
+  /** Bumped by Start again, so a join still sliding when it is pressed does not add a copy after the reset. */
+  const round = useRef(0);
   const name = unit?.name ?? "this unit";
   const cost = unit?.cost ?? rules.minUnitCost;
   const bench = joining ? [...combine(copies), { stars: 1, key: 99 }] : combine(copies);
@@ -99,7 +101,9 @@ export function UnitMerge({
       const size = newest.getBoundingClientRect().width;
       const flight = flipFrom(newest, { left: card.left + card.width / 2 - size / 2, top: card.top + card.height / 2 - size / 2, width: size, height: size }, "buy-flight");
       if (joining) {
+        const started = round.current;
         const join = () => {
+          if (round.current !== started) return;
           const plan = mergePlan(copies);
           if (!plan) return setCopies((c) => c + 1);
           const target = slots[plan.to].getBoundingClientRect();
@@ -113,6 +117,7 @@ export function UnitMerge({
             });
           });
           Promise.all(moves.map((m) => m?.finished)).finally(() => {
+            if (round.current !== started) return;
             last.current = "joined";
             setJoining(false);
             setCopies((c) => c + 1);
@@ -146,6 +151,7 @@ export function UnitMerge({
           <StageButton
             tone="quiet"
             onClick={() => {
+              round.current += 1;
               setJoining(false);
               setCopies(0);
             }}
@@ -168,10 +174,13 @@ export function UnitMerge({
                 <UnitPortrait unit={unit} sizes="96px" className="absolute inset-0" />
                 <span className={`absolute inset-x-0 bottom-0 h-1 ${COST_FILL[cost] ?? "bg-cost-1"}`} />
                 {c.stars > 1 && (
-                  <span className="absolute inset-x-0 top-0.5 flex justify-center text-accent">
-                    {Array.from({ length: c.stars }, (_, s) => (
-                      <StarIcon key={s} size={c.stars === 3 ? 8 : 10} className="stroke-paper" />
-                    ))}
+                  // The stars on a dark pill, so they read over a bright portrait.
+                  <span className="absolute inset-x-0 top-0.5 flex justify-center">
+                    <span className="flex rounded-full bg-game-deep/85 px-0.5 py-px text-accent">
+                      {Array.from({ length: c.stars }, (_, s) => (
+                        <StarIcon key={s} size={c.stars === 3 ? 9 : 11} />
+                      ))}
+                    </span>
                   </span>
                 )}
               </span>

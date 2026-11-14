@@ -327,13 +327,13 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
           <button
             type="button"
             onClick={() => open(stepCard(current, -1, items.length), true)}
-            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink lg:order-2"
+            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
           >
             <ArrowLeftIcon size={18} />
             <span className="sr-only sm:not-sr-only">Previous</span>
           </button>
         ) : null}
-        <div className="min-w-0 flex-1 lg:order-1 lg:flex-none">
+        <div className="min-w-0 flex-1 lg:flex-none">
           {!isLast ? (
             <Button variant="advance" size="lg" fullWidth className="lg:w-auto" onClick={() => open(stepCard(current, 1, items.length), true)}>
               Next card

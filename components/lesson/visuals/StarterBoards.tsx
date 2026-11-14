@@ -77,14 +77,14 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
               ))}
             </ul>
           </div>
-          <p {...focusRegion("level")} className="m-0 inline-flex w-fit items-center gap-2 rounded-control bg-sunken px-3 py-2 text-base">
+          <p {...focusRegion("level")} className="m-0 inline-flex w-fit items-center gap-2 rounded-control text-base">
             <span className="text-sm font-bold text-ink-muted">Level needed</span>
             <span className="font-display text-lg text-accent tabular">{board.level}</span>
           </p>
         </div>
       </div>
       {plan && (
-        <p {...focusRegion("plan")} className="mt-4 mb-0 rounded-control bg-sunken px-3 py-2.5 text-base">
+        <p {...focusRegion("plan")} className="mt-4 mb-0 rounded-control border-t border-line pt-3 text-base">
           <span className="mr-1.5 text-sm font-bold text-ink-muted">Plan</span>
           {plan.text}
         </p>

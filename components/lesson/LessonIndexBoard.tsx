@@ -254,21 +254,27 @@ function TrackLane({
                 <Link
                   href={lessonHref(track.id, lesson.id)}
                   aria-current={lit ? "step" : undefined}
-                  className={`group relative grid min-h-12 items-center grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2.5 rounded-control px-1.5 text-ink no-underline transition-colors duration-150 ${
+                  className={`group relative grid min-h-12 items-center grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 rounded-control px-1.5 text-ink no-underline transition-colors duration-150 ${
                     lit ? `bg-raised py-2.5 shadow-lift ring-2 ${look.ring}` : "py-1 hover:bg-surface"
                   }`}
                 >
                   <RowNode look={look} i={i} lit={lit} done={isDone} next={isNext && done > 0} />
                   <span className="min-w-0">
                     {lit && (
-                      <span className={`mb-1 inline-block rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>
+                      <span className={`mb-1 ml-6 inline-block rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>
                         {started ? "Up next" : "Start here"}
                       </span>
                     )}
-                    <span className={`block text-base leading-snug font-bold ${isDone ? "text-ink-muted" : "text-ink"}`}>
-                      {lesson.title}
+                    {/* The lesson's subject glyph sits on the title's first line, small and quiet so the title leads; decorative, the title carries the meaning. */}
+                    <span className={`flex items-start gap-1.5 text-base leading-snug font-bold ${isDone ? "text-ink-muted" : "text-ink"}`}>
+                      <LessonIcon
+                        name={lesson.icon}
+                        size={18}
+                        className={`mt-0.5 shrink-0 transition-colors duration-150 ${lit ? look.text : `text-ink-muted ${look.hoverText}`}`}
+                      />
+                      <span className="min-w-0 text-balance">{lesson.title}</span>
                     </span>
-                    {lit && <span className="mt-0.5 block text-base leading-snug text-ink-muted">{lesson.subtitle}</span>}
+                    {lit && <span className="mt-0.5 ml-6 block text-base leading-snug text-ink-muted">{lesson.subtitle}</span>}
                   </span>
                 </Link>
               </li>

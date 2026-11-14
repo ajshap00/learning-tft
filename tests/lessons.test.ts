@@ -240,6 +240,8 @@ describe("next-steps lessons", () => {
     expect(icons).toHaveLength(getLessons("quick-start").length + lessons.length + getLessons("decisions").length);
     for (const icon of icons) expect(LESSON_ICONS).toContain(icon);
     expect(new Set(icons).size).toBe(icons.length);
+    // The flag is the final quiz's mark (components/quiz/final), so no lesson wears it.
+    expect(icons).not.toContain("flag");
   });
 
   it("lesson ids are unique across tracks, so stored progress stays unambiguous", () => {

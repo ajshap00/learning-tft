@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 7,
-  "title": "Make item calls for your board",
+  "title": "Pick items for your board",
   "subtitle": "When to slam, what to build and when an item sets your plan.",
   "icon": "item-call",
   "goal": "choose which item to build, and when, by looking at the board you actually have.",

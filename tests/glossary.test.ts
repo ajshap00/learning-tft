@@ -6,7 +6,7 @@ import { getLesson } from "@/lib/lessons";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
-const lessons: LessonRef[] = [{ id: "gold", track: "quick-start", title: "Make your gold earn gold" }];
+const lessons: LessonRef[] = [{ id: "gold", track: "quick-start", title: "Save gold to earn interest" }];
 const rules = { maxInterestGold: 50 };
 const base = { groups: ["A", "B"], terms: [] as unknown[] };
 const make = (terms: unknown[]) => validateGlossary({ ...base, terms }, lessons, rules);
@@ -57,7 +57,7 @@ describe("glossary loader", () => {
     expect(g.count).toBe(2);
     expect(g.groups[0].entries[0]).toMatchObject({
       meaning: "Gold for saving, up to 50.",
-      lesson: { title: "Make your gold earn gold", href: "/lessons/quick-start/gold" },
+      lesson: { title: "Save gold to earn interest", href: "/lessons/quick-start/gold" },
     });
     expect(g.groups[1].entries[0].see).toEqual([{ term: "interest", anchor: "word-interest" }]);
   });

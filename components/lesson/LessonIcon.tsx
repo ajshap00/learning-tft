@@ -1,5 +1,6 @@
-// One small original line glyph per lesson idea, shown on the lesson tiles.
-// 24px grid, 2px round strokes in currentColor, drawn to read at 28-40px.
+// One small original line glyph per lesson subject, shown on the lessons page
+// rows (18px), the Continue panel (40-56px) and the final quiz (the flag).
+// 24px grid, 2px round strokes in currentColor, kept simple to read at 18px.
 // Decorative: the tile's title carries the meaning.
 import type { ReactNode } from "react";
 import type { LessonIconName } from "@/lib/lessons/types";
@@ -77,12 +78,14 @@ const GLYPHS: Record<LessonIconName, ReactNode> = {
       <path d="M12 6h8.5M12 12.5h8.5M12 19h6" />
     </>
   ),
-  /** Starter boards: a sprout, something to start from. */
-  sprout: (
+  /** Starter boards: two boards, each with its front row set, the few you learn well. */
+  "two-boards": (
     <>
-      <path d="M12 20.5v-9M7 20.5h10" />
-      <path d="M12 12C12 8 9.5 5.5 4.5 5.5c0 4 2.5 6.5 7.5 6.5z" />
-      <path d="M12 10c0-3.6 2.3-6 7.5-6 0 3.6-2.3 6-7.5 6z" />
+      <rect x="2.5" y="4.5" width="8.5" height="15" rx="2" />
+      <rect x="13" y="4.5" width="8.5" height="15" rx="2" />
+      {dot(6.75, 9.5)}
+      {dot(17.25, 9.5)}
+      <path d="M5 15h3.5M15.5 15h3.5" />
     </>
   ),
   /** Board transitions: a small board becoming a bigger one. */
@@ -161,11 +164,19 @@ const GLYPHS: Record<LessonIconName, ReactNode> = {
       <path d="M12 6l1.4 2.2v5.8h-2.8V8.2zM8.8 14h6.4M12 14v3.5" />
     </>
   ),
-  /** Your opening: a flag at the start line. */
+  /** The final quiz: a flag at the finish line (components/quiz/final; no lesson uses it). */
   flag: (
     <>
       <path d="M5.5 21V3.5" />
       <path d="M5.5 4h12l-2.5 4 2.5 4h-12" />
+    </>
+  ),
+  /** Your opening: the sun coming up over the horizon, the start of the game. */
+  dawn: (
+    <>
+      <path d="M2.5 18.5h19" />
+      <path d="M6.5 18.5a5.5 5.5 0 0 1 11 0" />
+      <path d="M12 5v3M5.6 8.1l2 2M18.4 8.1l-2 2M2.5 13.5h2M19.5 13.5h2" />
     </>
   ),
   /** Roll now or keep saving: a refresh arrow over a falling coin pile. */

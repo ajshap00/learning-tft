@@ -527,7 +527,7 @@ function whoGetsTheItem(ctx: PracticeContext): PracticePlan | null {
 }
 
 /**
- * Next steps, "Be strong now, not just later": two parts that make an item
+ * Next steps, "Build items now or hold parts?": two parts that make an item
  * wait in storage. Slam them: give both to one unit on the board, so the
  * finished item helps in every fight from now on.
  */

@@ -50,13 +50,10 @@ const SHOWN_STARS = 3;
 export function BoardPicture({
   board,
   tag = null,
-  fill = false,
 }: {
   board: BoardView;
   /** Optional words for a picture tag above the board; left out by default (owner, 2026-11-12: unneeded on board cards). */
   tag?: string | null;
-  /** Stretch the board's dark ground to the height of its grid row (the board centred in it), so a column beside it that runs longer leaves no hole. */
-  fill?: boolean;
 }) {
   const described = board.pieces
     .map(
@@ -65,14 +62,14 @@ export function BoardPicture({
     )
     .join(", ");
   return (
-    <figure className={`m-0 min-w-0 ${fill ? "flex flex-1 flex-col" : ""}`}>
+    <figure className="m-0 min-w-0">
       {tag && (
         <figcaption className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-muted">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-game-timer" />
           {tag}
         </figcaption>
       )}
-      <div className={`arena rounded-card px-2 pt-3 pb-5 sm:px-4 ${fill ? "flex flex-1 flex-col justify-center" : ""}`}>
+      <div className="arena rounded-card px-2 pt-3 pb-5 sm:px-4">
         <HexBoard
           label={`Picture of the game board: ${described}.`}
           pieces={board.pieces.map((p) => ({

@@ -5,6 +5,7 @@ import { getGlossary } from "@/lib/glossary";
 import { splitCondition, traitsForDetails } from "@/lib/boards/present";
 import { AugmentChips } from "./AugmentChips";
 import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
+import { DifficultyChip } from "./DifficultyChip";
 import { StrengthChip } from "./StrengthChip";
 
 /** Accent colour of each "How to play it" block, in game order: the same four colours on every card. */
@@ -18,21 +19,18 @@ const STEP_DOT: Record<string, string> = {
   "Stage 5 and later": "bg-primary",
 };
 
-const DIFFICULTY_WORDS = { EASY: "Difficulty: Easy", MEDIUM: "Difficulty: Medium", HARD: "Difficulty: Hard" } as const;
-
 const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
 
 /**
- * The comp's arrangements (see the comment on its grid): "beside" puts the board next to a column of item
- * cards with the trait tiles across the width under them; "wide" puts the traits under the items, beside the
- * board; "stacked" puts the board alone on its row (capped, centred) above the item cards. Boards with up to
- * four item cards go beside from 42rem and wide from 64rem. With more, a column of item cards would run far
- * past the board, so they stack until 64rem, go beside until 72rem (the items two across) and wide after.
+ * The top of a wide card (from 64rem): two equal columns. On the left the board, with the item cards
+ * directly under it; on the right "When to play it" beside the board, with the traits under it. The box's
+ * height depends on its words, so the traits start under whichever of the board and the box ends lower,
+ * and the empty last row lets the item cards run on past the traits. The rows have no gap (the item cards
+ * and traits keep their distance with a top margin), so neither column opens a hole inside itself when
+ * the other runs longer. Grid areas keep the page order (board, when, items, traits) for phones.
  */
-const COMP_LAYOUT = {
-  few: "@2xl:grid-cols-[minmax(0,30rem)_minmax(14rem,1fr)] @2xl:[grid-template-areas:'board_items'_'traits_traits'] @5xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] @5xl:grid-rows-[auto_1fr] @5xl:[grid-template-areas:'board_items'_'board_traits']",
-  many: "@2xl:grid-cols-1 @2xl:[grid-template-areas:'board'_'items'_'traits'] @5xl:grid-cols-[minmax(0,30rem)_minmax(14rem,1fr)] @5xl:[grid-template-areas:'board_items'_'traits_traits'] @6xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] @6xl:grid-rows-[auto_1fr] @6xl:[grid-template-areas:'board_items'_'board_traits']",
-} as const;
+const TOP_LAYOUT =
+  "@5xl:grid-cols-2 @5xl:grid-rows-[auto_auto_auto_1fr] @5xl:[grid-template-areas:'board_when'_'items_when'_'items_traits'_'items_.']";
 
 /** Glossary anchors by every name a word goes by (its term and the names it is also called), lower case. */
 let anchors: Map<string, string> | null = null;
@@ -142,15 +140,15 @@ function BlockLabel({ step }: { step: PlayStep }) {
 /**
  * One recommended board, as one wide card: a header line (our name for it,
  * its strength right now, the "Good first board" mark, the source's
- * difficulty), "When to play it" (play and skip signals, side by side once
- * the card is wide enough), the board picture ("Positioning") with the
- * units' items and the traits beside or under it, "Good augments" across
- * the width, then "How to play it": the Plan line and four blocks, one per
- * stage, each at most three short lines (one column on narrow cards, two
- * balanced columns, then one row of four on wide ones), with glossary words
- * linked to the cheat sheet. Everything is laid out by the card's own width
- * (container queries), so it fits the details panel at any screen size.
- * Then the carousel and augment lines. The words are built by lib/boards from the
+ * difficulty), then the comp with the board picture ("Positioning") as the
+ * centrepiece: the units' items, "When to play it" (play, skip, commit or
+ * pivot) and the traits around it (TOP_LAYOUT), "Good augments" across the
+ * width, then "How to play it": the Plan line and the board's stage blocks in
+ * order, each at most three short lines (one column on narrow cards, two
+ * balanced columns, then one row on wide ones), with glossary words linked to
+ * the cheat sheet. Everything is laid out by the card's own width (container
+ * queries), so it fits the details panel at any screen size. Then the
+ * carousel and augment lines. The words are built by lib/boards from the
  * saved guide facts, the notes and the set catalogue.
  */
 // On phones the card drops its own tile and padding: the details panel already frames it, so the board gets the width.
@@ -158,8 +156,6 @@ export function BoardCard({ board }: { board: BoardView }) {
   const headingId = `board-${board.id}`;
   const plan = board.steps.find((s) => s.label === "Plan");
   const blocks = board.steps.filter((s) => s.label !== "Plan");
-  // More than four item cards would make a column of them far taller than the board (COMP_LAYOUT).
-  const manyHolders = board.pieces.filter((p) => p.items.length > 0).length > 4;
   return (
     <article
       id={board.id}
@@ -179,65 +175,65 @@ export function BoardCard({ board }: { board: BoardView }) {
                 Good first board
               </span>
             )}
-            {board.difficulty && (
-              <span className="inline-flex items-center rounded-full bg-sunken px-2.5 py-0.5 text-sm font-bold text-ink-muted">
-                {DIFFICULTY_WORDS[board.difficulty]}
-              </span>
-            )}
+            {board.difficulty && <DifficultyChip difficulty={board.difficulty} />}
           </p>
         </div>
       </header>
 
-      {(board.when.play.length > 0 || board.when.skip.length > 0) && (
-        <section aria-labelledby={`${headingId}-when`} className="rounded-control border border-line bg-sunken/60 px-4 py-3.5 sm:px-5">
-          {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
-          <h3 id={`${headingId}-when`} className="sr-only">
-            When to play it
-          </h3>
-          {/*
-            Side by side with a hairline between them once each half has room for its lines; "Commit or pivot"
-            (when to go all in, and where to go if the carry is contested) runs across under both halves, and
-            becomes a third column on the widest cards so the box stays short and the board comes up sooner.
-          */}
-          <div className={`grid gap-4 @2xl:grid-cols-2 @2xl:gap-x-0 ${board.when.decide.length > 0 ? "@5xl:grid-cols-[1.2fr_1fr_1fr]" : ""}`}>
-            <div className="min-w-0 @2xl:pr-6">
-              <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} />
-            </div>
-            <div className="min-w-0 border-t border-line pt-4 empty:hidden @2xl:border-t-0 @2xl:border-l @2xl:pt-0 @2xl:pl-6">
-              <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} />
-            </div>
-            {board.when.decide.length > 0 && (
-              <div className="min-w-0 border-t border-line pt-4 @2xl:col-span-2 @5xl:col-span-1 @5xl:border-t-0 @5xl:border-l @5xl:pt-0 @5xl:pl-6">
-                <WhenList title="Commit or pivot" lines={board.when.decide} tone="decide" id={`${headingId}-decide`} />
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
       {/*
         The comp at a glance, laid out by the card's own width (container queries, so the same card fits the
-        details panel at any size; COMP_LAYOUT): narrow, one column (board, items, traits); medium, the board
-        (at most 30rem wide) beside a column of up to four item cards, or alone on its row above them when
-        there are more, with the trait tiles across the width under them; wide, the board (at most 30rem) beside the item cards with the
-        traits under the items. The board is capped so the item cards and traits get the width (three item
-        cards and four trait tiles across at laptop size) and the whole comp fits on a laptop screen. The
-        board's ground stretches to its row, so no column leaves a hole. Good augments then span the width.
+        details panel at any size). The order on the page is the reading order on phones and tablets: the
+        board, when to play it, the item cards, the traits. On a narrow card they stack (the board capped and
+        centred on wide tablets so it stays whole on screen). From a 64rem card (laptops and up) the board is the
+        centrepiece: half the width on the left with the item cards under it; "When to play it" and the traits
+        on the right (TOP_LAYOUT).
       */}
-      <div className={`grid gap-4 @2xl:gap-x-6 ${COMP_LAYOUT[manyHolders ? "many" : "few"]}`}>
-        <section aria-labelledby={`${headingId}-positioning`} className="flex w-full min-w-0 flex-col @2xl:max-w-[30rem] @2xl:justify-self-center @2xl:[grid-area:board]">
+      <div className={`grid gap-4 @5xl:gap-x-6 @5xl:gap-y-0 ${TOP_LAYOUT}`}>
+        <section aria-labelledby={`${headingId}-positioning`} className="min-w-0 @5xl:self-start @5xl:[grid-area:board]">
           <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
             Positioning
           </h3>
-          <BoardPicture board={board} fill />
+          {/* The centrepiece: lifted off the card (the hero tile's shadow), capped and centred on wide tablets so it stays whole on screen. */}
+          <div className="rounded-card shadow-lift @2xl:mx-auto @2xl:max-w-[46rem] @5xl:max-w-none">
+            <BoardPicture board={board} />
+          </div>
         </section>
-        <section aria-labelledby={`${headingId}-carry`} className="min-w-0 @2xl:[grid-area:items]">
+
+        {(board.when.play.length > 0 || board.when.skip.length > 0) && (
+          <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-sunken px-4 py-3 shadow-card @5xl:self-start @5xl:[grid-area:when]">
+            {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
+            <h3 id={`${headingId}-when`} className="sr-only">
+              When to play it
+            </h3>
+            {/*
+              Laid out by the box's own width: stacked when narrow; "Play it when" and "Skip it when" side by
+              side with a hairline between them once each half has room for its lines, with "Commit or pivot"
+              (when to go all in, and where to go if the carry is contested) across under both; three columns
+              only in a box wide enough for each to keep readable lines.
+            */}
+            <div className={`grid gap-3 @lg:grid-cols-2 @lg:gap-x-0 ${board.when.decide.length > 0 ? "@4xl:grid-cols-[1.2fr_1fr_1fr]" : ""}`}>
+              <div className="min-w-0 @lg:pr-5">
+                <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} />
+              </div>
+              <div className="min-w-0 border-t border-line pt-3 empty:hidden @lg:border-t-0 @lg:border-l @lg:pt-0 @lg:pl-5">
+                <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} />
+              </div>
+              {board.when.decide.length > 0 && (
+                <div className="min-w-0 border-t border-line pt-3 @lg:col-span-2 @4xl:col-span-1 @4xl:border-t-0 @4xl:border-l @4xl:pt-0 @4xl:pl-5">
+                  <WhenList title="Commit or pivot" lines={board.when.decide} tone="decide" id={`${headingId}-decide`} />
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        <section aria-labelledby={`${headingId}-carry`} className="min-w-0 @5xl:mt-6 @5xl:[grid-area:items]">
           <h3 id={`${headingId}-carry`} className={`mb-2 ${LABEL}`}>
             Items
           </h3>
           <ItemHolders board={board} />
         </section>
-        <section aria-labelledby={`${headingId}-traits`} className="min-w-0 @2xl:[grid-area:traits]">
+        <section aria-labelledby={`${headingId}-traits`} className="min-w-0 @5xl:mt-6 @5xl:[grid-area:traits]">
           <h3 id={`${headingId}-traits`} className={`mb-2 ${LABEL}`}>
             Traits
           </h3>

@@ -8,7 +8,10 @@ import type { ItemView } from "@/lib/sets/catalog";
 import { roleName, type RoleJob } from "@/lib/sets/roles";
 import {
   KIND_SUBJECT,
+  sectionOf,
+  type GeneratedKind,
   type QuizAugment,
+  type QuizAugmentMoment,
   type QuizBoard,
   type QuizBoardPiece,
   type QuizKind,
@@ -16,6 +19,7 @@ import {
   type QuizOption,
   type QuizPiece,
   type QuizQuestion,
+  type QuizSection,
   type QuizSubject,
   type QuizUnit,
 } from "./types";
@@ -619,10 +623,20 @@ export function clearOffers(offers: QuizAugment[][]): QuizAugment[][] {
   return trios.filter((t) => t.length === offers.length && t.filter((c) => c.fit === "best").length === 1);
 }
 
+/** The moments a question can be made from. */
+const askableMoments = (kit: QuizKit) => kit.augmentMoments.filter((m) => m.offers.length >= 3 && clearOffers(m.offers).length > 0);
+
 export const makeAugmentFit: Maker = (kit, rng) => {
-  const moments = kit.augmentMoments.filter((m) => m.offers.length >= 3 && clearOffers(m.offers).length > 0);
-  const m = pick(rng, moments);
-  if (!m) return null;
+  const m = pick(rng, askableMoments(kit));
+  return m ? augmentQuestion(kit, m, rng) : null;
+};
+
+/** One question per moment. */
+export function allAugmentFit(kit: QuizKit, rng: Rng): QuizQuestion[] {
+  return askableMoments(kit).map((m) => augmentQuestion(kit, m, rng));
+}
+
+function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQuestion {
   const { unit } = lookups(kit);
   const board = m.board.flatMap((id) => unit.get(id) ?? []);
   const trio = pick(rng, clearOffers(m.offers))!;
@@ -650,8 +664,9 @@ export const makeAugmentFit: Maker = (kit, rng) => {
     options: shuffle(rng, trio).map((c) => ({ id: c.id, text: c.name, detail: c.short, augment: c })),
     correctOptionId: best.id,
     explanation: `${best.name}. ${why}`,
+    difficulty: 2,
   };
-};
+}
 
 // ---------------------------------------------------------------------------
 // Boards: the carry of a saved recommended board, and an item for it
@@ -783,7 +798,7 @@ export const makeCarryItem: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Runs
 
-export const MAKERS: Record<QuizKind, Maker> = {
+export const MAKERS: Record<GeneratedKind, Maker> = {
   "parts-make": makePartsMake,
   "who-holds-it": makeWhoHoldsIt,
   "completes-trait": makeCompletesTrait,
@@ -802,33 +817,82 @@ export const MAKERS: Record<QuizKind, Maker> = {
   "carry-item": makeCarryItem,
 };
 
+/**
+ * Kinds with a small, hand-picked pool (advanced questions): every question
+ * the kit holds for the kind, one per moment or scenario. Advanced runs draw
+ * from these pools instead of calling the maker at random.
+ */
+const POOLS: Partial<Record<QuizKind, (kit: QuizKit, rng: Rng) => QuizQuestion[]>> = {
+  "augment-fit": allAugmentFit,
+};
+
 const KINDS = Object.keys(MAKERS) as QuizKind[];
+
+/** Make one question of a kind (pool kinds pick one of their pool). */
+function makeOne(kind: QuizKind, kit: QuizKit, rng: Rng): QuizQuestion | null {
+  if (kind in MAKERS) return MAKERS[kind as GeneratedKind](kit, rng);
+  return pick(rng, POOLS[kind]?.(kit, rng) ?? []) ?? null;
+}
 
 /** Kinds this kit can make questions for (a set without saved item stats has no "who holds it"). */
 export function availableKinds(kit: QuizKit): QuizKind[] {
-  return KINDS.filter((kind) => MAKERS[kind](kit, seededRng(1)) !== null);
+  return KINDS.filter((kind) => makeOne(kind, kit, seededRng(1)) !== null);
 }
 
-export type RunChoice = QuizSubject | "mixed";
+/** One subject, or a whole section mixed: "mixed" is every fundamentals subject, "mixed-advanced" every advanced one. */
+export type RunChoice = QuizSubject | "mixed" | "mixed-advanced";
+
+/** The section a run choice draws from. */
+export function choiceSection(choice: RunChoice): QuizSection {
+  if (choice === "mixed") return "fundamentals";
+  if (choice === "mixed-advanced") return "advanced";
+  return sectionOf(choice);
+}
+
+/** Whether a kind belongs in a run choice. */
+export function kindInChoice(kind: QuizKind, choice: RunChoice): boolean {
+  const subject = KIND_SUBJECT[kind];
+  return choice === "mixed" || choice === "mixed-advanced" ? sectionOf(subject) === choiceSection(choice) : subject === choice;
+}
+
+/** The question with its lesson: a scenario's own, else the kind's from the kit. */
+function withLesson(kit: QuizKit, question: QuizQuestion): QuizQuestion {
+  if (question.lesson) return question;
+  const lesson = kit.lessons[question.kind as GeneratedKind];
+  return lesson ? { ...question, lesson } : question;
+}
 
 /**
- * A run of questions: one subject, or "mixed" (every kind the kit allows,
- * taken in turns). No question repeats within a run. May return fewer than
- * `count` when the kit cannot make enough different ones.
+ * A run of questions: one subject, or a section mixed. No question repeats
+ * within a run. Fundamentals take the kinds in turns, each question made
+ * fresh from the data. Advanced runs take every hand-picked question the
+ * subject has, shuffled, then ordered by difficulty (one idea first, several
+ * combined last). May return fewer than `count` when the kit cannot make
+ * enough different ones (a small advanced pool gives a short run).
  */
 export function makeRun(kit: QuizKit, choice: RunChoice, seed: number, count: number = QUIZ.questionsPerRun): QuizQuestion[] {
   const rng = seededRng(seed);
-  const kinds = availableKinds(kit).filter((k) => choice === "mixed" || KIND_SUBJECT[k] === choice);
+  const kinds = availableKinds(kit).filter((k) => kindInChoice(k, choice));
   if (kinds.length === 0) return [];
+  if (choiceSection(choice) === "advanced") {
+    const seen = new Set<string>();
+    const pool = kinds
+      .flatMap((kind) => POOLS[kind]?.(kit, rng) ?? [])
+      .filter((q) => !seen.has(q.key) && seen.add(q.key));
+    // Array sort is stable, so equal difficulties keep their shuffled order.
+    return shuffle(rng, pool)
+      .slice(0, count)
+      .sort((a, b) => (a.difficulty ?? 2) - (b.difficulty ?? 2))
+      .map((q) => withLesson(kit, q));
+  }
   const order = shuffle(rng, kinds);
   const questions: QuizQuestion[] = [];
   const seen = new Set<string>();
   for (let turn = 0; questions.length < count && turn < count * 12; turn++) {
-    const question = MAKERS[order[turn % order.length]](kit, rng);
+    const question = makeOne(order[turn % order.length], kit, rng);
     if (!question || seen.has(question.key)) continue;
     seen.add(question.key);
-    const lesson = kit.lessons[question.kind];
-    questions.push(lesson ? { ...question, lesson } : question);
+    questions.push(withLesson(kit, question));
   }
   return questions;
 }

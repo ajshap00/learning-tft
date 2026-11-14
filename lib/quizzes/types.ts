@@ -2,22 +2,54 @@ import type { AugmentKind, Fit, Rule, Tier } from "@/lib/lessons/augment-choice"
 import type { TrackId } from "@/lib/lessons/types";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
-/** Gradebook subjects, in the order the gradebook lists them (teaching order). */
-export type QuizSubject = "items" | "traits" | "positioning" | "shop" | "levelling" | "gold" | "decisions" | "augments" | "boards";
+/**
+ * Gradebook subjects, in the order the gradebook lists them: the
+ * fundamentals in teaching order, then the advanced decisions. Ids are
+ * stored (browser gradebooks and the account's QuizAnswer rows), so never
+ * rename one; a new subject simply starts empty.
+ */
+export type QuizSubject =
+  | "items"
+  | "traits"
+  | "positioning"
+  | "shop"
+  | "levelling"
+  | "gold"
+  | "decisions"
+  | "boards"
+  | "augments"
+  | "item-decisions"
+  | "game-decisions";
 
-export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; name: string; blurb: string }> = [
-  { id: "items", name: "Items", blurb: "What parts make, and who should hold an item." },
-  { id: "traits", name: "Traits", blurb: "Which unit switches a trait on." },
-  { id: "positioning", name: "Positioning", blurb: "Where each kind of unit stands." },
-  { id: "shop", name: "Shop and upgrades", blurb: "Shop odds, copies for stars, selling." },
-  { id: "levelling", name: "Levelling", blurb: "Buy experience, refresh the shop, or hold." },
-  { id: "gold", name: "Gold", blurb: "Interest and streak gold." },
-  { id: "decisions", name: "Decisions", blurb: "Health, losses and when to spend." },
-  { id: "augments", name: "Augments", blurb: "Which augment fits the moment." },
-  { id: "boards", name: "Boards", blurb: "Carries and their items on real boards." },
+/** Fundamentals teach how the game works; advanced decisions judge real game moments. */
+export type QuizSection = "fundamentals" | "advanced";
+
+export const QUIZ_SECTIONS: ReadonlyArray<{ id: QuizSection; name: string; blurb: string }> = [
+  { id: "fundamentals", name: "Fundamentals", blurb: "Learn how the game works: items, traits, the shop, gold." },
+  { id: "advanced", name: "Advanced decisions", blurb: "Judge real game moments, where several things matter at once." },
 ];
 
-export type QuizKind =
+export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSection; name: string; blurb: string }> = [
+  { id: "items", section: "fundamentals", name: "Items", blurb: "What parts make, and who should hold an item." },
+  { id: "traits", section: "fundamentals", name: "Traits", blurb: "Which unit switches a trait on." },
+  { id: "positioning", section: "fundamentals", name: "Positioning", blurb: "Where each kind of unit stands." },
+  { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Shop odds, copies for stars, selling." },
+  { id: "levelling", section: "fundamentals", name: "Levelling", blurb: "Buy experience, refresh the shop, or hold." },
+  { id: "gold", section: "fundamentals", name: "Gold", blurb: "Interest and streak gold." },
+  { id: "decisions", section: "fundamentals", name: "Decisions", blurb: "Health, losses and when to spend." },
+  { id: "boards", section: "fundamentals", name: "Boards", blurb: "Carries and their items on real boards." },
+  { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
+  { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your parts, and who holds it." },
+  { id: "game-decisions", section: "advanced", name: "Game decisions", blurb: "Health, gold and tempo: when to commit, roll or level." },
+];
+
+/** The section a subject belongs to. */
+export function sectionOf(subject: QuizSubject): QuizSection {
+  return QUIZ_SUBJECTS.find((s) => s.id === subject)?.section ?? "fundamentals";
+}
+
+/** Kinds made from data by a maker in lib/quizzes/makers.ts. */
+export type GeneratedKind =
   | "parts-make"
   | "who-holds-it"
   | "completes-trait"
@@ -34,6 +66,24 @@ export type QuizKind =
   | "augment-fit"
   | "board-carry"
   | "carry-item";
+
+/** Kinds of the authored advanced scenarios (data/sets/<set>/advanced-quiz.json); each scenario names its own lesson. */
+export const SCENARIO_KINDS = [
+  "item-slam",
+  "item-from-parts",
+  "item-priority",
+  "item-carry",
+  "item-flex",
+  "item-holder",
+  "game-tempo",
+  "game-commit",
+  "game-contest",
+  "game-streak",
+  "game-late",
+] as const;
+export type ScenarioKind = (typeof SCENARIO_KINDS)[number];
+
+export type QuizKind = GeneratedKind | ScenarioKind;
 
 /** Which subject each kind of question counts toward. */
 export const KIND_SUBJECT: Record<QuizKind, QuizSubject> = {
@@ -53,14 +103,26 @@ export const KIND_SUBJECT: Record<QuizKind, QuizSubject> = {
   "augment-fit": "augments",
   "board-carry": "boards",
   "carry-item": "boards",
+  "item-slam": "item-decisions",
+  "item-from-parts": "item-decisions",
+  "item-priority": "item-decisions",
+  "item-carry": "item-decisions",
+  "item-flex": "item-decisions",
+  "item-holder": "item-decisions",
+  "game-tempo": "game-decisions",
+  "game-commit": "game-decisions",
+  "game-contest": "game-decisions",
+  "game-streak": "game-decisions",
+  "game-late": "game-decisions",
 };
 
 /**
  * The lesson that teaches each kind, shown as "Review: <lesson title>" after
  * an answer and on the results screen. Titles are read from the lesson files
- * on the server (lib/quizzes/load.ts); tests check every id exists.
+ * on the server (lib/quizzes/load.ts); tests check every id exists. Scenario
+ * kinds have none here: each scenario names its own lesson.
  */
-export const KIND_LESSON: Record<QuizKind, { track: TrackId; id: string }> = {
+export const KIND_LESSON: Record<GeneratedKind, { track: TrackId; id: string }> = {
   "parts-make": { track: "quick-start", id: "items" },
   "who-holds-it": { track: "next-steps", id: "who-gets-the-item" },
   "completes-trait": { track: "quick-start", id: "traits" },
@@ -174,9 +236,13 @@ export type QuizQuestion = {
   correctOptionId: string;
   /** Says why, in one or two lines; shown after any answer. */
   explanation: string;
-  /** The lesson that teaches it (added by makeRun from the kit). */
+  /** The lesson that teaches it (a scenario's own, else added by makeRun from the kit). */
   lesson?: QuizLesson;
+  /** Advanced questions: 1 = one idea, 2 = two ideas together, 3 = several combined. */
+  difficulty?: Difficulty;
 };
+
+export type Difficulty = 1 | 2 | 3;
 
 /** An authored "level or roll" moment from content/quizzes/level-or-roll.json, placeholders filled. */
 export type LevelOrRollScenario = {
@@ -231,6 +297,6 @@ export type QuizKit = {
   extraUnits: QuizUnit[];
   /** Items held on the saved boards that `recipes` and `components` lack (artifacts, radiant items). */
   extraItems: ItemView[];
-  /** The lesson behind each kind, when it exists. */
-  lessons: Partial<Record<QuizKind, QuizLesson>>;
+  /** The lesson behind each generated kind, when it exists. */
+  lessons: Partial<Record<GeneratedKind, QuizLesson>>;
 };

@@ -11,7 +11,7 @@ import { QUIZ } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { allGrades, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { availableKinds, makeRun, type RunChoice } from "@/lib/quizzes/makers";
-import { KIND_SUBJECT, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
+import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, sectionOf, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
 import { QuizQuestionView } from "./QuizQuestionView";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
 
@@ -26,9 +26,10 @@ type Run = {
 };
 
 /**
- * The quizzes screen. Home: a tile per subject (its grade letter and how far
- * it has got, the suggested subject marked) plus Mixed, and one Start button.
- * A run: five questions one at a time. Then the results: the score, each
+ * The quizzes screen. Home: two sections, Fundamentals and Advanced
+ * decisions, each a tile per subject (its grade letter and how far it has
+ * got, the suggested subject marked) plus one to mix the section, and one
+ * Start button. A run: up to five questions one at a time. Then the results: the score, each
  * missed question with the right answer and its lesson, "Try again" and the
  * next subject to practise. Questions are made in the browser from the set's
  * data with a fresh seed per run. Every answer counts toward its subject at
@@ -99,7 +100,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
   }
 
   if (run?.done) {
-    const suggestion = practiseNext(book, { among: subjects, exclude: run.choice === "mixed" ? undefined : run.choice });
+    const suggestion = practiseNext(book, { among: subjects, exclude: run.choice === "mixed" || run.choice === "mixed-advanced" ? undefined : run.choice });
     return (
       <div ref={topRef} className="scroll-mt-4">
         <RunResults run={run} after={book} next={suggestion} onAgain={() => start(run.choice)} onNext={() => start(suggestion)} onHome={home} />
@@ -113,40 +114,60 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
 
   return (
     <div ref={topRef} className="scroll-mt-4">
-      <SectionHeading
-        id="pick-quiz"
-        title="Pick a quiz"
-        intro={<>Five questions about moments from a game, with this set&apos;s units and items. Each answer says why, and links to the lesson.</>}
-        aside={total > 0 ? `${total} ${total === 1 ? "answer" : "answers"} so far` : undefined}
-      />
-      <fieldset className="m-0 mt-6 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2 lg:grid-cols-3">
-        <legend className="sr-only">Quiz subject</legend>
-        <SubjectTile
-          id="mixed"
-          name="Mixed"
-          blurb={`A bit of all ${subjects.length} subjects.`}
-          on={choice === "mixed"}
-          onPick={() => setChoice("mixed")}
-          index={0}
-        />
-        {subjects.map((id, i) => {
-          const s = QUIZ_SUBJECTS.find((x) => x.id === id)!;
-          return (
-            <SubjectTile
-              key={id}
-              id={id}
-              name={s.name}
-              blurb={s.blurb}
-              grade={grades.get(id)}
-              suggested={id === suggestion}
-              on={choice === id}
-              onPick={() => setChoice(id)}
-              index={Math.min(i + 1, 4)}
-            />
-          );
-        })}
-      </fieldset>
-      <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:flex-wrap sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0">
+      <p className="max-w-prose text-lg">
+        Up to {QUIZ.questionsPerRun} questions a run, with this set&apos;s units and items. Each answer says why the best one wins, what the others
+        miss, and links to the lesson.
+        {total > 0 && <span className="text-ink-muted"> {total} {total === 1 ? "answer" : "answers"} so far.</span>}
+      </p>
+      {QUIZ_SECTIONS.map((section) => {
+        const ids = subjects.filter((id) => sectionOf(id) === section.id);
+        if (ids.length === 0) return null;
+        const mixed: RunChoice = section.id === "fundamentals" ? "mixed" : "mixed-advanced";
+        const advanced = section.id === "advanced";
+        return (
+          <section key={section.id} aria-labelledby={`quiz-${section.id}`} className={advanced ? "mt-12" : "mt-8"}>
+            {advanced && (
+              <p className="mb-1 inline-flex items-center gap-2 text-sm font-bold tracking-wide text-sky uppercase">
+                <span aria-hidden="true" className="h-0.5 w-6 rounded-full bg-sky" />
+                After a few games
+              </p>
+            )}
+            <SectionHeading id={`quiz-${section.id}`} title={section.name} intro={section.blurb} />
+            <fieldset className="m-0 mt-5 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2 lg:grid-cols-3">
+              <legend className="sr-only">{section.name}: pick a quiz</legend>
+              {ids.length > 1 && (
+                <SubjectTile
+                  id={mixed}
+                  name={advanced ? "All advanced" : "Mixed"}
+                  blurb={advanced ? "A bit of each, easiest first." : `A bit of all ${ids.length} subjects.`}
+                  on={choice === mixed}
+                  onPick={() => setChoice(mixed)}
+                  index={0}
+                  advanced={advanced}
+                />
+              )}
+              {ids.map((id) => {
+                const s = QUIZ_SUBJECTS.find((x) => x.id === id)!;
+                return (
+                  <SubjectTile
+                    key={id}
+                    id={id}
+                    name={s.name}
+                    blurb={s.blurb}
+                    grade={grades.get(id)}
+                    suggested={id === suggestion}
+                    on={choice === id}
+                    onPick={() => setChoice(id)}
+                    index={Math.min(subjects.indexOf(id) + 1, 4)}
+                    advanced={advanced}
+                  />
+                );
+              })}
+            </fieldset>
+          </section>
+        );
+      })}
+      <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:flex-wrap sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0">
         <Button size="lg" fullWidth className="sm:w-auto sm:min-w-64" onClick={() => start(choice)}>
           Start: {choiceName(choice)}
           <ArrowRightIcon />
@@ -164,7 +185,9 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
 }
 
 function choiceName(choice: RunChoice): string {
-  return choice === "mixed" ? "Mixed" : (QUIZ_SUBJECTS.find((s) => s.id === choice)?.name ?? choice);
+  if (choice === "mixed") return "Mixed";
+  if (choice === "mixed-advanced") return "All advanced";
+  return QUIZ_SUBJECTS.find((s) => s.id === choice)?.name ?? choice;
 }
 
 /** One subject (or Mixed) as a radio tile: grade letter, name, one line, and progress toward a letter. */
@@ -177,6 +200,7 @@ function SubjectTile({
   on,
   onPick,
   index,
+  advanced = false,
 }: {
   id: RunChoice;
   name: string;
@@ -186,6 +210,8 @@ function SubjectTile({
   on: boolean;
   onPick: () => void;
   index: number;
+  /** An advanced subject: the "Mix" badge takes the advanced section's sky. */
+  advanced?: boolean;
 }) {
   const needed = grade ? QUIZ.minAnswers - grade.answered : 0;
   const share = grade?.share ?? null;
@@ -193,13 +219,16 @@ function SubjectTile({
     <label
       className={`relative flex min-h-18 cursor-pointer items-center gap-3 rounded-card border-2 px-4 py-3 sm:min-h-24 sm:py-4 text-left transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${
         on ? "border-accent bg-raised shadow-lift" : "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised"
-      } ${id === "mixed" ? "ruled" : ""}`}
+      } ${id === "mixed" || id === "mixed-advanced" ? "ruled" : ""}`}
     >
       <input type="radio" name="quiz-subject" value={id} checked={on} onChange={onPick} className="sr-only" />
       {grade ? (
         <MarkerGrade letter={grade.letter} index={index} label={false} />
       ) : (
-        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-lg text-accent">
+        <span
+          aria-hidden="true"
+          className={`flex size-12 shrink-0 items-center justify-center rounded-full bg-sunken font-display text-lg ${advanced ? "text-sky" : "text-accent"}`}
+        >
           Mix
         </span>
       )}

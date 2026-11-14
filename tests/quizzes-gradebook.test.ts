@@ -18,6 +18,7 @@ import {
   type Gradebook,
   type GradebookAnswer,
 } from "@/lib/quizzes/gradebook";
+import { parseAnswerBody } from "@/lib/account/parse";
 import type { StorageLike } from "@/lib/lessons/progress";
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 
@@ -66,9 +67,32 @@ describe("gradebook", () => {
     const full = (right: number) => Array.from({ length: QUIZ.minAnswers }, (_, i) => i < right);
     book = answers(book, order[0], full(5));
     expect(practiseNext(book)).toBe(order[1]);
-    const rights = [5, 4, 2, 3, 4, 5, 4, 5, 5];
+    const rights = [5, 4, 2, 3, 4, 5, 4, 5, 5, 4, 5];
     order.forEach((id, i) => (book = i === 0 ? book : answers(book, id, full(rights[i]))));
     expect(practiseNext(book)).toBe(order[2]);
+  });
+
+  it("old v1 and v2 books without the advanced subjects keep their grades; the new subjects start empty", () => {
+    const oldIds = ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "augments", "boards"] as const;
+    const v1 = { version: 1, answers: Object.fromEntries(oldIds.map((id, i) => [id, Array.from({ length: 6 }, (_, k) => (k + i) % 3 !== 0)])) };
+    const v2 = { version: 2, answers: Object.fromEntries(oldIds.map((id, i) => [id, v1.answers[id].map((correct, k) => ({ correct, at: 1_800_000_000_000 + i * 10 + k }))])) };
+    for (const raw of [v1, v2]) {
+      const book = parseGradebook(JSON.stringify(raw));
+      for (const id of oldIds) {
+        const list = v1.answers[id];
+        const grade = subjectGrade(book, id);
+        expect(grade.answered, id).toBe(list.length);
+        expect(grade.correct, id).toBe(list.filter(Boolean).length);
+        expect(grade.letter, id).toBe(letterForShare(list.filter(Boolean).length / list.length));
+      }
+      expect(book.answers["item-decisions"]).toEqual([]);
+      expect(book.answers["game-decisions"]).toEqual([]);
+    }
+    // The account route takes answers in the new subjects (QuizAnswer.subject is a plain string).
+    const at = Date.UTC(2026, 10, 19);
+    for (const subject of ["item-decisions", "game-decisions"]) {
+      expect(parseAnswerBody({ subject, correct: true, at }, at + 1000)).toEqual({ subject, answer: { correct: true, at } });
+    }
   });
 
   it("practise next keeps to the subjects that can ask questions, and skips the one just played", () => {

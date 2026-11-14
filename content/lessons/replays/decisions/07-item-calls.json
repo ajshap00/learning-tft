@@ -10,12 +10,12 @@
           "id": "late-emblem",
           "title": "An emblem on a mostly built board",
           "setup": [
-            "It's 4-5 and your 3-cost carry is 3-star holding three items, and your 3-star main tank holds three too.",
+            "It's 4-3 and your 3-cost carry is 3-star holding three items, and your 3-star main tank holds three too.",
             "You've just made an emblem, an item that gives its holder an extra trait.",
             "Your board is mostly built, and a few units still have free item slots."
           ],
           "state": {
-            "stage": "4-5",
+            "stage": "4-3",
             "health": 50,
             "gold": 30,
             "level": 7,

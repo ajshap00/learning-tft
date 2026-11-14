@@ -1,6 +1,6 @@
 import "server-only";
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import levelOrRoll from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
@@ -8,7 +8,7 @@ import { getRecommendedBoards } from "@/lib/boards";
 import { getLesson } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
-import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
@@ -64,8 +64,10 @@ export function advancedCatalogue(lookup: SetLookup, catalog: Catalog = getCatal
  */
 export function loadAdvancedQuiz(setNumber: number, lookup: SetLookup): { file: AdvancedQuizFile | null; problems: string[]; cat: AdvancedCatalogue } {
   const cat = advancedCatalogue(lookup);
-  if (!existsSync(path.join(process.cwd(), "data", "sets", String(setNumber), "advanced-quiz.json"))) return { file: null, problems: [], cat };
-  const file = loadSetFile<AdvancedQuizFile>("advanced-quiz.json", setNumber);
+  const where = path.join(process.cwd(), "data", "sets", String(setNumber), "advanced-quiz.json");
+  if (!existsSync(where)) return { file: null, problems: [], cat };
+  // Read fresh (like augment-examples.json), so an edit shows without restarting the dev server.
+  const file = JSON.parse(readFileSync(where, "utf8")) as AdvancedQuizFile;
   const problems = validateAdvancedQuiz(file, cat, rules);
   return { file: problems.length === 0 ? file : null, problems, cat };
 }

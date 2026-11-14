@@ -4,7 +4,7 @@
     "units, traits, roles, recipes": "set-details.json (game files)",
     "recommended items and holders": "unit-items.json",
     "boards": "meta-boards.json (da-karma18, da-18-ahri: units, positions, early item holders)",
-    "decision rules": "lessons next-steps/tempo-and-slamming (three parts, slamming), next-steps/who-gets-the-item (item holders), next-steps/streaks (ending a loss streak), decisions/spend-or-save (low health: spend now)"
+    "decision rules": "lessons next-steps/tempo-and-slamming (three parts, slamming), next-steps/who-gets-the-item and decisions/transitions-and-holders (item holders), next-steps/streaks and decisions/streak-or-stabilise (ending a loss streak), decisions/spend-or-save (low health: spend now)"
   },
   "checkedOn": "2026-11-13",
   "scenarios": [
@@ -13,7 +13,7 @@
       "subject": "item-decisions",
       "kind": "item-from-parts",
       "difficulty": 2,
-      "facts": { "round": "2-5", "level": 4, "health": 84, "gold": 22, "streak": 2 },
+      "facts": { "round": "2-5", "level": 4, "health": 92, "gold": 22, "streak": 2 },
       "board": [
         { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 1 },
         { "unitId": "DA_18_Yunara", "row": 3, "col": 4, "stars": 1 },
@@ -60,7 +60,7 @@
       "answer": "karma",
       "explanation": "{{unit:DA_18_Ahri}} hasn't arrived, so give the item to a holder with the same job: {{unit:DA_Karma18}} is a Magic Caster too, and {{item:DA_JeweledGauntlet}} is one of its usual items. When {{unit:DA_18_Ahri}} comes, sell {{unit:DA_Karma18}} and the item goes back to your bench to move.",
       "takeaway": "Carry not here yet? Park its item on a unit with the same job, and move it later.",
-      "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
+      "lesson": { "track": "decisions", "id": "transitions-and-holders" }
     },
     {
       "id": "end-the-loss-streak",
@@ -86,7 +86,7 @@
       "answer": "spend",
       "explanation": "After a long loss streak you have less health than most players, so you need to win most of stage 4. Spend your saved gold now, a round earlier than most, to get strong enough to stop losing: that's stabilising.",
       "takeaway": "On a loss streak, plan the round you'll spend: by stage 4, spend to stabilise before your health runs out.",
-      "lesson": { "track": "next-steps", "id": "streaks" }
+      "lesson": { "track": "decisions", "id": "streak-or-stabilise" }
     }
   ]
 }

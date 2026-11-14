@@ -25,7 +25,7 @@ export function QuizFeedback({ question, picked, openOthers = false }: { questio
       )}
       {others.length > 0 && (
         <details open={openOthers} className="group rounded-control bg-sunken px-4 py-1">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
             <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none" />
             {pickedOption ? "Why not the others" : "Why not the other answers"}
           </summary>

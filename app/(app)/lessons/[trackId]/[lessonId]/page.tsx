@@ -5,12 +5,11 @@ import { Suspense } from "react";
 
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
-import { LessonVisual, isWideVisual } from "@/components/lesson/LessonVisual";
+import { LessonVisual, isWideVisual, shownByVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonSkeleton } from "@/components/lesson/LessonSkeleton";
 import { ScenarioWalk } from "@/components/lesson/ScenarioWalk";
-import { LessonSteps } from "@/components/lesson/LessonSteps";
-import { IdeaCards } from "@/components/lesson/IdeaCards";
+import { LessonPlayer, type ReplayVariant } from "@/components/lesson/LessonPlayer";
 import { CardFigure } from "@/components/lesson/figures/CardFigure";
 import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
@@ -20,7 +19,10 @@ import { TRACK_IDS, getLesson, getLessons, getTrack, getNextLesson, isTrackId, l
 import { getLessonArt } from "@/lib/lessons/art";
 import { pictureRegionLabel } from "@/lib/lessons/focus-regions";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
+import { getReplays } from "@/lib/lessons/replays";
 import { resolveScenarios } from "@/lib/lessons/scenario-scene";
+import type { LessonScenario } from "@/lib/lessons/scenarios";
+import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -63,55 +65,56 @@ async function LessonContent({ params }: LessonPageProps) {
   const setLookup = getSetLookup(currentSetNumber());
   const screen = setLookup ? toDemoScreen(setLookup) : null;
 
-  /** Each card's own small picture, worked out here so the browser gets only what it draws. */
+  /** Each card's own small picture, worked out here so the browser gets only what it draws (none where the live picture already shows it). */
   const figures = lesson.sections.map((section, i) => {
-    const view = section.figure ? resolveFigure(section.figure) : null;
+    const view = section.figure && !shownByVisual(lesson.visual, section.figure) ? resolveFigure(section.figure) : null;
     return view ? <CardFigure key={i} view={view} /> : null;
   });
 
-  /** Advanced lessons: worked situations in a step of their own after the idea, in place of a picture (components/lesson/ScenarioWalk). */
+  /** Worked situations (components/lesson/ScenarioWalk) with each one's picture and walkthrough figure worked out here. */
+  const walk = (scenarios: LessonScenario[]) => (
+    <ScenarioWalk
+      scenarios={scenarios}
+      views={resolveScenarios(scenarios)}
+      figures={scenarios.map((s, i) => {
+        const view = s.figure ? resolveFigure(s.figure) : null;
+        return view ? <CardFigure key={i} view={view} /> : null;
+      })}
+    />
+  );
+
+  /** Advanced lessons: worked situations in a step of their own after the idea, in place of a picture. */
   const situations = lesson.scenarios ? (
     <>
       <p className="mb-3 max-w-prose text-lg leading-snug">
         <span className="font-bold text-accent">Work through the situations.</span> {lesson.pictureTask}
       </p>
-      <ScenarioWalk
-        scenarios={lesson.scenarios}
-        views={resolveScenarios(lesson.scenarios)}
-        figures={lesson.scenarios.map((s, i) => {
-          const view = s.figure ? resolveFigure(s.figure) : null;
-          return view ? <CardFigure key={i} view={view} /> : null;
-        })}
-      />
+      {walk(lesson.scenarios)}
     </>
   ) : null;
 
   /**
-   * Step 1: the idea as small numbered cards in reading order (what it is, how
-   * it works, what you do) and the new words, opened one at a time from a menu
-   * (IdeaCards), with the picture and one line saying what to do with it.
+   * Step 1: the idea as small numbered cards in reading order (what it is, how it works, what you do) with the
+   * picture and one line saying what to do with it (IdeaCards); in a replay, the same cards folded into a
+   * refresher (Refresher). Built in LessonPlayer from these parts, so the picture is sent once.
    */
-  const idea = (
-    <IdeaCards
-      sections={lesson.sections}
-      figures={figures}
-      terms={lesson.terms}
-      seeAlso={lesson.seeAlso}
-      wide={situations ? false : isWideVisual(lesson.visual)}
-      picture={situations ? null : <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />}
-      guide={
-        situations
-          ? undefined
-          : {
-              task: lesson.pictureTask,
-              focus: lesson.sections.map((section) => {
-                const label = section.focus ? pictureRegionLabel(lesson.visual, section.focus) : null;
-                return section.focus && label ? { region: section.focus, label } : null;
-              }),
-            }
-      }
-    />
-  );
+  const idea = {
+    sections: lesson.sections,
+    terms: lesson.terms,
+    seeAlso: lesson.seeAlso,
+    figures,
+    wide: situations ? false : isWideVisual(lesson.visual),
+    picture: situations ? null : <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />,
+    guide: situations
+      ? undefined
+      : {
+          task: lesson.pictureTask,
+          focus: lesson.sections.map((section) => {
+            const label = section.focus ? pictureRegionLabel(lesson.visual, section.focus) : null;
+            return section.focus && label ? { region: section.focus, label } : null;
+          }),
+        },
+  };
 
   /** Step 2: try it on the practice round, with the coach giving one task at a time. Left out when the lesson has nothing to do there. */
   const screenArea = SCREEN_AREA_BY_LESSON[lesson.id];
@@ -154,17 +157,19 @@ async function LessonContent({ params }: LessonPageProps) {
   /**
    * The quick check, with the lesson's cards beside it on wide screens: each card's heading and its last
    * sentence (the line the card ends on), word for word, so the answer can be looked back on without leaving.
+   * A replay asks its own questions and counts as practice when finished (replayId).
    */
-  const check = (
+  const checkStep = (checks: LessonCheckData[], replayId?: string) => (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-14">
       <div className="min-w-0">
-      <LessonCheck
-        key={lesson.id}
-        lessonId={lesson.id}
-        checks={lesson.checks}
-        nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
-        nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
-      />
+        <LessonCheck
+          key={replayId ?? lesson.id}
+          lessonId={lesson.id}
+          checks={checks}
+          replayId={replayId}
+          nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
+          nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
+        />
       </div>
       <aside aria-label="From this lesson's cards" className="hidden lg:sticky lg:top-6 lg:block">
         <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">From the cards</h2>
@@ -184,6 +189,29 @@ async function LessonContent({ params }: LessonPageProps) {
       </aside>
     </div>
   );
+
+  /**
+   * Replays of a finished lesson (lib/lessons/replays): only what differs from the lesson, worked out here.
+   * LessonPlayer picks one on this device when a finished lesson is opened.
+   */
+  const replays: ReplayVariant[] = getReplays(lesson.id).map((replay) => ({
+    id: replay.id,
+    label: replay.label,
+    figures: lesson.sections.map((section, i) => {
+      const spec = replay.figures?.[section.heading];
+      const view = spec && !shownByVisual(lesson.visual, spec) ? resolveFigure(spec) : null;
+      return view ? <CardFigure key={i} view={view} /> : null;
+    }),
+    practice: (
+      <>
+        <p className="mb-3 max-w-prose text-lg leading-snug">
+          <span className="font-bold text-accent">{replay.situations.length > 1 ? "New situations." : "A new situation."}</span> Pick your move first, then read the walkthrough to see why it wins.
+        </p>
+        {walk(replay.situations)}
+      </>
+    ),
+    check: checkStep(replay.checks, replay.id),
+  }));
 
   return (
     <Container className="pt-1 pb-12 sm:pt-2 sm:pb-16">
@@ -221,52 +249,15 @@ async function LessonContent({ params }: LessonPageProps) {
           )}
         </header>
 
-        <LessonSteps
+        <LessonPlayer
           key={lesson.id}
-          steps={[
-            {
-              id: "idea",
-              label: "The idea",
-              shortLabel: "Idea",
-              content: idea,
-              nextInContent: true,
-            },
-            ...(situations
-              ? [
-                  {
-                    id: "situations",
-                    label: "Situations",
-                    shortLabel: "Situations",
-                    content: situations,
-                    waitsForReady: true,
-                  },
-                ]
-              : []),
-            ...(tryIt
-              ? [
-                  {
-                    id: "try",
-                    label: "Try it",
-                    shortLabel: "Try it",
-                    content: tryIt,
-                    waitsForReady: true,
-                  },
-                ]
-              : []),
-            {
-              id: "check",
-              label: "Quick check",
-              shortLabel: "Check",
-              content: check,
-            },
-            {
-              id: "more",
-              label: "Read more",
-              shortLabel: "More",
-              content: inGame,
-              optional: true,
-            },
-          ]}
+          lessonId={lesson.id}
+          idea={idea}
+          situations={situations}
+          tryIt={tryIt}
+          check={checkStep(lesson.checks)}
+          more={inGame}
+          replays={replays}
         />
       </article>
     </Container>

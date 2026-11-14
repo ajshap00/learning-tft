@@ -8,6 +8,7 @@ import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
+import { finishStoredReplay } from "./replayStorage";
 import { completeLesson } from "./useProgress";
 
 export type LessonCheckProps = {
@@ -17,6 +18,8 @@ export type LessonCheckProps = {
   nextHref: string;
   /** "Next lesson", or "Finish" on the last lesson. */
   nextLabel: string;
+  /** Set when these are a replay's questions: the last right answer counts the replay as practice, not the lesson as done. */
+  replayId?: string;
 };
 
 type Feedback = "none" | "retry" | "correct";
@@ -28,7 +31,7 @@ type Feedback = "none" | "retry" | "correct";
  * it. After the last question the lesson is marked done (first try counts
  * only when every question was right the first time).
  */
-export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonCheckProps) {
+export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId }: LessonCheckProps) {
   const router = useRouter();
   const baseId = useId();
   const [index, setIndex] = useState(0);
@@ -79,7 +82,8 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
       playChoice(tileRefs.current[selected], "right");
       setFeedback("correct");
       setAnnouncement(`Correct. ${explanation}`);
-      if (isLast) completeLesson(lessonId, allFirstTry && tried.length === 0);
+      if (isLast && replayId) finishStoredReplay(lessonId, replayId);
+      else if (isLast) completeLesson(lessonId, allFirstTry && tried.length === 0);
       // Focus stays on the main button, which now reads "Next question" or "Next lesson".
       return;
     }
@@ -116,7 +120,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
           </span>
         </div>
       )}
-      <fieldset key={index} className="m-0 min-w-0 border-0 p-0">
+      <fieldset key={`question-${index}`} className="m-0 min-w-0 border-0 p-0">
         <legend id={`${baseId}-question`} className="mb-5 p-0">
           <span className="flex items-start gap-3">
             <span
@@ -190,7 +194,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
 
       {feedback === "retry" && (
         <div
-          key={tried.length}
+          key={`retry-${tried.length}`}
           className="mt-5 flex animate-rise items-start gap-3 rounded-control bg-retry-tint px-4 py-4 text-ink sm:px-5"
         >
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-paper text-retry">
@@ -213,7 +217,9 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
             <strong className="block text-lg text-correct">Correct</strong>
             {explanation}
             {isLast && (
-              <strong className="mt-2 block text-ink">Lesson done. Press the button below to keep going.</strong>
+              <strong className="mt-2 block text-ink">
+                {replayId ? "Replay done: it counts as practice." : "Lesson done."} Press the button below to keep going.
+              </strong>
             )}
           </p>
         </div>

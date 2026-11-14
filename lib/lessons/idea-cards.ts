@@ -22,6 +22,11 @@ export function cardStatus(items: IdeaCardItem[], index: number): string {
   return item.kind === "words" ? "New words" : `Card ${item.number} of ${cards}: ${item.heading}`;
 }
 
+/** A card's text in two parts: the body, and its last sentence as the takeaway (the card's point), when it has more than one. */
+export function cardParts(lines: readonly string[]): { body: string; takeaway: string | null } {
+  return lines.length > 1 ? { body: lines.slice(0, -1).join(" "), takeaway: lines[lines.length - 1] } : { body: lines.join(" "), takeaway: null };
+}
+
 /** A run of card text: plain words, or one of the lesson's new words (`term` names which). */
 export type TermRun = { text: string; term?: string };
 

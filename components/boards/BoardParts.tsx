@@ -2,6 +2,7 @@ import { HexBoard, UnitPortrait } from "@/components/game/HexBoard";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import type { BoardView } from "@/lib/boards/derive";
 import { baseName } from "@/lib/sets/catalog";
+import { isTankRole } from "@/lib/sets/roles";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
 import { TraitBadge } from "@/components/game/TraitBadge";
 
@@ -89,7 +90,8 @@ const ROLE_MARK = { carry: "bg-accent-tint text-accent", tank: "bg-sky-tint text
 
 /**
  * Every unit on the board that holds items, each a card with its picture,
- * name, role mark and its items (36px, each a 44px tap target) so cards line up.
+ * name, role mark and its items (36px, each a 44px tap target) with their
+ * names in a quiet line under them, so cards line up.
  * The carry comes first, outlined and marked "Carry"; units whose game role
  * is a tank are marked "Tank" and follow it; the rest follow with the most
  * items first. Cards fill a grid that fits as many as the space allows
@@ -99,7 +101,7 @@ const ROLE_MARK = { carry: "bg-accent-tint text-accent", tank: "bg-sky-tint text
 export function ItemHolders({ board }: { board: BoardView }) {
   const carryId = board.carry.unit.id;
   const roleOf = (unit: BoardView["carry"]["unit"]): keyof typeof ROLE_MARK | null =>
-    unit.id === carryId ? "carry" : unit.role && !unit.role.estimated && unit.role.job === "tank" ? "tank" : null;
+    unit.id === carryId ? "carry" : isTankRole(unit) ? "tank" : null;
   const rank = (unit: BoardView["carry"]["unit"]) => ({ carry: 0, tank: 1, none: 2 })[roleOf(unit) ?? "none"];
   const holders = board.pieces.filter((p) => p.items.length > 0).sort((a, b) => rank(a.unit) - rank(b.unit) || b.items.length - a.items.length);
   // A board saved without items on its pieces still shows its carry.
@@ -130,6 +132,17 @@ export function ItemHolders({ board }: { board: BoardView }) {
                   </li>
                 ))}
               </ul>
+              {/* The names in a quiet line, so nobody has to point at each icon to learn it (the icons already carry them for screen readers). */}
+              {row.items.length > 0 && (
+                <p aria-hidden="true" className="m-0 mt-1 text-xs leading-snug text-ink-muted">
+                  {row.items.slice(0, 3).map((item, i) => (
+                    <span key={`${item.id}-${i}`}>
+                      {i > 0 && " · "}
+                      <span className="whitespace-nowrap">{item.name}</span>
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
           </li>
         );

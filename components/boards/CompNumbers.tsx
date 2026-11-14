@@ -1,7 +1,7 @@
 import { shortGames } from "@/lib/boards/consensus";
 import type { MasterRecord } from "@/lib/boards/filters";
 
-const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
+const LABEL = "text-sm font-bold text-ink-muted";
 export const place = (n: number | null) => (n === null ? "–" : n.toFixed(2));
 export const rate = (x: number | null) => (x === null ? "–" : `${(x * 100).toFixed(1)}%`);
 

@@ -18,6 +18,11 @@ export type UnitRole = {
 /** Jobs in teaching order: front line, back line, then the unusual ones. */
 export const ROLE_JOBS: readonly RoleJob[] = ["tank", "fighter", "marksman", "caster", "assassin", "specialist"];
 
+/** Whether a unit's game role is a tank (from the game files or a site that lists it, never an old estimate). */
+export function isTankRole(unit: { role?: UnitRole }): boolean {
+  return unit.role?.job === "tank" && !unit.role.estimated;
+}
+
 /** The words shown for each half of a role. */
 export const ROLE_DAMAGE_NAME: Record<RoleDamage, string> = { attack: "Attack", magic: "Magic", hybrid: "Hybrid" };
 export const ROLE_JOB_NAME: Record<RoleJob, string> = {

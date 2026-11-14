@@ -94,17 +94,20 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
         </ul>
       )}
       {items.length > 0 && (
-        <p className="m-0 mt-2 flex items-center gap-2 text-xs text-ink-muted">
-          Holding
-          <span className="flex gap-1">
-            {items.map((item, i) => (
-              <span key={`${item.id}-${i}`} title={item.name} className="flex">
-                <ItemPicture item={item} size={20} />
-                <span className="sr-only">{item.name}</span>
-              </span>
-            ))}
-          </span>
-        </p>
+        // The names are written out, not left to the icons' tooltips: a card opened by a tap or keyboard cannot show those.
+        <div className="mt-2 text-xs text-ink-muted">
+          <p className="m-0 flex items-center gap-2">
+            Holding
+            <span aria-hidden="true" className="flex gap-1">
+              {items.map((item, i) => (
+                <ItemPicture key={`${item.id}-${i}`} item={item} size={20} />
+              ))}
+            </span>
+          </p>
+          <p className="m-0 mt-1">
+            <Dotted parts={items.map((item) => item.name)} />
+          </p>
+        </div>
       )}
       {unit.recommendedItems && unit.recommendedItems.length > 0 && <RecommendedItems items={unit.recommendedItems} />}
       {ability && (

@@ -202,7 +202,7 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       if (!carry) return [];
       if (carry.items.length < itemsPerUnit) problems.push(`the carry holds ${carry.items.length} of ${itemsPerUnit} items`);
       // The tank /boards names; it must hold TANK_ITEMS or more to count as a tank for teaching.
-      const named = boardTank(finalPieces, carry, (p) => p.unit.ranged);
+      const named = boardTank(finalPieces, carry, (p) => p.unit);
       const tank = named && named.items.length >= TANK_ITEMS ? named : null;
       if (!named) problems.push("the /boards card names no tank");
       else if (!tank) problems.push(`the tank (${named.unit.name}) holds ${named.items.length} of ${TANK_ITEMS} items`);

@@ -51,7 +51,7 @@ export function ratedBoards<T extends PageBoard>(boards: readonly T[]): T[] {
  * rated boards (variations are left out: they show as versions on their main
  * board, which sets the section). Sections with no boards are left out. The
  * loading skeleton uses it for how many cards each section holds; the page
- * itself orders a section's cards by the chosen sort (our ranking by
+ * itself orders a section's cards by the chosen sort (strongest first by
  * default, lib/boards/filters `sortRecords`), never by popularity.
  */
 export function strengthTiers(boards: readonly PageBoard[]): { strength: RatedStrength; boardIds: string[] }[] {

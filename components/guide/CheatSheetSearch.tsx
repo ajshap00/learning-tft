@@ -215,7 +215,7 @@ export function CheatSheetSearch({
           value={query}
           onChange={(e) => change({ query: e.target.value })}
           onKeyDown={onInputKey}
-          placeholder="Name of a unit, item, trait, augment or term"
+          placeholder="Search by name"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -265,7 +265,7 @@ export function CheatSheetSearch({
 
       {filter === "augment" && augmentsLesson && (
         <p className="mt-2 text-sm">
-          <Link href={augmentsLesson.href} className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
+          <Link href={augmentsLesson.href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
             Learn it: {augmentsLesson.title}
           </Link>
         </p>
@@ -381,7 +381,7 @@ export function CheatSheetSearch({
                 {entry.lesson && (
                   <Link
                     href={entry.lesson.href}
-                    className="ml-[3.75rem] inline-flex min-h-11 items-center text-sm font-bold text-primary underline underline-offset-2 hover:text-ink sm:ml-[4.25rem]"
+                    className="ml-[3.75rem] inline-flex min-h-12 items-center text-sm font-bold text-ink-muted underline decoration-primary underline-offset-2 hover:text-ink sm:ml-[4.25rem]"
                   >
                     Learn it: {entry.lesson.title}
                   </Link>

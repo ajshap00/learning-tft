@@ -1,0 +1,259 @@
+{
+  "lessonId": "game-flow",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: low health before a carousel",
+      "situations": [
+        {
+          "id": "game-flow-r1-early-pick",
+          "title": "A carousel next, with low health",
+          "setup": [
+            "It's 4-3, and the next round, 4-{{carouselRound}}, is a carousel.",
+            "Your health is low after four losses in a row, which puts you among the players with the least health.",
+            "One of your units already holds two items."
+          ],
+          "state": { "stage": "4-3", "health": 30, "gold": 24, "level": 8, "xp": 14, "results": "WLLLL" },
+          "scene": { "plan": "fast-level", "carryCost": 4 },
+          "question": "How do you plan for the carousel?",
+          "options": [
+            {
+              "id": "item",
+              "text": "Plan to take the unit whose item helps your team most",
+              "risk": "The unit itself may not fit your team, but the item it holds is what makes your team stronger."
+            },
+            {
+              "id": "flashy",
+              "text": "Plan to grab the flashiest unit, whatever it holds",
+              "risk": "The item a unit holds usually matters more to your team, so a flashy unit with a poor item helps less."
+            },
+            {
+              "id": "none",
+              "text": "Don't plan, because you'll pick late",
+              "risk": "Players with the least health pick first, {{carouselPickGroup}} at a time, so you'll choose early and can take the best item for you."
+            }
+          ],
+          "bestOptionId": "item",
+          "matters": [
+            "From stage 2 on, round {{carouselRound}} of every stage is a carousel, so one comes straight after this round.",
+            "The players with the least health pick first, {{carouselPickGroup}} at a time, so you'll be among the first to choose.",
+            "Every unit on the carousel holds an item, and the item usually matters more than the unit."
+          ],
+          "why": [
+            "Picking early is how the carousel helps players who are behind catch up, so make the most of it.",
+            "Look at the items before the units, and take the one your team needs most."
+          ],
+          "changes": [
+            { "if": "With high health", "then": "You'd pick late, when the best items may be gone, so have a second choice ready." },
+            { "if": "If this round were 4-6", "then": "The next round would be a monster round, which drops gold and items, not a carousel." }
+          ],
+          "figure": { "kind": "stages", "stage": "4-4", "focus": "carousel" }
+        }
+      ],
+      "checks": [
+        {
+          "question": "It's 4-6. What kind of round comes next?",
+          "options": [
+            { "id": "a", "text": "A monster round" },
+            { "id": "b", "text": "A carousel" },
+            { "id": "c", "text": "An augment round" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "From stage 2 on, round {{monsterRound}} of every stage is a monster round, so 4-{{monsterRound}} is one."
+        },
+        {
+          "question": "Is there a carousel in stage 1?",
+          "options": [
+            { "id": "a", "text": "No, the first one is at 2-{{carouselRound}}" },
+            { "id": "b", "text": "Yes, at 1-{{carouselRound}}" },
+            { "id": "c", "text": "Yes, every round of stage 1 is one" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Stage 1 is the opening encounter and then monster rounds. The first carousel is at 2-{{carouselRound}}, and every later stage has one in round {{carouselRound}}."
+        },
+        {
+          "question": "When do you buy units and move them around?",
+          "options": [
+            { "id": "a", "text": "In the planning time at the start of a round" },
+            { "id": "b", "text": "While the fight plays out" },
+            { "id": "c", "text": "Only on carousel rounds" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Each round starts with a short planning time for buying and moving units. Then the fight plays out by itself, so make your changes before it begins."
+        }
+      ],
+      "figures": {
+        "Monster rounds": { "kind": "stages", "stage": "3-7", "focus": "monster" }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: an augment round",
+      "situations": [
+        {
+          "id": "game-flow-r2-augment-fit",
+          "title": "Three augments to choose from at 3-2",
+          "setup": [
+            "It's 3-2, one of the augment rounds, and you're offered three augments.",
+            "One helps a trait your board already has switched on, and another helps a trait none of your units have."
+          ],
+          "state": { "stage": "3-2", "health": 70, "gold": 30, "level": 6, "xp": 4, "results": "WLWLWW" },
+          "scene": { "plan": "reroll", "carryCost": 2, "traits": true },
+          "question": "Which augment do you take?",
+          "options": [
+            {
+              "id": "fits",
+              "text": "The one that helps a trait your board already has on",
+              "risk": "It ties you a little more to the traits you're playing, which is fine while they're working."
+            },
+            {
+              "id": "other",
+              "text": "The one for a trait none of your units have",
+              "risk": "It does nothing until you collect units with that trait, and you're stuck with it for the rest of the game."
+            },
+            {
+              "id": "any",
+              "text": "Any of them, because augments are all much the same",
+              "risk": "Augments do very different things, and a card that doesn't fit your team wastes a bonus that lasts the rest of the game."
+            }
+          ],
+          "bestOptionId": "fits",
+          "matters": [
+            "Augments come at {{augmentRounds}}, and the one you pick lasts for the rest of the game.",
+            "The trait list beside your board shows which traits are already switched on.",
+            "You can usually reroll a card you don't want for another one."
+          ],
+          "why": [
+            "Pick an augment that fits your team: a bonus for a trait you already play makes your board stronger straight away.",
+            "A card for a trait you don't have would need units you haven't got yet."
+          ],
+          "changes": [
+            { "if": "If no card fitted your team", "then": "Reroll the card that fits least and see whether the new one suits your team better." },
+            { "if": "At 4-2, the last augment round", "then": "The same rule holds, and fit matters even more, because there are fewer rounds left to build towards something new." }
+          ],
+          "figure": { "kind": "augments", "show": "kinds" }
+        }
+      ],
+      "checks": [
+        {
+          "question": "It's 5-3. What kind of round comes next?",
+          "options": [
+            { "id": "a", "text": "A carousel" },
+            { "id": "b", "text": "A monster round" },
+            { "id": "c", "text": "An augment round" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Every stage from 2 on has a carousel in round {{carouselRound}}, so 5-{{carouselRound}} is a carousel."
+        },
+        {
+          "question": "You're offered three augments and don't want one of them. What can you usually do?",
+          "options": [
+            { "id": "a", "text": "Reroll that card for another one" },
+            { "id": "b", "text": "Skip augments for the rest of the game" },
+            { "id": "c", "text": "Swap it with another player" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "You choose one of three, and you can usually reroll a card you don't want for another one."
+        },
+        {
+          "question": "You pick an augment at 2-1. When does its bonus end?",
+          "options": [
+            { "id": "a", "text": "It lasts for the rest of the game" },
+            { "id": "b", "text": "At the end of stage 2" },
+            { "id": "c", "text": "At the next carousel" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "An augment is a bonus that lasts for the rest of the game, which is why it's worth picking one that fits your team."
+        }
+      ],
+      "figures": {
+        "Monster rounds": { "kind": "stages", "stage": "4-7", "focus": "monster" }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: full health before a carousel",
+      "situations": [
+        {
+          "id": "game-flow-r3-late-pick",
+          "title": "The first carousel, after two wins",
+          "setup": [
+            "It's 2-3, and the first carousel of the game comes next, at 2-{{carouselRound}}.",
+            "You've won both of your fights, so you still have all your health, more than most players."
+          ],
+          "state": { "stage": "2-3", "health": 100, "gold": 8, "level": 4, "results": "WW" },
+          "scene": { "plan": "reroll", "carryCost": 1 },
+          "question": "What do you expect from the carousel?",
+          "options": [
+            {
+              "id": "late",
+              "text": "A late pick, so keep a few items in mind",
+              "risk": "The item you'd like most may be gone by your turn, so you might settle for your second choice."
+            },
+            {
+              "id": "first",
+              "text": "The first pick, because you're winning",
+              "risk": "Picks go to the players with the least health first, so with full health you'll be one of the last to choose."
+            },
+            {
+              "id": "skip",
+              "text": "Nothing worth planning for",
+              "risk": "Every unit there holds an item, and a free item can make one of your units much stronger."
+            }
+          ],
+          "bestOptionId": "late",
+          "matters": [
+            "The players with the least health pick first, {{carouselPickGroup}} at a time, so with full health you'll choose near the end.",
+            "There's no carousel in stage 1, so this is the first pick of the game.",
+            "The item a unit holds usually matters more to your team than the unit itself."
+          ],
+          "why": [
+            "Picking late is the price of winning early, because the carousel helps the players who are behind.",
+            "Pick out two or three items your team could use, so you're ready whichever are left."
+          ],
+          "changes": [
+            { "if": "With the least health in the game", "then": "You'd pick in the first group of {{carouselPickGroup}} and could take the item you want most." },
+            { "if": "If the next round were 2-7", "then": "It would be a monster round instead, where monsters drop gold and items." }
+          ],
+          "figure": { "kind": "stages", "stage": "2-3", "focus": "carousel" }
+        }
+      ],
+      "checks": [
+        {
+          "question": "It's 1-3. What kind of round is it?",
+          "options": [
+            { "id": "a", "text": "A monster round" },
+            { "id": "b", "text": "A fight against another player" },
+            { "id": "c", "text": "A carousel" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "After the opening encounter, the rest of stage 1 is monster rounds, which drop gold and items."
+        },
+        {
+          "question": "Which round brings your second augment?",
+          "options": [
+            { "id": "a", "text": "3-2" },
+            { "id": "b", "text": "2-2" },
+            { "id": "c", "text": "4-1" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "In most sets you pick an augment at {{augmentRounds}}, so the second one comes at 3-2."
+        },
+        {
+          "question": "You win a fight against another player. What does it pay?",
+          "options": [
+            { "id": "a", "text": "+{{pvpWinGold}} gold" },
+            { "id": "b", "text": "An item" },
+            { "id": "c", "text": "Extra health" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Most fights are against other players: a win pays +{{pvpWinGold}} gold, and a loss costs you health."
+        }
+      ],
+      "figures": {
+        "Monster rounds": { "kind": "stages", "stage": "5-7", "focus": "monster" }
+      }
+    }
+  ]
+}

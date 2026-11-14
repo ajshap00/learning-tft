@@ -104,7 +104,7 @@ export function PracticePeek({ board }: { board: NonNullable<LandingPreview["boa
 const exampleSubjects: { area: AreaKey; letter: GradeLetter; fact: string }[] = [
   { area: "gold", letter: "C", fact: "38 gold left over" },
   { area: "levelling", letter: "A", fact: "Level 8 in stage 5" },
-  { area: "upgrades", letter: "B", fact: "4 star upgrades" },
+  { area: "upgrades", letter: "B", fact: "4 units upgraded" },
   { area: "items", letter: "S", fact: "3 items on the carry" },
   { area: "positioning", letter: "A", fact: "Above your team's strength" },
   { area: "scouting", letter: "A", fact: "Main units not shared" },

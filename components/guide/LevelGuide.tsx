@@ -120,7 +120,7 @@ export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: nu
             <div>
               <h3 className="text-xl">Shop odds by level</h3>
               <p className="mt-1 max-w-prose text-sm text-ink-muted">
-                From this set&apos;s game files. {oddsLine}
+                {oddsLine}
               </p>
               <div className="mt-3">
                 <ShopOddsTable levels={odds} cost={null} />

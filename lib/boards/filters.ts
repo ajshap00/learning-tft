@@ -223,7 +223,7 @@ export function suggestionRank(name: string, query: string): 0 | 1 | 2 | null {
   const n = normalize(name);
   const q = normalize(query);
   if (!q) return null;
-  // Spaces count for nothing at the start, so "kog maw" and "kogmaw" both start a name written either way.
+  // Spaces count for nothing at the start, so "dark star" and "darkstar" both start a name written either way.
   const [n0, q0] = [n.replace(/ /g, ""), q.replace(/ /g, "")];
   if (n0.startsWith(q0)) return 0;
   if (n.includes(` ${q}`)) return 1;

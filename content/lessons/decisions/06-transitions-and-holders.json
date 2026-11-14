@@ -279,7 +279,7 @@
         },
         {
           "if": "If the holder switched on a key trait",
-          "then": "Keep it on the board as a unit for now and move only its items, then replace it once another unit keeps the trait on."
+          "then": "Still sell it and move the items, because they do more on the carry, then add another unit with that trait as soon as the shop offers one."
         },
         {
           "if": "With low health",

@@ -137,7 +137,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The bonus gold stays the same, but each stage's losses take more health, so you must spend to stabilise while you still have health left to play with."
+      "explanation": "The bonus gold never goes above +{{maxStreakGold}}, but each stage's losses take more health, so you must spend to stabilise while you still have health left to play with."
     },
     {
       "question": "Your results go win, loss, win, loss through stage 3, and you've been half-spending each round. What's the lesson's advice?",
@@ -165,7 +165,7 @@
       "title": "Four wins in a row at 3-3",
       "setup": [
         "It's 3-3 and you've won four fights in a row, with a board that stays at level 6 and rolls for a 2-cost carry.",
-        "Your carry is 1-star holding two items, two units have pairs on the bench, and your health is high.",
+        "Your carry is 1-star holding two items, your 2-star main tank holds one, two units have pairs on the bench, and your health is high.",
         "Scouting shows the players you could meet next are still on mostly 1-star boards."
       ],
       "state": {

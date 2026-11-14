@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
+import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
 import { completeLesson } from "./useProgress";
 
@@ -36,6 +37,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
   const [announcement, setAnnouncement] = useState("");
   const [allFirstTry, setAllFirstTry] = useState(true);
   const optionRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const tileRefs = useRef<Record<string, HTMLLabelElement | null>>({});
   const questionRef = useRef<HTMLSpanElement | null>(null);
 
   const check = checks[index];
@@ -67,6 +69,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
     if (!selected) return;
 
     if (selected === correctOptionId) {
+      playChoice(tileRefs.current[selected], "right");
       setFeedback("correct");
       setAnnouncement(`Correct. ${explanation}`);
       if (isLast) completeLesson(lessonId, allFirstTry && tried.length === 0);
@@ -74,6 +77,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
       return;
     }
 
+    playChoice(tileRefs.current[selected], "wrong");
     const pickedText = options.find((o) => o.id === selected)?.text ?? "";
     const nextTried = [...tried, selected];
     setTried(nextTried);
@@ -127,23 +131,26 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
           </span>
         </legend>
 
-        <div className="perspective-stage grid gap-3">
+        <div className="grid gap-3">
           {options.map((option) => {
             const isTried = tried.includes(option.id);
             const isAnswer = solved && option.id === correctOptionId;
             const isPicked = !solved && selected === option.id;
             const locked = solved || isTried;
 
-            let look = "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised";
-            if (isPicked) look = "border-accent bg-raised shadow-lift";
-            if (isTried) look = "border-transparent bg-retry-tint";
-            if (isAnswer) look = "animate-flip-in border-correct bg-correct-tint";
-            if (solved && !isAnswer && !isTried) look = "border-transparent bg-surface opacity-50";
+            let state: ChoiceState = "idle";
+            if (isPicked) state = "picked";
+            if (isTried) state = "wrong";
+            if (isAnswer) state = "right";
+            if (solved && !isAnswer && !isTried) state = "muted";
 
             return (
               <label
                 key={option.id}
-                className={`flex min-h-16 items-center gap-4 rounded-card border-2 px-4 py-3 text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${locked ? "cursor-default" : "cursor-pointer"}`}
+                ref={(el) => {
+                  tileRefs.current[option.id] = el;
+                }}
+                className={`${CHOICE_BASE} min-h-16 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${CHOICE_LOOK[state]}`}
               >
                 <input
                   ref={(el) => {
@@ -159,33 +166,10 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
                   }}
                   className="sr-only"
                 />
-                <span
-                  aria-hidden="true"
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                    isAnswer
-                      ? "border-correct bg-correct text-correct-tint"
-                      : isTried
-                        ? "border-retry text-retry"
-                        : isPicked
-                          ? "border-accent"
-                          : "border-line-strong bg-sunken"
-                  }`}
-                >
-                  {isAnswer && <CheckIcon size={16} />}
-                  {isTried && <RetryIcon size={14} />}
-                  {isPicked && <span className="size-3 rounded-full bg-accent" />}
-                </span>
+                <ChoiceMark state={state} />
                 <span className="flex-1">{option.text}</span>
-                {isTried && (
-                  <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-retry">
-                    Tried
-                  </span>
-                )}
-                {isAnswer && (
-                  <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-correct">
-                    Answer
-                  </span>
-                )}
+                {isTried && <ChoiceTag tone="retry">Tried</ChoiceTag>}
+                {isAnswer && <ChoiceTag tone="correct">Answer</ChoiceTag>}
               </label>
             );
           })}
@@ -229,6 +213,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
 
       <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0">
         <Button
+          variant="advance"
           size="lg"
           fullWidth
           disabled={!solved && !selected}

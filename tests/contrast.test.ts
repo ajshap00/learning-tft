@@ -32,6 +32,7 @@ const BODY: [string, string][] = [
   ["on-primary", "primary"],
   ["on-primary", "primary-strong"],
   ["on-accent", "accent"],
+  ["on-accent", "accent-strong"],
   ["on-accent", "sky"],
   ["on-accent", "retry"],
   ["accent", "paper"],

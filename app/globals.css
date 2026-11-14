@@ -128,6 +128,8 @@
   /* Points, headings, S grades, earned moments */
   --color-accent: #ffca2c;
   --color-accent-tint: #35290c;
+  --color-accent-strong: #f0b514; /* the yellow "next step" button under the pointer */
+  --color-accent-deep: #a87a06; /* that button's key edge (decoration only, never text) */
   --color-on-accent: #17101a;
 
   /* Answer feedback: always with an icon and a word */
@@ -230,6 +232,8 @@
   /* Depth: tiles are drawn with a cream hairline (like cells ruled on the
      page) and cast a soft shadow; pressable buttons keep a short key edge. */
   --shadow-press: 0 4px 0 0 var(--color-primary-strong), 0 14px 28px -14px rgb(255 77 115 / 0.5);
+  /* The yellow "next step" button in lessons (ui/Button variant "advance"): a darker yellow key edge and a soft glow. */
+  --shadow-press-accent: 0 4px 0 0 var(--color-accent-deep), 0 14px 28px -14px rgb(255 202 44 / 0.45);
   --shadow-press-quiet: 0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8);
   --shadow-card: inset 0 0 0 1px rgb(247 234 216 / 0.13), 0 20px 40px -28px rgb(0 0 0 / 0.9);
   --shadow-lift: inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95);

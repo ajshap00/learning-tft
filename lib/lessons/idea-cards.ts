@@ -21,3 +21,32 @@ export function cardStatus(items: IdeaCardItem[], index: number): string {
   const cards = items.filter((entry) => entry.kind === "card").length;
   return item.kind === "words" ? "New words" : `Card ${item.number} of ${cards}: ${item.heading}`;
 }
+
+/** A run of card text: plain words, or one of the lesson's new words (`term` names which). */
+export type TermRun = { text: string; term?: string };
+
+/**
+ * Splits a card's text so the lesson's new words can be picked out (the reading card underlines them in the
+ * New words colour). Each term is marked once, at its first appearance, as a whole word with an optional plural
+ * ("unit" also marks "units"); longer terms win over shorter ones inside them ("main tank" before "tank"). The
+ * words themselves never change.
+ */
+export function markTerms(text: string, terms: readonly string[]): TermRun[] {
+  const wanted = [...new Set(terms.map((t) => t.trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
+  if (wanted.length === 0) return [{ text }];
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`\\b(${wanted.map(escape).join("|")})(?:s|es)?\\b`, "gi");
+  const runs: TermRun[] = [];
+  const used = new Set<string>();
+  let at = 0;
+  for (const match of text.matchAll(pattern)) {
+    const term = wanted.find((t) => t.toLowerCase() === match[1].toLowerCase());
+    if (!term || used.has(term) || match.index === undefined) continue;
+    used.add(term);
+    if (match.index > at) runs.push({ text: text.slice(at, match.index) });
+    runs.push({ text: match[0], term });
+    at = match.index + match[0].length;
+  }
+  if (at < text.length) runs.push({ text: text.slice(at) });
+  return runs;
+}

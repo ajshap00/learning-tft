@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowRightIcon } from "@/components/lesson/icons";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LessonIndexBoard } from "@/components/lesson/LessonIndexBoard";
@@ -51,17 +52,28 @@ async function TrackBoard({ params }: TrackPageProps) {
       </p>
       <LessonIndexBoard tracks={tracks()} trackId={trackId} />
 
-      <p className="mt-12 max-w-prose text-base text-ink-muted">
-        Want to test yourself?{" "}
-        <Link href="/quizzes" className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
-          Take a quiz
-        </Link>{" "}
-        and fill in your gradebook. Need to look something up?{" "}
-        <Link href="/cheat-sheet" className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
-          Open the cheat sheet
-        </Link>{" "}
-        for a map of the game screen, item recipes, traits and units.
-      </p>
+      {/* Two ways to keep going besides the lessons: lit tiles with a 56px target, quieter than the track's Start. */}
+      <ul className="m-0 mt-12 grid list-none gap-3 p-0 sm:grid-cols-2">
+        {[
+          { href: "/quizzes", title: "Take a quiz", line: "Want to test yourself? Fill in your gradebook." },
+          { href: "/cheat-sheet", title: "Open the cheat sheet", line: "Need to look something up? A map of the game screen, item recipes, traits and units." },
+        ].map((link) => (
+          <li key={link.href}>
+            <Link
+              href={link.href}
+              className="group flex min-h-14 items-center justify-between gap-4 rounded-card bg-surface px-5 py-4 text-ink no-underline shadow-card transition-colors duration-150 hover:bg-raised"
+            >
+              <span>
+                <span className="block text-lg leading-tight font-bold">{link.title}</span>
+                <span className="mt-1 block text-base leading-snug text-ink-muted">{link.line}</span>
+              </span>
+              <span aria-hidden="true" className="shrink-0 text-ink-muted transition-[translate,color] duration-150 ease-snap group-hover:translate-x-1 group-hover:text-ink">
+                <ArrowRightIcon size={20} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Container>
   );
 }

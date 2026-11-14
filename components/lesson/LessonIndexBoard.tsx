@@ -104,7 +104,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                       {s.done} of {s.total} done
                     </span>
                   </div>
-                  <Button href={s.href} variant={current ? "primary" : "secondary"} className="shrink-0">
+                  <Button href={s.href} variant={current ? "advance" : "secondary"} className="shrink-0">
                     {s.action}
                     <span className="sr-only">: {track.title}</span>
                     <ArrowRightIcon size={18} />

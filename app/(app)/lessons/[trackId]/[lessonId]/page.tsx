@@ -16,7 +16,7 @@ import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
-import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId, lessonLink } from "@/lib/lessons";
+import { TRACK_IDS, getLesson, getLessons, getTrack, getNextLesson, isTrackId, lessonLink } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { pictureRegionLabel } from "@/lib/lessons/focus-regions";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
@@ -97,7 +97,7 @@ async function LessonContent({ params }: LessonPageProps) {
       figures={figures}
       terms={lesson.terms}
       seeAlso={lesson.seeAlso}
-      wide={situations ? true : isWideVisual(lesson.visual)}
+      wide={situations ? false : isWideVisual(lesson.visual)}
       picture={situations ? null : <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />}
       guide={
         situations
@@ -165,7 +165,7 @@ async function LessonContent({ params }: LessonPageProps) {
 
   return (
     <Container className="pt-1 pb-12 sm:pt-2 sm:pb-16">
-      <LessonNav basePath={BASE} lessons={lessons.map(({ id, title }) => ({ id, title }))} currentIndex={index} />
+      <LessonNav basePath={BASE} level={getTrack(trackId).level} lessons={lessons.map(({ id, title }) => ({ id, title }))} currentIndex={index} />
 
       <article className="mt-2 sm:mt-3">
         <header className="mb-4 sm:mb-5">
@@ -212,8 +212,9 @@ async function LessonContent({ params }: LessonPageProps) {
                   {
                     id: "situations",
                     label: "Situations",
-                    shortLabel: "Moments",
+                    shortLabel: "Situations",
                     content: situations,
+                    waitsForReady: true,
                   },
                 ]
               : []),

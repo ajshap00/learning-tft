@@ -1,7 +1,12 @@
 import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost";
+/**
+ * primary: pink, the one action on a site screen. advance: yellow, the next step in a lesson (Next card, Next step,
+ * Check, Next lesson, Start or Continue a track), so moving through the course always looks the same. secondary:
+ * a quiet lit tile for alternatives. ghost: a pink text button for small extras.
+ */
+export type ButtonVariant = "primary" | "advance" | "secondary" | "ghost";
 export type ButtonSize = "md" | "lg" | "xl";
 
 type CommonProps = {
@@ -44,6 +49,10 @@ const variants: Record<ButtonVariant, { rest: string; interactive: string }> = {
     rest: "bg-primary text-on-primary shadow-press",
     interactive: "cursor-pointer hover:bg-primary-strong active:translate-y-1 active:shadow-none",
   },
+  advance: {
+    rest: "bg-accent text-on-accent shadow-press-accent",
+    interactive: "cursor-pointer hover:bg-accent-strong active:translate-y-1 active:shadow-none",
+  },
   secondary: {
     rest: "border-2 border-line-strong bg-surface text-ink shadow-press-quiet",
     interactive:
@@ -63,6 +72,7 @@ const variants: Record<ButtonVariant, { rest: string; interactive: string }> = {
 const disabledFlat = "cursor-not-allowed border-2 border-line-strong bg-sunken text-ink-muted shadow-none";
 const disabledStyles: Record<ButtonVariant, string> = {
   primary: disabledFlat,
+  advance: disabledFlat,
   secondary: disabledFlat,
   ghost: "cursor-not-allowed bg-transparent text-ink-muted",
 };

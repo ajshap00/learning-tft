@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { cardStatus, ideaCardItems, stepCard } from "@/lib/lessons/idea-cards";
+import { cardStatus, ideaCardItems, markTerms, stepCard, type TermRun } from "@/lib/lessons/idea-cards";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
 import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, BookIcon, CheckIcon } from "./icons";
 import { useStepNext } from "./LessonSteps";
@@ -137,20 +137,36 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
     el.focus({ preventScroll: true });
   }
 
+  /** The figure beside the card instead of inside it: the lesson has no picture of its own (the Situations lessons). */
+  const figureAside = picture == null && !wide;
+  const lines = section?.lines ?? [];
+  // The card's last sentence is its point: it closes the card as a takeaway, the sentences before it are the body.
+  const body = lines.length > 1 ? lines.slice(0, -1).join(" ") : lines.join(" ");
+  const takeaway = lines.length > 1 ? lines[lines.length - 1] : null;
+  const termNames = terms?.map((t) => t.term) ?? [];
+  const bodyRuns = markTerms(body, termNames);
+  const bodyTerms = new Set(bodyRuns.flatMap((r) => (r.term ? [r.term] : [])));
+  const takeawayRuns = takeaway ? markTerms(takeaway, termNames.filter((t) => !bodyTerms.has(t))) : [];
+  const cardCount = items.filter((entry) => entry.kind === "card").length;
+
   return (
     // Wide screens place the parts on a grid; the DOM keeps the phone's order (menu, card, picture, buttons, link).
-    // Side by side: the card, its buttons and the link on the left, the picture on the right. A wide picture: one
-    // column, the card and its buttons at reading width, then the picture across the full width.
+    // Side by side: the card, its buttons and the link on the left, the picture (a little wider) on the right. A wide
+    // picture: one column, the card and its buttons at reading width, then the picture across the full width.
     <div
       ref={rootRef}
       className={`grid items-start gap-5 lg:gap-y-0 ${
-        wide ? "" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-10"
+        wide ? "" : "lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-12 xl:gap-x-14"
       }`}
     >
-      <nav ref={navRef} aria-label="Cards in this lesson" className="min-w-0 scroll-mt-4 lg:col-span-full lg:row-start-1 lg:mb-5">
+      {/*
+        The card menu: secondary to the lesson's steps above it, so it is a quiet row of words, not a second bar.
+        The open card is cream with a yellow underline, cards already read carry a small green tick, the rest are grey.
+      */}
+      <nav ref={navRef} aria-label="Cards in this lesson" className="min-w-0 scroll-mt-4 lg:col-span-full lg:row-start-1 lg:mb-6">
         <ul
           ref={menuRef}
-          className="relative m-0 flex list-none gap-1 overflow-x-auto rounded-card bg-sunken p-1.5 sm:flex-wrap sm:overflow-visible"
+          className="relative -mx-5 m-0 flex list-none gap-0.5 overflow-x-auto border-b border-line px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
         >
           {items.map((entry, i) => {
             const isCurrent = i === current;
@@ -165,21 +181,25 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                   aria-current={isCurrent ? "step" : undefined}
                   aria-controls={panelId}
                   onClick={() => open(i, false)}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-control px-3 text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 ${
-                    isCurrent
-                      ? "bg-accent text-on-accent"
-                      : `bg-transparent hover:bg-surface hover:text-ink ${read ? "text-ink" : "text-ink-muted"}`
+                  className={`group relative -mb-px flex min-h-11 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
+                    isCurrent ? "text-ink" : read ? "text-ink hover:text-ink" : "text-ink-muted hover:text-ink"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-200 ease-snap ${
+                      isCurrent ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                    }`}
+                  />
                   {entry.kind === "card" && (
-                    <span aria-hidden="true" className={`font-display text-lg leading-none ${isCurrent ? "" : read ? "text-accent" : "text-ink-muted"}`}>
+                    <span aria-hidden="true" className={`text-sm tabular ${isCurrent ? "text-accent" : "text-ink-muted"}`}>
                       {entry.number}
                     </span>
                   )}
-                  <span className={entry.kind === "words" && !isCurrent ? "text-sky" : undefined}>{entry.heading}</span>
+                  <span className={entry.kind === "words" ? "text-sky" : undefined}>{entry.heading}</span>
                   {read && (
-                    <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-correct text-correct-tint">
-                      <CheckIcon size={12} />
+                    <span aria-hidden="true" className="flex size-4 items-center justify-center rounded-full bg-correct text-correct-tint">
+                      <CheckIcon size={10} />
                     </span>
                   )}
                   {read && <span className="sr-only">, read</span>}
@@ -196,74 +216,85 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
         </p>
         <div key={current} ref={panelRef} id={panelId}>
           {section && item.kind === "card" ? (
-            <div className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
-              <span aria-hidden="true" className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">
-                {item.number}
-              </span>
-              {/* The card's figure sits under the text, or beside it once the card is wide enough (a container query, so it follows the card, not the window). */}
-              <div className="@container min-w-0 flex-1">
-                <div className={figure ? "grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @2xl:items-start" : undefined}>
-                  <div className="min-w-0">
-                    <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight outline-none">
-                      {section.heading}
-                    </h2>
-                    <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
-                    {/* Phones: the picture comes after the card, so the card says where to look and can take you there. */}
-                    {cardFocus && (
-                      <button
-                        type="button"
-                        onClick={() => showInPicture(cardFocus.region)}
-                        className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-left text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-raised hover:text-ink lg:hidden"
-                      >
-                        <ArrowDownIcon size={16} />
-                        <span>
-                          In the picture: <span className="text-accent">{cardFocus.label}</span>
-                        </span>
-                      </button>
-                    )}
-                  </div>
-                  {figure}
-                </div>
-              </div>
-            </div>
+            // The reading card: editorial, straight on the page (no box): a small "Card 2 of 5" line, the heading,
+            // the body, then the card's point as a takeaway under a short yellow rule. New words are underlined in sky.
+            <article aria-labelledby={headingId} className="max-w-prose">
+              <p className="m-0 text-sm font-bold text-ink-muted">
+                <span className="text-accent tabular">{item.number}</span> of {cardCount}
+              </p>
+              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1.5 text-2xl leading-tight outline-none sm:text-[1.75rem]">
+                {section.heading}
+              </h2>
+              <p className="mt-3 text-lg leading-relaxed">
+                <Runs runs={bodyRuns} />
+              </p>
+              {takeaway && (
+                <p className="mt-4 flex gap-3 text-lg leading-snug font-bold">
+                  <span aria-hidden="true" className="mt-[0.7em] h-0.5 w-5 shrink-0 rounded-full bg-accent" />
+                  <span>
+                    <Runs runs={takeawayRuns} />
+                  </span>
+                </p>
+              )}
+              {/* Phones: the picture comes after the card, so the card says where to look and can take you there. */}
+              {cardFocus && (
+                <button
+                  type="button"
+                  onClick={() => showInPicture(cardFocus.region)}
+                  className="-mx-3 mt-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-left text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink lg:hidden"
+                >
+                  <ArrowDownIcon size={16} />
+                  <span>
+                    In the picture: <span className="text-accent">{cardFocus.label}</span>
+                  </span>
+                </button>
+              )}
+              {figure && !figureAside && <div className="mt-5">{figure}</div>}
+              {figure && figureAside && <div className="mt-5 lg:hidden">{figure}</div>}
+            </article>
           ) : (
-            // The word list in the section cards' shape: a sky book where they carry their number, then one ruled row per word.
-            <section aria-labelledby={headingId} className="flex gap-3 rounded-card bg-surface p-4 shadow-card sm:gap-4 sm:p-5">
-              <span className="flex w-6 shrink-0 justify-center text-sky">
-                <BookIcon size={24} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl leading-tight text-sky outline-none">
-                  New words
-                </h2>
-                {/* One grid so the meanings line up; each word is a ruled row of it (subgrid). The word column fits the longest word up to 10rem. */}
-                <dl className="m-0 mt-2 grid text-base sm:grid-cols-[fit-content(10rem)_minmax(0,1fr)] sm:gap-x-5">
-                  {terms?.map((term) => (
-                    <div key={term.term} className="grid border-t border-line py-2 first:border-t-0 last:pb-0 sm:col-span-2 sm:grid-cols-subgrid">
-                      <dt className="font-bold text-sky">{term.term}</dt>
-                      <dd className="m-0 text-ink">{term.meaning}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
+            // The word list in the reading card's shape: a sky book where a card has its number, then one ruled row per word.
+            <section aria-labelledby={headingId} className="max-w-prose">
+              <p className="m-0 flex items-center gap-2 text-sm font-bold text-sky">
+                <BookIcon size={18} />
+                Words from this lesson
+              </p>
+              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1.5 text-2xl leading-tight text-sky outline-none sm:text-[1.75rem]">
+                New words
+              </h2>
+              {/* One grid so the meanings line up; each word is a ruled row of it (subgrid). The word column fits the longest word up to 10rem. */}
+              <dl className="m-0 mt-3 grid text-lg sm:grid-cols-[fit-content(10rem)_minmax(0,1fr)] sm:gap-x-6">
+                {terms?.map((term) => (
+                  <div key={term.term} className="grid border-t border-line py-2.5 first:border-t-0 sm:col-span-2 sm:grid-cols-subgrid">
+                    <dt className="font-bold text-sky">{term.term}</dt>
+                    <dd className="m-0 text-ink">{term.meaning}</dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           )}
         </div>
       </div>
 
-      <StickyAside sticky={!wide} className={`min-w-0 ${wide ? "lg:row-start-5 lg:mt-8" : "lg:col-start-2 lg:row-span-3 lg:row-start-2"}`}>
-        {guide ? (
-          <PictureGuide
-            focus={item.kind === "card" ? (guide.focus[item.number - 1] ?? null) : null}
-            number={item.kind === "card" ? item.number : null}
-            task={guide.task}
-          >
-            {picture}
-          </PictureGuide>
-        ) : (
-          picture
-        )}
-      </StickyAside>
+      {figureAside ? (
+        <StickyAside className="hidden min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:block">
+          {figure && <div key={current} className="animate-rise">{figure}</div>}
+        </StickyAside>
+      ) : (
+        <StickyAside sticky={!wide} className={`min-w-0 ${wide ? "lg:row-start-5 lg:mt-8" : "lg:col-start-2 lg:row-span-3 lg:row-start-2"}`}>
+          {guide ? (
+            <PictureGuide
+              focus={item.kind === "card" ? (guide.focus[item.number - 1] ?? null) : null}
+              number={item.kind === "card" ? item.number : null}
+              task={guide.task}
+            >
+              {picture}
+            </PictureGuide>
+          ) : (
+            picture
+          )}
+        </StickyAside>
+      )}
 
       {/*
         A bar along the bottom of the screen while the card is in view, so Next card never falls below the fold.
@@ -272,31 +303,29 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
       */}
       <div
         ref={barRef}
-        className={`sticky bottom-[-1px] z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors duration-150 motion-reduce:transition-none sm:-mx-8 sm:px-8 lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-1 lg:justify-between lg:px-0 lg:py-3 ${
+        className={`sticky bottom-[-1px] z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors duration-150 motion-reduce:transition-none sm:-mx-8 sm:px-8 lg:col-start-1 lg:row-start-3 lg:mx-0 lg:mt-4 lg:px-0 lg:py-3 ${
           stuck ? "" : "lg:border-transparent lg:bg-transparent"
-        } ${wide ? "lg:max-w-2xl" : ""}`}
+        } ${wide ? "lg:max-w-2xl" : "lg:max-w-prose"}`}
       >
         {current > 0 ? (
           <button
             type="button"
             onClick={() => open(stepCard(current, -1, items.length), true)}
-            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink lg:order-2"
           >
             <ArrowLeftIcon size={18} />
             <span className="sr-only sm:not-sr-only">Previous</span>
           </button>
-        ) : (
-          <span className="hidden lg:block" />
-        )}
-        <div className="min-w-0 flex-1 lg:flex-none">
+        ) : null}
+        <div className="min-w-0 flex-1 lg:order-1 lg:flex-none">
           {!isLast ? (
-            <Button size="lg" fullWidth className="lg:w-auto" onClick={() => open(stepCard(current, 1, items.length), true)}>
+            <Button variant="advance" size="lg" fullWidth className="lg:w-auto" onClick={() => open(stepCard(current, 1, items.length), true)}>
               Next card
               <ArrowRightIcon />
             </Button>
           ) : (
             stepNext && (
-              <Button size="lg" fullWidth className="lg:w-auto" onClick={stepNext.go}>
+              <Button variant="advance" size="lg" fullWidth className="lg:w-auto" onClick={stepNext.go}>
                 Next: {stepNext.label}
                 <ArrowRightIcon />
               </Button>
@@ -309,13 +338,30 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
         <div className="min-w-0 lg:col-start-1 lg:row-start-4 lg:mt-4">
           <Link
             href={seeAlso.href}
-            className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-primary no-underline shadow-card transition-colors duration-150 hover:bg-raised hover:text-ink"
+            className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
           >
             {seeAlso.label}
-            <span aria-hidden="true">&rarr;</span>
+            <ArrowRightIcon size={16} />
           </Link>
         </div>
       )}
     </div>
+  );
+}
+
+/** Card text with the lesson's new words underlined in sky (the New words card's colour). */
+function Runs({ runs }: { runs: TermRun[] }) {
+  return (
+    <>
+      {runs.map((run, i) =>
+        run.term ? (
+          <strong key={i} className="font-bold text-ink underline decoration-sky decoration-2 underline-offset-[0.22em]">
+            {run.text}
+          </strong>
+        ) : (
+          <span key={i}>{run.text}</span>
+        ),
+      )}
+    </>
   );
 }

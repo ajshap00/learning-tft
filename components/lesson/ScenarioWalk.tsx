@@ -1,11 +1,13 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import type { SceneFacts, SceneView } from "@/lib/lessons/scenario-scene";
 import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonScenario } from "@/lib/lessons/scenarios";
+import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
 import { ArrowRightIcon, CheckIcon, CoinIcon, RetryIcon } from "./icons";
+import { useStepReady } from "./LessonSteps";
 import { ScenarioScene } from "./ScenarioScene";
 
 type ScenarioWalkProps = {
@@ -40,6 +42,13 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const walkRefs = useRef<(HTMLHeadingElement | null)[]>([]);
   const topRef = useRef<HTMLDivElement | null>(null);
+
+  const setReady = useStepReady();
+  const allOpen = progress.every((p) => p.open);
+  // Every situation walked through: the step's Next (Quick check) lights up; until then Next situation leads.
+  useEffect(() => {
+    setReady(allOpen);
+  }, [allOpen, setReady]);
 
   const update = (i: number, patch: Partial<Progress>) => setProgress((prev) => prev.map((p, n) => (n === i ? { ...p, ...patch } : p)));
 
@@ -194,34 +203,27 @@ function Situation({
               {options.map((o) => {
                 const isPicked = picked?.id === o.id;
                 const isBest = Boolean(picked) && o.id === s.bestOptionId;
-                let look = "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised cursor-pointer";
-                if (picked) look = "border-transparent bg-surface opacity-60 cursor-default";
-                if (isPicked && !isBest) look = "border-retry/70 bg-retry-tint cursor-default";
-                if (isBest) look = "border-correct bg-correct-tint cursor-default";
+                let state: ChoiceState = picked ? "muted" : "idle";
+                if (isPicked && !isBest) state = "wrong";
+                if (isBest) state = "right";
                 return (
                   <button
                     key={o.id}
                     type="button"
                     aria-pressed={isPicked}
                     aria-disabled={picked ? true : undefined}
-                    onClick={() => {
+                    onClick={(event) => {
                       // Locked once picked; the buttons stay focusable so keyboard focus is never dropped.
-                      if (!picked) onPick(o.id);
+                      if (picked) return;
+                      playChoice(event.currentTarget, o.id === s.bestOptionId ? "right" : "wrong");
+                      onPick(o.id);
                     }}
-                    className={`flex min-h-14 w-full items-center gap-3 rounded-card border-2 px-4 py-2.5 text-left text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap ${look}`}
+                    className={`${CHOICE_BASE} min-h-14 ${CHOICE_LOOK[state]}`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 ${
-                        isBest ? "border-correct bg-correct text-correct-tint" : isPicked ? "border-retry text-retry" : "border-line-strong bg-sunken"
-                      }`}
-                    >
-                      {isBest && <CheckIcon size={15} />}
-                      {isPicked && !isBest && <RetryIcon size={13} />}
-                    </span>
+                    <ChoiceMark state={state} />
                     <span className="flex-1">{o.text}</span>
-                    {isPicked && <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-ink-muted">Your pick</span>}
-                    {isBest && !isPicked && <span className="shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-correct">Best here</span>}
+                    {isPicked && <ChoiceTag tone="muted">Your pick</ChoiceTag>}
+                    {isBest && !isPicked && <ChoiceTag tone="correct">Best here</ChoiceTag>}
                   </button>
                 );
               })}
@@ -319,7 +321,7 @@ function Situation({
           </div>
           {next && (
             <div className="mt-6">
-              <Button variant="secondary" onClick={next.go}>
+              <Button variant="advance" onClick={next.go}>
                 Next situation: {next.title}
                 <ArrowRightIcon size={18} />
               </Button>

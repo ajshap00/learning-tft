@@ -54,15 +54,18 @@ export function Stage({
 }) {
   const look = verdict ? VERDICT_LOOK[verdict] : null;
   return (
-    <figure {...(region ? focusRegion(region) : {})} className="m-0 rounded-card bg-surface p-4 shadow-lift sm:p-5">
+    <figure
+      {...(region ? focusRegion(region) : {})}
+      className="m-0 rounded-card bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.95)] sm:p-5"
+    >
       <p className="sr-only">{alt}</p>
       {picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />}
       <div>{children}</div>
-      {controls && <div className="mt-4 flex flex-wrap items-center gap-2">{controls}</div>}
+      {controls && <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">{controls}</div>}
       {caption && (
         <figcaption
           aria-live="polite"
-          className={`mt-4 flex items-start gap-3 rounded-control px-4 py-3 text-base leading-normal transition-colors duration-200 ${look ? look.box : "bg-sunken"}`}
+          className={`mt-3 flex items-start gap-3 rounded-control px-4 py-3 text-base leading-normal transition-colors duration-200 sm:mt-4 ${look ? look.box : "bg-sunken"}`}
         >
           {look && (
             <span key={verdict} aria-hidden="true" className={`mt-0.5 flex size-6 shrink-0 animate-pop items-center justify-center rounded-full ${look.mark}`}>
@@ -118,7 +121,11 @@ export function SceneLabel({ children, className = "" }: { children: ReactNode; 
   return <p className={`m-0 text-xs font-bold text-ink-muted ${className}`}>{children}</p>;
 }
 
-/** A small pill button used inside visuals. */
+/**
+ * A button inside a picture: the picture's own controls (Win a fight, Combine the two parts, Level up). `primary`
+ * is a raised tile with a short key edge that presses in; `quiet` is a flat outline for Start again and other
+ * extras. Neither is yellow: yellow buttons are the lesson's next step, outside the picture.
+ */
 export function StageButton({
   children,
   onClick,
@@ -132,14 +139,14 @@ export function StageButton({
 }) {
   const look =
     tone === "primary"
-      ? "bg-raised text-ink shadow-press-quiet ring-2 ring-accent/70 hover:bg-line-strong hover:ring-accent"
-      : "bg-sunken text-ink hover:bg-raised";
+      ? "bg-raised text-ink shadow-press-quiet hover:bg-line-strong/70 active:translate-y-[3px] active:shadow-none"
+      : "bg-transparent text-ink-muted ring-1 ring-line-strong ring-inset hover:bg-raised hover:text-ink active:translate-y-0.5";
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-bold transition-[translate,background-color,box-shadow] duration-150 ease-snap active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none ${look}`}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-bold transition-[translate,background-color,box-shadow,color] duration-150 ease-snap disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted disabled:shadow-none disabled:ring-1 disabled:ring-line ${look}`}
     >
       {children}
     </button>

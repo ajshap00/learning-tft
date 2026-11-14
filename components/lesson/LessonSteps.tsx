@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useContext, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "./icons";
 
@@ -54,6 +55,7 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const topRef = useRef<HTMLDivElement | null>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const contentRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [ready, setReady] = useState<Record<string, boolean>>({});
   const stepIds = steps.map((step) => step.id).join("|");
   const readySetters = useMemo(
@@ -97,20 +99,35 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
     tabRefs.current[next]?.focus();
   }
 
+  // The step that opens fades up a little (fast, transform and opacity only; none under reduced motion).
+  const shown = useRef(active);
+  useEffect(() => {
+    if (shown.current === active) return;
+    const direction = active > shown.current ? 1 : -1;
+    shown.current = active;
+    play(contentRefs.current[active], [
+      { opacity: 0, transform: `translateX(${direction * 12}px)` },
+      { opacity: 1, transform: "none" },
+    ], { speed: "base", id: "lesson-step" });
+  }, [active]);
+
   return (
     <div ref={topRef} className="scroll-mt-4">
-      <div
-        role="tablist"
-        aria-label="Steps in this lesson"
-        className="grid gap-1 rounded-card bg-sunken p-1.5"
-        style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
-      >
+      {/*
+        The lesson's main navigation: one tab per step, read as a stepper. Each walk step has a bar along its top
+        (green once passed, yellow while open, grey ahead) with a marker and the step's name under it; the optional
+        "Read more" sits apart at the end, quieter, with no bar.
+      */}
+      <div role="tablist" aria-label="Steps in this lesson" className="flex items-stretch gap-2 sm:gap-3">
         {steps.map((step, i) => {
           const selected = i === active;
           const done = !step.optional && !selected && i < furthest;
           let marker = "border-2 border-line-strong";
-          if (selected) marker = "border-[5px] border-accent bg-on-accent";
+          if (selected) marker = "border-[5px] border-accent";
           if (done) marker = "bg-correct text-correct-tint";
+          let bar = "bg-line";
+          if (done) bar = "bg-correct";
+          if (selected) bar = "bg-accent";
           return (
             <button
               key={step.id}
@@ -125,17 +142,23 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
               tabIndex={selected ? 0 : -1}
               onClick={() => show(i)}
               onKeyDown={(event) => onTabKey(event, i)}
-              className={`flex min-h-12 cursor-pointer items-center justify-center gap-1.5 rounded-control px-1 text-sm leading-tight font-bold transition-colors duration-150 sm:gap-2.5 sm:px-2 sm:text-base ${
-                selected ? "bg-raised text-ink shadow-lift" : "bg-transparent text-ink-muted hover:bg-surface hover:text-ink"
-              } ${step.optional && !selected ? "font-semibold" : ""}`}
+              className={`group relative flex min-h-14 min-w-0 cursor-pointer items-center gap-2 rounded-control bg-transparent pt-3 pb-1.5 text-left leading-tight font-bold transition-colors duration-150 ${
+                step.optional ? "shrink-0 justify-end px-2 text-sm sm:px-3 sm:text-base" : "flex-1 px-0.5 text-sm sm:gap-2.5 sm:text-lg"
+              } ${selected ? "text-ink" : done ? "text-ink hover:text-ink" : "text-ink-muted hover:text-ink"}`}
             >
               {!step.optional && (
-                <span aria-hidden="true" className={`flex size-4 shrink-0 items-center justify-center rounded-full sm:size-5 ${marker}`}>
-                  {done && <CheckIcon size={11} />}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 top-0 h-1 rounded-full transition-[background-color] duration-200 ${bar} ${selected || done ? "" : "group-hover:bg-line-strong"}`}
+                />
+              )}
+              {!step.optional && (
+                <span aria-hidden="true" className={`hidden size-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 sm:flex ${marker}`}>
+                  {done && <CheckIcon size={12} />}
                 </span>
               )}
-              <span className="whitespace-nowrap sm:hidden">{step.shortLabel}</span>
-              <span className="hidden sm:inline">{step.label}</span>
+              <span className={`truncate sm:hidden ${step.optional && !selected ? "underline underline-offset-4" : ""}`}>{step.shortLabel}</span>
+              <span className={`hidden truncate sm:inline ${step.optional && !selected ? "font-semibold underline underline-offset-4" : ""}`}>{step.label}</span>
               {done && <span className="sr-only">, done</span>}
               {step.optional && <span className="sr-only">, optional</span>}
             </button>
@@ -161,11 +184,17 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
             aria-labelledby={`${baseId}-tab-${step.id}`}
             tabIndex={-1}
             hidden={i !== active}
-            className="pt-5 outline-none sm:pt-6"
+            className="pt-6 outline-none sm:pt-8"
           >
             <StepReadyContext.Provider value={readySetters[step.id]}>
               <StepNextContext.Provider value={stepNext}>
-                <div className={i === active ? "animate-rise" : undefined}>{step.content}</div>
+                <div
+                  ref={(el) => {
+                    contentRefs.current[i] = el;
+                  }}
+                >
+                  {step.content}
+                </div>
               </StepNextContext.Provider>
             </StepReadyContext.Provider>
 
@@ -187,7 +216,7 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
                   <Button
                     key={lit ? "lit" : "quiet"}
                     size="lg"
-                    variant={lit ? "primary" : "secondary"}
+                    variant={lit ? "advance" : "secondary"}
                     fullWidth
                     className={`sm:w-auto ${lit && step.waitsForReady ? "animate-pop" : ""}`}
                     onClick={() => walkTo(next.i)}

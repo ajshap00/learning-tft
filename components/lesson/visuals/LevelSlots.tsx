@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { LevelBox, OddsStrip } from "@/components/game/ShopPanel";
@@ -11,6 +11,7 @@ import { oddsPercents, shopOddsFor, xpToNextLevel } from "@/lib/game/sandbox";
 import { boardLabel, LEVEL_SLOTS_START } from "@/lib/lessons/example-boards";
 import { Delta, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
+import { useFlip } from "./useFlip";
 
 const FALLBACK_TOP_LEVEL = 10;
 
@@ -51,11 +52,15 @@ export function LevelSlots({ alt, levels, board }: { alt: string; levels: number
   const levelChange = useChange(level);
   const finished = board ? finishedLevel(board, top) : null;
   const pieces: HexPiece[] = (board ? stepAt(board, level) : []).map((p) => ({
+    id: p.unit.id,
     row: p.row,
     col: p.col,
     unit: { ...p.unit, stars: p.stars, items: p.items },
     card: <UnitInfo unit={p.unit} items={p.items} />,
   }));
+  // A unit the new level adds grows in on its space; one that moved space slides there.
+  const boardRef = useRef<HTMLDivElement>(null);
+  useFlip(boardRef, "data-piece", level, { enter: true });
   const shown = odds
     .map((p, i) => ({ cost: i + 1, p }))
     .filter((o) => o.p > 0)
@@ -85,7 +90,7 @@ export function LevelSlots({ alt, levels, board }: { alt: string; levels: number
           Units allowed on the board: {level}
           <Delta key={levelChange.count} value={levelChange.delta} />
         </SceneLabel>
-        <div className="relative">
+        <div ref={boardRef} className="relative">
           <span className="absolute inset-x-0 top-[38%] flex justify-center">
             <TeamSizeMark fielded={pieces.length} allowed={level} />
           </span>

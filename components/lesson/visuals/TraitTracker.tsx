@@ -1,15 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TraitList } from "@/components/game/TraitList";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
+import type { UnitView } from "@/lib/sets/catalog";
 import { boardLabel, PICTURE_WHAT, traitMembers, traitTrio } from "@/lib/lessons/example-boards";
 import { TIER_WORD } from "@/lib/sets/tiers";
 import { traitRows } from "@/lib/sets/trait-rows";
 import { Delta } from "./Change";
 import { Scene, SceneLabel, Stage } from "./Stage";
+import { useFlip } from "./useFlip";
 
 const BOARD_SIZE = 4;
 
@@ -25,6 +27,8 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
   const units = trio?.units ?? [];
   const [onBoard, setOnBoard] = useState<string[]>(() => units.slice(0, 2).map((u) => u.id));
   /** The last unit moved and how each of its traits' counts changed. */
+  const unitsRef = useRef<HTMLDivElement>(null);
+  useFlip(unitsRef, "data-unit", onBoard.join("|"));
   const [last, setLast] = useState<{ key: number; name: string; on: boolean; changes: { name: string; to: number }[] } | null>(null);
 
   if (!board || units.length === 0) {
@@ -35,7 +39,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
     );
   }
 
-  const fielded = units.filter((u) => onBoard.includes(u.id));
+  const fielded = onBoard.map((id) => units.find((u) => u.id === id)!).filter(Boolean);
   const traitViews = board.final.traits;
   const traits = traitRows(fielded, traitViews, traitMembers(traitViews));
   const active = traits.filter((t) => t.active);
@@ -74,37 +78,30 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
         <div className="min-h-24">
           <TraitList traits={traits} spoken emptyText="No units on the board yet." />
         </div>
-        <div>
-          <SceneLabel>Tap units to put them on the board or take them off</SceneLabel>
-          <div className="mt-2 grid grid-cols-3 gap-2">
-            {units.map((u) => {
-              const isOn = onBoard.includes(u.id);
-              const full = !isOn && onBoard.length >= BOARD_SIZE;
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  aria-pressed={isOn}
-                  disabled={full}
-                  aria-label={`${u.name}: ${u.traits.map((t) => t.name).join(", ")}. ${isOn ? "On the board" : full ? "On the bench; the board is full" : "On the bench"}`}
-                  onClick={() => toggle(u.id)}
-                  className={`flex cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,translate] duration-150 ease-snap disabled:cursor-not-allowed disabled:opacity-60 ${
-                    isOn ? "-translate-y-0.5 bg-game-navy ring-2 ring-game-trim" : "bg-game-navy/50 hover:bg-game-navy"
-                  }`}
-                >
-                  <UnitPortrait unit={u} sizes="112px" edge dim={!isOn} className="size-12 rounded-sm" />
-                  <span className="w-full truncate text-center text-xs font-bold text-ink">{u.name}</span>
-                  <span className="flex gap-0.5" aria-hidden="true">
-                    {u.traits.slice(0, 3).map((t) =>
-                      icons[t.id] ? (
-                        <Image key={t.id} src={icons[t.id]!} alt="" width={14} height={14} className="opacity-80" />
-                      ) : null,
-                    )}
-                  </span>
-                  <span className="text-xs text-ink-muted">{isOn ? "On board" : full ? "Board full" : "Bench"}</span>
-                </button>
+        <div ref={unitsRef} className="min-w-0">
+          {/* The board's spaces, then the bench: a tapped unit slides from one row to the other. */}
+          <SceneLabel>
+            Board · {onBoard.length} of {BOARD_SIZE} spaces
+          </SceneLabel>
+          <div className="mt-1.5 grid grid-cols-4 gap-1.5 rounded-sm bg-game-navy/60 p-1.5">
+            {Array.from({ length: BOARD_SIZE }, (_, i) => {
+              const u = fielded[i];
+              return u ? (
+                <UnitButton key={u.id} unit={u} on full={false} icons={icons} onClick={() => toggle(u.id)} />
+              ) : (
+                <span key={`empty-${i}`} className="flex min-h-24 items-center justify-center rounded-sm border border-dashed border-game-slate text-xs text-ink-muted">
+                  Empty
+                </span>
               );
             })}
+          </div>
+          <SceneLabel className="mt-3">Bench · tap a unit to put it on the board</SceneLabel>
+          <div className="mt-1.5 grid min-h-24 grid-cols-4 gap-1.5">
+            {units
+              .filter((u) => !onBoard.includes(u.id))
+              .map((u) => (
+                <UnitButton key={u.id} unit={u} on={false} full={onBoard.length >= BOARD_SIZE} icons={icons} onClick={() => toggle(u.id)} />
+              ))}
           </div>
         </div>
         {last && (
@@ -123,5 +120,40 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
         )}
       </Scene>
     </Stage>
+  );
+}
+
+/** One unit as a button: on the board it is lit with a trim ring; on the bench it is dimmed until tapped. */
+function UnitButton({
+  unit: u,
+  on,
+  full,
+  icons,
+  onClick,
+}: {
+  unit: UnitView;
+  on: boolean;
+  full: boolean;
+  icons: Record<string, string | null>;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-unit={u.id}
+      aria-pressed={on}
+      disabled={full}
+      aria-label={`${u.name}: ${u.traits.map((t) => t.name).join(", ")}. ${on ? "On the board" : full ? "On the bench; the board is full" : "On the bench"}`}
+      onClick={onClick}
+      className={`relative flex min-h-24 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,translate] duration-150 ease-snap disabled:cursor-not-allowed disabled:opacity-60 ${
+        on ? "bg-game-navy ring-2 ring-game-trim" : "bg-game-navy/50 hover:-translate-y-0.5 hover:bg-game-navy"
+      }`}
+    >
+      <UnitPortrait unit={u} sizes="112px" edge dim={!on} className="size-11 rounded-sm" />
+      <span className="w-full truncate text-center text-xs font-bold text-ink">{u.name}</span>
+      <span className="flex gap-0.5" aria-hidden="true">
+        {u.traits.slice(0, 3).map((t) => (icons[t.id] ? <Image key={t.id} src={icons[t.id]!} alt="" width={14} height={14} className="opacity-80" /> : null))}
+      </span>
+    </button>
   );
 }

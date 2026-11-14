@@ -8,6 +8,7 @@ import { parseDrop } from "@/lib/game/drag";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
 import { boardLabel, finalPiece, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import { Scene, Stage } from "./Stage";
+import { useFlip } from "./useFlip";
 
 type Piece = "tank" | "carry";
 type Spot = { row: number; col: number };
@@ -58,13 +59,15 @@ export function Positioning({ alt, board }: { alt: string; board: ExampleBoard |
   const otherAt = (row: number, col: number) => others.find((p) => p.row === row && p.col === col);
 
   const pieces: HexPiece[] = [
-    ...others.map((p) => ({
+    ...others.map((p, i) => ({
+      id: `other-${i}`,
       row: p.row,
       col: p.col,
       unit: { ...p.unit, stars: p.stars, items: p.items },
       card: <UnitInfo unit={p.unit} items={p.items} />,
     })),
     ...(Object.keys(spots) as Piece[]).map((piece) => ({
+      id: piece,
       ...spots[piece],
       held: holding === piece,
       marked: !holding && !drag,
@@ -95,11 +98,15 @@ export function Positioning({ alt, board }: { alt: string; board: ExampleBoard |
     setSpots(there ? { ...spots, [piece]: spots[there], [there]: spots[piece] } : { ...spots, [piece]: { row: target.row, col: target.col } });
   }
 
+  // A unit that moves (picked and placed, dropped or swapped) slides to its new space.
+  useFlip(area, "data-piece", spots);
+  const solved = tankFront && !carryFront && !drag && !holding;
+
   const aimed = parseDrop(drag?.over);
   const ghost = drag && units ? units[drag.source].unit : null;
 
   return (
-    <Stage alt={alt} picture={boardLabel(board, PICTURE_WHAT.swapped)} caption={caption}>
+    <Stage alt={alt} picture={boardLabel(board, PICTURE_WHAT.swapped)} caption={caption} verdict={solved ? "good" : null}>
       <Scene ground="arena">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <div ref={area}>

@@ -18,25 +18,29 @@ const DIFFICULTY_WORDS = { 1: "One idea", 2: "Two ideas at once", 3: "Several id
  * (as in the lesson check). One answer per question: after Check, the answer
  * marked, the verdict ("Correct" or "Not quite", never "wrong") with the
  * explanation, then what it teaches (QuizFeedback: the note on your pick, why
- * not the others, the takeaway, the lesson), then Next.
+ * not the others, the takeaway, the lesson), then Next. A question answered
+ * before a refresh (`answered`) opens already checked.
  */
 export function QuizQuestionView({
   question,
   number,
   total,
+  answered,
   onAnswer,
   onNext,
 }: {
   question: QuizQuestion;
   number: number;
   total: number;
+  /** The option already picked (a resumed attempt): shown checked, and onAnswer is not called again. */
+  answered?: string;
   /** Called once, when the player checks an answer, with the option picked. */
   onAnswer: (correct: boolean, picked: string) => void;
   onNext: () => void;
 }) {
   const baseId = useId();
-  const [selected, setSelected] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [selected, setSelected] = useState<string | null>(answered ?? null);
+  const [checked, setChecked] = useState(answered !== undefined);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const feedbackRef = useRef<HTMLDivElement | null>(null);

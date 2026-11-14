@@ -279,8 +279,21 @@ export type QuizScenarioData = {
   lesson: QuizLesson;
 };
 
+/** Every picture type, for checking a saved attempt (lib/quizzes/attempt.ts). */
+export const PICTURE_TYPES = ["parts", "holder", "trait", "facts", "gold", "rows", "board", "copies", "streak", "moment", "scenario"] as const satisfies readonly QuizPicture["type"][];
+
+/**
+ * One question. Saved whole in an unfinished attempt (lib/quizzes/attempt.ts):
+ * change this shape or QuizPicture's and bump ATTEMPT_VERSION there, so an
+ * attempt saved in the old shape is dropped instead of drawn wrong.
+ */
 export type QuizQuestion = {
-  /** Same key, same question: a run never repeats one. */
+  /**
+   * Same key, same question: `<kind>:<variant>`, where the variant is what is
+   * really asked (the item, the trait, the scenario, the gold amount). An
+   * attempt never repeats a key, and the device's recent keys steer the next
+   * attempt to new ones.
+   */
   key: string;
   kind: QuizKind;
   subject: QuizSubject;
@@ -288,7 +301,13 @@ export type QuizQuestion = {
   /** One line that sets the scene. */
   context?: string;
   picture: QuizPicture;
+  /** Answers, in the order shown. Everything about them (the answer, notes) is keyed by option id, never by place. */
   options: QuizOption[];
+  /**
+   * The options have a natural order the attempt keeps instead of shuffling:
+   * numbers ascending, a fixed set of moves, the board's rows (lib/quizzes/select.ts `arrangeOptions`).
+   */
+  keepOrder?: true;
   correctOptionId: string;
   /** The concept and why the answer wins, in one or two lines; shown after any answer. */
   explanation: string;

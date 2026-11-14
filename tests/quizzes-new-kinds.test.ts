@@ -14,24 +14,26 @@ import { getQuizKit } from "@/lib/quizzes/load";
 import {
   MAKERS,
   PLACE_OPTIONS,
-  availableKinds,
   makeAugmentFit,
   makeBoardCarry,
   makeCarryItem,
   makeCommonCost,
   makeCopiesLeft,
   makeLossDamage,
-  makeRun,
   makeSellBack,
   makeStreakGold,
   makeWhereStands,
   makeWhoMoves,
   oddsLevels,
 } from "@/lib/quizzes/makers";
+import { availableKinds } from "@/lib/quizzes/bank";
+import { arrangeOptions, makeRun } from "@/lib/quizzes/select";
 import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 
 const kit = getQuizKit()!;
+/** Kinds whose options are always one full set in a natural order: costs and payouts ascending, the fixed moves, the rows front to back. */
+const KEEP_ORDER = new Set<QuizKind>(["common-cost", "streak-gold", "level-or-roll", "spend-or-save", "where-stands"]);
 const lookup = getSetLookup(currentSetNumber())!;
 const KINDS = Object.keys(MAKERS) as (keyof typeof MAKERS)[];
 
@@ -291,20 +293,36 @@ describe("every kind", () => {
     for (const kind of KINDS) for (const q of many((s) => MAKERS[kind](kit, seededRng(s)), 50)) wellFormed(q);
   });
 
-  it("spreads the right answer: no option position holds more than 40% of right answers", () => {
+  it("spreads the right answer: no option position holds more than 40% of right answers, once the attempt arranges them", () => {
     const seeds = 1200;
     for (const kind of KINDS) {
       const counts: number[] = [];
+      const sets = new Set<string>();
       let made = 0;
       for (let s = 1; s <= seeds; s++) {
-        const q = MAKERS[kind](kit, seededRng(s * 7919));
-        if (!q) continue;
+        const raw = MAKERS[kind](kit, seededRng(s * 7919));
+        if (!raw) continue;
+        const q = arrangeOptions(raw, seededRng(s));
         made++;
+        sets.add(q.options.map((o) => o.id).join(","));
         const at = q.options.findIndex((o) => o.id === q.correctOptionId);
         counts[at] = (counts[at] ?? 0) + 1;
       }
       expect(made, kind).toBeGreaterThan(seeds * 0.9);
+      if (KEEP_ORDER.has(kind)) {
+        // A natural order is kept only where the options are always the same full set, so their order gives nothing away.
+        // (Where-stands swaps "back row" for "back corner" when the unit is an assassin.)
+        expect(sets.size, `${kind} offers one fixed set`).toBeLessThanOrEqual(kind === "where-stands" ? 2 : 1);
+        continue;
+      }
       expect(Math.max(...counts.filter(Boolean)) / made, `${kind}: ${counts.join(", ")}`).toBeLessThanOrEqual(0.4);
+    }
+  });
+
+  it("keeps a natural order only for the documented kinds", () => {
+    for (const kind of KINDS) {
+      const q = MAKERS[kind](kit, seededRng(3));
+      expect(Boolean(q?.keepOrder), kind).toBe(KEEP_ORDER.has(kind));
     }
   });
 

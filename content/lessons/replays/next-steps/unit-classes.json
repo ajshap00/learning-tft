@@ -1,0 +1,441 @@
+{
+  "lessonId": "unit-classes",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: placing a new caster",
+      "situations": [
+        {
+          "id": "classes-place-caster",
+          "title": "Where a new 5-cost caster stands",
+          "setup": [
+            "It's 4-5 and your board levels high for a 5-cost carry, which now sits on your bench, ready for the board once you level up.",
+            "Its card says Magic Caster.",
+            "Your front rows are full of tanks and fighters, and only one unit stands at the back."
+          ],
+          "state": {
+            "stage": "4-5",
+            "health": 52,
+            "gold": 40,
+            "level": 8,
+            "xp": 40,
+            "results": "LWWLLWWLWL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 5,
+            "waiting": true
+          },
+          "question": "When it goes on the board, where does it stand?",
+          "options": [
+            {
+              "id": "back",
+              "text": "In the back row, behind your tanks and fighters",
+              "risk": "If the enemy breaks through your front line, it's in reach, so the front still has to hold."
+            },
+            {
+              "id": "front",
+              "text": "In the front row, so taking hits fills its mana",
+              "risk": "Only tanks gain extra mana from taking damage, so a caster up front falls before it casts much."
+            },
+            {
+              "id": "middle",
+              "text": "In the second row, beside your fighters",
+              "risk": "Enemies reach it soon after the front, and a caster needs time for its mana to fill."
+            }
+          ],
+          "bestOptionId": "back",
+          "matters": [
+            "Magic means ability power makes it stronger, and Caster means it gains less mana per attack, but its mana also fills over time.",
+            "Casters win fights with their ability, so the longer they stay safe, the more often they cast.",
+            "Your front rows already hold plenty of tanks and fighters to take the hits."
+          ],
+          "why": [
+            "The role tells you where a unit stands, and a caster belongs in the back row, safe while its mana fills.",
+            "Your tanks and fighters in front keep enemies busy, which gives the caster the time its ability needs.",
+            "Putting it in front would waste its strength, because it has none of a tank's health or a tank's mana from taking hits."
+          ],
+          "changes": [
+            {
+              "if": "If its card said Magic Tank",
+              "then": "It would go in the front row, where enemies reach it first and taking damage helps fill its mana."
+            },
+            {
+              "if": "If it were an Assassin",
+              "then": "It would start in a back corner, ready to reach the enemy's back line."
+            },
+            {
+              "if": "If it were a Specialist",
+              "then": "Read its ability first, because specialists gain mana in their own way and stand wherever that works best."
+            }
+          ],
+          "figure": {
+            "kind": "units",
+            "pick": "back-line"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "A unit's card says Attack Marksman. Where does it stand, and how does it fill its mana?",
+          "options": [
+            {
+              "id": "a",
+              "text": "In the back row, gaining mana from each attack"
+            },
+            {
+              "id": "b",
+              "text": "In the front row, gaining mana from taking hits"
+            },
+            {
+              "id": "c",
+              "text": "In a back corner, gaining mana only over time"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Marksmen have no special mana rule: they gain mana from each attack and hit again and again from range, so they stand in the back row."
+        },
+        {
+          "question": "You placed a caster in the front row, and it falls before it casts. What went wrong?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Casters need to stay safe at the back while their mana fills"
+            },
+            {
+              "id": "b",
+              "text": "Casters never cast in the front row"
+            },
+            {
+              "id": "c",
+              "text": "It needed more units with the same trait"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A caster wins fights with its ability, and its mana fills partly over time. In the back row, behind your front line, it lives long enough to cast."
+        },
+        {
+          "question": "A unit's card says Magic Fighter. Where does it usually stand?",
+          "options": [
+            {
+              "id": "a",
+              "text": "In the front rows, beside or just behind your tanks"
+            },
+            {
+              "id": "b",
+              "text": "In the back row, next to your casters"
+            },
+            {
+              "id": "c",
+              "text": "Alone in a back corner"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The job half of the role decides where a unit stands. Fighters belong on the front line with the tanks, and Magic only tells you ability power makes it stronger."
+        }
+      ],
+      "figures": {
+        "Back line: marksmen and casters": {
+          "kind": "board",
+          "step": "mid",
+          "highlight": "back"
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: an unusual carry role",
+      "situations": [
+        {
+          "id": "classes-specialist-carry",
+          "title": "Your carry's card says Specialist",
+          "setup": [
+            "It's 3-2 and you're trying a board for the first time, with a 2-cost carry that stays at level 6 and rolls.",
+            "You right-click your carry to read its card, and its role says Attack Specialist.",
+            "It holds two items, and you want to know how it fills its mana and where it should stand."
+          ],
+          "state": {
+            "stage": "3-2",
+            "health": 80,
+            "gold": 28,
+            "level": 6,
+            "xp": 2,
+            "results": "WLWWLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "highlight": "carry"
+          },
+          "question": "How do you work out how to play it?",
+          "options": [
+            {
+              "id": "read",
+              "text": "Read its ability on its card before you place it",
+              "risk": "It takes a little of your planning time, so do it early in the round rather than as the fight starts."
+            },
+            {
+              "id": "caster",
+              "text": "Treat it like a caster: back row, mana over time",
+              "risk": "Specialists gain mana in their own way, so you may wait for casts that come differently than you expect."
+            },
+            {
+              "id": "tank",
+              "text": "Put it in front so taking hits fills its mana",
+              "risk": "Only tanks gain extra mana from taking damage, so your carry would take hits it can't survive."
+            }
+          ],
+          "bestOptionId": "read",
+          "matters": [
+            "A role comes in two halves: Attack is its damage type, and Specialist is its job.",
+            "Attack means attack damage makes it stronger, which hints at the items that suit it.",
+            "Specialists don't follow one shared mana rule, so the job half alone doesn't tell you how it casts."
+          ],
+          "why": [
+            "For most jobs the role tells you how a unit gains mana and where it stands, but a specialist's ability is the only place that says.",
+            "Reading the card once means you'll place it well in every game you play this board.",
+            "Guessing from another job's rule could put your carry in the wrong spot."
+          ],
+          "changes": [
+            {
+              "if": "If its card said Attack Marksman",
+              "then": "Put it in the back row; it gains mana from each attack and hits again and again from range."
+            },
+            {
+              "if": "If its card said Magic Caster",
+              "then": "Put it in the back row, where its mana also fills over time, and look for ability power items."
+            },
+            {
+              "if": "If its card said Attack Fighter",
+              "then": "Put it on the front line beside or just behind your tanks, gaining mana from each attack."
+            }
+          ],
+          "figure": {
+            "kind": "checklist",
+            "title": "Reading a new unit's card",
+            "items": [
+              "Damage type: Attack, Magic or Hybrid",
+              "Job: tank, fighter, marksman, caster, assassin or specialist",
+              "A specialist? Read its ability",
+              "Then choose its row"
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "An Attack unit and a Magic unit could both take an item that adds attack damage. Who gets more from it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The Attack unit"
+            },
+            {
+              "id": "b",
+              "text": "The Magic unit"
+            },
+            {
+              "id": "c",
+              "text": "Both get the same"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Attack units grow stronger with attack damage and Magic units with ability power, so an attack damage item does the most on an Attack unit."
+        },
+        {
+          "question": "Where does an assassin usually start a fight?",
+          "options": [
+            {
+              "id": "a",
+              "text": "In a back corner"
+            },
+            {
+              "id": "b",
+              "text": "In the middle of the front row"
+            },
+            {
+              "id": "c",
+              "text": "Right beside your main tank"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Assassins usually start in a back corner, ready to reach the enemy's back line. They take less damage from enemies they aren't hitting."
+        },
+        {
+          "question": "A unit's card says Hybrid. What makes it stronger?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Both attack damage and ability power"
+            },
+            {
+              "id": "b",
+              "text": "Only ability power"
+            },
+            {
+              "id": "c",
+              "text": "Neither, only health"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Hybrid units use both attack damage and ability power, while Attack units use the first and Magic units the second."
+        }
+      ],
+      "figures": {
+        "Assassins and specialists": {
+          "kind": "checklist",
+          "title": "Unusual roles at a glance",
+          "items": [
+            "Assassin: gains mana from each attack",
+            "Assassin: takes less damage from units it isn't hitting",
+            "Assassin: starts in a back corner",
+            "Specialist: its ability says how it gains mana"
+          ]
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: who wants ability power",
+      "situations": [
+        {
+          "id": "classes-ability-power",
+          "title": "An ability power part at 3-2",
+          "setup": [
+            "It's 3-2. Your board rolled early for a 1-cost carry, now 2-star, holding two items, with a card that says Magic Caster.",
+            "Two item parts sit on your bench, and one of them adds ability power.",
+            "Your board also has a 2-star unit whose card says Attack Caster, and a 2-star Magic Tank in front."
+          ],
+          "state": {
+            "stage": "3-2",
+            "health": 70,
+            "gold": 24,
+            "level": 5,
+            "xp": 6,
+            "results": "WWLWWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "parts": 2,
+            "highlight": "carry"
+          },
+          "question": "Who should hold the item these parts make?",
+          "options": [
+            {
+              "id": "carry",
+              "text": "Your Magic Caster carry",
+              "risk": "It already holds two items, so this fills its last item space."
+            },
+            {
+              "id": "attack",
+              "text": "Your 2-star Attack Caster",
+              "risk": "Attack means attack damage makes it stronger, so ability power does much less for it, even though it casts too."
+            },
+            {
+              "id": "tank",
+              "text": "Your Magic Tank in the front row",
+              "risk": "A tank's job is to take hits, and ability power does more on the unit that wins fights with its ability."
+            }
+          ],
+          "bestOptionId": "carry",
+          "matters": [
+            "The first half of each role is its damage type: Magic units grow stronger with ability power, Attack units with attack damage.",
+            "Your carry is Magic and a caster, so it wins fights with an ability that ability power makes stronger.",
+            "Your Attack Caster shares the caster job but not the damage type, so the job alone doesn't decide the item."
+          ],
+          "why": [
+            "The role hints at which items fit, and ability power fits a Magic damage dealer best.",
+            "Your carry is the unit whose ability decides your fights, so making it stronger helps the most.",
+            "The tank and the Attack Caster each want something else: the tank wants to last, and the Attack Caster wants attack damage."
+          ],
+          "changes": [
+            {
+              "if": "If your carry were an Attack Marksman",
+              "then": "Ability power would do little for it, so build attack damage for it instead."
+            },
+            {
+              "if": "If your carry already held three items",
+              "then": "A unit holds at most {{itemsPerUnit}} items, so it would go to another Magic unit that wins fights with its ability."
+            },
+            {
+              "if": "If the part added attack damage",
+              "then": "It would suit an Attack unit, and your Attack Caster would be the better holder."
+            }
+          ],
+          "figure": {
+            "kind": "units",
+            "pick": "damage-types"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your board has four tanks and one caster. What is it missing?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Damage dealers behind the front line"
+            },
+            {
+              "id": "b",
+              "text": "More tanks in the front row"
+            },
+            {
+              "id": "c",
+              "text": "Nothing, because tanks win fights alone"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A board needs tanks and fighters in front and damage dealers behind. Tanks keep hits off others, but someone has to win the fight while they do."
+        },
+        {
+          "question": "What happens when a unit's mana bar fills up?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It casts its ability"
+            },
+            {
+              "id": "b",
+              "text": "It upgrades to the next star level"
+            },
+            {
+              "id": "c",
+              "text": "It moves to the front row"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Every unit has a mana bar, and when the bar is full, the unit casts its ability. Its role tells you how fast that bar fills."
+        },
+        {
+          "question": "You have a Magic Caster and an Attack Caster. Which one's mana also fills over time?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Both, because the job half says Caster"
+            },
+            {
+              "id": "b",
+              "text": "Only the Magic Caster"
+            },
+            {
+              "id": "c",
+              "text": "Neither, because only tanks gain mana that way"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The job half of a role decides how a unit gains mana, and casters' mana fills over time whatever their damage type. The damage type decides which items make it stronger."
+        }
+      ],
+      "figures": {
+        "Build a team from roles": {
+          "kind": "board",
+          "step": "final",
+          "highlight": "carry-and-tank"
+        }
+      }
+    }
+  ]
+}

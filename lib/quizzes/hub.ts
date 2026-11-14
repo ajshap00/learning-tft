@@ -4,7 +4,7 @@
 // answered, the counts, and the subject to practise next. Pure: the subjects that can ask questions
 // come from the kit and the book from useGradebook, so nothing new is stored
 // or scored. Also, on the server, which lessons each subject comes from.
-import { allGrades, practiseNext, type Gradebook, type SubjectGrade } from "./gradebook";
+import { allGrades, practiseNext, strongestAndLowest, type Gradebook, type SubjectGrade } from "./gradebook";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
 import { KIND_LESSON, KIND_SUBJECT, SUBJECT_TRACK, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSubject } from "./types";
 
@@ -27,12 +27,17 @@ export interface QuizHubState {
   lanes: HubLane[];
   graded: number;
   total: number;
-  /** Answers counted across the offered subjects. */
+  /** Answers counted across the offered subjects (each subject's rolling window). */
   answered: number;
+  /** How many of those were right. */
+  correct: number;
   /** The subject to practise next (practiseNext, so it matches the results screen's "Next subject") and where it sits. */
   next: { lane: number; index: number; subject: QuizSubject };
   /** Every offered subject has a letter: next is then the weakest. */
   allGraded: boolean;
+  /** The strongest and lowest graded subjects (gradebook.ts `strongestAndLowest`, the learning report's rule), when there is a real gap. */
+  strongest?: QuizSubject;
+  lowest?: QuizSubject;
 }
 
 /** The newest timed answer in a subject, or null. */
@@ -56,13 +61,16 @@ export function quizHubState(subjects: readonly QuizSubject[], book: Gradebook):
   const lane = Math.max(0, lanes.findIndex((l) => l.subjects.some((s) => s.id === subject)));
   const graded = lanes.reduce((sum, l) => sum + l.graded, 0);
   const total = lanes.reduce((sum, l) => sum + l.total, 0);
+  const { strongest, lowest } = strongestAndLowest(lanes.flatMap((l) => l.subjects.map((s) => s.grade)));
   return {
     lanes,
     graded,
     total,
     answered: lanes.reduce((sum, l) => sum + l.subjects.reduce((n, s) => n + s.grade.answered, 0), 0),
+    correct: lanes.reduce((sum, l) => sum + l.subjects.reduce((n, s) => n + s.grade.correct, 0), 0),
     next: { lane, index: Math.max(0, lanes[lane]?.subjects.findIndex((s) => s.id === subject) ?? 0), subject },
     allGraded: total > 0 && graded === total,
+    ...(strongest && lowest ? { strongest: strongest.subject, lowest: lowest.subject } : {}),
   };
 }
 

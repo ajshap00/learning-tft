@@ -79,6 +79,16 @@ export function offeredKinds(kit: QuizKit): QuizKind[] {
   return [...now, ...(kit.deferredKinds ?? []).filter((k) => !now.includes(k))];
 }
 
+/**
+ * The subjects the quizzes page can start, in gradebook order: those with an
+ * offered kind (offeredKinds). The quizzes page and the learning report on
+ * Profile both use it, so the report never suggests a subject the page cannot start.
+ */
+export function offeredSubjects(kit: QuizKit): QuizSubject[] {
+  const kinds = offeredKinds(kit);
+  return QUIZ_SUBJECTS.filter((s) => kinds.some((k) => KIND_SUBJECT[k] === s.id)).map((s) => s.id);
+}
+
 /** The page's kit with the advanced part loaded (lib/quizzes/kit.ts `splitQuizKit`); anything malformed in the part counts as empty. */
 export function withPart(kit: QuizKit, part: Partial<QuizAdvancedPart> | null | undefined): QuizKit {
   const list = <T>(value: T[] | undefined, fallback: T[]): T[] => (Array.isArray(value) ? value : fallback);

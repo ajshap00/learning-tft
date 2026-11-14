@@ -4,8 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { lookOf } from "@/components/hub/looks";
-import { ArrowRightIcon, CheckIcon, RetryIcon, StarIcon } from "@/components/lesson/icons";
+import { ArrowRightIcon, CheckIcon, StarIcon } from "@/components/lesson/icons";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
+import { paperLinkClass, SHEET_LABEL } from "@/components/paper/links";
+import { Sheet } from "@/components/paper/Sheet";
+import { SheetFigure } from "@/components/paper/SheetFigure";
+import { Squiggle } from "@/components/paper/Squiggle";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { FINAL_QUIZ } from "@/config/quiz";
@@ -15,8 +19,9 @@ import { advance, attemptScore, withPick } from "@/lib/quizzes/attempt";
 import { isPassed, lessonsToRevisit, makeFinalAttempt, passMark, type FinalAttempt, type FinalQuestion } from "@/lib/quizzes/final";
 import { compareResults, type AttemptResult } from "@/lib/quizzes/history";
 import type { ShownQuestion } from "@/lib/quizzes/types";
-import { QuizFeedback } from "../QuizFeedback";
+import { LessonTiles } from "../LessonTiles";
 import { QuizQuestionView } from "../QuizQuestionView";
+import { QuizReview } from "../QuizReview";
 import { passMarkLine, useFinalStatus } from "./status";
 import { currentFinalAttempt, currentFinalDevice, recordFinalResult, saveFinalAttempt, saveFinalDevice, useFinalAttempt } from "./useFinalQuiz";
 
@@ -32,7 +37,7 @@ type Finished = { attempt: FinalAttempt; result: AttemptResult; earlier: Attempt
  * question at a time with a progress bar, the explanation after each answer;
  * saved on this device under its own key, so a refresh carries on), then the
  * results (score, Passed or Not yet, against last time, the lessons to go
- * over again, the missed questions). Answers never count toward the subject
+ * over again, every question to review, misses first). Answers never count toward the subject
  * gradebook; the finished score is kept per track (and on the account).
  */
 export function FinalQuiz({ track, lessons, pool, nextTrack }: { track: FinalTrack; lessons: FinalLesson[]; pool: FinalQuestion[] | null; nextTrack?: FinalTrack }) {
@@ -386,6 +391,17 @@ function compareLine(now: AttemptResult, last: AttemptResult | undefined): strin
   return `${was} A new mix of questions, so a dip is normal.`;
 }
 
+/**
+ * A final quiz's results: the milestone version of the practice results, in
+ * the same language but weightier. A lifted ruled sheet with the badge (the
+ * green star pops in once passed), the level tag and "Final quiz", "Final
+ * quiz passed" or "Not passed yet", then three figures (correct of total,
+ * the pass mark, Passed or Not yet with how many more were needed; never a
+ * letter), a kind line, last time against this time and the best so far.
+ * Then the lessons to go over again (main lessons of the misses first),
+ * "Review answers" (../QuizReview, misses first), and the next step: the next
+ * level or "Take it again", back to the level, and the report card on Profile.
+ */
 function Results({
   track,
   finished,
@@ -403,14 +419,15 @@ function Results({
   const passed = isPassed(result);
   const mark = passMark(result.total);
   const revisit = lessonsToRevisit(attempt).flatMap((id) => byId.get(id) ?? []);
-  const missed = attempt.questions.flatMap((q, i) => (attempt.picks[i] !== undefined && attempt.picks[i] !== q.correctOptionId ? [{ q, picked: attempt.picks[i] }] : []));
   const line = compareLine(result, finished.earlier[0]);
+  const best = [result, ...finished.earlier].reduce((b, r) => (r.right / r.total > b.right / b.total ? r : b));
   const headingRef = useFocusOnMount<HTMLHeadingElement>();
-  const short = mark - result.right;
+  const short = Math.max(0, mark - result.right);
+  const questions = attempt.questions.map((q) => ({ ...shown(q, byId), key: q.id }));
 
   return (
-    <section aria-labelledby="final-score" className="animate-rise">
-      <div className="ruled rounded-card bg-surface p-6 shadow-lift sm:p-8">
+    <section aria-labelledby="final-score">
+      <Sheet className="px-5 pt-6 pb-7 shadow-lift sm:px-8 sm:pt-8">
         <div className="flex items-start gap-4 sm:gap-6">
           <Badge track={track} tone={passed ? "passed" : "open"} />
           <div className="min-w-0">
@@ -418,114 +435,102 @@ function Results({
             <h1 id="final-score" ref={headingRef} tabIndex={-1} className="mt-2 text-3xl leading-tight outline-none sm:text-4xl">
               {passed ? "Final quiz passed" : "Not passed yet"}
             </h1>
+            <Squiggle className={`mt-1 w-28 sm:w-36 ${passed ? "text-correct" : "text-marker"}`} />
           </div>
         </div>
-        <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <span aria-hidden="true" className={`font-display text-6xl leading-none tabular sm:text-7xl ${passed ? "text-correct" : "text-accent"}`}>
-            {result.right}/{result.total}
-          </span>
-          <span className="sr-only">
-            {result.right} of {result.total} right.
-          </span>
-        </p>
-        <p className="mt-4 max-w-prose text-lg">
+
+        <dl className="m-0 mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-3">
+          <SheetFigure label="Correct" value={result.right} of={result.total} tone={passed ? "text-correct" : "text-accent"} />
+          <SheetFigure label="Pass mark" value={mark} of={result.total} note={`${Math.round(FINAL_QUIZ.passShare * 100)}% right`} />
+          <div className="col-span-2 min-w-0 sm:col-span-1">
+            <dt className={SHEET_LABEL}>Result</dt>
+            <dd className="m-0 mt-1.5">
+              {passed ? (
+                <span className="inline-flex items-center gap-2 text-2xl leading-none font-extrabold text-correct">
+                  <StarIcon size={24} className="text-accent" />
+                  Passed
+                </span>
+              ) : (
+                <span className="text-2xl leading-none font-extrabold text-ink">Not yet</span>
+              )}
+              <span className="mt-1.5 block text-sm leading-snug text-ink-muted">
+                {passed ? `All ${result.total} answered` : `${short} more correct to pass`}
+              </span>
+            </dd>
+          </div>
+        </dl>
+
+        <p className="mt-5 max-w-prose text-lg leading-snug">
           {passed
             ? result.right === result.total
-              ? "Every answer right. You have this level down."
-              : `The pass mark is ${passLabel(mark, result.total)}, and you made it. Have a look at the ones you missed below.`
-            : `The pass mark is ${passLabel(mark, result.total)}: ${short} more right and you are there. Go over the lessons below, then take it again.`}
+              ? "Every answer correct. You have this level down."
+              : "You made the pass mark. The review below shows the ones that got away."
+            : "Go over the lessons below, then take it again. Each try asks a new mix of questions."}
         </p>
-        {line && <p className="mt-2 max-w-prose text-base font-bold">{line}</p>}
-      </div>
+        {line && (
+          <p className="mt-4 max-w-prose border-t border-line pt-4 text-base font-bold">
+            {line}
+            {finished.earlier.length > 0 && (
+              <span className="block font-normal text-ink-muted tabular">
+                Best so far: {best.right} of {best.total}
+              </span>
+            )}
+          </p>
+        )}
+      </Sheet>
 
       {revisit.length > 0 && (
         <section aria-labelledby="final-revisit" className="mt-8">
           <h2 id="final-revisit" className="text-xl sm:text-2xl">
             Lessons to go over again
           </h2>
-          <ul className={`m-0 mt-3 grid list-none gap-2 p-0 ${revisit.length > 1 ? "sm:grid-cols-2" : ""}`}>
-            {revisit.map((l) => (
-              <li key={l.id}>
-                <Link
-                  href={l.href}
-                  className="group flex min-h-14 items-center gap-3 rounded-control bg-surface px-4 text-lg font-bold text-ink no-underline shadow-card transition-[background-color,translate] duration-150 ease-snap hover:translate-x-0.5 hover:bg-raised"
-                >
-                  <span className="flex-1">{l.title}</span>
-                  <ArrowRightIcon size={18} className="shrink-0 text-ink-muted group-hover:text-ink" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-1 max-w-prose text-base leading-snug text-ink-muted">The lessons behind the questions you missed, the main one first.</p>
+          <LessonTiles lessons={revisit} />
         </section>
       )}
 
-      {missed.length > 0 && (
-        <details className="group mt-8 rounded-card bg-surface px-5 py-1 shadow-card">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 text-lg font-bold [&::-webkit-details-marker]:hidden">
-            <ArrowRightIcon size={18} className="shrink-0 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none" />
-            The {missed.length === 1 ? "question" : `${missed.length} questions`} you missed
-          </summary>
-          <ol className="m-0 grid list-none gap-5 p-0 pt-2 pb-5">
-            {missed.map(({ q, picked }) => {
-              const answerOption = q.options.find((o) => o.id === q.correctOptionId)!;
-              const yours = q.options.find((o) => o.id === picked);
-              return (
-                <li key={q.id} className="border-t border-line pt-4 first:border-t-0 first:pt-0">
-                  <p className="m-0 text-lg leading-snug font-bold">{q.question}</p>
-                  <dl className="m-0 mt-3 grid gap-1.5 text-base">
-                    {yours && (
-                      <div className="flex items-start gap-2 text-ink-muted">
-                        <RetryIcon size={16} className="mt-1 shrink-0 text-retry" />
-                        <dt className="shrink-0">Your pick:</dt>
-                        <dd className="m-0">{yours.text}</dd>
-                      </div>
-                    )}
-                    <div className="flex items-start gap-2">
-                      <CheckIcon size={16} className="mt-1 shrink-0 text-correct" />
-                      <dt className="shrink-0 font-bold text-correct">Answer:</dt>
-                      <dd className="m-0 font-bold">{answerOption.text}</dd>
-                    </div>
-                  </dl>
-                  <p className="m-0 mt-3 mb-2 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
-                  <QuizFeedback question={shown(q, byId)} picked={picked} />
-                </li>
-              );
-            })}
-          </ol>
-        </details>
-      )}
+      <QuizReview className="mt-8" questions={questions} picks={attempt.picks} />
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        {passed ? (
-          <>
-            {nextTrack ? (
-              <Button href={`/lessons/${nextTrack.id}`} variant="advance" size="lg" fullWidth className="sm:w-auto">
-                Next: {nextTrack.level} lessons
-                <ArrowRightIcon size={20} />
+      <section aria-labelledby="final-next" className="mt-8">
+        <h2 id="final-next" className="text-xl sm:text-2xl">
+          What next
+        </h2>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {passed ? (
+            <>
+              {nextTrack ? (
+                <Button href={`/lessons/${nextTrack.id}`} variant="advance" size="lg" fullWidth className="sm:w-auto">
+                  Next: {nextTrack.level} lessons
+                  <ArrowRightIcon size={20} />
+                </Button>
+              ) : (
+                <Button href="/quizzes" variant="advance" size="lg" fullWidth className="sm:w-auto">
+                  Keep practicing with quizzes
+                  <ArrowRightIcon size={20} />
+                </Button>
+              )}
+              <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" onClick={onAgain}>
+                Take it again
               </Button>
-            ) : (
-              <Button href="/quizzes" variant="advance" size="lg" fullWidth className="sm:w-auto">
-                Keep practicing with quizzes
-                <ArrowRightIcon size={20} />
-              </Button>
-            )}
-            <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" onClick={onAgain}>
+            </>
+          ) : (
+            <Button size="lg" variant="advance" fullWidth className="sm:w-auto" onClick={onAgain}>
               Take it again
+              <ArrowRightIcon size={20} />
             </Button>
-          </>
-        ) : (
-          <Button size="lg" variant="advance" fullWidth className="sm:w-auto" onClick={onAgain}>
-            Take it again
-            <ArrowRightIcon size={20} />
-          </Button>
-        )}
-        <Button href={`/lessons/${track.id}`} size="lg" variant="ghost" fullWidth className="sm:w-auto">
-          Back to {track.level}
-        </Button>
-      </div>
+          )}
+        </div>
+        <nav aria-label="After the final quiz" className="mt-3 flex flex-wrap gap-x-6">
+          <Link href={`/lessons/${track.id}`} className={paperLinkClass(false)}>
+            Back to {track.level}
+          </Link>
+          <Link href="/matches#learning-report" className={paperLinkClass(false)}>
+            See your report card
+          </Link>
+        </nav>
+      </section>
       <GuestPrompt text="Your final quiz results are saved in this browser only." className="mt-8 sm:justify-start" />
     </section>
   );
 }
 
-const passLabel = (mark: number, total: number) => `${mark} of ${total}`;

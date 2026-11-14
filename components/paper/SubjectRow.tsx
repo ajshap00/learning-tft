@@ -27,8 +27,12 @@ export type SheetSubject = {
   line?: ReactNode;
   /** The small line beside the bar, such as "8 of 10 right". Defaults to "74 of 100". */
   note?: ReactNode;
-  /** The row's link to its lesson or quiz: a short visible word plus a full label for screen readers. */
-  action?: { label: string; srLabel: string; href: string };
+  /**
+   * The row's link to its lesson or quiz: a short visible word plus a full label for screen readers. With
+   * `onClick` instead of `href` it is a button (a client page starting that subject's quiz; `disabled` while
+   * another start loads).
+   */
+  action?: { label: string; srLabel: string; href: string } | { label: string; srLabel: string; onClick: () => void; disabled?: boolean };
 };
 
 /** The row's link: quiet until hovered, 44px tall. */
@@ -93,7 +97,14 @@ export function SubjectRow({
         </div>
         <GradeBar value={score} letter={subject.letter} />
       </div>
-      {showAction && action && (
+      {showAction && action && "onClick" in action && (
+        <button type="button" onClick={action.onClick} disabled={action.disabled} className={`${ACTION} disabled:cursor-wait disabled:opacity-60`}>
+          <span aria-hidden="true">{action.label}</span>
+          <span className="sr-only">{action.srLabel}</span>
+          <ArrowRightIcon size={14} />
+        </button>
+      )}
+      {showAction && action && "href" in action && (
         <Link href={action.href} className={ACTION}>
           <span aria-hidden="true">{action.label}</span>
           <span className="sr-only">{action.srLabel}</span>

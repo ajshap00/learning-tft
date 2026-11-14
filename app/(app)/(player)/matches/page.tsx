@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ClaimNote } from "@/components/account/ClaimNote";
 import { LearningReport } from "@/components/grade/LearningReport";
+import { getOfferedSubjects } from "@/lib/quizzes/load";
 import { PlayerCard } from "@/components/grade/PlayerCard";
 import { ReportCard } from "@/components/grade/ReportCard";
 import { MatchList } from "@/components/matches/MatchList";
@@ -52,7 +53,7 @@ export default function MatchesPage() {
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <PageHeader title="Profile" intro="Your progress through the lessons and quizzes, all in one place." />
       <div className="mt-8 max-w-4xl">
-        <LearningReport tracks={reportTracks()} />
+        <LearningReport tracks={reportTracks()} subjects={getOfferedSubjects()} />
       </div>
       <Suspense fallback={<ListSkeleton />}>
         <MatchesContent />

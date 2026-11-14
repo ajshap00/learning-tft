@@ -8,7 +8,7 @@ import { hubState } from "@/lib/lessons/hub";
 import type { Progress } from "@/lib/lessons/progress";
 import type { TrackId } from "@/lib/lessons/types";
 import { finalStatus, type FinalResults, type FinalStatus } from "@/lib/quizzes/final";
-import { allGrades, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
+import { allGrades, practiseNext, strongestAndLowest, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { QUIZ_SUBJECTS, SUBJECT_TRACK, type QuizSubject } from "@/lib/quizzes/types";
 
 export type ReportLesson = { id: string; title: string; goal: string };
@@ -96,12 +96,9 @@ export function learningReport(
     };
   });
 
-  // Strongest and lowest only among subjects with a letter, and only when there is a real gap between them.
+  // Strongest and lowest only among subjects with a letter, and only when there is a real gap between them (the gradebook's rule too).
   const graded = grades.filter((g) => g.letter !== null);
-  const byShare = [...graded].sort((a, b) => (b.share ?? 0) - (a.share ?? 0) || b.answered - a.answered);
-  const top = byShare[0];
-  const bottom = byShare[byShare.length - 1];
-  const apart = graded.length >= 2 && top && bottom && (top.share ?? 0) > (bottom.share ?? 0);
+  const { strongest, lowest } = strongestAndLowest(grades);
 
   const practice = named(allGrades(book).find((g) => g.subject === practiseNext(book, { among: subjects }))!);
 
@@ -134,7 +131,7 @@ export function learningReport(
     finals: { passed: trackStates.filter((t) => t.final.passed).length, total: trackStates.length },
     subjects: { graded: graded.length, total: grades.length, answered },
     tracks: trackStates,
-    ...(apart ? { strongest: top, lowest: bottom } : {}),
+    ...(strongest && lowest ? { strongest, lowest } : {}),
     practice,
     learned,
     next,

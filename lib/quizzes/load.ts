@@ -12,8 +12,9 @@ import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, xpToNext, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
+import { offeredSubjects } from "./bank";
 import { toQuizKit, validateScenarios, type KitExtras } from "./kit";
-import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData } from "./types";
+import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData, type QuizSubject } from "./types";
 
 /** Each kind's lesson title and link, for those whose lesson exists. */
 export function quizLessons(): QuizKit["lessons"] {
@@ -161,4 +162,14 @@ export function getQuizKit(): QuizKit | null {
     advanced: advancedExtras(setNumber, lookup),
     lessons: quizLessons(),
   });
+}
+
+/**
+ * The subjects the quizzes page offers for the current set (bank.ts
+ * `offeredSubjects`), or none without set data. For the learning report on
+ * Profile, so its next step is always a subject /quizzes can start.
+ */
+export function getOfferedSubjects(): QuizSubject[] {
+  const kit = getQuizKit();
+  return kit ? offeredSubjects(kit) : [];
 }

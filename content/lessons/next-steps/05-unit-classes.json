@@ -150,7 +150,7 @@
   "mistake": "Filling your board with back-line units only leaves nothing in front to take the hits, so your damage dealers fall first. Put tanks or fighters in front of them instead.",
   "recap": [
     "A role's damage type tells you which stats make the unit stronger, and its job tells you where it stands.",
-    "Tanks gain extra mana from taking hits and draw enemy attacks, which is why they belong in front of everyone else."
+    "Tanks gain extra mana from taking hits and draw enemy attacks, which keeps hits off the rest of your team."
   ],
   "checks": [
     {

@@ -1,0 +1,436 @@
+{
+  "lessonId": "frontline-or-backline",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: the front falls first",
+      "situations": [
+        {
+          "id": "sides-front-gives-way",
+          "title": "Three losses and a falling front",
+          "setup": [
+            "It's 4-3 and you've lost your last three fights, with a board that levelled to 8 for its 4-cost carry, which holds two items.",
+            "Each time, your front line fell in seconds, the enemy reached your carry, and it barely cast.",
+            "A strong 5-cost unit whose card says Magic Tank sits on your bench, ready for the board once you level up."
+          ],
+          "state": {
+            "stage": "4-3",
+            "health": 48,
+            "gold": 46,
+            "level": 8,
+            "xp": 30,
+            "results": "WLWWLLWLLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "waiting": true,
+            "highlight": "carry-and-tank"
+          },
+          "question": "What do you strengthen first?",
+          "options": [
+            {
+              "id": "front",
+              "text": "Level to 9 and put the new tank in your front row",
+              "risk": "It costs {{levelGold}} gold and leaves {{goldAfterLevel}}, so there's little left to roll with this round."
+            },
+            {
+              "id": "carry",
+              "text": "Roll at level 8 for your carry's 2-star",
+              "risk": "A stronger carry still falls early if the front keeps giving way in seconds."
+            },
+            {
+              "id": "back",
+              "text": "Swap a front unit for another damage dealer",
+              "risk": "More damage behind an even thinner front gets reached faster, so the same thing happens sooner."
+            }
+          ],
+          "bestOptionId": "front",
+          "matters": [
+            "Your front gave way first in all three losses, and that's the side that tells you what to fix.",
+            "Your carry barely cast because enemies reached it, not because it lacked damage.",
+            "The new unit is a tank, and levelling adds it without taking anyone off the board."
+          ],
+          "why": [
+            "If your front falls fast and the enemy reaches your back line, strengthen the front.",
+            "Tanks buy time, and once the front holds longer, your carry gets the time it needs to cast.",
+            "A stage 4 loss costs at least {{stageDamage}} health plus every enemy unit left. So a front that holds a little longer saves health even in fights you lose."
+          ],
+          "changes": [
+            {
+              "if": "If your front held but enemies didn't fall",
+              "then": "Strengthen your damage instead, such as rolling for your carry's 2-star."
+            },
+            {
+              "if": "If your tank fell to magic damage",
+              "then": "Give your main tank an item with magic resist next, because armor doesn't cut magic damage."
+            },
+            {
+              "if": "With no tank on the bench",
+              "then": "Put your next defensive item on the main tank and look for a 2-star front-line unit."
+            }
+          ],
+          "figure": {
+            "kind": "health",
+            "show": "loss",
+            "stage": 4,
+            "survivors": 5,
+            "health": 48
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You've lost a fight. What should you look for first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Which side of your board gave way first"
+            },
+            {
+              "id": "b",
+              "text": "How much gold the other player had"
+            },
+            {
+              "id": "c",
+              "text": "Only the result at the end"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Watch the fight from start to end rather than only the result. The side that gives way first tells you what to fix."
+        },
+        {
+          "question": "You lose a fight with some enemy units still standing. What does the loss cost?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The stage's base damage plus {{playerDamagePerUnit}} for each enemy unit left"
+            },
+            {
+              "id": "b",
+              "text": "The same amount, however many units are left"
+            },
+            {
+              "id": "c",
+              "text": "Only the enemy units left, nothing for the stage"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} for each enemy unit still standing, so every enemy unit you take down is health you keep."
+        },
+        {
+          "question": "Your front gives way fast, and you've built one defensive item. Who gets it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Your main tank"
+            },
+            {
+              "id": "b",
+              "text": "Your carry, so it survives longer"
+            },
+            {
+              "id": "c",
+              "text": "Nobody until you have a second item"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "When the front falls first, the front gets the next defensive item. Your main tank is the unit that takes the most hits, so it gets the most from it."
+        }
+      ],
+      "figures": {
+        "Close losses cost less": {
+          "kind": "health",
+          "show": "loss",
+          "stage": 4,
+          "survivors": 3,
+          "health": 48
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: the enemy never falls",
+      "situations": [
+        {
+          "id": "sides-damage-short",
+          "title": "Your tanks last, the enemy doesn't fall",
+          "setup": [
+            "It's 3-5 and you've lost three of your last four, with a board that rolled early for a 1-cost carry, now 2-star and holding two items.",
+            "In each loss your front line lasted the whole fight, but the enemy team never fell.",
+            "Two item parts on your bench make your carry's third item, another damage item."
+          ],
+          "state": {
+            "stage": "3-5",
+            "health": 48,
+            "gold": 30,
+            "level": 5,
+            "xp": 14,
+            "results": "WLWWLLWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "parts": 2,
+            "highlight": "carry-and-tank"
+          },
+          "question": "What do you do with the two parts?",
+          "options": [
+            {
+              "id": "carry",
+              "text": "Build the item and give it to your carry",
+              "risk": "Your tank gets nothing new this round, so keep watching whether the front still holds."
+            },
+            {
+              "id": "tank",
+              "text": "Build it and give it to your main tank",
+              "risk": "Your front already lasts, and a damage item on a tank does little, so the enemy still doesn't fall."
+            },
+            {
+              "id": "front",
+              "text": "Keep the parts and spend your gold on another front-line unit",
+              "risk": "Your front was never the problem, and parts on the bench help in no fights."
+            }
+          ],
+          "bestOptionId": "carry",
+          "matters": [
+            "Your front held every time, so the side that came up short was your damage.",
+            "The two parts make a damage item, and your carry has room for a third item.",
+            "Your health is medium, and each stage 3 loss costs at least {{stageDamage}} plus the enemy units left."
+          ],
+          "why": [
+            "If your front holds but the enemy never falls, strengthen your damage instead.",
+            "A third damage item on your carry makes it a much bigger threat, because items add up.",
+            "Your tanks already buy the time; now your carry needs to use it."
+          ],
+          "changes": [
+            {
+              "if": "If your tanks fell first",
+              "then": "Strengthen the front instead, with your next defensive item on the main tank or a 2-star front-line unit."
+            },
+            {
+              "if": "If the parts made a defensive item",
+              "then": "Build it anyway and give it to your main tank, then look for damage with your next gold."
+            },
+            {
+              "if": "If both sides gave way together",
+              "then": "Your board is short everywhere, so finish the upgrade or item that's closest, then keep both sides in balance."
+            }
+          ],
+          "figure": {
+            "kind": "recipe",
+            "item": "carry"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You lose a fight, but your board took down most of the enemy team first. Why was that still worth something?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Each enemy unit taken down is health you keep"
+            },
+            {
+              "id": "b",
+              "text": "You earn gold for every enemy unit taken down"
+            },
+            {
+              "id": "c",
+              "text": "It wasn't, because a loss is a loss"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A loss costs {{playerDamagePerUnit}} health for each enemy unit still standing on top of the stage's base, so a close loss costs less than a heavy one."
+        },
+        {
+          "question": "Your melee carry falls before it deals much damage. Besides more damage, what might fix it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A tank right beside it, or an item that keeps it alive"
+            },
+            {
+              "id": "b",
+              "text": "Moving it to the far back corner alone"
+            },
+            {
+              "id": "c",
+              "text": "Nothing, because melee carries always fall first"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A melee carry fights up close, so the fix may be cover rather than damage. A tank beside it gets reached and hit first, or an item keeps the carry alive longer."
+        },
+        {
+          "question": "Which main tank holds out longest?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One with a mix of health, armor and magic resist"
+            },
+            {
+              "id": "b",
+              "text": "One with three items that all add armor"
+            },
+            {
+              "id": "c",
+              "text": "One with three damage items"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Armor only cuts attack damage and magic resist only cuts magic damage, so a mix of health, armor and magic resist holds out against both."
+        }
+      ],
+      "figures": {
+        "Fix that side": {
+          "kind": "items",
+          "show": "carry"
+        }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: a front-heavy board",
+      "situations": [
+        {
+          "id": "sides-balance",
+          "title": "Six units in front, one behind",
+          "setup": [
+            "It's 4-1. Your board levels high for a 5-cost carry, and for now six tanks and fighters stand in front, with one damage dealer behind them.",
+            "Your fights keep going the same way: your front line lasts the whole fight, but the enemy team never falls, so you lose anyway.",
+            "Your carry sits on your bench, ready for the board once you level up, and your health is still high."
+          ],
+          "state": {
+            "stage": "4-1",
+            "health": 70,
+            "gold": 62,
+            "level": 7,
+            "xp": 46,
+            "results": "WWLWWWLWWL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 5,
+            "waiting": true
+          },
+          "question": "How do you fix the board?",
+          "options": [
+            {
+              "id": "carry",
+              "text": "Level to 8 and put your carry in the back row",
+              "risk": "It uses the gold above your top interest step, so nothing is left over this round for rolls."
+            },
+            {
+              "id": "tank",
+              "text": "Buy another tank to make the front even sturdier",
+              "risk": "Your front already outlasts the enemy, so another tank adds time your board can't use."
+            },
+            {
+              "id": "hold",
+              "text": "Hold all your gold until you can afford level 9",
+              "risk": "You keep losing fights you can't finish, paying at least {{stageDamage}} health plus the enemy units left each time."
+            }
+          ],
+          "bestOptionId": "carry",
+          "matters": [
+            "Your front holds every time, so the side coming up short is your damage.",
+            "Only one damage dealer stands behind six front units, so your board has time but little to use it with.",
+            "Level 8 costs {{levelGold}} gold, which is the {{spareGold}} you hold above the top interest step, so your interest stays at its most."
+          ],
+          "why": [
+            "Tanks buy time and damage dealers use that time to win, so each side needs the other.",
+            "Your carry is the damage your board is missing, and levelling puts it on without taking anyone off.",
+            "Once the carry is on, the front you've built finally has something to protect."
+          ],
+          "changes": [
+            {
+              "if": "If your front fell first instead",
+              "then": "Strengthen the front, with a defensive item on your main tank or a 2-star front-line unit."
+            },
+            {
+              "if": "With no carry ready on the bench",
+              "then": "Look for damage instead, such as a damage item for your back-row unit or a stronger damage dealer."
+            },
+            {
+              "if": "With low health",
+              "then": "Level and then roll for upgrades too, because you can't afford more fights that end with the enemy still standing."
+            }
+          ],
+          "figure": {
+            "kind": "board",
+            "step": "final",
+            "highlight": "carry-and-tank"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "In a fight, what are tanks and damage dealers each for?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Tanks buy time, and damage dealers use that time to win"
+            },
+            {
+              "id": "b",
+              "text": "Tanks deal most of the damage, and damage dealers protect them"
+            },
+            {
+              "id": "c",
+              "text": "Both do the same job"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Tanks keep the enemy busy, and damage dealers win the fight while they do. That's why each side needs the other."
+        },
+        {
+          "question": "Your tanks are 1-star and fall in seconds, and you have gold for one upgrade: a 2-star tank or a 2-star back-row unit. Which first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The 2-star tank"
+            },
+            {
+              "id": "b",
+              "text": "The 2-star back-row unit"
+            },
+            {
+              "id": "c",
+              "text": "Neither, so save the gold"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "When the front falls first, your next gold goes to the front, such as another front-line unit or a 2-star tank. Then your damage dealers get time to work."
+        },
+        {
+          "question": "Your board has five tanks and only one damage dealer. What usually happens in its fights?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The front lasts, but the enemy rarely falls"
+            },
+            {
+              "id": "b",
+              "text": "It wins quickly, because tanks never fall"
+            },
+            {
+              "id": "c",
+              "text": "The damage dealer falls first every time"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Putting everything into one side leaves the other short. Five tanks buy plenty of time, but one damage dealer can't use it all."
+        }
+      ],
+      "figures": {
+        "Two halves": {
+          "kind": "board",
+          "step": "final",
+          "highlight": "back"
+        }
+      }
+    }
+  ]
+}

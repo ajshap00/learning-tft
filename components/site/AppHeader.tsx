@@ -16,10 +16,10 @@ export function AppHeader({ className = "py-3 sm:py-4" }: { className?: string }
       <Container className="flex items-center justify-between gap-3">
         <Link
           href="/"
-          aria-label="Learning TFT, home"
           className="inline-flex min-h-12 shrink-0 items-center rounded-control text-ink no-underline"
         >
           <Wordmark />
+          <span className="sr-only">, home</span>
         </Link>
         <div className="flex items-center gap-2 lg:gap-3">
           <MainNav />

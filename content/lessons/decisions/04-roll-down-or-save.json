@@ -113,7 +113,7 @@
   "recap": [
     "Saving only makes sense while a round's interest is worth more than the health a weak board loses that round.",
     "A roll-down works best right after a level up, where your units are common and pairs already sit on your bench.",
-    "Tempo is worth little early and a lot late, because each round on a weak board costs more health as stages pass."
+    "A weak board costs little in stage 2 but more later, which is why saved gold must buy strength by stage 4."
   ],
   "checks": [
     {

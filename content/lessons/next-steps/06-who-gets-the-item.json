@@ -86,7 +86,7 @@
   ],
   "mistake": "Spreading items one each across many units wastes them, because items add up best on one unit, and parts left on the bench do nothing at all. Stack them on your carry and main tank instead.",
   "recap": [
-    "An item is worth most on the unit that stays alive and fighting longest, because that unit uses it all fight.",
+    "Between two units that could use an item, the one that stays alive and fighting longest gets the most from it.",
     "A tank wants a mix of health, armor and magic resist, since each resistance cuts only one kind of damage.",
     "Selling a unit puts its items back on your bench, which is why an early holder can keep them for now."
   ],

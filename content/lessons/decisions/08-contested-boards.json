@@ -106,8 +106,8 @@
   "mistake": "Rolling for a 3-star when most of its copies sit on other boards spends gold chasing copies that are mostly gone. Count first. If you'd need nearly every copy left, settle for the 2-star and strengthen the rest of the board.",
   "recap": [
     "Contested is something you count: the pool's copies minus every copy you can see is the most you could still find.",
-    "The same contest hurts a 3-star chase far more than a 2-star, because it needs {{copiesForThreeStar}} copies instead of {{copiesToUpgrade}}.",
-    "Noticing a contest early makes a change cheap, while late a mostly finished board usually beats switching."
+    "A rival takes copies from the same pool, so a goal that needs most of what's left, like a 3-star, suffers most.",
+    "Changing course costs less early, while units are cheap and items still fit many carries, so watch for contests from the start."
   ],
   "checks": [
     {

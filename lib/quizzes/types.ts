@@ -36,7 +36,8 @@ export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSectio
   { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Shop odds, copies for stars, selling." },
   { id: "levelling", section: "fundamentals", name: "Levelling", blurb: "Buy experience, refresh the shop, or hold." },
   { id: "gold", section: "fundamentals", name: "Gold", blurb: "Interest and streak gold." },
-  { id: "decisions", section: "fundamentals", name: "Decisions", blurb: "Health, losses and when to spend." },
+  // The id stays "decisions" (stored grades use it); the name keeps it apart from the Advanced "decisions" lesson track.
+  { id: "decisions", section: "fundamentals", name: "Health and spending", blurb: "Health, losses and when to spend." },
   { id: "boards", section: "fundamentals", name: "Boards", blurb: "Carries and their items on real boards." },
   { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
   { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your parts, and who holds it." },

@@ -151,11 +151,14 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="text-base font-bold text-ink-muted">{choiceName(saved.choice)} quiz</p>
+          <p className="flex min-w-0 flex-col items-start gap-1 text-base font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
+            <LevelTag choice={saved.choice} />
+            <span>{choiceName(saved.choice)} quiz</span>
+          </p>
           <button
             type="button"
             onClick={home}
-            className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control bg-transparent px-3 text-base font-bold whitespace-nowrap text-ink-muted hover:bg-surface hover:text-ink"
           >
             Pause the quiz
           </button>
@@ -195,7 +198,9 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
               id={`quiz-${section.id}`}
               title={section.name}
               intro={section.blurb}
-              aside={advanced ? <span className="font-bold text-sky">Best after a few games</span> : undefined}
+              aside={
+                advanced ? <span className="font-bold text-sky">Best after a few games</span> : <span className="font-bold text-accent">Start here</span>
+              }
             />
             <fieldset className="m-0 mt-5 grid min-w-0 gap-3 border-0 p-0 sm:grid-cols-2 lg:grid-cols-3">
               <legend className="sr-only">{section.name}: pick a quiz</legend>
@@ -246,6 +251,18 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
         separate from the coaching grade on your games.
       </p>
     </div>
+  );
+}
+
+/** The quiz's level as a small tag in the section's colour ("Fundamentals", "Advanced decisions"), on a run, its results and the resume card. */
+function LevelTag({ choice }: { choice: RunChoice }) {
+  const section = choiceSection(choice);
+  const name = QUIZ_SECTIONS.find((s) => s.id === section)?.name ?? section;
+  return (
+    <span className={`mr-1 inline-block shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold ${section === "advanced" ? "bg-sky-tint text-sky" : "bg-accent-tint text-accent"}`}>
+      {name}
+      <span className="sr-only">:</span>
+    </span>
   );
 }
 
@@ -337,7 +354,10 @@ function ResumeCard({ attempt, onResume, onRestart }: { attempt: QuizAttempt; on
   const { answered, total } = attemptScore(attempt);
   return (
     <section aria-labelledby="quiz-resume" className="ruled mt-6 max-w-3xl animate-rise rounded-card bg-surface p-5 shadow-card sm:p-6">
-      <h2 id="quiz-resume" className="text-xl">
+      <p className="text-sm font-bold text-ink-muted">
+        <LevelTag choice={attempt.choice} />
+      </p>
+      <h2 id="quiz-resume" className="mt-1 text-xl">
         Your {choiceName(attempt.choice)} quiz is waiting
       </h2>
       <p className="mt-1 text-base text-ink-muted">
@@ -398,7 +418,9 @@ function RunResults({
   return (
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl animate-rise">
       <div className="ruled rounded-card bg-surface p-6 shadow-lift sm:p-8">
-        <p className="text-sm font-bold tracking-wide text-ink-muted uppercase">{choiceName(run.choice)} quiz</p>
+        <p className="text-sm font-bold text-ink-muted">
+          <LevelTag choice={run.choice} /> {choiceName(run.choice)} quiz
+        </p>
         <h2 id="run-score" className="mt-1 text-2xl sm:text-3xl">
           Quiz finished
         </h2>

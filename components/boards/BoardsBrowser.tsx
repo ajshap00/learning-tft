@@ -307,7 +307,7 @@ export function BoardsBrowser({
               </span>
             )}
           </button>
-          <label className="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-base font-bold text-ink hover:bg-raised">
+          <label className="relative inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-base font-bold text-ink hover:bg-raised has-[select:focus-visible]:outline-3 has-[select:focus-visible]:outline-offset-3 has-[select:focus-visible]:outline-focus">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 3v12M2.5 12.5 5 15l2.5-2.5M13 15V3M10.5 5.5 13 3l2.5 2.5" />
             </svg>
@@ -318,10 +318,10 @@ export function BoardsBrowser({
               value={sort}
               onChange={(e) => go(listHref(filters, e.target.value as Sort), window.history.state, true)}
               aria-label="Sort boards"
-              className="absolute inset-0 cursor-pointer opacity-0"
+              className="absolute inset-0 cursor-pointer bg-surface text-base font-bold text-ink opacity-0 [color-scheme:dark]"
             >
               {SORTS.map((s) => (
-                <option key={s} value={s}>
+                <option key={s} value={s} className="bg-surface text-ink checked:bg-raised checked:font-bold">
                   {SORT_WORDS[s]}
                 </option>
               ))}

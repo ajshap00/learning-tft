@@ -8,7 +8,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { getMetaDatabase } from "@/lib/boards/database";
-import { longDate } from "@/lib/format";
 import { currentPatch } from "@/lib/sets";
 import { STRENGTH_MEANING } from "@/lib/boards/strength";
 
@@ -61,7 +60,7 @@ export default function BoardsPage() {
             .
           </p>
           <p className="m-0 mt-2 text-sm text-ink-muted">
-            Set {now.setNumber}, patch {now.patch}. {data.patch === now.patch ? "Numbers checked" : `Numbers from patch ${data.patch}, checked`} on {longDate(data.checkedOn)}.
+            Set {now.setNumber}, patch {now.patch}.{data.patch === now.patch ? "" : ` Numbers from patch ${data.patch}.`}
           </p>
 
           <BoardsBrowser

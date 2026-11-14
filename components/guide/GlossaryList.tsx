@@ -114,7 +114,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
 
       {shown === 0 && (
         <div className="mt-5 rounded-card bg-surface p-5 shadow-card">
-          <p className="text-base">No words match &ldquo;{query.trim()}&rdquo;. Try a shorter part of the word.</p>
+          <p className="text-base">No words match &quot;{query.trim()}&quot;. Try a shorter part of the word.</p>
           <button
             type="button"
             onClick={() => setQuery("")}

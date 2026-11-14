@@ -71,7 +71,7 @@ export default function CheatSheetPage() {
           <>
             Things worth looking up between games: where everything is on the screen, what is new in this set, what item parts make, the
             special items you can&apos;t build, which
-            units share a trait{sheet ? ` in set ${sheet.setNumber}` : ""}, about when to level, and what the words
+            units share a trait{sheet ? ` in set ${sheet.setNumber}` : ""}, about when to level and what the words
             players use mean.
           </>
         }

@@ -25,7 +25,7 @@ Pages: https://developer.riotgames.com/policies/general ("LAST UPDATED: MAY 29, 
 - **Law compliance:** "Products cannot violate any laws" (General Policies, Core Policies). Terms, warranty (i): "Your Applications comply with, and shall at all times comply with, all applicable laws, rules, regulations and third party requirements". Licence: do not use the API "to violate anyone's privacy rights". This is how GDPR, where it applies, becomes a Riot condition too.
 - **Showing other players:** "Products cannot de-anonymize players who cannot reasonably be identified from visible information" (General Policies). "Products cannot identify or analyze players who are deliberately hidden by the game" (docs/tft). Unapproved: "Scouting - tracking the champions opponents have on their boards" (docs/tft). Approved with RSO: "Training tools that allow players to view their own match histories and aggregate stats" (docs/tft). No page addresses showing lobby players' Riot IDs or ranks after a game. Our use (current name and rank, only to a player who was in that game) is not named either way. This is a point to describe plainly in the production application.
 - **Privacy policy:** neither policy page requires one. The FAQ says, for production keys only: "We need to see a website to understand what your app does, view your Terms of Service and Privacy Policy, and to make sure your app is in a good state for a production key."
-- **Key type (current issue):** the portal says "You may not maintain a public product with a development API key" and "You may not run your application for public consumption using a personal key ... public consumption includes open alpha/beta tests." The site is publicly reachable at learning-tft.vercel.app. A few invited testers likely fit "a small private community", but an open URL anyone can use does not. See open question 1.
+- **Key type (current issue):** the portal says "You may not maintain a public product with a development API key" and "You may not run your application for public consumption using a personal key ... public consumption includes open alpha/beta tests." The site is publicly reachable at learning-tft.vercel.app. A few invited testers likely fit "a small private community", but an open URL anyone can use does not. See open question 1 and section 4, item 5 (tester allowlist, 2026-11-14).
 
 ## 3. Data-protection law (plain terms, flagged uncertainty)
 
@@ -47,7 +47,7 @@ Genuine obligations:
 2. **Delete all Game Information if the API licence ends** (Terms, Termination).
 3. **Comply with applicable law** (Terms warranty (i); General Policies). For any EU/UK user or lobby player this means honouring erasure requests within the GDPR deadline.
 4. **Privacy Policy and Terms of Service on the site before the production-key application** (FAQ). The technical spec's milestone 8 already lists a "privacy page".
-5. **Key type:** stop public use on a development or personal key (portal). **Done 2026-11-14:** every Riot-powered feature is now limited on the server to the emails in `RIOT_TESTERS` (docs/technical-spec.md, "Riot access"); the public site only shows lessons, quizzes, cheat sheet, practice and boards, which use no Riot key. That fits the personal key's "small private community". Still needing Riot approval before opening Riot features to everyone: a production key (with the site, Terms of Service and Privacy Policy in place, item 4), and RSO if we want sign-in with Riot (not used today).
+5. **Key type:** stop public use on a development or personal key (portal). **Built 2026-11-14, in effect once deployed with `RIOT_TESTERS` set:** every Riot-powered feature is limited on the server to the emails in `RIOT_TESTERS` (docs/technical-spec.md, "Riot access"); the public site only shows lessons, quizzes, cheat sheet, practice and boards, which use no Riot key. That fits the personal key's "small private community". Still needing Riot approval before opening Riot features to everyone: a production key (with the site, Terms of Service and Privacy Policy in place, item 4), and RSO if we want sign-in with Riot (not used today).
 
 Nice to have now (cheap, recommended):
 - A short privacy page now. It doubles as the Art. 14 public notice and carries the contact address.
@@ -72,7 +72,7 @@ Nice to have now (cheap, recommended):
 
 ## 6. Open questions for the owner
 
-1. The site is publicly reachable while on a development key (personal key pending). Should it be limited to invited testers, e.g. behind Vercel protection, until the production key arrives?
+1. The site is publicly reachable while on a development key (personal key pending). Should it be limited to invited testers, e.g. behind Vercel protection, until the production key arrives? **Answered 2026-11-14:** the site stays public; only the Riot-powered features are limited to `RIOT_TESTERS` (section 4, item 5).
 2. Which contact email should the privacy page use?
 3. Will the stored PUUIDs still work after moving from the development key to the personal or production key? PUUIDs are tied to the app that owns the key. If they do not, deletion lookups and lobby names break for old matches. Ask Riot or test once the personal key arrives.
 4. Should we add a short privacy page now (recommended), or wait for milestone 8?

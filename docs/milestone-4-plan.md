@@ -1,6 +1,7 @@
 # Milestone 4: Accounts (plan)
 
 Status: draft for the owner's approval (written 2026-11-13). Nothing gets built until it is approved.
+Update 2026-11-14: guests no longer link a Riot ID or sync games. Every Riot-powered feature is for signed-in private testers only, and `readPlayerUserId` / `getOrCreatePlayerUserId` are gone (docs/technical-spec.md, "Riot access"). Existing guest rows still resolve, so their data can be claimed or deleted.
 Replaces: `nimbalyst-local/plans/milestone-4-accounts.md` (2026-11-11). That draft chose email and password. Its choices are still on the table below.
 
 ## 1. What exists today (plain language)

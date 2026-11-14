@@ -1,6 +1,6 @@
 ---
 name: Learning TFT
-description: A game show you are coached through. Lessons are tiles you flip; every game comes back as a board with a private coaching grade.
+description: A game show you are coached through. Lessons are a course you follow; every game comes back as a marked test paper with a private coaching grade.
 colors:
   paper: "#121113"
   surface: "#1c1b1e"
@@ -15,12 +15,17 @@ colors:
   primary-tint: "#3b1423"
   on-primary: "#17101a"
   accent: "#ffca2c"
+  accent-strong: "#f0b514"
+  accent-deep: "#a87a06"
   accent-tint: "#35290c"
   on-accent: "#17101a"
   correct: "#27d17f"
   correct-tint: "#0e2f20"
+  sky: "#37b6e6"
+  sky-tint: "#0d2a38"
   retry: "#ff9548"
   retry-tint: "#3a200f"
+  marker: "#ff6b84"
   bulb: "#fff2c4"
   bulb-off: "#3b383f"
   focus: "#ffca2c"
@@ -30,21 +35,21 @@ typography:
     fontSize: "clamp(2.4rem, 5.2vw + 1rem, 5.5rem)"
     fontWeight: 400
     lineHeight: 0.98
-    letterSpacing: "0em"
+    letterSpacing: "-0.01em"
   headline:
     fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
     fontSize: "3rem"
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "-0.02em"
-    fontVariation: "'opsz' 72, 'wdth' 92"
+    fontVariation: "'opsz' 72"
   title:
     fontFamily: "Bricolage Grotesque, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.5rem"
+    fontSize: "1.875rem"
     fontWeight: 800
-    lineHeight: 1.33
+    lineHeight: 1.2
     letterSpacing: "-0.02em"
-    fontVariation: "'opsz' 72, 'wdth' 92"
+    fontVariation: "'opsz' 72"
   number:
     fontFamily: "Bungee, Bricolage Grotesque, ui-sans-serif, sans-serif"
     fontSize: "2.25rem"
@@ -66,6 +71,16 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 700
     lineHeight: 1.43
+  hand:
+    fontFamily: "Itim, Comic Sans MS, cursive"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.375
+  marker:
+    fontFamily: "Permanent Marker, Itim, cursive"
+    fontSize: "1.875rem"
+    fontWeight: 400
+    lineHeight: 1
 rounded:
   small: "6px"
   control: "14px"
@@ -96,6 +111,14 @@ components:
     rounded: "{rounded.control}"
     padding: "16px 28px"
     height: "56px"
+  button-advance:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.control}"
+    padding: "12px 20px"
+    height: "48px"
+  button-advance-hover:
+    backgroundColor: "{colors.accent-strong}"
   button-secondary:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -110,6 +133,11 @@ components:
     height: "48px"
   button-ghost-hover:
     backgroundColor: "{colors.primary-tint}"
+  button-disabled:
+    backgroundColor: "{colors.sunken}"
+    textColor: "{colors.ink-muted}"
+    rounded: "{rounded.control}"
+    height: "48px"
   card:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -120,6 +148,11 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
     padding: "{spacing.card}"
+  school-sheet:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "{spacing.card-wide}"
   text-input:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
@@ -163,40 +196,53 @@ components:
     rounded: "{rounded.control}"
     size: "48px"
   grade-tile-b:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.sky-tint}"
+    textColor: "{colors.sky}"
     rounded: "{rounded.control}"
     size: "48px"
   grade-tile-c:
-    backgroundColor: "{colors.sunken}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{colors.retry-tint}"
+    textColor: "{colors.retry}"
     rounded: "{rounded.control}"
     size: "48px"
   grade-tile-d:
-    backgroundColor: "{colors.sunken}"
-    textColor: "{colors.ink-muted}"
+    backgroundColor: "{colors.primary-tint}"
+    textColor: "{colors.marker}"
     rounded: "{rounded.control}"
     size: "48px"
   grade-tile-lg:
     rounded: "{rounded.card}"
     size: "80px"
-  lesson-tile:
+  lesson-row:
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "48px"
+  lesson-row-current:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    height: "48px"
+  hub-panel:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.card}"
+    padding: "28px"
+  choice-tile:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
-    padding: "20px"
-  lesson-tile-hover:
+    padding: "12px 16px"
+  choice-tile-picked:
     backgroundColor: "{colors.raised}"
-  lesson-tile-start:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.card}"
-    padding: "20px"
+  choice-tile-tried:
+    backgroundColor: "{colors.retry-tint}"
+  choice-tile-right:
+    backgroundColor: "{colors.correct-tint}"
   marquee-sign:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
-    padding: "32px"
+    padding: "48px"
 ---
 
 # Design System: Learning TFT
@@ -205,196 +251,219 @@ components:
 
 **Creative North Star: "The Studio Board"**
 
-A TV quiz-show set at night. The page is a dark plum stage under a soft coral spotlight. Violet tiles sit on it, each lit along its top edge. Concepts are tiles you flip. Every finished game comes back as a board of five category tiles. The coaching grade lands like the studio sign lighting up: a framed sign, a ring of marquee bulbs that chase once, and the letter popping into place. The mood is warm, playful and on your side. It is a show you are coached through, not an arena you are ranked in.
+A TV quiz-show set at night. The page is a near-black floor ruled like graph paper, with a little film grain and a faint light from above. Neutral dark tiles sit on it, each drawn with a cream hairline and a soft drop into the dark. Five bright accents carry all the colour, and they run as a thin stripe across the top of every page. Lessons are a course you follow, one lit row at a time. Every finished game comes back as a marked test paper, and your recent games, lessons and quizzes make report cards. The mood is warm, playful and on your side. It is a show you are coached through, not an arena you are ranked in.
 
-Density is generous. Type is large (18px body), tap targets are at least 48px, and tiles keep plenty of air. Colour roles are fixed, so a beginner learns them once: lemon means points and earned moments, mint means right, coral means "press this", amber means "try again". Motion is snappy, authored and played once. Content always arrives in one short entrance sequence per screen, then holds still. Reduced motion collapses every entrance to an instant.
+Density is generous. Type is large (18px body), tap targets are 48px in almost every place, and tiles keep plenty of air. Colour roles are fixed, so a beginner learns them once: yellow means points and "the next step", green means right and done, pink means "press this", orange means "try again", sky means "in a real game". Motion is quick, subtle and the same everywhere: each screen has one short entrance, and things that open, close or change fade and move a few pixels instead of popping. Reduced motion makes all of it instant.
 
-Confirmed visual rejections: anything that resembles TFT or the Riot client. That means no navy and gold, no hexagon boards or frames, no metallic borders, no splash art as decoration, and no per-cost rarity colours. The direction also refuses the neon gaming site and the cream study notebook that came before it. Game art appears only as Riot Data Dragon pictures, and only to identify a unit or item.
+Confirmed visual rejections: anything that makes the site's own screens resemble TFT or the Riot client. That means no navy and gold, no hexagon frames, no metallic borders, no splash art as decoration, and no per-cost rarity colours on the site's screens, menus and buttons. The direction also refuses the neon gaming site, the all-purple stage (dropped 2026-11-11 as stale) and the pale paper sheets (dropped 2026-11-12 as clashing with the dark pages). One exception (owner, 2026-11-12): the game pictures inside lessons and the cheat sheet show the game as it looks, built from set data and labelled as pictures.
 
 **Key Characteristics:**
-- Dark plum stage with a coral spotlight from above and a faint mint wash at the lower right.
-- Flat violet tiles with a lit top edge and a soft drop into the dark. Tiles have no outlines.
-- Four fixed colour roles (lemon, mint, coral, amber). Every coloured signal also has a word, letter or icon.
+- Near-black graph-paper ground (44px cream hairlines), film grain, a faint light from above, a four-accent stripe along the top.
+- Flat dark tiles with a cream hairline ring and a soft drop. No borders on resting tiles.
+- Five fixed colour roles (yellow, green, pink, orange, sky). Every coloured signal also has a word, letter or icon.
 - Bungee marquee capitals for short words and numbers. Bricolage Grotesque for everything else.
-- On paper only (report card, test papers): Itim handwriting and Permanent Marker red-pen grades.
-- Pressable things have a short "buzzer" key edge that sinks when pressed.
-- Entrances pop, flip in or chase once, staggered. Nothing loops.
+- On the school sheets only: Itim for the teacher's handwriting and Permanent Marker for circled grade letters, in the marker's red-pink.
+- Pressable things have a short key edge that sinks when pressed.
+- One shared motion vocabulary: three durations, two eases, one fold, one popover and one dialog pattern. Nothing loops except the landing page's hero video.
 
 ## Colors
 
-A night-studio palette: deep plum and violet tiles, warm white text, and four bright signal colours that each own one job.
+A night-studio palette: neutral near-black tiles, cream text, and five bright signal colours that each own one job.
 
 ### Primary
-- **Buzzer Coral** (#ff4d73): the one action on a screen (the primary button, the lit Start tile), reveals, and inline links. Text on it is **Studio Ink** (#17101a).
-- **Pressed Coral** (#e8386a): hover state of the primary button, and the key edge under it.
-- **Coral Shadow** (#3b1423): ghost-button hover ground, and the circle behind the "One thing to try" arrow.
+- **Buzzer Pink** (#ff4d73): the one action on a screen outside the lessons (the primary button, "Carry on" on a paused quiz, "Sign in"), reveals, and inline links. Text on it is **Studio Ink** (#17101a).
+- **Pressed Pink** (#e8386a): hover state of the primary button, and the key edge under it.
+- **Pink Shadow** (#3b1423): ghost-button hover ground, and the tint behind a D grade tag.
 
 ### Secondary
-- **Scoreboard Lemon** (#ffca2c): headings inside signs ("Start here."), tile numbers, top-4 placements, the S grade, the focus ring, text selection, and the caret. Text on it is **Studio Ink** (#17101a). **Lemon Shade** (#35290c) is its tint.
+- **Scoreboard Yellow** (#ffca2c): "the next step" (the `advance` button through a lesson, a track's Start or Continue on /lessons, a final quiz's Start, the learning report card's next step), big numbers, headings inside signs, S grades, the current nav underline, the focus ring, text selection and the caret. Text on it is **Studio Ink**. In lessons a solid yellow fill means only the next step: picked tiles and open cards use yellow as a ring or a thin bar.
+- **Pressed Yellow** (#f0b514) and **Yellow Key Edge** (#a87a06): the yellow button under the pointer, and its key edge. Decoration only, never text.
+- **Yellow Shade** (#35290c): the tint behind yellow tags and the S grade's quiet tag.
 
 ### Tertiary
-- **Live Mint** (#27d17f): right answers, "Done", "Top 4", "Ready now", A grades, and live figures such as the profile radar shape. It sits on **Deep Mint** (#0e2f20) for chips and answer panels.
-- **Retry Amber** (#ff9548): "Not quite", tried answers, "Watch out for this", unbuilt item parts, and input errors. It sits on **Ember Brown** (#3a200f). It is warm, never an alarm red.
+- **Live Green** (#27d17f): right answers, "Done", top 4, passed final quizzes, A grades, finished lessons on a rail. It sits on **Deep Green** (#0e2f20) for chips and answer panels.
+- **Note Sky** (#37b6e6): "In a real game" notes, step and question markers ("Question 2 of 5"), a lesson's new words, B grades, and the Intermediate track. It sits on **Deep Sky** (#0d2a38).
+- **Retry Orange** (#ff9548): "Not quite", tried answers, "Watch out for this", unbuilt item parts, input errors, C grades, the Advanced track, and in lesson pictures a loss or a cost (health lost, gold spent). It sits on **Ember Brown** (#3a200f). It is warm, never an alarm red.
+- **Teacher's Marker** (#ff6b84): the teacher's red-pink marker on the school sheets only: circled grade letters, "try this next!", the teacher's "next time" note, the squiggle under a sheet title, and D grades.
 
 ### Neutral
-- **Studio Plum** (#121113): the page ground, the browser theme colour, and the backing behind name plates and badges on pictures.
-- **Lit Tile Violet** (#1c1b1e): cards, tiles, inputs, the marquee sign, the secondary button.
-- **Spotlit Violet** (#29272b): a tile that is hovered or selected, and the B grade.
-- **Recessed Plum** (#0b0a0c): supporting panels ("In a real game", the area detail, captions), empty slots, skeletons, and C and D grades.
-- **Hairline Violet** (#2f2d32): dividers between list rows and section rules, radar grid lines.
-- **Edge Violet** (#5b575f): secondary-button and input borders, dashed "empty" or "coming soon" tiles, empty progress dots, the scrollbar thumb.
-- **Warm White** (#f7ead8): body text and headings.
-- **Lilac** (#b4aaa4): supporting text, meta lines, inactive nav links, placeholders.
+- **Studio Black** (#121113): the page ground, ruled like graph paper, the browser theme colour, and the backing behind name plates and badges on pictures.
+- **Lit Tile** (#1c1b1e): cards, tiles, inputs, school sheets, the marquee sign, the secondary button.
+- **Spotlit Tile** (#29272b): a tile that is hovered or picked, the Continue panel, the lit lesson row, chips on the Boards page.
+- **Recessed Black** (#0b0a0c): supporting panels, number pills, grade-bar tracks, empty slots, skeletons, the final quizzes band, disabled buttons.
+- **Hairline** (#2f2d32): dividers between rows and sections, the rule between lane sections.
+- **Edge Grey** (#5b575f): secondary-button and input borders, dashed "empty" tiles, the disabled button's edge, the scrollbar thumb.
+- **Cream** (#f7ead8): body text and headings.
+- **Warm Grey** (#b4aaa4): supporting text, meta lines, inactive nav links, placeholders.
 - **Bulb Glow** (#fff2c4) and **Bulb Off** (#3b383f): marquee bulbs only.
 
+Game-picture tokens (`cost-*`, `game-*`, the `arena` ground) exist only inside `components/game/*` and the lesson pictures. Retired pale-paper tokens (`card`, `card-ink`, `pen`, `envelope` and kin) are kept in `app/globals.css` but unused.
+
 ### Named Rules
-**The Fixed Roles Rule.** Lemon is points and earned moments. Mint is correct and live. Coral is the action and reveals. Amber is try again. A colour never borrows another colour's job.
+**The Fixed Roles Rule.** Yellow is points and the next step. Green is correct and done. Pink is the action and reveals. Orange is try again. Sky is the real-game note. A colour never borrows another colour's job. The three lesson tracks take yellow, sky and orange as their lane colours; green and pink stay out, because they mean "done" and "the action".
 
-**The Word Beside the Colour Rule.** No signal is carried by colour alone. Grades show a letter and a word ("A, Strong"). Answers show an icon and a word ("Correct", "Tried"). A top-4 finish shows a "Top 4" chip. Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.
+**The Word Beside the Colour Rule.** No signal is carried by colour alone. Grades show a letter and a word ("A, Strong"). Answers show an icon and a word ("Correct", "Tried"). A top-4 finish shows a "Top 4" chip. A final quiz says "Passed" or "Not yet". Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.
 
-**The Calm Bottom Rule.** C and D grades sit on Recessed Plum, never on amber or coral. The palette has no red. Low results are quiet, not alarming.
+**The One Grade Language Rule.** Every grade, coaching and quiz alike, uses `components/paper/grades.ts`: S yellow, A green, B sky, C orange, D marker red-pink (`LETTER_INK`, the same as bar fills in `LETTER_FILL`, on the tints in `LETTER_TINT`), with its word (Excellent, Strong, Solid, Getting there, Room to grow). Low grades stay calm: the marker is the teacher's pen, not an alarm, and the word sits beside it. A final quiz never gets a letter.
 
-**The No Rarity Ramp Rule.** Unit cost is a coin icon plus a number on a dark badge. Never colour by cost: the game's grey, green, blue, purple and gold ramp would make the screen look like the game client.
+**The No Rarity Ramp Rule.** Cost colours belong to unit portraits and game pictures only: a portrait carries the game's cost-colour ring wherever it appears (lesson and quiz pictures, the cheat sheet, board item cards, the lobby), so beginners recognise cost. The site's own chrome (buttons, panels, chips, headings, sections) never takes a cost colour.
 
 ## Typography
 
-**Display Font:** Bungee (with Bricolage Grotesque, ui-sans-serif fallback)
-**Body Font:** Bricolage Grotesque (variable optical size and width, with ui-sans-serif, system-ui fallback)
+**Display Font:** Bungee (with size-matched Roboto and DejaVu stand-ins, then Bricolage Grotesque)
+**Body Font:** Bricolage Grotesque (variable optical size only; the width axis was dropped 2026-11-13 to halve the download)
+**School-sheet faces:** Itim (the teacher's hand) and Permanent Marker (the red pen), not preloaded
 
-**Character:** Bungee is the marquee voice: blocky sign capitals that read as a lit show board. Bricolage Grotesque is warm and a little quirky. At heading size it runs heavy (800) and slightly narrow (width 92, optical size 72). At body size it relaxes to optical size 14.
+**Character:** Bungee is the marquee voice: blocky sign capitals that read as a lit show board. Bricolage Grotesque is warm and a little quirky. At heading size it runs heavy (800, optical size 72). At body size it relaxes to optical size 14. Itim is chosen for legibility first (the owner found Caveat hard to read).
 
 ### Hierarchy
-- **Display** (Bungee 400, fluid clamp from 2.4rem to 5.5rem, line height 0.98): the landing sign headline only. The lesson board title uses Bungee at 3rem to 3.75rem.
-- **Headline** (Bricolage 800, 2.25rem on phones to 3rem, line height about 1, letter spacing -0.02em): page titles and landing section titles ("How it works", "Your games").
-- **Title** (Bricolage 800, 1.5rem to 1.875rem): app section headings, the area detail heading, the grade sign words ("A, Strong"). Tile titles use 1.125rem to 1.25rem at 800.
-- **Number** (Bungee 400, 1.875rem to 2.25rem, line height 1): lesson tile numbers ("01"), step numbers, placements (up to 3.75rem on the scoreboard), stat values, grade letters (1.5rem in a small tile, up to 4.5rem in the large tile).
-- **Body** (Bricolage 400, 1.125rem, line height 1.6): reading text, held to `max-w-prose` (65ch). Lesson key points run at 1.25rem.
-- **Body small** (Bricolage 400, 1rem): supporting text, subtitles, notices, panel copy, mostly in Lilac.
-- **Label** (Bricolage 700, 0.875rem, sentence case): chips, meta lines, stat labels. Badges inside tiles drop to 0.75rem.
+- **Display** (Bungee 400, fluid clamp from 2.4rem to 5.5rem, line height 0.98): the landing headline. The closing "Made for nervous beginners" sign, the Lessons and Quizzes page titles and the final quizzes band also use Bungee.
+- **Headline** (Bricolage 800, 2.25rem on phones to 3rem, line height about 1, letter spacing -0.02em): every page title through `ui/PageHeader`, never Bungee (the Lessons and Quizzes headings are the marquee exceptions).
+- **Title** (Bricolage 800, 1.5rem to 1.875rem): app section headings (`SectionHeading`), school-sheet titles, the Continue panel's lesson title, an idea card's heading.
+- **Number** (Bungee 400, 1.875rem to 2.25rem, line height 1): lesson numbers, step numbers, placements, stat values, `SheetFigure` counts, the course count, grade letters on a `GradeTile`.
+- **Body** (Bricolage 400, 1.125rem, line height 1.6): reading text, held to `max-w-prose` (65ch).
+- **Body small** (Bricolage 400, 1rem): supporting text, subtitles, notices, panel copy, mostly in Warm Grey. Lesson rows set their titles at 1rem bold.
+- **Label** (Bricolage 700, 0.875rem, sentence case): chips, meta lines, stat labels.
+- **Hand** (Itim 400, 1.25rem or larger): only what the teacher writes on a sheet: the teacher's note and "try this next!".
+- **Marker** (Permanent Marker, 1.875rem in a 48px mark, up to 3.75rem in the large one): circled grade letters on sheets, quiz results and the grade tags on game cards.
 
 ### Named Rules
-**The Marquee Voice Rule.** Bungee carries short words and numbers only: the sign headline, tile and step numbers, placements, stat values, grade letters, the wordmark, and two-word tile calls ("Start here", "Up next"). Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.
+**The Marquee Voice Rule.** Bungee carries short words and numbers only: headings in signs, lesson and step numbers, placements, stat values, counts, grade letters, the wordmark, and short calls. Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.
 
-**The Sentence Case Rule.** Bricolage text stays in sentence case. Bungee already gives the system its capitals. Do not add tracked uppercase labels above headings.
+**The Sentence Case Rule.** Bricolage text stays in sentence case. Bungee already gives the system its capitals. One exception: the school sheets' small printed labels (`SHEET_LABEL` in `components/paper/links.ts`: kickers like "Lessons and quizzes · private to you" and `SheetFigure` labels) are tracked capitals, like a printed form. Nowhere else.
 
-**The Tabular Rule.** Scores, levels, stages and stat values use tabular figures (the `tabular` utility), so numbers line up.
+**The Readable Hand Rule.** Handwriting appears only on the school sheets, at 20px or larger, and only for what a teacher writes. Titles, subject names, labels and numbers stay in Bricolage.
+
+**The Tabular Rule.** Scores, levels, stages, counts and stat values use tabular figures (the `tabular` utility), so numbers line up.
 
 ## Layout
 
-The stage is a centred container: 72rem wide for the landing page and dashboards, 48rem for narrow reading screens. Side gutters are 20px on phones and 32px from 640px up. Spacing follows the Tailwind 4px scale. Tile grids use 12px gaps, rising to 16px on larger screens. Cards pad 20px (24px from 640px up). A screen's main panel pads 24px (32px up). Landing sections are separated by a 60% Hairline Violet rule and 64px of vertical space (96px up).
+The stage is a centred container: 72rem wide (`ui/Container` default) for the landing page, hubs and dashboards, 48rem for narrow reading screens. Side gutters are 20px on phones and 32px from 640px up. Spacing follows the Tailwind 4px scale. Tile grids use 12px gaps, rising to 16px on larger screens. Cards pad 20px (24px from 640px up); large cards pad 24px (32px up). Pages pad 32px on top and 56px below (48px and 80px from 640px), and sections on a page sit 64px apart.
 
-Boards are the recurring layout. The landing lesson board shows nine tiles: two columns on phones, three columns (a 3 by 3 board) from 640px. The lesson index uses one column below 420px, two columns up to 1024px, then three. The area board uses two columns, then three. The final-team lineup steps from two to three to four columns.
+Every page uses one header (`site/AppHeader`): the wordmark, the five sections (Lessons, Profile, Quizzes, Cheat sheet, Boards) inline from `lg` with a Menu panel below it, and the account corner, which streams in inside a fixed box so nothing shifts.
 
-Lessons are designed phone first. On desktop the interactive visual sits in the left column (sticky) and the text on the right. On phones the lesson header comes before the visual, and the main lesson button sticks to the bottom of the screen above a hairline. Match detail is designed desktop first: a scoreboard strip, then the grade sign and summary (5 parts) beside the area board (7 parts), then the final team.
+The two hubs share one layout (`components/hub`). `/lessons` is a Continue panel across the width (the next lesson, the page's one yellow button, the course count over one pip per lesson) and then three track lanes in course order: side by side from `lg`, stacked below it with only the current track open. Each lesson is one 48px row on its track's rail, so the whole course is in view. `/quizzes` folds each track to one header row with its own start button, then the final quizzes band, then the gradebook sheet, folded by default.
 
-**The One Coral Rule.** Each screen has one primary action in coral. Repeats and alternatives use the secondary or ghost button.
+Lessons are designed phone first. On wide screens the one-card reader sits on the left and the lesson picture on the right (sticky when it fits); a picture too wide for the column (the whole game screen) goes full width under the card. On phones the card comes first and the main button stays in the window. Match detail is designed desktop first: a scoreboard strip, then the test paper in a 27rem column beside the lobby from `xl`.
 
-**The 48px Rule.** Every link, button, tab and nav item is at least 48px tall. Player screens keep the "Skip to content" link and `<main id="main">`.
+**The One Primary Rule.** Each screen has one primary action. Outside the lessons it is pink; through a lesson, and for a hub's start or continue, it is the yellow `advance` button. Repeats and alternatives use the secondary or ghost button.
+
+**The 48px Rule.** Buttons, nav items, lesson rows and inputs are at least 48px tall (inputs 56px). A few compact secondary controls are 44px by design (a lane's "About this level" and chevron, card marks, the sticky bar's Top link, item icon hit areas). Player screens keep the "Skip to content" link and `<main id="main">`.
 
 ## Elevation & Depth
 
-The system is a hybrid: flat tiles with a lit top edge, set on a dark stage, plus a soft drop shadow that sinks into the dark. Tonal steps carry most of the hierarchy. Recessed Plum sits below the tile level, Lit Tile Violet is the resting tile, and Spotlit Violet marks hover and selection. Shadows add the stage lighting. The body background adds a coral spotlight from above (13% coral radial gradient) and a faint mint wash at the lower right (5%), fixed to the viewport.
+The system is a hybrid: flat tiles on a dark ground, each drawn with a cream hairline ring and a soft drop shadow that sinks into the dark. Tonal steps carry most of the hierarchy. Recessed Black sits below the tile level, Lit Tile is the resting tile, and Spotlit Tile marks hover, picks and the one lit item in a list. The body background is graph paper: 44px cream hairlines at 4.5%, film grain, and a faint radial light from above fixed to the viewport. School sheets add a finer 22px ruling (`ruled`), half the page's grid, so they read as exercise paper.
 
 ### Shadow Vocabulary
-- **Tile** (`box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75)`): every resting card and tile.
-- **Lift** (`box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85)`): hero moments. Used on the marquee sign, the lesson visual stage, the selected area tile and the picked answer.
-- **Buzzer** (`box-shadow: 0 4px 0 0 #e8386a, 0 14px 28px -12px rgb(255 92 108 / 0.55)`): the primary button and the coral Start or "Up next" tile.
-- **Quiet buzzer** (`box-shadow: 0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7)`): the secondary button.
-- **Earned glow** (`box-shadow: 0 8px 22px -10px rgb(255 224 74 / 0.65)`): the S grade tile and the wordmark's TFT tile only.
+- **Card** (`box-shadow: inset 0 0 0 1px rgb(247 234 216 / 0.13), 0 20px 40px -28px rgb(0 0 0 / 0.9)`): every resting card, tile and school sheet.
+- **Lift** (`box-shadow: inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95)`): the Continue panel, the lit lesson row, a picked answer, a hovered tile, menus and popovers, the final quiz frame.
+- **Press** (`box-shadow: 0 4px 0 0 #e8386a, 0 14px 28px -14px rgb(255 77 115 / 0.5)`): the pink primary button.
+- **Press accent** (`box-shadow: 0 4px 0 0 #a87a06, 0 14px 28px -14px rgb(255 202 44 / 0.45)`): the yellow `advance` button.
+- **Quiet press** (`box-shadow: 0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8)`): the secondary button.
+- **Glow** (`box-shadow: 0 8px 20px -12px rgb(255 202 44 / 0.55)`): the wordmark's TFT tile and S grades only.
 
 ### Named Rules
-**The Lit Edge Rule.** Tiles get depth from the 1px inner highlight and the soft drop, never from an outline. Borders and rings appear only on inputs, the secondary button, dashed empty tiles, and state (a picked or right answer, the selected area tile).
+**The Hairline Edge Rule.** Tiles get depth from the cream hairline ring and the soft drop, never from a border. Borders and rings appear only on inputs, the secondary and disabled buttons, dashed empty tiles, and state (a picked or right answer, the lit lesson row in its track colour, the viewer's own lobby row).
 
-**The Buzzer Rule.** The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a buzzer edge on a static card, a badge or a decoration.
+**The Key Edge Rule.** The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a key edge on a static card, a badge or a decoration.
 
-**The Earned Glow Rule.** Lemon glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.
+**The Earned Glow Rule.** The yellow glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.
 
 ## Shapes
 
-Shapes are soft, rounded rectangles throughout. Controls (buttons, inputs, notices, small grade tiles, stat boxes) use a gentle 14px radius. Tiles, cards, panels, the marquee sign and the large grade tile use 20px. Chips and badges are full pills. Very small elements (the wordmark's TFT tile, item icons) use 6px. Progress dots and bullet markers are small rounded bars and squares. Empty or not-yet states are drawn with a 2px dashed Edge Violet border on a transparent ground.
+Shapes are soft, rounded rectangles throughout. Controls (buttons, inputs, notices, small grade tiles, the lit lesson row) use a 14px radius. Tiles, cards, panels, school sheets, answer tiles, the marquee sign and the large grade tile use 20px. Chips, pills and badges are full pills. Very small elements (the wordmark's TFT tile, item icons) use 6px. Lesson nodes, final quiz badges and the account initial are circles. Empty or not-yet states are drawn with a 2px dashed Edge Grey border on a transparent ground; an ungraded subject is a dashed circle with a marker "?" waiting for its grade.
 
-The marquee frame is the signature silhouette: a 5px dotted ring of bulbs inset 9px inside the sign, with every other bulb lit.
+The marquee frame is the signature silhouette: a dotted ring of bulbs inset inside the sign, with every other bulb lit. The track lanes add three CSS ground textures behind their headers: a dot grid (Fundamentals), diagonal links (Intermediate) and contour rings (Advanced).
 
-**The Soft Rectangle Rule.** Every container is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. The profile radar is a five-point chart because there are five grade areas. Never redraw it with six points.
+**The Soft Rectangle Rule.** Every container on the site's own screens is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. Hex spaces appear only inside game pictures.
 
 ## Components
 
-Tactile and friendly: things look like lit studio tiles and press like buzzers.
+Tactile and friendly: things look like lit studio tiles and press like buzzers. The full component list, with every page, lives in `docs/design-system.md`; this section records the parts that define the look.
 
 ### Buttons
-- **Shape:** gently rounded (14px), bold Bricolage label, icon gap 10px.
-- **Primary:** Buzzer Coral with Studio Ink text and the buzzer shadow. Medium is 48px tall with 12px by 20px padding. Large is 56px tall with 16px by 28px padding. `fullWidth` is used for the main action on phones.
-- **Hover / Press:** hover moves to Pressed Coral. Press moves the button down 4px and drops the shadow. Transitions run 150ms ease-out.
-- **Secondary:** Lit Tile Violet with a 2px Edge Violet border and the quiet buzzer. The border brightens to Lilac on hover, and the button sinks 3px on press.
-- **Ghost:** transparent with coral text. Hover adds the Coral Shadow ground and an underline.
-- **Disabled:** 50% opacity, no shadow, not-allowed cursor. A disabled link renders as inert text with `aria-disabled`.
-- **Stage button:** inside lesson visuals, a 48px control in coral (with buzzer) or quiet Recessed Plum.
+- **Shape:** 14px radius, bold Bricolage label, icon gap 10px. Sizes: `md` 48px, `lg` 56px, and `xl` (64px, 80px from 640px, Bungee capitals) for the landing page's one big call to action. `fullWidth` is used for the main action on phones.
+- **Primary:** Buzzer Pink with Studio Ink text and the press shadow. Hover moves to Pressed Pink; press moves the button down 4px and drops the shadow.
+- **Advance:** Scoreboard Yellow with Studio Ink text and the press-accent shadow, for the next step: Next card, Check, Next question, Next lesson, a track's Start or Continue, a final quiz's Start. Hover moves to Pressed Yellow.
+- **Secondary:** Lit Tile with a 2px Edge Grey border and the quiet press. The border brightens to Warm Grey on hover, and the button sinks 3px on press.
+- **Ghost:** transparent with pink text. Hover adds the Pink Shadow ground and an underline.
+- **Disabled:** flat and neutral (Warm Grey on Recessed Black with an Edge Grey border, no shadow), never faded opacity, so the label stays readable. A disabled link renders as inert text with `aria-disabled`.
+- **Lesson extras:** Back and Previous are quiet text buttons. Inside a lesson picture, `StageButton` is a raised tile with a short key edge (`primary`) or a flat outline (`quiet`), never yellow.
 
 ### Chips
-- **Style:** full pills, label type (0.875rem bold), tint ground with matching text: mint on Deep Mint ("Done", "Top 4", "Ready now"), amber on Ember Brown ("unbuilt part"), Lilac on Recessed Plum ("Coming soon"), warm white on Lit Tile Violet (active traits, with the unit count in Lilac).
-- **Action badge:** "Try next" on the area board is a small solid coral pill with Studio Ink text that never wraps.
-- **Picture badges:** stars and cost sit in pills on 85% Studio Plum over unit pictures.
+- **Style:** full pills, label type (0.875rem bold), tint ground with matching text: green on Deep Green ("Done", "Top 4"), orange on Ember Brown ("Tried", unbuilt part), Warm Grey on Recessed Black (neutral facts), sky on Deep Sky.
+- **Lane pills:** "Start here" and "Up next" on the lit lesson row, in the track colour.
 
 ### Cards / Containers
 - **Corner Style:** 20px.
-- **Background:** Lit Tile Violet for resting tiles. Recessed Plum for supporting panels. Deep Mint and Ember Brown for feedback panels.
-- **Shadow Strategy:** the tile shadow at rest, lift for hero moments (see Elevation & Depth).
+- **Background:** Lit Tile for resting tiles. Spotlit Tile for the one lit item. Recessed Black for supporting panels. Deep Green and Ember Brown for feedback panels.
+- **Shadow Strategy:** the card shadow at rest, lift for the lit or picked item (see Elevation & Depth).
 - **Border:** none.
-- **Internal Padding:** 20px, rising to 24px. Main panels use 24px, rising to 32px.
+- **Internal Padding:** 20px, rising to 24px. Large cards use 24px, rising to 32px.
 
 ### Inputs / Fields
-- **Style:** 56px tall, Lit Tile Violet ground, 2px Edge Violet border, 14px radius, 1.125rem text. The bold label sits above, with an optional Lilac hint.
-- **Focus:** the global 3px Scoreboard Lemon outline, offset 3px. Hover brightens the border to Lilac.
-- **Error:** the border turns Retry Amber, and a bold amber message appears below with a screen-reader "Problem:" prefix. The field is linked through `aria-describedby`.
+- **Style:** 56px tall, Lit Tile ground, 2px Edge Grey border, 14px radius, 1.125rem text. The bold label sits above, with an optional Warm Grey hint.
+- **Focus:** the global 3px Scoreboard Yellow outline, offset 3px. Hover brightens the border to Warm Grey.
+- **Error:** the border turns Retry Orange, and a bold orange message appears below with a screen-reader "Problem:" prefix. The field is linked through `aria-describedby`.
 
 ### Navigation
-- **Wordmark:** "LEARNING" in Bungee warm white, then "TFT" in Bungee on a small lemon tile with the earned glow.
-- **Links:** bold Bricolage 1rem in Lilac, 48px tall, 14px radius. Hover gives a Lit Tile Violet ground and warm white text. On player screens, the current link is warm white with a 3px lemon underline, offset 8px, so the state never relies on colour alone.
-- **Mobile:** "Your games" shortens to "Games" below 640px so the header fits at 360px. Lessons use a quieter header with only the wordmark and "All lessons".
+- **Wordmark:** "LEARNING" in Bungee cream, then "TFT" in Bungee on a small yellow tile with the glow.
+- **Links:** bold Bricolage 1rem in Warm Grey, 48px tall, 14px radius. Hover gives a Lit Tile ground and cream text. The current section is cream with a 3px yellow underline, offset 8px, plus `aria-current`, so the state never relies on colour alone.
+- **Menu and account:** below `lg` a Menu button opens a lit drop panel; signed in, an "Account" button (a yellow Bungee initial in a circle) opens a small panel with Profile, Settings and Sign out. Both use `motion-pop` through `site/useDropPanel`: Escape, a tap outside, tabbing out or a page change closes them.
+- **Lessons:** each lesson carries its own quiet row (`lesson/LessonNav`): "All lessons", the track and lesson count over one bar per lesson, and previous and next arrows. The stepper under the title (`lesson/LessonSteps`) is the navigation that leads.
+- **Cheat sheet:** one sticky bar for the long page (`guide/SectionNav`): a search field first (it widens on focus; filter chips and results drop from the bar while it is focused or has text), then the section links, quieter than the content, with a short yellow bar under the section in view, then Top. Every link fits from 1280px; narrower screens scroll the links sideways, and phones open the field across the bar from a Search button. The game picture's part buttons sit inside the picture's own outline, so they never read as page navigation.
 
 ### Marquee Sign (signature)
-A Lit Tile Violet tile with the lift shadow, framed by a ring of bulbs. Every other bulb is lit in Bulb Glow with a soft drop-shadow halo. The lit bulbs chase around the frame once (1400ms, linear) when the sign appears, then hold still. The frame is decorative and hidden from screen readers. Used for the landing headline and for the grade sign on match detail.
+A Lit Tile with the lift shadow, framed by a ring of bulbs. Every other bulb is lit in Bulb Glow with a soft halo. The lit bulbs chase around the frame once (1400ms, linear) when the sign appears, then hold still. The frame is decorative and hidden from screen readers. Used for the landing page's closing sign, "Made for nervous beginners".
 
-### Grade Tile (signature)
-The coaching grade letter in Bungee on a tile: S on Scoreboard Lemon with the earned glow, A in mint on Deep Mint, B on Spotlit Violet, C on Recessed Plum, D on Recessed Plum with Lilac text. A missing grade shows a dashed empty tile with a dash. Sizes are 48px, 56px, and large (80px, rising to 112px, 20px radius). It always comes with its word (Excellent, Strong, Solid, Getting there, Room to grow) visibly nearby or in its accessible label. The radar and the area list reuse these exact pairings.
+### School Sheets and Grade Marks (signature)
+The report cards, test results, quiz results and the gradebook are the site's own dark tiles (`paper/Sheet`: Lit Tile, 20px radius, card shadow, the 22px `ruled` grid, rising in once), never pale paper. Cream ink and the site's type print everything; the teacher's hand and the marker colour are the flourish.
+- **Shared parts** (`components/paper`, 2026-11-14): `grades.ts` holds the one grade language; `SubjectRow` is the one subject row (circled grade, bold name, word and count, a bar, a quiet 44px link), laid out by its list's width; `GradeBar` is the one thin bar, sunken with a hairline ring, filled in the letter's colour after the letter lands; `SubjectMark` gives "Strongest" (a small green tag with a gold star), "try this next!" (in the red hand) and a quiet printed "Lowest grade"; `SheetFigure` is one big real count in Bungee with "of N" beside it (never a made-up overall figure); `SubjectSheet` is the one layout for the coaching report card and test results.
+- **MarkerGrade:** the grade letter in Permanent Marker in its letter colour, with a hand-drawn circle that draws itself after the letter pops in; S gets a gold star sticker. An ungraded subject is a dashed "?" circle.
+- **GradeTile:** the letter in Bungee on a small square tile in its own colour on its tint (S solid yellow with the glow), for places where the circled mark is too loud. Sizes 48px, 56px and large (80px, 112px from 640px). Not used on a page yet.
+- **Report cards on Profile:** the learning report card comes first for everyone, guests too ("Report card": lessons done, final quizzes passed and quiz subjects graded as `SheetFigure`s, the teacher's note with one yellow next step, a row per level, quiz highlights). The coaching report card follows for invited testers with enough graded games.
 
-### Lesson Tiles and Boards (signature)
-The lessons page is a hub (2026-11-14): a Continue panel (the next lesson's icon large on its track's tint and texture, title, subtitle and the page's one yellow button) beside a course meter (one pip per lesson in three runs, lit in the track colour when done), then the three tracks as lanes in course order, side by side on wide screens. Each lane has its own accent (lemon, sky, amber) and a CSS ground texture behind its header (dot grid, diagonal links, contour rings). Lessons are rows on the lane's rail: a 48px icon node, Bungee number, heavy title, Lilac subtitle. Done rows carry a mint check badge and "Done"; the rail between two done lessons lights in the track colour. The next lesson of the current track is the lit row (Spotlit Violet, lift shadow, accent ring, "Start here" / "Up next" pill). Once progress loads the panel rises, the pips light in order and the rails fill down, once. The quizzes page is its sibling (2026-11-14): the same panel, meter, lane header and rail parts (`components/hub`), with Fundamentals and Advanced decisions as two lanes of subjects that each start a quiz in one tap, and the marker gradebook sheet beside the shorter lane.
+### Lesson Rows and the Hubs (signature)
+The lessons page is a hub: a Continue panel (Spotlit Tile, lift shadow, the next lesson's icon large on its track tint and texture, title, subtitle and the page's one yellow button) with the course count and one pip per lesson inside it, then three lanes in course order. A lane header (`hub/LaneTitle`) is a Bungee number tile, the level in its accent (yellow, sky, orange) and the track title, over its ground texture, with "N of M done" and a 44px "About this level". Lessons are rows on the lane's rail, one line on a 48px pitch: a small round node with the lesson number in Bungee (a green check on the track tint once done), the lesson's subject icon (`lesson/LessonIcon`, 18px, muted, in the track colour on the lit row and on hover), and the bold title (muted once done). Only the lit row (the current lesson: Spotlit Tile, lift shadow, a ring in the track colour) shows its "Start here" or "Up next" pill and subtitle. The rail lights in the track colour between done lessons. A lane can end with a final quiz tile (a flag node like a rail row).
 
-### Area Board
-The five grade areas are tiles built as tabs, and arrow keys move between them. The selected tile is Spotlit Violet with the lift shadow and a 2px lemon ring. Below the tiles, a Recessed Plum panel shows the chosen area's letter and word, its fact, what it measures, and a coral lesson link.
+The quizzes page is its sibling, sharing the same looks: each track folds to one header row (the number tile, the level, a short status, a start button filled in the track colour, a 44px chevron), only the current track starts open, and "Or practice one subject" lists quieter rows. Then the final quizzes band (sunken, ruled, one row per level with a round flag badge: grey locked, track colour open, green with a star passed), then the gradebook sheet.
 
 ### Answer Tiles
-Each answer is a 64px tile with a 2px border and a round marker. Picked: lemon border, Spotlit Violet, lift shadow. Tried: Ember Brown, amber retry icon, and a "Tried" pill. Right: flips in once to Deep Mint with a mint border, a check, and an "Answer" pill. The feedback panel rises in below ("Not quite" or "Correct", each with an icon).
-
-### Final Team Cards
-Each unit is a tile with a wide 2:1 Data Dragon picture. Stars sit at the top left and a coin plus cost at the top right, both on dark pills. The name plate sits on a Studio Plum fade at the bottom. Below the picture, the unit's items are listed with 28px icons and written names. Cards rise in, staggered 40ms.
+Each answer is a lit tile (`lesson/choice`, 20px radius) with no outline at rest; it lifts 2px on hover. Picked: Spotlit Tile, a yellow ring, lift shadow. Tried: Ember Brown, an orange ring, the retry mark and "Tried", with a short 300ms sideways nudge. Right: Deep Green with a green ring, a tick and "Answer" (or "Best here"), settling in from 96%. The rest dim. The feedback panel ("Not quite" or "Correct", each with an icon) folds in below.
 
 ### Motion
-One easing for everything that enters: `cubic-bezier(0.16, 1, 0.3, 1)`. Entrances are `rise` (560ms, up from 14px), `pop` (520ms, a slight overshoot to 1.04), `flip-in` (640ms, from -92 degrees on X) and the bulb `chase` (1400ms, once). State changes run at 150ms to 200ms ease-out. A global `prefers-reduced-motion` rule cuts every animation and transition to 0.01ms.
+Quick, subtle and the same everywhere (2026-11-14). Nothing pops in or out and nothing jumps in height: things fade and move a few pixels, and folds grow and shrink.
+- **Durations** (`@theme`, the same numbers as `game/motion.ts`): `duration-fast` 150ms for hover, press, small cues and anything closing; `duration-base` 220ms for opening and closing menus, folds and dialogs; `duration-slow` 340ms for a large panel arriving (the board details).
+- **Eases:** `ease-snap` (`cubic-bezier(0.16, 1, 0.3, 1)`) for whatever arrives or answers a press, and the site-wide default; `ease-glide` (`cubic-bezier(0.65, 0, 0.35, 1)`) for things that change size in place and for exits.
+- **What moves:** opacity, `translate` and `scale` only (a transition list names `translate`, not `transform`), plus height in the fold patterns.
+- **Patterns:** `ui/Collapse` (`motion-collapse`) for every show and hide in the page flow (the height animates through grid rows, the content fades and drops 4px, closed content is `inert`); `motion-details` on native `<details>`; `motion-pop` for a menu, popover or list from a control (fades and drops 6px in, leaves in 150ms); `motion-dialog` for a modal `<dialog>` (rises 16px and fades in with its backdrop).
+- **Entrances:** `rise` (560ms), `pop` (520ms, the only overshoot), `flip-in` (640ms), the bulb `chase` (1400ms, once), `draw` (the marker circle) and `fill` (a grade bar), each played once per screen or once per change.
+- **Reduced motion:** a global rule makes every transition instant (0s) and ends animations at once (0.01ms). Scripted motion goes through `game/motion` and skips itself.
 
-**The Played Once Rule.** Each screen has one entrance sequence (for example: sign pop and bulb chase, then tiles flipping in staggered). Then the screen holds still. Nothing loops, pulses or spins. Interactive lesson visuals may animate in response to each tap. Never override the reduced-motion rule.
+**The Played Once Rule.** Each screen has one entrance sequence (for example: the Continue panel rises, the pips light in order, the rails fill). Then the screen holds still. Nothing loops, pulses or spins; the landing page's hero video is the one exception. Interactive lesson pictures and the practice round may animate in response to each press. Never override the reduced-motion rule.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.
-- **Do** keep one coral primary action per screen. Make repeats and alternatives secondary or ghost.
-- **Do** pair every coloured signal with a word, letter or icon: "A, Strong", "Correct", "Tried", "Top 4".
-- **Do** call the score a "coaching grade", show it as a letter on a Grade Tile, and say it is private to the player.
-- **Do** keep tiles flat with the lit top edge and soft drop (the tile and lift shadows), and give the buzzer edge only to things you press.
+- **Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`, `duration-base`, `ease-snap`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.
+- **Do** keep one primary action per screen: pink outside the lessons, the yellow `advance` button for the next step through a lesson. Make repeats and alternatives secondary or ghost.
+- **Do** pair every coloured signal with a word, letter or icon: "A, Strong", "Correct", "Tried", "Top 4", "Passed".
+- **Do** take grade colours and words from `components/paper/grades.ts`, and build sheets from the shared paper parts (`SubjectRow`, `GradeBar`, `SubjectMark`, `SheetFigure`, `SubjectSheet`).
+- **Do** call the score a "coaching grade", and say it is private to the player.
+- **Do** keep tiles flat with the hairline ring and soft drop (the card and lift shadows), and give the key edge only to things you press.
 - **Do** set short words and numbers in Bungee, and everything else in Bricolage Grotesque at the recorded weights.
-- **Do** play each screen's entrance once with the snap ease, and let reduced motion collapse it.
-- **Do** keep reading text within 65ch, keep tap targets at 48px or more, and keep the 3px lemon focus ring.
-- **Do** show unit and item pictures only from Data Dragon through `next/image`, with empty alt text and the name written beside them.
+- **Do** use the shared motion: `ui/Collapse` for folds, `motion-details`, `motion-pop` and `motion-dialog`, the three duration tokens and the two eases.
+- **Do** keep reading text within 65ch, keep tap targets at 48px (44px only for compact secondary controls), and keep the 3px yellow focus ring.
+- **Do** show game art only to identify a unit, item or tactician: Data Dragon pictures and the saved square portraits (`public/sets/<set>/units`) through `next/image`, tactician pictures from CommunityDragon (the one other allowed image host), with the name written beside them.
 
 ### Don't:
-- **Don't** make anything resemble TFT or the Riot client: no navy and gold, no hexagon boards, frames or radar rings, no metallic borders, no splash art as decoration.
-- **Don't** colour units, items or anything else by cost tier.
+- **Don't** make the site's own screens resemble TFT or the Riot client: no navy and gold, no hexagon frames, no metallic borders, no splash art as decoration. The game-picture tokens stay inside the game pictures.
+- **Don't** colour anything by cost tier except a unit portrait's ring and the game pictures.
 - **Don't** call the coaching grade a rank, rating, MMR or ELO, and don't build leaderboards or public scores.
-- **Don't** put C or D grades, losses or mistakes in an alarm colour. Amber means "try again", and the palette has no red.
+- **Don't** put losses or mistakes in an alarm colour. Orange means "try again", and the marker red-pink belongs only to the teacher's pen on a sheet.
+- **Don't** give a final quiz a letter grade, or invent an overall figure that the data does not hold.
 - **Don't** set Bungee in paragraphs, or bold or semibold (it has one weight).
-- **Don't** add tracked uppercase eyebrow labels above headings, or use typed characters ("?", "+") as icons. Draw icons as SVG.
-- **Don't** loop, pulse or spin anything, and don't override the global reduced-motion rule.
-- **Don't** use the lemon glow outside S grades and the wordmark, or the buzzer edge on static elements.
-- **Don't** outline resting tiles. Depth comes from the lit edge and the tonal steps; borders and rings mark state only.
+- **Don't** add tracked uppercase labels above headings outside the school sheets' printed labels, or use typed characters as icons. Draw icons as SVG.
+- **Don't** pop menus in, jump folds in height, loop, pulse or spin anything, and don't override the global reduced-motion rule.
+- **Don't** use the yellow glow outside S grades and the wordmark, or the key edge on static elements.
+- **Don't** outline resting tiles. Depth comes from the hairline ring and the tonal steps; borders and rings mark state only.

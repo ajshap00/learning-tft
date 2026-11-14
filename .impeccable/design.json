@@ -1,259 +1,254 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-11T18:55:06+00:00",
+  "generatedAt": "2026-11-14T22:44:10+00:00",
   "title": "Design System: Learning TFT",
   "extensions": {
     "colorMeta": {
       "paper": {
         "role": "neutral",
-        "displayName": "Studio Plum",
+        "displayName": "Studio Black",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Lit Tile Violet",
+        "displayName": "Lit Tile",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "raised": {
         "role": "neutral",
-        "displayName": "Spotlit Violet",
+        "displayName": "Spotlit Tile",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "sunken": {
         "role": "neutral",
-        "displayName": "Recessed Plum",
+        "displayName": "Recessed Black",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "line": {
         "role": "neutral",
-        "displayName": "Hairline Violet",
+        "displayName": "Hairline",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "line-strong": {
         "role": "neutral",
-        "displayName": "Edge Violet",
+        "displayName": "Edge Grey",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Warm White",
+        "displayName": "Cream",
         "tonalRamp": [
-          "#3a2f26",
-          "#6b5d50",
-          "#9c8d7f",
-          "#c7b9aa",
-          "#e6dacd",
-          "#f5ebe0",
-          "#f7ead8",
-          "#fffbf6"
-        ]
-      },
-      "ink-muted": {
-        "role": "neutral",
-        "displayName": "Lilac",
-        "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Warm Grey",
+        "tonalRamp": [
+          "#0b0a0c",
+          "#121113",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "primary": {
         "role": "primary",
-        "displayName": "Buzzer Coral",
+        "displayName": "Buzzer Pink",
         "tonalRamp": [
           "#3b1423",
-          "#6a1c33",
-          "#a82a43",
           "#e8386a",
-          "#ff4d73",
-          "#ff8590",
-          "#ffb3b9",
-          "#ffe0e2"
+          "#ff4d73"
         ]
       },
       "primary-strong": {
         "role": "primary",
-        "displayName": "Pressed Coral",
+        "displayName": "Pressed Pink",
         "tonalRamp": [
           "#3b1423",
-          "#6a1c33",
-          "#a82a43",
           "#e8386a",
-          "#ff4d73",
-          "#ff8590",
-          "#ffb3b9",
-          "#ffe0e2"
+          "#ff4d73"
         ]
       },
       "primary-tint": {
         "role": "primary",
-        "displayName": "Coral Shadow",
+        "displayName": "Pink Shadow",
         "tonalRamp": [
           "#3b1423",
-          "#6a1c33",
-          "#a82a43",
           "#e8386a",
-          "#ff4d73",
-          "#ff8590",
-          "#ffb3b9",
-          "#ffe0e2"
+          "#ff4d73"
         ]
       },
       "on-primary": {
         "role": "neutral",
         "displayName": "Studio Ink",
         "tonalRamp": [
-          "#0d0614",
-          "#17101a",
-          "#2b1740",
-          "#3f2759",
+          "#0b0a0c",
+          "#121113",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
           "#5b575f",
-          "#8a7cbf",
           "#b4aaa4",
-          "#ece6fa"
+          "#f7ead8"
         ]
       },
       "accent": {
         "role": "secondary",
-        "displayName": "Scoreboard Lemon",
+        "displayName": "Scoreboard Yellow",
         "tonalRamp": [
           "#35290c",
-          "#5c4f12",
-          "#8a7510",
-          "#bfa21a",
-          "#ffca2c",
-          "#ffe97a",
-          "#fff2ad",
-          "#fffadb"
+          "#a87a06",
+          "#f0b514",
+          "#ffca2c"
+        ]
+      },
+      "accent-strong": {
+        "role": "secondary",
+        "displayName": "Pressed Yellow",
+        "tonalRamp": [
+          "#35290c",
+          "#a87a06",
+          "#f0b514",
+          "#ffca2c"
+        ]
+      },
+      "accent-deep": {
+        "role": "secondary",
+        "displayName": "Yellow Key Edge",
+        "tonalRamp": [
+          "#35290c",
+          "#a87a06",
+          "#f0b514",
+          "#ffca2c"
         ]
       },
       "accent-tint": {
         "role": "secondary",
-        "displayName": "Lemon Shade",
+        "displayName": "Yellow Shade",
         "tonalRamp": [
           "#35290c",
-          "#5c4f12",
-          "#8a7510",
-          "#bfa21a",
-          "#ffca2c",
-          "#ffe97a",
-          "#fff2ad",
-          "#fffadb"
+          "#a87a06",
+          "#f0b514",
+          "#ffca2c"
         ]
       },
       "on-accent": {
         "role": "neutral",
         "displayName": "Studio Ink",
         "tonalRamp": [
-          "#0d0614",
-          "#17101a",
-          "#2b1740",
-          "#3f2759",
+          "#0b0a0c",
+          "#121113",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
           "#5b575f",
-          "#8a7cbf",
           "#b4aaa4",
-          "#ece6fa"
+          "#f7ead8"
         ]
       },
       "correct": {
         "role": "tertiary",
-        "displayName": "Live Mint",
+        "displayName": "Live Green",
         "tonalRamp": [
           "#0e2f20",
-          "#165447",
-          "#1d7a62",
-          "#35b083",
-          "#27d17f",
-          "#97f4c0",
-          "#c2f8d9",
-          "#e8fdf1"
+          "#27d17f"
         ]
       },
       "correct-tint": {
         "role": "tertiary",
-        "displayName": "Deep Mint",
+        "displayName": "Deep Green",
         "tonalRamp": [
           "#0e2f20",
-          "#165447",
-          "#1d7a62",
-          "#35b083",
-          "#27d17f",
-          "#97f4c0",
-          "#c2f8d9",
-          "#e8fdf1"
+          "#27d17f"
+        ]
+      },
+      "sky": {
+        "role": "tertiary",
+        "displayName": "Note Sky",
+        "tonalRamp": [
+          "#0d2a38",
+          "#37b6e6"
+        ]
+      },
+      "sky-tint": {
+        "role": "tertiary",
+        "displayName": "Deep Sky",
+        "tonalRamp": [
+          "#0d2a38",
+          "#37b6e6"
         ]
       },
       "retry": {
         "role": "tertiary",
-        "displayName": "Retry Amber",
+        "displayName": "Retry Orange",
         "tonalRamp": [
           "#3a200f",
-          "#5e3a17",
-          "#8f5719",
-          "#c97d2a",
-          "#ff9548",
-          "#ffc685",
-          "#ffdcb3",
-          "#fff1e0"
+          "#ff9548"
         ]
       },
       "retry-tint": {
@@ -261,74 +256,72 @@
         "displayName": "Ember Brown",
         "tonalRamp": [
           "#3a200f",
-          "#5e3a17",
-          "#8f5719",
-          "#c97d2a",
-          "#ff9548",
-          "#ffc685",
-          "#ffdcb3",
-          "#fff1e0"
+          "#ff9548"
+        ]
+      },
+      "marker": {
+        "role": "tertiary",
+        "displayName": "Teacher's Marker",
+        "tonalRamp": [
+          "#3b1423",
+          "#ff6b84"
         ]
       },
       "bulb": {
         "role": "neutral",
         "displayName": "Bulb Glow",
         "tonalRamp": [
-          "#3d3420",
-          "#6b5c32",
-          "#9c8a52",
-          "#cbb878",
-          "#ecdca2",
-          "#fff2c4",
-          "#fff7dc",
-          "#fffcf0"
+          "#0b0a0c",
+          "#121113",
+          "#1c1b1e",
+          "#29272b",
+          "#2f2d32",
+          "#5b575f",
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "bulb-off": {
         "role": "neutral",
         "displayName": "Bulb Off",
         "tonalRamp": [
-          "#0f081d",
-          "#121113",
           "#0b0a0c",
+          "#121113",
           "#1c1b1e",
           "#29272b",
           "#2f2d32",
           "#5b575f",
-          "#b4aaa4"
+          "#b4aaa4",
+          "#f7ead8"
         ]
       },
       "focus": {
         "role": "secondary",
-        "displayName": "Focus Lemon",
+        "displayName": "Focus Yellow",
         "tonalRamp": [
           "#35290c",
-          "#5c4f12",
-          "#8a7510",
-          "#bfa21a",
-          "#ffca2c",
-          "#ffe97a",
-          "#fff2ad",
-          "#fffadb"
+          "#a87a06",
+          "#f0b514",
+          "#ffca2c"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Marquee Display",
-        "purpose": "Landing sign headline only (Bungee, fluid)."
+        "purpose": "The landing headline (Bungee, fluid); Bungee also sets the closing sign and the Lessons and Quizzes titles."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Page and landing section titles; 2.25rem on phones, 3rem from 640px."
+        "purpose": "Every page title through ui/PageHeader; 2.25rem on phones, 3rem from 640px."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "App section headings, area detail heading, grade sign words."
+        "purpose": "App section headings (SectionHeading), school-sheet titles, the Continue panel's lesson title."
       },
       "number": {
         "displayName": "Marquee Number",
-        "purpose": "Tile and step numbers, placements, stat values, grade letters."
+        "purpose": "Lesson and step numbers, placements, stat values, SheetFigure counts, GradeTile letters."
       },
       "body": {
         "displayName": "Body",
@@ -336,60 +329,113 @@
       },
       "body-small": {
         "displayName": "Body Small",
-        "purpose": "Supporting text, subtitles, notices, usually Lilac."
+        "purpose": "Supporting text, subtitles, notices, usually Warm Grey; lesson row titles at 1rem bold."
       },
       "label": {
         "displayName": "Label",
         "purpose": "Chips, meta lines, stat labels; sentence case."
+      },
+      "hand": {
+        "displayName": "Teacher's Hand",
+        "purpose": "Itim, 20px or larger, only what the teacher writes on a school sheet."
+      },
+      "marker": {
+        "displayName": "Red Pen",
+        "purpose": "Permanent Marker for circled grade letters on sheets, quiz results and game-card grade tags."
       }
     },
     "shadows": [
       {
         "name": "shadow-card",
-        "value": "inset 0 1px 0 0 rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.75)",
-        "purpose": "Every resting tile: lit top edge plus soft drop into the dark stage."
+        "value": "inset 0 0 0 1px rgb(247 234 216 / 0.13), 0 20px 40px -28px rgb(0 0 0 / 0.9)",
+        "purpose": "Every resting tile and school sheet: cream hairline ring plus soft drop into the dark."
       },
       {
         "name": "shadow-lift",
-        "value": "inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 34px 64px -30px rgb(0 0 0 / 0.85)",
-        "purpose": "Hero moments: marquee sign, lesson stage, selected area tile, picked answer."
+        "value": "inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95)",
+        "purpose": "The lit item: Continue panel, lit lesson row, picked answer, hovered tile, menus and popovers."
       },
       {
         "name": "shadow-press",
-        "value": "0 4px 0 0 var(--color-primary-strong), 0 14px 28px -12px rgb(255 92 108 / 0.55)",
-        "purpose": "Buzzer key edge under the primary button and the coral Start / Up next tile; collapses on press."
+        "value": "0 4px 0 0 var(--color-primary-strong), 0 14px 28px -14px rgb(255 77 115 / 0.5)",
+        "purpose": "Key edge and pink glow under the primary button; drops away on press."
+      },
+      {
+        "name": "shadow-press-accent",
+        "value": "0 4px 0 0 var(--color-accent-deep), 0 14px 28px -14px rgb(255 202 44 / 0.45)",
+        "purpose": "Key edge and yellow glow under the advance (next step) button."
       },
       {
         "name": "shadow-press-quiet",
-        "value": "0 3px 0 0 #120a24, 0 12px 24px -14px rgb(0 0 0 / 0.7)",
-        "purpose": "Buzzer key edge under the secondary button; collapses on press."
+        "value": "0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8)",
+        "purpose": "Key edge under the secondary button; drops away on press."
       },
       {
         "name": "shadow-glow",
-        "value": "0 8px 22px -10px rgb(255 224 74 / 0.65)",
-        "purpose": "Earned glow: S grade tile and the wordmark TFT tile only."
+        "value": "0 8px 20px -12px rgb(255 202 44 / 0.55)",
+        "purpose": "Earned glow: S grades and the wordmark's TFT tile only."
       }
     ],
     "motion": [
       {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Hover, press, small cues, anything closing a menu; bare transition default."
+      },
+      {
+        "name": "duration-base",
+        "value": "220ms",
+        "purpose": "Opening and closing menus, folds, a version fade, a dialog."
+      },
+      {
+        "name": "duration-slow",
+        "value": "340ms",
+        "purpose": "A large panel arriving (the board details)."
+      },
+      {
         "name": "ease-snap",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Every entrance."
+        "purpose": "Whatever arrives or answers a press; the site-wide default ease."
+      },
+      {
+        "name": "ease-glide",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Things that change size in place, and exits."
+      },
+      {
+        "name": "motion-collapse",
+        "value": "ui/Collapse: grid-rows height, fade and 4px drop, duration-base",
+        "purpose": "Every show and hide in the page flow; closed content is inert."
+      },
+      {
+        "name": "motion-details",
+        "value": "native <details> grows and fades where the browser animates to auto",
+        "purpose": "Glossary groups, New words, small folds."
+      },
+      {
+        "name": "motion-pop",
+        "value": "fade and 6px drop in over 220ms, out in 150ms",
+        "purpose": "Menus, popovers and lists from a control (header Menu, Account menu, sort menu)."
+      },
+      {
+        "name": "motion-dialog",
+        "value": "rise 16px and fade with the backdrop",
+        "purpose": "Modal <dialog> (the Boards Filters)."
       },
       {
         "name": "animate-rise",
         "value": "rise 560ms var(--ease-snap) both",
-        "purpose": "Cards and feedback panels enter up from 14px."
+        "purpose": "Panels and sheets enter up from below, once."
       },
       {
         "name": "animate-pop",
         "value": "pop 520ms var(--ease-snap) both",
-        "purpose": "Signs, grade letters, radar shape; slight overshoot to 1.04."
+        "purpose": "One-off entrances with the only overshoot (grade letters, a passed badge)."
       },
       {
         "name": "animate-flip-in",
         "value": "flip-in 640ms var(--ease-snap) both",
-        "purpose": "Board tiles and the right answer flip in from -92deg on X, staggered 45-70ms, inside 900px perspective."
+        "purpose": "A tile flipping in, once."
       },
       {
         "name": "animate-chase",
@@ -397,14 +443,19 @@
         "purpose": "Marquee bulbs chase once, then hold."
       },
       {
-        "name": "state-transition",
-        "value": "150ms-200ms ease-out",
-        "purpose": "Hover, press, selection."
+        "name": "animate-draw",
+        "value": "draw 520ms ease-out both",
+        "purpose": "The marker circle and squiggle draw themselves."
+      },
+      {
+        "name": "animate-fill",
+        "value": "fill-x 640ms var(--ease-snap) both",
+        "purpose": "A grade bar fills once after its letter."
       },
       {
         "name": "reduced-motion",
-        "value": "animation-duration and transition-duration 0.01ms !important",
-        "purpose": "Global prefers-reduced-motion clamp; never override."
+        "value": "transition-duration 0s; animation-duration 0.01ms (!important)",
+        "purpose": "Global prefers-reduced-motion rule; never override."
       }
     ],
     "breakpoints": [
@@ -427,6 +478,10 @@
       {
         "name": "lg",
         "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
       }
     ]
   },
@@ -435,31 +490,39 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one coral action per screen; buzzer edge that sinks on press.",
+      "description": "The one pink action per screen outside the lessons; key edge that sinks on press.",
       "html": "<button class=\"ds-btn-primary\">Start with lesson 1</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-on-primary); background: var(--color-primary); border: none; border-radius: var(--radius-control); box-shadow: var(--shadow-press); cursor: pointer; transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out; } .ds-btn-primary:hover { background: var(--color-primary-strong); } .ds-btn-primary:active { transform: translateY(4px); box-shadow: none; } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-on-primary); background: var(--color-primary); border: none; border-radius: var(--radius-control); box-shadow: var(--shadow-press); cursor: pointer; transition: translate 150ms var(--ease-snap), box-shadow 150ms var(--ease-snap), background-color 150ms var(--ease-snap); } .ds-btn-primary:hover { background: var(--color-primary-strong); } .ds-btn-primary:active { translate: 0 4px; box-shadow: none; } .ds-btn-primary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Advance Button",
+      "kind": "button",
+      "refersTo": "button-advance",
+      "description": "The yellow next step through a lesson, and a hub's Start or Continue; yellow key edge.",
+      "html": "<button class=\"ds-btn-advance\">Next card</button>",
+      "css": ".ds-btn-advance { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-on-accent); background: var(--color-accent); border: none; border-radius: var(--radius-control); box-shadow: var(--shadow-press-accent); cursor: pointer; transition: translate 150ms var(--ease-snap), box-shadow 150ms var(--ease-snap), background-color 150ms var(--ease-snap); } .ds-btn-advance:hover { background: var(--color-accent-strong); } .ds-btn-advance:active { translate: 0 4px; box-shadow: none; } .ds-btn-advance:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Repeats and alternatives; lit tile with an edge and a quiet buzzer.",
-      "html": "<button class=\"ds-btn-secondary\">Back to your games</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-ink); background: var(--color-surface); border: 2px solid var(--color-line-strong); border-radius: var(--radius-control); box-shadow: var(--shadow-press-quiet); cursor: pointer; transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out; } .ds-btn-secondary:hover { border-color: var(--color-ink-muted); } .ds-btn-secondary:active { transform: translateY(3px); box-shadow: none; } .ds-btn-secondary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+      "description": "Repeats and alternatives; lit tile with an edge and a quiet key edge.",
+      "html": "<button class=\"ds-btn-secondary\">Try again</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; line-height: 1.25; color: var(--color-ink); background: var(--color-surface); border: 2px solid var(--color-line-strong); border-radius: var(--radius-control); box-shadow: var(--shadow-press-quiet); cursor: pointer; transition: translate 150ms var(--ease-snap), box-shadow 150ms var(--ease-snap), border-color 150ms var(--ease-snap); } .ds-btn-secondary:hover { border-color: var(--color-ink-muted); } .ds-btn-secondary:active { translate: 0 3px; box-shadow: none; } .ds-btn-secondary:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Low-weight coral text action.",
+      "description": "Low-weight pink text action.",
       "html": "<button class=\"ds-btn-ghost\">Start over</button>",
-      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--color-primary); background: transparent; border: none; border-radius: var(--radius-control); text-underline-offset: 4px; cursor: pointer; transition: background-color 150ms ease-out; } .ds-btn-ghost:hover { background: var(--color-primary-tint); text-decoration: underline; } .ds-btn-ghost:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 20px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--color-primary); background: transparent; border: none; border-radius: var(--radius-control); text-underline-offset: 4px; cursor: pointer; transition: background-color 150ms var(--ease-snap); } .ds-btn-ghost:hover { background: var(--color-primary-tint); text-decoration: underline; } .ds-btn-ghost:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "text-input",
-      "description": "56px labelled field; amber border and written message on error.",
+      "description": "56px labelled field; orange border and written message on error.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Riot ID</span><span class=\"ds-field-hint\">Your name and tag</span><input class=\"ds-input\" placeholder=\"Name#TAG\" /></label>",
       "css": ".ds-field { display: block; font-family: var(--font-sans); color: var(--color-ink); } .ds-field-label { display: block; font-size: 1.125rem; font-weight: 700; } .ds-field-hint { display: block; margin-top: 4px; font-size: 1rem; color: var(--color-ink-muted); } .ds-input { display: block; width: 100%; margin-top: 12px; min-height: 56px; padding: 12px 16px; font: inherit; font-size: 1.125rem; color: var(--color-ink); background: var(--color-surface); border: 2px solid var(--color-line-strong); border-radius: var(--radius-control); } .ds-input::placeholder { color: var(--color-ink-muted); opacity: 0.8; } .ds-input:hover { border-color: var(--color-ink-muted); } .ds-input:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
     },
@@ -467,8 +530,8 @@
       "name": "Nav Link",
       "kind": "nav",
       "refersTo": "nav-link",
-      "description": "Header link; the current page gets a lemon underline plus warm white, not colour alone.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Lessons</a><a class=\"ds-nav-link\" href=\"#\">Your games</a></nav>",
+      "description": "Header link; the current section gets a yellow underline plus cream text and aria-current, not colour alone.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link\" href=\"#\" aria-current=\"page\">Lessons</a><a class=\"ds-nav-link\" href=\"#\">Quizzes</a><a class=\"ds-nav-link\" href=\"#\">Boards</a></nav>",
       "css": ".ds-nav { display: flex; gap: 8px; } .ds-nav-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 12px; font-family: var(--font-sans); font-size: 1rem; font-weight: 700; color: var(--color-ink-muted); text-decoration: none; border-radius: var(--radius-control); text-underline-offset: 8px; } .ds-nav-link:hover { background: var(--color-surface); color: var(--color-ink); } .ds-nav-link[aria-current=page] { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-decoration-thickness: 3px; } .ds-nav-link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }"
     },
     {
@@ -476,146 +539,364 @@
       "kind": "chip",
       "refersTo": "chip-correct",
       "description": "Pills on tints with a matching word; never colour alone.",
-      "html": "<span class=\"ds-chip ds-chip-correct\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Done</span> <span class=\"ds-chip ds-chip-retry\">unbuilt part</span> <span class=\"ds-chip ds-chip-neutral\">Coming soon</span> <span class=\"ds-chip ds-chip-action\">Try next</span>",
-      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 700; line-height: 1.43; border-radius: 9999px; white-space: nowrap; } .ds-chip-correct { background: var(--color-correct-tint); color: var(--color-correct); } .ds-chip-retry { background: var(--color-retry-tint); color: var(--color-retry); } .ds-chip-neutral { background: var(--color-sunken); color: var(--color-ink-muted); } .ds-chip-action { padding: 2px 8px; font-size: 0.75rem; background: var(--color-primary); color: var(--color-on-primary); }"
+      "html": "<span class=\"ds-chip ds-chip-correct\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Done</span> <span class=\"ds-chip ds-chip-retry\">Tried</span> <span class=\"ds-chip ds-chip-neutral\">8 games</span> <span class=\"ds-chip ds-chip-sky\">In a real game</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; font-family: var(--font-sans); font-size: 0.875rem; font-weight: 700; line-height: 1.43; border-radius: 9999px; white-space: nowrap; } .ds-chip-correct { background: var(--color-correct-tint); color: var(--color-correct); } .ds-chip-retry { background: var(--color-retry-tint); color: var(--color-retry); } .ds-chip-neutral { background: var(--color-sunken); color: var(--color-ink-muted); } .ds-chip-sky { background: var(--color-sky-tint); color: var(--color-sky); }"
     },
     {
       "name": "Tile Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Resting lit tile: violet plane, lit top edge, soft drop, no outline.",
+      "description": "Resting lit tile: dark plane, cream hairline ring, soft drop, no border.",
       "html": "<div class=\"ds-card\"><p class=\"ds-card-line\">Kind, specific feedback.</p><p class=\"ds-card-detail\">Feedback names one real number and one thing to try.</p></div>",
       "css": ".ds-card { padding: 24px; background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); font-family: var(--font-sans); color: var(--color-ink); } .ds-card-line { margin: 0; font-size: 1.5rem; line-height: 1.15; font-weight: 800; color: var(--color-accent); } .ds-card-detail { margin: 8px 0 0; font-size: 1rem; color: var(--color-ink-muted); }"
+    },
+    {
+      "name": "School Sheet",
+      "kind": "card",
+      "refersTo": "school-sheet",
+      "description": "Report cards, test results and the gradebook: a ruled lit tile with SubjectRows (marker grade, word and count, GradeBar).",
+      "html": "<section class=\"ds-sheet\"><p class=\"ds-sheet-kicker\">Lessons and quizzes · private to you</p><h2 class=\"ds-sheet-title\">Report card</h2><div class=\"ds-subject\"><span class=\"ds-mark\">A</span><span><b>Items</b><br><span class=\"ds-sub-word\">Strong · 8 of 10 right</span></span><span class=\"ds-bar\"><span style=\"width:80%\"></span></span></div></section>",
+      "css": ".ds-sheet { padding: 24px; background-color: var(--color-surface); background-image: linear-gradient(to right, rgb(247 234 216 / 0.035) 1px, transparent 1px), linear-gradient(to bottom, rgb(247 234 216 / 0.035) 1px, transparent 1px); background-size: 22px 22px; border-radius: var(--radius-card); box-shadow: var(--shadow-card); font-family: var(--font-sans); color: var(--color-ink); } .ds-sheet-kicker { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-ink-muted); } .ds-sheet-title { margin: 4px 0 16px; font-size: 1.875rem; font-weight: 800; } .ds-subject { display: grid; grid-template-columns: 48px 1fr 8rem; align-items: center; gap: 12px; } .ds-mark { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 3px solid var(--color-correct); border-radius: 9999px; font-family: var(--font-marker); font-size: 1.875rem; color: var(--color-correct); } .ds-sub-word { color: var(--color-ink-muted); font-size: 1rem; font-weight: 400; } .ds-bar { display: block; height: 8px; border-radius: 9999px; background: var(--color-sunken); box-shadow: inset 0 0 0 1px var(--color-line); overflow: hidden; } .ds-bar span { display: block; height: 100%; background: var(--color-correct); }"
     },
     {
       "name": "Grade Tile",
       "kind": "custom",
       "refersTo": "grade-tile-s",
-      "description": "Coaching grade letter in Bungee on its fixed tile colour, always with its word.",
+      "description": "Grade letter in Bungee on its own colour's tint (paper/grades), S solid yellow with the glow; always with its word.",
       "html": "<div class=\"ds-grades\"><span class=\"ds-grade ds-grade-s\">S</span><span class=\"ds-grade ds-grade-a\">A</span><span class=\"ds-grade ds-grade-b\">B</span><span class=\"ds-grade ds-grade-c\">C</span><span class=\"ds-grade ds-grade-d\">D</span><span class=\"ds-grade-word\">A, Strong</span></div>",
-      "css": ".ds-grades { display: flex; align-items: center; gap: 10px; } .ds-grade { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-family: var(--font-display); font-size: 1.5rem; line-height: 1; border-radius: var(--radius-control); } .ds-grade-s { background: var(--color-accent); color: var(--color-on-accent); box-shadow: var(--shadow-glow); } .ds-grade-a { background: var(--color-correct-tint); color: var(--color-correct); } .ds-grade-b { background: var(--color-raised); color: var(--color-ink); } .ds-grade-c { background: var(--color-sunken); color: var(--color-ink); } .ds-grade-d { background: var(--color-sunken); color: var(--color-ink-muted); } .ds-grade-word { font-family: var(--font-sans); font-weight: 700; color: var(--color-ink-muted); }"
+      "css": ".ds-grades { display: flex; align-items: center; gap: 10px; } .ds-grade { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-family: var(--font-display); font-size: 1.5rem; line-height: 1; border-radius: var(--radius-control); } .ds-grade-s { background: var(--color-accent); color: var(--color-on-accent); box-shadow: var(--shadow-glow); } .ds-grade-a { background: var(--color-correct-tint); color: var(--color-correct); } .ds-grade-b { background: var(--color-sky-tint); color: var(--color-sky); } .ds-grade-c { background: var(--color-retry-tint); color: var(--color-retry); } .ds-grade-d { background: var(--color-primary-tint); color: var(--color-marker); } .ds-grade-word { font-family: var(--font-sans); font-weight: 700; color: var(--color-ink-muted); }"
     },
     {
-      "name": "Lesson Tiles",
+      "name": "Lesson Rows",
       "kind": "custom",
-      "refersTo": "lesson-tile-start",
-      "description": "Board tiles: Bungee lemon number, heavy title; the start tile is coral with the buzzer edge.",
-      "html": "<div class=\"ds-board\"><a class=\"ds-tile ds-tile-start\" href=\"#\"><span class=\"ds-tile-num\">01</span><span><span class=\"ds-tile-title\">How you win</span><span class=\"ds-tile-call\">Start here</span></span></a><a class=\"ds-tile\" href=\"#\"><span class=\"ds-tile-num\">02</span><span><span class=\"ds-tile-title\">Game flow</span><span class=\"ds-tile-subtitle\">Stages, rounds and fights.</span></span></a></div>",
-      "css": ".ds-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .ds-tile { display: flex; flex-direction: column; justify-content: space-between; min-height: 160px; padding: 20px; font-family: var(--font-sans); text-decoration: none; color: var(--color-ink); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-card); transition: transform 200ms ease-out, background-color 200ms ease-out; } .ds-tile:hover { transform: translateY(-4px); background: var(--color-raised); } .ds-tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; } .ds-tile-num { font-family: var(--font-display); font-size: 2.25rem; line-height: 1; color: var(--color-accent); } .ds-tile-title { display: block; font-size: 1.25rem; line-height: 1.15; font-weight: 800; } .ds-tile-subtitle { display: block; margin-top: 4px; font-size: 1rem; color: var(--color-ink-muted); } .ds-tile-start { background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-press); } .ds-tile-start:hover { background: var(--color-primary); } .ds-tile-start:active { transform: translateY(2px); } .ds-tile-start .ds-tile-num { color: inherit; } .ds-tile-call { display: block; margin-top: 8px; font-family: var(--font-display); font-size: 1rem; }"
+      "refersTo": "lesson-row-current",
+      "description": "One 48px row per lesson on its track's rail: round Bungee node, subject icon, bold title; only the lit row is raised with a track-colour ring and its pill.",
+      "html": "<ol class=\"ds-rail\"><li class=\"ds-row ds-row-done\"><span class=\"ds-node\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg><span class=\"sr-only\">done</span></span><span class=\"ds-row-title\">How you win</span></li><li class=\"ds-row ds-row-lit\" aria-current=\"step\"><span class=\"ds-node\">2</span><span class=\"ds-row-title\">Game flow</span><span class=\"ds-pill\">Up next</span></li><li class=\"ds-row\"><span class=\"ds-node\">3</span><span class=\"ds-row-title\">Gold</span></li></ol>",
+      "css": ".ds-rail { list-style: none; margin: 0; padding: 0; font-family: var(--font-sans); color: var(--color-ink); } .ds-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--radius-control); font-size: 1rem; font-weight: 700; } .ds-node { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9999px; background: var(--color-sunken); font-family: var(--font-display); font-size: 0.875rem; } .ds-row-done .ds-row-title { color: var(--color-ink-muted); } .ds-row-done .ds-node { background: var(--color-accent-tint); color: var(--color-correct); } .ds-row-lit { background: var(--color-raised); box-shadow: var(--shadow-lift), inset 0 0 0 2px var(--color-accent); } .ds-row-lit .ds-node { background: var(--color-accent); color: var(--color-on-accent); } .ds-pill { margin-left: auto; padding: 2px 10px; border-radius: 9999px; background: var(--color-accent); color: var(--color-on-accent); font-size: 0.75rem; }"
     },
     {
       "name": "Marquee Sign",
       "kind": "custom",
       "refersTo": "marquee-sign",
-      "description": "Lit sign framed by bulbs; every other bulb lit, the chase plays once.",
-      "html": "<div class=\"ds-marquee\"><svg class=\"ds-marquee-bulbs\" aria-hidden=\"true\"><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"none\" stroke=\"var(--color-bulb-off)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 12\"/><rect class=\"ds-marquee-lit\" width=\"100%\" height=\"100%\" rx=\"12\" fill=\"none\" stroke=\"var(--color-bulb)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 24\"/></svg><h1 class=\"ds-marquee-title\">New to TFT?<span>Start here.</span></h1></div>",
+      "description": "Lit sign framed by bulbs; every other bulb lit, the chase plays once. The landing page's closing sign.",
+      "html": "<div class=\"ds-marquee\"><svg class=\"ds-marquee-bulbs\" aria-hidden=\"true\"><rect width=\"100%\" height=\"100%\" rx=\"12\" fill=\"none\" stroke=\"var(--color-bulb-off)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 12\"/><rect class=\"ds-marquee-lit\" width=\"100%\" height=\"100%\" rx=\"12\" fill=\"none\" stroke=\"var(--color-bulb)\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-dasharray=\"0 24\"/></svg><h1 class=\"ds-marquee-title\">Made for <span>nervous beginners</span></h1></div>",
       "css": ".ds-marquee { position: relative; padding: 32px; background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-lift); text-align: center; } .ds-marquee-bulbs { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); overflow: visible; pointer-events: none; } .ds-marquee-lit { filter: drop-shadow(0 0 3px rgb(255 242 196 / 0.9)); animation: ds-chase 1400ms linear 1 both; } @keyframes ds-chase { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -96; } } @media (prefers-reduced-motion: reduce) { .ds-marquee-lit { animation: none; } } .ds-marquee-title { position: relative; margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(2.4rem, 5.2vw + 1rem, 5.5rem); line-height: 0.98; color: var(--color-ink); } .ds-marquee-title span { display: block; color: var(--color-accent); }"
     }
   ],
   "narrative": {
     "northStar": "The Studio Board",
-    "overview": "A TV quiz-show set at night. The page is a dark plum stage under a soft coral spotlight. Violet tiles sit on it, each lit along its top edge. Concepts are tiles you flip. Every finished game comes back as a board of five category tiles. The coaching grade lands like the studio sign lighting up: a framed sign, a ring of marquee bulbs that chase once, and the letter popping into place. The mood is warm, playful and on your side. It is a show you are coached through, not an arena you are ranked in.\n\nDensity is generous. Type is large (18px body), tap targets are at least 48px, and tiles keep plenty of air. Colour roles are fixed, so a beginner learns them once: lemon means points and earned moments, mint means right, coral means \"press this\", amber means \"try again\". Motion is snappy, authored and played once. Content always arrives in one short entrance sequence per screen, then holds still. Reduced motion collapses every entrance to an instant.\n\nConfirmed visual rejections: anything that resembles TFT or the Riot client. That means no navy and gold, no hexagon boards or frames, no metallic borders, no splash art as decoration, and no per-cost rarity colours. The direction also refuses the neon gaming site and the cream study notebook that came before it. Game art appears only as Riot Data Dragon pictures, and only to identify a unit or item.",
+    "overview": "A TV quiz-show set at night. The page is a near-black floor ruled like graph paper, with a little film grain and a faint light from above. Neutral dark tiles sit on it, each drawn with a cream hairline and a soft drop into the dark. Five bright accents carry all the colour, and they run as a thin stripe across the top of every page. Lessons are a course you follow, one lit row at a time. Every finished game comes back as a marked test paper, and your recent games, lessons and quizzes make report cards. The mood is warm, playful and on your side. It is a show you are coached through, not an arena you are ranked in.\n\nDensity is generous. Type is large (18px body), tap targets are 48px in almost every place, and tiles keep plenty of air. Colour roles are fixed, so a beginner learns them once: yellow means points and \"the next step\", green means right and done, pink means \"press this\", orange means \"try again\", sky means \"in a real game\". Motion is quick, subtle and the same everywhere: each screen has one short entrance, and things that open, close or change fade and move a few pixels instead of popping. Reduced motion makes all of it instant.\n\nConfirmed visual rejections: anything that makes the site's own screens resemble TFT or the Riot client. That means no navy and gold, no hexagon frames, no metallic borders, no splash art as decoration, and no per-cost rarity colours on the site's screens, menus and buttons. The direction also refuses the neon gaming site, the all-purple stage (dropped 2026-11-11 as stale) and the pale paper sheets (dropped 2026-11-12 as clashing with the dark pages). One exception (owner, 2026-11-12): the game pictures inside lessons and the cheat sheet show the game as it looks, built from set data and labelled as pictures.",
     "keyCharacteristics": [
-      "Dark plum stage with a coral spotlight from above and a faint mint wash at the lower right.",
-      "Flat violet tiles with a lit top edge and a soft drop into the dark. Tiles have no outlines.",
-      "Four fixed colour roles (lemon, mint, coral, amber). Every coloured signal also has a word, letter or icon.",
+      "Near-black graph-paper ground (44px cream hairlines), film grain, a faint light from above, a four-accent stripe along the top.",
+      "Flat dark tiles with a cream hairline ring and a soft drop. No borders on resting tiles.",
+      "Five fixed colour roles (yellow, green, pink, orange, sky). Every coloured signal also has a word, letter or icon.",
       "Bungee marquee capitals for short words and numbers. Bricolage Grotesque for everything else.",
-      "Pressable things have a short \"buzzer\" key edge that sinks when pressed.",
-      "Entrances pop, flip in or chase once, staggered. Nothing loops."
+      "On the school sheets only: Itim for the teacher's handwriting and Permanent Marker for circled grade letters, in the marker's red-pink.",
+      "Pressable things have a short key edge that sinks when pressed.",
+      "One shared motion vocabulary: three durations, two eases, one fold, one popover and one dialog pattern. Nothing loops except the landing page's hero video.",
+      "",
+      " Colors",
+      "",
+      "night-studio palette: neutral near-black tiles, cream text, and five bright signal colours that each own one job.",
+      "",
+      "# Primary",
+      "**Buzzer Pink** (#ff4d73): the one action on a screen outside the lessons (the primary button, \"Carry on\" on a paused quiz, \"Sign in\"), reveals, and inline links. Text on it is **Studio Ink** (#17101a).",
+      "**Pressed Pink** (#e8386a): hover state of the primary button, and the key edge under it.",
+      "**Pink Shadow** (#3b1423): ghost-button hover ground, and the tint behind a D grade tag.",
+      "",
+      "# Secondary",
+      "**Scoreboard Yellow** (#ffca2c): \"the next step\" (the `advance` button through a lesson, a track's Start or Continue on /lessons, a final quiz's Start, the learning report card's next step), big numbers, headings inside signs, S grades, the current nav underline, the focus ring, text selection and the caret. Text on it is **Studio Ink**. In lessons a solid yellow fill means only the next step: picked tiles and open cards use yellow as a ring or a thin bar.",
+      "**Pressed Yellow** (#f0b514) and **Yellow Key Edge** (#a87a06): the yellow button under the pointer, and its key edge. Decoration only, never text.",
+      "**Yellow Shade** (#35290c): the tint behind yellow tags and the S grade's quiet tag.",
+      "",
+      "# Tertiary",
+      "**Live Green** (#27d17f): right answers, \"Done\", top 4, passed final quizzes, A grades, finished lessons on a rail. It sits on **Deep Green** (#0e2f20) for chips and answer panels.",
+      "**Note Sky** (#37b6e6): \"In a real game\" notes, step and question markers (\"Question 2 of 5\"), a lesson's new words, B grades, and the Intermediate track. It sits on **Deep Sky** (#0d2a38).",
+      "**Retry Orange** (#ff9548): \"Not quite\", tried answers, \"Watch out for this\", unbuilt item parts, input errors, C grades, the Advanced track, and in lesson pictures a loss or a cost (health lost, gold spent). It sits on **Ember Brown** (#3a200f). It is warm, never an alarm red.",
+      "**Teacher's Marker** (#ff6b84): the teacher's red-pink marker on the school sheets only: circled grade letters, \"try this next!\", the teacher's \"next time\" note, the squiggle under a sheet title, and D grades.",
+      "",
+      "# Neutral",
+      "**Studio Black** (#121113): the page ground, ruled like graph paper, the browser theme colour, and the backing behind name plates and badges on pictures.",
+      "**Lit Tile** (#1c1b1e): cards, tiles, inputs, school sheets, the marquee sign, the secondary button.",
+      "**Spotlit Tile** (#29272b): a tile that is hovered or picked, the Continue panel, the lit lesson row, chips on the Boards page.",
+      "**Recessed Black** (#0b0a0c): supporting panels, number pills, grade-bar tracks, empty slots, skeletons, the final quizzes band, disabled buttons.",
+      "**Hairline** (#2f2d32): dividers between rows and sections, the rule between lane sections.",
+      "**Edge Grey** (#5b575f): secondary-button and input borders, dashed \"empty\" tiles, the disabled button's edge, the scrollbar thumb.",
+      "**Cream** (#f7ead8): body text and headings.",
+      "**Warm Grey** (#b4aaa4): supporting text, meta lines, inactive nav links, placeholders.",
+      "**Bulb Glow** (#fff2c4) and **Bulb Off** (#3b383f): marquee bulbs only.",
+      "",
+      "me-picture tokens (`cost-*`, `game-*`, the `arena` ground) exist only inside `components/game/*` and the lesson pictures. Retired pale-paper tokens (`card`, `card-ink`, `pen`, `envelope` and kin) are kept in `app/globals.css` but unused.",
+      "",
+      "# Named Rules",
+      "The Fixed Roles Rule.** Yellow is points and the next step. Green is correct and done. Pink is the action and reveals. Orange is try again. Sky is the real-game note. A colour never borrows another colour's job. The three lesson tracks take yellow, sky and orange as their lane colours; green and pink stay out, because they mean \"done\" and \"the action\".",
+      "",
+      "The Word Beside the Colour Rule.** No signal is carried by colour alone. Grades show a letter and a word (\"A, Strong\"). Answers show an icon and a word (\"Correct\", \"Tried\"). A top-4 finish shows a \"Top 4\" chip. A final quiz says \"Passed\" or \"Not yet\". Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.",
+      "",
+      "The One Grade Language Rule.** Every grade, coaching and quiz alike, uses `components/paper/grades.ts`: S yellow, A green, B sky, C orange, D marker red-pink (`LETTER_INK`, the same as bar fills in `LETTER_FILL`, on the tints in `LETTER_TINT`), with its word (Excellent, Strong, Solid, Getting there, Room to grow). Low grades stay calm: the marker is the teacher's pen, not an alarm, and the word sits beside it. A final quiz never gets a letter.",
+      "",
+      "The No Rarity Ramp Rule.** Cost colours belong to unit portraits and game pictures only: a portrait carries the game's cost-colour ring wherever it appears (lesson and quiz pictures, the cheat sheet, board item cards, the lobby), so beginners recognise cost. The site's own chrome (buttons, panels, chips, headings, sections) never takes a cost colour.",
+      "",
+      " Typography",
+      "",
+      "Display Font:** Bungee (with size-matched Roboto and DejaVu stand-ins, then Bricolage Grotesque)",
+      "Body Font:** Bricolage Grotesque (variable optical size only; the width axis was dropped 2026-11-13 to halve the download)",
+      "School-sheet faces:** Itim (the teacher's hand) and Permanent Marker (the red pen), not preloaded",
+      "",
+      "Character:** Bungee is the marquee voice: blocky sign capitals that read as a lit show board. Bricolage Grotesque is warm and a little quirky. At heading size it runs heavy (800, optical size 72). At body size it relaxes to optical size 14. Itim is chosen for legibility first (the owner found Caveat hard to read).",
+      "",
+      "# Hierarchy",
+      "**Display** (Bungee 400, fluid clamp from 2.4rem to 5.5rem, line height 0.98): the landing headline. The closing \"Made for nervous beginners\" sign, the Lessons and Quizzes page titles and the final quizzes band also use Bungee.",
+      "**Headline** (Bricolage 800, 2.25rem on phones to 3rem, line height about 1, letter spacing -0.02em): every page title through `ui/PageHeader`, never Bungee (the Lessons and Quizzes headings are the marquee exceptions).",
+      "**Title** (Bricolage 800, 1.5rem to 1.875rem): app section headings (`SectionHeading`), school-sheet titles, the Continue panel's lesson title, an idea card's heading.",
+      "**Number** (Bungee 400, 1.875rem to 2.25rem, line height 1): lesson numbers, step numbers, placements, stat values, `SheetFigure` counts, the course count, grade letters on a `GradeTile`.",
+      "**Body** (Bricolage 400, 1.125rem, line height 1.6): reading text, held to `max-w-prose` (65ch).",
+      "**Body small** (Bricolage 400, 1rem): supporting text, subtitles, notices, panel copy, mostly in Warm Grey. Lesson rows set their titles at 1rem bold.",
+      "**Label** (Bricolage 700, 0.875rem, sentence case): chips, meta lines, stat labels.",
+      "**Hand** (Itim 400, 1.25rem or larger): only what the teacher writes on a sheet: the teacher's note and \"try this next!\".",
+      "**Marker** (Permanent Marker, 1.875rem in a 48px mark, up to 3.75rem in the large one): circled grade letters on sheets, quiz results and the grade tags on game cards.",
+      "",
+      "# Named Rules",
+      "The Marquee Voice Rule.** Bungee carries short words and numbers only: headings in signs, lesson and step numbers, placements, stat values, counts, grade letters, the wordmark, and short calls. Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.",
+      "",
+      "The Sentence Case Rule.** Bricolage text stays in sentence case. Bungee already gives the system its capitals. One exception: the school sheets' small printed labels (`SHEET_LABEL` in `components/paper/links.ts`: kickers like \"Lessons and quizzes · private to you\" and `SheetFigure` labels) are tracked capitals, like a printed form. Nowhere else.",
+      "",
+      "The Readable Hand Rule.** Handwriting appears only on the school sheets, at 20px or larger, and only for what a teacher writes. Titles, subject names, labels and numbers stay in Bricolage.",
+      "",
+      "The Tabular Rule.** Scores, levels, stages, counts and stat values use tabular figures (the `tabular` utility), so numbers line up.",
+      "",
+      " Layout",
+      "",
+      "e stage is a centred container: 72rem wide (`ui/Container` default) for the landing page, hubs and dashboards, 48rem for narrow reading screens. Side gutters are 20px on phones and 32px from 640px up. Spacing follows the Tailwind 4px scale. Tile grids use 12px gaps, rising to 16px on larger screens. Cards pad 20px (24px from 640px up); large cards pad 24px (32px up). Pages pad 32px on top and 56px below (48px and 80px from 640px), and sections on a page sit 64px apart.",
+      "",
+      "ery page uses one header (`site/AppHeader`): the wordmark, the five sections (Lessons, Profile, Quizzes, Cheat sheet, Boards) inline from `lg` with a Menu panel below it, and the account corner, which streams in inside a fixed box so nothing shifts.",
+      "",
+      "e two hubs share one layout (`components/hub`). `/lessons` is a Continue panel across the width (the next lesson, the page's one yellow button, the course count over one pip per lesson) and then three track lanes in course order: side by side from `lg`, stacked below it with only the current track open. Each lesson is one 48px row on its track's rail, so the whole course is in view. `/quizzes` folds each track to one header row with its own start button, then the final quizzes band, then the gradebook sheet, folded by default.",
+      "",
+      "ssons are designed phone first. On wide screens the one-card reader sits on the left and the lesson picture on the right (sticky when it fits); a picture too wide for the column (the whole game screen) goes full width under the card. On phones the card comes first and the main button stays in the window. Match detail is designed desktop first: a scoreboard strip, then the test paper in a 27rem column beside the lobby from `xl`.",
+      "",
+      "The One Primary Rule.** Each screen has one primary action. Outside the lessons it is pink; through a lesson, and for a hub's start or continue, it is the yellow `advance` button. Repeats and alternatives use the secondary or ghost button.",
+      "",
+      "The 48px Rule.** Buttons, nav items, lesson rows and inputs are at least 48px tall (inputs 56px). A few compact secondary controls are 44px by design (a lane's \"About this level\" and chevron, card marks, the sticky bar's Top link, item icon hit areas). Player screens keep the \"Skip to content\" link and `<main id=\"main\">`.",
+      "",
+      " Elevation & Depth",
+      "",
+      "e system is a hybrid: flat tiles on a dark ground, each drawn with a cream hairline ring and a soft drop shadow that sinks into the dark. Tonal steps carry most of the hierarchy. Recessed Black sits below the tile level, Lit Tile is the resting tile, and Spotlit Tile marks hover, picks and the one lit item in a list. The body background is graph paper: 44px cream hairlines at 4.5%, film grain, and a faint radial light from above fixed to the viewport. School sheets add a finer 22px ruling (`ruled`), half the page's grid, so they read as exercise paper.",
+      "",
+      "# Shadow Vocabulary",
+      "**Card** (`box-shadow: inset 0 0 0 1px rgb(247 234 216 / 0.13), 0 20px 40px -28px rgb(0 0 0 / 0.9)`): every resting card, tile and school sheet.",
+      "**Lift** (`box-shadow: inset 0 0 0 1px rgb(247 234 216 / 0.2), 0 30px 60px -30px rgb(0 0 0 / 0.95)`): the Continue panel, the lit lesson row, a picked answer, a hovered tile, menus and popovers, the final quiz frame.",
+      "**Press** (`box-shadow: 0 4px 0 0 #e8386a, 0 14px 28px -14px rgb(255 77 115 / 0.5)`): the pink primary button.",
+      "**Press accent** (`box-shadow: 0 4px 0 0 #a87a06, 0 14px 28px -14px rgb(255 202 44 / 0.45)`): the yellow `advance` button.",
+      "**Quiet press** (`box-shadow: 0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8)`): the secondary button.",
+      "**Glow** (`box-shadow: 0 8px 20px -12px rgb(255 202 44 / 0.55)`): the wordmark's TFT tile and S grades only.",
+      "",
+      "# Named Rules",
+      "The Hairline Edge Rule.** Tiles get depth from the cream hairline ring and the soft drop, never from a border. Borders and rings appear only on inputs, the secondary and disabled buttons, dashed empty tiles, and state (a picked or right answer, the lit lesson row in its track colour, the viewer's own lobby row).",
+      "",
+      "The Key Edge Rule.** The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a key edge on a static card, a badge or a decoration.",
+      "",
+      "The Earned Glow Rule.** The yellow glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.",
+      "",
+      " Shapes",
+      "",
+      "apes are soft, rounded rectangles throughout. Controls (buttons, inputs, notices, small grade tiles, the lit lesson row) use a 14px radius. Tiles, cards, panels, school sheets, answer tiles, the marquee sign and the large grade tile use 20px. Chips, pills and badges are full pills. Very small elements (the wordmark's TFT tile, item icons) use 6px. Lesson nodes, final quiz badges and the account initial are circles. Empty or not-yet states are drawn with a 2px dashed Edge Grey border on a transparent ground; an ungraded subject is a dashed circle with a marker \"?\" waiting for its grade.",
+      "",
+      "e marquee frame is the signature silhouette: a dotted ring of bulbs inset inside the sign, with every other bulb lit. The track lanes add three CSS ground textures behind their headers: a dot grid (Fundamentals), diagonal links (Intermediate) and contour rings (Advanced).",
+      "",
+      "The Soft Rectangle Rule.** Every container on the site's own screens is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. Hex spaces appear only inside game pictures.",
+      "",
+      " Components",
+      "",
+      "ctile and friendly: things look like lit studio tiles and press like buzzers. The full component list, with every page, lives in `docs/design-system.md`; this section records the parts that define the look.",
+      "",
+      "# Buttons",
+      "**Shape:** 14px radius, bold Bricolage label, icon gap 10px. Sizes: `md` 48px, `lg` 56px, and `xl` (64px, 80px from 640px, Bungee capitals) for the landing page's one big call to action. `fullWidth` is used for the main action on phones.",
+      "**Primary:** Buzzer Pink with Studio Ink text and the press shadow. Hover moves to Pressed Pink; press moves the button down 4px and drops the shadow.",
+      "**Advance:** Scoreboard Yellow with Studio Ink text and the press-accent shadow, for the next step: Next card, Check, Next question, Next lesson, a track's Start or Continue, a final quiz's Start. Hover moves to Pressed Yellow.",
+      "**Secondary:** Lit Tile with a 2px Edge Grey border and the quiet press. The border brightens to Warm Grey on hover, and the button sinks 3px on press.",
+      "**Ghost:** transparent with pink text. Hover adds the Pink Shadow ground and an underline.",
+      "**Disabled:** flat and neutral (Warm Grey on Recessed Black with an Edge Grey border, no shadow), never faded opacity, so the label stays readable. A disabled link renders as inert text with `aria-disabled`.",
+      "**Lesson extras:** Back and Previous are quiet text buttons. Inside a lesson picture, `StageButton` is a raised tile with a short key edge (`primary`) or a flat outline (`quiet`), never yellow.",
+      "",
+      "# Chips",
+      "**Style:** full pills, label type (0.875rem bold), tint ground with matching text: green on Deep Green (\"Done\", \"Top 4\"), orange on Ember Brown (\"Tried\", unbuilt part), Warm Grey on Recessed Black (neutral facts), sky on Deep Sky.",
+      "**Lane pills:** \"Start here\" and \"Up next\" on the lit lesson row, in the track colour.",
+      "",
+      "# Cards / Containers",
+      "**Corner Style:** 20px.",
+      "**Background:** Lit Tile for resting tiles. Spotlit Tile for the one lit item. Recessed Black for supporting panels. Deep Green and Ember Brown for feedback panels.",
+      "**Shadow Strategy:** the card shadow at rest, lift for the lit or picked item (see Elevation & Depth).",
+      "**Border:** none.",
+      "**Internal Padding:** 20px, rising to 24px. Large cards use 24px, rising to 32px.",
+      "",
+      "# Inputs / Fields",
+      "**Style:** 56px tall, Lit Tile ground, 2px Edge Grey border, 14px radius, 1.125rem text. The bold label sits above, with an optional Warm Grey hint.",
+      "**Focus:** the global 3px Scoreboard Yellow outline, offset 3px. Hover brightens the border to Warm Grey.",
+      "**Error:** the border turns Retry Orange, and a bold orange message appears below with a screen-reader \"Problem:\" prefix. The field is linked through `aria-describedby`.",
+      "",
+      "# Navigation",
+      "**Wordmark:** \"LEARNING\" in Bungee cream, then \"TFT\" in Bungee on a small yellow tile with the glow.",
+      "**Links:** bold Bricolage 1rem in Warm Grey, 48px tall, 14px radius. Hover gives a Lit Tile ground and cream text. The current section is cream with a 3px yellow underline, offset 8px, plus `aria-current`, so the state never relies on colour alone.",
+      "**Menu and account:** below `lg` a Menu button opens a lit drop panel; signed in, an \"Account\" button (a yellow Bungee initial in a circle) opens a small panel with Profile, Settings and Sign out. Both use `motion-pop` through `site/useDropPanel`: Escape, a tap outside, tabbing out or a page change closes them.",
+      "**Lessons:** each lesson carries its own quiet row (`lesson/LessonNav`): \"All lessons\", the track and lesson count over one bar per lesson, and previous and next arrows. The stepper under the title (`lesson/LessonSteps`) is the navigation that leads.",
+      "**Cheat sheet:** one sticky bar for the long page (`guide/SectionNav`), quieter than the content, with \"On this page\" links and a Top link. TODO (lead): describe the search-in-bar layout once the cheat sheet search agent's change lands.",
+      "",
+      "# Marquee Sign (signature)",
+      "Lit Tile with the lift shadow, framed by a ring of bulbs. Every other bulb is lit in Bulb Glow with a soft halo. The lit bulbs chase around the frame once (1400ms, linear) when the sign appears, then hold still. The frame is decorative and hidden from screen readers. Used for the landing page's closing sign, \"Made for nervous beginners\".",
+      "",
+      "# School Sheets and Grade Marks (signature)",
+      "e report cards, test results, quiz results and the gradebook are the site's own dark tiles (`paper/Sheet`: Lit Tile, 20px radius, card shadow, the 22px `ruled` grid, rising in once), never pale paper. Cream ink and the site's type print everything; the teacher's hand and the marker colour are the flourish.",
+      "**Shared parts** (`components/paper`, 2026-11-14): `grades.ts` holds the one grade language; `SubjectRow` is the one subject row (circled grade, bold name, word and count, a bar, a quiet 44px link), laid out by its list's width; `GradeBar` is the one thin bar, sunken with a hairline ring, filled in the letter's colour after the letter lands; `SubjectMark` gives \"Strongest\" (a small green tag with a gold star), \"try this next!\" (in the red hand) and a quiet printed \"Lowest grade\"; `SheetFigure` is one big real count in Bungee with \"of N\" beside it (never a made-up overall figure); `SubjectSheet` is the one layout for the coaching report card and test results.",
+      "**MarkerGrade:** the grade letter in Permanent Marker in its letter colour, with a hand-drawn circle that draws itself after the letter pops in; S gets a gold star sticker. An ungraded subject is a dashed \"?\" circle.",
+      "**GradeTile:** the letter in Bungee on a small square tile in its own colour on its tint (S solid yellow with the glow), for places where the circled mark is too loud. Sizes 48px, 56px and large (80px, 112px from 640px). Not used on a page yet.",
+      "**Report cards on Profile:** the learning report card comes first for everyone, guests too (\"Report card\": lessons done, final quizzes passed and quiz subjects graded as `SheetFigure`s, the teacher's note with one yellow next step, a row per level, quiz highlights). The coaching report card follows for invited testers with enough graded games.",
+      "",
+      "# Lesson Rows and the Hubs (signature)",
+      "e lessons page is a hub: a Continue panel (Spotlit Tile, lift shadow, the next lesson's icon large on its track tint and texture, title, subtitle and the page's one yellow button) with the course count and one pip per lesson inside it, then three lanes in course order. A lane header (`hub/LaneTitle`) is a Bungee number tile, the level in its accent (yellow, sky, orange) and the track title, over its ground texture, with \"N of M done\" and a 44px \"About this level\". Lessons are rows on the lane's rail, one line on a 48px pitch: a small round node with the lesson number in Bungee (a green check on the track tint once done), the lesson's subject icon (`lesson/LessonIcon`, 18px, muted, in the track colour on the lit row and on hover), and the bold title (muted once done). Only the lit row (the current lesson: Spotlit Tile, lift shadow, a ring in the track colour) shows its \"Start here\" or \"Up next\" pill and subtitle. The rail lights in the track colour between done lessons. A lane can end with a final quiz tile (a flag node like a rail row).",
+      "",
+      "e quizzes page is its sibling, sharing the same looks: each track folds to one header row (the number tile, the level, a short status, a start button filled in the track colour, a 44px chevron), only the current track starts open, and \"Or practice one subject\" lists quieter rows. Then the final quizzes band (sunken, ruled, one row per level with a round flag badge: grey locked, track colour open, green with a star passed), then the gradebook sheet.",
+      "",
+      "# Answer Tiles",
+      "ch answer is a lit tile (`lesson/choice`, 20px radius) with no outline at rest; it lifts 2px on hover. Picked: Spotlit Tile, a yellow ring, lift shadow. Tried: Ember Brown, an orange ring, the retry mark and \"Tried\", with a short 300ms sideways nudge. Right: Deep Green with a green ring, a tick and \"Answer\" (or \"Best here\"), settling in from 96%. The rest dim. The feedback panel (\"Not quite\" or \"Correct\", each with an icon) folds in below.",
+      "",
+      "# Motion",
+      "ick, subtle and the same everywhere (2026-11-14). Nothing pops in or out and nothing jumps in height: things fade and move a few pixels, and folds grow and shrink.",
+      "**Durations** (`@theme`, the same numbers as `game/motion.ts`): `duration-fast` 150ms for hover, press, small cues and anything closing; `duration-base` 220ms for opening and closing menus, folds and dialogs; `duration-slow` 340ms for a large panel arriving (the board details).",
+      "**Eases:** `ease-snap` (`cubic-bezier(0.16, 1, 0.3, 1)`) for whatever arrives or answers a press, and the site-wide default; `ease-glide` (`cubic-bezier(0.65, 0, 0.35, 1)`) for things that change size in place and for exits.",
+      "**What moves:** opacity, `translate` and `scale` only (a transition list names `translate`, not `transform`), plus height in the fold patterns.",
+      "**Patterns:** `ui/Collapse` (`motion-collapse`) for every show and hide in the page flow (the height animates through grid rows, the content fades and drops 4px, closed content is `inert`); `motion-details` on native `<details>`; `motion-pop` for a menu, popover or list from a control (fades and drops 6px in, leaves in 150ms); `motion-dialog` for a modal `<dialog>` (rises 16px and fades in with its backdrop).",
+      "**Entrances:** `rise` (560ms), `pop` (520ms, the only overshoot), `flip-in` (640ms), the bulb `chase` (1400ms, once), `draw` (the marker circle) and `fill` (a grade bar), each played once per screen or once per change.",
+      "**Reduced motion:** a global rule makes every transition instant (0s) and ends animations at once (0.01ms). Scripted motion goes through `game/motion` and skips itself.",
+      "",
+      "The Played Once Rule.** Each screen has one entrance sequence (for example: the Continue panel rises, the pips light in order, the rails fill). Then the screen holds still. Nothing loops, pulses or spins; the landing page's hero video is the one exception. Interactive lesson pictures and the practice round may animate in response to each press. Never override the reduced-motion rule.",
+      "",
+      " Do's and Don'ts",
+      "",
+      "# Do:",
+      "**Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`, `duration-base`, `ease-snap`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.",
+      "**Do** keep one primary action per screen: pink outside the lessons, the yellow `advance` button for the next step through a lesson. Make repeats and alternatives secondary or ghost.",
+      "**Do** pair every coloured signal with a word, letter or icon: \"A, Strong\", \"Correct\", \"Tried\", \"Top 4\", \"Passed\".",
+      "**Do** take grade colours and words from `components/paper/grades.ts`, and build sheets from the shared paper parts (`SubjectRow`, `GradeBar`, `SubjectMark`, `SheetFigure`, `SubjectSheet`).",
+      "**Do** call the score a \"coaching grade\", and say it is private to the player.",
+      "**Do** keep tiles flat with the hairline ring and soft drop (the card and lift shadows), and give the key edge only to things you press.",
+      "**Do** set short words and numbers in Bungee, and everything else in Bricolage Grotesque at the recorded weights.",
+      "**Do** use the shared motion: `ui/Collapse` for folds, `motion-details`, `motion-pop` and `motion-dialog`, the three duration tokens and the two eases.",
+      "**Do** keep reading text within 65ch, keep tap targets at 48px (44px only for compact secondary controls), and keep the 3px yellow focus ring.",
+      "**Do** show game art only to identify a unit, item or tactician: Data Dragon pictures and the saved square portraits (`public/sets/<set>/units`) through `next/image`, tactician pictures from CommunityDragon (the one other allowed image host), with the name written beside them.",
+      "",
+      "# Don't:",
+      "**Don't** make the site's own screens resemble TFT or the Riot client: no navy and gold, no hexagon frames, no metallic borders, no splash art as decoration. The game-picture tokens stay inside the game pictures.",
+      "**Don't** colour anything by cost tier except a unit portrait's ring and the game pictures.",
+      "**Don't** call the coaching grade a rank, rating, MMR or ELO, and don't build leaderboards or public scores.",
+      "**Don't** put losses or mistakes in an alarm colour. Orange means \"try again\", and the marker red-pink belongs only to the teacher's pen on a sheet.",
+      "**Don't** give a final quiz a letter grade, or invent an overall figure that the data does not hold.",
+      "**Don't** set Bungee in paragraphs, or bold or semibold (it has one weight).",
+      "**Don't** add tracked uppercase labels above headings outside the school sheets' printed labels, or use typed characters as icons. Draw icons as SVG.",
+      "**Don't** pop menus in, jump folds in height, loop, pulse or spin anything, and don't override the global reduced-motion rule.",
+      "**Don't** use the yellow glow outside S grades and the wordmark, or the key edge on static elements.",
+      "**Don't** outline resting tiles. Depth comes from the hairline ring and the tonal steps; borders and rings mark state only."
     ],
     "rules": [
       {
         "name": "The Fixed Roles Rule",
-        "body": "Lemon is points and earned moments. Mint is correct and live. Coral is the action and reveals. Amber is try again. A colour never borrows another colour's job.",
+        "body": "Yellow is points and the next step. Green is correct and done. Pink is the action and reveals. Orange is try again. Sky is the real-game note. A colour never borrows another colour's job. The three lesson tracks take yellow, sky and orange as their lane colours; green and pink stay out, because they mean \"done\" and \"the action\".",
         "section": "colors"
       },
       {
         "name": "The Word Beside the Colour Rule",
-        "body": "No signal is carried by colour alone. Grades show a letter and a word (\"A, Strong\"). Answers show an icon and a word (\"Correct\", \"Tried\"). A top-4 finish shows a \"Top 4\" chip. Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.",
+        "body": "No signal is carried by colour alone. Grades show a letter and a word (\"A, Strong\"). Answers show an icon and a word (\"Correct\", \"Tried\"). A top-4 finish shows a \"Top 4\" chip. A final quiz says \"Passed\" or \"Not yet\". Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.",
         "section": "colors"
       },
       {
-        "name": "The Calm Bottom Rule",
-        "body": "C and D grades sit on Recessed Plum, never on amber or coral. The palette has no red. Low results are quiet, not alarming.",
+        "name": "The One Grade Language Rule",
+        "body": "Every grade, coaching and quiz alike, uses `components/paper/grades.ts`: S yellow, A green, B sky, C orange, D marker red-pink (`LETTER_INK`, the same as bar fills in `LETTER_FILL`, on the tints in `LETTER_TINT`), with its word (Excellent, Strong, Solid, Getting there, Room to grow). Low grades stay calm: the marker is the teacher's pen, not an alarm, and the word sits beside it. A final quiz never gets a letter.",
         "section": "colors"
       },
       {
         "name": "The No Rarity Ramp Rule",
-        "body": "Unit cost is a coin icon plus a number on a dark badge. Never colour by cost: the game's grey, green, blue, purple and gold ramp would make the screen look like the game client.",
+        "body": "Cost colours belong to unit portraits and game pictures only: a portrait carries the game's cost-colour ring wherever it appears (lesson and quiz pictures, the cheat sheet, board item cards, the lobby), so beginners recognise cost. The site's own chrome (buttons, panels, chips, headings, sections) never takes a cost colour.",
         "section": "colors"
       },
       {
         "name": "The Marquee Voice Rule",
-        "body": "Bungee carries short words and numbers only: the sign headline, tile and step numbers, placements, stat values, grade letters, the wordmark, and two-word tile calls (\"Start here\", \"Up next\"). Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.",
+        "body": "Bungee carries short words and numbers only: headings in signs, lesson and step numbers, placements, stat values, counts, grade letters, the wordmark, and short calls. Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.",
         "section": "typography"
       },
       {
         "name": "The Sentence Case Rule",
-        "body": "Bricolage text stays in sentence case. Bungee already gives the system its capitals. Do not add tracked uppercase labels above headings.",
+        "body": "Bricolage text stays in sentence case. Bungee already gives the system its capitals. One exception: the school sheets' small printed labels (`SHEET_LABEL` in `components/paper/links.ts`: kickers like \"Lessons and quizzes · private to you\" and `SheetFigure` labels) are tracked capitals, like a printed form. Nowhere else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Readable Hand Rule",
+        "body": "Handwriting appears only on the school sheets, at 20px or larger, and only for what a teacher writes. Titles, subject names, labels and numbers stay in Bricolage.",
         "section": "typography"
       },
       {
         "name": "The Tabular Rule",
-        "body": "Scores, levels, stages and stat values use tabular figures (the `tabular` utility), so numbers line up.",
+        "body": "Scores, levels, stages, counts and stat values use tabular figures (the `tabular` utility), so numbers line up.",
         "section": "typography"
       },
       {
-        "name": "The One Coral Rule",
-        "body": "Each screen has one primary action in coral. Repeats and alternatives use the secondary or ghost button.",
+        "name": "The One Primary Rule",
+        "body": "Each screen has one primary action. Outside the lessons it is pink; through a lesson, and for a hub's start or continue, it is the yellow `advance` button. Repeats and alternatives use the secondary or ghost button.",
         "section": "layout"
       },
       {
         "name": "The 48px Rule",
-        "body": "Every link, button, tab and nav item is at least 48px tall. Player screens keep the \"Skip to content\" link and `<main id=\"main\">`.",
+        "body": "Buttons, nav items, lesson rows and inputs are at least 48px tall (inputs 56px). A few compact secondary controls are 44px by design (a lane's \"About this level\" and chevron, card marks, the sticky bar's Top link, item icon hit areas). Player screens keep the \"Skip to content\" link and `<main id=\"main\">`.",
         "section": "layout"
       },
       {
-        "name": "The Lit Edge Rule",
-        "body": "Tiles get depth from the 1px inner highlight and the soft drop, never from an outline. Borders and rings appear only on inputs, the secondary button, dashed empty tiles, and state (a picked or right answer, the selected area tile).",
+        "name": "The Hairline Edge Rule",
+        "body": "Tiles get depth from the cream hairline ring and the soft drop, never from a border. Borders and rings appear only on inputs, the secondary and disabled buttons, dashed empty tiles, and state (a picked or right answer, the lit lesson row in its track colour, the viewer's own lobby row).",
         "section": "elevation"
       },
       {
-        "name": "The Buzzer Rule",
-        "body": "The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a buzzer edge on a static card, a badge or a decoration.",
+        "name": "The Key Edge Rule",
+        "body": "The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a key edge on a static card, a badge or a decoration.",
         "section": "elevation"
       },
       {
         "name": "The Earned Glow Rule",
-        "body": "Lemon glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.",
+        "body": "The yellow glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.",
         "section": "elevation"
       },
       {
         "name": "The Soft Rectangle Rule",
-        "body": "Every container is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. The profile radar is a five-point chart because there are five grade areas. Never redraw it with six points.",
+        "body": "Every container on the site's own screens is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. Hex spaces appear only inside game pictures.",
         "section": "shapes"
       },
       {
         "name": "The Played Once Rule",
-        "body": "Each screen has one entrance sequence (for example: sign pop and bulb chase, then tiles flipping in staggered). Then the screen holds still. Nothing loops, pulses or spins. Interactive lesson visuals may animate in response to each tap. Never override the reduced-motion rule.",
+        "body": "Each screen has one entrance sequence (for example: the Continue panel rises, the pips light in order, the rails fill). Then the screen holds still. Nothing loops, pulses or spins; the landing page's hero video is the one exception. Interactive lesson pictures and the practice round may animate in response to each press. Never override the reduced-motion rule.",
         "section": "components"
       }
     ],
     "dos": [
-      "**Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.",
-      "**Do** keep one coral primary action per screen. Make repeats and alternatives secondary or ghost.",
-      "**Do** pair every coloured signal with a word, letter or icon: \"A, Strong\", \"Correct\", \"Tried\", \"Top 4\".",
-      "**Do** call the score a \"coaching grade\", show it as a letter on a Grade Tile, and say it is private to the player.",
-      "**Do** keep tiles flat with the lit top edge and soft drop (the tile and lift shadows), and give the buzzer edge only to things you press.",
+      "**Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`, `duration-base`, `ease-snap`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.",
+      "**Do** keep one primary action per screen: pink outside the lessons, the yellow `advance` button for the next step through a lesson. Make repeats and alternatives secondary or ghost.",
+      "**Do** pair every coloured signal with a word, letter or icon: \"A, Strong\", \"Correct\", \"Tried\", \"Top 4\", \"Passed\".",
+      "**Do** take grade colours and words from `components/paper/grades.ts`, and build sheets from the shared paper parts (`SubjectRow`, `GradeBar`, `SubjectMark`, `SheetFigure`, `SubjectSheet`).",
+      "**Do** call the score a \"coaching grade\", and say it is private to the player.",
+      "**Do** keep tiles flat with the hairline ring and soft drop (the card and lift shadows), and give the key edge only to things you press.",
       "**Do** set short words and numbers in Bungee, and everything else in Bricolage Grotesque at the recorded weights.",
-      "**Do** play each screen's entrance once with the snap ease, and let reduced motion collapse it.",
-      "**Do** keep reading text within 65ch, keep tap targets at 48px or more, and keep the 3px lemon focus ring.",
-      "**Do** show unit and item pictures only from Data Dragon through `next/image`, with empty alt text and the name written beside them."
+      "**Do** use the shared motion: `ui/Collapse` for folds, `motion-details`, `motion-pop` and `motion-dialog`, the three duration tokens and the two eases.",
+      "**Do** keep reading text within 65ch, keep tap targets at 48px (44px only for compact secondary controls), and keep the 3px yellow focus ring.",
+      "**Do** show game art only to identify a unit, item or tactician: Data Dragon pictures and the saved square portraits (`public/sets/<set>/units`) through `next/image`, tactician pictures from CommunityDragon (the one other allowed image host), with the name written beside them."
     ],
     "donts": [
-      "**Don't** make anything resemble TFT or the Riot client: no navy and gold, no hexagon boards, frames or radar rings, no metallic borders, no splash art as decoration.",
-      "**Don't** colour units, items or anything else by cost tier.",
+      "**Don't** make the site's own screens resemble TFT or the Riot client: no navy and gold, no hexagon frames, no metallic borders, no splash art as decoration. The game-picture tokens stay inside the game pictures.",
+      "**Don't** colour anything by cost tier except a unit portrait's ring and the game pictures.",
       "**Don't** call the coaching grade a rank, rating, MMR or ELO, and don't build leaderboards or public scores.",
-      "**Don't** put C or D grades, losses or mistakes in an alarm colour. Amber means \"try again\", and the palette has no red.",
+      "**Don't** put losses or mistakes in an alarm colour. Orange means \"try again\", and the marker red-pink belongs only to the teacher's pen on a sheet.",
+      "**Don't** give a final quiz a letter grade, or invent an overall figure that the data does not hold.",
       "**Don't** set Bungee in paragraphs, or bold or semibold (it has one weight).",
-      "**Don't** add tracked uppercase eyebrow labels above headings, or use typed characters (\"?\", \"+\") as icons. Draw icons as SVG.",
-      "**Don't** loop, pulse or spin anything, and don't override the global reduced-motion rule.",
-      "**Don't** use the lemon glow outside S grades and the wordmark, or the buzzer edge on static elements.",
-      "**Don't** outline resting tiles. Depth comes from the lit edge and the tonal steps; borders and rings mark state only."
+      "**Don't** add tracked uppercase labels above headings outside the school sheets' printed labels, or use typed characters as icons. Draw icons as SVG.",
+      "**Don't** pop menus in, jump folds in height, loop, pulse or spin anything, and don't override the global reduced-motion rule.",
+      "**Don't** use the yellow glow outside S grades and the wordmark, or the key edge on static elements.",
+      "**Don't** outline resting tiles. Depth comes from the hairline ring and the tonal steps; borders and rings mark state only."
     ]
   }
 }

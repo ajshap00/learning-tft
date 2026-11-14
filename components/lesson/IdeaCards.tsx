@@ -7,14 +7,20 @@ import { cardStatus, ideaCardItems, stepCard } from "@/lib/lessons/idea-cards";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
 import { ArrowLeftIcon, ArrowRightIcon, BookIcon, CheckIcon } from "./icons";
 import { useStepNext } from "./LessonSteps";
+import { PictureGuide, type PictureFocus } from "./PictureGuide";
 import { StickyAside } from "./StickyAside";
 
 type IdeaCardsProps = {
   sections: LessonSection[];
   terms?: LessonTerm[];
   seeAlso?: LessonLink;
-  /** The picture column: the one-line task and the visual. Rendered once, so it keeps its state while cards change. */
+  /** The picture column. Rendered once, so it keeps its state while cards change. */
   picture: ReactNode;
+  /**
+   * The guided first view (PictureGuide): the picture's one-line task, and for each section the part of the
+   * picture it points at, or null. Left out, the picture is shown as given (it brings its own task line).
+   */
+  guide?: { task: string; focus: (PictureFocus | null)[] };
   /**
    * The picture is too wide for a side column (the whole game screen): on wide screens the card and its buttons
    * sit on top at reading width and the picture spans the full width below. Phones are the same either way.
@@ -36,7 +42,7 @@ type IdeaCardsProps = {
  * row, the picture follows the card, and the buttons ride in a bar along the
  * bottom of the screen while the card and picture are in view.
  */
-export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = false }: IdeaCardsProps) {
+export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, wide = false }: IdeaCardsProps) {
   const baseId = useId();
   const items = useMemo(() => ideaCardItems(sections, terms?.length ?? 0), [sections, terms]);
   const [current, setCurrent] = useState(0);
@@ -153,7 +159,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
                   }`}
                 >
                   {entry.kind === "card" && (
-                    <span aria-hidden="true" className={`font-display text-lg leading-none ${isCurrent ? "" : "text-accent"}`}>
+                    <span aria-hidden="true" className={`font-display text-lg leading-none ${isCurrent ? "" : read ? "text-accent" : "text-ink-muted"}`}>
                       {entry.number}
                     </span>
                   )}
@@ -220,7 +226,17 @@ export function IdeaCards({ sections, terms, seeAlso, picture, figures, wide = f
       </div>
 
       <StickyAside sticky={!wide} className={`min-w-0 ${wide ? "lg:row-start-5 lg:mt-8" : "lg:col-start-2 lg:row-span-3 lg:row-start-2"}`}>
-        {picture}
+        {guide ? (
+          <PictureGuide
+            focus={item.kind === "card" ? (guide.focus[item.number - 1] ?? null) : null}
+            number={item.kind === "card" ? item.number : null}
+            task={guide.task}
+          >
+            {picture}
+          </PictureGuide>
+        ) : (
+          picture
+        )}
       </StickyAside>
 
       {/*

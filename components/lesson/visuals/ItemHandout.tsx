@@ -12,6 +12,7 @@ import { boardLabel } from "@/lib/lessons/example-boards";
 import { give, handoutItems, handoutTeam, summarise, verdictFor, type Handout, type HandoutRole, type Verdict } from "@/lib/lessons/item-handout";
 import { Scene, Stage, StageButton, type Verdict as Tone } from "./Stage";
 import { pickLook } from "./Switches";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 const ROLE_WORDS: Record<HandoutRole, string> = { carry: "Carry", tank: "Main tank", other: "Other" };
 const KIND_WORDS = { offensive: "Damage", defensive: "Defensive" } as const;
@@ -109,7 +110,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
         ) : undefined
       }
     >
-      <Scene ground="arena">
+      <Scene ground="arena" region="board">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
           className="mx-auto mt-3 max-w-md"
@@ -118,81 +119,87 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
         />
       </Scene>
 
-      <h3 className="mt-4 text-sm font-bold text-ink-muted">Item bench</h3>
-      <ul className="mt-2 flex list-none flex-wrap gap-2 p-0" aria-label="Finished items to hand out">
-        {items.map(({ key, item }) => {
-          const used = given.has(key);
-          const on = picked === key;
-          return (
-            <li key={key} className="w-[4.5rem]">
+      <div {...focusRegion("items")} className="mt-4 rounded-control">
+        <h3 className="text-sm font-bold text-ink-muted">Item bench</h3>
+        <ul className="mt-2 flex list-none flex-wrap gap-2 p-0" aria-label="Finished items to hand out">
+          {items.map(({ key, item }) => {
+            const used = given.has(key);
+            const on = picked === key;
+            return (
+              <li key={key} className="w-[4.5rem]">
+                <button
+                  type="button"
+                  disabled={used}
+                  aria-pressed={on}
+                  aria-label={`${item.name}: ${item.statKind ? KIND_WORDS[item.statKind].toLowerCase() : ""} item, gives ${item.statWords?.join(", ")}. ${used ? "Handed out" : on ? "Picked up" : "Pick up"}`}
+                  onClick={() => {
+                    setPicked(on ? null : key);
+                    setVerdict(null);
+                  }}
+                  className={`flex w-full flex-col items-center gap-1 p-1.5 disabled:cursor-default disabled:opacity-30 ${pickLook(on)} ${on ? "-translate-y-1" : ""}`}
+                >
+                  <ItemIcon item={item} size={40} className="rounded-md ring-1 ring-game-trim/50" />
+                  <span className={`text-xs leading-tight font-bold ${item.statKind === "defensive" ? "text-ink-muted" : "text-ink"}`}>
+                    {item.statKind ? KIND_WORDS[item.statKind] : "Item"}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div {...focusRegion("units")} className="mt-4 rounded-control">
+        <h3 className="text-sm font-bold text-ink-muted">Give it to</h3>
+        <div role="group" aria-label="Units on your board" className="mt-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+          {team.map((m) => {
+            const held = itemsOf(m.unit.id);
+            return (
               <button
+                key={m.unit.id}
                 type="button"
-                disabled={used}
-                aria-pressed={on}
-                aria-label={`${item.name}: ${item.statKind ? KIND_WORDS[item.statKind].toLowerCase() : ""} item, gives ${item.statWords?.join(", ")}. ${used ? "Handed out" : on ? "Picked up" : "Pick up"}`}
-                onClick={() => {
-                  setPicked(on ? null : key);
-                  setVerdict(null);
-                }}
-                className={`flex w-full flex-col items-center gap-1 p-1.5 disabled:cursor-default disabled:opacity-30 ${pickLook(on)} ${on ? "-translate-y-1" : ""}`}
+                disabled={!pickedItem}
+                onClick={() => handTo(m.unit.id)}
+                aria-label={`${m.unit.name}, ${ROLE_WORDS[m.role].toLowerCase()}, holds ${held.length} of ${cap} items${held.length ? `: ${held.map((i) => i.name).join(", ")}` : ""}.${pickedItem ? ` Give ${pickedItem.name}.` : ""}`}
+                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1.5 text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${
+                  pickedItem ? "bg-raised ring-2 ring-accent/60 hover:ring-accent" : "bg-sunken"
+                }`}
               >
-                <ItemIcon item={item} size={40} className="rounded-md ring-1 ring-game-trim/50" />
-                <span className={`text-xs leading-tight font-bold ${item.statKind === "defensive" ? "text-ink-muted" : "text-ink"}`}>
-                  {item.statKind ? KIND_WORDS[item.statKind] : "Item"}
+                <UnitPortrait unit={m.unit} sizes="80px" edge className="size-10 shrink-0 rounded-sm" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-bold">{m.unit.name}</span>
+                  <span className="block text-xs text-ink-muted">{ROLE_WORDS[m.role]}</span>
+                </span>
+                <span aria-hidden="true" className="flex shrink-0 gap-0.5">
+                  {Array.from({ length: cap }, (_, i) =>
+                    held[i]?.imageUrl ? (
+                      <Image key={i} src={held[i].imageUrl!} alt="" width={18} height={18} className="animate-pop rounded-[3px] ring-1 ring-paper" />
+                    ) : (
+                      <span key={i} className="size-[18px] rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
+                    ),
+                  )}
                 </span>
               </button>
-            </li>
-          );
-        })}
-      </ul>
-
-      <h3 className="mt-4 text-sm font-bold text-ink-muted">Give it to</h3>
-      <div role="group" aria-label="Units on your board" className="mt-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
-        {team.map((m) => {
-          const held = itemsOf(m.unit.id);
-          return (
-            <button
-              key={m.unit.id}
-              type="button"
-              disabled={!pickedItem}
-              onClick={() => handTo(m.unit.id)}
-              aria-label={`${m.unit.name}, ${ROLE_WORDS[m.role].toLowerCase()}, holds ${held.length} of ${cap} items${held.length ? `: ${held.map((i) => i.name).join(", ")}` : ""}.${pickedItem ? ` Give ${pickedItem.name}.` : ""}`}
-              className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1.5 text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${
-                pickedItem ? "bg-raised ring-2 ring-accent/60 hover:ring-accent" : "bg-sunken"
-              }`}
-            >
-              <UnitPortrait unit={m.unit} sizes="80px" edge className="size-10 shrink-0 rounded-sm" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold">{m.unit.name}</span>
-                <span className="block text-xs text-ink-muted">{ROLE_WORDS[m.role]}</span>
-              </span>
-              <span aria-hidden="true" className="flex shrink-0 gap-0.5">
-                {Array.from({ length: cap }, (_, i) =>
-                  held[i]?.imageUrl ? (
-                    <Image key={i} src={held[i].imageUrl!} alt="" width={18} height={18} className="animate-pop rounded-[3px] ring-1 ring-paper" />
-                  ) : (
-                    <span key={i} className="size-[18px] rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
-                  ),
-                )}
-              </span>
-            </button>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2 text-sm" aria-label="Running count">
-        <p className={`m-0 rounded-control px-3 py-2 ${sum.stacked >= sum.spread && sum.given > 0 ? "bg-correct-tint" : "bg-sunken"}`}>
-          <span className="block text-xs text-ink-muted">Stacked on carry and tank</span>
-          <span className="font-display text-xl tabular">{sum.stacked}</span>
-        </p>
-        <p className={`m-0 rounded-control px-3 py-2 ${sum.spread > sum.stacked ? "bg-retry-tint" : "bg-sunken"}`}>
-          <span className="block text-xs text-ink-muted">Spread one each on others</span>
-          <span className="font-display text-xl tabular">{sum.spread}</span>
+      <div {...focusRegion("count")} className="mt-4 rounded-control">
+        <div className="grid grid-cols-2 gap-2 text-sm" aria-label="Running count">
+          <p className={`m-0 rounded-control px-3 py-2 ${sum.stacked >= sum.spread && sum.given > 0 ? "bg-correct-tint" : "bg-sunken"}`}>
+            <span className="block text-xs text-ink-muted">Stacked on carry and tank</span>
+            <span className="font-display text-xl tabular">{sum.stacked}</span>
+          </p>
+          <p className={`m-0 rounded-control px-3 py-2 ${sum.spread > sum.stacked ? "bg-retry-tint" : "bg-sunken"}`}>
+            <span className="block text-xs text-ink-muted">Spread one each on others</span>
+            <span className="font-display text-xl tabular">{sum.spread}</span>
+          </p>
+        </div>
+        <p className="mt-2 mb-0 text-xs text-ink-muted">
+          Matched to the unit&apos;s job: {sum.matched} of {sum.given}. A unit holds at most {cap} items.
         </p>
       </div>
-      <p className="mt-2 mb-0 text-xs text-ink-muted">
-        Matched to the unit&apos;s job: {sum.matched} of {sum.given}. A unit holds at most {cap} items.
-      </p>
     </Stage>
   );
 }

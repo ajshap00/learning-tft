@@ -16,7 +16,12 @@
         "Augments are bonuses that last the whole game.",
         "In most sets you pick one of three at {{augmentRounds}}."
       ],
-      "figure": {"kind": "stages", "stage": "2-1", "focus": "augment"}
+      "figure": {
+        "kind": "stages",
+        "stage": "2-1",
+        "focus": "augment"
+      },
+      "focus": "choices"
     },
     {
       "heading": "Three broad kinds",
@@ -24,7 +29,11 @@
         "Most augments fall into three broad kinds: economy augments give you gold, experience, units or rerolls, while combat and item augments make your fights stronger now.",
         "Trait augments boost one trait, so they only help a board that plays it."
       ],
-      "figure": {"kind": "augments", "show": "kinds"}
+      "figure": {
+        "kind": "augments",
+        "show": "kinds"
+      },
+      "focus": "choices"
     },
     {
       "heading": "How to choose",
@@ -34,7 +43,17 @@
         "A trait augment fits when you already hold many units of that trait.",
         "Whichever kind you take, pick one that fits the board you already have."
       ],
-      "figure": {"kind": "checklist", "title": "Which kind fits now", "items": ["Healthy and ahead: economy can pay off", "Low on health: combat or item, to win soon", "Many units of one trait: that trait's augment", "Always: one that fits the board you have"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "Which kind fits now",
+        "items": [
+          "Healthy and ahead: economy can pay off",
+          "Low on health: combat or item, to win soon",
+          "Many units of one trait: that trait's augment",
+          "Always: one that fits the board you have"
+        ]
+      },
+      "focus": "moment"
     },
     {
       "heading": "A low-health pick",
@@ -42,7 +61,12 @@
         "Say it's the second augment round, your health is low, and your board already has a few upgrades.",
         "A combat or item augment helps you win the next fights, while an economy one only pays off if you survive long enough to use it."
       ],
-      "figure": {"kind": "stages", "stage": "3-2", "focus": "augment"}
+      "figure": {
+        "kind": "stages",
+        "stage": "3-2",
+        "focus": "augment"
+      },
+      "focus": "situation"
     },
     {
       "heading": "Kinds of economy",
@@ -50,7 +74,11 @@
         "Economy augments pay in different ways, and each suits a different spot.",
         "Gold suits saving up, free units help a decent board get strong, free rerolls work best when your bench holds several pairs, and experience pushes you towards higher levels."
       ],
-      "figure": {"kind": "augments", "show": "economy"}
+      "figure": {
+        "kind": "augments",
+        "show": "economy"
+      },
+      "focus": "choices"
     },
     {
       "heading": "When you have no plan",
@@ -58,7 +86,10 @@
         "Some augments hand you a direction, such as a set of units or an item that adds a trait.",
         "They help most when you don't have a plan yet, and you can pass on them when you already have a strong one."
       ],
-      "figure": {"kind": "recipe", "item": "emblem"}
+      "figure": {
+        "kind": "recipe",
+        "item": "emblem"
+      }
     },
     {
       "heading": "Mix them",
@@ -67,7 +98,12 @@
         "You may find all your units and still lose.",
         "Late losses hurt, too: in stage 6 a loss costs {{damageStage6}} health before the enemy units left are even counted."
       ],
-      "figure": {"kind": "health", "show": "loss", "stage": 6, "survivors": 4}
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 6,
+        "survivors": 4
+      }
     }
   ],
   "terms": [

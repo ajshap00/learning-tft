@@ -22,7 +22,8 @@
         "kind": "stages",
         "stage": "2-1",
         "focus": "augment"
-      }
+      },
+      "focus": "board"
     },
     {
       "heading": "Build an item early",
@@ -34,7 +35,8 @@
       "figure": {
         "kind": "recipe",
         "item": "opening"
-      }
+      },
+      "focus": "parts"
     },
     {
       "heading": "Mind the part you keep",
@@ -51,7 +53,8 @@
           "Does that part make strong items for many boards?",
           "Combine the pair that leaves the better part"
         ]
-      }
+      },
+      "focus": "parts"
     },
     {
       "heading": "When to play for wins",
@@ -63,7 +66,8 @@
       "figure": {
         "kind": "streak",
         "results": "WWWWWW"
-      }
+      },
+      "focus": "checklist"
     },
     {
       "heading": "Check before you commit",
@@ -86,7 +90,8 @@
           1,
           2
         ]
-      }
+      },
+      "focus": "checklist"
     },
     {
       "heading": "When to save instead",
@@ -99,7 +104,8 @@
       "figure": {
         "kind": "augments",
         "show": "economy"
-      }
+      },
+      "focus": "plans"
     },
     {
       "heading": "Saving, in numbers",
@@ -113,7 +119,8 @@
         "show": "loss",
         "stage": 2,
         "survivors": 2
-      }
+      },
+      "focus": "plans"
     },
     {
       "heading": "Don't sit in the middle",
@@ -125,7 +132,8 @@
       "figure": {
         "kind": "streak",
         "results": "WLWLW"
-      }
+      },
+      "focus": "plans"
     }
   ],
   "terms": [

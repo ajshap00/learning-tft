@@ -20,6 +20,7 @@ import { boardLabel, openingItem, PICTURE_WHAT } from "@/lib/lessons/example-boa
 import type { ItemView } from "@/lib/sets/catalog";
 import { Scene, SceneLabel, Stage } from "./Stage";
 import { Toggle } from "./Switches";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 type AugmentCard = "economy" | "combat" | "item";
 const AUGMENTS: {
@@ -104,17 +105,19 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
       }
     >
       <Scene>
-        <SceneLabel>Your board in stage 2</SceneLabel>
-        <div className="mx-auto mt-3 max-w-sm">
-          {pieces.length > 0 ? (
-            <HexBoard pieces={pieces} label={`Your board: ${describe}.`} />
-          ) : (
-            <p className="text-sm text-ink-muted">This set&apos;s units are not downloaded yet.</p>
-          )}
+        <div {...focusRegion("board")} className="rounded-control">
+          <SceneLabel>Your board in stage 2</SceneLabel>
+          <div className="mx-auto mt-3 max-w-sm">
+            {pieces.length > 0 ? (
+              <HexBoard pieces={pieces} label={`Your board: ${describe}.`} />
+            ) : (
+              <p className="text-sm text-ink-muted">This set&apos;s units are not downloaded yet.</p>
+            )}
+          </div>
         </div>
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
-          <div>
+          <div {...focusRegion("parts")} className="rounded-control">
             <SceneLabel>Item parts on the bench</SceneLabel>
             <div className="mt-1 flex min-h-11 items-center gap-2">
               {bench.map((part) => (
@@ -122,7 +125,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
               ))}
             </div>
           </div>
-          <div className="min-w-0 flex-1 basis-56">
+          <div {...focusRegion("augment")} className="min-w-0 flex-1 basis-56 rounded-control">
             <SceneLabel>Augment you took</SceneLabel>
             <ul className="mt-1 grid list-none grid-cols-3 gap-1.5 p-0">
               {AUGMENTS.map((a) => {
@@ -149,7 +152,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
       </Scene>
 
       {/* The switches sit straight under the picture they change, before the two plans they decide between. */}
-      <div role="group" aria-label="Win-streak checklist" className="mt-4 grid grid-cols-1 gap-2 min-[440px]:grid-cols-2">
+      <div {...focusRegion("checklist")} role="group" aria-label="Win-streak checklist" className="mt-4 grid grid-cols-1 gap-2 rounded-control min-[440px]:grid-cols-2">
         {CHECK_ORDER.map((key) => (
           <Toggle key={key} on={check[key]} onFlip={() => setCheck((c) => ({ ...c, [key]: !c[key] }))}>
             {CHECK_WORDS[key]}
@@ -157,7 +160,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
         ))}
       </div>
 
-      <div className="mt-4 grid gap-2 min-[440px]:grid-cols-2">
+      <div {...focusRegion("plans")} className="mt-4 grid gap-2 rounded-control min-[440px]:grid-cols-2">
         {(["play-for-wins", "save"] as OpeningPlan[]).map((plan) => {
           const chosen = plan === verdict.plan;
           return (

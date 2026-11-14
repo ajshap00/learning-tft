@@ -62,6 +62,15 @@ Rules for writing them:
 
 Models: `quick-start/03-gold.json`, `next-steps/03-streaks.json` and `decisions/02-team-strength.json` have a figure on every card.
 
+## Picture focus (2026-11-13)
+
+A lesson's main picture can guide the eye one part at a time, so a busy picture opens with one clear starting point instead of everything at once. A section may name the part of the picture it is about in `focus`; while that card is open, `lesson/PictureGuide` lights that part with a yellow ring and dims the picture's other marked parts (still visible and usable). Above the picture it says "Look here first: <part>" on card 1 and "In the picture: <part>" after it, then the `pictureTask` line. "Show everything" turns the dimming off for the reader. Cards without `focus` show the picture plainly.
+
+- The part names and their words live in `lib/lessons/focus-regions.ts` (`PICTURE_REGIONS`, keyed by `visual`). The loader rejects a `focus` that is not listed for the lesson's visual, and a test checks that each visual's component marks every listed part (`focusRegion("name")` spread on the element, or `region="name"` on `Stage`/`Scene`).
+- To add parts to a picture: list them in `PICTURE_REGIONS` with a short lower-case label (at most 8 words, it finishes "Look here first: ..."), mark the elements in the component, and add the visual's file to the map in `tests/lessons-focus.test.ts`. Parts may nest; the lit part's parents and children are never dimmed.
+- Writing rules: when a lesson uses `focus`, card 1 must have one and it should be a part visible near the top of the picture, because it is the lesson's starting point. Point each card at the part its text is about; leave `focus` out for cards about habits or ideas the picture does not show (often the last card). Do not change card text to fit a part.
+- Lessons with parts so far (2026-11-13): spend-or-save, team-strength, your-opening, starter-boards, unit-classes, who-gets-the-item, frontline-or-backline, augments, scouting-and-pivoting (the game screen: its parts are the screen areas, and the picture starts on the card's part). The lighter pictures (one control and one result) do without.
+
 Earlier update (2026-11-11): each lesson added a one-line teaser (now `subtitle`), `inGame` points and an optional `mistake`; ideas from two beginner guides were folded in; a ninth lesson, "Your first game plan", was added.
 
 All numbers below are core TFT rules that have been stable across sets, but each set can change them. Check every number against the live patch before shipping. Keep numbers in a data file (`data/rules.json`) so one edit updates every lesson.

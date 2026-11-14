@@ -93,6 +93,11 @@ export interface LessonSection {
   lines: string[];
   /** The card's small picture (lib/lessons/figures, docs/lesson-content.md "Card figures"). Optional. */
   figure?: FigureSpec;
+  /**
+   * The part of the lesson's main picture this card is about (a name from lib/lessons/focus-regions for the
+   * lesson's `visual`). While the card is open that part is lit and the rest of the picture dimmed. Optional.
+   */
+  focus?: string;
 }
 
 export interface LessonLink {

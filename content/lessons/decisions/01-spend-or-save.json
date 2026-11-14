@@ -21,7 +21,8 @@
       "figure": {
         "kind": "gold",
         "show": "growth"
-      }
+      },
+      "focus": "moment"
     },
     {
       "heading": "Rolling or levelling",
@@ -34,7 +35,8 @@
       "figure": {
         "kind": "bench",
         "show": "pairs"
-      }
+      },
+      "focus": "moment"
     },
     {
       "heading": "Doing both at once",
@@ -47,7 +49,8 @@
       "figure": {
         "kind": "shop",
         "show": "buttons"
-      }
+      },
+      "focus": "move"
     },
     {
       "heading": "Let your health decide",
@@ -61,7 +64,8 @@
         "kind": "gold",
         "show": "interest",
         "gold": 56
-      }
+      },
+      "focus": "health"
     },
     {
       "heading": "Medium and low health",
@@ -76,7 +80,8 @@
         "show": "loss",
         "stage": 5,
         "survivors": 3
-      }
+      },
+      "focus": "path"
     },
     {
       "heading": "One moment, walked through",
@@ -88,7 +93,8 @@
       "figure": {
         "kind": "level",
         "level": 7
-      }
+      },
+      "focus": "move"
     },
     {
       "heading": "Don't hoard at low health",
@@ -103,7 +109,8 @@
         "stage": 4,
         "survivors": 3,
         "health": 20
-      }
+      },
+      "focus": "health"
     },
     {
       "heading": "Item parts work the same",

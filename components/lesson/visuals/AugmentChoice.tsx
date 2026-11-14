@@ -24,6 +24,7 @@ import {
 import type { UnitView } from "@/lib/sets/catalog";
 import { Scene, SceneLabel, Stage, type Verdict } from "./Stage";
 import { pickLook } from "./Switches";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 const FIT_VERDICT: Record<Fit, Verdict> = { best: "good", okay: "okay", poor: "poor" };
 const FIT_RING: Record<Fit, string> = { best: "ring-correct", okay: "ring-accent", poor: "ring-retry" };
@@ -96,7 +97,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
           : "Example cards by kind. A reroll swaps a card for another example of its kind."
       }
       controls={
-        <div role="group" aria-label="Your situation" className="flex w-full flex-wrap gap-2">
+        <div {...focusRegion("situation")} role="group" aria-label="Your situation" className="flex w-full flex-wrap gap-2 rounded-control">
           {situations.map((s) => (
             <button
               key={s.id}
@@ -132,9 +133,11 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
         </p>
       )}
       <Scene>
-        <Moment situation={now} />
+        <div {...focusRegion("moment")} className="rounded-control">
+          <Moment situation={now} />
+        </div>
         <p className="mt-4 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
-        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-3" aria-label="Three augments to choose from">
+        <ul {...focusRegion("choices")} className="m-0 grid list-none grid-cols-1 gap-2 rounded-control p-0 sm:grid-cols-3" aria-label="Three augments to choose from">
           {SLOTS.map((slot) => {
             const card = cardAt(now.offers[slot], rerolls[slot]);
             const on = picked === slot;

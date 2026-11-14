@@ -16,7 +16,12 @@
         "Your board has two halves.",
         "Your front line is the tanks and fighters in the front rows, and your back line is the damage dealers behind them."
       ],
-      "figure": {"kind": "board", "step": "final", "highlight": "front"}
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "front"
+      },
+      "focus": "board"
     },
     {
       "heading": "Watch how you lose",
@@ -24,7 +29,16 @@
         "When you lose a fight, watch it from start to end rather than only looking at the result.",
         "The side that gives way first tells you what to fix."
       ],
-      "figure": {"kind": "checklist", "title": "After a lost fight", "items": ["Watch the whole fight, not only the result", "Which side gave way first?", "Fix that side before anything else"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "After a lost fight",
+        "items": [
+          "Watch the whole fight, not only the result",
+          "Which side gave way first?",
+          "Fix that side before anything else"
+        ]
+      },
+      "focus": "fights"
     },
     {
       "heading": "Close losses cost less",
@@ -33,7 +47,12 @@
         "So in stage 4, every enemy unit you leave alive adds to the base of {{damageStage4}}.",
         "That's why a stronger side helps even in fights you lose, because each enemy unit it takes down is health you keep."
       ],
-      "figure": {"kind": "health", "show": "loss", "stage": 4, "survivors": 3}
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 4,
+        "survivors": 3
+      }
     },
     {
       "heading": "Fix that side",
@@ -42,7 +61,11 @@
         "If your front holds but the enemy never falls, strengthen your damage instead.",
         "For the front, a tank with a mix of health, armor and magic resist holds out longest."
       ],
-      "figure": {"kind": "items", "show": "tank"}
+      "figure": {
+        "kind": "items",
+        "show": "tank"
+      },
+      "focus": "fixes"
     },
     {
       "heading": "A stage 3 example",
@@ -51,7 +74,11 @@
         "Your next defensive item goes on your main tank, and your next gold buys another front-line unit or a 2-star tank.",
         "Once the front holds longer, your damage dealers get the time they need to work."
       ],
-      "figure": {"kind": "units", "pick": "front-line"}
+      "figure": {
+        "kind": "units",
+        "pick": "front-line"
+      },
+      "focus": "fights"
     },
     {
       "heading": "A melee carry needs cover",
@@ -59,7 +86,12 @@
         "A melee carry fights up close, so if it falls before it deals much damage, the fix may be cover rather than more damage.",
         "Keep a tank right beside it, so enemies reach and hit the tank first, or give it an item that keeps it alive."
       ],
-      "figure": {"kind": "board", "step": "final", "highlight": "melee-carry"}
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "melee-carry"
+      },
+      "focus": "board"
     },
     {
       "heading": "Keep a balance",
@@ -67,7 +99,10 @@
         "Tanks buy time, and damage dealers use that time to win.",
         "So don't put everything into one side, because each side needs the other."
       ],
-      "figure": {"kind": "units", "pick": "carry-and-tank"}
+      "figure": {
+        "kind": "units",
+        "pick": "carry-and-tank"
+      }
     }
   ],
   "inGame": [

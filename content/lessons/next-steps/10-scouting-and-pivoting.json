@@ -17,7 +17,11 @@
         "You'll see their board, bench and items, and selecting your own row brings you back.",
         "Do it in the planning time between fights."
       ],
-      "figure": {"kind": "health", "show": "lobby"}
+      "figure": {
+        "kind": "health",
+        "show": "lobby"
+      },
+      "focus": "players"
     },
     {
       "heading": "What to look for",
@@ -26,7 +30,12 @@
         "Units that others collect too are contested, which means fewer copies are left for you.",
         "Check your next opponent's layout as well, so you can move your carry away from threats."
       ],
-      "figure": {"kind": "board", "step": "final", "highlight": "weak-side"}
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "weak-side"
+      },
+      "focus": "traits"
     },
     {
       "heading": "When to scout",
@@ -35,7 +44,12 @@
         "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4.",
         "So if the players you could meet are about to get stronger, don't spend gold to protect a win streak you'll probably lose; keep it and earn interest instead."
       ],
-      "figure": {"kind": "stages", "stage": "3-4", "focus": "carousel"}
+      "figure": {
+        "kind": "stages",
+        "stage": "3-4",
+        "focus": "carousel"
+      },
+      "focus": "stage"
     },
     {
       "heading": "Good reasons to pivot",
@@ -44,7 +58,16 @@
         "First, two or more players may be collecting the same units as you; second, the shop and your items may keep pointing to something else.",
         "The third is that you aren't finding the upgrades you need."
       ],
-      "figure": {"kind": "checklist", "title": "Good reasons to pivot", "items": ["Two or more players collect your units", "The shop and your items point elsewhere", "You aren't finding the upgrades you need"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "Good reasons to pivot",
+        "items": [
+          "Two or more players collect your units",
+          "The shop and your items point elsewhere",
+          "You aren't finding the upgrades you need"
+        ]
+      },
+      "focus": "shop"
     },
     {
       "heading": "Before a big roll",
@@ -52,7 +75,12 @@
         "Say you're about to roll for your carry, and scouting shows two other players holding copies of it.",
         "Fewer copies are left for you, so either roll knowing it will be harder, or move to a carry with the same job so your items still fit."
       ],
-      "figure": {"kind": "units", "pick": "costs", "show": "pool"}
+      "figure": {
+        "kind": "units",
+        "pick": "costs",
+        "show": "pool"
+      },
+      "focus": "players"
     },
     {
       "heading": "How to pivot safely",
@@ -61,7 +89,11 @@
         "Sell the old item holder to get its items back for the new unit, and keep units with the same job, so your items still fit.",
         "It's easier with a fallback in mind, a second board you know, so when a plan fails you switch to it rather than forcing the first one."
       ],
-      "figure": {"kind": "items", "show": "holder"}
+      "figure": {
+        "kind": "items",
+        "show": "holder"
+      },
+      "focus": "bench"
     },
     {
       "heading": "When not to pivot",
@@ -70,7 +102,12 @@
         "And if you've had one unlucky shop, give it a few rounds before you change anything.",
         "Late losses are costly, at least {{damageStage5}} health each in stage 5, so a half-built new board can cost you the game."
       ],
-      "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 5}
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 5,
+        "survivors": 5
+      }
     }
   ],
   "terms": [

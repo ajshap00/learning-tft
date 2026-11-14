@@ -20,6 +20,7 @@ import {
 } from "@/lib/lessons/spend-or-save";
 import type { UnitView } from "@/lib/sets/catalog";
 import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 import { Scene, SceneLabel, Stage } from "./Stage";
 import { Choice } from "./Switches";
 
@@ -91,7 +92,7 @@ export function SpendOrSave({
       picture={boardLabel({ madeUp }, PICTURE_WHAT.madeUpMoment)}
       note="Example numbers. The health bands are a rule of thumb for learning, not a game rule: judge your health against the other players."
     >
-      <Scene>
+      <Scene region="moment">
         <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
           <GoldTab gold={EXAMPLE_GOLD[s.gold]} streak={s.winStreak ? EXAMPLE_STREAK : undefined} streakKind="win" spoken />
           <div className="flex items-center gap-2">
@@ -123,7 +124,7 @@ export function SpendOrSave({
       </Scene>
 
       <ol aria-label="From your health to the move" className="m-0 mt-5 list-none p-0">
-        <Step mark={1}>
+        <Step mark={1} region="health">
           <Ask ask="How much health do you have?" />
           <Choice
             label="How much health do you have?"
@@ -137,7 +138,7 @@ export function SpendOrSave({
           />
         </Step>
         {asked.map((q, i) => (
-          <Step key={`${health}-${q}`} mark={i + 2} enter={touched}>
+          <Step key={`${health}-${q}`} mark={i + 2} enter={touched} region="path">
             <Ask ask={QUESTION_WORDS[q].ask} hint={QUESTION_WORDS[q].hint} />
             <Choice
               label={QUESTION_WORDS[q].ask}
@@ -151,7 +152,7 @@ export function SpendOrSave({
             />
           </Step>
         ))}
-        <Step mark={<ArrowRightIcon size={16} />} last>
+        <Step mark={<ArrowRightIcon size={16} />} last region="move">
           <div aria-live="polite">
             <Pop key={`${move}-${reason}`} enter={touched} className="rounded-control bg-accent-tint px-4 py-3">
               <p className="m-0 text-sm font-bold text-accent">So the move is</p>
@@ -173,10 +174,23 @@ export function SpendOrSave({
  * One step on the path: a lit mark joined to the next step by a line. `enter`
  * is read once, when the step first appears, so only new steps rise in.
  */
-function Step({ mark, last = false, enter = false, children }: { mark: ReactNode; last?: boolean; enter?: boolean; children: ReactNode }) {
+function Step({
+  mark,
+  last = false,
+  enter = false,
+  region,
+  children,
+}: {
+  mark: ReactNode;
+  last?: boolean;
+  enter?: boolean;
+  /** The part name a reading card can point at (lib/lessons/focus-regions). */
+  region: string;
+  children: ReactNode;
+}) {
   const [rise] = useState(enter);
   return (
-    <li className={`relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 ${last ? "" : "pb-5"} ${rise ? "animate-rise" : ""}`}>
+    <li {...focusRegion(region)} className={`relative grid rounded-control grid-cols-[2rem_minmax(0,1fr)] gap-x-3 ${last ? "" : "pb-5"} ${rise ? "animate-rise" : ""}`}>
       {!last && <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-0.5 bg-accent/50" />}
       <span
         aria-hidden="true"

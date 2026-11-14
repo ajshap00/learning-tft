@@ -339,6 +339,15 @@ export type QuizQuestion = {
   difficulty?: Difficulty;
 };
 
+/**
+ * What the question screen and its feedback read (components/quiz/QuizQuestionView,
+ * QuizFeedback): a quiz question, or a final quiz question (lib/quizzes/final.ts),
+ * which has no picture, kind or subject.
+ */
+export type ShownQuestion = Pick<QuizQuestion, "prompt" | "context" | "options" | "correctOptionId" | "explanation" | "optionNotes" | "takeaway" | "lesson" | "difficulty"> & {
+  picture?: QuizPicture;
+};
+
 export type Difficulty = 1 | 2 | 3;
 
 /** An authored "level or roll" moment from content/quizzes/level-or-roll.json, placeholders filled. */

@@ -17,6 +17,7 @@ import { seenWith } from "@/lib/quizzes/select";
 import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 import { choiceName, LoadFailed, QuizHub, type HubLessons } from "./QuizHub";
+import type { FinalTrackInfo } from "./final/FinalQuizzes";
 import { QuizQuestionView } from "./QuizQuestionView";
 import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useDeviceHistory, useSavedAttempt } from "./useAttempt";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
@@ -37,7 +38,7 @@ type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptR
  * device), so leaving early keeps what was answered. Private: nothing is
  * compared with anyone.
  */
-export function QuizHome({ kit, lessons = {} }: { kit: QuizKit; lessons?: HubLessons }) {
+export function QuizHome({ kit, lessons = {}, finals = [] }: { kit: QuizKit; lessons?: HubLessons; finals?: FinalTrackInfo[] }) {
   const { book, ready } = useGradebook();
   const { attempt: saved } = useSavedAttempt();
   const history = useDeviceHistory();
@@ -188,6 +189,7 @@ export function QuizHome({ kit, lessons = {} }: { kit: QuizKit; lessons?: HubLes
         onStart={start}
         onPrefetch={prefetch}
         onResume={() => setPaused(false)}
+        finals={finals}
       />
     </div>
   );

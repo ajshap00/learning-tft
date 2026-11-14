@@ -1,4 +1,6 @@
-import { QUIZ } from "@/config/quiz";
+import { FINAL_QUIZ, QUIZ } from "@/config/quiz";
+import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
+import type { AttemptResult } from "@/lib/quizzes/history";
 import { emptyProgress, type LessonResult, type Progress } from "@/lib/lessons/progress";
 import { emptyGradebook, type Gradebook } from "@/lib/quizzes/gradebook";
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
@@ -92,4 +94,38 @@ export function parseAnswerBody(body: unknown, now: number): { subject: QuizSubj
   if (!isRecord(body) || !isQuizSubject(body.subject) || typeof body.correct !== "boolean") return null;
   if (body.at === undefined) return { subject: body.subject, answer: { correct: body.correct, at: now } };
   return isTime(body.at, now) ? { subject: body.subject, answer: { correct: body.correct, at: body.at } } : null;
+}
+
+const isTrackId = (v: unknown): v is TrackId => typeof v === "string" && (TRACK_IDS as readonly string[]).includes(v);
+
+/** One final quiz result from the browser: a known track, the configured number of questions, a plausible time. */
+function parseFinalResult(value: unknown, now: number): { trackId: TrackId; result: AttemptResult } | null {
+  if (!isRecord(value) || !isTrackId(value.trackId)) return null;
+  const { right, total } = value;
+  const trackId = value.trackId;
+  if (total !== FINAL_QUIZ.questions[trackId] || typeof right !== "number" || !Number.isInteger(right) || right < 0 || right > total) return null;
+  if (value.at === undefined) return { trackId, result: { right, total, at: now } };
+  return isTime(value.at, now) ? { trackId, result: { right, total, at: value.at } } : null;
+}
+
+/** POST /api/quizzes/final: `{ trackId, right, total, at? }`. A missing time means now. */
+export function parseFinalResultBody(body: unknown, now: number): { trackId: TrackId; result: AttemptResult } | null {
+  return parseFinalResult(body, now);
+}
+
+/**
+ * The import's optional `finalResults` (a browser from before final quizzes
+ * sends none): `{ [trackId]: [{ right, total, at }] }`, bad entries dropped.
+ * A malformed value counts as none rather than failing the whole import.
+ */
+export function parseFinalResultsBody(value: unknown, now: number): { trackId: TrackId; result: AttemptResult }[] {
+  if (!isRecord(value)) return [];
+  return Object.entries(value).flatMap(([trackId, list]) =>
+    Array.isArray(list)
+      ? list.slice(0, FINAL_QUIZ.resultsKept * 5).flatMap((r) => {
+          const parsed = parseFinalResult(isRecord(r) ? { ...r, trackId } : null, now);
+          return parsed ? [parsed] : [];
+        })
+      : [],
+  );
 }

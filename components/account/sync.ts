@@ -1,12 +1,14 @@
 "use client";
 
-// Sends each lesson finished and quiz answer given to the signed-in account
+// Sends each lesson finished, quiz answer given and final quiz finished to the signed-in account
 // as it happens (docs/milestone-4-plan.md, section 5). The browser copy is
 // saved first and is never undone here: if a send fails (offline, signed out
 // meanwhile) the account marker is cleared, so the next page load uploads
 // everything again and the missed change reaches the server then.
 import { clearMarker } from "@/lib/account/marker";
 import type { LessonResult } from "@/lib/lessons/progress";
+import type { TrackId } from "@/lib/lessons/types";
+import type { AttemptResult } from "@/lib/quizzes/history";
 import type { QuizSubject } from "@/lib/quizzes/types";
 import { signedInUserId } from "./accountState";
 
@@ -46,6 +48,10 @@ export function sendLessonResult(lessonId: string, result: LessonResult) {
 
 export function sendQuizAnswer(subject: QuizSubject, correct: boolean, at: number | null) {
   send("/api/quizzes/answers", { subject, correct, ...(at === null ? {} : { at }) });
+}
+
+export function sendFinalQuizResult(trackId: TrackId, result: AttemptResult) {
+  send("/api/quizzes/final", { trackId, right: result.right, total: result.total, at: result.at });
 }
 
 /**

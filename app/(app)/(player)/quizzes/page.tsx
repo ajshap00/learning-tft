@@ -4,7 +4,7 @@ import { QuizHome } from "@/components/quiz/QuizHome";
 import type { HubLessons } from "@/components/quiz/QuizHub";
 import { Container } from "@/components/ui/Container";
 import { QUIZ } from "@/config/quiz";
-import { getLesson, isTrackId } from "@/lib/lessons";
+import { TRACK_IDS, getLesson, getLessons, getTrack, isTrackId } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { subjectLessons } from "@/lib/quizzes/hub";
 import { splitQuizKit } from "@/lib/quizzes/kit";
@@ -26,6 +26,11 @@ function hubLessons(kit: QuizKit): HubLessons {
   return out;
 }
 
+/** Each lesson level for the "Final quizzes" group: its name and lesson ids (unlock needs every one done). */
+function finalTracks() {
+  return TRACK_IDS.map((id) => ({ id, level: getTrack(id).level, lessonIds: getLessons(id).map((l) => l.id) }));
+}
+
 /**
  * Quizzes: short runs of questions about moments from a game, made from the
  * current set's data, plus the gradebook kept on this device. The page sends
@@ -44,7 +49,7 @@ export default function QuizzesPage() {
       </p>
       <div className="mt-8">
         {kit ? (
-          <QuizHome kit={splitQuizKit(kit).base} lessons={hubLessons(kit)} />
+          <QuizHome kit={splitQuizKit(kit).base} lessons={hubLessons(kit)} finals={finalTracks()} />
         ) : (
           <p className="max-w-prose text-lg">
             The set data is not downloaded yet, so there are no questions to ask. Meanwhile, the{" "}

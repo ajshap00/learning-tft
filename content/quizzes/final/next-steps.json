@@ -1,0 +1,1208 @@
+{
+  "_verified": {
+    "patch": null,
+    "checkedOn": null,
+    "scope": "unverified"
+  },
+  "track": "next-steps",
+  "questions": [
+    {
+      "id": "ns-first-board-cheap-carry",
+      "lessons": [
+        "starter-boards",
+        "shop-odds"
+      ],
+      "kind": "why",
+      "question": "Two recommended boards look about equally strong. One is built around a 2-cost carry, the other around a 5-cost carry. Why is the 2-cost board usually easier to learn first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cheap units show up often at low levels and have more copies in the pool"
+        },
+        {
+          "id": "b",
+          "text": "Cheap carries need fewer copies to reach 2 stars than expensive ones"
+        },
+        {
+          "id": "c",
+          "text": "The shop holds back expensive carries until the third augment round"
+        },
+        {
+          "id": "d",
+          "text": "Expensive carries can't hold any items until they reach 2 stars"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A cheaper carry is easier to find and upgrade: low levels fill the shop with cheap units, and the shared pool holds more copies of cheap units than of expensive ones. Every unit needs the same {{copiesToUpgrade}} copies for 2 stars, whatever it costs."
+    },
+    {
+      "id": "ns-core-or-extra-swap",
+      "lessons": [
+        "starter-boards",
+        "board-transitions"
+      ],
+      "kind": "decision",
+      "question": "It's 3-3 and your board is full. Its core units are your carry, your main tank and two others; the rest came from the shop. A strong 3-cost unit that shares a trait with your board sits on your bench. Which unit do you usually take out for it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A 1-star unit outside your core whose trait stays on without it"
+        },
+        {
+          "id": "b",
+          "text": "Your 1-star main tank, since the new unit costs more than it does"
+        },
+        {
+          "id": "c",
+          "text": "Your carry, if the new unit hits harder than it does right now"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Core units are the ones a board always needs, while the rest can change with what the shop gives you, so the space comes from outside the core. Picking a unit whose trait stays on keeps the swap from weakening the whole board, while selling your tank or carry removes what the board stands on."
+    },
+    {
+      "id": "ns-judge-board-too-soon",
+      "lessons": [
+        "starter-boards"
+      ],
+      "kind": "mistake",
+      "question": "A player tries a recommended board for the first time, finishes 7th, and picks a different board for the next game. What's the main problem with that?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They should copy whichever board won their last game instead"
+        },
+        {
+          "id": "b",
+          "text": "One game is too few to judge it, and each new board starts from zero"
+        },
+        {
+          "id": "c",
+          "text": "Nothing, because one bad finish shows the board doesn't suit them"
+        },
+        {
+          "id": "d",
+          "text": "Their first board should have had more traits and a pricier carry"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The lesson suggests giving a board {{practiceGames}} games or more before judging it, because each game on it makes its choices faster. Switching after one game means starting from zero again, and one finish says little about a board you haven't learned yet."
+    },
+    {
+      "id": "ns-notes-point-to-front",
+      "lessons": [
+        "starter-boards",
+        "frontline-or-backline"
+      ],
+      "kind": "decision",
+      "group": "front-falls-first",
+      "question": "Your notes from your last two games on the same board say your carry's items worked well, but in stage 4 your front line fell first and the enemy reached your carry. What do you try next game?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Drop this board and start learning a new one next game"
+        },
+        {
+          "id": "b",
+          "text": "Give your carry a different damage item to end fights faster"
+        },
+        {
+          "id": "c",
+          "text": "Change the carry's items, the tank's spot and two units at once"
+        },
+        {
+          "id": "d",
+          "text": "Give your next defensive item and upgrades to your front line"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Your notes already point to one fix: when the front falls first, the front needs the upgrade, and the carry's items were fine. Changing several things at once would leave you unable to tell which change helped."
+    },
+    {
+      "id": "ns-stage5-gold-core-first",
+      "lessons": [
+        "board-transitions"
+      ],
+      "kind": "scenario",
+      "question": "It's 5-1 and your health is 48. Your carry and main tank are 2-star, but one other core unit is still 1-star, and so is an extra unit you added for its trait. You hold 64 gold. What usually fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Roll to upgrade your 1-star core unit"
+        },
+        {
+          "id": "b",
+          "text": "Roll to upgrade the extra unit you added"
+        },
+        {
+          "id": "c",
+          "text": "Hold the gold so the interest keeps coming"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "By stage 5 saved gold does little for you, so spending beats holding, and core units come before nice-to-have extras because the board stands or falls on its core. Holding for interest leaves your board as it is while each loss costs more health than before."
+    },
+    {
+      "id": "ns-keep-early-two-star",
+      "lessons": [
+        "board-transitions"
+      ],
+      "kind": "decision",
+      "question": "It's 3-1. A 4-cost unit from your board's plan shows up at 1 star. It could replace your 2-star 2-cost unit with the same job, and no trait would switch off. What usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sell it, because 4-cost units have no place on a stage 3 board"
+        },
+        {
+          "id": "b",
+          "text": "Keep it on the bench until it's clearly stronger than your 2-star"
+        },
+        {
+          "id": "c",
+          "text": "Swap it in now, because a pricier unit beats a cheaper one"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Early on, an upgraded cheap unit often beats a 1-star expensive one, because each star adds a lot of health and damage. So collect the new unit on your bench and swap once it's clearly stronger; selling it throws away a piece your plan needs."
+    },
+    {
+      "id": "ns-swap-tank-for-caster",
+      "lessons": [
+        "board-transitions",
+        "unit-classes",
+        "frontline-or-backline"
+      ],
+      "kind": "why",
+      "question": "At 3-5 you swap your 1-star front-row tank for a 2-star caster that shares its trait, so the trait stays on. Your board now loses faster than before. What most likely went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your front line got thinner, and enemies now reach your back line sooner"
+        },
+        {
+          "id": "b",
+          "text": "A 2-star unit fights worse than a 1-star one until stage 4 starts"
+        },
+        {
+          "id": "c",
+          "text": "Casters need a finished item before they can cast their ability"
+        },
+        {
+          "id": "d",
+          "text": "Casters gain less mana per attack than the tank they replaced"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A swap helps only if the whole board gets stronger. Trading a tank for a caster leaves fewer units in front to take hits, so enemies reach your damage dealers sooner, even though the caster on its own is the stronger unit."
+    },
+    {
+      "id": "ns-core-units-arrive-late",
+      "lessons": [
+        "board-transitions",
+        "starter-boards"
+      ],
+      "kind": "scenario",
+      "question": "It's 3-2. Your board's core units didn't show up in stage 2, so you've been playing the strongest units the shop gave you, including two 2-stars. Now two of your core units appear in the shop at 1 star. What usually fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sell your early board and fill it with core units as they come"
+        },
+        {
+          "id": "b",
+          "text": "Skip them, because the units you have now are winning you fights"
+        },
+        {
+          "id": "c",
+          "text": "Buy them and swap the pair in now for your 2-stars, since they're core"
+        },
+        {
+          "id": "d",
+          "text": "Buy them and swap each in once it clearly beats what it replaces"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Stage 3 is when you move toward your board, one or two swaps at a time, and collecting the pieces on your bench first lets you swap without a gap. Your 2-stars likely still beat 1-star core units, so swap when the new unit is clearly stronger rather than straight away."
+    },
+    {
+      "id": "ns-loss-streak-plan-spend",
+      "lessons": [
+        "streaks"
+      ],
+      "kind": "scenario",
+      "question": "It's 3-2 and you've lost every player fight so far, so your loss streak pays the biggest bonus. Your health is 66 and you've saved plenty of gold. What usually fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep playing your strongest board and plan to spend by about 4-1"
+        },
+        {
+          "id": "b",
+          "text": "Hold your gold through stage 4 so the interest keeps growing"
+        },
+        {
+          "id": "c",
+          "text": "Sell a unit or two so the losses keep coming until stage 5"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A loss streak has to end before your health runs out, and coming out of one you'll have less health than most players, so you need to win most of stage 4; that's why many players in your spot spend around 4-1. Losing on purpose or holding through stage 4 keeps the losses coming while later losses cost more health."
+    },
+    {
+      "id": "ns-streak-count-after-win",
+      "lessons": [
+        "streaks"
+      ],
+      "kind": "mechanic",
+      "group": "streak-count",
+      "question": "Your last seven player fights went loss, loss, win, loss, loss, loss, loss. What does your streak pay this round?",
+      "options": [
+        {
+          "id": "a",
+          "text": "+{{streakStep1Gold}} gold"
+        },
+        {
+          "id": "b",
+          "text": "+{{maxStreakGold}} gold"
+        },
+        {
+          "id": "c",
+          "text": "+{{streakStep2Gold}} gold"
+        },
+        {
+          "id": "d",
+          "text": "No streak gold yet"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A single win ends a loss streak, so only the four losses since that win count. Four in a row passes {{streakStep1Length}} but falls short of {{streakStep2Length}}, so it pays +{{streakStep1Gold}}."
+    },
+    {
+      "id": "ns-streak-count-after-loss",
+      "lessons": [
+        "streaks"
+      ],
+      "kind": "mechanic",
+      "group": "streak-count",
+      "question": "You won six fights in a row, then lost one, and have now won the next three. What does your streak pay this round?",
+      "options": [
+        {
+          "id": "a",
+          "text": "+{{streakStep2Gold}} gold"
+        },
+        {
+          "id": "b",
+          "text": "+{{streakStep1Gold}} gold"
+        },
+        {
+          "id": "c",
+          "text": "+{{maxStreakGold}} gold"
+        },
+        {
+          "id": "d",
+          "text": "No streak gold yet"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The single loss ended the six-win streak, so a new streak started after it. Three wins in a row reaches {{streakStep1Length}}, the first step, which pays +{{streakStep1Gold}}; the bigger bonus from before doesn't carry over."
+    },
+    {
+      "id": "ns-win-streak-your-window",
+      "lessons": [
+        "streaks",
+        "scouting-and-pivoting",
+        "shop-odds"
+      ],
+      "kind": "scenario",
+      "question": "It's 3-2, your health is 84 and you've won your last four fights. Your board stays at a low level and rolls for cheap 3-stars: your carry is 2-star with two items, and two pairs sit on your bench. The players you'll meet look beatable, and scouting shows most of them level to 8 before they roll. What usually fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hold your gold, since the others will pass you at stage 4"
+        },
+        {
+          "id": "b",
+          "text": "Roll some gold for your pairs to keep the streak going now"
+        },
+        {
+          "id": "c",
+          "text": "Level up first, so the shop shows you pricier units"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4, so this is your strong moment. You have an item on an upgraded unit and beatable opponents, which is when spending to keep a win streak pays; leveling up would make your cheap units show up less often."
+    },
+    {
+      "id": "ns-loss-streak-not-safer",
+      "lessons": [
+        "streaks"
+      ],
+      "kind": "mistake",
+      "question": "A player says a loss streak is the smarter streak, because it pays the same gold and gives an earlier carousel pick. What does that leave out?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Loss streaks pay less gold each round than win streaks of the same length"
+        },
+        {
+          "id": "b",
+          "text": "Carousel picks go to the players with the most gold, not the least health"
+        },
+        {
+          "id": "c",
+          "text": "Each loss costs health, while each win keeps yours and takes another player's"
+        },
+        {
+          "id": "d",
+          "text": "A loss streak stops paying once your health drops below half of its start"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Both streaks do pay the same gold, and the players with the least health pick first at the carousel, but every loss spends some of your health. A win streak keeps your health and takes some from another player with each win, which is why losing on purpose is risky."
+    },
+    {
+      "id": "ns-three-parts-keep-key",
+      "lessons": [
+        "tempo-and-slamming",
+        "who-gets-the-item"
+      ],
+      "kind": "scenario",
+      "question": "You hold three item parts. Two of them make a defensive item your main tank can use. The third is half of your carry's most important item, whose other half you don't have yet, and it could also pair with one of the others to make a damage item. Which do you build?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing yet, holding all three for the key item"
+        },
+        {
+          "id": "b",
+          "text": "The damage item, from the key part and one other"
+        },
+        {
+          "id": "c",
+          "text": "The tank's item, from the other two parts"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The part left after building decides what you can finish next, so build the pair that leaves your carry's key part. The tank's item helps in every fight from now on, while parts waiting on the bench help in none."
+    },
+    {
+      "id": "ns-stop-holding-health-dropped",
+      "lessons": [
+        "tempo-and-slamming",
+        "streaks"
+      ],
+      "kind": "scenario",
+      "question": "At 3-1 you were healthy and winning, so you held a part your carry's most important item needs. It's now 4-1, you've lost your last three fights and your health is 34. That part and another on your bench make a different damage item your carry can use. What usually fits now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep losing for the streak gold, then build the key item later"
+        },
+        {
+          "id": "b",
+          "text": "Keep holding the part, since your carry's key item needs it"
+        },
+        {
+          "id": "c",
+          "text": "Build the different damage item now and give it to your carry"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Holding a part only made sense while you were healthy and winning; with low health, build now, because an item helps in every fight while a part on the bench helps in none. A different damage item for your carry is usually fine, and streak gold doesn't make up for the health each loss costs."
+    },
+    {
+      "id": "ns-early-slam-not-stuck",
+      "lessons": [
+        "tempo-and-slamming",
+        "who-gets-the-item"
+      ],
+      "kind": "why",
+      "question": "At 2-5 you slam an item onto your strongest early unit, though a different unit will probably hold it by the end. Why does that cost you little later?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Selling that unit later puts the item back on your bench to move"
+        },
+        {
+          "id": "b",
+          "text": "A finished item can be split back into its parts whenever you like"
+        },
+        {
+          "id": "c",
+          "text": "A unit keeps its items when it upgrades, so the item grows with it"
+        },
+        {
+          "id": "d",
+          "text": "A unit passes its items to your carry by itself when it upgrades"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "An item stays on a unit until you sell it, and selling puts it back on your bench, so you can give it to a better holder later. A finished item can't be split back into parts, which is why early slams should favor items many units can use."
+    },
+    {
+      "id": "ns-tempo-is-relative",
+      "lessons": [
+        "tempo-and-slamming"
+      ],
+      "kind": "mechanic",
+      "question": "You reach 3-2 with almost the same board you had at 3-2 last game. This game, though, most players' boards are clearly stronger than yours. How does your tempo compare with last game?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It's lower, because tempo compares you with the other players"
+        },
+        {
+          "id": "b",
+          "text": "It's the same, because tempo measures your own board by itself"
+        },
+        {
+          "id": "c",
+          "text": "It's higher, because your board can still get stronger later"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Tempo is how strong your board is now compared with the other players at the same point. The same board against stronger boards means lower tempo, and how good it might become later isn't part of tempo."
+    },
+    {
+      "id": "ns-wrong-damage-item-later",
+      "lessons": [
+        "tempo-and-slamming",
+        "unit-classes",
+        "who-gets-the-item"
+      ],
+      "kind": "mechanic",
+      "group": "item-matches-type",
+      "question": "At 2-5 you slammed an attack damage item onto an early unit. At 3-5 you settle on a carry whose card says Magic Caster, and you also field a 2-star unit whose card says Attack Marksman. What usually fits best for that item?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give it to your Magic Caster, because the carry gets the damage items"
+        },
+        {
+          "id": "b",
+          "text": "Split it back into its parts and build an ability power item instead"
+        },
+        {
+          "id": "c",
+          "text": "Move it to the Attack Marksman, which grows stronger with it"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A finished item can't be split back into parts, so the question is who uses it best. Attack units grow stronger with attack damage and Magic units with ability power, so the marksman gets more from it than your Magic carry; that's why early slams should favor items many units can use."
+    },
+    {
+      "id": "ns-two-damage-items-two-roles",
+      "lessons": [
+        "unit-classes",
+        "who-gets-the-item"
+      ],
+      "kind": "decision",
+      "group": "item-matches-type",
+      "question": "Your carry's card says Magic Caster and it already holds two items. A 2-star unit whose card says Attack Marksman holds nothing. You've built an ability power item and an attack damage item. Where do they go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The two items on the caster, so your carry stacks its damage"
+        },
+        {
+          "id": "b",
+          "text": "Attack damage on the caster, ability power on the marksman"
+        },
+        {
+          "id": "c",
+          "text": "The two items on the marksman, so they spread across your team"
+        },
+        {
+          "id": "d",
+          "text": "Ability power on the caster, attack damage on the marksman"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A unit holds at most {{itemsPerUnit}} items, so your carry has room for one more, and a damage item works best on a matching role: ability power for Magic units, attack damage for Attack units. So the ability power item completes your carry and the attack damage item goes to the marksman."
+    },
+    {
+      "id": "ns-caster-needs-time",
+      "lessons": [
+        "unit-classes",
+        "frontline-or-backline"
+      ],
+      "kind": "scenario",
+      "group": "front-falls-first",
+      "question": "It's 4-2. Your carry's card says Magic Caster and it stands in the back row. In your recent losses it's slow to cast at the start, and your front line falls before it gets its first cast off. What usually helps most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the caster to the front row so taking hits fills its mana"
+        },
+        {
+          "id": "b",
+          "text": "Swap a front-line unit for a second caster to add more damage"
+        },
+        {
+          "id": "c",
+          "text": "Strengthen your front line so the caster gets time to cast"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A caster's mana fills over time, so it's slow at the start and wins with its ability once it gets time; it's tanks that gain extra mana from taking hits. When the front falls first, the front needs the upgrade, and trading a front unit for another caster makes that worse."
+    },
+    {
+      "id": "ns-magic-tank-ap-mistake",
+      "lessons": [
+        "unit-classes",
+        "who-gets-the-item"
+      ],
+      "kind": "mistake",
+      "question": "A player reads Magic Tank on their main tank's card and gives it their best ability power item instead of giving it to their Magic Caster carry. What did they overlook?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Magic Tanks grow stronger with attack damage, not ability power"
+        },
+        {
+          "id": "b",
+          "text": "A tank's job is taking hits, so it gets defensive items"
+        },
+        {
+          "id": "c",
+          "text": "A tank can't hold items until it reaches 2 stars"
+        },
+        {
+          "id": "d",
+          "text": "A tank fills its mana over time, so it casts too rarely to use it"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Magic does mean ability power makes it stronger, but the job half matters too: your main tank takes the hits, so it gets defensive items, and damage items go on your carry. Ability power works on any Magic unit, wherever it stands."
+    },
+    {
+      "id": "ns-read-attack-assassin",
+      "lessons": [
+        "unit-classes"
+      ],
+      "kind": "mechanic",
+      "question": "A new unit's card says Attack Assassin. Which plan fits it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attack damage items, starting in the front row beside your tanks"
+        },
+        {
+          "id": "b",
+          "text": "Ability power items, starting in the front row beside your tanks"
+        },
+        {
+          "id": "c",
+          "text": "Ability power items, starting in a back corner"
+        },
+        {
+          "id": "d",
+          "text": "Attack damage items, starting in a back corner"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "The first half, Attack, means attack damage makes it stronger. The second half, Assassin, means it usually starts in a back corner, ready to reach the enemy's back line."
+    },
+    {
+      "id": "ns-mana-without-attacking",
+      "lessons": [
+        "unit-classes"
+      ],
+      "kind": "mechanic",
+      "question": "For a few seconds in a fight, no enemy is in range of your marksman or your caster, so neither can attack. Whose mana keeps filling meanwhile?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The caster's, because its mana also fills over time"
+        },
+        {
+          "id": "b",
+          "text": "The marksman's, because marksmen gain mana from their range"
+        },
+        {
+          "id": "c",
+          "text": "Each of them, because mana bars fill at the same pace for any job"
+        },
+        {
+          "id": "d",
+          "text": "Neither, because a unit gains its mana by attacking"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Marksmen have no special mana rule: they gain mana from each attack, so no attacks means no mana. Casters gain less per attack, but their mana also fills over time, so the caster's bar keeps rising."
+    },
+    {
+      "id": "ns-spread-early-items",
+      "lessons": [
+        "who-gets-the-item",
+        "tempo-and-slamming"
+      ],
+      "kind": "mistake",
+      "question": "A player slams four items during stages 2 and 3 and gives one each to four different units, so the whole team gets stronger. What's the problem?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A unit holding an item can no longer upgrade to 2-star"
+        },
+        {
+          "id": "b",
+          "text": "Items add up best when stacked on the carry and main tank"
+        },
+        {
+          "id": "c",
+          "text": "Those four items should have stayed as parts until late"
+        },
+        {
+          "id": "d",
+          "text": "Slammed items stop working once a unit holds more than one"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Slamming was right, but items add up, so {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, and the carry and main tank get items before anyone else. Leaving them as parts would be worse, since parts help in no fights."
+    },
+    {
+      "id": "ns-carry-already-full",
+      "lessons": [
+        "who-gets-the-item",
+        "unit-classes"
+      ],
+      "kind": "mechanic",
+      "question": "Your carry already holds {{itemsPerUnit}} items, and you've built one more damage item. Which unit usually gets it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your main tank, since it holds the fewest items"
+        },
+        {
+          "id": "b",
+          "text": "Nobody yet, so it stays on your bench"
+        },
+        {
+          "id": "c",
+          "text": "Your carry, in place of its weakest item"
+        },
+        {
+          "id": "d",
+          "text": "Another damage dealer whose role matches the item"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A unit holds at most {{itemsPerUnit}} items, and an item usually stays on a unit until you sell it, so your carry has no room for another. Leftover items go on other units, and a damage item works best on one whose damage type matches; on the bench it helps in no fights."
+    },
+    {
+      "id": "ns-pick-holder-same-job",
+      "lessons": [
+        "who-gets-the-item",
+        "unit-classes"
+      ],
+      "kind": "decision",
+      "question": "It's 2-6. Your board's planned carry is a 4-cost Attack Marksman that hasn't shown up yet, and you've built its first damage item. Which unit on your board usually makes the best holder for now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A 2-star 1-cost Attack Marksman"
+        },
+        {
+          "id": "b",
+          "text": "A 2-star 1-cost Magic Tank in the front row"
+        },
+        {
+          "id": "c",
+          "text": "A 1-star 2-cost Magic Caster"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The best holder shares your future carry's job, and a 2-star makes a better holder than a 1-star. The Magic Caster costs more but has a different job and damage type, and the tank is the unit that wants defensive items."
+    },
+    {
+      "id": "ns-defensive-item-tank-now",
+      "lessons": [
+        "who-gets-the-item",
+        "tempo-and-slamming"
+      ],
+      "kind": "decision",
+      "question": "You've built a defensive item. Your main tank is 1-star, and you expect to find its third copy soon. What usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep it on the bench until your main tank becomes 2-star"
+        },
+        {
+          "id": "b",
+          "text": "Give it to your main tank now, since upgrading keeps its items"
+        },
+        {
+          "id": "c",
+          "text": "Give it to your carry for now, since it's your most important unit"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A unit keeps its items when it upgrades, so there's nothing to gain by waiting, and an item on the bench helps in no fights. Defensive items belong on the main tank, the front unit that takes the most hits."
+    },
+    {
+      "id": "ns-which-loss-costs-more",
+      "lessons": [
+        "frontline-or-backline",
+        "streaks"
+      ],
+      "kind": "mechanic",
+      "question": "Which lost fight costs you more health: a stage 4 loss with one enemy unit left standing, or a stage 2 loss with four left?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The stage 2 loss with four enemy units left"
+        },
+        {
+          "id": "b",
+          "text": "They cost the same amount of health"
+        },
+        {
+          "id": "c",
+          "text": "The stage 4 loss with one enemy unit left"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A loss costs the stage's base damage plus {{playerDamagePerUnit}} for each enemy unit left. The stage 4 base of {{damageStage4}} outweighs the stage 2 base of {{damageStage2}} even with three fewer units counted, which is why losses get costlier as a streak runs into later stages."
+    },
+    {
+      "id": "ns-signs-you-need-damage",
+      "lessons": [
+        "frontline-or-backline"
+      ],
+      "kind": "mechanic",
+      "group": "front-holds-no-damage",
+      "question": "Watching a lost fight, which of these tells you to strengthen your damage rather than your front line?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Your tanks are still standing late on, with most enemies alive"
+        },
+        {
+          "id": "b",
+          "text": "Your main tank falls first, long before the enemy team weakens"
+        },
+        {
+          "id": "c",
+          "text": "The enemy reaches your back row when the fight has barely started"
+        },
+        {
+          "id": "d",
+          "text": "Your carry falls a few seconds in, before it has cast even once"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "If your front holds but the enemy never falls, damage is what's missing. The other three all show the front giving way first, so there the front needs the upgrade."
+    },
+    {
+      "id": "ns-three-parts-magic-lobby",
+      "lessons": [
+        "frontline-or-backline",
+        "who-gets-the-item",
+        "tempo-and-slamming"
+      ],
+      "kind": "scenario",
+      "group": "front-falls-first",
+      "question": "It's 4-2. In your recent losses your front line falls first, and most enemy boards deal magic damage. Your main tank holds two health items. You hold three parts: one pair makes a defensive item with magic resist, another makes a damage item for your carry. What do you build?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The magic resist item, for your main tank"
+        },
+        {
+          "id": "b",
+          "text": "The damage item, for your carry"
+        },
+        {
+          "id": "c",
+          "text": "The magic resist item, for your carry"
+        },
+        {
+          "id": "d",
+          "text": "Nothing yet, so the parts wait for later"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "When the front falls first it gets the next upgrade, and a tank wants a mix: it already has health, and magic resist cuts the magic damage that's hitting it. Parts left on the bench help in no fights, so build now."
+    },
+    {
+      "id": "ns-more-tanks-no-damage",
+      "lessons": [
+        "frontline-or-backline"
+      ],
+      "kind": "mistake",
+      "group": "front-holds-no-damage",
+      "question": "Your tanks last the whole fight, but the enemy team never falls. A player in your spot buys yet another tank, hoping to at least lose by less. Why doesn't that work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A tank adds little to a fight until it has reached 3 stars with items"
+        },
+        {
+          "id": "b",
+          "text": "An extra tank stops your carry from gaining mana during the whole fight"
+        },
+        {
+          "id": "c",
+          "text": "Health lost grows with enemy units left, which tanks don't take down"
+        },
+        {
+          "id": "d",
+          "text": "A loss costs the same health however the fight went, so nothing changes"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A loss costs the stage's base damage plus {{playerDamagePerUnit}} for each enemy unit still standing, so you lose by less only when your board takes enemy units down. Your front already holds, so the missing piece is damage: tanks buy time, and damage dealers use it."
+    },
+    {
+      "id": "ns-new-space-front-unit",
+      "lessons": [
+        "frontline-or-backline",
+        "unit-classes"
+      ],
+      "kind": "decision",
+      "group": "front-falls-first",
+      "question": "You've leveled up this round, so one more unit fits on your board. Your recent losses all go the same way: your front line falls fast and the enemy reaches your back row. The shop offers three 1-star units. Which usually helps most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One whose card says Attack Fighter"
+        },
+        {
+          "id": "b",
+          "text": "One whose card says Attack Marksman"
+        },
+        {
+          "id": "c",
+          "text": "One whose card says Magic Caster"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "When the front falls fast, the front needs strengthening, and a fighter is a front-line job that stands beside or right behind your tanks. A caster or a marksman is one more back-line damage dealer that the enemy reaches as quickly as the rest."
+    },
+    {
+      "id": "ns-pool-share-cheap-vs-pricey",
+      "lessons": [
+        "shop-odds",
+        "scouting-and-pivoting"
+      ],
+      "kind": "mechanic",
+      "group": "count-copies",
+      "question": "Scouting shows other players holding six copies of a 1-cost unit you want and six copies of a 4-cost unit you want. Which unit has the smaller share of its copies left for you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 1-cost unit"
+        },
+        {
+          "id": "b",
+          "text": "The 4-cost unit"
+        },
+        {
+          "id": "c",
+          "text": "Neither, since six copies of each are gone"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Every player buys from one shared pool, which holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost. Six copies gone is a small share of the 1-cost unit but most of the 4-cost one."
+    },
+    {
+      "id": "ns-low-level-unlucky",
+      "lessons": [
+        "shop-odds",
+        "scouting-and-pivoting"
+      ],
+      "kind": "mistake",
+      "question": "A player at level 5 rerolls fifteen times looking for their 4-cost carry, sees almost none, decides the board is unlucky and pivots. What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They rolled before the third augment unlocked 4-cost units"
+        },
+        {
+          "id": "b",
+          "text": "They should have waited for one more unlucky shop first"
+        },
+        {
+          "id": "c",
+          "text": "They needed to roll fifteen more times at the same level"
+        },
+        {
+          "id": "d",
+          "text": "They rolled at a level where 4-cost units rarely show up"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "At low levels the shop is mostly cheap units, so rolling for a 4-cost there spends gold on shops full of units you don't need. The board wasn't the problem: level up first, then roll where 4-cost units are far more common."
+    },
+    {
+      "id": "ns-level-then-swap",
+      "lessons": [
+        "shop-odds",
+        "board-transitions"
+      ],
+      "kind": "decision",
+      "question": "It's 4-2, your health is 48, and this round you leveled up to where 4-cost units show up far more often. Your board still has two 1-star 1-cost units without items, and your plan's 4-cost units haven't arrived. You hold 40 gold. What usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Roll for the 4-cost units and swap them in for the 1-cost ones"
+        },
+        {
+          "id": "b",
+          "text": "Sell the two 1-cost units now to save gold for later"
+        },
+        {
+          "id": "c",
+          "text": "Roll for copies of the 1-cost units to make them 2-star"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Right after a level up the shop offers pricier units more often, which makes it a good time to roll and swap. Cheap units show up less often as you level, and selling units before their replacements arrive leaves gaps that lose fights."
+    },
+    {
+      "id": "ns-uncontested-roll-low-health",
+      "lessons": [
+        "shop-odds",
+        "scouting-and-pivoting",
+        "tempo-and-slamming"
+      ],
+      "kind": "scenario",
+      "question": "It's 4-2 and your health is 32. Your carry is a 4-cost unit, you own two copies, and you've leveled up to where 4-cost units show up far more often. Scouting shows no other player holds a copy. You have 50 gold. What usually fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hold your gold and buy copies when shops happen to show them"
+        },
+        {
+          "id": "b",
+          "text": "Switch to a cheaper carry that's easier to find"
+        },
+        {
+          "id": "c",
+          "text": "Roll now, while the copies are there to find"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "You're at a level where your carry's cost is common and no copies are missing from the pool, so each reroll has a good chance of showing it. With low health you need fights won soon, and switching carries now would leave a half-built board while losses cost more each stage."
+    },
+    {
+      "id": "ns-augment-after-cheap-losses",
+      "lessons": [
+        "augments",
+        "streaks"
+      ],
+      "kind": "scenario",
+      "question": "It's 3-2, the second augment round. You lost most of stage 2, but those losses cost little, so your health is 72. Your board has few upgrades, and you plan to spend your streak gold around 4-1. Which kind of augment usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A trait augment for a trait one unit has"
+        },
+        {
+          "id": "b",
+          "text": "A combat augment for stronger fights now"
+        },
+        {
+          "id": "c",
+          "text": "An economy augment that gives gold"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Economy fits when you have health to spare and few upgrades anyway, and gold suits a plan of saving up to spend later. A combat augment helps most when your health is low or your board can already win, and a trait augment only helps a board that plays that trait."
+    },
+    {
+      "id": "ns-direction-augment-strong-board",
+      "lessons": [
+        "augments",
+        "scouting-and-pivoting"
+      ],
+      "kind": "decision",
+      "group": "half-built-low-health",
+      "question": "It's 4-2 and your health is 30. Your board is mostly built, with a 2-star carry holding three items. You're offered a combat augment, an economy augment and one that hands you a new set of units to build around. Which usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The combat augment"
+        },
+        {
+          "id": "b",
+          "text": "The economy augment"
+        },
+        {
+          "id": "c",
+          "text": "The augment with a new set of units"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "With low health you need fights won soon, and your board already has upgrades, so a combat augment helps right away. Augments that hand you a direction help most when you have no plan, and switching now would mean a half-built board while late losses cost a lot."
+    },
+    {
+      "id": "ns-economy-early-vs-late",
+      "lessons": [
+        "augments",
+        "tempo-and-slamming"
+      ],
+      "kind": "why",
+      "question": "Why does an economy augment usually fit better at 2-1 with full health than at 4-2 with low health?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At 4-2 the augment choices no longer include economy ones"
+        },
+        {
+          "id": "b",
+          "text": "Economy augments give nothing after the first augment round"
+        },
+        {
+          "id": "c",
+          "text": "Early boards are already strong, so they need no combat help"
+        },
+        {
+          "id": "d",
+          "text": "Early losses cost little health, so you can wait for it to pay off"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "An economy augment pays off later, so it suits spare health, and early losses are cheap while late ones aren't. At 4-2 with low health you need fights won soon, and an economy augment only helps if you survive long enough to use it."
+    },
+    {
+      "id": "ns-experience-vs-cheap-plan",
+      "lessons": [
+        "augments",
+        "shop-odds"
+      ],
+      "kind": "why",
+      "question": "Your board's plan is to stay at a low level and roll for cheap 3-stars. Why does an economy augment that gives experience usually suit it poorly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It pushes you up levels, where cheap units show up less often"
+        },
+        {
+          "id": "b",
+          "text": "Cheap units can't reach 3 stars after you've gained a level"
+        },
+        {
+          "id": "c",
+          "text": "Experience does nothing until you reach the highest level"
+        },
+        {
+          "id": "d",
+          "text": "Higher levels make each reroll cost more gold than it did"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Experience pushes you toward higher levels, and higher levels fill more of the shop with pricier units, so the cheap units you need show up less often. Free rerolls suit that plan better, especially when your bench holds pairs."
+    },
+    {
+      "id": "ns-one-rival-not-enough",
+      "lessons": [
+        "scouting-and-pivoting",
+        "shop-odds"
+      ],
+      "kind": "decision",
+      "question": "It's 3-1. Scouting shows one other player has two copies of your 2-cost carry. You're finding upgrades fine, and nothing else points to a different plan. What usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop scouting, so their board doesn't sway your choices"
+        },
+        {
+          "id": "b",
+          "text": "Pivot now, before they take more of your carry's copies"
+        },
+        {
+          "id": "c",
+          "text": "Keep your plan and scout again before your next big roll"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Good reasons to pivot are two or more players collecting your units, the shop and items pointing elsewhere, or missing upgrades, and none of those is true here. One rival with a couple of copies still leaves most of them in the shared pool, so keep scouting, above all before a big roll."
+    },
+    {
+      "id": "ns-roll-then-scout",
+      "lessons": [
+        "scouting-and-pivoting",
+        "shop-odds"
+      ],
+      "kind": "mistake",
+      "group": "count-copies",
+      "question": "A player rolls 40 gold for their 4-cost carry and finds almost nothing. Only then do they scout, and they see one player holding four copies and another holding three. What should they have done differently?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rolled at a lower level, where each shop shows more units"
+        },
+        {
+          "id": "b",
+          "text": "Bought back the other players' copies from the shared pool"
+        },
+        {
+          "id": "c",
+          "text": "Rolled another 20 gold, since the next shops would have it"
+        },
+        {
+          "id": "d",
+          "text": "Scouted before the roll, to count how many copies were left"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Scout before you spend a lot on rerolls: seven of the {{poolCopiesCost4}} copies were gone before the first reroll, and no amount of rolling brings them back. Checking first lets you roll knowing it will be harder, or move to a carry with the same job."
+    },
+    {
+      "id": "ns-two-rivals-low-health-stay",
+      "lessons": [
+        "scouting-and-pivoting"
+      ],
+      "kind": "scenario",
+      "group": "half-built-low-health",
+      "question": "It's 4-5, your health is 26 and you have 8 gold left after your last roll. Your board is nearly finished around a 2-star carry holding three items, and scouting now shows two other players collecting that carry. What usually fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sell your carry and start a cheaper plan from scratch"
+        },
+        {
+          "id": "b",
+          "text": "Keep your board and buy the upgrades you can find"
+        },
+        {
+          "id": "c",
+          "text": "Pivot to a new carry, since two rivals are a reason to"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Two rivals is normally a good reason to pivot, but not when your health is low, you have no gold to rebuild and your board is nearly finished. A half-built new board loses fights, and late losses cost at least {{damageStage5}} health each in stage 5."
+    },
+    {
+      "id": "ns-pivot-early-vs-late",
+      "lessons": [
+        "scouting-and-pivoting",
+        "tempo-and-slamming"
+      ],
+      "kind": "why",
+      "question": "Why is a pivot usually easier at 2-6 than at 4-6?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Early shops show more expensive units, so new carries come fast"
+        },
+        {
+          "id": "b",
+          "text": "Early losses pay streak gold, which covers the new board"
+        },
+        {
+          "id": "c",
+          "text": "Items built in stage 2 move to your new units by themselves"
+        },
+        {
+          "id": "d",
+          "text": "Units are cheap, items are few and losses cost less health early"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A pivot means a half-built board for a while. Early on, units are cheap, you've built few items that might not fit, and losses cost little health, while a stage 4 loss costs at least {{damageStage4}} health."
+    }
+  ]
+}

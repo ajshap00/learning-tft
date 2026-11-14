@@ -1,6 +1,7 @@
 import "server-only";
 
 import { QUIZ } from "@/config/quiz";
+import type { FinalQuizStore, FinalQuizTx } from "@/lib/account/final-quiz";
 import type { LearningStore, LearningTx } from "@/lib/account/learning";
 import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
 import { emptyProgress } from "@/lib/lessons/progress";
@@ -253,6 +254,34 @@ export function createPrismaLearningStore(prisma: PrismaClient): LearningStore {
             await db.quizAnswer.createMany({
               data: answers.map((a) => ({ userId, subject, correct: a.correct, answeredAt: new Date(a.at) })),
             });
+          },
+        };
+        return work(tx);
+      }, PLAYER_TRANSACTION);
+    },
+  };
+}
+
+/** Database version of the final quiz results store (see lib/account/final-quiz.ts). */
+export function createPrismaFinalQuizStore(prisma: PrismaClient): FinalQuizStore {
+  return {
+    transaction(work) {
+      return prisma.$transaction((db) => {
+        const tx: FinalQuizTx = {
+          async lockUser(userId) {
+            await db.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${userId}::uuid FOR UPDATE`;
+          },
+          async listFinalResults(userId) {
+            const rows = await db.finalQuizResult.findMany({ where: { userId }, orderBy: [{ completedAt: "desc" }, { id: "asc" }] });
+            return rows.map((r) => ({ id: r.id, trackId: r.trackId, right: r.right, total: r.total, at: r.completedAt.getTime() }));
+          },
+          async insertFinalResults(userId, rows) {
+            await db.finalQuizResult.createMany({
+              data: rows.map(({ trackId, result }) => ({ userId, trackId, right: result.right, total: result.total, completedAt: new Date(result.at) })),
+            });
+          },
+          async deleteFinalResults(userId, ids) {
+            await db.finalQuizResult.deleteMany({ where: { userId, id: { in: ids } } });
           },
         };
         return work(tx);

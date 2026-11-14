@@ -53,14 +53,14 @@
       ],
       "checks": [
         {
-          "question": "It's 4-6. What kind of round comes next?",
+          "question": "How does stage 1 compare with the stages after it?",
           "options": [
-            { "id": "a", "text": "A monster round" },
-            { "id": "b", "text": "A carousel" },
-            { "id": "c", "text": "An augment round" }
+            { "id": "a", "text": "It's the longest stage of the game" },
+            { "id": "b", "text": "It has as many rounds as every other stage" },
+            { "id": "c", "text": "It's short, only {{stageOneRounds}} rounds" }
           ],
-          "correctOptionId": "a",
-          "explanation": "From stage 2 on, round {{monsterRound}} of every stage is a monster round, so 4-{{monsterRound}} is one."
+          "correctOptionId": "c",
+          "explanation": "Stage 1 is short, only {{stageOneRounds}} rounds, while the later stages are longer."
         },
         {
           "question": "Is there a carousel in stage 1?",
@@ -133,7 +133,7 @@
             { "if": "If no card fitted your team", "then": "Reroll the card that fits least and see whether the new one suits your team better." },
             { "if": "At 4-2, the last augment round", "then": "The same rule holds, and fit matters even more, because there are fewer rounds left to build towards something new." }
           ],
-          "figure": { "kind": "augments", "show": "kinds" }
+          "figure": { "kind": "stages", "stage": "3-2", "focus": "augment" }
         }
       ],
       "checks": [

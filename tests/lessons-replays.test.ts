@@ -432,7 +432,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   "one-cost-plenty-left": (v) => v.carry?.cost === 1 && v.carry.stars === 2 && v.carry.items === 2,
   "early-three-way-contest": (v) => v.carry?.cost === 2 && v.carry.stars === 1 && v.carry.items === 2 && v.pairs.length === 1 && v.pairs[0].isCarry,
   // augments-in-context
-  "weak-first-augment": (v) => v.twoStars === 0 && v.boardItems === 0,
+  "mid-game-trait-card": (v) => onTraits(v).some(([, n]) => n >= 3),
   "card-that-fits-the-carry": (v) => v.carry?.cost === 4 && v.carry.stars === 1 && v.carry.items === 2,
   "healthy-late-card": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.carry.items === 3 && v.tank?.stars === 3,
   // late-game-cap-out

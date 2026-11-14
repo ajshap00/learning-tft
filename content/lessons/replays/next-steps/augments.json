@@ -67,8 +67,10 @@
             }
           ],
           "figure": {
-            "kind": "augments",
-            "show": "kinds"
+            "kind": "health",
+            "show": "loss",
+            "stage": 2,
+            "survivors": 2
           }
         }
       ],

@@ -31,7 +31,7 @@
         { "id": "perfect", "text": "Keep the parts until a third one lets you choose", "note": "Waiting for more choice leaves both parts doing nothing for rounds, while each loss costs health, and the item they make already fits almost any board." }
       ],
       "answer": "slam",
-      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move it.",
+      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move it. Waiting would only make sense if you were healthy and winning, and a part were needed for your carry's most important item.",
       "takeaway": "Losing in stage 2 with two parts? Build the item now and put it on your strongest unit that can use it.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
@@ -115,7 +115,7 @@
         { "id": "kraken", "itemId": "DA_KrakensFury", "note": "{{item:DA_KrakensFury}} builds attack damage, and {{unit:DA_18_Azir}} deals magic damage. It leaves {{left:DA_KrakensFury}}." }
       ],
       "answer": "guinsoo",
-      "explanation": "Build for the strongest unit you have that can use it: an item on a unit about to be 2-star helps now and grows with it, and it points you at that unit's board. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) is first on {{unit:DA_18_Azir}}'s usual list. The part you keep, {{left:DA_GuinsoosRageblade}}, makes {{item:DA_GargoyleStoneplate}} with a {{item:DA_Component_ChainVest}}, the first item on many tanks' lists, so it stays useful whatever you pick up next.",
+      "explanation": "Build for the strongest unit you have that can use it: an item on a unit about to be 2-star helps now and grows with it, and it points you at that unit's board. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) is first on {{unit:DA_18_Azir}}'s usual list. The part you keep, {{left:DA_GuinsoosRageblade}}, makes {{item:DA_GargoyleStoneplate}} with a {{item:DA_Component_ChainVest}}, the first item on many tanks' lists, so it stays useful whatever you pick up next. The other two win only for other carries: {{item:DA_KrakensFury}} for one that deals attack damage, {{item:DA_IonicSpark}} for a unit that fights in front.",
       "takeaway": "With three parts, build an item your best unit uses, and keep the part that's useful to the most boards.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -166,7 +166,7 @@
       "context": "Round 3-2. {{unit:DA_Karma18}}, your 2-star Magic Caster carry, holds {{item:DA_JeweledGauntlet}}. Its usual items also include {{item:DA_BlueBuff}} and {{item:DA_RabadonsDeathcap}}.",
       "options": [
         { "id": "blue", "itemId": "DA_BlueBuff", "note": "Far more mana than {{item:DA_ArchangelsStaff}}, so {{unit:DA_Karma18}} casts sooner. It's one of its usual items, and it keeps {{left:DA_BlueBuff}}, half of {{item:DA_RabadonsDeathcap}}." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but it gives far less mana than {{item:DA_BlueBuff}}, so your carry waits longer for each cast, and it spends the Rod {{item:DA_RabadonsDeathcap}} needs." },
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but it gives far less mana than {{item:DA_BlueBuff}}, so your carry waits longer for each cast, and it spends the Rod {{item:DA_RabadonsDeathcap}} needs. With only one Tear it would be the build, because {{item:DA_BlueBuff}} needs two." },
         { "id": "hold", "text": "Hold all three parts for now", "note": "Parts on the bench help in no fights, and you can already build one of your carry's usual items, so there's nothing to wait for." }
       ],
       "answer": "blue",
@@ -195,7 +195,7 @@
       "context": "Round 4-2, medium health. {{unit:DA_18_Ezreal}} holds two damage items; your main tank {{unit:DA_18_Sett}} holds one. Both items below need your only {{item:DA_Component_SparringGloves}}, so you can build one of them.",
       "options": [
         { "id": "tank", "itemId": "DA_SteadfastHeart", "text": "{{item:DA_SteadfastHeart}} for {{unit:DA_18_Sett}}", "note": "On {{unit:DA_18_Sett}}'s usual list: armor and more health, so your main tank lasts long enough for your carry to work." },
-        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "A third damage item on {{unit:DA_18_Ezreal}} adds little while your carry dies soon after the front line falls: it never gets the time to use it." },
+        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "A third damage item on {{unit:DA_18_Ezreal}} adds little while your carry dies soon after the front line falls: it never gets the time to use it. It becomes the pick once your front line holds and your carry still loses the damage race." },
         { "id": "hold", "text": "Hold the parts for a perfect item later", "note": "At medium health in stage 4, every loss costs more. Parts on the bench help in no fights." }
       ],
       "answer": "tank",
@@ -251,7 +251,7 @@
       "context": "Round 3-2. {{unit:DA_18_Teemo}}, your 2-star carry, holds {{item:DA_JeweledGauntlet}}. {{unit:DA_18_Teemo}} and {{unit:DA_18_LeBlanc}} both list {{item:DA_SpearOfShojin}} among their usual items.",
       "options": [
         { "id": "teemo", "unitId": "DA_18_Teemo", "text": "{{unit:DA_18_Teemo}}, your carry", "note": "Stacked on your carry, it adds to the item already there." },
-        { "id": "leblanc", "unitId": "DA_18_LeBlanc", "text": "{{unit:DA_18_LeBlanc}}, so two units have an item", "note": "{{unit:DA_18_LeBlanc}} can use it, but items add up: on one carry they win more fights than spread one each." },
+        { "id": "leblanc", "unitId": "DA_18_LeBlanc", "text": "{{unit:DA_18_LeBlanc}}, so two units have an item", "note": "{{unit:DA_18_LeBlanc}} can use it, but items add up: on one carry they win more fights than spread one each. It would go to {{unit:DA_18_LeBlanc}} only once {{unit:DA_18_Teemo}} held {{itemsPerUnit}} items." },
         { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Teemo}} is 3-star", "note": "An item on the bench helps in no fights, and a unit keeps its items when it upgrades." }
       ],
       "answer": "teemo",
@@ -308,7 +308,7 @@
       "options": [
         { "id": "edge", "itemId": "DA_InfinityEdge", "note": "First on {{unit:DA_18_Sivir}}'s usual list: attack damage and critical strike chance for a unit that deals attack damage." },
         { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units. {{unit:DA_18_Sivir}} casts, but its damage is attack damage." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "The word caster makes {{item:DA_ArchangelsStaff}} tempting, but its ability power does little for {{unit:DA_18_Sivir}}." }
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "The word caster makes {{item:DA_ArchangelsStaff}} tempting, but its ability power does little for {{unit:DA_18_Sivir}}. On a Magic Caster carry it would be a strong pick." }
       ],
       "answer": "edge",
       "explanation": "Judge an item by the unit that will hold it, and its damage type comes first. {{unit:DA_18_Sivir}} casts abilities but deals attack damage, so ability power does little for it. {{item:DA_InfinityEdge}} adds attack damage and critical strike chance, and it's first on {{unit:DA_18_Sivir}}'s usual list.",
@@ -507,7 +507,7 @@
       "context": "Round 3-3, high health. Your board stays at level 6 and rolls for {{unit:DA_18_Teemo}}, a 2-cost carry, still 1-star with a second copy on the bench. {{unit:DA_18_LeBlanc}} has a pair too.",
       "options": [
         { "id": "slow", "text": "Roll only the gold above {{maxInterestGold}}", "note": "Keeps the full +{{maxInterest}} interest and still gives you a few looks for copies every round." },
-        { "id": "level", "text": "Level to 7 on time", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so levelling makes your carry harder to find." },
+        { "id": "level", "text": "Level to 7 on time", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so levelling makes your carry harder to find. Levelling on time suits a board whose carry costs 3, since 3-cost units go from 25% of the shop at level 6 to 40% at level 7." },
         { "id": "rolldown", "text": "Roll down now until {{unit:DA_18_Teemo}} is 3-star", "note": "At high health a roll-down throws away interest for copies you can find more cheaply over a few rounds." }
       ],
       "answer": "slow",
@@ -674,7 +674,7 @@
       "context": "Round 3-2. Your board is built around {{unit:DA_18_Cassiopeia}}, a Magic Caster holding {{item:DA_ArchangelsStaff}}. You're offered three cards.",
       "options": [
         { "id": "items", "text": "The item card: 2 random finished items built from {{item:DA_Component_NeedlesslyLargeRod}}", "note": "Most items built from a Rod give ability power, so they fit the Magic carry you already have." },
-        { "id": "trait", "text": "The trait card for {{trait:DA_18_Fae}}", "note": "No unit on your board plays {{trait:DA_18_Fae}}. A card that only works after you start again isn't worth the rounds it costs." },
+        { "id": "trait", "text": "The trait card for {{trait:DA_18_Fae}}", "note": "No unit on your board plays {{trait:DA_18_Fae}}. A card that only works after you start again isn't worth the rounds it costs. If several of your units were {{trait:DA_18_Fae}}, it would strengthen units you already hold and could be the better pick." },
         { "id": "emblem", "text": "The emblem card: two random emblems", "note": "Random emblems may not fit your board. With a plan already in place, a card that strengthens what you hold is the surer pick." }
       ],
       "answer": "items",
@@ -756,12 +756,12 @@
       "prompt": "Another player is collecting your carry too. What do you do about it?",
       "context": "Round 3-3, high health. Your board rolls for {{unit:DA_18_Caitlyn}}, a 2-cost carry, at level 6. You hold 4 copies; scouting shows the rival holding 3 on their board and bench. The pool has {{poolCopiesCost2}} copies of each 2-cost unit.",
       "options": [
-        { "id": "keep", "text": "Keep slow rolling for the 3-star, scouting each round", "note": "With 7 accounted for, 18 copies are left and you need 5, and you hold more than the rival: the contest is fine, and slow rolling keeps your interest." },
+        { "id": "keep", "text": "Keep slow rolling for the 3-star, scouting each round", "note": "With 7 accounted for, at most 18 copies are left and you need 5, and you hold more than the rival: the contest is fine, and slow rolling keeps your interest." },
         { "id": "change", "text": "Change to a different carry now", "note": "Your carry is already 2-star and plenty of copies are left, so changing throws away a working board for a contest you can win." },
         { "id": "rolldown", "text": "Roll down everything now to beat them to it", "note": "At high health with copies to spare, a roll-down spends your interest on a race you don't need to run." }
       ],
       "answer": "keep",
-      "explanation": "Contested is a number, not a feeling: {{poolCopiesCost2}} copies minus your 4 and the rival's 3 leaves 18, and the 3-star needs only 5 more. You also hold more copies than the rival, so that contest is fine, and with high health you can keep rolling only the gold above {{maxInterestGold}}. Scout each round: if the count drops too far, settle for the 2-star and level instead.",
+      "explanation": "Contested is a number, not a feeling: {{poolCopiesCost2}} copies minus your 4 and the rival's 3 leaves at most 18, and the 3-star needs only 5 more. You also hold more copies than the rival, so that contest is fine, and with high health you can keep rolling only the gold above {{maxInterestGold}}. Scout each round: if the count drops too far, settle for the 2-star and level instead.",
       "takeaway": "Before you react to a rival, count the copies left against the copies you need.",
       "lesson": { "track": "decisions", "id": "contested-boards" }
     },
@@ -784,13 +784,13 @@
       "prompt": "Two other players are rolling for your carry. What's your plan now?",
       "context": "Round 4-1, medium health. Your board rolls for {{unit:DA_18_Tristana}}, a 3-cost carry, at level 7. You hold 2 copies, and two other players hold 8 between them, both still rolling. The pool has {{poolCopiesCost3}} copies of each 3-cost unit.",
       "options": [
-        { "id": "adapt", "text": "Get the 2-star, then level to 8 and add stronger units", "note": "Only 8 copies are left: the 2-star needs 1 of them, the 3-star 7. A 2-star carry with its items is still a solid core." },
-        { "id": "rolldown", "text": "Roll down for the 3-star anyway", "note": "You'd need 7 of the last 8 copies while two rivals hunt them too. At medium health in stage 4, a failed roll-down costs real health." },
+        { "id": "adapt", "text": "Get the 2-star, then level to 8 and add stronger units", "note": "At most 8 copies are left: the 2-star needs 1 of them, the 3-star 7. A 2-star carry with its items is still a solid core." },
+        { "id": "rolldown", "text": "Roll down for the 3-star anyway", "note": "You'd need 7 of at most 8 copies left while two rivals hunt them too: possible, but very unlikely. At medium health in stage 4, a failed roll-down costs real health. Rolling for it would be fair if only one rival held a few copies, leaving more than half the pool for you." },
         { "id": "switch", "text": "Sell everything and switch boards completely", "note": "Too late and too costly: your carry's 2-star is one copy away, and a half-built new board loses stage 4 fights." }
       ],
       "answer": "adapt",
-      "explanation": "Count first: {{poolCopiesCost3}} copies minus the 10 you can see leaves 8, so the 3-star needs nearly all of them while two rivals roll. The 2-star needs one. Get it, keep your items on the carry, then level for pricier units that make up for the missing 3-star. In stage 4 a mostly built board beats starting again.",
-      "takeaway": "Too few copies for the 3-star? Take the 2-star and strengthen the rest of the board.",
+      "explanation": "Count first: {{poolCopiesCost3}} copies minus the 10 you can see leaves at most 8, so the 3-star needs nearly all of them while two rivals roll. The 2-star needs one. Get it, keep your items on the carry, then level for pricier units that make up for the missing 3-star. In stage 4 a mostly built board beats starting again.",
+      "takeaway": "Need nearly every copy left for the 3-star? Take the 2-star and strengthen the rest of the board.",
       "lesson": { "track": "decisions", "id": "contested-boards" }
     },
     {
@@ -813,7 +813,7 @@
       "context": "Round 2-6, high health. You hold 2 copies of {{unit:DA_18_Akali_AD}}; scouting shows 9 more on the two rivals' boards and benches, and both are chasing the 3-star too.",
       "options": [
         { "id": "change", "text": "Drop the {{unit:DA_18_Akali_AD}} plan and stay open, keeping the item for a carry with the same job", "note": "In stage 2 units are cheap and items fit many carries: {{unit:DA_18_Camille}}, also an Attack Fighter, lists {{item:DA_HandOfJustice}} too." },
-        { "id": "race", "text": "Keep collecting for {{unit:DA_18_Akali_AD}}'s 3-star", "note": "Of {{poolCopiesCost1}} copies, 11 are taken and 19 left: you need 7 of them while the two rivals need 9 more between them. Three players racing for one cheap 3-star usually all fall short." },
+        { "id": "race", "text": "Keep collecting for {{unit:DA_18_Akali_AD}}'s 3-star", "note": "Of {{poolCopiesCost1}} copies, 11 are taken and 19 left: you need 7 of them while the two rivals need 9 more between them. Three players racing for one cheap 3-star usually all fall short. If you were the only one collecting it, most of the pool would be left and the race would be a fair plan." },
         { "id": "later", "text": "Decide in stage 4, once you see how it goes", "note": "The later you change, the more it costs: by stage 4 you need the pieces of one board." }
       ],
       "answer": "change",

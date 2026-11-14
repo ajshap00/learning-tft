@@ -166,7 +166,7 @@
       "setup": [
         "It's 2-1, your first augment round, and your opening is strong: your best unit is a 2-star 1-cost unit holding an item, and two more units have pairs.",
         "Your health is full, and you're offered an economy card, a combat card and a trait card for a trait one of your units has.",
-        "Scouting shows the boards you'll meet are about as strong as yours, so a little more power decides whether you start a win streak or end up with mixed results."
+        "Scouting shows the boards you'll meet are clearly weaker than yours, so your board should keep winning without extra help."
       ],
       "state": {
         "stage": "2-1",
@@ -186,12 +186,12 @@
         {
           "id": "economy",
           "text": "The economy card, for gold later",
-          "risk": "It pays later, while your strong opening could be winning fights and streak gold right now."
+          "risk": "It adds nothing to this round's fight, so if the lobby catches up sooner than scouting suggests, you could drop a fight or two."
         },
         {
           "id": "combat",
           "text": "The combat card, to win now",
-          "risk": "It adds less later than a scaling card might, so you need to keep winning with it."
+          "risk": "It mostly wins fights your board would win anyway, and it adds less later than a card that keeps paying."
         },
         {
           "id": "trait",
@@ -199,29 +199,29 @@
           "risk": "It helps only if you end up playing many units of that trait, and right now you have one."
         }
       ],
-      "bestOptionId": "combat",
+      "bestOptionId": "economy",
       "matters": [
-        "Your opening is strong: an item on a 2-star unit and two pairs, which is the start of a win streak.",
-        "Your health is high, so an economy card would be safe, but in close fights it risks mixed results, which pay least.",
+        "Your health is full and it's the first augment round, so many rounds are left for an economy card to pay you.",
+        "Your board is already stronger than the boards you'll meet, so it can keep winning without a combat card.",
         "The trait card fits only one of your units, so it doesn't fit your board yet."
       ],
       "why": [
-        "A combat card turns a strong opening into wins, and wins bring streak gold, health kept and damage to others.",
-        "That's the win-streak checklist from your first two stages: an upgraded unit, some upgrades, and a combat or item card.",
-        "Then scout before you spend to keep winning, because a streak is only worth protecting while you can keep it."
+        "Healthy, early and ahead is when an economy card fits best, because you have the time and health to collect what it pays.",
+        "Your board already wins without help, so a combat card would mostly add power you don't need yet.",
+        "Keep playing your strongest board and scout each round, so you notice if the lobby starts to catch up."
       ],
       "changes": [
         {
-          "if": "With a weak opening and no pairs",
-          "then": "Take the economy card: you'll lose some early fights anyway, and the card pays while you build towards a later spike."
+          "if": "If your health were low or your fights close",
+          "then": "Take the combat card: you need fights won now, and an economy card pays only if you survive long enough to use it."
         },
         {
           "if": "If the trait card fit three units",
           "then": "It can be the best pick, especially for a board you know well, because it boosts units you already hold."
         },
         {
-          "if": "If the economy card fit a plan to save",
-          "then": "It can still be right if you'd planned to save through stage 2, but then commit to saving rather than half-winning."
+          "if": "With a weak opening and no pairs",
+          "then": "Economy still fits, because it's early and you have few upgrades anyway, but plan the round you'll spend what it pays."
         }
       ],
       "figure": {

@@ -709,7 +709,7 @@
       "group": "Your board and plan",
       "see": [
         "tempo",
-        "spike"
+        "power spike"
       ]
     },
     {
@@ -723,7 +723,10 @@
       ]
     },
     {
-      "term": "spike",
+      "term": "power spike",
+      "alsoCalled": [
+        "spike"
+      ],
       "meaning": "A sudden jump in strength, often from an upgrade or a new level.",
       "group": "How the game is going",
       "see": [

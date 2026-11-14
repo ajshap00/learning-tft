@@ -204,7 +204,7 @@
             },
             {
               "if": "If the holder switched on a key trait",
-              "then": "Sell a weaker unit for the carry's slot, move only the items and keep the holder for its trait for now."
+              "then": "Sell a weaker unit for the carry's slot and keep the holder, items and all, until another unit keeps that trait on; then sell it and move the items."
             },
             {
               "if": "If the holder carried the tank's items",

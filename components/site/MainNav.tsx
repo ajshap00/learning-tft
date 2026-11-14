@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense } from "react";
 import { useAccountState } from "@/components/account/accountState";
 import { LESSONS_HREF } from "@/lib/lessons/types";
+import { useDropPanel } from "./useDropPanel";
 
 /** The five sections, in order. Every page offers all five. */
 const SECTIONS = [
@@ -42,37 +43,9 @@ function CurrentNav() {
 
 function NavView({ pathname }: { pathname: string | null }) {
   // The menu is open for the address it was opened on, so moving to another page closes it.
-  const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);
-  const open = openOn !== undefined && openOn === pathname;
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const panelId = useId();
+  const { open, button, panel, panelId, close, toggle, onKeyDown, onBlur } = useDropPanel(pathname);
   // Phones have no room for "Sign in" beside Menu, so a guest finds it in the panel.
   const guest = useAccountState().status === "guest";
-
-  // A tap or click anywhere outside the panel and the button closes it. The tap still reaches what it hit.
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: PointerEvent) {
-      const target = event.target as Node | null;
-      if (target && (panel.current?.contains(target) || button.current?.contains(target))) return;
-      setOpenOn(undefined);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [open]);
-
-  function close(refocus: boolean) {
-    setOpenOn(undefined);
-    if (refocus) button.current?.focus();
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape" && open) {
-      event.stopPropagation();
-      close(true);
-    }
-  }
 
   return (
     <nav aria-label="Main" onKeyDown={onKeyDown}>
@@ -97,13 +70,13 @@ function NavView({ pathname }: { pathname: string | null }) {
       </ul>
 
       {/* Phones: a Menu button and a panel that drops over the page (no layout shift). */}
-      <div className="lg:hidden">
+      <div className="lg:hidden" onBlur={onBlur}>
         <button
           ref={button}
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => (open ? close(false) : setOpenOn(pathname))}
+          onClick={toggle}
           className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised max-[359px]:px-0"
         >
           <MenuGlyph open={open} />

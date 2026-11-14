@@ -283,7 +283,7 @@
           "id": "streak-on-a-cheap-board",
           "title": "Five wins in a row at 3-2",
           "setup": [
-            "It's 3-2 and you've won five fights in a row with a board that stays at level 4 and rolls for 1-cost units.",
+            "It's 3-2 and you've won five fights in a row with a board that buys no levels and rolls for 1-cost units.",
             "Your 1-cost carry is already 2-star holding two items, and two other units have pairs on the bench.",
             "Your health is high, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
@@ -291,7 +291,7 @@
             "stage": "3-2",
             "health": 93,
             "gold": 56,
-            "level": 4,
+            "level": 5,
             "xp": 4,
             "results": "LWWWWW"
           },

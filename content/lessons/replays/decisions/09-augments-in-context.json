@@ -55,8 +55,8 @@
           ],
           "changes": [
             {
-              "if": "With a strong opening and pairs",
-              "then": "Take the combat card, because it turns a lead into wins and streak gold."
+              "if": "If your health were low",
+              "then": "Take the combat card, because you need fights won now, and an economy card pays only if you survive to use it."
             },
             {
               "if": "If the trait card fit three units",
@@ -268,14 +268,15 @@
     },
     {
       "id": "r3",
-      "label": "New situation: healthy, little left to buy",
+      "label": "New situation: healthy, but close fights",
       "situations": [
         {
           "id": "healthy-late-card",
           "title": "High health and a finished core",
           "setup": [
             "It's 4-2, your third augment round, and your 3-cost carry and main tank are both 3-star with three items each.",
-            "Your health is high, and you're offered an economy card, a combat card that suits your carry, and a trait card for a trait your board doesn't use."
+            "Your health is high, but you're not ahead: your fights have been close, and two boards in the lobby have levelled past yours.",
+            "You're offered an economy card, a combat card that suits your carry, and a trait card for a trait your board doesn't use."
           ],
           "state": {
             "stage": "4-2",
@@ -295,7 +296,7 @@
             {
               "id": "economy",
               "text": "The economy card, for gold over the coming rounds",
-              "risk": "Your core is already finished, so the extra gold has less left to buy, and it arrives late."
+              "risk": "Your fights are close now, and gold that pays over the coming rounds doesn't win the next one."
             },
             {
               "id": "combat",
@@ -312,11 +313,11 @@
           "matters": [
             "Your carry and main tank are finished, so the shop has little left that makes them stronger.",
             "It's the last augment round, so the card has only the rest of this game to pay off.",
-            "Your health is high, which makes a scaling card possible but not the better buy."
+            "Your health is high, but your fights are close and two boards have levelled past yours, so you aren't ahead."
           ],
           "why": [
             "Late in the game, power now is usually the better buy, even with high health.",
-            "Gold matters less once the core is upgraded, while a combat card that suits your carry wins fights from the next one.",
+            "Close fights call for power now, and a combat card that suits your carry wins fights from the next one.",
             "The trait card is strong in general but weak for this board, because it asks for a new one."
           ],
           "changes": [
@@ -325,8 +326,8 @@
               "then": "It could be the best pick, because it adds power now to units you already field."
             },
             {
-              "if": "If your carry were still 1-star",
-              "then": "The economy card would have more to buy, but the combat card still adds power from the next fight."
+              "if": "If you were clearly ahead, winning easily",
+              "then": "The economy card becomes a real option with this much health, though power now is still usually the better buy this late."
             },
             {
               "if": "At the first augment round",

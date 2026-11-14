@@ -5,7 +5,7 @@
     "title": "Learn the basics",
     "description": "Short lessons on how the game works, from health and rounds to gold, the shop, traits, items, levels and positioning. Enough to play your first game.",
     "finishTitle": "You are ready to play",
-    "finishMessage": "That's enough to get you started. Now go and play {{practiceGames}} games without worrying about winning, then come back and we'll look at them together."
+    "finishMessage": "That's enough to get you started. Now go and play {{practiceGames}} games without worrying about winning. Then come back for the Intermediate lessons, which show how the parts fit together."
   },
   "next-steps": {
     "level": "Intermediate",

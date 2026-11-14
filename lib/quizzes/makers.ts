@@ -387,23 +387,33 @@ function numberOptions(rng: Rng, answer: number, candidates: number[], count: nu
   return shuffle(rng, [answer, ...wrong]).map((n) => ({ id: `n${n}`, text: `${n} ${unit}` }));
 }
 
-/** The places a "where does it stand" answer can name: rows and corners of your half (row 0 is the front). */
+/**
+ * The places a "where does it stand" answer can name, the same three every
+ * time so the options never hint at the answer: the rows of your half (row 0
+ * is the front). An assassin's back corner is part of the back row, so its
+ * answer is the back row and the explanation names the corner.
+ */
 const rowSpaces = (r: number): [number, number][] => Array.from({ length: COLS }, (_, c) => [r, c]);
 export const PLACE_OPTIONS = {
   front: { text: "In the front row", spaces: rowSpaces(0) },
   middle: { text: "In the middle rows", spaces: [...rowSpaces(1), ...rowSpaces(2)] },
   back: { text: "In the back row", spaces: rowSpaces(3) },
-  corner: { text: "In a back corner", spaces: [[3, 0], [3, 6]] as [number, number][] },
 } as const;
 export type PlaceOption = keyof typeof PLACE_OPTIONS;
+const PLACES: PlaceOption[] = ["front", "middle", "back"];
 
 /** Who each place suits, said after a pick of that place. */
 const PLACE_NOTES: Record<PlaceOption, string> = {
   front: "The front row is for tanks, which take the first hits.",
   middle: "The middle rows sit between: a tank there is reached late, and a damage dealer sooner.",
-  back: "The back row is for marksmen and casters, who hit from a distance.",
-  corner: "A back corner is where assassins wait to reach the enemy's back line.",
+  back: "The back row is for marksmen and casters, who hit from a distance, and assassins, who wait in its corners.",
 };
+
+/** True when every space where the job normally stands lies in `spaces` (lib/lessons/role-chart JOB_PLACE). */
+function placeHolds(job: RoleJob, spaces: readonly (readonly [number, number])[]): boolean {
+  const want = JOB_PLACE[job].spaces;
+  return want.length > 0 && want.every(([r, c]) => spaces.some(([sr, sc]) => sr === r && sc === c));
+}
 
 /** True when every space is one where the job normally stands (lib/lessons/role-chart JOB_PLACE). */
 function standsIn(job: RoleJob, spaces: readonly (readonly [number, number])[]): boolean {
@@ -430,9 +440,8 @@ export const makeWhereStands: Maker = (kit, rng) => {
   const unit = pick(rng, kit.units.filter(clearlyPlaced));
   if (!unit || !unit.role) return null;
   const job = unit.role.job;
-  // A back corner is part of the back row, so the two are never offered together.
-  const ids: PlaceOption[] = ["front", "middle", job === "assassin" ? "corner" : "back"];
-  const right = ids.filter((id) => standsIn(job, PLACE_OPTIONS[id].spaces));
+  // The one row that holds every space the job stands in.
+  const right = PLACES.filter((id) => placeHolds(job, PLACE_OPTIONS[id].spaces));
   if (right.length !== 1) return null;
   const role = roleName(unit.role);
   return {
@@ -443,11 +452,11 @@ export const makeWhereStands: Maker = (kit, rng) => {
     context: `${unit.name} is ${withArticle(role)}. Your half of the board has four rows, and the enemy is beyond the front row.`,
     picture: { type: "rows", unit, role },
     // Front to back, as the rows stand.
-    options: ids.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
+    options: PLACES.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
     keepOrder: true,
     correctOptionId: right[0],
-    explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.`,
-    optionNotes: Object.fromEntries(ids.filter((id) => id !== right[0]).map((id) => [id, PLACE_NOTES[id]])),
+    explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.${job === "assassin" ? " The corners are the ends of the back row." : ""}`,
+    optionNotes: Object.fromEntries(PLACES.filter((id) => id !== right[0]).map((id) => [id, PLACE_NOTES[id]])),
     takeaway: "Place each unit by its job: tanks in front, marksmen and casters behind, assassins in a back corner.",
   };
 };

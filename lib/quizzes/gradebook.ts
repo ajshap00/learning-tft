@@ -186,6 +186,21 @@ export function allGrades(book: Gradebook): SubjectGrade[] {
 }
 
 /**
+ * The strongest and lowest graded subjects, one rule for every sheet (the
+ * quizzes gradebook and the learning report on Profile): only subjects with a
+ * letter count, by share right (more answers first on a tie), and only with
+ * two or more graded subjects and a real gap between the top and the bottom.
+ */
+export function strongestAndLowest<G extends SubjectGrade>(grades: readonly G[]): { strongest?: G; lowest?: G } {
+  const graded = grades.filter((g) => g.letter !== null);
+  if (graded.length < 2) return {};
+  const byShare = [...graded].sort((a, b) => (b.share ?? 0) - (a.share ?? 0) || b.answered - a.answered);
+  const top = byShare[0];
+  const bottom = byShare[byShare.length - 1];
+  return (top.share ?? 0) > (bottom.share ?? 0) ? { strongest: top, lowest: bottom } : {};
+}
+
+/**
  * The subject to practise next: the first (in gradebook order) that still
  * needs answers for a letter; otherwise the one with the lowest share right.
  * `among` limits it to subjects that can ask questions now; `exclude` skips

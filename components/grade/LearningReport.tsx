@@ -25,6 +25,7 @@ import {
   type ReportTrack,
   type ReportTrackState,
 } from "@/lib/player/learning-report";
+import type { QuizSubject } from "@/lib/quizzes/types";
 
 /** Where the full quiz gradebook lives (the quizzes page's gradebook sheet; it may be folded on that device). */
 export const GRADEBOOK_HREF = "/quizzes#quiz-gradebook";
@@ -44,14 +45,15 @@ const lessonHref = (track: TrackId, id: string) => `/lessons/${track}/${id}`;
  * with its best score. Nothing shows until the stores are read, so nothing
  * flashes.
  */
-export function LearningReport({ tracks }: { tracks: ReportTrack[] }) {
+export function LearningReport({ tracks, subjects }: { tracks: ReportTrack[]; subjects?: QuizSubject[] }) {
   const { progress, ready: progressReady } = useProgress();
   const { book, ready: bookReady } = useGradebook();
   const { device, ready: finalReady } = useFinalDevice();
   const ready = progressReady && bookReady && finalReady;
   const report = useMemo(
-    () => learningReport(tracks, progress, book, device.results),
-    [tracks, progress, book, device.results],
+    // `subjects`: the ones /quizzes offers (getOfferedSubjects), so the next step is always one that page can start.
+    () => learningReport(tracks, progress, book, device.results, subjects ? { subjects } : {}),
+    [tracks, progress, book, device.results, subjects],
   );
 
   return (

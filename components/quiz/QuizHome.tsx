@@ -1,23 +1,30 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
-import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
-import { MarkerGrade } from "@/components/paper/MarkerGrade";
+import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
+import { paperLinkClass, SHEET_LABEL } from "@/components/paper/links";
+import { Sheet } from "@/components/paper/Sheet";
+import { SheetFigure } from "@/components/paper/SheetFigure";
+import { Squiggle } from "@/components/paper/Squiggle";
+import { SubjectRow, type SheetSubject } from "@/components/paper/SubjectRow";
 import { Button } from "@/components/ui/Button";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { timeAgo } from "@/lib/format";
 import { seededRng } from "@/lib/game/sandbox";
 import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
-import { choiceNeedsPart, isMix, offeredKinds, withPart, type RunChoice } from "@/lib/quizzes/bank";
-import { gradebookChanges, practiseNext, type Gradebook } from "@/lib/quizzes/gradebook";
+import { choiceNeedsPart, isMix, offeredSubjects, withPart, type RunChoice } from "@/lib/quizzes/bank";
+import { gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
+import { missedLessons } from "@/lib/quizzes/review";
 import { seenWith } from "@/lib/quizzes/select";
-import { KIND_SUBJECT, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
-import { QuizFeedback } from "./QuizFeedback";
+import type { QuizKit, QuizQuestion, QuizSubject } from "@/lib/quizzes/types";
+import { LessonTiles } from "./LessonTiles";
+import { GRADEBOOK_ID, setLocationHash, useLocationHash } from "./locationHash";
 import { choiceName, LevelTag, LoadFailed, QuizHub, type QuizTrackInfo, type SubjectIcons } from "./QuizHub";
 import { QuizQuestionView } from "./QuizQuestionView";
+import { QuizReview } from "./QuizReview";
 import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useDeviceHistory, useSavedAttempt } from "./useAttempt";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
 
@@ -30,10 +37,12 @@ type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptR
  * subjects, the final quizzes, and the gradebook). An attempt: up to five questions one at a time, made once
  * when it starts (lib/quizzes/attempt.ts) from questions this device has not
  * seen lately, and saved here, so a refresh or a later visit carries on at
- * the same question; pausing puts "Carry on" at the top of the hub. Then the
- * results: the score against last time, each missed question with the right
- * answer and its lesson, "Try again" (new questions) and the next subject to
- * practise. Every answer counts toward its subject at once (stored on this
+ * the same question; pausing puts "Carry on" at the top of the hub (so does
+ * opening the page at #quiz-gradebook, so that link always shows the
+ * gradebook). Then the results (RunResults): the score against last time,
+ * how the gradebook moved, every question to review, the lessons behind the
+ * misses, "Try again" (new questions), the next subject to practise and the
+ * gradebook. Every answer counts toward its subject at once (stored on this
  * device), so leaving early keeps what was answered. Private: nothing is
  * compared with anyone.
  */
@@ -49,10 +58,9 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
   const topRef = useRef<HTMLDivElement | null>(null);
   /** The kit with the advanced banks, once fetched (shared by every later advanced start). */
   const advancedRef = useRef<Promise<QuizKit | null> | null>(null);
-  const subjects = useMemo(() => {
-    const kinds = offeredKinds(kit);
-    return QUIZ_SUBJECTS.filter((s) => kinds.some((k) => KIND_SUBJECT[k] === s.id)).map((s) => s.id);
-  }, [kit]);
+  const subjects = useMemo(() => offeredSubjects(kit), [kit]);
+  // Opened at #quiz-gradebook (Profile's report card, or "See your gradebook" on the results): the hub shows, even over a quiz in progress.
+  const toGradebook = useLocationHash() === GRADEBOOK_ID;
 
   /** The kit a choice needs: the page's own, or, when the choice asks any deferred kind, with the banks fetched once (null when that fails). */
   function kitFor(next: RunChoice): Promise<QuizKit | null> {
@@ -93,6 +101,8 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
     const attempt = makeAttempt(source, next, { rng: seededRng(Math.floor(Math.random() * 2 ** 31)), seen, now: Date.now(), before: currentGradebook() });
     if (!attempt) return;
     saveAttempt(attempt);
+    // A start from the gradebook: drop its hash, or the hub would stay in front of the new quiz.
+    if (toGradebook) setLocationHash(null);
     setFinished(null);
     setPaused(false);
     scrollTop();
@@ -133,18 +143,41 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
     scrollTop();
   }
 
+  /** From the results to the hub with the gradebook open (QuizHub opens it and scrolls to it for the hash). */
+  function gradebook() {
+    setLocationHash(GRADEBOOK_ID);
+    setFinished(null);
+    setPaused(true);
+  }
+
+  /** Back to the paused quiz: the hash would keep the hub in front, so it goes. */
+  function resume() {
+    if (toGradebook) setLocationHash(null);
+    setPaused(false);
+  }
+
   if (finished) {
     const { attempt } = finished;
     const suggestion = practiseNext(book, { among: subjects, exclude: isMix(attempt.choice) ? undefined : attempt.choice });
     return (
       <div ref={topRef} className="scroll-mt-4">
-        <RunResults tracks={tracks} finished={finished} after={book} next={suggestion} onAgain={() => start(attempt.choice)} onNext={() => start(suggestion)} onHome={home} />
+        <RunResults
+          tracks={tracks}
+          finished={finished}
+          after={book}
+          next={suggestion}
+          busy={busy !== null}
+          onAgain={() => start(attempt.choice)}
+          onNext={() => start(suggestion)}
+          onHome={home}
+          onGradebook={gradebook}
+        />
         {failed && <LoadFailed className="mx-auto max-w-3xl" />}
       </div>
     );
   }
 
-  if (saved && !paused) {
+  if (saved && !paused && !toGradebook) {
     const q = saved.questions[saved.index];
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">
@@ -188,52 +221,79 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
         failed={failed}
         onStart={start}
         onPrefetch={prefetch}
-        onResume={() => setPaused(false)}
+        onResume={resume}
       />
     </div>
   );
 }
 
+
 /** One line comparing this score with last time (runs can differ in length, so by share right). */
 function progressLine(now: AttemptResult, last: AttemptResult | undefined): string | null {
   if (!last) return null;
-  const was = `Last time ${last.right}/${last.total}, this time ${now.right}/${now.total}.`;
+  const was = `Last time ${last.right} of ${last.total}, this time ${now.right} of ${now.total}.`;
   const how = compareResults(now, last);
   if (how === "better") return `${was} That is the practice paying off.`;
   if (how === "same") return `${was} Same score, on new questions.`;
   return `${was} New questions this time, so a dip is normal.`;
 }
 
-/** The end of a run: the score against last time, how the gradebook moved, each missed question to review, then what next. */
+/** How one subject's grade moved in this quiz, in words: "B to A", "First grade", or how many answers until the first. */
+function changeLine(before: SubjectGrade, now: SubjectGrade): string {
+  if (!now.letter) {
+    const left = QUIZ.minAnswers - now.answered;
+    return `${left} more ${left === 1 ? "answer" : "answers"} for a grade`;
+  }
+  if (!before.letter) return "First grade in this subject";
+  if (before.letter !== now.letter) return `Was ${before.letter}, ${LETTER_LABELS[before.letter]}, before this quiz`;
+  return "Same grade as before this quiz";
+}
+
+/**
+ * A practice quiz's results, read in order of weight: a ruled sheet with the
+ * level tag and "Practice quiz", "<Quiz> quiz results", the count right in
+ * Bungee (no letter for one attempt: letters belong to subjects), a kind line
+ * and "all 5 answered", last time against this time with the recent tries,
+ * and each subject whose gradebook grade moved as a SubjectRow (its letter,
+ * word, count and bar). Then "Review answers" (./QuizReview: every question,
+ * misses first), then "What next": the lessons the misses link to (most
+ * missed first), the next subject or "Try again", the gradebook and all
+ * quizzes.
+ */
 function RunResults({
   tracks,
   finished,
   after,
   next,
+  busy,
   onAgain,
   onNext,
   onHome,
+  onGradebook,
 }: {
   tracks: QuizTrackInfo[];
   finished: Finished;
   after: Gradebook;
   next: QuizSubject;
+  busy: boolean;
   onAgain: () => void;
   onNext: () => void;
   onHome: () => void;
+  onGradebook: () => void;
 }) {
   const run = finished.attempt;
-  const total = run.questions.length;
-  const missed = run.questions.flatMap((q, i) => (run.picks[i] !== undefined && run.picks[i] !== q.correctOptionId ? [{ q, picked: run.picks[i] }] : []));
-  const right = run.picks.length - missed.length;
+  const { right, total } = finished.result;
+  const missed = total - right;
   const changes = gradebookChanges(run.before, after);
+  const lessons = missedLessons(run.questions, run.picks).slice(0, 2);
   const line =
-    right === total
-      ? "Every answer right. Lovely work."
+    missed === 0
+      ? "Every answer correct. Lovely work."
       : right === 0
-        ? "None right this time, and that is how learning starts. Each one below links to its lesson."
-        : `${right} right. Have a look at the ${missed.length === 1 ? "one" : missed.length} below, then go again.`;
+        ? "None this time, and that is how learning starts. The review below shows why each answer wins."
+        : `Look over the ${missed === 1 ? "one" : missed} below, then go again.`;
   const sameAsNext = run.choice === next;
+  const name = choiceName(run.choice);
   // "See your score" leaves the page, so focus moves to the results heading instead of falling to the page.
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -241,136 +301,118 @@ function RunResults({
   }, []);
 
   return (
-    <section aria-labelledby="run-score" className="mx-auto max-w-3xl animate-rise">
-      <div className="ruled rounded-card bg-surface p-6 shadow-lift sm:p-8">
-        <p className="flex flex-col items-start gap-1 text-sm font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
+    <section aria-labelledby="run-score" className="mx-auto max-w-3xl">
+      <Sheet className="px-5 pt-5 pb-6 shadow-lift sm:px-7 sm:pt-6 sm:pb-7">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <LevelTag choice={run.choice} tracks={tracks} />
-          <span>{choiceName(run.choice)} quiz</span>
+          <span className={SHEET_LABEL}>Practice quiz</span>
         </p>
-        <h2 id="run-score" ref={headingRef} tabIndex={-1} className="mt-1 text-2xl outline-none sm:text-3xl">
-          Quiz finished
+        <h2 id="run-score" ref={headingRef} tabIndex={-1} className="mt-2 text-2xl leading-tight outline-none sm:text-3xl">
+          {name} quiz results
         </h2>
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-          <span className="font-display text-6xl text-accent tabular" aria-hidden="true">
-            {right}/{total}
-          </span>
-          <span className="sr-only">
-            {right} of {total} right.
-          </span>
-          <span className="max-w-prose text-lg">{line}</span>
-        </p>
+        <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
+
+        <div className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+          <dl className="m-0">
+            <SheetFigure label="Correct" value={right} of={total} tone="text-accent" />
+          </dl>
+          <div className="min-w-0 sm:pb-1">
+            <p className="m-0 max-w-prose text-lg leading-snug">{line}</p>
+            <p className="m-0 mt-1 text-sm text-ink-muted tabular">
+              Finished · all {total} answered{missed > 0 ? ` · ${missed} not quite` : ""}
+            </p>
+          </div>
+        </div>
         <RecentTries now={finished.result} earlier={finished.earlier} />
 
         {changes.length > 0 && (
-          <ul className="m-0 mt-6 flex list-none flex-wrap gap-3 p-0" aria-label="Your gradebook">
-            {changes.map(({ before, after: now }, i) => {
-              const name = choiceName(now.subject);
-              return (
-                <li key={now.subject} className="flex items-center gap-3 rounded-control bg-sunken py-2 pr-4 pl-2">
-                  <MarkerGrade letter={now.letter} index={i} label={false} />
-                  <span className="text-base">
-                    <span className="block font-extrabold">{name}</span>
-                    <span className="block text-ink-muted">
-                      {now.letter ? (
-                        <>
-                          {before.letter && before.letter !== now.letter ? `${before.letter} to ` : ""}
-                          {now.letter}, {LETTER_LABELS[now.letter]}
-                          <span className="sr-only">, quiz grade</span>
-                          {before.letter === null && (
-                            <span className="ml-1 inline-flex items-center gap-1 font-bold text-correct">
-                              <CheckIcon size={14} /> first grade
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        `${QUIZ.minAnswers - now.answered} more for a grade`
-                      )}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
+          <section aria-labelledby="run-grades" className="mt-6">
+            <h3 id="run-grades" className={SHEET_LABEL}>
+              Your gradebook after this quiz
+            </h3>
+            <ul className="@container m-0 mt-1 list-none p-0">
+              {changes.map(({ before, after: now }, i) => {
+                const row: SheetSubject = {
+                  key: now.subject,
+                  name: choiceName(now.subject),
+                  letter: now.letter,
+                  score: now.share === null ? null : now.share * 100,
+                  note: `${now.correct} of ${now.answered} right`,
+                };
+                return (
+                  <li key={now.subject} style={{ "--d": `${350 + i * 120}ms` } as CSSProperties} className="border-t border-line py-2.5 first:border-t-0">
+                    <SubjectRow subject={row} index={i} showAction={false} emptyLabel="No grade yet" />
+                    <p className="mt-1 min-w-0 text-sm leading-snug text-ink-muted sm:pl-[3.75rem]">
+                      {changeLine(before, now)}
+                      {now.letter && !before.letter && <CheckIcon size={14} className="ml-1.5 inline -translate-y-px text-correct" />}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
-      </div>
+      </Sheet>
 
-      {missed.length > 0 && (
-        <section aria-labelledby="run-review" className="mt-8">
-          <h3 id="run-review" className="text-xl sm:text-2xl">
-            To review
-          </h3>
-          <ol className="m-0 mt-4 grid list-none gap-4 p-0">
-            {missed.map(({ q, picked }) => {
-              const answer = q.options.find((o) => o.id === q.correctOptionId)!;
-              const yours = q.options.find((o) => o.id === picked);
-              return (
-                <li key={q.key} className="rounded-card bg-surface p-5 shadow-card">
-                  <p className="m-0 text-lg leading-snug font-bold">{q.prompt}</p>
-                  <dl className="m-0 mt-3 grid gap-1.5 text-base">
-                    {yours && (
-                      <div className="flex items-start gap-2 text-ink-muted">
-                        <RetryIcon size={16} className="mt-1 shrink-0 text-retry" />
-                        <dt className="shrink-0">Your pick:</dt>
-                        <dd className="m-0">{yours.text}</dd>
-                      </div>
-                    )}
-                    <div className="flex items-start gap-2">
-                      <CheckIcon size={16} className="mt-1 shrink-0 text-correct" />
-                      <dt className="shrink-0 font-bold text-correct">Answer:</dt>
-                      <dd className="m-0">
-                        <span className="font-bold">{answer.text}</span>
-                        {q.answerNote && <span className="text-ink-muted">: {q.answerNote}</span>}
-                      </dd>
-                    </div>
-                  </dl>
-                  <p className="m-0 mt-3 mb-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
-                  <QuizFeedback question={q} picked={picked} />
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
+      <QuizReview className="mt-6" questions={run.questions} picks={run.picks} />
 
-      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        {sameAsNext ? (
-          <Button size="lg" fullWidth className="sm:w-auto" onClick={onAgain}>
-            Try again: {choiceName(run.choice)}
-            <ArrowRightIcon />
-          </Button>
-        ) : (
+      <section aria-labelledby="run-next" className="mt-8">
+        <h2 id="run-next" className="text-xl sm:text-2xl">
+          What next
+        </h2>
+        {lessons.length > 0 && (
           <>
-            <Button size="lg" fullWidth className="sm:w-auto" onClick={onNext}>
-              Next subject: {choiceName(next)}
-              <ArrowRightIcon />
-            </Button>
-            <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" onClick={onAgain}>
-              Try again
-            </Button>
+            <p className="mt-1 max-w-prose text-base leading-snug text-ink-muted">
+              {lessons.length === 1 ? "The lesson behind the ones you missed:" : "The lessons behind the ones you missed:"}
+            </p>
+            <LessonTiles lessons={lessons} />
           </>
         )}
-        <Button size="lg" variant="ghost" fullWidth className="sm:w-auto" onClick={onHome}>
-          All quizzes
-        </Button>
-      </div>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          {sameAsNext ? (
+            <Button size="lg" fullWidth className="sm:w-auto" disabled={busy} onClick={onAgain}>
+              Try again: {name}
+              <ArrowRightIcon />
+            </Button>
+          ) : (
+            <>
+              <Button size="lg" fullWidth className="sm:w-auto" disabled={busy} onClick={onNext}>
+                Next subject: {choiceName(next)}
+                <ArrowRightIcon />
+              </Button>
+              <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" disabled={busy} onClick={onAgain}>
+                Try again: {name}
+              </Button>
+            </>
+          )}
+        </div>
+        <nav aria-label="After the quiz" className="mt-3 flex flex-wrap gap-x-6">
+          <button type="button" onClick={onGradebook} className={`${paperLinkClass(false)} cursor-pointer bg-transparent`}>
+            See your gradebook
+          </button>
+          <button type="button" onClick={onHome} className={`${paperLinkClass(false)} cursor-pointer bg-transparent`}>
+            All quizzes
+          </button>
+        </nav>
+      </section>
       <GuestPrompt text="Your quiz grades are saved in this browser only." className="mt-8 sm:justify-start" />
     </section>
   );
 }
 
-/** "Last time 3/5, this time 4/5" and this quiz's last few scores, newest first (kept on this device). */
+/** "Last time 3 of 5, this time 4 of 5" and this quiz's last few scores, newest first (kept on this device). */
 function RecentTries({ now, earlier }: { now: AttemptResult; earlier: AttemptResult[] }) {
   const line = progressLine(now, earlier[0]);
   if (!line) return null;
   const tries = [now, ...earlier].slice(0, QUIZ_SELECTION.resultsKept);
   return (
-    <div className="mt-5">
+    <div className="mt-5 border-t border-line pt-4">
       <p className="m-0 max-w-prose text-base font-bold">{line}</p>
       <ol className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0" aria-label="Your recent tries, newest first">
         {tries.map((r, i) => (
           <li key={`${r.at}-${i}`} className={`rounded-control px-3 py-1.5 text-sm ${i === 0 ? "bg-accent-tint font-bold text-ink" : "bg-sunken text-ink-muted"}`}>
             <span className="tabular">
-              {r.right}/{r.total}
+              {r.right} of {r.total}
             </span>{" "}
             · {i === 0 ? "now" : timeAgo(new Date(r.at), new Date(now.at))}
           </li>

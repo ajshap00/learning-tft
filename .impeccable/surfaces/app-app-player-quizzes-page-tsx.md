@@ -16,7 +16,7 @@ Ask round: inferred from the owner's brief, 2026-11-14 reorganization (subagent 
 ## Direction contract
 seed: none (pinned by the owner's brief: practice organized by the three lesson tracks)
 
-THESIS: Practice follows the course. Each lesson track is one band with one big button, its mixed quiz, and its subjects as quieter row buttons; final quizzes sit apart as milestones; the gradebook comes last. Refuses the competing next-up panel, the meter and duplicate ways to start the same quiz.
+THESIS: Practice follows the course. Each lesson track is one band with one big button, its mixed quiz, and its subjects as quieter row buttons; final quizzes sit apart as milestones; the gradebook comes last. Refuses the competing next-up panel, the meter and duplicate ways to start the same quiz near each other; the one deliberate second door is a gradebook row's Practice button, which takes a player from a weak subject straight to its quiz.
 
 OWN-WORLD: Studio Board tokens and the lessons hub's shared parts (`hub/LaneTitle`, `hub/LaneGround`, `hub/looks`): Fundamentals yellow on the dot grid, Intermediate sky on diagonal links, Advanced orange on contour rings, Bungee numerals, Bricolage text. Track start buttons are filled in the track colour with a darker key edge. The teacher's marker and hand appear only in the gradebook sheet.
 

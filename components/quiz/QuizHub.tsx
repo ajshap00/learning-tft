@@ -1,16 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LaneGround } from "@/components/hub/Hub";
 import { HubLinks } from "@/components/hub/HubLinks";
 import { lookOf, type LaneLook } from "@/components/hub/looks";
 import { ArrowRightIcon, CheckIcon, ChevronDownIcon } from "@/components/lesson/icons";
 import { useProgress } from "@/components/lesson/useProgress";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
-import { LETTER_FILL, MarkerGrade } from "@/components/paper/MarkerGrade";
+import { paperLinkClass } from "@/components/paper/links";
 import { Sheet } from "@/components/paper/Sheet";
+import { SheetFigure } from "@/components/paper/SheetFigure";
+import { SubjectMark } from "@/components/paper/SubjectMark";
+import { SubjectRow, type SheetSubject } from "@/components/paper/SubjectRow";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { listWords, timeAgo } from "@/lib/format";
@@ -21,9 +25,14 @@ import { choiceSection, choiceTrack, isMix, type RunChoice } from "@/lib/quizzes
 import type { Gradebook } from "@/lib/quizzes/gradebook";
 import type { AttemptResult, QuizHistory } from "@/lib/quizzes/history";
 import { quizHubState, type HubLane as Lane, type HubSubject } from "@/lib/quizzes/hub";
+import { recentTrend, trendWords } from "@/lib/quizzes/review";
 import { QUIZ_SUBJECTS, TRACK_MIX, type QuizSubject } from "@/lib/quizzes/types";
 import { deviceStore, useDeviceRaw, useHydrated, useNow } from "./deviceStore";
+import { GRADEBOOK_ID, setLocationHash, useLocationHash } from "./locationHash";
 import { FinalQuizzesGroup, type FinalTrackInfo } from "./final/FinalQuizzes";
+
+/** The learning report card on Profile, which links here (to #quiz-gradebook) in turn. */
+const REPORT_HREF = "/matches#learning-report";
 
 /** Each subject's lesson icon (the icon of the lesson its questions link to most). */
 export type SubjectIcons = Partial<Record<QuizSubject, LessonIconName>>;
@@ -108,10 +117,13 @@ function useOpenSections(tracks: readonly QuizTrackInfo[]) {
     return (tracks.find((t) => t.lessonIds.some((id) => !isCompleted(progress, id))) ?? tracks[tracks.length - 1])?.id;
   }, [mounted, progressReady, progress, tracks]);
   const isOpen = (id: string) => (mounted && id in stored ? stored[id] : id === current);
-  const toggle = (id: string) => {
-    openStore.write(JSON.stringify({ ...parseOpen(openStore.read()), [id]: !isOpen(id) }));
+  const set = (id: string, open: boolean) => {
+    openStore.write(JSON.stringify({ ...parseOpen(openStore.read()), [id]: open }));
   };
-  return { isOpen, toggle };
+  const toggle = (id: string) => set(id, !isOpen(id));
+  /** The default sections are known (after mount and lesson progress), so the layout above the gradebook has settled. */
+  const settled = mounted && progressReady;
+  return { isOpen, set, toggle, settled };
 }
 
 type Props = {
@@ -139,22 +151,47 @@ type Props = {
  * is one), then practice by lesson track (each track's mixed quiz as its one
  * big button, its subjects as smaller buttons), then the final quizzes, then
  * the gradebook with how grades work folded under it. Every start is one
- * press on one button; nothing else on the page starts the same quiz.
+ * press on one button; the gradebook's "Practice" buttons start the same
+ * subject quizzes as the tracks, for a player reading their grades.
  * Progress comes from the gradebook after hydration, so lines wait for it.
  */
 export function QuizHub(props: Props) {
   const { subjects, book, history, saved, ready, icons, tracks, busy, failed, onPrefetch } = props;
   const now = useNow();
   // Where the last start came from, so a load failure shows beside what was pressed.
-  const [from, setFrom] = useState<"banner" | "track">("track");
-  const onStart = (choice: RunChoice, where: "banner" | "track" = "track") => {
+  const [from, setFrom] = useState<"banner" | "track" | "gradebook">("track");
+  const onStart = (choice: RunChoice, where: "banner" | "track" | "gradebook" = "track") => {
     setFrom(where);
     props.onStart(choice);
   };
   const shownFailed = busy ? null : failed;
   const hub = quizHubState(subjects, book);
   const started = hub.answered > 0;
-  const { isOpen, toggle } = useOpenSections(tracks);
+  const { isOpen, set, toggle, settled } = useOpenSections(tracks);
+  // Opened at #quiz-gradebook: the gradebook opens over a stored "closed" and comes into view once the page has settled.
+  const hashOpen = useLocationHash() === GRADEBOOK_ID;
+  const gradebookOpen = hashOpen || isOpen("gradebook");
+  const scrolled = useRef(false);
+  useEffect(() => {
+    if (!hashOpen) {
+      scrolled.current = false;
+      return;
+    }
+    if (!ready || !settled || scrolled.current) return;
+    scrolled.current = true;
+    // Focus goes to the gradebook's toggle too, so keyboard and screen reader users land where the page scrolled (the results they came from are gone).
+    requestAnimationFrame(() => {
+      document.getElementById(GRADEBOOK_ID)?.scrollIntoView({ block: "start" });
+      document.querySelector<HTMLElement>('[aria-controls="quiz-gradebook-body"]')?.focus({ preventScroll: true });
+    });
+  }, [hashOpen, ready, settled]);
+  /** The chevron: closing a gradebook the hash opened drops the hash and keeps it closed. */
+  const toggleGradebook = () => {
+    if (hashOpen) {
+      setLocationHash(null);
+      set("gradebook", false);
+    } else toggle("gradebook");
+  };
 
   return (
     <>
@@ -197,7 +234,19 @@ export function QuizHub(props: Props) {
         ))}
       </div>
       <FinalQuizzesGroup tracks={tracks} />
-      <GradebookPart hub={hub} ready={ready} now={now} tracks={tracks} open={isOpen("gradebook")} onToggle={() => toggle("gradebook")} />
+      <GradebookPart
+        hub={hub}
+        history={history}
+        ready={ready}
+        now={now}
+        tracks={tracks}
+        open={gradebookOpen}
+        instant={hashOpen}
+        busy={busy}
+        failed={from === "gradebook" ? shownFailed : null}
+        onToggle={toggleGradebook}
+        onStart={(c) => onStart(c, "gradebook")}
+      />
       <HubLinks
         links={[
           {
@@ -539,109 +588,222 @@ function SubjectButton({
   );
 }
 
+/** A quiz's last few finished scores, newest first ("4 of 5, 3 of 5"), from this device's history, or null. */
+function recentScores(results: AttemptResult[] | undefined): string | null {
+  if (!results?.length) return null;
+  return results
+    .slice(0, RECENT_SHOWN)
+    .map((r) => `${r.right} of ${r.total}`)
+    .join(", ");
+}
+
+/** How many of a quiz's kept results the gradebook names (the rest stay in history for best and latest). */
+const RECENT_SHOWN = 3;
+
+/** A quiz's recent scores and, only when the last two can be compared, "improving", "same as before" or "lower than before". */
+function RecentLine({ label, results }: { label: string; results: AttemptResult[] | undefined }) {
+  const scores = recentScores(results);
+  if (!scores) return null;
+  const trend = trendWords(recentTrend(results));
+  return (
+    <>
+      <span className="font-bold text-ink">{label}</span> <span className="tabular">{scores}</span>
+      <span className="sr-only">, newest first</span>
+      {trend && <span className={recentTrend(results) === "better" ? "font-bold text-correct" : ""}> · {trend}</span>}
+    </>
+  );
+}
+
 /**
- * Every subject's grade on one sheet, folded by default to its header and a
- * one-line summary; open, a column per track from `lg`, then how grades work,
- * folded again.
+ * The gradebook: how practice is going across every subject, on one ruled
+ * sheet folded by default to its header and a one-line summary (opened and
+ * scrolled to when the page is opened at #quiz-gradebook). Open: two real
+ * counts (subjects graded, recent answers right; no overall grade), then a
+ * group per lesson level with each subject taken so far as a SubjectRow (its
+ * letter, word, count and bar; "Strongest", "Lowest grade" and "try this
+ * next!" as on the report card), its last few scores with a quiet trend, and
+ * a button that starts its quiz; the level's mixed quiz scores and the
+ * subjects not taken yet (each a start button) under it. Then how grades
+ * work, folded again, and a link to the report card on Profile.
  */
 function GradebookPart({
   hub,
+  history,
   ready,
   now,
   tracks,
   open,
+  instant,
+  busy,
+  failed,
   onToggle,
+  onStart,
 }: {
   hub: ReturnType<typeof quizHubState>;
+  history: QuizHistory;
   ready: boolean;
   now: number | null;
   tracks: readonly QuizTrackInfo[];
   open: boolean;
+  /** Opened by the page (#quiz-gradebook) before it scrolls here: no animation, so the scroll lands on the final layout. */
+  instant: boolean;
+  busy: RunChoice | null;
+  failed: RunChoice | null;
   onToggle: () => void;
+  onStart: (choice: RunChoice) => void;
 }) {
+  // Each open remounts the rows, so their marks land and their circles draw again.
+  const [round, setRound] = useState(0);
+  const toggle = () => {
+    if (!open) setRound((r) => r + 1);
+    onToggle();
+  };
   let index = 0;
   const summary = !ready
     ? ""
     : hub.answered === 0
       ? "Nothing yet"
-      : `${hub.graded} of ${hub.total} subjects graded · ${hub.answered} ${hub.answered === 1 ? "answer" : "answers"}`;
+      : `${hub.graded} of ${hub.total} subjects graded · ${hub.correct} of ${hub.answered} recent answers right`;
   return (
     <div className="mt-8">
-      <Sheet id="quiz-gradebook" aria-labelledby="quiz-gradebook-title" className="scroll-mt-6 px-5 sm:px-7">
+      <Sheet id={GRADEBOOK_ID} aria-labelledby="quiz-gradebook-title" className="scroll-mt-6 px-5 sm:px-7">
         <header className="relative flex items-center gap-4 py-4">
           <h2 id="quiz-gradebook-title" className="min-w-0 flex-1 text-2xl leading-tight">
             Your gradebook
-            <span className="mt-1 block min-h-6 font-sans text-base leading-snug font-bold text-ink-muted tabular">{summary}</span>
+            <span className="mt-1 block min-h-6 font-sans text-base leading-snug font-bold text-ink-muted tabular">
+              <span className="sr-only">Practice quizzes: </span>
+              {summary}
+            </span>
           </h2>
           <button
             type="button"
             aria-expanded={open}
             aria-controls="quiz-gradebook-body"
             aria-labelledby="quiz-gradebook-title"
-            onClick={onToggle}
-            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-150 after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid"
+            onClick={toggle}
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid"
           >
-            <ChevronDownIcon size={22} className={`transition-transform duration-200 ease-snap ${open ? "rotate-180" : ""}`} />
+            <ChevronDownIcon size={22} className={`transition-transform duration-base ease-snap ${open ? "rotate-180" : ""}`} />
           </button>
         </header>
-        <div id="quiz-gradebook-body" hidden={!open} className="pb-5 sm:pb-7">
+        <Collapse open={open} id="quiz-gradebook-body" instant={instant} className="pb-5 sm:pb-7">
           {!ready ? null : hub.answered === 0 ? (
-            <p className="max-w-prose text-base leading-snug font-bold text-ink">Nothing here yet. Take any quiz and its subject joins your gradebook.</p>
+            <p className="max-w-prose border-t border-line pt-4 text-base leading-snug font-bold text-ink">
+              Nothing here yet. Take any practice quiz and its subject joins your gradebook.
+            </p>
           ) : (
-            <div className="grid gap-x-10 lg:grid-cols-3">
+            <div key={round}>
+              <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-4 sm:max-w-xl">
+                <SheetFigure label="Subjects graded" value={hub.graded} of={hub.total} note={`A letter after ${QUIZ.minAnswers} answers`} />
+                <SheetFigure label="Recent answers right" value={hub.correct} of={hub.answered} note={`Each subject's last ${QUIZ.windowSize} count`} />
+              </dl>
               {hub.lanes.map((lane) => {
                 const taken = lane.subjects.filter((s) => s.grade.answered > 0);
-                const waiting = lane.subjects.filter((s) => s.grade.answered === 0).map((s) => subjectOf(s.id).name);
+                const waiting = lane.subjects.filter((s) => s.grade.answered === 0);
+                const level = tracks.find((t) => t.id === lane.track)?.level ?? lane.track;
+                const mix = lane.subjects.length > 1 ? TRACK_MIX[lane.track] : null;
                 return (
-                  <div key={lane.track} className="mt-4">
-                    <h3 className={`text-base font-bold ${trackLook(lane.track).text}`}>{tracks.find((t) => t.id === lane.track)?.level ?? lane.track}</h3>
+                  <section key={lane.track} aria-labelledby={`gradebook-${lane.track}`} className="mt-6">
+                    <h3 id={`gradebook-${lane.track}`} className="flex flex-wrap items-baseline gap-x-3 border-b border-line-strong pb-1.5">
+                      <span className={`font-display text-xl leading-none font-normal ${trackLook(lane.track).text}`}>{level}</span>
+                      <span className="text-sm font-bold text-ink-muted tabular">
+                        {lane.graded} of {lane.total} graded
+                      </span>
+                    </h3>
                     {taken.length > 0 && (
-                      <ul className="m-0 mt-1 list-none divide-y divide-line p-0">
+                      <ul className="@container m-0 list-none p-0">
                         {taken.map((s) => {
-                          const { grade } = s;
+                          const i = index++;
                           const when = ago(s.lastAt, now);
+                          const name = subjectOf(s.id).name;
+                          const row: SheetSubject = {
+                            key: s.id,
+                            name,
+                            letter: s.grade.letter,
+                            score: s.grade.share === null ? null : s.grade.share * 100,
+                            note: `${s.grade.correct} of ${s.grade.answered} right`,
+                            strongest: hub.strongest === s.id,
+                            lowest: hub.lowest === s.id,
+                            focus: hub.next.subject === s.id,
+                            action: {
+                              label: busy === s.id ? "Loading…" : "Practice",
+                              srLabel: `Start the ${name} quiz`,
+                              onClick: () => onStart(s.id),
+                              disabled: busy !== null,
+                            },
+                          };
+                          const recent = history.results[s.id];
                           return (
-                            <li key={s.id} className="flex items-center gap-3 py-2.5">
-                              <MarkerGrade letter={grade.letter} index={index++} label={false} />
-                              <span className="min-w-0 flex-1">
-                                <span className="flex flex-wrap items-baseline gap-x-2">
-                                  <span className="text-base leading-tight font-extrabold">{subjectOf(s.id).name}</span>
-                                  {s.id === hub.next.subject && <span className="font-hand text-lg leading-tight text-marker">try this next!</span>}
-                                </span>
-                                <span className="mt-0.5 block text-sm text-ink-muted">
-                                  {grade.letter ? (
-                                    <>
-                                      <span className="font-bold text-ink">{LETTER_LABELS[grade.letter]}</span>
-                                      <span className="sr-only"> (quiz grade {grade.letter})</span> · {grade.correct} of {grade.answered} right
-                                    </>
-                                  ) : (
-                                    `${grade.correct} of ${grade.answered} right · ${QUIZ.minAnswers - grade.answered} more for a grade`
-                                  )}
-                                  {when && ` · ${when}`}
-                                </span>
-                                <span aria-hidden="true" className="mt-1.5 block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-sunken">
-                                  <span
-                                    className={`block h-full origin-left animate-fill rounded-full ${grade.letter ? LETTER_FILL[grade.letter] : "bg-accent"}`}
-                                    style={{
-                                      width: `${Math.max((grade.share ?? 0) * 100, 4)}%`,
-                                    }}
-                                  />
-                                </span>
-                              </span>
+                            // Phones: the row's own "Practice" would squeeze the name, so it hides and one sits under the row instead.
+                            <li
+                              key={s.id}
+                              style={{ "--d": `${350 + i * 120}ms` } as CSSProperties}
+                              className="border-b border-line py-2.5 last:border-b-0 max-sm:[&>div:first-child>button]:hidden"
+                            >
+                              <SubjectRow subject={row} index={i} emptyLabel={`${QUIZ.minAnswers - s.grade.answered} more for a grade`} />
+                              <div className="mt-1 flex items-start gap-2 pl-[3.75rem]">
+                                {(recent?.length || when) && (
+                                  <p className="m-0 min-w-0 flex-1 text-sm leading-snug text-ink-muted max-sm:pt-3">
+                                    <RecentLine label="Recent quizzes" results={recent} />
+                                    {recent?.length && when ? " · " : ""}
+                                    {when && `answered ${when}`}
+                                  </p>
+                                )}
+                                <button
+                                  type="button"
+                                  disabled={busy !== null}
+                                  onClick={() => onStart(s.id)}
+                                  className="ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-control px-2.5 text-sm font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-wait disabled:opacity-60 sm:hidden"
+                                >
+                                  <span aria-hidden="true">{busy === s.id ? "Loading…" : "Practice"}</span>
+                                  <span className="sr-only">Start the {name} quiz</span>
+                                  <ArrowRightIcon size={14} />
+                                </button>
+                              </div>
+                              {failed === s.id && <LoadFailed className="sm:pl-[3.75rem]" />}
                             </li>
                           );
                         })}
                       </ul>
                     )}
-                    {waiting.length > 0 && <p className="mt-1.5 text-sm leading-snug text-ink-muted">Not taken yet: {listWords(waiting)}.</p>}
-                  </div>
+                    {(waiting.length > 0 || (mix && history.results[mix]?.length)) && (
+                      <div className="mt-2 grid gap-1 text-sm leading-snug text-ink-muted">
+                        {mix && history.results[mix]?.length ? (
+                          <p className="m-0">
+                            <RecentLine label="Mixed quiz" results={history.results[mix]} />
+                          </p>
+                        ) : null}
+                        {waiting.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-x-1">
+                            <span>Not taken yet:</span>
+                            {waiting.map((s) => (
+                              <span key={s.id} className="inline-flex items-center">
+                                <button
+                                  type="button"
+                                  disabled={busy !== null}
+                                  onClick={() => onStart(s.id)}
+                                  className="inline-flex min-h-11 cursor-pointer items-center rounded-control px-1.5 font-bold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink disabled:cursor-wait"
+                                >
+                                  <span className="sr-only">Start the </span>
+                                  {subjectOf(s.id).name}
+                                  <span className="sr-only"> quiz</span>
+                                </button>
+                                {hub.next.subject === s.id && <SubjectMark kind="practice" />}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {failed !== null && waiting.some((s) => s.id === failed) && <LoadFailed />}
+                      </div>
+                    )}
+                  </section>
                 );
               })}
             </div>
           )}
-          <details className="group mt-4 max-w-prose">
+          <details className="group motion-details mt-5 max-w-prose">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control text-base font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-              <ArrowRightIcon size={16} className="transition-transform duration-150 group-open:rotate-90" />
+              <ArrowRightIcon size={16} className="transition-transform duration-fast ease-snap group-open:rotate-90" />
               How quiz grades work
             </summary>
             <div className="mt-1 grid gap-2 pb-2 pl-6 text-base leading-snug text-ink-muted">
@@ -649,14 +811,23 @@ function GradebookPart({
                 Your last {QUIZ.windowSize} answers in each subject count, so older misses fade out. A letter shows after {QUIZ.minAnswers} answers. A mixed
                 quiz&apos;s answers count toward each subject it asked.
               </p>
-              <p>Each quiz&apos;s last {QUIZ_SELECTION.resultsKept} scores are kept in this browser, for its best and latest.</p>
+              <p>
+                Each quiz&apos;s last {QUIZ_SELECTION.resultsKept} scores are kept in this browser. &ldquo;Improving&rdquo; or &ldquo;lower than before&rdquo;
+                compares a quiz&apos;s latest score with the one before it.
+              </p>
+              <p>Final quizzes are separate: you pass one or not yet, they never get a letter, and they don&apos;t change this gradebook.</p>
               <p>
                 Quiz grades are private and never compared with anyone. They are separate from coaching grades, which are part of Riot-powered coaching for
                 invited testers.
               </p>
             </div>
           </details>
-        </div>
+          <p className="m-0 mt-1">
+            <Link href={REPORT_HREF} className={paperLinkClass(false)}>
+              See your report card
+            </Link>
+          </p>
+        </Collapse>
       </Sheet>
     </div>
   );

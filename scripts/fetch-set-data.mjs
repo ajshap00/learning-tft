@@ -37,7 +37,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { abilityText, traitText } from "./lib/tft-text.mjs";
-import { buildAugments } from "./lib/augments.mjs";
+import { augmentPool, buildAugments } from "./lib/augments.mjs";
 import { borrowItemText, standardSpelling } from "./lib/borrow-item-text.mjs";
 import {
   itemCategory,
@@ -177,7 +177,7 @@ async function robotsAllow(origin, pathname) {
  */
 async function siteFacts(setNumber, unitIds) {
   const url = FACT_SITE.data(setNumber);
-  const none = { units: new Map(), items: new Map(), url };
+  const none = { units: new Map(), items: new Map(), augments: [], url };
   try {
     if (!(await robotsAllow(FACT_SITE.origin, "/")) || !(await robotsAllow(new URL(url).origin, new URL(url).pathname))) {
       console.log(`  ${FACT_SITE.name}: robots.txt disallows reading its data; nothing taken from it`);
@@ -187,7 +187,7 @@ async function siteFacts(setNumber, unitIds) {
     if (!text) throw new Error("no answer");
     const lookup = JSON.parse(text);
     const items = new Map((Array.isArray(lookup.items) ? lookup.items : []).filter((i) => typeof i?.apiName === "string").map((i) => [i.apiName, i]));
-    return { units: metaTftUnits(lookup, unitIds), items, url };
+    return { units: metaTftUnits(lookup, unitIds), items, augments: Array.isArray(lookup.augments) ? lookup.augments : [], url };
   } catch (error) {
     console.log(`  ${FACT_SITE.name}: could not be read (${error instanceof Error ? error.message : error}); only the game files are used`);
     return none;
@@ -647,6 +647,14 @@ async function main() {
   details.augments = augments;
   const tiered = Object.values(augments).filter((a) => a.tier).length;
   console.log(`  saved ${Object.keys(augments).length} augments (${tiered} with a tier); ${missing.length} Data Dragon augments not in CommunityDragon${missing.length ? `: ${missing.slice(0, 10).join(", ")}${missing.length > 10 ? ", ..." : ""}` : ""}`);
+  // Which of them the set's augment pool holds (the cheat sheet search shows only those), from the fact site's set lookup.
+  if (site.augments.length > 0) {
+    const pool = augmentPool(site.augments, augments, setNumber);
+    details.augmentPool = { from: FACT_SITE.name, ids: pool.ids };
+    console.log(`  augment pool: ${pool.ids.length} saved augments from ${FACT_SITE.name}'s ${site.augments.length}; not in the saved augments: ${pool.unmatched.join(", ") || "none"}`);
+  } else {
+    console.log(`  augment pool: ${FACT_SITE.name} gave none, so the cheat sheet search shows no augments`);
+  }
   const map = await getJson(CDRAGON_MAP);
   const shopOdds = buildShopOdds(map, setNumber);
   if (shopOdds) details.shopOdds = shopOdds;

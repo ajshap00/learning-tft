@@ -2,8 +2,9 @@ import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { getGlossary, type Glossary } from "@/lib/glossary";
 import { getLessons, lessonLink } from "@/lib/lessons";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
+import type { SetDetails } from "@/lib/sets/lookup";
 import { buildSearchIndex } from "@/lib/search/build";
 import { lessonForWord, lessonTermIndex, termKey, withLessonLinks } from "@/lib/search/lesson-links";
 import { editDistance, entryAnchor, iconUrl, normalize, prepare, search, shortLine, toPayload, type SearchEntry } from "@/lib/search/match";
@@ -117,16 +118,19 @@ describe("index building", () => {
     console.info(`search index: ${index.length} entries, ${json.length} bytes, ${gzipSync(json).length} gzipped`);
   });
 
-  it("keeps only this set's augment families, one per name, never the examples' avoid list", () => {
+  it("keeps only the set's augment pool, one per name, never the examples' avoid list", () => {
     const setNumber = currentSetNumber();
     const lookup = getSetLookup(setNumber);
     if (!lookup) return;
+    const pool = new Set(loadSetFile<SetDetails>("set-details.json", setNumber).augmentPool?.ids ?? []);
+    const avoid = new Set(loadSetFile<{ avoid?: string[] }>("augment-examples.json", setNumber).avoid ?? []);
     const augments = setAugments(setNumber, lookup);
     expect(augments.length).toBeGreaterThan(0);
     expect(new Set(augments.map((a) => a.name)).size).toBe(augments.length);
     for (const a of augments) {
+      expect(pool.has(a.id), a.id).toBe(true);
+      expect(avoid.has(a.id), a.id).toBe(false);
       expect(a.description).toBeTruthy();
-      expect(a.id).not.toMatch(/^TFTTutorial_/);
     }
   });
 

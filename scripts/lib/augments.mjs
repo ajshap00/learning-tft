@@ -43,3 +43,24 @@ export function buildAugments(items, ids) {
   }
   return { augments, missing };
 }
+
+/**
+ * Which saved augments are in the set's pool: the ids the fact site's set
+ * lookup lists for the set (MetaTFT's, built from the game files; Data Dragon
+ * and CommunityDragon list augments of every set and mode together, and
+ * CommunityDragon's per-set list still holds older sets' augments). A saved id
+ * counts when the lookup lists it, or lists it without the set number
+ * ("DA_18_BigGrabBag" is the set's own copy of "DA_BigGrabBag"). Names are
+ * never matched: an older set's augment keeps its old text.
+ *
+ * @param {{ apiName?: string }[]} siteAugments the lookup's `augments`
+ * @param {Record<string, unknown>} augments the saved augments, by id
+ * @param {number} setNumber
+ * @returns {{ ids: string[], unmatched: string[] }} pool ids among the saved augments, sorted; lookup ids with no saved augment
+ */
+export function augmentPool(siteAugments, augments, setNumber) {
+  const listed = new Set(siteAugments.map((a) => a?.apiName).filter((id) => typeof id === "string"));
+  const ids = Object.keys(augments).filter((id) => listed.has(id) || listed.has(id.replace(`_${setNumber}_`, "_"))).sort();
+  const matched = new Set(ids.flatMap((id) => [id, id.replace(`_${setNumber}_`, "_")]));
+  return { ids, unmatched: [...listed].filter((id) => !matched.has(id)).sort() };
+}

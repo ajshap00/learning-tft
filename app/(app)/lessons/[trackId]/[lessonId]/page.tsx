@@ -68,7 +68,7 @@ async function LessonContent({ params }: LessonPageProps) {
     return view ? <CardFigure key={i} view={view} /> : null;
   });
 
-  /** Advanced lessons: worked situations take the picture's place, under the cards at full width (components/lesson/ScenarioWalk). */
+  /** Advanced lessons: worked situations in a step of their own after the idea, in place of a picture (components/lesson/ScenarioWalk). */
   const situations = lesson.scenarios ? (
     <>
       <p className="mb-3 max-w-prose text-lg leading-snug">
@@ -98,7 +98,7 @@ async function LessonContent({ params }: LessonPageProps) {
       seeAlso={lesson.seeAlso}
       wide={situations ? true : isWideVisual(lesson.visual)}
       picture={
-        situations ?? (
+        situations ? null : (
           <>
             <p className="mb-3 max-w-prose text-lg leading-snug">
               <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
@@ -204,6 +204,16 @@ async function LessonContent({ params }: LessonPageProps) {
               content: idea,
               nextInContent: true,
             },
+            ...(situations
+              ? [
+                  {
+                    id: "situations",
+                    label: "Situations",
+                    shortLabel: "Moments",
+                    content: situations,
+                  },
+                ]
+              : []),
             ...(tryIt
               ? [
                   {

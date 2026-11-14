@@ -882,6 +882,7 @@ function Part({
   return (
     <div
       data-part={id}
+      data-picked={on || undefined}
       {...focusRegion(id)}
       onClick={onClick}
       tabIndex={asButton ? 0 : undefined}

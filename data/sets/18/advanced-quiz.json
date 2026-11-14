@@ -165,13 +165,13 @@
       "prompt": "You hold three parts. What do you build for {{unit:DA_Karma18}}?",
       "context": "Round 3-2. {{unit:DA_Karma18}}, your 2-star Magic Caster carry, holds {{item:DA_JeweledGauntlet}}. Its usual items also include {{item:DA_BlueBuff}} and {{item:DA_RabadonsDeathcap}}.",
       "options": [
-        { "id": "blue", "itemId": "DA_BlueBuff", "note": "One of {{unit:DA_Karma18}}'s usual items, and it keeps {{left:DA_BlueBuff}}, half of {{item:DA_RabadonsDeathcap}}." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but {{item:DA_BlueBuff}} gives far more mana, so it casts sooner, and it keeps the Rod that {{item:DA_RabadonsDeathcap}} needs instead of a lone Tear." },
+        { "id": "blue", "itemId": "DA_BlueBuff", "note": "Far more mana than {{item:DA_ArchangelsStaff}}, so {{unit:DA_Karma18}} casts sooner. It's one of its usual items, and it keeps {{left:DA_BlueBuff}}, half of {{item:DA_RabadonsDeathcap}}." },
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but it gives far less mana than {{item:DA_BlueBuff}}, so your carry waits longer for each cast, and it spends the Rod {{item:DA_RabadonsDeathcap}} needs." },
         { "id": "hold", "text": "Hold all three parts for now", "note": "Parts on the bench help in no fights, and you can already build one of your carry's usual items, so there's nothing to wait for." }
       ],
       "answer": "blue",
-      "explanation": "Both items suit a Magic Caster, so let the parts and the carry decide. {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) is one of {{unit:DA_Karma18}}'s usual items, and its mana makes it cast sooner. The {{left:DA_BlueBuff}} you keep needs just one more Rod to make {{item:DA_RabadonsDeathcap}}, another.",
-      "takeaway": "Pick the pair that makes your carry's item and keeps a part of its next one.",
+      "explanation": "Both items suit a Magic Caster, so ask which does more for this one now. {{unit:DA_Karma18}} wins fights with its ability, and {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) gives far more mana than {{item:DA_ArchangelsStaff}}, so it casts sooner and more often. It's also one of its usual items, and the {{left:DA_BlueBuff}} you keep needs one more Rod for {{item:DA_RabadonsDeathcap}}.",
+      "takeaway": "Two items both suit your carry? Build the one that feeds how it fights, like mana for a unit that wins with its ability.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
     {

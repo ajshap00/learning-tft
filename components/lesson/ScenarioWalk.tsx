@@ -72,7 +72,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
 
   return (
     <div ref={topRef} className="scroll-mt-4">
-      <div role="tablist" aria-label="Situations in this lesson" className="flex gap-1 overflow-x-auto rounded-card bg-sunken p-1.5">
+      <div role="tablist" aria-label="Situations in this lesson" className="flex flex-col gap-1 rounded-card bg-sunken p-1.5 sm:flex-row">
         {scenarios.map((s, i) => {
           const selected = i === active;
           const done = progress[i].open;
@@ -97,8 +97,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
               <span aria-hidden="true" className={`font-display text-xl leading-none ${selected ? "text-accent" : ""}`}>
                 {i + 1}
               </span>
-              <span className="hidden min-w-0 sm:block">{s.title}</span>
-              <span className="sr-only sm:hidden">{s.title}</span>
+              <span className="min-w-0">{s.title}</span>
               {done && (
                 <span aria-hidden="true" className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
                   <CheckIcon size={12} />
@@ -181,17 +180,13 @@ function Situation({
         {s.title}
       </h3>
 
-      <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="min-w-0">
+      {/* Phones read facts, the moment and the question first, then the picture; wide screens put the picture under the facts on the left. */}
+      <div className="mt-4 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8 lg:gap-y-3">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <Facts facts={facts} />
-          {view.scene && (
-            <div className="mt-3">
-              <ScenarioScene view={view.scene} />
-            </div>
-          )}
         </div>
 
-        <div className="min-w-0">
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <p className="max-w-prose text-lg leading-normal">{s.setup.join(" ")}</p>
           <fieldset className="m-0 mt-5 min-w-0 border-0 p-0">
             <legend className="mb-3 p-0 text-xl leading-tight font-extrabold">{s.question}</legend>
@@ -246,7 +241,7 @@ function Situation({
               </span>
               <p className="leading-snug">
                 <strong className={`block text-lg ${right ? "text-correct" : "text-retry"}`}>{right ? "That's the move" : "Not quite"}</strong>
-                {right ? "The walkthrough below shows why it wins here." : `The stronger move here is "${best.text}". The walkthrough below shows why.`}
+                {right ? "The walkthrough below shows why it wins here." : "A stronger move is marked Best here. The walkthrough below shows why."}
               </p>
             </div>
           )}
@@ -262,6 +257,12 @@ function Situation({
             </p>
           )}
         </div>
+
+        {view.scene && (
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+            <ScenarioScene view={view.scene} />
+          </div>
+        )}
       </div>
 
       {progress.open && (

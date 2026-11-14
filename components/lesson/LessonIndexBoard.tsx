@@ -91,7 +91,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                 </a>
                 <p className="text-base leading-snug text-ink-muted">{track.levelLine}</p>
                 {track.needs && (
-                  <p className="mt-2 text-sm leading-snug font-bold text-ink">{track.needs}</p>
+                  <p className="mt-2 text-sm leading-snug text-ink-muted">{track.needs}</p>
                 )}
                 <div className="mt-3 flex items-center gap-x-4 gap-y-4 md:mt-auto md:flex-wrap md:pt-3">
                   <div className="flex flex-1 items-center gap-3 md:basis-full">
@@ -129,7 +129,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
             className="mt-12 scroll-mt-6 border-t border-line pt-8 sm:mt-14 sm:pt-10"
           >
             <p className={`font-display text-base ${a.text}`}>
-              {t + 1} · {track.level}: {track.levelLine}
+              {t + 1} · {track.level}
             </p>
             <h2
               id={`track-${track.id}-title`}
@@ -143,7 +143,7 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                 {s.done} of {s.total} done.
               </span>
             </p>
-            {track.needs && <p className="mt-2 max-w-prose text-base font-bold text-ink">{track.needs}</p>}
+            {track.needs && <p className="mt-2 max-w-prose text-base text-ink-muted">{track.needs}</p>}
 
             <ol className="perspective-stage mt-6 grid list-none grid-cols-1 gap-2.5 p-0 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
               {track.lessons.map((lesson, i) => {

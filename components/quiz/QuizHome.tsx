@@ -6,40 +6,44 @@ import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons"
 import { LETTER_FILL, MarkerGrade } from "@/components/paper/MarkerGrade";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/PageHeader";
-import { QUIZ } from "@/config/quiz";
+import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
+import { timeAgo } from "@/lib/format";
+import { seededRng } from "@/lib/game/sandbox";
+import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
+import { availableKinds, type RunChoice } from "@/lib/quizzes/bank";
 import { allGrades, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
-import { availableKinds, makeRun, type RunChoice } from "@/lib/quizzes/makers";
+import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
+import { seenWith } from "@/lib/quizzes/select";
 import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, sectionOf, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 import { QuizQuestionView } from "./QuizQuestionView";
+import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useSavedAttempt } from "./useAttempt";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
 
-type Run = {
-  choice: RunChoice;
-  questions: QuizQuestion[];
-  index: number;
-  /** The option picked for each question answered, in order. */
-  picks: string[];
-  before: Gradebook;
-  done: boolean;
-};
+/** A finished attempt on its results screen, with this quiz's earlier results (most recent first). */
+type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptResult[] };
 
 /**
  * The quizzes screen. Home: two sections, Fundamentals and Advanced
  * decisions, each a tile per subject (its grade letter and how far it has
  * got, the suggested subject marked) plus one to mix the section, and one
- * Start button. A run: up to five questions one at a time. Then the results: the score, each
- * missed question with the right answer and its lesson, "Try again" and the
- * next subject to practise. Questions are made in the browser from the set's
- * data with a fresh seed per run. Every answer counts toward its subject at
- * once (stored on this device), so leaving early keeps what was answered.
- * Private: nothing is compared with anyone.
+ * Start button. An attempt: up to five questions one at a time, made once
+ * when it starts (lib/quizzes/attempt.ts) from questions this device has not
+ * seen lately, and saved here, so a refresh or a later visit carries on at
+ * the same question; pausing leaves a "carry on" card on the home. Then the
+ * results: the score against last time, each missed question with the right
+ * answer and its lesson, "Try again" (new questions) and the next subject to
+ * practise. Every answer counts toward its subject at once (stored on this
+ * device), so leaving early keeps what was answered. Private: nothing is
+ * compared with anyone.
  */
 export function QuizHome({ kit }: { kit: QuizKit }) {
   const { book } = useGradebook();
+  const { attempt: saved } = useSavedAttempt();
   const [choice, setChoice] = useState<RunChoice>("mixed");
-  const [run, setRun] = useState<Run | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [finished, setFinished] = useState<Finished | null>(null);
   const topRef = useRef<HTMLDivElement | null>(null);
   const subjects = useMemo(() => {
     const kinds = availableKinds(kit);
@@ -50,60 +54,88 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" }));
   }
 
+  /** Make a new attempt (replacing any unfinished one, whose questions then count as just seen). */
   function start(next: RunChoice) {
-    const questions = makeRun(kit, next, Date.now() % 2147483647);
-    if (questions.length === 0) return;
+    const history = deviceHistory();
+    const dropped = currentAttempt();
+    const seen = dropped ? seenWith(history.seen, dropped.questions) : history.seen;
+    const attempt = makeAttempt(kit, next, { rng: seededRng(Math.floor(Math.random() * 2 ** 31)), seen, now: Date.now(), before: currentGradebook() });
+    if (!attempt) return;
+    saveAttempt(attempt);
     setChoice(next);
-    setRun({ choice: next, questions, index: 0, picks: [], before: currentGradebook(), done: false });
+    setFinished(null);
+    setPaused(false);
     scrollTop();
   }
 
-  function answer(question: QuizQuestion, correct: boolean, picked: string) {
+  /** One answer: saved into the attempt first, so a refresh can never count it twice, then to the gradebook and the recent keys. */
+  function answer(id: string, index: number, question: QuizQuestion, correct: boolean, picked: string) {
+    const current = currentAttempt();
+    if (!current || current.id !== id) return;
+    const next = withPick(current, index, picked);
+    if (!next) return;
+    saveAttempt(next);
     recordQuizAnswer(question.subject, correct);
-    setRun((r) => (r ? { ...r, picks: [...r.picks, picked] } : r));
+    saveDeviceHistory(markSeen(deviceHistory(), question.subject, question.key));
   }
 
   function next() {
-    setRun((r) => (r ? (r.index + 1 >= r.questions.length ? { ...r, done: true } : { ...r, index: r.index + 1 }) : r));
+    const current = currentAttempt();
+    if (!current) return;
+    const moved = advance(current);
+    if (moved === current) return;
+    if (moved) saveAttempt(moved);
+    else {
+      // Finished: keep the score with this quiz's earlier ones, then clear the attempt.
+      const { right, total } = attemptScore(current);
+      const result = { right, total, at: Date.now() };
+      const history = deviceHistory();
+      saveDeviceHistory(addResult(history, current.choice, result));
+      saveAttempt(null);
+      setFinished({ attempt: current, result, earlier: history.results[current.choice] ?? [] });
+    }
     scrollTop();
   }
 
   function home() {
-    setRun(null);
+    setFinished(null);
+    setPaused(true);
     scrollTop();
   }
 
-  if (run && !run.done) {
-    const q = run.questions[run.index];
+  if (finished) {
+    const { attempt } = finished;
+    const suggestion = practiseNext(book, { among: subjects, exclude: attempt.choice === "mixed" || attempt.choice === "mixed-advanced" ? undefined : attempt.choice });
+    return (
+      <div ref={topRef} className="scroll-mt-4">
+        <RunResults finished={finished} after={book} next={suggestion} onAgain={() => start(attempt.choice)} onNext={() => start(suggestion)} onHome={home} />
+      </div>
+    );
+  }
+
+  if (saved && !paused) {
+    const q = saved.questions[saved.index];
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="text-base font-bold text-ink-muted">{choiceName(run.choice)} quiz</p>
+          <p className="text-base font-bold text-ink-muted">{choiceName(saved.choice)} quiz</p>
           <button
             type="button"
             onClick={home}
             className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink"
           >
-            Stop the quiz
+            Pause the quiz
           </button>
         </div>
         <QuizQuestionView
-          key={q.key}
+          key={`${saved.id}:${saved.index}`}
           question={q}
-          number={run.index + 1}
-          total={run.questions.length}
-          onAnswer={(correct, picked) => answer(q, correct, picked)}
+          number={saved.index + 1}
+          total={saved.questions.length}
+          answered={saved.picks[saved.index]}
+          onAnswer={(correct, picked) => answer(saved.id, saved.index, q, correct, picked)}
           onNext={next}
         />
-      </div>
-    );
-  }
-
-  if (run?.done) {
-    const suggestion = practiseNext(book, { among: subjects, exclude: run.choice === "mixed" || run.choice === "mixed-advanced" ? undefined : run.choice });
-    return (
-      <div ref={topRef} className="scroll-mt-4">
-        <RunResults run={run} after={book} next={suggestion} onAgain={() => start(run.choice)} onNext={() => start(suggestion)} onHome={home} />
       </div>
     );
   }
@@ -115,9 +147,10 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
   return (
     <div ref={topRef} className="scroll-mt-4">
       <p className="max-w-prose text-lg">
-        Up to {QUIZ.questionsPerRun} questions a run. After each answer you see why the best one wins and what the others miss.
+        Up to {QUIZ.questionsPerRun} questions a run, picked from ones you have not seen lately. After each answer you see why the best one wins and what the others miss.
         {total > 0 && <span className="text-ink-muted"> {total} {total === 1 ? "answer" : "answers"} so far.</span>}
       </p>
+      {saved && <ResumeCard attempt={saved} onResume={() => setPaused(false)} onRestart={() => start(saved.choice)} />}
       {QUIZ_SECTIONS.map((section) => {
         const ids = subjects.filter((id) => sectionOf(id) === section.id);
         if (ids.length === 0) return null;
@@ -265,22 +298,57 @@ function SubjectTile({
   );
 }
 
-/** The end of a run: the score, how the gradebook moved, each missed question to review, then what next. */
+/** A paused, unfinished attempt on the home: carry on where it stopped, or start the same quiz over with new questions. */
+function ResumeCard({ attempt, onResume, onRestart }: { attempt: QuizAttempt; onResume: () => void; onRestart: () => void }) {
+  const { answered, total } = attemptScore(attempt);
+  return (
+    <section aria-labelledby="quiz-resume" className="ruled mt-6 max-w-3xl animate-rise rounded-card bg-surface p-5 shadow-card sm:p-6">
+      <h2 id="quiz-resume" className="text-xl">
+        Your {choiceName(attempt.choice)} quiz is waiting
+      </h2>
+      <p className="mt-1 text-base text-ink-muted">
+        {answered} of {total} answered. Starting another quiz drops the rest of this one; the answers you gave still count.
+      </p>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <Button size="lg" fullWidth className="sm:w-auto" onClick={onResume}>
+          Carry on
+          <ArrowRightIcon />
+        </Button>
+        <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" onClick={onRestart}>
+          Start over
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+/** One line comparing this score with last time (runs can differ in length, so by share right). */
+function progressLine(now: AttemptResult, last: AttemptResult | undefined): string | null {
+  if (!last) return null;
+  const was = `Last time ${last.right}/${last.total}, this time ${now.right}/${now.total}.`;
+  const how = compareResults(now, last);
+  if (how === "better") return `${was} That is the practice paying off.`;
+  if (how === "same") return `${was} Same score, on new questions.`;
+  return `${was} New questions this time, so a dip is normal.`;
+}
+
+/** The end of a run: the score against last time, how the gradebook moved, each missed question to review, then what next. */
 function RunResults({
-  run,
+  finished,
   after,
   next,
   onAgain,
   onNext,
   onHome,
 }: {
-  run: Run;
+  finished: Finished;
   after: Gradebook;
   next: QuizSubject;
   onAgain: () => void;
   onNext: () => void;
   onHome: () => void;
 }) {
+  const run = finished.attempt;
   const total = run.questions.length;
   const missed = run.questions.flatMap((q, i) => (run.picks[i] !== undefined && run.picks[i] !== q.correctOptionId ? [{ q, picked: run.picks[i] }] : []));
   const right = run.picks.length - missed.length;
@@ -309,6 +377,7 @@ function RunResults({
           </span>
           <span className="max-w-prose text-lg">{line}</span>
         </p>
+        <RecentTries now={finished.result} earlier={finished.earlier} />
 
         {changes.length > 0 && (
           <ul className="m-0 mt-6 flex list-none flex-wrap gap-3 p-0" aria-label="Your gradebook">
@@ -404,5 +473,27 @@ function RunResults({
       </div>
       <GuestPrompt text="Your quiz grades are saved in this browser only." className="mt-8 sm:justify-start" />
     </section>
+  );
+}
+
+/** "Last time 3/5, this time 4/5" and this quiz's last few scores, newest first (kept on this device). */
+function RecentTries({ now, earlier }: { now: AttemptResult; earlier: AttemptResult[] }) {
+  const line = progressLine(now, earlier[0]);
+  if (!line) return null;
+  const tries = [now, ...earlier].slice(0, QUIZ_SELECTION.resultsKept);
+  return (
+    <div className="mt-5">
+      <p className="m-0 max-w-prose text-base font-bold">{line}</p>
+      <ol className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0" aria-label="Your recent tries, newest first">
+        {tries.map((r, i) => (
+          <li key={`${r.at}-${i}`} className={`rounded-control px-3 py-1.5 text-sm ${i === 0 ? "bg-accent-tint font-bold text-ink" : "bg-sunken text-ink-muted"}`}>
+            <span className="tabular">
+              {r.right}/{r.total}
+            </span>{" "}
+            · {i === 0 ? "now" : timeAgo(new Date(r.at), new Date(now.at))}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

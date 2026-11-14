@@ -1,4 +1,4 @@
-import { HEALTH_BANDS, QUIZ } from "@/config/quiz";
+import { HEALTH_BANDS } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
 import { streakWords, type Need } from "@/lib/lessons/augment-choice";
@@ -7,22 +7,16 @@ import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
 import { roleName, type RoleJob } from "@/lib/sets/roles";
 import {
-  KIND_SUBJECT,
-  SCENARIO_KINDS,
-  sectionOf,
   type GeneratedKind,
   type LevelOrRollScenario,
   type QuizAugmentMoment,
   type QuizBoard,
   type QuizBoardPiece,
-  type QuizKind,
   type QuizKit,
   type QuizOption,
   type QuizPiece,
   type QuizQuestion,
   type QuizScenarioData,
-  type QuizSection,
-  type QuizSubject,
   type QuizUnit,
   type ScenarioKind,
 } from "./types";
@@ -35,7 +29,12 @@ import {
  * stands from lib/lessons/role-chart JOB_PLACE; augment moments from
  * augment-examples.json with the lesson's fit rules; boards, carries and
  * their items from the saved recommended boards. "Level or roll" moments are
- * authored. Every kind shuffles its options, so the answer's place varies.
+ * authored. Options that are always the same full set keep a natural order
+ * (every unit cost or streak payout ascending, the fixed moves, the board's
+ * rows front to back; marked `keepOrder`), so the order gives nothing away;
+ * the rest are shuffled; the attempt shuffles the others again when it is made
+ * (lib/quizzes/select.ts). Runs and attempts: lib/quizzes/bank.ts and
+ * lib/quizzes/select.ts.
  */
 
 export type Maker = (kit: QuizKit, rng: Rng) => QuizQuestion | null;
@@ -235,7 +234,16 @@ const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
 
 export const makeLevelOrRoll: Maker = (kit, rng) => {
   const s = pick(rng, kit.scenarios);
-  if (!s) return null;
+  return s ? levelOrRollQuestion(s) : null;
+};
+
+/** One question per authored "level or roll" moment. */
+export function allLevelOrRoll(kit: QuizKit): QuizQuestion[] {
+  return kit.scenarios.map(levelOrRollQuestion);
+}
+
+/** An authored moment as a question; the three moves keep their fixed order. */
+function levelOrRollQuestion(s: LevelOrRollScenario): QuizQuestion {
   return {
     key: `level-or-roll:${s.id}`,
     kind: "level-or-roll",
@@ -252,12 +260,13 @@ export const makeLevelOrRoll: Maker = (kit, rng) => {
         { label: "Pairs", value: String(s.pairs) },
       ],
     },
-    options: shuffle(rng, LEVEL_OR_ROLL_OPTIONS).map((o) => ({ ...o })),
+    options: LEVEL_OR_ROLL_OPTIONS.map((o) => ({ ...o })),
+    keepOrder: true,
     correctOptionId: s.answer,
     explanation: s.explanation,
     takeaway: LEVEL_OR_ROLL_TAKEAWAY[s.answer],
   };
-};
+}
 
 // ---------------------------------------------------------------------------
 // Gold: spend without losing interest
@@ -345,7 +354,9 @@ export const makeSpendOrSave: Maker = (_kit, rng) => {
         { label: "Win streak", value: s.winStreak ? "Long" : "No" },
       ],
     },
-    options: shuffle(rng, SPEND_OR_SAVE_OPTIONS).map((o) => ({ ...o })),
+    // Hold, level up, roll, level and roll: from spending least to most.
+    options: SPEND_OR_SAVE_OPTIONS.map((o) => ({ ...o })),
+    keepOrder: true,
     correctOptionId: move,
     explanation: `${MOVE_WORDS[move]}. ${reason}`,
     takeaway: "Before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board.",
@@ -362,7 +373,12 @@ function withArticle(words: string): string {
 
 const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** `answer` plus `count` different wrong numbers from `candidates` (at least `min`), shuffled; null when too few. */
+/**
+ * `answer` plus `count` different wrong numbers from `candidates` (at least
+ * `min`), shuffled; null when too few. Not kept in ascending order: the wrong
+ * numbers sit mostly around the answer, so sorted it would usually be the
+ * middle one.
+ */
 function numberOptions(rng: Rng, answer: number, candidates: number[], count: number, unit: string, min = 0, first: number[] = []): QuizOption[] | null {
   const ok = (n: number) => Number.isInteger(n) && n >= min && n !== answer;
   const pool = [...first.filter(ok), ...shuffle(rng, candidates.filter(ok))];
@@ -426,7 +442,9 @@ export const makeWhereStands: Maker = (kit, rng) => {
     prompt: `Where should ${unit.name} stand?`,
     context: `${unit.name} is ${withArticle(role)}. Your half of the board has four rows, and the enemy is beyond the front row.`,
     picture: { type: "rows", unit, role },
-    options: shuffle(rng, ids).map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
+    // Front to back, as the rows stand.
+    options: ids.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
+    keepOrder: true,
     correctOptionId: right[0],
     explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.`,
     optionNotes: Object.fromEntries(ids.filter((id) => id !== right[0]).map((id) => [id, PLACE_NOTES[id]])),
@@ -505,7 +523,8 @@ export const makeCommonCost: Maker = (kit, rng) => {
     prompt: `At level ${level}, which unit cost shows up most in your shop?`,
     context: "Your level sets the odds of each unit cost in the shop.",
     picture: { type: "facts", facts: [{ label: "Your level", value: String(level) }] },
-    options: shuffle(rng, costs).map((c) => ({ id: `c${c}`, text: `${c}-cost units` })),
+    options: costs.map((c) => ({ id: `c${c}`, text: `${c}-cost units` })),
+    keepOrder: true,
     correctOptionId: `c${cost}`,
     explanation: `At level ${level} the shop shows ${listWords(percents)}, so ${cost}-cost units come up most.`,
     optionNotes: Object.fromEntries(
@@ -624,7 +643,8 @@ export const makeStreakGold: Maker = (kit, rng) => {
     prompt: `You have ${kind === "win" ? "won" : "lost"} ${n} fights in a row. How much streak gold do you get this round?`,
     context: "The picture shows your last fights, oldest first.",
     picture: { type: "streak", results: [other, ...Array.from({ length: n }, () => kind)] },
-    options: shuffle(rng, values).map((g) => ({ id: `g${g}`, text: g === 0 ? "None yet" : `+${g} gold` })),
+    options: [...values].sort((a, b) => a - b).map((g) => ({ id: `g${g}`, text: g === 0 ? "None yet" : `+${g} gold` })),
+    keepOrder: true,
     correctOptionId: `g${gold}`,
     explanation: `${gold === 0 ? `${n} in a row is not a streak yet.` : `${n} in a row pays +${gold}.`} Streaks pay ${ladder}, for wins and losses alike.`,
     optionNotes: Object.fromEntries(
@@ -934,11 +954,11 @@ export function scenarioQuestion(kit: QuizKit, s: QuizScenarioData, rng: Rng): Q
 }
 
 /** Every question the kit's scenarios of one kind make. */
-const scenarioPool = (kind: ScenarioKind) => (kit: QuizKit, rng: Rng) =>
+export const scenarioPool = (kind: ScenarioKind) => (kit: QuizKit, rng: Rng) =>
   kit.advanced.filter((s) => s.kind === kind).flatMap((s) => scenarioQuestion(kit, s, rng) ?? []);
 
 // ---------------------------------------------------------------------------
-// Runs
+// Every generated kind
 
 export const MAKERS: Record<GeneratedKind, Maker> = {
   "parts-make": makePartsMake,
@@ -958,84 +978,3 @@ export const MAKERS: Record<GeneratedKind, Maker> = {
   "board-carry": makeBoardCarry,
   "carry-item": makeCarryItem,
 };
-
-/**
- * Kinds with a small, hand-picked pool (advanced questions): every question
- * the kit holds for the kind, one per moment or scenario. Advanced runs draw
- * from these pools instead of calling the maker at random.
- */
-const POOLS: Partial<Record<QuizKind, (kit: QuizKit, rng: Rng) => QuizQuestion[]>> = {
-  "augment-fit": allAugmentFit,
-  ...Object.fromEntries(SCENARIO_KINDS.map((kind) => [kind, scenarioPool(kind)])),
-};
-
-const KINDS: QuizKind[] = [...(Object.keys(MAKERS) as GeneratedKind[]), ...SCENARIO_KINDS];
-
-/** Make one question of a kind (pool kinds pick one of their pool). */
-function makeOne(kind: QuizKind, kit: QuizKit, rng: Rng): QuizQuestion | null {
-  if (kind in MAKERS) return MAKERS[kind as GeneratedKind](kit, rng);
-  return pick(rng, POOLS[kind]?.(kit, rng) ?? []) ?? null;
-}
-
-/** Kinds this kit can make questions for (a set without saved item stats has no "who holds it"). */
-export function availableKinds(kit: QuizKit): QuizKind[] {
-  return KINDS.filter((kind) => makeOne(kind, kit, seededRng(1)) !== null);
-}
-
-/** One subject, or a whole section mixed: "mixed" is every fundamentals subject, "mixed-advanced" every advanced one. */
-export type RunChoice = QuizSubject | "mixed" | "mixed-advanced";
-
-/** The section a run choice draws from. */
-export function choiceSection(choice: RunChoice): QuizSection {
-  if (choice === "mixed") return "fundamentals";
-  if (choice === "mixed-advanced") return "advanced";
-  return sectionOf(choice);
-}
-
-/** Whether a kind belongs in a run choice. */
-export function kindInChoice(kind: QuizKind, choice: RunChoice): boolean {
-  const subject = KIND_SUBJECT[kind];
-  return choice === "mixed" || choice === "mixed-advanced" ? sectionOf(subject) === choiceSection(choice) : subject === choice;
-}
-
-/** The question with its lesson: a scenario's own, else the kind's from the kit. */
-function withLesson(kit: QuizKit, question: QuizQuestion): QuizQuestion {
-  if (question.lesson) return question;
-  const lesson = kit.lessons[question.kind as GeneratedKind];
-  return lesson ? { ...question, lesson } : question;
-}
-
-/**
- * A run of questions: one subject, or a section mixed. No question repeats
- * within a run. Fundamentals take the kinds in turns, each question made
- * fresh from the data. Advanced runs take every hand-picked question the
- * subject has, shuffled, then ordered by difficulty (one idea first, several
- * combined last). May return fewer than `count` when the kit cannot make
- * enough different ones (a small advanced pool gives a short run).
- */
-export function makeRun(kit: QuizKit, choice: RunChoice, seed: number, count: number = QUIZ.questionsPerRun): QuizQuestion[] {
-  const rng = seededRng(seed);
-  const kinds = availableKinds(kit).filter((k) => kindInChoice(k, choice));
-  if (kinds.length === 0) return [];
-  if (choiceSection(choice) === "advanced") {
-    const seen = new Set<string>();
-    const pool = kinds
-      .flatMap((kind) => POOLS[kind]?.(kit, rng) ?? [])
-      .filter((q) => !seen.has(q.key) && seen.add(q.key));
-    // Array sort is stable, so equal difficulties keep their shuffled order.
-    return shuffle(rng, pool)
-      .slice(0, count)
-      .sort((a, b) => (a.difficulty ?? 2) - (b.difficulty ?? 2))
-      .map((q) => withLesson(kit, q));
-  }
-  const order = shuffle(rng, kinds);
-  const questions: QuizQuestion[] = [];
-  const seen = new Set<string>();
-  for (let turn = 0; questions.length < count && turn < count * 12; turn++) {
-    const question = makeOne(order[turn % order.length], kit, rng);
-    if (!question || seen.has(question.key)) continue;
-    seen.add(question.key);
-    questions.push(withLesson(kit, question));
-  }
-  return questions;
-}

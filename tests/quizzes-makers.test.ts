@@ -3,19 +3,19 @@ import { QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import {
-  availableKinds,
   holdableItems,
   interestFor,
   listWords,
   makeCompletesTrait,
   makeKeepInterest,
   makePartsMake,
-  makeRun,
   makeSpendOrSave,
   makeWhoHoldsIt,
   spendableKeepingInterest,
   MAKERS,
 } from "@/lib/quizzes/makers";
+import { availableKinds } from "@/lib/quizzes/bank";
+import { makeRun } from "@/lib/quizzes/select";
 import { getQuizKit } from "@/lib/quizzes/load";
 import { KIND_SUBJECT, QUIZ_SUBJECTS, sectionOf, type QuizQuestion } from "@/lib/quizzes/types";
 import { MOVE_WORDS, allSituations, decide, situationKey } from "@/lib/lessons/spend-or-save";

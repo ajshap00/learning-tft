@@ -1,3 +1,4 @@
+import type { Difficulty, GeneratedKind } from "@/lib/quizzes/types";
 import type { GradeLetter } from "@/lib/rating/types";
 
 /**
@@ -54,4 +55,55 @@ export const HEALTH_BANDS = {
   low: LEVEL_OR_ROLL_GUIDE.lowHealth,
   /** Made-up health shown for each band in the picture and the quiz. */
   example: { high: 82, medium: 51, low: 24 },
+} as const;
+
+/**
+ * How a quiz attempt picks its questions (lib/quizzes/bank.ts and
+ * lib/quizzes/select.ts) and what the device remembers between attempts
+ * (lib/quizzes/history.ts, lib/quizzes/attempt.ts). Device only: no server
+ * storage, no table.
+ */
+export const QUIZ_SELECTION = {
+  /** Question keys remembered per subject (most recent first), so a new attempt avoids them. */
+  recentPerSubject: 80,
+  /** Finished attempts remembered per quiz (subject, Mixed or All advanced), for "last time" on the results. */
+  resultsKept: 5,
+  /** A saved, unfinished attempt older than this is dropped (set data may have changed). */
+  attemptMaxAgeDays: 7,
+  /** Draws per generated kind when an attempt is made (each draw a fresh question from the data). */
+  samplesPerKind: 48,
+  /** Draws a generated kind may take in all while it still has fewer unseen questions than the run needs. */
+  maxSamplesPerKind: 320,
+  /**
+   * The difficulty mix a run aims for, as weights per difficulty (1 = one
+   * idea, 2 = two together, 3 = several combined). Unseen questions come
+   * first; the mix decides between unseen ones.
+   */
+  difficultyMix: {
+    fundamentals: { 1: 2, 2: 2, 3: 1 },
+    advanced: { 1: 2, 2: 2, 3: 1 },
+  },
+  /**
+   * Difficulty of each generated kind, used only to balance a run (not shown
+   * on the question). Authored questions (augment moments, advanced
+   * scenarios) carry their own.
+   */
+  kindDifficulty: {
+    "parts-make": 1,
+    "where-stands": 1,
+    "copies-left": 1,
+    "streak-gold": 1,
+    "common-cost": 1,
+    "board-carry": 1,
+    "who-holds-it": 2,
+    "completes-trait": 2,
+    "who-moves": 2,
+    "sell-back": 2,
+    "keep-interest": 2,
+    "loss-damage": 2,
+    "carry-item": 2,
+    "augment-fit": 2,
+    "level-or-roll": 3,
+    "spend-or-save": 3,
+  } as Record<GeneratedKind, Difficulty>,
 } as const;

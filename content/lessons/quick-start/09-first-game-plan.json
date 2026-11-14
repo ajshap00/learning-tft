@@ -115,7 +115,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Units that pair up, combined items, your strongest board"
+          "text": "Units that pair up, combined items and your strongest board"
         },
         {
           "id": "b",
@@ -131,7 +131,7 @@
     }
   ],
   "seeAlso": {
-    "label": "See recommended boards",
+    "label": "See the recommended boards",
     "href": "/boards"
   }
 }

@@ -76,9 +76,11 @@ export type BoardNotesFile = {
   /** Where single fields come from (for the record; not shown). */
   _sources?: Record<string, string>;
   /**
-   * Emblems a board needs, by board id (emblem item ids), from a source
-   * that says so ("<Trait> Emblem required"). Only these give the "this board
-   * depends on it" line; any other emblem only makes a board stronger.
+   * Emblems a board needs, by board id (emblem item ids): a source's
+   * "<Trait> Emblem required" flag that the Requires rule backs
+   * (./requirements.ts `requiredEmblems`; a test keeps the two equal). Only
+   * these give the "this board depends on it" line; any other emblem only
+   * makes a board stronger.
    */
   emblemRequired?: Record<string, string[]>;
   boards: Record<string, BoardNote>;

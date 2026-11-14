@@ -138,3 +138,27 @@ export function saveReplayStore(storage: StorageLike | null | undefined, store: 
     return false;
   }
 }
+
+/**
+ * Whether a lesson page may choose, once, between the lesson and a replay
+ * (components/lesson/LessonPlayer): "now", "wait" (keep the lesson on show:
+ * likely a guest, still unknown) or "hold" (signed in, the account's progress
+ * is still on its way: show a placeholder, not the lesson, so a second device
+ * does not open the lesson and then switch). Finished on this device already
+ * means now: the account's copy only adds lessons (lib/lessons/progress
+ * mergeProgress). A guest never waits; `timedOut` stops a slow sync from
+ * holding the page for ever.
+ */
+export function replayDecision(input: {
+  hydrated: boolean;
+  completedHere: boolean;
+  account: { status: "unknown" } | { status: "guest" } | { status: "signed-in"; userId: string };
+  syncedFor: string | null;
+  timedOut: boolean;
+}): "now" | "wait" | "hold" {
+  const { hydrated, completedHere, account, syncedFor, timedOut } = input;
+  if (!hydrated) return "wait";
+  if (completedHere || account.status === "guest" || timedOut) return "now";
+  if (account.status === "unknown") return "wait";
+  return syncedFor === account.userId ? "now" : "hold";
+}

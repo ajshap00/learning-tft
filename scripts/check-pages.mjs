@@ -76,13 +76,24 @@ for (const route of routes) {
   console.log(`${bad ? "FAIL" : "ok  "} ${result.status} ${route}${result.found.length ? `  (${result.found.join("; ")})` : ""}`);
 }
 // Unknown ids: a real 404 status, not the not-found page streamed inside a 200.
-const MISSING = ["/lessons/decisions/wait-x", "/lessons/decisions/final-x", "/lessons/no-such-track", "/lessons/no-such-track/no-such-lesson"];
+const MISSING = ["/lessons/decisions/wait-x", "/lessons/decisions/final-x", "/lessons/decisions/Wait-X", "/lessons/no-such-track", "/lessons/no-such-track/no-such-lesson"];
 for (const route of MISSING) {
   const { status } = await check(route);
   const bad = status !== 404;
   if (bad) failed++;
   console.log(`${bad ? "FAIL" : "ok  "} ${status} ${route}  (expects 404)`);
 }
-const total = routes.length + MISSING.length;
+// Known pages with capital letters: a permanent redirect to the lowercase URL (proxy.ts).
+const [trackPath, , finalPath, lessonPath] = lessonPaths();
+const shout = (route) => route.replace(/^\/lessons\/(.+)$/, (_, rest) => `/lessons/${rest.toUpperCase()}`);
+const MIXED_CASE = [shout(trackPath), shout(finalPath), shout(lessonPath)];
+for (const route of MIXED_CASE) {
+  const response = await fetch(base + route, { headers, redirect: "manual" });
+  const location = new URL(response.headers.get("location") ?? "/", base).pathname;
+  const bad = response.status !== 308 || location !== route.toLowerCase();
+  if (bad) failed++;
+  console.log(`${bad ? "FAIL" : "ok  "} ${response.status} ${route}  (expects 308 to ${route.toLowerCase()})`);
+}
+const total = routes.length + MISSING.length + MIXED_CASE.length;
 console.log(failed ? `\n${failed} of ${total} pages show an error.` : `\nAll ${total} pages render as expected.`);
 process.exit(failed ? 1 : 0);

@@ -185,8 +185,10 @@ function Locked({ track, remaining, passedBest }: { track: FinalTrack; remaining
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone="locked" />
         <div className="min-w-0">
-          <Kicker track={track} />
-          <h1 className="mt-2 text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <h1 className="text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <div className="mt-2">
+            <Kicker track={track} />
+          </div>
           <p className="mt-3 max-w-prose text-lg">
             It opens once every {track.level} lesson is done. {n} {n === 1 ? "lesson" : "lessons"} to go.
           </p>
@@ -242,8 +244,10 @@ function NotReady({ track }: { track: FinalTrack }) {
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone="locked" />
         <div className="min-w-0">
-          <Kicker track={track} />
-          <h1 className="mt-2 text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <h1 className="text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <div className="mt-2">
+            <Kicker track={track} />
+          </div>
           <p className="mt-3 max-w-prose text-lg">Every lesson is done. Its questions are still being written, so check back soon.</p>
           <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="mt-6 sm:w-auto">
             Take a quiz meanwhile
@@ -276,8 +280,10 @@ function Intro({
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone={passed ? "passed" : "open"} />
         <div className="min-w-0">
-          <Kicker track={track} />
-          <h1 className="mt-2 text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <h1 className="text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <div className="mt-2">
+            <Kicker track={track} />
+          </div>
           <p className="mt-3 max-w-prose text-lg">
             All {lessonCount} {track.level} lessons in one go: every lesson comes up at least once, mixed with real game moments.
           </p>
@@ -394,8 +400,8 @@ function compareLine(now: AttemptResult, last: AttemptResult | undefined): strin
 /**
  * A final quiz's results: the milestone version of the practice results, in
  * the same language but weightier. A lifted ruled sheet with the badge (the
- * green star pops in once passed), the level tag and "Final quiz", "Final
- * quiz passed" or "Not passed yet", then three figures (correct of total,
+ * green star pops in once passed), "Final quiz passed" or "Not passed yet"
+ * with the level tag and "Final quiz" on a line under it, then three figures (correct of total,
  * the pass mark, Passed or Not yet with how many more were needed; never a
  * letter), a kind line, last time against this time and the best so far.
  * Then the lessons to go over again (main lessons of the misses first),
@@ -431,11 +437,14 @@ function Results({
         <div className="flex items-start gap-4 sm:gap-6">
           <Badge track={track} tone={passed ? "passed" : "open"} />
           <div className="min-w-0">
-            <Kicker track={track} />
-            <h1 id="final-score" ref={headingRef} tabIndex={-1} className="mt-2 text-3xl leading-tight outline-none sm:text-4xl">
+            <h1 id="final-score" ref={headingRef} tabIndex={-1} className="text-3xl leading-tight outline-none sm:text-4xl">
               {passed ? "Final quiz passed" : "Not passed yet"}
             </h1>
             <Squiggle className={`mt-1 w-28 sm:w-36 ${passed ? "text-correct" : "text-marker"}`} />
+            {/* Under the heading, not above it: which quiz this was. */}
+            <div className="mt-2">
+              <Kicker track={track} />
+            </div>
           </div>
         </div>
 

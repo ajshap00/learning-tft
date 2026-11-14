@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { pathToRegexp as untypedPathToRegexp } from "next/dist/compiled/path-to-regexp";
 import { LESSON_NOT_FOUND_PATH, lessonIdsByTrack, unknownLessonRewrites } from "@/config/lesson-routes";
 import { TRACK_IDS, getLessons } from "@/lib/lessons";
+import { lowercaseLessonPath } from "@/proxy";
 
 const pathToRegexp = untypedPathToRegexp as (path: string, keys: unknown[], options: Record<string, unknown>) => RegExp;
 const rewrites = unknownLessonRewrites();
@@ -50,5 +51,30 @@ describe("unknown lesson rewrites", () => {
     ])
       expect(rewritten(url), url).toBe(true);
     expect(rewrites.every((r) => r.destination === LESSON_NOT_FOUND_PATH)).toBe(true);
+  });
+});
+
+// Next matches the rewrites without regard to case, so proxy.ts sends any
+// lesson URL with a capital letter to its lowercase form first.
+describe("mixed-case lesson URLs", () => {
+  const [track] = TRACK_IDS;
+  const [lesson] = getLessons(track);
+
+  it("redirect to the same path in lowercase", () => {
+    expect(lowercaseLessonPath(`/lessons/${track}/${lesson.id.toUpperCase()}`)).toBe(`/lessons/${track}/${lesson.id}`);
+    expect(lowercaseLessonPath(`/lessons/${track.toUpperCase()}`)).toBe(`/lessons/${track}`);
+    expect(lowercaseLessonPath(`/lessons/${track}/Final`)).toBe(`/lessons/${track}/final`);
+    expect(lowercaseLessonPath("/lessons/Nope/X")).toBe("/lessons/nope/x");
+  });
+
+  it("leave lowercase and other paths alone (no redirect loop)", () => {
+    for (const t of TRACK_IDS) for (const l of getLessons(t)) expect(lowercaseLessonPath(`/lessons/${t}/${l.id}`)).toBeNull();
+    expect(lowercaseLessonPath(`/lessons/${track}/done`)).toBeNull();
+    expect(lowercaseLessonPath("/Quizzes")).toBeNull();
+  });
+
+  it("then land on the rewrites: lowercase unknown ids answer 404", () => {
+    expect(rewritten(lowercaseLessonPath("/lessons/Nope/X") ?? "")).toBe(true);
+    expect(rewritten(lowercaseLessonPath(`/lessons/${track}/${lesson.id.toUpperCase()}`) ?? "")).toBe(false);
   });
 });

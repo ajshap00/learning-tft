@@ -71,16 +71,22 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                 <div className="min-w-0 flex-1">
                   <h2 className="text-xl leading-tight">{section.heading}</h2>
                   {/* Opened, the card reads in its own order: the body, then the takeaway it ends on. */}
-                  <Collapse open={isOpen} id={panelId}>
-                    <p className="mt-1.5 text-lg leading-relaxed text-ink">{body}</p>
+                  <Collapse open={isOpen} id={panelId} className="pt-1.5">
+                    <p className="m-0 text-lg leading-relaxed text-ink">{body}</p>
                   </Collapse>
                   <p className="mt-1.5 text-lg leading-snug font-bold">{takeaway ?? body}</p>
-                  {figure && (fresh[i] || isOpen || !takeaway) && (
-                    <div className="mt-3">
-                      {fresh[i] && <p className="m-0 mb-2 text-sm font-bold text-sky">New example</p>}
-                      {figure}
-                    </div>
-                  )}
+                  {figure &&
+                    (fresh[i] || !takeaway ? (
+                      <div className="mt-3">
+                        {fresh[i] && <p className="m-0 mb-2 text-sm font-bold text-sky">New example</p>}
+                        {figure}
+                      </div>
+                    ) : (
+                      // The card's own picture folds with its text.
+                      <Collapse open={isOpen} className="pt-3">
+                        {figure}
+                      </Collapse>
+                    ))}
                   {takeaway && (
                     <button
                       type="button"

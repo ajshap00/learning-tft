@@ -11,9 +11,11 @@
  * Pages: /, /lessons, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /settings, every
  * track page and lesson in content/lessons, and the first stored game page when /matches lists one.
  * Unknown lesson and track URLs must answer 404 (config/lesson-routes.ts).
- * A guest cookie is sent when LTFT_GUEST is set (matches pages need a player),
- * and a sign-in session cookie when LTFT_SESSION is set (signed-in pages; make
- * a test session with `node scripts/dev-session.mjs`).
+ * A guest cookie is sent when LTFT_GUEST is set, and a sign-in session cookie
+ * when LTFT_SESSION is set (signed-in pages; make a test session with
+ * `node scripts/dev-session.mjs`). Profile, /link and game pages show their
+ * content only to a session whose email is on RIOT_TESTERS; anyone else gets
+ * the private-test notice, so no game page is found to check.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

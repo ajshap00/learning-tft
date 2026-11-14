@@ -63,14 +63,14 @@
           "explanation": "Selling a 1-star unit gives back all the gold you paid, so a 4-cost unit returns 4."
         },
         {
-          "question": "You sell a 2-star 2-cost unit. How much gold do you get back?",
+          "question": "The shop shows nothing you want, and you don't reroll. Do you see new units next round?",
           "options": [
-            { "id": "a", "text": "5" },
-            { "id": "b", "text": "6" },
-            { "id": "c", "text": "2" }
+            { "id": "a", "text": "Only if you pay for a reroll first" },
+            { "id": "b", "text": "Yes, the shop fills with new offers for free" },
+            { "id": "c", "text": "No, the same units stay until you buy one" }
           ],
-          "correctOptionId": "a",
-          "explanation": "Its three copies cost 6 gold, and an upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so you get 5."
+          "correctOptionId": "b",
+          "explanation": "At the start of every round the shop fills with new offers for free, so you see fresh units even without paying for a reroll."
         },
         {
           "question": "Early on, which is often stronger: a 2-star 1-cost unit or a 1-star 3-cost unit?",
@@ -103,7 +103,7 @@
             {
               "id": "chase",
               "text": "Spend all your gold chasing its 3-star",
-              "risk": "Only {{poolLeft}} copies are left and two players keep buying them, so you could spend everything and still fall short."
+              "risk": "At most {{poolLeft}} copies are left and two players keep buying them, so you could spend everything and still fall short."
             },
             {
               "id": "keep",
@@ -119,7 +119,7 @@
           "bestOptionId": "keep",
           "matters": [
             "Each 2-cost unit has {{pool}} copies in the shared pool, and you and the two other players already hold 15 of them.",
-            "A 3-star needs {{toThreeStar}} more copies out of the {{poolLeft}} left, while two other players buy from the same few.",
+            "A 3-star needs {{toThreeStar}} more copies out of at most {{poolLeft}} left, while two other players buy from the same few.",
             "Your 2-star is already a big step up from a single copy."
           ],
           "why": [
@@ -146,14 +146,14 @@
           "explanation": "A full bench never blocks an upgrade: the copy that finishes it combines with the other two at once, so it needs no space of its own."
         },
         {
-          "question": "You sell a 2-star 4-cost unit. How much gold do you get back?",
+          "question": "A strong unit sits on your bench when the fight starts. Does it help in the fight?",
           "options": [
-            { "id": "a", "text": "11" },
-            { "id": "b", "text": "12" },
-            { "id": "c", "text": "4" }
+            { "id": "a", "text": "Yes, it joins in when a unit on your board falls" },
+            { "id": "b", "text": "Yes, it adds its health to your team" },
+            { "id": "c", "text": "No, only the units on your board fight" }
           ],
-          "correctOptionId": "a",
-          "explanation": "Three copies of a 4-cost unit cost 12 gold, and an upgraded unit gives back {{upgradedSellLoss}} gold less, so you get 11."
+          "correctOptionId": "c",
+          "explanation": "Your board is where your team fights, while spare units sit on your bench and don't fight, so your strongest units belong on the board."
         },
         {
           "question": "Two other players are collecting the same 4-cost unit as you. Why is its 3-star hard to finish?",

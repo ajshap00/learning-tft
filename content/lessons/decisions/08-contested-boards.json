@@ -20,7 +20,7 @@
       "lines": [
         "Contested isn't a feeling, it's a number: the copies you hold, the copies you can see on other boards and benches, and the pool's size.",
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost.",
-        "Take away every copy you can see, and what's left is all you can ever find, however often you reroll."
+        "Take away every copy you can see: what's left is the most you can ever find, and often fewer, since some sit on unscouted benches or in other shops."
       ],
       "figure": {
         "kind": "units",
@@ -73,7 +73,7 @@
     {
       "heading": "Change plans for the lobby",
       "lines": [
-        "The lobby can make a good plan bad: three players on one board means none of them finds enough copies.",
+        "The lobby can make a good plan bad: when three players chase the same 3-stars, they split the copies, and usually most of them fall short.",
         "The earlier you notice, the cheaper the change, because units are cheap and your items still fit many carries.",
         "Late in the game, a mostly finished board usually beats switching, even if a rival shares a few units."
       ],
@@ -102,14 +102,14 @@
     "When two players already chase your board in stage 2, it's cheap to choose another one.",
     "Next game, before your biggest roll, write down how many copies of your carry you could still find."
   ],
-  "mistake": "Rolling for a 3-star when most of its copies sit on other boards spends gold chasing units that aren't there. Count first. If too few are left, settle for the 2-star and strengthen the rest of the board.",
+  "mistake": "Rolling for a 3-star when most of its copies sit on other boards spends gold chasing copies that are mostly gone. Count first. If you'd need nearly every copy left, settle for the 2-star and strengthen the rest of the board.",
   "checks": [
     {
-      "question": "You hold 2 copies of a 3-cost carry and see 8 more on two other boards. Should you roll down for its 3-star?",
+      "question": "You hold 2 copies of a 3-cost carry and see 8 more on two other boards, and both players are still rolling for it. Should you roll down for its 3-star?",
       "options": [
         {
           "id": "a",
-          "text": "No: too few copies are left, so play around the 2-star"
+          "text": "No: you'd need nearly every copy left, so play around the 2-star"
         },
         {
           "id": "b",
@@ -121,7 +121,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 already taken there aren't enough left for a 3-star, and a rival is rolling too. Settle for the 2-star and strengthen the rest."
+      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 taken at most 8 are left, and the 3-star needs 7 of them while both rivals keep rolling. It's possible but unlikely and costly, so settle for the 2-star and strengthen the rest."
     },
     {
       "question": "Which contest is usually fine to stay in?",
@@ -208,14 +208,14 @@
       ],
       "bestOptionId": "keep",
       "matters": [
-        "The pool holds {{pool}} copies of each 2-cost unit; with 9 accounted for, {{poolLeft}} are left.",
+        "The pool holds {{pool}} copies of each 2-cost unit; with 9 accounted for, at most {{poolLeft}} are left.",
         "You need {{toThreeStar}} more for the 3-star, which is fewer than half of what's left.",
         "Your health is high, so you can afford a slower search that keeps full interest."
       ],
       "why": [
         "This contest is fine: plenty of copies are left for what you need, and your carry already wins fights at 2-star.",
         "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while still finding copies, and scouting each round tells you if the rival starts taking them faster.",
-        "If the count drops so far that the 3-star is out of reach, settle for the 2-star and level to add stronger units instead."
+        "If the count drops until you'd need nearly every copy left, settle for the 2-star and level to add stronger units instead."
       ],
       "changes": [
         {
@@ -268,7 +268,7 @@
         {
           "id": "race",
           "text": "Roll down for the 3-star anyway",
-          "risk": "You need {{toThreeStar}} more and only {{poolLeft}} are left, with two players rolling for them too, so the gold almost certainly runs out first."
+          "risk": "You need {{toThreeStar}} more of at most {{poolLeft}} left, with two players rolling for them too, so the gold will very likely run out first."
         },
         {
           "id": "adapt",
@@ -283,13 +283,13 @@
       ],
       "bestOptionId": "adapt",
       "matters": [
-        "The pool holds {{pool}} copies of each 3-cost unit; with 10 accounted for, only {{poolLeft}} are left.",
+        "The pool holds {{pool}} copies of each 3-cost unit; with 10 accounted for, at most {{poolLeft}} are left, and fewer if some sit where you haven't scouted.",
         "The 2-star needs only {{toTwoStar}} more copy, while the 3-star needs {{toThreeStar}}.",
         "Your health is medium in stage 4, so a plan that fails costs real health."
       ],
       "why": [
-        "The 3-star is out of reach, but a 2-star carry with its items is still a solid core to build around.",
-        "Getting the 2-star is cheap, and levelling then brings pricier units that make up for the missing 3-star.",
+        "The 3-star would take {{toThreeStar}} of at most {{poolLeft}} copies while two rivals roll for them, so it's possible but very unlikely, and chasing it costs your gold.",
+        "Getting the 2-star is cheap, a 2-star carry with its items is still a solid core, and levelling brings pricier units that make up for the missing 3-star.",
         "Keep your items on the carry, and swap the units that only made sense for the 3-star plan for stronger ones."
       ],
       "changes": [

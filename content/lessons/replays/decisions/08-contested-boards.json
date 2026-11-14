@@ -52,7 +52,7 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "The pool holds {{pool}} copies of each 4-cost unit; with 5 accounted for, {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 4-cost unit; with 5 accounted for, at most {{poolLeft}} are left.",
             "Your carry's 2-star needs only {{toTwoStar}} more copy.",
             "Your health is medium in stage 4, and level 8 is where 4-cost units turn up often."
           ],
@@ -64,7 +64,7 @@
           "changes": [
             {
               "if": "If two rivals held 7 copies between them",
-              "then": "Only one copy would be left, so think about a carry with the same job, keeping your items."
+              "then": "At most one copy would be left, so think about a carry with the same job, keeping your items."
             },
             {
               "if": "If it were stage 2",
@@ -125,7 +125,7 @@
           "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds {{poolCopiesCost3}} of each 3-cost unit, so two players chasing it are racing for half the pool."
         },
         {
-          "question": "Three players in your lobby are building the same board. What usually happens?",
+          "question": "Three players in your lobby are chasing 3-stars of the same units. What usually happens?",
           "options": [
             {
               "id": "a",
@@ -137,11 +137,11 @@
             },
             {
               "id": "c",
-              "text": "None of them finds enough copies"
+              "text": "They split the copies, and usually most of them fall short"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The lobby can make a good plan bad: with three players on one board, the copies run out for all of them."
+          "explanation": "The lobby can make a good plan bad: three players chasing the same 3-stars split the copies, so usually most of them fall short."
         }
       ]
     },
@@ -194,7 +194,7 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "The pool holds {{pool}} copies of each 1-cost unit; with 5 accounted for, {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 1-cost unit; with 5 accounted for, at most {{poolLeft}} are left.",
             "You need {{toThreeStar}} more for the 3-star, far fewer than are left.",
             "You hold more copies than your rival, and your health is high."
           ],
@@ -319,7 +319,7 @@
             {
               "id": "race",
               "text": "Roll down now to beat them to the 3-star",
-              "risk": "You need {{toThreeStar}} more of only {{poolLeft}} left, with two players rolling for them too, so the gold runs out first."
+              "risk": "You need {{toThreeStar}} more of at most {{poolLeft}} left while two players roll for them too, so it's possible but costly, and the gold likely runs out first."
             },
             {
               "id": "settle",
@@ -334,7 +334,7 @@
           ],
           "bestOptionId": "switch",
           "matters": [
-            "The pool holds {{pool}} copies of each 2-cost unit; with 14 accounted for, only {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 2-cost unit; with 14 accounted for, at most {{poolLeft}} are left.",
             "You need {{toThreeStar}} more for the 3-star, and two rivals are rolling for the same copies.",
             "It's early stage 3 and your health is high, so a change now costs little."
           ],
@@ -382,7 +382,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A 2-star takes {{copiesToUpgrade}} copies, and the pool holds {{poolCopiesCost4}} of each 4-cost unit, so enough are left even with copies on other boards."
+          "explanation": "A 2-star takes {{copiesToUpgrade}} copies, and the pool holds {{poolCopiesCost4}} of each 4-cost unit, so with five copies taken, you need only two of the copies still left."
         },
         {
           "question": "Why does scouting help with positioning, not only with counting copies?",

@@ -4,72 +4,75 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: a weak first augment round",
+      "label": "New situation: close fights at 3-2",
       "situations": [
         {
-          "id": "weak-first-augment",
-          "title": "A weak opening at 2-1",
+          "id": "mid-game-trait-card",
+          "title": "A trait card at 3-2",
           "setup": [
-            "It's 2-1, your first augment round, and your opening is weak: no unit is 2-star, none holds an item, and you have no pairs.",
-            "Your health is full, and you're offered an economy card, a combat card, and a trait card for a trait one of your units has."
+            "It's 3-2, your second augment round, and your fights have been close, with wins and losses taking turns.",
+            "Your health is medium, and three of your units share a trait that's already switched on.",
+            "You're offered an economy card, a trait card for that trait, and a trait card for a trait none of your units have."
           ],
           "state": {
-            "stage": "2-1",
-            "health": 100,
-            "gold": 10,
-            "level": 4,
-            "xp": 2
+            "stage": "3-2",
+            "health": 55,
+            "gold": 24,
+            "level": 5,
+            "xp": 4,
+            "results": "LWL"
           },
           "scene": {
             "plan": "reroll",
-            "carryCost": 2
+            "carryCost": 1,
+            "traits": true
           },
-          "question": "Which kind of card do you take?",
+          "question": "Which card do you take?",
           "options": [
             {
               "id": "economy",
-              "text": "The economy card, for gold over the game",
-              "risk": "It pays later, so expect some early losses while you build towards a later spike."
+              "text": "The economy card, for gold over the coming rounds",
+              "risk": "Your fights are close and your health is medium, so gold that pays later does nothing for the losses that keep coming now."
             },
             {
-              "id": "combat",
-              "text": "The combat card, to win now",
-              "risk": "A boost on a weak board still loses most early fights, so it adds little now and less later."
+              "id": "fits",
+              "text": "The trait card for the trait you already play",
+              "risk": "It ties you more firmly to the traits you're playing, which is fine while they hold up."
             },
             {
-              "id": "trait",
-              "text": "The trait card, for one unit's trait",
-              "risk": "It helps only if you end up playing many units of that trait, and right now you have one."
+              "id": "new",
+              "text": "The trait card for a trait you don't play",
+              "risk": "It works only after you collect a new set of units, and by the second augment round that costs rounds and health you can't spare."
             }
           ],
-          "bestOptionId": "economy",
+          "bestOptionId": "fits",
           "matters": [
-            "Your opening ticks no win-streak box: no item on a 2-star unit and no upgrades.",
-            "Your health is full and it's the first augment round, so there's time to collect what a scaling card pays.",
-            "Stage 2 losses are the cheapest of the game."
+            "Your fights are close and your health is medium, which calls for power now rather than a card that pays later.",
+            "Three of your units already share the trait on the first trait card, so it strengthens units you field today.",
+            "The other trait card would only work after you start again with different units."
           ],
           "why": [
-            "Scaling suits high health and an early round, because you have time to collect what it pays.",
-            "A weak opening is the kind that saves anyway, and an economy card makes saving pay more.",
-            "Then commit to saving for a few rounds, rather than trying to half-win."
+            "Close fights at medium health call for power now, and a trait card for a trait you already play adds that power straight away.",
+            "Between the first and third augment rounds, follow a card that fits the units and items you hold, and pass on one that asks you to start again.",
+            "An economy card fits when you're healthy and early or ahead, and this board is none of those."
           ],
           "changes": [
             {
-              "if": "If your health were low",
-              "then": "Take the combat card, because you need fights won now, and an economy card pays only if you survive to use it."
+              "if": "If you were healthy and winning most fights",
+              "then": "The economy card would be the stronger pick, because you'd have the time and health to collect what it pays."
             },
             {
-              "if": "If the trait card fit three units",
-              "then": "It can be the best pick, because it boosts units you already hold."
+              "if": "If only one of your units had the trait",
+              "then": "The first trait card would do little for your board, so weigh it like any card that needs units you don't have yet."
             },
             {
-              "if": "If it were the third augment round",
-              "then": "Power now usually wins, because there's little time left for a scaling card to pay."
+              "if": "If it were the first augment round with full health",
+              "then": "The economy card would fit, because it's early and there's time to collect what it pays."
             }
           ],
           "figure": {
-            "kind": "augments",
-            "show": "economy"
+            "kind": "trait",
+            "show": "ladder"
           }
         }
       ],
@@ -201,8 +204,14 @@
             }
           ],
           "figure": {
-            "kind": "augments",
-            "show": "kinds"
+            "kind": "checklist",
+            "title": "Judge a combat card",
+            "items": [
+              "Does your carry win by casting spells or by attacking?",
+              "Ability power makes each cast hit harder",
+              "Attack speed helps a carry built on attacks",
+              "Late in the game, power now is the surer buy"
+            ]
           }
         }
       ],

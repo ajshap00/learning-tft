@@ -220,42 +220,42 @@
       ],
       "checks": [
         {
-          "question": "Your item holder upgrades to 2-star. What happens to its items?",
+          "question": "Which two units get items before anyone else?",
           "options": [
             {
               "id": "a",
-              "text": "It keeps them"
+              "text": "Your two cheapest units"
             },
             {
               "id": "b",
-              "text": "They drop back onto the bench"
+              "text": "Your carry and your main tank"
             },
             {
               "id": "c",
-              "text": "They're lost"
+              "text": "Whichever two units you bought last"
             }
           ],
-          "correctOptionId": "a",
-          "explanation": "A unit keeps its items when it upgrades, which is part of why a 2-star makes a good item holder."
+          "correctOptionId": "b",
+          "explanation": "Your carry is your main damage dealer and your main tank is the front unit that takes the most hits, so these two get items first."
         },
         {
-          "question": "You sell a unit that's holding two items. Where do the items go?",
+          "question": "You've built a support item that neither your carry nor your main tank needs. Where does it go?",
           "options": [
             {
               "id": "a",
-              "text": "Back to your bench, ready to give to another unit"
+              "text": "On the bench until your carry has a free slot"
             },
             {
               "id": "b",
-              "text": "Back into item parts"
+              "text": "On your main tank, whatever it does"
             },
             {
               "id": "c",
-              "text": "They're sold along with the unit"
+              "text": "On one of your other units"
             }
           ],
-          "correctOptionId": "a",
-          "explanation": "An item usually stays on a unit until you sell it, and selling puts its items back on your bench. That's how you move items from a holder."
+          "correctOptionId": "c",
+          "explanation": "Damage items go on your carry and defensive items on your main tank, while leftover or support items go on your other units, where they still help in every fight."
         },
         {
           "question": "Your carry hasn't arrived yet, and you've built a damage item for it. Who holds it for now?",

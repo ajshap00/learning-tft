@@ -228,7 +228,7 @@ export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
 
 /** One line per answer, from the quick-start lesson "Level up or reroll". */
 const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
-  level: "Level up when one more unit would switch on a trait, or a good unit is already waiting on your bench.",
+  level: "Level up when one more unit would switch on a trait, or a strong unit is already on your bench, ready for the board.",
   roll: "Refresh the shop when your bench holds several pairs: each refresh is a chance to finish one.",
   save: "Healthy with nothing to finish? Hold your gold, so it keeps earning interest for later.",
 };
@@ -341,14 +341,14 @@ export const makeSpendOrSave: Maker = (_kit, rng) => {
         { label: "Health", value: String(health) },
         { label: "Gold", value: s.gold === "lot" ? "A lot" : "A little" },
         { label: "Pairs", value: s.pairs ? "Several" : "None" },
-        { label: "Unit waiting", value: s.unitReady ? "Yes" : "No" },
+        { label: "Strong unit on bench", value: s.unitReady ? "Yes" : "No" },
         { label: "Win streak", value: s.winStreak ? "Long" : "No" },
       ],
     },
     options: shuffle(rng, SPEND_OR_SAVE_OPTIONS).map((o) => ({ ...o })),
     correctOptionId: move,
     explanation: `${MOVE_WORDS[move]}. ${reason}`,
-    takeaway: "Before you spend, name your health as high, medium or low, count your pairs and check for a strong unit waiting.",
+    takeaway: "Before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board.",
   };
 };
 

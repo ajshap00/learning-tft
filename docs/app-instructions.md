@@ -22,7 +22,7 @@ Someone who has never played TFT, or has played only a few games. Assume no know
 
 ### 3. Quick-start tutorial (basics only)
 Short, interactive, about 10 minutes. Does not go in depth. Covers:
-- What TFT is and how you win (last player standing, top 4 counts as a win)
+- What TFT is and how you win (last player standing; a top 4 finish is a good game)
 - Rounds and stages, the shared carousel
 - Gold, interest, and the shop
 - Buying units and upgrading them (3 copies make a 2-star)

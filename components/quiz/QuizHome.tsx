@@ -11,7 +11,7 @@ import { LETTER_LABELS } from "@/content/grading";
 import { timeAgo } from "@/lib/format";
 import { seededRng } from "@/lib/game/sandbox";
 import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
-import { availableKinds, type RunChoice } from "@/lib/quizzes/bank";
+import { choiceSection, offeredKinds, withPart, type RunChoice } from "@/lib/quizzes/bank";
 import { allGrades, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
 import { seenWith } from "@/lib/quizzes/select";
@@ -44,22 +44,54 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
   const [choice, setChoice] = useState<RunChoice>("mixed");
   const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState<Finished | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const topRef = useRef<HTMLDivElement | null>(null);
+  /** The kit with the advanced banks, once fetched (shared by every later advanced start). */
+  const advancedRef = useRef<Promise<QuizKit | null> | null>(null);
   const subjects = useMemo(() => {
-    const kinds = availableKinds(kit);
+    const kinds = offeredKinds(kit);
     return QUIZ_SUBJECTS.filter((s) => kinds.some((k) => KIND_SUBJECT[k] === s.id)).map((s) => s.id);
   }, [kit]);
+
+  /** The kit a choice needs: the page's own for fundamentals; for advanced, with the banks fetched once (null when that fails). */
+  function kitFor(next: RunChoice): Promise<QuizKit | null> {
+    if (choiceSection(next) === "fundamentals" || !kit.deferredKinds?.length) return Promise.resolve(kit);
+    advancedRef.current ??= fetch("/api/quizzes/advanced")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((part) => withPart(kit, part))
+      .catch(() => {
+        advancedRef.current = null;
+        return null;
+      });
+    return advancedRef.current;
+  }
+
+  /** Pick a tile; an advanced one starts fetching its banks, so Start is quick. */
+  function pick(next: RunChoice) {
+    setChoice(next);
+    if (choiceSection(next) === "advanced") void kitFor(next);
+  }
 
   function scrollTop() {
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" }));
   }
 
   /** Make a new attempt (replacing any unfinished one, whose questions then count as just seen). */
-  function start(next: RunChoice) {
+  async function start(next: RunChoice) {
+    if (loading) return;
+    setLoadFailed(false);
+    setLoading(true);
+    const source = await kitFor(next);
+    setLoading(false);
+    if (!source) {
+      setLoadFailed(true);
+      return;
+    }
     const history = deviceHistory();
     const dropped = currentAttempt();
     const seen = dropped ? seenWith(history.seen, dropped.questions) : history.seen;
-    const attempt = makeAttempt(kit, next, { rng: seededRng(Math.floor(Math.random() * 2 ** 31)), seen, now: Date.now(), before: currentGradebook() });
+    const attempt = makeAttempt(source, next, { rng: seededRng(Math.floor(Math.random() * 2 ** 31)), seen, now: Date.now(), before: currentGradebook() });
     if (!attempt) return;
     saveAttempt(attempt);
     setChoice(next);
@@ -109,6 +141,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
     return (
       <div ref={topRef} className="scroll-mt-4">
         <RunResults finished={finished} after={book} next={suggestion} onAgain={() => start(attempt.choice)} onNext={() => start(suggestion)} onHome={home} />
+        {loadFailed && <LoadFailed />}
       </div>
     );
   }
@@ -172,7 +205,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
                   name={advanced ? "All advanced" : "Mixed"}
                   blurb={advanced ? "A bit of each, easiest first." : `A bit of all ${ids.length} subjects.`}
                   on={choice === mixed}
-                  onPick={() => setChoice(mixed)}
+                  onPick={() => pick(mixed)}
                   index={0}
                   advanced={advanced}
                 />
@@ -188,7 +221,7 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
                     grade={grades.get(id)}
                     suggested={id === suggestion}
                     on={choice === id}
-                    onPick={() => setChoice(id)}
+                    onPick={() => pick(id)}
                     index={Math.min(subjects.indexOf(id) + 1, 4)}
                     advanced={advanced}
                   />
@@ -199,10 +232,11 @@ export function QuizHome({ kit }: { kit: QuizKit }) {
         );
       })}
       <div className="sticky bottom-0 z-10 -mx-5 mt-8 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:flex-wrap sm:items-center sm:gap-5 sm:border-0 sm:bg-transparent sm:p-0">
-        <Button size="lg" fullWidth className="sm:w-auto sm:min-w-64" onClick={() => start(choice)}>
-          Start: {choiceName(choice)}
+        <Button size="lg" fullWidth className="sm:w-auto sm:min-w-64" disabled={loading} onClick={() => start(choice)}>
+          {loading ? "Getting the questions…" : `Start: ${choiceName(choice)}`}
           <ArrowRightIcon />
         </Button>
+        {loadFailed && <LoadFailed />}
         <p className="mt-2 hidden max-w-prose text-base text-ink-muted sm:mt-0 sm:block">
           {choice === suggestion ? "Good pick: this is the subject to practise next." : `Not sure? ${choiceName(suggestion)} is the one to practise next.`}
         </p>
@@ -495,5 +529,14 @@ function RecentTries({ now, earlier }: { now: AttemptResult; earlier: AttemptRes
         ))}
       </ol>
     </div>
+  );
+}
+
+/** Shown when the advanced questions could not be fetched. */
+function LoadFailed() {
+  return (
+    <p role="alert" className="mx-auto mt-3 max-w-3xl text-base font-bold text-retry sm:mt-0">
+      Those questions did not load. Check your connection and try again.
+    </p>
   );
 }

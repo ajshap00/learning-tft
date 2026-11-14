@@ -382,4 +382,13 @@ export type QuizKit = {
   extraItems: ItemView[];
   /** The lesson behind each generated kind, when it exists. */
   lessons: Partial<Record<GeneratedKind, QuizLesson>>;
+  /**
+   * The page's kit leaves the advanced section's authored banks out (they
+   * grow, and most visits never open them): these are the kinds they hold,
+   * loaded when an advanced quiz starts (`QuizAdvancedPart`). Empty or absent in a full kit.
+   */
+  deferredKinds?: QuizKind[];
 };
+
+/** The advanced section's banks, sent only when an advanced quiz starts (GET /api/quizzes/advanced; lib/quizzes/kit.ts `splitQuizKit`). */
+export type QuizAdvancedPart = Pick<QuizKit, "augmentMoments" | "advanced" | "extraUnits" | "extraItems">;

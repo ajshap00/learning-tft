@@ -1,0 +1,435 @@
+{
+  "lessonId": "scouting-and-pivoting",
+  "track": "next-steps",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: your carry is contested",
+      "situations": [
+        {
+          "id": "scouting-same-job-carry",
+          "title": "Two rivals and a carry to replace",
+          "setup": [
+            "It's 3-5. Your board rolled early for a 1-cost carry, now 2-star, holding two items, with a card that says Magic Caster.",
+            "Scouting shows two other players collecting the same carry, and you haven't found a copy in several rounds.",
+            "Your board has another Magic Caster, a 2-cost unit whose second copy sits on your bench."
+          ],
+          "state": {
+            "stage": "3-5",
+            "health": 48,
+            "gold": 32,
+            "level": 5,
+            "xp": 14,
+            "results": "WLWLLWLL",
+            "copies": {
+              "mine": 3,
+              "seen": 14
+            }
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "pairs": 1,
+            "highlight": "carry"
+          },
+          "question": "How do you change the plan?",
+          "options": [
+            {
+              "id": "same-job",
+              "text": "Build towards the other Magic Caster, and move the items once it's 2-star",
+              "risk": "It's 1-star for now, so the board may stay a little weaker until its third copy turns up."
+            },
+            {
+              "id": "roll",
+              "text": "Roll everything for your carry's 3-star",
+              "risk": "Only {{poolLeft}} copies are left while two other players buy them too, and you need {{toThreeStar}}."
+            },
+            {
+              "id": "sell",
+              "text": "Sell most of your board and start a different plan",
+              "risk": "A half-built board loses fights, and with medium health you can't afford a run of losses."
+            }
+          ],
+          "bestOptionId": "same-job",
+          "matters": [
+            "Two players collecting your units and no upgrades for several rounds are two of the good reasons to pivot.",
+            "Your carry needs {{toThreeStar}} more copies for its 3-star, and only {{poolLeft}} of the {{pool}} are still in the pool.",
+            "The other Magic Caster has the same job and damage type, so your carry's items still fit it."
+          ],
+          "why": [
+            "Moving to a carry with the same job keeps your items useful, which makes this the safest kind of pivot.",
+            "You collect the new carry's copies first and keep your current carry fighting meanwhile, so the board never drops.",
+            "Once the new carry is 2-star, sell the old one, and its items go back to your bench to move across."
+          ],
+          "changes": [
+            {
+              "if": "If nobody else collected your carry",
+              "then": "Keep rolling for the 3-star, because enough copies would be left to find."
+            },
+            {
+              "if": "If no unit shared your carry's job",
+              "then": "Look for one in the shop before you pivot, because a carry that can't use your items leaves them wasted."
+            },
+            {
+              "if": "With low health and little gold",
+              "then": "Don't pivot; keep your 2-star carry and strengthen what you have, because you can't afford to rebuild."
+            }
+          ],
+          "figure": {
+            "kind": "checklist",
+            "title": "Good reasons to pivot",
+            "items": [
+              "Two or more players collect your units",
+              "The shop and your items point elsewhere",
+              "You aren't finding the upgrades you need"
+            ],
+            "ticked": [
+              0,
+              2
+            ]
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You want to see another player's board. How do you do it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Select them in the player list at the side of the screen"
+            },
+            {
+              "id": "b",
+              "text": "Wait until you fight them"
+            },
+            {
+              "id": "c",
+              "text": "You can't see other boards"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Selecting a player in the player list shows their board, bench and items, and selecting your own row brings you back. Do it in the planning time between fights."
+        },
+        {
+          "question": "Scouting shows two other players collecting your carry. What does that mean for you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Your carry is contested, so fewer copies are left for you"
+            },
+            {
+              "id": "b",
+              "text": "Your carry will show up in your shop more often"
+            },
+            {
+              "id": "c",
+              "text": "Nothing changes for you"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Units that others collect too are contested. Every copy they hold is one you can't find, so a big roll for it gets harder."
+        },
+        {
+          "question": "Your carry is contested and you want your items to stay useful. Which new carry do you move to?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One with the same job as your carry"
+            },
+            {
+              "id": "b",
+              "text": "The most expensive unit you can find"
+            },
+            {
+              "id": "c",
+              "text": "Any unit, then rebuild the items from scratch"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A carry with the same job uses the same kind of items, so when you sell the old carry, its items move straight onto the new one."
+        }
+      ],
+      "figures": {
+        "Before a big roll": {
+          "kind": "units",
+          "pick": "costs"
+        }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: low health, late, nearly finished",
+      "situations": [
+        {
+          "id": "scouting-stay-late",
+          "title": "Tempted to change plan at 5-2",
+          "setup": [
+            "It's 5-2 and your health is low, with a board that levelled high for a 5-cost carry, now on the board holding three items.",
+            "Scouting shows another player has started collecting your carry, and this round's shop had no upgrades for you.",
+            "This round's shop did offer a different expensive unit you could build a new plan around."
+          ],
+          "state": {
+            "stage": "5-2",
+            "health": 28,
+            "gold": 30,
+            "level": 9,
+            "xp": 20,
+            "results": "LWLLWLLWLW"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 5,
+            "highlight": "carry-and-tank"
+          },
+          "question": "What do you do?",
+          "options": [
+            {
+              "id": "keep",
+              "text": "Keep your board and spend on the upgrades you can find",
+              "risk": "Your carry may stay 1-star, so the board won't reach everything you hoped."
+            },
+            {
+              "id": "pivot",
+              "text": "Switch to a new plan around the unit the shop offered",
+              "risk": "A half-built new board in stage 5 loses fights that cost at least {{stageDamage}} health each, and you have little to spare."
+            },
+            {
+              "id": "hold",
+              "text": "Hold your gold and wait a few rounds for better shops",
+              "risk": "With low health you may not have a few rounds, and saved gold is no use once you're out."
+            }
+          ],
+          "bestOptionId": "keep",
+          "matters": [
+            "It's late, your board is nearly finished, and your health and gold are both low, which are the moments not to pivot.",
+            "One player collecting your carry makes its upgrade harder, but your board still has its carry and main tank fully itemised.",
+            "One unlucky shop is no reason to change anything."
+          ],
+          "why": [
+            "Late losses are costly, so a half-built new board can cost you the game.",
+            "Your finished board is worth more right now than a better plan you can't afford to build.",
+            "Spending on whatever upgrades you find makes the board you have stronger, which low health needs."
+          ],
+          "changes": [
+            {
+              "if": "If it were stage 3 with health to spare",
+              "then": "A pivot could make sense, collecting the new units on your bench first and swapping a few at a time."
+            },
+            {
+              "if": "If two players held most copies",
+              "then": "Still keep the board this late, and stop looking for the carry's upgrade; spend on other units instead."
+            },
+            {
+              "if": "With plenty of gold",
+              "then": "Spend more of it on upgrades now, because late in the game gold is only worth what it buys."
+            }
+          ],
+          "figure": {
+            "kind": "health",
+            "show": "loss",
+            "stage": 5,
+            "survivors": 5,
+            "health": 28
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You've had one shop with nothing useful in it. Is that a reason to change your plan?",
+          "options": [
+            {
+              "id": "a",
+              "text": "No, give it a few rounds first"
+            },
+            {
+              "id": "b",
+              "text": "Yes, change plan straight away"
+            },
+            {
+              "id": "c",
+              "text": "Yes, sell your whole board"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "One unlucky shop happens to everyone. Give it a few rounds before you change anything, and pivot only for a clear reason."
+        },
+        {
+          "question": "Why is a half-built new board so costly in stage 5?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Each stage 5 loss costs at least {{damageStage5}} health"
+            },
+            {
+              "id": "b",
+              "text": "Units cost more gold in stage 5"
+            },
+            {
+              "id": "c",
+              "text": "You can't buy units after stage 4"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Late losses are costly, at least {{damageStage5}} health each in stage 5 plus the enemy units left, so a weak board for a few rounds can end your game."
+        },
+        {
+          "question": "Your plan fails early in a game. What makes switching easier?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A second board you already know"
+            },
+            {
+              "id": "b",
+              "text": "Holding every unit you've ever bought"
+            },
+            {
+              "id": "c",
+              "text": "Never scouting, so you aren't distracted"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A fallback, a second board you know, means that when a plan fails you switch to it rather than forcing the first one."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: scouting your next opponent",
+      "situations": [
+        {
+          "id": "scouting-move-carry",
+          "title": "Their threats on your carry's side",
+          "setup": [
+            "It's 4-3 and your board is in good shape, with a 2-cost carry at 3 stars holding three items in a back corner.",
+            "Scouting the player you're most likely to meet next shows their strongest units all start on the same side as your carry.",
+            "Your other back corner is free."
+          ],
+          "state": {
+            "stage": "4-3",
+            "health": 66,
+            "gold": 40,
+            "level": 7,
+            "xp": 20,
+            "results": "WWLWWLWWWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "highlight": "carry"
+          },
+          "question": "What do you do before the fight?",
+          "options": [
+            {
+              "id": "move",
+              "text": "Move your carry to the other back corner, away from their threats",
+              "risk": "If they move their units too, your carry may meet them anyway, so look again next round."
+            },
+            {
+              "id": "stay",
+              "text": "Leave your board as it is",
+              "risk": "Their strongest units start on your carry's side, so your carry is likely to be reached first."
+            },
+            {
+              "id": "front",
+              "text": "Move your carry to the front row to fight them head-on",
+              "risk": "Your carry would take the hits meant for your tanks and fall before dealing its damage."
+            }
+          ],
+          "bestOptionId": "move",
+          "matters": [
+            "You checked your likely next opponent's layout, which is exactly what scouting is for.",
+            "Your carry wins your fights, so keeping it away from their strongest units protects your damage.",
+            "A free back corner means the move costs you nothing."
+          ],
+          "why": [
+            "Check your next opponent's layout so you can move your carry away from threats.",
+            "Moving away from their strongest side gives your tanks time to hold before anything reaches your carry.",
+            "Positions can change each round, so scouting again before the next fight keeps the move useful."
+          ],
+          "changes": [
+            {
+              "if": "If their threats were on the other side",
+              "then": "Leave your carry where it is, because it's already away from them."
+            },
+            {
+              "if": "If your carry were a melee unit",
+              "then": "Keep a tank right beside it instead, because a melee carry has to fight up close anyway."
+            }
+          ],
+          "figure": {
+            "kind": "board",
+            "step": "final",
+            "highlight": "weak-side"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "When is it most important to scout?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Before spending a lot on rerolls, and before the carousel"
+            },
+            {
+              "id": "b",
+              "text": "Only after you lose a fight"
+            },
+            {
+              "id": "c",
+              "text": "Only once, at the start of the game"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Take a quick look every round or two, and always before a big roll or the carousel, so you know what others want."
+        },
+        {
+          "question": "Players around you roll for cheap 3-stars. When do their boards usually get strong?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Early in stage 3"
+            },
+            {
+              "id": "b",
+              "text": "At the start of stage 5"
+            },
+            {
+              "id": "c",
+              "text": "Only in the last round"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4."
+        },
+        {
+          "question": "For several rounds your shop and your items keep pointing to a different plan from yours. Is that a good reason to pivot?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, it's one of the good reasons"
+            },
+            {
+              "id": "b",
+              "text": "No, only health matters"
+            },
+            {
+              "id": "c",
+              "text": "No, you should never change plan"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The three good reasons are other players collecting your units, the shop and your items pointing elsewhere, and not finding the upgrades you need."
+        }
+      ],
+      "figures": {
+        "What to look for": {
+          "kind": "board",
+          "step": "mid",
+          "highlight": "weak-side"
+        }
+      }
+    }
+  ]
+}

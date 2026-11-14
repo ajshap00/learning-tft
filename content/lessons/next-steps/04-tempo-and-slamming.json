@@ -4,7 +4,7 @@
   "track": "next-steps",
   "order": 4,
   "title": "Be strong now, not just later",
-  "subtitle": "Tempo, slamming items early, and when waiting is worth it.",
+  "subtitle": "Tempo, slamming items early and when waiting is worth it.",
   "icon": "tempo",
   "goal": "decide when to make an item now and when to wait.",
   "visual": "slam-or-wait",
@@ -60,7 +60,7 @@
     {
       "heading": "A stage 2 moment",
       "lines": [
-        "Say it's stage 2, you've lost two fights in a row, and two parts sit on your bench.",
+        "Say it's stage 2, you've lost two fights in a row and two parts sit on your bench.",
         "Build the item now and give it to your strongest unit, because from the next fight on it helps, while parts on the bench never do.",
         "If a better holder comes later, sell this one, and the item goes back to your bench so you can move it."
       ],
@@ -69,7 +69,7 @@
     {
       "heading": "When to wait",
       "lines": [
-        "Holding a part can make sense when it's needed for your carry's most important item, and you're healthy and winning anyway.",
+        "Holding a part can make sense when it's needed for your carry's most important item and you're healthy and winning anyway.",
         "Otherwise, slamming is usually the better choice."
       ],
       "figure": {"kind": "recipe", "item": "carry"}
@@ -141,7 +141,7 @@
       "options": [
         {
           "id": "a",
-          "text": "It's needed for your carry's key item, and you're healthy and winning"
+          "text": "It's needed for your carry's key item and you're healthy and winning"
         },
         {
           "id": "b",

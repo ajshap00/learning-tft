@@ -8,7 +8,7 @@
   "icon": "role",
   "goal": "read a unit's role and know where it stands and how it casts.",
   "visual": "role-chart",
-  "visualAlt": "A chart of this set's unit roles. Switch between attack, magic and hybrid. Each job's row shows how it gains mana, its extra effect and the set's units with that role. Picking a job lights up where it stands on a small board.",
+  "visualAlt": "A chart of this set's unit roles. Switch between Attack, Magic and Hybrid. Each job's row shows how it gains mana, its extra effect and the set's units with that role. Picking a job lights up where it stands on a small board.",
   "pictureTask": "Press Attack or Magic, then press each job to see where it stands.",
   "sections": [
     {

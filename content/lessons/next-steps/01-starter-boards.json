@@ -45,7 +45,7 @@
     {
       "heading": "How to pick a board",
       "lines": [
-        "A good first board has few traits to keep track of, and a cheaper carry, because a cheaper carry is easier to find and upgrade.",
+        "A good first board has few traits to keep track of and a cheaper carry, because a cheaper carry is easier to find and upgrade.",
         "Look for a clear carry and a sturdy tank to protect it.",
         "Here you see one recommended board's carry and main tank, and the main picture shows more strong finished boards that players are winning with."
       ],
@@ -56,7 +56,7 @@
       "heading": "When the units don't come",
       "lines": [
         "Say your board's core units don't show up in stage 2.",
-        "Play the strongest units the shop gives you, keep any pairs, and move towards your board in stage 3 as its units appear.",
+        "Play the strongest units the shop gives you, keep any pairs and move towards your board in stage 3 as its units appear.",
         "Your first items go on an item holder for now, an early unit that keeps them until your carry arrives."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "carry"}

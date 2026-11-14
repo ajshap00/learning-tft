@@ -62,7 +62,7 @@
         "If you're losing anyway, take the streak gold and plan when you'll spend it.",
         "If you're winning, keep spending enough to keep the streak alive."
       ],
-      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board, never lose on purpose", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend enough to keep the streak alive"]}
+      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board and never lose on purpose", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend enough to keep the streak alive"]}
     }
   ],
   "terms": [

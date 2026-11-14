@@ -58,7 +58,7 @@
         "The odds aren't the whole story, because every player buys from the same shared pool.",
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost, so expensive copies run out quickest.",
         "Every copy another player holds is one you can't find, however often you reroll, which is why a contested unit is so hard to take to 3 stars.",
-        "That's why it pays to see who else collects your units before a big roll, as the scouting lesson shows."
+        "That's why it pays to see who else collects your units before a big roll, as a later lesson shows."
       ],
       "figure": {"kind": "units", "pick": "costs", "show": "pool"}
     },
@@ -81,7 +81,7 @@
   "inGame": [
     "Each reroll costs {{rerollCost}} gold, so roll where the cost you need is common.",
     "If you're looking for expensive units, level up first and then roll.",
-    "If you're playing for 3-star cheap units, stay at a level where that cost is still common, and roll there.",
+    "If you're playing for 3-star cheap units, stay at a level where that cost is still common and roll there.",
     "Try this next game: before a big roll, count the copies of your carry you can see on other players' boards."
   ],
   "mistake": "Rolling for an expensive unit at a low level wastes gold, because it rarely shows up there. Level up first, then roll.",

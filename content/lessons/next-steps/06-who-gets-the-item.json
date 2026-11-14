@@ -118,7 +118,7 @@
         },
         {
           "id": "c",
-          "text": "A damage item for attack damage"
+          "text": "A damage item that adds attack damage"
         }
       ],
       "correctOptionId": "a",

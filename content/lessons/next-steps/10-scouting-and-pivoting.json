@@ -102,6 +102,11 @@
     "Scouting takes a few seconds, and you can do it any time a fight isn't running."
   ],
   "mistake": "Never looking at other boards means you can't tell when your units are contested, and changing plan every round is the opposite mistake. Scout often, and change plan only when you have a clear reason.",
+  "recap": [
+    "Scouting shows which units are contested and when other boards will get stronger, so you spend gold knowing what's coming.",
+    "Pivot only for a clear reason, and keep units with the same job, so the items you've built still fit.",
+    "Skip a pivot at low health with no gold, or late with a nearly finished board, because late losses are costly."
+  ],
   "checks": [
     {
       "question": "Your next possible opponents are about to reach their strong moment. Should you spend gold to protect your win streak?",

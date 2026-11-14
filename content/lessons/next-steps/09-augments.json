@@ -93,6 +93,11 @@
     "Try this next game: before each augment pick, check your health and your board, then choose economy, combat or trait."
   ],
   "mistake": "It's tempting to take an augment for a trait you don't play because it sounds strong, but it does little for the board you have. One that fits your board helps more.",
+  "recap": [
+    "Economy augments pay off later, so they suit spare health, while combat and item augments help win the fights coming soon.",
+    "Taking only economy augments can leave you with all your units and a board that still loses late.",
+    "Augments that hand you a direction are worth most while you have no plan yet."
+  ],
   "checks": [
     {
       "question": "You're low on health and losing fights. Which kind of augment suits you?",

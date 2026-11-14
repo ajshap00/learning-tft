@@ -85,6 +85,11 @@
     "Try this next game: before a big roll, count the copies of your carry you can see on other players' boards."
   ],
   "mistake": "Rolling for an expensive unit at a low level wastes gold, because it rarely shows up there. Level up first, then roll.",
+  "recap": [
+    "Rolling at a level where your unit's cost is rare spends gold on shops full of units you don't need.",
+    "Expensive units have the fewest copies, so each one another player holds takes a bigger share of what's left for you.",
+    "Odds and the pool work together: a common cost still won't help if most of the copies are already taken."
+  ],
   "checks": [
     {
       "question": "You want copies of an expensive unit. When does the shop offer them most often?",

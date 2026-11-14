@@ -97,6 +97,11 @@
     "Try this next game: when you hold two parts in stage 2, build an item and put it on a unit on your board."
   ],
   "mistake": "Holding a pile of parts on the bench while you wait for the perfect item means they help in no fights at all. Slam them instead, so they help you win fights now.",
+  "recap": [
+    "Slamming trades a perfect final item for strength now, and for a beginner that trade is usually worth it.",
+    "Your health decides most of it: when it's low, build now; when it's high and you're winning, waiting can work.",
+    "With three parts, the one you keep decides your next item, so build the pair that leaves the part your carry needs."
+  ],
   "checks": [
     {
       "question": "Early in the game, why prefer items that many units can use?",

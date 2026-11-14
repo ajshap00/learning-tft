@@ -234,8 +234,12 @@ export type QuizQuestion = {
   picture: QuizPicture;
   options: QuizOption[];
   correctOptionId: string;
-  /** Says why, in one or two lines; shown after any answer. */
+  /** The concept and why the answer wins, in one or two lines; shown after any answer. */
   explanation: string;
+  /** Per option id: why that option is weaker here, or when it would be right. Shown after an answer. */
+  optionNotes?: Record<string, string>;
+  /** One line to use in future games, shown after any answer. */
+  takeaway?: string;
   /** The lesson that teaches it (a scenario's own, else added by makeRun from the kit). */
   lesson?: QuizLesson;
   /** Advanced questions: 1 = one idea, 2 = two ideas together, 3 = several combined. */

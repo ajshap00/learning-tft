@@ -48,6 +48,15 @@ function wellFormed(q: QuizQuestion) {
   expect(q.options.length, q.key).toBeGreaterThanOrEqual(3);
   expect(q.subject, q.key).toBe(KIND_SUBJECT[q.kind]);
   expect(`${q.prompt} ${q.explanation} ${q.context ?? ""}`, q.key).not.toMatch(/\bwrong\b|\bbad\b|\bMMR\b|\brank/i);
+  // Teaching after the answer: notes only for the other options, each a real line; a takeaway on every question.
+  for (const [id, note] of Object.entries(q.optionNotes ?? {})) {
+    expect(ids, `${q.key} note for ${id}`).toContain(id);
+    expect(id, q.key).not.toBe(q.correctOptionId);
+    expect(note.trim().length, q.key).toBeGreaterThan(10);
+    expect(note, q.key).not.toMatch(/\bwrong\b|\bbad\b|undefined|NaN/i);
+  }
+  expect(q.takeaway?.trim().length ?? 0, `${q.key} takeaway`).toBeGreaterThan(10);
+  expect(q.takeaway ?? "", q.key).not.toMatch(/undefined|NaN/);
 }
 
 describe("positioning: where a unit stands", () => {

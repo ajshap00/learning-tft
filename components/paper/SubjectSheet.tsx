@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { calm } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import type { GradeLetter } from "@/lib/rating/types";
 import { gradeWord, LETTER_INK } from "./grades";
 import { SHEET_LABEL } from "./links";
@@ -83,11 +85,11 @@ export function SubjectSheet({
   const listId = useId();
   const headingRef = useRef<HTMLHeadingElement | null>(null);
 
-  /** Folding changes the sheet's height, so bring its top back into view and put focus there. */
+  /** Folding changes the sheet's height, so bring its top back into view (gliding, while the write-ups fold) and put focus there. */
   function toggle() {
     setOpen((v) => !v);
     requestAnimationFrame(() => {
-      headingRef.current?.scrollIntoView({ block: "start" });
+      headingRef.current?.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
       headingRef.current?.focus({ preventScroll: true });
     });
   }
@@ -141,10 +143,10 @@ export function SubjectSheet({
           <li key={subject.key} style={{ "--d": `${350 + i * 120}ms` } as CSSProperties} className="border-t border-line py-2.5">
             <SubjectRow subject={subject} index={i} showAction={!open} emptyLabel={emptyLabel} />
             {subject.line && <p className="mt-1 min-w-0 text-sm leading-snug text-ink sm:pl-[3.75rem]">{subject.line}</p>}
-            {open && subject.detail && (
-              <div className="mt-2 mb-2 ml-[3.75rem] min-w-0 border-l-2 border-line-strong pl-4 text-base leading-relaxed text-ink max-sm:ml-1">
+            {subject.detail && (
+              <Collapse open={open} className="mt-2 mb-2 ml-[3.75rem] min-w-0 border-l-2 border-line-strong pl-4 text-base leading-relaxed text-ink max-sm:ml-1">
                 {subject.detail}
-              </div>
+              </Collapse>
             )}
           </li>
         ))}

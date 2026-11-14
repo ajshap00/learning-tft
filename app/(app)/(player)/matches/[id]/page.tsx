@@ -105,7 +105,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
             </StatusNotice>
           )}
 
-          <details className="group mx-auto mt-4 max-w-3xl rounded-card bg-sunken xl:max-w-none">
+          <details className="motion-details group mx-auto mt-4 max-w-3xl rounded-card bg-sunken xl:max-w-none">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 text-lg font-extrabold sm:px-7 [&::-webkit-details-marker]:hidden">
               What this grade can&apos;t see
               <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">

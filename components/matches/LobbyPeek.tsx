@@ -36,7 +36,7 @@ export function LobbyPeek({ matchId }: { matchId: string }) {
 
   return (
     <details
-      className="group/peek border-t border-line"
+      className="motion-details group/peek border-t border-line"
       onToggle={(event) => {
         if (event.currentTarget.open && (state.status === "idle" || state.status === "failed")) void load();
       }}

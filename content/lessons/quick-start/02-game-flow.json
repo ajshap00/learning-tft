@@ -92,6 +92,11 @@
     "Try it next game: before each round, read the stage tracker and say what kind of round comes next."
   ],
   "mistake": "It's tempting to grab the flashiest unit on the carousel, but the item it holds usually matters more. Look at the items first and pick the one your team needs.",
+  "recap": [
+    "Read a round as stage, then round, and the stage tracker's icons show whether a fight, monsters or a carousel comes next.",
+    "Fights play out by themselves, so the planning time before each one is when your buying and moving counts.",
+    "Monster rounds and carousels feed your team items, and the lowest-health players pick first at the carousel so they can catch up."
+  ],
   "checks": [
     {
       "question": "Who picks first on the carousel?",

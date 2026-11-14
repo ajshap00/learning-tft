@@ -71,6 +71,11 @@
     "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching."
   ],
   "mistake": "Changing your plan every round leaves you with no real plan at all. Stick with one instead, unless the game clearly offers something better.",
+  "recap": [
+    "The middle of the game is for growing both gold and board: save toward full interest while leveling at a steady pace.",
+    "Late, your savings become upgrades, carry and main tank first, because they hold your best items and saved gold does little then.",
+    "Each game is practice: look back after it, and let its coaching grade point you to a lesson that helps."
+  ],
   "checks": [
     {
       "question": "You're about to be knocked out and have 40 gold. What should you do?",

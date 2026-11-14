@@ -86,6 +86,10 @@
     "Try it next game: before each fight, find where the enemy's strongest units stand, and move your carry away from them."
   ],
   "mistake": "Leaving your carry in the front row makes it the first unit the enemy hits, because units mostly attack the nearest enemy. Move it to the back row instead, behind your tanks.",
+  "recap": [
+    "Units mostly hit the nearest enemy, so whoever stands in front takes the first hits: make that your toughest units.",
+    "Ranged units work from the back, while a melee carry needs a tank right beside it so enemies hit the tank first."
+  ],
   "checks": [
     {
       "question": "Where does a fragile ranged damage dealer go?",

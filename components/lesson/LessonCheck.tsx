@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
@@ -20,6 +20,8 @@ export type LessonCheckProps = {
   nextLabel: string;
   /** Set when these are a replay's questions: the last right answer counts the replay as practice, not the lesson as done. */
   replayId?: string;
+  /** "What you learned" (LessonRecap), shown once the last question is answered, above the way on. */
+  recap?: ReactNode;
 };
 
 type Feedback = "none" | "retry" | "correct";
@@ -31,7 +33,7 @@ type Feedback = "none" | "retry" | "correct";
  * it. After the last question the lesson is marked done (first try counts
  * only when every question was right the first time).
  */
-export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId }: LessonCheckProps) {
+export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, recap }: LessonCheckProps) {
   const router = useRouter();
   const baseId = useId();
   const [index, setIndex] = useState(0);
@@ -224,6 +226,8 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId }:
           </p>
         </div>
       )}
+
+      {solved && isLast && recap}
 
       <div ref={actionRef} className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0">
         <Button

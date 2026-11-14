@@ -85,6 +85,10 @@
     "Try it next game: combine your first two parts on a unit you're using, instead of waiting for the perfect item."
   ],
   "mistake": "Leaving item parts unbuilt on the bench wastes them, because a part on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
+  "recap": [
+    "Stack items on one unit rather than spreading them: your carry, which deals the most damage, first, then your main tank.",
+    "Build items rather than hold parts: a finished item helps every fight, and selling its holder later gives it back."
+  ],
   "checks": [
     {
       "question": "Which is usually better: {{itemsPerUnit}} items on your best unit, or 1 item each on {{itemsPerUnit}} units?",

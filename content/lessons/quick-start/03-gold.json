@@ -83,6 +83,10 @@
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],
   "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",
+  "recap": [
+    "Early gold is worth the most, since each coin you keep can earn interest in every round that follows.",
+    "Interest stops at +{{maxInterest}}, so gold above {{maxInterestGold}} can be spent without losing any interest."
+  ],
   "checks": [
     {
       "question": "You have 34 gold at the end of the round. How much interest do you get?",

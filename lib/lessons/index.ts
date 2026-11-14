@@ -212,6 +212,16 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const mistake = lesson.mistake === undefined ? undefined : text(lesson.mistake, "mistake");
   if (mistake) checkSentences(mistake, "mistake");
 
+  let recap: string[] | undefined;
+  if (lesson.recap !== undefined) {
+    const count = Array.isArray(lesson.recap) ? lesson.recap.length : 0;
+    if (count < L.recapItems.min || count > L.recapItems.max) fail(`"recap" must list ${L.recapItems.min} to ${L.recapItems.max} takeaways`);
+    recap = (lesson.recap as unknown[]).map((line, i) => text(line, `recap[${i}]`));
+    recap.forEach((line, i) => {
+      if (wordCount(line) > L.recapWords) fail(`"recap[${i}]" must be at most ${L.recapWords} words`);
+    });
+  }
+
   let seeAlso: LessonLink | undefined;
   if (lesson.seeAlso !== undefined) {
     if (!isRecord(lesson.seeAlso)) fail(`"seeAlso" must be an object when present`);
@@ -261,6 +271,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     ...(terms ? { terms } : {}),
     inGame,
     ...(mistake ? { mistake } : {}),
+    ...(recap ? { recap } : {}),
     ...(seeAlso ? { seeAlso } : {}),
     checks,
     ...(buildsOn ? { buildsOn } : {}),
@@ -364,6 +375,7 @@ function copyLesson(lesson: Lesson): Lesson {
     })),
     ...(lesson.terms ? { terms: lesson.terms.map((term) => ({ ...term })) } : {}),
     inGame: [...lesson.inGame],
+    ...(lesson.recap ? { recap: [...lesson.recap] } : {}),
     ...(lesson.seeAlso ? { seeAlso: { ...lesson.seeAlso } } : {}),
     checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })) })),
     ...(lesson.buildsOn ? { buildsOn: [...lesson.buildsOn] } : {}),

@@ -67,6 +67,11 @@
     "Try it next game: each time you buy a unit, check the trait list to see whether a trait moved closer to its next step."
   ],
   "mistake": "Spreading your units across many traits means few of them turn on, so your team gets few bonuses. Pick one or two traits instead, and put enough units on the board to switch them on.",
+  "recap": [
+    "Only different units on the board count toward a trait, so a bench unit or a second copy adds nothing.",
+    "A trait's bonus helps your whole team, so a few traits switched on often beat strong units that share nothing.",
+    "Let your first units choose your traits: build toward the one or two they share, and buy units that move those along."
+  ],
   "checks": [
     {
       "question": "A trait needs 2 units to turn on. You have 1 on the board and 1 on the bench. Is it on?",

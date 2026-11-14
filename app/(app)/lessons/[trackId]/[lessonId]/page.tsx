@@ -7,6 +7,7 @@ import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual, isWideVisual, shownByVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
+import { LessonRecap } from "@/components/lesson/LessonRecap";
 import { LessonSkeleton } from "@/components/lesson/LessonSkeleton";
 import { ScenarioWalk } from "@/components/lesson/ScenarioWalk";
 import { LessonPlayer, type ReplayVariant } from "@/components/lesson/LessonPlayer";
@@ -23,6 +24,7 @@ import { getReplays } from "@/lib/lessons/replays";
 import { resolveScenarios } from "@/lib/lessons/scenario-scene";
 import type { LessonScenario } from "@/lib/lessons/scenarios";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
+import { quizSubjectForLesson } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -154,6 +156,12 @@ async function LessonContent({ params }: LessonPageProps) {
     </div>
   );
 
+  /** "What you learned", shown under the finished check (lesson and replays alike), with the quiz that practices it when one does. */
+  const quizSubject = quizSubjectForLesson(lesson.id);
+  const recap = lesson.recap ? (
+    <LessonRecap items={lesson.recap} quiz={quizSubject ? { name: quizSubject.name, href: "/quizzes" } : undefined} />
+  ) : undefined;
+
   /**
    * The quick check, with the lesson's cards beside it on wide screens: each card's heading and its last
    * sentence (the line the card ends on), word for word, so the answer can be looked back on without leaving.
@@ -167,6 +175,7 @@ async function LessonContent({ params }: LessonPageProps) {
           lessonId={lesson.id}
           checks={checks}
           replayId={replayId}
+          recap={recap}
           nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
           nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
         />

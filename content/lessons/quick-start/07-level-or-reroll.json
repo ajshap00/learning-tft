@@ -91,6 +91,11 @@
     "Try it next game: once you reach {{maxInterestGold}} gold, slow roll with only the gold above it, and count the 2-stars you finish."
   ],
   "mistake": "Leveling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra board slot only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
+  "recap": [
+    "Leveling buys a bigger board and better odds for pricier units, while rolling buys chances to finish the upgrades you're close to.",
+    "Rolling pays off when your bench holds several pairs; leveling, when the new slot gets a unit worth adding.",
+    "Slow rolling spends only the gold above {{maxInterestGold}}, so you keep hunting copies without giving up any interest."
+  ],
   "checks": [
     {
       "question": "You are level 5. How many units can you put on the board?",

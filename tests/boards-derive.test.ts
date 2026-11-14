@@ -234,6 +234,37 @@ describe("the saved boards' cards stay short", () => {
     }
   });
 
+  // Owner's brief, 2026-11-14: the heading already names the board, so the carry's name is not repeated line after line.
+  it("names the carry at most once in each list (possessives count), three times a card at most", () => {
+    for (const b of boards) {
+      const name = b.carry.unit.name;
+      const count = (text: string) => text.split(new RegExp(`(?<!\\w)${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\w)`)).length - 1;
+      const lists = { play: b.when.play, skip: b.when.skip, decide: b.when.decide };
+      let total = 0;
+      for (const [list, lines] of Object.entries(lists)) {
+        const n = lines.reduce((sum, l) => sum + count(l.text), 0);
+        expect(n, `${b.id} ${list}: ${lines.map((l) => l.text).join(" | ")}`).toBeLessThanOrEqual(1);
+        total += n;
+      }
+      expect(total, b.id).toBeLessThanOrEqual(3);
+    }
+  });
+
+  // Owner's brief, 2026-11-14: "no 2-star Master Yi at 3-2" is not a baseline; a missed early upgrade is no reason to quit.
+  it("never expects an upgrade before the plan's own roll for it, and never quits on a missing upgrade", () => {
+    for (const b of boards) {
+      for (const l of [...b.when.play, ...b.when.skip, ...b.when.decide]) {
+        expect(l.text, b.id).not.toMatch(/\b(no|without)\s+(a\s+)?[23]-star\b/i);
+        // Any "N-star <unit>" next to a round of stage 3 or earlier: the shape of "a 2-star carry by 3-2".
+        expect(l.text, b.id).not.toMatch(/\b[23]-star [A-Z][\w' ]*\b(by|at|before) [1-3]-\d/);
+        expect(l.text, b.id).not.toMatch(/\b(by|at|before) [1-3]-\d\b.*\b[23]-star [A-Z]/);
+      }
+      // A reroll carry commits on copies, not on a star level.
+      const commit = b.when.decide.find((l) => l.signal.kind === "commit");
+      if (commit?.signal.kind === "commit" && commit.signal.unit) expect(commit.text, b.id).not.toMatch(/\d-star/);
+    }
+  });
+
   it("marks only glossary words that exist, linking each term once per card", () => {
     const terms = new Set(glossary.terms.map((t) => t.term));
     const { fastLevel, ...fixed } = GLOSSARY_TERMS;
@@ -274,9 +305,9 @@ describe("the saved boards' cards stay short", () => {
     if (ahri) {
       expect(partDependency(whenContextOf(ahri)!)).toBeNull();
       expect([...ahri.when.play, ...ahri.when.skip].filter((l) => l.signal.kind === "part" || l.signal.kind === "no-part")).toEqual([]);
-      expect(box(ahri)[0]).toBe("PLAY You hold an Invoker Emblem by 4-2: on Ahri it makes this board much stronger.");
+      expect(box(ahri)[0]).toBe("PLAY You hold an Invoker Emblem: on the carry it takes Invoker to 4.");
       // No item tip and no commit on items; the pivot line may still say which other board uses the same items.
-      expect(box(ahri).filter((l) => !l.startsWith("DECIDE Ahri is contested:")).join(" ")).not.toMatch(/Jeweled Gauntlet/);
+      expect(box(ahri).filter((l) => !/^DECIDE If .* pivot to /.test(l)).join(" ")).not.toMatch(/Jeweled Gauntlet/);
     }
     const aphelios = boards.find((x) => x.id === "da-18-aphelios");
     expect(aphelios, "the Aphelios board is saved").toBeDefined();
@@ -284,26 +315,26 @@ describe("the saved boards' cards stay short", () => {
       const dep = partDependency(whenContextOf(aphelios)!);
       expect(dep && whenContextOf(aphelios)!.item(dep.part)?.name).toBe("Recurve Bow");
       expect(box(aphelios).filter((l) => /Emblem|Recurve Bow/.test(l))).toEqual([
-        "PLAY You hold an Elderwood Emblem by 4-2: on Aphelios it takes Elderwood to 7.",
-        "PLAY You have a Recurve Bow: Aphelios's two main items need it.",
-        "SKIP You have no Elderwood Emblem by 4-2: this board depends on it.",
-        "SKIP You have no Recurve Bow: Aphelios's two main items need it.",
-        "DECIDE You hold an Elderwood Emblem and parts for Guinsoo's Rageblade: commit and roll at level 8.",
+        "PLAY You hold an Elderwood Emblem: it takes Elderwood to 7.",
+        "PLAY Your early parts include a Recurve Bow: both core items build from one.",
+        "SKIP No Elderwood Emblem by 4-2: without it Elderwood stops short of 7.",
+        "SKIP No Recurve Bow by 4-2: neither core item is ready for the roll.",
+        "DECIDE You hold an Elderwood Emblem and parts for Guinsoo's Rageblade: commit to the level 8 roll at 4-2.",
       ]);
       expect(aphelios.when.play.slice(0, 2).map((l) => l.signal.kind)).toEqual(["emblem", "part"]);
     }
   });
 
-  it("says 'depends on it' only for an emblem a source calls required: Aphelios yes, Kayle and Ezreal only stronger", () => {
+  it("gives a skip line only for an emblem a source calls required: Aphelios yes, Kayle and Ezreal a play line only", () => {
     for (const [id, emblem] of [["da-18-kayle-2", "Lunar Emblem"], ["da-18-ezreal", "Executioner Emblem"]]) {
       const b = boards.find((x) => x.id === id);
       expect(b, `${id} is saved`).toBeDefined();
       if (!b) continue;
-      expect(box(b).filter((l) => l.includes(emblem))).toEqual([expect.stringMatching(new RegExp(`^PLAY You hold an? ${emblem}.*: this board is stronger with it on \\S+\\.$`))]);
+      expect(box(b).filter((l) => l.includes(emblem))).toEqual([expect.stringMatching(new RegExp(`^PLAY You hold an? ${emblem}: on \\S+ it takes \\S+ to \\d\\.$`))]);
       expect(b.when.skip.filter((l) => l.signal.kind === "no-emblem")).toEqual([]);
     }
     const aphelios = boards.find((x) => x.id === "da-18-aphelios");
-    if (aphelios) expect(box(aphelios)).toContain("SKIP You have no Elderwood Emblem by 4-2: this board depends on it.");
+    if (aphelios) expect(box(aphelios)).toContain("SKIP No Elderwood Emblem by 4-2: without it Elderwood stops short of 7.");
   });
 
   it("judges contest by the star target: Alune as a 2-star carry, a 3-star reroll carry with the pool odds", () => {
@@ -314,12 +345,16 @@ describe("the saved boards' cards stay short", () => {
       // A 2-star needs only 3 copies: one other player on Alune is no reason to skip.
       expect(fact).toMatchObject({ stars: 2, need: rules.copiesToUpgrade });
       expect(fact.rivals).toBeGreaterThan(1);
-      expect(box(alune)).toContain(`SKIP Alune is contested by two or more players: a 2-star needs 3 of ${fact.pool} copies.`);
+      expect(box(alune)).toContain(`SKIP Two or more rivals collect Alune: three 2-stars would use all ${fact.pool} copies.`);
+      // The pivot fires on the same threshold, not on any rival.
+      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE If two rivals contest Alune, pivot to /));
     }
     const yi = boards.find((x) => x.id === "da-18-masteryi-ad");
     expect(yi, "the Master Yi board is saved").toBeDefined();
     if (yi) {
-      expect(box(yi)).toContain(`SKIP Master Yi is contested by another player: a 3-star needs ${rules.copiesForThreeStar} of ${rules.poolCopiesCost3} copies.`);
+      // A 3-cost 3-star: two 3-stars take the whole pool, so one rival collecting it is enough to skip.
+      expect(2 * rules.copiesForThreeStar).toBe(rules.poolCopiesCost3);
+      expect(box(yi)).toContain(`SKIP Another player collects Master Yi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
     }
   });
 
@@ -328,11 +363,11 @@ describe("the saved boards' cards stay short", () => {
     const b = boards.find((x) => x.id === "da-brambleback18");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You have strong econ or an econ augment: you roll for Elder Dragon at level 9.",
-      "PLAY You are win streaking with health to spare: level first, roll for Elder Dragon later.",
-      "PLAY Your early board has Pebbles, Yorick, Scuttlecrab or Murkwolf: an easy way into Brambleback.",
-      "SKIP Krug is contested by another player: a 3-star needs 9 of 18 copies.",
-      "SKIP Your health is low before 4-2: you can't wait that long to roll for Krug.",
+      "PLAY You can level on time and still bank 50 gold: level 9 shops are 15% 5-costs.",
+      "PLAY You can win streak early: the streak gold helps pay for level 9 at 5-2.",
+      "PLAY You open with Pebbles, Yorick, Scuttlecrab or Murkwolf: Pebbles and Murkwolf stay to the end.",
+      "SKIP Three or more rivals collect Brambleback: four 2-stars need 12 copies, and only 10 exist.",
+      "SKIP Your health is low in stage 3: holding gold until the 4-2 roll costs too much.",
       // No commit or pivot line: Brambleback is a 2-star carry with no emblem or item part it depends on, and the
       // only board with two of its items rerolls at level 7, below this board's level 9.
     ]);
@@ -350,13 +385,13 @@ describe("the saved boards' cards stay short", () => {
     const b = boards.find((x) => x.id === "da-18-masteryi-ad");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You can save gold through stage 3: you roll for Master Yi at level 7.",
-      "PLAY Your early board has Karma, Yorick, Gromp or Master Yi: an easy way into this board.",
-      "SKIP You are still losing at 3-2 with no 2-star Master Yi: switch to a 4-cost carry.",
-      "SKIP Master Yi is contested by another player: a 3-star needs 9 of 18 copies.",
-      "SKIP Your health is low before 4-1: you can't wait that long to roll for Master Yi.",
-      "DECIDE You hold a 2-star Master Yi: commit and roll at level 7.",
-      "DECIDE Master Yi is contested: pivot to Elderwood with Mama Beak.",
+      "PLAY You can bank 50 gold through stage 3 while buying copies for the 4-1 roll.",
+      "PLAY You open with Karma, Yorick, Gromp or Master Yi: Yorick and the carry stay.",
+      // The plan's own fallback, with no upgrade asked for: the 2-star is what the 4-1 roll is for.
+      "SKIP Still losing at 3-2: play a 4-cost carry instead of saving for the 4-1 roll.",
+      "SKIP Another player collects Master Yi: two 3-stars would use all 18 copies.",
+      "DECIDE A few copies and no rival collecting: commit to the level 7 roll at 4-1.",
+      "DECIDE If a rival contests Master Yi before 4-1, pivot to Elderwood with Mama Beak, keeping two items.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
@@ -387,7 +422,7 @@ describe("commit and pivot lines on every saved board", () => {
     for (const b of boards) {
       const line = lineOf(b, "commit");
       const carry = b.carry.unit;
-      // Copies only for a carry the board shows at 3 stars or the plan rolls to 3 stars, and a 2-star is copiesToUpgrade copies.
+      // Copies only for a carry the board shows at 3 stars or the plan rolls to 3 stars, never a 2-star asked before its roll.
       const threeStar = b.pieces.some((p) => p.unit.id === carry.id && (p.stars ?? 1) >= 3) || b.steps.some((s) => s.text.includes(`3-star ${carry.name}`));
       const dependsOn = (kind: "no-emblem" | "no-part") => b.when.skip.some((l) => l.signal.kind === kind);
       expect(line !== undefined, `${b.id}: a commit line exactly when there is something real to commit on`).toBe(threeStar || dependsOn("no-emblem") || dependsOn("no-part"));
@@ -406,8 +441,8 @@ describe("commit and pivot lines on every saved board", () => {
       if (c.unit) {
         expect(c.unit, b.id).toBe(carry.id);
         expect(threeStar, `${b.id}: copies asked of a carry not taken to 3 stars`).toBe(true);
-        expect(c.copies, b.id).toBe(rules.copiesToUpgrade);
-        expect(line.text, b.id).toContain(`2-star ${carry.name}`);
+        expect(line.text, b.id).toMatch(/\bcopies\b/);
+        expect(line.text, b.id).not.toMatch(/\d-star/);
       }
       // The emblem only where a source says the board needs it and the board's own skip line says it depends on it.
       if (c.emblem) {
@@ -449,14 +484,14 @@ describe("commit and pivot lines on every saved board", () => {
       if (p.match === "items") {
         expect(shared.length, b.id).toBeGreaterThanOrEqual(BOARD_DECIDE.pivotSharedItems);
         expect(p.items, b.id).toEqual(shared);
-        if (/same main items/.test(line.text)) expect(shared.length, b.id).toBe(mine.length);
+        if (/same items/.test(line.text)) expect(shared.length, b.id).toBe(mine.length);
         if (p.reason === "named") for (const id of p.items) expect(line.text, b.id).toContain(name(id));
       } else {
         expect(units, b.id).toBeGreaterThanOrEqual(BOARD_DECIDE.pivotSharedUnits);
-        if (p.reason !== "none") expect(line.text, b.id).toContain(`keeps ${units} of these units`);
+        if (p.reason !== "none") expect(line.text, b.id).toContain(`keeping ${units} of these units`);
       }
       // Owner, 2026-11-14: a long line shortens its reason, never "pivot to" and the board.
-      expect(line.text, b.id).toContain(`: pivot to ${to.name}`);
+      expect(line.text, b.id).toContain(`pivot to ${to.name}`);
     }
     expect(pivots).toBeGreaterThan(0);
   });

@@ -114,16 +114,19 @@ export const BOARD_CONSENSUS = {
  * other saved board to move to if its carry is contested. Both are built
  * only from facts we already save; nothing is typed in per board.
  *
- * Commit: "You hold a 2-star {carry} and parts for {item}: commit and roll at
- * level {level}." (the level only when the line has room). The copies part
- * is only for a carry the plan takes to 3 stars (a reroll carry shows up in
- * shops well before its roll; a 4- or 5-cost carry on a fast board mostly
- * does not), and asks for a 2-star (`copiesToUpgrade` copies). Then the emblem the board depends on, and,
- * only when the carry depends on an item part (its two most recommended
- * items share it), parts for those items, at most `commitItems`. A carry
- * that can use a variety of items gets no item part (owner, 2026-11-13: tips
- * only for real item or emblem dependencies), and a board with no copies,
- * emblem or item part to name gets no commit line.
+ * Commit: "A few copies and no rival collecting: commit to the level 7 roll
+ * at 4-1." / "You hold parts for {item} and {item}: commit to the level 8
+ * roll at 4-2." The copies part is only for a carry the plan takes to 3
+ * stars (a reroll carry shows up in shops well before its roll; a 4- or
+ * 5-cost carry on a fast board mostly does not), and asks for a few copies
+ * with fewer rivals than the skip line's contest threshold, never for a
+ * 2-star: the plan's own roll is there to find it (owner's brief,
+ * 2026-11-14). Then the emblem the board depends on, and, only when the
+ * carry depends on an item part (its two most recommended items share it),
+ * parts for those items, at most `commitItems` (one beside the copies). A
+ * carry that can use a variety of items gets no item part (owner,
+ * 2026-11-13: tips only for real item or emblem dependencies), and a board
+ * with no copies, emblem or item part to name gets no commit line.
  *
  * Pivot: another saved main board (never a variation), rated Strong or
  * Playable (`pivotTargets`: no numbers is no recommendation, and a Niche
@@ -136,10 +139,13 @@ export const BOARD_CONSENSUS = {
  * between different carries run 0 to 3 of 3, and at 2 of 3 a carry's items
  * already fit the other carry; unit overlaps between main boards run 0 to
  * 5, and of the three pairs at 5 only one passes the other checks (in the
- * others one board fields the other's carry, or is Niche). The line always
- * reads "{carry} is contested: pivot to {board}"; over the word budget only
- * the reason after it shrinks (the shared items by name, then how many,
- * then none), never "pivot to" or the board (owner's lead, 2026-11-14).
+ * others one board fields the other's carry, or is Niche). The line reads
+ * "If {n} rivals contest {carry}, pivot to {board}, keeping {items}." Its
+ * trigger is the skip line's contest threshold; a reroll carry pivoting to
+ * another reroll board says "before {roll}", and one moving to a fast board
+ * "level up and". Over the word budget only the reason after the board
+ * shrinks (the shared items by name, then how many, then none), never
+ * "pivot to" or the board (owner's lead, 2026-11-14).
  */
 export const BOARD_DECIDE = {
   commitItems: 2,
@@ -149,3 +155,16 @@ export const BOARD_DECIDE = {
   pivotTargets: ["strong", "playable"],
 } as const;
 
+/**
+ * The "Play it when" box (lib/boards/when.ts). A fast board's gold line says
+ * how often its level's shops show the cost it rolls for (shop odds from the
+ * set data): the carry's cost, unless those shops show it in fewer than
+ * `econMinShare` of 100 slots, when the line weighs the dearest roll target
+ * they show more often (and says no share when none reaches it). Patch 18.6:
+ * level 8 shops are 30% 4-costs but 3% 5-costs, and level 9 shops 15%
+ * 5-costs, so 10 keeps a 5-cost carry rolled for at level 8 (a board that
+ * finds its 4-costs there) from being sold on a 3% chance.
+ */
+export const BOARD_WHEN = {
+  econMinShare: 10,
+} as const;

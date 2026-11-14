@@ -48,6 +48,7 @@ import { COST_FILL, UnitPortrait } from "./UnitPortrait";
 import { calm, FRAMES, play, usePlayOnChange } from "./motion";
 import { usePracticeMotion } from "./usePracticeMotion";
 import { DragGhost, useDrag } from "./useDrag";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 const ORDER: ScreenAreaId[] = ["stage", "items", "traits", "board", "players", "bench", "gold", "level", "odds", "shop"];
 
@@ -869,6 +870,10 @@ function Part({
   children: ReactNode;
 }) {
   const on = id === picked;
+  // A part is a button of its own only on the still picture. In the practice round a part holds real controls
+  // (shop cards, bench slots, board spaces), and a button must not contain buttons, so there a part stays a plain
+  // click target for the pointer and keyboard and screen-reader players press its name in the row above instead.
+  const asButton = asking && !playing;
   function onClick(event: MouseEvent<HTMLDivElement>) {
     // In the practice round a press on a control does its job, not "explain this part".
     if (playing && (event.target as HTMLElement).closest("button")) return;
@@ -877,13 +882,14 @@ function Part({
   return (
     <div
       data-part={id}
+      {...focusRegion(id)}
       onClick={onClick}
-      tabIndex={asking ? 0 : undefined}
-      role={asking ? "button" : undefined}
-      aria-pressed={asking ? on : undefined}
-      aria-label={asking ? SCREEN_AREAS[id].label : undefined}
+      tabIndex={asButton ? 0 : undefined}
+      role={asButton ? "button" : undefined}
+      aria-pressed={asButton ? on : undefined}
+      aria-label={asButton ? SCREEN_AREAS[id].label : undefined}
       onKeyDown={
-        asking
+        asButton
           ? (event) => {
               if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
               event.preventDefault();

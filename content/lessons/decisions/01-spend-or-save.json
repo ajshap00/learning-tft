@@ -45,7 +45,7 @@
         "Leveling and then rolling in the same round gives you the sure gain and the chance of a big one.",
         "It's the strongest move and the most expensive, so save it for a weak board and a lot of gold.",
         "Levels cost more later on: each {{xpCost}} gold buys {{xpPerBuy}} experience, and going from level 6 to 7 takes {{xpToLevel7}}.",
-        "Without gold for both, you level, run out, and the rolls never happen."
+        "Without gold for both, you level, run out and the rolls never happen."
       ],
       "figure": {
         "kind": "shop",

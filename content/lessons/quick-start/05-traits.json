@@ -9,7 +9,7 @@
   "goal": "spot the traits your units share and turn them on.",
   "visual": "trait-tracker",
   "visualAlt": "A board with 2 units that share a trait, so the trait is on (2 of 2). A third unit with the trait sits on the bench and does not count.",
-  "pictureTask": "Tap units to move them between bench and board, and watch the traits.",
+  "pictureTask": "Press units to move them between bench and board, and watch the traits.",
   "sections": [
     {
       "heading": "What a trait is",

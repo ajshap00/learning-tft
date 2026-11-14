@@ -9,7 +9,7 @@
   "goal": "buy, combine and sell units to grow a stronger team.",
   "visual": "unit-merge",
   "visualAlt": "{{copiesToUpgrade}} copies of the same 1-star unit combining into one bigger 2-star unit.",
-  "pictureTask": "Tap the shop card to buy copies and watch them combine.",
+  "pictureTask": "Press the shop card to buy copies and watch them combine.",
   "sections": [
     {
       "heading": "The shop",

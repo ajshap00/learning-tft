@@ -161,7 +161,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
       }
       controls={
         <div className="grid w-full gap-1.5">
-          <span className="text-sm font-bold text-ink-muted">{full ? "Slots full: tap a slot to empty it" : "Add an item"}</span>
+          <span className="text-sm font-bold text-ink-muted">{full ? "Slots full: press a slot to empty it" : "Add an item"}</span>
           <div role="group" aria-label="Add an item to the next empty slot" className="grid grid-cols-3 gap-2">
             {TOUGH_KINDS.map((kind) => (
               <button

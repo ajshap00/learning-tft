@@ -30,7 +30,7 @@ export function SyncButton({ label = "Check for new games" }: { label?: string }
       const response = await fetch("/api/matches/sync", { method: "POST" });
       body = (await response.json()) as SyncResponse;
     } catch {
-      body = { error: { code: "network", message: "We couldn't reach the app. Check your internet connection and try again." } };
+      body = { error: { code: "network", message: "We couldn't reach the site. Check your internet connection and try again." } };
     }
     setBusy(false);
 

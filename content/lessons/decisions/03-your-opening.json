@@ -60,7 +60,7 @@
     {
       "heading": "When to play for wins",
       "lines": [
-        "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades, and an item or combat augment.",
+        "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades and an item or combat augment.",
         "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} a round at {{streakStep3Length}} or more, on top of +{{pvpWinGold}} for each win against another player.",
         "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
       ],
@@ -73,7 +73,7 @@
     {
       "heading": "Check before you commit",
       "lines": [
-        "Say it's 2-1: you have an item on a 2-star unit, some upgrades, and you've taken a combat augment.",
+        "Say it's 2-1: you have an item on a 2-star unit and some upgrades, and you've taken a combat augment.",
         "That's three boxes, so scout before you commit: if the next opponents look beatable, every box is ticked and you spend to keep winning.",
         "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
       ],

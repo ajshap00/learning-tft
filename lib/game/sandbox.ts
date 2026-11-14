@@ -427,7 +427,7 @@ export function buyXp(state: SandboxState, kit: SandboxKit): SandboxState {
   const up = level - state.level;
   const text =
     up > 0
-      ? `Bought ${xpPerBuy} experience for ${xpCost} gold. Level up! You are level ${level}, so ${level} units can fight.`
+      ? `Bought ${xpPerBuy} experience for ${xpCost} gold. Level up. You are level ${level}, so ${level} units can fight.`
       : `Bought ${xpPerBuy} experience for ${xpCost} gold: ${xp} of ${xpToNextLevel(level)} toward level ${level + 1}.`;
   return {
     ...state,

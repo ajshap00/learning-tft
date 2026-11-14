@@ -71,7 +71,7 @@
     },
     {
       "term": "health",
-      "meaning": "Your life total, which goes down when you lose fights."
+      "meaning": "What keeps you in the game. Losing fights lowers it."
     },
     {
       "term": "knocked out",

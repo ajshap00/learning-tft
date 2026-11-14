@@ -106,7 +106,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
       teacher={
         <>
           <p className={`${TEACHER_HAND} mt-1 text-marker`}>
-            {best ? `Best subject: ${AREA_INFO[best].name}! ` : ""}
+            {best ? `Best subject: ${AREA_INFO[best].name}. ` : ""}
             {focus ? `This term, work on ${AREA_INFO[focus].name.toLowerCase()}.` : "Keep playing to fill in your report."}
           </p>
           {focusLesson && (

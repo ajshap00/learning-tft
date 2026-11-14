@@ -13,7 +13,7 @@
           "setup": [
             "It's 3-2, your second augment round, and your fights have been close, with wins and losses taking turns, so you're not ahead of the lobby.",
             "Your health is still high, and three of your units share a trait that's already switched on.",
-            "You're offered an economy card, a trait card for that trait, and a trait card for a trait none of your units have."
+            "You're offered an economy card, a trait card for that trait and a trait card for a trait none of your units have."
           ],
           "state": {
             "stage": "3-2",
@@ -55,7 +55,7 @@
           "why": [
             "Close fights call for power now, and a trait card for a trait you already play adds that power straight away.",
             "Between the first and third augment rounds, follow a card that fits the units and items you hold, and pass on one that asks you to start again.",
-            "An economy card fits when you're healthy and early or ahead; you're healthy, but it isn't early and you're not ahead."
+            "An economy card fits when you're healthy and early or ahead. You're healthy, but it isn't early and you're not ahead."
           ],
           "changes": [
             {
@@ -88,7 +88,7 @@
             },
             {
               "id": "b",
-              "text": "Rarely: your board is mostly built, so the switch rarely pays"
+              "text": "Rarely: your board is mostly built"
             },
             {
               "id": "c",
@@ -134,7 +134,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An economy card at low health is the common case of strong but not for you: it pays later, and you need fights won now."
+          "explanation": "An economy card at low health is the common case of a card that's strong, but not for you: it pays later, and you need fights won now."
         }
       ]
     },
@@ -223,7 +223,7 @@
           "options": [
             {
               "id": "a",
-              "text": "It can matter more, because it fills what your board lacks"
+              "text": "It can matter more"
             },
             {
               "id": "b",
@@ -286,8 +286,8 @@
           "title": "High health and a finished core",
           "setup": [
             "It's 4-2, your third augment round, and your 3-cost carry and main tank are both 3-star with three items each.",
-            "Your health is high, but you're not ahead: your fights have been close, and two boards in the lobby have levelled past yours.",
-            "You're offered an economy card, a combat card that suits your carry, and a trait card for a trait your board doesn't use."
+            "Your health is high, but you're not ahead: your fights have been close, and two boards in the lobby have leveled past yours.",
+            "You're offered an economy card, a combat card that suits your carry and a trait card for a trait your board doesn't use."
           ],
           "state": {
             "stage": "4-2",
@@ -312,7 +312,7 @@
             {
               "id": "combat",
               "text": "The combat card that suits your carry",
-              "risk": "It adds nothing to your gold, so levelling later has to come from your own income."
+              "risk": "It adds nothing to your gold, so leveling later has to come from your own income."
             },
             {
               "id": "trait",
@@ -324,7 +324,7 @@
           "matters": [
             "Your carry and main tank are finished, so the shop has little left that makes them stronger.",
             "It's the last augment round, so the card has only the rest of this game to pay off.",
-            "Your health is high, but your fights are close and two boards have levelled past yours, so you aren't ahead."
+            "Your health is high, but your fights are close and two boards have leveled past yours, so you aren't ahead."
           ],
           "why": [
             "Late in the game, power now is usually the better buy, even with high health.",
@@ -342,7 +342,7 @@
             },
             {
               "if": "At the first augment round",
-              "then": "With this much health, the economy card would be a strong pick, because there'd be time to collect it."
+              "then": "With this much health, the economy card would be a strong pick, because there'd be time to collect what it pays."
             }
           ]
         }
@@ -395,7 +395,7 @@
             },
             {
               "id": "b",
-              "text": "What is my board missing, by the damage and tank checklists?"
+              "text": "What is my board missing?"
             },
             {
               "id": "c",

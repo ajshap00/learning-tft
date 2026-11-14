@@ -11,7 +11,7 @@
           "id": "four-cost-two-star",
           "title": "A rival on your 4-cost carry",
           "setup": [
-            "It's 4-2, you're level 8, and your 4-cost carry is on the board at 1-star with a second copy on the bench.",
+            "It's 4-2, you're level 8 and your 4-cost carry is on the board at 1-star with a second copy on the bench.",
             "Scouting shows one other player holding 3 copies of the same carry.",
             "Your health is medium."
           ],
@@ -53,12 +53,12 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "The pool holds {{pool}} copies of each 4-cost unit; with 5 accounted for, at most {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 4-cost unit, so with 5 accounted for, at most {{poolLeft}} are left.",
             "Your carry's 2-star needs only {{toTwoStar}} more copy.",
             "Your health is medium in stage 4, and level 8 is where 4-cost units turn up often."
           ],
           "why": [
-            "Needing only a 2-star of a 4-cost unit is easy even with a rival, because you need just one of the copies left.",
+            "Needing only a 2-star of a 4-cost unit is easy even with a rival, because you need only one of the copies left.",
             "Stage 4 at level 8 is this board's moment to roll, so roll for the copy and stop once the carry is 2-star.",
             "Forget the 3-star: with the rival holding copies, there aren't enough left for it."
           ],
@@ -96,7 +96,7 @@
             },
             {
               "id": "b",
-              "text": "Beside a sturdy unit, not alone in a corner"
+              "text": "Beside a sturdy unit"
             },
             {
               "id": "c",
@@ -111,7 +111,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Poor: it's a race for half the pool, and both of you usually lose"
+              "text": "Poor: it's a race for half the pool"
             },
             {
               "id": "b",
@@ -195,7 +195,7 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "The pool holds {{pool}} copies of each 1-cost unit; with 5 accounted for, at most {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 1-cost unit, so with 5 accounted for, at most {{poolLeft}} are left.",
             "You need {{toThreeStar}} more for the 3-star, far fewer than are left.",
             "You hold more copies than your rival, and your health is high."
           ],
@@ -292,7 +292,7 @@
           "id": "early-three-way-contest",
           "title": "Three players on one 2-cost carry",
           "setup": [
-            "It's 3-2 and your board rolls for a 2-cost carry at level 6; it's 1-star with two items and a second copy on the bench.",
+            "It's 3-2 and your board rolls for a 2-cost carry at level 6. The carry is 1-star with two items and a second copy on the bench.",
             "Scouting shows two other players collecting the same carry, with 12 copies between them, and both are rolling.",
             "Another carry with the same job uses your carry's items, and nobody else is collecting it.",
             "Your health is high."
@@ -324,8 +324,8 @@
             },
             {
               "id": "settle",
-              "text": "Settle for the 2-star and start levelling up",
-              "risk": "This board was built to win with 3-stars at level 6, so levelling early with a 2-star carry leaves it behind boards built to level."
+              "text": "Settle for the 2-star and start leveling up",
+              "risk": "This board was built to win with 3-stars at level 6, so leveling early with a 2-star carry leaves it behind boards built to level."
             },
             {
               "id": "switch",
@@ -335,7 +335,7 @@
           ],
           "bestOptionId": "switch",
           "matters": [
-            "The pool holds {{pool}} copies of each 2-cost unit; with 14 accounted for, at most {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 2-cost unit, so with 14 accounted for, at most {{poolLeft}} are left.",
             "You need {{toThreeStar}} more for the 3-star, and two rivals are rolling for the same copies.",
             "It's early stage 3 and your health is high, so a change now costs little."
           ],
@@ -355,7 +355,7 @@
             },
             {
               "if": "With low health",
-              "then": "Take the 2-star and stabilise first; a new plan can wait until you stop losing."
+              "then": "Take the 2-star and stabilize first, because a new plan can wait until you stop losing."
             }
           ],
           "figure": {
@@ -390,7 +390,7 @@
           "options": [
             {
               "id": "a",
-              "text": "It shows how the boards you'll meet attack, so you can place units against them"
+              "text": "It shows how the boards you'll meet attack"
             },
             {
               "id": "b",

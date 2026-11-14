@@ -11,7 +11,7 @@
           "id": "bare-opening",
           "title": "An opening with nothing to build on",
           "setup": [
-            "It's 2-3 and none of your four units is 2-star yet, and none of them holds an item.",
+            "It's 2-3, none of your four units is 2-star yet and none of them holds an item.",
             "You took an economy card at your first augment, and you've lost both fights in stage 2 so far.",
             "Your health is still high."
           ],
@@ -59,7 +59,7 @@
           "changes": [
             {
               "if": "If you'd taken a combat card",
-              "then": "That's one box; you'd still want an item on a 2-star and some upgrades before spending to win."
+              "then": "That ticks one box, but you'd still want an item on a 2-star and some upgrades before spending to win."
             },
             {
               "if": "If a key unit arrived with an item",
@@ -84,7 +84,7 @@
           "question": "You've decided to save through stage 2. What does that mean for your board?",
           "options": [
             { "id": "a", "text": "Sell units so you lose faster" },
-            { "id": "b", "text": "Keep fielding your strongest units and only hold your gold" },
+            { "id": "b", "text": "Field your strongest units and only hold your gold" },
             { "id": "c", "text": "Leave spaces empty to save gold" }
           ],
           "correctOptionId": "b",
@@ -93,7 +93,7 @@
         {
           "question": "You hold three parts, and two of them make an item your 2-star unit can use. Which two do you combine?",
           "options": [
-            { "id": "a", "text": "The pair that makes its item and leaves a part useful for many boards" },
+            { "id": "a", "text": "The pair that makes its item, keeping a flexible part" },
             { "id": "b", "text": "Any pair, as long as an item gets built" },
             { "id": "c", "text": "None, until a fourth part arrives" }
           ],
@@ -105,7 +105,7 @@
           "options": [
             { "id": "a", "text": "Which player to lose to next" },
             { "id": "b", "text": "How to keep saving until stage 5" },
-            { "id": "c", "text": "The round in stage 3 or 4 when you'll spend the gold" }
+            { "id": "c", "text": "Which round in stage 3 or 4 to spend the gold" }
           ],
           "correctOptionId": "c",
           "explanation": "Saving only pays if the gold becomes a strong board in time, and you must be strong by stage 4. Pick the round you'll spend it."
@@ -120,7 +120,7 @@
           "id": "opening-worth-a-streak",
           "title": "Three wins and every box ticked",
           "setup": [
-            "It's 2-5 and you've won all three fights this stage, and your best unit is a 2-star 1-cost unit holding an item.",
+            "It's 2-5, you've won all three fights this stage and your best unit is a 2-star 1-cost unit holding an item.",
             "Two more units have pairs on the bench, and you took a combat card at your first augment.",
             "Your health is full, and scouting shows the boards you could meet next have no 2-star units holding items."
           ],
@@ -144,7 +144,7 @@
             {
               "id": "save",
               "text": "Hold your gold and let the streak end if it ends",
-              "risk": "Your board is ready to win now, and letting the streak go gives up streak gold, health kept and health the others lose."
+              "risk": "Your board is ready to win now, and letting the streak go gives up streak gold, the health you'd keep and the health the others would lose."
             },
             {
               "id": "spend",
@@ -192,7 +192,7 @@
         {
           "question": "Your next opponents look beatable, but no unit of yours holds an item and you have few upgrades. How safe is playing for wins?",
           "options": [
-            { "id": "a", "text": "Not very: too few boxes are ticked, so saving may suit you better" },
+            { "id": "a", "text": "Not very: too few boxes are ticked" },
             { "id": "b", "text": "Very safe, because beatable opponents are all that matters" },
             { "id": "c", "text": "Safe, as long as you roll every round" }
           ],
@@ -214,7 +214,7 @@
           "options": [
             { "id": "a", "text": "Scouting adds gold to the streak" },
             { "id": "b", "text": "The shop only opens after you scout" },
-            { "id": "c", "text": "A streak you can't keep pays little, so they must look beatable" }
+            { "id": "c", "text": "A streak you can't keep pays little" }
           ],
           "correctOptionId": "c",
           "explanation": "Spending to keep a streak only pays while you keep winning. If the next boards look stronger, save for now and scout again."
@@ -309,7 +309,7 @@
         {
           "question": "You saved through stage 2 and reach stage 4 with lots of gold but a weak board. What's the danger?",
           "options": [
-            { "id": "a", "text": "From far behind there's no reliable way back, so the gold must become a strong board now" },
+            { "id": "a", "text": "From far behind there's no reliable way back" },
             { "id": "b", "text": "Interest stops being paid in stage 4" },
             { "id": "c", "text": "Loss streaks pay nothing in stage 4" }
           ],
@@ -321,7 +321,7 @@
           "options": [
             { "id": "a", "text": "It earns interest and saves gold" },
             { "id": "b", "text": "It switches on traits and adds a board slot" },
-            { "id": "c", "text": "It starts winning fights and points you towards the carry that wants it" }
+            { "id": "c", "text": "It wins fights and points you to the carry that wants it" }
           ],
           "correctOptionId": "c",
           "explanation": "An early item on an upgraded unit is the most reliable way to start winning, and the carry that wants that item becomes your plan."

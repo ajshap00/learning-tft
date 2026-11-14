@@ -98,7 +98,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Protection or healing, so it keeps hitting"
+              "text": "Protection or healing"
             },
             {
               "id": "b",
@@ -222,7 +222,7 @@
             },
             {
               "id": "c",
-              "text": "Mana, so it casts more often"
+              "text": "More mana"
             }
           ],
           "correctOptionId": "c",
@@ -256,7 +256,7 @@
             },
             {
               "id": "b",
-              "text": "Range, or something protecting your carry"
+              "text": "Range or protection"
             },
             {
               "id": "c",
@@ -276,7 +276,7 @@
           "id": "pricier-unit-late",
           "title": "Who earns the last slot",
           "setup": [
-            "It's 5-1 and your board stayed at a low level until its 3-stars were done, then levelled to 8.",
+            "It's 5-1 and your board stayed at a low level until its 3-stars were done, then leveled to 8.",
             "Your 1-cost carry is 3-star with three items, and your main tank is 3-star too.",
             "One unit on your board adds to no trait and ticks no box, so you're replacing it, and you have three choices."
           ],

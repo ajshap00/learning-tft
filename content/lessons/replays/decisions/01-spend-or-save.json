@@ -55,7 +55,7 @@
           ],
           "why": [
             "Gold above {{maxInterestGold}} earns no extra interest, so spending it costs you nothing in income.",
-            "Levelling is a sure gain here, because the new slot goes straight to the strong unit from your bench.",
+            "Leveling is a sure gain here, because the new slot goes straight to the strong unit from your bench.",
             "You still hold {{goldAfterLevel}} afterwards, so next round's interest stays at +{{interest}}."
           ],
           "changes": [
@@ -260,7 +260,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Low health leaves no room for more losses, so you act now"
+              "text": "Low health leaves no room for more losses"
             },
             {
               "id": "b",
@@ -324,12 +324,12 @@
           "matters": [
             "Your streak is {{streakLength}} long and pays +{{streakGold}} a round on top of +{{pvpWinGold}} for each win.",
             "Your health is high, so the gold you keep is safe to keep earning interest.",
-            "Two pairs mean each reroll has a real chance to finish an upgrade, and this plan rolls at the level it's at rather than levelling."
+            "Two pairs mean each reroll has a real chance to finish an upgrade, and this board rolls at its current level rather than leveling."
           ],
           "why": [
             "The rule for high health is to hold, but to spend on keeping a long win streak, using only the gold above {{maxInterestGold}}.",
             "That spare earns no extra interest, so rolling it keeps your income at +{{interest}} while giving the pairs a chance.",
-            "Keep the rest; if the streak breaks anyway, your high health can take the loss."
+            "Keep the rest, and if the streak breaks anyway, your high health can take the loss."
           ],
           "changes": [
             {
@@ -369,7 +369,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding, or levelling slowly with nothing else, only costs more health."
+          "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding, or leveling slowly with nothing else, only costs more health."
         },
         {
           "question": "It's 4-5, with no augment round left to wait for. Medium health, a strong unit ready on your bench, and no pairs. What fits?",
@@ -388,7 +388,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "With medium health, levelling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything."
+          "explanation": "With medium health, leveling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything."
         },
         {
           "question": "Your health is low and you keep holding a big pile of gold, waiting for the perfect moment. What usually happens?",
@@ -403,7 +403,7 @@
             },
             {
               "id": "c",
-              "text": "You keep losing health, and gold left when you're knocked out is wasted"
+              "text": "You keep losing health and the gold goes to waste"
             }
           ],
           "correctOptionId": "c",

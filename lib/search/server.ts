@@ -14,27 +14,21 @@ import { toPayload, type SearchPayload } from "./match";
 
 const hasSetFile = (setNumber: number, name: string) => existsSync(path.join(process.cwd(), "data", "sets", String(setNumber), name));
 
-/** The family of an augment id: the part before the first underscore ("DA", "TFT9"). */
-const family = (id: string) => id.split("_")[0];
-
 /**
- * The set's augments for the cheat sheet search, by name. The set details keep
- * every augment Data Dragon lists, which includes augments from earlier sets
- * under their old ids. The hand-checked augment examples
- * (data/sets/<set>/augment-examples.json) show which id families this set
- * uses, so only those are kept, minus that file's avoid list; one entry per
- * name (a few augments repeat a name per unit). Without that file, every
- * augment the details list is kept.
+ * The set's augments for the cheat sheet search, by name: the set details'
+ * `augmentPool` (the augments the set's pool holds; Data Dragon's list also
+ * keeps earlier sets' augments), minus the hand-checked augment examples'
+ * avoid list (data/sets/<set>/augment-examples.json), one entry per name (a
+ * few augments repeat a name per unit). A set without a pool shows none.
  */
 export function setAugments(setNumber: number, lookup: SetLookup): SetAugment[] {
   if (!hasSetFile(setNumber, "set-details.json")) return [];
-  const ids = Object.keys(loadSetFile<SetDetails>("set-details.json", setNumber).augments ?? {});
+  const pool = loadSetFile<SetDetails>("set-details.json", setNumber).augmentPool?.ids ?? [];
   const examples = hasSetFile(setNumber, "augment-examples.json") ? loadSetFile<AugmentExamplesFile>("augment-examples.json", setNumber) : null;
-  const families = examples ? new Set(Object.keys(examples.augments ?? {}).map(family)) : null;
   const avoid = new Set(examples?.avoid ?? []);
   const byName = new Map<string, SetAugment>();
-  for (const id of ids) {
-    if (avoid.has(id) || (families && families.size > 0 && !families.has(family(id)))) continue;
+  for (const id of pool) {
+    if (avoid.has(id)) continue;
     const augment = lookup.augment(id);
     if (!augment || !augment.description || byName.has(augment.name)) continue;
     byName.set(augment.name, augment);

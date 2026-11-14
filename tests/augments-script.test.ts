@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAugments } from "@/scripts/lib/augments.mjs";
+import { augmentPool, buildAugments } from "@/scripts/lib/augments.mjs";
 
 describe("augments from the CommunityDragon item list", () => {
   it("keeps the listed augments with name, icon, tier and filled-in text; reports listed ids it cannot find", () => {
@@ -13,5 +13,13 @@ describe("augments from the CommunityDragon item list", () => {
       augments: { A: { name: "Bright Idea", icon: "assets/x/bright_iii.png", tier: 3, text: "Gain 4 gold." }, B: { name: "Quiet", icon: "x.png" } },
       missing: ["Gone", "Sword"],
     });
+  });
+});
+
+describe("the set's augment pool", () => {
+  it("keeps saved ids the lookup lists, directly or without the set number, never by name", () => {
+    const saved = { DA_18_Grab: {}, DA_Loan: {}, TFT9_Crown: {}, TFT_Augment_Old: {} };
+    const site = [{ apiName: "DA_Grab" }, { apiName: "DA_Loan" }, { apiName: "DA_Crown" }, {}];
+    expect(augmentPool(site, saved, 18)).toEqual({ ids: ["DA_18_Grab", "DA_Loan"], unmatched: ["DA_Crown"] });
   });
 });

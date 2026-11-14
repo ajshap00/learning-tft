@@ -228,7 +228,7 @@ export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
 /** One line per answer, from the quick-start lesson "Level up or reroll". */
 const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
   level: "Level up when one more unit would switch on a trait, or a strong unit is already on your bench, ready for the board.",
-  roll: "Refresh the shop when your bench holds several pairs: each refresh is a chance to finish one.",
+  roll: "Losing health with several pairs on the bench? Refresh the shop: each refresh is a chance to finish one.",
   save: "Healthy with nothing to finish? Hold your gold, so it keeps earning interest for later.",
 };
 

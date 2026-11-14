@@ -14,24 +14,24 @@
       "subject": "item-decisions",
       "kind": "item-slam",
       "difficulty": 1,
-      "facts": { "round": "2-6", "level": 4, "health": 84, "gold": 16, "streak": -2 },
+      "facts": { "round": "2-6", "level": 4, "health": 78, "gold": 16, "streak": -2 },
       "board": [
         { "unitId": "DA_18_Kobuko", "row": 0, "col": 2, "stars": 1 },
         { "unitId": "DA_18_RekSai", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Veigar", "row": 3, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Teemo", "row": 3, "col": 4, "stars": 1 }
+        { "unitId": "DA_18_Veigar", "row": 3, "col": 2, "stars": 1 },
+        { "unitId": "DA_18_Teemo", "row": 3, "col": 4, "stars": 2 }
       ],
-      "components": ["DA_Component_TearOfTheGoddess", "DA_Component_TearOfTheGoddess"],
-      "carry": "DA_18_Veigar",
+      "components": ["DA_Component_BFSword", "DA_Component_TearOfTheGoddess"],
+      "carry": "DA_18_Teemo",
       "prompt": "You've lost two fights in a row, and two item parts sit on your bench. What do you do with them?",
-      "context": "Round 2-6. {{unit:DA_18_Veigar}} is your only 2-star unit, and your two parts make {{item:DA_BlueBuff}}.",
+      "context": "Round 2-6. {{unit:DA_18_Teemo}} is your only 2-star unit, and your two parts make {{item:DA_SpearOfShojin}}, one of the items the most units list.",
       "options": [
-        { "id": "slam", "itemId": "DA_BlueBuff", "text": "Build {{item:DA_BlueBuff}} now for {{unit:DA_18_Veigar}}", "note": "It helps in every fight from the next one, and it's one of the usual items of {{unit:DA_18_Veigar}}, your strongest unit." },
-        { "id": "plan", "text": "Keep both parts until you know your final carry", "note": "Parts on the bench help in no fights, and you're losing now. A finished item can still move later: sell its holder and it comes back to your bench." },
-        { "id": "perfect", "text": "Keep the parts until a third one lets you choose", "note": "Waiting for more choice leaves both parts doing nothing for rounds, while each loss costs health." }
+        { "id": "slam", "itemId": "DA_SpearOfShojin", "text": "Build {{item:DA_SpearOfShojin}} now for {{unit:DA_18_Teemo}}", "note": "It helps in every fight from the next one, it's one of {{unit:DA_18_Teemo}}'s usual items, and it suits most carries you could end up with." },
+        { "id": "plan", "text": "Keep both parts until you know your final carry", "note": "Whichever carry you end up with very likely lists {{item:DA_SpearOfShojin}} too, so waiting keeps nothing open. Parts on the bench help in no fights, and you're losing now." },
+        { "id": "perfect", "text": "Keep the parts until a third one lets you choose", "note": "Waiting for more choice leaves both parts doing nothing for rounds, while each loss costs health, and the item they make already fits almost any board." }
       ],
       "answer": "slam",
-      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_BlueBuff}} is one of {{unit:DA_18_Veigar}}'s usual items, and if a better holder comes later you sell {{unit:DA_18_Veigar}} and move it.",
+      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move it.",
       "takeaway": "Losing in stage 2 with two parts? Build the item now and put it on your strongest unit that can use it.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },

@@ -107,6 +107,17 @@ function fail(message) {
   process.exit(1);
 }
 
+/**
+ * Last-checked metadata (lib/sets/verified.ts) for the files a run saves: the
+ * day, and the patch data/sets/current.json names when it is this set (a new
+ * set's files stay unverified until current.json's patch is checked by hand).
+ */
+function fetchedVerified(currentFile, setNumber, day) {
+  return currentFile.setNumber === setNumber && typeof currentFile.patch === "string"
+    ? { patch: currentFile.patch, checkedOn: day, scope: "patch", notes: "Fetched by npm run fetch-set-data." }
+    : { patch: null, checkedOn: null, scope: "unverified", notes: "Fetched by npm run fetch-set-data for a set data/sets/current.json did not name yet." };
+}
+
 /** A JSON download, tried up to three times (the mirrors sometimes answer 5xx for a moment). */
 async function getJson(url) {
   for (let attempt = 1; ; attempt++) {
@@ -564,6 +575,9 @@ async function main() {
 
   const folder = path.join(root, "data", "sets", String(setNumber));
   await mkdir(folder, { recursive: true });
+  const currentFile = path.join(root, "data", "sets", "current.json");
+  const before = existsSync(currentFile) ? JSON.parse(await readFile(currentFile, "utf8")) : {};
+  const verified = fetchedVerified(before, setNumber, new Date().toISOString().slice(0, 10));
 
   const saved = {};
   for (const file of FILES) {
@@ -573,7 +587,7 @@ async function main() {
     if (typeof body !== "object" || body === null || typeof body.data !== "object") {
       fail(`${file} had an unexpected shape`);
     }
-    await writeFile(path.join(folder, file), `${JSON.stringify(body)}\n`);
+    await writeFile(path.join(folder, file), `${JSON.stringify({ _verified: verified, ...body })}\n`);
     console.log(`  saved ${file} (${Object.keys(body.data).length} entries)`);
   }
 
@@ -699,7 +713,7 @@ async function main() {
     savedPortraits++;
   }
   console.log(`  saved ${savedPortraits} unit portraits into public/sets/${setNumber}/units/ (kept ${keptPortraits} already there)`);
-  await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify(details)}\n`);
+  await writeFile(path.join(folder, DETAILS_FILE), `${JSON.stringify({ _verified: verified, ...details })}\n`);
   console.log(
     `  saved ${DETAILS_FILE} (${Object.keys(details.units).length} units, ${Object.keys(details.traits).length} traits, ${Object.keys(details.recipes).length} recipes, ${Object.keys(details.items).length} item texts, ${borrowedTexts} borrowed from standard items)`,
   );
@@ -712,8 +726,6 @@ async function main() {
   };
   await writeFile(path.join(folder, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   // current.json also holds the current patch, edited by hand (lib/sets currentPatch): keep it for the same set.
-  const currentFile = path.join(root, "data", "sets", "current.json");
-  const before = existsSync(currentFile) ? JSON.parse(await readFile(currentFile, "utf8")) : {};
   const sameSet = before.setNumber === setNumber && typeof before.patch === "string";
   const current = { ...(sameSet ? before : {}), setNumber, patch: sameSet ? before.patch : `${setNumber}.1` };
   await writeFile(currentFile, `${JSON.stringify(current, null, 2)}\n`);

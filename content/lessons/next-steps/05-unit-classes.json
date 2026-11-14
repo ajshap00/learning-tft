@@ -39,9 +39,9 @@
     {
       "heading": "Back line: marksmen and casters",
       "lines": [
-        "Marksmen gain mana from each attack, and that is their whole rule; they hit again and again from range.",
+        "Marksmen have no special mana rule: they gain mana from each attack, and they hit again and again from range.",
         "Casters gain less mana per attack, but their mana also fills over time.",
-        "Casters win fights with their ability, so they stay safe at the back."
+        "Casters win fights with their ability, so keep them safe at the back."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "back"}
     },

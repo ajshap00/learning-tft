@@ -14,7 +14,7 @@
       "heading": "Two halves",
       "lines": [
         "Your board has two halves.",
-        "Your front line is the tanks in the front rows, and your back line is the damage dealers behind them."
+        "Your front line is the tanks and fighters in the front rows, and your back line is the damage dealers behind them."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "front"}
     },

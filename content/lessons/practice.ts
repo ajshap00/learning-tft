@@ -219,7 +219,7 @@ function shopAndUpgrades(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Move your 2-star ${copy.name} onto the board so it fights.`,
-        why: "Units on the bench only wait; it's the units on the board that fight.",
+        why: "Units on the bench don't fight; only the units on the board do.",
         hint: "Press it on the bench to pick it up, then press an empty space on the board.",
         praise: "Now it fights for you, and your bench has room again.",
         done: (s) => (onBoardAt(s, copy.id)?.stars ?? 0) >= 2,
@@ -371,20 +371,20 @@ function shopOdds(ctx: PracticeContext): PracticePlan | null {
         instruction: `${press} the shop odds on the picture.`,
         why: "They tell you how often each unit cost shows up in your shop at your level.",
         hint: `Look at the top of the shop panel, beside your level: five coloured shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of buttons above.`,
-        praise: "Right, that's the shop odds strip. One entry per cost, from 1 gold (grey) to 5 gold (gold).",
+        praise: "Right, that's the shop odds strip. One entry per cost, from 1-cost units (grey) to 5-cost units (gold).",
         done: (_s, picked) => picked === "odds",
         target: "odds",
       },
       {
         instruction: `Buy experience until you reach level ${level + 1}, and watch the odds change.`,
         hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} XP for ${rules.xpCost} gold.`,
-        praise: "New level, new odds: cheap units show up a little less, costly ones a little more.",
+        praise: "New level, new odds: cheap units show up a little less, pricier ones a little more.",
         done: (s) => (s?.level ?? 0) >= level + 1,
       },
       {
-        instruction: "Refresh the shop once at the new level.",
+        instruction: "Reroll the shop once at the new level.",
         hint: "Press Reroll, under Buy XP.",
-        praise: `Each refresh draws ${rules.shopSize} units using the odds for your level.`,
+        praise: `Each reroll draws ${rules.shopSize} units using the odds for your level.`,
         done: (s, _p, start) => (s?.counts.rerolls ?? 0) > (start?.counts.rerolls ?? 0) && (s?.level ?? 0) >= level + 1,
       },
     ],
@@ -451,7 +451,7 @@ function firstGamePlan(ctx: PracticeContext): PracticePlan | null {
       {
         instruction: "Buy a unit.",
         hint: "Press a card in the shop. Reroll if you want different units.",
-        praise: "Bought. It's waiting on your bench until you put it on the board.",
+        praise: "Bought. It sits on your bench until you put it on the board.",
         done: (s) => (s?.counts.bought ?? 0) >= 1,
       },
       {

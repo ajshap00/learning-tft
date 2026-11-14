@@ -38,7 +38,7 @@ const BAND_HINT: Record<HealthBand, string> = {
 /** Each yes/no question in plain words, with a short line saying what it means. */
 const QUESTION_WORDS: Record<Question, { ask: string; hint: string }> = {
   winStreak: { ask: "Are you on a long win streak?", hint: "High health spends gold to keep a long streak going." },
-  unitReady: { ask: "Is a strong unit waiting on your bench?", hint: "One that makes your board better as soon as a level gives it a spot." },
+  unitReady: { ask: "Is a strong unit on your bench ready for the board?", hint: "One that makes your board better as soon as a level gives it a spot." },
   pairs: { ask: "Do you have several pairs on your bench?", hint: "Two copies of a unit, one copy short of an upgrade." },
   gold: {
     ask: `Do you have more than ${rules.maxInterestGold} gold?`,
@@ -113,7 +113,7 @@ export function SpendOrSave({
             <li className="flex animate-pop flex-col items-center">
               <UnitPortrait unit={strong} sizes="96px" edge className="size-9 rounded-sm" />
               <span className="mt-0.5 rounded-full bg-accent px-1.5 text-xs font-bold text-on-accent">ready</span>
-              <span className="sr-only">{strong.name}, a strong unit waiting to go on the board</span>
+              <span className="sr-only">{strong.name}, a strong unit ready to go on the board once you level</span>
             </li>
           )}
         </ul>

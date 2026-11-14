@@ -24,7 +24,7 @@
       "lines": [
         "When you put enough units with one trait on your board, the trait turns on and gives your team a bonus.",
         "Only units on the board count, so a unit sitting on your bench does nothing for your traits.",
-        "Two copies of the same unit count only once, so you need different units with the trait to fill it."
+        "Two copies of the same unit count only once, so you need different units with that trait to turn it on."
       ],
       "figure": {"kind": "trait", "show": "bench"}
     },

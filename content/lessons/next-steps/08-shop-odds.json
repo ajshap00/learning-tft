@@ -21,7 +21,7 @@
     {
       "heading": "Low and high levels",
       "lines": [
-        "At low levels the shop is mostly cheap units, and expensive units show up at high levels.",
+        "At low levels the shop is mostly cheap units, and expensive units show up more often as you level.",
         "That means at a low level you'll mostly see cheap units, however often you reroll."
       ],
       "figure": {"kind": "level", "level": 3}
@@ -56,7 +56,7 @@
       "lines": [
         "The odds aren't the whole story, because every player buys from the same shared pool.",
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost, so expensive copies run out quickest.",
-        "Every copy another player holds is one you can't find, however often you reroll, which is why a contested unit is so hard to 3-star.",
+        "Every copy another player holds is one you can't find, however often you reroll, which is why a contested unit is so hard to take to 3 stars.",
         "That's why it pays to see who else collects your units before a big roll, as the scouting lesson shows."
       ],
       "figure": {"kind": "units", "pick": "costs", "show": "pool"}

@@ -18,7 +18,7 @@ const LABEL: Record<RoundKind, string> = {
 };
 
 const DESCRIBE: Record<RoundKind, string> = {
-  fight: "Your team fights another player's team on its own. Lose and you lose health.",
+  fight: "Your team fights another player's team, and the fight plays out by itself. Lose and you lose health.",
   monster: "Monsters fight your team. Beat them to collect gold and item parts.",
   carousel: `Everyone grabs one unit holding an item from a shared circle. The players with the least health pick first, ${rules.carouselPickGroup} at a time.`,
   augment: "Pick one of three augments, a strong bonus for the rest of the game. Then the round's fight starts.",

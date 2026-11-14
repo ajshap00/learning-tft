@@ -97,7 +97,7 @@
     {
       "heading": "Don't stack one stat",
       "lines": [
-        "Armor only cuts attack damage, and magic resist only cuts magic damage. Health counts against both, but a pile of just one resistance leaves a weak spot the enemy will find.",
+        "Armor only cuts attack damage, and magic resist only cuts magic damage. Health counts against both, but piling up only one resistance leaves a weak spot the enemy will find.",
         "Three armor items make a tank great against attacks and soft against magic, and the enemy only needs the other kind.",
         "Damage works the same way: a damage stat mixed with attack speed beats a pile of only one."
       ],

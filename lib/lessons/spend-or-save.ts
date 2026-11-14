@@ -78,13 +78,13 @@ const REASONS: Record<RuleId, string> = {
   "low-roll-pairs":
     "Your health is low and your bench holds several pairs, so roll now: finding those last copies is the quickest way to a stronger board.",
   "low-level-unit":
-    "Your health is low and gold is short, so take the sure gain: level and put the strong unit that's waiting on the board.",
+    "Your health is low and gold is short, so take the sure gain: level and put the strong unit from your bench on the board.",
   "low-roll-anyway":
     "Your health is low, so sitting still isn't an option; roll for upgrades now, because saved gold is no use once you're out.",
   "mid-both":
-    "You hold pairs, a strong unit is waiting and you have lots of gold, so level to add the unit and roll for the pairs.",
+    "You hold pairs, a strong unit is ready for the board and you have lots of gold, so level to add the unit and roll for the pairs.",
   "mid-roll": "With medium health and several pairs on the bench, rolling has a good chance of finding the copies you need.",
-  "mid-level": "With medium health and a strong unit waiting, levelling is a sure gain, because that unit makes your board better at once.",
+  "mid-level": "With medium health and a strong unit ready for the board, levelling is a sure gain, because that unit makes your board better at once.",
   "mid-wait":
     "With medium health, no pairs and nothing to add, a roll or a level would buy little, so hold and let pairs arrive from the shop.",
   "high-streak-roll":
@@ -93,9 +93,9 @@ const REASONS: Record<RuleId, string> = {
     "Your health is high, but a long win streak is worth keeping, so roll a little with the gold above the top interest step and your interest stays at its most.",
   "high-streak-hold":
     "You're on a long win streak, but with no pairs, nothing to add and no spare gold, a roll or a level would buy little. Your high health can pay if the streak ends.",
-  "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit that's waiting.",
+  "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit from your bench.",
   "high-spare-xp":
-    "Your health is high and you have gold above the top interest step, so spend that spare on experience and add the unit that's waiting.",
+    "Your health is high and you have gold above the top interest step, so spend that spare on experience and add the strong unit from your bench.",
   "high-hold": "Your health is high, so you can let it pay for a few losses while your gold keeps earning interest.",
 };
 
@@ -171,7 +171,7 @@ export function situationKey(s: Situation): string {
 
 /** The situation in plain words, for captions and quiz context. */
 export function describeSituation(s: Situation): string {
-  const bench = [s.pairs ? "several pairs on the bench" : "no pairs on the bench", s.unitReady ? "a strong unit waiting" : "no unit waiting"];
+  const bench = [s.pairs ? "several pairs on the bench" : "no pairs on the bench", s.unitReady ? "a strong unit ready for the board" : "no strong unit to add"];
   const gold = s.gold === "lot" ? "more gold than the top interest step needs" : "a little gold";
   const streak = s.winStreak ? ", and you're on a long win streak" : "";
   return `${HEALTH_WORDS[s.health]} health, ${bench.join(", ")}, ${gold}${streak}.`;
@@ -186,7 +186,7 @@ const FLIPS: Array<{ apply: (s: Situation) => Situation; text: (s: Situation) =>
     text: (s) => (s.health === "low" ? "If your health were medium" : s.health === "medium" ? "If your health dropped to low" : "If your health dropped to medium"),
   },
   { apply: (s) => ({ ...s, pairs: !s.pairs }), text: (s) => (s.pairs ? "Without the pairs" : "With several pairs") },
-  { apply: (s) => ({ ...s, unitReady: !s.unitReady }), text: (s) => (s.unitReady ? "With no unit waiting" : "With a strong unit waiting") },
+  { apply: (s) => ({ ...s, unitReady: !s.unitReady }), text: (s) => (s.unitReady ? "With no strong unit to add" : "With a strong unit ready for the board") },
   {
     apply: (s) => ({ ...s, gold: s.gold === "lot" ? "little" : "lot" }),
     text: (s) => (s.gold === "lot" ? `With ${rules.maxInterestGold} gold or less` : `With more than ${rules.maxInterestGold} gold`),

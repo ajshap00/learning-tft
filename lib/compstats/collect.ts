@@ -62,6 +62,8 @@ export type CollectSettings = {
   region: string;
   platform: string;
   setNumber: number;
+  /** The current set-style patch ("18.6", data/sets/current.json): match IDs are asked only from its start (config/patches.ts). */
+  currentPatch: string;
   /** Ranked queue IDs (from Data Dragon's tft-queues.json). */
   queueIds: ReadonlySet<number>;
   /** Stop after this many new matches stored. */
@@ -257,8 +259,7 @@ export async function collectSample({
         if (next.done) throw new Stop("no players or queued matches left", "done");
         const { tier, entry } = next.value;
         const now = clock.now();
-        const patch = patchOfGame(settings.setNumber, now);
-        const sinceMs = Math.max(now - settings.lookbackMs, patch ? patchStartMs(settings.setNumber, patch.patch) : 0);
+        const sinceMs = Math.max(now - settings.lookbackMs, patchStartMs(settings.setNumber, settings.currentPatch));
         let ids: string[] = [];
         try {
           summary.requests.ids++;

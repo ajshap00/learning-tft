@@ -28,8 +28,13 @@ describe("patch calendar", () => {
     expect(patchOfGame(19, at("2026-12-05T00:00:00Z"))).toEqual({ patch: "19.1", boundary: false });
   });
 
-  it("keeps raw copies for the current and previous patch", () => {
-    expect(rawKeepPatches(at("2026-11-13T00:00:00Z"))).toEqual(["18.5", "18.6"]);
-    expect(rawKeepPatches(at("2026-12-10T00:00:00Z"))).toEqual(["18.6", "19.1"]);
+  it("keeps raw copies for the current patch (current.json's, not the date's) and the one before it", () => {
+    expect(rawKeepPatches("18.6")).toEqual(["18.5", "18.6"]);
+    expect(rawKeepPatches("19.1")).toEqual(["18.6", "19.1"]);
+    expect(rawKeepPatches("18.1")).toEqual(["18.1"]);
+    // A patch listed as started but not yet named current does not push the current one out.
+    const withNext = [...PATCH_CALENDAR, { set: 18, patch: "18.7", startsAt: "2026-11-11T00:00:00-08:00" }];
+    expect(rawKeepPatches("18.6", withNext)).toEqual(["18.5", "18.6"]);
+    expect(rawKeepPatches("18.9")).toEqual(["18.9"]);
   });
 });

@@ -30,12 +30,15 @@ export function patchOfGame(
 }
 
 /**
- * Patches whose trimmed raw copies are kept at this time: the current patch
- * and the one before it (owner, 2026-11-13: the last 2 patches).
+ * Patches whose trimmed raw copies are kept: the current patch (data/sets/current.json,
+ * passed in) and the one listed before it in the calendar (owner, 2026-11-13: the last
+ * 2 patches). Dates only order the calendar; a later patch listed as started does not
+ * count until current.json names it. A current patch the calendar lacks is kept alone.
  */
-export function rawKeepPatches(nowMs: number, calendar: readonly PatchStart[] = PATCH_CALENDAR): string[] {
-  const started = ordered(calendar).filter((entry) => startMs(entry) <= nowMs);
-  return started.slice(-2).map((entry) => entry.patch);
+export function rawKeepPatches(currentPatch: string, calendar: readonly PatchStart[] = PATCH_CALENDAR): string[] {
+  const list = ordered(calendar);
+  const at = list.findIndex((entry) => entry.patch === currentPatch);
+  return at < 0 ? [currentPatch] : list.slice(Math.max(0, at - 1), at + 1).map((entry) => entry.patch);
 }
 
 /** When a patch starts (ms), or 0 when the calendar does not list it for that set. */

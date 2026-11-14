@@ -20,6 +20,7 @@ const settings: CollectSettings = {
   region: "americas",
   platform: "na1",
   setNumber: 18,
+  currentPatch: "18.6",
   queueIds: new Set([1100]),
   targetMatches: 10,
   deadlineMs: 20 * 60_000,
@@ -117,6 +118,20 @@ describe("collectSample", () => {
     expect(first.patch).toBe("18.6");
     expect(first.patchBoundary).toBe(false);
     expect(formatSummary(summary)).toContain("New matches stored: 10");
+  });
+
+  it("asks for match IDs from the current patch's start (current.json's patch), never earlier", async () => {
+    const { run, riot } = setup();
+    // A long look back reaches before 18.6, so the patch start bounds it.
+    await run({ targetMatches: 1, lookbackMs: 30 * 86_400_000 });
+    const startTimes = riot.urls.filter((u) => u.pathname.endsWith("/ids")).map((u) => Number(u.searchParams.get("startTime")));
+    expect(startTimes.length).toBeGreaterThan(0);
+    expect(new Set(startTimes)).toEqual(new Set([Date.parse("2026-11-04T00:00:00-08:00") / 1000]));
+    // Named as 18.5, the start moves back to that patch's even though the date is in 18.6.
+    const earlier = setup();
+    await earlier.run({ targetMatches: 1, lookbackMs: 30 * 86_400_000, currentPatch: "18.5" });
+    const earlierStart = earlier.riot.urls.find((u) => u.pathname.endsWith("/ids"))?.searchParams.get("startTime");
+    expect(Number(earlierStart)).toBe(Date.parse("2026-10-21T00:00:00-07:00") / 1000);
   });
 
   it("takes tiers in turn, each player once, until the players run out", async () => {

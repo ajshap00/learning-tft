@@ -93,7 +93,7 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
       {
         id: "refresher",
         label: "Refresher",
-        shortLabel: "Refresher",
+        shortLabel: "Recap",
         content: (
           <Refresher
             sections={idea.sections}
@@ -171,19 +171,27 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
                 <span className="font-bold">Replay</span>
                 <span aria-hidden="true" className="text-ink-muted"> · </span>
                 <span className="sr-only">: </span>
-                {replay.label}
+                {replay.label.replace(/^new situations?:\s*/i, "")}
                 {replayed && <span className="text-ink-muted"> · {replayed}</span>}
               </span>
             )}
           </p>
-          <div className="-mx-3 flex flex-wrap items-center sm:mx-0 sm:shrink-0">
+          <div className="-mx-3 flex flex-nowrap items-center sm:mx-0 sm:shrink-0">
             {!view.original && replays.length > 1 && (
               <button type="button" onClick={anotherSituation} className={QUIET}>
-                Try another situation
+                <span className="sm:hidden">Another situation</span>
+                <span className="hidden sm:inline">Try another situation</span>
               </button>
             )}
             <button type="button" onClick={() => showOriginal(!view.original)} className={QUIET}>
-              {view.original ? "Back to the replay" : "See the original lesson"}
+              {view.original ? (
+                "Back to the replay"
+              ) : (
+                <>
+                  <span className="sm:hidden">Original lesson</span>
+                  <span className="hidden sm:inline">See the original lesson</span>
+                </>
+              )}
             </button>
           </div>
         </div>

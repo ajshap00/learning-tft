@@ -72,7 +72,7 @@ export function LessonPeek({ lesson }: { lesson: Lesson }) {
         </div>
       </div>
       <Caption>
-        The first card of lesson 1, &ldquo;{lesson.title}&rdquo;. The lesson has {lesson.sections.length} cards, opened one at a time.
+        The first card of lesson 1, &quot;{lesson.title}&quot;. The lesson has {lesson.sections.length} cards, opened one at a time.
       </Caption>
     </figure>
   );

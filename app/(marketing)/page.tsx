@@ -48,7 +48,7 @@ function Hero({
           <span className="block text-accent">Start here.</span>
         </h1>
         <p className="mt-6 max-w-xl animate-rise text-lg text-ink [animation-delay:120ms] sm:text-xl">
-          Learn Teamfight Tactics from your very first game: short lessons, quizzes, a cheat sheet, and a private
+          Learn Teamfight Tactics from your very first game: short lessons, quizzes, a cheat sheet and a private
           coaching grade for the games you play.
         </p>
         <div className="mt-10 flex w-full max-w-sm animate-rise flex-col items-stretch gap-4 [animation-delay:220ms] sm:w-auto sm:max-w-none sm:items-center">
@@ -111,7 +111,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
     {
       title: "Learn the basics",
       detail:
-        `Start with ${tracks[0]?.level ?? "the first level"}. Each lesson teaches one idea on a few short cards, gives you a picture to play with, and checks it with a few quick questions.`,
+        `Start with ${tracks[0]?.level ?? "the first level"}. Each lesson teaches one idea on a few short cards, gives you a picture to play with and checks it with a few quick questions.`,
       link: { label: "Open lesson 1", href: LESSON_HREF(firstLesson.id) },
       picture: <LessonPeek lesson={firstLesson} />,
     },
@@ -125,7 +125,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
     {
       title: "Play, then get a coaching grade",
       detail:
-        "Play real games at your own pace; nothing here watches a game while you play. Link your Riot ID and every game comes back as a private coaching grade with one thing to try next time.",
+        "Play real games at your own pace. Nothing here watches a game while you play. Link your Riot ID and every game comes back as a private coaching grade with one thing to try next time.",
       link: { label: "Link your Riot ID", href: "/link" },
       picture: <GradePeek />,
     },
@@ -186,7 +186,7 @@ function Inside({ preview }: { preview: LandingPreview }) {
       <Container>
         <Reveal>
           <h2 id="inside-title" className="text-4xl sm:text-5xl">
-            What&rsquo;s inside
+            What&apos;s inside
           </h2>
           <p className="mt-3 max-w-prose text-lg text-ink-muted">
             {countWord(tracks.length, true)} levels of lessons ({listWords(tracks.map((t) => t.level))}), quizzes, a cheat sheet and recommended boards. All free, and no account is needed. Sign in only if you want your progress on any device.
@@ -251,7 +251,7 @@ function BoardsTile({ boards }: { boards: LandingPreview["boards"] }) {
       <h3 id="boards-preview-title" className="text-2xl">
         Recommended boards
       </h3>
-      <p className="mt-1 text-base text-ink-muted">Teams worth aiming for once you know the basics, each with how to play it.</p>
+      <p className="mt-1 text-base text-ink-muted">Boards worth aiming for once you know the basics, each with how to play it.</p>
       <ul className="m-0 mt-5 grid flex-1 list-none gap-3 p-0">
         {boards.map((board) => (
           <li key={board.id} className="flex items-center gap-4 rounded-control bg-raised/50 p-3">
@@ -324,7 +324,7 @@ function QuizTile() {
 }
 
 const promises = [
-  { line: "One idea at a time.", detail: "Each lesson teaches one thing, shows it, and checks it with a few short questions." },
+  { line: "One idea at a time.", detail: "Each lesson teaches one thing, shows it and checks it with a few short questions." },
   { line: "Every game word, explained.", detail: "New words come with their meaning right next to them." },
   { line: "Kind, specific feedback.", detail: "Everyone loses while they learn. Feedback names one real number and one thing to try." },
 ];

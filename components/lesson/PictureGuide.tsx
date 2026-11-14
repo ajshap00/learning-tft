@@ -47,8 +47,8 @@ function writeShowAll(all: boolean) {
  * outline and the other marked parts (`focusRegion` in lib/lessons/focus-regions)
  * are dimmed (`guideCss`): still visible, still usable, and lit again under the
  * pointer or keyboard focus. Above the picture, "Look here first: ..." on the
- * first card and "In the picture: ..." after it, then the picture's task in
- * quieter type, then two quiet controls: "Show me" while the part is out of the
+ * first card and "In the picture: ..." after it with two quiet controls on the
+ * same line, then the picture's task in quieter type. The controls: "Show me" while the part is out of the
  * window (scrolls to it and moves focus there) and "Show everything" to turn
  * the dimming off (remembered on this device; "Guide me" turns it back on). A
  * card that points at nothing shows the picture as it is, under the "Play with
@@ -65,7 +65,7 @@ export function PictureGuide({
 }: {
   /** The open card's part of the picture, or null. */
   focus: PictureFocus | null;
-  /** The open card's number (1 on the first card), or null on the New words card. */
+  /** The open card's number (1 on the first card), or null when no card is open (a replay's folded refresher). */
   number: number | null;
   /** The lesson's one line saying what to do with the picture. */
   task: string;
@@ -141,32 +141,34 @@ export function PictureGuide({
   return (
     <div ref={boxRef} data-guide={scope}>
       <style>{css}</style>
+      {/* The lead and the two quiet controls share one line (they wrap under it in a narrow column), then the task,
+          so the picture and its first control start as high as they can. */}
       <div className="mb-3">
-        {guided && focus ? (
-          <>
+        <div className="flex flex-wrap items-center gap-x-4">
+          {guided && focus ? (
             <p className="m-0 text-lg leading-snug font-bold">
               {lead} <span className="text-accent">{focus.label}</span>
             </p>
-            <p className="m-0 mt-0.5 max-w-prose text-base leading-snug text-ink-muted">{task}</p>
-          </>
-        ) : (
-          <p className="m-0 max-w-prose text-lg leading-snug">
-            <span className="font-bold text-accent">Play with the picture.</span> {task}
-          </p>
-        )}
-        {focus && (
-          <div className="-mx-3 mt-1 flex flex-wrap items-center">
-            {guided && offscreen && (
-              <button type="button" onClick={bringIntoView} className={CONTROL}>
-                <ArrowDownIcon size={16} />
-                Show me
+          ) : (
+            <p className="m-0 max-w-prose text-lg leading-snug">
+              <span className="font-bold text-accent">Play with the picture.</span> {task}
+            </p>
+          )}
+          {focus && (
+            <div className="-mx-3 flex flex-wrap items-center">
+              {guided && offscreen && (
+                <button type="button" onClick={bringIntoView} className={CONTROL}>
+                  <ArrowDownIcon size={16} />
+                  Show me
+                </button>
+              )}
+              <button type="button" onClick={toggle} className={CONTROL}>
+                {showAll ? "Guide me" : "Show everything"}
               </button>
-            )}
-            <button type="button" onClick={toggle} className={CONTROL}>
-              {showAll ? "Guide me" : "Show everything"}
-            </button>
-          </div>
-        )}
+            </div>
+          )}
+        </div>
+        {guided && focus && <p className="m-0 max-w-prose text-base leading-snug text-ink-muted">{task}</p>}
       </div>
       <RegionContext.Provider value={region}>{children}</RegionContext.Provider>
     </div>

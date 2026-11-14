@@ -23,7 +23,7 @@ function Caption({ children }: { children: React.ReactNode }) {
   return <figcaption className="mt-3 text-sm text-ink-muted">{children}</figcaption>;
 }
 
-/** Lesson 1 as the reader shows it: the menu of cards, the first card open, and the lesson's new words, with two cards stacked behind. */
+/** Lesson 1 as the reader shows it: the card marks, the first card open, and the lesson's new words, with two cards stacked behind. */
 export function LessonPeek({ lesson }: { lesson: Lesson }) {
   const [first] = lesson.sections;
   return (
@@ -39,20 +39,17 @@ export function LessonPeek({ lesson }: { lesson: Lesson }) {
             </span>
             Lesson 1 · {lesson.title}
           </p>
-          <ol className="m-0 flex list-none gap-1 overflow-hidden rounded-card bg-sunken p-1.5 [mask-image:linear-gradient(to_right,black_80%,transparent)]">
-            {lesson.sections.map((s, i) => (
-              <li
-                key={s.heading}
-                className={`flex shrink-0 items-center gap-2 rounded-control px-3 py-2 text-sm font-bold whitespace-nowrap ${
-                  i === 0 ? "bg-accent text-on-accent" : "text-ink"
-                }`}
-              >
-                <span className={`font-display text-base leading-none ${i === 0 ? "" : "text-accent"}`}>{i + 1}</span>
-                {s.heading}
-              </li>
-            ))}
-            {lesson.terms && <li className="shrink-0 px-3 py-2 text-sm font-bold text-sky">New words</li>}
-          </ol>
+          {/* The card's "1 of 5" line with one mark per card, as the reader draws it (lesson/IdeaCards). */}
+          <p className="m-0 flex items-center gap-3 px-1 text-sm font-bold text-ink-muted">
+            <span>
+              <span className="text-accent tabular">1</span> of {lesson.sections.length}
+            </span>
+            <span className="flex items-center gap-4">
+              {lesson.sections.map((s, i) => (
+                <span key={s.heading} className={`block h-2 rounded-full ${i === 0 ? "w-6 bg-accent" : "w-2 bg-line-strong"}`} />
+              ))}
+            </span>
+          </p>
           <div className="mt-3 flex gap-3 rounded-card bg-raised/50 p-4 sm:gap-4 sm:p-5">
             <span className="w-6 shrink-0 text-center font-display text-2xl leading-none text-accent">1</span>
             <div className="min-w-0">

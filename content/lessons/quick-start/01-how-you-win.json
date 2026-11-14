@@ -13,6 +13,7 @@
   "sections": [
     {
       "heading": "The goal",
+      "focus": "list",
       "lines": [
         "Every game has {{players}} players, and each of you builds a team of fighters called units.",
         "Everyone starts with the same health, and the player list shows how much each of you has left, so you can see who's ahead.",
@@ -22,6 +23,7 @@
     },
     {
       "heading": "How fights work",
+      "focus": "result",
       "lines": [
         "Each round, your team fights another player's team.",
         "You don't control the fight: it plays out by itself while you watch.",
@@ -32,19 +34,21 @@
     },
     {
       "heading": "Your health",
+      "focus": "you",
       "lines": [
         "You start the game with {{startingHealth}} health, and every fight you lose takes some of it away.",
         "A loss costs a base amount that grows every stage, plus {{playerDamagePerUnit}} for each enemy unit still standing when the fight ends.",
-        "So a stage 5 loss with 3 enemy units left costs {{lossStage5With3Units}}.",
-        "Once your health reaches {{eliminatedAtHealth}}, you're out, and from stage {{knockoutStage}} the base alone is {{knockoutDamage}}, so a single loss there ends your game."
+        "So a stage 5 loss with 3 enemy units left costs {{lossStage5With3Units}} health.",
+        "Once your health reaches {{eliminatedAtHealth}}, you're out, and from stage {{knockoutStage}} the base damage alone is {{knockoutDamage}}, so a single loss there ends your game."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 3}
     },
     {
       "heading": "A good finish",
+      "focus": "list",
       "lines": [
         "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes 1st.",
-        "If two players are knocked out in the same round, whoever fell less far below {{eliminatedAtHealth}} places higher; if that's equal, whoever had more health before the round does.",
+        "If two players are knocked out in the same round, whoever's health ended closer to {{eliminatedAtHealth}} places higher; if that's a tie, whoever had more health the round before.",
         "Finishing in the top {{topPlacementCutoff}} counts as a good game, so you don't have to win to have played well.",
         "1st place is still the goal to aim for."
       ],
@@ -107,7 +111,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so finishing 3rd is a solid result."
+      "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so finishing 3rd is a solid result: only two players outlasted you."
     },
     {
       "question": "Time runs out and both teams still have units standing. Who loses health?",
@@ -141,7 +145,7 @@
         },
         {
           "id": "c",
-          "text": "Sell your whole team and start again"
+          "text": "Sell your whole team so you can start fresh"
         }
       ],
       "correctOptionId": "a",

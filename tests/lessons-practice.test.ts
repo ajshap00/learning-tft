@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { freePlaySetup, practicePlan, type PracticePlan } from "@/content/lessons/practice";
+import { freePlaySetup, practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
 import { buy, buyXp, combine, createSandbox, giveItem, move, reroll, sell, seededRng, type Place, type SandboxState } from "@/lib/game/sandbox";
 import { getLessons } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
@@ -249,6 +249,31 @@ describe("practice plans for the quick-start lessons", () => {
     }
     // No verb given: "Click".
     expect(practicePlan("gold", ctx)!.tasks[0].instruction).toMatch(/^Click /);
+  });
+
+  it("keeps the part buttons out of the way during tasks, except where a task needs them", () => {
+    const kept: string[] = [];
+    for (const lesson of [...getLessons("quick-start"), ...getLessons("next-steps")]) {
+      const plan = practicePlan(lesson.id, ctx);
+      if (!plan) continue;
+      // Every task is done on the picture itself: the row comes back only for exploring afterwards.
+      expect(showsPartRow(plan, null), lesson.id).toBe(true);
+      plan.tasks.forEach((task, i) => {
+        const shown = showsPartRow(plan, task);
+        // In the practice round a part is not a button, so a keyboard player presses its name in the row.
+        expect(shown, `${lesson.id} task ${i + 1}`).toBe(Boolean(task.target) && plan.mode === "play");
+        if (shown) kept.push(`${lesson.id} ${i + 1}`);
+        // Every "press this part" hint offers the row as the other way, so an open hint shows it.
+        if (task.target) {
+          expect(task.hint, lesson.id).toMatch(/row of buttons above/);
+          expect(showsPartRow(plan, task, true), lesson.id).toBe(true);
+        } else expect(showsPartRow(plan, task, true), lesson.id).toBe(false);
+      });
+      // No part is picked at the start of a plan that asks the player to press one.
+      if (plan.tasks.some((t) => t.target)) expect(startPart(plan), lesson.id).toBeNull();
+      else expect(startPart(plan), lesson.id).toBe(plan.highlight ?? null);
+    }
+    expect(kept.sort()).toEqual(["gold 1", "shop-odds 1"]);
   });
 });
 

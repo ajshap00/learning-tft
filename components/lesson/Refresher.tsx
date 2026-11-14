@@ -3,9 +3,10 @@
 import { useId, useState, type ReactNode } from "react";
 import { cardParts } from "@/lib/lessons/idea-cards";
 import type { LessonSection, LessonTerm } from "@/lib/lessons/types";
-import { ArrowRightIcon, BookIcon } from "./icons";
+import { ArrowRightIcon } from "./icons";
 import { PictureGuide, type PictureFocus } from "./PictureGuide";
 import { StickyAside } from "./StickyAside";
+import { NewWords } from "./Terms";
 
 type RefresherProps = {
   sections: LessonSection[];
@@ -101,23 +102,7 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
         })}
         {terms && terms.length > 0 && (
           <li className="py-4">
-            <details className="group">
-              <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-lg font-bold text-sky hover:bg-surface [&::-webkit-details-marker]:hidden">
-                <BookIcon size={18} />
-                New words
-                <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
-                  <ArrowRightIcon size={14} />
-                </span>
-              </summary>
-              <dl className="m-0 mt-2 grid text-lg sm:grid-cols-[fit-content(10rem)_minmax(0,1fr)] sm:gap-x-6">
-                {terms.map((term) => (
-                  <div key={term.term} className="grid border-t border-line py-2.5 first:border-t-0 sm:col-span-2 sm:grid-cols-subgrid">
-                    <dt className="font-bold text-sky">{term.term}</dt>
-                    <dd className="m-0 text-ink">{term.meaning}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
+            <NewWords terms={terms} />
           </li>
         )}
       </ol>

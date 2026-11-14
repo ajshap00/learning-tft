@@ -5,28 +5,18 @@ import { cardStatus, ideaCardItems, markTerms, stepCard } from "@/lib/lessons/id
 const sections = [{ heading: "The goal" }, { heading: "How fights work" }, { heading: "Your health" }];
 
 describe("ideaCardItems", () => {
-  it("numbers every section in order and ends with New words when the lesson has terms", () => {
-    expect(ideaCardItems(sections, 2)).toEqual([
-      { kind: "card", number: 1, heading: "The goal" },
-      { kind: "card", number: 2, heading: "How fights work" },
-      { kind: "card", number: 3, heading: "Your health" },
-      { kind: "words", heading: "New words" },
+  it("numbers every section in order, with no separate New words card", () => {
+    expect(ideaCardItems(sections)).toEqual([
+      { number: 1, heading: "The goal" },
+      { number: 2, heading: "How fights work" },
+      { number: 3, heading: "Your health" },
     ]);
   });
 
-  it("leaves out New words when the lesson has none", () => {
-    expect(ideaCardItems(sections, 0).map((item) => item.kind)).toEqual(["card", "card", "card"]);
-    expect(ideaCardItems(sections).at(-1)).toEqual({ kind: "card", number: 3, heading: "Your health" });
-  });
-
-  it("gives every lesson one entry per section (plus New words), so no card text is lost", () => {
+  it("gives every lesson one card per section, so no card text is lost", () => {
     for (const track of TRACK_IDS) {
       for (const lesson of getLessons(track)) {
-        const items = ideaCardItems(lesson.sections, lesson.terms?.length ?? 0);
-        expect(items.filter((item) => item.kind === "card").map((item) => item.heading)).toEqual(
-          lesson.sections.map((section) => section.heading),
-        );
-        expect(items.some((item) => item.kind === "words")).toBe(Boolean(lesson.terms?.length));
+        expect(ideaCardItems(lesson.sections).map((item) => item.heading)).toEqual(lesson.sections.map((section) => section.heading));
       }
     }
   });
@@ -43,10 +33,9 @@ describe("stepCard", () => {
 });
 
 describe("cardStatus", () => {
-  it("says which card is open, counting cards only", () => {
-    const items = ideaCardItems(sections, 2);
+  it("says which card is open and how many there are", () => {
+    const items = ideaCardItems(sections);
     expect(cardStatus(items, 1)).toBe("Card 2 of 3: How fights work");
-    expect(cardStatus(items, 3)).toBe("New words");
     expect(cardStatus(items, 9)).toBe("");
   });
 });

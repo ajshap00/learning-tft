@@ -11,6 +11,11 @@
  * short noun phrases in lower case. Never a unit, trait or item name.
  */
 export const PICTURE_REGIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "health-bars": {
+    list: "the player list",
+    result: "what your fight did",
+    you: "your row and health",
+  },
   "team-strength": {
     tank: "the tank's items, stats and bars",
     checklists: "the two checklists",

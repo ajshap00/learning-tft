@@ -9,6 +9,7 @@ import { TRACK_IDS } from "@/lib/lessons/types";
 
 /** The component file that draws each visual (components/lesson/LessonVisual.tsx). */
 const VISUAL_FILES: Record<string, string> = {
+  "health-bars": "HealthRace",
   "team-strength": "TeamStrength",
   "spend-or-save": "SpendOrSave",
   "opening-check": "OpeningCheck",
@@ -65,7 +66,7 @@ describe("picture focus regions", () => {
         }
       }
     }
-    expect(guided).toBeGreaterThanOrEqual(8);
+    expect(guided).toBeGreaterThanOrEqual(9);
   });
 
   it("rejects a focus the picture does not have, and keeps a good one", () => {
@@ -91,7 +92,7 @@ describe("picture focus regions", () => {
     expect(validateLesson(base, rules).sections[1].focus).toBeUndefined();
     const wrong = { ...base, sections: [{ ...base.sections[0], focus: "players" }, base.sections[1]] };
     expect(() => validateLesson(wrong, rules)).toThrow(/sections\[0\]\.focus/);
-    const none = { ...base, visual: "health-bars" };
+    const none = { ...base, visual: "stage-timeline" };
     expect(() => validateLesson(none, rules)).toThrow(/which has none/);
     expect(pictureRegionLabel("item-handout", "nope")).toBeNull();
   });

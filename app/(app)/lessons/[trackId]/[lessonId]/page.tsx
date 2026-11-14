@@ -37,7 +37,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LessonPageProps): Promise<Metadata> {
   const { trackId, lessonId } = await params;
   const lesson = isTrackId(trackId) ? getLesson(trackId, lessonId) : undefined;
-  return { title: lesson ? `${lesson.title} · Learning TFT` : "Lesson not found · Learning TFT" };
+  if (!lesson) return { title: "Lesson not found · Learning TFT" };
+  // The one-line teaser is not shown on the lesson page (its header keeps only the goal); it describes the page instead.
+  return { title: `${lesson.title} · Learning TFT`, description: lesson.subtitle };
 }
 
 /**
@@ -234,27 +236,27 @@ async function LessonContent({ params }: LessonPageProps) {
             </span>
             {lesson.title}
           </h1>
-          <p className="mt-1.5 max-w-prose text-lg leading-snug text-ink">{lesson.subtitle}</p>
-          <p className="mt-1 max-w-4xl text-base text-ink-muted">
-            <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
+          {/* One line under the title: what you can do after it. (The subtitle stays in the lesson list and the page's description.) */}
+          <p className="mt-1.5 max-w-prose text-lg leading-snug text-ink">
+            <span className="font-bold">After this lesson</span> you can {lesson.goal}
           </p>
           {lesson.buildsOn && (
-            // One sideways-scrolling row on phones (it would otherwise stack three rows above the lesson), wrapping from `sm`.
-            <div className="-mx-5 mt-2 flex items-center gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
-              <span className="mr-1 shrink-0 text-sm font-bold text-ink-muted">Builds on</span>
+            // A quiet line of small links (44px tall each); one sideways-scrolling row on phones rather than wrapping.
+            <p className="-mx-5 m-0 flex items-center gap-x-3 overflow-x-auto px-5 text-sm whitespace-nowrap text-ink-muted [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              <span className="shrink-0">Builds on</span>
               {lesson.buildsOn.map((id) => {
                 const link = lessonLink(id);
                 return link ? (
                   <Link
                     key={id}
                     href={link.href}
-                    className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-surface px-3 text-sm font-bold whitespace-nowrap text-ink no-underline transition-colors duration-150 hover:bg-raised"
+                    className="inline-flex min-h-11 shrink-0 items-center font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
                   >
                     {link.title}
                   </Link>
                 ) : null;
               })}
-            </div>
+            </p>
           )}
         </header>
 

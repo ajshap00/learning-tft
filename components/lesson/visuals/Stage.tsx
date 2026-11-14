@@ -23,6 +23,10 @@ const VERDICT_LOOK: Record<Verdict, { box: string; mark: string }> = {
  * away behind `noteLabel` ("How the bars are worked out"), so it is there for
  * whoever wants it without adding to the first view. `region` marks the whole
  * frame as a part a reading card can point at (lib/lessons/focus-regions).
+ * `labelAside` sits at the right of the picture label, on the same line (a
+ * short status such as the round), and `controlsFirst` puts the controls
+ * right under that line, above the picture, so the first thing to press is
+ * in view on load (for a picture taller than its controls are worth waiting for).
  */
 export function Stage({
   alt,
@@ -34,6 +38,8 @@ export function Stage({
   note,
   noteLabel,
   region,
+  labelAside,
+  controlsFirst = false,
 }: {
   alt: string;
   /** Label the visual as a picture of the game; a string replaces the default words. */
@@ -51,17 +57,32 @@ export function Stage({
   noteLabel?: string;
   /** The part name a reading card can point at for this whole frame. */
   region?: string;
+  /** A short status at the right of the picture label, on its line. */
+  labelAside?: ReactNode;
+  /** The controls go above the picture instead of under it. */
+  controlsFirst?: boolean;
 }) {
   const look = verdict ? VERDICT_LOOK[verdict] : null;
+  const controlRow = controls && (
+    <div className={`flex flex-wrap items-center gap-2 ${controlsFirst ? "mb-3" : "mt-3 sm:mt-4"}`}>{controls}</div>
+  );
   return (
     <figure
       {...(region ? focusRegion(region) : {})}
       className="m-0 rounded-card bg-surface p-3 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.95)] sm:p-5"
     >
       <p className="sr-only">{alt}</p>
-      {picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />}
+      {picture && labelAside ? (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <PictureLabel text={typeof picture === "string" ? picture : undefined} className="mb-0" />
+          {labelAside}
+        </div>
+      ) : (
+        picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />
+      )}
+      {controlsFirst && controlRow}
       <div>{children}</div>
-      {controls && <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">{controls}</div>}
+      {!controlsFirst && controlRow}
       {caption && (
         <figcaption
           aria-live="polite"
@@ -154,9 +175,9 @@ export function StageButton({
 }
 
 /** "Picture of the game" tag over a game-look visual. */
-export function PictureLabel({ text = "Picture of the game · made-up example" }: { text?: string }) {
+export function PictureLabel({ text = "Picture of the game · made-up example", className = "mb-3" }: { text?: string; className?: string }) {
   return (
-    <p className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-muted">
+    <p className={`${className} inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-muted`}>
       <span aria-hidden="true" className="size-1.5 rounded-full bg-game-timer" />
       {text}
     </p>

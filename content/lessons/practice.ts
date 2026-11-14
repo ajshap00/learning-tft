@@ -212,9 +212,9 @@ function shopAndUpgrades(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `Buy the ${copy.name} in the shop.`,
-        why: `You already have ${pairs} copies on your bench. ${rules.copiesToUpgrade} copies of the same unit join into one stronger 2-star unit.`,
+        why: `You already have ${pairs} copies on your bench. ${rules.copiesToUpgrade} copies of the same unit combine into one stronger 2-star unit.`,
         hint: `It's the shop card with the same picture as the units on your bench. Press it to buy it for ${copy.cost} gold.`,
-        praise: `The copies joined into a 2-star ${copy.name}. Look for the two stars on its picture.`,
+        praise: `The copies combined into a 2-star ${copy.name}. Look for the two stars on its picture.`,
         done: (s) => (holding(s, copy.id)?.stars ?? 0) >= 2,
       },
       {
@@ -260,7 +260,7 @@ function traits({ kit, example }: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `Move ${joiner.name} onto the board to switch on ${trait.name}.`,
-        why: `A trait is a bonus that units share. ${trait.name} switches on with ${first} different units on the board, and you have ${first - 1}.`,
+        why: `A trait is a group label units share, and enough different units with it on the board switch on a bonus. ${trait.name} switches on with ${first}, and you have ${first - 1}.`,
         hint: `Press ${joiner.name} on the bench, then press an empty space on the board. Watch the trait list on the left.`,
         praise: `${trait.name} is on: its box in the trait list lit up. Point at it to read what it gives.`,
         done: isOn,
@@ -305,7 +305,7 @@ function items(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Give ${carry.name} a second part to make a finished item.`,
-        why: `Two parts join into one finished item. For example, ${parts.first.name} and ${parts.second.name} make ${parts.result.name}.`,
+        why: `Two parts combine into one finished item. For example, ${parts.first.name} and ${parts.second.name} make ${parts.result.name}.`,
         hint: `Press another part in the storage, then press ${carry.name} again.`,
         praise: "Two parts became one finished item. Point at it to read what it does.",
         done: (s) => (onBoardAt(s, carry.id)?.items ?? []).some((i) => !i.isComponent),
@@ -421,7 +421,7 @@ function positioning(ctx: PracticeContext): PracticePlan | null {
         instruction: `Move ${ranged.name} to the back row.`,
         why: `${ranged.name} is ranged: it attacks from a distance, so it is safer at the back.`,
         hint: `Press ${ranged.name}, then press any space in the bottom row.`,
-        praise: "Your ranged unit is now safe behind the front line.",
+        praise: "Your ranged unit is now safer in the back row, behind your front row.",
         done: (s) => onBoardAt(s, ranged.id)?.row === 3,
       },
     ],
@@ -572,6 +572,31 @@ export const PRACTICE: Record<string, (ctx: PracticeContext) => PracticePlan | n
   "first-game-plan": firstGamePlan,
   "shop-odds": shopOdds,
 };
+
+/**
+ * Whether the coach shows the picture's row of part buttons (and the picked
+ * part's explanation) while `task` waits; `task` null means every task is done.
+ * Tasks are done on the picture itself, so the row waits for free exploring
+ * after the last one, except where a task needs it: a "press this part" task
+ * in the practice round (there the parts hold real controls, so they are not
+ * buttons, and keyboard and screen-reader players press the part's name in the
+ * row), and a "press this part" task whose hint is open (every such hint
+ * offers the row as the other way).
+ */
+export function showsPartRow(plan: PracticePlan, task: PracticeTask | null, hintOpen = false): boolean {
+  if (!task) return true;
+  if (!task.target) return false;
+  return plan.mode === "play" || hintOpen;
+}
+
+/**
+ * The part picked when the round opens: none when the plan asks the player to
+ * press a part (a part already picked would compete with the task, or give the
+ * answer away), else the part the tasks work in (`highlight`).
+ */
+export function startPart(plan: PracticePlan): ScreenAreaId | null {
+  return plan.tasks.some((task) => task.target) ? null : (plan.highlight ?? null);
+}
 
 /** The practice plan for a lesson, or null when the lesson has none or the set lacks what it needs. */
 export function practicePlan(lessonId: string, ctx: PracticeContext): PracticePlan | null {

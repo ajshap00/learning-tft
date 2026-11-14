@@ -61,9 +61,11 @@ async function main() {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString, max: 1, idleTimeoutMillis: 0 }) });
 
   try {
+    // The current set and patch: data/sets/current.json, the one source lib/sets currentPatch() reads too.
+    const { setNumber, patch: currentPatch } = readSetJson<{ setNumber: number; patch: string }>("current.json");
     if (flag("clean-old-raw")) {
       const confirm = flag("confirm");
-      const report = await cleanOldRaw(prisma, { keep: rawKeepPatches(Date.now()), confirm });
+      const report = await cleanOldRaw(prisma, { keep: rawKeepPatches(currentPatch), confirm });
       console.log(`Raw copies kept for patches: ${report.keep.join(", ")}`);
       console.log(`Older raw copies: ${JSON.stringify(report.candidates)}; verified against boards: ${report.verified}; mismatched (kept): ${report.mismatched.length}`);
       console.log(confirm ? `Deleted: ${report.deleted}` : "Nothing deleted. Add --confirm to delete the verified ones.");
@@ -74,7 +76,6 @@ async function main() {
     if (!apiKey) throw new Error("RIOT_API_KEY is not set.");
     const region = getRiotRegion();
     const platform = getRiotPlatform();
-    const { setNumber } = readSetJson<{ setNumber: number }>("current.json");
     const queueIds = resolveStandardQueueIds(readSetJson<QueuesFile>(String(setNumber), "tft-queues.json"), SAMPLE_QUEUE_NAMES, []);
     if (queueIds.size === 0) throw new Error("No ranked queue in the set's tft-queues.json.");
 
@@ -102,6 +103,7 @@ async function main() {
       region,
       platform,
       setNumber,
+      currentPatch,
       queueIds,
       targetMatches: numberFlag("target", 200),
       deadlineMs: numberFlag("minutes", 20) * 60_000,

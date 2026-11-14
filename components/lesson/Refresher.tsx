@@ -67,13 +67,15 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xl leading-tight">{section.heading}</h3>
-                  <p className="mt-1.5 text-lg leading-snug font-bold">
-                    {takeaway ?? body}
-                  </p>
-                  {fresh[i] && figure && (
+                  <h2 className="text-xl leading-tight">{section.heading}</h2>
+                  {/* Opened, the card reads in its own order: the body, then the takeaway it ends on. */}
+                  <div id={panelId} hidden={!isOpen}>
+                    <p className="mt-1.5 animate-rise text-lg leading-relaxed text-ink">{body}</p>
+                  </div>
+                  <p className="mt-1.5 text-lg leading-snug font-bold">{takeaway ?? body}</p>
+                  {figure && (fresh[i] || isOpen || !takeaway) && (
                     <div className="mt-3">
-                      <p className="m-0 mb-2 text-sm font-bold text-sky">New example</p>
+                      {fresh[i] && <p className="m-0 mb-2 text-sm font-bold text-sky">New example</p>}
                       {figure}
                     </div>
                   )}
@@ -85,19 +87,13 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                       onClick={() => toggle(i)}
                       className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
                     >
-                      <span aria-hidden="true" className={`inline-flex transition-[rotate] duration-150 ${isOpen ? "rotate-90" : ""}`}>
+                      <span aria-hidden="true" className={`inline-flex transition-[rotate] duration-150 ${isOpen ? "-rotate-90" : "rotate-90"}`}>
                         <ArrowRightIcon size={14} />
                       </span>
                       {isOpen ? "Fold the card" : "Read the card"}
                       <span className="sr-only">: {section.heading}</span>
                     </button>
                   )}
-                  <div id={panelId} hidden={!isOpen} className="animate-rise">
-                    <p className="mt-1 text-lg leading-relaxed text-ink">
-                      {body}
-                    </p>
-                    {!fresh[i] && figure && <div className="mt-4">{figure}</div>}
-                  </div>
                 </div>
               </div>
             </li>

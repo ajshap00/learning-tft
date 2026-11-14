@@ -38,7 +38,8 @@ describe("timeAgo", () => {
 
 describe("longDate", () => {
   it("writes a saved day out in full, and leaves anything else alone", () => {
-    expect(longDate("2026-11-12")).toBe("12 November 2026");
+    expect(longDate("2026-11-12")).toBe("November 12, 2026");
+    expect(longDate(new Date("2026-11-13T23:30:00Z"))).toBe("November 13, 2026");
     expect(longDate("soon")).toBe("soon");
   });
 });

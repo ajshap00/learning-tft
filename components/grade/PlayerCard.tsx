@@ -1,6 +1,7 @@
 import { TacticianPicture } from "@/components/game/TacticianPicture";
 import { Sheet } from "@/components/paper/Sheet";
 import { SHEET_LABEL as LABEL } from "@/components/paper/links";
+import { longDate } from "@/lib/format";
 import type { PlayerCardData } from "@/lib/player/card";
 
 /**
@@ -20,9 +21,7 @@ export function PlayerCard({
   card: PlayerCardData;
 }) {
   const initial = (gameName.trim()[0] ?? "?").toUpperCase();
-  const lastGame = card.lastPlayedAt
-    ? card.lastPlayedAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    : "No games yet";
+  const lastGame = card.lastPlayedAt ? longDate(card.lastPlayedAt) : "No games yet";
   return (
     <Sheet aria-labelledby="student-card-heading">
       <div className="p-5 sm:p-6">

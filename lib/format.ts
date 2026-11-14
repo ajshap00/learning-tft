@@ -26,12 +26,15 @@ export function timeAgo(then: Date, now: Date): string {
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
 
-/** A saved day ("2026-11-12") as "12 November 2026"; anything else comes back unchanged. */
-export function longDate(day: string): string {
-  const date = new Date(`${day}T00:00:00Z`);
-  return Number.isNaN(date.getTime())
-    ? day
-    : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+/**
+ * A saved day ("2026-11-12") or a moment as "November 12, 2026", the site's
+ * date style (docs/editorial-style-guide.md), read in UTC. A string that is
+ * not a day comes back unchanged.
+ */
+export function longDate(day: string | Date): string {
+  const date = typeof day === "string" ? new Date(`${day}T00:00:00Z`) : day;
+  if (Number.isNaN(date.getTime())) return typeof day === "string" ? day : "";
+  return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];

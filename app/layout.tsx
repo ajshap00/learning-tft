@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Bungee, Itim, Permanent_Marker } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { NavProgress } from "@/components/site/NavProgress";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div aria-hidden="true" className="stripe h-1" />
         <NavProgress />
         {children}
+        <Analytics />
       </body>
     </html>
   );

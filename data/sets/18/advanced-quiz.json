@@ -955,7 +955,7 @@
       "options": [
         { "id": "save", "text": "Save past {{maxInterestGold}} now and plan your big spend for early stage 4", "note": "Your health can pay for a few stage 3 losses, and the gold buys your stage 4 spike." },
         { "id": "drip", "text": "Keep spending a little every round to win some fights", "note": "That's the middle lane: mixed results pay no streak gold, still cost health, and leave no gold for your spike." },
-        { "id": "rolldown", "text": "Roll down at level 7 now", "note": "Your carry is a 4-cost unit, only 10% of the shop at level 7, so these rolls rarely find it, and spending now leaves nothing for 4-1." }
+        { "id": "rolldown", "text": "Roll down at level 7 now", "note": "Your carry is a 4-cost unit, only 10% of the shop at level 7, so these rolls rarely find it, and spending now leaves nothing for stage 4." }
       ],
       "answer": "save",
       "explanation": "The worst place is the middle: half-spending, then losing anyway, earns no streak gold and still costs health. With high health and no pairs, the lane that fits is saving: hold, let interest build, and spend big when your board levels to 8 in stage 4.",

@@ -225,7 +225,7 @@
       "changes": [
         {
           "if": "With high health and a win streak",
-          "then": "Level to 8 for the strong unit on your bench and keep the rest, rolling only a little each round. Your health can absorb a loss while interest keeps paying."
+          "then": "See the 4-2 augment first, then level to 8 for the strong unit on your bench and keep the rest. Your health can absorb a loss while interest keeps paying."
         },
         {
           "if": "With low health",
@@ -240,7 +240,7 @@
           "then": "Fewer copies are left to find, so roll less and think about a carry with the same job, as the contested boards lesson shows."
         }
       ],
-      "exception": "If your board already wins its fights at 4-1, you don't need the full roll. Level, put the strong unit from your bench on the board, and roll only until the board stays ahead, so your interest builds back.",
+      "exception": "If your board already wins its fights at 4-1, you don't need the full roll, and you can see the 4-2 augment first. Then level, put the strong unit from your bench on the board, and roll only until the board stays ahead, so your interest builds back.",
       "figure": {
         "kind": "odds",
         "levels": [

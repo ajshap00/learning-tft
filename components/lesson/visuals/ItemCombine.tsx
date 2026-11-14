@@ -115,29 +115,29 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
     >
       <Scene>
         <div ref={sceneRef}>
-        <div className="flex items-start justify-center gap-3 sm:gap-4">
+        <div className="flex items-start justify-center gap-3 py-2 sm:gap-5">
           <div className="flex items-start gap-2">
             {[first, second].map((part, i) => (
               <div
                 key={`${onCarry}-${i}`}
-                className={`flex w-[4.5rem] flex-col items-center gap-1.5 transition-opacity duration-300 ${ready || full ? "opacity-30" : ""}`}
+                className={`flex w-[4.5rem] flex-col items-center gap-1.5 sm:w-20 transition-opacity duration-300 ${ready || full ? "opacity-30" : ""}`}
               >
                 <span data-part>
-                  <ItemIcon item={part} size={52} focusable className="rounded-md ring-1 ring-game-trim/50" />
+                  <ItemIcon item={part} size={64} focusable className="rounded-md ring-1 ring-game-trim/50" />
                 </span>
                 <span className="w-full text-center text-xs leading-tight text-ink-muted">{part.name}</span>
               </div>
             ))}
           </div>
-          <span aria-hidden="true" className="mt-3 font-display text-2xl text-game-trim">
+          <span aria-hidden="true" className="mt-4 font-display text-2xl text-game-trim">
             →
           </span>
-          <div className="flex w-24 flex-col items-center gap-1.5">
+          <div className="flex w-24 flex-col items-center gap-1.5 sm:w-28">
             <span key={`${ready}-${onCarry}`} data-finished className={ready ? "animate-pop" : ""}>
               {ready ? (
-                <ItemIcon item={build.item} size={56} focusable className="rounded-md ring-2 ring-game-trim" />
+                <ItemIcon item={build.item} size={64} focusable className="rounded-md ring-2 ring-game-trim" />
               ) : (
-                <span className="flex size-14 items-center justify-center rounded-md border-2 border-dashed border-game-slate px-1 text-center text-xs leading-tight text-ink-muted">
+                <span className="flex size-16 items-center justify-center rounded-md border-2 border-dashed border-game-slate px-1 text-center text-xs leading-tight text-ink-muted">
                   Finished item
                 </span>
               )}
@@ -149,18 +149,18 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
         <div className="mt-4 flex items-center gap-3 rounded-sm bg-game-navy px-3 pt-3 pb-2">
           <div className="flex flex-col items-center">
             {carry ? (
-              <UnitPortrait unit={carry} sizes="112px" edge className="size-14 rounded-sm" />
+              <UnitPortrait unit={carry} sizes="128px" edge className="size-16 rounded-sm" />
             ) : (
-              <span className="flex size-14 items-center justify-center rounded-sm bg-game-slate text-xs font-bold">Carry</span>
+              <span className="flex size-16 items-center justify-center rounded-sm bg-game-slate text-xs font-bold">Carry</span>
             )}
             <span className="-mt-2 flex gap-px" role="img" aria-label={`${onCarry} of ${slots} item slots used${onCarry > 0 ? `: ${shown.slice(0, onCarry).map((b) => b.item.name).join(", ")}` : ""}`}>
               {Array.from({ length: slots }, (_, i) =>
                 i < onCarry && shown[i] ? (
                   <span key={i} data-carry-slot={i} className="relative">
-                    <ItemIcon item={shown[i].item} size={18} className="rounded-[3px] ring-1 ring-paper" />
+                    <ItemIcon item={shown[i].item} size={20} className="rounded-[3px] ring-1 ring-paper" />
                   </span>
                 ) : (
-                  <span key={i} className="size-[18px] rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
+                  <span key={i} className="size-5 rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
                 ),
               )}
             </span>

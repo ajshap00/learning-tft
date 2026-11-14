@@ -401,7 +401,7 @@
       "subject": "item-decisions",
       "kind": "item-holder",
       "difficulty": 2,
-      "facts": { "round": "4-1", "level": 7, "health": 53, "gold": 52 },
+      "facts": { "round": "4-2", "level": 7, "health": 53, "gold": 52 },
       "board": [
         { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
         { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 2 },
@@ -413,11 +413,11 @@
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
       "prompt": "You just bought {{unit:DA_18_Ahri}}, the carry your items were built for. How do you handle it?",
-      "context": "Round 4-1, medium health, level 7 with a full board. {{unit:DA_Karma18}} holds {{unit:DA_18_Ahri}}'s two items, and {{unit:DA_18_Ahri}} has the same traits as {{unit:DA_Karma18}}.",
+      "context": "Round 4-2, just after the augment, medium health, level 7 with a full board. {{unit:DA_Karma18}} holds {{unit:DA_18_Ahri}}'s two items, and {{unit:DA_18_Ahri}} has the same traits as {{unit:DA_Karma18}}.",
       "options": [
         { "id": "move", "text": "Sell {{unit:DA_Karma18}}, put {{unit:DA_18_Ahri}} in its place and move its items", "note": "The items do far more on the carry they were built for, and selling the holder puts them on your bench to move in the same planning time." },
         { "id": "leave", "text": "Swap {{unit:DA_18_Ahri}} in for {{unit:DA_18_Sentry}}, and leave the items on {{unit:DA_Karma18}}", "note": "{{unit:DA_18_Ahri}} fights without its items while a unit you'll sell keeps them. This is the moment the holder was for." },
-        { "id": "wait", "text": "Keep {{unit:DA_18_Ahri}} on the bench until a second copy comes", "note": "At medium health in stage 4, the board needs to get stronger now; a carry on the bench wins no fights." }
+        { "id": "wait", "text": "Keep {{unit:DA_18_Ahri}} on the bench until a second copy comes", "note": "Swapping costs no gold, so waiting buys nothing: on the bench {{unit:DA_18_Ahri}} uses none of its items, and every fight until a second copy comes is played without them." }
       ],
       "answer": "move",
       "explanation": "Once the carry arrives, the holder's job is done. Sell {{unit:DA_Karma18}} so its items return to your bench, put {{unit:DA_18_Ahri}} in its slot and give it the items in the same planning time, so no fight is played without them. {{unit:DA_18_Ahri}} has the same traits as {{unit:DA_Karma18}}, so nothing switches off, and you keep your gold and interest.",

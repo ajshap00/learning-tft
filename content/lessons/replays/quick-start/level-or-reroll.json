@@ -133,7 +133,7 @@
           "why": [
             "Levelling pays off when one more unit switches on a trait or a strong unit is already on your bench, and here both are true.",
             "Rolling pays off most with several pairs, which you don't have.",
-            "At medium health waiting has a cost, and with the augment picked there's nothing left to wait for, so take the sure gain now and rebuild your savings from what's left."
+            "At medium health waiting has a cost. With the augment picked there's nothing left to wait for, so take the sure gain now and rebuild your savings from what's left."
           ],
           "changes": [
             { "if": "With several pairs and no strong unit", "then": "Roll at level 7 instead, because each reroll is a chance to finish an upgrade." },

@@ -99,7 +99,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A good holder uses the same kind of items, magic items on a Magic unit and attack items on an Attack unit, so the items win fights before the carry arrives."
+          "explanation": "A good holder uses the same kind of items: magic items on a Magic unit, attack items on an Attack unit. That way the items win fights before the carry arrives."
         },
         {
           "question": "A unit for your final board has arrived. When does it go on the board?",

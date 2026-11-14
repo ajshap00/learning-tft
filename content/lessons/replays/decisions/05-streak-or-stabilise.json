@@ -321,7 +321,7 @@
           "matters": [
             "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, so each win now is worth a lot.",
             "Boards that level to 8 first usually spike early in stage 4, so the boards you meet are about to get stronger.",
-            "Level 7 costs only {{levelGold}} gold from here, a small spend that locks in no plan before the 4-2 augment, and the new slot goes straight to the strong unit on your bench."
+            "Level 7 costs only {{levelGold}} gold from here, a small spend that locks in no plan before the 4-2 augment. The new slot goes straight to the strong unit on your bench."
           ],
           "why": [
             "A streak is worth paying for when the spend makes you stronger, and a level with a strong unit ready is a sure gain.",

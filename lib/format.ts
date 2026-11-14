@@ -33,3 +33,16 @@ export function longDate(day: string): string {
     ? day
     : date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/** 3 → "three", 3 with capital → "Three"; above ten the digits ("12"). For counts read from data, never typed by hand. */
+export function countWord(n: number, capital = false): string {
+  const word = COUNT_WORDS[n] ?? String(n);
+  return capital ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}
+
+/** ["A", "B", "C"] → "A, B and C". */
+export function listWords(items: readonly string[]): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}

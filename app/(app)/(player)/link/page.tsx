@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getCurrentPlayer } from "@/lib/player/session";
 
 export const metadata: Metadata = { title: "Link your Riot ID · Learning TFT" };
@@ -35,7 +36,7 @@ export default function LinkPage() {
 
       <p className="mt-10 border-t border-line pt-6 text-base text-ink-muted">
         Not ready yet?{" "}
-        <Button href="/lessons/quick-start" variant="ghost" className="-ml-3">
+        <Button href={LESSONS_HREF} variant="ghost" className="-ml-3">
           Skip for now and keep learning
         </Button>
       </p>

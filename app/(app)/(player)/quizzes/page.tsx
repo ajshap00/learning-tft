@@ -5,6 +5,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { getQuizKit } from "@/lib/quizzes/load";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 
 export const metadata: Metadata = { title: "Quizzes · Learning TFT" };
 
@@ -26,7 +27,7 @@ export default function QuizzesPage() {
         ) : (
           <p className="max-w-prose text-lg">
             The set data is not downloaded yet, so there are no questions to ask. Meanwhile, the{" "}
-            <Link href="/lessons/quick-start" className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
+            <Link href={LESSONS_HREF} className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
               lessons
             </Link>{" "}
             are ready.

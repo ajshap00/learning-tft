@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useAccountState } from "@/components/account/accountState";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 
 /** The five sections, in order. Every page offers all five. */
 const SECTIONS = [
-  { href: "/lessons/quick-start", match: "/lessons", label: "Lessons", short: "Lessons" },
+  { href: LESSONS_HREF, match: "/lessons", label: "Lessons", short: "Lessons" },
   { href: "/matches", match: "/matches", label: "Profile", short: "Profile" },
   { href: "/quizzes", match: "/quizzes", label: "Quizzes", short: "Quizzes" },
   { href: "/cheat-sheet", match: "/cheat-sheet", label: "Cheat sheet", short: "Cheat sheet" },

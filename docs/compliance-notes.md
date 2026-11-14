@@ -47,7 +47,7 @@ Genuine obligations:
 2. **Delete all Game Information if the API licence ends** (Terms, Termination).
 3. **Comply with applicable law** (Terms warranty (i); General Policies). For any EU/UK user or lobby player this means honouring erasure requests within the GDPR deadline.
 4. **Privacy Policy and Terms of Service on the site before the production-key application** (FAQ). The technical spec's milestone 8 already lists a "privacy page".
-5. **Key type:** stop public use on a development or personal key (portal). This is an open question for the owner.
+5. **Key type:** stop public use on a development or personal key (portal). **Done 2026-11-14:** every Riot-powered feature is now limited on the server to the emails in `RIOT_TESTERS` (docs/technical-spec.md, "Riot access"); the public site only shows lessons, quizzes, cheat sheet, practice and boards, which use no Riot key. That fits the personal key's "small private community". Still needing Riot approval before opening Riot features to everyone: a production key (with the site, Terms of Service and Privacy Policy in place, item 4), and RSO if we want sign-in with Riot (not used today).
 
 Nice to have now (cheap, recommended):
 - A short privacy page now. It doubles as the Art. 14 public notice and carries the contact address.

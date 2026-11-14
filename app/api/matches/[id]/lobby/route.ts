@@ -1,3 +1,4 @@
+import { getRiotTester, riotPrivateTestResponse } from "@/lib/access/riot-gate";
 import { errorResponse, failureResponse } from "@/lib/api/respond";
 import { getPrisma } from "@/lib/db/prisma";
 import { getLobbyPeek } from "@/lib/matches/detail";
@@ -12,8 +13,10 @@ const MATCH_ID = /^[A-Z0-9]{2,5}_\d{1,15}$/;
  * every player's place, name ("Player N" when Riot's record has none) and
  * first few units. Read from the stored match only; no Riot call. Someone
  * else's game, or an unknown ID, is a 404.
+ * Private testers only (lib/access/riot-gate.ts).
  */
 export async function GET(_request: Request, ctx: RouteContext<"/api/matches/[id]/lobby">) {
+  if (!(await getRiotTester())) return riotPrivateTestResponse();
   try {
     const { id } = await ctx.params;
     const player = await getCurrentPlayer();

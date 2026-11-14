@@ -7,10 +7,12 @@ import { ReportCard } from "@/components/grade/ReportCard";
 import { MatchList } from "@/components/matches/MatchList";
 import { ProfileStats } from "@/components/matches/ProfileStats";
 import { SyncButton } from "@/components/matches/SyncButton";
+import { RiotPrivateTestNotice } from "@/components/riot/RiotPrivateTestNotice";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { getRiotTester } from "@/lib/access/riot-gate";
 import { getPrisma } from "@/lib/db/prisma";
 import { timeAgo } from "@/lib/format";
 import { listPlayerGames } from "@/lib/matches/list";
@@ -93,6 +95,8 @@ async function AccountLine({ riotId }: { riotId: string | null }) {
 }
 
 async function MatchesContent() {
+  // Private testers only (lib/access/riot-gate.ts): no Riot ID, games, grades or ranks for anyone else.
+  if (!(await getRiotTester())) return <RiotPrivateTestNotice />;
   const player = await getCurrentPlayer();
   const account = player?.riotAccount;
   const accountLine = <AccountLine riotId={account ? `${account.gameName}#${account.tagLine}` : null} />;

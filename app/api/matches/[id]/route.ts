@@ -1,3 +1,4 @@
+import { getRiotTester, riotPrivateTestResponse } from "@/lib/access/riot-gate";
 import { errorResponse, failureResponse } from "@/lib/api/respond";
 import { getPrisma } from "@/lib/db/prisma";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
@@ -10,8 +11,10 @@ const MATCH_ID = /^[A-Z0-9]{2,5}_\d{1,15}$/;
  * GET /api/matches/[id]
  * One of the current player's own games with its full coaching grade and
  * final board. Someone else's game, or an unknown ID, is a 404.
+ * Private testers only (lib/access/riot-gate.ts).
  */
 export async function GET(_request: Request, ctx: RouteContext<"/api/matches/[id]">) {
+  if (!(await getRiotTester())) return riotPrivateTestResponse();
   try {
     const { id } = await ctx.params;
     const player = await getCurrentPlayer();

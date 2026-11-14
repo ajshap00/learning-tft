@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LinkRiotIdForm } from "@/components/riot/LinkRiotIdForm";
+import { RiotPrivateTestNotice } from "@/components/riot/RiotPrivateTestNotice";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { getRiotTester } from "@/lib/access/riot-gate";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getCurrentPlayer } from "@/lib/player/session";
 
@@ -55,6 +57,8 @@ function FormSkeleton() {
 }
 
 async function LinkContent() {
+  // Private testers only (lib/access/riot-gate.ts); everyone else sees the notice.
+  if (!(await getRiotTester())) return <RiotPrivateTestNotice />;
   const player = await getCurrentPlayer();
   const linked = player?.riotAccount;
 

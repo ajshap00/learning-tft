@@ -1,11 +1,11 @@
 import { getRiotRegion, RIOT_REGIONS, type RiotRegion } from "@/config/regions";
+import { getRiotTester, riotPrivateTestResponse } from "@/lib/access/riot-gate";
 import { errorResponse, failureResponse } from "@/lib/api/respond";
 import { getPrisma } from "@/lib/db/prisma";
 import { createPrismaStore } from "@/lib/db/store";
 import { ensureGrades } from "@/lib/matches/grades";
 import { describeSyncResult } from "@/lib/matches/rows";
 import { syncMatches } from "@/lib/matches/sync";
-import { readPlayerUserId } from "@/lib/player/session";
 import { getRiotClient } from "@/lib/riot";
 import { standardQueueIds } from "@/lib/sets";
 
@@ -13,15 +13,14 @@ import { standardQueueIds } from "@/lib/sets";
  * POST /api/matches/sync
  * Fetches the player's recent match IDs and stores any new games, reusing
  * matches already in the database, then grades any game without a coaching
- * grade. At most once per 2 minutes per player.
+ * grade. At most once per 2 minutes per player. Private testers only.
  */
 export async function POST() {
+  const tester = await getRiotTester();
+  if (!tester) return riotPrivateTestResponse();
   try {
-    const userId = await readPlayerUserId();
     const prisma = getPrisma();
-    const account = userId
-      ? await prisma.riotAccount.findUnique({ where: { userId } })
-      : null;
+    const account = await prisma.riotAccount.findUnique({ where: { userId: tester.id } });
     if (!account) {
       return errorResponse("not-linked", "Link your Riot ID first, then check for games.", 400);
     }

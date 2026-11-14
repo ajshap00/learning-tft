@@ -7,12 +7,14 @@ import { ArrowLeftIcon, PlusIcon } from "@/components/lesson/icons";
 import { Lobby } from "@/components/matches/Lobby";
 import { LocalTime } from "@/components/matches/LocalTime";
 import { MatchDetailSkeleton } from "@/components/matches/MatchDetailSkeleton";
+import { RiotPrivateTestNotice } from "@/components/riot/RiotPrivateTestNotice";
 import { StickySide } from "@/components/matches/StickySide";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { LOBBY_SIZE } from "@/config/rating";
+import { getRiotTester } from "@/lib/access/riot-gate";
 import { getPrisma } from "@/lib/db/prisma";
 import { ordinal } from "@/lib/format";
 import { toAreaTiles } from "@/lib/matches/area-tiles";
@@ -52,6 +54,8 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
 
 async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["params"] }) {
   const { id } = await params;
+  // Private testers only (lib/access/riot-gate.ts), checked before the game is looked up.
+  if (!(await getRiotTester())) return <RiotPrivateTestNotice headingLevel={1} />;
   const player = await getCurrentPlayer();
   if (!player?.riotAccount) {
     return (

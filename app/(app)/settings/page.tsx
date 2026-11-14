@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
+import { canUseRiot } from "@/lib/access/riot-testers";
 import { getPrisma } from "@/lib/db/prisma";
 import { getCurrentPlayer, getSessionUser } from "@/lib/player/session";
 
@@ -40,7 +41,10 @@ export default function SettingsPage() {
 async function SettingsContent() {
   const [user, player] = await Promise.all([getSessionUser(), getCurrentPlayer()]);
   if (!user && !player) redirect("/sign-in?next=%2Fsettings");
-  const riot = player?.riotAccount ? `${player.riotAccount.gameName}#${player.riotAccount.tagLine}` : null;
+  // The stored Riot ID is shown to private testers only (lib/access/riot-testers.ts); others just learn that one is saved.
+  const riotAccess = canUseRiot(user);
+  const linked = Boolean(player?.riotAccount);
+  const riot = riotAccess && player?.riotAccount ? `${player.riotAccount.gameName}#${player.riotAccount.tagLine}` : null;
 
   if (!user) {
     return (
@@ -49,9 +53,9 @@ async function SettingsContent() {
           <SectionHeading id="keep-heading" title="Sign in to keep your progress" />
           <p className="mt-3 max-w-prose text-base text-ink-muted">
             Right now your lessons and quiz grades are saved in this browser only.
-            {riot ? ` Your Riot ID ${riot}, your games and their coaching grades are stored on our server, linked to this browser.` : ""}{" "}
+            {linked ? ` Your Riot ID${riot ? ` ${riot}` : ""}, your games and their coaching grades are stored on our server, linked to this browser.` : ""}{" "}
             Sign in and they move into your account, on any device.
-            {riot ? " If that account already has a different Riot ID, it keeps its own and this one is dropped." : ""}
+            {linked ? " If that account already has a different Riot ID, it keeps its own and this one is dropped." : ""}
           </p>
           <Button href="/sign-in?next=%2Fsettings" className="mt-5">
             Sign in
@@ -82,11 +86,17 @@ async function SettingsContent() {
             <dd className="m-0 text-lg font-bold">{methods}</dd>
             <dt className="text-base text-ink-muted">Riot ID</dt>
             <dd className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg font-bold">
-              {riot ?? <span className="font-normal text-ink-muted">Not linked yet</span>}
-              <Link href="/link" className="-my-3 inline-block py-3 text-base text-primary underline underline-offset-4 hover:text-ink">
-                {riot ? "Change" : "Link your Riot ID"}
-                {riot && <span className="sr-only"> Riot ID</span>}
-              </Link>
+              {riot ?? (
+                <span className="font-normal text-ink-muted">
+                  {riotAccess ? "Not linked yet" : `${linked ? "Saved. " : ""}Riot features are in a private test for now.`}
+                </span>
+              )}
+              {riotAccess && (
+                <Link href="/link" className="-my-3 inline-block py-3 text-base text-primary underline underline-offset-4 hover:text-ink">
+                  {riot ? "Change" : "Link your Riot ID"}
+                  {riot && <span className="sr-only"> Riot ID</span>}
+                </Link>
+              )}
             </dd>
           </dl>
         </Card>

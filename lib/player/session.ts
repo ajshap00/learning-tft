@@ -5,7 +5,7 @@ import { cache } from "react";
 import { auth } from "@/lib/auth";
 import { getPrisma } from "@/lib/db/prisma";
 import type { RiotAccount } from "@/lib/generated/prisma/client";
-import { readGuestUserId, setGuestCookie } from "./cookies";
+import { readGuestUserId } from "./cookies";
 import { resolvePlayer, type PlayerRow } from "./resolve";
 
 /**
@@ -14,6 +14,9 @@ import { resolvePlayer, type PlayerRow } from "./resolve";
  * User row whose ID is kept in the httpOnly `ltft_guest` cookie, accepted
  * only while that row has no sign-in methods. Every page and route that
  * shows a player's data asks here; none takes a user ID from the browser.
+ * No new guests are made: linking a Riot ID is for signed-in private testers
+ * (lib/access/riot-gate.ts). Existing guest rows still resolve here, so a
+ * guest's data can be claimed on sign-in or deleted from Settings.
  */
 
 export type SessionUser = { id: string; email: string | null };
@@ -43,25 +46,3 @@ export const getCurrentPlayer = cache(async (): Promise<CurrentPlayer | null> =>
   const [user, guestCookie] = await Promise.all([getSessionUser(), readGuestUserId()]);
   return resolvePlayer({ sessionUserId: user?.id, guestCookie }, loadPlayerRow);
 });
-
-/** The current player's user ID, or null (for routes that only act on an existing player). */
-export async function readPlayerUserId(): Promise<string | null> {
-  return (await getCurrentPlayer())?.userId ?? null;
-}
-
-/**
- * The current player's user ID, creating a guest (and setting its cookie)
- * when there is no player. Signed in, it is always the session's user: a
- * guest is never created then. Cookies can only be set from route handlers
- * and server functions, so only call this from there.
- */
-export async function getOrCreatePlayerUserId(): Promise<string> {
-  const existing = await getCurrentPlayer();
-  if (existing) return existing.userId;
-  const signedIn = await getSessionUser();
-  if (signedIn) return signedIn.id;
-
-  const user = await getPrisma().user.create({ data: {}, select: { id: true } });
-  await setGuestCookie(user.id);
-  return user.id;
-}

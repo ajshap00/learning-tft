@@ -264,7 +264,7 @@ Notes:
 | Route | Does |
 |---|---|
 | `GET/POST /api/auth/[...nextauth]` | Auth.js: sign-in, provider callbacks, session, sign-out |
-| `POST /api/riot/link` | Riot ID → PUUID, save RiotAccount (for the signed-in user, else the guest; never creates a guest while signed in) |
+| `POST /api/riot/link` | Private testers only: Riot ID → PUUID, save RiotAccount for the signed-in user (guests no longer link; see "Riot access") |
 | `POST /api/matches/sync` | Fetch new match IDs, fetch and store missing matches, grade them |
 | `GET /api/matches` | List the player's games with grades |
 | `GET /api/matches/[id]` | One game with full grade detail |
@@ -280,7 +280,7 @@ Notes:
 | `GET /api/timeline` | Series for charts |
 | `DELETE /api/account` | Signed in or guest, `{ confirm: "delete" }`: deletes the user and everything tied to them, runs the shared cleanup, clears the cookies |
 
-Signed-in routes answer `401 { error: { code: "signed-out" } }` without a session. Every route and server action checks the session itself (`getSessionUser` / `getCurrentPlayer` in `lib/player/session.ts`); none takes a user ID from the browser. Bodies are read with `readJson` (JSON content type only) and checked in `lib/account/parse.ts` (known lesson IDs and quiz subjects only, plausible times, capped lists).
+The five Riot routes (`/api/riot/link`, `/api/matches`, `/api/matches/sync`, `/api/matches/[id]`, `/api/matches/[id]/lobby`) answer `403 { error: { code: "riot-private-test" } }` to anyone not on `RIOT_TESTERS`, before reading the body, the guest cookie or the database. Signed-in routes answer `401 { error: { code: "signed-out" } }` without a session. Every route and server action checks the session itself (`getSessionUser` / `getCurrentPlayer` in `lib/player/session.ts`); none takes a user ID from the browser. Bodies are read with `readJson` (JSON content type only) and checked in `lib/account/parse.ts` (known lesson IDs and quiz subjects only, plausible times, capped lists).
 
 ## Riot client rules
 
@@ -298,9 +298,29 @@ AUTH_SECRET
 AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET     a provider stays off while either is empty
 AUTH_DISCORD_ID, AUTH_DISCORD_SECRET
 RIOT_API_KEY
+RIOT_TESTERS                           comma-separated tester emails; empty = nobody (see "Riot access")
 RIOT_REGION=americas
 RIOT_PLATFORM=na1
 ```
+
+## Riot access (added 2026-11-14)
+
+Riot allows a development or personal key only for "just the developer or a small private community" (docs/compliance-notes.md). So the learning site is public, and every feature powered by the Riot key is for private testers only, checked on the server.
+
+- **Open to everyone:** lessons, quizzes, the cheat sheet and its practice round, boards, glossary, sign-in, Settings (sign out, delete data or account).
+- **Testers only:** linking a Riot ID (lookup and save), loading games (sync), Profile (games, coaching grades, report card, ranks), game pages (grade, lobby names and ranks), and the five Riot API routes. Settings shows the stored Riot ID only to testers. Non-testers get `RiotPrivateTestNotice` on the pages and a 403 from the routes; the nav keeps its Profile item and the page explains.
+- **How:** `canUseRiot(user)` in `lib/access/riot-testers.ts` compares the signed-in Auth.js user's email, trimmed and lower-cased, with `RIOT_TESTERS`. Missing or empty lets nobody in. Guests have no email, so they never pass, and no new guests are made. `getRiotTester()` / `riotPrivateTestResponse()` in `lib/access/riot-gate.ts` are what routes and pages call first. `tests/riot-access.test.ts` checks the matching, every route for a guest and a non-tester, and that every app file reaching `lib/riot`, `lib/matches` or `riotAccount` imports the gate (account deletion is the one exemption).
+- **Stored data:** nothing is deleted. A non-tester's Riot ID, games and grades stay in the database and come back when their email is added. Guest claim on sign-in and account deletion work for everyone.
+- **Key problems:** a 401 or 403 from Riot, or no key, logs one `[riot]` line at most once a minute (`KEY_PROBLEM_LOG_INTERVAL_MS`, config/riot.ts), never the key. Testers see "Riot data is unavailable right now". 429 waits for `Retry-After` in the shared limiter; 5xx shows the "Riot's servers aren't answering" message. Nothing assumes a production key or RSO.
+- **Check the browser bundle:** after `npx next build`, `npm run check-bundle` fails if any file in `.next/static` contains `RIOT_API_KEY`, `RIOT_TESTERS`, a `RGAPI-` key or the key's value.
+
+**Where to set them.** Locally in `.env.local`. On Vercel: Project Settings, Environment Variables, for both Production and Preview, then redeploy (a variable change only takes effect on the next deployment).
+
+**When the personal key arrives.**
+1. Replace `RIOT_API_KEY` in `.env.local` and in Vercel (Production and Preview). No code change.
+2. Redeploy on Vercel.
+3. Later, for the milestone 4b sample runner on GitHub Actions, add the key as a repository secret named `RIOT_API_KEY`.
+4. Check that stored PUUIDs still resolve with the new key (compliance notes, open question 3).
 
 ## Build milestones
 

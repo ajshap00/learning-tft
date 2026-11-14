@@ -1,6 +1,12 @@
 import { DEFAULT_PLATFORM, platformHost, regionalHost, type RiotRegion } from "@/config/regions";
-import { DEFAULT_RETRY_AFTER_SECONDS, MAX_RATE_LIMIT_RETRIES, RANKED_QUEUE_TYPE } from "@/config/riot";
 import {
+  DEFAULT_RETRY_AFTER_SECONDS,
+  KEY_PROBLEM_LOG_INTERVAL_MS,
+  MAX_RATE_LIMIT_RETRIES,
+  RANKED_QUEUE_TYPE,
+} from "@/config/riot";
+import {
+  logKeyProblem,
   RiotKeyError,
   RiotNotFoundError,
   RiotRateLimitedError,
@@ -136,6 +142,7 @@ export function createRiotClient({
         throw new RiotNotFoundError(`Riot answered 404 for ${describePath(path)}.`, riotMessage);
       }
       if (response.status === 401 || response.status === 403) {
+        logKeyProblem(`Riot answered ${response.status}: the API key is missing, wrong, or expired.`, KEY_PROBLEM_LOG_INTERVAL_MS);
         throw new RiotKeyError(
           `Riot answered ${response.status}: the API key is missing, wrong, or expired.`,
           response.status,

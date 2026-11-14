@@ -1,7 +1,7 @@
 import { HEALTH_BANDS, QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
-import { streakWords } from "@/lib/lessons/augment-choice";
+import { streakWords, type Rule } from "@/lib/lessons/augment-choice";
 import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
@@ -104,6 +104,8 @@ export const makePartsMake: Maker = (kit, rng) => {
     options,
     correctOptionId: answer.id,
     explanation: `${a.name} + ${b.name} make ${answer.name}. In a game, point at an item part to see what it makes.`,
+    optionNotes: Object.fromEntries(distractors.map((item) => [item.id, `${item.name} is made from ${item.madeFromText}.`])),
+    takeaway: "Before you combine two parts, check what they make, so the item suits a unit on your board.",
   };
 };
 
@@ -163,6 +165,10 @@ export const makeWhoHoldsIt: Maker = (kit, rng) => {
     explanation: defensive
       ? `${item.name} gives ${words}, which ${one ? "keeps" : "keep"} a unit standing. It helps most on ${melee.name}, the front unit that takes the hits. An item on the bench helps nobody.`
       : `${item.name} gives ${words}, which ${one ? "adds" : "add"} damage. It helps most on ${ranged.name}, your damage dealer in the back row. An item on the bench helps nobody.`,
+    optionNotes: (defensive
+      ? { back: `${ranged.name} stays behind the front row and takes fewer hits, so ${words} ${one ? "does" : "do"} less for it.`, bench: "An item on the bench helps in no fights." }
+      : { front: `${melee.name} is there to take hits; damage helps most on the unit that deals it.`, bench: "An item on the bench helps in no fights." }) as Record<string, string>,
+    takeaway: "Defensive items go on the unit in front; damage items go on your damage dealer.",
   };
 };
 
@@ -203,6 +209,8 @@ export const makeCompletesTrait: Maker = (kit, rng) => {
     options,
     correctOptionId: answer.id,
     explanation: `${answer.name} has ${trait.name}. Put it on the board and you have ${first} units with ${trait.name}, which switches the trait on.`,
+    optionNotes: Object.fromEntries(fillers.map((u) => [u.id, `${u.name} has ${listWords(u.traits.map((t) => t.name))}, not ${trait.name}.`])),
+    takeaway: "Before you buy for a trait, count how many units you have and how many it needs.",
   };
 };
 
@@ -237,6 +245,7 @@ export const makeLevelOrRoll: Maker = (kit, rng) => {
     options: shuffle(rng, LEVEL_OR_ROLL_OPTIONS).map((o) => ({ ...o })),
     correctOptionId: s.answer,
     explanation: s.explanation,
+    takeaway: "Roll when your bench holds several pairs; level when one more unit switches on a trait or a good unit is waiting.",
   };
 };
 
@@ -282,6 +291,17 @@ export const makeKeepInterest: Maker = (kit, rng) => {
     picture: { type: "gold", gold },
     options: values.map((n) => ({ id: `g${n}`, text: `${n} gold` })),
     correctOptionId: `g${spend}`,
+    optionNotes: Object.fromEntries(
+      values
+        .filter((n) => n !== spend)
+        .map((n) => [
+          `g${n}`,
+          n < spend
+            ? `Spending ${n} keeps your interest too, but you could spend ${spend}.`
+            : `Spending ${n} leaves ${gold - n} gold, which pays +${interestFor(gold - n, r)} instead of +${interest}.`,
+        ]),
+    ),
+    takeaway: `Interest counts each full ${r.interestPerGold} gold you hold, up to ${r.maxInterestGold}: the gold above that is free to spend.`,
     explanation: capped
       ? `Interest stops at +${r.maxInterest} once you hold ${r.maxInterestGold} gold. Keep ${keep} and the other ${spend} are free to spend.`
       : `${gold} gold holds ${keep === r.interestPerGold ? `one full ${r.interestPerGold}` : `${keep / r.interestPerGold} full ${r.interestPerGold}s`}, so it pays +${interest}. Keep ${keep} and you can spend ${spend} without losing any interest.`,
@@ -318,6 +338,7 @@ export const makeSpendOrSave: Maker = (_kit, rng) => {
     options: shuffle(rng, SPEND_OR_SAVE_OPTIONS).map((o) => ({ ...o })),
     correctOptionId: move,
     explanation: `${MOVE_WORDS[move]}. ${reason}`,
+    takeaway: "Before you spend, name your health as high, medium or low, count your pairs and check for a strong unit waiting.",
   };
 };
 
@@ -349,6 +370,14 @@ export const PLACE_OPTIONS = {
   corner: { text: "In a back corner", spaces: [[3, 0], [3, 6]] as [number, number][] },
 } as const;
 export type PlaceOption = keyof typeof PLACE_OPTIONS;
+
+/** Who each place suits, said after a pick of that place. */
+const PLACE_NOTES: Record<PlaceOption, string> = {
+  front: "The front row is for tanks, which take the first hits.",
+  middle: "The middle rows sit between: a tank there is reached late, and a damage dealer sooner.",
+  back: "The back row is for marksmen and casters, who hit from a distance.",
+  corner: "A back corner is where assassins wait to reach the enemy's back line.",
+};
 
 /** True when every space is one where the job normally stands (lib/lessons/role-chart JOB_PLACE). */
 function standsIn(job: RoleJob, spaces: readonly (readonly [number, number])[]): boolean {
@@ -390,6 +419,8 @@ export const makeWhereStands: Maker = (kit, rng) => {
     options: shuffle(rng, ids).map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
     correctOptionId: right[0],
     explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.`,
+    optionNotes: Object.fromEntries(ids.filter((id) => id !== right[0]).map((id) => [id, PLACE_NOTES[id]])),
+    takeaway: "Place each unit by its job: tanks in front, marksmen and casters behind, assassins in a back corner.",
   };
 };
 
@@ -429,6 +460,12 @@ export const makeWhoMoves: Maker = (kit, rng) => {
     options: shuffle(rng, board).map((p) => ({ id: p.unit.id, text: p.unit.name, detail: roleName(p.unit.role!), unit: p.unit })),
     correctOptionId: stray.id,
     explanation: `${stray.name} is ${withArticle(role)}: it belongs ${JOB_PLACE[stray.role!.job].words}. In the front row it takes the first hits instead of the tanks.`,
+    optionNotes: Object.fromEntries(
+      board
+        .filter((p) => p.unit.id !== stray.id)
+        .map((p) => [p.unit.id, `${p.unit.name} is ${withArticle(roleName(p.unit.role!))}, already ${p.row === 0 ? "in the front row" : "in the back row"} where it belongs.`]),
+    ),
+    takeaway: "Before each fight, check that every unit stands where its job wants it.",
   };
 };
 
@@ -461,6 +498,10 @@ export const makeCommonCost: Maker = (kit, rng) => {
     options: shuffle(rng, costs).map((c) => ({ id: `c${c}`, text: `${c}-cost units` })),
     correctOptionId: `c${cost}`,
     explanation: `At level ${level} the shop shows ${listWords(percents)}, so ${cost}-cost units come up most.`,
+    optionNotes: Object.fromEntries(
+      costs.filter((c) => c !== cost).map((c) => [`c${c}`, row[c - 1] > 0 ? `At level ${level}, ${c}-cost units are only ${Math.round(row[c - 1] * 100)}% of the shop.` : `At level ${level}, ${c}-cost units never show.`]),
+    ),
+    takeaway: "Your level sets which costs your shop shows: to find pricier units, level up first, then roll.",
   };
 };
 
@@ -507,6 +548,7 @@ export const makeCopiesLeft: Maker = (kit, rng) => {
       target === 2
         ? `${per} copies make a 2-star. You have ${n}, so ${need} more.`
         : `${per} copies make a 2-star and ${per} 2-stars make a 3-star, so a 3-star takes ${all} copies. You have ${n}, so ${need} more.`,
+    takeaway: `${per} copies make a 2-star and ${all} make a 3-star: count what you own before you roll for more.`,
   };
 };
 
@@ -538,6 +580,10 @@ export const makeSellBack: Maker = (kit, rng) => {
     options,
     correctOptionId: `n${value}`,
     explanation,
+    ...(stars >= 2 && cost > r.fullSellBackCost && options.some((o) => o.id === `n${paid}`)
+      ? { optionNotes: { [`n${paid}`]: `${paid} gold is what the copies cost; an upgraded ${cost}-cost unit gives back ${r.upgradedSellLoss} less.` } }
+      : {}),
+    takeaway: `1-star units, and upgraded units up to ${r.fullSellBackCost}-cost, sell for what you paid; other upgraded units give back ${r.upgradedSellLoss} less.`,
   };
 };
 
@@ -571,6 +617,12 @@ export const makeStreakGold: Maker = (kit, rng) => {
     options: shuffle(rng, values).map((g) => ({ id: `g${g}`, text: g === 0 ? "None yet" : `+${g} gold` })),
     correctOptionId: `g${gold}`,
     explanation: `${gold === 0 ? `${n} in a row is not a streak yet.` : `${n} in a row pays +${gold}.`} Streaks pay ${ladder}, for wins and losses alike.`,
+    optionNotes: Object.fromEntries(
+      values
+        .filter((g) => g !== gold)
+        .map((g) => [`g${g}`, g === 0 ? `Streaks start paying at ${steps[0].from} in a row.` : `+${g} gold starts at ${steps.find((st) => st.gold === g)!.from} in a row.`]),
+    ),
+    takeaway: "Wins in a row and losses in a row both pay; mixed results pay nothing.",
   };
 };
 
@@ -610,6 +662,10 @@ export const makeLossDamage: Maker = (kit, rng) => {
     options,
     correctOptionId: `n${damage}`,
     explanation: `A stage ${stage} loss costs ${base}, plus ${r.playerDamagePerUnit} for each enemy unit still standing: ${base} + ${left * r.playerDamagePerUnit} = ${damage}.`,
+    ...(options.some((o) => o.id === `n${base}`)
+      ? { optionNotes: { [`n${base}`]: `${base} is only the stage's base; each enemy unit left adds ${r.playerDamagePerUnit}.` } }
+      : {}),
+    takeaway: "Each enemy unit still standing costs you more health, so even a close loss is cheaper than a big one.",
   };
 };
 
@@ -622,6 +678,16 @@ export function clearOffers(offers: QuizAugment[][]): QuizAugment[][] {
   for (const slot of offers) trios = trios.flatMap((t) => slot.map((c) => [...t, c]));
   return trios.filter((t) => t.length === offers.length && t.filter((c) => c.fit === "best").length === 1);
 }
+
+/** One line per rule of the augment lesson (lib/lessons/augment-choice.ts `fitOf`), to take into future games. */
+const RULE_TAKEAWAY: Record<Rule, string> = {
+  early: "Early and healthy, an economy augment pays off for the longest.",
+  ahead: "Healthy and winning, you can afford an economy augment.",
+  low: "Low on health, take the augment that makes your board stronger now.",
+  trait: "When a trait is already on, an augment that boosts it helps every fight.",
+  pairs: "With pairs on the bench, free rerolls are the fastest way to finish them.",
+  "no-plan": "With no plan yet, take an augment that gives you units or emblems to build around.",
+};
 
 /** The moments a question can be made from. */
 const askableMoments = (kit: QuizKit) => kit.augmentMoments.filter((m) => m.offers.length >= 3 && clearOffers(m.offers).length > 0);
@@ -664,6 +730,8 @@ function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQues
     options: shuffle(rng, trio).map((c) => ({ id: c.id, text: c.name, detail: c.short, augment: c })),
     correctOptionId: best.id,
     explanation: `${best.name}. ${why}`,
+    optionNotes: Object.fromEntries(trio.filter((c) => c !== best).map((c) => [c.id, cap(c.why.replace(/^same idea:\s*/i, ""))])),
+    takeaway: RULE_TAKEAWAY[m.rule],
     difficulty: 2,
   };
 }
@@ -755,6 +823,10 @@ export const makeBoardCarry: Maker = (kit, rng) => {
     options: shuffle(rng, [carry, ...others]).map((p) => ({ id: p.unit.id, text: p.unit.name, unit: p.unit })),
     correctOptionId: carry.unit.id,
     explanation: `${carry.unit.name} is the carry: it holds ${listWords(carry.items.map((i) => i.name))}.${tank ? ` ${tank.unit.name} holds tank items to stay standing in front.` : ""}`,
+    optionNotes: Object.fromEntries(
+      others.map((p) => [p.unit.id, p.items.length > 0 ? `${p.unit.name} holds ${listWords(p.items.map((i) => i.name))}: tank items to stay standing in front.` : `${p.unit.name} holds no items on this board.`]),
+    ),
+    takeaway: "To find a board's carry, look for the unit its damage items go to.",
   };
 };
 
@@ -792,6 +864,8 @@ export const makeCarryItem: Maker = (kit, rng) => {
     options: shuffle(rng, [answer, ...wrong]).map((item) => ({ id: item.id, text: item.name, item })),
     correctOptionId: answer.id,
     explanation: `${answer.name} gives ${words}, and this board puts it on ${carry.unit.name}. The others give ${listWords([...new Set(wrong.flatMap((w) => w.statWords ?? []))])}, which suit a tank in front.`,
+    optionNotes: Object.fromEntries(wrong.map((w) => [w.id, `${w.name} gives ${listWords(w.statWords ?? [])}, which suits a tank in front.`])),
+    takeaway: "Damage items go on the carry; tank items go on the units in front.",
   };
 };
 

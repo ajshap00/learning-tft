@@ -1,20 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { AugmentIcon } from "@/components/game/AugmentCard";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import type { QuizQuestion } from "@/lib/quizzes/types";
+import { QuizFeedback } from "./QuizFeedback";
 import { QuizPicture } from "./QuizPicture";
+
+/** How many ideas an advanced question combines. */
+const DIFFICULTY_WORDS = { 1: "One idea", 2: "Two ideas at once", 3: "Several ideas at once" } as const;
 
 /**
  * One quiz question: the scene, a picture, then the answers as a radio group
- * (as in the lesson check). One answer per question: after Check, a kind
- * explanation ("Correct" or "Not quite", never "wrong"), the answer marked,
- * then Next.
+ * (as in the lesson check). One answer per question: after Check, the answer
+ * marked, the verdict ("Correct" or "Not quite", never "wrong") with the
+ * explanation, then what it teaches (QuizFeedback: the note on your pick, why
+ * not the others, the takeaway, the lesson), then Next.
  */
 export function QuizQuestionView({
   question,
@@ -35,7 +39,9 @@ export function QuizQuestionView({
   const [checked, setChecked] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
+  const feedbackRef = useRef<HTMLDivElement | null>(null);
   const right = checked && selected === question.correctOptionId;
+  const answerText = question.options.find((o) => o.id === question.correctOptionId)?.text ?? "";
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
@@ -45,7 +51,12 @@ export function QuizQuestionView({
     if (!selected || checked) return;
     setChecked(true);
     onAnswer(selected === question.correctOptionId, selected);
-    requestAnimationFrame(() => actionsRef.current?.querySelector("button")?.focus());
+    requestAnimationFrame(() => {
+      // Bring the verdict into view when it opens below the screen (phones), then focus Next without scrolling away from it.
+      const box = feedbackRef.current;
+      if (box && box.getBoundingClientRect().top > window.innerHeight * 0.6) box.scrollIntoView({ block: "start" });
+      actionsRef.current?.querySelector("button")?.focus({ preventScroll: true });
+    });
   }
 
   const hasPictures = question.options.some((o) => o.unit || o.item);
@@ -53,8 +64,18 @@ export function QuizQuestionView({
 
   return (
     <section aria-labelledby={`${baseId}-q`} className="animate-rise">
-      <p className="text-base font-bold text-sky">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-bold text-sky">
         Question {number} of {total}
+        {question.difficulty && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-0.5 text-sm text-ink-muted">
+            <span aria-hidden="true" className="flex gap-0.5">
+              {[1, 2, 3].map((d) => (
+                <span key={d} className={`size-1.5 rounded-full ${d <= question.difficulty! ? "bg-sky" : "bg-line-strong"}`} />
+              ))}
+            </span>
+            {DIFFICULTY_WORDS[question.difficulty]}
+          </span>
+        )}
       </p>
       <h2
         id={`${baseId}-q`}
@@ -143,29 +164,25 @@ export function QuizQuestionView({
         </div>
       </fieldset>
 
-      <div aria-live="polite">
+      <div aria-live="polite" ref={feedbackRef} className="scroll-mt-4">
         {checked && (
-          <div
-            className={`mt-5 flex animate-rise items-start gap-3 rounded-control px-4 py-4 text-ink sm:px-5 ${right ? "bg-correct-tint" : "bg-retry-tint"}`}
-          >
-            <span
-              className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${right ? "bg-correct text-correct-tint" : "bg-paper text-retry"}`}
-            >
-              {right ? <CheckIcon size={20} /> : <RetryIcon size={20} />}
-            </span>
-            <div className="leading-snug">
-              <p className="m-0">
-                <strong className={`block text-lg ${right ? "text-correct" : "text-retry"}`}>{right ? "Correct" : "Not quite"}</strong>
-                {question.explanation}
-              </p>
-              {question.lesson && (
-                <p className="m-0 mt-1">
-                  <Link href={question.lesson.href} className="inline-flex min-h-12 items-center font-bold text-ink underline decoration-primary decoration-2 underline-offset-4 hover:text-primary">
-                    Review: {question.lesson.title}
-                  </Link>
+          <div className="mt-5 grid animate-rise gap-4">
+            <div className={`flex items-start gap-3 rounded-control px-4 py-4 text-ink sm:px-5 ${right ? "bg-correct-tint" : "bg-retry-tint"}`}>
+              <span
+                className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${right ? "bg-correct text-correct-tint" : "bg-paper text-retry"}`}
+              >
+                {right ? <CheckIcon size={20} /> : <RetryIcon size={20} />}
+              </span>
+              <div className="leading-snug">
+                <p className="m-0">
+                  <strong className={`block text-lg ${right ? "text-correct" : "text-retry"}`}>
+                    {right ? "Correct" : `Not quite. The answer: ${answerText}`}
+                  </strong>
+                  {question.explanation}
                 </p>
-              )}
+              </div>
             </div>
+            <QuizFeedback question={question} picked={selected} />
           </div>
         )}
       </div>

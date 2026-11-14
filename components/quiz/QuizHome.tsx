@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
@@ -12,6 +11,7 @@ import { LETTER_LABELS } from "@/content/grading";
 import { allGrades, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { availableKinds, makeRun, type RunChoice } from "@/lib/quizzes/makers";
 import { KIND_SUBJECT, QUIZ_SECTIONS, QUIZ_SUBJECTS, sectionOf, type QuizKit, type QuizQuestion, type QuizSubject } from "@/lib/quizzes/types";
+import { QuizFeedback } from "./QuizFeedback";
 import { QuizQuestionView } from "./QuizQuestionView";
 import { currentGradebook, recordQuizAnswer, useGradebook } from "./useGradebook";
 
@@ -371,15 +371,8 @@ function RunResults({
                       <dd className="m-0 font-bold">{answer.text}</dd>
                     </div>
                   </dl>
-                  <p className="m-0 mt-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
-                  {q.lesson && (
-                    <Link
-                      href={q.lesson.href}
-                      className="mt-1 inline-flex min-h-12 items-center font-bold text-ink underline decoration-primary decoration-2 underline-offset-4 hover:text-primary"
-                    >
-                      Review: {q.lesson.title}
-                    </Link>
-                  )}
+                  <p className="m-0 mt-3 mb-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
+                  <QuizFeedback question={q} picked={picked} />
                 </li>
               );
             })}

@@ -8,7 +8,7 @@
       "situations": [
         {
           "id": "odds-cheap-copies",
-          "title": "Pairs to finish at level 4",
+          "title": "Pairs to finish at level 5",
           "setup": [
             "It's 3-1. Your board rolls early for a 1-cost carry, now 2-star, and its plan is to roll at a low level for cheap 3-stars.",
             "Two other units have pairs on your bench, and you've won your last four fights.",
@@ -18,8 +18,8 @@
             "stage": "3-1",
             "health": 96,
             "gold": 58,
-            "level": 4,
-            "xp": 6,
+            "level": 5,
+            "xp": 2,
             "results": "LWWWW",
             "copies": {
               "mine": 3,
@@ -35,8 +35,8 @@
           "question": "Where do you spend the extra gold?",
           "options": [
             {
-              "id": "roll4",
-              "text": "Roll the gold above {{maxInterestGold}} at level 4",
+              "id": "roll5",
+              "text": "Roll the gold above {{maxInterestGold}} at level 5",
               "risk": "Only {{spareGold}} gold is spare, so you get a few rerolls, and they may miss."
             },
             {
@@ -50,9 +50,9 @@
               "risk": "Your pairs stay unfinished, and with a win streak to keep, a few rolls for upgrades help more."
             }
           ],
-          "bestOptionId": "roll4",
+          "bestOptionId": "roll5",
           "matters": [
-            "At low levels the shop is mostly cheap units, and from level 4 on, 1-cost units get rarer with every level you add.",
+            "At low levels the shop is mostly cheap units, and from level 5 on, 1-cost units get rarer with every level you add.",
             "You need {{toThreeStar}} more copies of your carry for its 3-star, and {{poolLeft}} of its {{pool}} are still in the pool.",
             "You hold {{spareGold}} gold above the top interest step, which buys a few rerolls without lowering your interest."
           ],
@@ -64,7 +64,7 @@
           "changes": [
             {
               "if": "If your carry were a 4-cost unit",
-              "then": "Level up first, because at level 4 the shop offers no 4-cost units at all."
+              "then": "Level up first, because at level 5 the shop almost never offers 4-cost units."
             },
             {
               "if": "If the 3-stars were already done",
@@ -78,9 +78,9 @@
           "figure": {
             "kind": "odds",
             "levels": [
-              4,
-              6,
-              8
+              5,
+              7,
+              9
             ],
             "cost": 1
           }

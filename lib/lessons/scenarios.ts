@@ -57,6 +57,8 @@ export type SceneSpec = {
   plan: ScenePlan;
   /** Only boards whose carry costs this much. */
   carryCost?: number;
+  /** Every unit on the board drawn at 2 stars or more (a late board that is upgraded nearly everywhere). Applied before `carryStars`. */
+  upgraded?: true;
   /** The carry drawn at this star level (it must be on the board at this stage and level). */
   carryStars?: 1 | 2 | 3;
   /** Board units at 1 star with one more copy on the bench, each a copy short of a 2-star (the carry first when it is drawn at 1 star). */
@@ -257,6 +259,10 @@ export function validateScenario(
     if (!isWhole(rawScene.carryCost, rules.minUnitCost, rules.maxUnitCost)) fail(`"${at}.scene.carryCost" must be a cost from ${rules.minUnitCost} to ${rules.maxUnitCost}`);
     scene.carryCost = rawScene.carryCost as number;
   }
+  if (rawScene.upgraded !== undefined) {
+    if (rawScene.upgraded !== true) fail(`"${at}.scene.upgraded" must be true (or left out)`);
+    scene.upgraded = true;
+  }
   if (rawScene.carryStars !== undefined) {
     if (!isWhole(rawScene.carryStars, 1, 3)) fail(`"${at}.scene.carryStars" must be 1, 2 or 3`);
     scene.carryStars = rawScene.carryStars as 1 | 2 | 3;
@@ -282,7 +288,7 @@ export function validateScenario(
     scene.traits = true;
   }
   for (const key of Object.keys(rawScene)) {
-    if (!["plan", "carryCost", "carryStars", "pairs", "waiting", "parts", "highlight", "traits"].includes(key)) fail(`"${at}.scene" has an unknown key "${key}"`);
+    if (!["plan", "carryCost", "upgraded", "carryStars", "pairs", "waiting", "parts", "highlight", "traits"].includes(key)) fail(`"${at}.scene" has an unknown key "${key}"`);
   }
   if (state.copies && !scene.carryCost) fail(`"${at}.state.copies" needs "scene.carryCost", so the pool size is known`);
   // The bench holds the pairs' copies, the waiting unit and nothing else of the board's.

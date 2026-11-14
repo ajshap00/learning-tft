@@ -50,7 +50,7 @@ describe("decisions track", () => {
 
   it("is the third track, Advanced, opening with three lessons in order and new pictures", () => {
     expect(TRACK_IDS).toEqual(["quick-start", "next-steps", "decisions"]);
-    expect(getTrack("decisions").title).toBe("Judge the moment");
+    expect(getTrack("decisions").title).toBe("Make the right call");
     expect(getTrack("decisions").level).toBe("Advanced");
     expect(lessons.slice(0, 3).map((l) => l.id)).toEqual(["spend-or-save", "team-strength", "your-opening"]);
     expect(lessons.map((l) => l.order)).toEqual(lessons.map((_, i) => i + 1));

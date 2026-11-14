@@ -13,7 +13,10 @@
  * the board, never entered. Pure: no file access, no set data imports.
  */
 
+import { holderFit } from "@/lib/game/item-fit";
 import { fightsBefore, plays, traitCounts } from "@/lib/lessons/augment-choice";
+import type { ItemStat } from "@/lib/sets/lookup";
+import type { UnitRole } from "@/lib/sets/roles";
 import { SCENARIO_KINDS, KIND_SUBJECT, type Difficulty, type QuizSubject, type ScenarioKind } from "./types";
 
 export type ScenarioPiece = { unitId: string; row: number; col: number; stars: number; itemIds?: string[] };
@@ -35,8 +38,10 @@ export type AdvancedScenario = {
   items?: string[];
   /**
    * The unit the item choice serves (it may not be on the board yet). When
-   * given, the answer's item must be one of that unit's recommended items
-   * (unit-items.json) and no other option's item may be.
+   * given, the answer's item must be a good fit for it by its role and the
+   * item's stats (lib/game/item-fit holderFit), whether or not it is on the
+   * unit's usual list; at difficulty 1 every other item option must be a poor
+   * fit, so the one idea asked is clear.
    */
   carry?: string;
   prompt: string;
@@ -57,13 +62,11 @@ export type AdvancedQuizFile = {
 
 /** What the checks need from the set data and the lessons. */
 export type AdvancedCatalogue = {
-  /** A unit of the current set with a picture, or null. */
-  unit(id: string): { name: string; traits: string[] } | null;
-  /** An item of the current set (parts, finished, radiant, artifacts), or null. */
-  item(id: string): { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null } | null;
+  /** A unit of the current set with a picture, or null; its role judges which items it uses. */
+  unit(id: string): { name: string; traits: string[]; role?: UnitRole } | null;
+  /** An item of the current set (parts, finished, radiant, artifacts), or null; its stat values judge who uses it. */
+  item(id: string): { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null; stats?: ItemStat[] } | null;
   trait(id: string): { name: string; breakpoints: number[] } | null;
-  /** The unit's recommended items (unit-items.json), best first. */
-  recommendedItems(unitId: string): string[];
   lessonExists(track: string, id: string): boolean;
 };
 
@@ -158,8 +161,17 @@ export function xpToNext(level: number, rules: Record<string, unknown>): number 
  * combined); every unit and item id in the current set; `components` are
  * item parts and `items` finished items; options unique, each with a note;
  * item options built from the held parts for item-from-parts and item-slam;
- * the `carry` rule; the answer among the options; the lesson exists; every
- * placeholder fills.
+ * the `carry` rule (the answer's item is a good fit for the carry by role and
+ * stats; at difficulty 1 the other items are poor fits); when one finished
+ * item waits on the bench and the options are units, the answer's unit has a
+ * free slot and is a good fit for it; the answer among the options; the
+ * lesson exists; every placeholder fills.
+ *
+ * Fit comes from lib/game/item-fit (role and stats), never from whether an
+ * item is on a unit's usual list. These checks keep the answer a sound
+ * holder and a beginner's misfits clear; whether a good-fit distractor
+ * loses for the reason its note gives (stage, health, parts left, a holder
+ * about to be replaced) is the author's to check against the board.
  */
 export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalogue, rules: AdvancedRules & Record<string, unknown>): string[] {
   const problems: string[] = [];
@@ -255,12 +267,25 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
       }
     }
     if (!optionIds.has(s.answer)) say(`answer "${s.answer}" is not one of the options`);
+    const answer = options.find((o) => o.id === s.answer);
     if (s.carry !== undefined) {
-      if (!cat.unit(s.carry)) say(`carry ${s.carry} is not in the set data`);
-      const wanted = new Set(cat.recommendedItems(s.carry));
-      const on = options.filter((o) => o.itemId && wanted.has(o.itemId)).map((o) => o.id);
-      if (options.some((o) => o.itemId) && (on.length !== 1 || on[0] !== s.answer))
-        say(`exactly the answer's item should be one of ${s.carry}'s recommended items; these are: ${on.join(", ") || "none"}`);
+      const carry = cat.unit(s.carry);
+      if (!carry) say(`carry ${s.carry} is not in the set data`);
+      const fit = (o: ScenarioOption) => {
+        const item = o.itemId ? cat.item(o.itemId) : null;
+        return carry && item ? holderFit(item, carry) : "unknown";
+      };
+      if (carry && answer?.itemId && fit(answer) !== "good") say(`the answer's item ${answer.itemId} is not a good fit for ${s.carry} by its role and the item's stats`);
+      if (carry && s.difficulty === 1)
+        for (const o of options.filter((x) => x.itemId && x.id !== s.answer && fit(x) !== "poor"))
+          say(`option ${o.id}: at difficulty 1 a wrong item should be a poor fit for ${s.carry}, and ${o.itemId} is not`);
+    }
+    const benchItem = s.items?.length === 1 ? cat.item(s.items[0]) : null;
+    if (benchItem && answer?.unitId) {
+      const holder = cat.unit(answer.unitId);
+      const piece = board.find((p) => p.unitId === answer.unitId);
+      if ((piece?.itemIds?.length ?? 0) >= rules.itemsPerUnit) say(`the answer's unit ${answer.unitId} has no free item slot`);
+      if (holder && holderFit(benchItem, holder) !== "good") say(`${s.items![0]} is not a good fit for the answer's unit ${answer.unitId} by its role and the item's stats`);
     }
 
     // Text and lesson.

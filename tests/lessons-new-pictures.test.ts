@@ -58,7 +58,7 @@ describe("item hand-out picture", () => {
 
   it("says when a damage item does not suit the carry's role", () => {
     const attackCarry = { ...carry, unit: { ...carry.unit, role: { damage: "attack" as const, job: "marksman" as const } } };
-    const apItem = { ...off.item, name: "Test Rod", statWords: ["ability power"] };
+    const apItem = { ...off.item, name: "Test Rod", statWords: ["ability power"], stats: [{ key: "AP", value: 35 }] };
     const v = verdictFor(apItem, attackCarry, 0, cap);
     expect(v.tone).toBe("okay");
     expect(v.text).toMatch(/ability power.*Attack Marksman/);

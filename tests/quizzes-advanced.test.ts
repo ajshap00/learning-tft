@@ -3,6 +3,7 @@
 // scenario's question agrees with the set files read on their own here.
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
+import { holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
@@ -12,14 +13,15 @@ import { scenarioQuestion } from "@/lib/quizzes/makers";
 import { makeRun } from "@/lib/quizzes/select";
 import { KIND_SUBJECT } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
+import { parseRole } from "@/lib/sets/roles";
 import type { SetDetails } from "@/lib/sets/lookup";
+import type { UnitRole } from "@/lib/sets/roles";
 
 const setNumber = currentSetNumber();
 const lookup = getSetLookup(setNumber)!;
 const kit = getQuizKit()!;
 const raw = loadSetFile<AdvancedQuizFile>("advanced-quiz.json");
 const details = loadSetFile<SetDetails>("set-details.json");
-const unitItems = loadSetFile<{ units: Record<string, string[]> }>("unit-items.json");
 
 describe("advanced-quiz.json", () => {
   it("passes every check, and the kit holds each scenario", () => {
@@ -60,7 +62,12 @@ describe("advanced-quiz.json", () => {
     }
   });
 
-  it("item options from held parts match the recipes, and only the answer suits the carry", () => {
+  it("item options from held parts match the recipes, and the answer's item or holder suits its unit by role and stats", () => {
+    const roleOf = (id: string) => {
+      const role = parseRole(details.units[id]?.role);
+      return role === "unknown" ? {} : { role };
+    };
+    const statsOf = (id: string) => ({ stats: details.items?.[id]?.statValues ?? [] });
     for (const s of raw.scenarios) {
       if (s.kind === "item-from-parts" || s.kind === "item-slam") {
         for (const o of s.options.filter((x) => x.itemId)) {
@@ -68,10 +75,9 @@ describe("advanced-quiz.json", () => {
           expect(partsLeft(s.components ?? [], recipe), `${s.id} ${o.itemId}`).not.toBeNull();
         }
       }
-      if (s.carry && s.options.some((o) => o.itemId)) {
-        const wanted = unitItems.units[s.carry] ?? [];
-        expect(s.options.filter((o) => o.itemId && wanted.includes(o.itemId)).map((o) => o.id), s.id).toEqual([s.answer]);
-      }
+      const answer = s.options.find((o) => o.id === s.answer)!;
+      if (s.carry && answer.itemId) expect(holderFit(statsOf(answer.itemId), roleOf(s.carry)), s.id).toBe("good");
+      if (s.items?.length === 1 && answer.unitId) expect(holderFit(statsOf(s.items[0]), roleOf(answer.unitId)), s.id).toBe("good");
     }
   });
 
@@ -89,24 +95,31 @@ describe("advanced-quiz.json", () => {
 
 describe("validateAdvancedQuiz catches", () => {
   // A made-up set, so these cases never depend on the real file's scenarios.
-  const UNITS: Record<string, string[]> = { tank: ["guard"], mage: ["spark"], mage2: ["spark"], archer: ["guard"] };
-  const ITEMS: Record<string, { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null }> = {
+  const UNITS: Record<string, { traits: string[]; role: UnitRole }> = {
+    tank: { traits: ["guard"], role: { damage: "magic", job: "tank" } },
+    mage: { traits: ["spark"], role: { damage: "magic", job: "caster" } },
+    mage2: { traits: ["spark"], role: { damage: "magic", job: "caster" } },
+    archer: { traits: ["guard"], role: { damage: "attack", job: "marksman" } },
+  };
+  const stat = (key: string, value: number) => ({ key, value });
+  const ITEMS: Record<string, { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null; stats?: { key: string; value: number }[] }> = {
     rod: { name: "Rod", isComponent: true, recipe: null },
     tear: { name: "Tear", isComponent: true, recipe: null },
     glove: { name: "Glove", isComponent: true, recipe: null },
     vest: { name: "Vest", isComponent: true, recipe: null },
-    staff: { name: "Staff", isComponent: false, category: "finished", recipe: ["rod", "tear"] },
-    gauntlet: { name: "Gauntlet", isComponent: false, category: "finished", recipe: ["rod", "glove"] },
-    justice: { name: "Justice", isComponent: false, category: "finished", recipe: ["tear", "glove"] },
-    blue: { name: "Blue", isComponent: false, category: "finished", recipe: ["tear", "tear"] },
-    plate: { name: "Plate", isComponent: false, category: "finished", recipe: ["vest", "vest"] },
+    sword: { name: "Sword", isComponent: true, recipe: null },
+    staff: { name: "Staff", isComponent: false, category: "finished", recipe: ["rod", "tear"], stats: [stat("AP", 30), stat("ManaRegen", 1)] },
+    gauntlet: { name: "Gauntlet", isComponent: false, category: "finished", recipe: ["rod", "glove"], stats: [stat("AP", 35), stat("CritChance", 35)] },
+    justice: { name: "Justice", isComponent: false, category: "finished", recipe: ["tear", "glove"], stats: [stat("AD", 20), stat("AP", 20), stat("ManaRegen", 1)] },
+    edge: { name: "Edge", isComponent: false, category: "finished", recipe: ["sword", "glove"], stats: [stat("AD", 35), stat("CritChance", 35)] },
+    blue: { name: "Blue", isComponent: false, category: "finished", recipe: ["tear", "tear"], stats: [stat("AD", 15), stat("AP", 15), stat("ManaRegen", 5)] },
+    plate: { name: "Plate", isComponent: false, category: "finished", recipe: ["vest", "vest"], stats: [stat("Armor", 40)] },
     badge: { name: "Spark Badge", isComponent: false, category: "emblem", recipe: ["rod", "vest"] },
   };
   const fake: AdvancedCatalogue = {
-    unit: (id) => (UNITS[id] ? { name: id[0].toUpperCase() + id.slice(1), traits: UNITS[id] } : null),
+    unit: (id) => (UNITS[id] ? { name: id[0].toUpperCase() + id.slice(1), ...UNITS[id] } : null),
     item: (id) => ITEMS[id] ?? null,
     trait: (id) => ({ guard: { name: "Guard", breakpoints: [2] }, spark: { name: "Spark", breakpoints: [2] } })[id] ?? null,
-    recommendedItems: (id) => (id === "mage" ? ["gauntlet", "blue"] : []),
     lessonExists: (track, id) => track === "decisions" && id === "item-calls",
   };
   const scenario = (): AdvancedScenario => ({
@@ -158,7 +171,18 @@ describe("validateAdvancedQuiz catches", () => {
     ["a lesson that does not exist", (s) => (s.lesson = { track: "decisions", id: "no-such-lesson" }), /does not exist/],
     ["a difficulty out of range", (s) => ((s as { difficulty: number }).difficulty = 4), /difficulty/],
     ["a kind from the other subject", (s) => (s.kind = "game-tempo"), /belongs to game-decisions/],
-    ["two options the carry wants", (s) => ((s.components = ["rod", "tear", "glove", "tear"]), (s.options[0].itemId = "blue")), /recommended items/],
+    ["an answer item the carry does not use", (s) => ((s.components = ["rod", "tear", "glove", "sword"]), (s.options[1].itemId = "edge")), /not a good fit for mage/],
+    ["a good-fit wrong item at difficulty 1", (s) => (s.difficulty = 1), /option staff: at difficulty 1/],
+    [
+      "a bench item given to a unit that does not use it",
+      (s) => ((s.components = []), (s.items = ["plate"]), (s.carry = undefined), (s.options = [{ id: "mage", unitId: "mage", note: "A holder." }, { id: "bench", text: "Bench", note: "No fights." }]), (s.answer = "mage")),
+      /plate is not a good fit for the answer's unit mage/,
+    ],
+    [
+      "a bench item given to a unit with no free slot",
+      (s) => ((s.components = []), (s.items = ["staff"]), (s.carry = undefined), (s.board[1].itemIds = ["blue", "blue", "blue"]), (s.options = [{ id: "mage", unitId: "mage", note: "A holder." }, { id: "bench", text: "Bench", note: "No fights." }]), (s.answer = "mage")),
+      /has no free item slot/,
+    ],
     ["a streak longer than the fights", (s) => (s.facts.streak = 9), /longer than/],
     ["health a win streak could not leave you with", (s) => (s.facts.health = 84), /last 2 were wins/],
     ["health higher than a loss streak allows", (s) => ((s.facts.round = "4-1"), (s.facts.streak = -6), (s.facts.health = 80)), /higher than 6 lost fights/],

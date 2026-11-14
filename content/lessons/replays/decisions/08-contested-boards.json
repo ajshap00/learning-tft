@@ -159,7 +159,7 @@
           ],
           "state": {
             "stage": "3-2",
-            "health": 82,
+            "health": 86,
             "gold": 52,
             "level": 4,
             "xp": 4,
@@ -225,23 +225,23 @@
       ],
       "checks": [
         {
-          "question": "How do you work out how contested your carry is?",
+          "question": "You'll meet a different player next round from the one you met last round. What do you do with your layout?",
           "options": [
             {
               "id": "a",
-              "text": "Take the copies you hold and the copies you can see away from the pool's size"
+              "text": "Keep last round's layout, since it worked once"
             },
             {
               "id": "b",
-              "text": "Count how many players have looked at it"
+              "text": "Scout who you'll meet and place your units against their board"
             },
             {
               "id": "c",
-              "text": "Notice how often it shows in your shop"
+              "text": "Move every unit to the back row"
             }
           ],
-          "correctOptionId": "a",
-          "explanation": "Contested is a number, not a feeling. What's left after taking away every copy you can see is all you can ever find, however often you reroll."
+          "correctOptionId": "b",
+          "explanation": "Scouting tells you how the boards you'll meet attack, so the right layout depends on who you meet next, not on who you met last."
         },
         {
           "question": "Late in the game, a rival shares a few units with your mostly finished board. Do you switch boards?",
@@ -297,7 +297,7 @@
           ],
           "state": {
             "stage": "3-2",
-            "health": 70,
+            "health": 74,
             "gold": 38,
             "level": 6,
             "xp": 6,

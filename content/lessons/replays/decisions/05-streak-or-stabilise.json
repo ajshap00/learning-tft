@@ -215,23 +215,23 @@
       ],
       "checks": [
         {
-          "question": "Your win streak is about to reach {{streakStep3Length}} wins in a row. What changes?",
+          "question": "You've won {{streakStep2Length}} in a row, so one more win takes the streak bonus to its top. Your board is clearly ahead of the next opponents and has a pair to finish. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "The bonus reaches its top, +{{maxStreakGold}} a round"
+              "text": "Hold everything and hope the streak holds"
             },
             {
               "id": "b",
-              "text": "Streak gold stops being paid"
+              "text": "Spend a little to finish the pair and keep winning"
             },
             {
               "id": "c",
-              "text": "Your interest doubles"
+              "text": "Sell a unit to bank more gold"
             }
           ],
-          "correctOptionId": "a",
-          "explanation": "The streak bonus grows to +{{maxStreakGold}} a round at {{streakStep3Length}} wins in a row, on top of +{{pvpWinGold}} for each win, so a long streak is worth more each round."
+          "correctOptionId": "b",
+          "explanation": "The bonus reaches +{{maxStreakGold}} a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight."
         },
         {
           "question": "You've been changing your plan after almost every round in stage 3. When should you change lanes?",

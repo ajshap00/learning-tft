@@ -85,29 +85,56 @@
         {
           "question": "Your board is built on a 4-cost carry, and you're level 7 with plenty of gold. Where should the big roll happen?",
           "options": [
-            { "id": "a", "text": "At level 7, straight away" },
-            { "id": "b", "text": "At level 8, where 4-cost units turn up far more often" },
-            { "id": "c", "text": "At level 6, where rerolls go further" }
+            {
+              "id": "a",
+              "text": "At level 7, straight away"
+            },
+            {
+              "id": "b",
+              "text": "At level 8, where 4-cost units turn up far more often"
+            },
+            {
+              "id": "c",
+              "text": "At level 6, where rerolls go further"
+            }
           ],
           "correctOptionId": "b",
           "explanation": "A 4-cost carry hides at level 7, and level 8 makes 4-cost units far more common. Get to the right level first, then roll."
         },
         {
-          "question": "Before a big roll, why pick a gold floor?",
+          "question": "It's stage 5, your health is low, and your board is at its final level with upgrades still to find. How much interest do you protect?",
           "options": [
-            { "id": "a", "text": "So one unlucky roll doesn't leave you with nothing" },
-            { "id": "b", "text": "So the shop shows pricier units" },
-            { "id": "c", "text": "Because rerolls cost more below it" }
+            {
+              "id": "a",
+              "text": "Keep {{maxInterestGold}} so interest stays full"
+            },
+            {
+              "id": "b",
+              "text": "Little: winning the next fight matters more now"
+            },
+            {
+              "id": "c",
+              "text": "Keep everything until stage 6"
+            }
           ],
-          "correctOptionId": "a",
-          "explanation": "A gold floor is the amount you decide not to spend below. It keeps some gold to try again, or to rebuild interest, if the roll misses."
+          "correctOptionId": "b",
+          "explanation": "Late in the game few rounds are left for interest to pay you back, while every loss costs more. With low health, winning the next fight matters more than interest."
         },
         {
           "question": "Your roll-down worked, and your board now wins its fights. What next?",
           "options": [
-            { "id": "a", "text": "Keep rolling until the gold is gone" },
-            { "id": "b", "text": "Sell a unit to roll some more" },
-            { "id": "c", "text": "Stop rolling and let your interest build back up" }
+            {
+              "id": "a",
+              "text": "Keep rolling until the gold is gone"
+            },
+            {
+              "id": "b",
+              "text": "Sell a unit to roll some more"
+            },
+            {
+              "id": "c",
+              "text": "Stop rolling and let your interest build back up"
+            }
           ],
           "correctOptionId": "c",
           "explanation": "Saved gold is there to buy a strong board when it matters. Once the board wins, more rolls add little, so let interest build back up."
@@ -196,9 +223,18 @@
         {
           "question": "Why is tempo worth little in stage 2 but a lot in stage 5?",
           "options": [
-            { "id": "a", "text": "Rerolls cost more in stage 5" },
-            { "id": "b", "text": "Interest stops after stage 2" },
-            { "id": "c", "text": "Losses are small early and big late" }
+            {
+              "id": "a",
+              "text": "Rerolls cost more in stage 5"
+            },
+            {
+              "id": "b",
+              "text": "Interest stops after stage 2"
+            },
+            {
+              "id": "c",
+              "text": "Losses are small early and big late"
+            }
           ],
           "correctOptionId": "c",
           "explanation": "In stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left it costs {{lossStage5With3Units}}. Each round on a weak board costs far more late."
@@ -206,9 +242,18 @@
         {
           "question": "You're about to roll down, and scouting shows two players holding copies of your carry. What does that change?",
           "options": [
-            { "id": "a", "text": "Fewer copies are left to find, so expect less from each reroll" },
-            { "id": "b", "text": "Nothing, because everyone's shop is separate" },
-            { "id": "c", "text": "Your rerolls get cheaper" }
+            {
+              "id": "a",
+              "text": "Fewer copies are left to find, so expect less from each reroll"
+            },
+            {
+              "id": "b",
+              "text": "Nothing, because everyone's shop is separate"
+            },
+            {
+              "id": "c",
+              "text": "Your rerolls get cheaper"
+            }
           ],
           "correctOptionId": "a",
           "explanation": "Copies other players hold are copies you can't find. Scout before you roll, so you know how much the roll can really give you."
@@ -216,9 +261,18 @@
         {
           "question": "Your carry is a 1-cost unit you want at 3-star. Do you level to 8 before rolling?",
           "options": [
-            { "id": "a", "text": "Yes, because higher levels show more of every unit" },
-            { "id": "b", "text": "No: stay low, where 1-cost units are common, and roll there" },
-            { "id": "c", "text": "Yes, and roll again at 9" }
+            {
+              "id": "a",
+              "text": "Yes, because higher levels show more of every unit"
+            },
+            {
+              "id": "b",
+              "text": "No: stay low, where 1-cost units are common, and roll there"
+            },
+            {
+              "id": "c",
+              "text": "Yes, and roll again at 9"
+            }
           ],
           "correctOptionId": "b",
           "explanation": "Boards built on cheap 3-stars stay at one level and roll there, because their units are most common at a low level. Spending at another plan's moment wastes gold."
@@ -304,9 +358,18 @@
         {
           "question": "Your board stays at level 6 for a 2-cost carry. Your health is high and you hold well under {{maxInterestGold}} gold. What fits?",
           "options": [
-            { "id": "a", "text": "Build up to {{maxInterestGold}}, then roll only the gold above it" },
-            { "id": "b", "text": "Roll everything now" },
-            { "id": "c", "text": "Level to 7 first" }
+            {
+              "id": "a",
+              "text": "Build up to {{maxInterestGold}}, then roll only the gold above it"
+            },
+            {
+              "id": "b",
+              "text": "Roll everything now"
+            },
+            {
+              "id": "c",
+              "text": "Level to 7 first"
+            }
           ],
           "correctOptionId": "a",
           "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the spare, so interest stays at +{{maxInterest}} while each round still gives you chances."
@@ -314,22 +377,40 @@
         {
           "question": "You roll down at a level where your carry's cost is rare, with no pairs on your bench. What usually happens?",
           "options": [
-            { "id": "a", "text": "The shop makes up for it with extra copies" },
-            { "id": "b", "text": "You see shop after shop of units you can't use" },
-            { "id": "c", "text": "Your interest keeps paying as normal" }
+            {
+              "id": "a",
+              "text": "The shop makes up for it with extra copies"
+            },
+            {
+              "id": "b",
+              "text": "You see shop after shop of units you can't use"
+            },
+            {
+              "id": "c",
+              "text": "Your interest keeps paying as normal"
+            }
           ],
           "correctOptionId": "b",
           "explanation": "A roll-down needs the right level and pairs on the bench. Without them, the same gold buys shop after shop of units you can't use."
         },
         {
-          "question": "Why do the big spending moments come right after a level up?",
+          "question": "Late in stage 5 your health is high, but your board is at its final level with upgrades still to find. Is keeping full interest still worth much?",
           "options": [
-            { "id": "a", "text": "Rerolls are cheaper straight after a level up" },
-            { "id": "b", "text": "The shop refreshes for free" },
-            { "id": "c", "text": "The new level adds a slot and shows pricier units more often" }
+            {
+              "id": "a",
+              "text": "Yes, interest matters most late in the game"
+            },
+            {
+              "id": "b",
+              "text": "Less and less: few rounds are left for it to pay you back"
+            },
+            {
+              "id": "c",
+              "text": "Yes, because high health means you never need to spend"
+            }
           ],
-          "correctOptionId": "c",
-          "explanation": "A level up adds a slot and raises the odds of pricier units, so each reroll straight after it is worth more."
+          "correctOptionId": "b",
+          "explanation": "Interest needs rounds to pay you back, and late in the game there are few left. Gold you still hold when the game ends buys nothing, so spend it on the upgrades that remain."
         }
       ]
     }

@@ -12,7 +12,7 @@ Read with it:
 | Surface | Voice | Shape |
 |---|---|---|
 | Lessons, replays, situations | A friendly, knowledgeable coach talking to one player. "You", contractions fine. | Connected sentences that carry the reason ("because", "so", "which means", "otherwise", "instead"). Explain each game word the first time it appears. Never clipped fact-sheet lines. |
-| Quiz questions and explanations | The same coach. The question is a short moment; the explanation says why the answer wins and why the others lose here. | A `takeaway` is one line for future games, often a question then the move ("Low health? Build the best item your parts make now."). |
+| Quiz questions and explanations | The same coach. The question is a short moment; the explanation says why the answer wins and why the others lose here. | A `takeaway` is one line for future games, often a question then the move ("Low health? Build the best item your parts make now, for a unit that can use it."). |
 | Coaching (test results, report card, teacher's note) | Kind and specific. Start with one thing that went well; one fix, tied to a real number, linked to a lesson. | Never "bad" or "wrong": say "next time, try". A miss in any check is "Not quite". |
 | Interface labels and buttons | Plain, short, the site's own words. | A button says what happens: "Open the cheat sheet", "Start learning", "Show me how". |
 | Reference cards (boards tips, Play it when / Skip it when, cheat sheet) | Short imperative lines. | Stay within the word budget in code: `BUDGET` in `lib/boards/tips.ts`, `WHEN_LIMITS` in `lib/boards/when.ts`. A glossary word may appear as shorthand only when it is linked to the glossary. |
@@ -43,7 +43,7 @@ Feature names are capitalised as names on labels and at the start of a line, and
 
 ## 3. Feature names
 
-| Feature | Label | In a sentence | Not |
+| Feature | Label | In a sentence | Not as a name for it |
 |---|---|---|---|
 | Lessons | Lessons | the lessons, lesson 3 | course, module |
 | The three levels | Fundamentals, Intermediate, Advanced | "the Advanced lessons" (always capitalised: they are names) | beginner, expert, quick start, next steps (those are track ids) |
@@ -59,6 +59,8 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | School sheets | Report card, Test results, Student card | the report card, your gradebook | |
 | Profile | Profile (nav) | your profile, your games | match history |
 
+The last column bans those words only as names for the feature: "nervous beginners" and "Test results" stay.
+
 "Comp" appears in the Compare view on purpose: Compare lists every comp in the database, and only some have a full board card. Use "board" everywhere else.
 
 ## 4. Terminology
@@ -71,27 +73,27 @@ One term per thing. Glossary `term` and `alsoCalled` entries in `content/glossar
 | 2-star, 3-star, 1-star | two-star, 2*, ★★ | "at 3 stars", "to 2 stars" after a preposition is fine. 539 uses; "two-star" only in code ids. |
 | level 1 to level 10 | level 11 | The highest level is `maxLevel` (10). |
 | experience | XP | 83 to 17 in content. "XP" only on the game's own labels inside game pictures ("Buy XP"), in tight table headings ("XP needed") and as the glossary term. |
-| level up (verb and noun), levelling | level-up, leveling | Open in both uses: "right after a level up". 1 "level-up" to change. |
-| reroll (noun and verb) | re-roll, refresh the shop | "Reroll" is the word lesson 3 teaches. "Refresh the shop" may follow once as a gloss for beginners; about 16 uses in quiz and grading text read as a synonym and should become "reroll". |
+| level up (verb and noun), levelling | level-up, leveling | Open in both uses: "right after a level up". No reader copy uses "level-up" today. |
+| reroll (noun and verb), roll (verb) | re-roll, refresh the shop | "Reroll" is the word lesson 3 teaches; "roll" is the accepted verb for rerolling, in set phrases too ("roll at level 7", "slow roll", "Roll now or keep saving?"). "Refresh the shop" may follow once as a gloss for beginners; about 16 uses in quiz and grading text read as a synonym and should become "reroll". |
 | roll down (verb), a roll-down (noun) | rolldown | Matches the 23 existing "roll-down" nouns. |
 | health | HP, life, hit points | |
-| knocked out | eliminated, dead | 46 to 6. Placeholders such as `{{eliminatedAtHealth}}` stay. |
+| knocked out | eliminated, dead | 46 to 0 in prose. Placeholders such as `{{eliminatedAtHealth}}` stay. |
 | front line, back line (the units) | frontline, backline | "front-line unit", "back-line unit" before a noun. 86 "front line" to 7 one-word uses, and those are ids. |
 | front row, back row (the hex rows) | | A position on the board, not a synonym for front line. |
 | item part, then part | component | Say "item part" the first time on a page. "Component" survives only in code and in the glossary's `alsoCalled`. |
-| finished item | full item, completed item | 123 to 6. |
+| finished item | full item, completed item | 123 to 1. |
 | carry, main tank, item holder | hyper carry, holder unit | Define on first use outside the glossary. |
 | board (the space and the team on it), team (the units you own) | comp, composition | See section 3 for "comp". |
 | win streak, loss streak | losing streak, winning streak, lose streak | 141 to 4. |
 | game | match | The route is `/matches`; the reader never sees "match". |
-| top 4 (noun), top-4 (before a noun), Top 4 (label) | top four, top-four | "the top-4 teams". `content/grading/index.ts` writes "the top 4 teams" three times: change to "top-4". |
+| top 4 (noun), top-4 (before a noun), Top 4 (label) | top four, top-four | "the top-4 teams". `content/grading/index.ts` writes "the top 4 teams" twice: change to "top-4". |
 | 1st, 2nd ... 8th (finishing places), 1st place | first place, eighth | About 6 "first place" / "second place" in quiz text to change. "First" stays for order: "the first carousel". |
 | player, you | summoner | |
 | Riot ID | Riot Id, summoner name, gamertag | |
 
 Rank words: never "rank", "ranked", "ranking", "MMR", "ELO", "climb" or "ladder" for the coaching grade, the player or their progress (tests and loaders reject them in grade text, replays and boards tips). The only exception is Riot's own ranked standing, shown as Riot names it: "Ranked now · from Riot", "Gold II · 45 LP", "ranked games". No leaderboards.
 
-Taught words: slam, pivot, tempo, flex, roll down and similar appear in lessons only once a lesson has taught them, and never in Fundamentals before that.
+Taught words: pivot, tempo, slam and similar appear in lessons only once a lesson has taught them. Undefined shorthand is out of lesson and replay text altogether (econ, rolldown, cap, flex), and so is "unit waiting": say "a strong unit on the bench ready for the board" (`docs/lesson-content.md`; the replay test rejects "econ" and "rolldown").
 
 ## 5. Numbers, punctuation and spelling
 
@@ -106,7 +108,7 @@ Numbers
 Punctuation
 - Straight quotes and apostrophes everywhere (no curly ones exist on the site today).
 - No Oxford comma: "gold, the shop and items" (82 to 7). Add one only when a list would otherwise misread.
-- No em dashes (1 on the site). Use a colon, comma or full stop. The colon is the site's usual joiner: "Spend it: gold you hold when knocked out is wasted."
+- No em dashes (none in reader copy). Use a colon, comma or full stop. The colon is the site's usual joiner: "Spend it: gold you hold when knocked out is wasted."
 - "…" (one character) in loading states: "Loading the lesson…" (16 to 4).
 - No "e.g." or "i.e." (none today): write "such as", "like" or "that is".
 - No full stop on headings, buttons, labels or chips. Full stops on sentences in cards, notes and explanations.
@@ -139,7 +141,7 @@ Abbreviations
 - Generated copy: boards tips, Play it when / Skip it when lines and coaching summaries are built in code from facts. Edit the template in its source file, not a single output.
 - The Riot notice in `components/site/SiteFooter.tsx`, word for word.
 - Privacy and data statements (settings, sign-in, the privacy lines). They are factual claims about what the site stores: flag a wording problem instead of rewording it.
-- No source credits. Pages never say where numbers or boards came from (no site names, no "data from"). The only allowed pointer is a plain "For more detailed data, see TFT Academy, MetaTFT or tactics.tools." Provenance stays in `_sources` and `source` fields.
+- No source credits. Pages never say where numbers or boards came from (no site names, no "data from"). Riot is the exception: "from Riot", "Riot's record shows only …" and the Riot notice stay. The only other allowed pointer is a plain "For more detailed data, see TFT Academy, MetaTFT or tactics.tools." Provenance stays in `_sources` and `source` fields.
 - Developer strings (`npm run …`, thrown loader errors, code comments) are out of scope.
 
 After any edit, run `npm test` and `npm run typecheck`. A loader that rejects a sentence is telling you a limit, not asking for a workaround.
@@ -150,7 +152,7 @@ After any edit, run `npm test` and `npm run typecheck`. A loader that rejects a 
 |---|---|---|
 | Loading | "Loading <the thing>…" | "Loading the lesson…", "Loading your profile…" |
 | Empty, nothing yet | "No <things> yet" as the heading, then one line on how to get some | "No games yet", "No boards saved for this set yet." |
-| Empty, filtered out | Say nothing matched, then the way out | "No boards match. Clear a filter or the search to see more." |
+| Empty, filtered out | Say nothing matched, then the way out | "No comps match. Clear a filter or the search to see more." |
 | Our failure | "Something went wrong" plus "Please try again in a minute." Never blame the reader. | "Something went wrong on our side. Please try again in a minute." |
 | Could not find or reach | "We couldn't <verb> <thing>." plus what to check | "We couldn't find that Riot ID. Check the spelling and the part after the #, then try again." |
 | Refused action in a picture | "Not yet." then why | The practice round's event line |

@@ -378,15 +378,15 @@
           "options": [
             {
               "id": "a",
-              "text": "One that keeps it alive, such as protection or healing"
+              "text": "One that keeps it alive, like protection or healing"
             },
             {
               "id": "b",
-              "text": "Another pure damage item"
+              "text": "Another damage item, so it hits even harder"
             },
             {
               "id": "c",
-              "text": "None, so move its items to the tank"
+              "text": "None, so move all its items to the tank"
             }
           ],
           "correctOptionId": "a",

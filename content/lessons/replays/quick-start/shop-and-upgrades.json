@@ -126,7 +126,7 @@
           "why": [
             "When a unit is contested, its copies run out faster, and a 3-star needing {{copiesForThreeStar}} copies gets hard to finish.",
             "Your gold does more on units nobody else is collecting, where the copies for a 2-star are easy to find.",
-            "Still buy a copy of your best unit when one turns up in a free shop, but don't spend everything chasing them."
+            "Still buy a copy of your best unit when the shop's free new offers include one, but don't spend everything chasing them."
           ],
           "changes": [
             { "if": "If nobody else collected it", "then": "The pool would still hold most of its copies, so going for the 3-star becomes a fair plan." },
@@ -204,7 +204,7 @@
           "matters": [
             "A 3-star takes {{copiesForThreeStar}} copies, and you need {{toThreeStar}} more.",
             "Each 1-cost unit has {{pool}} copies in the pool, and other players have taken very few of these.",
-            "Your health is high, so you can collect copies from the free shop each round without touching your savings."
+            "Your health is high, so you can buy copies as the shop offers them each round without touching your savings."
           ],
           "why": [
             "A unit nobody else collects keeps its copies in the pool for you, so a 3-star is a realistic goal.",

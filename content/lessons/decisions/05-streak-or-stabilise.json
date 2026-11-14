@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 5,
   "title": "Keep the streak or stabilize?",
-  "subtitle": "Judging your board against the lobby, and when a streak stops paying.",
+  "subtitle": "Judging your board against the other players, and when a streak stops paying.",
   "icon": "streak-shield",
   "goal": "tell when your board is strong enough to keep a win streak, and when to cash in a loss streak and stabilize.",
   "buildsOn": [
@@ -14,7 +14,7 @@
   ],
   "visual": "situations",
   "visualAlt": "Two worked situations, a win streak to protect and a loss streak to end. Each shows the moment's stage, health, gold, level and streak as fact tiles, a picture of your board at that moment built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
-  "pictureTask": "Pick a move in each one, then read the walkthrough to see how the lobby changes the answer.",
+  "pictureTask": "Pick a move in each one, then read the walkthrough to see how the other players' boards change the answer.",
   "sections": [
     {
       "heading": "Strong compared with whom",
@@ -31,8 +31,8 @@
     {
       "heading": "What a streak is worth",
       "lines": [
-        "A win streak pays three ways: streak gold on top of +{{pvpWinGold}} for each win, health you keep and health the other player loses.",
-        "The bonus grows to +{{maxStreakGold}} a round at {{streakStep3Length}} wins in a row, so the longer it runs the more each win is worth.",
+        "A win streak pays three ways: streak gold on top of the +{{pvpWinGold}} gold each win pays, health you keep and health the other player loses.",
+        "The bonus grows to +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins in a row, so the longer it runs the more each win is worth.",
         "The price is gold spent on upgrades instead of interest, so it pays only while that spending keeps you winning."
       ],
       "figure": {
@@ -45,7 +45,7 @@
       "lines": [
         "Boards get much stronger at certain moments, such as right after a big roll or a level up, and those jumps are called power spikes.",
         "Boards that roll for cheap 3-stars often spike in stage 3, while boards that level to 8 first usually spike early in stage 4.",
-        "A streak built before the lobby spikes can end all at once, so watch for the round other players are about to get stronger."
+        "Your lobby, the other players in your game, can end a streak all at once when they spike, so watch for the round they're about to get stronger."
       ],
       "figure": {
         "kind": "stages",
@@ -72,7 +72,7 @@
       "heading": "Pick a lane",
       "lines": [
         "The worst place is the middle: half-spending to try to win, then losing anyway, earns no streak gold and still costs health.",
-        "Decide each stage whether you're playing to win now or saving to spike later, and spend like you mean it.",
+        "Decide each stage whether you're playing to win now or saving to spike later, then spend to match that choice.",
         "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round."
       ],
       "figure": {
@@ -100,7 +100,7 @@
     "If your health drops faster than you planned, spend now rather than waiting for the planned round.",
     "Next game, before you spend to protect a streak, name the two players you're most likely to meet and compare boards."
   ],
-  "mistake": "Spending your interest away to protect a win streak against players who have just spiked usually loses both the streak and the gold. Scout first. If the lobby has caught up, let the streak go and keep your economy.",
+  "mistake": "Spending your interest away to protect a win streak against players who have just spiked usually loses both the streak and the gold. Scout first. If the lobby has caught up, let the streak go and keep saving for interest.",
   "recap": [
     "Whether a streak holds depends on the boards you'll meet next, not yours alone, so compare them before spending.",
     "Other boards jump in strength after big rolls and level ups, which is when a win streak can suddenly end.",
@@ -108,7 +108,7 @@
   ],
   "checks": [
     {
-      "question": "You're on a win streak of four at 3-2. Scouting shows two likely opponents just leveled and upgraded their carries. What fits best?",
+      "question": "It's 3-2 and you've won four fights in a row. Scouting shows two likely opponents just leveled and upgraded their carries. What fits best?",
       "options": [
         {
           "id": "a",
@@ -124,7 +124,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A streak is worth protecting only if you're likely to keep winning. When the lobby has just spiked, spending to hold it usually loses the streak and the gold."
+      "explanation": "A streak is worth protecting only if you're likely to keep winning. When the boards you'll meet have just spiked, spending to hold it usually loses the streak and the gold."
     },
     {
       "question": "Why does a loss streak have a deadline?",
@@ -143,7 +143,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The bonus gold never goes above +{{maxStreakGold}}, but each stage's losses take more health, so you must spend to stabilize while you still have health left to play with."
+      "explanation": "The bonus never goes above +{{maxStreakGold}} gold a round, but each stage's losses take more health, so spend to stabilize while you still have health left to play with."
     },
     {
       "question": "Your results go win, loss, win, loss through stage 3, and you've been half-spending each round. What's the lesson's advice?",
@@ -162,7 +162,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Mixed results pay no streak gold and still cost health. Choosing a lane and spending like you mean it does better than drifting in the middle."
+      "explanation": "Mixed results pay no streak gold and still cost health. Choosing one lane, winning now or saving for later, and spending to match it does better than drifting in the middle."
     }
   ],
   "scenarios": [
@@ -209,7 +209,7 @@
       ],
       "bestOptionId": "roll-some",
       "matters": [
-        "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, and one more win takes it to the next step.",
+        "Your streak is {{streakLength}} long and pays +{{streakGold}} gold a round, and one more win raises it to the next bonus.",
         "The players you could meet look weaker, so a slightly stronger board is likely to keep winning.",
         "This plan rolls at level 6, and two pairs mean each reroll has real chances to upgrade something.",
         "With high health, a loss wouldn't hurt much, but the streak's gold and the health it takes from others would stop."
@@ -217,7 +217,7 @@
       "why": [
         "This is the moment a win streak is worth paying for: upgraded units with items, weaker opponents and no spike coming yet.",
         "A few rerolls at the level where your units are common can finish a pair, and a finished pair is often what wins a close fight.",
-        "Keep a gold floor so you still earn some interest, then go back to saving if the streak ends."
+        "Keep a gold floor, an amount you won't spend below, so you still earn some interest, then go back to saving if the streak ends."
       ],
       "changes": [
         {
@@ -244,7 +244,7 @@
       "title": "Six losses and low health at 4-1",
       "setup": [
         "It's 4-1 after six losses in a row, so your streak pays the top bonus and you've saved plenty of gold.",
-        "Your board levels high early for a 5-cost carry, and right now an early unit holds the carry's items.",
+        "Your board levels to a high level early for a 5-cost carry, and right now an early unit holds the carry's items.",
         "Your health is low, and stage 4 losses are bigger than anything you've taken so far."
       ],
       "state": {
@@ -282,10 +282,10 @@
       "matters": [
         "Your health is low, and from here every loss costs at least {{stageDamage}} plus the enemy units left.",
         "You hold {{rolls}} rerolls' worth of gold; level 8 takes {{levelGold}} of it and leaves {{rollsAfterLevel}} rerolls.",
-        "One more loss pays only +{{streakGold}}, small next to the health it costs."
+        "One more loss pays only +{{streakGold}} gold, small next to the health it costs."
       ],
       "why": [
-        "A loss streak's job is to bank gold for one big spend, and with low health in stage 4 that spend is due now.",
+        "A loss streak's job is to save up gold for one big spend, and with low health in stage 4 that spend is due now.",
         "Level and roll gives the sure gain of an extra unit and the chance of big upgrades, which is what a weak board needs to start winning.",
         "Stop rolling once the board looks able to win, and rebuild your gold from there."
       ],

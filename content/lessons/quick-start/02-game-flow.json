@@ -53,8 +53,8 @@
       "heading": "Augment rounds",
       "lines": [
         "In most sets you also pick an augment at {{augmentRounds}}, a bonus that lasts for the rest of the game.",
-        "You choose one of three, and you can usually reroll a card you don't want for another one.",
-        "Some augments pay gold, some give items, and some help a trait, so pick one that fits your team."
+        "You choose one of three, and you can usually reroll a card you don't want, which swaps it for a new one.",
+        "Some augments pay gold, some give items, and some boost a trait, a group label whose bonus switches on with enough units, so pick one that fits your team."
       ],
       "figure": {"kind": "augments", "show": "kinds"}
     }
@@ -115,7 +115,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The players with the least health pick first, {{carouselPickGroup}} at a time, which gives them a chance to catch up."
+      "explanation": "The players with the least health pick first, {{carouselPickGroup}} at a time, so players who are behind get first choice of the items and a chance to catch up."
     },
     {
       "question": "What do monster rounds give you?",

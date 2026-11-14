@@ -23,9 +23,9 @@
     {
       "heading": "Interest",
       "lines": [
-        "Interest is free gold for saving: you get +{{interestPerStep}} for every {{interestPerGold}} gold you hold.",
-        "It stops growing at +{{maxInterest}}, once you hold {{maxInterestGold}} gold, so saving beyond that earns nothing extra.",
-        "Only full steps count, so 29 gold pays the same as 20: end the round on 30 instead and you earn one more."
+        "Interest is free gold for saving: at the end of each round you get +{{interestPerStep}} gold for every {{interestPerGold}} gold you hold.",
+        "It tops out at +{{maxInterest}} gold a round once you hold {{maxInterestGold}} gold, so saving beyond that earns nothing extra.",
+        "Only full steps of {{interestPerGold}} count, so 29 gold pays the same as 20, while ending the round on 30 earns one more gold."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 34}
     },
@@ -51,7 +51,7 @@
       "heading": "Don't spend every coin",
       "lines": [
         "A common mistake is spending every coin each round, which leaves you on a few gold and earning no interest at all.",
-        "Keep some back instead: holding {{maxInterestGold}} gold pays +{{maxInterest}} every round on top of your income.",
+        "Keep some back instead: holding {{maxInterestGold}} gold pays +{{maxInterest}} gold of interest every round on top of your income.",
         "Spend down low only at the big spending moments later in the game, or when you're about to be knocked out, because gold you still hold then is wasted."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 6}
@@ -77,15 +77,15 @@
   ],
   "inGame": [
     "Interest is counted on the gold you hold when the round ends, so that is the number to watch.",
-    "In stages 2 and 3, try to build up to {{maxInterestGold}} gold, because from then on you earn the full +{{maxInterest}} every round.",
+    "In stages 2 and 3, try to build up to {{maxInterestGold}} gold, because from then on you earn the most interest, +{{maxInterest}} gold, every round.",
     "Health matters too: if you're losing a lot of health, spending some savings on a big upgrade is fine. Spend down to 0 only when you're about to be knocked out.",
-    "Streak gold starts at {{streakStep1Length}} in a row and grows to +{{maxStreakGold}} a round at {{streakStep3Length}} or more. Even on a loss streak, play your strongest team, because that saves health.",
+    "Streak gold starts once you have {{streakStep1Length}} wins or losses in a row, and grows to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more. Even on a loss streak, play your strongest team, because that saves health.",
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],
   "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",
   "recap": [
     "Early gold is worth the most, since each coin you keep can earn interest in every round that follows.",
-    "Interest stops at +{{maxInterest}}, so gold above {{maxInterestGold}} can be spent without losing any interest."
+    "Interest tops out at +{{maxInterest}} gold once you hold {{maxInterestGold}}, so anything above that can be spent without losing any interest."
   ],
   "checks": [
     {
@@ -105,26 +105,26 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "You get +{{interestPerStep}} for each full {{interestPerGold}} gold you hold, and 34 gold holds three full {{interestPerGold}}s, so you get 3."
+      "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold you hold. 34 gold holds three full {{interestPerGold}}s, and the leftover gold doesn't count, so you get 3 gold."
     },
     {
-      "question": "You already hold more than {{maxInterestGold}} gold. Does saving more raise your interest?",
+      "question": "You already hold more than {{maxInterestGold}} gold. Will saving even more earn you extra interest?",
       "options": [
         {
           "id": "a",
-          "text": "No, interest stops at +{{maxInterest}}"
+          "text": "No. At {{maxInterestGold}} gold you already earn the most interest"
         },
         {
           "id": "b",
-          "text": "Yes, +{{interestPerStep}} for every {{interestPerGold}} more"
+          "text": "Yes. Every extra {{interestPerGold}} gold earns {{interestPerStep}} more gold of interest"
         },
         {
           "id": "c",
-          "text": "Yes, it doubles"
+          "text": "Yes. Your interest doubles once you pass {{maxInterestGold}} gold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Interest stops growing at {{maxInterestGold}} gold, where it pays +{{maxInterest}}. Gold above that earns nothing extra, so you're free to spend it."
+      "explanation": "Interest tops out once you hold {{maxInterestGold}} gold, at +{{maxInterest}} gold a round. Gold above that earns nothing extra, so you can spend it without losing any interest."
     },
     {
       "question": "Why save gold early instead of spending every coin?",
@@ -143,7 +143,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Saved gold earns interest every round, +{{interestPerStep}} for every {{interestPerGold}} you hold, and that extra gold adds up fast."
+      "explanation": "Saved gold earns interest every round, +{{interestPerStep}} gold for every {{interestPerGold}} gold you hold, and that extra gold adds up fast."
     }
   ]
 }

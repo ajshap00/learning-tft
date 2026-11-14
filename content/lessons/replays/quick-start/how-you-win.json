@@ -66,9 +66,9 @@
         {
           "question": "You lose a stage 2 fight with 4 enemy units still standing. How much health do you lose?",
           "options": [
-            { "id": "a", "text": "6" },
-            { "id": "b", "text": "4" },
-            { "id": "c", "text": "2" }
+            { "id": "a", "text": "6 health" },
+            { "id": "b", "text": "4 health" },
+            { "id": "c", "text": "2 health" }
           ],
           "correctOptionId": "a",
           "explanation": "A stage 2 loss costs a base of {{damageStage2}}, plus {{playerDamagePerUnit}} for each enemy unit left standing, so 6 in all."
@@ -81,7 +81,7 @@
             { "id": "c", "text": "They share the same place" }
           ],
           "correctOptionId": "a",
-          "explanation": "When two players are knocked out in the same round, whoever fell less far below {{eliminatedAtHealth}} places higher."
+          "explanation": "When two players are knocked out in the same round, whoever's health ended closer to {{eliminatedAtHealth}} places higher, so -3 beats -10."
         }
       ],
       "figures": {
@@ -133,7 +133,7 @@
           ],
           "changes": [
             { "if": "With high health", "then": "You can aim higher, because your health can take several more losses before you're out." },
-            { "if": "If you're both knocked out next round", "then": "Whoever falls less far below {{eliminatedAtHealth}} places higher, so even then a narrow loss beats a heavy one." }
+            { "if": "If you're both knocked out next round", "then": "Whoever's health ends closer to {{eliminatedAtHealth}} places higher, so even then a narrow loss beats a heavy one." }
           ],
           "figure": { "kind": "health", "show": "places" }
         }
@@ -167,7 +167,7 @@
             { "id": "c", "text": "Neither, because they share the place" }
           ],
           "correctOptionId": "a",
-          "explanation": "When both fall equally far below {{eliminatedAtHealth}}, whoever had more health before the round places higher."
+          "explanation": "When both end equally far below {{eliminatedAtHealth}}, it's a tie, so whoever had more health before that round places higher."
         }
       ],
       "figures": {
@@ -217,7 +217,7 @@
             "Keeping your health now gives you room to reach the top {{topPlacementCutoff}} later."
           ],
           "changes": [
-            { "if": "With high health", "then": "You can afford a few more losses while your team grows, but don't wait long, because losses keep getting dearer." },
+            { "if": "With high health", "then": "You can afford a few more losses while your team grows, but don't wait long, because losses keep getting costlier." },
             { "if": "With low health", "then": "Every fight matters now, because one or two heavy losses could knock you out." }
           ],
           "figure": { "kind": "health", "show": "loss", "stage": 3, "survivors": 4, "health": 50 }

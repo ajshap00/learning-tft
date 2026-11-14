@@ -102,15 +102,15 @@
           "options": [
             {
               "id": "a",
-              "text": "Casters need to stay safe at the back while their mana fills"
+              "text": "Casters need time at the back while their mana fills"
             },
             {
               "id": "b",
-              "text": "Casters never cast in the front row"
+              "text": "Casters can't cast at all from the front row"
             },
             {
               "id": "c",
-              "text": "It needed more units with the same trait"
+              "text": "It needed more units sharing its trait to cast"
             }
           ],
           "correctOptionId": "a",

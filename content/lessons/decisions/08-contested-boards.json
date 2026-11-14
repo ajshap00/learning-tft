@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 8,
   "title": "When others want your units",
-  "subtitle": "Counting copies, when contesting is fine and positioning against the lobby.",
+  "subtitle": "Counting copies, when contesting is fine and positioning against your opponents.",
   "icon": "contested",
   "goal": "count how contested your board really is, decide whether to keep going or adapt, and place your units against the boards you'll meet.",
   "buildsOn": [
@@ -19,7 +19,7 @@
     {
       "heading": "Count, don't guess",
       "lines": [
-        "Contested isn't a feeling but a number: the copies you hold, the copies you can see on other boards and benches, and the pool's size.",
+        "Contested isn't a feeling but a number: the copies you hold, the copies you can see on other boards and benches, and the shared pool's size.",
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost.",
         "Take away every copy you can see: what's left is the most you can ever find, and often fewer, since some sit on unscouted benches or in other shops."
       ],
@@ -74,7 +74,7 @@
     {
       "heading": "Change plans for the lobby",
       "lines": [
-        "The lobby can make a good plan bad: when three players chase the same 3-stars, they split the copies, and usually most of them fall short.",
+        "Your lobby, the other players in your game, can make a good plan bad: when three players chase the same 3-stars, they split the copies, and usually most fall short.",
         "The earlier you notice, the cheaper the change, because units are cheap and your items still fit many carries.",
         "Late in the game, a mostly finished board usually beats switching, even if a rival shares a few units."
       ],
@@ -157,15 +157,15 @@
         },
         {
           "id": "b",
-          "text": "Straight in front of that side"
+          "text": "Straight in front of that side of their board"
         },
         {
           "id": "c",
-          "text": "Anywhere: positioning doesn't change fights"
+          "text": "Anywhere: positioning doesn't change how fights go"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Placing the carry away from the enemy's damage and the tank in its path gives the carry time to fight."
+      "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while your carry keeps fighting."
     }
   ],
   "scenarios": [
@@ -174,7 +174,7 @@
       "title": "A rival on your 2-cost carry",
       "setup": [
         "It's 3-3 and your board rolls for a 2-cost carry at level 6; your carry is already 2-star.",
-        "Scouting shows one other player collecting the same carry, with 5 copies on their board and bench, while you hold 4, and they aren't rolling hard for it.",
+        "Scouting shows one other player collecting the same carry, with 5 copies on their board and bench, while you hold 4, and they aren't spending much on rerolls for it.",
         "Your health is high and your gold sits just above the {{maxInterestGold}} mark."
       ],
       "state": {
@@ -204,7 +204,7 @@
         {
           "id": "keep",
           "text": "Keep slow rolling for the 3-star, scouting each round",
-          "risk": "If the rival rolls hard first, they may take enough copies to leave you short of the 3-star."
+          "risk": "If the rival rolls down first, they may take enough copies to leave you short of the 3-star."
         },
         {
           "id": "roll-down",
@@ -214,7 +214,7 @@
       ],
       "bestOptionId": "keep",
       "matters": [
-        "The pool holds {{pool}} copies of each 2-cost unit; with 9 accounted for, at most {{poolLeft}} are left.",
+        "The pool holds {{pool}} copies of each 2-cost unit; with 9 already held by you and your rival, at most {{poolLeft}} are left.",
         "You need {{toThreeStar}} more for the 3-star, which is fewer than half of what's left.",
         "Your health is high, so you can afford a slower search that keeps full interest."
       ],
@@ -289,7 +289,7 @@
       ],
       "bestOptionId": "adapt",
       "matters": [
-        "The pool holds {{pool}} copies of each 3-cost unit; with 10 accounted for, at most {{poolLeft}} are left, and fewer if some sit where you haven't scouted.",
+        "The pool holds {{pool}} copies of each 3-cost unit; with 10 already held, at most {{poolLeft}} are left, and fewer if some sit where you haven't scouted.",
         "The 2-star needs only {{toTwoStar}} more copy, while the 3-star needs {{toThreeStar}}.",
         "Your health is medium in stage 4, so a plan that fails costs real health."
       ],

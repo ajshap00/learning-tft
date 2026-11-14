@@ -106,7 +106,7 @@
           "options": [
             {
               "id": "a",
-              "text": "The stage's base damage plus {{playerDamagePerUnit}} for each enemy unit left"
+              "text": "A base amount for the stage, plus {{playerDamagePerUnit}} per enemy unit left"
             },
             {
               "id": "b",
@@ -114,7 +114,7 @@
             },
             {
               "id": "c",
-              "text": "Only the enemy units left, nothing for the stage"
+              "text": "Only the enemy units left, with nothing for the stage"
             }
           ],
           "correctOptionId": "a",
@@ -243,7 +243,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss costs {{playerDamagePerUnit}} health for each enemy unit still standing on top of the stage's base, so a close loss costs less than a heavy one."
+          "explanation": "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} health for each enemy unit still standing, so a close loss costs less than a heavy one."
         },
         {
           "question": "Your melee carry falls before it deals much damage. Besides more damage, what might fix it?",
@@ -321,7 +321,7 @@
             {
               "id": "carry",
               "text": "Level to 8 and put your carry in the back row",
-              "risk": "It uses the gold above your top interest step, so nothing is left over this round for rolls."
+              "risk": "It uses the gold you hold above {{maxInterestGold}}, so nothing is left over this round for rolls."
             },
             {
               "id": "tank",
@@ -338,7 +338,7 @@
           "matters": [
             "Your front holds every time, so the side coming up short is your damage.",
             "Only one damage dealer stands behind six front units, so your board has time but little to use it with.",
-            "Level 8 costs {{levelGold}} gold, which is the {{spareGold}} you hold above the top interest step, so your interest stays at its most."
+            "Level 8 costs {{levelGold}} gold, which is the {{spareGold}} you hold above {{maxInterestGold}}, so you still earn the most interest."
           ],
           "why": [
             "Tanks buy time and damage dealers use that time to win, so each side needs the other.",

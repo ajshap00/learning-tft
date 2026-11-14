@@ -128,34 +128,34 @@
         },
         {
           "id": "b",
-          "text": "Sell everything and rebuild in one round"
+          "text": "Sell your whole board and rebuild it in one round"
         },
         {
           "id": "c",
-          "text": "Never change units after stage 2"
+          "text": "Keep your stage 2 units and never change them"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Swap one or two units at a time, so your board stays strong and your traits stay on."
+      "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Selling everything loses fights while you rebuild, and never changing leaves you with a stage 2 board."
     },
     {
       "question": "Early in the game, which is often stronger?",
       "options": [
         {
           "id": "a",
-          "text": "An upgraded cheap unit"
+          "text": "A cheap unit upgraded to 2-star"
         },
         {
           "id": "b",
-          "text": "A 1-star expensive unit"
+          "text": "An expensive unit still at 1 star"
         },
         {
           "id": "c",
-          "text": "They are always exactly the same"
+          "text": "Both are about equally strong"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early on, an upgraded cheap unit often beats a 1-star expensive one, so don't swap it out too soon."
+      "explanation": "Each star adds a lot: a 2-star has much more health and hits much harder than the same unit at 1 star. That's why, early on, an upgraded cheap unit often beats a 1-star expensive one."
     }
   ]
 }

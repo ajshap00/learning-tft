@@ -104,7 +104,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Sell the early unit, and its item goes back to your bench to move"
+              "text": "Sell the early unit to get the item back on your bench"
             },
             {
               "id": "b",
@@ -112,7 +112,7 @@
             },
             {
               "id": "c",
-              "text": "Split the item back into its parts"
+              "text": "Split the item back into its parts and rebuild it"
             }
           ],
           "correctOptionId": "a",
@@ -385,7 +385,7 @@
           "options": [
             {
               "id": "a",
-              "text": "You can't, because a finished item can't be split back into parts"
+              "text": "You can't split a finished item back into parts"
             },
             {
               "id": "b",
@@ -393,7 +393,7 @@
             },
             {
               "id": "c",
-              "text": "The parts return to your bench at the next carousel"
+              "text": "The parts come back to you at the next carousel"
             }
           ],
           "correctOptionId": "a",

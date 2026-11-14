@@ -17,7 +17,7 @@
         "Every game you manage gold, health and item parts, three resources that can each be traded for the others.",
         "Spend gold now and you usually keep health, because a stronger board loses fewer fights.",
         "Hold gold instead and you usually lose some health, but the gold keeps earning interest for later.",
-        "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} every round, so your savings keep growing even while you spend nothing."
+        "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} gold every round, the most it ever pays, so your savings grow even while you spend nothing."
       ],
       "figure": {
         "kind": "gold",
@@ -72,8 +72,8 @@
       "heading": "Medium and low health",
       "lines": [
         "With medium health, level up if a strong unit is ready for the board, or roll if you hold several pairs; with neither, hold your gold until pairs arrive.",
-        "With low health there's no room left, so act now: roll hard or level and roll, or, with little gold, no pairs and a strong unit ready, level alone.",
-        "Check the round too: with medium health, a steady board and an augment round next, waiting a round to see the card can beat leveling now.",
+        "With low health you can't afford more losses, so act now: roll down, or level and roll; with little gold, no pairs and a strong unit ready, level alone.",
+        "Check the round too: with medium health, a steady board and an augment round next, waiting a round to see the augments on offer can beat leveling now.",
         "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
       ],
       "figure": {
@@ -102,7 +102,7 @@
       "lines": [
         "A common mistake is holding a big pile of gold while your health keeps dropping, waiting for a perfect moment that never comes.",
         "Every loss in the meantime costs health, and gold you still hold when you're knocked out is wasted.",
-        "The fix: once your health is low, spend before the next loss, either by rolling hard or by leveling and rolling."
+        "The fix: once your health is low, spend before the next loss, either by rolling down or by leveling and rolling."
       ],
       "figure": {
         "kind": "health",
@@ -159,7 +159,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Don't: roll hard, or level and roll"
+          "text": "Don't hold it: roll down, or level and roll"
         },
         {
           "id": "b",
@@ -167,11 +167,11 @@
         },
         {
           "id": "c",
-          "text": "Level slowly over the next few rounds"
+          "text": "Level up slowly over the next few rounds"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With low health there's no room left, so act now. Sitting still or leveling slowly only costs more health."
+      "explanation": "With low health you can't afford many more losses, and every round you hold risks another one. Holding or leveling slowly only costs more health."
     },
     {
       "question": "When does rolling work best?",

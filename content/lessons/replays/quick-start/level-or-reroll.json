@@ -58,11 +58,11 @@
       ],
       "checks": [
         {
-          "question": "You're level 7 with no experience toward level 8, which takes {{xpToLevel8}}. Leaving out the free experience, how many times do you buy experience to get there?",
+          "question": "You're level 7 with no experience toward level 8, which needs {{xpToLevel8}}. Not counting the free experience each round, how many times must you buy experience?",
           "options": [
-            { "id": "a", "text": "14" },
-            { "id": "b", "text": "7" },
-            { "id": "c", "text": "56" }
+            { "id": "a", "text": "14 times" },
+            { "id": "b", "text": "7 times" },
+            { "id": "c", "text": "56 times" }
           ],
           "correctOptionId": "a",
           "explanation": "Each buy gives {{xpPerBuy}} experience for {{xpCost}} gold, so {{xpToLevel8}} experience takes 14 buys. The free {{passiveXpPerRound}} experience each round cuts that down a little."
@@ -70,9 +70,9 @@
         {
           "question": "You hold 54 gold and want to slow roll. How many rerolls can you buy and still earn full interest?",
           "options": [
-            { "id": "a", "text": "2" },
-            { "id": "b", "text": "4" },
-            { "id": "c", "text": "27" }
+            { "id": "a", "text": "2 rerolls" },
+            { "id": "b", "text": "4 rerolls" },
+            { "id": "c", "text": "27 rerolls" }
           ],
           "correctOptionId": "a",
           "explanation": "Slow rolling spends only the gold above {{maxInterestGold}}, which is 4 gold here, and each reroll costs {{rerollCost}}, so you get 2."
@@ -210,7 +210,7 @@
             {
               "id": "hold",
               "text": "Hold and wait for copies to turn up",
-              "risk": "The free shop each round finishes pairs slowly, and at medium health each stage 3 loss costs {{stageDamage}} plus one for each enemy unit left."
+              "risk": "The shop's free new offers each round finish pairs slowly, and at medium health each stage 3 loss costs {{stageDamage}} plus one for each enemy unit left."
             }
           ],
           "bestOptionId": "roll",
@@ -227,7 +227,7 @@
           "changes": [
             { "if": "With high health", "then": "Build up to {{maxInterestGold}} gold first and slow roll from there, because your health can take a loss or two." },
             { "if": "If your carry were a 4-cost unit", "then": "Your plan would level up first, because 4-cost units show up far more often at higher levels." },
-            { "if": "With no pairs at all", "then": "A roll would have little to finish, so hold this round and let pairs come from the free shops." }
+            { "if": "With no pairs at all", "then": "A roll would have little to finish, so hold this round and let the shop's free new offers bring copies." }
           ],
           "figure": { "kind": "odds", "levels": [5, 6, 7], "cost": 2 }
         }
@@ -241,7 +241,7 @@
             { "id": "c", "text": "Nothing at all" }
           ],
           "correctOptionId": "a",
-          "explanation": "The beginner rule says don't spend below {{beginnerGoldFloor}}, so only the 12 gold above it goes on rerolls, at {{rerollCost}} gold each. You still earn +{{maxInterest}}."
+          "explanation": "The beginner rule says don't spend below {{beginnerGoldFloor}}, so only the 12 gold above it goes on rerolls, at {{rerollCost}} gold each. You still earn the full +{{maxInterest}} interest."
         },
         {
           "question": "You're losing a lot of health and hold 50 gold. What does the beginner rule say?",

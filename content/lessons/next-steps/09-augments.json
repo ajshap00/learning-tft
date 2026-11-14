@@ -112,30 +112,30 @@
         },
         {
           "id": "c",
-          "text": "One for a trait you do not play"
+          "text": "Trait, for a trait you don't play"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When your health is low you need to win fights soon, so a combat augment helps most."
+      "explanation": "When your health is low you need to win fights soon, so a combat augment helps most. An economy augment only pays off if you survive long enough to use it."
     },
     {
       "question": "You're healthy and winning early. Which kind can pay off?",
       "options": [
         {
           "id": "a",
-          "text": "Economy"
+          "text": "An economy augment"
         },
         {
           "id": "b",
-          "text": "One for a trait you do not play"
+          "text": "A trait augment for a trait you don't play"
         },
         {
           "id": "c",
-          "text": "One for an item plan you are not building"
+          "text": "An item augment for items you aren't building"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When you're healthy and ahead, you can afford to invest, and an economy augment can pay off later."
+      "explanation": "Economy fits when you have health to spare, and being healthy and ahead early is exactly that. An augment for a trait or items you don't use does little for the board you have."
     },
     {
       "question": "Your bench holds several pairs, and you're offered economy augments. Which kind suits you best?",
@@ -154,7 +154,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Free rerolls work best when your bench holds several pairs, because each reroll is a chance to finish an upgrade."
+      "explanation": "Free rerolls work best when your bench holds several pairs, because each reroll is a chance to finish an upgrade. Experience suits a board that needs higher levels instead."
     }
   ]
 }

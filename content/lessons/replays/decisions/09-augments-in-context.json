@@ -11,7 +11,7 @@
           "id": "mid-game-trait-card",
           "title": "A trait card at 3-2",
           "setup": [
-            "It's 3-2, your second augment round, so the early game is over. Your fights have been close, with wins and losses taking turns, so you're not ahead of the lobby.",
+            "It's 3-2, your second augment round, so the early game is over. Your fights have been close, with wins and losses taking turns, so you're not ahead of the other players.",
             "Your health is still high, and three of your units share a trait that's already switched on.",
             "You're offered an economy card, a trait card for that trait and a trait card for a trait none of your units have."
           ],
@@ -55,7 +55,7 @@
           "why": [
             "Close fights call for power now, and a trait card for a trait you already play adds that power straight away.",
             "Between the first and third augment rounds, follow a card that fits the units and items you hold, and pass on one that asks you to start again.",
-            "An economy card fits when you're healthy and early or ahead. You're healthy, but it isn't early and you're not ahead."
+            "An economy card fits when you're healthy and either it's early or you're ahead. You're healthy, but it isn't early and you're not ahead."
           ],
           "changes": [
             {
@@ -219,7 +219,7 @@
       ],
       "checks": [
         {
-          "question": "Your board lacks anti-heal against a lobby that heals a lot, and one card would fill that gap. How does it compare with a general boost?",
+          "question": "Your board has no anti-heal while the boards you meet heal a lot, and one card would fill that gap. How does it compare with a general boost?",
           "options": [
             {
               "id": "a",
@@ -286,7 +286,7 @@
           "title": "High health and a finished core",
           "setup": [
             "It's 4-2, your third augment round, and your 3-cost carry and main tank are both 3-star with three items each.",
-            "Your health is high, but you're not ahead: your fights have been close, and two boards in the lobby have leveled past yours.",
+            "Your health is high, but you're not ahead: your fights have been close, and two other players have leveled past you.",
             "You're offered an economy card, a combat card that suits your carry and a trait card for a trait your board doesn't use."
           ],
           "state": {

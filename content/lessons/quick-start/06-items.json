@@ -107,7 +107,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Items work best stacked together, so loading up your best unit usually wins more fights."
+      "explanation": "Items work best stacked on one unit, so loading up your best unit usually wins more fights than giving one item each to several units."
     },
     {
       "question": "Where do item parts come from?",
@@ -126,7 +126,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Item parts drop from monster rounds, and every carousel unit brings one with it."
+      "explanation": "Item parts drop from monster rounds, and every unit on the carousel holds an item, usually a part."
     },
     {
       "question": "You're holding four item parts on your bench. What should you do?",
@@ -141,11 +141,11 @@
         },
         {
           "id": "c",
-          "text": "Keep them unbuilt until stage 4"
+          "text": "Keep them as parts until stage 4"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Parts on the bench do nothing, while an item you make now helps in every fight until you get a better one."
+      "explanation": "Parts on the bench do nothing, while an item you make now helps in every fight until you get a better one. With four parts, combine some even if the items aren't perfect."
     }
   ],
   "seeAlso": {

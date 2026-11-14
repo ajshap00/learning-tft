@@ -51,12 +51,12 @@
           "matters": [
             "Your health is high and stage 2 losses are small: one with two enemy units left costs {{lossWith2}} health.",
             "Your plan rolls at level 6, where 2-cost units turn up most often, and you're two levels short of it.",
-            "The gold you hold earns +{{interest}} interest now, and more with every {{interestPerGold}} you add."
+            "The gold you hold earns +{{interest}} gold in interest now, and more with every {{interestPerGold}} you add."
           ],
           "why": [
-            "Tempo is worth little early: a loss now costs little, while gold saved now makes the roll that matters much bigger.",
+            "Tempo, your board's strength right now, is worth little early: a loss now costs little, while gold saved now makes the roll that matters much bigger.",
             "A roll-down works best at the level where the cost you need is common, and level 4 isn't that level for a 2-cost carry.",
-            "Keep the pairs on the bench, buy copies the free shop offers and plan the big roll for level 6."
+            "Keep the pairs on the bench, buy any copies your shop offers each round and plan the big roll for level 6."
           ],
           "changes": [
             {
@@ -332,7 +332,7 @@
           ],
           "why": [
             "Once your board wins, stop the big spending and let interest build back up.",
-            "Rolling only the spare keeps +{{interest}} interest coming and gives the tank a few chances at its 2-star, which helps protect the streak.",
+            "Rolling only the spare keeps +{{interest}} gold in interest coming and gives the tank a few chances at its 2-star, which helps protect the streak.",
             "Level 9 can come later, once your gold has built back and a strong unit is ready for the new slot."
           ],
           "changes": [
@@ -342,7 +342,7 @@
             },
             {
               "if": "With medium health and a tank pair",
-              "then": "Roll for the pair now, past the spare if needed, because at medium health you roll when pairs are there."
+              "then": "Roll for the pair now, even below {{maxInterestGold}} if needed, because at medium health you roll when pairs are there."
             }
           ],
           "figure": {
@@ -373,7 +373,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the spare, so interest stays at +{{maxInterest}} while each round still gives you chances."
+          "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at its highest, +{{maxInterest}} gold, while each round still gives you chances."
         },
         {
           "question": "You roll down at a level where your carry's cost is rare, with no pairs on your bench. What usually happens?",

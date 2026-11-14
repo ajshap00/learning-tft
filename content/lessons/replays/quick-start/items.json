@@ -122,7 +122,7 @@
           "bestOptionId": "carry",
           "matters": [
             "A unit holds up to {{itemsPerUnit}} items, and your carry has room for one more.",
-            "These two parts make an item your carry wants, so they finish its build.",
+            "These two parts make an item your carry wants, so they complete its set of items.",
             "Items work best stacked on one unit, and your carry deals most of your damage."
           ],
           "why": [
@@ -212,7 +212,7 @@
           ],
           "why": [
             "The early unit's job was to hold the items until your carry arrived, and that job is done.",
-            "Selling it frees a board slot and hands the items back in one step, so your carry fights with its full build straight away."
+            "Selling it frees a board slot and hands the items back in one step, so your carry fights with all its items straight away."
           ],
           "changes": [
             { "if": "If your carry hadn't arrived yet", "then": "Leave the items on the early unit, because they help it win fights until the carry shows up." },

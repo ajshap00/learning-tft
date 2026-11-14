@@ -13,7 +13,7 @@
           "setup": [
             "It's 3-1. Your board rolls early for a 1-cost carry, now 2-star, and its plan is to roll at a low level for cheap 3-stars.",
             "Two other units have pairs on your bench, and you've won your last four fights.",
-            "You hold a little more gold than the top interest step, and you want to spend that extra on rerolls."
+            "You hold a little more than {{maxInterestGold}} gold, where interest stops growing, and you want to spend that extra on rerolls."
           ],
           "state": {
             "stage": "3-1",
@@ -55,7 +55,7 @@
           "matters": [
             "At low levels the shop is mostly cheap units, and from level 5 on, 1-cost units get rarer with every level you add.",
             "You need {{toThreeStar}} more copies of your carry for its 3-star, and {{poolLeft}} of its {{pool}} are still in the pool.",
-            "You hold {{spareGold}} gold above the top interest step, which buys a few rerolls without lowering your interest."
+            "You hold {{spareGold}} gold above {{maxInterestGold}}, which buys a few rerolls without lowering your interest."
           ],
           "why": [
             "To find a particular unit, reroll at a level where its cost is common, and for 1-cost units that means a low level.",

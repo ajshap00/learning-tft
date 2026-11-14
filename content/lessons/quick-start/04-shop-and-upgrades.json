@@ -23,7 +23,7 @@
     {
       "heading": "Upgrading",
       "lines": [
-        "If you buy {{copiesToUpgrade}} copies of the same unit, they combine into one 2-star unit, which is much stronger than a single copy.",
+        "Every unit you buy starts as a 1-star, and {{copiesToUpgrade}} copies of the same unit combine into one 2-star unit, much stronger than a single copy.",
         "A 2-star has about 1.8 times the health and 1.5 times the attack damage of one copy.",
         "Say you own two copies and a third shows up in the shop: buying it turns all three into a 2-star straight away.",
         "Keep going, and {{copiesToUpgrade}} copies of a 2-star combine into a 3-star."
@@ -121,7 +121,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A 3-star is made from {{copiesToUpgrade}} copies at 2 stars, and each 2-star needs {{copiesToUpgrade}} copies, so that's {{copiesForThreeStar}} copies in total."
+      "explanation": "A 3-star is made from {{copiesToUpgrade}} copies at 2 stars, and each 2-star took {{copiesToUpgrade}} copies, so that's {{copiesForThreeStar}} copies in total."
     },
     {
       "question": "You own two copies of a unit and a third shows up in the shop. What happens if you buy it?",

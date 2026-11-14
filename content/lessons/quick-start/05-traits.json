@@ -86,7 +86,7 @@
         },
         {
           "id": "c",
-          "text": "Only once the fight starts"
+          "text": "Yes, but only once the fight starts"
         }
       ],
       "correctOptionId": "b",
@@ -101,11 +101,11 @@
         },
         {
           "id": "b",
-          "text": "Hold more gold"
+          "text": "Save more gold at the end of each round"
         },
         {
           "id": "c",
-          "text": "Give your units more items"
+          "text": "Give your units more items to hold"
         }
       ],
       "correctOptionId": "a",

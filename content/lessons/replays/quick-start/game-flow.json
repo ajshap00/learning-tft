@@ -124,14 +124,14 @@
           "matters": [
             "Augments come at {{augmentRounds}}, and the one you pick lasts for the rest of the game.",
             "The trait list beside your board shows which traits are already switched on.",
-            "You can usually reroll a card you don't want for another one."
+            "You can usually swap a card you don't want for a new one."
           ],
           "why": [
             "Pick an augment that fits your team: a bonus for a trait you already play makes your board stronger straight away.",
             "A card for a trait you don't have would need units you haven't got yet."
           ],
           "changes": [
-            { "if": "If no card fitted your team", "then": "Reroll the card that fits least and see whether the new one suits your team better." },
+            { "if": "If no card fitted your team", "then": "Swap out the card that fits least and see whether the new one suits your team better." },
             { "if": "At 4-2, the last augment round", "then": "The same rule holds, and fit matters even more, because there are fewer rounds left to build toward something new." }
           ],
           "figure": { "kind": "stages", "stage": "3-2", "focus": "augment" }
@@ -151,12 +151,12 @@
         {
           "question": "You're offered three augments and don't want one of them. What can you usually do?",
           "options": [
-            { "id": "a", "text": "Reroll that card for another one" },
+            { "id": "a", "text": "Swap that card for a new one" },
             { "id": "b", "text": "Skip augments for the rest of the game" },
-            { "id": "c", "text": "Swap it with another player" }
+            { "id": "c", "text": "Trade it to another player" }
           ],
           "correctOptionId": "a",
-          "explanation": "You choose one of three, and you can usually reroll a card you don't want for another one."
+          "explanation": "You choose one of three, and you can usually swap a card you don't want for a new one, so a poor offer doesn't leave you stuck."
         },
         {
           "question": "You pick an augment at 2-1. When does its bonus end?",

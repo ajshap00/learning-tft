@@ -113,19 +113,19 @@
       "options": [
         {
           "id": "a",
-          "text": "Often not: keep the gold and earn interest instead"
+          "text": "Often not, so keep it and earn interest instead"
         },
         {
           "id": "b",
-          "text": "Yes, spend everything to keep the streak"
+          "text": "Yes, spend everything you have to keep it going"
         },
         {
           "id": "c",
-          "text": "Sell your board so you lose faster"
+          "text": "Sell units so you start a loss streak instead"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "If the players you could meet are about to get stronger, a streak is hard to protect, so keeping the gold for interest is often better."
+      "explanation": "If the players you could meet are about to get stronger, you'll probably lose the streak anyway. Gold spent protecting it is gone, while gold you keep earns interest."
     },
     {
       "question": "Two other players collect your units, and you can't find upgrades. What does the lesson suggest?",
@@ -144,7 +144,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When your units are contested and the upgrades don't come, a calm pivot often works out better."
+      "explanation": "Other players collecting your units and upgrades that don't come are both good reasons to pivot, because fewer copies are left for you. Buying at any price or looking away won't bring those copies back."
     },
     {
       "question": "You decide to pivot. What is the safe way?",
@@ -155,15 +155,15 @@
         },
         {
           "id": "b",
-          "text": "Sell your whole board in one round"
+          "text": "Sell your whole board and rebuild it in one round"
         },
         {
           "id": "c",
-          "text": "Leave your old items on the bench"
+          "text": "Sell the old units and leave their items on the bench"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Swapping piece by piece keeps your board strong while you change plan."
+      "explanation": "Collecting the new units first and swapping one or two at a time keeps your board strong while it changes. Items left on the bench help in no fights, so move them to the new units."
     }
   ]
 }

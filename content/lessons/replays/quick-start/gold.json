@@ -37,12 +37,12 @@
           ],
           "bestOptionId": "hold",
           "matters": [
-            "Interest counts only full steps of {{interestPerGold}} gold, so your 31 gold pays +{{interest}}, while 29 would pay one less.",
+            "Interest counts only full steps of {{interestPerGold}} gold, so your 31 gold pays +{{interest}} gold, while 29 would pay one less.",
             "Your health is high, and a stage 2 loss costs only {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing.",
             "The unit isn't one your team needs, so buying it adds little to this round's fight."
           ],
           "why": [
-            "Holding keeps you on the 30 step, and that extra coin of interest comes back every round you stay there.",
+            "Holding keeps you at 30 or more, and that extra coin of interest comes back every round you stay there.",
             "Gold saved this early can earn interest in every round still to come, which is why it's worth more now than later.",
             "Your high health can pay for a small loss while your savings grow."
           ],
@@ -58,12 +58,12 @@
         {
           "question": "You end the round holding 47 gold. How much interest do you earn?",
           "options": [
-            { "id": "a", "text": "4" },
-            { "id": "b", "text": "5" },
-            { "id": "c", "text": "47" }
+            { "id": "a", "text": "4 gold" },
+            { "id": "b", "text": "5 gold" },
+            { "id": "c", "text": "47 gold" }
           ],
           "correctOptionId": "a",
-          "explanation": "Interest pays +{{interestPerStep}} for each full {{interestPerGold}} gold, and 47 gold holds four full steps, so you earn 4. Three more gold would reach {{maxInterestGold}} and the top +{{maxInterest}}."
+          "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold, and 47 gold holds four full steps, so you earn 4. Three more gold would reach {{maxInterestGold}} and the most interest, +{{maxInterest}} gold a round."
         },
         {
           "question": "Which of these amounts earns the same interest as holding 20 gold?",
@@ -73,13 +73,13 @@
             { "id": "c", "text": "19 gold" }
           ],
           "correctOptionId": "a",
-          "explanation": "Only full steps of {{interestPerGold}} count, so anything from 20 to 29 pays +2. At 30 you reach the next step, and at 19 you drop back to +{{interestPerStep}}."
+          "explanation": "Only full steps of {{interestPerGold}} count, so anything from 20 to 29 pays +2 gold. At 30 you reach the next step, and at 19 you drop back to +{{interestPerStep}} gold."
         },
         {
           "question": "One player holds {{maxInterestGold}} gold every round, while another spends down to almost nothing. After five rounds, who has earned more?",
           "options": [
-            { "id": "a", "text": "The one holding {{maxInterestGold}}, by +{{maxInterest}} a round" },
-            { "id": "b", "text": "Both earn the same" },
+            { "id": "a", "text": "The one holding {{maxInterestGold}}, by {{maxInterest}} gold a round" },
+            { "id": "b", "text": "Both earn the same amount" },
             { "id": "c", "text": "The one spending, because spending raises your income" }
           ],
           "correctOptionId": "a",
@@ -125,7 +125,7 @@
           "bestOptionId": "spend",
           "matters": [
             "Your health is low, and every stage 5 loss costs far more than the losses early in the game did.",
-            "Interest pays +{{interest}} a round, which is small next to the health a single loss costs now.",
+            "Interest pays +{{interest}} gold a round, which is small next to the health a single loss costs now.",
             "Gold you still hold when you're knocked out is wasted."
           ],
           "why": [
@@ -149,17 +149,17 @@
             { "id": "c", "text": "Nothing" }
           ],
           "correctOptionId": "a",
-          "explanation": "Interest stops growing at {{maxInterestGold}} gold, so the 13 gold above it earns nothing extra. Spending it keeps your +{{maxInterest}}."
+          "explanation": "Interest stops growing at {{maxInterestGold}} gold, so the 13 gold above it earns nothing extra. Spending it keeps your full +{{maxInterest}} gold of interest."
         },
         {
           "question": "You win this round's fight against another player while holding 20 gold. What do you earn on top of your round income?",
           "options": [
-            { "id": "a", "text": "+2 interest and +{{pvpWinGold}} for the win" },
-            { "id": "b", "text": "Only +2 interest" },
-            { "id": "c", "text": "+{{maxInterest}} for the win" }
+            { "id": "a", "text": "2 gold of interest and {{pvpWinGold}} for the win" },
+            { "id": "b", "text": "Only 2 gold of interest" },
+            { "id": "c", "text": "{{maxInterest}} gold for the win" }
           ],
           "correctOptionId": "a",
-          "explanation": "20 gold holds two full steps of {{interestPerGold}}, so you earn +2 interest, and winning a fight against a player pays +{{pvpWinGold}} more."
+          "explanation": "20 gold holds two full steps of {{interestPerGold}}, so you earn +2 interest, and winning a fight against a player pays +{{pvpWinGold}} gold more."
         },
         {
           "question": "You're about to be knocked out and still hold 30 gold. What is that gold worth if you keep it?",
@@ -212,8 +212,8 @@
           "bestOptionId": "strong",
           "matters": [
             "Your health is high, but a stage 3 loss costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left, more than in stage 2.",
-            "The streak pays +{{streakGold}} a round now, and only reaches +{{maxStreakGold}} after {{streakStep3Length}} or more losses in a row.",
-            "Your 38 gold pays +{{interest}} interest and is close to the next step."
+            "The streak pays +{{streakGold}} gold a round now, and only reaches +{{maxStreakGold}} gold after {{streakStep3Length}} or more losses in a row.",
+            "Your 38 gold pays +{{interest}} interest, and two more gold would earn one more."
           ],
           "why": [
             "Playing your strongest team saves health, and a win pays +{{pvpWinGold}} gold of its own, so ending the streak costs you very little.",
@@ -241,12 +241,12 @@
         {
           "question": "You hold 41 gold and reroll once. What happens to your interest?",
           "options": [
-            { "id": "a", "text": "It drops from +4 to +3" },
-            { "id": "b", "text": "It stays at +4" },
-            { "id": "c", "text": "It drops to 0" }
+            { "id": "a", "text": "It drops from 4 gold to 3" },
+            { "id": "b", "text": "It stays at 4 gold" },
+            { "id": "c", "text": "It drops to 0 gold" }
           ],
           "correctOptionId": "a",
-          "explanation": "A reroll costs {{rerollCost}} gold, which leaves you on 39, below the 40 step. Interest counts only full steps of {{interestPerGold}}, so you'd earn one less."
+          "explanation": "A reroll costs {{rerollCost}} gold, which leaves you on 39, below 40. Interest counts only full steps of {{interestPerGold}}, so you'd earn one less."
         },
         {
           "question": "Why is a coin saved in stage 2 worth more than a coin saved in stage 5?",

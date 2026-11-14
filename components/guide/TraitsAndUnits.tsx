@@ -147,7 +147,7 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface py-2 pr-2 pl-4 shadow-card">
               <p className="text-base">
                 Showing units with <strong className="font-bold text-accent">{pickedTrait.name}</strong>
-                <span className="text-ink-muted"> ({members.size}); the rest are greyed out.</span>
+                <span className="text-ink-muted"> ({members.size}); the rest are grayed out.</span>
               </p>
               <Button variant="secondary" onClick={() => setPicked(null)}>
                 Show all units

@@ -195,7 +195,7 @@
           ],
           "changes": [
             {
-              "if": "If the parts made an item no unit on your board can use",
+              "if": "If no unit on your board can use the item",
               "then": "Keep the part your carry's most important item needs, because you're healthy and winning and can afford to wait for it."
             },
             {

@@ -6,7 +6,7 @@ import { clearMarker, readMarker, writeMarker } from "@/lib/account/marker";
 import { parseProgress } from "@/lib/lessons/progress";
 import { parseFinalResults } from "@/lib/quizzes/final";
 import { parseGradebook, serializeGradebook, stampUntimed } from "@/lib/quizzes/gradebook";
-import { currentProgress, progressSnapshot, replaceProgress } from "@/components/lesson/useProgress";
+import { currentProgress, markProgressSynced, progressSnapshot, replaceProgress } from "@/components/lesson/useProgress";
 import { currentFinalDevice, finalSnapshot, replaceFinalResults } from "@/components/quiz/final/useFinalQuiz";
 import { currentGradebook, gradebookSnapshot, replaceGradebook } from "@/components/quiz/useGradebook";
 import { StatusNotice } from "@/components/ui/StatusNotice";
@@ -128,12 +128,14 @@ export function AccountSync({ userId }: { userId: string | null }) {
     setAccountState(userId ? { status: "signed-in", userId } : { status: "guest" });
     if (!userId) {
       syncedFor = null;
+      markProgressSynced(null);
       clearMarker(storage());
       return;
     }
     if (syncedFor === userId) return;
     syncedFor = userId;
-    void syncAccount(userId, () => router.refresh());
+    // Settled on every way out (worked, failed, or skipped), so a lesson waiting on it never waits for ever.
+    void syncAccount(userId, () => router.refresh()).finally(() => markProgressSynced(userId));
   }, [userId, router]);
 
   useEffect(() => {

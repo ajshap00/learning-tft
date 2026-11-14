@@ -7,6 +7,9 @@
 // page renders. Ids come from the lesson registry (content/lessons/index.ts)
 // when the config loads, so in `npm run dev` a lesson added mid-session
 // answers 404 until the dev server restarts.
+// Next matches these rewrites without regard to case, so a mixed-case URL
+// (/lessons/quick-start/How-You-Win) would pass as known and stream a 200:
+// proxy.ts first redirects any lesson URL with a capital letter to lowercase.
 // Relative imports only: next.config.ts loads this file without path aliases.
 import { rawLessons, rawTracks } from "../content/lessons/index";
 
@@ -47,3 +50,4 @@ export function unknownLessonRewrites(byTrack: Record<string, string[]> = lesson
       })),
   ];
 }
+

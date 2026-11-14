@@ -7,6 +7,7 @@ import {
   openReplay,
   parseReplayStore,
   pickReplay,
+  replayDecision,
   replayedLine,
   saveReplayStore,
   type ReplayStore,
@@ -117,5 +118,31 @@ describe("stored replays", () => {
     expect(replayedLine(0)).toBeUndefined();
     expect(replayedLine(1)).toBe("Replayed once");
     expect(replayedLine(3)).toBe("Replayed 3 times");
+  });
+});
+
+describe("replayDecision", () => {
+  const signedIn = { status: "signed-in", userId: "u1" } as const;
+  const base = { hydrated: true, completedHere: false, account: { status: "unknown" } as const, syncedFor: null, timedOut: false };
+
+  it("waits for hydration", () => {
+    expect(replayDecision({ ...base, hydrated: false, completedHere: true, account: { status: "guest" } })).toBe("wait");
+  });
+
+  it("chooses at once when the lesson is finished here or the visitor is a guest", () => {
+    expect(replayDecision({ ...base, completedHere: true })).toBe("now");
+    expect(replayDecision({ ...base, completedHere: true, account: signedIn })).toBe("now");
+    expect(replayDecision({ ...base, account: { status: "guest" } })).toBe("now");
+  });
+
+  it("keeps the lesson on show while the account is not known yet", () => {
+    expect(replayDecision(base)).toBe("wait");
+  });
+
+  it("holds a signed-in visit until that user's progress sync settles, or the wait runs out", () => {
+    expect(replayDecision({ ...base, account: signedIn })).toBe("hold");
+    expect(replayDecision({ ...base, account: signedIn, syncedFor: "someone-else" })).toBe("hold");
+    expect(replayDecision({ ...base, account: signedIn, syncedFor: "u1" })).toBe("now");
+    expect(replayDecision({ ...base, account: signedIn, timedOut: true })).toBe("now");
   });
 });

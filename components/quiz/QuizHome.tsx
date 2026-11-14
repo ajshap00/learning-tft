@@ -250,8 +250,9 @@ function changeLine(before: SubjectGrade, now: SubjectGrade): string {
 }
 
 /**
- * A practice quiz's results, read in order of weight: a ruled sheet with the
- * level tag and "Practice quiz", "<Quiz> quiz results", the count right in
+ * A practice quiz's results, read in order of weight: a ruled sheet with
+ * "<Quiz> quiz results", a line under it with the level tag and "Practice
+ * quiz · counts toward your gradebook" (no label above the heading), the count right in
  * Bungee (no letter for one attempt: letters belong to subjects), a kind line
  * and "all 5 answered", last time against this time with the recent tries,
  * and each subject whose gradebook grade moved as a SubjectRow (its letter,
@@ -303,14 +304,16 @@ function RunResults({
   return (
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl">
       <Sheet className="px-5 pt-5 pb-6 shadow-lift sm:px-7 sm:pt-6 sm:pb-7">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <LevelTag choice={run.choice} tracks={tracks} />
-          <span className={SHEET_LABEL}>Practice quiz</span>
-        </p>
-        <h2 id="run-score" ref={headingRef} tabIndex={-1} className="mt-2 text-2xl leading-tight outline-none sm:text-3xl">
+        <h2 id="run-score" ref={headingRef} tabIndex={-1} className="text-2xl leading-tight outline-none sm:text-3xl">
           {name} quiz results
         </h2>
         <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
+        <p className="m-0 mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-base text-ink-muted">
+          <LevelTag choice={run.choice} tracks={tracks} />
+          <span>
+            <span className="font-bold text-ink">Practice quiz</span> · counts toward your gradebook
+          </span>
+        </p>
 
         <div className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
           <dl className="m-0">

@@ -123,3 +123,25 @@ export function useProgress(): { progress: Progress; ready: boolean } {
   return { progress, ready };
 }
 
+// Which signed-in user's progress has been brought in step with the account
+// on this page load (components/account/AccountSync), whether the request
+// worked or not. Lets a lesson wait for the account's copy before choosing
+// between the lesson and a replay, so a second device does not switch later.
+let progressSyncedFor: string | null = null;
+
+/** AccountSync's progress sync for this user has settled (or the user signed out: null). */
+export function markProgressSynced(userId: string | null) {
+  if (progressSyncedFor === userId) return;
+  progressSyncedFor = userId;
+  notify();
+}
+
+/** The user whose progress sync has settled on this page load, or null. */
+export function useProgressSyncedFor(): string | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => progressSyncedFor,
+    () => null,
+  );
+}
+

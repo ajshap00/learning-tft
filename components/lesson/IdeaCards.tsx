@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
-import { cardStatus, ideaCardItems, markTerms, stepCard, type TermRun } from "@/lib/lessons/idea-cards";
+import { cardParts, cardStatus, ideaCardItems, markTerms, stepCard, type TermRun } from "@/lib/lessons/idea-cards";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
 import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, BookIcon, CheckIcon } from "./icons";
 import { useStepNext } from "./LessonSteps";
@@ -139,10 +139,8 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
 
   /** The figure beside the card instead of inside it: the lesson has no picture of its own (the Situations lessons). */
   const figureAside = picture == null && !wide;
-  const lines = section?.lines ?? [];
   // The card's last sentence is its point: it closes the card as a takeaway, the sentences before it are the body.
-  const body = lines.length > 1 ? lines.slice(0, -1).join(" ") : lines.join(" ");
-  const takeaway = lines.length > 1 ? lines[lines.length - 1] : null;
+  const { body, takeaway } = cardParts(section?.lines ?? []);
   const termNames = terms?.map((t) => t.term) ?? [];
   const bodyRuns = markTerms(body, termNames);
   const bodyTerms = new Set(bodyRuns.flatMap((r) => (r.term ? [r.term] : [])));

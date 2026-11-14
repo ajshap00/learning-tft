@@ -47,9 +47,9 @@ export function useStepNext() {
  * reads another step. The tabs read as a stepper: steps already passed carry
  * a green tick, the open one a yellow dot, the ones ahead an empty ring.
  */
-export function LessonSteps({ steps }: { steps: LessonStep[] }) {
+export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /** The step open first (the first step when left out). */ initialStepId?: string }) {
   const baseId = useId();
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => Math.max(0, steps.findIndex((step) => step.id === initialStepId)));
   /** Walk steps left with their Next button: these count as done (opening a later tab does not finish earlier ones). */
   const [passed, setPassed] = useState<ReadonlySet<number>>(() => new Set());
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);

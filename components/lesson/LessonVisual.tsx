@@ -10,6 +10,7 @@
 // (never the whole art bundle); each visual loads lazily (LazyVisuals), so a
 // lesson downloads only its own.
 import type { LessonArt } from "@/lib/lessons/art";
+import type { FigureSpec } from "@/lib/lessons/figures";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import {
   AugmentChoice,
@@ -45,6 +46,18 @@ const WIDE_VISUALS: ReadonlySet<string> = new Set(["look-around"]);
 
 export function isWideVisual(visual: string): boolean {
   return WIDE_VISUALS.has(visual);
+}
+
+/**
+ * Card figures that would repeat what a live picture already draws beside them: the card leaves its figure out.
+ * (The health race is the game's player list, so a still player list next to it is a duplicate.)
+ */
+const SHOWN_BY_VISUAL: Record<string, (figure: FigureSpec) => boolean> = {
+  "health-bars": (figure) => figure.kind === "health" && figure.show === "lobby",
+};
+
+export function shownByVisual(visual: string, figure: FigureSpec): boolean {
+  return SHOWN_BY_VISUAL[visual]?.(figure) ?? false;
 }
 
 type LessonVisualProps = {

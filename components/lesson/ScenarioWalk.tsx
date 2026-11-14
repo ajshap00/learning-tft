@@ -81,60 +81,60 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
 
   return (
     <div ref={topRef} className="scroll-mt-4">
-      {/* The situations as a quiet row of tabs on a hairline, like the card menu (secondary to the lesson's steps). */}
-      <div
-        role="tablist"
-        aria-label="Situations in this lesson"
-        className="-mx-5 flex gap-0.5 overflow-x-auto border-b border-line px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-      >
-        {scenarios.map((s, i) => {
-          const selected = i === active;
-          const done = progress[i].open;
-          return (
-            <button
-              key={s.id}
-              ref={(el) => {
-                tabRefs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`${baseId}-tab-${i}`}
-              aria-selected={selected}
-              aria-controls={`${baseId}-panel-${i}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(i)}
-              onKeyDown={(event) => onTabKey(event, i)}
-              className={`relative -mb-px flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 text-left text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
-                selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-200 ease-snap ${selected ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
-              />
-              <span aria-hidden="true" className={`text-sm tabular ${selected ? "text-accent" : "text-ink-muted"}`}>
-                {i + 1}
-              </span>
-              <span className="min-w-0">{s.title}</span>
-              {done && (
-                <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
-                  <CheckIcon size={10} />
+      {/* The situations as a quiet row of tabs on a hairline, like the card menu (secondary to the lesson's steps). One situation needs no tabs. */}
+      {scenarios.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="Situations in this lesson"
+          className="-mx-5 flex gap-0.5 overflow-x-auto border-b border-line px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        >
+          {scenarios.map((s, i) => {
+            const selected = i === active;
+            const done = progress[i].open;
+            return (
+              <button
+                key={s.id}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`${baseId}-tab-${i}`}
+                aria-selected={selected}
+                aria-controls={`${baseId}-panel-${i}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActive(i)}
+                onKeyDown={(event) => onTabKey(event, i)}
+                className={`relative -mb-px flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 text-left text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
+                  selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-200 ease-snap ${selected ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
+                />
+                <span aria-hidden="true" className={`text-sm tabular ${selected ? "text-accent" : "text-ink-muted"}`}>
+                  {i + 1}
                 </span>
-              )}
-              {done && <span className="sr-only">, walked through</span>}
-            </button>
-          );
-        })}
-      </div>
+                <span className="min-w-0">{s.title}</span>
+                {done && (
+                  <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
+                    <CheckIcon size={10} />
+                  </span>
+                )}
+                {done && <span className="sr-only">, walked through</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {scenarios.map((s, i) => (
         <div
           key={s.id}
-          role="tabpanel"
-          id={`${baseId}-panel-${i}`}
-          aria-labelledby={`${baseId}-tab-${i}`}
+          {...(scenarios.length > 1 ? { role: "tabpanel", id: `${baseId}-panel-${i}`, "aria-labelledby": `${baseId}-tab-${i}` } : {})}
           hidden={i !== active}
-          className="pt-5"
+          className={scenarios.length > 1 ? "pt-5" : undefined}
         >
           {i === active && (
             <Situation
@@ -191,9 +191,11 @@ function Situation({
 
   return (
     <article aria-labelledby={`${baseId}-title`} className="animate-rise">
-      <p className="text-sm font-bold text-ink-muted">
-        Situation {number} of {total}
-      </p>
+      {total > 1 && (
+        <p className="text-sm font-bold text-ink-muted">
+          Situation {number} of {total}
+        </p>
+      )}
       <h3 id={`${baseId}-title`} className="mt-0.5 text-2xl leading-tight">
         {s.title}
       </h3>

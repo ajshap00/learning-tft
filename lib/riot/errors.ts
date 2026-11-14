@@ -133,7 +133,7 @@ export function publicRiotError(error: unknown): PublicError {
       return {
         code: "unavailable",
         status: 503,
-        message: "Riot's servers aren't answering right now. Please try again in a few minutes.",
+        message: "Riot isn't answering right now. Please try again in a few minutes.",
       };
     case "response":
       return {

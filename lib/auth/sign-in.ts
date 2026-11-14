@@ -65,7 +65,7 @@ export function signInErrorMessage(code: unknown): string | null {
     case "OAuthAccountNotLinked":
       return "You signed in with the other button before. Use that one.";
     case "AccessDenied":
-      return "Sign-in was cancelled or not allowed. You can try again.";
+      return "Sign-in was canceled or not allowed. You can try again.";
     case "Configuration":
       return "Sign-in is not working on our side right now. Please try again later.";
     default:

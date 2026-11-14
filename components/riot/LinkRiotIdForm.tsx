@@ -25,7 +25,7 @@ async function postLink(riotId: string, action: "lookup" | "save"): Promise<Link
     });
     return (await response.json()) as LinkResponse;
   } catch {
-    return { error: { message: "We couldn't reach the app. Check your internet connection and try again." } };
+    return { error: { message: "We couldn't reach the site. Check your internet connection and try again." } };
   }
 }
 

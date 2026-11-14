@@ -14,7 +14,7 @@ import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
  */
 
 export type PreviewUnit = Pick<UnitView, "name" | "cost" | "portraitUrl" | "splashUrl">;
-export type PreviewTrack = { id: TrackId; title: string; description: string; count: number; icons: LessonIconName[] };
+export type PreviewTrack = { id: TrackId; level: string; needs?: string; title: string; description: string; count: number; icons: LessonIconName[] };
 export type PreviewBoard = {
   id: string;
   name: string;
@@ -53,7 +53,15 @@ export function getLandingPreview(): LandingPreview {
   const tracks = TRACK_IDS.map((id) => {
     const track = getTrack(id);
     const lessons = getLessons(id);
-    return { id, title: track.title, description: track.description, count: lessons.length, icons: lessons.map((l) => l.icon) };
+    return {
+      id,
+      level: track.level,
+      ...(track.needs ? { needs: track.needs } : {}),
+      title: track.title,
+      description: track.description,
+      count: lessons.length,
+      icons: lessons.map((l) => l.icon),
+    };
   });
 
   // Good first boards first, then the most played: the same pick as the boards lesson.

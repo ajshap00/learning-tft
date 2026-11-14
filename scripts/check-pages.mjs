@@ -8,8 +8,8 @@
  *   npm run dev            (in another terminal)
  *   npm run check-pages    [base URL, default http://localhost:3000]
  *
- * Pages: /, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /settings, every lesson in
- * content/lessons, and the first stored game page when /matches lists one.
+ * Pages: /, /lessons, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /settings, every
+ * track page and lesson in content/lessons, and the first stored game page when /matches lists one.
  * Unknown lesson and track URLs must answer 404 (config/lesson-routes.ts).
  * A guest cookie is sent when LTFT_GUEST is set (matches pages need a player),
  * and a sign-in session cookie when LTFT_SESSION is set (signed-in pages; make
@@ -39,15 +39,17 @@ const BAD = [
 function lessonPaths() {
   const dir = path.join(root, "content", "lessons");
   const tracks = Object.keys(JSON.parse(readFileSync(path.join(dir, "tracks.json"), "utf8")));
-  return tracks.flatMap((track) => {
-    let files = [];
-    try {
-      files = readdirSync(path.join(dir, track)).filter((f) => f.endsWith(".json"));
-    } catch {
-      return [];
-    }
-    return files.map((f) => `/lessons/${track}/${JSON.parse(readFileSync(path.join(dir, track, f), "utf8")).id}`);
-  });
+  return tracks.flatMap((track) => [`/lessons/${track}`, ...trackLessons(dir, track)]);
+}
+
+function trackLessons(dir, track) {
+  let files = [];
+  try {
+    files = readdirSync(path.join(dir, track)).filter((f) => f.endsWith(".json"));
+  } catch {
+    return [];
+  }
+  return files.map((f) => `/lessons/${track}/${JSON.parse(readFileSync(path.join(dir, track, f), "utf8")).id}`);
 }
 
 async function check(route) {
@@ -57,7 +59,9 @@ async function check(route) {
   return { route, status: response.status, found, html };
 }
 
-const routes = ["/", "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", "/settings", ...lessonPaths()];
+// Pages that must answer 200 (a 404 here is a broken link target, not just a missing page).
+const MUST_EXIST = ["/lessons"];
+const routes = ["/", ...MUST_EXIST, "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", "/settings", ...lessonPaths()];
 let failed = 0;
 for (const route of routes) {
   const result = await check(route);
@@ -65,7 +69,7 @@ for (const route of routes) {
     const match = /href="(\/matches\/[A-Za-z0-9_]+)"/.exec(result.html)?.[1];
     if (match) routes.push(match);
   }
-  const bad = result.status >= 500 || result.found.length > 0;
+  const bad = result.status >= 500 || result.found.length > 0 || (MUST_EXIST.includes(route) && result.status !== 200);
   if (bad) failed++;
   console.log(`${bad ? "FAIL" : "ok  "} ${result.status} ${route}${result.found.length ? `  (${result.found.join("; ")})` : ""}`);
 }

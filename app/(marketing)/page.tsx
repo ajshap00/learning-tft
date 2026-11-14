@@ -13,12 +13,13 @@ import { Marquee } from "@/components/stage/Marquee";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
+import { countWord, listWords } from "@/lib/format";
 import { TRACK_IDS } from "@/lib/lessons";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import { QUIZ_SECTIONS, QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
-const TUTORIAL_HREF = "/lessons/quick-start";
-const LESSON_HREF = (id: string) => `/lessons/quick-start/${id}`;
+const LESSON_HREF = (id: string) => `/lessons/${TRACK_IDS[0]}/${id}`;
 
 /** The landing hero: full screen, game art behind, one big action and one quiet one. */
 function Hero({
@@ -55,7 +56,7 @@ function Hero({
             Start learning
             <ArrowRightIcon size={26} className="transition-transform group-hover:translate-x-1" />
           </Button>
-          <Button href={TUTORIAL_HREF} variant="secondary" size="lg">
+          <Button href={LESSONS_HREF} variant="secondary" size="lg">
             Browse all lessons
           </Button>
         </div>
@@ -65,7 +66,7 @@ function Hero({
         <ul className="grid list-none gap-5 border-t border-ink/15 p-0 pt-6 text-left sm:grid-cols-3 sm:gap-8">
           <li>
             <h2 className="font-display text-lg font-normal tracking-wide text-accent">
-              {lessonCount} lessons, {trackCount} tracks
+              {lessonCount} lessons, {trackCount} levels
             </h2>
             <p className="mt-1 text-base text-ink-muted">From your first game to better decisions, each with a picture to play with and quick questions.</p>
           </li>
@@ -105,12 +106,12 @@ const TONES = [
 type Step = { title: string; detail: string; link: { label: string; href: string }; picture: ReactNode };
 
 function HowItWorks({ preview }: { preview: LandingPreview }) {
-  const { firstLesson, board, recipe, byCost } = preview;
+  const { firstLesson, board, recipe, byCost, tracks } = preview;
   const steps: Step[] = [
     {
       title: "Learn the basics",
       detail:
-        "Start with the first track. Each lesson teaches one idea on a few short cards, gives you a picture to play with, and checks it with a few quick questions.",
+        `Start with ${tracks[0]?.level ?? "the first level"}. Each lesson teaches one idea on a few short cards, gives you a picture to play with, and checks it with a few quick questions.`,
       link: { label: "Open lesson 1", href: LESSON_HREF(firstLesson.id) },
       picture: <LessonPeek lesson={firstLesson} />,
     },
@@ -144,7 +145,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
           <h2 id="rounds-title" className="text-4xl sm:text-5xl">
             How it works
           </h2>
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">Four steps, from your first lesson to your next game.</p>
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">{countWord(steps.length, true)} steps, from your first lesson to your next game.</p>
         </Reveal>
         <ol className="m-0 mt-12 grid list-none gap-16 p-0 sm:mt-16 lg:gap-24">
           {steps.map((step, i) => {
@@ -188,7 +189,7 @@ function Inside({ preview }: { preview: LandingPreview }) {
             What&rsquo;s inside
           </h2>
           <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            Three lesson tracks, quizzes, a cheat sheet and recommended boards. All free, and no account is needed. Sign in only if you want your progress on any device.
+            {countWord(tracks.length, true)} levels of lessons ({listWords(tracks.map((t) => t.level))}), quizzes, a cheat sheet and recommended boards. All free, and no account is needed. Sign in only if you want your progress on any device.
           </p>
         </Reveal>
 
@@ -203,7 +204,12 @@ function Inside({ preview }: { preview: LandingPreview }) {
                     className="group relative flex h-full flex-col overflow-hidden rounded-card bg-surface p-6 text-ink no-underline shadow-card transition-colors duration-150 hover:bg-raised"
                   >
                     <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${tone.bar}`} />
-                    <span className={`text-sm font-bold tracking-[0.12em] uppercase ${tone.text}`}>Track {i + 1}</span>
+                    <span className="flex items-baseline justify-between gap-3">
+                      <span className={`font-display text-base ${tone.text}`}>
+                        {i + 1} · {track.level}
+                      </span>
+                      {i === 0 && <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold text-on-accent ${tone.bar}`}>Start here</span>}
+                    </span>
                     <span className="mt-2 text-2xl leading-tight font-extrabold">{track.title}</span>
                     <span className="mt-4 flex items-baseline gap-2">
                       <span className={`font-display text-5xl leading-none ${tone.text}`}>{track.count}</span>
@@ -218,8 +224,9 @@ function Inside({ preview }: { preview: LandingPreview }) {
                       ))}
                     </span>
                     <span className="mt-3 flex-1 text-base text-ink-muted">{track.description}</span>
+                    {track.needs && <span className="mt-2 text-sm text-ink-muted">{track.needs}</span>}
                     <span className="mt-5 inline-flex min-h-12 items-center gap-2 text-base font-bold text-primary">
-                      Open the track
+                      Open {track.level}
                       <ArrowRightIcon size={18} className="transition-transform group-hover:translate-x-1" />
                     </span>
                   </Link>
@@ -348,7 +355,7 @@ function Promises() {
               })}
             </ul>
             <div className="mt-10 flex flex-col items-center gap-3">
-              <Button href={TUTORIAL_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
+              <Button href={LESSONS_HREF} variant="secondary" size="lg" className="w-full sm:w-auto">
                 Browse all lessons
               </Button>
               <p className="text-base text-ink-muted">No account needed: your progress is saved in this browser.</p>

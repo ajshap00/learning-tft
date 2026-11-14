@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longDate, ordinal, timeAgo } from "@/lib/format";
+import { countWord, listWords, longDate, ordinal, timeAgo } from "@/lib/format";
 
 describe("ordinal", () => {
   it.each([
@@ -40,5 +40,23 @@ describe("longDate", () => {
   it("writes a saved day out in full, and leaves anything else alone", () => {
     expect(longDate("2026-11-12")).toBe("12 November 2026");
     expect(longDate("soon")).toBe("soon");
+  });
+});
+
+describe("countWord", () => {
+  it("spells small counts and keeps digits above ten", () => {
+    expect(countWord(3)).toBe("three");
+    expect(countWord(3, true)).toBe("Three");
+    expect(countWord(10)).toBe("ten");
+    expect(countWord(29, true)).toBe("29");
+  });
+});
+
+describe("listWords", () => {
+  it("joins with commas and a final and", () => {
+    expect(listWords([])).toBe("");
+    expect(listWords(["A"])).toBe("A");
+    expect(listWords(["A", "B"])).toBe("A and B");
+    expect(listWords(["A", "B", "C"])).toBe("A, B and C");
   });
 });

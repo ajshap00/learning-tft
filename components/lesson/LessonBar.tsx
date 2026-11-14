@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import { ArrowLeftIcon } from "./icons";
 
 /** The finish page's row under the shared header: "All lessons" back to the lesson list. (A lesson has its own in LessonNav.) */
@@ -8,7 +9,7 @@ export function LessonBar() {
     <nav aria-label="Lesson list" className="pb-1">
       <Container>
         <Link
-          href="/lessons/quick-start"
+          href={LESSONS_HREF}
           className="-ml-3 inline-flex min-h-12 items-center gap-2 rounded-control px-3 text-base font-bold text-ink-muted no-underline transition-colors duration-150 hover:bg-surface hover:text-ink"
         >
           <ArrowLeftIcon size={18} />

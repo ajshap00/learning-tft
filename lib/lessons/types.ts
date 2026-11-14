@@ -6,6 +6,9 @@ export type TrackId = "quick-start" | "next-steps" | "decisions";
 /** Tracks in the order the lessons board shows them. */
 export const TRACK_IDS: readonly TrackId[] = ["quick-start", "next-steps", "decisions"];
 
+/** The lessons page: every level and its lessons. Every "all lessons" link points here (light enough for client components). */
+export const LESSONS_HREF = "/lessons";
+
 /** How many check questions a lesson may have. */
 export const MIN_CHECKS = 1;
 export const MAX_CHECKS = 4;

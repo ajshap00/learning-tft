@@ -14,6 +14,7 @@ import rules from "@/data/rules.json";
 import { longDate } from "@/lib/format";
 import { getGlossary } from "@/lib/glossary";
 import { getLevelling } from "@/lib/levelling";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
@@ -197,7 +198,7 @@ export default function CheatSheetPage() {
       </section>
 
       <div className="mt-16 flex flex-col gap-3 border-t border-line pt-8 sm:flex-row">
-        <Button href="/lessons/quick-start" size="lg" fullWidth className="sm:w-auto">
+        <Button href={LESSONS_HREF} size="lg" fullWidth className="sm:w-auto">
           Back to the lessons
         </Button>
         <Button href="/boards" variant="secondary" size="lg" fullWidth className="sm:w-auto">

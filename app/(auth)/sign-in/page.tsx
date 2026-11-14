@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { SIGN_IN_PROVIDERS, providerReady, safeNext, signInErrorMessage } from "@/lib/auth/sign-in";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getSessionUser } from "@/lib/player/session";
 import { continueWithProvider } from "./actions";
 
@@ -110,7 +111,7 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
       <p className="m-0 text-sm text-ink-muted">
         The first sign-in makes your account. From Google or Discord we keep only your email address and their ID for your account.
       </p>
-      <Button href="/lessons/quick-start" variant="ghost" fullWidth>
+      <Button href={LESSONS_HREF} variant="ghost" fullWidth>
         Keep learning without an account
       </Button>
     </div>

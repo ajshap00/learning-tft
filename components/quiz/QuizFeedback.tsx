@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "@/components/lesson/icons";
+import { ArrowRightIcon, StarIcon } from "@/components/lesson/icons";
 import type { QuizQuestion } from "@/lib/quizzes/types";
 
 /**
@@ -40,9 +40,12 @@ export function QuizFeedback({ question, picked, openOthers = false }: { questio
         </details>
       )}
       {question.takeaway && (
-        <p className="m-0 max-w-prose rounded-control border-l-4 border-accent bg-accent-tint px-4 py-3 leading-snug">
-          <span className="block text-sm font-bold tracking-wide text-accent uppercase">For your next game</span>
-          {question.takeaway}
+        <p className="m-0 flex max-w-prose items-start gap-3 rounded-control bg-accent-tint px-4 py-3 leading-snug">
+          <StarIcon size={20} className="mt-0.5 shrink-0 text-accent" />
+          <span>
+            <span className="font-bold text-accent">Next game: </span>
+            {question.takeaway}
+          </span>
         </p>
       )}
       {question.lesson && (

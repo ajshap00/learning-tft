@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import type { BoardStages as Stages, StageId } from "@/lib/lessons/board-stages";
 import { boardLabel } from "@/lib/lessons/example-boards";
 import { listWords } from "@/lib/quizzes/makers";
+import { useFlip } from "./useFlip";
 import { Scene, Stage } from "./Stage";
 import { Choice } from "./Switches";
 import { TraitChips } from "./TraitChips";
@@ -27,6 +28,9 @@ const STEPS: { id: StageId; name: string; when: string }[] = [
  */
 export function BoardStages({ alt, stages }: { alt: string; stages: Stages | null }) {
   const [index, setIndex] = useState(0);
+  // Between points in the game, units that stay slide to their new space and new units grow in where they stand.
+  const boardRef = useRef<HTMLDivElement>(null);
+  useFlip(boardRef, "data-piece", index, { enter: true });
   if (!stages) {
     return (
       <Stage alt={alt}>
@@ -45,6 +49,7 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
   const waiting = carry && finalCarry && carry.unit.id !== finalCarry.unit.id && carry.items.length > 0;
   const topStars = Math.max(1, ...stage.pieces.map((p) => p.stars));
   const pieces: HexPiece[] = stage.pieces.map((p) => ({
+    id: p.unit.id,
     row: p.row,
     col: p.col,
     marked: p.added,
@@ -117,11 +122,13 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
       <p className="mb-2 text-sm text-ink-muted tabular">
         {stages.board.madeUp ? "Example board" : stages.board.name} · {step.name} game · {stage.pieces.length} units{added.length > 0 ? ` · ${added.length} new, outlined` : ""}
       </p>
-      <Scene key={step.id} ground="arena" className="animate-rise">
+      <Scene ground="arena">
+        <div ref={boardRef}>
         <HexBoard
           pieces={pieces}
           label={`${step.name} game board: ${names(stage.pieces.map((p) => p.unit))}.${added.length ? ` New at this step: ${names(added.map((p) => p.unit))}.` : ""}`}
         />
+        </div>
       </Scene>
       <TraitChips heading="Traits switched on" traits={stage.active} />
     </Stage>

@@ -136,7 +136,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
         <div {...focusRegion("moment")} className="rounded-control">
           <Moment situation={now} />
         </div>
-        <p className="mt-4 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
+        <p className="mt-3 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
         <ul {...focusRegion("choices")} className="m-0 grid list-none grid-cols-1 gap-2 rounded-control p-0 sm:grid-cols-3" aria-label="Three augments to choose from">
           {SLOTS.map((slot) => {
             const card = cardAt(now.offers[slot], rerolls[slot]);
@@ -233,7 +233,9 @@ function Moment({ situation }: { situation: SituationView }) {
         <span className={chip}>Level {f.level}</span>
         <span className={`${chip} ${f.streak > 0 ? "text-correct" : f.streak < 0 ? "text-retry" : "text-ink-muted"}`}>{streakWords(f.streak)}</span>
       </p>
-      <div className="grid gap-1.5">
+      {/* Board and bench side by side from `sm`, so the three augments start higher (in the first window on a laptop). */}
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-4">
+      <div className="grid content-start gap-1.5">
         <SceneLabel>Your board</SceneLabel>
         <Units units={situation.board} />
         <p className="m-0 text-xs text-ink-muted">
@@ -248,11 +250,12 @@ function Moment({ situation }: { situation: SituationView }) {
         </p>
       </div>
       {situation.bench.length > 0 && (
-        <div className="grid gap-1.5">
+        <div className="grid content-start gap-1.5">
           <SceneLabel>Bench</SceneLabel>
           <Units units={situation.bench} grouped />
         </div>
       )}
+      </div>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
@@ -38,6 +39,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
   const [allFirstTry, setAllFirstTry] = useState(true);
   const optionRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const tileRefs = useRef<Record<string, HTMLLabelElement | null>>({});
+  const actionRef = useRef<HTMLDivElement | null>(null);
   const questionRef = useRef<HTMLSpanElement | null>(null);
 
   const check = checks[index];
@@ -47,6 +49,11 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
   const total = checks.length;
   const isLast = index === total - 1;
   const solved = feedback === "correct";
+
+  // A right answer turns Check into the way on: the button settles in from a touch smaller (none under reduced motion).
+  useEffect(() => {
+    if (solved) play(actionRef.current, [{ transform: "scale(0.94)", opacity: 0.6 }, { transform: "none", opacity: 1 }], { speed: "base", id: "check-next" });
+  }, [solved]);
 
   useEffect(() => {
     router.prefetch(nextHref);
@@ -211,7 +218,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0">
+      <div ref={actionRef} className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0">
         <Button
           variant="advance"
           size="lg"

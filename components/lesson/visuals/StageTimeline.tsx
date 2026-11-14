@@ -90,12 +90,30 @@ export function StageTimeline({ alt }: { alt: string }) {
             stage={`${at.stage}-${at.round}`}
             rounds={rounds}
             clock={false}
-            onPickRound={(round) => setAt({ stage: at.stage, round: Number(round.name.split("-")[1]) })}
-            roundLabel={(round) => `Round ${round.name}: ${LABEL[round.kind]}`}
           />
         </div>
       </Scene>
-      <p className="mt-2 text-center text-xs text-ink-muted">You can also press a round icon on the bar.</p>
+      {/* The stage's rounds as 44px buttons under the bar (the bar's own icons are too small to press). */}
+      <div role="group" aria-label={`Rounds in stage ${at.stage}`} className="mt-2 flex flex-wrap justify-center gap-1">
+        {rounds.map((round) => {
+          const now = round.when === "now";
+          return (
+            <button
+              key={round.name}
+              type="button"
+              aria-pressed={now}
+              aria-label={`Round ${round.name}: ${LABEL[round.kind]}`}
+              onClick={() => setAt({ stage: at.stage, round: Number(round.name.split("-")[1]) })}
+              className={`flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center rounded-control px-1.5 text-xs font-bold tabular transition-[background-color,color,translate] duration-150 ease-snap active:translate-y-0.5 ${
+                now ? "bg-raised text-ink ring-2 ring-accent" : "bg-sunken text-ink-muted hover:bg-raised hover:text-ink"
+              }`}
+            >
+              <RoundIcon kind={round.kind} size={14} />
+              {round.name}
+            </button>
+          );
+        })}
+      </div>
       <ul className="mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-ink-muted">
         {(Object.keys(LABEL) as RoundKind[]).map((k) => (
           <li key={k} className="flex items-center gap-2">

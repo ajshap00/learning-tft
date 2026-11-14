@@ -641,7 +641,7 @@ export function playSteps(input: TipInput): PlayStep[] {
   if (!levelSaid) {
     const styleLevel = style?.kind === "fast-level" ? style.level : undefined;
     late.push({
-      text: `${styleLevel !== undefined && spaces > styleLevel ? "Keep levelling" : "Level"} up to ${spaces} for the full board.`,
+      text: `${styleLevel !== undefined && spaces > styleLevel ? "Keep leveling" : "Level"} up to ${spaces} for the full board.`,
       facts: [{ kind: "level", level: spaces, is: "board" }],
       rank: RANK.core,
     });
@@ -962,7 +962,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   if (wide && !wideSaid) five.push(wideLine(wide, spaces));
   const allFacts = blocks.flat().flatMap((s) => s.facts);
   const levelSaid = !!wide || allFacts.some((f) => (f.kind === "timing" || f.kind === "room") && f.level >= spaces);
-  if (!levelSaid) five.push({ text: `Keep levelling up to ${spaces} for the full board.`, facts: [{ kind: "level", level: spaces, is: "board" }], rank: RANK.core });
+  if (!levelSaid) five.push({ text: `Keep leveling up to ${spaces} for the full board.`, facts: [{ kind: "level", level: spaces, is: "board" }], rank: RANK.core });
   // A swap for a unit the player was sent looking for (a roll target or a 5-cost to add) is a fallback.
   const searched = new Set([...rollTargets(input, carry).map((u) => u.id), ...targets.keys(), ...late.map((u) => u.id)]);
   five.push(...swapLines(input, searched), ...extraLines(input, spaces));

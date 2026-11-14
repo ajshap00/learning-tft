@@ -37,7 +37,7 @@
           "bestOptionId": "keep",
           "matters": [
             "Your biggest trait has 3 units on the board, and the trait list shows its next step needs 5.",
-            "Two copies of the same unit count only once towards a trait.",
+            "Two copies of the same unit count only once toward a trait.",
             "Each copy on the bench is one copy away from a 2-star."
           ],
           "why": [
@@ -73,14 +73,14 @@
           "explanation": "Point at a trait in the trait list on the game screen to read its bonus and each of its steps."
         },
         {
-          "question": "A trait's colour changes from bronze to silver. What happened?",
+          "question": "A trait's color changes from bronze to silver. What happened?",
           "options": [
             { "id": "a", "text": "You reached its next step with more units that have it" },
             { "id": "b", "text": "You won a fight" },
             { "id": "c", "text": "One of its units upgraded to 2 stars" }
           ],
           "correctOptionId": "a",
-          "explanation": "A trait's colour shows how far along it is, from bronze to silver to gold, and it moves up when you add enough different units with that trait."
+          "explanation": "A trait's color shows how far along it is, from bronze to silver to gold, and it moves up when you add enough different units with that trait."
         }
       ],
       "figures": {
@@ -106,7 +106,7 @@
             {
               "id": "shared",
               "text": "The unit that shares a trait with your board",
-              "risk": "It may not be the strongest unit in the shop on its own, but it builds towards a trait you already have."
+              "risk": "It may not be the strongest unit in the shop on its own, but it builds toward a trait you already have."
             },
             {
               "id": "new",
@@ -116,17 +116,17 @@
             {
               "id": "neither",
               "text": "Neither, and keep the gold",
-              "risk": "You'd miss a cheap step towards a trait you already have, and the shop may not offer that unit again soon."
+              "risk": "You'd miss a cheap step toward a trait you already have, and the shop may not offer that unit again soon."
             }
           ],
           "bestOptionId": "shared",
           "matters": [
             "Three of your traits are on, each at its first step.",
-            "A unit on the bench doesn't count towards traits yet, but it can join the board later.",
+            "A unit on the bench doesn't count toward traits yet, but it can join the board later.",
             "Spreading your units across many traits means few of them turn on."
           ],
           "why": [
-            "Pick one or two traits and build towards them, because a unit that shares a trait moves your board towards its next bonus.",
+            "Pick one or two traits and build toward them, because a unit that shares a trait moves your board toward its next bonus.",
             "A unit with only new traits adds a bonus only if you collect several more units with those traits."
           ],
           "changes": [
@@ -150,12 +150,12 @@
         {
           "question": "Your first few units share one trait. What's a good plan?",
           "options": [
-            { "id": "a", "text": "Build towards it with more units that have it" },
+            { "id": "a", "text": "Build toward it with more units that have it" },
             { "id": "b", "text": "Avoid it and spread across new traits" },
             { "id": "c", "text": "Sell them, because early units don't matter" }
           ],
           "correctOptionId": "a",
-          "explanation": "Look at the traits your first units share, pick one or two to build towards, and buy units with those traits when the shop offers them."
+          "explanation": "Look at the traits your first units share, pick one or two to build toward, and buy units with those traits when the shop offers them."
         },
         {
           "question": "You move a unit from your board to your bench. What happens to its traits' counts?",
@@ -165,11 +165,11 @@
             { "id": "c", "text": "Each goes up by one" }
           ],
           "correctOptionId": "a",
-          "explanation": "Only units on the board count towards traits, so moving one to the bench takes it out of every trait it was counting for."
+          "explanation": "Only units on the board count toward traits, so moving one to the bench takes it out of every trait it was counting for."
         }
       ],
       "figures": {
-        "Build from your first units": { "kind": "checklist", "title": "Starting from your first units", "items": ["Read the traits under each unit's name", "Find the traits two or more of them share", "Choose one or two to build towards", "Put new units with them on the board"] }
+        "Build from your first units": { "kind": "checklist", "title": "Starting from your first units", "items": ["Read the traits under each unit's name", "Find the traits two or more of them share", "Choose one or two to build toward", "Put new units with them on the board"] }
       }
     },
     {
@@ -190,12 +190,12 @@
             {
               "id": "swap",
               "text": "Swap it onto the board in place of your 2-cost unit",
-              "risk": "The 2-cost unit goes to the bench, where it stops counting towards its own traits."
+              "risk": "The 2-cost unit goes to the bench, where it stops counting toward its own traits."
             },
             {
               "id": "bench",
               "text": "Leave it on the bench, where it still counts",
-              "risk": "Units on the bench don't count towards traits, so the trait stays off and the strong unit doesn't fight."
+              "risk": "Units on the bench don't count toward traits, so the trait stays off and the strong unit doesn't fight."
             },
             {
               "id": "sell",
@@ -205,7 +205,7 @@
           ],
           "bestOptionId": "swap",
           "matters": [
-            "Only units on the board count towards traits, so the 4-cost unit does nothing for them on the bench.",
+            "Only units on the board count toward traits, so the 4-cost unit does nothing for them on the bench.",
             "Your board is full, so something has to come off to make room.",
             "Taking off your only 2-cost unit loses nothing: its traits are either still met by other units or weren't on to begin with."
           ],
@@ -228,7 +228,7 @@
             { "id": "c", "text": "Traits don't matter for this team" }
           ],
           "correctOptionId": "a",
-          "explanation": "Spread your units across many traits and few of them turn on, so your team gets few bonuses. Pick one or two traits and build towards them instead."
+          "explanation": "Spread your units across many traits and few of them turn on, so your team gets few bonuses. Pick one or two traits and build toward them instead."
         },
         {
           "question": "The trait list shows 3 of 4 for a trait. What do you look for in the shop?",

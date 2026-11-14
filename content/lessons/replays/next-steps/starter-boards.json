@@ -63,7 +63,7 @@
             },
             {
               "if": "If it were stage 3 with no core units",
-              "then": "Start moving towards your board as its units appear, and keep any pairs you've collected on the bench meanwhile."
+              "then": "Start moving toward your board as its units appear, and keep any pairs you've collected on the bench meanwhile."
             },
             {
               "if": "With low health",
@@ -324,7 +324,7 @@
           "options": [
             {
               "id": "second",
-              "text": "Move towards your second board as its units show up",
+              "text": "Move toward your second board as its units show up",
               "risk": "The board is weaker for a few rounds while you switch, and its carry may want different items."
             },
             {

@@ -174,7 +174,7 @@
             },
             {
               "id": "level",
-              "text": "Buy experience towards level 9",
+              "text": "Buy experience toward level 9",
               "risk": "Level 9 costs {{levelGold}} gold from here, more than you hold, so it adds no unit to the next fight."
             },
             {
@@ -304,7 +304,7 @@
           "options": [
             {
               "id": "hold",
-              "text": "Hold and build towards {{maxInterestGold}}",
+              "text": "Hold and build toward {{maxInterestGold}}",
               "risk": "The lobby is about to get stronger, and the strong unit on your bench adds nothing while it sits there."
             },
             {

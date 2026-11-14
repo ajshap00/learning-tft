@@ -135,7 +135,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Every loss costs health and losses grow each stage, so a loss streak has to end in time. Spend the saved gold on stabilising by about stage 3 or 4."
+          "explanation": "Every loss costs health and losses grow each stage, so a loss streak has to end in time. Spend the saved gold on stabilizing by about stage 3 or 4."
         }
       ],
       "figures": {
@@ -265,7 +265,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Play your strongest board and work towards winning most fights"
+              "text": "Play your strongest board and work toward winning most fights"
             },
             {
               "id": "b",
@@ -335,11 +335,11 @@
           "matters": [
             "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, and one more win takes it to the top bonus of +{{maxStreakGold}}.",
             "You have items on upgraded units, and the players you'll meet look beatable, the two things to check before you pay to keep a streak.",
-            "Levelling costs {{levelGold}} gold and leaves you {{goldAfterLevel}}, and the unit on your bench makes the board bigger at once."
+            "Leveling costs {{levelGold}} gold and leaves you {{goldAfterLevel}}, and the unit on your bench makes the board bigger at once."
           ],
           "why": [
             "A win streak pays three ways: bonus gold, health you keep and health the other player loses, so it's worth paying a little for.",
-            "Levelling adds a sure extra unit for part of your gold, while a big roll with no pairs might find nothing.",
+            "Leveling adds a sure extra unit for part of your gold, while a big roll with no pairs might find nothing.",
             "Keeping a streak means spending enough to stay the strongest, not everything you have."
           ],
           "changes": [

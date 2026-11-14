@@ -43,7 +43,7 @@
     "pairs": 1,
     "context": "Stage 5 has started, your board is one unit smaller than most, and one more unit would switch on a trait.",
     "answer": "level",
-    "explanation": "Most players reach level 8 by early stage 5. Levelling adds the unit that switches on your trait and makes expensive units show up more often."
+    "explanation": "Most players reach level 8 by early stage 5. Leveling adds the unit that switches on your trait and makes expensive units show up more often."
   },
   {
     "id": "pairs-low-health-3-5",
@@ -98,7 +98,7 @@
     "pairs": 1,
     "context": "You won one and lost one of your last two fights, and nothing on your bench would add much to your board.",
     "answer": "save",
-    "explanation": "You're healthy and on pace, with no streak to protect. At this point in the game, keep building towards {{maxInterestGold}} gold rather than spending it."
+    "explanation": "You're healthy and on pace, with no streak to protect. At this point in the game, keep building toward {{maxInterestGold}} gold rather than spending it."
   },
   {
     "id": "healthy-close-to-interest-2-6",
@@ -142,7 +142,7 @@
     "pairs": 3,
     "context": "Three units on your board each have a copy waiting on the bench, and you've lost three in a row.",
     "answer": "roll",
-    "explanation": "Levelling would spend your little gold on one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
+    "explanation": "Leveling would spend your little gold on one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
   },
   {
     "id": "pairs-low-health-5-2",
@@ -164,7 +164,7 @@
     "pairs": 1,
     "context": "You won your last fight, and your shop has nothing that upgrades your board.",
     "answer": "save",
-    "explanation": "You're healthy and on pace, with little to buy. Each {{interestPerGold}} gold you hold adds interest, so keep building towards {{maxInterestGold}} gold, which pays the full +{{maxInterest}} every round."
+    "explanation": "You're healthy and on pace, with little to buy. Each {{interestPerGold}} gold you hold adds interest, so keep building toward {{maxInterestGold}} gold, which pays the full +{{maxInterest}} every round."
   },
   {
     "id": "healthy-two-losses-3-2",

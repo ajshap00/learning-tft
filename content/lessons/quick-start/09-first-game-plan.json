@@ -33,7 +33,7 @@
     {
       "heading": "Middle of the game",
       "lines": [
-        "In the middle of the game, save towards {{maxInterestGold}} gold so you earn full interest.",
+        "In the middle of the game, save toward {{maxInterestGold}} gold so you earn full interest.",
         "At the same time, level up at a steady pace so your board keeps growing.",
         "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
       ],
@@ -96,7 +96,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Save towards {{maxInterestGold}} gold and level at a steady pace"
+          "text": "Save toward {{maxInterestGold}} gold and level at a steady pace"
         },
         {
           "id": "b",
@@ -108,7 +108,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "In the middle of the game, save towards {{maxInterestGold}} gold for full interest, and level up at a steady pace."
+      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold for full interest, and level up at a steady pace."
     },
     {
       "question": "Early in the game, what should you focus on?",

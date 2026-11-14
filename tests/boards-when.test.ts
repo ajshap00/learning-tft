@@ -172,7 +172,7 @@ describe("When to play it: the box from the board's facts", () => {
   it("a board that rolls in stage 3 is how you stabilise; its 3-star contest is worded with the pool", () => {
     const c = ctx({ ...spread }, reroll2);
     expect(texts(c)).toEqual([
-      "PLAY You need to stabilise early: you roll for Unit C at level 6 in stage 3.",
+      "PLAY You need to stabilize early: you roll for Unit C at level 6 in stage 3.",
       "PLAY Your early board has Unit A or Unit B: an easy way into Unit C.",
       "SKIP Unit C is contested by two or more players: a 3-star needs 9 of 25 copies.",
     ]);

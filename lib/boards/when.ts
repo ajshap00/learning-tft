@@ -156,7 +156,7 @@ const STYLE_KINDS: readonly WhenSignal["kind"][] = ["econ", "streak", "save", "s
 /** Signals about items and emblems: listed first, since the board depends on them. */
 const DEPENDENCY_KINDS: readonly WhenSignal["kind"][] = ["emblem", "no-emblem", "part", "no-part"];
 /** Glossary terms the box links. */
-export const WHEN_TERMS = { econ: "econ", streak: "streak", stabilise: "stabilise", contested: "contested", pivot: "pivot" } as const;
+export const WHEN_TERMS = { econ: "econ", streak: "streak", stabilise: "stabilize", contested: "contested", pivot: "pivot" } as const;
 
 const listWords = (words: string[], joiner = "and") =>
   words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;
@@ -450,7 +450,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     case "streak":
       return `You are ${term(WHEN_TERMS.streak, "win streaking")} with health to spare: level first, roll for ${units} later.`;
     case "stabilise":
-      return `You need to ${term(WHEN_TERMS.stabilise, "stabilise")} early: you roll for ${units} at level ${c.level} in stage ${c.stage}.`;
+      return `You need to ${term(WHEN_TERMS.stabilise, "stabilize")} early: you roll for ${units} at level ${c.level} in stage ${c.stage}.`;
     case "viable": {
       const gain = `${c.gain.toFixed(2)} places better`;
       if (c.lift === "build" && c.unit) return `${unitName(c.unit)} gets ${listWords(c.items.map(itemName))}: those games average ${gain}.`;

@@ -22,7 +22,7 @@
     {
       "heading": "Mid game: stage 3",
       "lines": [
-        "In stage 3, start moving towards your planned board.",
+        "In stage 3, start moving toward your planned board.",
         "Replace your weakest unit with a stronger one that shares a trait, and make only one or two swaps at a time."
       ],
       "figure": {"kind": "board", "step": "mid", "highlight": "none", "traits": true}
@@ -79,7 +79,7 @@
     },
     {
       "term": "mid game",
-      "meaning": "Stage 3, when you build towards your plan."
+      "meaning": "Stage 3, when you build toward your plan."
     },
     {
       "term": "late game",
@@ -115,7 +115,7 @@
       "explanation": "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core."
     },
     {
-      "question": "In the mid game, how do you move towards your planned board?",
+      "question": "In the mid game, how do you move toward your planned board?",
       "options": [
         {
           "id": "a",

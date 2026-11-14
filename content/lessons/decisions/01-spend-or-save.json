@@ -26,11 +26,11 @@
       "focus": "moment"
     },
     {
-      "heading": "Rolling or levelling",
+      "heading": "Rolling or leveling",
       "lines": [
         "Rolling means paying {{rerollCost}} gold a time to reroll the shop, and it can improve your board a lot, but it's never guaranteed.",
         "It works best when your bench holds several pairs, because every reroll is a chance to finish one.",
-        "Levelling is a sure gain (an extra board slot and better odds for pricier units), but it's small unless a strong unit on your bench is ready for the board.",
+        "Leveling is a sure gain (an extra board slot and better odds for pricier units), but it's small unless a strong unit on your bench is ready for the board.",
         "Say two pairs sit on your bench: each reroll shows {{shopSize}} new units, and any of them could be the copy that finishes one."
       ],
       "figure": {
@@ -42,7 +42,7 @@
     {
       "heading": "Doing both at once",
       "lines": [
-        "Levelling and then rolling in the same round gives you the sure gain and the chance of a big one.",
+        "Leveling and then rolling in the same round gives you the sure gain and the chance of a big one.",
         "It's the strongest move and the most expensive, so save it for a weak board and a lot of gold.",
         "Levels cost more later on: each {{xpCost}} gold buys {{xpPerBuy}} experience, and going from level 6 to 7 takes {{xpToLevel7}}.",
         "Without gold for both, you level, run out, and the rolls never happen."
@@ -73,7 +73,7 @@
       "lines": [
         "With medium health, level up if a strong unit is ready for the board, or roll if you hold several pairs; with neither, hold your gold until pairs arrive.",
         "With low health there's no room left, so act now: roll hard or level and roll, or, with little gold, no pairs and a strong unit ready, level alone.",
-        "Check the round too: with medium health, a steady board and an augment round next, waiting a round to see the card can beat levelling now.",
+        "Check the round too: with medium health, a steady board and an augment round next, waiting a round to see the card can beat leveling now.",
         "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
       ],
       "figure": {
@@ -102,7 +102,7 @@
       "lines": [
         "A common mistake is holding a big pile of gold while your health keeps dropping, waiting for a perfect moment that never comes.",
         "Every loss in the meantime costs health, and gold you still hold when you're knocked out is wasted.",
-        "The fix: once your health is low, spend before the next loss, either by rolling hard or by levelling and rolling."
+        "The fix: once your health is low, spend before the next loss, either by rolling hard or by leveling and rolling."
       ],
       "figure": {
         "kind": "health",
@@ -147,7 +147,7 @@
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
     "Next game, before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board."
   ],
-  "mistake": "Levelling because a guide said it's time, then adding a unit that brings nothing, wastes gold you needed for rolls. A level only helps if the new slot gets a unit that makes your board better. Instead, roll at your current level, or level and then roll.",
+  "mistake": "Leveling because a guide said it's time, then adding a unit that brings nothing, wastes gold you needed for rolls. A level only helps if the new slot gets a unit that makes your board better. Instead, roll at your current level, or level and then roll.",
   "checks": [
     {
       "question": "Your health is low. What does the lesson say about holding your gold?",
@@ -166,7 +166,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With low health there's no room left, so act now. Sitting still or levelling slowly only costs more health."
+      "explanation": "With low health there's no room left, so act now. Sitting still or leveling slowly only costs more health."
     },
     {
       "question": "When does rolling work best?",
@@ -181,7 +181,7 @@
         },
         {
           "id": "c",
-          "text": "Right after levelling, with no gold left"
+          "text": "Right after leveling, with no gold left"
         }
       ],
       "correctOptionId": "a",

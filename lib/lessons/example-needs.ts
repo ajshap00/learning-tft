@@ -116,7 +116,7 @@ export const EXAMPLE_STATES: Record<ExampleUse, ExampleState[]> = {
   "melee-carry": [{ state: "the final board, the melee carry and the tank beside it outlined", kind: "saved" }],
   "fight-review": [
     { state: "the final board on its saved spaces", kind: "saved" },
-    { state: "a lost fight: fallen units greyed", kind: "mistake", shownAs: PICTURE_WHAT.lostFight },
+    { state: "a lost fight: fallen units grayed", kind: "mistake", shownAs: PICTURE_WHAT.lostFight },
   ],
   "item-handout": [
     { state: "the carry's and tank's saved items, handed out as saved (the answer)", kind: "saved" },

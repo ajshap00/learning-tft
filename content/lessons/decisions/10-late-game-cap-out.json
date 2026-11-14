@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 10,
   "title": "Build the board that wins late",
-  "subtitle": "Final boards, rolling or levelling late, matchups and playing for 1st place.",
+  "subtitle": "Final boards, rolling or leveling late, matchups and playing for 1st place.",
   "icon": "crown",
   "goal": "finish your board in the late game, position for the matchups that decide places, and judge when to play safe and when to go for 1st place.",
   "buildsOn": [
@@ -13,7 +13,7 @@
     "contested-boards"
   ],
   "visual": "situations",
-  "visualAlt": "Three worked late-game situations: rolling or levelling at level 9, positioning against a board that jumps to your back line, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "visualAlt": "Three worked late-game situations: rolling or leveling at level 9, positioning against a board that jumps to your back line, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
   "pictureTask": "Pick a move in each one, then read the walkthrough to see what decides the late game.",
   "sections": [
     {
@@ -45,7 +45,7 @@
     {
       "heading": "Roll or level late",
       "lines": [
-        "Late in the game, levelling buys one more unit and better odds for 5-cost units, while rolling buys upgrades at the level you're at.",
+        "Late in the game, leveling buys one more unit and better odds for 5-cost units, while rolling buys upgrades at the level you're at.",
         "Level {{maxLevel}} is the highest; level 9 takes {{xpToLevel9}} experience and level {{maxLevel}} another {{xpToLevel10}}, so a level this late is a big spend.",
         "Roll first when your carry or main tank is still 1-star; level when they're upgraded and a strong unit would fill the new slot."
       ],
@@ -113,7 +113,7 @@
     "With few players left, compare everyone's health before deciding whether to play safe or bold.",
     "Next game, after you're knocked out or win, look at whether the last of your gold made the board stronger."
   ],
-  "mistake": "Levelling late for a bigger board while your carry is still 1-star adds a unit and leaves the board's core weak. Upgrade the carry and main tank first. Then level when a strong unit is ready for the new slot.",
+  "mistake": "Leveling late for a bigger board while your carry is still 1-star adds a unit and leaves the board's core weak. Upgrade the carry and main tank first. Then level when a strong unit is ready for the new slot.",
   "checks": [
     {
       "question": "Stage 5, level 9, medium health, your carry and main tank both 1-star, a little over {{maxInterestGold}} gold. What fits?",
@@ -224,7 +224,7 @@
         "Upgrading the essential units does more for the board than one extra unit in a flex slot.",
         "You hold {{rolls}} rerolls' worth of gold, and this late interest has few rounds left to pay you back, so spending beats holding.",
         "Each reroll can show copies for the carry, the tank or a flex upgrade.",
-        "Once the tank is upgraded and the board starts winning, levelling becomes the next upgrade."
+        "Once the tank is upgraded and the board starts winning, leveling becomes the next upgrade."
       ],
       "changes": [
         {

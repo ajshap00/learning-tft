@@ -20,7 +20,7 @@ export default function QuizzesPage() {
   const kit = getQuizKit();
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Quizzes" intro="Test what you learned on moments from a game. Every answer counts towards your gradebook." />
+      <PageHeader title="Quizzes" intro="Test what you learned on moments from a game. Every answer counts toward your gradebook." />
       <div className="mt-8">
         {kit ? (
           <QuizHome kit={splitQuizKit(kit).base} />

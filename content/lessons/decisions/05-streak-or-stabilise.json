@@ -3,10 +3,10 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 5,
-  "title": "Keep the streak or stabilise?",
+  "title": "Keep the streak or stabilize?",
   "subtitle": "Judging your board against the lobby, and when a streak stops paying.",
   "icon": "streak-shield",
-  "goal": "tell when your board is strong enough to keep a win streak, and when to cash in a loss streak and stabilise.",
+  "goal": "tell when your board is strong enough to keep a win streak, and when to cash in a loss streak and stabilize.",
   "buildsOn": [
     "streaks",
     "your-opening",
@@ -21,7 +21,7 @@
       "lines": [
         "A board is never strong on its own, only strong compared with the boards you're about to meet.",
         "So before you spend to keep a streak, scout the players you could face next and compare stars, items and how many units each fields.",
-        "If most of them look weaker, your streak is likely to hold; if several have just levelled or upgraded, it probably won't."
+        "If most of them look weaker, your streak is likely to hold; if several have just leveled or upgraded, it probably won't."
       ],
       "figure": {
         "kind": "health",
@@ -58,7 +58,7 @@
       "lines": [
         "A loss streak pays the same bonus gold, but every loss spends health, and losses grow each stage.",
         "In stage 3 a loss with four enemy units left costs {{damageStage3}} plus {{playerDamagePerUnit}} for each of them, while in stage 4 the stage alone takes {{damageStage4}}.",
-        "So a loss streak has a deadline: spend the gold to stabilise while you still have health to play the rest of the game with."
+        "So a loss streak has a deadline: spend the gold to stabilize while you still have health to play the rest of the game with."
       ],
       "figure": {
         "kind": "health",
@@ -103,7 +103,7 @@
   "mistake": "Spending your interest away to protect a win streak against players who have just spiked usually loses both the streak and the gold. Scout first. If the lobby has caught up, let the streak go and keep your economy.",
   "checks": [
     {
-      "question": "You're on a win streak of four at 3-2. Scouting shows two likely opponents just levelled and upgraded their carries. What fits best?",
+      "question": "You're on a win streak of four at 3-2. Scouting shows two likely opponents just leveled and upgraded their carries. What fits best?",
       "options": [
         {
           "id": "a",
@@ -138,7 +138,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The bonus gold never goes above +{{maxStreakGold}}, but each stage's losses take more health, so you must spend to stabilise while you still have health left to play with."
+      "explanation": "The bonus gold never goes above +{{maxStreakGold}}, but each stage's losses take more health, so you must spend to stabilize while you still have health left to play with."
     },
     {
       "question": "Your results go win, loss, win, loss through stage 3, and you've been half-spending each round. What's the lesson's advice?",
@@ -264,7 +264,7 @@
         },
         {
           "id": "level-roll",
-          "text": "Level to 8, then roll to stabilise",
+          "text": "Level to 8, then roll to stabilize",
           "risk": "The streak ends and most of your gold goes, so if the rolls miss you'll have little left for the next round."
         },
         {
@@ -291,7 +291,7 @@
         },
         {
           "if": "With 30 gold and two pairs",
-          "then": "Roll at level 7 for the pairs instead, because levelling would leave nothing to roll with."
+          "then": "Roll at level 7 for the pairs instead, because leveling would leave nothing to roll with."
         },
         {
           "if": "If you spent at 3-5 already",

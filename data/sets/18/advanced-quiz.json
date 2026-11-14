@@ -276,7 +276,7 @@
         { "unitId": "DA_18_Cassiopeia", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_ArchangelsStaff"] }
       ],
       "carry": "DA_18_Cassiopeia",
-      "prompt": "Which item do you work towards next for {{unit:DA_18_Cassiopeia}}?",
+      "prompt": "Which item do you work toward next for {{unit:DA_18_Cassiopeia}}?",
       "context": "Round 4-1. {{unit:DA_18_Cassiopeia}}, a 2-star Magic Caster, is your carry and holds {{item:DA_ArchangelsStaff}}.",
       "options": [
         { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Ability power and mana for a Magic Caster, plus healing, and it's first on {{unit:DA_18_Cassiopeia}}'s usual list." },
@@ -508,7 +508,7 @@
       "context": "Round 3-3, high health. Your board stays at level 6 and rolls for {{unit:DA_18_Teemo}}, a 2-cost carry, still 1-star with a second copy on the bench. {{unit:DA_18_LeBlanc}} has a pair too.",
       "options": [
         { "id": "slow", "text": "Roll only the gold above {{maxInterestGold}}", "note": "Keeps the full +{{maxInterest}} interest and still gives you a few looks for copies every round." },
-        { "id": "level", "text": "Level to 7 on time", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so levelling makes your carry harder to find. Levelling on time suits a board whose carry costs 3, since 3-cost units go from 25% of the shop at level 6 to 40% at level 7." },
+        { "id": "level", "text": "Level to 7 on time", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so leveling makes your carry harder to find. Leveling on time suits a board whose carry costs 3, since 3-cost units go from 25% of the shop at level 6 to 40% at level 7." },
         { "id": "rolldown", "text": "Roll down now until {{unit:DA_18_Teemo}} is 3-star", "note": "At high health a roll-down throws away interest for copies you can find more cheaply over a few rounds." }
       ],
       "answer": "slow",
@@ -541,7 +541,7 @@
       "options": [
         { "id": "roll", "text": "Roll down for the carry and tank", "note": "Level 8 is where 4-cost units are common, and the next copies you find upgrade the two units the board stands on." },
         { "id": "hold", "text": "Hold and keep the interest", "note": "Interest pays +{{maxInterest}} a round, small next to what one stage 4 loss costs, and gold you still hold when you're knocked out is wasted." },
-        { "id": "level", "text": "Buy experience towards level 9", "note": "One more unit helps less than upgrading a 1-star carry and tank, and the gold spent on experience can't find their copies." }
+        { "id": "level", "text": "Buy experience toward level 9", "note": "One more unit helps less than upgrading a 1-star carry and tank, and the gold spent on experience can't find their copies." }
       ],
       "answer": "roll",
       "explanation": "This is when saving stops being worth it: at low health late in stage 4, interest can't win the next fight, and a stronger carry can. You're already at the level where 4-cost units are common, so roll for {{unit:DA_18_Aphelios}}'s copy first and {{unit:DA_Sentinel18}}'s next, and stop once the board starts winning.",
@@ -571,7 +571,7 @@
       "context": "Round 4-1, and you've lost your last two fights. Your carry {{unit:DA_CrimsonRaptor18}} is a 3-cost unit, 1-star with a second copy on the bench; your main tank {{unit:DA_18_Hecarim}}, also a 3-cost unit, has a pair too. No other unit is waiting to go on the board.",
       "options": [
         { "id": "roll-7", "text": "Roll at level 7 for {{unit:DA_CrimsonRaptor18}} and {{unit:DA_18_Hecarim}}", "note": "Level 7 is where 3-cost units are most common, and both pairs make every shop worth looking at." },
-        { "id": "level-roll", "text": "Level to 8, then roll", "note": "That's the plan for a 4-cost carry. 3-cost units drop from 40% of the shop at level 7 to 32% at level 8, so levelling makes your carry rarer and costs gold you need for rolls." },
+        { "id": "level-roll", "text": "Level to 8, then roll", "note": "That's the plan for a 4-cost carry. 3-cost units drop from 40% of the shop at level 7 to 32% at level 8, so leveling makes your carry rarer and costs gold you need for rolls." },
         { "id": "hold", "text": "Hold and keep full interest", "note": "Your board is losing now, stage 4 losses add up quickly, and two pairs are exactly the moment rolling pays. Waiting for the 4-2 augment won't change which units you need." }
       ],
       "answer": "roll-7",
@@ -595,8 +595,8 @@
         { "unitId": "DA_18_Sentry", "row": 3, "col": 4, "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
-      "prompt": "{{unit:DA_18_Ahri}} sits on your bench, and levelling to 8 would make room to add it. What do you do?",
-      "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own. It's built around {{unit:DA_Karma18}}, 2-star with two items. You're 28 experience short of level 8, so levelling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
+      "prompt": "{{unit:DA_18_Ahri}} sits on your bench, and leveling to 8 would make room to add it. What do you do?",
+      "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own. It's built around {{unit:DA_Karma18}}, 2-star with two items. You're 28 experience short of level 8, so leveling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
       "options": [
         { "id": "wait", "text": "Wait for the 4-2 augment, see which way it points, then decide on the level", "note": "One more round at level 7 is a cost your health and a steady board can carry, and you start 4-2 with at least 62 gold and the card in hand to tell you what that gold should buy." },
         { "id": "level", "text": "Level now to add {{unit:DA_18_Ahri}}: the stronger board is worth the gold", "note": "28 gold takes you from 52 to 24, so your interest drops from +5 to +2, and it buys level 8 before you've seen the card that could change what this board needs. A 1-star unit added one round early doesn't make up for that." },
@@ -604,7 +604,7 @@
         { "id": "copy", "text": "Keep your gold and wait for a second {{unit:DA_18_Ahri}} before changing the board", "note": "That waits on a copy that may take many rounds, since 4-cost units are 10% of the shop at level 7. What should decide the level is the augment, and it comes next round." }
       ],
       "answer": "wait",
-      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favours one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Levelling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62, so levelling then leaves 34, more than the 31 you'd hold at 4-2 after levelling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilise now.",
+      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favors one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Leveling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62, so leveling then leaves 34, more than the 31 you'd hold at 4-2 after leveling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilize now.",
       "takeaway": "An augment round next and health to spare? See the card before you commit gold to a level.",
       "lesson": { "track": "decisions", "id": "spend-or-save" }
     },
@@ -868,9 +868,9 @@
       "prompt": "Six losses in a row at 4-1. What now?",
       "context": "Low health, plenty of gold saved during the streak, no pairs on the bench and nobody waiting to go on the board. Level 8 costs 36 gold from where you are, leaving 25 for rerolls.",
       "options": [
-        { "id": "level-roll", "text": "Level to 8, then roll to stabilise", "note": "An extra slot for the best unit your rolls find and better odds for pricier units, then rolls for upgrades: what a weak board needs to start winning." },
+        { "id": "level-roll", "text": "Level to 8, then roll to stabilize", "note": "An extra slot for the best unit your rolls find and better odds for pricier units, then rolls for upgrades: what a weak board needs to start winning." },
         { "id": "one-more", "text": "Lose once more for the streak gold, spend next round", "note": "One more loss pays only +{{maxStreakGold}} gold, and a stage 4 loss costs at least 7 health plus 1 for each enemy unit left. Even seeing the 4-2 augment first isn't worth that at this health." },
-        { "id": "roll-7", "text": "Roll at level 7 and stay there", "note": "With no pairs to finish, rolls alone are a gamble; levelling first adds a unit for sure and makes pricier units more common." }
+        { "id": "roll-7", "text": "Roll at level 7 and stay there", "note": "With no pairs to finish, rolls alone are a gamble; leveling first adds a unit for sure and makes pricier units more common." }
       ],
       "answer": "level-roll",
       "explanation": "A loss streak's job is to bank gold for one big spend, and at low health in stage 4 that spend is due now. At 33 health after six losses, waiting even one round for the augment costs more than the card can tell you. With plenty of gold, level and roll: the level opens a slot and improves the odds for pricier units, and the rolls hunt for upgrades. Stop rolling once the board can win, and rebuild your gold from there.",
@@ -924,7 +924,7 @@
         { "unitId": "DA_18_MasterYi_AD", "stars": 1 },
         { "unitId": "DA_Krug18", "stars": 1 }
       ],
-      "prompt": "You're on a win streak of four, but scouting shows your two likely opponents just levelled and upgraded their carries. What fits best?",
+      "prompt": "You're on a win streak of four, but scouting shows your two likely opponents just leveled and upgraded their carries. What fits best?",
       "context": "Round 3-2, high health. {{unit:DA_18_MasterYi_AD}} and {{unit:DA_Krug18}} have pairs on the bench, and you hold 38 gold.",
       "options": [
         { "id": "hold", "text": "Let the streak go and keep building your gold", "note": "Spending to protect a streak you'll probably lose can cost you both the gold and the streak. Your high health can pay for a loss while interest builds." },
@@ -992,7 +992,7 @@
         { "id": "hold", "text": "Hold and keep full interest", "note": "This late, interest has few rounds left to pay you back, and gold you hold when you're knocked out is wasted." }
       ],
       "answer": "roll",
-      "explanation": "The board stands or falls on its carry and main tank, so upgrade them before adding a unit. Levelling late while they're 1-star adds a flex unit and leaves the core weak. Roll first; once they're upgraded and the board wins, levelling becomes the next upgrade.",
+      "explanation": "The board stands or falls on its carry and main tank, so upgrade them before adding a unit. Leveling late while they're 1-star adds a flex unit and leaves the core weak. Roll first; once they're upgraded and the board wins, leveling becomes the next upgrade.",
       "takeaway": "Carry or main tank still 1-star late? Roll before you level.",
       "lesson": { "track": "decisions", "id": "late-game-cap-out" }
     },

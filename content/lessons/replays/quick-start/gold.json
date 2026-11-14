@@ -218,7 +218,7 @@
           "why": [
             "Playing your strongest team saves health, and a win pays +{{pvpWinGold}} gold of its own, so ending the streak costs you very little.",
             "Taking units off on purpose costs extra health every fight for a coin or two of streak gold.",
-            "Keep saving towards {{maxInterestGold}} at the same time, because interest pays you whether you win or lose."
+            "Keep saving toward {{maxInterestGold}} at the same time, because interest pays you whether you win or lose."
           ],
           "changes": [
             { "if": "With low health", "then": "Spend some of your savings on a stronger team now, because a few more losses could knock you out." },

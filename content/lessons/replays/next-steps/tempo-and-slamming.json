@@ -293,7 +293,7 @@
           "setup": [
             "It's 2-3 and you've lost both fights so far, each by only a unit or two.",
             "Your board levels to 8 later for a 4-cost carry, so for now an early unit holds its first two items.",
-            "Your health is high, and you're holding a little gold towards interest."
+            "Your health is high, and you're holding a little gold toward interest."
           ],
           "state": {
             "stage": "2-3",
@@ -330,7 +330,7 @@
           "matters": [
             "Stage 2 losses are cheap: one with three enemy units left costs only {{lossWith3}} health.",
             "Your health is high, so you can afford a few of those.",
-            "Your board's strength comes later, once it levels and its expensive units arrive, so gold saved now builds towards that."
+            "Your board's strength comes later, once it levels and its expensive units arrive, so gold saved now builds toward that."
           ],
           "why": [
             "Greedy play means saving for later and accepting some losses now, and it fits when health is high and the board is built for later.",

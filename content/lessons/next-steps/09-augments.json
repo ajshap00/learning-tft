@@ -32,7 +32,7 @@
         "Economy fits when you have health to spare: you're healthy and ahead, you start with lots of gold, or it's early and you have few upgrades anyway.",
         "Combat and item augments help most when you need fights won soon, either because your health is low or because you already have upgrades and can win now.",
         "A trait augment fits when you already hold many units of that trait.",
-        "Either way, pick ones that fit the board you already have."
+        "Whichever kind you take, pick one that fits the board you already have."
       ],
       "figure": {"kind": "checklist", "title": "Which kind fits now", "items": ["Healthy and ahead: economy can pay off", "Low on health: combat or item, to win soon", "Many units of one trait: that trait's augment", "Always: one that fits the board you have"]}
     },
@@ -63,7 +63,7 @@
     {
       "heading": "Mix them",
       "lines": [
-        "Taking only economy augments is risky, because other players reach the late game too, with stronger fights.",
+        "Taking only economy augments is risky, because the other players reach the late game too, with boards that fight better than yours.",
         "You may find all your units and still lose.",
         "Late losses hurt, too: in stage 6 a loss costs {{damageStage6}} health before the enemy units left are even counted."
       ],
@@ -83,7 +83,7 @@
   "inGame": [
     "If a card doesn't fit, you can usually reroll it for another one.",
     "Read the whole text before you pick, because some augments only help one trait or one kind of item.",
-    "At the first augment round you have few upgrades yet, which is one of the spots where an economy augment fits.",
+    "At the first augment round you still have few upgrades, which is one of the spots where an economy augment fits.",
     "Try this next game: before each augment pick, check your health and your board, then choose economy, combat or trait."
   ],
   "mistake": "It's tempting to take an augment for a trait you don't play because it sounds strong, but it does little for the board you have. One that fits your board helps more.",

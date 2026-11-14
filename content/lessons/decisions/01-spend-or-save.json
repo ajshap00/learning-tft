@@ -7,7 +7,7 @@
   "icon": "scales",
   "goal": "read your health as high, medium or low and choose whether to hold, level, roll, or level and roll.",
   "visual": "spend-or-save",
-  "visualAlt": "A short path from your health to a move. First pick high, medium or low health, then answer only the yes or no questions that matter at that health: a long win streak, several pairs on the bench, a strong unit waiting, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
+  "visualAlt": "A short path from your health to a move. First pick high, medium or low health, then answer only the yes or no questions that matter at that health: a long win streak, several pairs on the bench, a strong unit ready for the board, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
   "pictureTask": "Pick your health, answer the questions that follow, and see which move the path ends on and why.",
   "sections": [
     {
@@ -16,7 +16,7 @@
         "Every game you manage three resources, gold, health and item parts, and each one can be traded for the others.",
         "Spend gold now and you usually keep health, because a stronger board loses fewer fights.",
         "Hold gold instead and you usually lose some health, but the gold keeps earning interest for later.",
-        "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} every round, so held gold keeps growing while you wait."
+        "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} every round, so your savings keep growing even while you spend nothing."
       ],
       "figure": {
         "kind": "gold",
@@ -28,7 +28,7 @@
       "lines": [
         "Rolling means paying {{rerollCost}} gold a time to reroll the shop, and it can improve your board a lot, but it's never guaranteed.",
         "It works best when your bench holds several pairs, because every reroll is a chance to finish one.",
-        "Levelling is a sure gain, one more unit on the board and better odds for pricier units, but it's small unless you have a good unit ready to add.",
+        "Levelling is a sure gain, an extra board slot and better odds for pricier units, but it's small unless a strong unit on your bench is ready for the board.",
         "Say two pairs sit on your bench: each reroll shows {{shopSize}} new units, and any of them could be the copy that finishes one."
       ],
       "figure": {
@@ -54,7 +54,7 @@
       "lines": [
         "Think of your health as high, medium or low, compared with how the game is going.",
         "High health means you can hold gold and let your health pay for a few losses.",
-        "Spend only to keep a long win streak going, or on experience for a strong unit that's waiting, using only the gold above {{maxInterestGold}}.",
+        "Spend only to keep a long win streak going, or on experience to add a strong unit from your bench, using only the gold above {{maxInterestGold}}.",
         "Gold above {{maxInterestGold}} earns no extra interest, so that spare is the gold to spend first."
       ],
       "figure": {
@@ -66,8 +66,8 @@
     {
       "heading": "Medium and low health",
       "lines": [
-        "With medium health, level up if a strong unit is waiting, or roll if you hold several pairs; with neither, wait for pairs to arrive before rolling.",
-        "With low health there's no room left, so act now: roll hard or level and roll, or level if you're short on gold and a strong unit is waiting.",
+        "With medium health, level up if a strong unit is ready for the board, or roll if you hold several pairs; with neither, hold your gold until pairs arrive.",
+        "With low health there's no room left, so act now: roll hard, or level and roll, or level alone when gold is short and a strong unit is ready.",
         "Sitting still, or levelling slowly with nothing to add, only costs more health.",
         "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
       ],
@@ -134,10 +134,10 @@
   ],
   "inGame": [
     "These choices come up a few times a game, often around the start of stages 3, 4 and 5.",
-    "Say your health is medium, two pairs sit on your bench and no strong unit is waiting: roll, because each reroll can finish one of them.",
+    "Say your health is medium, two pairs sit on your bench and no strong unit is ready for the board: roll, because each reroll can finish one of them.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
-    "Next game, before you spend, name your health as high, medium or low, count your pairs and check for a strong unit waiting."
+    "Next game, before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board."
   ],
   "mistake": "Levelling because a guide said it's time, then adding a unit that brings nothing, wastes gold you needed for rolls. A level only helps if the new slot gets a unit that makes your board better. Instead, roll at your current level, or level and then roll.",
   "checks": [
@@ -196,7 +196,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With high health you can hold gold, and spend only to keep a long win streak or on experience that keeps your interest."
+      "explanation": "With high health you can hold gold, spending only to keep a long win streak or on experience with the gold above {{maxInterestGold}}, which earns no extra interest."
     }
   ]
 }

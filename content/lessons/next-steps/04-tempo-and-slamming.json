@@ -61,7 +61,7 @@
       "lines": [
         "Say it's stage 2, you've lost two fights in a row, and two parts sit on your bench.",
         "Build the item now and give it to your strongest unit, because from the next fight on it helps, while parts on the bench never do.",
-        "If a better holder comes later, sell this one and the item goes back to your bench to move."
+        "If a better holder comes later, sell this one, and the item goes back to your bench so you can move it."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "carry"}
     },
@@ -91,7 +91,7 @@
   "inGame": [
     "In stage 2, almost any finished item makes your board stronger.",
     "If you're losing health fast, an item now is worth more than the perfect item later.",
-    "A slammed item isn't stuck where it is: sell its holder later and you get the item back to move.",
+    "A slammed item isn't stuck where it is: sell its holder later and the item comes back to your bench, ready to give to another unit.",
     "Greedy play works best while your health is high, so once it's low, it's time to play for tempo.",
     "Try this next game: when you hold two parts in stage 2, build an item and put it on a unit on your board."
   ],
@@ -152,7 +152,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Wait only when the part matters for your carry's key item and you're winning anyway."
+      "explanation": "Hold a part only when it's needed for your carry's key item and you're healthy and winning anyway."
     }
   ]
 }

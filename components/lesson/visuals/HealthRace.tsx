@@ -17,12 +17,12 @@ const MAX_LEVEL = 9;
 function caption(state: RaceState): string {
   const top = rules.topPlacementCutoff;
   const you = state.players.find((p) => p.you)!;
-  const rule = `Top ${top} counts as a win; the last one standing is 1st.`;
+  const rule = `A top ${top} finish counts as a good game; the last one standing is 1st.`;
   if (state.round === 0) return `This is the player list from the side of the game screen. Everyone starts with ${rules.startingHealth} health. ${rule}`;
   if (state.over) {
-    return you.place === 1 ? `You finished 1st. ${rule}` : `You finished ${ordinal(you.place!)}${you.place! <= top ? `, a top ${top}: a win` : ""}. ${rule}`;
+    return you.place === 1 ? `You finished 1st. ${rule}` : `You finished ${ordinal(you.place!)}${you.place! <= top ? `, in the top ${top}` : ""}. ${rule}`;
   }
-  if (you.place !== null) return `You finished ${ordinal(you.place)}${you.place <= top ? `: a top ${top} finish, so a win` : ""}. Places are handed out from the bottom.`;
+  if (you.place !== null) return `You finished ${ordinal(you.place)}${you.place <= top ? `: a top ${top} finish, so a good game` : ""}. Places are handed out from the bottom.`;
   const lost = state.hits[YOU];
   const { name, stage } = raceRound(state.round);
   return lost

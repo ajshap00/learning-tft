@@ -30,7 +30,7 @@
       "heading": "A win streak",
       "lines": [
         "On a win streak you get bonus gold and keep your health, and each win also takes health from another player.",
-        "Before you try to keep one going, check you have an item on an upgraded unit and that the players you'll meet look beatable.",
+        "Before you try to keep one going, check that you have an item on an upgraded unit and that the players you'll meet look beatable.",
         "The cost is that you have to keep spending gold to stay the strongest."
       ],
       "figure": {"kind": "streak", "results": "LWWWW"}
@@ -48,7 +48,7 @@
       "heading": "Turning it around",
       "lines": [
         "A loss streak has to end before your health runs out.",
-        "By about stage 3 or 4, spend your saved gold to get strong, which is called stabilising: getting strong enough to stop losing.",
+        "By about stage 3 or 4, spend your saved gold on stabilising, which means getting strong enough to stop losing.",
         "After a long loss streak you'll have less health than most players, so you need to win most of stage 4.",
         "That's why many players in that spot spend their gold a round earlier than the others, often around 4-1."
       ],
@@ -110,7 +110,7 @@
       "options": [
         {
           "id": "a",
-          "text": "To win most of its fights, so you spend a round earlier"
+          "text": "To win most of its fights, so spend your gold a round earlier"
         },
         {
           "id": "b",

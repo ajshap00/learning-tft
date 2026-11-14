@@ -15,7 +15,7 @@
       "lines": [
         "Every game has {{players}} players, and each of you builds a team of fighters called units.",
         "Everyone starts with the same health, and the player list shows how much each of you has left, so you can see who's ahead.",
-        "The last player still left in the game is the winner."
+        "The last player left in the game wins."
       ],
       "figure": {"kind": "health", "show": "lobby"}
     },
@@ -52,7 +52,7 @@
     {
       "heading": "Early losses are cheap",
       "lines": [
-        "Losing a few fights early is normal, and it costs very little: a stage 2 loss with 2 enemy units left takes just {{lossStage2With2Units}} of your {{startingHealth}} health.",
+        "Losing a few fights early is normal, and it costs very little: a stage 2 loss with 2 enemy units left takes only {{lossStage2With2Units}} of your {{startingHealth}} health.",
         "A common mistake is to panic after those losses, even though they cost far less than the losses still to come.",
         "Each new stage makes a loss cost more, so keep building a team that can win in the later stages."
       ],
@@ -132,7 +132,7 @@
         },
         {
           "id": "b",
-          "text": "Stop buying units, the game is lost"
+          "text": "Stop buying units, because the game is lost"
         },
         {
           "id": "c",

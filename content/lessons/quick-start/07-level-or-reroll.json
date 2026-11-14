@@ -22,8 +22,8 @@
       "heading": "Level changes the shop",
       "lines": [
         "Your level also sets the shop's odds, which is how often units of each cost show up.",
-        "As you level up, 4-cost and 5-cost units show up more often and 1-cost units less, so the level you roll at decides what you find.",
-        "That's why plans built on cheap units roll at a low level, while plans built on pricier units level up first."
+        "As you level up, 4-cost and 5-cost units show up more often and 1-cost units less, so the level you reroll at decides what you find.",
+        "That's why plans built on cheap units reroll at a low level, while plans built on pricier units level up first."
       ],
       "figure": {"kind": "odds", "levels": [4, 6, 8], "cost": 4}
     },
@@ -31,7 +31,7 @@
       "heading": "Two ways to spend",
       "lines": [
         "Buying experience costs {{xpCost}} gold for {{xpPerBuy}} experience and raises your level, which makes your board bigger.",
-        "Rerolling costs {{rerollCost}} gold and shows you new units instead, which is how you find the copies you need to upgrade.",
+        "Rerolling, or rolling for short, costs {{rerollCost}} gold and shows you new units instead, which is how you find the copies you need to upgrade.",
         "So the same {{xpCost}} gold buys either {{xpPerBuy}} experience or two rerolls: a bigger team, or a better chance at stronger units."
       ],
       "figure": {"kind": "shop", "show": "buttons"}
@@ -41,7 +41,7 @@
       "lines": [
         "Before you level, ask three questions: how much gold will be left, will you still be able to roll, and which units are you looking for?",
         "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to turn a pair into a 2-star.",
-        "Levelling pays off when one more unit would switch on a trait, or when a good unit is already waiting on your bench.",
+        "Levelling pays off when one more unit would switch on a trait, or when a strong unit is already on your bench with no room on the board yet.",
         "Levelling only because it's the usual time, with nothing good to add, spends gold for very little."
       ],
       "figure": {"kind": "bench", "show": "pairs"}
@@ -51,7 +51,7 @@
       "lines": [
         "Higher levels need more experience: {{xpToLevel4}} for level 4, {{xpToLevel6}} for level 6 and {{xpToLevel8}} for level 8.",
         "From there it climbs to {{xpToLevel9}} for level 9 and {{xpToLevel10}} for level {{maxLevel}}, the highest, so the last levels take the longest.",
-        "Rolling down usually comes right after you level up, so know which units you want before you start."
+        "Rolling down, spending a big pile of gold on rerolls at once, usually comes right after you level up, so know which units you want before you start."
       ],
       "figure": {"kind": "level", "level": 8}
     },
@@ -89,7 +89,7 @@
     "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep levelling at a steady pace.",
     "Try it next game: once you reach {{maxInterestGold}} gold, slow roll with only the gold above it, and count the 2-stars you finish."
   ],
-  "mistake": "Levelling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra place only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
+  "mistake": "Levelling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra board slot only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
   "checks": [
     {
       "question": "You are level 5. How many units can you put on the board?",

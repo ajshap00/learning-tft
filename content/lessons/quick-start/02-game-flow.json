@@ -16,14 +16,14 @@
         "A game is split into stages, numbered 1, 2, 3 and so on, and each stage is split into rounds.",
         "So when you see \"3-2\", it means stage 3, round 2.",
         "The stage tracker at the top of the screen shows the round you're on, with an icon for what each round of the stage brings.",
-        "Stage 1 is short, just {{stageOneRounds}} rounds, while the later stages are longer."
+        "Stage 1 is short, only {{stageOneRounds}} rounds, while the later stages are longer."
       ],
       "figure": {"kind": "stages", "stage": "3-2"}
     },
     {
       "heading": "Inside a round",
       "lines": [
-        "Each round starts with a short time for you to buy units from the shop and move them around.",
+        "Each round starts with a short planning time, when you buy units from the shop and move them around.",
         "Then the fight starts and plays out by itself, so make your changes before it begins.",
         "Most fights are against other players: a win pays +{{pvpWinGold}} gold, and a loss costs you health."
       ],
@@ -87,7 +87,7 @@
   "inGame": [
     "The game opens at {{openingEncounterRound}} with an encounter, a random event that sets up something special for that game. The stage 1 monster rounds then drop your first item parts and gold while you buy units.",
     "There is no carousel in stage 1, so the one at 2-{{carouselRound}} is your first pick.",
-    "Players talk in round numbers, so if someone says \"level at 4-1\", they mean on round 1 of stage 4.",
+    "Players talk in round numbers, so if someone says \"level at 4-1\", they mean level up on round 1 of stage 4.",
     "Try it next game: before each round, read the stage tracker and say what kind of round comes next."
   ],
   "mistake": "It's tempting to grab the flashiest unit on the carousel, but the item it holds usually matters more. Look at the items first and pick the one your team needs.",

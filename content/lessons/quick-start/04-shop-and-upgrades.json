@@ -33,15 +33,15 @@
       "heading": "Cheap 2-stars early",
       "lines": [
         "A cheap 2-star is often stronger than a pricier 1-star, which is why early on it pays to buy pairs of cheap units.",
-        "{{copiesToUpgrade}} copies of a 1-cost unit cost just {{copiesToUpgrade}} gold, the same as one 3-cost unit.",
-        "Right-click a unit to read its card, and compare their health before you choose which to keep."
+        "{{copiesToUpgrade}} copies of a 1-cost unit cost only {{copiesToUpgrade}} gold, the same as one 3-cost unit.",
+        "Right-click a unit to read its card, and compare the two units' health before you choose which to keep."
       ],
       "figure": {"kind": "units", "pick": "upgraded-vs-dearer"}
     },
     {
       "heading": "Bench and board",
       "lines": [
-        "Your board is where your team fights, while spare units wait on your bench and don't fight.",
+        "Your board is where your team fights, while spare units sit on your bench and don't fight.",
         "Selling a 1-star unit gives back all the gold you paid, so sell the units you won't upgrade rather than keeping them around.",
         "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so a 2-star 3-cost unit takes 9 gold to make and sells for 8.",
         "The exception is {{fullSellBackCost}}-cost units, which always give back everything their copies cost."
@@ -78,7 +78,7 @@
     },
     {
       "term": "bench",
-      "meaning": "The row where spare units wait. They do not fight."
+      "meaning": "The row where you keep spare units. They do not fight."
     },
     {
       "term": "2-star, 3-star",

@@ -40,7 +40,7 @@
       "heading": "Mind the part you keep",
       "lines": [
         "When you build an item, look at which part you'll have left over.",
-        "Every item takes {{componentsPerItem}} parts, so when you hold three parts you choose which two to combine and which one waits.",
+        "Every item takes {{componentsPerItem}} parts, so when you hold three parts you choose which two to combine and which one to keep for later.",
         "Prefer leaving a part that makes strong items for many boards, because the next part you pick up is then more likely to finish something useful."
       ],
       "figure": {
@@ -68,7 +68,7 @@
     {
       "heading": "Check before you commit",
       "lines": [
-        "Say it's 2-1: you have an item on a 2-star unit, some upgrades, and you just took a combat augment.",
+        "Say it's 2-1: you have an item on a 2-star unit, some upgrades, and you've taken a combat augment.",
         "That's three boxes, so scout before you commit: if the next opponents look beatable, every box is ticked and you spend to keep winning.",
         "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
       ],
@@ -171,7 +171,7 @@
       "explanation": "A key unit with an item it can use, or an augment that points one way, tells you which plan to commit to."
     },
     {
-      "question": "You just built an item. Which leftover part is best to keep?",
+      "question": "You've built an item. Which leftover part is best to keep?",
       "options": [
         {
           "id": "a",

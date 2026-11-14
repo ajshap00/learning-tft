@@ -14,7 +14,7 @@
       "heading": "Early game: stage 2",
       "lines": [
         "In stage 2, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
-        "Any trait that turns on helps, and pairs can wait on your bench while you look for the third copy."
+        "Any trait that turns on helps, and you can keep pairs on your bench while you look for the third copy."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "none", "traits": true}
     },
@@ -45,7 +45,7 @@
       "figure": {"kind": "bench", "show": "pairs"}
     },
     {
-      "heading": "Upgraded beats pricier early",
+      "heading": "Don't drop 2-stars too soon",
       "lines": [
         "Early on, an upgraded cheap unit often beats a 1-star expensive one, so don't swap out a 2-star too soon.",
         "Each star adds a lot, because a 2-star has much more health and attack damage than the same unit at 1 star.",
@@ -56,7 +56,7 @@
     {
       "heading": "Moving your items",
       "lines": [
-        "Wait until your new carry is on the board before you move anything.",
+        "Wait until your new carry is on the board before you move any items.",
         "Then sell the old holder, which puts its items back on your bench, and give them to the new carry.",
         "Until then, the holder's items keep winning you fights, which is why you don't move them early."
       ],

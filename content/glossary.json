@@ -77,7 +77,7 @@
     },
     {
       "term": "bench",
-      "meaning": "The row where spare units wait. Units on the bench don't fight, so it's where you keep pairs until the next copy turns up.",
+      "meaning": "The row where you keep spare units. Units on the bench don't fight, so it's where you hold pairs until the third copy turns up.",
       "group": "The basics",
       "lessonId": "shop-and-upgrades",
       "see": [
@@ -299,7 +299,7 @@
       "alsoCalled": [
         "rolldown"
       ],
-      "meaning": "Spending a big pile of gold on rerolls in one go, usually to finish your board at the level you've just reached.",
+      "meaning": "Spending a big pile of gold on rerolls in one go, usually to finish your board right after you level up.",
       "group": "Gold and levels",
       "lessonId": "level-or-reroll",
       "see": [
@@ -570,7 +570,7 @@
     },
     {
       "term": "front line and back line",
-      "meaning": "Your front line is the tanks standing in the front rows; your back line is the damage dealers behind them.",
+      "meaning": "Your front line is the tanks and fighters standing in the front rows; your back line is the damage dealers behind them.",
       "group": "Your board and plan",
       "lessonId": "frontline-or-backline",
       "see": [

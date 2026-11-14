@@ -45,9 +45,9 @@ export function TryIt({
   const [picked, setPicked] = useState<ScreenAreaId | null>(null);
   // Counts presses on the picture's parts, so pressing the same wrong part again still answers.
   const [presses, setPresses] = useState(0);
-  const [cues, setCues] = useState<Cues>({ asking: false, explore: false, done: false });
+  const [cues, setCues] = useState<Cues>({ asking: false, explore: false, done: false, hint: null });
   const onCues = useCallback(
-    (next: Cues) => setCues((c) => (c.asking === next.asking && c.explore === next.explore && c.done === next.done ? c : next)),
+    (next: Cues) => setCues((c) => (c.asking === next.asking && c.explore === next.explore && c.done === next.done && c.hint === next.hint ? c : next)),
     [],
   );
 
@@ -80,7 +80,8 @@ export function TryIt({
           kit={kit}
           setup={plan.setup}
           seed={plan.seed}
-          highlight={plan.highlight}
+          // An open hint on a "press this part" task brings that part into view (a phone shows only part of the picture).
+          highlight={cues.hint ?? plan.highlight}
           startPicked={startPart(plan)}
           parts={cues.explore}
           onPick={(area) => {
@@ -97,8 +98,8 @@ export function TryIt({
   );
 }
 
-/** What the coach tells the picture: a "press this part" task waits, the part buttons show, every task is done. */
-type Cues = { asking: boolean; explore: boolean; done: boolean };
+/** What the coach tells the picture: a "press this part" task waits, the part buttons show, every task is done, the part an open hint is about. */
+type Cues = { asking: boolean; explore: boolean; done: boolean; hint: ScreenAreaId | null };
 
 /** The ticks after this change: the same array when nothing changed. */
 function advance(
@@ -163,9 +164,10 @@ function Coach({
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
   const asking = Boolean(task?.target);
   const explore = showsPartRow(plan, task, hintFor === current);
+  const hint = hintFor === current && task?.target ? task.target : null;
   useEffect(() => {
-    onCues({ asking, explore, done: allDone });
-  }, [asking, explore, allDone, onCues]);
+    onCues({ asking, explore, done: allDone, hint });
+  }, [asking, explore, allDone, hint, onCues]);
   // A press on another part while a "press this part" task waits.
   const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
 

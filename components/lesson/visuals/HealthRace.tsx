@@ -114,7 +114,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
   return (
     <Stage
       alt={alt}
-      picture="The game's player list · made-up example"
+      picture
       labelAside={
         // The round, on the label's line: the cause comes before the list shows the effect.
         <p aria-hidden="true" className="m-0 text-sm font-bold text-ink tabular">

@@ -171,7 +171,8 @@ export function GameScreen({
     watch.observe(box);
     return () => watch.disconnect();
   }, [highlight]);
-  // On a phone the part buttons are one sideways row: keep the picked one in view (sideways only, never the page).
+  // On a phone the part buttons are one sideways row: keep the picked one (or, with none picked, the highlighted one)
+  // in view (sideways only, never the page).
   const partRow = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const row = partRow.current;
@@ -179,7 +180,7 @@ export function GameScreen({
     // In a hidden lesson step the row has no size yet: do it the first time it gets one.
     const show = () => {
       if (row.clientWidth === 0) return false;
-      const chip = row.querySelector<HTMLElement>(`[data-area="${picked}"]`);
+      const chip = row.querySelector<HTMLElement>(`[data-area="${picked ?? highlight}"]`);
       if (chip && row.scrollWidth > row.clientWidth) {
         const left = chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2;
         row.scrollTo({ left: Math.max(0, left), behavior: calm() ? "auto" : "smooth" });
@@ -192,7 +193,7 @@ export function GameScreen({
     });
     watch.observe(row);
     return () => watch.disconnect();
-  }, [picked, parts]);
+  }, [picked, parts, highlight]);
   // The yellow mark slides from the part button picked before to the new one (still: it just moves).
   const indicator = useRef<HTMLSpanElement | null>(null);
   const lastPicked = useRef(picked);
@@ -508,8 +509,8 @@ export function GameScreen({
         shop's cards on one centre line; the shop bar runs along the bottom. It keeps a readable size and, on a phone,
         scrolls sideways in its box, starting with the highlighted part (the board by default) in view.
         One cue tells the two modes apart; the picture itself is the same. A badge on the frame's top-left edge
-        (outside the scrolling box, so it never scrolls away): quiet "Look around" on the still picture, a pink
-        "Your turn" with one entrance pop in the practice round, whose frame also gets a pink ring.
+        (outside the scrolling box, so it never scrolls away): quiet "Look around" on the still picture ("Picture of the game" while the
+        part row is hidden), a pink "Your turn" with one entrance pop in the practice round, whose frame also gets a pink ring.
       */}
       <div className="relative mt-5">
         <p
@@ -518,7 +519,8 @@ export function GameScreen({
             playing ? "animate-pop bg-primary text-on-primary shadow-press" : "bg-surface text-ink-muted ring-1 ring-line-strong"
           }`}
         >
-          {playing ? "Your turn: buy, drag and sell" : "Look around: pick a part"}
+          {/* While a lesson task runs with the part row hidden, the badge only marks the picture, so it never competes with the task. */}
+          {playing ? "Your turn: buy, drag and sell" : parts ? "Look around: pick a part" : "Picture of the game"}
         </p>
         {/* The frame: the picture (scrolling sideways on a phone) with the status strip fixed under it. */}
         <div className={`overflow-hidden rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"}`}>
@@ -904,7 +906,6 @@ function Part({
   return (
     <div
       data-part={id}
-      data-picked={on || undefined}
       {...focusRegion(id)}
       onClick={onClick}
       tabIndex={asButton ? 0 : undefined}

@@ -99,22 +99,14 @@ describe("picture focus regions", () => {
 });
 
 describe("guideCss", () => {
-  it("styles nothing but the fade when no part is lit", () => {
-    const css = guideCss("s1", null);
-    expect(css).not.toMatch(/opacity:\./);
-    expect(css).not.toMatch(/outline/);
+  it("styles nothing when no part is named", () => {
+    expect(guideCss("s1", null)).toBe("");
   });
 
-  it("dims only the outermost parts away from the lit one, and outlines the lit part", () => {
+  it("outlines only the named part and dims nothing", () => {
     const css = guideCss("s1", "tank");
-    const dimRule = css.split("\n").find((line) => line.includes("opacity:.8"))!;
-    // Not the lit part, not a part holding it, not a part inside it, and not inside another dimmed part.
-    expect(dimRule).toContain(':not([data-focus-region="tank"])');
-    expect(dimRule).toContain(':not(:has([data-focus-region="tank"]))');
-    expect(dimRule).toContain(':not([data-focus-region="tank"] *)');
-    expect(dimRule).toMatch(/:not\(\[data-focus-region\]:not.* \*\)\{/);
-    expect(dimRule).toContain(":not([data-picked])");
     expect(css).toContain('[data-guide="s1"] [data-focus-region="tank"]{outline:2px dashed');
-    expect(css).toMatch(/:is\(:hover,:focus-within\)\{opacity:1/);
+    expect(css).toContain('[data-guide="s1"] [data-focus-region="tank"]:focus{outline-style:solid}');
+    expect(css).not.toMatch(/opacity|filter/);
   });
 });

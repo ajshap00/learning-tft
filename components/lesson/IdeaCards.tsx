@@ -176,7 +176,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                       aria-current={isCurrent ? "step" : undefined}
                       aria-controls={panelId}
                       onClick={() => open(i, false)}
-                      className="group flex h-11 w-9 cursor-pointer items-center justify-center rounded-control bg-transparent transition-colors duration-150 hover:bg-surface"
+                      className="group flex h-12 w-11 cursor-pointer items-center justify-center rounded-control bg-transparent transition-colors duration-150 hover:bg-surface"
                     >
                       {read ? (
                         <span aria-hidden="true" className="flex size-4 items-center justify-center rounded-full bg-correct text-correct-tint">
@@ -264,7 +264,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
       ) : (
         <StickyAside sticky={!wide} className={`min-w-0 ${wide ? "lg:row-start-4 lg:mt-8" : "lg:col-start-2 lg:row-span-3 lg:row-start-1"}`}>
           {guide ? (
-            <PictureGuide focus={cardFocus} number={current + 1} task={guide.task}>
+            <PictureGuide focus={cardFocus} task={guide.task}>
               {picture}
             </PictureGuide>
           ) : (

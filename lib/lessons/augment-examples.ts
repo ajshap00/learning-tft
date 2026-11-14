@@ -5,7 +5,7 @@ import path from "node:path";
 import rules from "@/data/rules.json";
 import type { MetaBoardsFile } from "@/lib/boards";
 import { loadSetFile } from "@/lib/sets";
-import { getCatalog, toUnitView, type UnitView } from "@/lib/sets/catalog";
+import { getCatalog, toItemView, toUnitView, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import { PLACEHOLDER_AUGMENT_ICON, type SetDetails, type SetLookup } from "@/lib/sets/lookup";
 import {
   SLOTS,
@@ -49,6 +49,10 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
     traitNames: catalog.traits.map((t) => t.name),
     unitNames: catalog.units.map((u) => u.name),
     itemNames: [...new Set(items.map((i) => i.name))],
+    item: (id) => {
+      const item = items.find((i) => i.id === id);
+      return item ? { isComponent: item.isComponent } : null;
+    },
     boardUnits: (id) => {
       const board = boards?.boards.find((b) => b.id === id);
       if (!board) return null;
@@ -95,6 +99,10 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
     return known ? [known] : [];
   };
   const traitOf = (id: string) => lookup.trait(id);
+  const itemView = (id: string): ItemView[] => {
+    const item = lookup.item(id);
+    return item ? [toItemView(item, lookup)] : [];
+  };
 
   return {
     real: true,
@@ -134,6 +142,24 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
           })
           .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
         offers: Object.fromEntries(SLOTS.map((slot) => [slot, s.offers[slot].map((o) => card(o.id, o.why))])) as Record<Slot, AugmentCardView[]>,
+        ...(s.quiz
+          ? {
+              quiz: {
+                // Each card's reason: the quiz note, else its line in the moment's offers.
+                offer: s.quiz.offer.map((id) => card(id, s.quiz!.notes[id] ?? SLOTS.flatMap((slot) => s.offers[slot]).find((o) => o.id === id)?.why ?? "")),
+                best: s.quiz.best,
+                notes: s.quiz.notes,
+                takeaway: s.quiz.takeaway,
+                difficulty: s.quiz.difficulty ?? 2,
+                extra: {
+                  components: (s.quiz.extra?.components ?? []).flatMap(itemView),
+                  items: (s.quiz.extra?.items ?? []).flatMap(itemView),
+                  ...(s.quiz.extra?.direction ? { direction: s.quiz.extra.direction } : {}),
+                  ...(s.quiz.extra?.need ? { need: s.quiz.extra.need } : {}),
+                },
+              },
+            }
+          : {}),
       };
     }),
   };

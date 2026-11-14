@@ -41,6 +41,7 @@ const cat: ExamplesCatalogue = {
   traitNames: ["Spark", "Mist"],
   unitNames: ["Bolt", "Flash"],
   itemNames: ["Belt"],
+  item: (id) => (id === "belt" ? { isComponent: true } : id === "plate" ? { isComponent: false } : null),
   boardUnits: (id) => (id === "board1" ? new Set(Object.keys(UNITS)) : null),
 };
 
@@ -162,6 +163,19 @@ describe("augment-examples.json checks", () => {
     // The same cards at low health: the combat card is the one best fit.
     const low = situation({ id: "low", rule: "low", round: "4-2", health: 30, streak: -4, trait: undefined });
     expect(check(file([low]))).toEqual([]);
+  });
+
+  it("checks a quiz block: one card per slot, exactly one best fit and it is `best`, notes, real parts", () => {
+    const quiz = { offer: ["cash", "punch", "sparks"] as [string, string, string], best: "sparks", notes: { cash: "Later.", punch: "Less." }, takeaway: "Boost the trait you play." };
+    expect(check(file([situation({ quiz })]))).toEqual([]);
+    expect(check(file([situation({ quiz: { ...quiz, extra: { components: ["belt"], items: ["plate"], direction: "Spark", need: "scaling" } } })]))).toEqual([]);
+    // A best that the lesson's rules do not rate best.
+    expect(check(file([situation({ quiz: { ...quiz, best: "punch", notes: { cash: "x", sparks: "y" } } })])).join("\n")).toMatch(/best fits by the lesson's rules are sparks, not exactly punch/);
+    // Two cards of one slot, a missing note, a finished item among the parts, an unknown need.
+    expect(check(file([situation({ quiz: { ...quiz, offer: ["cash", "rolls", "sparks"], notes: { cash: "x", rolls: "y" } } })])).join("\n")).toMatch(/one card from each slot/);
+    expect(check(file([situation({ quiz: { ...quiz, notes: { cash: "Later." } } })])).join("\n")).toMatch(/punch has no note/);
+    expect(check(file([situation({ quiz: { ...quiz, extra: { components: ["plate"] } } })])).join("\n")).toMatch(/not an item part/);
+    expect(check(file([situation({ quiz: { ...quiz, extra: { need: "soon" as never } } })])).join("\n")).toMatch(/need "soon" is unknown/);
   });
 
   it("rejects a kind label its text contradicts", () => {

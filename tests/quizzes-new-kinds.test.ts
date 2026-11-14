@@ -7,7 +7,7 @@ import { QUIZ } from "@/config/quiz";
 import rules from "@/data/rules.json";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
-import { fitOf, plays, traitCounts, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
+import { SLOT_OF, fitOf, plays, traitCounts, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import { streakGold } from "@/lib/lessons/streaks";
 import { getQuizKit } from "@/lib/quizzes/load";
@@ -15,7 +15,6 @@ import {
   MAKERS,
   PLACE_OPTIONS,
   availableKinds,
-  clearOffers,
   makeAugmentFit,
   makeBoardCarry,
   makeCarryItem,
@@ -212,29 +211,32 @@ describe("augments: which card fits", () => {
     return fitOf(s.rule as Rule, { kind: entry.kind, pays: entry.pays, playsTrait });
   }
 
-  it("offers one card per slot from the moment, exactly one of them the best fit by the raw file", () => {
-    const qs = many((s) => makeAugmentFit(kit, seededRng(s)), 120);
-    expect(qs.length).toBe(120);
-    const keys = new Set<string>();
+  it("asks only moments with a quiz block: its three cards, the one best fit by the raw file, notes and takeaway", () => {
+    const withQuiz = file.situations.filter((s) => s.quiz);
+    const qs = many((s) => makeAugmentFit(kit, seededRng(s)), 60);
+    expect(qs.length).toBe(60);
     for (const q of qs) {
       wellFormed(q);
       const situationId = q.key.split(":")[1];
-      const s = file.situations.find((x) => x.id === situationId)!;
-      keys.add(q.key);
-      expect(q.options).toHaveLength(3);
-      // One option from each slot's list in the file.
-      const slots = (["economy", "fight", "plan"] as const).map((slot) => s.offers[slot].map((o) => o.id));
-      for (const list of slots) expect(q.options.filter((o) => list.includes(o.id))).toHaveLength(1);
+      const s = withQuiz.find((x) => x.id === situationId)!;
+      expect(s, q.key).toBeDefined();
+      expect(q.options.map((o) => o.id).sort()).toEqual([...s.quiz!.offer].sort());
+      // One card per slot.
+      expect(new Set(q.options.map((o) => SLOT_OF[file.augments[o.id].kind])).size).toBe(3);
+      // The answer is the only card the lesson's rules rate best (the quiz agrees with the lesson).
       const best = q.options.filter((o) => rawFit(situationId, o.id) === "best");
-      expect(best.map((o) => o.id), q.key).toEqual([q.correctOptionId]);
+      expect(best.map((o) => o.id), q.key).toEqual([s.quiz!.best]);
+      expect(q.correctOptionId).toBe(s.quiz!.best);
+      expect(q.takeaway).toBe(s.quiz!.takeaway);
+      for (const o of q.options) if (o.id !== q.correctOptionId) expect(q.optionNotes?.[o.id]).toBe(s.quiz!.notes[o.id]);
       if (q.picture.type !== "moment") throw new Error("moment picture expected");
       expect(q.picture.board.map((u) => u.id)).toEqual(s.board);
     }
-    expect(keys.size).toBeGreaterThanOrEqual(5);
+    expect(new Set(qs.map((q) => q.key)).size).toBe(withQuiz.length);
   });
 
-  it("never offers a trio without exactly one best card", () => {
-    for (const m of kit.augmentMoments) for (const t of clearOffers(m.offers)) expect(t.filter((c) => c.fit === "best")).toHaveLength(1);
+  it("moments without a quiz block are not sent to the page", () => {
+    expect(kit.augmentMoments.map((m) => m.id).sort()).toEqual(file.situations.filter((s) => s.quiz).map((s) => s.id).sort());
   });
 });
 

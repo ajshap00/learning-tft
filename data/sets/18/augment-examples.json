@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner.",
+  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner. `quiz` (optional, the augment quiz only; the lesson picture ignores it): { offer: [3 augment ids, one per slot, the moment's tier], best (the only card in the offer the lesson's fitOf rates best, so the quiz agrees with the lesson), notes: { id: why it is weaker here } for the other two (the best card's reason is its line in `offers` unless a note is given), takeaway (one line for future games), difficulty? (1 = one idea, 2 = two, 3 = several; 2 when left out), extra?: { components?: [item part ids], items?: [finished item ids], direction?: the plan in a few words, need?: 'power-now' or 'scaling' } } shown in the quiz picture. Extra context must reinforce the moment's rule, never favour another card. Moments without `quiz` are not asked in the quiz.",
   "_sources": {
     "augments": "Names, tiers, icons and game text: data/sets/18/set-details.json (CommunityDragon) and tft-augments.json (Data Dragon), read 2026-11-12. Kinds chosen by hand from each augment's own text.",
     "units and traits": "Boards and benches: units from the saved recommended boards in meta-boards.json (final board, the guide's early board and late upgrades); trait counts worked out from set-details.json.",
@@ -85,6 +85,17 @@
       "from": "da-18-ahri",
       "board": ["DA_18_Rakan", "DA_Karma18", "DA_18_Yunara", "DA_18_Sentry", "DA_Krug18"],
       "bench": [],
+      "quiz": {
+        "offer": ["DA_MoneyHungry_NotBroken", "DA_BodyguardTraining", "DA_BacklineBlueprint"],
+        "best": "DA_BacklineBlueprint",
+        "notes": {
+          "DA_MoneyHungry_NotBroken": "Gold helps, but with no plan yet you don't know what to spend it on. A direction helps more.",
+          "DA_BodyguardTraining": "Tougher units won't fix a board with no traits switched on. Find a plan first."
+        },
+        "takeaway": "No traits switched on yet? Take the augment that gives you something to build around.",
+        "difficulty": 2,
+        "extra": { "direction": "None yet" }
+      },
       "offers": {
         "economy": [
           { "id": "DA_MoneyHungry_NotBroken", "why": "Gold helps, but with no plan yet you don't know what to spend it on. A direction helps more." },
@@ -171,6 +182,17 @@
       "from": "da-brambleback18",
       "board": ["DA_18_Sentry", "DA_Murkwolf18", "DA_Krug18", "DA_Scuttlecrab18", "DA_Sentinel18", "DA_18_Yorick", "DA_18_Rakan"],
       "bench": [],
+      "quiz": {
+        "offer": ["DA_HedgeFund", "DA_TonsOfStatsII", "DA_TheTraitTree"],
+        "best": "DA_TonsOfStatsII",
+        "notes": {
+          "DA_HedgeFund": "Risky: interest only pays if you live long enough to collect it. At this health, fight now.",
+          "DA_TheTraitTree": "Too slow: building around new emblems takes rounds you don't have."
+        },
+        "takeaway": "Low on health, take the augment that makes your board stronger from the next fight.",
+        "difficulty": 1,
+        "extra": { "need": "power-now" }
+      },
       "offers": {
         "economy": [
           { "id": "DA_HedgeFund", "why": "Risky: interest only pays if you live long enough to collect it. At this health, fight now." },

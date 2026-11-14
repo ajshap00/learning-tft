@@ -8,12 +8,12 @@ import { augmentChoiceView } from "@/lib/lessons/augment-examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 import { toQuizKit, validateScenarios } from "./kit";
-import { KIND_LESSON, type QuizKind, type QuizKit } from "./types";
+import { KIND_LESSON, type GeneratedKind, type QuizKit } from "./types";
 
 /** Each kind's lesson title and link, for those whose lesson exists. */
 export function quizLessons(): QuizKit["lessons"] {
   const out: QuizKit["lessons"] = {};
-  for (const [kind, { track, id }] of Object.entries(KIND_LESSON) as [QuizKind, { track: (typeof KIND_LESSON)[QuizKind]["track"]; id: string }][]) {
+  for (const [kind, { track, id }] of Object.entries(KIND_LESSON) as [GeneratedKind, (typeof KIND_LESSON)[GeneratedKind]][]) {
     const lesson = getLesson(track, id);
     if (lesson) out[kind] = { title: lesson.title, href: `/lessons/${track}/${id}` };
   }

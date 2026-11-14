@@ -17,7 +17,7 @@ import {
   MAKERS,
 } from "@/lib/quizzes/makers";
 import { getQuizKit } from "@/lib/quizzes/load";
-import { QUIZ_SUBJECTS, type QuizKind, type QuizQuestion } from "@/lib/quizzes/types";
+import { KIND_SUBJECT, QUIZ_SUBJECTS, sectionOf, type QuizQuestion } from "@/lib/quizzes/types";
 import { MOVE_WORDS, allSituations, decide, situationKey } from "@/lib/lessons/spend-or-save";
 
 const kit = getQuizKit()!;
@@ -46,8 +46,9 @@ describe("quiz kit", () => {
     expect(kit.scenarios).toHaveLength(10);
   });
 
-  it("every question kind can be made from the current set", () => {
-    expect(availableKinds(kit).sort()).toEqual((Object.keys(MAKERS) as QuizKind[]).sort());
+  it("every generated question kind can be made from the current set", () => {
+    const kinds = availableKinds(kit);
+    for (const kind of Object.keys(MAKERS)) expect(kinds, kind).toContain(kind);
     expect(Object.keys(MAKERS)).toHaveLength(16);
   });
 });
@@ -205,14 +206,41 @@ describe("runs", () => {
     expect(makeRun(kit, "mixed", 42)).toEqual(run);
   });
 
-  it("a subject run only asks that subject", () => {
-    for (const { id: subject } of QUIZ_SUBJECTS) {
+  it("a subject run only asks that subject: a full run for fundamentals, up to the pool for advanced", () => {
+    const kinds = availableKinds(kit);
+    for (const { id: subject, section } of QUIZ_SUBJECTS) {
+      if (!kinds.some((k) => KIND_SUBJECT[k] === subject)) continue;
+      // An advanced subject's pool: every distinct question its hand-picked moments allow.
+      const pool = new Set(Array.from({ length: 40 }, (_, i) => makeRun(kit, subject, i + 1, 50)).flat().map((q) => q.key)).size;
       for (const seed of [1, 7, 23, 99]) {
         const run = makeRun(kit, subject, seed);
-        expect(run.length, `${subject} ${seed}`).toBe(QUIZ.questionsPerRun);
+        const want = section === "fundamentals" ? QUIZ.questionsPerRun : Math.min(QUIZ.questionsPerRun, pool);
+        expect(run.length, `${subject} ${seed}`).toBe(want);
         expect(run.every((q) => q.subject === subject), subject).toBe(true);
+        expect(new Set(run.map((q) => q.key)).size, subject).toBe(run.length);
       }
     }
+  });
+
+  it("Mixed draws only fundamentals; All advanced only advanced, easiest first", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      expect(makeRun(kit, "mixed", seed).every((q) => sectionOf(q.subject) === "fundamentals")).toBe(true);
+      const adv = makeRun(kit, "mixed-advanced", seed);
+      expect(adv.length).toBeGreaterThan(0);
+      expect(adv.every((q) => sectionOf(q.subject) === "advanced")).toBe(true);
+      const levels = adv.map((q) => q.difficulty ?? 2);
+      expect(levels, `seed ${seed}`).toEqual([...levels].sort((a, b) => a - b));
+      expect(new Set(adv.map((q) => q.key)).size).toBe(adv.length);
+    }
+  });
+
+  it("every subject sits in one section, and old subject ids are unchanged", () => {
+    const ids = QUIZ_SUBJECTS.map((s) => s.id);
+    for (const old of ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "augments", "boards"]) expect(ids).toContain(old);
+    expect(QUIZ_SUBJECTS.filter((s) => s.section === "advanced").map((s) => s.id)).toEqual(["augments", "item-decisions", "game-decisions"]);
+    // Fundamentals come first, so the suggested subject is a fundamental until all of them have a letter.
+    const firstAdvanced = QUIZ_SUBJECTS.findIndex((s) => s.section === "advanced");
+    expect(QUIZ_SUBJECTS.slice(firstAdvanced).every((s) => s.section === "advanced")).toBe(true);
   });
 
   it("lists words plainly", () => {

@@ -3,14 +3,14 @@ import Link from "next/link";
 /**
  * The tag beside a cheat sheet heading that says what the section is about:
  * this set's lists (units, items, traits, labelled with the set and patch) or
- * how the game works in every set (the screen, leveling, words).
+ * how the game works in every set (the screen, leveling, words: "Every set").
  */
 export function ScopeTag({ setLabel }: { setLabel?: string }) {
   return (
     <span
       className={`inline-flex items-center rounded-full bg-sunken px-3 py-1 text-sm font-bold whitespace-nowrap ${setLabel ? "text-sky" : "text-ink-muted"}`}
     >
-      {setLabel ?? "How TFT works"}
+      {setLabel ?? "Every set"}
     </span>
   );
 }
@@ -20,7 +20,7 @@ export function LearnLink({ lesson, className = "mt-1" }: { lesson: { title: str
   if (!lesson) return null;
   return (
     <p className={`text-sm ${className}`}>
-      <Link href={lesson.href} className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
+      <Link href={lesson.href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
         Learn it: {lesson.title}
       </Link>
     </p>

@@ -180,7 +180,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                         {entry.lesson && (
                           <Link
                             href={entry.lesson.href}
-                            className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
+                            className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
                           >
                             Learn it: {entry.lesson.title}
                           </Link>

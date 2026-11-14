@@ -133,25 +133,25 @@ export function SectionNav({
             box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
             box.focus({ preventScroll: true });
           }}
-          className="ml-1 inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink"
+          className="ml-1 inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink"
         >
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <circle cx="8" cy="8" r="5.5" />
             <path d="m12.5 12.5 3.5 3.5" />
           </svg>
-          {/* Icon only from `xl`, where the section links share the bar. */}
-          <span className="xl:sr-only">Search</span>
+          {/* Icon only on phones (room for "Jump to <section>") and from `xl` (room for the section links). */}
+          <span className="max-sm:sr-only xl:sr-only">Search</span>
         </a>
       )}
       <a
         href={`#${topId}`}
         title="Back to the top"
-        className={`${searchId ? "" : "ml-1 "}inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink`}
+        className={`${searchId ? "" : "ml-1 "}inline-flex min-h-12 min-w-12 shrink-0 items-center justify-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink`}
       >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" />
         </svg>
-        <span className={searchId ? "xl:sr-only" : ""}>Top</span>
+        <span className={searchId ? "max-sm:sr-only xl:sr-only" : ""}>Top</span>
       </a>
     </nav>
   );

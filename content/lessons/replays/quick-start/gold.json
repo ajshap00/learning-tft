@@ -1,0 +1,266 @@
+{
+  "lessonId": "gold",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: one coin below a step",
+      "situations": [
+        {
+          "id": "gold-r1-below-a-step",
+          "title": "A little over 30 gold at 2-5",
+          "setup": [
+            "It's 2-5, your health is high, and you're holding 31 gold at the end of your planning time.",
+            "The shop shows a unit that costs 2 gold to buy, but your team doesn't need it yet.",
+            "Buying it would leave you on 29 gold."
+          ],
+          "state": { "stage": "2-5", "health": 94, "gold": 31, "level": 4, "xp": 4, "results": "WLW" },
+          "scene": { "plan": "reroll", "carryCost": 3 },
+          "question": "What do you do with your gold?",
+          "options": [
+            {
+              "id": "hold",
+              "text": "Hold your 31 gold and skip the unit",
+              "risk": "Your team stays as it is, so you might lose this fight, and a stage 2 loss with four enemy units left costs {{lossWith4}} health."
+            },
+            {
+              "id": "buy",
+              "text": "Buy the unit and end the round on 29 gold",
+              "risk": "Only full steps of {{interestPerGold}} count, so 29 pays the same as 20, and you earn {{interestPerStep}} less interest every round you stay below 30."
+            },
+            {
+              "id": "reroll",
+              "text": "Reroll the shop with all your gold",
+              "risk": "You'd end the round on almost nothing and earn no interest at all, all to win an early fight that costs little to lose."
+            }
+          ],
+          "bestOptionId": "hold",
+          "matters": [
+            "Interest counts only full steps of {{interestPerGold}} gold, so your 31 gold pays +{{interest}}, while 29 would pay one less.",
+            "Your health is high, and a stage 2 loss costs only {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing.",
+            "The unit isn't one your team needs, so buying it adds little to this round's fight."
+          ],
+          "why": [
+            "Holding keeps you on the 30 step, and that extra coin of interest comes back every round you stay there.",
+            "Gold saved this early can earn interest in every round still to come, which is why it's worth more now than later.",
+            "Your high health can pay for a small loss while your savings grow."
+          ],
+          "changes": [
+            { "if": "With 33 gold instead", "then": "Buy the unit if you want it: you'd still end above 30, so your interest doesn't change." },
+            { "if": "If you were losing a lot of health", "then": "Spending some savings on a stronger team is fine, because health matters more than one coin of interest once losses start to add up." },
+            { "if": "Late in the game, about to be knocked out", "then": "Spend it all: interest only pays while you're still in the game." }
+          ],
+          "figure": { "kind": "gold", "show": "interest", "gold": 31 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You end the round holding 47 gold. How much interest do you earn?",
+          "options": [
+            { "id": "a", "text": "4" },
+            { "id": "b", "text": "5" },
+            { "id": "c", "text": "47" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Interest pays +{{interestPerStep}} for each full {{interestPerGold}} gold, and 47 gold holds four full steps, so you earn 4. Three more gold would reach {{maxInterestGold}} and the top +{{maxInterest}}."
+        },
+        {
+          "question": "Which of these amounts earns the same interest as holding 20 gold?",
+          "options": [
+            { "id": "a", "text": "29 gold" },
+            { "id": "b", "text": "30 gold" },
+            { "id": "c", "text": "19 gold" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Only full steps of {{interestPerGold}} count, so anything from 20 to 29 pays +2. At 30 you reach the next step, and at 19 you drop back to +{{interestPerStep}}."
+        },
+        {
+          "question": "One player holds {{maxInterestGold}} gold every round, while another spends down to almost nothing. After five rounds, who has earned more?",
+          "options": [
+            { "id": "a", "text": "The one holding {{maxInterestGold}}, by +{{maxInterest}} a round" },
+            { "id": "b", "text": "Both earn the same" },
+            { "id": "c", "text": "The one spending, because spending raises your income" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Holding {{maxInterestGold}} gold pays +{{maxInterest}} interest every round on top of income, so over five rounds that's 25 extra gold the spender never gets."
+        }
+      ],
+      "figures": {
+        "Interest": { "kind": "gold", "show": "interest", "gold": 29 }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: low health in stage 5",
+      "situations": [
+        {
+          "id": "gold-r2-spend-late",
+          "title": "Low health with savings at 5-5",
+          "setup": [
+            "It's 5-5 and your health is low after three losses in a row.",
+            "You've been saving all game and hold 46 gold, which pays +{{interest}} interest.",
+            "A stage 5 loss now costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing."
+          ],
+          "state": { "stage": "5-5", "health": 21, "gold": 46, "level": 9, "xp": 20, "results": "WLLL" },
+          "scene": { "plan": "fast-level", "carryCost": 5 },
+          "question": "What do you do with your gold?",
+          "options": [
+            {
+              "id": "hold",
+              "text": "Keep saving so the interest keeps paying",
+              "risk": "One loss with five enemy units left costs {{lossWith5}} health, so two more losses would knock you out with all that gold unspent."
+            },
+            {
+              "id": "xp",
+              "text": "Buy experience to reach level {{maxLevel}}",
+              "risk": "Level {{maxLevel}} takes {{xpToNext}} experience, and buying the rest costs {{levelGold}} gold, more than you hold, so it changes nothing this round."
+            },
+            {
+              "id": "spend",
+              "text": "Spend it on rerolls to make your team stronger now",
+              "risk": "You'll end the round with little gold and no interest, so if the rerolls miss, there's less left to try again with."
+            }
+          ],
+          "bestOptionId": "spend",
+          "matters": [
+            "Your health is low, and every stage 5 loss costs far more than the losses early in the game did.",
+            "Interest pays +{{interest}} a round, which is small next to the health a single loss costs now.",
+            "Gold you still hold when you're knocked out is wasted."
+          ],
+          "why": [
+            "This is one of the moments your savings were for: late in the game, close to being knocked out.",
+            "Spending now gives you the best chance to win the next fight, and every round you survive is another chance to finish higher.",
+            "Saved gold only helps while you're still in the game to use it."
+          ],
+          "changes": [
+            { "if": "With high health at 5-5", "then": "You can spend part and keep some savings, because your health can take a loss while the interest still pays." },
+            { "if": "With the same gold in stage 2", "then": "Keep saving: early on, interest has many rounds to pay you back, and early losses cost little." }
+          ],
+          "figure": { "kind": "health", "show": "loss", "stage": 5, "survivors": 5, "health": 21 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You hold 63 gold. How much can you spend and still earn the most interest?",
+          "options": [
+            { "id": "a", "text": "13 gold" },
+            { "id": "b", "text": "3 gold" },
+            { "id": "c", "text": "Nothing" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Interest stops growing at {{maxInterestGold}} gold, so the 13 gold above it earns nothing extra. Spending it keeps your +{{maxInterest}}."
+        },
+        {
+          "question": "You win this round's fight against another player while holding 20 gold. What do you earn on top of your round income?",
+          "options": [
+            { "id": "a", "text": "+2 interest and +{{pvpWinGold}} for the win" },
+            { "id": "b", "text": "Only +2 interest" },
+            { "id": "c", "text": "+{{maxInterest}} for the win" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "20 gold holds two full steps of {{interestPerGold}}, so you earn +2 interest, and winning a fight against a player pays +{{pvpWinGold}} more."
+        },
+        {
+          "question": "You're about to be knocked out and still hold 30 gold. What is that gold worth if you keep it?",
+          "options": [
+            { "id": "a", "text": "Nothing, so spend it now" },
+            { "id": "b", "text": "Interest that keeps paying after you're out" },
+            { "id": "c", "text": "A better finishing place" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Gold you still hold when you're knocked out is wasted, so near the end, spend it on making your team stronger."
+        }
+      ],
+      "figures": {
+        "Interest": { "kind": "gold", "show": "interest", "gold": 52 },
+        "What to spend on": { "kind": "shop", "show": "buttons", "level": 4 }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: on a losing streak",
+      "situations": [
+        {
+          "id": "gold-r3-losing-streak",
+          "title": "Four losses in a row at 3-3",
+          "setup": [
+            "It's 3-3 and you've lost your last four fights, so your losing streak pays +{{streakGold}} bonus gold a round.",
+            "Your health is still high, and you hold 38 gold.",
+            "Someone suggests taking units off your board, so you keep losing and the streak gold keeps coming."
+          ],
+          "state": { "stage": "3-3", "health": 66, "gold": 38, "level": 6, "xp": 10, "results": "WWLLLL" },
+          "scene": { "plan": "reroll", "carryCost": 2 },
+          "question": "How do you play the next fight?",
+          "options": [
+            {
+              "id": "weaken",
+              "text": "Take units off the board to keep the streak going",
+              "risk": "A weaker team loses by more, and each enemy unit left standing costs you {{playerDamagePerUnit}} more health, every fight."
+            },
+            {
+              "id": "strong",
+              "text": "Play your strongest team and keep saving",
+              "risk": "If you win, the streak ends and its bonus stops, so you give up a little streak gold."
+            },
+            {
+              "id": "spend",
+              "text": "Spend everything on rerolls to win right now",
+              "risk": "You'd drop far below 30 gold and lose interest you'll want later, while your health is still high enough to wait."
+            }
+          ],
+          "bestOptionId": "strong",
+          "matters": [
+            "Your health is high, but a stage 3 loss costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left, more than in stage 2.",
+            "The streak pays +{{streakGold}} a round now, and only reaches +{{maxStreakGold}} after {{streakStep3Length}} or more losses in a row.",
+            "Your 38 gold pays +{{interest}} interest and is close to the next step."
+          ],
+          "why": [
+            "Playing your strongest team saves health, and a win pays +{{pvpWinGold}} gold of its own, so ending the streak costs you very little.",
+            "Taking units off on purpose costs extra health every fight for a coin or two of streak gold.",
+            "Keep saving towards {{maxInterestGold}} at the same time, because interest pays you whether you win or lose."
+          ],
+          "changes": [
+            { "if": "With low health", "then": "Spend some of your savings on a stronger team now, because a few more losses could knock you out." },
+            { "if": "On a long winning streak instead", "then": "The same advice holds: keep playing your strongest team and keep saving, and the streak bonus comes on its own." }
+          ],
+          "figure": { "kind": "streak", "results": "WWLLLL" }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You end the round holding 9 gold. How much interest do you earn?",
+          "options": [
+            { "id": "a", "text": "0" },
+            { "id": "b", "text": "1" },
+            { "id": "c", "text": "9" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Interest pays only for full steps of {{interestPerGold}}, and 9 gold doesn't reach the first step. One more gold would earn +{{interestPerStep}}."
+        },
+        {
+          "question": "You hold 41 gold and reroll once. What happens to your interest?",
+          "options": [
+            { "id": "a", "text": "It drops from +4 to +3" },
+            { "id": "b", "text": "It stays at +4" },
+            { "id": "c", "text": "It drops to 0" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A reroll costs {{rerollCost}} gold, which leaves you on 39, below the 40 step. Interest counts only full steps of {{interestPerGold}}, so you'd earn one less."
+        },
+        {
+          "question": "Why is a coin saved in stage 2 worth more than a coin saved in stage 5?",
+          "options": [
+            { "id": "a", "text": "It can earn interest in more rounds still to come" },
+            { "id": "b", "text": "Gold buys more in stage 2" },
+            { "id": "c", "text": "Interest pays more early in the game" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Saved gold earns interest every round, so a coin saved early keeps earning for longer. That's why saving pays most early on."
+        }
+      ],
+      "figures": {
+        "Don't spend every coin": { "kind": "gold", "show": "interest", "gold": 3 }
+      }
+    }
+  ]
+}

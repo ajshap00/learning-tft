@@ -1,12 +1,17 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { guideCss } from "@/lib/lessons/focus-regions";
 import { ArrowDownIcon } from "./icons";
 
 /** The part of the picture the open card points at, with its words ("the damage checklist"). */
 export type PictureFocus = { region: string; label: string };
 
 const STORE_KEY = "ltft.picture-guide";
+
+/** The two quiet controls above the picture: underlined words, a 44px row, lit on hover. */
+const CONTROL =
+  "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-sm font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink";
 
 const RegionContext = createContext<string | null>(null);
 
@@ -38,17 +43,19 @@ function writeShowAll(all: boolean) {
 
 /**
  * The lesson picture with a guide for the eye. When the open card points at a
- * part of the picture (a section's `focus`), that part is lit with a yellow
- * ring and the other marked parts (`focusRegion` in lib/lessons/focus-regions)
- * are dimmed: still visible, still usable, and lit again under the pointer or
- * keyboard focus. Above the picture, the card's number and "Look here first:
- * ..." on the first card, "In the picture: ..." after it, then the picture's
- * task in quieter type. "Show everything" turns the dimming off (remembered on
- * this device); "Guide me" turns it back on. A card that points at nothing
- * shows the picture as it is, under the "Play with the picture." line.
+ * part of the picture (a section's `focus`), that part gets a dashed cream
+ * outline and the other marked parts (`focusRegion` in lib/lessons/focus-regions)
+ * are dimmed (`guideCss`): still visible, still usable, and lit again under the
+ * pointer or keyboard focus. Above the picture, "Look here first: ..." on the
+ * first card and "In the picture: ..." after it, then the picture's task in
+ * quieter type, then two quiet controls: "Show me" while the part is out of the
+ * window (scrolls to it and moves focus there) and "Show everything" to turn
+ * the dimming off (remembered on this device; "Guide me" turns it back on). A
+ * card that points at nothing shows the picture as it is, under the "Play with
+ * the picture." line.
  *
  * Only looks change: nothing is hidden from screen readers or the keyboard, and
- * the dim and ring fade (instant under reduced motion, by the global rule).
+ * the dim fades (instant under reduced motion, by the global rule).
  */
 export function PictureGuide({
   focus,
@@ -84,7 +91,7 @@ export function PictureGuide({
       setOffscreen(false);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0.25 });
+    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0 });
     observer.observe(el);
     return () => observer.disconnect();
   }, [region]);
@@ -100,68 +107,44 @@ export function PictureGuide({
     if (!el) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    // The button goes once the part is in view, so focus moves to the part itself instead of falling to the page.
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
   }
 
-  const box = `[data-guide="${scope}"]`;
-  // Region names are checked by the lesson loader (lowercase words and hyphens), so they are safe in a selector.
-  const css = region
-    ? `${box} [data-focus-region]{transition:opacity 320ms var(--ease-snap),filter 320ms var(--ease-snap),box-shadow 320ms var(--ease-snap)}
-${box} [data-focus-region]:not([data-focus-region="${region}"]):not(:has([data-focus-region="${region}"])):not([data-focus-region="${region}"] *){opacity:.42;filter:saturate(.35)}
-${box} [data-focus-region]:not([data-focus-region="${region}"]):is(:hover,:focus-within){opacity:1;filter:none}
-${box} [data-focus-region="${region}"]{box-shadow:0 0 0 2px var(--color-accent),0 0 28px 2px rgb(255 202 44 / 0.2)}`
-    : `${box} [data-focus-region]{transition:opacity 320ms var(--ease-snap),filter 320ms var(--ease-snap),box-shadow 320ms var(--ease-snap)}`;
+  const css = guideCss(scope, region);
 
   const lead = number === 1 ? "Look here first:" : "In the picture:";
 
   return (
     <div ref={boxRef} data-guide={scope}>
       <style>{css}</style>
-      <div className="mb-3 flex items-start gap-3">
-        {guided && number !== null && (
-          <span
-            aria-hidden="true"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-display text-base leading-none text-on-accent"
-          >
-            {number}
-          </span>
+      <div className="mb-3">
+        {guided && focus ? (
+          <>
+            <p className="m-0 text-lg leading-snug font-bold">
+              {lead} <span className="text-accent">{focus.label}</span>
+            </p>
+            <p className="m-0 mt-0.5 max-w-prose text-base leading-snug text-ink-muted">{task}</p>
+          </>
+        ) : (
+          <p className="m-0 max-w-prose text-lg leading-snug">
+            <span className="font-bold text-accent">Play with the picture.</span> {task}
+          </p>
         )}
-        <div className="min-w-0 flex-1">
-          {/* The line that says where to look, with the two quiet controls at its end (under it when there is no room). */}
-          <div className="flex flex-wrap items-center justify-between gap-x-4">
-            {guided && focus ? (
-              <p className="m-0 min-w-0 flex-1 basis-56 py-1 text-lg leading-snug font-bold">
-                {lead} <span className="text-accent">{focus.label}</span>
-              </p>
-            ) : (
-              <p className="m-0 min-w-0 flex-1 basis-56 py-1 text-lg leading-snug">
-                <span className="font-bold text-accent">Play with the picture.</span>
-                {focus ? "" : ` ${task}`}
-              </p>
+        {focus && (
+          <div className="-mx-3 mt-1 flex flex-wrap items-center">
+            {guided && offscreen && (
+              <button type="button" onClick={bringIntoView} className={CONTROL}>
+                <ArrowDownIcon size={16} />
+                Show me
+              </button>
             )}
-            {focus && (
-              <div className="-mx-3 flex shrink-0 items-center sm:mx-0">
-                {guided && offscreen && (
-                  <button
-                    type="button"
-                    onClick={bringIntoView}
-                    className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-sm font-bold text-ink hover:bg-surface"
-                  >
-                    <ArrowDownIcon size={16} />
-                    Show me
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={toggle}
-                  className="inline-flex min-h-11 cursor-pointer items-center rounded-control bg-transparent px-3 text-sm font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
-                >
-                  {showAll ? "Guide me" : "Show everything"}
-                </button>
-              </div>
-            )}
+            <button type="button" onClick={toggle} className={CONTROL}>
+              {showAll ? "Guide me" : "Show everything"}
+            </button>
           </div>
-          {focus && <p className={`m-0 max-w-prose text-base leading-snug ${guided ? "text-ink-muted" : "text-ink"}`}>{task}</p>}
-        </div>
+        )}
       </div>
       <RegionContext.Provider value={region}>{children}</RegionContext.Provider>
     </div>

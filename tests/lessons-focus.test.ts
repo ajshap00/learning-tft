@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { SCREEN_AREAS } from "@/components/guide/screen-areas";
 import { getLessons, validateLesson } from "@/lib/lessons";
-import { PICTURE_REGIONS, hasPictureRegion, pictureRegionLabel } from "@/lib/lessons/focus-regions";
+import { PICTURE_REGIONS, guideCss, hasPictureRegion, pictureRegionLabel } from "@/lib/lessons/focus-regions";
 import { TRACK_IDS } from "@/lib/lessons/types";
 
 /** The component file that draws each visual (components/lesson/LessonVisual.tsx). */
@@ -94,5 +94,25 @@ describe("picture focus regions", () => {
     const none = { ...base, visual: "health-bars" };
     expect(() => validateLesson(none, rules)).toThrow(/which has none/);
     expect(pictureRegionLabel("item-handout", "nope")).toBeNull();
+  });
+});
+
+describe("guideCss", () => {
+  it("styles nothing but the fade when no part is lit", () => {
+    const css = guideCss("s1", null);
+    expect(css).not.toMatch(/opacity:\./);
+    expect(css).not.toMatch(/outline/);
+  });
+
+  it("dims only the outermost parts away from the lit one, and outlines the lit part", () => {
+    const css = guideCss("s1", "tank");
+    const dimRule = css.split("\n").find((line) => line.includes("opacity:.6"))!;
+    // Not the lit part, not a part holding it, not a part inside it, and not inside another dimmed part.
+    expect(dimRule).toContain(':not([data-focus-region="tank"])');
+    expect(dimRule).toContain(':not(:has([data-focus-region="tank"]))');
+    expect(dimRule).toContain(':not([data-focus-region="tank"] *)');
+    expect(dimRule).toMatch(/:not\(\[data-focus-region\]:not.* \*\)\{/);
+    expect(css).toContain('[data-guide="s1"] [data-focus-region="tank"]{outline:2px dashed');
+    expect(css).toMatch(/:is\(:hover,:focus-within\)\{opacity:1/);
   });
 });

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckIcon, RetryIcon } from "@/components/lesson/icons";
+import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
 import { focusRegion } from "@/lib/lessons/focus-regions";
 
 /** How a verdict caption reads: a good fit, nearly, or worth another go. */
@@ -76,8 +76,8 @@ export function Stage({
         (noteLabel ? (
           <details className="group mt-3 text-xs leading-snug text-ink-muted">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control font-bold underline underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="inline-block transition-[rotate] duration-150 group-open:rotate-90">
-                &rsaquo;
+              <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
+                <ArrowRightIcon size={14} />
               </span>
               {noteLabel}
             </summary>

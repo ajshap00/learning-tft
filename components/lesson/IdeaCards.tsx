@@ -222,7 +222,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
               <p className="m-0 text-sm font-bold text-ink-muted">
                 <span className="text-accent tabular">{item.number}</span> of {cardCount}
               </p>
-              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1.5 text-2xl leading-tight outline-none sm:text-[1.75rem]">
+              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1.5 text-2xl leading-tight outline-none sm:text-3xl">
                 {section.heading}
               </h2>
               <p className="mt-3 text-lg leading-relaxed">
@@ -249,7 +249,23 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                   </span>
                 </button>
               )}
-              {figure && !figureAside && <div className="mt-5">{figure}</div>}
+              {/* Beside a live picture the card's own figure is shown on wide screens; on phones, where the live picture
+                  follows the card, it folds behind a quiet disclosure so the two pictures do not stack up. */}
+              {figure && !figureAside && !picture && <div className="mt-5">{figure}</div>}
+              {figure && !figureAside && picture && (
+                <>
+                  <div className="mt-5 hidden lg:block">{figure}</div>
+                  <details className="group mt-3 lg:hidden">
+                    <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control px-3 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink [&::-webkit-details-marker]:hidden">
+                      <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
+                        <ArrowRightIcon size={14} />
+                      </span>
+                      This card&apos;s picture
+                    </summary>
+                    <div className="mt-2">{figure}</div>
+                  </details>
+                </>
+              )}
               {figure && figureAside && <div className="mt-5 lg:hidden">{figure}</div>}
             </article>
           ) : (
@@ -259,7 +275,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                 <BookIcon size={18} />
                 Words from this lesson
               </p>
-              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1.5 text-2xl leading-tight text-sky outline-none sm:text-[1.75rem]">
+              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1.5 text-2xl leading-tight text-sky outline-none sm:text-3xl">
                 New words
               </h2>
               {/* One grid so the meanings line up; each word is a ruled row of it (subgrid). The word column fits the longest word up to 10rem. */}

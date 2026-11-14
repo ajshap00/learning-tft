@@ -210,7 +210,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
                     {next && (
                       <span className="flex shrink-0 items-center gap-1 text-xs text-ink-muted">
                         <SwordsIcon size={11} />
-                        Your next fight
+                        <span className="sr-only sm:not-sr-only">Your next fight</span>
                       </span>
                     )}
                     {isOut && <span className="shrink-0 text-xs text-ink-muted">Out · {ordinal(p.place!)}</span>}

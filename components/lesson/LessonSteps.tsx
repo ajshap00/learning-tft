@@ -50,8 +50,8 @@ export function useStepNext() {
 export function LessonSteps({ steps }: { steps: LessonStep[] }) {
   const baseId = useId();
   const [active, setActive] = useState(0);
-  /** The furthest step opened so far (index into steps); the walk steps before it count as done. */
-  const [furthest, setFurthest] = useState(0);
+  /** Walk steps left with their Next button: these count as done (opening a later tab does not finish earlier ones). */
+  const [passed, setPassed] = useState<ReadonlySet<number>>(() => new Set());
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const topRef = useRef<HTMLDivElement | null>(null);
   const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -73,11 +73,12 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
 
   function show(index: number) {
     setActive(index);
-    if (!steps[index]?.optional) setFurthest((f) => Math.max(f, index));
   }
 
   /** Opens a step from a Next or Back button: bring its top into view and move focus to it. */
   function walkTo(index: number) {
+    // Leaving a step forward with Next finishes it.
+    if (index > active && !steps[active]?.optional) setPassed((prev) => (prev.has(active) ? prev : new Set(prev).add(active)));
     show(index);
     requestAnimationFrame(() => {
       const top = topRef.current;
@@ -121,7 +122,7 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
       <div role="tablist" aria-label="Steps in this lesson" className="flex items-stretch gap-2 sm:gap-3">
         {steps.map((step, i) => {
           const selected = i === active;
-          const done = !step.optional && !selected && i < furthest;
+          const done = !step.optional && !selected && (passed.has(i) || (Boolean(step.waitsForReady) && Boolean(ready[step.id])));
           let marker = "border-2 border-line-strong";
           if (selected) marker = "border-[5px] border-accent";
           if (done) marker = "bg-correct text-correct-tint";

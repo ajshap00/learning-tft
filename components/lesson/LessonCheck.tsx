@@ -128,7 +128,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
             <span
               ref={questionRef}
               tabIndex={-1}
-              className="block text-2xl leading-tight font-extrabold outline-none sm:text-[1.75rem]"
+              className="block text-2xl leading-tight font-extrabold outline-none sm:text-3xl"
             >
               <span className="sr-only">
                 Quick check{total > 1 ? `, question ${index + 1} of ${total}` : ""}:{" "}
@@ -199,6 +199,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel }: LessonChe
           <p className="leading-snug">
             <strong className="block text-lg text-retry">Not quite</strong>
             That one is marked as tried. Have another look and pick a different answer.
+            <span className="hidden lg:inline"> The key points beside the question can help.</span>
           </p>
         </div>
       )}

@@ -9,7 +9,7 @@ import { assessmentOf, consensus, type MetaComp, type MetaCompsFile } from "./co
 import { boardName, type BoardView } from "./derive";
 import type { MasterRecord, UnitFace } from "./filters";
 import { getRecommendedBoards } from "./index";
-import { requirementsOf } from "./requirements";
+import { requirementsOf, shownEmblemNeed } from "./requirements";
 import { styleGroup } from "./styles";
 
 /**
@@ -104,8 +104,10 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
   return drafts.map(({ c, comp, view, carry, traits, style }): MasterRecord => {
     const faces = idByName(comp);
     const toFaces = (list: string[]) => list.flatMap((name) => (name === carry.name ? [] : [faceOf(faces.get(name) ?? "", lookup)].filter((f): f is UnitFace => f !== null)));
-    const emblemNames = c.emblem.items.map((id) => lookup.item(id)?.name ?? "").filter(Boolean);
-    const requires = requirementsOf(comp, c.emblem, (id) => lookup.item(id)?.category).flatMap((id) => lookup.item(id)?.name ?? []);
+    // The emblem need follows the Requires rule (./requirements.ts), so the tile, Filters, Compare and the assessment agree.
+    const emblem = shownEmblemNeed(comp.records, c.emblem);
+    const emblemNames = emblem.items.map((id) => lookup.item(id)?.name ?? "").filter(Boolean);
+    const requires = requirementsOf(comp, (id) => lookup.item(id)?.category).flatMap((id) => lookup.item(id)?.name ?? []);
     const name = names.get(c.id)!;
     const core = toFaces(comp.core).sort((a, b) => b.cost - a.cost);
     const flex = toFaces(comp.flex).sort((a, b) => b.cost - a.cost);
@@ -120,13 +122,13 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       flex,
       style,
       difficulty: view?.difficulty ?? c.difficulty,
-      emblem: { need: c.emblem.need, items: emblemNames },
+      emblem: { need: emblem.need, items: emblemNames },
       itemsDependent: c.itemsDependent,
       ...(requires.length ? { requires } : {}),
       strength: c.strength,
       numbers: c.numbers,
       traits,
-      assessment: assessmentOf(c, emblemNames),
+      assessment: assessmentOf({ ...c, emblem }, emblemNames),
       search: [name, carry.name, ...core.map((u) => u.name), ...flex.map((u) => u.name), ...traits, style.label].join(" ").toLowerCase(),
     };
   });

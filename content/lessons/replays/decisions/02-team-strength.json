@@ -140,12 +140,12 @@
           "id": "one-resistance-tank",
           "title": "Your tank melts to attack damage",
           "setup": [
-            "It's 4-2, you're level 8 and every unit on your board is 2-star, your 4-cost carry included.",
+            "It's 4-6, you're level 8 and every unit on your board is 2-star, your 4-cost carry included.",
             "Your main tank holds one item, which gives magic resist and some health, and the carry holds two.",
             "In the last two fights your tank fell early to boards dealing mostly attack damage, and you can build one more item."
           ],
           "state": {
-            "stage": "4-2",
+            "stage": "4-6",
             "health": 52,
             "gold": 28,
             "level": 8,
@@ -171,9 +171,9 @@
               "risk": "It does nothing against magic damage, though the item the tank already holds covers that."
             },
             {
-              "id": "carry",
-              "text": "A third damage item for the carry",
-              "risk": "If the tank still falls early, your carry is exposed before it can use the extra damage."
+              "id": "hold",
+              "text": "Hold the parts for a perfect tank item later",
+              "risk": "Parts on the bench stop no damage, and a stage 4 loss costs {{stageDamage}} plus the enemy units left."
             }
           ],
           "bestOptionId": "armor",

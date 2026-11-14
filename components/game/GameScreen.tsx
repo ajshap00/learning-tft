@@ -225,6 +225,16 @@ export function GameScreen({
     const there = from === "sell" ? active?.closest(`[data-drop="${dropId({ at: "sell" })}"]`) : arena.current?.contains(active);
     if (there) refocus.current = place;
   }
+  // A card bought from the keyboard leaves an empty slot: focus moves to the next card still in the shop.
+  const refocusShop = useRef<number | null>(null);
+  useEffect(() => {
+    const slot = refocusShop.current;
+    if (slot === null) return;
+    refocusShop.current = null;
+    const cards = Array.from(shopRow.current?.children ?? [], (card) => card.querySelector<HTMLElement>("button"));
+    const next = cards.slice(slot + 1).find(Boolean) ?? cards.slice(0, slot).reverse().find(Boolean);
+    next?.focus();
+  });
   useEffect(() => {
     const place = refocus.current;
     if (!place || held) return;
@@ -357,7 +367,9 @@ export function GameScreen({
       apply(sell(game, kit, held.place));
       return;
     }
-    apply(buy(game, kit, slot));
+    const next = buy(game, kit, slot);
+    if (next.event?.ok && shopRow.current?.contains(document.activeElement)) refocusShop.current = slot;
+    apply(next);
   }
 
   /** A drag let go: over a space, a bench slot or the shop, or nowhere (it goes back). */

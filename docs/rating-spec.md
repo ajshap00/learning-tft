@@ -53,7 +53,7 @@ Each subject scores 0 to 100. All numbers live in `config/rating.ts`. Each subje
 
 Each subject's lesson is set by id in `AREA_INFO` (`content/grading`). A lesson may sit in any track: ids are unique across tracks, and `lessonLink` (`lib/lessons`) builds the URL with the right track. `tests/grading-lessons.test.ts` checks every link. Changing a link changes stored summaries, so it bumps `RATING_CONFIG_VERSION`.
 
-### 1. Gold (weight 5) — lesson: Make your gold earn gold (`gold`)
+### 1. Gold (weight 5) — lesson: Save gold to earn interest (`gold`)
 Unchanged rules; weight 15 → 5 in version 4.1 (it barely relates to placement, see "Validation"). Gold left when the game ended, the only gold number Riot's record has (not when it was spent): 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100). No gold number in the record (version 4.2) → "not enough data", left out of the overall like any other missing subject; before 4.2 it was read as 0 gold and scored 100. The line turns leftover gold into shop refreshes (`rerollCost`, 2 gold) and experience buys (`xpCost`, 4 gold) from `data/rules.json`.
 
 ### 2. Leveling (weight 10) — lesson: Bigger team or stronger units? (`level-or-reroll`)

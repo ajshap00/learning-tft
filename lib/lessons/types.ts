@@ -27,7 +27,7 @@ export const LESSON_ICONS = [
   "level-or-reroll",
   "board-rows",
   "checklist",
-  "sprout",
+  "two-boards",
   "transition",
   "streak",
   "tempo",
@@ -40,6 +40,7 @@ export const LESSON_ICONS = [
   "scales",
   "strength",
   "flag",
+  "dawn",
   "roll-down",
   "streak-shield",
   "holder-swap",
@@ -122,7 +123,7 @@ export interface Lesson {
   id: string;
   track: TrackId;
   order: number;
-  /** Engaging and concrete, 2 to 6 words: "Make your gold earn gold". */
+  /** Engaging and concrete, 2 to 6 words: "Save gold to earn interest". */
   title: string;
   /** One line under the title that says exactly what the lesson covers. */
   subtitle: string;

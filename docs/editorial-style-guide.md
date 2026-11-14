@@ -31,7 +31,7 @@ Sentence case everywhere: capital on the first word and on proper nouns only. Th
 
 | Item | Rule | Example |
 |---|---|---|
-| Page titles, section headings, lesson titles, card headings | Sentence case, no full stop | "Make your gold earn gold", "When to level up" |
+| Page titles, section headings, lesson titles, card headings | Sentence case, no full stop | "Save gold to earn interest", "When to level up" |
 | Buttons, nav, tabs, badges, chips | Sentence case | "Cheat sheet", "Sign out on every device", "Top 4", "Stronger with one" |
 | Browser tab title | "<Page> · Learning TFT" | "Recommended boards · Learning TFT" |
 | Game words in a sentence | Lower case | gold, interest, carousel, augment, trait, reroll, item part, stage 4 |
@@ -48,7 +48,7 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | Lessons | Lessons | the lessons, lesson 3 | course, module |
 | The three levels | Fundamentals, Intermediate, Advanced | "the Advanced lessons" (always capitalised: they are names) | beginner, expert, quick start, next steps (those are track ids) |
 | Quizzes | Quizzes | a quiz, the quizzes | test, exam |
-| Quiz groups and subjects | Fundamentals, Advanced decisions; subjects as `QUIZ_SUBJECTS` names them ("Shop and upgrades", "Health and spending", "Item decisions") | the Items quiz | |
+| Quiz groups and subjects | the lesson levels (Fundamentals, Intermediate, Advanced), each with a mixed quiz ("Start a mixed quiz"); subjects as `QUIZ_SUBJECTS` names them ("Shop and upgrades", "Health and spending", "Item decisions") | the Items quiz, the Fundamentals final quiz | |
 | Practice round | Practice round | the practice round | sandbox, simulator, practice game |
 | Cheat sheet | Cheat sheet | the cheat sheet | guide, reference |
 | Boards | Boards (nav), Recommended boards (page title) | the recommended boards, a recommended board | comps, tier list, meta comps |

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
 import { LETTER_FILL, MarkerGrade } from "@/components/paper/MarkerGrade";
@@ -414,6 +414,11 @@ function RunResults({
         ? "None right this time, and that is how learning starts. Each one below links to its lesson."
         : `${right} right. Have a look at the ${missed.length === 1 ? "one" : missed.length} below, then go again.`;
   const sameAsNext = run.choice === next;
+  // "See your score" leaves the page, so focus moves to the results heading instead of falling to the page.
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl animate-rise">
@@ -422,7 +427,7 @@ function RunResults({
           <LevelTag choice={run.choice} />
           <span>{choiceName(run.choice)} quiz</span>
         </p>
-        <h2 id="run-score" className="mt-1 text-2xl sm:text-3xl">
+        <h2 id="run-score" ref={headingRef} tabIndex={-1} className="mt-1 text-2xl outline-none sm:text-3xl">
           Quiz finished
         </h2>
         <p className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-2">

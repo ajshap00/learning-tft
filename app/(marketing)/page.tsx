@@ -116,7 +116,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
       picture: <LessonPeek lesson={firstLesson} />,
     },
     {
-      title: "Practise on a picture of the game",
+      title: "Try it before you play",
       detail:
         "Lessons come with pictures of the game made from real units. The cheat sheet has a practice round too: buy units, drag them onto the board and sell them, at your own pace, before you try it in a real game.",
       link: { label: "Try the practice round", href: "/cheat-sheet#screen" },

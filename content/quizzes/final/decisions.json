@@ -1,0 +1,1185 @@
+{
+  "_verified": {
+    "patch": null,
+    "checkedOn": null,
+    "scope": "unverified"
+  },
+  "track": "decisions",
+  "questions": [
+    {
+      "id": "dc-winning-board-rolls-less",
+      "lessons": [
+        "spend-or-save",
+        "roll-down-or-save"
+      ],
+      "kind": "why",
+      "question": "It's 4-1 and your board, which levels to 8 for a 4-cost carry, has won its last three fights. Your health is medium at 50, you're close to level 8 with 70 gold, two pairs sit on your bench and a strong unit is ready for a slot. Why level, add the unit and roll only until the board stays ahead, rather than roll nearly everything?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rolling at level 8 rarely shows 4-cost units, so the gold is better saved"
+        },
+        {
+          "id": "b",
+          "text": "A full roll is for a weak board; this one wins, so interest can build back"
+        },
+        {
+          "id": "c",
+          "text": "Leveling with pairs on the bench makes those pairs harder to finish"
+        },
+        {
+          "id": "d",
+          "text": "Medium health is the band where keeping full interest matters most"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Leveling and rolling together is the strongest and costliest move, meant for a weak board, and this board already wins. You still level for the strong unit and roll a little for the pairs, then stop once the board stays ahead, so your interest builds back up."
+    },
+    {
+      "id": "dc-low-health-roll-at-seven",
+      "lessons": [
+        "spend-or-save",
+        "roll-down-or-save"
+      ],
+      "kind": "why",
+      "group": "dc-three-cost-rolls-at-seven",
+      "question": "It's 4-3 and your board rolls for a 3-cost carry at level 7. Your health is low at 30 and you hold 58 gold. Your carry and another unit each have a pair on the bench, and nothing there is ready for an eighth slot. Why is rolling down at 7 better than leveling to 8 first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3-cost units are most common at 7, and no unit needs an eighth slot"
+        },
+        {
+          "id": "b",
+          "text": "Rolling down keeps your interest paying, while buying a level uses it up"
+        },
+        {
+          "id": "c",
+          "text": "A level helps little until most of your board is 2-star"
+        },
+        {
+          "id": "d",
+          "text": "Level 8 costs too much experience to buy before stage 5"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Low health means spend now, and with pairs to finish and no strong unit to add, the gold should become rerolls at the level where your units turn up most. Level 8 would make your 3-cost units rarer and open a slot with nothing good to put in it."
+    },
+    {
+      "id": "dc-level-on-the-timetable",
+      "lessons": [
+        "spend-or-save",
+        "roll-down-or-save"
+      ],
+      "kind": "mistake",
+      "group": "dc-three-cost-rolls-at-seven",
+      "question": "It's 4-1. A player whose board rolls for a 3-cost carry at level 7 has medium health, 60 gold and two pairs on the bench, but no strong unit ready for a new slot. They level to 8 because the usual timings say so, add a unit that ticks no box and have little gold left to roll. What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Level 8 belongs in stage 5, once the board is complete"
+        },
+        {
+          "id": "b",
+          "text": "With medium health, holding all of it for interest was the right call"
+        },
+        {
+          "id": "c",
+          "text": "Selling the pairs would have paid for both the level and the rolls"
+        },
+        {
+          "id": "d",
+          "text": "Rolling at 7 for the pairs would have done more than the new slot"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A level only helps if the new slot gets a unit that makes the board better, and a 3-cost carry is easiest to find at 7. Rolling at 7 for the two pairs was the medium-health move; holding fits only when there are no pairs and nothing to add."
+    },
+    {
+      "id": "dc-no-gold-for-both",
+      "lessons": [
+        "spend-or-save",
+        "roll-down-or-save"
+      ],
+      "kind": "scenario",
+      "question": "It's 4-3 and your board levels to 8 for a 4-cost carry, but you've only now reached level 7. Your health is low at 28 and you hold 40 gold. Your main tank and a 2-cost unit each have a pair on the bench, and a strong 4-cost unit waits there for a slot. What do you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buy all the experience you can, so level 8 arrives sooner"
+        },
+        {
+          "id": "b",
+          "text": "Hold and rebuild toward {{maxInterestGold}} gold"
+        },
+        {
+          "id": "c",
+          "text": "Roll at 7 for your two pairs"
+        },
+        {
+          "id": "d",
+          "text": "Sell the strong unit and hold the gold for level 8"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Level 8 takes {{xpToLevel8}} experience from level 7, more than your 40 gold can buy, so experience now can't put the strong unit in this round and leaves nothing to roll. With low health and two pairs, rerolls are the quickest way to a stronger board before the next loss."
+    },
+    {
+      "id": "dc-mixed-damage-tank-item",
+      "lessons": [
+        "team-strength",
+        "item-calls"
+      ],
+      "kind": "decision",
+      "question": "It's 4-5. Your main tank holds one armor item, and in your last two losses it fell early to boards dealing a mix of attack and magic damage. Your carry already holds two damage items. Which item do you build?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A second armor item for the tank"
+        },
+        {
+          "id": "b",
+          "text": "An item that gives the tank health"
+        },
+        {
+          "id": "c",
+          "text": "A third damage item for the carry"
+        },
+        {
+          "id": "d",
+          "text": "An attack speed item for the tank"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "The front line falls first, so the tank gets the item, and health counts against both kinds of damage while a second armor item leaves the tank soft against magic. A third damage item helps little while the carry loses its protection early."
+    },
+    {
+      "id": "dc-anti-heal-can-wait",
+      "lessons": [
+        "team-strength",
+        "item-calls"
+      ],
+      "kind": "scenario",
+      "group": "dc-anti-heal",
+      "question": "It's 4-5 and you're level 8. Your front line holds well, but the enemy's units outlast your carry's damage. Scouting shows the boards you'll meet next barely heal. You can build one item for your carry: one whose main effect is anti-heal, or one that adds damage amplification. Which fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The damage amplification item"
+        },
+        {
+          "id": "b",
+          "text": "The anti-heal item, since it's a yes-or-no box"
+        },
+        {
+          "id": "c",
+          "text": "Neither: build a third item for your tank"
+        },
+        {
+          "id": "d",
+          "text": "Neither: hold the parts until a carousel"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "When the enemy barely heals, anti-heal can wait, while damage amplification makes every hit bigger, which is what you lack when the front line holds but you're outlasted. A tank item adds to a side already doing its job."
+    },
+    {
+      "id": "dc-second-anti-heal",
+      "lessons": [
+        "team-strength",
+        "augments-in-context"
+      ],
+      "kind": "why",
+      "group": "dc-anti-heal",
+      "question": "Your board already has a unit that applies anti-heal, and the boards you meet heal a lot. You're choosing between a second anti-heal effect and something that ticks a box your board is missing. Why is the second anti-heal usually the weaker pick?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Anti-heal works best when it sits on your main tank"
+        },
+        {
+          "id": "b",
+          "text": "Anti-heal mostly matters in the early game, not later"
+        },
+        {
+          "id": "c",
+          "text": "Armor and magic resist cut damage, while anti-heal doesn't"
+        },
+        {
+          "id": "d",
+          "text": "It's a yes-or-no box, and your board already ticks it"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Some boxes are yes or no: you either have anti-heal or you don't, so one source already does that job. The missing box is where the next piece adds the most, which is how both items and augments should be judged."
+    },
+    {
+      "id": "dc-all-attack-speed",
+      "lessons": [
+        "team-strength",
+        "item-calls"
+      ],
+      "kind": "mistake",
+      "question": "A player gives their attack carry three attack speed items, reasoning that more hits always means more damage. The carry attacks very fast, but fights still drag on. What's the mistake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attack speed items slow down a carry's spell casting"
+        },
+        {
+          "id": "b",
+          "text": "The carry needed range or protection to keep hitting"
+        },
+        {
+          "id": "c",
+          "text": "Fast hits with no damage stat behind them stay small"
+        },
+        {
+          "id": "d",
+          "text": "The carry needed a resistance item more than anything"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A carry needs a damage stat plus attack speed or mana, and a damage stat mixed with attack speed beats a pile of either one. Three attack speed items tick one box many times and leave the other empty."
+    },
+    {
+      "id": "dc-opening-signal-commit",
+      "lessons": [
+        "your-opening",
+        "transitions-and-holders",
+        "item-calls"
+      ],
+      "kind": "decision",
+      "question": "It's 2-3. Your strongest unit is a 2-star 2-cost holding a finished item that suits it well, and that unit is the carry of a board that rolls at level 6. Your health is high at 88. What fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stay open to every plan until stage 3 ends"
+        },
+        {
+          "id": "b",
+          "text": "Commit to that unit's board and point your buys at it"
+        },
+        {
+          "id": "c",
+          "text": "Sell the unit and save, so your gold builds faster"
+        },
+        {
+          "id": "d",
+          "text": "Move the item to a sturdier unit and keep options open"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "An early key unit at 2-star with an item it can use is a clear signal, and committing when the game hands you one is how a direction starts. Staying flexible suits openings with no signal; here it would only fill your bench with maybes."
+    },
+    {
+      "id": "dc-held-parts-mixed-results",
+      "lessons": [
+        "your-opening",
+        "streak-or-stabilise"
+      ],
+      "kind": "mistake",
+      "question": "Through stage 2 a player held all three of their item parts, waiting for the exact item their favorite carry wants. Their results went win, loss, loss, win, loss. What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No streak gold, lost health and parts that sat idle"
+        },
+        {
+          "id": "b",
+          "text": "Nothing: holding parts keeps every plan open early"
+        },
+        {
+          "id": "c",
+          "text": "Losing every fight on purpose would have paid more"
+        },
+        {
+          "id": "d",
+          "text": "Selling units for the exact part would have fixed it"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Holding every part for a perfect item while losing gives the worst of both: mixed results pay no streak gold, the losses still cost health and the parts help no fight. A good-enough item built when it fits would have helped from the next round on."
+    },
+    {
+      "id": "dc-streak-check-fails-scouting",
+      "lessons": [
+        "your-opening",
+        "streak-or-stabilise"
+      ],
+      "kind": "scenario",
+      "question": "It's 2-5 and you've won your last three fights against weak boards, but you have no 2-star units and no items, and you took an economy card at 2-1. Your health is full. Scouting shows your two likely next opponents have 2-star units holding items. How do you play the next rounds?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Roll most of your gold to keep the streak going"
+        },
+        {
+          "id": "b",
+          "text": "Sell units to lose on purpose and start a loss streak"
+        },
+        {
+          "id": "c",
+          "text": "Level up and roll everything to stay ahead"
+        },
+        {
+          "id": "d",
+          "text": "Save and keep playing your strongest board"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Chasing a win streak pays when you have an item on a 2-star unit, some upgrades, an item or combat card and beatable opponents, and you have none of those. Few upgrades and an economy card fit saving instead: hold your gold while you still play your strongest board, without losing on purpose."
+    },
+    {
+      "id": "dc-saving-income",
+      "lessons": [
+        "your-opening",
+        "streak-or-stabilise"
+      ],
+      "kind": "mechanic",
+      "question": "You're saving through your opening: you hold {{maxInterestGold}} gold, still field your strongest board and have lost {{streakStep3Length}} fights in a row. On top of your base income, what does each round now pay you?",
+      "options": [
+        {
+          "id": "a",
+          "text": "+{{maxInterest}} interest, but no streak gold for losses"
+        },
+        {
+          "id": "b",
+          "text": "+{{maxStreakGold}} streak gold, but no interest while losing"
+        },
+        {
+          "id": "c",
+          "text": "+{{maxInterest}} interest and +{{maxStreakGold}} streak gold"
+        },
+        {
+          "id": "d",
+          "text": "+{{maxInterest}} interest and +{{pvpWinGold}} for each loss"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Holding {{maxInterestGold}} gold pays the most interest, +{{maxInterest}} a round, and a loss streak of {{streakStep3Length}} or more pays the top streak bonus, +{{maxStreakGold}}, the same as a win streak. The +{{pvpWinGold}} comes only from wins."
+    },
+    {
+      "id": "dc-gold-is-not-a-score",
+      "lessons": [
+        "roll-down-or-save",
+        "spend-or-save"
+      ],
+      "kind": "mistake",
+      "question": "It's 4-3. A player with medium health has lost three of their last four fights. They hold 62 gold and two pairs on the bench, and they're proud of keeping their interest at its highest all game. What's the misunderstanding?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Interest pays less in stage 4, so holding was already weak"
+        },
+        {
+          "id": "b",
+          "text": "Gold is for buying a board, and these losses cost more than interest pays"
+        },
+        {
+          "id": "c",
+          "text": "Interest isn't paid in rounds you lose, so they earned none"
+        },
+        {
+          "id": "d",
+          "text": "They should have spent it all on experience rather than rolling"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Saved gold isn't a score: it's there to buy a board when it matters, and in stage 4 each loss costs more than a round's interest pays. With medium health and two pairs, rolling is the move; leveling without a strong unit to add buys little."
+    },
+    {
+      "id": "dc-fast-8-pairs-in-stage-3",
+      "lessons": [
+        "roll-down-or-save",
+        "spend-or-save"
+      ],
+      "kind": "decision",
+      "group": "dc-fast-8-saves-in-stage-3",
+      "question": "It's 3-3 and your board levels to 8 for a 4-cost carry. You're level 6 with high health at 70 and 30 gold, you're not on a streak, and two early 1-cost units have pairs on the bench. Nothing is ready for a new slot. What fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hold and build toward your stage 4 spend"
+        },
+        {
+          "id": "b",
+          "text": "Roll down at 6 for the two pairs"
+        },
+        {
+          "id": "c",
+          "text": "Level to 7, then roll the rest"
+        },
+        {
+          "id": "d",
+          "text": "Roll half your gold and save the other half"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Each plan has its own moment to spend, and a board that levels to 8 spends big early in stage 4, so gold rolled away now on early units is gold the spike won't have. High health with no streak lets you hold and let a few losses pass."
+    },
+    {
+      "id": "dc-why-healthy-roll-less",
+      "lessons": [
+        "roll-down-or-save",
+        "spend-or-save"
+      ],
+      "kind": "why",
+      "question": "Two players reach 4-1 on the same board that levels to 8, each close to level 8, with 64 gold, two pairs and a strong unit ready for the board. One has medium health, the other high health and a win streak. Why might the healthy player level but roll much less than the other?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Their streak gold pays for the rolls, so they need fewer"
+        },
+        {
+          "id": "b",
+          "text": "Rolling isn't guaranteed, so a healthy player can skip it"
+        },
+        {
+          "id": "c",
+          "text": "Players with high health get the first carousel pick"
+        },
+        {
+          "id": "d",
+          "text": "They can afford a few losses while their savings keep earning"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Saving asks whether a round's interest is worth the health a loss costs, and with high health that trade still pays, so level for the strong unit and keep most of the rest. The medium-health player can't afford those losses in stage 4, so they roll for the pairs."
+    },
+    {
+      "id": "dc-stage-6-gold-left",
+      "lessons": [
+        "roll-down-or-save",
+        "late-game-cap-out"
+      ],
+      "kind": "decision",
+      "question": "It's 6-1 and you've only now reached level 9. Your health is high at 68 and you hold 60 gold, not enough for level 10. Your carry and main tank are 2-star, while the units in your flex slots are still 1-star. What do you do with the gold?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep {{maxInterestGold}} for interest and roll the rest"
+        },
+        {
+          "id": "b",
+          "text": "Roll for upgrades to your flex-slot units now"
+        },
+        {
+          "id": "c",
+          "text": "Hold all of it, since your health is high"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "This late few rounds are left for interest to pay you back, and gold you still hold when you're knocked out is wasted, so by stage 6 it should become upgrades. Keeping {{maxInterestGold}} for a round can work earlier in stage 5 with high health, not now."
+    },
+    {
+      "id": "dc-saving-plan-health-runs-out",
+      "lessons": [
+        "streak-or-stabilise",
+        "your-opening",
+        "spend-or-save"
+      ],
+      "kind": "scenario",
+      "question": "It's 3-6 after nine losses in a row. You planned to save until 4-1, when your board levels to 8 for a 4-cost carry. You're level 6 with 64 gold, two pairs on the bench and a strong unit ready for a slot, but your health has dropped to 34, faster than you planned. What now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lose once more, then spend at 4-1 as planned"
+        },
+        {
+          "id": "b",
+          "text": "Level to 7 and roll for the pairs now"
+        },
+        {
+          "id": "c",
+          "text": "Roll the gold above {{maxInterestGold}} and keep the rest"
+        },
+        {
+          "id": "d",
+          "text": "Hold until you can afford level 8 in one go"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A loss streak has a deadline, and when health drops faster than planned you spend now rather than wait for the planned round. Low health with plenty of gold, pairs and a strong unit ready is the moment to level and roll; one more loss in stage 3 or 4 costs more than its streak gold."
+    },
+    {
+      "id": "dc-lobby-spikes-stage-3",
+      "lessons": [
+        "streak-or-stabilise",
+        "roll-down-or-save"
+      ],
+      "kind": "decision",
+      "group": "dc-fast-8-saves-in-stage-3",
+      "question": "It's 3-3 and you've won four in a row with a board that levels to 8 for a 4-cost carry. You're level 6 with high health at 80 and 40 gold, no pairs and nothing ready for a slot. Scouting shows three players on boards that roll for cheap 3-stars this stage. What fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep saving, even if the streak ends"
+        },
+        {
+          "id": "b",
+          "text": "Roll at level 6 to keep the streak alive"
+        },
+        {
+          "id": "c",
+          "text": "Level to 7 and roll to stay ahead of them"
+        },
+        {
+          "id": "d",
+          "text": "Sell a unit to free gold for rerolls"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Boards that roll for cheap 3-stars often spike in stage 3, so the boards you meet are about to get stronger, while yours spikes early in stage 4. Rolling at 6 with nothing to finish spends the gold your own spike needs on a streak that will probably end anyway."
+    },
+    {
+      "id": "dc-one-lucky-win",
+      "lessons": [
+        "streak-or-stabilise",
+        "your-opening"
+      ],
+      "kind": "decision",
+      "question": "It's 3-3. You chose to save through stage 3 for a big spend at 4-1, and you'd lost four in a row with your health still high at 70. Then you won a fight because the other player placed their carry badly. What now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Start spending to build a win streak instead"
+        },
+        {
+          "id": "b",
+          "text": "Sell a unit so you lose the next fight"
+        },
+        {
+          "id": "c",
+          "text": "Spend half your gold to keep both plans open"
+        },
+        {
+          "id": "d",
+          "text": "Keep saving and spend at 4-1 as planned"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round. Half-spending puts you in the middle, which pays least, and saving never means losing on purpose."
+    },
+    {
+      "id": "dc-win-streak-worth-more",
+      "lessons": [
+        "streak-or-stabilise"
+      ],
+      "kind": "why",
+      "question": "At 3-5, you and another player both hold 40 gold and both have a streak of five. Yours is a win streak, theirs a loss streak, so the streak bonus is the same. Why is your position usually the better one?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Win streaks pay twice the streak bonus of loss streaks"
+        },
+        {
+          "id": "b",
+          "text": "Their loss streak stops paying once stage 4 begins"
+        },
+        {
+          "id": "c",
+          "text": "You also earn gold for each win and kept your health"
+        },
+        {
+          "id": "d",
+          "text": "Players on a loss streak earn no interest on their gold"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A win streak pays three ways: streak gold plus +{{pvpWinGold}} for each win, the health you keep and the health the other player loses. Both streaks pay the same bonus, but the loss streak paid for it with health."
+    },
+    {
+      "id": "dc-holder-keeps-the-trait",
+      "lessons": [
+        "transitions-and-holders",
+        "item-calls"
+      ],
+      "kind": "scenario",
+      "question": "It's 4-5. You've leveled to 8 and your 4-cost carry is on the board. An early unit still holds the carry's two items, and your main trait sits exactly at its first step with that unit as one of the units counted. No unit on your bench shares that trait yet. Your health is high and the board has won its last two fights. What do you do with the holder?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Sell it now and move its items onto the carry"
+        },
+        {
+          "id": "b",
+          "text": "Keep it, items and all, until a unit can keep the trait on"
+        },
+        {
+          "id": "c",
+          "text": "Take the carry off the board until the trait unit arrives"
+        },
+        {
+          "id": "d",
+          "text": "Sell the carry and build the board around the holder"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Selling the holder would drop your main trait below its first step and switch it off, and a swap that turns a trait off can leave the whole board weaker. High health and a winning board let you wait: keep it until you hold a unit that keeps the trait on, then sell it and move the items in the same planning time."
+    },
+    {
+      "id": "dc-tank-holder-stays",
+      "lessons": [
+        "transitions-and-holders",
+        "team-strength"
+      ],
+      "kind": "decision",
+      "question": "It's 4-1 and you're level 7. An early front-line unit holds your main tank's two items, and your final main tank joins the board only once you reach level 8. You want a board slot for a new back-line damage dealer. Which unit makes room?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A weaker unit outside your front line"
+        },
+        {
+          "id": "b",
+          "text": "The tank holder, with its items given to your carry"
+        },
+        {
+          "id": "c",
+          "text": "The tank holder, with its items kept on the bench"
+        },
+        {
+          "id": "d",
+          "text": "The tank holder, benched until the final tank arrives"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The holder's job is to keep the main tank's items working in front until the final tank can take them, so the slot should come from somewhere else. Taking it out strips the front line of those items, and items on the bench, on a benched unit or on a carry they don't suit win no fights."
+    },
+    {
+      "id": "dc-early-units-at-low-health",
+      "lessons": [
+        "transitions-and-holders",
+        "spend-or-save"
+      ],
+      "kind": "scenario",
+      "question": "It's 3-5 after a rough start, and your health is low at 33. Your board will level to 8 in stage 4 for a 4-cost carry, but for now an early 2-cost tank and a 1-cost unit each have a pair on the bench. You're level 6 with 30 gold. What fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hold everything for the big spend in stage 4"
+        },
+        {
+          "id": "b",
+          "text": "Roll until those early units reach 3-star"
+        },
+        {
+          "id": "c",
+          "text": "Level to 7 so one more early unit fits"
+        },
+        {
+          "id": "d",
+          "text": "Roll for the early units' 2-stars, then stop"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "At low health you spend now, and a 2-star early unit is worth finding when it saves health, even though you'll sell it later. Rolling on for 3-stars of units that won't stay throws away gold the final board needs."
+    },
+    {
+      "id": "dc-holder-sold-too-soon",
+      "lessons": [
+        "transitions-and-holders"
+      ],
+      "kind": "mistake",
+      "question": "At 4-2 a player buys their 4-cost carry with a full board and too little gold to level. They sell the holder at once but leave the carry on the bench, planning to add it after next round's level, so the carry's items sit on the bench through the next fight. What went wrong?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The holder should keep the items until the carry is 3-star"
+        },
+        {
+          "id": "b",
+          "text": "The carry should have waited on the bench until stage 5"
+        },
+        {
+          "id": "c",
+          "text": "They should have put the carry in the holder's slot at once"
+        },
+        {
+          "id": "d",
+          "text": "Selling the carry and keeping the holder was the better swap"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "Selling the holder frees its slot, so the carry can go straight in and take the items in the same planning time, and no fight is played without them. Waiting for a 3-star or a later level leaves the items helping no one."
+    },
+    {
+      "id": "dc-specific-item-once-committed",
+      "lessons": [
+        "item-calls",
+        "transitions-and-holders"
+      ],
+      "kind": "decision",
+      "question": "It's 3-3 and you've committed to a board whose carry, a Magic Caster, is already 2-star on your board. Your parts can make a specific item that suits that kind of carry best, or a flexible item many carries use. Which do you build?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The flexible item, so any later carry can still use it"
+        },
+        {
+          "id": "b",
+          "text": "The specific item, for the carry you've committed to"
+        },
+        {
+          "id": "c",
+          "text": "Neither yet: hold both parts until your board is complete"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "A specific item is strongest once you know who will hold it, and committing to the carry is that moment. Flexible items are the safe call while the plan is open, which it no longer is."
+    },
+    {
+      "id": "dc-early-emblem-direction",
+      "lessons": [
+        "item-calls",
+        "your-opening"
+      ],
+      "kind": "decision",
+      "question": "It's 2-5, your opening has no clear direction yet and your health is high. You build an emblem, an item that gives its holder an extra trait, and two of your strongest units already share that trait. What fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Let it point your plan toward that trait"
+        },
+        {
+          "id": "b",
+          "text": "Keep it on the bench until a late trait step"
+        },
+        {
+          "id": "c",
+          "text": "Give it to a unit that can't use the trait"
+        },
+        {
+          "id": "d",
+          "text": "Ignore it and save for the stage 4 spend"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Early on, an emblem can point you at a trait, and following a signal like that is often the easiest direction when you have none. Late, an emblem is worth using only if it switches a trait up a step, but that rule is for a mostly built board."
+    },
+    {
+      "id": "dc-medium-health-build-now",
+      "lessons": [
+        "item-calls",
+        "spend-or-save"
+      ],
+      "kind": "why",
+      "question": "It's 4-3 with a carousel next round. Your health is medium at 48, and you hold two parts that make a good-enough item for your carry, though its best item is one part away. Why build the good-enough item now rather than wait for the carousel?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Carousel parts go to whoever has the most health first"
+        },
+        {
+          "id": "b",
+          "text": "An item built now can still be swapped for the best one later"
+        },
+        {
+          "id": "c",
+          "text": "With medium health, interest matters more than items"
+        },
+        {
+          "id": "d",
+          "text": "Waiting costs strength this fight, and medium health can't spare it"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "Holding parts is like holding gold: it buys a better item later and costs strength now, so waiting for the perfect part suits high health only. With medium health in stage 4, an item helping in this round's fight is worth more."
+    },
+    {
+      "id": "dc-not-on-the-recommended-list",
+      "lessons": [
+        "item-calls",
+        "team-strength"
+      ],
+      "kind": "mistake",
+      "question": "In stage 4 a player builds an item whose stats suit their carry's damage type and job, but it isn't among the carry's recommended items, so they leave it on the bench for several fights. What's the mistake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The item should have gone to the tank, since tanks can use anything"
+        },
+        {
+          "id": "b",
+          "text": "Selling the item back for its two parts was the fix"
+        },
+        {
+          "id": "c",
+          "text": "It suits the carry's stats and job, so it helps now, listed or not"
+        },
+        {
+          "id": "d",
+          "text": "Items off the list work only once the carry is 3-star"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "A unit's recommended items are its best fits, not its only ones, and an item whose stats suit its damage type and job still wins fights now. On the bench it does nothing, and a finished item can't be split back into parts."
+    },
+    {
+      "id": "dc-four-cost-copies-gone",
+      "lessons": [
+        "contested-boards",
+        "roll-down-or-save"
+      ],
+      "kind": "scenario",
+      "question": "It's 4-1 and your board levels to 8 for a 4-cost carry, whose items sit on a holder. You hold 1 copy of the carry, and scouting shows two other players holding 7 between them, both still rolling. Your health is medium. What's your plan?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Level to 8 and roll down for its 2-star anyway"
+        },
+        {
+          "id": "b",
+          "text": "Move to a carry with the same job, keeping your items"
+        },
+        {
+          "id": "c",
+          "text": "Roll at level 7 before the others find the copies"
+        },
+        {
+          "id": "d",
+          "text": "Keep the items on the holder for the rest of the game"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Only {{poolCopiesCost4}} copies of each 4-cost unit exist, so with 8 taken at most 2 are left, and your 2-star needs both while two rivals roll ahead of you. Changing to a carry with the same job keeps your items useful, and with the carry not yet on your board the change is still cheap."
+    },
+    {
+      "id": "dc-five-cost-three-star",
+      "lessons": [
+        "contested-boards",
+        "late-game-cap-out"
+      ],
+      "kind": "mechanic",
+      "question": "You hold 4 copies of a 5-cost carry and want it at 3-star. Another player holds 2 copies and keeps them. What does the count say?",
+      "options": [
+        {
+          "id": "a",
+          "text": "It's impossible while they keep those copies"
+        },
+        {
+          "id": "b",
+          "text": "It's possible, but unlikely and costly to find"
+        },
+        {
+          "id": "c",
+          "text": "It's likely, if you roll at level {{maxLevel}}"
+        },
+        {
+          "id": "d",
+          "text": "It's easy, because you already hold most copies"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds only {{poolCopiesCost5}} of each 5-cost unit, so with 2 held elsewhere you can reach at most 7. More rolls or a higher level can't find copies that aren't in the pool."
+    },
+    {
+      "id": "dc-why-three-cost-race-fails",
+      "lessons": [
+        "contested-boards"
+      ],
+      "kind": "why",
+      "question": "Two players race each other for the same 3-star of a 1-cost unit, and two other players race for the same 3-star of a 3-cost unit. Why does the 3-cost race usually leave both players short?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3-cost units can't reach 3-star while another player holds copies"
+        },
+        {
+          "id": "b",
+          "text": "3-cost units show up in the shop from level 8 and above"
+        },
+        {
+          "id": "c",
+          "text": "A 3-cost unit needs more copies for its 3-star than a 1-cost"
+        },
+        {
+          "id": "d",
+          "text": "Each 3-star takes half the 3-cost pool, so two would need all of it"
+        }
+      ],
+      "correctOptionId": "d",
+      "explanation": "A 3-star takes {{copiesForThreeStar}} copies; the pool holds {{poolCopiesCost3}} of each 3-cost unit but {{poolCopiesCost1}} of each 1-cost. Two 3-stars of a 1-cost unit leave plenty spare, while two of a 3-cost unit need every copy in the pool, so both usually fall short."
+    },
+    {
+      "id": "dc-contest-at-low-health",
+      "lessons": [
+        "contested-boards",
+        "spend-or-save"
+      ],
+      "kind": "scenario",
+      "group": "dc-three-cost-rolls-at-seven",
+      "question": "It's 4-3 and your board rolls for a 3-cost carry at level 7. You hold 2 copies, one rival holds 4, and your health is low at 30 with 44 gold. Your carry and your main tank each have a pair on the bench. What do you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Switch to a different carry to dodge the rival"
+        },
+        {
+          "id": "b",
+          "text": "Hold, and roll once the rival stops rolling"
+        },
+        {
+          "id": "c",
+          "text": "Roll down at 7 for the carry and tank 2-stars"
+        },
+        {
+          "id": "d",
+          "text": "Level to 8 so the carry turns up more often"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "At low health, stopping the losses comes before the contest, and plenty of copies are left for a 2-star, which needs only one more. A switch costs rounds you don't have, and 3-cost units are most common at 7, not 8."
+    },
+    {
+      "id": "dc-rival-panic",
+      "lessons": [
+        "contested-boards",
+        "streak-or-stabilise"
+      ],
+      "kind": "mistake",
+      "question": "It's 3-3. A player's 2-cost carry is 2-star with two items, and their board is winning. They spot one other player holding 2 copies of the same carry, decide they're contested and sell everything to start a new board. What's the mistake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rolling down everything first would have settled it"
+        },
+        {
+          "id": "b",
+          "text": "Contested is a count, and plenty of copies are left"
+        },
+        {
+          "id": "c",
+          "text": "A single rival makes their 3-star out of reach"
+        },
+        {
+          "id": "d",
+          "text": "They should have waited for the rival to switch first"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Contested isn't a feeling: the pool holds {{poolCopiesCost2}} copies of each 2-cost unit, so one rival with 2 leaves far more than they need. Selling a winning board throws away its strength and items for a contest that wasn't a problem."
+    },
+    {
+      "id": "dc-reroll-when-nothing-fits",
+      "lessons": [
+        "augments-in-context",
+        "late-game-cap-out"
+      ],
+      "kind": "scenario",
+      "question": "It's 4-2, your third augment round. Your health is low at 31 and your board is mostly built around a 4-cost carry. You're offered an economy card, a trait card for a trait none of your units have and a card that hands you a new unit to build a different board around, and you can still reroll the cards. What fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the reroll and look for a card that adds power now"
+        },
+        {
+          "id": "b",
+          "text": "Take the economy card for gold over the coming rounds"
+        },
+        {
+          "id": "c",
+          "text": "Take the trait card and build toward that trait"
+        },
+        {
+          "id": "d",
+          "text": "Take the new unit and start a board around it"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "At low health late in the game you need power now, and none of these gives it: economy pays later, and the other two ask for a new board when switching rarely pays. When no card fits, use the reroll before you settle for a poor one."
+    },
+    {
+      "id": "dc-augment-fills-the-gap",
+      "lessons": [
+        "augments-in-context",
+        "team-strength",
+        "item-calls"
+      ],
+      "kind": "scenario",
+      "question": "It's 4-2, your third augment round, and your health is medium. Your 2-star carry holds its full set of items, but in recent losses your front line fell before the carry did much. You're offered an economy card, a combat card that adds carry damage and a card that gives your front line health and resistances. Which do you take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The combat card that adds carry damage"
+        },
+        {
+          "id": "b",
+          "text": "The card that toughens your front line"
+        },
+        {
+          "id": "c",
+          "text": "The economy card, for gold in later rounds"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "Judge each new piece by what the board is missing: the front line falls first, so the tank checklist is the gap, and a carry that loses its protection can't use more damage. Economy pays later, and stage 4 at medium health wants power now."
+    },
+    {
+      "id": "dc-strongest-card-new-board",
+      "lessons": [
+        "augments-in-context",
+        "transitions-and-holders"
+      ],
+      "kind": "mistake",
+      "question": "At 3-2 a player's board has a switched-on trait, items on its carry and some upgrades. They take the strongest-sounding card, a bonus for a trait none of their units play, then spend stage 3 selling units to rebuild around it. What's the mistake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Trait cards are meant for the last augment round"
+        },
+        {
+          "id": "b",
+          "text": "They should have taken it but rebuilt more slowly, over stage 4"
+        },
+        {
+          "id": "c",
+          "text": "They picked by how it sounds, not by the board they have"
+        },
+        {
+          "id": "d",
+          "text": "Strong-sounding cards tend to be traps in the middle rounds"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "In the middle rounds, follow a card that fits the units and items you already hold and pass on one that asks you to start again. Rebuilding costs rounds and health, and the board gets weaker while it happens."
+    },
+    {
+      "id": "dc-weak-opening-first-augment",
+      "lessons": [
+        "augments-in-context",
+        "your-opening"
+      ],
+      "kind": "scenario",
+      "question": "It's 2-1, your first augment round. Your health is full, but your opening is weak: no pairs, no 2-star units and no item yet. Scouting shows several boards already stronger than yours. You're offered an economy card, a combat card and a trait card for a trait one of your units has. Which fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The combat card, to catch up with the stronger boards"
+        },
+        {
+          "id": "b",
+          "text": "The economy card, saving for a later spend"
+        },
+        {
+          "id": "c",
+          "text": "The trait card, then build around that one unit"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "An opening with no direction and few upgrades suits saving, and an economy card early, with full health, has time to pay; you then pick the round in stage 3 or 4 to spend. It's early and you have few upgrades anyway, so a combat card adds power your board can't use well yet, and a trait card for one unit doesn't fit it."
+    },
+    {
+      "id": "dc-late-gold-to-the-tank",
+      "lessons": [
+        "late-game-cap-out",
+        "team-strength"
+      ],
+      "kind": "scenario",
+      "question": "It's 5-3 and you're level 8. Your 2-star carry holds its full set of items, but your main tank is 1-star and your front line falls before the carry does much. Your health is medium at 46, you hold 44 gold and nothing on your bench is ready for a new slot. Where does the gold go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Roll at 8 for your main tank's upgrade"
+        },
+        {
+          "id": "b",
+          "text": "Level to 9 for one more unit on the board"
+        },
+        {
+          "id": "c",
+          "text": "Hold it to keep your interest at its highest"
+        },
+        {
+          "id": "d",
+          "text": "Buy a pricier unit for a flex slot"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Leveling late suits a board whose carry and tank are already upgraded, with a strong unit ready for the new slot."
+    },
+    {
+      "id": "dc-fourth-of-four-go-bold",
+      "lessons": [
+        "late-game-cap-out"
+      ],
+      "kind": "scenario",
+      "question": "It's 5-6 and four players are left. You have the lowest health at 22, the other three have far more, and your board loses to all of them most of the time. You could sell two flex-slot units to fund a big roll for your carry's upgrade. Which way do you play it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep the board and spend on small, safe upgrades"
+        },
+        {
+          "id": "b",
+          "text": "Sell the flex units and roll for the carry upgrade"
+        },
+        {
+          "id": "c",
+          "text": "Hold your gold and hope the others knock each other down"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "With four players left you can't finish lower than 4th, so your place is already secured and a bold move costs little if it fails. Playing safe keeps a board that loses to everyone, which only means finishing 4th anyway."
+    },
+    {
+      "id": "dc-flex-three-star-first",
+      "lessons": [
+        "late-game-cap-out",
+        "transitions-and-holders"
+      ],
+      "kind": "mistake",
+      "question": "In stage 5 a player rolls 40 gold chasing a 3-star of a cheap unit in a flex slot, while their main tank is still 1-star. What's the mistake?",
+      "options": [
+        {
+          "id": "a",
+          "text": "3-stars of cheap units stop helping after stage 4"
+        },
+        {
+          "id": "b",
+          "text": "They should have leveled before rolling for anything"
+        },
+        {
+          "id": "c",
+          "text": "Essential units come first, and the main tank is one"
+        },
+        {
+          "id": "d",
+          "text": "In stage 5, gold is best kept back for interest"
+        }
+      ],
+      "correctOptionId": "c",
+      "explanation": "The board stands or falls on its essential units, the carry, the main tank and the units keeping its main traits on, so they get upgraded before flex slots. Leveling first suits a board whose carry and tank are already upgraded."
+    },
+    {
+      "id": "dc-jumpers-take-the-furthest",
+      "lessons": [
+        "late-game-cap-out",
+        "contested-boards"
+      ],
+      "kind": "decision",
+      "question": "It's 5-5, your board is capped and you'll meet the same opponent again. Last time their jumping units landed on your carry in your back corner, and you noticed they go for whichever unit stands furthest back. What do you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing: a capped board has no changes left to make"
+        },
+        {
+          "id": "b",
+          "text": "Put a sturdy unit furthest back, the carry beside the tank"
+        },
+        {
+          "id": "c",
+          "text": "Move the carry into the other back corner instead"
+        },
+        {
+          "id": "d",
+          "text": "Put the carry in the front row so the jumpers miss it"
+        }
+      ],
+      "correctOptionId": "b",
+      "explanation": "If jumping units aim for whatever stands furthest back, a sturdy unit there can take the jump instead of your carry, and a carry beside the tank holds out longer. The other back corner is still furthest back, so they'd land on it again."
+    }
+  ]
+}

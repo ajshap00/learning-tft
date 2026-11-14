@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { LessonsPage } from "@/components/lesson/LessonsPage";
+import { finalQuizSlots } from "@/components/quiz/final/finalQuizSlots";
 import { TRACK_IDS, getTrack, isTrackId } from "@/lib/lessons";
 
 type TrackPageProps = { params: Promise<{ trackId: string }> };
@@ -31,5 +32,5 @@ export default function TrackPage({ params }: TrackPageProps) {
 async function TrackBoard({ params }: TrackPageProps) {
   const { trackId } = await params;
   if (!isTrackId(trackId)) notFound();
-  return <LessonsPage trackId={trackId} />;
+  return <LessonsPage trackId={trackId} finalQuiz={finalQuizSlots()} />;
 }

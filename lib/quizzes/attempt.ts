@@ -48,21 +48,24 @@ export function makeAttempt(
   return { version: ATTEMPT_VERSION, id, choice, questions, picks: [], index: 0, startedAt: now, before };
 }
 
+/** What answering needs from an attempt; quiz attempts and final quiz attempts (lib/quizzes/final.ts) both have it. */
+type Answerable = { index: number; picks: string[]; questions: { options: { id: string }[]; correctOptionId: string }[] };
+
 /** The attempt with `optionId` picked for the question on screen, or null when it was already answered (a second tab, a double click). */
-export function withPick(attempt: QuizAttempt, index: number, optionId: string): QuizAttempt | null {
+export function withPick<A extends Answerable>(attempt: A, index: number, optionId: string): A | null {
   if (index !== attempt.index || attempt.picks.length !== index) return null;
   if (!attempt.questions[index]?.options.some((o) => o.id === optionId)) return null;
   return { ...attempt, picks: [...attempt.picks, optionId] };
 }
 
 /** The attempt moved to the next question, or null when the answered one was the last (the attempt is finished). */
-export function advance(attempt: QuizAttempt): QuizAttempt | null {
+export function advance<A extends Answerable>(attempt: A): A | null {
   if (attempt.picks.length <= attempt.index) return attempt;
   return attempt.index + 1 >= attempt.questions.length ? null : { ...attempt, index: attempt.index + 1 };
 }
 
 /** Right answers so far, of the questions in the attempt. */
-export function attemptScore(attempt: Pick<QuizAttempt, "questions" | "picks">): { right: number; answered: number; total: number } {
+export function attemptScore(attempt: Pick<Answerable, "questions" | "picks">): { right: number; answered: number; total: number } {
   const right = attempt.picks.filter((p, i) => attempt.questions[i]?.correctOptionId === p).length;
   return { right, answered: attempt.picks.length, total: attempt.questions.length };
 }

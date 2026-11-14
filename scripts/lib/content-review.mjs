@@ -67,6 +67,11 @@ export function collectContent(root, setNumber = currentOf(root).setNumber) {
     const raw = readJson(path.join(root, "content", "quizzes", f));
     add("Quiz banks", f.replace(/\.json$/, ""), path.posix.join("content/quizzes", f), Array.isArray(raw) ? undefined : raw._verified);
   }
+  // Each lesson track's final quiz bank (lib/quizzes/final-bank.ts), listed as "final/<track>".
+  for (const f of jsonIn(path.join(root, "content", "quizzes", "final"))) {
+    const raw = readJson(path.join(root, "content", "quizzes", "final", f));
+    add("Quiz banks", `final/${f.replace(/\.json$/, "")}`, path.posix.join("content/quizzes/final", f), Array.isArray(raw) ? undefined : raw._verified);
+  }
   for (const [group, names] of Object.entries(DATA_FILES)) {
     for (const name of names) {
       const rel = name.startsWith("sets/") ? path.posix.join("data/sets", String(setNumber), name.slice(5)) : path.posix.join("data", name);

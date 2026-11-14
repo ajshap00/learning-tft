@@ -9,7 +9,7 @@
  *   npm run check-pages    [base URL, default http://localhost:3000]
  *
  * Pages: /, /lessons, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /settings, every
- * track page and lesson in content/lessons, and the first stored game page when /matches lists one.
+ * track page (with its finish page and final quiz) and lesson in content/lessons, and the first stored game page when /matches lists one.
  * Unknown lesson and track URLs must answer 404 (config/lesson-routes.ts).
  * A guest cookie is sent when LTFT_GUEST is set, and a sign-in session cookie
  * when LTFT_SESSION is set (signed-in pages; make a test session with
@@ -41,7 +41,7 @@ const BAD = [
 function lessonPaths() {
   const dir = path.join(root, "content", "lessons");
   const tracks = Object.keys(JSON.parse(readFileSync(path.join(dir, "tracks.json"), "utf8")));
-  return tracks.flatMap((track) => [`/lessons/${track}`, ...trackLessons(dir, track)]);
+  return tracks.flatMap((track) => [`/lessons/${track}`, `/lessons/${track}/done`, `/lessons/${track}/final`, ...trackLessons(dir, track)]);
 }
 
 function trackLessons(dir, track) {
@@ -76,7 +76,7 @@ for (const route of routes) {
   console.log(`${bad ? "FAIL" : "ok  "} ${result.status} ${route}${result.found.length ? `  (${result.found.join("; ")})` : ""}`);
 }
 // Unknown ids: a real 404 status, not the not-found page streamed inside a 200.
-const MISSING = ["/lessons/decisions/wait-x", "/lessons/no-such-track", "/lessons/no-such-track/no-such-lesson"];
+const MISSING = ["/lessons/decisions/wait-x", "/lessons/decisions/final-x", "/lessons/no-such-track", "/lessons/no-such-track/no-such-lesson"];
 for (const route of MISSING) {
   const { status } = await check(route);
   const bad = status !== 404;

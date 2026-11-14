@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { clearMarker, readMarker, writeMarker } from "@/lib/account/marker";
 import { parseProgress } from "@/lib/lessons/progress";
+import { parseFinalResults } from "@/lib/quizzes/final";
 import { parseGradebook, serializeGradebook, stampUntimed } from "@/lib/quizzes/gradebook";
 import { currentProgress, progressSnapshot, replaceProgress } from "@/components/lesson/useProgress";
+import { currentFinalDevice, finalSnapshot, replaceFinalResults } from "@/components/quiz/final/useFinalQuiz";
 import { currentGradebook, gradebookSnapshot, replaceGradebook } from "@/components/quiz/useGradebook";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { setAccountState } from "./accountState";
@@ -32,8 +34,25 @@ async function getJson(url: string): Promise<Record<string, unknown> | null> {
 let syncedFor: string | null = null;
 
 /**
- * Brings this browser's lessons and quiz answers in step with the account
- * (docs/milestone-4-plan.md, section 5).
+ * After the first upload: the account's final quiz results replace this
+ * browser's, unless they changed while the request was out (then the marker
+ * is cleared and the next load uploads again). Its own request, so a failure
+ * here never holds up lessons and quiz answers.
+ */
+async function syncFinalResults() {
+  const before = finalSnapshot();
+  const data = await getJson("/api/quizzes/final");
+  if (!data) return;
+  if (finalSnapshot() !== before) {
+    clearMarker(storage());
+    return;
+  }
+  replaceFinalResults(parseFinalResults(data.results));
+}
+
+/**
+ * Brings this browser's lessons, quiz answers and final quiz results in step
+ * with the account (docs/milestone-4-plan.md, section 5).
  * - First time for this user here (no matching marker): give untimed
  *   answers a time, upload both, take the merged copies back, set the
  *   marker. The server also claims this browser's guest Riot ID and games
@@ -41,11 +60,13 @@ let syncedFor: string | null = null;
  * - Afterwards: fetch the account's copies and replace this browser's.
  * If this browser's copy changed while a request was out, nothing is
  * replaced and the marker is cleared, so the next load uploads again
- * (a union, so nothing is lost). A failed request changes nothing.
+ * (a union, so nothing is lost). A failed request changes nothing. The
+ * marker is set only once the final quiz results were saved too.
  */
 async function syncAccount(userId: string, refresh: () => void) {
   const store = storage();
   if (readMarker(store) === userId) {
+    void syncFinalResults();
     const before = [progressSnapshot(), gradebookSnapshot()];
     const [lessons, answers] = await Promise.all([getJson("/api/lessons"), getJson("/api/quizzes/answers")]);
     if (!lessons || !answers) return;
@@ -61,13 +82,13 @@ async function syncAccount(userId: string, refresh: () => void) {
   const book = currentGradebook();
   const stamped = stampUntimed(book, Date.now());
   if (serializeGradebook(stamped) !== serializeGradebook(book)) replaceGradebook(stamped);
-  const before = [progressSnapshot(), gradebookSnapshot()];
+  const before = [progressSnapshot(), gradebookSnapshot(), finalSnapshot()];
   let data: Record<string, unknown>;
   try {
     const response = await fetch("/api/account/import", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ progress: currentProgress(), gradebook: stamped }),
+      body: JSON.stringify({ progress: currentProgress(), gradebook: stamped, finalResults: currentFinalDevice().results }),
       credentials: "same-origin",
     });
     if (!response.ok) return;
@@ -78,7 +99,12 @@ async function syncAccount(userId: string, refresh: () => void) {
   if (progressSnapshot() === before[0] && gradebookSnapshot() === before[1]) {
     replaceProgress(parseProgress(JSON.stringify(data.progress)));
     replaceGradebook(parseGradebook(JSON.stringify(data.gradebook)));
-    writeMarker(store, userId);
+    // Final quiz results not saved (null): keep this browser's and upload again on the next load.
+    const finalSaved = typeof data.finalResults === "object" && data.finalResults !== null;
+    if (finalSaved && finalSnapshot() === before[2]) {
+      replaceFinalResults(parseFinalResults(data.finalResults));
+      writeMarker(store, userId);
+    }
   }
   const outcome = (data.claim as { outcome?: unknown } | undefined)?.outcome;
   if (typeof outcome === "string" && outcome !== "none") refresh();

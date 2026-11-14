@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRightIcon, StarIcon } from "@/components/lesson/icons";
-import type { QuizQuestion } from "@/lib/quizzes/types";
+import type { ShownQuestion } from "@/lib/quizzes/types";
 
 /**
  * What a question teaches after an answer, shared by the question screen and
@@ -9,7 +9,7 @@ import type { QuizQuestion } from "@/lib/quizzes/types";
  * takeaway for future games and the lesson link. The verdict and the
  * explanation sit above it, in each screen's own frame.
  */
-export function QuizFeedback({ question, picked, openOthers = false }: { question: QuizQuestion; picked: string | null; openOthers?: boolean }) {
+export function QuizFeedback({ question, picked, openOthers = false }: { question: ShownQuestion; picked: string | null; openOthers?: boolean }) {
   const notes = question.optionNotes ?? {};
   const pickedOption = picked && picked !== question.correctOptionId ? question.options.find((o) => o.id === picked) : undefined;
   const pickedNote = pickedOption ? notes[pickedOption.id] : undefined;

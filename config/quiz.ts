@@ -1,4 +1,5 @@
 import type { Difficulty, GeneratedKind } from "@/lib/quizzes/types";
+import type { TrackId } from "@/lib/lessons/types";
 import type { GradeLetter } from "@/lib/rating/types";
 
 /**
@@ -106,4 +107,23 @@ export const QUIZ_SELECTION = {
     "level-or-roll": 3,
     "spend-or-save": 3,
   } as Record<GeneratedKind, Difficulty>,
+} as const;
+
+/**
+ * The final quiz at the end of each lesson track (lib/quizzes/final.ts,
+ * /lessons/<track>/final): how many questions an attempt asks, the share
+ * right that passes (12 asks for 10, 15 for 12), how many finished results
+ * each track keeps (on this device and, signed in, as FinalQuizResult rows;
+ * the best is kept too when it is older), and what each question bank
+ * (content/quizzes/final/<track>.json) needs before it is used. Private, like
+ * the gradebook: never compared with anyone.
+ */
+export const FINAL_QUIZ = {
+  questions: { "quick-start": 12, "next-steps": 15, decisions: 15 } as Record<TrackId, number>,
+  passShare: 0.8,
+  resultsKept: 10,
+  /** Fewest questions a track's bank must hold, so a retake can ask mostly new ones. */
+  minPool: { "quick-start": 36, "next-steps": 40, decisions: 40 } as Record<TrackId, number>,
+  /** Fewest questions each lesson needs as its main lesson (the first in `lessons`). */
+  minPerLesson: 3,
 } as const;

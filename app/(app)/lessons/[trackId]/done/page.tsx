@@ -5,6 +5,7 @@ import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { LessonBar } from "@/components/lesson/LessonBar";
 import { FirstTryLine, StartAgainButton } from "@/components/lesson/FinishSummary";
 import { StarIcon } from "@/components/lesson/icons";
+import { FinalQuizCallout } from "@/components/quiz/final/FinalQuizCallout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -60,6 +61,9 @@ async function TrackDone({ params }: DonePageProps) {
         <FirstTryLine lessonIds={lessonIds} />
       </Card>
 
+      {/* The track's final quiz: the page's one yellow button once it is open. */}
+      <FinalQuizCallout trackId={trackId} lessonIds={lessonIds} level={track.level} />
+
       {trackId === "quick-start" ? (
         <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
           After a game, link your Riot ID to see each game you finish, with a private coaching grade and one thing
@@ -73,11 +77,11 @@ async function TrackDone({ params }: DonePageProps) {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
         {trackId === "quick-start" ? (
-          <Button href="/link" variant="advance" size="lg" fullWidth className="sm:w-auto">
+          <Button href="/link" variant="secondary" size="lg" fullWidth className="sm:w-auto">
             Link your Riot ID
           </Button>
         ) : (
-          <Button href="/quizzes" variant="advance" size="lg" fullWidth className="sm:w-auto">
+          <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="sm:w-auto">
             Take a quiz
           </Button>
         )}

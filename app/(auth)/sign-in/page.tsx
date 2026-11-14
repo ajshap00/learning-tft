@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Sign in · Learning TFT" };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const KEEPS = ["Lessons you have finished", "Your quiz grades", "Your Riot ID and graded games, for invited testers"];
+const KEEPS = ["Lessons you have finished", "Your quiz grades and final quiz results", "Your Riot ID and graded games, for invited testers"];
 
 /**
  * Sign in with Google or Discord. The first sign-in creates the account, so

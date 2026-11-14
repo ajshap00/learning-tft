@@ -9,7 +9,10 @@ const files = [
   ...["quick-start", "next-steps", "decisions"].flatMap((track) =>
     readdirSync(path.join(ROOT, "content/lessons", track)).map((f) => `content/lessons/${track}/${f}`),
   ),
-  ...readdirSync(path.join(ROOT, "content/quizzes")).map((f) => `content/quizzes/${f}`),
+  // Quiz banks, the final quiz banks in content/quizzes/final included.
+  ...readdirSync(path.join(ROOT, "content/quizzes"), { recursive: true, encoding: "utf8" })
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => `content/quizzes/${f.split(path.sep).join("/")}`),
   "content/glossary.json",
   "data/levelling.json",
   "content/grading/index.ts",

@@ -21,6 +21,7 @@ import type { AttemptResult, QuizHistory } from "@/lib/quizzes/history";
 import { quizHubState, type HubLane as Lane, type HubSubject } from "@/lib/quizzes/hub";
 import { QUIZ_SECTIONS, QUIZ_SUBJECTS, type QuizSection, type QuizSubject } from "@/lib/quizzes/types";
 import { useNow } from "./deviceStore";
+import { FinalGradebookRows, FinalQuizzesGroup, type FinalTrackInfo } from "./final/FinalQuizzes";
 
 /** The lessons a subject's questions come from, most linked first (the page sends the first), with each lesson's icon. */
 export type HubLessons = Partial<Record<QuizSubject, { title: string; href: string; icon?: LessonIconName }[]>>;
@@ -91,6 +92,8 @@ type Props = {
   /** Start fetching an advanced quiz's banks (pointer over or focus on its row), so the start is quick. */
   onPrefetch: (choice: RunChoice) => void;
   onResume: () => void;
+  /** Each lesson level's final quiz, listed in their own group and on the gradebook sheet. */
+  finals?: FinalTrackInfo[];
 };
 
 /**
@@ -104,7 +107,7 @@ type Props = {
  * gradebook after hydration, so the panel and meter wait for it.
  */
 export function QuizHub(props: Props) {
-  const { subjects, book, history, saved, ready, lessons, busy, failed, onPrefetch } = props;
+  const { subjects, book, history, saved, ready, lessons, busy, failed, onPrefetch, finals = [] } = props;
   const now = useNow();
   // Where the last start came from, so a load failure shows beside what was tapped.
   const [from, setFrom] = useState<"panel" | "row">("row");
@@ -182,8 +185,9 @@ export function QuizHub(props: Props) {
             {...shared}
           />
         ))}
-        <Gradebook hub={hub} ready={ready} now={now} />
+        <Gradebook hub={hub} ready={ready} now={now} finals={finals} />
       </div>
+      <FinalQuizzesGroup tracks={finals} />
       <HubLinks
         links={[
           {
@@ -484,7 +488,7 @@ function QuizRowButton({
 }
 
 /** Every subject's grade on one sheet: the teacher's marker letter, its word and share right, "try this next!" on the suggested one. */
-function Gradebook({ hub, ready, now }: { hub: ReturnType<typeof quizHubState>; ready: boolean; now: number | null }) {
+function Gradebook({ hub, ready, now, finals }: { hub: ReturnType<typeof quizHubState>; ready: boolean; now: number | null; finals: FinalTrackInfo[] }) {
   let index = 0;
   return (
     <Sheet id="quiz-gradebook" aria-labelledby="quiz-gradebook-title" className="scroll-mt-6 self-start p-5 sm:p-7 lg:col-start-2 lg:row-start-3 lg:mt-14">
@@ -546,6 +550,7 @@ function Gradebook({ hub, ready, now }: { hub: ReturnType<typeof quizHubState>; 
           );
         })
       )}
+      <FinalGradebookRows tracks={finals} />
       <p className="mt-5 max-w-prose text-base leading-snug text-ink-muted">
         Quiz grades are private and never compared with anyone. They are separate from coaching grades, which are part of Riot-powered coaching for invited
         testers.

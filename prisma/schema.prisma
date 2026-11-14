@@ -14,19 +14,20 @@ datasource db {
 /// Riot ID is linked. Signing in (Auth.js, Google or Discord) creates a user
 /// with an email. A user with no Account rows is a guest.
 model User {
-  id             String           @id @default(uuid()) @db.Uuid
+  id               String            @id @default(uuid()) @db.Uuid
   /// From the sign-in provider. Null for guests.
-  email          String?          @unique
-  emailVerified  DateTime?
-  createdAt      DateTime         @default(now())
-  tipsEnabled    Boolean          @default(true)
-  riotAccount    RiotAccount?
-  playerMatches  PlayerMatch[]
+  email            String?           @unique
+  emailVerified    DateTime?
+  createdAt        DateTime          @default(now())
+  tipsEnabled      Boolean           @default(true)
+  riotAccount      RiotAccount?
+  playerMatches    PlayerMatch[]
   /// Sign-in methods. None means guest.
-  accounts       Account[]
-  sessions       Session[]
-  lessonProgress LessonProgress[]
-  quizAnswers    QuizAnswer[]
+  accounts         Account[]
+  sessions         Session[]
+  lessonProgress   LessonProgress[]
+  quizAnswers      QuizAnswer[]
+  finalQuizResults FinalQuizResult[]
 }
 
 /// A sign-in method (Auth.js). We keep only who it is, never the provider's
@@ -84,6 +85,22 @@ model QuizAnswer {
   answeredAt DateTime
 
   @@index([userId, subject, answeredAt])
+}
+
+/// One finished final quiz (the end-of-track quiz). Mirrors the browser's
+/// learning-tft:final-quiz:v1 results: per track the newest
+/// FINAL_QUIZ.resultsKept are kept, plus the best when it is older (pruned
+/// on write, lib/quizzes/final.ts pruneResults).
+model FinalQuizResult {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trackId     String
+  right       Int
+  total       Int
+  completedAt DateTime
+
+  @@index([userId, trackId])
 }
 
 /// The one Riot account linked to a user.

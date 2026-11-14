@@ -6,7 +6,7 @@ import { AugmentIcon } from "@/components/game/AugmentCard";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
-import type { QuizQuestion } from "@/lib/quizzes/types";
+import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 import { QuizPicture } from "./QuizPicture";
 
@@ -29,7 +29,7 @@ export function QuizQuestionView({
   onAnswer,
   onNext,
 }: {
-  question: QuizQuestion;
+  question: ShownQuestion;
   number: number;
   total: number;
   /** The option already picked (a resumed attempt): shown checked, and onAnswer is not called again. */
@@ -97,9 +97,11 @@ export function QuizQuestionView({
       </h2>
       {question.context && <p className="mt-3 max-w-prose text-lg text-ink-muted">{question.context}</p>}
 
-      <div className="mt-5">
-        <QuizPicture picture={question.picture} />
-      </div>
+      {question.picture && (
+        <div className="mt-5">
+          <QuizPicture picture={question.picture} />
+        </div>
+      )}
 
       <fieldset className="m-0 mt-6 min-w-0 border-0 p-0">
         <legend className="mb-3 p-0 text-base font-bold text-ink-muted">Pick one answer</legend>

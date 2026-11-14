@@ -24,6 +24,9 @@ describe("unknown lesson rewrites", () => {
     for (const track of TRACK_IDS) {
       expect(rewritten(`/lessons/${track}`), track).toBe(false);
       expect(rewritten(`/lessons/${track}/done`), track).toBe(false);
+      expect(rewritten(`/lessons/${track}/final`), track).toBe(false);
+      // A lesson id may never take a track page's name.
+      for (const page of ["done", "final"]) expect(getLessons(track).map((l) => l.id), page).not.toContain(page);
       for (const lesson of getLessons(track)) expect(rewritten(`/lessons/${track}/${lesson.id}`), lesson.id).toBe(false);
     }
     expect(rewritten("/lessons")).toBe(false);
@@ -38,6 +41,8 @@ describe("unknown lesson rewrites", () => {
       `/lessons/${track}/${lesson.id}-x`,
       `/lessons/${track}/x${lesson.id}`,
       `/lessons/${track}/done-x`,
+      `/lessons/${track}/final-x`,
+      "/lessons/nope/final",
       "/lessons/nope",
       "/lessons/nope/x",
       "/lessons/nope/done",

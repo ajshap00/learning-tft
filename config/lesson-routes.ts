@@ -13,8 +13,8 @@ import { rawLessons, rawTracks } from "../content/lessons/index";
 /** Where unknown lesson URLs are sent: no page lives here, so Next answers 404. */
 export const LESSON_NOT_FOUND_PATH = "/lessons-page-not-found";
 
-/** Static pages inside a track besides its lessons (app/(app)/lessons/[trackId]/done). */
-const TRACK_PAGES = ["done"];
+/** Static pages inside a track besides its lessons (app/(app)/lessons/[trackId]/done and final). */
+const TRACK_PAGES = ["done", "final"];
 
 type Rewrite = { source: string; destination: string };
 

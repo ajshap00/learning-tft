@@ -232,7 +232,7 @@ describe("saved attempt", () => {
     let a: QuizAttempt | null = fresh(4);
     for (let i = 0; i < QUIZ.questionsPerRun; i++) {
       const q = a!.questions[i];
-      const picked = withPick(a!, i, q.correctOptionId)!;
+      const picked: QuizAttempt = withPick(a!, i, q.correctOptionId)!;
       expect(withPick(picked, i, q.correctOptionId), "a second pick is refused").toBeNull();
       expect(advance(a!), "no moving on before an answer").toBe(a);
       a = advance(picked);

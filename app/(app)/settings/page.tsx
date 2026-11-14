@@ -53,7 +53,7 @@ async function SettingsContent() {
         <section aria-labelledby="keep-heading" className="mt-10">
           <SectionHeading id="keep-heading" title="Sign in to keep your progress" />
           <p className="mt-3 max-w-prose text-base text-ink-muted">
-            Right now your lessons and quiz grades are saved in this browser only.
+            Right now your lessons, quiz grades and final quiz results are saved in this browser only.
             {linked ? ` Your Riot ID${riot ? ` ${riot}` : ""}, your games and their coaching grades are stored on our server, linked to this browser.` : ""}{" "}
             Sign in and they move into your account, on any device.
             {linked ? " If that account already has a different Riot ID, it keeps its own and this one is dropped." : ""}
@@ -65,7 +65,7 @@ async function SettingsContent() {
         <YourData />
         <DeleteSection
           title="Delete my data on this site"
-          text={`Deletes your Riot ID link, your games and their coaching grades from our database, and the lessons and quiz grades saved in this browser. ${SHARED_GAMES} This cannot be undone.`}
+          text={`Deletes your Riot ID link, your games and their coaching grades from our database, and the lessons, quiz grades and final quiz results saved in this browser. ${SHARED_GAMES} This cannot be undone.`}
           action="Delete my data"
         />
       </>
@@ -106,7 +106,7 @@ async function SettingsContent() {
       <section aria-labelledby="signout-heading" className="mt-16">
         <SectionHeading id="signout-heading" title="Signing out" />
         <p className="mt-3 max-w-prose text-base text-ink-muted">
-          Signing out clears the lessons and quiz grades saved in this browser. They stay safe in your account.
+          Signing out clears the lessons, quiz grades and final quiz results saved in this browser. They stay safe in your account.
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <SignOutButton className={QUIET_BUTTON} label="Sign out" />
@@ -118,7 +118,7 @@ async function SettingsContent() {
 
       <DeleteSection
         title="Delete account"
-        text={`Deletes your account: your email, sign-in methods, Riot ID link, your games and their coaching grades, lesson progress and quiz grades. ${SHARED_GAMES} This cannot be undone.`}
+        text={`Deletes your account: your email, sign-in methods, Riot ID link, your games and their coaching grades, lesson progress, quiz grades and final quiz results. ${SHARED_GAMES} This cannot be undone.`}
         action="Delete my account"
       />
     </>

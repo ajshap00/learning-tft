@@ -20,8 +20,9 @@ export function levelsLine(tracks: Pick<TrackBoard, "level">[]): string {
 }
 
 /**
- * The lessons page: the whole course at a glance. One overview card per
- * level in course order, then every level's lessons as tiles. `/lessons`
+ * The lessons page: the whole course at a glance. The hub (LessonIndexBoard)
+ * shows the next lesson, the course meter and every level's lessons as a
+ * lane in course order. `/lessons`
  * (the canonical page every "all lessons" link uses) and each track URL
  * render the same page; the track in the URL is the current one until it is
  * finished, and `/lessons` starts at the first.

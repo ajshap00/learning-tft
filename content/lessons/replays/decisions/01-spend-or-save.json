@@ -399,11 +399,11 @@
             },
             {
               "id": "b",
-              "text": "The shop starts showing better units"
+              "text": "The shop starts showing better units to buy"
             },
             {
               "id": "c",
-              "text": "You keep losing health and the gold goes to waste"
+              "text": "You lose health and get knocked out with gold unspent"
             }
           ],
           "correctOptionId": "c",

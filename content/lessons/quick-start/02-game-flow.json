@@ -98,11 +98,11 @@
       "options": [
         {
           "id": "a",
-          "text": "The player in 1st place"
+          "text": "The players with the most health, {{carouselPickGroup}} at a time"
         },
         {
           "id": "b",
-          "text": "A random player"
+          "text": "Random players, {{carouselPickGroup}} at a time"
         },
         {
           "id": "c",

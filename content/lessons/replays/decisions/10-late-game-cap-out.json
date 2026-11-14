@@ -259,15 +259,15 @@
           "options": [
             {
               "id": "a",
-              "text": "Into a new trait"
+              "text": "Into a new trait to add power"
             },
             {
               "id": "b",
-              "text": "Into what the final board is missing, starting with the carry's full items"
+              "text": "Into what the board lacks, starting with the carry's last item"
             },
             {
               "id": "c",
-              "text": "Into savings for interest"
+              "text": "Into savings so interest keeps coming"
             }
           ],
           "correctOptionId": "b",

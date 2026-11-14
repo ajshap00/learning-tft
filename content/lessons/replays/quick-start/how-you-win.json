@@ -106,7 +106,7 @@
           "options": [
             {
               "id": "outlast",
-              "text": "Outlast at least one more player for a top {{topPlacementCutoff}} finish",
+              "text": "Outlast one more player for a top {{topPlacementCutoff}} finish",
               "risk": "1st place may be out of reach, though you'll still take it if your team gets strong enough."
             },
             {

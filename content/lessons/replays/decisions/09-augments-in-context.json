@@ -11,7 +11,7 @@
           "id": "mid-game-trait-card",
           "title": "A trait card at 3-2",
           "setup": [
-            "It's 3-2, your second augment round, and your fights have been close, with wins and losses taking turns, so you're not ahead of the lobby.",
+            "It's 3-2, your second augment round, so the early game is over. Your fights have been close, with wins and losses taking turns, so you're not ahead of the lobby.",
             "Your health is still high, and three of your units share a trait that's already switched on.",
             "You're offered an economy card, a trait card for that trait and a trait card for a trait none of your units have."
           ],

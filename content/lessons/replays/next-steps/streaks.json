@@ -317,7 +317,7 @@
           "options": [
             {
               "id": "level",
-              "text": "Level to 7 and put the unit from your bench on the board",
+              "text": "Level to 7 to fit the unit on your bench",
               "risk": "It costs {{levelGold}} gold, so you earn a little less interest for a round or two."
             },
             {
@@ -327,7 +327,7 @@
             },
             {
               "id": "roll",
-              "text": "Roll all your gold for upgrades",
+              "text": "Roll all your gold looking for upgrades",
               "risk": "You'd be left with almost no gold, and with no pairs on the bench, each roll has few upgrades to find."
             }
           ],

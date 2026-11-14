@@ -76,8 +76,8 @@
         {
           "question": "It's 5-1, your board is solid, and you hold 60 gold. What does the plan say about that gold?",
           "options": [
-            { "id": "a", "text": "Spend it upgrading your team, starting with your carry and main tank" },
-            { "id": "b", "text": "Keep saving it for interest" },
+            { "id": "a", "text": "Spend it on upgrades, carry and main tank first" },
+            { "id": "b", "text": "Keep saving it so the interest keeps coming" },
             { "id": "c", "text": "Keep it until you're about to be knocked out" }
           ],
           "correctOptionId": "a",

@@ -174,7 +174,7 @@
           "options": [
             {
               "id": "level",
-              "text": "Level to 8 and put the strong unit from your bench on the board",
+              "text": "Level to 8 to fit the strong unit on your bench",
               "risk": "It costs {{levelGold}} gold and leaves {{goldAfterLevel}}, so you earn less interest from here on."
             },
             {

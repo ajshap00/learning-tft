@@ -57,8 +57,8 @@
           "question": "You finish 5th. Is that a good game?",
           "options": [
             { "id": "a", "text": "No, a good finish is the top {{topPlacementCutoff}}" },
-            { "id": "b", "text": "Yes, anything but last is good" },
-            { "id": "c", "text": "No, only 1st place counts" }
+            { "id": "b", "text": "Yes, finishing above last place counts as a good game" },
+            { "id": "c", "text": "No, a good game means finishing 1st" }
           ],
           "correctOptionId": "a",
           "explanation": "Finishing in the top {{topPlacementCutoff}} counts as a good game, so 5th misses by one place. You don't have to win to play well, though 1st place is still the aim."
@@ -228,7 +228,7 @@
           "question": "Your team loses, but takes down most of the enemy team first. Why does that help?",
           "options": [
             { "id": "a", "text": "Fewer enemy units left standing means less health lost" },
-            { "id": "b", "text": "It doesn't, because every loss costs the same" },
+            { "id": "b", "text": "It doesn't, because a loss costs a set amount for the stage" },
             { "id": "c", "text": "You win back health for each unit you take down" }
           ],
           "correctOptionId": "a",
@@ -238,8 +238,8 @@
           "question": "As a fight starts, you notice your team is set up badly. What can you do once it begins?",
           "options": [
             { "id": "a", "text": "Nothing, because the fight plays out by itself" },
-            { "id": "b", "text": "Move your units around during the fight" },
-            { "id": "c", "text": "Pause the fight and start it again" }
+            { "id": "b", "text": "Move your units, since you can still drag them once it starts" },
+            { "id": "c", "text": "Pause it to fix your setup, then start it again" }
           ],
           "correctOptionId": "a",
           "explanation": "You don't control the fight: it plays out by itself while you watch, so set your team up before it begins."

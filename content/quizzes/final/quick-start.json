@@ -400,7 +400,7 @@
         },
         {
           "id": "b",
-          "text": "Not unless others sell copies, because only 2 are left and you need 5"
+          "text": "Not unless others sell copies, because only {{poolLeftCost3With16Taken}} are left and you need {{toThreeStarWith4Held}}"
         },
         {
           "id": "c",
@@ -412,7 +412,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "There are {{poolCopiesCost3}} copies of each 3-cost unit and a 3-star needs {{copiesForThreeStar}}: you hold 4 and others hold 12, so 2 are left while you need 5 more. Selling puts copies back in the pool, so it isn't out of reach for good, but the shop can't make new ones."
+      "explanation": "There are {{poolCopiesCost3}} copies of each 3-cost unit and a 3-star needs {{copiesForThreeStar}}: you hold 4 and others hold 12, so {{poolLeftCost3With16Taken}} are left while you need {{toThreeStarWith4Held}} more. Selling puts copies back in the pool, so it isn't out of reach for good, but the shop can't make new ones."
     },
     {
       "id": "qs-full-bench-copy-and-new-unit",

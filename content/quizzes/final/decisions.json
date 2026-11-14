@@ -843,7 +843,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Only {{poolCopiesCost4}} copies of each 4-cost unit exist, so with 8 taken at most 2 are left, and your 2-star needs both while two rivals roll ahead of you. Changing to a carry with the same job keeps your items useful, and with the carry not yet on your board the change is still cheap."
+      "explanation": "Only {{poolCopiesCost4}} copies of each 4-cost unit exist, so with 8 taken at most {{poolLeftCost4With8Taken}} are left, and your 2-star needs {{toTwoStarWith1Held}} of them while two rivals roll ahead of you. Changing to a carry with the same job keeps your items useful, and with the carry not yet on your board the change is still cheap."
     },
     {
       "id": "dc-five-cost-three-star",
@@ -872,7 +872,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds only {{poolCopiesCost5}} of each 5-cost unit, so with 2 held elsewhere you can reach at most 7. More rolls or a higher level can't find copies that aren't in the pool."
+      "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds only {{poolCopiesCost5}} of each 5-cost unit, so with 2 held elsewhere you can reach at most {{poolLeftCost5With2Taken}}. More rolls or a higher level can't find copies that aren't in the pool."
     },
     {
       "id": "dc-why-three-cost-race-fails",

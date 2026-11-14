@@ -16,7 +16,7 @@
       "lines": [
         "Every game you manage gold, health and item parts, three resources that can each be traded for the others.",
         "Spend gold now and you usually keep health, because a stronger board loses fewer fights.",
-        "Hold gold instead and you usually lose some health, but the gold keeps earning interest for later.",
+        "Hold gold instead and you usually lose some health, but every {{interestPerGold}} gold you hold, an interest step, earns a little more interest for later.",
         "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} gold every round, the most it ever pays, so your savings grow even while you spend nothing."
       ],
       "figure": {
@@ -56,7 +56,7 @@
     {
       "heading": "Let your health decide",
       "lines": [
-        "Think of your health as high, medium or low, compared with how the game is going.",
+        "Sort your health into a health band, high, medium or low, compared with how the game is going.",
         "High health means you can hold gold and let your health pay for a few losses.",
         "Spend only to keep a long win streak going, or put the gold above {{maxInterestGold}} into experience to add a strong unit from your bench.",
         "Gold above {{maxInterestGold}} earns no extra interest, so that spare is the gold to spend first."
@@ -163,11 +163,11 @@
         },
         {
           "id": "b",
-          "text": "Hold it, so it earns more interest"
+          "text": "Hold it a round or two: more interest means more rolls later"
         },
         {
           "id": "c",
-          "text": "Level up slowly over the next few rounds"
+          "text": "Level up slowly over a few rounds, so your interest keeps growing"
         }
       ],
       "correctOptionId": "a",
@@ -182,15 +182,15 @@
         },
         {
           "id": "b",
-          "text": "When you have no pairs and high health"
+          "text": "When a strong unit on your bench is ready for the board"
         },
         {
           "id": "c",
-          "text": "Right after leveling, with no gold left"
+          "text": "When your gold is above {{maxInterestGold}} and earns no more interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Every reroll is a chance to finish a pair, so rolling pays off most when you hold several."
+      "explanation": "Every reroll is a chance to finish a pair, so rolling pays off most when you hold several. A strong unit ready for the board calls for a level instead, and spare gold says which gold to spend, not that rerolls will hit."
     },
     {
       "question": "Your health is high. Which spend does the lesson still allow?",
@@ -201,11 +201,11 @@
         },
         {
           "id": "b",
-          "text": "Rolling until you're out of gold"
+          "text": "Rolling down most of your gold for pairs"
         },
         {
           "id": "c",
-          "text": "Building items you can't use"
+          "text": "Leveling early, even below {{maxInterestGold}}, to add a unit"
         }
       ],
       "correctOptionId": "a",

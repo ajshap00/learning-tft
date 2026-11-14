@@ -138,11 +138,11 @@
         },
         {
           "id": "b",
-          "text": "Leave the items where they are for the whole game"
+          "text": "Keep the items on the holder, since it already has them"
         },
         {
           "id": "c",
-          "text": "Nothing, because items stay on the unit that holds them"
+          "text": "Move the items across by placing the 2-star next to it"
         }
       ],
       "correctOptionId": "a",

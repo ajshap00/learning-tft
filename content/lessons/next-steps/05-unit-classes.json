@@ -166,7 +166,7 @@
         },
         {
           "id": "c",
-          "text": "It never gains mana"
+          "text": "It fills its mana faster than other tanks"
         }
       ],
       "correctOptionId": "a",
@@ -181,11 +181,11 @@
         },
         {
           "id": "b",
-          "text": "Only over time, without attacking"
+          "text": "Over time, like a caster's mana bar"
         },
         {
           "id": "c",
-          "text": "Only when an ally falls"
+          "text": "From each attack, and nothing from taking damage"
         }
       ],
       "correctOptionId": "a",
@@ -200,11 +200,11 @@
         },
         {
           "id": "b",
-          "text": "None of them can cast their abilities"
+          "text": "Their mana fills too slowly to cast"
         },
         {
           "id": "c",
-          "text": "None of them gains any mana"
+          "text": "Their traits can't turn on without a tank"
         }
       ],
       "correctOptionId": "a",

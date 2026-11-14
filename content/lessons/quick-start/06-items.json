@@ -118,11 +118,11 @@
         },
         {
           "id": "b",
-          "text": "The shop"
+          "text": "The shop and rerolls"
         },
         {
           "id": "c",
-          "text": "Leveling up"
+          "text": "Leveling up and winning fights"
         }
       ],
       "correctOptionId": "a",
@@ -137,11 +137,11 @@
         },
         {
           "id": "b",
-          "text": "Wait until you can make the perfect items"
+          "text": "Wait until they make the items your carry wants"
         },
         {
           "id": "c",
-          "text": "Keep them as parts until stage 4"
+          "text": "Keep them as parts until you pick a carry"
         }
       ],
       "correctOptionId": "a",

@@ -119,15 +119,15 @@
         },
         {
           "id": "b",
-          "text": "Yes: rolling more always finds the copies in the end"
+          "text": "Yes: rolling now beats both rivals to the copies that are left"
         },
         {
           "id": "c",
-          "text": "Yes, but only at level 9"
+          "text": "No: hold your gold until both rivals stop rolling for it"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 taken at most 8 are left, and the 3-star needs 7 of them while both rivals keep rolling. It's possible but unlikely and costly, so settle for the 2-star and strengthen the rest."
+      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 taken at most {{poolLeftCost3With10Taken}} are left, and the 3-star needs {{toThreeStarWith2Held}} of them while both rivals keep rolling. It's possible but unlikely and costly, so settle for the 2-star and strengthen the rest."
     },
     {
       "question": "Which contest is usually fine to stay in?",
@@ -138,15 +138,15 @@
         },
         {
           "id": "b",
-          "text": "Three players all rolling for the same cheap 3-star"
+          "text": "Three players all rolling for the same cheap 3-star while copies last"
         },
         {
           "id": "c",
-          "text": "A rival who holds more copies and rolls before you"
+          "text": "A rival who holds more copies than you and rolls before you each round"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, so two players can both get there when plenty are left. Racing for the same 3-star usually leaves both short."
+      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, so two players can both get there when plenty are left. Racing for the same 3-star usually leaves both short, and a rival ahead who rolls first takes the copies before you."
     },
     {
       "question": "Your next opponent's main damage comes from their left side. Where does your carry go?",
@@ -157,11 +157,11 @@
         },
         {
           "id": "b",
-          "text": "Straight in front of that side of their board"
+          "text": "In the front row on that side, so it reaches them first"
         },
         {
           "id": "c",
-          "text": "Anywhere: positioning doesn't change how fights go"
+          "text": "In the middle of your back row, the same as last round"
         }
       ],
       "correctOptionId": "a",

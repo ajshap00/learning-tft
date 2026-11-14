@@ -83,9 +83,9 @@
         {
           "question": "You've decided to save through stage 2. What does that mean for your board?",
           "options": [
-            { "id": "a", "text": "Sell units so you lose faster" },
+            { "id": "a", "text": "Field cheap units only, so the loss streak keeps going" },
             { "id": "b", "text": "Field your strongest units and only hold your gold" },
-            { "id": "c", "text": "Leave spaces empty to save gold" }
+            { "id": "c", "text": "Sell your pairs for gold, so interest builds sooner" }
           ],
           "correctOptionId": "b",
           "explanation": "Saving means holding your gold while you still play your strongest board. Losing on purpose only costs extra health."
@@ -94,8 +94,8 @@
           "question": "You hold three parts, and two of them make an item your 2-star unit can use. Which two do you combine?",
           "options": [
             { "id": "a", "text": "The two that make its item, keeping the most useful part" },
-            { "id": "b", "text": "Any two, as long as an item gets built" },
-            { "id": "c", "text": "None yet, wait until a fourth part arrives" }
+            { "id": "b", "text": "The two that make the strongest item, whoever can use it" },
+            { "id": "c", "text": "None yet: wait for a part that makes a better item" }
           ],
           "correctOptionId": "a",
           "explanation": "An early item on an upgraded unit helps you win now, and the part you keep decides what the next part can finish. Keep the one that makes strong items for many boards."
@@ -103,8 +103,8 @@
         {
           "question": "You saved through stage 2 and it's now early stage 3. What should you have decided?",
           "options": [
-            { "id": "a", "text": "Which player to lose to next" },
-            { "id": "b", "text": "How to keep saving until stage 5" },
+            { "id": "a", "text": "How to keep the loss streak going through stage 4" },
+            { "id": "b", "text": "Which round in stage 5 to spend the gold" },
             { "id": "c", "text": "Which round in stage 3 or 4 to spend the gold" }
           ],
           "correctOptionId": "c",
@@ -193,8 +193,8 @@
           "question": "Your next opponents look beatable, but no unit of yours holds an item and you have few upgrades. How safe is playing for wins?",
           "options": [
             { "id": "a", "text": "Not very: too few boxes are ticked" },
-            { "id": "b", "text": "Very safe, because beatable opponents are all that matters" },
-            { "id": "c", "text": "Safe, as long as you roll every round" }
+            { "id": "b", "text": "Fairly safe, because the opponents look beatable" },
+            { "id": "c", "text": "Safe enough, if you roll to add upgrades now" }
           ],
           "correctOptionId": "a",
           "explanation": "Play for wins when most boxes are true: an item on a 2-star unit, some upgrades, an item or combat card and beatable opponents. One box out of four isn't enough."
@@ -212,8 +212,8 @@
         {
           "question": "Why scout the next opponents before you spend to keep a streak?",
           "options": [
-            { "id": "a", "text": "Scouting adds gold to the streak" },
-            { "id": "b", "text": "The shop only opens after you scout" },
+            { "id": "a", "text": "It tells you how much gold they're saving" },
+            { "id": "b", "text": "It lets you copy the strongest board's layout" },
             { "id": "c", "text": "A streak you can't keep pays little" }
           ],
           "correctOptionId": "c",
@@ -299,9 +299,9 @@
         {
           "question": "When does an augment count as a clear signal in the opening?",
           "options": [
-            { "id": "a", "text": "Whenever it's a combat card" },
+            { "id": "a", "text": "When it's a combat card that adds power now" },
             { "id": "b", "text": "When it points toward one plan" },
-            { "id": "c", "text": "Only at the third augment round" }
+            { "id": "c", "text": "When it's the strongest card on offer" }
           ],
           "correctOptionId": "b",
           "explanation": "A clear signal is something that points one way: an early key unit with an item it can use, or an augment that points toward one plan."
@@ -310,17 +310,17 @@
           "question": "You saved through stage 2 and reach stage 4 with lots of gold but a weak board. What's the danger?",
           "options": [
             { "id": "a", "text": "From far behind there's no reliable way back" },
-            { "id": "b", "text": "Interest stops being paid in stage 4" },
-            { "id": "c", "text": "Loss streaks pay nothing in stage 4" }
+            { "id": "b", "text": "Spending it now would cut your interest for later" },
+            { "id": "c", "text": "Your saved gold earns less once stage 4 starts" }
           ],
           "correctOptionId": "a",
-          "explanation": "Saving's risk is real: losses grow each stage, so you must be strong by stage 4. Spend the gold on your board before the losses pile up."
+          "explanation": "Saving's risk is real: losses grow each stage, so you must be strong by stage 4. Interest still pays as usual, but the weak board is the danger, so spend the gold on it before the losses pile up."
         },
         {
           "question": "An item on an upgraded unit early in the game does two jobs. What are they?",
           "options": [
-            { "id": "a", "text": "It earns interest and saves gold" },
-            { "id": "b", "text": "It switches on traits and adds a board slot" },
+            { "id": "a", "text": "It earns streak gold and lets you hold more interest" },
+            { "id": "b", "text": "It switches on a trait and makes your board wider" },
             { "id": "c", "text": "It wins fights and points you to the carry that wants it" }
           ],
           "correctOptionId": "c",

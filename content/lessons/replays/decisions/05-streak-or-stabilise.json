@@ -85,7 +85,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Their boards won't get strong until stage 5"
+              "text": "They'll spike in stage 4, so your streak is safe for now"
             },
             {
               "id": "b",
@@ -93,7 +93,7 @@
             },
             {
               "id": "c",
-              "text": "Their spike makes your streak safer"
+              "text": "Their rolls cost them gold, so they may fall behind you"
             }
           ],
           "correctOptionId": "b",
@@ -108,30 +108,30 @@
             },
             {
               "id": "b",
-              "text": "No: a loss streak always ends when stage 3 does"
+              "text": "No: switch to winning now, then go back to saving next round"
             },
             {
               "id": "c",
-              "text": "Yes, and keep losing on purpose into stage 5"
+              "text": "Yes, and keep the streak going until your health is medium"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Keeping a loss streak a little longer needs health to spare, and the gold must still become a strong board soon. At low health it never fits."
+          "explanation": "Keeping a loss streak a little longer needs health to spare, and the gold must still become a strong board soon. High health can pay for one more loss, and spending to win for one round, then saving again, earns no streak gold. At low health it never fits."
         },
         {
           "question": "Your board has three 2-star units. Is it strong?",
           "options": [
             {
               "id": "a",
-              "text": "Yes, three 2-stars always win"
+              "text": "Yes, as long as your carry is one of the three"
             },
             {
               "id": "b",
-              "text": "No, only 3-star units count"
+              "text": "Probably not: 2-star boards rarely hold up for long"
             },
             {
               "id": "c",
-              "text": "That depends on the boards you're about to meet"
+              "text": "Compare it with the boards you're about to meet first"
             }
           ],
           "correctOptionId": "c",
@@ -220,7 +220,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Hold everything and hope the streak holds"
+              "text": "Let the streak end and save for a later spike"
             },
             {
               "id": "b",
@@ -228,18 +228,18 @@
             },
             {
               "id": "c",
-              "text": "Sell a unit to save up more gold"
+              "text": "Roll down hard, so the streak can't slip away"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "The bonus reaches +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight."
+          "explanation": "The bonus reaches +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight, and the board is already ahead without a big roll."
         },
         {
           "question": "In stage 3 you've switched between spending to win and saving after almost every round. When should you switch?",
           "options": [
             {
               "id": "a",
-              "text": "After every lost round"
+              "text": "After a loss, when your plan looks shakier"
             },
             {
               "id": "b",
@@ -247,7 +247,7 @@
             },
             {
               "id": "c",
-              "text": "Whenever you win a round"
+              "text": "After two results in a row that go the same way"
             }
           ],
           "correctOptionId": "b",
@@ -258,11 +258,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Loss streaks pay double"
+              "text": "Loss streaks pay more, to help players catch up"
             },
             {
               "id": "b",
-              "text": "Only win streaks pay a bonus"
+              "text": "Loss streaks pay less, since losses earn earlier carousel picks"
             },
             {
               "id": "c",
@@ -359,11 +359,11 @@
             },
             {
               "id": "b",
-              "text": "Streaks run out after a set number of rounds"
+              "text": "Opponents scout your board and copy its units"
             },
             {
               "id": "c",
-              "text": "Streak gold stops in stage 4"
+              "text": "Your luck runs out, since matchups are random each round"
             }
           ],
           "correctOptionId": "a",
@@ -374,11 +374,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Yes, every streak is worth protecting"
+              "text": "Yes, a streak pays more the longer it runs"
             },
             {
               "id": "b",
-              "text": "Yes, roll everything to keep it"
+              "text": "No, but roll a little so the board catches up"
             },
             {
               "id": "c",
@@ -397,11 +397,11 @@
             },
             {
               "id": "b",
-              "text": "Keep losing to save up more gold"
+              "text": "Hold the streak gold until your interest is full"
             },
             {
               "id": "c",
-              "text": "Sell units to rebuild your interest"
+              "text": "Save the streak gold for a level up next stage"
             }
           ],
           "correctOptionId": "a",

@@ -57,8 +57,8 @@
           "question": "Before your first game, what's the most useful thing to pick?",
           "options": [
             { "id": "a", "text": "One team plan: the units, traits and items you aim for" },
-            { "id": "b", "text": "A new plan for every round" },
-            { "id": "c", "text": "Nothing, because it's better to decide once the game starts" }
+            { "id": "b", "text": "A different plan each game, so you see more of them" },
+            { "id": "c", "text": "Your first few units, and decide the rest as you go" }
           ],
           "correctOptionId": "a",
           "explanation": "Picking one team plan before you start, from the Boards page, a guide or a player you've watched, gives every round a purpose."
@@ -67,11 +67,11 @@
           "question": "You finish 8th. What's the best thing to do next?",
           "options": [
             { "id": "a", "text": "Look back at the game and pick one thing to try next time" },
-            { "id": "b", "text": "Start the next game straight away and forget it" },
-            { "id": "c", "text": "Change everything about how you play" }
+            { "id": "b", "text": "Start the next game straight away while it's fresh" },
+            { "id": "c", "text": "Pick a new team plan, since this one didn't work" }
           ],
           "correctOptionId": "a",
-          "explanation": "Every game teaches you something, even an 8th place. A minute looking back, then one thing to try, helps more than changing everything."
+          "explanation": "Every game teaches you something, even an 8th place. A minute looking back, then one thing to try, helps more than dropping your plan after one game."
         },
         {
           "question": "It's 5-1, your board is solid, and you hold 60 gold. What does the plan say about that gold?",
@@ -153,7 +153,7 @@
           "options": [
             { "id": "a", "text": "Once one or two plans feel easy" },
             { "id": "b", "text": "From your very first game" },
-            { "id": "c", "text": "Never, because one plan is all you need" }
+            { "id": "c", "text": "Once you've finished in the top {{topPlacementCutoff}}" }
           ],
           "correctOptionId": "a",
           "explanation": "Learn one or two plans well first, then branch out once they feel easy."
@@ -228,8 +228,8 @@
           "question": "You've lost your first three fights against other players. What does the plan say?",
           "options": [
             { "id": "a", "text": "Keep combining items and playing your strongest board" },
-            { "id": "b", "text": "Sell your team and start over" },
-            { "id": "c", "text": "Stop buying units until stage 3" }
+            { "id": "b", "text": "Switch to a new team plan, since this one is failing" },
+            { "id": "c", "text": "Sell your pairs and buy pricier units instead" }
           ],
           "correctOptionId": "a",
           "explanation": "Losing a few early fights is fine, because early losses cost only a little health. Keep pairing units, combining items and playing your strongest board."
@@ -238,8 +238,8 @@
           "question": "In the middle of the game, how fast should you level?",
           "options": [
             { "id": "a", "text": "At a steady pace, such as level 6 around {{level6Round}}" },
-            { "id": "b", "text": "Not at all until stage 5" },
-            { "id": "c", "text": "As fast as you can, spending all your gold" }
+            { "id": "b", "text": "Slowly, holding off leveling until stage 5" },
+            { "id": "c", "text": "As fast as you can, buying experience each round" }
           ],
           "correctOptionId": "a",
           "explanation": "Level up at a steady pace while you save toward {{maxInterestGold}}, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."

@@ -14,7 +14,7 @@
     {
       "heading": "Early game: stage 2",
       "lines": [
-        "In stage 2, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
+        "In stage 2, the early game, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
         "Any trait that turns on helps, and you can keep pairs on your bench while you look for the third copy."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "none", "traits": true}
@@ -22,7 +22,7 @@
     {
       "heading": "Mid game: stage 3",
       "lines": [
-        "In stage 3, start moving toward your planned board.",
+        "In stage 3, the mid game, start moving toward your planned board.",
         "Replace your weakest unit with a stronger one that shares a trait, and make only one or two swaps at a time."
       ],
       "figure": {"kind": "board", "step": "mid", "highlight": "none", "traits": true}
@@ -30,7 +30,7 @@
     {
       "heading": "Late game: from stage 4",
       "lines": [
-        "From stage 4, add the expensive units that finish your board.",
+        "From stage 4, the late game, add the expensive units that finish your board.",
         "They replace the early units that were holding your items, so move those items to your final carry and tank.",
         "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
         "By stage 5, saved gold does little for you, so spend it on upgrades rather than holding on to it."
@@ -128,15 +128,15 @@
         },
         {
           "id": "b",
-          "text": "Sell your whole board and rebuild it in one round"
+          "text": "Swap most of your board in one round, to reach your planned board sooner"
         },
         {
           "id": "c",
-          "text": "Keep your stage 2 units and never change them"
+          "text": "Keep your stage 2 units until your carry is 3-star"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Selling everything loses fights while you rebuild, and never changing leaves you with a stage 2 board."
+      "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Swapping most of the board in one round risks switching traits off and dropping 2-stars too soon, and waiting for a 3-star carry leaves you on a stage 2 board."
     },
     {
       "question": "Early in the game, which is often stronger?",

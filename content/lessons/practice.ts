@@ -111,7 +111,7 @@ function howYouWin({ press = "Click" }: PracticeContext): PracticePlan {
       {
         instruction: `${press} the player list on the picture: the part that shows every player's health.`,
         why: `Everyone starts with ${rules.startingHealth} health, and you lose some each time you lose a fight.`,
-        hint: `Look down the right edge: one row per player, each with a number. ${press} it in the picture, or press Players in the row of buttons above.`,
+        hint: `Look down the right edge: one row per player, each with a number. ${press} it in the picture, or press Players in the row of part buttons.`,
         praise: `Right, that's the player list. Your row is the bright one. The last of the ${rules.players} players with health left wins.`,
         done: (_s, picked) => picked === "players",
         target: "players",
@@ -127,7 +127,7 @@ function gameFlow({ screen, press = "Click" }: PracticeContext): PracticePlan {
     tasks: [
       {
         instruction: `${press} the stage tracker on the picture: the part that shows which round you are in.`,
-        hint: `Look at the top middle. "${screen.stage}" means stage ${screen.stage.split("-")[0]}, round ${screen.stage.split("-")[1]}. ${press} it in the picture, or press Stage in the row of buttons above.`,
+        hint: `Look at the top middle. "${screen.stage}" means stage ${screen.stage.split("-")[0]}, round ${screen.stage.split("-")[1]}. ${press} it in the picture, or press Stage in the row of part buttons.`,
         praise: "Right, that's the stage tracker. Each icon is one round of this stage, and the gold one is now. Crossed swords mean a fight against another player.",
         done: (_s, picked) => picked === "stage",
         target: "stage",
@@ -163,7 +163,7 @@ function gold(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `${press} your gold on the picture.`,
-        hint: `It's the number with a coin, in the middle just above the shop. ${press} it in the picture, or press Gold in the row of buttons above.`,
+        hint: `It's the number with a coin, in the middle just above the shop. ${press} it in the picture, or press Gold in the row of part buttons.`,
         praise: "Right, that's your gold. Everything you buy is paid from it.",
         done: (_s, picked) => picked === "gold",
         target: "gold",
@@ -370,7 +370,7 @@ function shopOdds(ctx: PracticeContext): PracticePlan | null {
       {
         instruction: `${press} the shop odds on the picture.`,
         why: "They tell you how often each unit cost shows up in your shop at your level.",
-        hint: `Look at the top of the shop panel, beside your level: five colored shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of buttons above.`,
+        hint: `Look at the top of the shop panel, beside your level: five colored shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of part buttons.`,
         praise: "Right, that's the shop odds strip. One entry per cost, from 1-cost units (gray) to 5-cost units (gold).",
         done: (_s, picked) => picked === "odds",
         target: "odds",

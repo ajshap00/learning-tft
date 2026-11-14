@@ -37,7 +37,7 @@
           ],
           "bestOptionId": "copy",
           "matters": [
-            "Three copies of the same unit combine into a 2-star straight away, with about 1.8 times the health and 1.5 times the attack damage of one copy.",
+            "Three copies of the same unit combine into a 2-star straight away, with about {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage of one copy.",
             "The copy costs 1 gold, while the 3-cost unit takes all 3.",
             "With 3 gold you earn no interest either way."
           ],
@@ -66,7 +66,7 @@
         {
           "question": "The shop shows nothing you want, and you don't reroll. Do you see new units next round?",
           "options": [
-            { "id": "a", "text": "Only if you pay for a reroll first" },
+            { "id": "a", "text": "No, you need to pay for a reroll to see new units" },
             { "id": "b", "text": "Yes, the shop fills with new offers for free" },
             { "id": "c", "text": "No, the same units stay until you buy one" }
           ],
@@ -77,8 +77,8 @@
           "question": "Early on, which is often stronger: a 2-star 1-cost unit or a 1-star 3-cost unit?",
           "options": [
             { "id": "a", "text": "Often the 2-star 1-cost unit" },
-            { "id": "b", "text": "Always the 3-cost unit" },
-            { "id": "c", "text": "They're always equal" }
+            { "id": "b", "text": "Often the 1-star 3-cost unit" },
+            { "id": "c", "text": "They're usually about equal" }
           ],
           "correctOptionId": "a",
           "explanation": "A cheap 2-star is often stronger than a pricier 1-star, and both cost the same {{copiesToUpgrade}} gold. Right-click each to compare their health."
@@ -140,8 +140,8 @@
           "question": "Your bench is full, and the third copy of one of your pairs shows up in the shop. Can you buy it?",
           "options": [
             { "id": "a", "text": "Yes, because the copies join straight away" },
-            { "id": "b", "text": "No, you must sell a unit first" },
-            { "id": "c", "text": "Only if it's a 1-cost unit" }
+            { "id": "b", "text": "No, because a full bench can't take one more unit" },
+            { "id": "c", "text": "No, because the shop locks while your bench is full" }
           ],
           "correctOptionId": "a",
           "explanation": "A full bench never blocks an upgrade: the copy that finishes it combines with the other two at once, so it needs no space of its own."
@@ -230,19 +230,19 @@
         {
           "question": "Three copies combine into a 2-star. How does it compare with one copy?",
           "options": [
-            { "id": "a", "text": "About 1.8 times the health and 1.5 times the attack damage" },
-            { "id": "b", "text": "Exactly three times as strong" },
-            { "id": "c", "text": "The same, only with a new look" }
+            { "id": "a", "text": "About {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage" },
+            { "id": "b", "text": "About three times as strong, since it takes three copies" },
+            { "id": "c", "text": "Slightly stronger, with a little more health" }
           ],
           "correctOptionId": "a",
-          "explanation": "A 2-star has about 1.8 times the health and 1.5 times the attack damage of one copy, which is why upgrading is worth so much."
+          "explanation": "A 2-star has about {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage of one copy, which is why upgrading is worth so much."
         },
         {
           "question": "Another player sells a unit you're collecting. What happens to its copies?",
           "options": [
             { "id": "a", "text": "They go back into the pool, so you can find them" },
-            { "id": "b", "text": "They leave the game for good" },
-            { "id": "c", "text": "They go straight to your bench" }
+            { "id": "b", "text": "They leave the game, so fewer copies remain" },
+            { "id": "c", "text": "They go to your bench, since you're collecting that unit" }
           ],
           "correctOptionId": "a",
           "explanation": "Selling a unit puts its copies back in the shared pool, so any player, you included, can find them again."

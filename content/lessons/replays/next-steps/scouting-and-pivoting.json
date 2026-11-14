@@ -101,11 +101,11 @@
             },
             {
               "id": "b",
-              "text": "Wait until you fight them"
+              "text": "Wait until you fight them, then watch the fight"
             },
             {
               "id": "c",
-              "text": "You can't see other boards"
+              "text": "Open the Boards page during the planning time"
             }
           ],
           "correctOptionId": "a",
@@ -120,11 +120,11 @@
             },
             {
               "id": "b",
-              "text": "Your carry will show up in your shop more often"
+              "text": "Your carry shows up more often, since it's popular"
             },
             {
               "id": "c",
-              "text": "Nothing changes for you"
+              "text": "Not much, because each player has their own shop"
             }
           ],
           "correctOptionId": "a",
@@ -248,7 +248,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, sell your whole board"
+              "text": "Yes, if the shop had none of your units"
             }
           ],
           "correctOptionId": "a",
@@ -282,11 +282,11 @@
             },
             {
               "id": "b",
-              "text": "Holding every unit you've ever bought"
+              "text": "Playing many traits at once"
             },
             {
               "id": "c",
-              "text": "Never scouting, so you aren't distracted"
+              "text": "Skipping scouting, so you aren't distracted"
             }
           ],
           "correctOptionId": "a",
@@ -375,11 +375,11 @@
             },
             {
               "id": "b",
-              "text": "Only after you lose a fight"
+              "text": "After you lose a fight, to see what beat you"
             },
             {
               "id": "c",
-              "text": "Only once, at the start of the game"
+              "text": "At the start of the game, once you've seen the lobby"
             }
           ],
           "correctOptionId": "a",
@@ -398,7 +398,7 @@
             },
             {
               "id": "c",
-              "text": "Only in the last round"
+              "text": "Late, at level 9"
             }
           ],
           "correctOptionId": "a",
@@ -413,11 +413,11 @@
             },
             {
               "id": "b",
-              "text": "No, only health matters"
+              "text": "No, stick with the plan you started with"
             },
             {
               "id": "c",
-              "text": "No, you should never change plan"
+              "text": "No, items and shops change too often to follow"
             }
           ],
           "correctOptionId": "a",

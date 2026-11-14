@@ -248,7 +248,7 @@
             },
             {
               "id": "b",
-              "text": "On your main tank, whatever it does"
+              "text": "On your main tank"
             },
             {
               "id": "c",
@@ -271,7 +271,7 @@
             },
             {
               "id": "c",
-              "text": "Nobody, so it waits on the bench"
+              "text": "Nobody yet, so it waits on the bench until then"
             }
           ],
           "correctOptionId": "a",
@@ -386,7 +386,7 @@
             },
             {
               "id": "c",
-              "text": "None, so move all its items to the tank"
+              "text": "One that adds mana or ability power"
             }
           ],
           "correctOptionId": "a",
@@ -401,11 +401,11 @@
             },
             {
               "id": "b",
-              "text": "Both on the carry"
+              "text": "Both on the carry, so it stacks items"
             },
             {
               "id": "c",
-              "text": "Both on the support unit"
+              "text": "Defensive on the carry, damage on the main tank"
             }
           ],
           "correctOptionId": "a",

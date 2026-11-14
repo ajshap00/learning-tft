@@ -88,11 +88,11 @@
             },
             {
               "id": "b",
-              "text": "Nothing, because a stronger unit always helps"
+              "text": "Its cost, because a pricier unit makes the board stronger"
             },
             {
               "id": "c",
-              "text": "Only whether the new unit costs more"
+              "text": "Whether the new unit is 2-star, and swap if it is"
             }
           ],
           "correctOptionId": "a",
@@ -107,11 +107,11 @@
             },
             {
               "id": "b",
-              "text": "The most expensive 1-star units you can afford"
+              "text": "The priciest 1-star units you can afford, for their higher stats"
             },
             {
               "id": "c",
-              "text": "Only units that appear in your final board"
+              "text": "Units from your final board, even if they stay at 1 star"
             }
           ],
           "correctOptionId": "a",
@@ -126,11 +126,11 @@
             },
             {
               "id": "b",
-              "text": "All at once, by selling half your board"
+              "text": "Together in one round, replacing your stage 2 units"
             },
             {
               "id": "c",
-              "text": "Not until stage 5, then all together"
+              "text": "Hold them on the bench until stage 4 begins"
             }
           ],
           "correctOptionId": "a",
@@ -252,7 +252,7 @@
             },
             {
               "id": "c",
-              "text": "They go to the bench and keep the items there"
+              "text": "They move to the bench and hold the items for later"
             }
           ],
           "correctOptionId": "a",
@@ -267,11 +267,11 @@
             },
             {
               "id": "b",
-              "text": "Keep the 2-star for the rest of the game"
+              "text": "Keep the 2-star, because upgraded units beat pricier ones"
             },
             {
               "id": "c",
-              "text": "Sell both and buy something new"
+              "text": "Bench the 4-cost until it reaches 2 stars"
             }
           ],
           "correctOptionId": "a",
@@ -375,7 +375,7 @@
             },
             {
               "id": "c",
-              "text": "Never, because the holder should keep them"
+              "text": "Once the carry reaches 3 stars"
             }
           ],
           "correctOptionId": "a",

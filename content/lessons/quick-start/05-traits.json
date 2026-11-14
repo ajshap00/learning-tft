@@ -86,7 +86,7 @@
         },
         {
           "id": "c",
-          "text": "Yes, but only once the fight starts"
+          "text": "Yes, the bench unit joins in once the fight starts"
         }
       ],
       "correctOptionId": "b",
@@ -120,11 +120,11 @@
         },
         {
           "id": "b",
-          "text": "Strong units that share no traits"
+          "text": "The strongest units you can buy, so each fights well alone"
         },
         {
           "id": "c",
-          "text": "Units with as many different traits as possible"
+          "text": "Units with many different traits, so more traits show"
         }
       ],
       "correctOptionId": "a",

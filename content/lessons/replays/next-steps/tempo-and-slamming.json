@@ -108,7 +108,7 @@
             },
             {
               "id": "b",
-              "text": "Nothing, because the item stays on that unit forever"
+              "text": "Leave it there, because items can't leave a unit once given"
             },
             {
               "id": "c",
@@ -374,7 +374,7 @@
             },
             {
               "id": "c",
-              "text": "Only in stage 5"
+              "text": "When it's late in the game"
             }
           ],
           "correctOptionId": "a",

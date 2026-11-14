@@ -117,11 +117,11 @@
         },
         {
           "id": "b",
-          "text": "Yes, spend everything you have to keep it going"
+          "text": "Usually yes, so spend gold to keep the streak going"
         },
         {
           "id": "c",
-          "text": "Sell units so you start a loss streak instead"
+          "text": "Yes, because a long streak pays more each round"
         }
       ],
       "correctOptionId": "a",
@@ -136,15 +136,15 @@
         },
         {
           "id": "b",
-          "text": "Buy every copy you see, whatever it costs"
+          "text": "Roll harder, since the copies will turn up in the end"
         },
         {
           "id": "c",
-          "text": "Stop scouting so it does not worry you"
+          "text": "Stop scouting, so you can focus on your board"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Other players collecting your units and upgrades that don't come are both good reasons to pivot, because fewer copies are left for you. Buying at any price or looking away won't bring those copies back."
+      "explanation": "Other players collecting your units and upgrades that don't come are both good reasons to pivot, because fewer copies are left for you. Rolling harder or looking away won't bring those copies back."
     },
     {
       "question": "You decide to pivot. What is the safe way?",
@@ -155,11 +155,11 @@
         },
         {
           "id": "b",
-          "text": "Sell your whole board and rebuild it in one round"
+          "text": "Sell your old board, then buy the new units in one round"
         },
         {
           "id": "c",
-          "text": "Sell the old units and leave their items on the bench"
+          "text": "Sell the old units, then leave their items on the bench for later"
         }
       ],
       "correctOptionId": "a",

@@ -113,15 +113,15 @@
         },
         {
           "id": "b",
-          "text": "The carry's item, because damage always comes first"
+          "text": "The carry's item, to end fights before the front line falls"
         },
         {
           "id": "c",
-          "text": "Neither: hold both parts for later"
+          "text": "Neither: hold both parts for a stronger item next stage"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Build for how you're losing. If the front line falls first, your carry never gets the time to deal its damage, so the tank item wins more fights."
+      "explanation": "Build for how you're losing. If the front line falls first, your carry never gets the time to deal its damage, so the tank item wins more fights. Parts held on the bench help in no fight."
     },
     {
       "question": "It's stage 2 and you hold three parts with no clear plan. What does the lesson suggest?",
@@ -151,15 +151,15 @@
         },
         {
           "id": "b",
-          "text": "Switch to a new board built around that item"
+          "text": "Switch toward a board built around that item, since it's a signal"
         },
         {
           "id": "c",
-          "text": "Sell your carry to make room for one that uses it"
+          "text": "Hold it on the bench until a unit that suits it shows up"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Late in the game, one item isn't worth rebuilding a board for. Early, an item like that can set your plan; by stage 4 it fits into the board you have."
+      "explanation": "Late in the game, one item isn't worth rebuilding a board for. Early, an item like that can set your plan; by stage 4 it fits into the board you have. On the bench it helps in no fight."
     }
   ],
   "scenarios": [

@@ -135,15 +135,15 @@
         },
         {
           "id": "b",
-          "text": "Scaling cards are always the strongest ones offered"
+          "text": "Scaling cards add the most power to the next few fights"
         },
         {
           "id": "c",
-          "text": "Losses in the early game don't cost any health"
+          "text": "It fits any board, so your units don't matter to it"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Scaling needs rounds to pay off. Early, with high health, you have those rounds; late or at low health you don't."
+      "explanation": "Scaling needs rounds to pay off, so it adds little to the next few fights. Early, with high health, you have those rounds; late or at low health you don't. Like any card, its value still depends on your board."
     },
     {
       "question": "A card boosts a trait you play with only one unit, and your board is nearly finished. What's the lesson's view?",
@@ -154,11 +154,11 @@
         },
         {
           "id": "b",
-          "text": "Take it and rebuild the board around that trait"
+          "text": "Take it and add units for that trait over the next rounds"
         },
         {
           "id": "c",
-          "text": "Take it, because trait cards always beat combat cards"
+          "text": "Take it, since one of your units already plays that trait"
         }
       ],
       "correctOptionId": "a",

@@ -230,7 +230,7 @@
             },
             {
               "id": "c",
-              "text": "Only when your health is low"
+              "text": "When your health is low"
             }
           ],
           "correctOptionId": "a",
@@ -245,11 +245,11 @@
             },
             {
               "id": "b",
-              "text": "Economy augments stop paying after stage 3"
+              "text": "Economy augments stop paying after stage 3, so they run out"
             },
             {
               "id": "c",
-              "text": "You can only hold one economy augment"
+              "text": "Economy augments make your units weaker in fights"
             }
           ],
           "correctOptionId": "a",
@@ -264,11 +264,11 @@
             },
             {
               "id": "b",
-              "text": "Yes, strong augments are always worth it"
+              "text": "Usually yes, because strong augments help any board"
             },
             {
               "id": "c",
-              "text": "Yes, and switch your whole board to that trait at once"
+              "text": "Yes, and switch your board to that trait soon after"
             }
           ],
           "correctOptionId": "a",
@@ -372,11 +372,11 @@
             },
             {
               "id": "b",
-              "text": "No, free units only help at low health"
+              "text": "No, free units help most at low health"
             },
             {
               "id": "c",
-              "text": "No, free units only suit a board with no plan"
+              "text": "No, free units suit a board with no plan yet"
             }
           ],
           "correctOptionId": "a",
@@ -414,7 +414,7 @@
             },
             {
               "id": "c",
-              "text": "Boost one trait only"
+              "text": "Boost one trait you play"
             }
           ],
           "correctOptionId": "a",

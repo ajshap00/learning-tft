@@ -84,7 +84,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Yes, because trait cards always win late"
+              "text": "Often, since a new trait adds a lot of power"
             },
             {
               "id": "b",
@@ -92,7 +92,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, as long as you sell your carry first"
+              "text": "Yes, if the card is the strongest one on offer"
             }
           ],
           "correctOptionId": "b",
@@ -103,11 +103,11 @@
           "options": [
             {
               "id": "a",
-              "text": "The card changed between games"
+              "text": "You played it better last game than this one"
             },
             {
               "id": "b",
-              "text": "Augments are random in strength"
+              "text": "Its strength depends on how many players take it"
             },
             {
               "id": "c",
@@ -223,15 +223,15 @@
           "options": [
             {
               "id": "a",
-              "text": "It can matter more"
+              "text": "It can matter more, since it fills a gap"
             },
             {
               "id": "b",
-              "text": "A general boost always wins"
+              "text": "It usually matters less, since a general boost helps every fight"
             },
             {
               "id": "c",
-              "text": "Neither makes a difference"
+              "text": "About the same, since both add power"
             }
           ],
           "correctOptionId": "a",
@@ -242,7 +242,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Scaling cards stop working late"
+              "text": "Combat cards get stronger as the stages go on"
             },
             {
               "id": "b",
@@ -250,7 +250,7 @@
             },
             {
               "id": "c",
-              "text": "Late rounds only offer combat cards"
+              "text": "Scaling cards cost health to use, which late boards can't spare"
             }
           ],
           "correctOptionId": "b",
@@ -265,11 +265,11 @@
             },
             {
               "id": "b",
-              "text": "First-round cards are always the strongest"
+              "text": "Early on your board is strong enough to follow any card"
             },
             {
               "id": "c",
-              "text": "You can't change plans after the first round"
+              "text": "Later cards are weaker, so the first one matters most"
             }
           ],
           "correctOptionId": "a",
@@ -357,11 +357,11 @@
             },
             {
               "id": "b",
-              "text": "Late, once your board is finished"
+              "text": "Late, once your board is finished and has room"
             },
             {
               "id": "c",
-              "text": "Never, whatever the round"
+              "text": "Mid game, once your gold can pay for the switch"
             }
           ],
           "correctOptionId": "a",

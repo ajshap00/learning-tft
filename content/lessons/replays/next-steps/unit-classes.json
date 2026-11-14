@@ -91,7 +91,7 @@
             },
             {
               "id": "c",
-              "text": "In a back corner, gaining mana only over time"
+              "text": "In the back row, gaining mana over time"
             }
           ],
           "correctOptionId": "a",
@@ -106,11 +106,11 @@
             },
             {
               "id": "b",
-              "text": "Casters can't cast at all from the front row"
+              "text": "Casters lose their mana while they stand in front"
             },
             {
               "id": "c",
-              "text": "It needed more units sharing its trait to cast"
+              "text": "It needed a trait turned on before it could cast"
             }
           ],
           "correctOptionId": "a",
@@ -125,11 +125,11 @@
             },
             {
               "id": "b",
-              "text": "In the back row, next to your casters"
+              "text": "In the back row, next to your casters and marksmen"
             },
             {
               "id": "c",
-              "text": "Alone in a back corner"
+              "text": "In a back corner, ready to reach the enemy"
             }
           ],
           "correctOptionId": "a",
@@ -272,11 +272,11 @@
             },
             {
               "id": "b",
-              "text": "Only ability power"
+              "text": "Ability power, like Magic units"
             },
             {
               "id": "c",
-              "text": "Neither, only health"
+              "text": "Attack damage, like Attack units"
             }
           ],
           "correctOptionId": "a",
@@ -385,7 +385,7 @@
             },
             {
               "id": "c",
-              "text": "Nothing, because tanks win fights alone"
+              "text": "More armor and magic resist on its tanks"
             }
           ],
           "correctOptionId": "a",
@@ -419,11 +419,11 @@
             },
             {
               "id": "b",
-              "text": "Only the Magic Caster"
+              "text": "The Magic Caster, because Magic means mana"
             },
             {
               "id": "c",
-              "text": "Neither, because only tanks gain mana that way"
+              "text": "The Attack Caster, because it attacks more often"
             }
           ],
           "correctOptionId": "a",

@@ -123,7 +123,7 @@
         },
         {
           "id": "c",
-          "text": "Sitting on the bench, safe until the fight ends"
+          "text": "In the back row behind your marksmen, so enemies reach it last"
         }
       ],
       "correctOptionId": "a",
@@ -138,7 +138,7 @@
         },
         {
           "id": "b",
-          "text": "The back corner on the left"
+          "text": "The back corner on the left, behind your tanks"
         },
         {
           "id": "c",

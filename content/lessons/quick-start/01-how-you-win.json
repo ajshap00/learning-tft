@@ -49,8 +49,8 @@
       "lines": [
         "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes 1st.",
         "If two players are knocked out in the same round, whoever's health ended closer to {{eliminatedAtHealth}} places higher; if that's a tie, whoever had more health the round before.",
-        "Finishing in the top {{topPlacementCutoff}} counts as a good game, so you don't have to win to have played well.",
-        "1st place is still the goal to aim for."
+        "1st place is the goal to aim for, but you don't have to win to have played well.",
+        "Finishing in the top {{topPlacementCutoff}} counts as a good game."
       ],
       "figure": {"kind": "health", "show": "places"}
     },
@@ -103,11 +103,11 @@
         },
         {
           "id": "b",
-          "text": "No, only 1st place counts"
+          "text": "No, a good game means finishing 1st"
         },
         {
           "id": "c",
-          "text": "Only if you never lost a fight"
+          "text": "It depends on how many fights you won"
         }
       ],
       "correctOptionId": "a",
@@ -126,7 +126,7 @@
         },
         {
           "id": "c",
-          "text": "Only the player with fewer units left"
+          "text": "The player with fewer units left"
         }
       ],
       "correctOptionId": "a",
@@ -141,11 +141,11 @@
         },
         {
           "id": "b",
-          "text": "Stop buying units, because the game is lost"
+          "text": "Expect to finish low, because early losses decide the game"
         },
         {
           "id": "c",
-          "text": "Sell your whole team so you can start fresh"
+          "text": "Buy new units right away, because early losses cost the most health"
         }
       ],
       "correctOptionId": "a",

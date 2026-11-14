@@ -148,15 +148,15 @@
         },
         {
           "id": "b",
-          "text": "Hold your gold to stay safe"
+          "text": "Hold your gold to keep full interest for later rounds"
         },
         {
           "id": "c",
-          "text": "Sell units to save gold for later"
+          "text": "Make safe upgrades that could hold 2nd place"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With 2nd place nearly secured, a bold move costs little if it fails and could win 1st place, so it's worth taking."
+      "explanation": "With 2nd place nearly secured, a bold move costs little if it fails and could win 1st place, so it's worth taking. Safe upgrades only protect a place nobody below can take, and gold held to the end is wasted."
     },
     {
       "question": "Your board is capped. What matters most in the remaining fights?",
@@ -167,11 +167,11 @@
         },
         {
           "id": "b",
-          "text": "Keeping {{maxInterestGold}} gold for interest"
+          "text": "Keeping {{maxInterestGold}} gold so interest still pays"
         },
         {
           "id": "c",
-          "text": "Rolling every round for any unit"
+          "text": "Rolling each round for a few more upgrades"
         }
       ],
       "correctOptionId": "a",

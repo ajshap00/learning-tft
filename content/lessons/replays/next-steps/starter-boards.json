@@ -229,11 +229,11 @@
             },
             {
               "id": "b",
-              "text": "All three fixes at once, to save time"
+              "text": "All three fixes at once, so you improve faster"
             },
             {
               "id": "c",
-              "text": "A brand-new board instead"
+              "text": "A new board, since this one has too many problems"
             }
           ],
           "correctOptionId": "a",
@@ -248,11 +248,11 @@
             },
             {
               "id": "b",
-              "text": "Which player finished 1st"
+              "text": "Which player finished 1st and what they played"
             },
             {
               "id": "c",
-              "text": "How many minutes the game lasted"
+              "text": "How many rounds you won in a row"
             }
           ],
           "correctOptionId": "a",
@@ -271,7 +271,7 @@
             },
             {
               "id": "c",
-              "text": "You should stop buying units until stage 3"
+              "text": "Your carry is the problem, so sell it now"
             }
           ],
           "correctOptionId": "a",
@@ -380,11 +380,11 @@
             },
             {
               "id": "b",
-              "text": "Keep only your first board and roll harder"
+              "text": "Stick with your first board and roll harder for it"
             },
             {
               "id": "c",
-              "text": "Pick a random board every game"
+              "text": "Pick a different board each game, so you're harder to follow"
             }
           ],
           "correctOptionId": "a",
@@ -399,11 +399,11 @@
             },
             {
               "id": "b",
-              "text": "Switch to a new board every game from now on"
+              "text": "It's time to switch to a new board each game"
             },
             {
               "id": "c",
-              "text": "Stop writing notes after games"
+              "text": "It's time to stop writing notes after games"
             }
           ],
           "correctOptionId": "a",

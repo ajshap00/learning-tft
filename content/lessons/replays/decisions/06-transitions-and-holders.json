@@ -96,7 +96,7 @@
             },
             {
               "id": "c",
-              "text": "Any unit, since holders don't need the items"
+              "text": "Whichever early unit is 2-star, since it fights longest"
             }
           ],
           "correctOptionId": "b",
@@ -111,11 +111,11 @@
             },
             {
               "id": "b",
-              "text": "Straight away, whatever it replaces"
+              "text": "Straight away, so it starts winning fights sooner"
             },
             {
               "id": "c",
-              "text": "Only once every final unit is collected"
+              "text": "Once you hold enough final units to swap together"
             }
           ],
           "correctOptionId": "a",
@@ -126,11 +126,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Whether the new unit cost enough"
+              "text": "Whether the new unit cost more than the old one"
             },
             {
               "id": "b",
-              "text": "How much gold you have left"
+              "text": "Whether the gold spent on it was worth it"
             },
             {
               "id": "c",
@@ -223,7 +223,7 @@
           "options": [
             {
               "id": "a",
-              "text": "None, because more options are always safer"
+              "text": "Little: more options keep you safe from contests"
             },
             {
               "id": "b",
@@ -231,7 +231,7 @@
             },
             {
               "id": "c",
-              "text": "Your interest stops"
+              "text": "None yet: stage 5 is soon enough to choose one"
             }
           ],
           "correctOptionId": "b",
@@ -246,11 +246,11 @@
             },
             {
               "id": "b",
-              "text": "Your most expensive units"
+              "text": "The cheapest ones, since they're easy to buy back"
             },
             {
               "id": "c",
-              "text": "Your carry's spare copies"
+              "text": "The 1-star units, since they add the least"
             }
           ],
           "correctOptionId": "a",
@@ -357,11 +357,11 @@
             },
             {
               "id": "b",
-              "text": "You should have sold more units"
+              "text": "You swapped in units that were too cheap"
             },
             {
               "id": "c",
-              "text": "Nothing, because losses are normal"
+              "text": "Nothing much: losses during a transition are expected"
             }
           ],
           "correctOptionId": "a",
@@ -372,11 +372,11 @@
           "options": [
             {
               "id": "a",
-              "text": "No, never upgrade a unit you'll replace later"
+              "text": "No, save the gold for units on your final board"
             },
             {
               "id": "b",
-              "text": "Yes, and keep rolling for its 3-star too"
+              "text": "Yes, and roll a little for its 3-star while it's cheap"
             },
             {
               "id": "c",
@@ -395,11 +395,11 @@
             },
             {
               "id": "b",
-              "text": "Items on the bench lose their stats over time"
+              "text": "Holders make items stronger, and the carry gets that boost later"
             },
             {
               "id": "c",
-              "text": "The carry can only take items from a holder"
+              "text": "The bench has no room for items once it fills with units"
             }
           ],
           "correctOptionId": "a",

@@ -174,15 +174,15 @@
         },
         {
           "id": "b",
-          "text": "Losing your first fight against another player"
+          "text": "Two early 2-star units, even before any item"
         },
         {
           "id": "c",
-          "text": "Holding more gold than any other player in the game"
+          "text": "A combat augment that suits no plan in particular"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A key unit with an item it can use, or an augment that points one way, tells you which plan to commit to."
+      "explanation": "A key unit with an item it can use, or an augment that points one way, tells you which plan to commit to. Upgrades with no item, or a card that suits no plan, don't point anywhere yet."
     },
     {
       "question": "You've built an item. Which leftover part is best to keep?",
@@ -193,15 +193,15 @@
         },
         {
           "id": "b",
-          "text": "One that only suits a board you aren't playing"
+          "text": "One that makes the strongest item for a single carry"
         },
         {
           "id": "c",
-          "text": "It makes no difference which one you keep"
+          "text": "One that suits the unit you hold now, even if few boards use it"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A part that makes strong items for many boards is more likely to finish something useful with whatever you pick up next."
+      "explanation": "A part that makes strong items for many boards is more likely to finish something useful with whatever you pick up next. A part that suits one carry or one unit only helps if that plan works out."
     },
     {
       "question": "Why does winning some fights and losing others pay least?",
@@ -212,15 +212,15 @@
         },
         {
           "id": "b",
-          "text": "You get skipped at the next carousel"
+          "text": "It leaves you too little gold to reach full interest"
         },
         {
           "id": "c",
-          "text": "Your interest stops being paid that round"
+          "text": "Its wins pay no gold unless they come in a row"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Winning some and losing some breaks every streak, so you get no bonus gold but still lose health."
+      "explanation": "Winning some and losing some breaks every streak, so you get no bonus gold but still lose health. Each win still pays +{{pvpWinGold}} gold, and interest depends only on the gold you hold."
     }
   ]
 }

@@ -438,7 +438,8 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   // late-game-cap-out
   "level-ten-low": (v) => v.carry?.cost === 5 && v.carry.stars === 2 && v.lowestStars >= 2 && v.carry.items === 3,
   "keep-third-safe": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.tank?.stars === 3,
-  "core-done-level-9": (v) => v.carry?.cost === 1 && v.carry.stars === 3 && v.carry.items === 3 && v.tank?.stars === 3,
+  // The words: no copies of the flex-slot units on the bench, so a roll at 8 has no pairs to finish.
+  "core-done-level-9": (v) => v.carry?.cost === 1 && v.carry.stars === 3 && v.carry.items === 3 && v.tank?.stars === 3 && v.pairs.length === 0,
 };
 
 /**

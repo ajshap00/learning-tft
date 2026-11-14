@@ -88,7 +88,7 @@
           "options": [
             {
               "id": "a",
-              "text": "At level 7, straight away"
+              "text": "At level 7 now, where the gold buys the most rerolls"
             },
             {
               "id": "b",
@@ -96,7 +96,7 @@
             },
             {
               "id": "c",
-              "text": "At level 6, where rerolls go further"
+              "text": "At level 6, where 4-cost units still appear now and then"
             }
           ],
           "correctOptionId": "b",
@@ -107,7 +107,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Keep {{maxInterestGold}} so interest stays full"
+              "text": "Most of it: keep {{maxInterestGold}} so interest stays full"
             },
             {
               "id": "b",
@@ -115,7 +115,7 @@
             },
             {
               "id": "c",
-              "text": "Keep everything until stage 6"
+              "text": "Some: roll a little, and keep the rest for next stage"
             }
           ],
           "correctOptionId": "b",
@@ -126,11 +126,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Keep rolling until the gold is gone"
+              "text": "Keep rolling a little each round for more upgrades"
             },
             {
               "id": "b",
-              "text": "Sell a unit to roll some more"
+              "text": "Roll the rest now, before other players take the copies"
             },
             {
               "id": "c",
@@ -226,11 +226,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Rerolls cost more in stage 5"
+              "text": "Interest pays more in stage 2 than later"
             },
             {
               "id": "b",
-              "text": "Interest stops after stage 2"
+              "text": "Rerolls cost more gold in stage 5"
             },
             {
               "id": "c",
@@ -238,7 +238,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "In stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left it costs {{lossStage5With3Units}}. Each round on a weak board costs far more late."
+          "explanation": "In stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left it costs {{lossStage5With3Units}}. Interest and rerolls work the same all game, but each round on a weak board costs far more late."
         },
         {
           "question": "You're about to roll down, and scouting shows two players holding copies of your carry. What does that change?",
@@ -249,11 +249,11 @@
             },
             {
               "id": "b",
-              "text": "Nothing, because everyone's shop is separate"
+              "text": "Nothing, as long as you reach the right level first"
             },
             {
               "id": "c",
-              "text": "Your rerolls get cheaper"
+              "text": "Your odds of seeing the unit go up"
             }
           ],
           "correctOptionId": "a",
@@ -264,7 +264,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Yes, because higher levels show more of every unit"
+              "text": "No: level to 7 first, then roll for the 3-star there"
             },
             {
               "id": "b",
@@ -272,7 +272,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, and roll again at 9"
+              "text": "Yes: level 8 adds a slot, so the 3-star helps more"
             }
           ],
           "correctOptionId": "b",
@@ -365,22 +365,22 @@
             },
             {
               "id": "b",
-              "text": "Roll everything now"
+              "text": "Roll a little each round now, keeping some gold"
             },
             {
               "id": "c",
-              "text": "Level to 7 first"
+              "text": "Level to 7 first, then roll the gold above {{maxInterestGold}}"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at its highest, +{{maxInterest}} gold, while each round still gives you chances."
+          "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at its highest, +{{maxInterest}} gold, while each round still gives you chances. The board stays at level 6, where its 2-cost carry is common."
         },
         {
           "question": "You roll down at a level where your carry's cost is rare, with no pairs on your bench. What usually happens?",
           "options": [
             {
               "id": "a",
-              "text": "The shop makes up for it with extra copies"
+              "text": "Each reroll still shows your carry often enough"
             },
             {
               "id": "b",
@@ -388,7 +388,7 @@
             },
             {
               "id": "c",
-              "text": "Your interest keeps paying as normal"
+              "text": "The roll still works, if a little more slowly"
             }
           ],
           "correctOptionId": "b",
@@ -399,7 +399,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Yes, interest matters most late in the game"
+              "text": "Yes: interest keeps paying for as long as you hold the gold"
             },
             {
               "id": "b",
@@ -407,7 +407,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, because high health means you never need to spend"
+              "text": "Still a lot: high health usually means you can keep holding"
             }
           ],
           "correctOptionId": "b",

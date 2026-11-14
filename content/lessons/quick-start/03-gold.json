@@ -135,11 +135,11 @@
         },
         {
           "id": "b",
-          "text": "Gold you hold makes your units stronger"
+          "text": "Held gold makes your units stronger, so you win more fights"
         },
         {
           "id": "c",
-          "text": "The shop gets cheaper when you hold more"
+          "text": "The shop gets cheaper when you hold more, so units cost less"
         }
       ],
       "correctOptionId": "a",

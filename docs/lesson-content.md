@@ -77,11 +77,13 @@ All numbers below are core TFT rules that have been stable across sets, but each
 
 Set-specific things (unit names, traits, the set mechanic) are left out on purpose. Examples that need a unit or trait should pull one from the current set data.
 
-## Part 1: Quick-start tutorial (8 lessons, about 10 minutes)
+## Part 1: Fundamentals, "Learn the basics" (`quick-start`, 9 lessons)
 
-Format per lesson: one screen, one visual, 3 or 4 short lines, one check question.
+The three tracks, their levels and words live in `content/lessons/tracks.json`: **Fundamentals** "Learn the basics" (`quick-start`, 9 lessons), **Intermediate** "See how it fits together" (`next-steps`, 10 lessons) and **Advanced** "Make the right call" (`decisions`, 10 lessons). Track ids never change, so saved progress keeps working.
 
-### Lesson 1: How you win
+The drafts below are the first version (one screen, one visual, 3 or 4 short lines, one check); the headings carry each lesson's current title and id. The live text is in `content/lessons/quick-start/`.
+
+### Lesson 1: Be the last one standing (`how-you-win`)
 - Eight players. Everyone starts with 100 health.
 - Your team fights another player's team automatically each round.
 - Lose a fight and you lose health. At 0 you are out.
@@ -90,7 +92,7 @@ Format per lesson: one screen, one visual, 3 or 4 short lines, one check questio
 Visual: 8 player portraits with health bars.
 Check: "You finish 3rd. Good result or bad result?" Answer: good, top 4.
 
-### Lesson 2: The flow of a game
+### Lesson 2: Know what each round brings (`game-flow`)
 - A game is split into stages (1, 2, 3...) and each stage into rounds (2-1, 2-2...).
 - Most rounds are fights against other players.
 - Some rounds are against monsters. They drop items and gold.
@@ -99,7 +101,7 @@ Check: "You finish 3rd. Good result or bad result?" Answer: good, top 4.
 Visual: a stage timeline with icons for player fight, monster round, carousel.
 Check: "Who picks first on the carousel?" Answer: players with the lowest health.
 
-### Lesson 3: Gold
+### Lesson 3: Make your gold earn gold (`gold`)
 - You earn gold every round.
 - Interest: +1 gold for every 10 gold you are holding, up to +5 at 50 gold.
 - Win streaks and loss streaks pay bonus gold.
@@ -108,7 +110,7 @@ Check: "Who picks first on the carousel?" Answer: players with the lowest health
 Visual: gold pile with interest markers at 10, 20, 30, 40, 50.
 Check: "You have 34 gold at the end of the round. How much interest?" Answer: 3.
 
-### Lesson 4: The shop and upgrading units
+### Lesson 4: Buy copies to upgrade your units (`shop-and-upgrades`)
 - The shop offers 5 units each round. Units cost 1 to 5 gold.
 - Three copies of the same unit combine into a 2-star version. It is much stronger.
 - Three 2-star copies combine into a 3-star.
@@ -117,7 +119,7 @@ Check: "You have 34 gold at the end of the round. How much interest?" Answer: 3.
 Visual: three identical units merging.
 Check: "How many copies of a unit make a 3-star?" Answer: 9.
 
-### Lesson 5: Traits
+### Lesson 5: Build a team that works together (`traits`)
 - Every unit has traits (shown under its name).
 - Put enough units with the same trait on the board and the trait turns on, giving a bonus.
 - More units of that trait make the bonus stronger (bronze, silver, gold).
@@ -126,7 +128,7 @@ Check: "How many copies of a unit make a 3-star?" Answer: 9.
 Visual: trait tracker lighting up as units are added.
 Check: "A trait needs 2 units to activate. You have 1 on the board and 1 on the bench. Is it active?" Answer: no, bench units do not count.
 
-### Lesson 6: Items
+### Lesson 6: Combine parts into finished items (`items`)
 - Item components drop from monster rounds and the carousel.
 - Two components combine into a completed item.
 - A unit can hold 3 items.
@@ -135,7 +137,7 @@ Check: "A trait needs 2 units to activate. You have 1 on the board and 1 on the 
 Visual: two components combining, then placed on a unit.
 Check: "Better: 3 items on your best unit, or 1 item each on 3 units?" Answer: usually 3 on the best unit.
 
-### Lesson 7: Level up or reroll
+### Lesson 7: Bigger team or stronger units? (`level-or-reroll`)
 - Your level sets how many units you can field. Level 6 means 6 units.
 - Higher levels also make expensive units appear more often in the shop.
 - Buying experience makes your board bigger. Rerolling helps you find copies to upgrade.
@@ -144,7 +146,7 @@ Check: "Better: 3 items on your best unit, or 1 item each on 3 units?" Answer: u
 Visual: level bar with board slots unlocking.
 Check: "You are level 5. How many units can you put on the board?" Answer: 5.
 
-### Lesson 8: Positioning
+### Lesson 8: Place tanks in front, damage behind (`positioning`)
 - Tanks go in the front rows. Damage dealers go in the back.
 - Units mostly attack the nearest enemy.
 - Keep your carry away from the corner the enemy is attacking.
@@ -153,13 +155,16 @@ Check: "You are level 5. How many units can you put on the board?" Answer: 5.
 Visual: board with front row and back row highlighted.
 Check: "Where does a fragile ranged damage dealer go?" Answer: back row.
 
+### Lesson 9: Follow a simple first-game plan (`first-game-plan`)
+Added after the first draft: the earlier lessons joined into one plan for a first game, with the `game-plan` picture.
+
 ### Finish screen
-"That is enough to play. Go play 3 games. Do not worry about winning. Come back and we will look at them together."
+The track's `finishTitle` and `finishMessage` in `content/lessons/tracks.json` ("You are ready to play": play `{{practiceGames}}` games without worrying about winning, then come back).
 
 ### Check questions (rules, 2026-11-12)
 Each lesson has 3 questions, asked one at a time (`checks` in the lesson JSON, 1 to 4 allowed). Each tests understanding of that lesson's own text (a short situation, "which of these", "what happens if"), never trivia, and never a fact the lesson did not teach. 3 options, one clearly best; the explanation restates the idea. A miss is "Not quite", never "wrong". The text lives in `content/lessons/*/*.json`.
 
-## Part 1b: Next steps (10 lessons, "Plan your games", reworked 2026-11-12)
+## Part 1b: Intermediate, "See how it fits together" (`next-steps`, 10 lessons, reworked 2026-11-12)
 
 Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick-start, deeper (4 to 6 sections, 3 to 5 `inGame` points, a `mistake`). No numbers except from `data/rules.json` or set data; no unit, trait, item or augment names (pictures pick them from the catalogue). Streak gold uses the real steps from `data/rules.json` (`streakStep1Length` ... `streakStep3Length`, `streakStep1Gold`, `streakStep2Gold`, `maxStreakGold`: 3 or 4 in a row +1, 5 +2, 6 or more +3; owner, 2026-11-12, agreeing with the League wiki). Loss damage (`playerDamageBaseByStage` plus `playerDamagePerUnit` per surviving enemy unit; owner, 2026-11-12) is written through the placeholders from `lib/game/player-damage.ts` (`damageStageN`, `knockoutStage`, `knockoutDamage`, `lossStage<S>With<N>Units`), never typed in. Every value in `data/rules.json` now names its source in `_sources`.
 
@@ -180,9 +185,9 @@ Every lesson has its own visual (tested). The item, fight and augment pictures a
 
 Softened: the role wording says "many unit cards" (the set data gives a role to only some units; on 2026-11-12 the current set's files named a role for 2 of 74 units, so the role chart fills the rest with estimated roles from each unit's range, stats and ability, marked "est.", with a note on how often the estimate was right on older sets). The fighter bonus is described without numbers ("a small bonus that can change between sets"); the picture shows the game's own rule text. The streak picture's lengths where the bonus grows are made up and labelled so.
 
-## Part 1c: Make better decisions (3 lessons, added 2026-11-12)
+## Part 1c: Advanced, "Make the right call" (`decisions`, first three lessons, added 2026-11-12)
 
-Files in `content/lessons/decisions/`, for after a handful of games, same shape and voice rules as Next steps: "Spend or save? Let health decide" (`spend-or-save`), "What makes a team strong" (`team-strength`) and "Start strong: your first two stages" (`your-opening`). Ideas come from the owner's notes on a hand-written guide, rewritten in our own words; no unit, trait, item or augment names, and the health bands are described in words only (their "about" numbers live in `config/quiz.ts` as a teaching simplification). Left out on purpose: patch-specific level timings by round, exact decision rounds, and the guide's item and augment rankings.
+Files in `content/lessons/decisions/`, for after a handful of games, same shape and voice rules as Intermediate. The track has 10 lessons; these are the first three, and Part 1d covers lessons 4 to 10: "Spend or save? Let health decide" (`spend-or-save`), "What makes a team strong" (`team-strength`) and "Start strong: your first two stages" (`your-opening`). Ideas come from the owner's notes on a hand-written guide, rewritten in our own words; no unit, trait, item or augment names, and the health bands are described in words only (their "about" numbers live in `config/quiz.ts` as a teaching simplification). Left out on purpose: patch-specific level timings by round, exact decision rounds, and the guide's item and augment rankings.
 
 ## Part 2: Stage tips for practice games (static)
 
@@ -203,9 +208,9 @@ Shown on the companion page. The player taps to move to the next stage. Tips nev
 
 Settings: tips on or off, chosen before each game and changeable any time.
 
-## Part 3: Advanced lessons (outline only, unlock after first review)
+## Part 3: Review lessons (outline only, unlock after first review)
 
-Each maps to a rating skill area so the review can recommend it.
+The original plan for lessons the first review unlocks (milestone 5). Most of these ideas are now taught in the Intermediate and Advanced tracks; the review links to those. Each maps to a rating skill area so the review can recommend it.
 
 | Lesson | Skill area |
 |---|---|
@@ -278,4 +283,17 @@ When a player opens a lesson they have already finished, they get one of its **r
 
 **Checks.** `lib/lessons/replays.ts` runs every file through the lesson rules (situations, figures, checks, placeholders, sentence limits); a broken file fails the lesson page and the build, like a broken lesson. `tests/lessons-replays.test.ts` adds the writers' checks: reachable health, boards that draw at the level, a unit ready on the bench that the level's shop can offer, the wording bans, words that match each picture (add a claim there for every new quick-start or Advanced replay situation) and the spend-or-save table for pure economy moments.
 
-**On the page** (`components/lesson/LessonPlayer.tsx`). The replay is picked once, when the finished lesson is opened, from a device-only history (`lib/lessons/replay-store.ts`, `learning-tft:replays:v1`, no table, never sent): a replay never picked first, else the one picked longest ago. It is kept for a refresh or a later visit until it is finished or the player presses "Try another situation". A quiet bar names it ("Replay · <label>" without its "New situation:" start, "Replayed 2 times") with "See the original lesson". Steps: **Refresher** ("Recap" on phones: the cards in order, folded to heading and takeaway; "Read the card" puts the body back above the takeaway, fresh pictures shown open as "New example", the lesson's picture beside them with its focus), **Practice** (the replay's situations; "Situations" on Advanced lessons), Try it, the replay's Quick check, Read more. Finishing a replay counts as practice: the lesson's own result and its account sync never change.
+**A good replay.**
+- Teach the same idea through a different game moment, not the same template with new numbers: vary the stage, health, gold, level, streak, board and upgrades in ways that matter. An economy lesson's replays might cover keeping a win streak, rolling down to stabilise at low health, and whether levelling is worth the gold.
+- Each replay on its own covers the lesson's `goal`, so a player learns the same thing whichever replay they get.
+- Checks test applying the idea to a short situation, never recall of the lesson's wording; the explanation teaches why.
+- Beginner (Fundamentals) replays stay beginner-level: one idea per situation, plain words, game terms explained. Where an idea does not fit the situation shape (stage 1 ideas, pure definitions), lean on checks and figures.
+- Voice as everywhere else: a friendly coach in connected sentences with reasons; "N-cost unit", never "N gold"; the highest level is `maxLevel` (10); no source credits; never "unit waiting", say what is meant ("a strong unit on the bench ready for the board").
+
+**Accuracy** (owner's hard rule).
+- Every number comes from `data/rules.json` or `data/levelling.json`, written through the placeholders situations already use (Part 1d), never typed. Every unit, item, trait and augment comes from the current set's data. No impossible boards, invalid item recipes or contradictory states.
+- Exactly one defensible best option per situation and check. For each other option, say why it loses in this moment; if you can't, add a fact or rewrite.
+- The strategy matches what the lesson and earlier lessons teach and never contradicts them; a pure economy moment agrees with the spend-or-save table.
+- Before committing, run `npm test`: the lesson rules and `tests/lessons-replays.test.ts` must pass, with a picture claim added for every new quick-start or Advanced situation.
+
+**On the page** (`components/lesson/LessonPlayer.tsx`). The lesson page (`app/(app)/lessons/[trackId]/[lessonId]/page.tsx`) reads only that lesson's replays on the server (`getReplays` in `lib/lessons/replays.ts`), resolves their situations and figures, and passes them to the player, so replay files never reach a client bundle. The replay is picked once, when the finished lesson is opened, from a device-only history (`lib/lessons/replay-store.ts`, `learning-tft:replays:v1`, no table, never sent): a replay never picked first, else the one picked longest ago. It is kept for a refresh or a later visit until it is finished or the player presses "Try another situation". A quiet bar names it ("Replay · <label>" without its "New situation:" start, "Replayed 2 times") with "See the original lesson". Steps: **Refresher** (`components/lesson/Refresher.tsx`; "Recap" on phones: the cards in order, folded to heading and takeaway; "Read the card" puts the body back above the takeaway, fresh pictures shown open as "New example", the lesson's picture beside them with its focus), **Practice** (the replay's situations; "Situations" on Advanced lessons), Try it, the replay's Quick check, Read more. Finishing a replay counts as practice: the lesson's own result and its account sync never change.

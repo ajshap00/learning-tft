@@ -223,14 +223,14 @@
     },
     {
       "id": "carry-arrives",
-      "title": "Your carry arrives at 4-1",
+      "title": "Your carry arrives at 4-2",
       "setup": [
-        "It's 4-1 and your board levels to 8 first; at level 7, an early unit still holds your 4-cost carry's items.",
+        "It's 4-2, you've just picked this round's augment, and your board levels to 8 first. At level 7, an early unit still holds your 4-cost carry's items.",
         "You've just bought the carry and it sits on your bench at 1-star, and you can afford level 8 this round.",
         "Your health is medium."
       ],
       "state": {
-        "stage": "4-1",
+        "stage": "4-2",
         "health": 53,
         "gold": 52,
         "level": 7,

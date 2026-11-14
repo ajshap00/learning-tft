@@ -358,14 +358,14 @@
       ],
       "items": ["DA_GuinsoosRageblade"],
       "prompt": "A {{item:DA_GuinsoosRageblade}} just landed on your bench, and {{unit:DA_Karma18}}'s item slots are full. Who gets it?",
-      "context": "Round 4-5. Your board is built around a 3-star {{unit:DA_Karma18}}, and a 2-star {{unit:DA_18_Yunara}}, an Attack Caster with one free slot, is your second carry. Of your units, only {{unit:DA_18_Kayle}} has {{item:DA_GuinsoosRageblade}} on its usual list, first.",
+      "context": "Round 4-5. Your board is built around a 3-star {{unit:DA_Karma18}}, and a 2-star {{unit:DA_18_Yunara}}, an Attack Caster with one free slot, is your second carry. Of your units, only {{unit:DA_18_Kayle}}, 1-star with no items, has {{item:DA_GuinsoosRageblade}} on its usual list, first.",
       "options": [
         { "id": "yunara", "unitId": "DA_18_Yunara", "text": "Give it to {{unit:DA_18_Yunara}}", "note": "Your 2-star second carry has a free slot, and attack speed means more attacks: each one adds damage and mana, so {{unit:DA_18_Yunara}} casts more often." },
-        { "id": "kayle", "unitId": "DA_18_Kayle", "text": "Give it to {{unit:DA_18_Kayle}}", "note": "{{unit:DA_18_Kayle}} uses it well and lists it first, but a 1-star 2-cost unit at 4-5 is likely to be replaced soon. On your 2-star carry the item does more in every fight." },
+        { "id": "kayle", "unitId": "DA_18_Kayle", "text": "Give it to {{unit:DA_18_Kayle}}", "note": "{{unit:DA_18_Kayle}} uses it well and lists it first, but it's only 1-star at 4-5, while {{unit:DA_18_Yunara}} is 2-star. On your 2-star carry the item does more in every fight." },
         { "id": "bench", "text": "Keep it on the bench for a better holder later", "note": "An item on the bench helps in no fights, and at 56 health in stage 4 every loss costs more. {{unit:DA_18_Yunara}} can use it from the next fight." }
       ],
       "answer": "yunara",
-      "explanation": "A unit's usual items are its best fits, not the only ones it can use. {{item:DA_GuinsoosRageblade}}'s ability power does little for {{unit:DA_18_Yunara}}, but its attack speed, which grows by 7% every second of a fight, does a lot: as an Attack Caster, {{unit:DA_18_Yunara}} gains mana from every attack, and {{item:DA_SpearOfShojin}} adds more, so faster attacks mean more damage and more casts. {{unit:DA_18_Kayle}} lists it first, but a 1-star 2-cost unit at 4-5 is likely to be replaced, so the item does more on your 2-star carry now.",
+      "explanation": "A unit's usual items are its best fits, not the only ones it can use. {{item:DA_GuinsoosRageblade}}'s ability power does little for {{unit:DA_18_Yunara}}, but its attack speed, which grows by 7% every second of a fight, does a lot: as an Attack Caster, {{unit:DA_18_Yunara}} gains mana from every attack, and {{item:DA_SpearOfShojin}} adds more, so faster attacks mean more damage and more casts. {{unit:DA_18_Kayle}} lists it first, but it's only 1-star at 4-5, so the item does more on your 2-star carry now.",
       "takeaway": "An item off your carry's usual list still belongs on it when its stats suit the carry's job: equip it now rather than wait for a perfect holder.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },

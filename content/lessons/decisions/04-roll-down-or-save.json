@@ -175,7 +175,7 @@
       "setup": [
         "It's 4-1 and your board is the kind that levels to 8 first, so your carry is a 4-cost unit.",
         "Right now an early unit holds the carry's items, a strong unit sits on your bench ready for the board, and two pairs sit beside it.",
-        "Your health is medium after a run of mixed results, and level 8 takes {{xpToNext}} experience, some of which you already have."
+        "Your health is medium after three losses in a row, and level 8 takes {{xpToNext}} experience, some of which you already have."
       ],
       "state": {
         "stage": "4-1",
@@ -183,7 +183,7 @@
         "gold": 64,
         "level": 7,
         "xp": 24,
-        "results": "WLLWL"
+        "results": "WWLLL"
       },
       "scene": {
         "plan": "fast-level",

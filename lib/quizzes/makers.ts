@@ -124,20 +124,45 @@ const isPlainItem = (item: ItemView) => !item.category || item.category === "fin
 
 const BACK_JOBS = new Set(["marksman", "caster"]);
 
-export const makeWhoHoldsIt: Maker = (kit, rng) => {
-  const parts = new Map(kit.components.map((c) => [c.id, c]));
-  const item = pick(rng, holdableItems(kit));
-  if (!item) return null;
-  // One clear answer, a beginner's fit or misfit (lesson "Know each unit's role"):
-  // the unit it goes on uses its stats by the plain rule (lib/game/item-fit
-  // statFit), and the other gets nothing from them and does not have the item
-  // on its usual list (holderFit poor). Never a good holder shown as the wrong one.
-  const defensive = item.statKind === "defensive";
+const whoHoldsCache = new WeakMap<QuizKit, { item: ItemView; melee: QuizUnit[]; ranged: QuizUnit[] }[]>();
+
+/**
+ * Each holdable item with the units who-holds-it may show for it, once per
+ * kit. One clear answer, a beginner's fit or misfit (lesson "Know each unit's
+ * role"): the unit it goes on uses its stats by the plain rule
+ * (lib/game/item-fit statFit), and the other gets nothing from them and does
+ * not have the item on its usual list (holderFit poor). Never a good holder
+ * shown as the wrong one. Items with no such pair (a defensive item with mana
+ * helps every back-row unit too) are left out.
+ */
+function whoHoldsPairs(kit: QuizKit) {
+  const cached = whoHoldsCache.get(kit);
+  if (cached) return cached;
   const tanks = kit.units.filter((u) => !u.ranged && u.cost <= CHEAP && u.role?.job === "tank");
   const backs = kit.units.filter((u) => u.ranged && u.cost <= CHEAP && !!u.role && BACK_JOBS.has(u.role.job));
-  const melee = pick(rng, tanks.filter((u) => (defensive ? statFit(item, u) === "good" : holderFit(item, u) === "poor")));
-  const ranged = pick(rng, backs.filter((u) => (defensive ? holderFit(item, u) === "poor" : statFit(item, u) === "good")));
-  if (!melee || !ranged) return null;
+  const pairs = holdableItems(kit)
+    .map((item) => {
+      const defensive = item.statKind === "defensive";
+      return {
+        item,
+        melee: tanks.filter((u) => (defensive ? statFit(item, u) === "good" : holderFit(item, u) === "poor")),
+        ranged: backs.filter((u) => (defensive ? holderFit(item, u) === "poor" : statFit(item, u) === "good")),
+      };
+    })
+    .filter((p) => p.melee.length > 0 && p.ranged.length > 0);
+  whoHoldsCache.set(kit, pairs);
+  return pairs;
+}
+
+export const makeWhoHoldsIt: Maker = (kit, rng) => {
+  const parts = new Map(kit.components.map((c) => [c.id, c]));
+  const pairs = whoHoldsPairs(kit);
+  const choice = pick(rng, pairs);
+  if (!choice) return null;
+  const { item } = choice;
+  const defensive = item.statKind === "defensive";
+  const melee = pick(rng, choice.melee)!;
+  const ranged = pick(rng, choice.ranged)!;
   const [a, b] = item.recipe!.map((p) => parts.get(p.id)!) as [ItemView, ItemView];
   const front: QuizOption = { id: "front", text: `${melee.name}, in the front row`, detail: "Melee: fights up close", unit: melee };
   const back: QuizOption = { id: "back", text: `${ranged.name}, in the back row`, detail: "Ranged: attacks from a distance", unit: ranged };

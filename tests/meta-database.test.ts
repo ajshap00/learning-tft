@@ -377,7 +377,6 @@ function record(id: string, over: Partial<MasterRecord>): MasterRecord {
   return {
     id,
     rank: 1,
-    score: 0.5,
     name: id,
     cardId: null,
     carry: { id: "c", name: "Draven", cost: 4, portraitUrl: null, splashUrl: null },

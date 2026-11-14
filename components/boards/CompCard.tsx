@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
+import { FEW_GAMES, shortGames } from "@/lib/boards/consensus";
 import { DIFFICULTY_WORD, type MasterRecord } from "@/lib/boards/filters";
 import { StrengthChip } from "./StrengthChip";
 
@@ -10,7 +11,8 @@ const percent = (x: number) => `${Math.round(x * 100)}%`;
  * One board on the Boards page's grid, the face of the link that opens its
  * details: the carry's picture as the hero, our name, its play style and
  * difficulty, the "Good first board" mark, its strength chip, at most two numbers (average place and
- * 1st-place rate). Everything else waits for the details panel. Plain pictures only: the whole card is one link.
+ * 1st-place rate) and the games behind them (the sample size, marked when it is small). Everything else
+ * waits for the details panel. Plain pictures only: the whole card is one link.
  */
 export function CompCard({ record, versions = 0, goodFirst = false }: { record: MasterRecord; versions?: number; goodFirst?: boolean }) {
   const { carry, numbers } = record;
@@ -68,9 +70,12 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
             <>
               <Pill value={placeWord(numbers.avgPlace)} label="avg place" />
               {numbers.winRate !== null && <Pill value={percent(numbers.winRate)} label="1st" />}
+              <span className="tabular text-xs text-ink-muted">
+                {shortGames(numbers.games)} games{numbers.games < FEW_GAMES ? ", few so far" : ""}
+              </span>
             </>
           ) : (
-            <span className="text-sm text-ink-muted">No numbers yet</span>
+            <span className="text-sm text-ink-muted">{numbers.games > 0 ? `${shortGames(numbers.games)} games, too few to rate` : "No numbers yet"}</span>
           )}
         </span>
       </span>

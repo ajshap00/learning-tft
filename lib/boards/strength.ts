@@ -25,18 +25,17 @@ export const STRENGTH_MEANING: Record<Strength, string> = {
 
 /**
  * The boards page's sections: Strong, Playable, Niche, then Not rated yet,
- * each with its main boards most popular first (variations are left out:
- * they show as versions on their main board, which sets the section).
- * Sections with no boards are left out.
+ * each with its main boards (variations are left out: they show as versions
+ * on their main board, which sets the section). Sections with no boards are
+ * left out. The loading skeleton uses it for how many cards each section
+ * holds; the page itself orders a section's cards by the chosen sort (our
+ * ranking by default, lib/boards/filters `sortRecords`), never by popularity.
  */
-export function strengthTiers(boards: readonly { id: string; strength: Strength; popularity: number; variantOf: string | null }[]): { strength: Strength; boardIds: string[] }[] {
+export function strengthTiers(boards: readonly { id: string; strength: Strength; variantOf: string | null }[]): { strength: Strength; boardIds: string[] }[] {
   const mains = boards.filter((b) => !b.variantOf);
   return STRENGTH_ORDER.map((strength) => ({
     strength,
-    boardIds: mains
-      .filter((b) => b.strength === strength)
-      .sort((a, b) => a.popularity - b.popularity)
-      .map((b) => b.id),
+    boardIds: mains.filter((b) => b.strength === strength).map((b) => b.id),
   })).filter((tier) => tier.boardIds.length > 0);
 }
 

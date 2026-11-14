@@ -15,7 +15,6 @@ export type MasterRecord = {
   id: string;
   /** Consensus rank, 1 first. */
   rank: number;
-  score: number | null;
   /** Our name: its leading trait and its carry ("Elderwood with Draven"), never a site's name. */
   name: string;
   /** The saved board with a full card (meta-boards.json id; a variation opens on its main board), or null. */
@@ -30,7 +29,7 @@ export type MasterRecord = {
   emblem: { need: EmblemNeed; items: string[] };
   itemsDependent: boolean | null;
   strength: Strength;
-  /** Our consensus numbers (lib/boards/consensus.ts): which sites they come from stays in the data files, never on the page. */
+  /** Our consensus numbers (lib/boards/consensus.ts): which sites they come from stays in the data files, never on the page. `games`: the sample size behind them (how often it is played), shown beside them, never a ranking. */
   numbers: { games: number; share: number | null; avgPlace: number | null; top4Rate: number | null; winRate: number | null };
   /** Switched-on traits, the leading one first. */
   traits: string[];
@@ -43,7 +42,7 @@ export type MasterRecord = {
 export const SORTS = ["rank", "avgPlace", "top4Rate", "winRate", "easiest"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_WORDS: Record<Sort, string> = {
-  rank: "Consensus rank",
+  rank: "Our ranking",
   avgPlace: "Best average place",
   top4Rate: "Most top 4s",
   winRate: "Most 1st places",

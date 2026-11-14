@@ -329,8 +329,6 @@ export type SetLookup = {
   shopOdds(): number[][] | null;
   /** Saved role names and rules keyed by raw role value ("ADTank"); empty when not downloaded. */
   roleRules(): Record<string, RoleRule>;
-  /** Name of the site that supplied facts the game files lack, or null. */
-  factSite(): string | null;
   /** An augment saved in the set details, or undefined (an id that does not resolve). */
   augment(id: string): SetAugment | undefined;
 };
@@ -508,7 +506,6 @@ export function createSetLookup(files: SetFiles): SetLookup {
     // Levels 1 to maxLevel only: the game files carry an unused 11th row.
     shopOdds: () => details?.shopOdds?.levels.slice(0, gameRules.maxLevel) ?? null,
     roleRules: () => details?.roles ?? {},
-    factSite: () => details?.factSite?.name ?? null,
     augment: (id) => augments.get(id),
     recommendedItems: (unitId) => cleanIds(files.unitItems?.units?.[unitId], (id) => items.has(id) && !items.get(id)?.isComponent),
     itemUsers: (itemId) => bestOn(itemId),

@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from "react";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
+import { FEW_GAMES, shortGames } from "@/lib/boards/consensus";
 import { DIFFICULTY_WORD, EMBLEM_WORD, SORT_WORDS, type MasterRecord, type Sort } from "@/lib/boards/filters";
 import { place, rate } from "./CompNumbers";
 import { StrengthChip } from "./StrengthChip";
@@ -12,8 +13,9 @@ const TD = "py-2.5 pr-4 align-middle whitespace-nowrap";
 /**
  * The Boards page's Compare view: every comp in the meta database, not just
  * the boards with a full card, as one table of our consensus numbers (rank,
- * name, strength, average place, top 4, 1st, style, difficulty, emblem
- * need). The sortable columns' headings are buttons that set the page's sort
+ * name, strength, average place, top 4, 1st, games behind them, style,
+ * difficulty, emblem need). Games show how much play backs the numbers; they
+ * are not a sort. The sortable columns' headings are buttons that set the page's sort
  * (the same one as the sort menu). A comp with a full card opens it. The
  * table scrolls sideways on phones, the name column staying put. Which sites
  * the numbers come from stays in the data (owner, 2026-11-13).
@@ -61,7 +63,7 @@ export function CompareView({
         Every comp, ranked
       </h2>
       <p className="m-0 mt-1 max-w-prose text-base text-ink-muted">
-        Our ranking weighs how consistently a comp is recommended, how high it places, how often it wins, how many games back it and whether it needs an emblem. Boards with a full plan open when you pick their name.
+        Our ranking puts first the comps that place high (average place and top 4) and take 1st often, weighed with how widely each is recommended, how many games back the numbers and whether it needs an emblem. Boards with a full plan open when you pick their name.
       </p>
       <div className="mt-4 overflow-x-auto">
         <table className="tabular w-full border-collapse text-sm">
@@ -75,6 +77,7 @@ export function CompareView({
               {head("Avg place", "avgPlace", "text-right")}
               {head("Top 4", "top4Rate", "text-right")}
               {head("1st", "winRate", "text-right")}
+              {head("Games", null, "text-right")}
               {head("Style", null)}
               {head("Difficulty", "easiest")}
               {head("Emblem", null)}
@@ -102,6 +105,10 @@ export function CompareView({
                 <td className={`${TD} text-right font-bold`}>{place(r.numbers.avgPlace)}</td>
                 <td className={`${TD} text-right`}>{rate(r.numbers.top4Rate)}</td>
                 <td className={`${TD} text-right`}>{rate(r.numbers.winRate)}</td>
+                <td className={`${TD} text-right ${r.numbers.games < FEW_GAMES ? "text-ink-muted" : ""}`}>
+                  {r.numbers.games > 0 ? shortGames(r.numbers.games) : "–"}
+                  {r.numbers.games > 0 && r.numbers.games < FEW_GAMES && <span className="ml-1 text-xs">(few)</span>}
+                </td>
                 <td className={`${TD} text-ink-muted`}>{r.style.label}</td>
                 <td className={`${TD} text-ink-muted`}>{r.difficulty ? DIFFICULTY_WORD[r.difficulty] : "–"}</td>
                 <td className={`${TD} text-ink-muted`}>{r.emblem.need === "none" ? "–" : EMBLEM_WORD[r.emblem.need]}</td>

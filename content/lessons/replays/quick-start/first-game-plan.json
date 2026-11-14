@@ -1,0 +1,262 @@
+{
+  "lessonId": "first-game-plan",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: the early game at 2-3",
+      "situations": [
+        {
+          "id": "first-game-plan-r1-early-game",
+          "title": "Pairs and parts at 2-3",
+          "setup": [
+            "It's 2-3, you've won one fight and lost one, and your health is high.",
+            "Two of your units each have a second copy on the bench, and two item parts are waiting to be used.",
+            "The shop shows a third copy of one of your pairs, and you hold 6 gold."
+          ],
+          "state": { "stage": "2-3", "health": 94, "gold": 6, "level": 4, "results": "WL" },
+          "scene": { "plan": "reroll", "carryCost": 1, "pairs": 2, "parts": 2, "highlight": "carry" },
+          "question": "What does your early-game plan say to do?",
+          "options": [
+            {
+              "id": "build",
+              "text": "Buy the copy and combine your parts on your carry",
+              "risk": "You spend a little gold, though at 6 gold you aren't earning any interest yet, so it costs you nothing there."
+            },
+            {
+              "id": "save",
+              "text": "Save your gold and keep the parts for later",
+              "risk": "Your parts do nothing on the bench, and skipping the copy throws away a cheap 2-star that would make your board stronger now."
+            },
+            {
+              "id": "sell",
+              "text": "Sell your pairs to build up gold faster",
+              "risk": "You give up two units that are on their way to becoming 2-stars, for a few gold you'd have spent on them again."
+            }
+          ],
+          "bestOptionId": "build",
+          "matters": [
+            "Early on, the plan is units that pair up, combined items and your strongest board.",
+            "A third copy turns your pair into a 2-star at once, and a cheap 2-star is often stronger than a pricier 1-star.",
+            "Your two parts make one of your carry's items, which helps in every fight from now on."
+          ],
+          "why": [
+            "Buying the copy and building the item both make your board stronger this round, and both stay useful later.",
+            "With 6 gold you earn no interest either way, so spending a little now costs you nothing in savings.",
+            "Even if you lose a fight or two meanwhile, early losses cost only a little health."
+          ],
+          "changes": [
+            { "if": "If buying dropped you below 30 gold", "then": "Think twice: a cheap upgrade can still be worth it, but losing an interest step costs you a coin every round." },
+            { "if": "If the parts made a poor item", "then": "Combine them anyway rather than wait, because parts on the bench do nothing." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "Before your first game, what's the most useful thing to pick?",
+          "options": [
+            { "id": "a", "text": "One team plan: the units, traits and items you aim for" },
+            { "id": "b", "text": "A new plan for every round" },
+            { "id": "c", "text": "Nothing, because it's better to decide once the game starts" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Picking one team plan before you start, from the Boards page, a guide or a player you've watched, gives every round a purpose."
+        },
+        {
+          "question": "You finish 8th. What's the best thing to do next?",
+          "options": [
+            { "id": "a", "text": "Look back at the game and pick one thing to try next time" },
+            { "id": "b", "text": "Start the next game straight away and forget it" },
+            { "id": "c", "text": "Change everything about how you play" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Every game teaches you something, even an 8th place. A minute looking back, then one thing to try, helps more than changing everything."
+        },
+        {
+          "question": "It's 5-1, your board is solid, and you hold 60 gold. What does the plan say about that gold?",
+          "options": [
+            { "id": "a", "text": "Spend it upgrading your team, carry and main tank first" },
+            { "id": "b", "text": "Keep saving it for interest" },
+            { "id": "c", "text": "Keep it until you're about to be knocked out" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "From stage 5, gold you keep saving does little for you, so spend it, starting with the units your team relies on most."
+        }
+      ],
+      "figures": {
+        "Middle of the game": { "kind": "gold", "show": "interest", "gold": 40 }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: saving and levelling mid-game",
+      "situations": [
+        {
+          "id": "first-game-plan-r2-steady-pace",
+          "title": "A little over 50 gold at 4-1",
+          "setup": [
+            "It's 4-1, your health is high, and you're level 7 with most of the experience for level 8.",
+            "A strong unit sits on your bench, ready for the board once you level up.",
+            "You hold 54 gold, a little over the {{maxInterestGold}} that earns full interest."
+          ],
+          "state": { "stage": "4-1", "health": 68, "gold": 54, "level": 7, "xp": 52, "results": "WWLWWL" },
+          "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true, "highlight": "carry" },
+          "question": "What does the plan say to do this round?",
+          "options": [
+            {
+              "id": "level",
+              "text": "Level to 8 with the gold above {{maxInterestGold}}",
+              "risk": "You'll have no gold above {{maxInterestGold}} left over for rerolls this round."
+            },
+            {
+              "id": "roll",
+              "text": "Spend most of it on rerolls for upgrades",
+              "risk": "You'd drop far below {{maxInterestGold}} and lose interest while your health is high, and the strong unit would still sit on the bench."
+            },
+            {
+              "id": "hold",
+              "text": "Hold all of it and level up later",
+              "risk": "The gold above {{maxInterestGold}} earns nothing extra, and the strong unit keeps sitting on the bench where it doesn't fight."
+            }
+          ],
+          "bestOptionId": "level",
+          "matters": [
+            "Level 8 takes {{xpToNext}} experience and you're close, so buying the rest costs only {{levelGold}} gold.",
+            "That leaves you on {{goldAfterLevel}}, so you keep earning the full +{{maxInterest}} interest.",
+            "A strong unit is ready for the board, so the new slot is filled at once."
+          ],
+          "why": [
+            "The plan for the middle of the game is to save towards {{maxInterestGold}} and level at a steady pace, and this move does both.",
+            "A common pace is level 8 around {{level8Round}}, so levelling now keeps your board growing on time.",
+            "Your health is high, so there's no need to spend your savings on rerolls yet."
+          ],
+          "changes": [
+            { "if": "With 40 gold instead", "then": "Wait a round: levelling would drop you further from {{maxInterestGold}}, and your high health can wait." },
+            { "if": "With low health", "then": "Level and then roll some of your savings too, because a stronger board matters more than interest now." }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "Early on, you can make a cheap unit 2-star or buy a pricier unit at 1 star. Which does the plan usually favour?",
+          "options": [
+            { "id": "a", "text": "The cheap 2-star" },
+            { "id": "b", "text": "The pricier 1-star" },
+            { "id": "c", "text": "Neither, because you should save the gold" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A cheap 2-star is often stronger than a pricier 1-star, so early pairs of cheap units pay off."
+        },
+        {
+          "question": "When is it time to start adapting your plan to every game?",
+          "options": [
+            { "id": "a", "text": "Once one or two plans feel easy" },
+            { "id": "b", "text": "From your very first game" },
+            { "id": "c", "text": "Never, because one plan is all you need" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Learn one or two plans well first, then branch out once they feel easy."
+        },
+        {
+          "question": "Late in the game, which units do you upgrade first?",
+          "options": [
+            { "id": "a", "text": "Your carry and main tank" },
+            { "id": "b", "text": "Your cheapest units" },
+            { "id": "c", "text": "Whichever units you bought last" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Your carry and main tank come first, because they hold your best items and your team relies on them most."
+        }
+      ],
+      "figures": {
+        "Late game": { "kind": "board", "step": "final", "highlight": "tank" }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: a big spending moment",
+      "situations": [
+        {
+          "id": "first-game-plan-r3-spend-savings",
+          "title": "Time to spend at 4-2",
+          "setup": [
+            "It's 4-2, one of the big spending moments, and you're level 8 with 58 gold saved.",
+            "Your 4-cost carry is 1-star with a second copy on the bench, another unit has a pair, and your main tank is still 1-star.",
+            "Your health is medium after a run of mixed results."
+          ],
+          "state": { "stage": "4-2", "health": 50, "gold": 58, "level": 8, "xp": 6, "results": "WLLWL" },
+          "scene": { "plan": "fast-level", "carryCost": 4, "pairs": 2, "highlight": "carry-and-tank" },
+          "question": "What do you do with your savings?",
+          "options": [
+            {
+              "id": "roll",
+              "text": "Roll for copies of your carry and main tank",
+              "risk": "Your savings drop well below {{maxInterestGold}}, so if the rolls miss, it takes a while to save up again."
+            },
+            {
+              "id": "hold",
+              "text": "Keep saving until stage 5",
+              "risk": "Your board stays weak at medium health, and a stage 4 loss with five enemy units left costs {{lossWith5}} health."
+            },
+            {
+              "id": "level",
+              "text": "Buy experience towards level 9",
+              "risk": "Level 9 takes {{xpToNext}} experience, and buying the rest costs {{levelGold}} gold, more than you hold, so it adds nothing this round."
+            }
+          ],
+          "bestOptionId": "roll",
+          "matters": [
+            "Your carry and main tank are both 1-star, and they hold your best items, so their upgrades matter most.",
+            "Your bench holds two pairs, so many units in the shop can finish an upgrade.",
+            "Your health is medium, so another weak round has a real cost."
+          ],
+          "why": [
+            "Spending your savings to upgrade the units your team relies on is what the plan saves for, and the start of stage 4 is one of those moments.",
+            "Start with your carry's copies and your main tank's, and stop once the board looks able to win.",
+            "Keep what's left, so you can start saving towards {{maxInterestGold}} again."
+          ],
+          "changes": [
+            { "if": "With high health and a board that wins", "then": "Roll only the gold above {{maxInterestGold}} and keep your savings, because the board is already doing its job." },
+            { "if": "If you were about to be knocked out", "then": "Spend everything, because gold you still hold when you're out is wasted." }
+          ],
+          "figure": { "kind": "health", "show": "loss", "stage": 4, "survivors": 5, "health": 50 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You've lost the first three player fights of the game. What does the plan say?",
+          "options": [
+            { "id": "a", "text": "Keep combining items and playing your strongest board" },
+            { "id": "b", "text": "Sell your team and start over" },
+            { "id": "c", "text": "Stop buying units until stage 3" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Losing a few early fights is fine, because early losses cost only a little health. Keep pairing units, combining items and playing your strongest board."
+        },
+        {
+          "question": "In the middle of the game, how fast should you level?",
+          "options": [
+            { "id": "a", "text": "At a steady pace, such as level 6 around {{level6Round}}" },
+            { "id": "b", "text": "Not at all until stage 5" },
+            { "id": "c", "text": "As fast as you can, spending all your gold" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Level up at a steady pace while you save towards {{maxInterestGold}}, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
+        },
+        {
+          "question": "After a game, where on this site do you find its coaching grade and a lesson that can help?",
+          "options": [
+            { "id": "a", "text": "Your Profile page" },
+            { "id": "b", "text": "The Boards page" },
+            { "id": "c", "text": "The cheat sheet" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Your Profile page gives each game a coaching grade and points you to a lesson that can help."
+        }
+      ],
+      "figures": {
+        "After each game": { "kind": "checklist", "title": "Looking back", "items": ["What place did you finish?", "Did you spend your savings at the right moment?", "Which units were hard to find?", "Choose one thing to try next game"] }
+      }
+    }
+  ]
+}

@@ -21,8 +21,6 @@ export type RecommendedBoards = {
   patch: string;
   /** The sites the boards were saved from: kept for the file's record and the page's "more detail" pointer, never as a credit. */
   sources: MetaBoardsFile["sources"];
-  /** Where the hand-entered stage plans come from, or null when there are none. */
-  notes: { source: string; patch: string; checkedOn: string } | null;
   boards: BoardView[];
 };
 
@@ -59,7 +57,6 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
     checkedOn: data.checkedOn,
     patch: data.patch,
     sources: data.sources,
-    notes: notes ? { source: notes.source, patch: notes.patch, checkedOn: notes.checkedOn } : null,
     boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll),
   };
 }

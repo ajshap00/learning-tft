@@ -15,8 +15,21 @@ export const GROUPS = ["Lessons", "Replays", "Quiz banks", "Cheat sheet and game
 /** Hand-made or patch-sensitive data files, by group: data/<name> or data/sets/<set>/<name>. */
 const DATA_FILES = {
   "Quiz banks": ["sets/advanced-quiz.json", "sets/augment-examples.json"],
-  "Cheat sheet and game data": ["rules.json", "levelling.json", "sets/set-notes.json", "sets/item-effects.json", "sets/unit-items.json", "sets/item-number-review.json"],
-  Boards: ["sets/meta-boards.json", "sets/meta-comps.json", "sets/board-notes.json", "sets/source-aliases.json"],
+  "Cheat sheet and game data": [
+    "rules.json",
+    "levelling.json",
+    "sets/set-notes.json",
+    "sets/item-effects.json",
+    "sets/unit-items.json",
+    "sets/item-number-review.json",
+    "sets/set-details.json",
+    "sets/tft-augments.json",
+    "sets/tft-champion.json",
+    "sets/tft-item.json",
+    "sets/tft-queues.json",
+    "sets/tft-trait.json",
+  ],
+  Boards: ["sets/meta-boards.json", "sets/meta-comps.json", "sets/board-notes.json", "sets/source-aliases.json", "sets/meta-boards-skip.json"],
 };
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));

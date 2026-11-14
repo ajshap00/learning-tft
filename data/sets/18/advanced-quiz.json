@@ -656,7 +656,7 @@
     {
       "id": "strong-opening-augment",
       "subject": "game-decisions",
-      "kind": "game-streak",
+      "kind": "game-tempo",
       "difficulty": 2,
       "facts": { "round": "2-1", "level": 4, "health": 100, "gold": 12 },
       "board": [
@@ -672,13 +672,13 @@
       "prompt": "Your first augment pick. Which card do you take?",
       "context": "Round 2-1, full health. {{unit:DA_18_Varus}} is 2-star holding {{item:DA_SpearOfShojin}}, and {{unit:DA_18_Ornn}} and {{unit:DA_18_Xayah}} have pairs on the bench. You're offered three cards.",
       "options": [
-        { "id": "combat", "text": "The combat card: your team gains attack damage, growing through each fight", "note": "It turns a strong opening into wins from the next round, and wins bring streak gold, health kept and damage to others." },
-        { "id": "economy", "text": "The economy card: a pile of gold once you reach level 9", "note": "Its gold arrives only at level 9, far into the game, while your board could be winning now. Economy fits a weak opening you plan to save with." },
+        { "id": "economy", "text": "The economy card: gold and experience now", "note": "At full health with the whole game ahead, gold now earns interest and buys levels, and your strong board can keep winning without help." },
+        { "id": "combat", "text": "The combat card: your team gains attack damage, growing through each fight", "note": "Your board can already win early fights, and at full health extra power adds less than gold that pays all game. A combat card is the pick when your health is low and you need wins now." },
         { "id": "emblem", "text": "The emblem card: one random emblem", "note": "A random emblem is a guess at a board you don't have yet, while your current board is ready to win now." }
       ],
-      "answer": "combat",
-      "explanation": "An augment's value depends on your board. This opening ticks the win-streak checklist: an item on a 2-star unit and some upgrades. A combat card adds the last box and turns that lead into wins. With a weak opening and no pairs, an economy card would be the pick instead.",
-      "takeaway": "Strong opening at the first augment? Take the card that wins fights now.",
+      "answer": "economy",
+      "explanation": "Healthy and early, or healthy and ahead, the economy card is the pick: you have time to collect what it pays. A strong opening doesn't change that, because your 2-star unit with an item and your pairs can win early fights on their own, while the gold keeps paying for the rest of the game. Combat cards earn their place when your health is low.",
+      "takeaway": "Healthy at the first augment? Take economy, even when your board starts strong.",
       "lesson": { "track": "decisions", "id": "augments-in-context" }
     },
     {

@@ -24,6 +24,7 @@ import { listWords } from "@/lib/quizzes/makers";
 import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
 import { pickLook, Toggle } from "./Switches";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 const START: Slots = ["health", "health", "health"];
 
@@ -72,6 +73,7 @@ export function TeamStrength({
         </Stage>
       )}
       <Stage
+        region="checklists"
         alt="The damage and tank checklists as tick boxes for a made-up board."
         verdict={base.met ? "good" : null}
         caption={
@@ -86,7 +88,13 @@ export function TeamStrength({
           <p className="m-0 text-sm font-bold text-ink">The checklists, for a made-up board</p>
           <p className="mt-1 mb-0 text-xs text-ink-muted">Tick what the board has. Boxes marked optional can be skipped on some boards.</p>
           {(["damage", "tank"] as const).map((group) => (
-            <div key={group} role="group" aria-label={group === "damage" ? "Damage checklist" : "Tank checklist"} className="mt-3">
+            <div
+              key={group}
+              {...(group === "damage" ? focusRegion("damage-checklist") : focusRegion("tank-checklist"))}
+              role="group"
+              aria-label={group === "damage" ? "Damage checklist" : "Tank checklist"}
+              className="mt-3 rounded-control"
+            >
               <SceneLabel>{group === "damage" ? "Damage" : "Staying alive"}</SceneLabel>
               <div className="mt-1.5 grid gap-2 min-[440px]:grid-cols-2">
                 {CHECKLIST.filter((c) => c.group === group).map((c) => (
@@ -131,7 +139,9 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
   return (
     <Stage
       alt={alt}
+      region="tank"
       picture={boardLabel({ madeUp }, PICTURE_WHAT.tank)}
+      noteLabel="How the bars are worked out"
       note={
         <>
           {tank.unit.name} at {setup.base.stars} stars starts with {setup.base.health} health, {setup.base.armor} armor and {setup.base.magicResist} magic

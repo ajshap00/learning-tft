@@ -20,7 +20,8 @@
       "figure": {
         "kind": "items",
         "show": "carry"
-      }
+      },
+      "focus": "tank"
     },
     {
       "heading": "The damage checklist",
@@ -41,7 +42,8 @@
           "Anti-heal, so enemies can't heal it back",
           "Range, or something protecting your carry"
         ]
-      }
+      },
+      "focus": "damage-checklist"
     },
     {
       "heading": "The tank checklist",
@@ -53,7 +55,8 @@
       "figure": {
         "kind": "units",
         "pick": "front-line"
-      }
+      },
+      "focus": "tank-checklist"
     },
     {
       "heading": "Yes-or-no and scale",
@@ -78,7 +81,8 @@
           3,
           4
         ]
-      }
+      },
+      "focus": "checklists"
     },
     {
       "heading": "Find the missing box",
@@ -92,7 +96,8 @@
         "show": "loss",
         "stage": 4,
         "survivors": 3
-      }
+      },
+      "focus": "checklists"
     },
     {
       "heading": "Don't stack one stat",
@@ -104,7 +109,8 @@
       "figure": {
         "kind": "items",
         "show": "tank"
-      }
+      },
+      "focus": "tank"
     },
     {
       "heading": "Every unit earns its place",

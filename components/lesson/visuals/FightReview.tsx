@@ -9,6 +9,7 @@ import { FIXES, fallenIn, fixVerdict, reviewBoard, type ReviewCase } from "@/lib
 import type { UnitView } from "@/lib/sets/catalog";
 import { Scene, Stage } from "./Stage";
 import { Choice, pickLook } from "./Switches";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 const CASES: { id: ReviewCase; label: string; tells: string }[] = [
   {
@@ -74,18 +75,20 @@ export function FightReview({ alt, example, spare }: { alt: string; example: Exa
         )
       }
     >
-      <Choice
-        label="Which lost fight"
-        showLabel={false}
-        stack
-        value={which}
-        options={CASES.map((c) => ({ id: c.id, text: c.label }))}
-        onPick={(id) => {
-          setWhich(id);
-          setChoice(null);
-        }}
-      />
-      <Scene key={which} ground="arena" className="mt-3 animate-rise">
+      <div {...focusRegion("fights")} className="rounded-control">
+        <Choice
+          label="Which lost fight"
+          showLabel={false}
+          stack
+          value={which}
+          options={CASES.map((c) => ({ id: c.id, text: c.label }))}
+          onPick={(id) => {
+            setWhich(id);
+            setChoice(null);
+          }}
+        />
+      </div>
+      <Scene key={which} ground="arena" className="mt-3 animate-rise" region="board">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
         <HexBoard
           className="mx-auto mt-3 max-w-md"
@@ -100,22 +103,24 @@ export function FightReview({ alt, example, spare }: { alt: string; example: Exa
         </p>
       </Scene>
 
-      <h3 className="mt-4 text-sm font-bold text-ink-muted">What do you add?</h3>
-      <div role="group" aria-label="Pick the fix" className="mt-2 grid gap-2">
-        {FIXES[which].map((fix) => {
-          const on = choice === fix.id;
-          return (
-            <button
-              key={fix.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => setChoice(fix.id)}
-              className={`px-4 py-2.5 text-left text-base leading-snug ${pickLook(on, fix.correct ? "good" : "poor")}`}
-            >
-              {fix.text}
-            </button>
-          );
-        })}
+        <div {...focusRegion("fixes")} className="mt-4 rounded-control">
+      <h3 className="text-sm font-bold text-ink-muted">What do you add?</h3>
+        <div role="group" aria-label="Pick the fix" className="mt-2 grid gap-2">
+          {FIXES[which].map((fix) => {
+            const on = choice === fix.id;
+            return (
+              <button
+                key={fix.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setChoice(fix.id)}
+                className={`px-4 py-2.5 text-left text-base leading-snug ${pickLook(on, fix.correct ? "good" : "poor")}`}
+              >
+                {fix.text}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </Stage>
   );

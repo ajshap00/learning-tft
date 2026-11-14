@@ -18,6 +18,7 @@ import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getNextLesson, isTrackId, lessonLink } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
+import { pictureRegionLabel } from "@/lib/lessons/focus-regions";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import { resolveScenarios } from "@/lib/lessons/scenario-scene";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
@@ -97,15 +98,17 @@ async function LessonContent({ params }: LessonPageProps) {
       terms={lesson.terms}
       seeAlso={lesson.seeAlso}
       wide={situations ? true : isWideVisual(lesson.visual)}
-      picture={
-        situations ? null : (
-          <>
-            <p className="mb-3 max-w-prose text-lg leading-snug">
-              <span className="font-bold text-accent">Play with the picture.</span> {lesson.pictureTask}
-            </p>
-            <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />
-          </>
-        )
+      picture={situations ? null : <LessonVisual visual={lesson.visual} alt={lesson.visualAlt} art={art} screen={screen} />}
+      guide={
+        situations
+          ? undefined
+          : {
+              task: lesson.pictureTask,
+              focus: lesson.sections.map((section) => {
+                const label = section.focus ? pictureRegionLabel(lesson.visual, section.focus) : null;
+                return section.focus && label ? { region: section.focus, label } : null;
+              }),
+            }
       }
     />
   );

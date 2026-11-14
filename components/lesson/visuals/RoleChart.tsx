@@ -8,6 +8,7 @@ import { JOB_PLACE, type RoleChart as Chart } from "@/lib/lessons/role-chart";
 import { ROLE_DAMAGE_NAME, ROLE_JOB_NAME as JOB_NAME, tidyRuleCase, type RoleDamage, type RoleJob } from "@/lib/sets/roles";
 import { Stage } from "./Stage";
 import { Choice } from "./Switches";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 const DAMAGE: { id: RoleDamage; name: string; does: string; tone: string }[] = [
   { id: "attack", name: ROLE_DAMAGE_NAME.attack, does: "Attack damage makes it stronger.", tone: "text-attack" },
@@ -69,16 +70,18 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         </>
       }
     >
-      <Choice
-        label="Damage type"
-        showLabel={false}
-        value={kind.id}
-        options={tabs.map((d) => ({ id: d.id, text: d.name }))}
-        onPick={setDamage}
-      />
+      <div {...focusRegion("damage")} className="rounded-control">
+        <Choice
+          label="Damage type"
+          showLabel={false}
+          value={kind.id}
+          options={tabs.map((d) => ({ id: d.id, text: d.name }))}
+          onPick={setDamage}
+        />
+      </div>
 
       <div className="@container mt-4">
-        <div className="arena flex flex-col items-center gap-3 rounded-control p-3 @md:flex-row">
+        <div {...focusRegion("place")} className="arena flex flex-col items-center gap-3 rounded-control p-3 @md:flex-row">
           <div className="w-full max-w-56 shrink-0">
             <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
             <MiniBoard spaces={place.spaces} label={`Your board. A ${JOB_NAME[row.job].toLowerCase()} stands ${place.words}.`} />
@@ -92,7 +95,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
           </p>
         </div>
 
-        <ul className="m-0 mt-3 grid list-none gap-2 p-0" aria-label={`${kind.name} roles in this set`}>
+        <ul {...focusRegion("jobs")} className="m-0 mt-3 grid list-none gap-2 rounded-control p-0" aria-label={`${kind.name} roles in this set`}>
           {chart.rows.map((r) => {
             const on = r.job === picked;
             const units = r.units[kind.id];

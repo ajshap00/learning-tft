@@ -10,6 +10,7 @@ import { STARTER_MAX_COST, type StarterBoard } from "@/lib/lessons/starter-board
 import { Scene, Stage } from "./Stage";
 import { pickLook } from "./Switches";
 import { TraitChips } from "./TraitChips";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 /** One "Board 1 / Board 2" button of the switch. */
 function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
@@ -51,7 +52,7 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
       }
     >
       {/* The switch sits above the board, so a press changes what is right below it. */}
-      <div role="group" aria-label="Recommended boards" className="mb-4 grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap">
+      <div {...focusRegion("boards")} role="group" aria-label="Recommended boards" className="mb-4 grid w-full min-w-0 gap-2 rounded-control sm:flex sm:flex-wrap">
         {boards.map((b, i) => (
           <SwitchButton key={b.id} pressed={i === index} onClick={() => setIndex(i)}>
             Board {i + 1}: {b.name}
@@ -60,13 +61,15 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
       </div>
       {/* One column: the picture is too narrow beside the lesson text for the board and its items side by side. */}
       <div className="grid gap-5">
-        <BoardPicture board={board} tag={null} />
+        <div {...focusRegion("board")} className="rounded-control">
+          <BoardPicture board={board} tag={null} />
+        </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <div>
+          <div {...focusRegion("items")} className="rounded-control">
             <h3 className="mb-2 text-sm font-bold text-ink-muted">Items</h3>
             <ItemHolders board={board} />
           </div>
-          <div>
+          <div {...focusRegion("traits")} className="rounded-control">
             <h3 className="mb-2 text-sm font-bold text-ink-muted">Traits it switches on</h3>
             <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
               {active.map((trait) => (
@@ -74,14 +77,14 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
               ))}
             </ul>
           </div>
-          <p className="m-0 inline-flex w-fit items-center gap-2 rounded-control bg-sunken px-3 py-2 text-base">
+          <p {...focusRegion("level")} className="m-0 inline-flex w-fit items-center gap-2 rounded-control bg-sunken px-3 py-2 text-base">
             <span className="text-sm font-bold text-ink-muted">Level needed</span>
             <span className="font-display text-lg text-accent tabular">{board.level}</span>
           </p>
         </div>
       </div>
       {plan && (
-        <p className="mt-4 mb-0 rounded-control bg-sunken px-3 py-2.5 text-base">
+        <p {...focusRegion("plan")} className="mt-4 mb-0 rounded-control bg-sunken px-3 py-2.5 text-base">
           <span className="mr-1.5 text-sm font-bold text-ink-muted">Plan</span>
           {plan.text}
         </p>

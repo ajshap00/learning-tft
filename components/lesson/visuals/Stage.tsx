@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckIcon, RetryIcon } from "@/components/lesson/icons";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 
 /** How a verdict caption reads: a good fit, nearly, or worth another go. */
 export type Verdict = "good" | "okay" | "poor";
@@ -18,7 +19,10 @@ const VERDICT_LOOK: Record<Verdict, { box: string; mark: string }> = {
  * (a made-up example built from set data), so it is not mistaken for our
  * own controls. `verdict` turns the caption into a verdict box (tint and a
  * mark, never colour alone); `note` is the small print under it ("Example
- * numbers ..."), in the same place on every picture.
+ * numbers ..."), in the same place on every picture. A long note can fold
+ * away behind `noteLabel` ("How the bars are worked out"), so it is there for
+ * whoever wants it without adding to the first view. `region` marks the whole
+ * frame as a part a reading card can point at (lib/lessons/focus-regions).
  */
 export function Stage({
   alt,
@@ -28,6 +32,8 @@ export function Stage({
   picture,
   verdict,
   note,
+  noteLabel,
+  region,
 }: {
   alt: string;
   /** Label the visual as a picture of the game; a string replaces the default words. */
@@ -41,10 +47,14 @@ export function Stage({
   verdict?: Verdict | null;
   /** Small print under the caption. */
   note?: ReactNode;
+  /** Folds the note away behind this label (a native disclosure, closed at first). */
+  noteLabel?: string;
+  /** The part name a reading card can point at for this whole frame. */
+  region?: string;
 }) {
   const look = verdict ? VERDICT_LOOK[verdict] : null;
   return (
-    <figure className="m-0 rounded-card bg-surface p-4 shadow-lift sm:p-5">
+    <figure {...(region ? focusRegion(region) : {})} className="m-0 rounded-card bg-surface p-4 shadow-lift sm:p-5">
       <p className="sr-only">{alt}</p>
       {picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />}
       <div>{children}</div>
@@ -62,7 +72,20 @@ export function Stage({
           <span className="min-w-0 flex-1">{caption}</span>
         </figcaption>
       )}
-      {note && <p className="mt-3 mb-0 text-xs leading-snug text-ink-muted">{note}</p>}
+      {note &&
+        (noteLabel ? (
+          <details className="group mt-3 text-xs leading-snug text-ink-muted">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control font-bold underline underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="inline-block transition-[rotate] duration-150 group-open:rotate-90">
+                &rsaquo;
+              </span>
+              {noteLabel}
+            </summary>
+            <p className="mt-1 mb-0">{note}</p>
+          </details>
+        ) : (
+          <p className="mt-3 mb-0 text-xs leading-snug text-ink-muted">{note}</p>
+        ))}
     </figure>
   );
 }
@@ -71,8 +94,23 @@ export function Stage({
  * The dark ground a game picture sits on inside the frame: `deep` for
  * panels and bars, `arena` for a board.
  */
-export function Scene({ children, ground = "deep", className = "" }: { children: ReactNode; ground?: "deep" | "arena"; className?: string }) {
-  return <div className={`rounded-control p-3 sm:p-4 ${ground === "arena" ? "arena" : "bg-game-deep/70"} ${className}`}>{children}</div>;
+export function Scene({
+  children,
+  ground = "deep",
+  className = "",
+  region,
+}: {
+  children: ReactNode;
+  ground?: "deep" | "arena";
+  className?: string;
+  /** The part name a reading card can point at (lib/lessons/focus-regions). */
+  region?: string;
+}) {
+  return (
+    <div {...(region ? focusRegion(region) : {})} className={`rounded-control p-3 sm:p-4 ${ground === "arena" ? "arena" : "bg-game-deep/70"} ${className}`}>
+      {children}
+    </div>
+  );
 }
 
 /** A small label inside a game picture ("Bench", "Item parts on the bench"). */

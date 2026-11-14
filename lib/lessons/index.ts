@@ -7,6 +7,7 @@ import rules from "@/data/rules.json";
 import { playerDamagePlaceholders } from "@/lib/game/player-damage";
 import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import { validateFigure } from "./figures";
+import { PICTURE_REGIONS, hasPictureRegion } from "./focus-regions";
 import { SCENARIO_COUNT, SITUATIONS_VISUAL, validateScenario, type LessonScenario } from "./scenarios";
 import {
   LESSON_ICONS,
@@ -128,8 +129,20 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     }
     const lines = (raw.lines as unknown[]).map((line, i) => text(line, `${at}.lines[${i}]`));
     lines.forEach((line, i) => checkSentences(line, `${at}.lines[${i}]`));
-    if (raw.figure === undefined) return { heading, lines };
-    return { heading, lines, figure: validateFigure(raw.figure, `${at}.figure`, fail, text) };
+    let focus: string | undefined;
+    if (raw.focus !== undefined) {
+      if (typeof raw.focus !== "string" || !hasPictureRegion(visual, raw.focus)) {
+        const names = Object.keys(PICTURE_REGIONS[visual] ?? {});
+        fail(`"${at}.focus" must name a part of the "${visual}" picture${names.length ? ` (${names.join(", ")})` : ", which has none"}`);
+      }
+      focus = raw.focus as string;
+    }
+    return {
+      heading,
+      lines,
+      ...(raw.figure === undefined ? {} : { figure: validateFigure(raw.figure, `${at}.figure`, fail, text) }),
+      ...(focus ? { focus } : {}),
+    };
   });
 
   let terms: LessonTerm[] | undefined;

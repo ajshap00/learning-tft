@@ -17,7 +17,11 @@
         "Many unit cards show the role, and you can right-click a unit to read its card.",
         "Every unit also has a mana bar, and when the bar is full, the unit casts its ability."
       ],
-      "figure": {"kind": "units", "pick": "roles"}
+      "figure": {
+        "kind": "units",
+        "pick": "roles"
+      },
+      "focus": "jobs"
     },
     {
       "heading": "Attack, Magic or Hybrid",
@@ -25,7 +29,11 @@
         "Attack units grow stronger with attack damage, Magic units grow stronger with ability power, and Hybrid units use both.",
         "The role also hints at which items fit, which the next lesson covers."
       ],
-      "figure": {"kind": "units", "pick": "damage-types"}
+      "figure": {
+        "kind": "units",
+        "pick": "damage-types"
+      },
+      "focus": "damage"
     },
     {
       "heading": "Front line: tanks and fighters",
@@ -34,7 +42,11 @@
         "They gain a little mana per attack and more from taking damage, and enemies are more likely to target them, which keeps hits off others.",
         "Fighters gain mana per attack, plus a small bonus that can change between sets."
       ],
-      "figure": {"kind": "units", "pick": "front-line"}
+      "figure": {
+        "kind": "units",
+        "pick": "front-line"
+      },
+      "focus": "place"
     },
     {
       "heading": "Back line: marksmen and casters",
@@ -43,7 +55,12 @@
         "Casters gain less mana per attack, but their mana also fills over time.",
         "Casters win fights with their ability, so keep them safe at the back."
       ],
-      "figure": {"kind": "board", "step": "final", "highlight": "back"}
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "back"
+      },
+      "focus": "place"
     },
     {
       "heading": "Read a unit's role",
@@ -52,7 +69,11 @@
         "Magic means ability power makes it stronger, and Caster means its mana also fills over time, so it wins fights with its ability.",
         "So it stands in the back row, and it wants ability power items, which the next lesson matches to Magic units."
       ],
-      "figure": {"kind": "units", "pick": "back-line"}
+      "figure": {
+        "kind": "units",
+        "pick": "back-line"
+      },
+      "focus": "jobs"
     },
     {
       "heading": "Assassins and specialists",
@@ -61,7 +82,17 @@
         "Assassins usually start in a back corner, ready to reach the enemy's back line.",
         "Specialists gain their mana in their own way, so read a specialist's ability to see how it works."
       ],
-      "figure": {"kind": "checklist", "title": "Two unusual roles", "items": ["Assassins gain mana from each attack", "They take less damage from enemies they aren't hitting", "They start in a back corner", "Specialists: read the ability to see how they gain mana"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "Two unusual roles",
+        "items": [
+          "Assassins gain mana from each attack",
+          "They take less damage from enemies they aren't hitting",
+          "They start in a back corner",
+          "Specialists: read the ability to see how they gain mana"
+        ]
+      },
+      "focus": "jobs"
     },
     {
       "heading": "Build a team from roles",
@@ -71,7 +102,12 @@
         "Tanks stand in the front row with fighters beside or just behind them, marksmen and casters in the back row, and assassins in a back corner.",
         "The main picture shows this set's units for each role."
       ],
-      "figure": {"kind": "board", "step": "final", "highlight": "front"}
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "front"
+      },
+      "focus": "place"
     }
   ],
   "terms": [

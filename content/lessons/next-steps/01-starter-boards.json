@@ -18,7 +18,11 @@
         "The Boards page lists recommended boards, so that's a good place to choose from.",
         "Each board has a few core units it always needs, while the rest can change with what the shop gives you."
       ],
-      "figure": {"kind": "units", "pick": "board"}
+      "figure": {
+        "kind": "units",
+        "pick": "board"
+      },
+      "focus": "boards"
     },
     {
       "heading": "What piloting means",
@@ -28,7 +32,11 @@
         "You also know when the board is strong and when it's weak.",
         "You rarely need a board's perfect items, because items that do a similar job are usually enough."
       ],
-      "figure": {"kind": "items", "show": "stacked"}
+      "figure": {
+        "kind": "items",
+        "show": "stacked"
+      },
+      "focus": "items"
     },
     {
       "heading": "Why repeating works",
@@ -37,7 +45,16 @@
         "Switching boards every game means starting from zero each time, so you lose that head start.",
         "Which board you pick matters less than how well you play it, which is why strong players do well with quite different boards."
       ],
-      "figure": {"kind": "checklist", "title": "What gets faster each game", "items": ["Which units to buy", "Which items it wants", "Where each unit stands", "When it's strong and when it's weak"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "What gets faster each game",
+        "items": [
+          "Which units to buy",
+          "Which items it wants",
+          "Where each unit stands",
+          "When it's strong and when it's weak"
+        ]
+      }
     },
     {
       "heading": "How to pick a board",
@@ -46,7 +63,11 @@
         "Look for a clear carry and a sturdy tank to protect it.",
         "Here you see one recommended board's carry and main tank, and the main picture shows more strong finished boards that players are winning with."
       ],
-      "figure": {"kind": "units", "pick": "carry-and-tank"}
+      "figure": {
+        "kind": "units",
+        "pick": "carry-and-tank"
+      },
+      "focus": "board"
     },
     {
       "heading": "When the units don't come",
@@ -55,7 +76,11 @@
         "Play the strongest units the shop gives you, keep any pairs, and move towards your board in stage 3 as its units appear.",
         "Your first items go on an item holder for now, an early unit that keeps them until your carry arrives."
       ],
-      "figure": {"kind": "board", "step": "early", "highlight": "carry"}
+      "figure": {
+        "kind": "board",
+        "step": "early",
+        "highlight": "carry"
+      }
     },
     {
       "heading": "Notes after each game",
@@ -64,7 +89,16 @@
         "Next game, try one fix, so you can tell whether it helped.",
         "Say your carry kept falling before it did much damage: next game, put a tank right beside it and see whether it lasts longer."
       ],
-      "figure": {"kind": "checklist", "title": "After each game", "items": ["Where did the board feel weak?", "Which items worked on your carry?", "Which items worked on your tank?", "One fix to try next game"]}
+      "figure": {
+        "kind": "checklist",
+        "title": "After each game",
+        "items": [
+          "Where did the board feel weak?",
+          "Which items worked on your carry?",
+          "Which items worked on your tank?",
+          "One fix to try next game"
+        ]
+      }
     },
     {
       "heading": "When to add another",
@@ -73,7 +107,12 @@
         "Every player buys from one shared pool, so when others hold your units, fewer copies are left for you.",
         "With two boards, you can switch when a game calls for it."
       ],
-      "figure": {"kind": "units", "pick": "costs", "show": "pool"}
+      "figure": {
+        "kind": "units",
+        "pick": "costs",
+        "show": "pool"
+      },
+      "focus": "boards"
     }
   ],
   "terms": [

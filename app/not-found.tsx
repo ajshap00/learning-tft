@@ -17,7 +17,7 @@ export default function NotFound() {
       <main id="main" className="flex-1">
         <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
           <PageHeader
-            title="We could not find that page"
+            title="We couldn't find that page"
             intro="The link may be old or mistyped. Everything else is right where you left it."
           />
           <div className="mt-8">

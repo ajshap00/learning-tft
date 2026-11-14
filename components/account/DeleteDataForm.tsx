@@ -53,7 +53,7 @@ export function DeleteDataForm({ action }: { action: string }) {
       </Button>
       {state === "failed" && (
         <p role="alert" className="m-0 text-base text-retry">
-          Nothing was deleted: we could not reach the server. Check your connection and try again.
+          Nothing was deleted: we couldn&apos;t reach the site. Check your internet connection and try again.
         </p>
       )}
     </form>

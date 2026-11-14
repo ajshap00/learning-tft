@@ -1,4 +1,4 @@
-import type { AugmentKind, Fit, Rule, Tier } from "@/lib/lessons/augment-choice";
+import type { AugmentKind, Fit, Need, Rule, Tier } from "@/lib/lessons/augment-choice";
 import type { TrackId } from "@/lib/lessons/types";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
@@ -175,8 +175,17 @@ export type QuizAugmentMoment = {
   /** Unit ids (found in the kit's `units` or `extraUnits`). */
   board: string[];
   traitsOn: { name: string; count: number }[];
-  /** Cards per slot (economy, fight, plan); a question offers one from each. */
-  offers: QuizAugment[][];
+  /** The moment's quiz question (augment-examples.json `quiz`); moments without one are not asked. */
+  quiz?: {
+    /** One card per slot. */
+    offer: QuizAugment[];
+    best: string;
+    notes: Record<string, string>;
+    takeaway: string;
+    difficulty: Difficulty;
+    /** Extra context for the picture, reinforcing the moment's rule; parts and items by id (looked up in the kit). */
+    extra: { components: string[]; items: string[]; direction?: string; need?: Need };
+  };
 };
 
 /** A saved recommended board (meta-boards.json) as sent to the page: ids only, looked up in the kit. */
@@ -221,7 +230,14 @@ export type QuizPicture =
   /** Fight results, oldest first. */
   | { type: "streak"; results: ("win" | "loss")[] }
   /** An augment moment: the facts, the board and the traits switched on. */
-  | { type: "moment"; facts: { label: string; value: string }[]; board: QuizUnit[]; traitsOn: { name: string; count: number }[] }
+  | {
+      type: "moment";
+      facts: { label: string; value: string }[];
+      board: QuizUnit[];
+      traitsOn: { name: string; count: number }[];
+      /** Item parts and items you hold, your plan and what the moment needs (the quiz block's extra). */
+      extra?: { components: ItemView[]; items: ItemView[]; direction?: string; need?: string };
+    }
   /** An advanced scenario: the facts row, the board with stars and items, the bench, held parts and items, the traits switched on. */
   | {
       type: "scenario";

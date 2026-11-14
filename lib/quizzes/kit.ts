@@ -2,9 +2,9 @@ import { QUIZ } from "@/config/quiz";
 import type rulesFile from "@/data/rules.json";
 import type { BoardView } from "@/lib/boards/derive";
 import { resolvePlaceholders } from "@/lib/lessons";
-import { SLOTS, type AugmentChoiceView } from "@/lib/lessons/augment-choice";
+import type { AugmentCardView, AugmentChoiceView } from "@/lib/lessons/augment-choice";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
-import type { LevelOrRollScenario, QuizAugmentMoment, QuizBoardData, QuizKit, QuizRules, QuizScenarioData, QuizUnit } from "./types";
+import type { LevelOrRollScenario, QuizAugment, QuizAugmentMoment, QuizBoardData, QuizKit, QuizRules, QuizScenarioData, QuizUnit } from "./types";
 
 const ANSWERS = ["level", "roll", "save"] as const;
 const STAGE = /^[1-9]-[1-9]$/;
@@ -90,13 +90,20 @@ export function quizItem(item: ItemView): ItemView {
   };
 }
 
-/** The augment lesson's real moments as plain quiz values (units by id); none for the generic picture. */
-export function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[] } {
-  if (!view || !view.real) return { moments: [], units: [] };
+/**
+ * The augment lesson's real moments that have a quiz block, as plain quiz
+ * values (units, parts and items by id); none for the generic picture.
+ */
+export function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[]; items: ItemView[] } {
+  if (!view || !view.real) return { moments: [], units: [], items: [] };
   const units: UnitView[] = [];
+  const items: ItemView[] = [];
+  const card = (c: AugmentCardView): QuizAugment => ({ id: c.id, name: c.name, short: c.short, tier: c.tier, imageUrl: c.imageUrl, kind: c.kind, fit: c.fit, why: c.why });
   const moments = view.situations.flatMap((s) => {
-    if (!s.facts) return [];
+    if (!s.facts || !s.quiz) return [];
     units.push(...s.board);
+    items.push(...s.quiz.extra.components, ...s.quiz.extra.items);
+    const { extra } = s.quiz;
     return [
       {
         id: s.id,
@@ -104,13 +111,23 @@ export function toAugmentMoments(view: AugmentChoiceView | null): { moments: Qui
         facts: s.facts,
         board: s.board.map((u) => u.id),
         traitsOn: s.traitsOn,
-        offers: SLOTS.map((slot) =>
-          s.offers[slot].map((c) => ({ id: c.id, name: c.name, short: c.short, tier: c.tier, imageUrl: c.imageUrl, kind: c.kind, fit: c.fit, why: c.why })),
-        ),
+        quiz: {
+          offer: s.quiz.offer.map(card),
+          best: s.quiz.best,
+          notes: s.quiz.notes,
+          takeaway: s.quiz.takeaway,
+          difficulty: s.quiz.difficulty,
+          extra: {
+            components: extra.components.map((i) => i.id),
+            items: extra.items.map((i) => i.id),
+            ...(extra.direction ? { direction: extra.direction } : {}),
+            ...(extra.need ? { need: extra.need } : {}),
+          },
+        },
       },
     ];
   });
-  return { moments, units };
+  return { moments, units, items };
 }
 
 /**
@@ -211,7 +228,7 @@ export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], ru
     boards: saved.boards,
     heldItems: saved.heldItems,
     extraUnits: extra([...saved.units, ...augments.units, ...(extras.advanced?.units ?? [])], new Set(units.map((u) => u.id))).map(quizUnit),
-    extraItems: extra([...saved.items, ...(extras.advanced?.items ?? [])], new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
+    extraItems: extra([...saved.items, ...augments.items, ...(extras.advanced?.items ?? [])], new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
     lessons: extras.lessons ?? {},
   };
 }

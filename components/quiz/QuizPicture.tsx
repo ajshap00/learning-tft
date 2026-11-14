@@ -5,6 +5,7 @@ import { StarMark } from "@/components/game/StarMark";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { CheckIcon, CoinIcon, PlusIcon, RetryIcon } from "@/components/lesson/icons";
 import type { QuizPicture as Picture, QuizPiece, QuizTraitOn, QuizUnit } from "@/lib/quizzes/types";
+import type { ItemView } from "@/lib/sets/catalog";
 
 const toHex = (board: QuizPiece[]): HexPiece[] =>
   board.map((p) => ({ row: p.row, col: p.col, marked: p.marked, unit: { ...p.unit, stars: p.stars ?? 1, items: p.items ?? [] } }));
@@ -156,6 +157,17 @@ export function QuizPicture({ picture }: { picture: Picture }) {
                 ))}
               </ul>
               <TraitsOn traits={picture.traitsOn} />
+              {picture.extra && (
+                <div className="mt-4 flex flex-wrap items-start justify-center gap-x-8 gap-y-4 border-t border-line pt-4">
+                  <HeldItems components={picture.extra.components} items={picture.extra.items} />
+                  {(picture.extra.direction || picture.extra.need) && (
+                    <dl className="m-0 flex flex-wrap justify-center gap-2">
+                      {picture.extra.direction && <Chip label="Your plan" value={picture.extra.direction} />}
+                      {picture.extra.need && <Chip label="You need" value={picture.extra.need} />}
+                    </dl>
+                  )}
+                </div>
+              )}
             </GamePicture>
           )}
         </div>
@@ -186,28 +198,7 @@ export function QuizPicture({ picture }: { picture: Picture }) {
                     ))}
                   </BenchGroup>
                 )}
-                {picture.components.length > 0 && (
-                  <BenchGroup title="Item parts">
-                    {picture.components.map((item, i) => (
-                      <li key={`${item.id}-${i}`}>
-                        <Labelled name={item.name}>
-                          <ItemIcon item={item} size={44} focusable />
-                        </Labelled>
-                      </li>
-                    ))}
-                  </BenchGroup>
-                )}
-                {picture.items.length > 0 && (
-                  <BenchGroup title="Finished items">
-                    {picture.items.map((item, i) => (
-                      <li key={`${item.id}-${i}`}>
-                        <Labelled name={item.name}>
-                          <ItemIcon item={item} size={44} focusable />
-                        </Labelled>
-                      </li>
-                    ))}
-                  </BenchGroup>
-                )}
+                <HeldItems components={picture.components} items={picture.items} />
               </div>
             )}
           </GamePicture>
@@ -251,6 +242,37 @@ function TraitsOn({ traits }: { traits: QuizTraitOn[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Item parts and finished items you hold, each group titled; nothing when there are none. */
+function HeldItems({ components, items }: { components: ItemView[]; items: ItemView[] }) {
+  const groups: { title: string; list: ItemView[] }[] = [
+    { title: "Item parts", list: components },
+    { title: "Finished items", list: items },
+  ];
+  return groups
+    .filter((g) => g.list.length > 0)
+    .map((g) => (
+      <BenchGroup key={g.title} title={g.title}>
+        {g.list.map((item, i) => (
+          <li key={`${item.id}-${i}`}>
+            <Labelled name={item.name}>
+              <ItemIcon item={item} size={44} focusable />
+            </Labelled>
+          </li>
+        ))}
+      </BenchGroup>
+    ));
+}
+
+/** A labelled fact as a small pill (the moment's plan, what it needs). */
+function Chip({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm">
+      <dt className="text-ink-muted">{label}:</dt>
+      <dd className="m-0 font-bold">{value}</dd>
+    </div>
   );
 }
 

@@ -1,7 +1,7 @@
 import { HEALTH_BANDS, QUIZ } from "@/config/quiz";
 import { damageFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
-import { streakWords, type Rule } from "@/lib/lessons/augment-choice";
+import { streakWords, type Need } from "@/lib/lessons/augment-choice";
 import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
@@ -11,7 +11,6 @@ import {
   SCENARIO_KINDS,
   sectionOf,
   type GeneratedKind,
-  type QuizAugment,
   type QuizAugmentMoment,
   type QuizBoard,
   type QuizBoardPiece,
@@ -675,67 +674,68 @@ export const makeLossDamage: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Augments: which card fits the moment (augment-examples.json, the lesson's fit rules)
 
-/** Every offer of one card per slot that has exactly one best fit. */
-export function clearOffers(offers: QuizAugment[][]): QuizAugment[][] {
-  let trios: QuizAugment[][] = [[]];
-  for (const slot of offers) trios = trios.flatMap((t) => slot.map((c) => [...t, c]));
-  return trios.filter((t) => t.length === offers.length && t.filter((c) => c.fit === "best").length === 1);
-}
+/** What the moment needs most, as the picture says it. */
+const NEED_WORDS: Record<Need, string> = { "power-now": "Strength now", scaling: "Strength later" };
 
-/** One line per rule of the augment lesson (lib/lessons/augment-choice.ts `fitOf`), to take into future games. */
-const RULE_TAKEAWAY: Record<Rule, string> = {
-  early: "Early and healthy, an economy augment pays off for the longest.",
-  ahead: "Healthy and winning, you can afford an economy augment.",
-  low: "Low on health, take the augment that makes your board stronger now.",
-  trait: "When a trait is already on, an augment that boosts it helps every fight.",
-  pairs: "With pairs on the bench, free rerolls are the fastest way to finish them.",
-  "no-plan": "With no plan yet, take an augment that gives you units or emblems to build around.",
-};
-
-/** The moments a question can be made from. */
-const askableMoments = (kit: QuizKit) => kit.augmentMoments.filter((m) => m.offers.length >= 3 && clearOffers(m.offers).length > 0);
+/** The moments a question can be made from: those with a quiz block. */
+const askableMoments = (kit: QuizKit) => kit.augmentMoments.filter((m) => m.quiz);
 
 export const makeAugmentFit: Maker = (kit, rng) => {
   const m = pick(rng, askableMoments(kit));
   return m ? augmentQuestion(kit, m, rng) : null;
 };
 
-/** One question per moment. */
+/** One question per moment with a quiz block. */
 export function allAugmentFit(kit: QuizKit, rng: Rng): QuizQuestion[] {
-  return askableMoments(kit).map((m) => augmentQuestion(kit, m, rng));
+  return askableMoments(kit).flatMap((m) => augmentQuestion(kit, m, rng) ?? []);
 }
 
-function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQuestion {
-  const { unit } = lookups(kit);
+/**
+ * A moment's quiz block as a question: its three cards (one per slot), the
+ * best fit by the lesson's rules as the answer (checked when the file loads),
+ * a note on each other card, the takeaway, and the extra context pictured.
+ */
+function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQuestion | null {
+  const quiz = m.quiz;
+  if (!quiz) return null;
+  const { unit, item } = lookups(kit);
   const board = m.board.flatMap((id) => unit.get(id) ?? []);
-  const trio = pick(rng, clearOffers(m.offers))!;
-  const best = trio.find((c) => c.fit === "best")!;
+  const best = quiz.offer.find((c) => c.id === quiz.best);
+  const components = quiz.extra.components.map((id) => item.get(id));
+  const items = quiz.extra.items.map((id) => item.get(id));
+  if (!best || components.includes(undefined) || items.includes(undefined)) return null;
   const why = cap(best.why.replace(/^same idea:\s*/i, ""));
   const f = m.facts;
+  const { direction, need } = quiz.extra;
+  const hasExtra = components.length > 0 || items.length > 0 || direction || need;
   return {
-    key: `augment-fit:${m.id}:${best.id}`,
+    key: `augment-fit:${m.id}`,
     kind: "augment-fit",
     subject: "augments",
     prompt: "Which augment fits this moment best?",
     context: `Round ${f.round}: ${f.health} health, ${f.gold} gold, level ${f.level}, ${streakWords(f.streak).toLowerCase()}.`,
     picture: {
       type: "moment",
-      facts: [
-        { label: "Round", value: f.round },
-        { label: "Health", value: String(f.health) },
-        { label: "Gold", value: String(f.gold) },
-        { label: "Level", value: String(f.level) },
-        { label: "Streak", value: f.streak === 0 ? "None" : `${Math.abs(f.streak)} ${f.streak > 0 ? "W" : "L"}` },
-      ],
+      facts: momentFacts({ ...f, round: f.round }),
       board,
       traitsOn: m.traitsOn,
+      ...(hasExtra
+        ? {
+            extra: {
+              components: components as ItemView[],
+              items: items as ItemView[],
+              ...(direction ? { direction } : {}),
+              ...(need ? { need: NEED_WORDS[need] } : {}),
+            },
+          }
+        : {}),
     },
-    options: shuffle(rng, trio).map((c) => ({ id: c.id, text: c.name, detail: c.short, augment: c })),
+    options: shuffle(rng, quiz.offer).map((c) => ({ id: c.id, text: c.name, detail: c.short, augment: c })),
     correctOptionId: best.id,
-    explanation: `${best.name}. ${why}`,
-    optionNotes: Object.fromEntries(trio.filter((c) => c !== best).map((c) => [c.id, cap(c.why.replace(/^same idea:\s*/i, ""))])),
-    takeaway: RULE_TAKEAWAY[m.rule],
-    difficulty: 2,
+    explanation: `${best.name}${/[.!?]$/.test(best.name) ? "" : "."} ${why}`,
+    optionNotes: Object.fromEntries(quiz.offer.filter((c) => c.id !== best.id).map((c) => [c.id, quiz.notes[c.id]])),
+    takeaway: quiz.takeaway,
+    difficulty: quiz.difficulty,
   };
 }
 

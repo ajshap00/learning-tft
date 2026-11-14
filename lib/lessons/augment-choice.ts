@@ -19,7 +19,7 @@
  * three abstract situations. No names in code. Nothing here reads a live game.
  */
 
-import type { UnitView } from "@/lib/sets/catalog";
+import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
 /** The three cards of an offer, one per kind the lesson names. */
 export const SLOTS = ["economy", "fight", "plan"] as const;
@@ -109,6 +109,15 @@ export type SituationView = {
   traitsOn: { name: string; count: number }[];
   /** Cards per slot: the first is offered, a reroll moves to the next. */
   offers: Record<Slot, AugmentCardView[]>;
+  /** The moment's quiz question (augment-examples.json `quiz`), when it has one; the lesson picture ignores it. */
+  quiz?: {
+    offer: AugmentCardView[];
+    best: string;
+    notes: Record<string, string>;
+    takeaway: string;
+    difficulty: 1 | 2 | 3;
+    extra: { components: ItemView[]; items: ItemView[]; direction?: string; need?: Need };
+  };
 };
 
 export type AugmentChoiceView = { real: boolean; situations: SituationView[] };
@@ -241,6 +250,27 @@ export type ExampleAugment = {
 
 export type ExampleOffer = { id: string; why: string };
 
+/** What the moment needs most, shown in the quiz picture. */
+export const NEEDS = ["power-now", "scaling"] as const;
+export type Need = (typeof NEEDS)[number];
+
+/**
+ * A moment's quiz question (the augment quiz only; the lesson picture ignores
+ * it): one card per slot, the one best card by `fitOf`, a note on each other
+ * card, a takeaway, and extra context for the picture that reinforces the
+ * moment's rule (never one that would favour another card).
+ */
+export type AugmentQuizBlock = {
+  offer: [string, string, string];
+  best: string;
+  /** Why each other card is weaker here; the best card's note (why it wins) may be left out when the moment's offers give its reason. */
+  notes: Record<string, string>;
+  takeaway: string;
+  /** 1 = one idea, 2 = two, 3 = several combined; 2 when left out. */
+  difficulty?: 1 | 2 | 3;
+  extra?: { components?: string[]; items?: string[]; direction?: string; need?: Need };
+};
+
 export type ExampleSituation = {
   id: string;
   label: string;
@@ -259,6 +289,7 @@ export type ExampleSituation = {
   /** The trait the board plays, for the "trait" rule. */
   trait?: string;
   offers: Record<Slot, ExampleOffer[]>;
+  quiz?: AugmentQuizBlock;
 };
 
 export type AugmentExamplesFile = {
@@ -282,6 +313,8 @@ export type ExamplesCatalogue = {
   unitNames: string[];
   /** Every item name in the set (parts, finished, radiant, artifacts). */
   itemNames: string[];
+  /** An item of the set by id (for a quiz block's extra parts and items), or null. */
+  item(id: string): { isComponent: boolean } | null;
   /** The units a saved board uses (final, early and late upgrades), or null for an unknown board. */
   boardUnits(id: string): Set<string> | null;
 };
@@ -370,7 +403,10 @@ export function plays(counts: Map<string, number>, breakpoints: number[], traitI
  * fights so far, a team no bigger than the level, a bench that fits) and with
  * its rule; its units come from the saved board it names; each slot's cards
  * are of that slot's kind and the situation's tier; and the three cards on
- * offer have exactly one best fit. Returns the problems (empty when good).
+ * offer have exactly one best fit. A quiz block offers one card per slot of
+ * the moment's tier, and `best` is the only one `fitOf` rates best (so the
+ * quiz agrees with the lesson); the other cards have notes; extra parts and
+ * items are real. Returns the problems (empty when good).
  */
 export function validateAugmentExamples(file: AugmentExamplesFile, cat: ExamplesCatalogue, rules: ExampleRules): string[] {
   const problems: string[] = [];
@@ -495,6 +531,45 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
     }
     const best = firsts.filter((f) => f === "best").length;
     if (firsts.length === SLOTS.length && best !== 1) say(where, `the three cards on offer have ${best} best fits, not exactly one`);
+
+    // The quiz block: one card per slot, exactly one best fit and it is `best`.
+    const q = s.quiz;
+    if (q) {
+      const offer: string[] = Array.isArray(q.offer) ? q.offer : [];
+      const slots = new Set<Slot>();
+      const bests: string[] = [];
+      if (offer.length !== SLOTS.length || new Set(offer).size !== offer.length) say(where, "the quiz offer needs three different cards");
+      for (const id of offer) {
+        used.add(id);
+        const entry = augments[id];
+        if (!entry) {
+          say(where, `quiz card ${id} is not in the file's augments`);
+          continue;
+        }
+        slots.add(SLOT_OF[entry.kind]);
+        const saved = cat.augment(id);
+        if (saved && saved.tier !== s.tier) say(where, `quiz card ${id} is ${saved.tier ?? "no tier"}, not ${s.tier} like the moment`);
+        const playsTrait = entry.trait ? plays(counts, breakpoints(entry.trait), entry.trait) : undefined;
+        if (fitOf(s.rule, { kind: entry.kind, pays: entry.pays, playsTrait }) === "best") bests.push(id);
+        if (id !== q.best && !q.notes?.[id]?.trim()) say(where, `quiz card ${id} has no note`);
+        if (id === q.best && !q.notes?.[id]?.trim() && !SLOTS.some((slot) => s.offers?.[slot]?.some((o) => o.id === id && o.why?.trim())))
+          say(where, `quiz best ${id} needs a note, or a reason in the moment's offers`);
+      }
+      if (offer.length === SLOTS.length && slots.size !== SLOTS.length) say(where, "the quiz offer needs one card from each slot");
+      if (!offer.includes(q.best)) say(where, `quiz best ${q.best} is not in the offer`);
+      if (bests.length !== 1 || bests[0] !== q.best) say(where, `the quiz's best fits by the lesson's rules are ${bests.join(", ") || "none"}, not exactly ${q.best}`);
+      for (const id of Object.keys(q.notes ?? {})) if (!offer.includes(id)) say(where, `quiz note for ${id}, which is not in the offer`);
+      if (!q.takeaway?.trim()) say(where, "the quiz has no takeaway");
+      if (q.difficulty !== undefined && ![1, 2, 3].includes(q.difficulty)) say(where, `quiz difficulty ${q.difficulty} is not 1, 2 or 3`);
+      const extra = q.extra ?? {};
+      for (const id of extra.components ?? []) if (!cat.item(id)?.isComponent) say(where, `quiz part ${id} is not an item part of the set`);
+      for (const id of extra.items ?? []) {
+        const item = cat.item(id);
+        if (!item || item.isComponent) say(where, `quiz item ${id} is not a finished item of the set`);
+      }
+      if (extra.direction !== undefined && !extra.direction.trim()) say(where, "the quiz direction is empty");
+      if (extra.need !== undefined && !NEEDS.includes(extra.need)) say(where, `quiz need "${extra.need}" is unknown`);
+    }
   }
 
   for (const id of Object.keys(augments)) if (!used.has(id)) say(`augment ${id}`, "is in no situation");

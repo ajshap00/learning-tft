@@ -20,7 +20,7 @@ import { lookupStandings } from "@/lib/matches/ranks";
 import { getPlayerCard } from "@/lib/player/card";
 import { claimNoteText } from "@/lib/player/claim-note";
 import { readClaimNote } from "@/lib/player/cookies";
-import { getCurrentPlayer, getSessionUser } from "@/lib/player/session";
+import { getCurrentPlayer, type SessionUser } from "@/lib/player/session";
 
 export const metadata: Metadata = { title: "Profile · Learning TFT" };
 
@@ -28,9 +28,10 @@ export const metadata: Metadata = { title: "Profile · Learning TFT" };
  * Profile (route /matches, kept so every link still works): the linked
  * player's current ranked standing from Riot and plain results from their
  * stored games, the student card and report card (coaching grades), then
- * their finished normal and ranked games with the sync button. Reads the
- * guest cookie and the database, so everything below the heading streams in
- * inside Suspense (Cache Components rule).
+ * their finished normal and ranked games with the sync button. Invited
+ * testers only; everyone else sees the notice. Reads the session cookies and the
+ * database, so everything below the heading streams in inside Suspense
+ * (Cache Components rule).
  */
 export default function MatchesPage() {
   return (
@@ -57,25 +58,10 @@ function ListSkeleton() {
 
 /**
  * Who is looking: "Signed in as …" with the one-time note about what moved
- * into the account, or, for a guest, a quiet line: with a Riot ID, that their
- * games are stored on our server, linked to this browser (its guest cookie).
+ * into the account. Only testers reach this page's content, and a tester is
+ * always signed in (lib/access/riot-gate.ts), so there is no guest line.
  */
-async function AccountLine({ riotId }: { riotId: string | null }) {
-  const user = await getSessionUser();
-  if (!user) {
-    return (
-      <div className="mt-4 flex max-w-prose flex-col gap-3 rounded-control bg-sunken px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="m-0 text-base text-ink">
-          {riotId
-            ? "As a guest, your games are stored on our server, linked to this browser. Sign in to open them on any device (if your account already has a different Riot ID, it keeps its own)."
-            : "You're not signed in. Sign in to keep your games in an account you can open on any device."}
-        </p>
-        <Button href="/sign-in?next=%2Fmatches" variant="secondary" className="shrink-0">
-          Sign in
-        </Button>
-      </div>
-    );
-  }
+async function AccountLine({ user, riotId }: { user: SessionUser; riotId: string | null }) {
   const note = await readClaimNote();
   return (
     <>
@@ -96,10 +82,11 @@ async function AccountLine({ riotId }: { riotId: string | null }) {
 
 async function MatchesContent() {
   // Private testers only (lib/access/riot-gate.ts): no Riot ID, games, grades or ranks for anyone else.
-  if (!(await getRiotTester())) return <RiotPrivateTestNotice />;
+  const tester = await getRiotTester();
+  if (!tester) return <RiotPrivateTestNotice />;
   const player = await getCurrentPlayer();
   const account = player?.riotAccount;
-  const accountLine = <AccountLine riotId={account ? `${account.gameName}#${account.tagLine}` : null} />;
+  const accountLine = <AccountLine user={tester} riotId={account ? `${account.gameName}#${account.tagLine}` : null} />;
 
   if (!player || !account) {
     return (

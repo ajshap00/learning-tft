@@ -22,6 +22,16 @@ const DIFFICULTY_WORDS = { EASY: "Difficulty: Easy", MEDIUM: "Difficulty: Medium
 
 const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
 
+/**
+ * The comp's medium layout (cards 42rem to 64rem wide, tablets): up to four item cards sit in a column beside
+ * the board (about as tall as it); with more, a column would run far past the board, so the board stands
+ * alone on its row (capped, centred) with the item cards across the width under it.
+ */
+const MEDIUM_COMP = {
+  beside: "@2xl:grid-cols-[minmax(0,30rem)_minmax(14rem,1fr)] @2xl:[grid-template-areas:'board_items'_'traits_traits']",
+  stacked: "@2xl:grid-cols-1 @2xl:[grid-template-areas:'board'_'items'_'traits']",
+} as const;
+
 /** Glossary anchors by every name a word goes by (its term and the names it is also called), lower case. */
 let anchors: Map<string, string> | null = null;
 function anchorFor(term: string): string | null {
@@ -146,11 +156,13 @@ export function BoardCard({ board }: { board: BoardView }) {
   const headingId = `board-${board.id}`;
   const plan = board.steps.find((s) => s.label === "Plan");
   const blocks = board.steps.filter((s) => s.label !== "Plan");
+  // More than four item cards would make the medium layout's item column far taller than the board.
+  const manyHolders = board.pieces.filter((p) => p.items.length > 0).length > 4;
   return (
     <article
       id={board.id}
       aria-labelledby={headingId}
-      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 sm:scroll-mt-36 sm:rounded-card sm:bg-surface sm:p-6 sm:shadow-card"
+      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 sm:scroll-mt-36 sm:rounded-card sm:bg-surface sm:p-5 sm:shadow-card"
     >
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
@@ -180,49 +192,54 @@ export function BoardCard({ board }: { board: BoardView }) {
           <h3 id={`${headingId}-when`} className="sr-only">
             When to play it
           </h3>
-          {/* Side by side with a hairline between them once each half has room for its lines. */}
-          <div className="grid gap-4 @2xl:grid-cols-2 @2xl:gap-0 @2xl:divide-x @2xl:divide-line">
+          {/*
+            Side by side with a hairline between them once each half has room for its lines; "Commit or pivot"
+            (when to go all in, and where to go if the carry is contested) runs across under both halves, and
+            becomes a third column on the widest cards so the box stays short and the board comes up sooner.
+          */}
+          <div className={`grid gap-4 @2xl:grid-cols-2 @2xl:gap-x-0 ${board.when.decide.length > 0 ? "@6xl:grid-cols-[1.2fr_1fr_1fr]" : ""}`}>
             <div className="min-w-0 @2xl:pr-6">
               <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} />
             </div>
-            <div className="min-w-0 border-t border-line pt-4 empty:hidden @2xl:border-t-0 @2xl:pt-0 @2xl:pl-6">
+            <div className="min-w-0 border-t border-line pt-4 empty:hidden @2xl:border-t-0 @2xl:border-l @2xl:pt-0 @2xl:pl-6">
               <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} />
             </div>
+            {board.when.decide.length > 0 && (
+              <div className="min-w-0 border-t border-line pt-4 @2xl:col-span-2 @6xl:col-span-1 @6xl:border-t-0 @6xl:border-l @6xl:pt-0 @6xl:pl-6">
+                <WhenList title="Commit or pivot" lines={board.when.decide} tone="decide" id={`${headingId}-decide`} />
+              </div>
+            )}
           </div>
-          {/* When to go all in, and where to go if the carry is contested: across the whole box, under both halves. */}
-          {board.when.decide.length > 0 && (
-            <div className="mt-4 border-t border-line pt-4">
-              <WhenList title="Commit or pivot" lines={board.when.decide} tone="decide" id={`${headingId}-decide`} />
-            </div>
-          )}
         </section>
       )}
 
       {/*
         The comp at a glance, laid out by the card's own width (container queries, so the same card fits the
-        details panel at any size): narrow, one column (board, items, traits); medium, the board beside a
-        narrow column of traits (always seven or eight, so the two stay even) with the item cards across the
-        width under them; wide, the board beside the item cards
-        with the traits under the items. The board's ground stretches to its row, so no column leaves a hole. Good augments then span the width.
+        details panel at any size): narrow, one column (board, items, traits); medium (MEDIUM_COMP), the board
+        (at most 30rem wide) beside a column of up to four item cards, or alone on its row above them when
+        there are more, with the trait tiles across the width under them; wide, the board (at most 30rem) beside the item cards with the
+        traits under the items. The board is capped so the item cards and traits get the width (three item
+        cards and four trait tiles across at laptop size) and the whole comp fits on a laptop screen. The
+        board's ground stretches to its row, so no column leaves a hole. Good augments then span the width.
       */}
-      <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_12.5rem] @3xl:gap-x-6 @3xl:[grid-template-areas:'board_traits'_'items_items'] @6xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @6xl:grid-rows-[auto_1fr] @6xl:gap-x-8 @6xl:[grid-template-areas:'board_items'_'board_traits']">
-        <section aria-labelledby={`${headingId}-positioning`} className="flex min-w-0 flex-col @3xl:[grid-area:board]">
+      <div className={`grid gap-4 @2xl:gap-x-6 ${MEDIUM_COMP[manyHolders ? "stacked" : "beside"]} @5xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] @5xl:grid-rows-[auto_1fr] @5xl:[grid-template-areas:'board_items'_'board_traits']`}>
+        <section aria-labelledby={`${headingId}-positioning`} className="flex w-full min-w-0 flex-col @2xl:max-w-[30rem] @2xl:justify-self-center @2xl:[grid-area:board]">
           <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
             Positioning
           </h3>
           <BoardPicture board={board} fill />
         </section>
-        <section aria-labelledby={`${headingId}-carry`} className="min-w-0 @3xl:[grid-area:items]">
+        <section aria-labelledby={`${headingId}-carry`} className="min-w-0 @2xl:[grid-area:items]">
           <h3 id={`${headingId}-carry`} className={`mb-2 ${LABEL}`}>
             Items
           </h3>
           <ItemHolders board={board} />
         </section>
-        <section aria-labelledby={`${headingId}-traits`} className="min-w-0 @3xl:[grid-area:traits]">
+        <section aria-labelledby={`${headingId}-traits`} className="min-w-0 @2xl:[grid-area:traits]">
           <h3 id={`${headingId}-traits`} className={`mb-2 ${LABEL}`}>
             Traits
           </h3>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-1.5 p-0">
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-1.5 p-0">
             {traitsForDetails(board.traits).map((trait) => (
               <TraitChip key={trait.id} trait={trait} fill />
             ))}

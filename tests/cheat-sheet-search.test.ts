@@ -12,13 +12,13 @@ import { cheatSheetReference, setAugments } from "@/lib/search/server";
 const entry = (c: SearchEntry["c"], name: string, more: Partial<SearchEntry> = {}): SearchEntry => ({ c, id: name, name, meta: "", ...more });
 
 const fixture = prepare([
-  entry("item", "Guinsoo's Rageblade", { tags: ["Recurve Bow", "Needlessly Large Rod"], text: "Attacks grant stacking attack speed." }),
-  entry("item", "Sparring Gloves", { text: "+20% critical strike chance" }),
-  entry("item", "Thief's Gloves", { tags: ["Sparring Gloves", "Sparring Gloves"] }),
-  entry("unit", "Ahri", { tags: ["Arcanist", "Scholar"], text: "Arcanist · Scholar", meta: "4-cost" }),
-  entry("unit", "Kai'Sa", { tags: ["Challenger"] }),
-  entry("trait", "Arcanist", { meta: "2 · 4 · 6" }),
-  entry("augment", "Pandora's Items", { text: "Your items are randomized each round." }),
+  entry("item", "Hunter's Longblade", { tags: ["Bent Stick", "Big Rod"], text: "Attacks grant stacking attack speed." }),
+  entry("item", "Practice Mitts", { text: "+20% critical strike chance" }),
+  entry("item", "Robber's Mitts", { tags: ["Practice Mitts", "Practice Mitts"] }),
+  entry("unit", "Ombrix", { tags: ["Spellweaver", "Reader"], text: "Spellweaver · Reader", meta: "4-cost" }),
+  entry("unit", "Ka'Zo", { tags: ["Duelist"] }),
+  entry("trait", "Spellweaver", { meta: "2 · 4 · 6" }),
+  entry("augment", "Mystery Box", { text: "Your items are randomized each round." }),
   entry("term", "rolling down", { also: ["roll down", "rolldown"], text: "Spending a big pile of gold on rerolls at once." }),
   entry("term", "econ", { also: ["economy"] }),
   entry("term", "Pokémon-style café", {}),
@@ -27,54 +27,55 @@ const names = (q: string, filter: Parameters<typeof search>[2] = "all") => searc
 
 describe("search matching", () => {
   it("normalizes case, accents, apostrophes and punctuation", () => {
-    expect(normalize("  Guinsoo's  Rage-blade ")).toBe("guinsoos rage blade");
-    expect(normalize("Kai'Sa")).toBe("kaisa");
+    
+    expect(normalize("  Hunter's  Long-blade ")).toBe("hunters long blade");
+    expect(normalize("Ka'Zo")).toBe("kazo");
     expect(normalize("Café")).toBe("cafe");
   });
 
   it("matches a prefix, a word inside a name and a part of a word", () => {
-    expect(names("rage")).toEqual(["Guinsoo's Rageblade"]);
-    expect(names("glov").sort()).toEqual(["Sparring Gloves", "Thief's Gloves"]);
-    expect(names("blade")).toEqual(["Guinsoo's Rageblade"]);
-    expect(names("KAISA")).toEqual(["Kai'Sa"]);
+    expect(names("long")).toEqual(["Hunter's Longblade"]);
+    expect(names("mitt").sort()).toEqual(["Practice Mitts", "Robber's Mitts"]);
+    expect(names("blade")).toEqual(["Hunter's Longblade"]);
+    expect(names("KAZO")).toEqual(["Ka'Zo"]);
     expect(names("cafe")).toEqual(["Pokémon-style café"]);
   });
 
   it("puts the name ahead of other names, tags and the short line", () => {
-    // "Arcanist" is a trait name and a tag on Ahri.
-    expect(names("arcanist")).toEqual(["Arcanist", "Ahri"]);
+    // "Spellweaver" is a trait name and a tag on Unit A.
+    expect(names("spellweaver")).toEqual(["Spellweaver", "Ombrix"]);
     expect(names("rolldown")).toEqual(["rolling down"]);
     // A word only in the short line still finds the entry.
-    expect(names("randomized")).toEqual(["Pandora's Items"]);
+    expect(names("randomized")).toEqual(["Mystery Box"]);
   });
 
   it("combines the filter with the query and counts every category", () => {
-    const result = search(fixture, "arcanist", "unit");
-    expect(result.hits.map((h) => h.name)).toEqual(["Ahri"]);
+    const result = search(fixture, "spellweaver", "unit");
+    expect(result.hits.map((h) => h.name)).toEqual(["Ombrix"]);
     expect(result.counts).toMatchObject({ unit: 1, trait: 1, item: 0 });
   });
 
   it("lists a whole category for an empty query, and nothing for All", () => {
     expect(names("", "term")).toEqual(["rolling down", "econ", "Pokémon-style café"]);
     expect(names("")).toEqual([]);
-    expect(names("   ", "augment")).toEqual(["Pandora's Items"]);
+    expect(names("   ", "augment")).toEqual(["Mystery Box"]);
   });
 
   it("tolerates one typo only when nothing matches directly", () => {
-    const typo = search(fixture, "ragblade", "all");
+    const typo = search(fixture, "lngblade", "all");
     expect(typo.fuzzy).toBe(true);
-    expect(typo.hits.map((h) => h.name)).toEqual(["Guinsoo's Rageblade"]);
-    expect(search(fixture, "glovs", "all").hits.map((h) => h.name).sort()).toEqual(["Sparring Gloves", "Thief's Gloves"]);
-    expect(names("ahrx")).toEqual(["Ahri"]);
+    expect(typo.hits.map((h) => h.name)).toEqual(["Hunter's Longblade"]);
+    expect(search(fixture, "mits", "all").hits.map((h) => h.name).sort()).toEqual(["Practice Mitts", "Robber's Mitts"]);
+    expect(names("ombrx")).toEqual(["Ombrix"]);
     // Queries under 4 letters never go fuzzy.
-    expect(names("ahx")).toEqual([]);
+    expect(names("omx")).toEqual([]);
     expect(names("zzzzzz")).toEqual([]);
   });
 
   it("measures edit distance with an early stop", () => {
-    expect(editDistance("gloves", "gloves")).toBe(0);
-    expect(editDistance("gloves", "glovs")).toBe(1);
-    expect(editDistance("gloves", "glo")).toBeGreaterThan(1);
+    expect(editDistance("mitts", "mitts")).toBe(0);
+    expect(editDistance("mitts", "mits")).toBe(1);
+    expect(editDistance("mitts", "mi")).toBeGreaterThan(1);
   });
 });
 

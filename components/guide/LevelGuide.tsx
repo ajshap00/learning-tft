@@ -25,6 +25,7 @@ export function LevelGuide({
   odds,
   aside,
   learn,
+  oddsTag,
 }: {
   levelling: Levelling;
   odds: number[][] | null;
@@ -32,6 +33,8 @@ export function LevelGuide({
   aside?: ReactNode;
   /** A "Learn it" link under the intro. */
   learn?: ReactNode;
+  /** Beside the shop odds heading: the odds are this set's (the rest of the section holds for every set). */
+  oddsTag?: ReactNode;
 }) {
   const oddsLine = odds ? oddsSentence(odds) : null;
 
@@ -135,7 +138,10 @@ export function LevelGuide({
         <div className="grid content-start gap-8">
           {odds && (
             <div>
-              <h3 className="text-xl">Shop odds by level</h3>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="text-xl">Shop odds by level</h3>
+                {oddsTag}
+              </div>
               <p className="mt-1 max-w-prose text-sm text-ink-muted">
                 {oddsLine}
               </p>

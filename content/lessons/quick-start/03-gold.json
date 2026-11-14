@@ -1,5 +1,6 @@
 {
   "id": "gold",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 3,
   "title": "Make your gold earn gold",

@@ -1,5 +1,6 @@
 {
   "id": "scouting-and-pivoting",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 10,
   "title": "See what others build, then adapt",

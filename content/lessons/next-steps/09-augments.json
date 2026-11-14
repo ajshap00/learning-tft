@@ -1,5 +1,6 @@
 {
   "id": "augments",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 9,
   "title": "Pick augments that fit your game",

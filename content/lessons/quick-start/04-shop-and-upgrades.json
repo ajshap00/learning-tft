@@ -1,5 +1,6 @@
 {
   "id": "shop-and-upgrades",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 4,
   "title": "Buy copies to upgrade your units",

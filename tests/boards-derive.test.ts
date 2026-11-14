@@ -7,7 +7,7 @@ import path from "node:path";
 import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
-import { getRecommendedBoards, shownPatch } from "@/lib/boards";
+import { getRecommendedBoards } from "@/lib/boards";
 import { WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards/when";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
@@ -242,11 +242,9 @@ describe("the saved boards' cards stay short", () => {
     }
   });
 
-  it("shows one patch number: the notes' when given, preferring the set-style one", () => {
-    expect(shownPatch(18, "16.22", "18.6")).toBe("18.6");
-    expect(shownPatch(18, "18.7", null)).toBe("18.7");
-    expect(shownPatch(18, "16.22", null)).toBe("16.22");
-    expect(shownPatch(18, "18.7", "18.6")).toBe("18.6");
+  it("saves the set-style patch, keeping the client's own number apart", () => {
+    const saved = getRecommendedBoards();
+    expect(saved?.patch).toMatch(new RegExp(`^${saved?.setNumber}\\.\\d+$`));
   });
 
   it("says nothing about where the boards came from", () => {

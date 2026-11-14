@@ -1,5 +1,6 @@
 {
   "id": "who-gets-the-item",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 6,
   "title": "Give items to the right unit",

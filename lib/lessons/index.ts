@@ -6,6 +6,7 @@ import { rawLessons, rawTracks } from "@/content/lessons";
 import rules from "@/data/rules.json";
 import { playerDamagePlaceholders } from "@/lib/game/player-damage";
 import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
+import { verifiedProblems } from "@/lib/sets/verified";
 import { validateFigure } from "./figures";
 import { PICTURE_REGIONS, hasPictureRegion } from "./focus-regions";
 import { SCENARIO_COUNT, SITUATIONS_VISUAL, validateScenario, type LessonScenario } from "./scenarios";
@@ -149,6 +150,11 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   }
   if (!LESSON_ICONS.includes(lesson.icon as LessonIconName)) fail(`"icon" must be one of ${LESSON_ICONS.join(", ")}`);
   const icon = lesson.icon as LessonIconName;
+  // Internal "last checked" metadata for npm run review-content (lib/sets/verified.ts); never part of the lesson shown.
+  if (lesson.verified !== undefined) {
+    const problems = verifiedProblems(lesson.verified);
+    if (problems.length > 0) fail(`"verified": ${problems.join("; ")}`);
+  }
   const goal = text(lesson.goal, "goal");
   if (/^after\b/i.test(goal)) fail(`"goal" finishes "After this lesson you can ...", so leave that part out`);
   const visual = text(lesson.visual, "visual");

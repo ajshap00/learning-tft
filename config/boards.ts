@@ -28,9 +28,9 @@
  * 2026-11-13): the old "play share under 0.5% is Niche" step was dropped;
  * no saved board was under it, so no label changed.
  *
- * Patch 18.6 (16.22) on 2026-11-13, whole patch: average places fall into
+ * Patch 18.6 on 2026-11-13, whole patch: average places fall into
  * 4.14-4.30, then 4.36-4.57, then 4.60-5.69, so 4.35 sits in a gap and 4.6
- * closes the middle group (Caitlyn reroll, at 4.60, is on the line: Niche);
+ * closes the middle group (one reroll board, at 4.60, is on the line: Niche);
  * 1st-place rates are 6.8-13.8% except two fast 9 boards at 20.0% and 20.3%,
  * so 16% sits in that gap (about 1.3 times the 12.5% average).
  */

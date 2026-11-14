@@ -1,5 +1,6 @@
 {
   "id": "item-calls",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 7,
   "title": "Make item calls for your board",

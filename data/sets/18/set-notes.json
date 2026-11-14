@@ -1,4 +1,5 @@
 {
+  "_verified": {"patch": "18.1", "checkedOn": "2026-11-12", "scope": "patch", "notes": "From wiki pages describing patch 18.1; not yet checked against later patches."},
   "_note": "Hand-written notes on what is new in this set, shown on the cheat sheet under \"New in this set\". Our own words, from the League of Legends wiki pages TFT:Enchanted_Wilds and TFT:Encounter (Set 18 tab), read 2026-11-12. Only what those pages state clearly. Checked by lib/sets/set-notes.ts.",
   "title": "Wisps and opening encounters",
   "source": "League wiki, read 2026-11-12, patch 18.1",

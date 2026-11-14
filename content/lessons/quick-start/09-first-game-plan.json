@@ -1,5 +1,6 @@
 {
   "id": "first-game-plan",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 9,
   "title": "Follow a simple first-game plan",

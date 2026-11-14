@@ -1,5 +1,6 @@
 {
   "id": "positioning",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 8,
   "title": "Place tanks in front, damage behind",

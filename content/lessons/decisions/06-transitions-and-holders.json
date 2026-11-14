@@ -1,5 +1,6 @@
 {
   "id": "transitions-and-holders",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 6,
   "title": "Switch boards without losing strength",

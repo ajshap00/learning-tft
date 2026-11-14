@@ -1,5 +1,6 @@
 {
   "id": "level-or-reroll",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 7,
   "title": "Bigger team or stronger units?",

@@ -15,7 +15,7 @@ import { longDate } from "@/lib/format";
 import { getGlossary } from "@/lib/glossary";
 import { getLevelling } from "@/lib/levelling";
 import { LESSONS_HREF } from "@/lib/lessons/types";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { currentPatch, currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 import { getSetNotes, notesPatch } from "@/lib/sets/set-notes";
@@ -52,6 +52,7 @@ export default function CheatSheetPage() {
   const odds = lookup?.shopOdds()?.slice(0, rules.maxLevel) ?? null;
   const setNumber = currentSetNumber();
   const notes = getSetNotes(setNumber);
+  const { patch } = currentPatch();
   const glossary = getGlossary();
   const shown = (id: string) =>
     id === "screen"
@@ -102,7 +103,7 @@ export default function CheatSheetPage() {
           title="New in this set"
           intro={
             notes
-              ? `What set ${setNumber} adds to the usual rules${notesPatch(notes) ? `, as it was in patch ${notesPatch(notes)}` : ""}. Later patches can change the details.`
+              ? `What set ${setNumber} adds to the usual rules${notesPatch(notes) ? `, as it was in patch ${notesPatch(notes)}${notesPatch(notes) !== patch ? ` (the game is on ${patch} now)` : ""}` : ""}. Later patches can change the details.`
               : undefined
           }
         />

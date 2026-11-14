@@ -1,5 +1,6 @@
 {
   "id": "your-opening",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 3,
   "title": "Start strong: your first two stages",

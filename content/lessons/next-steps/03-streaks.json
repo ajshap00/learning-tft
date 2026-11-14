@@ -1,5 +1,6 @@
 {
   "id": "streaks",
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 3,
   "title": "Use streaks, win or lose",

@@ -94,6 +94,11 @@
     "Check your traits after every swap, because a swap that turns a trait off can make you weaker."
   ],
   "mistake": "Selling your whole early board to start the final one in one go means losing fights while you rebuild. Swap one or two units at a time instead, so your board stays strong the whole way through.",
+  "recap": [
+    "A swap helps only if the whole board gets stronger, so count the traits it might switch off as well.",
+    "Swapping one or two units at a time avoids losing fights during a rebuild, so gather the next pieces on your bench.",
+    "Keep early 2-stars and the holder's items working until their replacements are ready, because they're what wins fights meanwhile."
+  ],
   "checks": [
     {
       "question": "It's stage 4 and you have gold for one upgrade. Which usually comes first?",

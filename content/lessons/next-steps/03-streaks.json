@@ -86,6 +86,11 @@
     "On a loss streak, pick the round when you'll spend your gold."
   ],
   "mistake": "Losing on purpose to build a loss streak is risky, because you may not be able to stop losing in time. Play your strongest board every round instead.",
+  "recap": [
+    "Both streaks pay bonus gold, but mixed results pay none and still cost health, which makes them the worst spot.",
+    "A win streak costs gold to keep up, and a loss streak costs health, so each has a price to plan for.",
+    "A long loss streak leaves you with less health than most, so stabilize in time to win most of stage 4."
+  ],
   "checks": [
     {
       "question": "Your last rounds went win, lose, win. How much streak gold do you get?",

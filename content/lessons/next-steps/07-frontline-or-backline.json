@@ -83,6 +83,11 @@
     "Try this next game: watch one lost fight to the end, name the side that gave way first and give that side your next upgrade."
   ],
   "mistake": "Giving every item to your damage dealers while your front line falls in seconds doesn't work, because your carry needs time to deal its damage. If the front keeps giving way first, strengthen it instead.",
+  "recap": [
+    "If your front falls fast, the front needs the upgrade; if it holds but the enemy never falls, your damage does.",
+    "Losses cost more for each enemy unit left standing, so a stronger side saves health even in fights you still lose.",
+    "A melee carry that falls early may need cover, a tank beside it or a protective item, more than extra damage."
+  ],
   "checks": [
     {
       "question": "Your tanks fall in seconds and the enemy reaches your back row. What gets the next items and upgrades?",

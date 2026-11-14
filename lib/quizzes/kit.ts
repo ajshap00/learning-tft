@@ -58,7 +58,7 @@ export function validateScenarios(raw: unknown, rules: Record<string, unknown>):
   });
 }
 
-/** A unit cut down to what the quizzes picture and test (no ability text, stats or item lists). */
+/** A unit cut down to what the quizzes picture and test (no ability text or stats; its usual items as ids only). */
 export function quizUnit(unit: UnitView): QuizUnit {
   return {
     id: unit.id,
@@ -70,6 +70,7 @@ export function quizUnit(unit: UnitView): QuizUnit {
     ranged: unit.ranged,
     ...(unit.role ? { role: unit.role } : {}),
     ...(unit.forms && unit.forms.length > 0 ? { forms: unit.forms } : {}),
+    ...(unit.recommendedItems && unit.recommendedItems.length > 0 ? { usualItems: unit.recommendedItems.map((i) => i.id) } : {}),
   };
 }
 
@@ -89,6 +90,7 @@ export function quizItem(item: ItemView): ItemView {
     ...(item.statKind ? { statKind: item.statKind } : {}),
     ...(item.statWords ? { statWords: item.statWords } : {}),
     ...(item.stats ? { stats: item.stats } : {}),
+    ...(item.radiantOf ? { radiantOf: item.radiantOf } : {}),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { unknownLessonRewrites } from "./config/lesson-routes";
 
 const nextConfig: NextConfig = {
   // Extra hosts allowed to open the dev server, such as a private Tailscale
@@ -31,6 +32,10 @@ const nextConfig: NextConfig = {
     maximumRedirects: 0,
     // 90 for unit and item pictures so game art stays crisp.
     qualities: [75, 90],
+  },
+  // Unknown lesson and track ids answer 404 before any page renders (config/lesson-routes.ts).
+  async rewrites() {
+    return unknownLessonRewrites();
   },
   turbopack: {
     rules: {

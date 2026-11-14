@@ -113,15 +113,15 @@ export const BOARD_CONSENSUS = {
  * only what a board is built around and cannot realistically be played
  * without, never what it is merely stronger with (owner, 2026-11-14).
  *
- * Emblem: a site flags it required (MetaTFT's page) and a second source
- * backs it: a stats site sees it in at least `emblemShare` of the comp's
- * games, or another site tags the comp emblem-dependent (tactics.tools).
- * Patch 18.6: the flagged emblems' MetaTFT shares are 0.50, 0.58, 0.59,
+ * Emblem: a site flags it required (MetaTFT's page) and a stats site sees
+ * it in at least `emblemShare` of the comp's games. tactics.tools'
+ * emblem-dependent tag never counts: it names no emblem and joins a comp by
+ * name only. Patch 18.6: the flagged emblems' MetaTFT shares are 0.50, 0.58, 0.59,
  * 0.71, 0.82 and 0.98. 0.75 (three games in four) sits in the gap above
  * 0.71: a quarter of games or more without it is a real way to play the
  * board without it (the owner ruled the Master Yi board, flagged at 0.50,
- * does not need its emblem). An emblem-dependent tag that names no emblem
- * labels nothing.
+ * does not need its emblem; the Tristana board, flagged and tagged at 0.58,
+ * is left unlabelled for the same reason).
  *
  * Special item (`specialKinds`: Ornn artifacts and radiant items, which
  * cannot be crafted from parts): on the carry in at least `specialItemShare`

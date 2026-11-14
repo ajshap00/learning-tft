@@ -27,7 +27,7 @@
             {
               "id": "level",
               "text": "Level to 7 because it's about the usual time",
-              "risk": "Level 7 costs {{levelGold}} gold from here, drops you below {{maxInterestGold}}, and makes the 1-cost units your plan wants rarer in the shop."
+              "risk": "Level 7 costs {{levelGold}} gold from here, drops you below {{maxInterestGold}} and makes the 1-cost units your plan wants rarer in the shop."
             },
             {
               "id": "slow",
@@ -134,7 +134,7 @@
           "why": [
             "Levelling pays off when one more unit switches on a trait or a strong unit is already on your bench, and here both are true.",
             "Rolling pays off most with several pairs, which you don't have.",
-            "At medium health waiting has a cost. With the augment picked there's nothing left to wait for, so take the sure gain now and rebuild your savings from what's left."
+            "At medium health, waiting has a cost. With the augment picked there's nothing left to wait for, so take the sure gain now and rebuild your savings from what's left."
           ],
           "changes": [
             { "if": "With several pairs and no strong unit", "then": "Roll at level 7 instead, because each reroll is a chance to finish an upgrade." },
@@ -226,7 +226,7 @@
           ],
           "changes": [
             { "if": "With high health", "then": "Build up to {{maxInterestGold}} gold first and slow roll from there, because your health can take a loss or two." },
-            { "if": "If your carry cost 4", "then": "Your plan would level up first, because 4-cost units show up far more often at higher levels." },
+            { "if": "If your carry were a 4-cost unit", "then": "Your plan would level up first, because 4-cost units show up far more often at higher levels." },
             { "if": "With no pairs at all", "then": "A roll would have little to finish, so hold this round and let pairs come from the free shops." }
           ],
           "figure": { "kind": "odds", "levels": [5, 6, 7], "cost": 2 }

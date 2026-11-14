@@ -75,7 +75,7 @@
         {
           "question": "How much does it cost to move your units around between fights?",
           "options": [
-            { "id": "a", "text": "Nothing, it's free" },
+            { "id": "a", "text": "Nothing: it's free" },
             { "id": "b", "text": "{{rerollCost}} gold for each move" },
             { "id": "c", "text": "One item part" }
           ],
@@ -180,7 +180,7 @@
           "title": "Enemy strength facing your carry",
           "setup": [
             "It's 5-2, your health is low, and your carry stands in one back corner of your board.",
-            "Scouting your next opponent, you see their strongest units, and a unit that jumps to the back row, lined up on the side facing your carry."
+            "Looking at your next opponent's board, you see their strongest units, and a unit that jumps to the back row, lined up on the side facing your carry."
           ],
           "state": { "stage": "5-2", "health": 33, "gold": 18, "level": 9, "xp": 20, "results": "LWLL" },
           "scene": { "plan": "fast-level", "carryCost": 5, "highlight": "carry-and-tank" },

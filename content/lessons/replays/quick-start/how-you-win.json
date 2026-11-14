@@ -58,10 +58,10 @@
           "options": [
             { "id": "a", "text": "No, a good finish is the top {{topPlacementCutoff}}" },
             { "id": "b", "text": "Yes, anything but last is good" },
-            { "id": "c", "text": "No, only first place counts" }
+            { "id": "c", "text": "No, only 1st place counts" }
           ],
           "correctOptionId": "a",
-          "explanation": "Finishing in the top {{topPlacementCutoff}} counts as a good game, so 5th misses by one place. You don't have to win to play well, though first is still the aim."
+          "explanation": "Finishing in the top {{topPlacementCutoff}} counts as a good game, so 5th misses by one place. You don't have to win to play well, though 1st place is still the aim."
         },
         {
           "question": "You lose a stage 2 fight with 4 enemy units still standing. How much health do you lose?",
@@ -107,11 +107,11 @@
             {
               "id": "outlast",
               "text": "Outlast at least one more player for a top {{topPlacementCutoff}} finish",
-              "risk": "First place may be out of reach, though you'll still take it if your team gets strong enough."
+              "risk": "1st place may be out of reach, though you'll still take it if your team gets strong enough."
             },
             {
               "id": "first",
-              "text": "Aim only for first, because nothing else counts",
+              "text": "Aim only for 1st place, because nothing else counts",
               "risk": "A top {{topPlacementCutoff}} finish counts as a good game, so ignoring it throws away a good result that's within reach."
             },
             {
@@ -129,7 +129,7 @@
           "why": [
             "Finishing in the top {{topPlacementCutoff}} counts as a good game, so outlasting one more player is a real goal.",
             "Every fight you survive gives the players below you another chance to be knocked out first.",
-            "First place is still worth aiming for if your team gets there, but a good finish comes first."
+            "1st place is still worth aiming for if your team gets there, but a good finish comes first."
           ],
           "changes": [
             { "if": "With high health", "then": "You can aim higher, because your health can take several more losses before you're out." },

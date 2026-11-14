@@ -63,7 +63,7 @@
           "explanation": "{{componentsPerItem}} parts combine into one finished item when you give both to the same unit."
         },
         {
-          "question": "Your unit holding two items upgrades to 2-star. What happens to its items?",
+          "question": "Your unit holding two items upgrades to 2 stars. What happens to its items?",
           "options": [
             { "id": "a", "text": "It keeps them" },
             { "id": "b", "text": "They go back to your bench" },

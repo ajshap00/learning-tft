@@ -179,13 +179,13 @@
     },
     {
       "id": "r3",
-      "label": "New situation: on a losing streak",
+      "label": "New situation: on a loss streak",
       "situations": [
         {
           "id": "gold-r3-losing-streak",
           "title": "Four losses in a row at 3-3",
           "setup": [
-            "It's 3-3 and you've lost your last four fights, so your losing streak pays +{{streakGold}} bonus gold a round.",
+            "It's 3-3 and you've lost your last four fights, so your loss streak pays +{{streakGold}} bonus gold a round.",
             "Your health is still high, and you hold 38 gold.",
             "Someone suggests taking units off your board, so you keep losing and the streak gold keeps coming."
           ],
@@ -222,7 +222,7 @@
           ],
           "changes": [
             { "if": "With low health", "then": "Spend some of your savings on a stronger team now, because a few more losses could knock you out." },
-            { "if": "On a long winning streak instead", "then": "The same advice holds: keep playing your strongest team and keep saving, and the streak bonus comes on its own." }
+            { "if": "On a long win streak instead", "then": "The same advice holds: keep playing your strongest team and keep saving, and the streak bonus comes on its own." }
           ],
           "figure": { "kind": "streak", "results": "WWLLLL" }
         }

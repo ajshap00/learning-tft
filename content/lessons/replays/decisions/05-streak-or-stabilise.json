@@ -1,0 +1,412 @@
+{
+  "lessonId": "streak-or-stabilise",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: loss streak at your spike",
+      "situations": [
+        {
+          "id": "loss-streak-at-the-spike",
+          "title": "Six losses at 3-5 on a reroll board",
+          "setup": [
+            "It's 3-5 after six losses in a row, so your streak pays the top bonus and you've saved plenty of gold.",
+            "Your board stays at level 6 to roll for a 2-cost carry, which is 1-star holding two items with a second copy on the bench.",
+            "Another unit has a pair too, and your health is medium."
+          ],
+          "state": {
+            "stage": "3-5",
+            "health": 50,
+            "gold": 62,
+            "level": 6,
+            "xp": 20,
+            "results": "LLLLLL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "pairs": 2,
+            "highlight": "carry"
+          },
+          "question": "What now?",
+          "options": [
+            {
+              "id": "one-more",
+              "text": "Lose once more for the streak gold, and spend at 4-1",
+              "risk": "A loss with four enemy units left costs {{lossWith4}} health here and more in stage 4, all for +{{streakGold}} gold."
+            },
+            {
+              "id": "roll",
+              "text": "Roll down at level 6 for your carry and the pairs",
+              "risk": "The streak ends and much of your gold goes, so if the rolls miss you'll have less to try again with."
+            },
+            {
+              "id": "level",
+              "text": "Level to 7, then roll",
+              "risk": "Level 7 makes 2-cost units rarer in your shop, so each reroll is less likely to show your carry."
+            }
+          ],
+          "bestOptionId": "roll",
+          "matters": [
+            "Your health is medium, and from stage 4 every loss starts at {{damageStage4}} before the enemy units are counted.",
+            "Your plan rolls at level 6, and boards that roll for cheap 3-stars spike in stage 3.",
+            "Two pairs, your carry's among them, mean many shops hold a copy that upgrades something.",
+            "One more loss pays only +{{streakGold}}."
+          ],
+          "why": [
+            "A loss streak banks gold for one big spend, and the right moment is your plan's own spike, which for this board is now.",
+            "Rolling at 6 hunts for exactly the copies you need, and with medium health and pairs, rolling is the move.",
+            "Stop once your carry and main tank are 2-star and the board starts winning, then rebuild your interest."
+          ],
+          "changes": [
+            {
+              "if": "With high health",
+              "then": "You could hold a little longer and roll only the gold above {{maxInterestGold}}, but don't carry the streak past stage 3."
+            },
+            {
+              "if": "On a board that levels to 8 first",
+              "then": "Keep saving until 4-1 and then level and roll, because that board's units are rare at level 6."
+            },
+            {
+              "if": "With low health",
+              "then": "Roll now and roll deeper, because the next loss could leave you no room at all."
+            }
+          ],
+          "figure": {
+            "kind": "streak",
+            "results": "LLLLLL"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You're on a win streak in stage 3, and several opponents roll for cheap 3-stars. What should you expect?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Their boards won't get strong until stage 5"
+            },
+            {
+              "id": "b",
+              "text": "They're spiking around now, so your streak may end soon"
+            },
+            {
+              "id": "c",
+              "text": "Their spike makes your streak safer"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Boards that roll for cheap 3-stars often spike in stage 3. A streak built before the lobby spikes can end all at once, so watch for it."
+        },
+        {
+          "question": "It's 4-1, you're on a loss streak with high health, and your plan says to spend next round. Can you take one more loss?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes: high health can pay for it, as long as you do spend next round"
+            },
+            {
+              "id": "b",
+              "text": "No: loss streaks always end in stage 3"
+            },
+            {
+              "id": "c",
+              "text": "Yes, and keep losing into stage 5"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Keeping a loss streak a little longer needs health to spare, and the gold must still become a strong board soon. At low health it never fits."
+        },
+        {
+          "question": "Your board has three 2-star units. Is it strong?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, three 2-stars always win"
+            },
+            {
+              "id": "b",
+              "text": "No, only 3-star units count"
+            },
+            {
+              "id": "c",
+              "text": "That depends on the boards you're about to meet"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A board is never strong on its own, only compared with the boards you're about to meet. Scout them and compare stars, items and how many units each fields."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: streak on an upgraded board",
+      "situations": [
+        {
+          "id": "upgraded-streak",
+          "title": "Five wins and nothing left to buy",
+          "setup": [
+            "It's 4-2 and you've won five in a row with a board that levelled to 8 early in stage 4.",
+            "Every unit on your board is 2-star, your 4-cost carry included, and nothing on your bench is ready for the board.",
+            "Your health is high, and you hold less than {{maxInterestGold}} gold."
+          ],
+          "state": {
+            "stage": "4-2",
+            "health": 78,
+            "gold": 36,
+            "level": 8,
+            "xp": 10,
+            "results": "LWWWWW"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "upgraded": true,
+            "highlight": "carry"
+          },
+          "question": "How do you keep the streak going?",
+          "options": [
+            {
+              "id": "roll",
+              "text": "Roll your gold for 3-star upgrades",
+              "risk": "A 3-star 4-cost needs {{copiesForThreeStar}} of only {{poolCopiesCost4}} copies, so rerolls rarely add strength now, and your interest drops."
+            },
+            {
+              "id": "level",
+              "text": "Buy experience towards level 9",
+              "risk": "Level 9 costs {{levelGold}} gold from here, more than you hold, so it adds no unit to the next fight."
+            },
+            {
+              "id": "hold",
+              "text": "Keep the board and let your gold build",
+              "risk": "If the lobby catches up, the streak may end, though your high health can pay for that."
+            }
+          ],
+          "bestOptionId": "hold",
+          "matters": [
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round.",
+            "Your board is already upgraded, so its next real gains are a 3-star or a new unit, and neither is close.",
+            "Interest pays +{{interest}} now and grows as you near {{maxInterestGold}}."
+          ],
+          "why": [
+            "A streak is worth paying for only while spending makes you stronger, and here the board you already have is what's winning.",
+            "With no pairs, nothing to add and no spare gold, holding is right even on a win streak.",
+            "Holding builds gold for level 9 later, and scouting each round tells you if the lobby has caught up."
+          ],
+          "changes": [
+            {
+              "if": "With two pairs on the bench",
+              "then": "Roll a little for them, because finishing an upgrade is how a streak survives a close fight."
+            },
+            {
+              "if": "With gold above {{maxInterestGold}}",
+              "then": "Roll only the gold above it, which earns nothing and might find an upgrade."
+            },
+            {
+              "if": "If the next opponents had just spiked",
+              "then": "Still hold: spending can't change this board much, and your high health can absorb the loss."
+            }
+          ],
+          "figure": {
+            "kind": "streak",
+            "results": "LWWWWW"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your win streak is about to reach {{streakStep3Length}} wins in a row. What changes?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The bonus reaches its top, +{{maxStreakGold}} a round"
+            },
+            {
+              "id": "b",
+              "text": "Streak gold stops being paid"
+            },
+            {
+              "id": "c",
+              "text": "Your interest doubles"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The streak bonus grows to +{{maxStreakGold}} a round at {{streakStep3Length}} wins in a row, on top of +{{pvpWinGold}} for each win, so a long streak is worth more each round."
+        },
+        {
+          "question": "You've been changing your plan after almost every round in stage 3. When should you change lanes?",
+          "options": [
+            {
+              "id": "a",
+              "text": "After every lost round"
+            },
+            {
+              "id": "b",
+              "text": "Only when scouting tells you something new"
+            },
+            {
+              "id": "c",
+              "text": "Whenever you win a round"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Pick a lane each stage and spend like you mean it. Change only when scouting shows something new, not because of one lucky or unlucky round."
+        },
+        {
+          "question": "How does a loss streak's bonus gold compare with a win streak's of the same length?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Loss streaks pay double"
+            },
+            {
+              "id": "b",
+              "text": "Only win streaks pay a bonus"
+            },
+            {
+              "id": "c",
+              "text": "It's the same, but every loss also costs health"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A loss streak pays the same bonus gold, but every loss spends health, and losses grow each stage, so it has a deadline."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: streak before the lobby spikes",
+      "situations": [
+        {
+          "id": "streak-before-the-spike",
+          "title": "A streak just as the lobby levels",
+          "setup": [
+            "It's 4-1 and you've won five in a row, and your 2-cost carry is already 3-star with two items.",
+            "A strong unit sits on your bench ready for the board, but you're level 6 with every slot taken.",
+            "Your health is high, and scouting shows most players are about to level to 8 this stage."
+          ],
+          "state": {
+            "stage": "4-1",
+            "health": 84,
+            "gold": 30,
+            "level": 6,
+            "xp": 24,
+            "results": "LWWWWW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2,
+            "waiting": true,
+            "highlight": "carry"
+          },
+          "question": "How do you play this round?",
+          "options": [
+            {
+              "id": "hold",
+              "text": "Hold and build towards {{maxInterestGold}}",
+              "risk": "The lobby is about to get stronger, and the strong unit on your bench adds nothing while it sits there."
+            },
+            {
+              "id": "level",
+              "text": "Level to 7 and put the strong unit in",
+              "risk": "Your gold drops to {{goldAfterLevel}}, so your interest takes a little longer to build."
+            },
+            {
+              "id": "roll",
+              "text": "Roll at level 6 for more upgrades",
+              "risk": "Your carry is already 3-star, so rerolls find little that helps, and the strong unit still sits on the bench."
+            }
+          ],
+          "bestOptionId": "level",
+          "matters": [
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, so each win now is worth a lot.",
+            "Boards that level to 8 first usually spike early in stage 4, so the boards you meet are about to get stronger.",
+            "Level 7 costs {{levelGold}} gold from here, and the new slot goes straight to the strong unit on your bench."
+          ],
+          "why": [
+            "A streak is worth paying for when the spend makes you stronger, and a level with a strong unit ready is a sure gain.",
+            "Levelling now meets the lobby's spike with a bigger board instead of waiting for the streak to break.",
+            "Your carry is finished, so the low level your plan needed has done its job, and the level no longer hurts it."
+          ],
+          "changes": [
+            {
+              "if": "With no strong unit on the bench",
+              "then": "Hold: a level that adds nothing your board needs buys little, and your high health can pay if the streak ends."
+            },
+            {
+              "if": "If your carry were still 2-star",
+              "then": "Stay at 6 and roll for its 3-star instead, because 2-cost units get rarer above level 6."
+            },
+            {
+              "if": "If the streak had just ended",
+              "then": "Hold until you have gold above {{maxInterestGold}}, then level with that spare, because high health can pay for a loss while you wait."
+            }
+          ],
+          "figure": {
+            "kind": "level",
+            "level": 7
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Why can a win streak built early end all at once?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Other boards spike, for example right after a big roll or a level up"
+            },
+            {
+              "id": "b",
+              "text": "Streaks run out after a set number of rounds"
+            },
+            {
+              "id": "c",
+              "text": "Streak gold stops in stage 4"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Boards jump in strength at power spikes, like right after a big roll or a level up. A streak built before the lobby spikes can end all at once."
+        },
+        {
+          "question": "Your win streak came from easy matchups rather than a strong board. Do you spend to protect it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, every streak is worth protecting"
+            },
+            {
+              "id": "b",
+              "text": "Yes, roll everything to keep it"
+            },
+            {
+              "id": "c",
+              "text": "No: keep the interest and plan your own spike"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A streak from lucky matchups isn't worth protecting. Let it end, keep earning interest, and spend at your own board's spike."
+        },
+        {
+          "question": "After a long loss streak, what does it mean to stabilise?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Spend so your board is strong enough to start winning"
+            },
+            {
+              "id": "b",
+              "text": "Keep losing to bank more gold"
+            },
+            {
+              "id": "c",
+              "text": "Sell units to rebuild your interest"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A loss streak's gold is there for one big spend. Stabilising means turning it into a board that stops the losses while you still have health to play with."
+        }
+      ]
+    }
+  ]
+}

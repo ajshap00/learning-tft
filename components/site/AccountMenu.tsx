@@ -59,8 +59,9 @@ export function AccountMenu({ email }: { email: string | null }) {
       <div
         ref={panel}
         id={panelId}
-        hidden={!open}
-        className="absolute top-full right-0 z-40 w-72 max-w-[calc(100vw-2.5rem)] pt-2 motion-safe:animate-rise motion-safe:[animation-duration:180ms]"
+        data-state={open ? "open" : "closed"}
+        inert={!open}
+        className="motion-pop absolute top-full right-0 z-40 w-72 max-w-[calc(100vw-2.5rem)] origin-top-right pt-2"
       >
         <div className="rounded-card bg-surface p-2 shadow-lift">
           {email && (

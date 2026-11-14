@@ -80,7 +80,9 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
     if (!showing || !el) return;
     const view = window.visualViewport?.height ?? window.innerHeight;
     const barTop = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect().top ?? 0;
-    const by = Math.min(el.getBoundingClientRect().bottom - view + 8, barTop - 8);
+    // From the layout box, not the drawn one, which is still a little raised and shrunk by its fade-in.
+    const bottom = barTop + el.offsetTop + el.offsetHeight;
+    const by = Math.min(bottom - view + 8, barTop - 8);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (by > 0) window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
   }, [showing]);
@@ -168,7 +170,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
         {showing ? (options.length > 0 ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}` : alreadyPicked.length ? `${alreadyPicked.join(", ")} already picked.` : `No unit or trait called ${typed}.`) : ""}
       </span>
       {showing && (
-        <div ref={popup} className="absolute inset-x-1.5 top-full z-40 mt-2 max-h-[min(28rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-lift motion-safe:animate-rise motion-safe:[animation-duration:180ms] sm:right-auto sm:w-[min(30rem,calc(100%-0.75rem))]">
+        <div ref={popup} className="absolute inset-x-1.5 top-full z-40 mt-2 max-h-[min(28rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-lift motion-pop sm:right-auto sm:w-[min(30rem,calc(100%-0.75rem))]">
           {options.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Units and traits on these boards" className="m-0 flex list-none flex-col gap-1 p-0">
               {PICK_KEYS.map((kind) =>

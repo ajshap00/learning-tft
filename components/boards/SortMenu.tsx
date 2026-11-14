@@ -91,43 +91,44 @@ export function SortMenu({ sort, onSort }: { sort: Sort; onSort: (s: Sort) => vo
         <span className="sr-only">Sort boards: </span>
         <span className="max-sm:sr-only">{SORT_WORDS[sort]}</span>
       </button>
-      {open && (
-        <ul
-          ref={list}
-          id={`${id}-list`}
-          role="listbox"
-          aria-label="Sort boards"
-          aria-activedescendant={`${id}-${SORTS[active]}`}
-          tabIndex={-1}
-          onKeyDown={onListKey}
-          onBlur={(e) => {
-            if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
-          }}
-          className="absolute top-full right-0 z-40 m-0 mt-2 flex w-60 max-w-[calc(100vw-2rem)] list-none flex-col gap-0.5 rounded-card bg-surface p-1.5 shadow-lift outline-none motion-safe:animate-rise"
-        >
-          {SORTS.map((s, i) => {
-            const on = s === sort;
-            return (
-              <li
-                key={s}
-                id={`${id}-${s}`}
-                role="option"
-                aria-selected={on}
-                onPointerMove={() => setActive(i)}
-                onClick={() => pick(s)}
-                className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 text-base font-bold ${i === active ? "bg-raised text-ink" : on ? "text-ink" : "text-ink-muted"}`}
-              >
-                {SORT_WORDS[s]}
-                {on && (
-                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-accent">
-                    <path d="m3.5 8.5 3 3 6-7" />
-                  </svg>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {/* Always drawn, so it fades out on close too (motion-pop); inert and hidden while closed. */}
+      <ul
+        ref={list}
+        id={`${id}-list`}
+        data-state={open ? "open" : "closed"}
+        inert={!open}
+        role="listbox"
+        aria-label="Sort boards"
+        aria-activedescendant={`${id}-${SORTS[active]}`}
+        tabIndex={-1}
+        onKeyDown={onListKey}
+        onBlur={(e) => {
+          if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+        }}
+        className="motion-pop absolute top-full right-0 z-40 m-0 mt-2 flex w-60 max-w-[calc(100vw-2rem)] origin-top-right list-none flex-col gap-0.5 rounded-card bg-surface p-1.5 shadow-lift outline-none"
+      >
+        {SORTS.map((s, i) => {
+          const on = s === sort;
+          return (
+            <li
+              key={s}
+              id={`${id}-${s}`}
+              role="option"
+              aria-selected={on}
+              onPointerMove={() => setActive(i)}
+              onClick={() => pick(s)}
+              className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-control px-3 text-base font-bold ${i === active ? "bg-raised text-ink" : on ? "text-ink" : "text-ink-muted"}`}
+            >
+              {SORT_WORDS[s]}
+              {on && (
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-accent">
+                  <path d="m3.5 8.5 3 3 6-7" />
+                </svg>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

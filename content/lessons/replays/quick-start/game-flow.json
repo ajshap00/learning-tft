@@ -96,9 +96,10 @@
           "title": "Three augments to choose from at 3-2",
           "setup": [
             "It's 3-2, one of the augment rounds, and you're offered three augments.",
-            "One helps a trait your board already has switched on, and another helps a trait none of your units have."
+            "A trait is a group label that units share, and its bonus switches on when enough units with it are on your board.",
+            "One augment helps a trait your board already has switched on, and another helps a trait none of your units have."
           ],
-          "state": { "stage": "3-2", "health": 70, "gold": 30, "level": 6, "xp": 4, "results": "WLWLWW" },
+          "state": { "stage": "3-2", "health": 88, "gold": 30, "level": 6, "xp": 4, "results": "WLWLWW" },
           "scene": { "plan": "reroll", "carryCost": 2, "traits": true },
           "question": "Which augment do you take?",
           "options": [

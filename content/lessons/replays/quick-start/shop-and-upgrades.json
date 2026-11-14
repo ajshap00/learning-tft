@@ -96,7 +96,7 @@
             "Two other players are collecting the same unit, and you've counted 12 copies on their boards.",
             "Your health is medium, and you hold 34 gold."
           ],
-          "state": { "stage": "3-5", "health": 50, "gold": 34, "level": 6, "xp": 20, "results": "WLLWLW", "copies": { "mine": 3, "seen": 12 } },
+          "state": { "stage": "3-5", "health": 50, "gold": 34, "level": 6, "xp": 20, "results": "LLWLLLWL", "copies": { "mine": 3, "seen": 12 } },
           "scene": { "plan": "reroll", "carryCost": 2, "carryStars": 2 },
           "question": "How do you keep making your team stronger?",
           "options": [
@@ -179,7 +179,7 @@
             "You've seen only 2 copies on other boards, so the pool still holds {{poolLeft}} of its {{pool}} copies.",
             "Your health is high, and you hold 32 gold."
           ],
-          "state": { "stage": "3-2", "health": 72, "gold": 32, "level": 5, "xp": 8, "results": "WLWWLW", "copies": { "mine": 3, "seen": 2 } },
+          "state": { "stage": "3-2", "health": 88, "gold": 32, "level": 5, "xp": 8, "results": "WLWWLW", "copies": { "mine": 3, "seen": 2 } },
           "scene": { "plan": "reroll", "carryCost": 1 },
           "question": "Do you keep collecting copies of it?",
           "options": [

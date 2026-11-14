@@ -4,18 +4,18 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: the early game at 2-3",
+      "label": "New situation: the early game at 2-5",
       "situations": [
         {
           "id": "first-game-plan-r1-early-game",
-          "title": "Pairs and parts at 2-3",
+          "title": "Pairs and parts at 2-5",
           "setup": [
-            "It's 2-3, you've won one fight and lost one, and your health is high.",
+            "It's 2-5, you've won two fights and lost one, and your health is high.",
             "Two of your units each have a second copy on the bench, and two item parts are waiting to be used.",
             "The shop shows a third copy of one of your pairs, and you hold 6 gold."
           ],
-          "state": { "stage": "2-3", "health": 94, "gold": 6, "level": 4, "results": "WL" },
-          "scene": { "plan": "reroll", "carryCost": 1, "pairs": 2, "parts": 2, "highlight": "carry" },
+          "state": { "stage": "2-5", "health": 94, "gold": 6, "level": 4, "xp": 6, "results": "WLW" },
+          "scene": { "plan": "reroll", "carryCost": 2, "pairs": 2, "parts": 2, "highlight": "carry" },
           "question": "What does your early-game plan say to do?",
           "options": [
             {

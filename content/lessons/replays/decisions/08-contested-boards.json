@@ -153,7 +153,7 @@
           "id": "one-cost-plenty-left",
           "title": "A rival on your 1-cost carry",
           "setup": [
-            "It's 3-2 and your board stays at level 4 to roll for a 1-cost carry, which is already 2-star with two items.",
+            "It's 3-2 and your board buys no levels while it rolls for a 1-cost carry, which is already 2-star with two items.",
             "Scouting shows one other player collecting it too, with 2 copies on their board and bench.",
             "Your health is high, and you hold a little over {{maxInterestGold}} gold."
           ],
@@ -161,7 +161,7 @@
             "stage": "3-2",
             "health": 86,
             "gold": 52,
-            "level": 4,
+            "level": 5,
             "xp": 4,
             "results": "WWLWW",
             "copies": {
@@ -293,6 +293,7 @@
           "setup": [
             "It's 3-2 and your board rolls for a 2-cost carry at level 6; it's 1-star with two items and a second copy on the bench.",
             "Scouting shows two other players collecting the same carry, with 12 copies between them, and both are rolling.",
+            "Another 2-cost unit with the same job uses your carry's items, and nobody else is collecting it.",
             "Your health is high."
           ],
           "state": {
@@ -322,7 +323,7 @@
             },
             {
               "id": "settle",
-              "text": "Keep the carry at 2-star and start levelling up",
+              "text": "Settle for the 2-star and start levelling up",
               "risk": "This board was built to win with 3-stars at level 6, so levelling early with a 2-star carry leaves it behind boards built to level."
             },
             {

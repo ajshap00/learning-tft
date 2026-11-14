@@ -11,7 +11,7 @@
           "id": "level-ten-low",
           "title": "Level 9, everything upgraded, low health",
           "setup": [
-            "It's 5-3, you're level 9, and every unit on your board is at least 2-star, your 5-cost carry and its three items included.",
+            "It's 5-3, you're level 9 and every unit on your board is at least 2-star, your 5-cost carry and its three items included.",
             "Your health is low after three losses in a row, and you hold more than {{maxInterestGold}} gold."
           ],
           "state": {
@@ -53,7 +53,7 @@
             "Your health is low, and stage 5 losses take {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Roll first while your carry or main tank is 1-star; level once they're upgraded and a strong unit can fill the new slot.",
+            "Roll first while your carry or main tank is 1-star, and level once they're upgraded and a strong unit can fill the new slot.",
             "With the core done, one more strong unit is the biggest gain left, and level {{maxLevel}} shows 5-cost units more often than any other level.",
             "At low health, gold you still hold when you're knocked out is wasted, so spend it on the upgrades that remain."
           ],
@@ -149,7 +149,7 @@
           "id": "keep-third-safe",
           "title": "Four left and a rival close behind",
           "setup": [
-            "It's 5-5 and four players are left: the leader far ahead, you second with medium health, and the third player close behind you.",
+            "It's 5-5 and four players are left: the leader far ahead, you second with medium health and the third player close behind you.",
             "Your 3-cost carry and main tank are 3-star with three items each, and some flex units are still 1-star.",
             "The third player has beaten you once and could still pass you."
           ],
@@ -176,7 +176,7 @@
             {
               "id": "safe",
               "text": "Level to 8, then upgrade flex units with what's left",
-              "risk": "Your board stays a step behind the leader, so first place is less likely."
+              "risk": "Your board stays a step behind the leader, so 1st place is less likely."
             },
             {
               "id": "hold",
@@ -198,7 +198,7 @@
           "changes": [
             {
               "if": "If the third player were nearly knocked out",
-              "then": "Your place would be nearly secured, so a bold move for first would cost little if it failed."
+              "then": "Your place would be nearly secured, so a bold move for 1st place would cost little if it failed."
             },
             {
               "if": "With low health",
@@ -283,7 +283,7 @@
           "id": "core-done-level-9",
           "title": "A finished core at level 8",
           "setup": [
-            "It's 5-6, and your board rolled at a low level for its 1-cost 3-stars before levelling to 8.",
+            "It's 5-6 and your board rolled at a low level for its 1-cost 3-stars before leveling to 8.",
             "Your 1-cost carry and your main tank are 3-star with three items each, and three flex units are still 1-star.",
             "Your health is medium, and you hold well over {{maxInterestGold}} gold."
           ],
@@ -325,7 +325,7 @@
             "Your health is medium, and stage 5 losses take {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Roll first while the carry or main tank is 1-star; level when they're upgraded and a strong unit would fill the new slot.",
+            "Roll first while the carry or main tank is 1-star, and level when they're upgraded and a strong unit would fill the new slot.",
             "Level 9 adds a slot and better odds for 5-cost units, the kind of strong unit a flex slot can't match at 1-star.",
             "This late, few rounds are left for interest to pay you back, so the gold belongs on the board."
           ],
@@ -340,7 +340,7 @@
             },
             {
               "if": "If a strong unit were ready on the bench",
-              "then": "Level all the more surely, because the ninth slot goes straight to it."
+              "then": "Then leveling is even clearer, because the ninth slot goes straight to it."
             }
           ]
         }
@@ -359,7 +359,7 @@
             },
             {
               "id": "c",
-              "text": "Levelling stops your interest for the rest of the game"
+              "text": "Leveling stops your interest for the rest of the game"
             }
           ],
           "correctOptionId": "a",
@@ -378,7 +378,7 @@
             },
             {
               "id": "c",
-              "text": "When your place is nearly secured, so failing costs little"
+              "text": "When your place is nearly secured"
             }
           ],
           "correctOptionId": "c",

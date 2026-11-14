@@ -105,7 +105,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(i)}
                 onKeyDown={(event) => onTabKey(event, i)}
-                className={`relative -mb-px flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 text-left text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
+                className={`relative -mb-px flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
                   selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >

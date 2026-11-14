@@ -95,8 +95,8 @@ export function focusRegion(region: string) {
 /**
  * The style rules for a guided picture (components/lesson/PictureGuide), scoped to `[data-guide="<scope>"]`.
  * With a `region`, the parts that neither are, hold nor sit inside the lit part are dimmed (only the outermost
- * such part, so a dimmed part inside a dimmed part is not dimmed twice; 75% keeps muted small print at about
- * 4.8:1), a dimmed part lights up again under the
+ * such part, so a dimmed part inside a dimmed part is not dimmed twice; 80% keeps muted small print at 4.5:1
+ * or better, even on a lit tile), a dimmed part lights up again under the
  * pointer or keyboard focus, and the lit part gets a dashed cream outline, unlike the solid yellow keyboard ring.
  * Region names are checked by the lesson loader (lower-case words and hyphens), so they are safe in a selector.
  */
@@ -109,7 +109,7 @@ export function guideCss(scope: string, region: string | null): string {
   const dimmed = `[data-focus-region]:not(${lit}):not(:has(${lit})):not(${lit} *):not([data-picked])`;
   return [
     base,
-    `${box} ${dimmed}:not(${dimmed} *){opacity:.75;filter:saturate(.4)}`,
+    `${box} ${dimmed}:not(${dimmed} *){opacity:.8;filter:saturate(.4)}`,
     `${box} ${dimmed}:is(:hover,:focus-within){opacity:1;filter:none}`,
     `${box} ${lit}{outline:2px dashed var(--color-ink);outline-offset:4px}`,
     `${box} ${lit}:focus{outline-style:solid}`,

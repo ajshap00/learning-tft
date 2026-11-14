@@ -179,7 +179,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                   aria-current={isCurrent ? "step" : undefined}
                   aria-controls={panelId}
                   onClick={() => open(i, false)}
-                  className={`group relative -mb-px flex min-h-11 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
+                  className={`group relative -mb-px flex min-h-11 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
                     isCurrent ? "text-ink" : read ? "text-ink hover:text-ink" : "text-ink-muted hover:text-ink"
                   }`}
                 >

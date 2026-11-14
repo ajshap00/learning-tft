@@ -303,6 +303,14 @@ describe("usual holders are never a wrong answer", () => {
     }
   });
 
+  it("who holds it: a defensive item's wrong back-row unit gets nothing from it (no mana for a caster)", () => {
+    for (const q of many((s) => makeWhoHoldsIt(kit, seededRng(s)), 400)) {
+      if (q.picture.type !== "holder" || q.correctOptionId !== "front") continue;
+      const keys = (q.picture.item.stats ?? []).map((s) => s.key);
+      expect(keys, q.key).not.toContain("ManaRegen");
+    }
+  });
+
   it("carry item: no wrong item is one of the carry's usual items", () => {
     const qs = many((s) => makeCarryItem(kit, seededRng(s)), 400);
     expect(qs.length).toBeGreaterThan(300);

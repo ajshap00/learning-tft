@@ -64,6 +64,17 @@ describe("holderFit", () => {
     expect(holderFit(titans, unit("magic", "caster"))).toBe("poor");
   });
 
+  it("mana serves every back-line unit, Attack ones too: a defensive item with mana is never poor there", () => {
+    const helm = item({ MagicResist: 20, ManaRegen: 3 });
+    const vow = item({ Armor: 25, MagicResist: 25, ManaRegen: 1 });
+    for (const holder of [unit("attack", "caster"), unit("attack", "marksman"), unit("magic", "caster")]) {
+      expect(holderFit(helm, holder)).not.toBe("poor");
+      expect(holderFit(vow, holder)).not.toBe("poor");
+    }
+    expect(holderFit(helm, unit("attack", "caster"))).toBe("good");
+    expect(holderFit(item({ MagicResist: 60 }), unit("attack", "caster"))).toBe("poor");
+  });
+
   it("front-line damage dealers use defences; mixed back-line items stay unclear", () => {
     expect(holderFit(warmog, unit("attack", "fighter"))).toBe("good");
     expect(holderFit(gauntlet, unit("attack", "assassin"))).toBe("poor");

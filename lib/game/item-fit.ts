@@ -85,10 +85,12 @@ export function damageFit(item: FitItem, unit: FitUnit): DamageFit {
  *   other damage type and gives no defences.
  * - Marksman, caster or specialist (the back line): poor when the item leans
  *   to the other damage type or gives none of the stats the unit uses
- *   (Attack: attack damage, attack speed, crit, damage amp; Magic: ability
- *   power, mana, damage amp, and attack speed for a marksman or specialist,
- *   whose attacks carry its damage); unknown when defences outnumber the
- *   stats it uses; else good.
+ *   (Attack: attack damage, attack speed, crit, damage amp, mana; Magic:
+ *   ability power, mana, damage amp, and attack speed for a marksman or
+ *   specialist, whose attacks carry its damage; mana counts for both, since
+ *   every back-line unit casts an ability); unknown when defences outnumber
+ *   the stats it uses; else good. So a defensive item that also gives mana
+ *   is never a poor fit there.
  */
 export type HolderFit = "good" | "poor" | "unknown";
 
@@ -96,7 +98,7 @@ const DEFENCE = new Set(["Health", "Armor", "MagicResist"]);
 const DAMAGE = new Set(["AD", "AP", "AS", "CritChance", "DamageAmp"]);
 const KNOWN = new Set([...DEFENCE, ...DAMAGE, "ManaRegen", "Omnivamp"]);
 const USES: Record<RoleDamage, readonly string[]> = {
-  attack: ["AD", "AS", "CritChance", "DamageAmp"],
+  attack: ["AD", "AS", "CritChance", "DamageAmp", "ManaRegen"],
   magic: ["AP", "ManaRegen", "DamageAmp"],
   hybrid: ["AD", "AP", "AS", "CritChance", "DamageAmp", "ManaRegen"],
 };

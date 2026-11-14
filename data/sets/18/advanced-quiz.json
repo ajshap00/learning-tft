@@ -51,10 +51,10 @@
       "components": ["DA_Component_RecurveBow", "DA_Component_SparringGloves", "DA_Component_GiantsBelt"],
       "carry": "DA_18_Yunara",
       "prompt": "You hoped to build {{item:DA_InfinityEdge}} for {{unit:DA_18_Yunara}}, but you have no {{item:DA_Component_BFSword}}. What now?",
-      "context": "Round 3-1, two losses in a row. {{unit:DA_18_Yunara}}, an Attack Caster, is your carry for now and holds {{item:DA_SpearOfShojin}}.",
+      "context": "Round 3-1, two losses in a row. {{unit:DA_18_Yunara}}, an Attack Caster, is your carry for now and holds {{item:DA_SpearOfShojin}}. Its usual items also include {{item:DA_LastWhisper}} and {{item:DA_Deathblade}}.",
       "options": [
         { "id": "whisper", "itemId": "DA_LastWhisper", "note": "Another of {{unit:DA_18_Yunara}}'s usual items, giving attack damage, attack speed and critical strike chance: the same kind of job {{item:DA_InfinityEdge}} would do." },
-        { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "{{item:DA_NashorsTooth}} isn't on {{unit:DA_18_Yunara}}'s usual list or anyone else's on your board, and its ability power does nothing for a unit that deals attack damage." },
+        { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "{{item:DA_NashorsTooth}} isn't on {{unit:DA_18_Yunara}}'s usual list or anyone else's on your board, and much of what it gives is ability power, which does little for a unit that deals attack damage." },
         { "id": "wait", "text": "Keep the {{item:DA_Component_SparringGloves}} until a {{item:DA_Component_BFSword}} comes for {{item:DA_InfinityEdge}}", "note": "Holding a part pays only when you're healthy and winning anyway. You've lost two in a row, so a good item now beats the perfect one later." }
       ],
       "answer": "whisper",
@@ -432,7 +432,7 @@
       "facts": { "round": "4-2", "level": 7, "health": 48, "gold": 36 },
       "board": [
         { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_BrambleVest"] },
+        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
         { "unitId": "DA_Krug18", "row": 0, "col": 4, "stars": 1 },
         { "unitId": "DA_18_Sett", "row": 1, "col": 3, "stars": 1 },
         { "unitId": "DA_18_Morgana", "row": 2, "col": 3, "stars": 1, "itemIds": ["DA_VoidStaff"] },
@@ -686,7 +686,7 @@
       "subject": "game-decisions",
       "kind": "game-late",
       "difficulty": 3,
-      "facts": { "round": "4-2", "level": 8, "health": 66, "gold": 30, "streak": 2 },
+      "facts": { "round": "4-2", "level": 8, "health": 52, "gold": 30 },
       "board": [
         { "unitId": "DA_Scuttlecrab18", "row": 0, "col": 2, "stars": 2 },
         { "unitId": "DA_Krug18", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_SpiritVisage"] },
@@ -698,10 +698,10 @@
         { "unitId": "DA_18_Rakan", "row": 2, "col": 3, "stars": 2 }
       ],
       "prompt": "Third augment round. Which card do you take?",
-      "context": "Round 4-2, level 8, healthy. Your board is mostly built, and six units play {{trait:DA_Riftbeast18}}. You're offered a trait card for {{trait:DA_Riftbeast18}}, an economy card and an emblem card.",
+      "context": "Round 4-2, level 8, medium health. Your board is mostly built, and six units play {{trait:DA_Riftbeast18}}. You're offered a trait card for {{trait:DA_Riftbeast18}}, an economy card and an emblem card.",
       "options": [
         { "id": "trait", "text": "The trait card for {{trait:DA_Riftbeast18}}", "note": "It boosts the trait six of your units already play, adding power from the next fight." },
-        { "id": "economy", "text": "The economy card, for gold over the coming rounds", "note": "Possible with this much health, but it's the last augment and late in the game, so power now is usually the better buy." },
+        { "id": "economy", "text": "The economy card, for gold over the coming rounds", "note": "Gold pays you back over many rounds, and this late in the game few are left. At the last augment round, power for the units you field is the better buy." },
         { "id": "emblem", "text": "The emblem card: two random emblems", "note": "At the third augment round your board is mostly built, so cards that point at new traits rarely pay for the switch." }
       ],
       "answer": "trait",
@@ -725,14 +725,14 @@
       ],
       "bench": [{ "unitId": "DA_18_Caitlyn", "stars": 1 }],
       "prompt": "Another player is collecting your carry too. What do you do about it?",
-      "context": "Round 3-3, high health. Your board rolls for {{unit:DA_18_Caitlyn}}, a 2-cost carry, at level 6. You hold 4 copies; scouting shows the rival holding 5 on their board and bench. The pool has {{poolCopiesCost2}} copies of each 2-cost unit.",
+      "context": "Round 3-3, high health. Your board rolls for {{unit:DA_18_Caitlyn}}, a 2-cost carry, at level 6. You hold 4 copies; scouting shows the rival holding 3 on their board and bench. The pool has {{poolCopiesCost2}} copies of each 2-cost unit.",
       "options": [
-        { "id": "keep", "text": "Keep slow rolling for the 3-star, scouting each round", "note": "With 9 accounted for, 16 copies are left and you need 5: the contest is fine, and slow rolling keeps your interest." },
+        { "id": "keep", "text": "Keep slow rolling for the 3-star, scouting each round", "note": "With 7 accounted for, 18 copies are left and you need 5, and you hold more than the rival: the contest is fine, and slow rolling keeps your interest." },
         { "id": "change", "text": "Change to a different carry now", "note": "Your carry is already 2-star and plenty of copies are left, so changing throws away a working board for a contest you can win." },
         { "id": "rolldown", "text": "Roll down everything now to beat them to it", "note": "At high health with copies to spare, a roll-down spends your interest on a race you don't need to run." }
       ],
       "answer": "keep",
-      "explanation": "Contested is a number, not a feeling: {{poolCopiesCost2}} copies minus your 4 and the rival's 5 leaves 16, and the 3-star needs only 5 more. That contest is fine, and with high health you can keep rolling only the gold above {{maxInterestGold}}. Scout each round: if the count drops too far, settle for the 2-star and level instead.",
+      "explanation": "Contested is a number, not a feeling: {{poolCopiesCost2}} copies minus your 4 and the rival's 3 leaves 18, and the 3-star needs only 5 more. You also hold more copies than the rival, so that contest is fine, and with high health you can keep rolling only the gold above {{maxInterestGold}}. Scout each round: if the count drops too far, settle for the 2-star and level instead.",
       "takeaway": "Before you react to a rival, count the copies left against the copies you need.",
       "lesson": { "track": "decisions", "id": "contested-boards" }
     },
@@ -784,11 +784,11 @@
       "context": "Round 2-6, high health. You hold 2 copies of {{unit:DA_18_Akali_AD}}; scouting shows 9 more on the two rivals' boards and benches, and both are chasing the 3-star too.",
       "options": [
         { "id": "change", "text": "Drop the {{unit:DA_18_Akali_AD}} plan and stay open, keeping the item for a carry with the same job", "note": "In stage 2 units are cheap and items fit many carries: {{unit:DA_18_Camille}}, also an Attack Fighter, lists {{item:DA_HandOfJustice}} too." },
-        { "id": "race", "text": "Keep collecting for {{unit:DA_18_Akali_AD}}'s 3-star", "note": "Of {{poolCopiesCost1}} copies, 11 are taken and 19 left: you need 7 of them while two rivals need about 9 between them. Three players racing for one cheap 3-star usually all fall short." },
+        { "id": "race", "text": "Keep collecting for {{unit:DA_18_Akali_AD}}'s 3-star", "note": "Of {{poolCopiesCost1}} copies, 11 are taken and 19 left: you need 7 of them while the two rivals need 9 more between them. Three players racing for one cheap 3-star usually all fall short." },
         { "id": "later", "text": "Decide in stage 4, once you see how it goes", "note": "The later you change, the more it costs: by stage 4 you need the pieces of one board." }
       ],
       "answer": "change",
-      "explanation": "Count the copies: {{poolCopiesCost1}} minus the 11 you can see leaves 19, and three players each chasing a 3-star need more than that. The earlier you notice, the cheaper the change, because in stage 2 units are cheap and your items still fit many carries. Keep your item, play your strongest board and stay open for a carry with the same job.",
+      "explanation": "Count the copies: {{poolCopiesCost1}} minus the 11 you can see leaves 19. You need 7 of them and the two rivals 9 more between them, so 16 of the last 19 would have to reach just three players while everyone else buys copies too. The earlier you notice, the cheaper the change, because in stage 2 units are cheap and your items still fit many carries. Keep your item, play your strongest board and stay open for a carry with the same job.",
       "takeaway": "Two others already on your board in stage 2? Change early, while it's cheap.",
       "lesson": { "track": "decisions", "id": "contested-boards" }
     },
@@ -911,7 +911,7 @@
       "subject": "game-decisions",
       "kind": "game-streak",
       "difficulty": 2,
-      "facts": { "round": "3-5", "level": 7, "health": 66, "gold": 44 },
+      "facts": { "round": "3-6", "level": 7, "health": 66, "gold": 44, "streak": -1 },
       "board": [
         { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
         { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2 },
@@ -922,7 +922,7 @@
         { "unitId": "DA_18_Kennen", "row": 3, "col": 3, "stars": 1 }
       ],
       "prompt": "Your stage 3 went win, loss, win, loss while you spent a little every round. What now?",
-      "context": "Round 3-5, high health. Your board levels to 8 early in stage 4 and rolls there for a 4-cost carry; {{unit:DA_Karma18}} holds its items. No pairs on the bench.",
+      "context": "Round 3-6, high health. Your board levels to 8 early in stage 4 and rolls there for a 4-cost carry; {{unit:DA_Karma18}} holds its items. No pairs on the bench.",
       "options": [
         { "id": "save", "text": "Save past {{maxInterestGold}} now and plan your big spend for 4-1", "note": "Your health can pay for a few stage 3 losses, and the gold buys your stage 4 spike." },
         { "id": "drip", "text": "Keep spending a little every round to win some fights", "note": "That's the middle lane: mixed results pay no streak gold, still cost health, and leave no gold for your spike." },
@@ -941,7 +941,7 @@
       "facts": { "round": "5-2", "level": 9, "health": 46, "gold": 54 },
       "board": [
         { "unitId": "DA_18_Alistar", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_Amumu18", "row": 0, "col": 2, "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate", "DA_BrambleVest"] },
+        { "unitId": "DA_Amumu18", "row": 0, "col": 2, "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate", "DA_SpiritVisage"] },
         { "unitId": "DA_18_Kennen", "row": 0, "col": 3, "stars": 1, "itemIds": ["DA_ThiefsGloves"] },
         { "unitId": "DA_Taric18", "row": 0, "col": 4, "stars": 1 },
         { "unitId": "DA_18_Maokai", "row": 0, "col": 5, "stars": 1 },
@@ -1012,8 +1012,9 @@
         { "unitId": "DA_18_Ivern", "row": 3, "col": 1, "stars": 1 },
         { "unitId": "DA_18_Ashe", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_RedBuff", "DA_LastWhisper"] }
       ],
+      "bench": [{ "unitId": "DA_18_Ashe", "stars": 1 }],
       "prompt": "Three players left. How do you play it?",
-      "context": "Round 6-2, medium health. The leader has plenty of health; the third player is close to knocked out. Your board beats the third player but has lost to the leader every time, and your carry {{unit:DA_18_Ashe}} is still 1-star.",
+      "context": "Round 6-2, medium health. The leader has plenty of health; the third player is close to knocked out. Your board beats the third player but has lost to the leader every time, and your carry {{unit:DA_18_Ashe}} is still 1-star, with a second copy on the bench.",
       "options": [
         { "id": "bold", "text": "Roll all your gold for {{unit:DA_18_Ashe}}'s 2-star", "note": "Second place is nearly secure, so a big roll costs little if it misses and is your real chance at first." },
         { "id": "safe", "text": "Keep the board and spend only on small upgrades", "note": "Safe play keeps a board that already loses to the leader, which most likely means finishing second." },

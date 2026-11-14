@@ -380,6 +380,13 @@ export function toBoardViews(
       ...(gained.length > 0 ? { emblemTraitIds: gained.map((t) => t.id) } : {}),
     };
   };
+  // Every unit of the set with its recommended items, for the stop line's item holder (./when `holderFact`); built once.
+  let holders: (TipUnit & { items: string[] })[] | null = null;
+  const holderPool = () =>
+    (holders ??= lookup.setUnits().flatMap((u) => {
+      const unit = tipUnit(u.id);
+      return unit ? [{ ...unit, items: lookup.recommendedItems(u.id) }] : [];
+    }));
   const guideParts = (
     board: MetaBoardsFile["boards"][number],
     views: { entry: { unit: string; stars?: number }; view: UnitView; items: ItemView[] }[],
@@ -471,6 +478,8 @@ export function toBoardViews(
       emblemRequired: notes?.emblemRequired?.[board.id] ?? [],
       strength: boardStrength(board.stats),
       lifts: (board.lifts ?? []).map(({ kind, items, unit, count, avgPlace, base }) => ({ kind, items, ...(unit ? { unit } : {}), count, avgPlace, base })),
+      holderPool: holderPool(),
+      itemUsers: (id) => lookup.itemUsers(id),
     };
     return {
       steps: playSteps(tipInput),
@@ -583,7 +592,10 @@ export function toBoardViews(
   const pivotBoards = drafts.map((d, i) => pivotBoard(d.view.whenContext, { id: d.board.id, name: names[i], variant: mainOf(d) !== undefined, popularity: d.board.popularity }));
   return drafts.map((d, i) => {
     const { whenContext: base, ...rest } = d.view;
-    const whenContext: WhenContext = { ...base, pivot: pivotFact(pivotBoards[i], pivotBoards) };
+    const pivot = pivotFact(pivotBoards[i], pivotBoards);
+    const pivotCarry = pivot ? pivotBoards.find((b) => b.id === pivot.board)?.carry : undefined;
+    const rerollCarries = [...new Set(pivotBoards.filter((b) => b.rerolls).map((b) => b.carry))];
+    const whenContext: WhenContext = { ...base, pivot, rerollCarries, ...(pivotCarry ? { pivotCarry } : {}) };
     const main = mainOf(d);
     const view: BoardView = {
       ...rest,

@@ -75,6 +75,17 @@ export type WhenContext = {
   lifts?: Lift[];
   /** The saved board to move to if the carry is contested (`pivotFact` over every saved board), or null when none fits. */
   pivot?: PivotFact | null;
+  /**
+   * Units that could hold the carry's items if it is contested away: every unit of the set with its recommended
+   * items (unit-items.json, most recommended first), for `holderFact`. Empty or missing: no holder is named.
+   */
+  holderPool?: (TipUnit & { items: string[] })[];
+  /** The units an item is best on (unit-items.json `itemUsers`, best first), for ranking holders. */
+  itemUsers?(itemId: string): string[];
+  /** Carries of saved boards that take them to 3 stars: their worth is the 3-star, so they are no holder to switch to. */
+  rerollCarries?: string[];
+  /** The carry of the `pivot` board, so the stop line does not name the unit the long-term line already leads to. */
+  pivotCarry?: string;
 };
 
 /** A saved board as the pivot rule weighs it (`pivotBoard`). */
@@ -101,7 +112,25 @@ export type PivotBoard = {
 };
 
 /** The board to move to: its id and name, the carry's items it shares (best first) out of how many, the units both boards field, and whether it rerolls. */
-export type PivotFact = { board: string; name: string; items: string[]; of: number; units: number; match: "items" | "units"; rerolls: boolean };
+export type PivotFact = {
+  board: string;
+  name: string;
+  items: string[];
+  of: number;
+  units: number;
+  match: "items" | "units";
+  rerolls: boolean;
+  /** The level the board rolls at. */
+  level: number | null;
+  /**
+   * "now": a fast board at this board's level or lower, playable with what you have; "later": one that needs more
+   * levels (a fast board from a reroll board, or a higher level), a long-term option with its condition.
+   */
+  when: "now" | "later";
+};
+
+/** A unit that can hold the carry's items: its id, the carry's top items it uses (best first), and whether it is on the board. */
+export type HolderFact = { unit: string; items: string[]; onBoard: boolean };
 
 /** A condition under which the board's games place better than its own average: an emblem, the carry's full build, or an item. */
 export type Lift = { kind: "emblem" | "item" | "build"; items: string[]; unit?: string; count: number; avgPlace: number; base: number };
@@ -143,8 +172,14 @@ export type WhenSignal =
    */
   | { kind: "commit"; unit?: string; rivals?: number; emblem?: string; items: string[]; level?: number; at?: string }
   /**
-   * Pivot: if the carry is contested (a 3-star carry: its copies dry up, before `before` when both boards reroll), another
-   * saved board (`pivotFact`) that shares its items or most of its units; `levelUp` when a reroll board moves to a fast one.
+   * Stop: when contest makes the carry no longer worth chasing (the skip line's rivals; for a 3-star carry, while you
+   * hold fewer than `keep` copies), stop rolling for it: give its items to `holder` (`holderFact`), naming the items
+   * it uses as far as fits (`reason`), or with no holder, level and play your strongest board around the items.
+   */
+  | { kind: "stop"; unit: string; rivals: number; keep?: number; holder?: string; items: string[]; onBoard?: boolean; reroll: boolean; reason: PivotReason }
+  /**
+   * Pivot: another saved board (`pivotFact`) that shares the carry's items or most of its units. "now": with the skip
+   * line's rivals on the carry, play it at its level; "later": long-term, if healthy with gold for its level.
    */
   | {
       kind: "pivot";
@@ -158,8 +193,8 @@ export type WhenSignal =
       reason: PivotReason;
       /** The carry's `contestFact` rivals: the same threshold as the skip line. */
       rivals: number;
-      before?: string;
-      levelUp?: true;
+      when: "now" | "later";
+      level: number;
     };
 
 /**
@@ -174,15 +209,11 @@ export type BoardWhen = { play: WhenSignal[]; skip: WhenSignal[]; decide?: WhenS
 export type WhenLine = { text: string; parts?: TextPart[]; signal: WhenSignal };
 export type WhenBox = { play: WhenLine[]; skip: WhenLine[]; decide: WhenLine[] };
 
-/**
- * Lines in the box (play, skip, commit and pivot) and words a line. A commit or pivot line gets two more words
- * (owner's brief, 2026-11-14: a pivot line names its trigger, the board to move to and what carries over, and the
- * board names alone run to four words, so 16 words left no room for the reason).
- */
-export const WHEN_LIMITS = { play: [1, 3], skip: [1, 3], decide: [0, 2], words: 16, decideWords: 18 } as const;
+/** Lines in the box (play, skip, commit and pivot) and words a line; a commit or pivot line's budget is config/boards.ts `BOARD_WHEN.decideWords`. */
+export const WHEN_LIMITS = { play: [1, 3], skip: [1, 3], decide: [0, 3], words: 16, decideWords: BOARD_WHEN.decideWords } as const;
 export const PLAY_KINDS: readonly WhenSignal["kind"][] = ["viable", "emblem", "part", "econ", "save", "streak", "stabilise", "path"];
 export const SKIP_KINDS: readonly WhenSignal["kind"][] = ["no-emblem", "no-part", "losing", "contested", "low-health"];
-export const DECIDE_KINDS: readonly WhenSignal["kind"][] = ["commit", "pivot"];
+export const DECIDE_KINDS: readonly WhenSignal["kind"][] = ["commit", "stop", "pivot"];
 /** Lines that come only from the play style and the usual timings: an unrated board leaves them out while it has others. */
 const STYLE_KINDS: readonly WhenSignal["kind"][] = ["econ", "streak", "save", "stabilise"];
 /** Signals about items and emblems: listed first, since the board depends on them. */
@@ -417,15 +448,18 @@ export function pivotBoard(ctx: WhenContext, board: { id: string; name: string; 
 
 /**
  * The board to move to if `from`'s carry is contested, or null (the rule and
- * thresholds: config/boards.ts `BOARD_DECIDE`). Most shared items first,
- * then a board played the same way (both reroll or both not), most shared
- * units, Strong before Playable, most played.
+ * thresholds: config/boards.ts `BOARD_DECIDE`). Never a reroll board from a
+ * reroll board (owner's brief, 2026-11-14: once the gold is in one reroll,
+ * starting another is no recovery). Most shared items first, then a board
+ * played the same way, most shared units, Strong before Playable, most
+ * played. "now" when the target is a fast board at this board's level or
+ * lower; "later" when it needs more levels.
  */
 export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | null {
   const targets: readonly Strength[] = BOARD_DECIDE.pivotTargets;
   const scored = boards.flatMap((b) => {
     if (b.id === from.id || b.variant || !targets.includes(b.strength) || b.carry === from.carry || b.units.includes(from.carry) || b.needsEmblem) return [];
-    if (b.rerolls && (b.level ?? 0) < (from.level ?? 0)) return [];
+    if (b.rerolls && (from.rerolls || (b.level ?? 0) < (from.level ?? 0))) return [];
     const items = from.items.filter((id) => b.items.includes(id));
     const units = from.units.filter((id) => b.units.includes(id)).length;
     const match: PivotFact["match"] | null = items.length >= BOARD_DECIDE.pivotSharedItems ? "items" : units >= BOARD_DECIDE.pivotSharedUnits ? "units" : null;
@@ -441,31 +475,85 @@ export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | n
       x.b.popularity - y.b.popularity,
   );
   const best = scored[0];
-  return best ? { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match, rerolls: best.b.rerolls } : null;
+  if (!best) return null;
+  const when: PivotFact["when"] = !from.rerolls && !best.b.rerolls && (best.b.level ?? 0) <= (from.level ?? 0) ? "now" : "later";
+  return { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match, rerolls: best.b.rerolls, level: best.b.level, when };
 }
 
 /**
- * The pivot line for the board's `pivot` fact, or null: the trigger, "pivot
- * to {board}" and what carries over. The trigger is the skip line's own
- * threshold: as many rivals collecting the carry as `contestFact` says leave
- * no spare copies (before the roll when both boards reroll: after it, the
- * gold is spent). A reroll board moving to a fast one levels up. "pivot to {board}" always stays (owner's lead,
- * 2026-11-14); over the budget the reason shrinks: the shared items by name,
- * how many, none.
+ * The pivot line for the board's `pivot` fact, or null. "now": "With {n}
+ * rivals on {carry}, pivot to {board} at level {n}, keeping {items}" (the
+ * trigger is the skip line's own threshold). "later": "Long-term, if you're
+ * healthy with gold for level {n}: pivot to {board}, ...", a condition, no
+ * promise. "pivot to {board}" always stays (owner's lead, 2026-11-14); over
+ * the budget the reason shrinks: the shared items by name, how many, none.
  */
 export function pivotSignal(ctx: WhenContext): WhenSignal | null {
   const p = ctx.pivot;
-  if (!p) return null;
-  const rerolls = targetStars(ctx, ctx.tipInput.carryId) >= 3;
-  const roll = firstRoll(ctx);
-  const before = rerolls && p.rerolls && roll?.at ? { before: roll.at } : {};
-  const levelUp = rerolls && !p.rerolls ? { levelUp: true as const } : {};
+  if (!p || !p.level) return null;
   const rivals = contestFact(ctx, ctx.tipInput.carryId)?.rivals;
   if (!rivals) return null;
-  const base = { kind: "pivot" as const, unit: ctx.tipInput.carryId, board: p.board, name: p.name, items: p.items, of: p.of, sharedUnits: p.units, match: p.match, rivals, ...before, ...levelUp };
+  const base = { kind: "pivot" as const, unit: ctx.tipInput.carryId, board: p.board, name: p.name, items: p.items, of: p.of, sharedUnits: p.units, match: p.match, rivals, when: p.when, level: p.level };
   const all = p.match === "items" && p.items.length === p.of;
   const reasons: PivotReason[] = p.match === "units" || all ? ["count", "none"] : ["named", "count", "none"];
   return reasons.map((reason): WhenSignal => ({ ...base, reason })).find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.decideWords) ?? null;
+}
+
+/**
+ * Who can hold the carry's items if it is contested away, or null. A unit
+ * whose own recommended items (unit-items.json) include at least
+ * `BOARD_DECIDE.holderSharedItems` of the carry's top
+ * `BOARD_DECIDE.pivotTopItems` items, no cheaper than the carry, and either
+ * on the board already or one this board's roll level shows in at least
+ * `BOARD_WHEN.econMinShare` of its shop slots. Off the board, never the
+ * 3-star carry of another saved board (switching to it is starting a new
+ * reroll), nor the carry of the long-term pivot (that line names it).
+ * Ranked: on the board, more of the items shared, best user of more of them
+ * (`itemUsers`), dearer, by name.
+ */
+export function holderFact(ctx: WhenContext): HolderFact | null {
+  const t = ctx.tipInput;
+  const carry = t.board.find((u) => u.id === t.carryId);
+  const level = rollLevelOf(ctx);
+  if (!carry || !level || !ctx.holderPool) return null;
+  const top = topItems(ctx, BOARD_DECIDE.pivotTopItems);
+  const reroll = new Set(ctx.rerollCarries ?? []);
+  const pivotCarry = ctx.pivot?.when === "later" ? ctx.pivotCarry : undefined;
+  const scored = ctx.holderPool.flatMap((u) => {
+    if (u.id === carry.id || u.cost < carry.cost) return [];
+    const items = top.filter((id) => u.items.includes(id));
+    if (items.length < BOARD_DECIDE.holderSharedItems) return [];
+    const onBoard = t.board.some((b) => b.id === u.id);
+    if (!onBoard && (reroll.has(u.id) || u.id === pivotCarry || (shopShare(ctx, level, u.cost) ?? 0) < BOARD_WHEN.econMinShare)) return [];
+    const best = items.filter((id) => (ctx.itemUsers?.(id) ?? []).includes(u.id)).length;
+    return [{ u, items, onBoard, best }];
+  });
+  scored.sort((x, y) => Number(y.onBoard) - Number(x.onBoard) || y.items.length - x.items.length || y.best - x.best || y.u.cost - x.u.cost || x.u.name.localeCompare(y.u.name));
+  const pick = scored[0];
+  return pick ? { unit: pick.u.id, items: pick.items, onBoard: pick.onBoard } : null;
+}
+
+/**
+ * The stop line, or null when the pivot line already says what to do now:
+ * the skip line's rivals on the carry (and, for a 3-star carry, fewer than
+ * `BOARD_DECIDE.keepContestingCopies` copies in hand), then stop rolling for
+ * it and give its items to `holderFact`'s unit, naming the items it uses as
+ * far as fits; with no holder, level and play your strongest board around
+ * the items (owner's brief, 2026-11-14: sometimes that is the right advice).
+ */
+export function stopSignal(ctx: WhenContext): WhenSignal | null {
+  if (ctx.pivot?.when === "now" && pivotSignal(ctx)) return null;
+  const t = ctx.tipInput;
+  const rivals = contestFact(ctx, t.carryId)?.rivals;
+  if (!rivals) return null;
+  const reroll = targetStars(ctx, t.carryId) >= 3;
+  const holder = holderFact(ctx);
+  const base = { kind: "stop" as const, unit: t.carryId, rivals, ...(reroll ? { keep: BOARD_DECIDE.keepContestingCopies } : {}), reroll };
+  const tries: WhenSignal[] = holder
+    ? (["named", "count"] as const).map((reason) => ({ ...base, holder: holder.unit, items: holder.items.slice(0, 2), onBoard: holder.onBoard, reason }))
+    : [];
+  tries.push({ ...base, items: [], reason: "none" });
+  return tries.find((c) => wordCount(signalText(ctx, c)) <= WHEN_LIMITS.decideWords) ?? null;
 }
 
 /** Share of a level's shop slots, per 100, at a cost (data/sets/<set> shop odds), or null. */
@@ -507,7 +595,7 @@ const staying = (ctx: WhenContext, ids: string[]) => ids.filter((id) => ctx.tipI
 
 /** The sentence for one signal, with glossary words marked (`term`). */
 function markedText(ctx: WhenContext, c: WhenSignal): string {
-  const unitName = (id: string) => unitsOf(ctx).find((u) => u.id === id)?.name ?? id;
+  const unitName = (id: string) => [...unitsOf(ctx), ...(ctx.holderPool ?? [])].find((u) => u.id === id)?.name ?? id;
   const itemName = (id: string) => ctx.item(id)?.name ?? id;
   const gold = ctx.tipInput.maxInterestGold;
   const by = "by" in c && c.by ? ` by ${c.by}` : "";
@@ -536,7 +624,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "streak": {
       const wait = `level ${c.level}${c.at ? ` at ${c.at}` : ""}`;
-      if (c.plan) return `You can ${term(WHEN_TERMS.streak, "win streak")} early: the streak gold helps pay for ${wait}.`;
+      if (c.plan) return `You open on a ${term(WHEN_TERMS.streak, "win streak")}: its gold helps pay for ${wait}.`;
       return `You have a strong start and high health: you can wait for ${wait}.`;
     }
     case "stabilise":
@@ -577,7 +665,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "contested": {
       // The fewest rivals that leave no spare copy: fewer than that is workable, so the line names this many.
-      const who = c.rivals === 1 ? "Another player collects" : `${cap(count(c.rivals))} or more rivals collect`;
+      const who = c.rivals === 1 ? `Another player ${term(WHEN_TERMS.contested, "contests")}` : `${cap(count(c.rivals))} or more rivals ${term(WHEN_TERMS.contested, "contest")}`;
       const players = c.rivals + 1;
       const total = players * c.need;
       const why = total === c.pool ? `would use all ${c.pool} copies` : `need ${total} copies, and only ${c.pool} exist`;
@@ -597,16 +685,26 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const roll = c.level && c.at ? `the level ${c.level} roll at ${c.at}` : c.at ? `the ${c.at} roll` : c.level ? `the level ${c.level} roll` : "this board";
       return `${lead}: commit to ${roll}.`;
     }
-    case "pivot": {
-      // The skip line's threshold: as many rivals as leave no spare copy.
+    case "stop": {
+      // The skip line's threshold: as many rivals as leave no spare copy; a 3-star carry close to done is still worth it.
       const rivals = c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`;
-      const trigger = `If ${rivals} ${term(WHEN_TERMS.contested, c.rivals === 1 ? "contests" : "contest")} ${unitName(c.unit)}${c.before ? ` before ${c.before}` : ""}`;
-      const to = `${trigger}, ${c.levelUp ? "level up and " : ""}${term(WHEN_TERMS.pivot, "pivot")} to ${c.name}`;
-      if (c.reason === "none") return `${to}.`;
-      if (c.match === "units") return `${to}, keeping ${c.sharedUnits} of these units.`;
-      if (c.reason === "count" && c.items.length === c.of) return `${to}, which uses the same items.`;
-      if (c.reason === "count") return `${to}, keeping ${count(c.items.length)} items.`;
-      return `${to}, keeping ${listWords(c.items.map(itemName))}.`;
+      const trigger = `With ${rivals} on ${unitName(c.unit)}${c.keep ? ` and under ${c.keep} copies` : ""}`;
+      if (!c.holder) return `${trigger}, ${c.reroll ? "stop, level" : "stop rolling for it"} and play your strongest board with the items.`;
+      const stop = c.reroll && !c.onBoard ? "stop and level" : c.reroll ? "stop" : "stop rolling for it";
+      const uses = c.reason === "named" ? listWords(c.items.map(itemName)) : `${count(c.items.length)} of its items`;
+      return `${trigger}, ${stop}: ${unitName(c.holder)} uses ${uses}.`;
+    }
+    case "pivot": {
+      const to = `${term(WHEN_TERMS.pivot, "pivot")} to ${c.name}`;
+      const lead =
+        c.when === "now"
+          ? `With ${c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`} on ${unitName(c.unit)}, ${to} at level ${c.level}`
+          : `Long-term, if you're healthy with gold for level ${c.level}: ${to}`;
+      if (c.reason === "none") return `${lead}.`;
+      if (c.match === "units") return `${lead}, keeping ${c.sharedUnits} of these units.`;
+      if (c.reason === "count" && c.items.length === c.of) return `${lead}, which uses the same items.`;
+      if (c.reason === "count") return `${lead}, keeping ${count(c.items.length)} items.`;
+      return `${lead}, keeping ${listWords(c.items.map(itemName))}.`;
     }
   }
 }
@@ -730,7 +828,7 @@ export function whenSignals(ctx: WhenContext): BoardWhen {
     const own = ctx.strength === "unrated" ? all.filter((c) => !generic(c)) : all;
     return (own.length >= 1 ? own : all).slice(0, max);
   };
-  const decide = [commitSignal(ctx), pivotSignal(ctx)].filter((c): c is WhenSignal => c !== null);
+  const decide = [commitSignal(ctx), stopSignal(ctx), pivotSignal(ctx)].filter((c): c is WhenSignal => c !== null);
   return { play: keep(play, WHEN_LIMITS.play[1]), skip: keep(skip, WHEN_LIMITS.skip[1]), decide };
 }
 
@@ -833,7 +931,8 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
       const kinds = list === "play" ? PLAY_KINDS : list === "skip" ? SKIP_KINDS : DECIDE_KINDS;
       if (!kinds.includes(c.kind)) problems.push(`${at} is a ${c.kind} signal in the ${list} list`);
       // Units: written, except where the line refers to the carry without its name (a build, the copies to commit on).
-      const ids = "units" in c ? c.units : "unit" in c && c.unit && c.kind !== "viable" && c.kind !== "commit" ? [c.unit] : [];
+      const implied = c.kind === "viable" || c.kind === "commit" || (c.kind === "pivot" && c.when === "later");
+      const ids = "units" in c ? c.units : "unit" in c && c.unit && !implied ? [c.unit] : [];
       for (const id of ids) {
         const u = units.find((x) => x.id === id);
         if (!u) problems.push(`${at} names ${id}, which is on neither the early nor the final board`);
@@ -961,8 +1060,27 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           if (c.reason === "named") for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
           if (c.rivals !== contestFact(ctx, t.carryId)?.rivals) problems.push(`${at}: the trigger is not the skip line's rivals`);
           const rerolls = targetStars(ctx, t.carryId) >= 3;
-          if (c.before !== undefined && (!rerolls || !p.rerolls || c.before !== first?.at || !text.includes(`before ${c.before}`))) problems.push(`${at}: "before" is the roll, only when both boards reroll`);
-          if (Boolean(c.levelUp) !== (rerolls && !p.rerolls)) problems.push(`${at}: "level up" only when a reroll board moves to a fast one`);
+          if (rerolls && p.rerolls) problems.push(`${at}: no reroll board pivots to another reroll board`);
+          if (c.when !== p.when || c.level !== p.level || !text.includes(`level ${c.level}`)) problems.push(`${at}: ${p.name} is a "${p.when}" pivot at level ${p.level}`);
+          if (c.when === "now" && (rerolls || p.rerolls || (p.level ?? 99) > (rollLevelOf(ctx) ?? 0))) problems.push(`${at}: only a fast board at this level or lower is a pivot for now`);
+          if (c.when === "later" && !/^Long-term, if /.test(text)) problems.push(`${at}: a long-term pivot says so, with its condition`);
+          break;
+        }
+        case "stop": {
+          const holder = holderFact(ctx);
+          if (c.unit !== t.carryId) problems.push(`${at}: the stop line is for the carry`);
+          if (c.rivals !== contestFact(ctx, t.carryId)?.rivals) problems.push(`${at}: the trigger is not the skip line's rivals`);
+          const rerolls = targetStars(ctx, t.carryId) >= 3;
+          if (c.reroll !== rerolls || (rerolls ? c.keep !== BOARD_DECIDE.keepContestingCopies : c.keep !== undefined)) problems.push(`${at}: copies to keep contesting are only a 3-star carry's (${BOARD_DECIDE.keepContestingCopies})`);
+          if (ctx.pivot?.when === "now" && pivotSignal(ctx)) problems.push(`${at}: the pivot line already says what to do now`);
+          if ((c.holder ?? null) !== (holder?.unit ?? null)) problems.push(`${at}: the holder is ${holder?.unit ?? "none"}`);
+          else if (holder) {
+            const nameOf = (id: string) => ctx.holderPool?.find((u) => u.id === id)?.name ?? id;
+            if (!text.includes(nameOf(holder.unit))) problems.push(`${at} does not write ${nameOf(holder.unit)}`);
+            if (c.items.join() !== holder.items.slice(0, 2).join()) problems.push(`${at}: ${nameOf(holder.unit)} uses ${holder.items.join(", ")}`);
+            if (c.onBoard !== holder.onBoard) problems.push(`${at}: ${nameOf(holder.unit)} is ${holder.onBoard ? "" : "not "}on the board`);
+            if (c.reason === "named") for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
+          }
           break;
         }
       }

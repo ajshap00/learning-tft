@@ -124,8 +124,6 @@ export type HeldItems = { unit: UnitView; items: ItemView[] };
 export type BoardView = {
   id: string;
   name: string;
-  /** "Good first board": the hand-written tier list names it a beginner board (board-notes.json `beginner`). */
-  goodFirst: boolean;
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
   style: StyleGroup;
@@ -577,8 +575,6 @@ export function toBoardViews(
       ];
     });
 
-  // "Good first board" only where the hand-written tier list names a beginner board.
-  const good = new Set(drafts.filter((d) => notes?.boards[d.board.id]?.beginner === true).map((d) => d.board.id));
   const oneTraitNames = drafts.map((d) => boardName(d.traitNames, d.carryName));
   // A variation whose main board is not shown stands as a board of its own.
   const byId = new Map(drafts.map((d) => [d.board.id, d]));
@@ -601,7 +597,6 @@ export function toBoardViews(
       ...rest,
       when: whenLines(whenContext, whenSignals(whenContext)),
       name: names[i],
-      goodFirst: good.has(d.board.id),
       variantOf: main ? main.board.id : null,
       variation: main ? variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }) : null,
       variants: drafts.filter((x) => mainOf(x) === d).map((x) => x.board.id),
@@ -621,13 +616,13 @@ export function whenContextOf(view: BoardView): WhenContext | undefined {
 }
 
 /**
- * The boards the "Learn two boards well" lesson shows: "Good first board"
- * ones first, then the most popular (popularity 1 is the most played), up
- * to `limit`. Pure; keeps each board as it is.
+ * The boards the "Learn two boards well" lesson shows: the most popular
+ * (popularity 1 is the most played), up to `limit`. Pure; keeps each board
+ * as it is.
  */
-export function lessonBoards<T extends { goodFirst: boolean; popularity: number }>(boards: T[], limit = 3): T[] {
+export function lessonBoards<T extends { popularity: number }>(boards: T[], limit = 3): T[] {
   return boards
     .slice()
-    .sort((a, b) => Number(b.goodFirst) - Number(a.goodFirst) || a.popularity - b.popularity)
+    .sort((a, b) => a.popularity - b.popularity)
     .slice(0, limit);
 }

@@ -277,7 +277,6 @@ describe("board-notes.json", () => {
   };
   const note: BoardNote = {
     pattern: "fast-8-9",
-    beginner: false,
     itemHolders: ["A"],
     stages: {
       "1-2": [{ do: "streak" }],

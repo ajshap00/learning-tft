@@ -116,7 +116,6 @@ export function BoardsBrowser({
   cards,
   tabs,
   meanings,
-  goodFirst,
 }: {
   /** Every rated comp in the meta database, in rank order (the page leaves comps with no play numbers out). */
   records: MasterRecord[];
@@ -126,8 +125,6 @@ export function BoardsBrowser({
   /** Versions of each main board that has variations, by main board id. */
   tabs: Record<string, BrowserTab[]>;
   meanings: Record<RatedStrength, string>;
-  /** Boards marked "Good first board". */
-  goodFirst: string[];
 }) {
   const where = useSyncExternalStore(subscribe, address, onServer);
   const params = new URLSearchParams(where.split("#")[0]);
@@ -359,7 +356,7 @@ export function BoardsBrowser({
             {STRENGTH_ORDER.map((strength) => {
               const inTier = shownCards.filter((r) => r.strength === strength);
               if (inTier.length === 0) return null;
-              return <Tier key={strength} strength={strength} meaning={meanings[strength]} records={inTier} tabs={tabs} goodFirst={goodFirst} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />;
+              return <Tier key={strength} strength={strength} meaning={meanings[strength]} records={inTier} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />;
             })}
             {shownCards.length === 0 && <p className="mt-10 text-base text-ink-muted">No boards match. Clear a filter or the search, or open Compare to look through every comp.</p>}
           </>
@@ -485,7 +482,6 @@ function Tier({
   meaning,
   records,
   tabs,
-  goodFirst,
   hrefFor,
   onOpen,
 }: {
@@ -493,7 +489,6 @@ function Tier({
   meaning: string;
   records: MasterRecord[];
   tabs: Record<string, BrowserTab[]>;
-  goodFirst: string[];
   hrefFor: (id: string) => string;
   onOpen: (id: string) => (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
@@ -521,7 +516,7 @@ function Tier({
                 data-tile={id}
                 className="group/tile flex w-full min-w-0 overflow-hidden rounded-card bg-surface no-underline shadow-card transition-[background-color,translate,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
-                <CompCard record={r} versions={tabs[id]?.length ?? 0} goodFirst={goodFirst.includes(id)} />
+                <CompCard record={r} versions={tabs[id]?.length ?? 0} />
               </a>
             </li>
           );

@@ -151,11 +151,10 @@ describe("boards from the set catalogue", () => {
       expect(v.steps[0].label).toBe("Plan");
       expect(checkTips(v.tipInput, v.steps)).toEqual([]);
     }
-    // Without a guide: no style claim, no early step. Without notes no board is a good first board.
+    // Without a guide: no style claim, no early step.
     expect(views[0].steps.map((s) => s.label)).toEqual(["Plan", "Middle", "Late"]);
     expect(views[0].steps[0].text).toMatch(/^Build the board around /);
     expect(views[0].difficulty).toBeNull();
-    expect(views.some((v) => v.goodFirst)).toBe(false);
     // With a guide: its difficulty is shown, its facts give the steps and fact lines.
     expect(views[2].difficulty).toBe("EASY");
     expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
@@ -184,13 +183,12 @@ describe("the saved boards for the current set", () => {
       expect(v.level).toBe(v.tipInput.board.reduce((sum, u) => sum + (u.slots ?? 1), 0));
       // No item placement: no step says which item goes where.
       for (const step of v.steps) for (const item of v.pieces.flatMap((p) => p.items)) expect(step.text).not.toContain(item.name);
-      // A board with notes walks the four stages after its Plan line; "Good first board" follows the notes' beginner flag.
+      // A board with notes walks the four stages after its Plan line.
       const note = notes?.boards[v.id];
       if (note) {
         expect(v.steps.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
         expect(v.steps[0].sentences).toHaveLength(1);
       }
-      expect(v.goodFirst).toBe(note?.beginner === true);
     }
   });
 
@@ -383,7 +381,7 @@ describe("the saved boards' cards stay short", () => {
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Giant's Belt, Sparring Gloves.", "Augments, best first: item, then combat, then economy."]);
   });
 
-  it("the good first board (a 3-cost reroll) reads exactly so", () => {
+  it("Adaptor with Master Yi (a 3-cost reroll) reads exactly so", () => {
     const b = boards.find((x) => x.id === "da-18-masteryi-ad");
     if (!b) return;
     expect(box(b)).toEqual([
@@ -574,16 +572,16 @@ describe("example augments", () => {
 });
 
 describe("lesson boards", () => {
-  it("puts good first boards first, then the most popular, up to the limit", () => {
+  it("puts the most popular first, up to the limit", () => {
     const boards = [
-      { id: "a", goodFirst: false, popularity: 1 },
-      { id: "b", goodFirst: true, popularity: 5 },
-      { id: "c", goodFirst: false, popularity: 2 },
-      { id: "d", goodFirst: true, popularity: 3 },
-      { id: "e", goodFirst: false, popularity: 4 },
+      { id: "a", popularity: 1 },
+      { id: "b", popularity: 5 },
+      { id: "c", popularity: 2 },
+      { id: "d", popularity: 3 },
+      { id: "e", popularity: 4 },
     ];
-    expect(lessonBoards(boards).map((b) => b.id)).toEqual(["d", "b", "a"]);
-    expect(lessonBoards(boards, 2).map((b) => b.id)).toEqual(["d", "b"]);
+    expect(lessonBoards(boards).map((b) => b.id)).toEqual(["a", "c", "d"]);
+    expect(lessonBoards(boards, 2).map((b) => b.id)).toEqual(["a", "c"]);
     expect(lessonBoards([])).toEqual([]);
   });
 });

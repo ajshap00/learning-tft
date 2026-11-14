@@ -47,7 +47,6 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
         <>
           <strong>{board.name}</strong>: {board.pieces.length} units{board.level !== board.pieces.length ? ` filling ${board.level} spaces` : ""}, so the full board needs level {board.level}.
           {board.difficulty && ` ${{ EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" }[board.difficulty]} to play.`}
-          {board.goodFirst && " A good first board."}
         </>
       }
     >

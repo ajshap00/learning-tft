@@ -2,8 +2,8 @@
  * Hand-entered stage plans for recommended boards: data/sets/<set>/board-notes.json,
  * keyed by the board id in meta-boards.json. Entered by hand from our own-words
  * notes on a hand-written tier list (the site is never fetched), so the file
- * holds structured fields only: the levelling pattern, a list of steps per stage, item holders, augment kinds in priority order and
- * the "Good first board" flag. Every unit, item and trait is a catalogue id;
+ * holds structured fields only: the levelling pattern, a list of steps per stage, item holders, and augment kinds in priority order.
+ * Every unit, item and trait is a catalogue id;
  * names are looked up when the card is drawn. No fetch script touches the file.
  *
  * This module checks the file's shape and ids (`validateBoardNotes`) and turns
@@ -50,7 +50,6 @@ export type NoteStep =
 
 export type BoardNote = {
   pattern: Pattern;
-  beginner: boolean;
   itemHolders: string[];
   stages: Record<StageKey, NoteStep[]>;
   /** Augment kinds, best first; kinds in one group are equal. */
@@ -152,7 +151,6 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
     const at = (what: string) => problems.push(`${boardId}: ${what}`);
     if (!cat.boardIds.has(boardId)) at("is not a saved board");
     if (!PATTERNS.includes(note.pattern)) at(`pattern "${note.pattern}" is unknown`);
-    if (typeof note.beginner !== "boolean") at("beginner must be true or false");
     const unit = (id: string, where: string) => {
       if (!cat.unit(id)) at(`${where}: unit ${id} is not in the catalogue`);
     };

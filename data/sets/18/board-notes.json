@@ -106,7 +106,6 @@
   "boards": {
     "da-brambleback18": {
       "pattern": "fast-8-9",
-      "beginner": false,
       "itemHolders": [
         "DA_18_Camille",
         "DA_18_Akali_AD"
@@ -205,7 +204,6 @@
     },
     "da-18-masteryi-ad": {
       "pattern": "reroll-3",
-      "beginner": true,
       "itemHolders": [
         "DA_18_MasterYi_AD",
         "DA_KogMaw18_AD"
@@ -312,7 +310,6 @@
     },
     "da-18-ahri": {
       "pattern": "fast-8-9",
-      "beginner": false,
       "itemHolders": [
         "DA_Karma18",
         "DA_18_Sentry"
@@ -386,7 +383,6 @@
     },
     "da-18-ahri-2": {
       "pattern": "fast-8-9",
-      "beginner": false,
       "itemHolders": [
         "DA_Karma18",
         "DA_18_Yorick"
@@ -468,7 +464,6 @@
     },
     "da-karma18": {
       "pattern": "reroll-2",
-      "beginner": false,
       "itemHolders": [
         "DA_18_LeBlanc",
         "DA_18_Yunara",

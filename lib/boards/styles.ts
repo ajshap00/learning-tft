@@ -1,4 +1,3 @@
-import type { Difficulty } from "./derive";
 import type { StyleFacts } from "./tips";
 
 /**
@@ -34,54 +33,4 @@ export function styleGroup(style: StyleFacts | null | undefined, rollLevel: numb
   }
   if (style?.kind === "slow-roll") return style.level ? plain(`slow-roll-${style.level}`, `Slow roll at level ${style.level}`) : plain("slow-roll", "Slow roll");
   return plain("other", "Other boards");
-}
-
-const DIFFICULTY_SCORE: Record<Difficulty, number> = { EASY: 1, MEDIUM: 2, HARD: 3 };
-/** A board with no difficulty counts as medium. */
-const UNKNOWN_SCORE = 2;
-
-export type StyleGroupSummary = StyleGroup & {
-  /** The group's boards (variations left out: they show as versions on their main board), most popular first. */
-  boardIds: string[];
-  /** Mean difficulty, 1 (easy) to 3 (hard). */
-  difficulty: number;
-  /** Some board in the group is marked "Good first board". */
-  hasGoodFirst: boolean;
-};
-
-/**
- * The groups the boards fall into (the chips' order), easiest to start with first: groups with
- * a "Good first board" first (the page tells newcomers to start there), then
- * by mean difficulty, then the bigger group, then the group whose best board
- * is the most popular. "Other boards" always comes last. Variations
- * (`variantOf`) are left out of every count and list.
- */
-export function styleGroups(
-  all: { id: string; style: StyleGroup; difficulty: Difficulty | null; goodFirst: boolean; popularity: number; variantOf: string | null }[],
-): StyleGroupSummary[] {
-  const boards = all.filter((b) => !b.variantOf);
-  const groups = new Map<string, { group: StyleGroup; boards: typeof boards }>();
-  for (const b of boards) {
-    const entry = groups.get(b.style.id) ?? { group: b.style, boards: [] };
-    entry.boards.push(b);
-    groups.set(b.style.id, entry);
-  }
-  const summaries = [...groups.values()].map(({ group, boards: list }): StyleGroupSummary => {
-    const sorted = list.slice().sort((a, b) => a.popularity - b.popularity);
-    return {
-      ...group,
-      boardIds: sorted.map((b) => b.id),
-      difficulty: sorted.reduce((sum, b) => sum + (b.difficulty ? DIFFICULTY_SCORE[b.difficulty] : UNKNOWN_SCORE), 0) / sorted.length,
-      hasGoodFirst: sorted.some((b) => b.goodFirst),
-    };
-  });
-  const best = (g: StyleGroupSummary) => Math.min(...g.boardIds.map((id) => boards.find((b) => b.id === id)?.popularity ?? Infinity));
-  return summaries.sort(
-    (a, b) =>
-      Number(a.id === "other") - Number(b.id === "other") ||
-      Number(b.hasGoodFirst) - Number(a.hasGoodFirst) ||
-      a.difficulty - b.difficulty ||
-      b.boardIds.length - a.boardIds.length ||
-      best(a) - best(b),
-  );
 }

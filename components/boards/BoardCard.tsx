@@ -139,8 +139,7 @@ function BlockLabel({ step }: { step: PlayStep }) {
 
 /**
  * One recommended board, as one wide card: a header line (our name for it,
- * its strength right now, the "Good first board" mark, the source's
- * difficulty), then the comp with the board picture ("Positioning") as the
+ * its strength right now, the source's difficulty), then the comp with the board picture ("Positioning") as the
  * centrepiece: the units' items, "When to play it" (play, skip, commit or
  * pivot) and the traits around it (TOP_LAYOUT), "Good augments" across the
  * width, then "How to play it": the Plan line and the board's stage blocks in
@@ -169,12 +168,6 @@ export function BoardCard({ board }: { board: BoardView }) {
           </h2>
           <p className="m-0 flex flex-wrap gap-2">
             <StrengthChip strength={board.strength} />
-            {board.goodFirst && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-correct-tint px-2.5 py-0.5 text-sm font-bold text-correct">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-correct" />
-                Good first board
-              </span>
-            )}
             {board.difficulty && <DifficultyChip difficulty={board.difficulty} />}
           </p>
         </div>

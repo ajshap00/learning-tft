@@ -22,7 +22,10 @@ export type CompSource = {
   completeList: boolean;
   records: number;
   totalGames?: number;
+  /** Set-style patch ("18.6"). */
   patch?: string;
+  /** The game client's patch number when the site gives that ("16.22"). */
+  clientVersion?: string;
   since?: string;
   ranks?: string;
   url?: string;

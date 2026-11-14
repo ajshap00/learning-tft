@@ -59,6 +59,7 @@ export function buildCompsFile({ results, catalog, boards, patch, checkedOn }) {
       records: result.records.length,
       ...(result.totalGames ? { totalGames: result.totalGames } : {}),
       ...(result.patch ? { patch: result.patch } : {}),
+      ...(result.clientVersion ? { clientVersion: result.clientVersion } : {}),
       ...(result.since ? { since: result.since } : {}),
       ...(result.ranks ? { ranks: result.ranks } : {}),
       ...(meta ?? {}),

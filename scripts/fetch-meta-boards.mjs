@@ -376,6 +376,20 @@ async function main() {
 
   // Which patch and days each source's numbers cover. MetaTFT's start comes from its patch answer.
   for (const r of read) if (r.name === "MetaTFT") Object.assign(r, { patch: currentPatchLabel, since: patchStart ?? r.since ?? null });
+  // Saved files name patches set-style ("18.6"). A source that gives the game client's number ("16.22", as
+  // tactics.tools does) keeps it as `clientVersion`; it maps to the current patch when it is the client version
+  // of the saved set files (manifest.json), otherwise it gets no set-style patch.
+  const clientNow = manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
+  for (const r of read) {
+    for (const holder of [r, r.result]) {
+      const raw = holder.patch;
+      if (typeof raw !== "string" || raw.startsWith(`${setNumber}.`)) continue;
+      holder.clientVersion = raw;
+      if (raw === clientNow) holder.patch = currentPatchLabel;
+      else delete holder.patch;
+    }
+    if (r.clientVersion && r.clientVersion !== clientNow) console.log(`  note: ${r.name} gives client patch ${r.clientVersion}, not ${clientNow} (the saved set files); no set-style patch saved for it`);
+  }
   const starts = read.filter((r) => r.since);
   for (const a of starts) {
     for (const b of starts) {
@@ -448,8 +462,7 @@ async function main() {
 
   // `patch` is the set-style patch ("18.6"); the game client's own number ("16.22", which tactics.tools and
   // Data Dragon use) is kept beside it for the record.
-  const clientVersion = read.find((r) => /^\d+\.\d+$/.test(r.patch ?? "") && !r.patch.startsWith(`${setNumber}.`))?.patch
-    ?? manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
+  const clientVersion = read.find((r) => r.clientVersion)?.clientVersion ?? clientNow;
   const out = {
     _verified: fetchedVerified(currentPatchLabel, checkedOn),
     checkedOn,
@@ -460,6 +473,7 @@ async function main() {
       url: `${r.origin}${r.page}`,
       how: "fetched",
       ...(r.patch ? { patch: r.patch } : {}),
+      ...(r.clientVersion ? { clientVersion: r.clientVersion } : {}),
       ...(r.since ? { since: r.since } : {}),
       ...(r.ranks ? { ranks: r.ranks } : {}),
       ...(r.fetchedOn ? { fetchedOn: r.fetchedOn } : {}),

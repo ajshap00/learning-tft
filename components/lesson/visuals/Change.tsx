@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "re
 /**
  * How lesson pictures show that a value just changed, the same way in every
  * picture: a small arrow with the amount (green up for a gain that helps,
- * pink down for a loss, grey for a change that is neither), a number that
+ * orange down for a loss or a cost, grey for a change that is neither), a number that
  * ticks to its new value, and a short flash behind whatever changed. All of
  * it is decoration for the eye: the picture's caption says the change in
  * words (and is the part that is read out). Reduced motion: no ticking, no
@@ -16,13 +16,13 @@ export type ChangeTone = "good" | "bad" | "neutral";
 
 const TONE_TEXT: Record<ChangeTone, string> = {
   good: "text-correct",
-  bad: "text-primary",
+  bad: "text-retry",
   neutral: "text-ink-muted",
 };
 
 const TONE_FLASH: Record<ChangeTone, string> = {
   good: "var(--color-correct-tint)",
-  bad: "var(--color-primary-tint)",
+  bad: "var(--color-retry-tint)",
   neutral: "var(--color-raised)",
 };
 

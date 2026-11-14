@@ -3,7 +3,7 @@ import "server-only";
 import rules from "@/data/rules.json";
 import { carryBuilds, finalPiece, hexesTouch, meleeCarryCover, openingItem, PICTURE_WHAT, tankBuild, traitTrio } from "./example-boards";
 import { pickExamples, type ExampleUse } from "./example-needs";
-import { augmentChoiceView } from "./augment-examples";
+import { lessonAugmentView } from "./augment-examples";
 import { cardAt, type AugmentCardView } from "./augment-choice";
 import { roleChart } from "./role-chart";
 import { STREAK_STEPS, stepLengths, streakGold, streakOf, type FightResult } from "./streaks";
@@ -829,7 +829,7 @@ export function healthBar(before: number, damage: number, max: number = rules.st
 const KIND_WORDS: Record<AugmentCardView["kind"], string> = { economy: "Economy", combat: "Combat", item: "Item", trait: "Trait", direction: "Direction" };
 
 function resolveAugments(ctx: Context, show: "kinds" | "economy"): FigureView | null {
-  const view = augmentChoiceView(ctx.setNumber, ctx.lookup);
+  const view = lessonAugmentView(ctx.setNumber, ctx.lookup);
   if (!view?.real) return null;
   const all = view.situations.flatMap((s) => Object.values(s.offers).flat() as AugmentCardView[]);
   let cards: AugmentCardView[] = [];

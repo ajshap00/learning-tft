@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture and the augment quiz, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner. `quiz` (optional, the augment quiz only; the lesson picture ignores it): { offer: [3 augment ids, one per slot, the moment's tier], best (the only card in the offer the lesson's fitOf rates best, so the quiz agrees with the lesson), notes: { id: why it is weaker here, and when it would be the pick } for the other two (the best card's reason is its line in `offers` unless a note is given), takeaway (one line for future games), difficulty? (1 = one idea, 2 = two, 3 = several; 2 when left out), extra?: { components?: [item part ids], items?: [finished item ids], direction?: the plan in a few words, shown as 'Your plan' } } shown in the quiz picture. Extra context must reinforce the moment's rule, never favour another card; the quiz picture shows the board's units without stars or bench, so `direction` carries what the rule rests on (a weak opening, pairs waiting, the main trait). `extra.need` is not used: it would give the answer away. Writing rules for quiz moments: the 2-1 'early' moments are weak openings (a strong opening wants a combat card; that case is in advanced-quiz.json); 'low' moments offer an economy card that pays mostly later, never one whose gold comes all at once; 'no-plan' moments are at 3-2 only; a trait card for a trait the board plays appears only in 'trait' moments. Every situation has a quiz block.",
+  "_note": "Hand-picked real augments for the 'Pick augments that fit your game' lesson picture and the augment quiz, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner. `quiz` (optional, the augment quiz only; the lesson picture ignores it): { offer: [3 augment ids, one per slot, the moment's tier], best (the only card in the offer the lesson's fitOf rates best, so the quiz agrees with the lesson), notes: { id: why it is weaker here, and when it would be the pick } for the other two (the best card's reason is its line in `offers` unless a note is given), takeaway (one line for future games), difficulty? (1 = one idea, 2 = two, 3 = several; 2 when left out), extra?: { components?: [item part ids], items?: [finished item ids], direction?: the plan in a few words, shown as 'Your plan' } } shown in the quiz picture. Extra context must reinforce the moment's rule, never favour another card; the quiz picture shows the board's units without stars or bench, so `direction` carries what the rule rests on (a weak opening, pairs waiting, the main trait). `extra.need` is not used: it would give the answer away. Writing rules for quiz moments: the 2-1 'early' moments are healthy and early, where economy is best whatever the opening (combat cards are for low health); 'low' moments offer an economy card that pays mostly later, never one whose gold comes all at once; 'no-plan' moments are at 3-2 only; a trait card for a trait the board plays appears only in 'trait' moments. Every situation has a quiz block. `quizOnly: true` keeps a moment out of the lesson picture (lib/lessons/augment-examples.ts lessonAugmentView); the quiz asks every moment.",
   "_sources": {
     "augments": "Names, tiers, icons and game text: data/sets/18/set-details.json (CommunityDragon) and tft-augments.json (Data Dragon), read 2026-11-12 and 2026-11-13. Kinds chosen by hand from each augment's own text.",
     "units and traits": "Boards and benches: units from the saved recommended boards in meta-boards.json (final board, the guide's early board and late upgrades); trait counts worked out from set-details.json.",
@@ -73,7 +73,7 @@
         "offer": ["DA_CognitiveTaxPlus", "DA_FocusedFire", "DA_18_BranchingOut"],
         "best": "DA_CognitiveTaxPlus",
         "notes": {
-          "DA_FocusedFire": "Stronger fights help a strong opening, but with no 2-stars and no items yet you'll drop some early fights anyway. It's the pick when your opening already has an item on a 2-star unit.",
+          "DA_FocusedFire": "At full health this early you have time to collect what economy pays, and extra fight power adds less. Combat cards are the pick when your health is low and you need wins now.",
           "DA_18_BranchingOut": "At 2-1 it's too early to know your board, so an emblem is a guess, while gold now pays off all game. A direction card helps most at 3-2 with no plan."
         },
         "takeaway": "Full health and a weak start at the first augment? Take the economy card.",
@@ -255,6 +255,7 @@
     },
     {
       "id": "low-at-3-2",
+      "quizOnly": true,
       "label": "Losing at 4-2",
       "rule": "low",
       "tier": "silver",
@@ -294,6 +295,7 @@
     },
     {
       "id": "low-gold-tier",
+      "quizOnly": true,
       "label": "Low at the last pick",
       "rule": "low",
       "tier": "gold",
@@ -333,6 +335,7 @@
     },
     {
       "id": "trait-sprykin",
+      "quizOnly": true,
       "label": "Sprykin board",
       "rule": "trait",
       "tier": "gold",
@@ -373,6 +376,7 @@
     },
     {
       "id": "trait-lunar",
+      "quizOnly": true,
       "label": "Lunar and Solar",
       "rule": "trait",
       "tier": "gold",
@@ -413,6 +417,7 @@
     },
     {
       "id": "pairs-at-3-2",
+      "quizOnly": true,
       "label": "Pairs at 3-2",
       "rule": "pairs",
       "tier": "gold",
@@ -452,6 +457,7 @@
     },
     {
       "id": "early-prismatic",
+      "quizOnly": true,
       "label": "Big early offer",
       "rule": "early",
       "tier": "prismatic",
@@ -467,7 +473,7 @@
         "offer": ["DA_MoneyMonsoon", "DA_GiantAndMighty", "DA_TheTraitTree"],
         "best": "DA_MoneyMonsoon",
         "notes": {
-          "DA_GiantAndMighty": "Tougher units help an opening that's already winning, but yours has no 2-stars yet. A combat card fits a strong opening, or low health later.",
+          "DA_GiantAndMighty": "At full health this early, gold that keeps coming pays more than tougher units. A combat card fits low health later in the game.",
           "DA_TheTraitTree": "At 2-1 it's too early to know your board, so emblems are a guess, while gold every round pays off all game. Emblems help most at 3-2 with no plan."
         },
         "takeaway": "First augment, full health, weak start? Gold that keeps coming pays off the longest.",
@@ -491,6 +497,7 @@
     },
     {
       "id": "early-gold-tier",
+      "quizOnly": true,
       "label": "Quiet opening",
       "rule": "early",
       "tier": "gold",
@@ -506,7 +513,7 @@
         "offer": ["DA_GainGold", "DA_BodyguardTraining", "DA_SpreadingRootsPlus"],
         "best": "DA_GainGold",
         "notes": {
-          "DA_BodyguardTraining": "Tougher units help a board that's ready to win, but with no items or 2-stars you'll drop some fights anyway. It fits a strong opening, or low health later.",
+          "DA_BodyguardTraining": "At full health this early, gold now earns interest for the rest of the game, which beats tougher units. A combat card fits low health later.",
           "DA_SpreadingRootsPlus": "At 2-1 it's too early to know your board, so emblems are a guess, while gold now keeps earning interest. Emblems help most at 3-2 with no plan."
         },
         "takeaway": "Weak start at full health? Gold early earns interest for the rest of the game.",
@@ -530,6 +537,7 @@
     },
     {
       "id": "no-plan-prismatic",
+      "quizOnly": true,
       "label": "Nothing switched on",
       "rule": "no-plan",
       "tier": "prismatic",

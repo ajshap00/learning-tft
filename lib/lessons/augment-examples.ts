@@ -142,6 +142,7 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
           })
           .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
         offers: Object.fromEntries(SLOTS.map((slot) => [slot, s.offers[slot].map((o) => card(o.id, o.why))])) as Record<Slot, AugmentCardView[]>,
+        ...(s.quizOnly ? { quizOnly: true as const } : {}),
         ...(s.quiz
           ? {
               quiz: {
@@ -163,4 +164,13 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
       };
     }),
   };
+}
+
+/**
+ * The lesson picture's view: `augmentChoiceView` without the quiz-only
+ * moments (the augment quiz asks every moment; the lesson shows its own few).
+ */
+export function lessonAugmentView(setNumber: number, lookup: SetLookup): AugmentChoiceView | null {
+  const view = augmentChoiceView(setNumber, lookup);
+  return view && { ...view, situations: view.situations.filter((s) => !s.quizOnly) };
 }

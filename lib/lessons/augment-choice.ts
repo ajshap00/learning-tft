@@ -109,6 +109,8 @@ export type SituationView = {
   traitsOn: { name: string; count: number }[];
   /** Cards per slot: the first is offered, a reroll moves to the next. */
   offers: Record<Slot, AugmentCardView[]>;
+  /** Asked in the augment quiz only: the lesson picture leaves it out (`lessonAugmentView`). */
+  quizOnly?: true;
   /** The moment's quiz question (augment-examples.json `quiz`), when it has one; the lesson picture ignores it. */
   quiz?: {
     offer: AugmentCardView[];
@@ -290,6 +292,8 @@ export type ExampleSituation = {
   trait?: string;
   offers: Record<Slot, ExampleOffer[]>;
   quiz?: AugmentQuizBlock;
+  /** A moment for the augment quiz only, kept out of the lesson picture; it must have a quiz block. */
+  quizOnly?: boolean;
 };
 
 export type AugmentExamplesFile = {
@@ -531,6 +535,9 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
     }
     const best = firsts.filter((f) => f === "best").length;
     if (firsts.length === SLOTS.length && best !== 1) say(where, `the three cards on offer have ${best} best fits, not exactly one`);
+
+    if (s.quizOnly && !s.quiz) say(where, "a quiz-only moment needs a quiz block");
+    if (s.quizOnly !== undefined && typeof s.quizOnly !== "boolean") say(where, "quizOnly must be true or false");
 
     // The quiz block: one card per slot, exactly one best fit and it is `best`.
     const q = s.quiz;

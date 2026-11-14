@@ -15,7 +15,7 @@ import {
   type ExampleSituation,
   type ExamplesCatalogue,
 } from "@/lib/lessons/augment-choice";
-import { augmentChoiceView, loadAugmentExamples } from "@/lib/lessons/augment-examples";
+import { augmentChoiceView, lessonAugmentView, loadAugmentExamples } from "@/lib/lessons/augment-examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 
 /** A made-up set: augments, units and traits with no real names. */
@@ -165,6 +165,12 @@ describe("augment-examples.json checks", () => {
     expect(check(file([low]))).toEqual([]);
   });
 
+  it("a quiz-only moment needs a quiz block", () => {
+    const quiz = { offer: ["cash", "punch", "sparks"] as [string, string, string], best: "sparks", notes: { cash: "Later.", punch: "Less." }, takeaway: "Boost the trait you play." };
+    expect(check(file([situation({ quiz, quizOnly: true })]))).toEqual([]);
+    expect(check(file([situation({ quizOnly: true })])).join("\n")).toMatch(/quiz-only moment needs a quiz block/);
+  });
+
   it("checks a quiz block: one card per slot, exactly one best fit and it is `best`, notes, real parts", () => {
     const quiz = { offer: ["cash", "punch", "sparks"] as [string, string, string], best: "sparks", notes: { cash: "Later.", punch: "Less." }, takeaway: "Boost the trait you play." };
     expect(check(file([situation({ quiz })]))).toEqual([]);
@@ -238,5 +244,16 @@ describe("the saved augment examples for the current set", () => {
       expect(new Set(SLOTS.flatMap((slot) => s.offers[slot].map((c) => c.tier))).size, s.id).toBe(1);
       for (const slot of SLOTS) expect(s.offers[slot].length, `${s.id} ${slot} has a reroll`).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it("the lesson picture leaves out quiz-only moments, and the quiz keeps them all", () => {
+    if (!saved || !lookup) return;
+    const all = augmentChoiceView(setNumber, lookup)!;
+    const lesson = lessonAugmentView(setNumber, lookup)!;
+    expect(lesson.situations.length).toBeGreaterThanOrEqual(4);
+    expect(lesson.situations.some((s) => s.quizOnly)).toBe(false);
+    expect(lesson.situations.map((s) => s.id)).toEqual(all.situations.filter((s) => !s.quizOnly).map((s) => s.id));
+    expect(all.situations.some((s) => s.quizOnly)).toBe(true);
+    expect(new Set(lesson.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan"]));
   });
 });

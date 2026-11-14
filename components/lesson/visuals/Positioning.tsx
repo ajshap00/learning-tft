@@ -118,7 +118,16 @@ export function Positioning({ alt, board }: { alt: string; board: ExampleBoard |
     <Stage alt={alt} picture={boardLabel(board, PICTURE_WHAT.swapped)} caption={caption} verdict={solved ? "good" : null}>
       <Scene ground="arena">
         <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
-        <div ref={area}>
+        {/* Escape puts a picked unit down, as in the practice round. */}
+        <div
+          ref={area}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && holding) {
+              event.stopPropagation();
+              setHolding(null);
+            }
+          }}
+        >
           <HexBoard
             className="mx-auto mt-3 max-w-lg"
             pieces={pieces}

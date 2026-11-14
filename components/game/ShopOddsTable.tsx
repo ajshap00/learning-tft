@@ -47,7 +47,7 @@ export function ShopOddsTable({ levels, cost }: { levels: number[][]; cost: numb
                 return (
                   <td
                     key={c}
-                    className={`px-0.5 py-1.5 whitespace-nowrap sm:px-1 ${lit ? "bg-ink/10" : ""} ${percent === 0 ? "text-ink-muted/60" : ""} ${top ? "font-extrabold text-accent ring-2 ring-accent ring-inset" : ""}`}
+                    className={`px-0.5 py-1.5 whitespace-nowrap sm:px-1 ${lit ? "bg-ink/10" : ""} ${percent === 0 ? "text-ink-muted" : ""} ${top ? "font-extrabold text-accent ring-2 ring-accent ring-inset" : ""}`}
                   >
                     {percent}%{top && <span className="sr-only"> (most common here)</span>}
                   </td>

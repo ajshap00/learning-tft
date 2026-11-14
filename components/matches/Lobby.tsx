@@ -201,8 +201,9 @@ function Facts({ player, lobby }: { player: LobbyPlayer; lobby: LobbyView }) {
  * quiet silver one for 2 stars, a bright gold one for 3: this is a record
  * of what happened, and 2-stars tell boards apart), and a three-slot item
  * strip under it whose empty slots keep their width. The portrait opens the
- * unit's card (which lists its items) and each item opens its own card, on
- * hover, keyboard focus or a tap. The portrait is spoken as the whole unit.
+ * unit's card (which lists its items) on hover, keyboard focus or a tap; each
+ * item opens its own card on hover or a tap (not a Tab stop: the portrait is
+ * spoken as the whole unit, items included).
  */
 function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
   const known = unit.cost > 0;
@@ -232,7 +233,7 @@ function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
       >
         {items.slice(0, 3).map((item, k) => (
           <li key={`${item.id}-${k}`} className="flex">
-            <ItemIcon item={item} size={16} focusable className="rounded-game-sm ring-1 ring-game-deep" />
+            <ItemIcon item={item} size={16} className="rounded-game-sm ring-1 ring-game-deep" />
           </li>
         ))}
       </ul>

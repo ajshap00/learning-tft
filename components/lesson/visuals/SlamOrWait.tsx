@@ -176,7 +176,7 @@ function RoundRow({ path, played, health }: { path: Path; played: number; health
             <li
               key={i}
               className={`flex h-9 items-center justify-center rounded-sm text-xs font-extrabold ${
-                !shown ? "bg-game-navy text-ink-muted/50" : r === "win" ? "animate-pop bg-correct-tint text-correct" : "animate-pop bg-primary-tint text-primary"
+                !shown ? "bg-game-navy text-ink-muted/50" : r === "win" ? "animate-pop bg-correct-tint text-correct" : "animate-pop bg-retry-tint text-retry"
               }`}
             >
               <span aria-hidden="true">{shown ? (r === "win" ? "W" : "L") : i + 1}</span>

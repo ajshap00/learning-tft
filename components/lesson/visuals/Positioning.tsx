@@ -95,11 +95,20 @@ export function Positioning({ alt, board }: { alt: string; board: ExampleBoard |
     if (target?.at !== "board" || otherAt(target.row, target.col)) return;
     const there = pieceAt(target.row, target.col);
     if (there === piece) return;
+    dropping.current = true;
     setSpots(there ? { ...spots, [piece]: spots[there], [there]: spots[piece] } : { ...spots, [piece]: { row: target.row, col: target.col } });
   }
 
   // A unit that moves (picked and placed, dropped or swapped) slides to its new space.
-  useFlip(area, "data-piece", spots);
+  // A drop is not slid: the unit is already where the pointer let go of it.
+  const dropping = useRef(false);
+  useFlip(area, "data-piece", spots, {
+    skip: () => {
+      const dropped = dropping.current;
+      dropping.current = false;
+      return dropped;
+    },
+  });
   const solved = tankFront && !carryFront && !drag && !holding;
 
   const aimed = parseDrop(drag?.over);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { flipFrom, play } from "@/components/game/motion";
 
 /**
@@ -13,9 +13,22 @@ import { flipFrom, play } from "@/components/game/motion";
  * level). Played through
  * components/game/motion `flipFrom`: transform only, none under reduced motion.
  */
-export function useFlip(root: RefObject<HTMLElement | null>, attr: string, trigger: unknown, { enter = false }: { /** New arrivals grow in where they land. */ enter?: boolean } = {}) {
+export function useFlip(root: RefObject<HTMLElement | null>, attr: string, trigger: unknown, {
+    enter = false,
+    skip,
+  }: {
+    /** New arrivals grow in where they land. */
+    enter?: boolean;
+    /** Asked after each change: true when this change should not slide (a unit dropped from the pointer is already where it lands). */
+    skip?: () => boolean;
+  } = {},
+) {
   const places = useRef(new Map<string, { left: number; top: number; width: number; height: number }>());
   const ran = useRef(false);
+  const skipRef = useRef(skip);
+  useEffect(() => {
+    skipRef.current = skip;
+  });
   useLayoutEffect(() => {
     const box = root.current;
     if (!box) return;
@@ -35,6 +48,7 @@ export function useFlip(root: RefObject<HTMLElement | null>, attr: string, trigg
       else if (enter && !first) arrivals.push(el);
     }
     places.current = next;
+    if (skipRef.current?.()) return;
     for (const [el, from] of moves) flipFrom(el, from, "lesson-flip");
     for (const el of arrivals) play(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], { speed: "move", id: "lesson-enter" });
     // `trigger` is the only input: the picture's state after a press.

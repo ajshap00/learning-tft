@@ -156,7 +156,7 @@ export function StreakFigure({ view }: { view: View<"streak"> }) {
           <li
             key={i}
             className={`flex size-8 items-center justify-center rounded-game-sm text-sm font-extrabold ${
-              r === "win" ? "bg-correct-tint text-correct" : "bg-primary-tint text-primary"
+              r === "win" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"
             } ${view.length >= 2 && i >= runFrom ? "ring-2 ring-accent" : ""}`}
           >
             {r === "win" ? "W" : "L"}

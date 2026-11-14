@@ -133,8 +133,9 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
         </p>
       )}
       <Scene>
+        {/* The moment's numbers, then the three augments, then the board: the cards start in the first window on a laptop. */}
         <div {...focusRegion("moment")} className="rounded-control">
-          <Moment situation={now} />
+          <Moment situation={now} part="facts" />
         </div>
         <p className="mt-3 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
         <ul {...focusRegion("choices")} className="m-0 grid list-none grid-cols-1 gap-2 rounded-control p-0 sm:grid-cols-3" aria-label="Three augments to choose from">
@@ -182,6 +183,11 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
             );
           })}
         </ul>
+        {now.facts && (
+          <div {...focusRegion("moment")} className="mt-4 rounded-control">
+            <Moment situation={now} part="board" />
+          </div>
+        )}
         {pickedCard?.full && (
           <p key={pickedCard.id} className="m-0 mt-3 animate-rise rounded-sm bg-game-navy px-3 py-2 text-sm leading-snug motion-reduce:animate-none">
             <span className="font-bold">{pickedCard.name}: </span>
@@ -204,9 +210,10 @@ function CardIcon({ card }: { card: AugmentCardView }) {
 }
 
 /** The moment: facts as chips, then the board, its traits and the bench (the generic picture has one sentence instead). */
-function Moment({ situation }: { situation: SituationView }) {
+function Moment({ situation, part }: { situation: SituationView; part: "facts" | "board" }) {
   const f = situation.facts;
   if (!f) {
+    if (part === "board") return null;
     return (
       <p className="m-0 rounded-sm bg-game-navy px-3 py-2 text-sm">
         <span className="text-xs font-bold text-ink-muted">Example situation · </span>
@@ -216,7 +223,8 @@ function Moment({ situation }: { situation: SituationView }) {
   }
   const chip = "inline-flex items-center gap-1 rounded-full bg-game-navy px-2.5 py-1 text-xs font-bold tabular";
   return (
-    <div key={situation.id} className="grid animate-rise gap-3 motion-reduce:animate-none">
+    <div key={`${situation.id}-${part}`} className="grid animate-rise gap-3 motion-reduce:animate-none">
+      {part === "facts" && (
       <p className="m-0 flex flex-wrap gap-1.5" aria-label="The moment">
         <span className={`${chip} text-accent`}>
           <AugmentIcon size={12} />
@@ -233,7 +241,9 @@ function Moment({ situation }: { situation: SituationView }) {
         <span className={chip}>Level {f.level}</span>
         <span className={`${chip} ${f.streak > 0 ? "text-correct" : f.streak < 0 ? "text-retry" : "text-ink-muted"}`}>{streakWords(f.streak)}</span>
       </p>
-      {/* Board and bench side by side from `sm`, so the three augments start higher (in the first window on a laptop). */}
+      )}
+      {/* Board and bench side by side from `sm`. */}
+      {part === "board" && (
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-4">
       <div className="grid content-start gap-1.5">
         <SceneLabel>Your board</SceneLabel>
@@ -256,6 +266,7 @@ function Moment({ situation }: { situation: SituationView }) {
         </div>
       )}
       </div>
+      )}
     </div>
   );
 }

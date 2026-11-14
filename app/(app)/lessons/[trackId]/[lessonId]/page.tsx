@@ -152,8 +152,8 @@ async function LessonContent({ params }: LessonPageProps) {
   );
 
   /**
-   * The quick check, with the lesson's key points beside it on wide screens: each card's heading and its last
-   * sentence (the takeaway the card ends on), word for word, so the answer can be looked back on without leaving.
+   * The quick check, with the lesson's cards beside it on wide screens: each card's heading and its last
+   * sentence (the line the card ends on), word for word, so the answer can be looked back on without leaving.
    */
   const check = (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-14">
@@ -166,8 +166,8 @@ async function LessonContent({ params }: LessonPageProps) {
         nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
       />
       </div>
-      <aside aria-label="Key points from this lesson" className="hidden lg:sticky lg:top-6 lg:block">
-        <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">Key points</h2>
+      <aside aria-label="From this lesson's cards" className="hidden lg:sticky lg:top-6 lg:block">
+        <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">From the cards</h2>
         <ol className="m-0 mt-3 grid list-none gap-4 p-0">
           {lesson.sections.map((section, i) => (
             <li key={section.heading} className="flex gap-3">

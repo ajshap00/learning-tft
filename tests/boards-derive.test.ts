@@ -9,6 +9,7 @@ import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type Play
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards } from "@/lib/boards";
 import { WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards/when";
+import { BOARD_DECIDE } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -207,7 +208,7 @@ describe("the saved boards for the current set", () => {
 describe("the saved boards' cards stay short", () => {
   const data = getRecommendedBoards();
   const boards = data?.boards ?? [];
-  const box = (b: (typeof boards)[number]) => [...b.when.play.map((l) => `PLAY ${l.text}`), ...b.when.skip.map((l) => `SKIP ${l.text}`)];
+  const box = (b: (typeof boards)[number]) => [...b.when.play.map((l) => `PLAY ${l.text}`), ...b.when.skip.map((l) => `SKIP ${l.text}`), ...b.when.decide.map((l) => `DECIDE ${l.text}`)];
   const lines = (steps: PlayStep[]) => steps.map((s) => `${s.label}: ${s.sentences.map((x) => x.text).join(" | ")}`);
 
   it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, a checked When box", () => {
@@ -235,11 +236,22 @@ describe("the saved boards' cards stay short", () => {
 
   it("marks only glossary words that exist, linking each term once per card", () => {
     const terms = new Set(glossary.terms.map((t) => t.term));
-    for (const id of [...Object.values(GLOSSARY_TERMS), ...Object.values(WHEN_TERMS)]) expect(terms.has(id), id).toBe(true);
+    const { fastLevel, ...fixed } = GLOSSARY_TERMS;
+    for (const id of [...Object.values(fixed), ...Object.values(WHEN_TERMS)]) expect(terms.has(id), id).toBe(true);
+    // A marked word links the entry that goes by that name: its term, or a name it is also called ("fast 9").
+    const names = new Set(glossary.terms.flatMap((t) => [t.term, ...((t as { alsoCalled?: string[] }).alsoCalled ?? [])].map((n) => n.toLowerCase())));
+    const termsOf = (parts: (string | { term: string })[]) => parts.flatMap((p) => (typeof p === "string" ? [] : [p.term]));
     for (const b of boards) {
-      const marked = [...b.steps.flatMap((s) => s.sentences.flatMap((x) => x.parts ?? [])), ...b.factParts.flat()].flatMap((p) => (typeof p === "string" ? [] : [p.term]));
+      const marked = termsOf([...b.steps.flatMap((s) => s.sentences.flatMap((x) => x.parts ?? [])), ...b.factParts.flat()]);
       expect(new Set(marked).size, b.id).toBe(marked.length);
+      const box = termsOf([...b.when.play, ...b.when.skip, ...b.when.decide].flatMap((l) => l.parts ?? []));
+      expect(new Set(box).size, b.id).toBe(box.length);
+      for (const t of [...marked, ...box]) expect(names.has(t.toLowerCase()), `${b.id}: ${t}`).toBe(true);
     }
+    // A fast 9 board links "fast 9" (the glossary's fast 8 entry, also called fast 9), never the words "fast 8".
+    const nine = boards.find((b) => b.tipInput.style?.kind === "fast-level" && b.tipInput.style.level === 9);
+    expect(nine, "a fast 9 board is saved").toBeDefined();
+    if (nine) expect(nine.steps[0].sentences[0].parts).toContainEqual({ term: `${fastLevel} 9`, text: "fast 9" });
   });
 
   it("saves the set-style patch, keeping the client's own number apart", () => {
@@ -263,7 +275,8 @@ describe("the saved boards' cards stay short", () => {
       expect(partDependency(whenContextOf(ahri)!)).toBeNull();
       expect([...ahri.when.play, ...ahri.when.skip].filter((l) => l.signal.kind === "part" || l.signal.kind === "no-part")).toEqual([]);
       expect(box(ahri)[0]).toBe("PLAY You hold an Invoker Emblem by 4-2: on Ahri it makes this board much stronger.");
-      expect(box(ahri).join(" ")).not.toMatch(/Jeweled Gauntlet/);
+      // No item tip and no commit on items; the pivot line may still say which other board uses the same items.
+      expect(box(ahri).filter((l) => !l.startsWith("DECIDE Ahri is contested:")).join(" ")).not.toMatch(/Jeweled Gauntlet/);
     }
     const aphelios = boards.find((x) => x.id === "da-18-aphelios");
     expect(aphelios, "the Aphelios board is saved").toBeDefined();
@@ -275,6 +288,7 @@ describe("the saved boards' cards stay short", () => {
         "PLAY You have a Recurve Bow: Aphelios's two main items need it.",
         "SKIP You have no Elderwood Emblem by 4-2: this board depends on it.",
         "SKIP You have no Recurve Bow: Aphelios's two main items need it.",
+        "DECIDE You hold an Elderwood Emblem and parts for Guinsoo's Rageblade: commit and roll at level 8.",
       ]);
       expect(aphelios.when.play.slice(0, 2).map((l) => l.signal.kind)).toEqual(["emblem", "part"]);
     }
@@ -319,6 +333,8 @@ describe("the saved boards' cards stay short", () => {
       "PLAY Your early board has Pebbles, Yorick, Scuttlecrab or Murkwolf: an easy way into Brambleback.",
       "SKIP Krug is contested by another player: a 3-star needs 9 of 18 copies.",
       "SKIP Your health is low before 4-2: you can't wait that long to roll for Krug.",
+      // No commit or pivot line: Brambleback is a 2-star carry with no emblem or item part it depends on, and the
+      // only board with two of its items rerolls at level 7, below this board's level 9.
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: level up first, roll later.",
@@ -339,6 +355,8 @@ describe("the saved boards' cards stay short", () => {
       "SKIP You are still losing at 3-2 with no 2-star Master Yi: switch to a 4-cost carry.",
       "SKIP Master Yi is contested by another player: a 3-star needs 9 of 18 copies.",
       "SKIP Your health is low before 4-1: you can't wait that long to roll for Master Yi.",
+      "DECIDE You hold a 2-star Master Yi: commit and roll at level 7.",
+      "DECIDE Master Yi is contested: Elderwood with Mama Beak uses Guinsoo's Rageblade and Titan's Resolve too.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
@@ -348,6 +366,105 @@ describe("the saved boards' cards stay short", () => {
       "Stage 5 and later: With the 3-stars done, level to 8 and bring Gromp back for 4 Adaptor.",
     ]);
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Chain Vest, Recurve Bow.", "Augments, best first: item, then reroll, then economy, then combat."]);
+  });
+});
+
+// Every commit and pivot claim, rebuilt here straight from the saved files (set data, rules, notes), not through lib/boards/when.
+describe("commit and pivot lines on every saved board", () => {
+  const data = getRecommendedBoards();
+  const boards = data?.boards ?? [];
+  const lookup = getSetLookup(currentSetNumber())!;
+  const notesFile = path.join(process.cwd(), "data", "sets", String(currentSetNumber()), "board-notes.json");
+  const emblemRequired = (existsSync(notesFile) ? (JSON.parse(readFileSync(notesFile, "utf8")) as { emblemRequired?: Record<string, string[]> }).emblemRequired : undefined) ?? {};
+  const name = (id: string) => lookup.item(id)?.name ?? id;
+  /** The carry's finished items in recommended order: two parts, no emblem. */
+  const finished = (unit: string) => lookup.recommendedItems(unit).filter((id) => (lookup.item(id)?.recipe?.length ?? 0) === 2 && !/ Emblem$/.test(name(id)));
+  const unitsOf = (b: (typeof boards)[number]) => new Set(b.pieces.map((p) => p.unit.id));
+  const lineOf = (b: (typeof boards)[number], kind: "commit" | "pivot") => b.when.decide.find((l) => l.signal.kind === kind);
+
+  it("gives a commit line to every board with copies, an emblem or an item part to name, naming only those, and its own roll level", () => {
+    expect(boards.length).toBeGreaterThan(0);
+    for (const b of boards) {
+      const line = lineOf(b, "commit");
+      const carry = b.carry.unit;
+      // Copies only for a carry the board shows at 3 stars or the plan rolls to 3 stars, and a 2-star is copiesToUpgrade copies.
+      const threeStar = b.pieces.some((p) => p.unit.id === carry.id && (p.stars ?? 1) >= 3) || b.steps.some((s) => s.text.includes(`3-star ${carry.name}`));
+      const dependsOn = (kind: "no-emblem" | "no-part") => b.when.skip.some((l) => l.signal.kind === kind);
+      expect(line !== undefined, `${b.id}: a commit line exactly when there is something real to commit on`).toBe(threeStar || dependsOn("no-emblem") || dependsOn("no-part"));
+      if (!line || line.signal.kind !== "commit") continue;
+      const c = line.signal;
+      const top = finished(carry.id);
+      expect(c.items, b.id).toEqual(top.slice(0, c.items.length));
+      expect(c.items.length, b.id).toBeLessThanOrEqual(BOARD_DECIDE.commitItems);
+      // Items only for a carry that depends on an item part, and each item is built from it.
+      if (c.items.length > 0) {
+        const part = b.when.skip.find((l) => l.signal.kind === "no-part")?.signal;
+        expect(part, `${b.id}: items named without an item-part dependency`).toBeDefined();
+        if (part?.kind === "no-part") for (const id of c.items) expect(lookup.item(id)?.recipe, b.id).toContain(part.item);
+      }
+      for (const id of c.items) expect(line.text, b.id).toContain(name(id));
+      if (c.unit) {
+        expect(c.unit, b.id).toBe(carry.id);
+        expect(threeStar, `${b.id}: copies asked of a carry not taken to 3 stars`).toBe(true);
+        expect(c.copies, b.id).toBe(rules.copiesToUpgrade);
+        expect(line.text, b.id).toContain(`2-star ${carry.name}`);
+      }
+      // The emblem only where a source says the board needs it and the board's own skip line says it depends on it.
+      if (c.emblem) {
+        expect(emblemRequired[b.id] ?? [], b.id).toContain(c.emblem);
+        expect(b.when.skip.some((l) => l.signal.kind === "no-emblem" && l.signal.item === c.emblem), b.id).toBe(true);
+      }
+      // The level is the board's own: its reroll tag, its fast level, or a level its stage plan names.
+      if (c.level !== undefined) {
+        const own = [b.tipInput.rollLevel, b.tipInput.style?.level].filter((n): n is number => typeof n === "number");
+        const planned = b.steps.some((s) => s.text.includes(`level ${c.level}`) || s.text.includes(`fast ${c.level}`) || s.text.includes(`to ${c.level} `) || s.text.includes(`to ${c.level},`));
+        expect(own.includes(c.level) || planned, `${b.id}: level ${c.level}`).toBe(true);
+        if (b.tipInput.rollLevel !== null && c.unit) expect(c.level, b.id).toBe(b.tipInput.rollLevel);
+      }
+    }
+  });
+
+  it("pivots only to a real alternative: a rated main board with another carry that shares the carry's items or most of its units", () => {
+    const targets: readonly string[] = BOARD_DECIDE.pivotTargets;
+    let pivots = 0;
+    for (const b of boards) {
+      const line = lineOf(b, "pivot");
+      if (!line || line.signal.kind !== "pivot") continue;
+      pivots++;
+      const p = line.signal;
+      const to = boards.find((x) => x.id === p.board);
+      expect(to, `${b.id} pivots to a saved board`).toBeDefined();
+      if (!to) continue;
+      expect(line.text, b.id).toContain(to.name);
+      expect(to.variantOf, `${b.id}: a pivot names a main board`).toBeNull();
+      expect(targets, `${b.id}: ${to.id} is ${to.strength}`).toContain(to.strength);
+      expect(to.carry.unit.id, b.id).not.toBe(b.carry.unit.id);
+      expect(unitsOf(to).has(b.carry.unit.id), `${b.id}: ${to.id} fields ${b.carry.unit.name}`).toBe(false);
+      expect(emblemRequired[to.id] ?? [], `${b.id}: ${to.id} needs an emblem`).toEqual([]);
+      expect(to.when.skip.some((l) => l.signal.kind === "no-emblem"), `${b.id}: ${to.id} depends on an emblem`).toBe(false);
+      const mine = finished(b.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
+      const theirs = finished(to.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
+      const shared = mine.filter((id) => theirs.includes(id));
+      const units = [...unitsOf(b)].filter((id) => unitsOf(to).has(id)).length;
+      if (p.match === "items") {
+        expect(shared.length, b.id).toBeGreaterThanOrEqual(BOARD_DECIDE.pivotSharedItems);
+        expect(p.items, b.id).toEqual(shared);
+        if (/same main items/.test(line.text)) expect(shared.length, b.id).toBe(mine.length);
+        if (p.named) for (const id of p.items) expect(line.text, b.id).toContain(name(id));
+      } else {
+        expect(units, b.id).toBeGreaterThanOrEqual(BOARD_DECIDE.pivotSharedUnits);
+        expect(line.text, b.id).toContain(`keeps ${units} of these units`);
+      }
+    }
+    expect(pivots).toBeGreaterThan(0);
+  });
+
+  it("an unrated board's box says only what its own units and items show", () => {
+    for (const b of boards.filter((x) => x.strength === "unrated")) {
+      const kinds = [...b.when.play, ...b.when.skip].map((l) => l.signal.kind);
+      expect(kinds.filter((k) => ["econ", "streak", "save", "stabilise"].includes(k)), b.id).toEqual([]);
+      expect(b.when.play.length + b.when.skip.length, b.id).toBeGreaterThan(0);
+    }
   });
 });
 

@@ -177,8 +177,11 @@ export const BUDGET = {
   factWords: 14,
 } as const;
 
-/** Glossary terms the cards mark (terms in content/glossary.json; a test checks they exist). */
-export const GLOSSARY_TERMS = { fast: "fast 8", rerollBoard: "reroll board", slowRoll: "slow roll", streak: "streak", carousel: "carousel" } as const;
+/**
+ * Glossary terms the cards mark (terms in content/glossary.json; a test checks they exist). `fastLevel` is a
+ * prefix: a fast board marks "fast 8" or "fast 9" by its level, and the page links the entry that goes by that name.
+ */
+export const GLOSSARY_TERMS = { fastLevel: "fast", rerollBoard: "reroll board", slowRoll: "slow roll", streak: "streak", carousel: "carousel" } as const;
 
 /** Bullet importance: when a block or card is over budget, the highest rank goes first (core is never dropped). */
 const RANK = { core: 0, aim: 1, fallback: 2, extra: 3 } as const;
@@ -303,7 +306,8 @@ function styleLine(input: TipInput, carry: TipUnit, pattern: Pattern | null): Ti
   const fastLevel = style?.kind === "fast-level" ? style.level : undefined;
   if (pattern === "fast-8-9" || (pattern === null && style?.kind === "fast-level")) {
     return {
-      text: fastLevel ? `A ${term(GLOSSARY_TERMS.fast, `fast ${fastLevel}`)} board: level up first, roll later.` : "A fast-levelling board: level up first, roll later.",
+      // Marked by the words shown ("fast 9"), so the link finds the glossary entry by that name (a term or what it is also called), or none.
+      text: fastLevel ? `A ${term(`${GLOSSARY_TERMS.fastLevel} ${fastLevel}`, `fast ${fastLevel}`)} board: level up first, roll later.` : "A fast-leveling board: level up first, roll later.",
       facts: [],
     };
   }

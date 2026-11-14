@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
 import type { NoteStep, StageKey } from "@/lib/boards/notes";
 import type { TipInput, TipUnit } from "@/lib/boards/tips";
-import { checkWhen, contestFact, emblemFact, partDependency, partShare, signalText, whenLines, whenSignals, type BoardWhen, type WhenContext, type WhenItem, type WhenSignal } from "@/lib/boards/when";
+import {
+  checkWhen,
+  commitSignal,
+  contestFact,
+  emblemFact,
+  partDependency,
+  partShare,
+  pivotFact,
+  pivotSignal,
+  rollLevelOf,
+  signalText,
+  whenLines,
+  whenSignals,
+  type BoardWhen,
+  type PivotBoard,
+  type WhenContext,
+  type WhenItem,
+  type WhenSignal,
+} from "@/lib/boards/when";
 
 const u = (id: string, cost: number, traitIds: string[], stars = 1): TipUnit => ({ id, name: `Unit ${id}`, cost, stars, traitIds });
 const A = u("A", 1, ["bloom"]);
@@ -307,5 +325,131 @@ describe("a Niche board's viability conditions", () => {
     expect(checkWhen(niche, whenLines(niche, box(whenSignals(strong).play)))).toContain("play: a Niche board leads with when it is worth playing");
     const bare = ctx({ strength: "niche", lifts: [] });
     expect(checkWhen(bare, whenLines(bare, whenSignals(bare)))).toContain("a Niche board with no viability condition in its numbers");
+  });
+});
+
+describe("commit and pivot lines", () => {
+  const decide = (c: WhenContext) => whenLines(c, whenSignals(c)).decide.map((l) => l.text);
+  const withDecide = (c: WhenContext, extra: WhenSignal[]) => {
+    const when = whenSignals(c);
+    return checkWhen(c, whenLines(c, { ...when, decide: extra }));
+  };
+
+  it("commits a fast board on parts for the carry's top two items and its roll level, with no copies asked of a 4-cost carry", () => {
+    const c = ctx();
+    expect(rollLevelOf(c)).toBe(8);
+    expect(decide(c)).toEqual(["You hold parts for Big Blade and Long Bow: commit and roll at level 8."]);
+    expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
+  });
+
+  it("asks a reroll carry for a 2-star, and drops the second item, then the level, before the line runs over", () => {
+    const c = ctx({}, reroll3);
+    expect(decide(c)).toEqual(["You hold a 2-star Unit D and parts for Big Blade: commit to this board."]);
+    expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
+  });
+
+  it("names items only for a carry that depends on an item part, and gives a board with nothing to name no commit line", () => {
+    const flat = ctx({ ...spread }, reroll3);
+    expect(decide(flat)).toEqual(["You hold a 2-star Unit D: commit and roll at level 7."]);
+    expect(withDecide(flat, [{ kind: "commit", unit: "D", copies: 3, items: ["blade"] }])).toEqual([expect.stringMatching(/depends on no item part/)]);
+    expect(commitSignal(ctx({ ...spread }))).toBeNull();
+  });
+
+  it("names the emblem the board depends on, never one that only makes it stronger", () => {
+    const board = [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G];
+    const needs = ctx({ emblems: [{ item: "badge", holder: "A" }], emblemRequired: ["badge"] }, { board });
+    expect(decide(needs)).toEqual(["You hold a Wide Emblem and parts for Big Blade: commit and roll at level 8."]);
+    const stronger = ctx({ emblems: [{ item: "badge", holder: "A" }] }, { board });
+    expect(commitSignal(stronger)).toEqual({ kind: "commit", items: ["blade", "string"], level: 8 });
+    expect(withDecide(stronger, [{ kind: "commit", emblem: "badge", items: [], level: 8 }])).toEqual([expect.stringMatching(/does not depend on Wide Emblem/)]);
+  });
+
+  it("catches copies asked of a carry not taken to 3 stars, items out of order, the wrong level and a commit with nothing in it", () => {
+    const c = ctx();
+    expect(withDecide(c, [{ kind: "commit", unit: "E", copies: 3, items: [], level: 8 }])).toEqual([expect.stringMatching(/only of a carry the plan takes to 3 stars/)]);
+    expect(withDecide(c, [{ kind: "commit", items: ["string"], level: 8 }])).toEqual([expect.stringMatching(/not the carry's most recommended/)]);
+    expect(withDecide(c, [{ kind: "commit", items: ["blade"], level: 9 }])).toEqual([expect.stringMatching(/rolls at level 8/)]);
+    expect(withDecide(c, [{ kind: "commit", items: [] }])).toEqual([expect.stringMatching(/names copies, an emblem or an item/)]);
+    const r = ctx({}, reroll3);
+    expect(withDecide(r, [{ kind: "commit", unit: "D", copies: 2, items: ["blade"] }])).toEqual([expect.stringMatching(/a 2-star is 3 copies, not 2/)]);
+  });
+
+  const board = (over: Partial<PivotBoard> & { id: string; carry: string }): PivotBoard => ({
+    name: `Board ${over.id}`,
+    units: [over.carry, "U1", "U2", "U3"],
+    items: ["i1", "i2", "i3"],
+    strength: "strong",
+    level: 8,
+    rerolls: false,
+    needsEmblem: false,
+    variant: false,
+    popularity: 1,
+    ...over,
+  });
+  const from = board({ id: "from", carry: "K", units: ["K", "U1", "U2", "U3", "U4", "U5", "U6"], items: ["i1", "i2", "i3"] });
+
+  it("pivots only where the overlap reaches the thresholds in config/boards.ts", () => {
+    const two = board({ id: "two", carry: "P", items: ["i1", "i3", "x"], units: ["P"] });
+    expect(pivotFact(from, [from, two])).toEqual({ board: "two", name: "Board two", items: ["i1", "i3"], of: 3, units: 0, match: "items" });
+    // One shared item and four shared units: no pivot. Five shared units: a pivot on units.
+    const thin = board({ id: "thin", carry: "P", items: ["i1", "x", "y"], units: ["P", "U1", "U2", "U3", "U4"] });
+    expect(pivotFact(from, [from, thin])).toBeNull();
+    const wide = board({ id: "wide", carry: "P", items: ["x"], units: ["P", "U1", "U2", "U3", "U4", "U5"] });
+    expect(pivotFact(from, [from, wide])).toMatchObject({ board: "wide", units: 5, match: "units" });
+  });
+
+  it("never pivots to a variation, a board with no numbers or a Niche one, the same carry, a board that fields the carry, one that needs an emblem, or a reroll board that rolls lower", () => {
+    const fits = { carry: "P", items: ["i1", "i2", "i3"] };
+    for (const bad of [
+      board({ id: "variant", ...fits, variant: true }),
+      board({ id: "unrated", ...fits, strength: "unrated" }),
+      board({ id: "niche", ...fits, strength: "niche" }),
+      board({ id: "same", ...fits, carry: "K" }),
+      board({ id: "fields", ...fits, units: ["P", "K"] }),
+      board({ id: "emblem", ...fits, needsEmblem: true }),
+      board({ id: "lower", ...fits, rerolls: true, level: 6 }),
+    ])
+      expect(pivotFact(from, [from, bad]), bad.id).toBeNull();
+    // A fast board's 2-star carry is still found at a higher level, so a board that rolls lower without rerolling may stay.
+    expect(pivotFact(from, [from, board({ id: "fast", ...fits, level: 7 })])).toMatchObject({ board: "fast" });
+  });
+
+  it("prefers the most shared items, then a board played the same way, more shared units, Strong, most played", () => {
+    const a = board({ id: "a", carry: "P", items: ["i1", "i2", "x"], popularity: 1 });
+    const b = board({ id: "b", carry: "Q", items: ["i1", "i2", "i3"], popularity: 9 });
+    expect(pivotFact(from, [from, a, b])?.board).toBe("b");
+    const reroll = board({ id: "reroll", carry: "Q", items: ["i1", "i2", "x"], rerolls: true, level: 8, units: ["Q", "U1", "U2"] });
+    expect(pivotFact(from, [from, a, reroll])?.board).toBe("a");
+    const playable = board({ id: "playable", carry: "R", items: ["i1", "i2", "x"], strength: "playable", popularity: 0 });
+    expect(pivotFact(from, [from, playable, a])?.board).toBe("a");
+  });
+
+  it("writes the pivot line from the fact: 'the same main items' only when all are shared, the two items when they fit", () => {
+    const all = ctx({ pivot: { board: "b", name: "Bloom", items: ["blade", "string", "plate"], of: 3, units: 1, match: "items" } });
+    expect(signalText(all, pivotSignal(all)!)).toBe("Unit E is contested: pivot to Bloom, which uses the same main items.");
+    const two = ctx({ pivot: { board: "b", name: "Bloom", items: ["blade", "string"], of: 3, units: 1, match: "items" } });
+    expect(signalText(two, pivotSignal(two)!)).toBe("Unit E is contested: pivot to Bloom, which uses Big Blade and Long Bow too.");
+    expect(checkWhen(two, whenLines(two, whenSignals(two)))).toEqual([]);
+    const units = ctx({ pivot: { board: "b", name: "Bloom", items: [], of: 3, units: 5, match: "units" } });
+    expect(signalText(units, pivotSignal(units)!)).toBe("Unit E is contested: pivot to Bloom, which keeps 5 of these units.");
+    expect(pivotSignal(ctx())).toBeNull();
+  });
+
+  it("catches a pivot line with no fact behind it, or one that claims the same items on a partial overlap", () => {
+    const line: WhenSignal = { kind: "pivot", unit: "E", board: "b", name: "Bloom", items: ["blade", "string"], of: 3, sharedUnits: 1, match: "items", named: true, lead: true };
+    expect(withDecide(ctx(), [line])).toEqual([expect.stringMatching(/no saved board fits the pivot rule/)]);
+    const two = ctx({ pivot: { board: "b", name: "Bloom", items: ["blade", "string"], of: 3, units: 1, match: "items" } });
+    expect(withDecide(two, [{ ...line, items: ["blade", "string"], of: 2, named: false }])).toEqual([expect.stringMatching(/the pivot rule picks/), expect.stringMatching(/only when all 3 are shared/)]);
+  });
+
+  it("gives an unrated board only lines from its own units and items, keeping a style line only when nothing else is left", () => {
+    const fast = ctx({ ...spread, strength: "unrated" }, { board: [A, E, G], notes: { pattern: "fast-8-9", derived: true, stages: fastStages({ "3": [{ do: "level", to: 6, at: "3-2" }] }), holders: [], units: [] } });
+    expect(texts(fast)).toEqual(["PLAY Your early board has Unit A or Unit B: an easy way into Unit E.", "SKIP Unit E is contested by three or more players: a 2-star needs 3 of 10 copies."]);
+    expect(checkWhen(fast, whenLines(fast, whenSignals(fast)))).toEqual([]);
+    const rated = { ...fast, strength: "playable" as const };
+    expect(checkWhen(fast, whenLines(fast, whenSignals(rated)))).toEqual([expect.stringMatching(/play: an unrated board says what its own units and items show, not econ/), expect.stringMatching(/skip: an unrated board/)]);
+    // No early units: the econ line stays rather than leave the list empty.
+    const bare = { ...fast, tipInput: { ...fast.tipInput, early: [] } };
+    expect(whenSignals(bare).play.map((s) => s.kind)).toEqual(["econ"]);
   });
 });

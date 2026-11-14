@@ -43,7 +43,7 @@
     {
       "heading": "A low-health pick",
       "lines": [
-        "Say it's the second augment round, your health is low, and your board already has a few upgrades.",
+        "Say it's the second augment round, your health is low and your board already has a few upgrades.",
         "A combat or item augment helps you win the next fights, while an economy one only pays off if you survive long enough to use it."
       ],
       "figure": {"kind": "stages", "stage": "3-2", "focus": "augment"},

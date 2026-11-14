@@ -34,7 +34,7 @@
       "lines": [
         "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} for each enemy unit still standing when the fight ends.",
         "So in stage 4, every enemy unit you leave alive adds to the base of {{damageStage4}}.",
-        "That's why a stronger side helps even in fights you lose, because each enemy unit it takes down is health you keep."
+        "A stronger side helps even in fights you lose, because each enemy unit it takes down is health you keep."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 4, "survivors": 3}
     },
@@ -80,7 +80,7 @@
     "Now and then, watch a whole fight, not only the result.",
     "An upgrade can be a 2-star, a finished item or one more unit, so you have more than one way to strengthen a side.",
     "A strong front with no damage can't win, and great damage with no front falls fast.",
-    "Try this next game: watch one lost fight to the end, name the side that gave way first, and give that side your next upgrade."
+    "Try this next game: watch one lost fight to the end, name the side that gave way first and give that side your next upgrade."
   ],
   "mistake": "Giving every item to your damage dealers while your front line falls in seconds doesn't work, because your carry needs time to deal its damage. If the front keeps giving way first, strengthen it instead.",
   "checks": [

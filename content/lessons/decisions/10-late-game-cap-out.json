@@ -1,0 +1,374 @@
+{
+  "id": "late-game-cap-out",
+  "track": "decisions",
+  "order": 10,
+  "title": "Build the board that wins late",
+  "subtitle": "Final boards, rolling or levelling late, matchups, and playing for first.",
+  "icon": "crown",
+  "goal": "finish your board in the late game, position for the matchups that decide places, and judge when to play safe and when to go for first.",
+  "buildsOn": [
+    "team-strength",
+    "roll-down-or-save",
+    "contested-boards"
+  ],
+  "visual": "situations",
+  "visualAlt": "Three worked late-game situations: rolling or levelling at level 9, positioning against a board that jumps to your back line, and playing for first with three players left. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "pictureTask": "Pick a move in each one, then read the walkthrough to see what decides the late game.",
+  "sections": [
+    {
+      "heading": "What a final board needs",
+      "lines": [
+        "A final board needs a carry with its full set of items, upgraded where you can, and a front line that holds long enough for it to work.",
+        "Around them, the other units switch your traits up to good steps and tick the boxes the damage and tank checklists ask for.",
+        "If one of those is missing, that's where your late gold should go first."
+      ],
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "carry-and-tank",
+        "traits": true
+      }
+    },
+    {
+      "heading": "Essential and replaceable",
+      "lines": [
+        "Some units are essential: the carry, the main tank and the units that keep your main traits switched on.",
+        "Others fill a slot, and those flex slots are where a pricier or better unit can replace what's there.",
+        "Upgrade the essential units before the flex slots, because the board stands or falls on them."
+      ],
+      "figure": {
+        "kind": "units",
+        "pick": "board"
+      }
+    },
+    {
+      "heading": "Roll or level late",
+      "lines": [
+        "Late in the game, levelling buys one more unit and better odds for 5-cost units, while rolling buys upgrades at the level you're at.",
+        "Level {{maxLevel}} is the highest; level 9 takes {{xpToLevel9}} experience and level {{maxLevel}} another {{xpToLevel10}}, so a level this late is a big spend.",
+        "Roll first when your carry or main tank is still 1-star; level when they're upgraded and a strong unit would fill the new slot."
+      ],
+      "figure": {
+        "kind": "odds",
+        "levels": [
+          8,
+          9,
+          10
+        ],
+        "cost": 5
+      }
+    },
+    {
+      "heading": "Capping out",
+      "lines": [
+        "A capped board is one the shop can barely improve: every unit upgraded as far as you can reasonably get it, at your final level.",
+        "Once you're capped, gold matters less and positioning matters more, because the remaining fights are decided by matchups.",
+        "Until then, gold you still hold at the end is wasted, so spend it on the upgrades that remain."
+      ],
+      "figure": {
+        "kind": "level",
+        "level": 10
+      }
+    },
+    {
+      "heading": "Play the matchup",
+      "lines": [
+        "With few players left, you know who you'll meet, so scout them and position against their board, not against boards in general.",
+        "Look at where their damage comes from and where their units jumped last time, then move your carry and tank to meet it.",
+        "Places are decided now, and the difference between finishing second and first is often a positioning change."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "places"
+      }
+    },
+    {
+      "heading": "Safe or bold",
+      "lines": [
+        "When your place is nearly secured, a bold move that could win you first costs little if it fails.",
+        "When the player below you could still pass you, keep the board that beats them and spend gold only on safe upgrades.",
+        "So look at the health of the players around you before you take a risk, not only at your own."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "lobby"
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "capped board",
+      "meaning": "A board the shop can barely improve any more."
+    },
+    {
+      "term": "flex slot",
+      "meaning": "A board space any strong unit can fill."
+    }
+  ],
+  "inGame": [
+    "In stage 5, spend most of your gold on upgrades for your carry and main tank before anything else.",
+    "Once your board is capped, scout the players left every round and adjust your positioning.",
+    "Gold left when you're knocked out is wasted, so plan to spend it while you still have fights to win.",
+    "With few players left, compare everyone's health before deciding whether to play safe or bold.",
+    "Next game, after you're knocked out or win, look at whether the last of your gold made the board stronger."
+  ],
+  "mistake": "Levelling late for a bigger board while your carry is still 1-star adds a unit and leaves the board's core weak. Upgrade the carry and main tank first. Then level when a strong unit is ready for the new slot.",
+  "checks": [
+    {
+      "question": "Stage 5, level 9, medium health, your carry and main tank both 1-star, a little over {{maxInterestGold}} gold. What fits?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Roll at 9 for the carry and tank upgrades"
+        },
+        {
+          "id": "b",
+          "text": "Level to {{maxLevel}} for one more unit"
+        },
+        {
+          "id": "c",
+          "text": "Hold to keep full interest"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "The board stands or falls on its carry and tank, so upgrading them comes before a bigger board. Interest matters little this late."
+    },
+    {
+      "question": "Three players are left. You're second in health and the third player is nearly knocked out. Your board loses to the leader. What does the lesson suggest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Take the bold move that could beat the leader"
+        },
+        {
+          "id": "b",
+          "text": "Hold your gold to stay safe"
+        },
+        {
+          "id": "c",
+          "text": "Sell units to save gold for later"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "With second place nearly secured, a bold move costs little if it fails and could win first, so it's worth taking."
+    },
+    {
+      "question": "Your board is capped. What matters most in the remaining fights?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Positioning against the specific players left"
+        },
+        {
+          "id": "b",
+          "text": "Keeping {{maxInterestGold}} gold for interest"
+        },
+        {
+          "id": "c",
+          "text": "Rolling every round for any unit"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Once the shop can barely improve your board, matchups decide the fights, so scout the players left and position against them."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "roll-or-level-9",
+      "title": "Level 9 with a 1-star carry",
+      "setup": [
+        "It's 5-2 and you've reached level 9 with every unit of your final board, built around a 5-cost carry.",
+        "The carry and your 4-cost main tank are both still 1-star, though both hold their items.",
+        "Your health is medium and you have a little over {{maxInterestGold}} gold."
+      ],
+      "state": {
+        "stage": "5-2",
+        "health": 46,
+        "gold": 54,
+        "level": 9,
+        "xp": 20,
+        "results": "WLWL"
+      },
+      "scene": {
+        "plan": "fast-level",
+        "carryCost": 5,
+        "highlight": "carry-and-tank",
+        "traits": true
+      },
+      "question": "Where does your gold go?",
+      "options": [
+        {
+          "id": "level",
+          "text": "Level to {{maxLevel}} for one more unit",
+          "risk": "Level {{maxLevel}} costs {{levelGold}} gold from here, leaving {{goldAfterLevel}}, so the carry and tank stay 1-star."
+        },
+        {
+          "id": "roll",
+          "text": "Roll at 9 for the carry and tank",
+          "risk": "The 5-cost carry's second copy may not show, but the 4-cost tank's copies are far more common at this level."
+        },
+        {
+          "id": "hold",
+          "text": "Hold and keep full interest",
+          "risk": "Stage 5 losses take {{stageDamage}} plus the enemy units left, and interest can't win the next fight."
+        }
+      ],
+      "bestOptionId": "roll",
+      "matters": [
+        "Your board is complete, so the next gains are upgrades, not new units.",
+        "The carry and main tank are the essential units, and both are 1-star.",
+        "At level 9, 4-cost units are common in the shop, so the tank's upgrade is the most likely find."
+      ],
+      "why": [
+        "Upgrading the essential units does more for the board than one extra unit in a flex slot.",
+        "You hold {{rolls}} rerolls' worth of gold; each one can show copies for the carry, the tank or a flex upgrade.",
+        "Once the tank is upgraded and the board starts winning, levelling becomes the next upgrade."
+      ],
+      "changes": [
+        {
+          "if": "If carry and tank were already 2-star",
+          "then": "Level to {{maxLevel}}, because the core is done and one more strong unit is now the biggest gain."
+        },
+        {
+          "if": "With high health",
+          "then": "You could keep {{maxInterestGold}} for a round and roll the rest, but by stage 6 spend it."
+        },
+        {
+          "if": "If another player held your carry's copies",
+          "then": "Stop hunting the carry's second copy and roll for the tank and flex slots instead."
+        }
+      ]
+    },
+    {
+      "id": "matchup",
+      "title": "A board that jumps your carry",
+      "setup": [
+        "It's 5-5 and four players are left; your board is capped at level 9.",
+        "Your next opponent's strongest units jump to the back line, and last time you met they landed right on your carry.",
+        "Your health is low and your gold is nearly spent."
+      ],
+      "state": {
+        "stage": "5-5",
+        "health": 29,
+        "gold": 8,
+        "level": 9,
+        "xp": 30,
+        "results": "WLW"
+      },
+      "scene": {
+        "plan": "fast-level",
+        "carryCost": 5,
+        "highlight": "carry-and-tank"
+      },
+      "question": "What do you change before the fight?",
+      "options": [
+        {
+          "id": "nothing",
+          "text": "Change nothing; the board is capped",
+          "risk": "The same jump lands on the same carry, and a stage 5 loss costs {{stageDamage}} plus the enemy units left."
+        },
+        {
+          "id": "move",
+          "text": "Move the carry away from where they landed, beside the tank",
+          "risk": "The units you move leave gaps, so check the rest of the board still covers its weak side."
+        },
+        {
+          "id": "front",
+          "text": "Put the carry in the front row",
+          "risk": "A back-line carry in front is hit by everything at once and usually falls before it does its job."
+        }
+      ],
+      "bestOptionId": "move",
+      "matters": [
+        "You know exactly who you'll meet and how they attacked last time.",
+        "Your board is capped, so positioning is the change left that can win this fight.",
+        "Your health is low, so this fight matters a lot."
+      ],
+      "why": [
+        "Last time they landed on your carry, so moving it away and next to a sturdy unit gives it time to fight.",
+        "With the main tank next to it, the units that jump in are slowed down instead of finishing the carry at once.",
+        "Scouting this matchup each round, and changing your board for it, is what a capped board has left to do."
+      ],
+      "changes": [
+        {
+          "if": "If their damage came from one side",
+          "then": "Move the carry to the other side and the tank into the path of that damage."
+        },
+        {
+          "if": "If you'd meet a different player next",
+          "then": "Scout that player and position against their board instead; the right layout depends on who you meet."
+        },
+        {
+          "if": "With gold to spend",
+          "then": "Use it on an upgrade first, then position: a stronger unit and a better layout both help."
+        }
+      ],
+      "exception": "If the jumping units aim for whatever stands furthest back, a sturdy unit there can take the jump instead of your carry. Watch what they target before you choose."
+    },
+    {
+      "id": "go-for-first",
+      "title": "Three left: settle or go for first",
+      "setup": [
+        "It's 6-2 and three players are left: the leader with plenty of health, you with medium health, and a third player close to knocked out.",
+        "Your board beats the third player but has lost to the leader each time you've met.",
+        "You have some gold, and one bold move left: selling two upgraded flex units to fund a big roll for your carry's next upgrade."
+      ],
+      "state": {
+        "stage": "6-2",
+        "health": 52,
+        "gold": 30,
+        "level": 9,
+        "xp": 40,
+        "results": "WLW"
+      },
+      "scene": {
+        "plan": "fast-level",
+        "carryCost": 5,
+        "highlight": "carry"
+      },
+      "question": "Which way do you play it?",
+      "options": [
+        {
+          "id": "safe",
+          "text": "Keep the board and spend only on small upgrades",
+          "risk": "Second place is very likely, but a board that keeps losing to the leader rarely wins first."
+        },
+        {
+          "id": "bold",
+          "text": "Sell the two flex units and roll for the carry upgrade",
+          "risk": "If the roll misses, the board is weaker for a fight or two, which matters only if the third player can still pass you."
+        },
+        {
+          "id": "hold",
+          "text": "Hold your gold for later rounds",
+          "risk": "There may be only a few fights left, and gold you still hold at the end is wasted."
+        }
+      ],
+      "bestOptionId": "bold",
+      "matters": [
+        "The third player is close to knocked out, so your second place is nearly secure.",
+        "Your board loses to the leader, so staying as you are probably means finishing second.",
+        "In stage 6 a loss takes {{stageDamage}} before the enemy units are counted, so you can afford only a few."
+      ],
+      "why": [
+        "When your place is nearly secured, a bold move costs little if it fails and is the only real chance at first.",
+        "Selling flex units, not essential ones, keeps the board's core while funding the roll.",
+        "If the roll hits, position against the leader's board for the deciding fights."
+      ],
+      "changes": [
+        {
+          "if": "If the third player had more health than you",
+          "then": "Play safe: keep the board that beats them, because a weaker board could drop you to third."
+        },
+        {
+          "if": "If you'd already beaten the leader once",
+          "then": "Spend your gold on safe upgrades and position for the matchup; you may not need the gamble."
+        },
+        {
+          "if": "With low health",
+          "then": "Only take the gamble if the leader is the one player who could knock you out anyway."
+        }
+      ]
+    }
+  ]
+}

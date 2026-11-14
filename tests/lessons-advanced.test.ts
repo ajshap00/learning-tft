@@ -10,7 +10,15 @@ import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
 /** The Advanced lessons built around worked situations (lib/lessons/scenarios). */
-const ADVANCED_IDS = ["roll-down-or-save"];
+const ADVANCED_IDS = [
+  "roll-down-or-save",
+  "streak-or-stabilise",
+  "transitions-and-holders",
+  "item-calls",
+  "contested-boards",
+  "augments-in-context",
+  "late-game-cap-out",
+];
 
 const advanced = getLessons("decisions").filter((l) => l.visual === SITUATIONS_VISUAL);
 const catalog = getCatalog(getSetLookup(currentSetNumber())!);

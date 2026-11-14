@@ -24,6 +24,12 @@ import spendOrSave from "./decisions/01-spend-or-save.json";
 import teamStrength from "./decisions/02-team-strength.json";
 import yourOpening from "./decisions/03-your-opening.json";
 import rollDownOrSave from "./decisions/04-roll-down-or-save.json";
+import streakOrStabilise from "./decisions/05-streak-or-stabilise.json";
+import transitionsAndHolders from "./decisions/06-transitions-and-holders.json";
+import itemCalls from "./decisions/07-item-calls.json";
+import contestedBoards from "./decisions/08-contested-boards.json";
+import augmentsInContext from "./decisions/09-augments-in-context.json";
+import lateGameCapOut from "./decisions/10-late-game-cap-out.json";
 import tracks from "./tracks.json";
 
 // Typed as unknown on purpose: lib/lessons validates every file before use.
@@ -51,6 +57,12 @@ export const rawLessons: unknown[] = [
   teamStrength,
   yourOpening,
   rollDownOrSave,
+  streakOrStabilise,
+  transitionsAndHolders,
+  itemCalls,
+  contestedBoards,
+  augmentsInContext,
+  lateGameCapOut,
 ];
 
 export const rawTracks: unknown = tracks;

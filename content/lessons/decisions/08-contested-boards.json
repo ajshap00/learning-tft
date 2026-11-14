@@ -1,0 +1,311 @@
+{
+  "id": "contested-boards",
+  "track": "decisions",
+  "order": 8,
+  "title": "When others want your units",
+  "subtitle": "Counting copies, when contesting is fine, and positioning against the lobby.",
+  "icon": "contested",
+  "goal": "count how contested your board really is, decide whether to keep going or adapt, and place your units against the boards you'll meet.",
+  "buildsOn": [
+    "scouting-and-pivoting",
+    "shop-odds",
+    "positioning"
+  ],
+  "visual": "situations",
+  "visualAlt": "Two worked situations, a carry another player also collects and a carry two players are rolling for. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board at that moment built from a recommended board, three moves to choose from and a walkthrough with the copies left in the pool.",
+  "pictureTask": "Pick a move in each one, then read the walkthrough to see how the copy count decides it.",
+  "sections": [
+    {
+      "heading": "Count, don't guess",
+      "lines": [
+        "Contested isn't a feeling, it's a number: the copies you hold, the copies you can see on other boards and benches, and the pool's size.",
+        "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost.",
+        "Take away every copy you can see, and what's left is all you can ever find, however often you reroll."
+      ],
+      "figure": {
+        "kind": "units",
+        "pick": "costs",
+        "show": "pool"
+      }
+    },
+    {
+      "heading": "What you need decides",
+      "lines": [
+        "A 2-star takes {{copiesToUpgrade}} copies and a 3-star takes {{copiesForThreeStar}}, so the same contest hurts very differently.",
+        "Chasing a 3-star of a 3-cost unit while another player rolls for it is a race for half the pool, and both of you usually lose.",
+        "Needing only a 2-star of a 4-cost unit is far easier, even with a rival, because you need just a few of the copies left."
+      ],
+      "figure": {
+        "kind": "starup",
+        "stars": 3
+      }
+    },
+    {
+      "heading": "When contesting is fine",
+      "lines": [
+        "Contesting is fine when plenty of copies are left for what you need, when you already hold more copies than your rival, or when you only need 2-stars.",
+        "It's a problem when two or more players roll for the same cheap 3-star, or when your rival is ahead and rolling first.",
+        "When it's a problem, keep your items and change the carry, choosing one with the same job, as the scouting lesson shows."
+      ],
+      "figure": {
+        "kind": "odds",
+        "levels": [
+          6,
+          7,
+          8
+        ],
+        "cost": 3
+      }
+    },
+    {
+      "heading": "Position for the matchup",
+      "lines": [
+        "Scouting also tells you how the boards you'll meet attack, so you can place your units against them.",
+        "If a likely opponent's damage comes from one side, keep your carry away from that side and put your main tank in its path.",
+        "If units jump to your back line, keep the carry beside a sturdy unit rather than alone in a corner."
+      ],
+      "figure": {
+        "kind": "board",
+        "step": "final",
+        "highlight": "weak-side"
+      }
+    },
+    {
+      "heading": "Change plans for the lobby",
+      "lines": [
+        "The lobby can make a good plan bad: three players on one board means none of them finds enough copies.",
+        "The earlier you notice, the cheaper the change, because units are cheap and your items still fit many carries.",
+        "Late in the game, a mostly finished board usually beats switching, even if a rival shares a few units."
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Before you roll for copies",
+        "items": [
+          "How many copies do I hold?",
+          "How many can I see on other boards?",
+          "How many do I still need?",
+          "Is a rival rolling for them first?"
+        ]
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "copies left",
+      "meaning": "Copies of a unit still in the shared pool."
+    }
+  ],
+  "inGame": [
+    "Scout every board and bench before a big roll, and count the copies of your carry and main tank.",
+    "Check who you're likely to meet next and move your carry away from their damage before the fight.",
+    "Units that are cheap and common are the easiest to share; 3-stars of pricier units are the hardest.",
+    "When two players already chase your board in stage 2, it's cheap to choose another one.",
+    "Next game, before your biggest roll, write down how many copies of your carry you could still find."
+  ],
+  "mistake": "Rolling for a 3-star when most of its copies sit on other boards spends gold chasing units that aren't there. Count first. If too few are left, settle for the 2-star and strengthen the rest of the board.",
+  "checks": [
+    {
+      "question": "You hold 2 copies of a 3-cost carry and see 8 more on two other boards. Should you roll down for its 3-star?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No: too few copies are left, so play around the 2-star"
+        },
+        {
+          "id": "b",
+          "text": "Yes: rolling more always finds the copies in the end"
+        },
+        {
+          "id": "c",
+          "text": "Yes, but only at level 9"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 already taken there aren't enough left for a 3-star, and a rival is rolling too. Settle for the 2-star and strengthen the rest."
+    },
+    {
+      "question": "Which contest is usually fine to stay in?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two players who only need 2-stars of a unit with plenty of copies left"
+        },
+        {
+          "id": "b",
+          "text": "Three players all rolling for the same cheap 3-star"
+        },
+        {
+          "id": "c",
+          "text": "A rival who holds more copies and rolls before you"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, so two players can both get there when plenty are left. Racing for the same 3-star usually leaves both short."
+    },
+    {
+      "question": "Your next opponent's main damage comes from their left side. Where does your carry go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Away from that side, with the main tank in its path"
+        },
+        {
+          "id": "b",
+          "text": "Straight in front of that side"
+        },
+        {
+          "id": "c",
+          "text": "Anywhere: positioning doesn't change fights"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Placing the carry away from the enemy's damage and the tank in its path gives the carry time to fight."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "fair-contest",
+      "title": "A rival on your 2-cost carry",
+      "setup": [
+        "It's 3-3 and your board rolls for a 2-cost carry at level 6; your carry is already 2-star.",
+        "Scouting shows one other player collecting the same carry, with 5 copies on their board and bench, while you hold 4.",
+        "Your health is high and your gold sits just above the {{maxInterestGold}} mark."
+      ],
+      "state": {
+        "stage": "3-3",
+        "health": 68,
+        "gold": 54,
+        "level": 6,
+        "xp": 12,
+        "copies": {
+          "mine": 4,
+          "seen": 5
+        }
+      },
+      "scene": {
+        "plan": "reroll",
+        "carryCost": 2,
+        "carryStars": 2,
+        "highlight": "carry"
+      },
+      "question": "What do you do about the rival?",
+      "options": [
+        {
+          "id": "switch",
+          "text": "Change to a different carry now",
+          "risk": "You give up a 2-star carry with items that already wins fights, and rebuilding costs gold and health."
+        },
+        {
+          "id": "keep",
+          "text": "Keep slow rolling for the 3-star, scouting each round",
+          "risk": "If the rival rolls hard first, they may take enough copies to leave you short of the 3-star."
+        },
+        {
+          "id": "roll-down",
+          "text": "Roll down everything now to beat them to it",
+          "risk": "You throw away interest at high health, and one roll rarely finds every copy you need."
+        }
+      ],
+      "bestOptionId": "keep",
+      "matters": [
+        "The pool holds {{pool}} copies of each 2-cost unit; with 9 accounted for, {{poolLeft}} are left.",
+        "You need {{toThreeStar}} more for the 3-star, which is fewer than half of what's left.",
+        "Your health is high, so you can afford a slower search that keeps full interest."
+      ],
+      "why": [
+        "This contest is fine: plenty of copies are left for what you need, and your carry already wins fights at 2-star.",
+        "Slow rolling keeps your interest while still finding copies, and scouting each round tells you if the rival starts taking them faster.",
+        "If the count drops so far that the 3-star is out of reach, settle for the 2-star and level to add stronger units instead."
+      ],
+      "changes": [
+        {
+          "if": "If two rivals held 5 copies each",
+          "then": "Only a few copies would be left, so stop chasing the 3-star and build around the 2-star or a carry with the same job."
+        },
+        {
+          "if": "With low health",
+          "then": "Roll now: the rival matters less than stopping the losses, and a few upgrades may be enough."
+        },
+        {
+          "if": "If it were stage 2",
+          "then": "Changing would be cheap, so with a rival already ahead you could choose another board before committing."
+        }
+      ],
+      "figure": {
+        "kind": "units",
+        "pick": "costs",
+        "show": "pool"
+      }
+    },
+    {
+      "id": "lost-race",
+      "title": "Two players on your 3-cost carry",
+      "setup": [
+        "It's 4-1 and your board rolls for a 3-cost carry at level 7, but you're still level 6 with the carry at 1-star.",
+        "You hold 2 copies, and scouting shows two other players holding 8 between them, both still rolling.",
+        "Your health is medium and you have a little under {{maxInterestGold}} gold."
+      ],
+      "state": {
+        "stage": "4-1",
+        "health": 52,
+        "gold": 48,
+        "level": 6,
+        "xp": 16,
+        "copies": {
+          "mine": 2,
+          "seen": 8
+        }
+      },
+      "scene": {
+        "plan": "reroll",
+        "carryCost": 3,
+        "carryStars": 1,
+        "highlight": "carry",
+        "pairs": 1
+      },
+      "question": "What's your plan now?",
+      "options": [
+        {
+          "id": "race",
+          "text": "Roll down for the 3-star anyway",
+          "risk": "You need {{toThreeStar}} more and only {{poolLeft}} are left, with two players rolling for them too, so the gold almost certainly runs out first."
+        },
+        {
+          "id": "adapt",
+          "text": "Get the 2-star, then level and add stronger units",
+          "risk": "Your carry stays 2-star, so the board's ceiling is lower than the plan you started with."
+        },
+        {
+          "id": "sell-all",
+          "text": "Sell everything and switch boards completely",
+          "risk": "Rebuilding from nothing in stage 4 loses fights while you search, at {{stageDamage}} or more health each."
+        }
+      ],
+      "bestOptionId": "adapt",
+      "matters": [
+        "The pool holds {{pool}} copies of each 3-cost unit; with 10 accounted for, only {{poolLeft}} are left.",
+        "The 2-star needs only {{toTwoStar}} more copy, while the 3-star needs {{toThreeStar}}.",
+        "Your health is medium in stage 4, so a plan that fails costs real health."
+      ],
+      "why": [
+        "The 3-star is out of reach, but a 2-star carry with its items is still a solid core to build around.",
+        "Getting the 2-star is cheap, and levelling then brings pricier units that make up for the missing 3-star.",
+        "Keep your items on the carry, and swap the units that only made sense for the 3-star plan for stronger ones."
+      ],
+      "changes": [
+        {
+          "if": "If only one rival held 3 copies",
+          "then": "Enough would be left to keep rolling at 7 for the 3-star, scouting as you go."
+        },
+        {
+          "if": "If it were early stage 3",
+          "then": "Moving to a carry with the same job would be cheap, keeping your items and dodging the contest."
+        },
+        {
+          "if": "With low health",
+          "then": "Get the 2-star and stabilise with whatever strengthens the board now; a new plan can wait until you stop losing."
+        }
+      ]
+    }
+  ]
+}

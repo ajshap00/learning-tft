@@ -162,7 +162,7 @@
       ],
       "state": {
         "stage": "2-5",
-        "health": 78,
+        "health": 94,
         "gold": 24,
         "level": 4,
         "xp": 2,
@@ -226,7 +226,7 @@
       "title": "Your carry arrives at 4-1",
       "setup": [
         "It's 4-1 and your board levels to 8 first; at level 7, an early unit still holds your 4-cost carry's items.",
-        "You've just bought the carry and it waits on your bench at 1-star, and you can afford level 8 this round.",
+        "You've just bought the carry and it sits on your bench at 1-star, and you can afford level 8 this round.",
         "Your health is medium."
       ],
       "state": {

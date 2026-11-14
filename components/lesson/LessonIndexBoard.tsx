@@ -79,7 +79,6 @@ export function LessonIndexBoard({ tracks, trackId }: { tracks: TrackBoard[]; tr
                     <span className={`font-display text-base ${a.text}`}>
                       {t + 1} · {track.level}
                     </span>
-                    <span className="text-ink-muted"> · {s.total} lessons</span>
                   </span>
                   {current && <span className="text-ink-muted">You are here</span>}
                 </p>

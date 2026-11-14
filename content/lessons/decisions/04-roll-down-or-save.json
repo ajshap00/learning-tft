@@ -84,7 +84,7 @@
         "title": "Before a big roll",
         "items": [
           "Am I at the level where my units are common?",
-          "Do I hold pairs, or a strong unit waiting?",
+          "Do I hold pairs, or a strong unit ready on my bench?",
           "Will waiting cost more health than interest pays?",
           "How much gold will I keep afterwards?"
         ]
@@ -111,7 +111,7 @@
   "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
   "checks": [
     {
-      "question": "Stage 4-1, medium health, plenty of gold, two pairs and a strong unit waiting, on a board that levels to 8 first. What fits?",
+      "question": "Stage 4-1, medium health, plenty of gold, two pairs and a strong unit on your bench ready for the board, on a board that levels to 8 first. What fits?",
       "options": [
         {
           "id": "a",
@@ -127,7 +127,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Level 8 adds the waiting unit straight away and makes 4-cost units far more common, so each reroll after it is worth more. Holding at medium health in stage 4 lets losses pile up."
+      "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. Holding at medium health in stage 4 lets losses pile up."
     },
     {
       "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the spare gold?",
@@ -174,7 +174,7 @@
       "title": "A 4-cost carry, stuck at level 7",
       "setup": [
         "It's 4-1 and your board is the kind that levels to 8 first, so your carry is a 4-cost unit.",
-        "Right now an early unit holds the carry's items, a strong unit waits on your bench and two pairs sit beside it.",
+        "Right now an early unit holds the carry's items, a strong unit sits on your bench ready for the board, and two pairs sit beside it.",
         "Your health is medium after a run of mixed results, and level 8 takes {{xpToNext}} experience, some of which you already have."
       ],
       "state": {
@@ -202,7 +202,7 @@
         {
           "id": "roll7",
           "text": "Roll at level 7 for upgrades",
-          "risk": "At level 7 the shop rarely shows 4-cost units, so most of the gold goes on shops of cheaper units, and the waiting unit stays on the bench."
+          "risk": "At level 7 the shop rarely shows 4-cost units, so most of the gold goes on shops of cheaper units, and the strong unit on your bench stays there."
         },
         {
           "id": "level-roll",
@@ -218,14 +218,14 @@
         "Your carry costs 4, and the picture of the shop odds shows how much more often 4-cost units turn up at level 8."
       ],
       "why": [
-        "Level and roll is the strongest move and the most expensive, so it's saved for exactly this: medium health, pairs, a unit waiting and gold for both.",
-        "Level 8 adds the waiting unit at once, which is a sure gain, and then every reroll has a far better chance of showing your carry.",
+        "Level and roll is the strongest and most expensive move. It's saved for exactly this: medium health, pairs, a strong unit ready on the bench and gold for both.",
+        "Level 8 puts that strong unit on the board at once, which is a sure gain, and then every reroll has a far better chance of showing your carry.",
         "Stop rolling once your carry and main tank are upgraded and the board looks able to win, and keep what's left to rebuild interest."
       ],
       "changes": [
         {
           "if": "With high health and a win streak",
-          "then": "Level to 8 for the waiting unit, keep the rest and roll only a little each round, because your health can absorb a loss while interest keeps paying."
+          "then": "Level to 8 for the strong unit on your bench and keep the rest, rolling only a little each round. Your health can absorb a loss while interest keeps paying."
         },
         {
           "if": "With low health",
@@ -240,7 +240,7 @@
           "then": "Fewer copies are left to find, so roll less and think about a carry with the same job, as the contested boards lesson shows."
         }
       ],
-      "exception": "If your board already wins its fights at 4-1, you don't need the full roll. Level, put in the waiting unit, and roll only until the board stays ahead, so your interest builds back.",
+      "exception": "If your board already wins its fights at 4-1, you don't need the full roll. Level, put the strong unit from your bench on the board, and roll only until the board stays ahead, so your interest builds back.",
       "figure": {
         "kind": "odds",
         "levels": [

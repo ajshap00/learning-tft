@@ -224,7 +224,7 @@
         },
         {
           "if": "On a board that levels to 8 first",
-          "then": "Don't roll at 6 for it; level when a strong unit is waiting, and otherwise keep the gold for your stage 4 spike."
+          "then": "Don't roll at 6 for it; level when a strong unit on your bench is ready for the board, and otherwise keep the gold for your stage 4 spike."
         }
       ],
       "exception": "If the streak came from lucky matchups rather than a strong board, it isn't worth protecting: let it end, keep the interest and plan your own spike.",

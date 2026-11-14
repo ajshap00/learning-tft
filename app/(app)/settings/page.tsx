@@ -48,16 +48,18 @@ async function SettingsContent() {
         <section aria-labelledby="keep-heading" className="mt-10">
           <SectionHeading id="keep-heading" title="Sign in to keep your progress" />
           <p className="mt-3 max-w-prose text-base text-ink-muted">
-            Right now your lessons, quiz grades{riot ? `, your Riot ID ${riot}` : ""} and games are saved in this browser only.
+            Right now your lessons and quiz grades are saved in this browser only.
+            {riot ? ` Your Riot ID ${riot}, your games and their coaching grades are stored on our server, and only this browser can open them.` : ""}{" "}
             Sign in and they move into your account, on any device.
           </p>
           <Button href="/sign-in?next=%2Fsettings" className="mt-5">
             Sign in
           </Button>
         </section>
+        <WhatWeKeep />
         <DeleteSection
           title="Delete my data on this site"
-          text="Deletes your Riot ID link, your games and their coaching grades from our database, and the lessons and quiz grades saved in this browser. This cannot be undone."
+          text={`Deletes your Riot ID link, your games and their coaching grades from our database, and the lessons and quiz grades saved in this browser. ${SHARED_GAMES} This cannot be undone.`}
           action="Delete my data"
         />
       </>
@@ -100,12 +102,43 @@ async function SettingsContent() {
         </div>
       </section>
 
+      <WhatWeKeep />
+
       <DeleteSection
         title="Delete account"
-        text="Deletes your account and everything tied to it: your email, sign-in method, Riot ID link, games and their coaching grades, lesson progress and quiz grades. This cannot be undone."
+        text={`Deletes your account: your email, sign-in methods, Riot ID link, your games and their coaching grades, lesson progress and quiz grades. ${SHARED_GAMES} This cannot be undone.`}
         action="Delete my account"
       />
     </>
+  );
+}
+
+/** A finished match is stored once for everyone in it, so deleting one player leaves it in the others' histories (lib/player/forget.ts). */
+const SHARED_GAMES = "A game another player on this site also played stays in their history.";
+
+/**
+ * What linking a Riot ID fetches and who sees it. Every sentence is checked
+ * against the code: lib/matches/sync.ts (recent games, other players' names
+ * removed), lib/matches/ranks.ts (current standings), lib/matches/lobby.ts
+ * (names looked up, not kept) and the Sample* tables (no names or player IDs).
+ */
+function WhatWeKeep() {
+  return (
+    <section aria-labelledby="keep-data-heading" className="mt-16">
+      <SectionHeading id="keep-data-heading" title="What we fetch from Riot" />
+      <ul className="mt-3 max-w-prose list-disc space-y-2 pl-6 text-base text-ink-muted marker:text-ink-muted">
+        <li>
+          When you link a Riot ID, we fetch your Riot account (its player ID and Riot ID), your recent finished TFT games and
+          current ranked standings for you and the players in those games.
+        </li>
+        <li>Your game history and coaching grades are shown only to you.</li>
+        <li>
+          Other players&apos; names are removed from the games we store. We look up their current names from Riot when you open
+          a game and don&apos;t keep them.
+        </li>
+        <li>For team statistics, we sample high-ranked games separately and store them without names, Riot IDs or player IDs.</li>
+      </ul>
+    </section>
   );
 }
 

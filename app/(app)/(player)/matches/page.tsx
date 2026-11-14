@@ -55,15 +55,15 @@ function ListSkeleton() {
 
 /**
  * Who is looking: "Signed in as …" with the one-time note about what moved
- * into the account, or, for a guest, a quiet line that this is saved in this
- * browser only.
+ * into the account, or, for a guest, a quiet line that their games are stored
+ * on our server and only this browser (its guest cookie) can open them.
  */
 async function AccountLine({ riotId }: { riotId: string | null }) {
   const user = await getSessionUser();
   if (!user) {
     return (
       <div className="mt-4 flex max-w-prose flex-col gap-3 rounded-control bg-sunken px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="m-0 text-base text-ink">Saved in this browser only. Sign in to keep your games on any device.</p>
+        <p className="m-0 text-base text-ink">As a guest, your games are stored on our server and only this browser can open them. Sign in to open them on any device.</p>
         <Button href="/sign-in?next=%2Fmatches" variant="secondary" className="shrink-0">
           Sign in
         </Button>

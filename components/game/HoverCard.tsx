@@ -46,20 +46,28 @@ export function useHoverScope(): HoverScope {
 /**
  * Long text inside a card, clipped to about `lines` lines with a fade, and
  * scrollable by wheel or touch. Shown in full when the card was opened by
- * keyboard focus (which cannot scroll it). Screen readers always get it all.
+ * keyboard focus. Screen readers always get it all. While it scrolls it is a
+ * Tab stop named `label`, so the keyboard can scroll it too.
  */
-export function CardClamp({ lines = 6, children }: { lines?: number; children: ReactNode }) {
+export function CardClamp({ lines = 6, label = "Full text", children }: { lines?: number; label?: string; children: ReactNode }) {
   const byFocus = useContext(OpenedByFocus);
   const box = useRef<HTMLDivElement | null>(null);
   const [clipped, setClipped] = useState(false);
+  const [scrolls, setScrolls] = useState(false);
   useLayoutEffect(() => {
     const el = box.current;
-    if (el) setClipped(el.scrollHeight > el.clientHeight + 1);
+    const over = el ? el.scrollHeight > el.clientHeight + 1 : false;
+    setClipped(over);
+    setScrolls(over);
   }, [byFocus]);
   if (byFocus) return <>{children}</>;
   return (
     <div
       ref={box}
+      // A box that scrolls can take focus, so the arrow keys scroll it too.
+      tabIndex={scrolls ? 0 : undefined}
+      role={scrolls ? "group" : undefined}
+      aria-label={scrolls ? label : undefined}
       onScroll={(event) => {
         const el = event.currentTarget;
         setClipped(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
@@ -248,6 +256,10 @@ export function HoverCard({
     else setCanFocus(focusable);
   }, [focusable, shy]);
   const pointing = hover && !blocked;
+  // Switched off (a unit picked up on the board): a card it opened closes.
+  useEffect(() => {
+    if (!pointing) store.close(me);
+  }, [pointing, me]);
 
   // Once the card's height is known, keep it inside the window: below the trigger if it fits,
   // else above it, else pinned to the window's edge (covering the trigger rather than running off).
@@ -310,8 +322,9 @@ export function HoverCard({
       ref={ref as never}
       className={className}
       title={title}
-      onMouseEnter={pointing ? () => store.enter(me) : undefined}
-      onMouseLeave={pointing ? () => store.leave(me) : undefined}
+      // Mouse only: on touch, the compatibility mouse events after a tap would close the card the tap opened.
+      onPointerEnter={pointing ? (event: ReactPointerEvent) => event.pointerType === "mouse" && store.enter(me) : undefined}
+      onPointerLeave={pointing ? (event: ReactPointerEvent) => event.pointerType === "mouse" && store.leave(me) : undefined}
       onPointerDown={
         pointing
           ? (event: ReactPointerEvent) => {
@@ -324,7 +337,12 @@ export function HoverCard({
           : undefined
       }
       onFocus={canFocus ? (event: FocusEvent) => event.target === event.currentTarget && store.open(me, true) : undefined}
-      onBlur={canFocus ? (event: FocusEvent) => event.target === event.currentTarget && store.close(me) : undefined}
+      onBlur={
+        canFocus
+          ? (event: FocusEvent) =>
+              event.target === event.currentTarget && !cardRef.current?.contains(event.relatedTarget as Node | null) && store.close(me)
+          : undefined
+      }
       tabIndex={canFocus ? 0 : undefined}
       role={canFocus ? "group" : undefined}
       aria-label={canFocus ? label : undefined}
@@ -338,8 +356,8 @@ export function HoverCard({
             id={id}
             role="tooltip"
             style={{ position: "fixed", ...place }}
-            onMouseEnter={() => store.holdCard()}
-            onMouseLeave={() => store.leave(me)}
+            onPointerEnter={(event) => event.pointerType === "mouse" && store.holdCard()}
+            onPointerLeave={(event) => event.pointerType === "mouse" && store.leave(me)}
             className="z-50 overflow-y-auto overscroll-contain rounded-card bg-paper p-4 text-left text-sm leading-snug text-ink shadow-lift ring-1 ring-line-strong"
           >
             <Scope.Provider value="card">

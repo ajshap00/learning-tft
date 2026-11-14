@@ -135,22 +135,26 @@ export function HexBoard({
               onClick={() => onHex(row, col)}
               aria-label={hexLabel?.(row, col, piece)}
               aria-pressed={piece ? Boolean(piece.held) : undefined}
-              className="absolute inset-[6%] cursor-pointer rounded-full bg-transparent"
+              // The hit area (::after) grows to the whole hex, clipped to its shape: hexes tile, so neighbours never overlap.
+              // The space's own box (which overlaps the next row's) takes no pointer, only this button does.
+              className="pointer-events-auto absolute inset-[6%] cursor-pointer rounded-full bg-transparent after:absolute after:-inset-[6.82%] after:[clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]"
             />
           )}
         </>
       );
-      const card = piece && !piece.held ? cardFor(piece) : null;
+      // A held unit shows no card, but keeps its wrapper, so its button stays put and keeps keyboard focus.
+      const card = piece ? cardFor(piece) : null;
       cells.push(
         <div
           key={`${row}-${col}`}
           style={style}
           data-drop={onHex ? dropId({ at: "board", row, col }) : undefined}
-          className={`absolute transition-[translate,opacity] duration-150 ${onHex ? "group/hex" : ""} ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
+          className={`absolute transition-[translate,opacity] duration-150 ${onHex ? "group/hex pointer-events-none" : ""} ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
         >
           {piece && card ? (
             <HoverCard
               card={card}
+              hover={!piece.held}
               shy={!piece.card}
               focusable={!onHex && cardFocus}
               label={describe(piece)}

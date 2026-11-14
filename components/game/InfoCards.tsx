@@ -117,7 +117,7 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
               </span>
             )}
           </p>
-          <CardClamp>
+          <CardClamp label={ability.name}>
             <AbilityLines ability={ability} />
           </CardClamp>
         </section>
@@ -127,19 +127,27 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
   );
 }
 
-/** Items worth building on the unit, best first: up to five equal icons in one row, each named (a plain tooltip inside the card). */
+/**
+ * Items worth building on the unit, best first: up to five equal icons in one
+ * row, their names in a quiet line under it (a card opened by keyboard or tap
+ * cannot show the icons' own tooltips).
+ */
 function RecommendedItems({ items }: { items: ItemView[] }) {
+  const shown = items.slice(0, 5);
   return (
     <section className="mt-3">
       <h4 className="m-0 mb-1.5 text-xs font-normal text-ink-muted">Recommended items</h4>
       <ul className="m-0 flex list-none gap-2 p-0">
-        {items.slice(0, 5).map((item) => (
+        {shown.map((item) => (
           <li key={item.id} className="flex">
             <ItemIcon item={item} size={40} />
             <span className="sr-only">{item.name}</span>
           </li>
         ))}
       </ul>
+      <p aria-hidden="true" className="m-0 mt-1.5 text-xs text-ink-muted">
+        <Dotted parts={shown.map((item) => item.name)} />
+      </p>
     </section>
   );
 }

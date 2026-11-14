@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
@@ -53,6 +53,8 @@ export function TraitsAndUnits({
   const costs = [...new Set(units.map((u) => u.cost))].sort((a, b) => a - b);
   const toggle = (id: string) => setPicked((current) => (current === id ? null : id));
   const [allTraits, setAllTraits] = useState(false);
+  // How the last press on a trait's member row was made: a tap on a portrait opens its card instead of picking the trait.
+  const memberPointer = useRef("mouse");
   const [openCosts, setOpenCosts] = useState<Set<number>>(() => new Set(costs.slice(0, 1)));
   const flipCost = (cost: number) =>
     setOpenCosts((open) => {
@@ -144,12 +146,20 @@ export function TraitsAndUnits({
                 )}
                 <ul
                   aria-label={`Units with ${trait.name}`}
-                  onClick={() => toggle(trait.id)}
+                  onPointerDownCapture={(event) => {
+                    memberPointer.current = event.pointerType;
+                  }}
+                  onClick={(event) => {
+                    const member = (event.target as Element).closest("li");
+                    if (memberPointer.current !== "mouse" && member?.parentElement === event.currentTarget) return;
+                    toggle(trait.id);
+                  }}
                   className="relative z-10 m-0 mt-3 flex cursor-pointer list-none flex-wrap gap-2 border-t border-line p-0 pt-3"
                 >
+                  {/* Not Tab stops: the names are in the sr-only text, and the unit tiles below take focus. */}
                   {traitUnits.map((unit) => (
                     <li key={unit.id} title={unit.name}>
-                      <UnitPortrait unit={unit} sizes="32px" quality={75} edge className="size-8 rounded-full" />
+                      <UnitPortrait unit={unit} sizes="32px" quality={75} edge keyboard={false} className="size-8 rounded-full" />
                       <span className="sr-only">{unit.name}</span>
                     </li>
                   ))}
@@ -234,7 +244,7 @@ export function TraitsAndUnits({
                         label={pickedTrait ? `${unit.name}, ${hit ? "has" : "does not have"} ${pickedTrait.name}` : unit.name}
                         card={<UnitInfo unit={unit} />}
                         className={`flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center shadow-card transition-[opacity,background-color] duration-200 hover:bg-raised ${
-                          dim ? "opacity-70" : ""
+                          dim ? "opacity-80" : ""
                         } ${marked ? "ring-2 ring-accent" : ""}`}
                       >
                         <UnitPortrait

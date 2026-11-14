@@ -21,9 +21,21 @@ const BAR_LINK_ON_WORDS = "underline decoration-accent decoration-[3px] underlin
  * without JavaScript), and a tap on a section closes it again.
  * The section in view is marked like the main nav's current link: cream
  * text with a yellow underline, plus `aria-current`. Without JavaScript the
- * links still jump; only the marking needs it.
+ * links still jump; only the marking needs it. With `searchId`, a "Search"
+ * link before "Top" brings the page's search box into view and focuses it.
  */
-export function SectionNav({ sections, topId = "main", label = "On this page" }: { sections: Section[]; topId?: string; label?: string }) {
+export function SectionNav({
+  sections,
+  topId = "main",
+  label = "On this page",
+  searchId,
+}: {
+  sections: Section[];
+  topId?: string;
+  label?: string;
+  /** The id of the page's search input, for the bar's Search link. */
+  searchId?: string;
+}) {
   const [current, setCurrent] = useState<string | null>(null);
   const menu = useRef<HTMLDetailsElement>(null);
 
@@ -108,14 +120,38 @@ export function SectionNav({ sections, topId = "main", label = "On this page" }:
           );
         })}
       </ul>
+      {searchId && (
+        <a
+          href={`#${searchId}`}
+          title="Search the cheat sheet"
+          onClick={(event) => {
+            const box = document.getElementById(searchId);
+            if (!box) return;
+            event.preventDefault();
+            close();
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+            box.focus({ preventScroll: true });
+          }}
+          className="ml-1 inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink"
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <circle cx="8" cy="8" r="5.5" />
+            <path d="m12.5 12.5 3.5 3.5" />
+          </svg>
+          {/* Icon only from `xl`, where the section links share the bar. */}
+          <span className="xl:sr-only">Search</span>
+        </a>
+      )}
       <a
         href={`#${topId}`}
-        className="ml-1 inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink"
+        title="Back to the top"
+        className={`${searchId ? "" : "ml-1 "}inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-control px-3 text-sm font-bold whitespace-nowrap text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink`}
       >
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" />
         </svg>
-        Top
+        <span className={searchId ? "xl:sr-only" : ""}>Top</span>
       </a>
     </nav>
   );

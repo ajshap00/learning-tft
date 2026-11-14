@@ -228,14 +228,14 @@
       ],
       "checks": [
         {
-          "question": "You end the round holding 9 gold. How much interest do you earn?",
+          "question": "In stage 3 you spend every coin and end the round on 0 gold. What do you still get next round, before any streak or win gold?",
           "options": [
-            { "id": "a", "text": "0" },
-            { "id": "b", "text": "1" },
-            { "id": "c", "text": "9" }
+            { "id": "a", "text": "{{baseIncome}} gold of income" },
+            { "id": "b", "text": "Nothing, because interest is your only income" },
+            { "id": "c", "text": "+{{maxInterest}} interest" }
           ],
           "correctOptionId": "a",
-          "explanation": "Interest pays only for full steps of {{interestPerGold}}, and 9 gold doesn't reach the first step. One more gold would earn +{{interestPerStep}}."
+          "explanation": "Most rounds pay you {{baseIncome}} gold whatever you hold, but with 0 gold you earn no interest on top, which is why spending every coin costs you."
         },
         {
           "question": "You hold 41 gold and reroll once. What happens to your interest?",

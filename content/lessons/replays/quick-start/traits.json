@@ -179,10 +179,10 @@
           "id": "traits-r3-bench-unit",
           "title": "A 4-cost unit stuck on the bench",
           "setup": [
-            "It's 2-5, your board is full, and you've bought a strong 4-cost unit that's sitting on your bench.",
+            "It's 4-2, your board is full, and you've bought a strong 4-cost unit that's sitting on your bench.",
             "It shares two traits with your board, and on the board it would switch one of them on."
           ],
-          "state": { "stage": "2-5", "health": 93, "gold": 4, "level": 4, "xp": 4, "results": "WLW" },
+          "state": { "stage": "4-2", "health": 68, "gold": 30, "level": 7, "xp": 12, "results": "WLWWLW" },
           "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true, "traits": true },
           "question": "What do you do with the 4-cost unit?",
           "options": [

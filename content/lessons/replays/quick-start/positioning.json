@@ -92,12 +92,12 @@
       "situations": [
         {
           "id": "positioning-r2-new-caster",
-          "title": "A ranged 4-cost unit joins at 2-5",
+          "title": "A ranged 4-cost unit joins at 4-3",
           "setup": [
-            "It's 2-5, and you've bought a strong 4-cost unit that attacks from range and wins fights with its ability.",
+            "It's 4-3, and you've bought a strong 4-cost unit that attacks from range and wins fights with its ability.",
             "It's on your bench for now, and you're working out where it should stand once it's on the board."
           ],
-          "state": { "stage": "2-5", "health": 95, "gold": 6, "level": 4, "xp": 6, "results": "WWL" },
+          "state": { "stage": "4-3", "health": 54, "gold": 28, "level": 7, "xp": 16, "results": "LWLWWL" },
           "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true },
           "question": "Where should the ranged unit stand?",
           "options": [

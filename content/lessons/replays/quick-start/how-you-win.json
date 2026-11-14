@@ -184,7 +184,7 @@
             "It's 3-5 and your health is medium after several losses.",
             "Your early losses cost little, but a stage 3 loss now costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing."
           ],
-          "state": { "stage": "3-5", "health": 50, "gold": 22, "level": 6, "xp": 12, "results": "WLLLWL" },
+          "state": { "stage": "3-5", "health": 50, "gold": 22, "level": 6, "xp": 12, "results": "LLLLLLWL" },
           "scene": { "plan": "reroll", "carryCost": 2 },
           "question": "How do you treat the coming fights?",
           "options": [

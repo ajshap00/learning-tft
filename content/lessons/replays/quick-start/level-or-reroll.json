@@ -188,7 +188,7 @@
             "Your carry is 1-star with a second copy on the bench, and another unit has a pair too.",
             "Nothing on your bench would add much in a seventh slot, your health is medium, and you hold 36 gold."
           ],
-          "state": { "stage": "3-5", "health": 47, "gold": 36, "level": 6, "xp": 20, "results": "LWLLW" },
+          "state": { "stage": "3-5", "health": 52, "gold": 36, "level": 6, "xp": 20, "results": "LLLWLLLW" },
           "scene": { "plan": "reroll", "carryCost": 2, "carryStars": 1, "pairs": 2, "highlight": "carry" },
           "question": "What do you buy this round?",
           "options": [

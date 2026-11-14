@@ -42,7 +42,7 @@ const marker = Permanent_Marker({
 export const metadata: Metadata = {
   title: "Learning TFT",
   description:
-    "Learn Teamfight Tactics (TFT) from your very first game: short lessons, then a private coaching grade for every game you play.",
+    "Learn Teamfight Tactics (TFT) from your very first game: short lessons, pictures to practice on, quizzes and a cheat sheet. Free, no account needed.",
 };
 
 export const viewport: Viewport = {

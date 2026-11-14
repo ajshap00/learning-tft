@@ -22,7 +22,7 @@ Wording (voice rules, 2026-11-12, replacing the old "under 15 words, one idea ea
 - Voice: a friendly coach talking to one new player. Say "you". Contractions are fine.
 - Connected sentences that carry the reason: what to do, why, what happens if you don't, and what to do instead. Use "because", "so", "which means", "otherwise", "instead". A reason must itself be a fact the lesson already teaches, a rule from `data/rules.json`, or a plain consequence of those; if unsure, leave the reason out.
 - Where it helps, one concrete moment ("Say you own two copies and a third shows up in the shop..."), with every number through a `{{placeholder}}` or phrased without a number.
-- Still plain: explain each game word the first time it appears; no undefined shorthand (econ, rolldown, cap, flex; pivot and tempo only once taught); everyday words; British spelling, except game stat names as the game writes them ("armor").
+- Still plain: explain each game word the first time it appears; no undefined shorthand (econ, rolldown, cap, flex; pivot and tempo only once taught); everyday words; American spelling (owner, 2026-11-14).
 - No hype or filler ("let's dive in", "pro tip", "simply", "just"), no exclamation marks, no emoji, no jokes at the reader's expense, never rank, MMR, ELO, climbing or ladder talk.
 - Natural sentence length, most between 10 and 25 words, none over about 30. A section is a short paragraph of 2 to 4 sentences. Do not pad: add the reason, not waffle.
 - `mistake`: 2 to 3 sentences: the mistake, why it hurts, what to do instead. `terms[].meaning` stays short (under 12 words). `visualAlt` stays factual.

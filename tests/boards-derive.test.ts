@@ -356,7 +356,7 @@ describe("the saved boards' cards stay short", () => {
       "SKIP Master Yi is contested by another player: a 3-star needs 9 of 18 copies.",
       "SKIP Your health is low before 4-1: you can't wait that long to roll for Master Yi.",
       "DECIDE You hold a 2-star Master Yi: commit and roll at level 7.",
-      "DECIDE Master Yi is contested: Elderwood with Mama Beak uses Guinsoo's Rageblade and Titan's Resolve too.",
+      "DECIDE Master Yi is contested: pivot to Elderwood with Mama Beak.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
@@ -450,11 +450,13 @@ describe("commit and pivot lines on every saved board", () => {
         expect(shared.length, b.id).toBeGreaterThanOrEqual(BOARD_DECIDE.pivotSharedItems);
         expect(p.items, b.id).toEqual(shared);
         if (/same main items/.test(line.text)) expect(shared.length, b.id).toBe(mine.length);
-        if (p.named) for (const id of p.items) expect(line.text, b.id).toContain(name(id));
+        if (p.reason === "named") for (const id of p.items) expect(line.text, b.id).toContain(name(id));
       } else {
         expect(units, b.id).toBeGreaterThanOrEqual(BOARD_DECIDE.pivotSharedUnits);
-        expect(line.text, b.id).toContain(`keeps ${units} of these units`);
+        if (p.reason !== "none") expect(line.text, b.id).toContain(`keeps ${units} of these units`);
       }
+      // Owner, 2026-11-14: a long line shortens its reason, never "pivot to" and the board.
+      expect(line.text, b.id).toContain(`: pivot to ${to.name}`);
     }
     expect(pivots).toBeGreaterThan(0);
   });

@@ -435,11 +435,27 @@ describe("commit and pivot lines", () => {
     expect(pivotSignal(ctx())).toBeNull();
   });
 
+  it("keeps 'pivot to' and the board when the line runs long, shortening the reason and then dropping it", () => {
+    const pivot = (name: string, items: string[]) => ctx({ pivot: { board: "b", name, items, of: 3, units: 1, match: "items" } });
+    const count = pivot("Bloom with Thorn", ["blade", "string"]);
+    expect(signalText(count, pivotSignal(count)!)).toBe("Unit E is contested: pivot to Bloom with Thorn, which uses two of the same items.");
+    expect(checkWhen(count, whenLines(count, whenSignals(count)))).toEqual([]);
+    const bare = pivot("Bloom with Unit F", ["blade", "string"]);
+    expect(signalText(bare, pivotSignal(bare)!)).toBe("Unit E is contested: pivot to Bloom with Unit F.");
+    expect(checkWhen(bare, whenLines(bare, whenSignals(bare)))).toEqual([]);
+    // A line that drops "pivot to" is reported.
+    const line: WhenSignal = { kind: "pivot", unit: "E", board: "b", name: "Bloom", items: ["blade", "string"], of: 3, sharedUnits: 1, match: "items", reason: "named" };
+    const two = pivot("Bloom", ["blade", "string"]);
+    const box = whenLines(two, { ...whenSignals(two), decide: [line] });
+    box.decide[0] = { ...box.decide[0], text: "Unit E is contested: Bloom uses Big Blade and Long Bow too." };
+    expect(checkWhen(two, box)).toContainEqual(expect.stringMatching(/does not say "pivot to Bloom"/));
+  });
+
   it("catches a pivot line with no fact behind it, or one that claims the same items on a partial overlap", () => {
-    const line: WhenSignal = { kind: "pivot", unit: "E", board: "b", name: "Bloom", items: ["blade", "string"], of: 3, sharedUnits: 1, match: "items", named: true, lead: true };
+    const line: WhenSignal = { kind: "pivot", unit: "E", board: "b", name: "Bloom", items: ["blade", "string"], of: 3, sharedUnits: 1, match: "items", reason: "named" };
     expect(withDecide(ctx(), [line])).toEqual([expect.stringMatching(/no saved board fits the pivot rule/)]);
     const two = ctx({ pivot: { board: "b", name: "Bloom", items: ["blade", "string"], of: 3, units: 1, match: "items" } });
-    expect(withDecide(two, [{ ...line, items: ["blade", "string"], of: 2, named: false }])).toEqual([expect.stringMatching(/the pivot rule picks/), expect.stringMatching(/only when all 3 are shared/)]);
+    expect(withDecide(two, [{ ...line, items: ["blade", "string"], of: 2, reason: "count" }])).toEqual([expect.stringMatching(/the pivot rule picks/), expect.stringMatching(/only when all 3 are shared/)]);
   });
 
   it("gives an unrated board only lines from its own units and items, keeping a style line only when nothing else is left", () => {

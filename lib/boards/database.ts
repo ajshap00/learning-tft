@@ -110,7 +110,6 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
     return {
       id: c.id,
       rank: c.rank,
-      score: c.score,
       name,
       cardId: view?.id ?? null,
       carry,

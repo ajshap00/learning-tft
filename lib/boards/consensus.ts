@@ -280,7 +280,8 @@ export function shortGames(n: number): string {
   return String(n);
 }
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
-const SMALL_SAMPLE = 20_000;
+/** Under this many games a comp's numbers can still swing: the assessment, its card and the Compare table say so. */
+export const FEW_GAMES = 20_000;
 
 /**
  * One or two sentences on a comp in our own words, built only from its consensus facts: how it does
@@ -297,7 +298,7 @@ export function assessmentOf(c: Pick<Consensus, "numbers" | "emblem" | "strength
     parts.push(`Averages ${avgPlace.toFixed(2)} place${rates ? `, ${rates}` : ""} over ${shortGames(games)} games this patch.`);
     if (winRate !== null && winRate >= BOARD_STRENGTH.strongWinRate && avgPlace > BOARD_STRENGTH.strongAvgPlace) parts.push("It wins lobbies often but also finishes low often: high risk, high reward.");
     else if (avgPlace <= BOARD_STRENGTH.strongAvgPlace && winRate !== null && winRate < 0.1) parts.push("It places steadily but rarely takes 1st.");
-    if (games < SMALL_SAMPLE) parts.push("Few games so far, so these numbers can still swing.");
+    if (games < FEW_GAMES) parts.push("Few games so far, so these numbers can still swing.");
   }
   const article = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
   const emblems = emblemNames.length ? emblemNames.map(article).join(" or ") : "an emblem";

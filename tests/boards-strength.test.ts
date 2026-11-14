@@ -56,13 +56,13 @@ describe("boardStrength", () => {
 });
 
 describe("strengthTiers", () => {
-  const b = (id: string, strength: Strength, popularity: number, variantOf: string | null = null) => ({ id, strength, popularity, variantOf });
+  const b = (id: string, strength: Strength, variantOf: string | null = null) => ({ id, strength, variantOf });
 
-  it("lists Strong, Playable, Niche, then Not rated yet, most popular first, without variations or empty sections", () => {
-    const tiers = strengthTiers([b("u1", "unrated", 3), b("n1", "niche", 2), b("s2", "strong", 5), b("s1", "strong", 1), b("v", "niche", 0, "s1"), b("n0", "niche", 1)]);
+  it("lists Strong, Playable, Niche, then Not rated yet, in the given order, without variations or empty sections", () => {
+    const tiers = strengthTiers([b("u1", "unrated"), b("n1", "niche"), b("s2", "strong"), b("s1", "strong"), b("v", "niche", "s1"), b("n0", "niche")]);
     expect(tiers).toEqual([
-      { strength: "strong", boardIds: ["s1", "s2"] },
-      { strength: "niche", boardIds: ["n0", "n1"] },
+      { strength: "strong", boardIds: ["s2", "s1"] },
+      { strength: "niche", boardIds: ["n1", "n0"] },
       { strength: "unrated", boardIds: ["u1"] },
     ]);
   });

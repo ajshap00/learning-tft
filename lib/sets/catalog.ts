@@ -36,8 +36,6 @@ export type UnitView = {
   stats?: UnitStats;
   /** Ranged, and reaches further than most ranged units in the set (worth saying on its card). */
   longRange?: boolean;
-  /** Name of the site some of this card's numbers came from (ability numbers, attack damage per star), when any did. */
-  numbersFrom?: string;
   /** Damage type and job, when the game files give a role the app understands. */
   role?: UnitRole;
   /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
@@ -281,16 +279,15 @@ function buildUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     ability: unit.ability,
     ...(unit.stats ? { stats: unit.stats } : {}),
     ...(usual !== null && unit.range !== null && unit.range > usual ? { longRange: true } : {}),
-    ...(unit.abilitySource === "site" || unit.statsSource === "site" ? { numbersFrom: lookup.factSite() ?? "another site" } : {}),
     ...roleOf(unit),
     ...(recommended.length > 0 ? { recommendedItems: recommended } : {}),
   };
 }
 
+/** The unit's role for its card. Where a role came from (`roleSource`, `roleSite`) stays in the set data, never sent to the page (owner, 2026-11-12: no source credits). */
 function roleOf(unit: SetUnit): { role?: UnitRole } {
   const role = parseRole(unit.role);
   if (role === "unknown") return {};
-  if (unit.roleSource === "site") return { role: { ...role, site: unit.roleSite ?? "another site" } };
   return { role: unit.roleSource === "estimated" ? { ...role, estimated: true } : role };
 }
 

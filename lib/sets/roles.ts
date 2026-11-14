@@ -13,8 +13,6 @@ export type UnitRole = {
   job: RoleJob;
   /** Set only by downloads made before 2026-11-12, when roles the game files lacked were estimated. */
   estimated?: boolean;
-  /** The site the role came from, when the game files name none for this unit. */
-  site?: string;
 };
 
 /** Jobs in teaching order: front line, back line, then the unusual ones. */

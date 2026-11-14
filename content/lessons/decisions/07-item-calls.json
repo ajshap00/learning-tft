@@ -128,11 +128,11 @@
       "options": [
         {
           "id": "a",
-          "text": "Build a flexible item for a unit that can use it, and keep the most useful part"
+          "text": "Build a flexible item someone can use, keeping the most useful part"
         },
         {
           "id": "b",
-          "text": "Hold all three until you know your final carry"
+          "text": "Hold all three parts until you know who your final carry is"
         },
         {
           "id": "c",
@@ -212,7 +212,7 @@
       ],
       "why": [
         "An early item on your strongest unit helps you start winning, and it also points you toward that unit's board.",
-        "Build the pair that makes an item your 3-cost unit can use, and keep the part that makes strong items for the most boards.",
+        "Combine the two parts that make an item your 3-cost unit can use, and keep the part that makes strong items for the most boards.",
         "The items stay useful even if the plan changes, because selling the holder later returns them to your bench."
       ],
       "changes": [
@@ -226,7 +226,7 @@
         },
         {
           "if": "If a carousel is next",
-          "then": "Keep the part that pairs with the most carousel parts, so the pick there finishes something useful."
+          "then": "Keep the part that combines with the most parts on the carousel, so your pick there finishes something useful."
         }
       ],
       "figure": {

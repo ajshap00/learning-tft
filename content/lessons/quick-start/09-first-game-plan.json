@@ -68,7 +68,7 @@
   "inGame": [
     "Roll with a purpose: know which units you're looking for before you spend gold.",
     "As a rule of thumb, the big spending moments come at the start of stage 3, the start of stage 4 and around 5-1, with saving in between.",
-    "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching."
+    "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching plans, because those units' copies will run out fast."
   ],
   "mistake": "Changing your plan every round leaves you with no real plan at all. Stick with one instead, unless the game clearly offers something better.",
   "recap": [
@@ -82,7 +82,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Save it for interest"
+          "text": "Save it so it keeps earning interest"
         },
         {
           "id": "b",
@@ -90,11 +90,11 @@
         },
         {
           "id": "c",
-          "text": "Buy nothing and wait"
+          "text": "Hold it and wait for a better shop"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Gold you hold when you're knocked out is wasted, so spending it all might win you the next fight and a better place."
+      "explanation": "Gold you hold when you're knocked out is wasted, and interest only pays while you're still in the game. Spending it all might win you the next fight and a better place."
     },
     {
       "question": "It's the middle of the game and you're healthy. What does the plan say?",
@@ -113,7 +113,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold for full interest, and level up at a steady pace."
+      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold and level up at a steady pace, so your savings earn the most interest while your board keeps growing."
     },
     {
       "question": "Early in the game, what should you focus on?",
@@ -128,11 +128,11 @@
         },
         {
           "id": "c",
-          "text": "One copy of every unit you see"
+          "text": "Buying one copy of every unit you see"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early on, buy units that pair up, combine your items and play your strongest board."
+      "explanation": "Early on, buy units that pair up, combine your items and play your strongest board, because cheap 2-stars and finished items make you stronger straight away."
     }
   ],
   "seeAlso": {

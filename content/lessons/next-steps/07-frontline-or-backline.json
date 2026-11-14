@@ -32,8 +32,8 @@
     {
       "heading": "Close losses cost less",
       "lines": [
-        "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} for each enemy unit still standing when the fight ends.",
-        "So in stage 4, every enemy unit you leave alive adds to the base of {{damageStage4}}.",
+        "When you lose, you take a base amount of damage for the stage plus {{playerDamagePerUnit}} for each enemy unit still standing when the fight ends.",
+        "So a stage 4 loss costs {{damageStage4}} health to begin with, and every enemy unit you leave alive adds to it.",
         "A stronger side helps even in fights you lose, because each enemy unit it takes down is health you keep."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 4, "survivors": 3}
@@ -132,19 +132,19 @@
       "options": [
         {
           "id": "a",
-          "text": "Each side needs the other, so balance wins more fights"
+          "text": "Each side needs the other to win fights"
         },
         {
           "id": "b",
-          "text": "Items only work on the front line"
+          "text": "Items only work on front-line units"
         },
         {
           "id": "c",
-          "text": "The game does not let you"
+          "text": "The game doesn't allow a one-sided board"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks buy time and damage dealers use that time to win, so each side needs the other."
+      "explanation": "Tanks buy time and damage dealers use that time to win, so each side needs the other. A strong front with no damage can't finish a fight, and great damage with no front falls fast."
     }
   ]
 }

@@ -9,7 +9,7 @@
       "situations": [
         {
           "id": "loss-streak-at-the-spike",
-          "title": "Six losses at 3-5 on a reroll board",
+          "title": "Six losses at 3-5, rolling at level 6",
           "setup": [
             "It's 3-5 after six losses in a row, so your streak pays the top bonus and you've saved plenty of gold.",
             "Your board stays at level 6 to roll for a 2-cost carry, which is 1-star holding two items with a second copy on the bench.",
@@ -52,10 +52,10 @@
             "Your health is medium, and from stage 4 every loss starts at {{damageStage4}} before the enemy units are counted.",
             "Your plan rolls at level 6, and boards that roll for cheap 3-stars spike in stage 3.",
             "Two pairs, one of them your carry's, mean many shops hold a copy that upgrades something.",
-            "One more loss pays only +{{streakGold}}."
+            "One more loss pays only +{{streakGold}} gold."
           ],
           "why": [
-            "A loss streak banks gold for one big spend, and the right moment is your plan's own spike, which for this board is now.",
+            "A loss streak saves up gold for one big spend, and the right moment is your plan's own spike, which for this board is now.",
             "Rolling at 6 hunts for exactly the copies you need, and with medium health and pairs, rolling is the move.",
             "Stop once your carry and main tank are 2-star and the board starts winning, then rebuild your interest."
           ],
@@ -70,7 +70,7 @@
             },
             {
               "if": "With low health",
-              "then": "Roll now and roll deeper, because the next loss could leave you no room at all."
+              "then": "Roll now and spend more of your gold on rerolls, because the next loss could leave you no room at all."
             }
           ],
           "figure": {
@@ -108,11 +108,11 @@
             },
             {
               "id": "b",
-              "text": "No: loss streaks always end in stage 3"
+              "text": "No: a loss streak always ends when stage 3 does"
             },
             {
               "id": "c",
-              "text": "Yes, and keep losing into stage 5"
+              "text": "Yes, and keep losing on purpose into stage 5"
             }
           ],
           "correctOptionId": "a",
@@ -185,9 +185,9 @@
           ],
           "bestOptionId": "hold",
           "matters": [
-            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round.",
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} gold a round.",
             "Your board is already upgraded, so its next real gains are a 3-star or a new unit, and neither is close.",
-            "Interest pays +{{interest}} now and grows as you near {{maxInterestGold}}."
+            "Interest pays +{{interest}} gold now and grows as you near {{maxInterestGold}}."
           ],
           "why": [
             "A streak is worth paying for only while spending makes you stronger, and here the board you already have is what's winning.",
@@ -228,14 +228,14 @@
             },
             {
               "id": "c",
-              "text": "Sell a unit to bank more gold"
+              "text": "Sell a unit to save up more gold"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "The bonus reaches +{{maxStreakGold}} a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight."
+          "explanation": "The bonus reaches +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight."
         },
         {
-          "question": "You've been changing your plan after almost every round in stage 3. When should you change lanes?",
+          "question": "In stage 3 you've switched between spending to win and saving after almost every round. When should you switch?",
           "options": [
             {
               "id": "a",
@@ -251,7 +251,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Pick a lane each stage and spend like you mean it. Change only when scouting shows something new, not because of one lucky or unlucky round."
+          "explanation": "Pick one lane each stage, winning now or saving for later, and spend to match it. Switch only when scouting shows something new, not because of one lucky or unlucky round."
         },
         {
           "question": "How does a loss streak's bonus gold compare with a win streak's of the same length?",
@@ -320,7 +320,7 @@
           ],
           "bestOptionId": "level",
           "matters": [
-            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, so each win now is worth a lot.",
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} gold a round, so each win now is worth a lot.",
             "Boards that level to 8 first usually spike early in stage 4, so the boards you meet are about to get stronger.",
             "Level 7 costs only {{levelGold}} gold from here, a small spend that locks in no plan before the 4-2 augment. The new slot goes straight to the strong unit on your bench."
           ],
@@ -397,7 +397,7 @@
             },
             {
               "id": "b",
-              "text": "Keep losing to bank more gold"
+              "text": "Keep losing to save up more gold"
             },
             {
               "id": "c",

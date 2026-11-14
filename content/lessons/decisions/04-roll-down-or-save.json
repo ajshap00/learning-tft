@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 4,
   "title": "Roll now or keep saving?",
-  "subtitle": "Leveling hard, rolling down and when giving up interest pays off.",
+  "subtitle": "When to level fast, when to roll down and when interest stops mattering.",
   "icon": "roll-down",
   "goal": "judge when to level hard, when to roll down and when keeping interest stops being worth it.",
   "buildsOn": [
@@ -20,7 +20,7 @@
       "heading": "Gold buys a board",
       "lines": [
         "Saved gold isn't a score: it's there to buy a strong board at the moment that board matters most.",
-        "Interest pays up to +{{maxInterest}} a round once you hold {{maxInterestGold}} gold, but a weak board loses health every round you wait.",
+        "Interest pays up to +{{maxInterest}} gold a round once you hold {{maxInterestGold}} gold, but a weak board loses health every round you wait.",
         "So every saving decision asks one question: is this round's interest worth the health this round will cost?"
       ],
       "figure": {
@@ -49,7 +49,7 @@
       "heading": "Two plans, two moments",
       "lines": [
         "Boards built on cheap 3-stars stay at one level and roll there, because their units are most common at a low level.",
-        "Boards built on a 4-cost or 5-cost carry level first, usually to 8, and do their big roll there.",
+        "Boards built on a 4-cost or 5-cost carry level first, usually to 8, and do their big roll there, a plan called fast 8.",
         "Each plan has its own moment to spend, and spending at the other plan's moment wastes gold.",
         "The recommended boards page says which plan each board follows."
       ],
@@ -63,7 +63,7 @@
       "lines": [
         "In stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, so saving is cheap.",
         "In stage 5 a loss with three left costs {{lossStage5With3Units}}, so each round on a weak board costs far more.",
-        "That's why tempo is worth little early and a lot late, and why saved gold must become a strong board by stage 4."
+        "That's why tempo, how strong your board is right now, is worth little early and a lot late, and why saved gold must become a strong board by stage 4."
       ],
       "figure": {
         "kind": "health",
@@ -109,7 +109,7 @@
     "After the roll, if your board now wins, stop and let your interest build back up.",
     "Next game, note your health and gold at each big roll, then check afterward whether the moment matched your plan."
   ],
-  "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
+  "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry is rare at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
   "recap": [
     "Saving only makes sense while a round's interest is worth more than the health a weak board loses that round.",
     "A roll-down works best right after a level up, where your units are common and pairs already sit on your bench.",
@@ -117,7 +117,7 @@
   ],
   "checks": [
     {
-      "question": "Round 4-1, three losses in a row at medium health, plenty of gold, two pairs and a strong unit ready on your bench. Your board levels to 8 first. What fits?",
+      "question": "It's 4-1, you're level 7, you've lost three in a row and your health is medium. You have plenty of gold, two pairs and a strong unit on your bench ready for the board. Your board is the kind that levels to 8 first. What fits?",
       "options": [
         {
           "id": "a",
@@ -136,7 +136,7 @@
       "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the 4-2 augment or the next stage only lets them pile higher."
     },
     {
-      "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the spare gold?",
+      "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the gold above {{maxInterestGold}}?",
       "options": [
         {
           "id": "a",
@@ -152,22 +152,22 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With high health you can afford a slower search. Rolling only the gold above {{maxInterestGold}} keeps +{{maxInterest}} interest coming, while each round still gives you a few chances."
+      "explanation": "With high health you can afford a slower search. Rolling only the gold above {{maxInterestGold}} keeps your interest at its highest, +{{maxInterest}} gold a round, while each round still gives you a few chances."
     },
     {
       "question": "When is keeping your interest worth the least?",
       "options": [
         {
           "id": "a",
-          "text": "Late in the game with low health, when a loss costs more than interest pays"
+          "text": "Late, with low health, when a loss costs more than interest pays"
         },
         {
           "id": "b",
-          "text": "In stage 2, when losses cost little health"
+          "text": "In stage 2, when each loss costs only a little health"
         },
         {
           "id": "c",
-          "text": "Whenever your board is winning its fights"
+          "text": "Whenever your board is winning most of its fights"
         }
       ],
       "correctOptionId": "a",
@@ -294,7 +294,7 @@
         {
           "id": "slow",
           "text": "Roll only the gold above {{maxInterestGold}}",
-          "risk": "It's slower, so a player rolling hard for the same unit could take copies first, and your board stays a little weaker for a few rounds."
+          "risk": "It's slower, so a player rolling down for the same unit could take copies first, and your board stays a little weaker for a few rounds."
         }
       ],
       "bestOptionId": "slow",
@@ -305,8 +305,8 @@
         "Your carry and another unit have pairs, so every shop has a few units worth buying."
       ],
       "why": [
-        "Rolling only the spare gold, called slow rolling, keeps +{{interest}} interest coming every round while each round still gives you a few chances at copies.",
-        "The spend-or-save rule says hold at high health, and slow rolling still holds: your interest stays the same, because only the gold that earns nothing is spent.",
+        "Rolling only that spare gold, called slow rolling, keeps +{{interest}} gold in interest coming every round while each round still gives you a few chances at copies.",
+        "The spend-or-save rule says hold at high health, and slow rolling still counts as holding: your interest stays the same, because you spend only gold that earns none.",
         "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than leveling away from it."
       ],
       "changes": [
@@ -377,11 +377,11 @@
       "bestOptionId": "roll",
       "matters": [
         "Your health is low, and stage 4 losses take the stage's {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left.",
-        "Interest pays +{{interest}} a round, small next to what one loss costs you now.",
+        "Interest pays +{{interest}} gold a round, small next to what one loss costs you now.",
         "Your carry and another unit have pairs, so the next copies you find make the board much stronger."
       ],
       "why": [
-        "This is the moment an economy decision stops being worth making: interest can't win the next fight, and a stronger carry can.",
+        "This is the moment saving for interest stops being worth it: interest can't win the next fight, and a stronger carry can.",
         "Level 8 is already where your 4-cost units are common, so every reroll now is well spent.",
         "Roll for the carry's copies first and your main tank's next, because the board stands or falls on those two."
       ],

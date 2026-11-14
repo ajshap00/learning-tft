@@ -100,7 +100,7 @@
           "explanation": "Win streaks and loss streaks pay the same bonus. At {{streakStep2Length}} in a row it's +{{streakStep2Gold}} a round, and it grows to +{{maxStreakGold}} at {{streakStep3Length}} in a row."
         },
         {
-          "question": "After a long loss streak you have the least health in the lobby when the carousel comes. What does that mean for you?",
+          "question": "After a long loss streak you have the least health of all the players when the carousel comes. What does that mean for you?",
           "options": [
             {
               "id": "a",

@@ -61,7 +61,7 @@
           "changes": [
             {
               "if": "If your only swap were a 2-star",
-              "then": "Keep the new unit on the bench until you level, because an upgraded cheap unit often beats a 1-star dearer one."
+              "then": "Keep the new unit on the bench until you level, because an upgraded cheap unit often beats a pricier one at 1 star."
             },
             {
               "if": "If the swap switched a trait off",
@@ -210,7 +210,7 @@
             },
             {
               "if": "With high health",
-              "then": "Still level with the gold above the top interest step, because by stage 5 interest has few rounds left to pay you back."
+              "then": "Still level using the gold above {{maxInterestGold}}, which earns no extra interest, because by stage 5 interest has few rounds left to pay you back."
             }
           ],
           "figure": {
@@ -386,7 +386,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Sell the holder, which puts its items on your bench, then give them to the carry"
+              "text": "Sell the holder, then give its items to the carry"
             },
             {
               "id": "b",
@@ -394,7 +394,7 @@
             },
             {
               "id": "c",
-              "text": "Buy another copy of the holder"
+              "text": "Buy another copy of the holder to pass them along"
             }
           ],
           "correctOptionId": "a",

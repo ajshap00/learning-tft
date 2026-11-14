@@ -93,9 +93,9 @@
         {
           "question": "You hold three parts, and two of them make an item your 2-star unit can use. Which two do you combine?",
           "options": [
-            { "id": "a", "text": "The pair that makes its item, keeping a flexible part" },
-            { "id": "b", "text": "Any pair, as long as an item gets built" },
-            { "id": "c", "text": "None, until a fourth part arrives" }
+            { "id": "a", "text": "The two that make its item, keeping the most useful part" },
+            { "id": "b", "text": "Any two, as long as an item gets built" },
+            { "id": "c", "text": "None yet, wait until a fourth part arrives" }
           ],
           "correctOptionId": "a",
           "explanation": "An early item on an upgraded unit helps you win now, and the part you keep decides what the next part can finish. Keep the one that makes strong items for many boards."
@@ -160,7 +160,7 @@
           "bestOptionId": "spend",
           "matters": [
             "All four boxes are ticked: an item on a 2-star unit, some upgrades, a combat card and next opponents that look beatable.",
-            "Your streak is {{streakLength}} long, so it pays +{{streakGold}} a round on top of +{{pvpWinGold}} for each win.",
+            "Your streak is {{streakLength}} long, so it pays +{{streakGold}} gold a round on top of the +{{pvpWinGold}} gold each win pays.",
             "Two pairs mean a few rerolls can finish an upgrade."
           ],
           "why": [
@@ -267,7 +267,7 @@
           "bestOptionId": "keep",
           "matters": [
             "A loss here with three enemy units left costs {{lossWith3}} health, among the smallest losses of the game.",
-            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, and your gold earns +{{interest}} interest.",
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} gold a round, and your gold earns +{{interest}} gold in interest.",
             "Your plan's big moment comes in stage 4, so the gold already has a job waiting."
           ],
           "why": [

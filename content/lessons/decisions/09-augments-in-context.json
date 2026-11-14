@@ -43,7 +43,7 @@
     {
       "heading": "Strong, but not for you",
       "lines": [
-        "A card can be strong in general and weak for you, such as a bonus for a trait you don't play, or items for a board with no slots left.",
+        "A card can be strong in general and weak for you, such as a bonus for a trait you don't play, or items your units have no room for.",
         "An economy card at low health is the common case, because it pays later and you need fights won now.",
         "If a card only works after you change your whole board, count the rounds and health that change would cost."
       ],
@@ -108,7 +108,7 @@
   ],
   "checks": [
     {
-      "question": "Third augment round, low health, a mostly built board. Which kind of card fits best?",
+      "question": "It's the third augment round, your health is low and your board is mostly built. Which kind of card fits best?",
       "options": [
         {
           "id": "a",
@@ -135,11 +135,11 @@
         },
         {
           "id": "b",
-          "text": "Scaling cards are always the strongest"
+          "text": "Scaling cards are always the strongest ones offered"
         },
         {
           "id": "c",
-          "text": "Early losses don't cost any health"
+          "text": "Losses in the early game don't cost any health"
         }
       ],
       "correctOptionId": "a",
@@ -192,7 +192,7 @@
         {
           "id": "economy",
           "text": "The economy card, for gold later",
-          "risk": "It adds nothing to this round's fight, so if the lobby catches up sooner than scouting suggests, you could drop a fight or two."
+          "risk": "It adds nothing to this round's fight, so if the other players catch up sooner than scouting suggests, you could drop a fight or two."
         },
         {
           "id": "combat",
@@ -214,7 +214,7 @@
       "why": [
         "Healthy, early and ahead is when an economy card fits best, because you have the time and health to collect what it pays.",
         "Your board already wins without help, so a combat card would mostly add power you don't need yet.",
-        "Keep playing your strongest board and scout each round, so you notice if the lobby starts to catch up."
+        "Keep playing your strongest board and scout each round, so you notice if the other players start to catch up."
       ],
       "changes": [
         {

@@ -140,9 +140,9 @@
         {
           "question": "A trait's steps are 2, 4 and 6, and you have 3 units with it on the board. What does the third unit add?",
           "options": [
-            { "id": "a", "text": "Nothing yet, until a fourth reaches the next step" },
-            { "id": "b", "text": "Part of the next step's bonus" },
-            { "id": "c", "text": "The 6-unit bonus" }
+            { "id": "a", "text": "Nothing yet: you still have the 2-unit bonus" },
+            { "id": "b", "text": "Part of the 4-unit bonus, growing with each unit" },
+            { "id": "c", "text": "The 6-unit bonus for the whole team" }
           ],
           "correctOptionId": "a",
           "explanation": "Bonuses grow one step at a time, so with 3 units you still have the 2-unit bonus. A fourth unit with the trait reaches the next step."

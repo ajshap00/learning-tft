@@ -118,19 +118,19 @@
       "options": [
         {
           "id": "a",
-          "text": "Knowing what to buy, which items it wants, where to place it and when it's strong"
+          "text": "Knowing its units, items, placement and when it's strong"
         },
         {
           "id": "b",
-          "text": "Copying the strongest team you can find each game"
+          "text": "Copying the strongest team you can find, a new one each game"
         },
         {
           "id": "c",
-          "text": "Letting the game place your units for you"
+          "text": "Letting the game choose where your units stand each round"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Piloting means knowing what to do with a board at each point of the game."
+      "explanation": "Piloting means knowing what a board needs at each point: what to buy, which items it wants, where each unit stands and when it's strong or weak. Copying a new team every game never builds that."
     },
     {
       "question": "Why play the same board for several games?",
@@ -141,26 +141,26 @@
         },
         {
           "id": "b",
-          "text": "The shop offers its units more often"
+          "text": "The shop starts offering its units to you more often"
         },
         {
           "id": "c",
-          "text": "Other players cannot buy its units"
+          "text": "Other players can no longer buy its units"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Repeating a board makes its choices quicker, which leaves you time to notice more."
+      "explanation": "Each game on the same board makes its choices quicker, which leaves you time to notice more. The shop and the other players don't change: the gain is in how well you play it."
     },
     {
       "question": "Your board's perfect items aren't coming. What does the lesson suggest?",
       "options": [
         {
           "id": "a",
-          "text": "Build items that do a similar job, because they're usually enough"
+          "text": "Build items that do a similar job for the same units"
         },
         {
           "id": "b",
-          "text": "Give up on the board straight away"
+          "text": "Give up on the board and switch to another one"
         },
         {
           "id": "c",
@@ -168,7 +168,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "You rarely need a board's perfect items, because items that do a similar job are usually enough."
+      "explanation": "You rarely need a board's perfect items, because items that do a similar job are usually enough. So the board still works, and there's no reason to give it up or wait."
     }
   ]
 }

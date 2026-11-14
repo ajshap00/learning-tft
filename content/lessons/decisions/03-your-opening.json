@@ -15,7 +15,7 @@
       "heading": "The opening is about direction",
       "lines": [
         "In stages 1 and 2 your main job is finding a direction: a plan for the team you'll build.",
-        "Play the strongest board the shop gives you, and commit when the game hands you a clear signal.",
+        "Play the strongest board the shop gives you, and commit to one plan when the game hands you a clear signal.",
         "A clear signal is an early copy of a key unit plus an item it can use, or an augment that points one way.",
         "Augments are offered at {{augmentRounds}}, so your first one arrives at the very start of stage 2."
       ],
@@ -61,7 +61,7 @@
       "heading": "When to play for wins",
       "lines": [
         "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades and an item or combat augment.",
-        "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} a round at {{streakStep3Length}} or more, on top of +{{pvpWinGold}} for each win against another player.",
+        "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more, plus +{{pvpWinGold}} gold for each win against another player.",
         "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
       ],
       "figure": {
@@ -112,7 +112,7 @@
       "heading": "Saving, in numbers",
       "lines": [
         "Saving is cheapest early: in stage 2, a loss with two enemy units left costs {{lossStage2With2Units}} health.",
-        "Meanwhile {{maxInterestGold}} gold held pays +{{maxInterest}} interest a round, and a long loss streak adds up to +{{maxStreakGold}} more.",
+        "Meanwhile, holding {{maxInterestGold}} gold earns the most interest, +{{maxInterest}} gold a round, and a long loss streak adds up to +{{maxStreakGold}} gold more.",
         "In stage 4 a loss costs {{damageStage4}} plus {{playerDamagePerUnit}} for each enemy unit left, so by then your saved gold must have bought a strong board."
       ],
       "figure": {
@@ -170,15 +170,15 @@
       "options": [
         {
           "id": "a",
-          "text": "An early copy of a key unit plus an item it can use"
+          "text": "An early key unit plus an item it can use"
         },
         {
           "id": "b",
-          "text": "Losing your first fight"
+          "text": "Losing your first fight against another player"
         },
         {
           "id": "c",
-          "text": "Having more gold than everyone else"
+          "text": "Holding more gold than any other player in the game"
         }
       ],
       "correctOptionId": "a",
@@ -197,26 +197,26 @@
         },
         {
           "id": "c",
-          "text": "It makes no difference"
+          "text": "It makes no difference which one you keep"
         }
       ],
       "correctOptionId": "a",
       "explanation": "A part that makes strong items for many boards is more likely to finish something useful with whatever you pick up next."
     },
     {
-      "question": "Why do mixed results pay least?",
+      "question": "Why does winning some fights and losing others pay least?",
       "options": [
         {
           "id": "a",
-          "text": "They earn no streak gold and still cost health"
+          "text": "It earns no streak gold and still costs health"
         },
         {
           "id": "b",
-          "text": "The carousel skips you"
+          "text": "You get skipped at the next carousel"
         },
         {
           "id": "c",
-          "text": "Your interest stops"
+          "text": "Your interest stops being paid that round"
         }
       ],
       "correctOptionId": "a",

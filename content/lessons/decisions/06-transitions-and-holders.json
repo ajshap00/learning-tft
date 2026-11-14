@@ -45,7 +45,7 @@
       "heading": "Commit or stay flexible",
       "lines": [
         "Early on, stay flexible: play your strongest units, build items that many carries use and keep two or three possible plans in mind.",
-        "Commit when the game hands you a clear signal, such as a 2-star key unit and items that suit it.",
+        "Commit to one plan when the game hands you a clear signal, such as a 2-star key unit and items that suit it.",
         "Committing too late costs you too: by stage 4 you need the pieces of one board, not a bench full of maybes."
       ],
       "figure": {
@@ -93,7 +93,7 @@
     "Late in stage 3, count which final units you already hold and which you still need.",
     "Next game, write down the round you moved your items, then ask whether the carry was ready."
   ],
-  "mistake": "Rolling for a 3-star of an early unit you plan to sell spends gold that the final board needed. Upgrade early units only as far as keeps you healthy. Save the big rolls for the units that stay.",
+  "mistake": "Rolling for a 3-star of an early unit you plan to sell spends gold that the final board needed. Upgrade early units only as far as you need to stay healthy. Save the big rolls for the units that stay.",
   "recap": [
     "In a good transition your board never gets weaker, because each new unit comes in only once it's better.",
     "A holder that uses the same kind of items lets your carry's items win fights before the carry even arrives.",
@@ -124,7 +124,7 @@
       "options": [
         {
           "id": "a",
-          "text": "No: upgrade them only as far as keeps you healthy"
+          "text": "No: upgrade them only as far as you need to save health"
         },
         {
           "id": "b",
@@ -136,14 +136,14 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Gold spent on units you'll sell soon is gone from the final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is."
+      "explanation": "Gold spent on units you'll sell soon can't help your final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is."
     },
     {
       "question": "When is the right time to commit to one plan?",
       "options": [
         {
           "id": "a",
-          "text": "When the game gives a clear signal, such as a 2-star key unit with fitting items"
+          "text": "When the game gives a clear signal, like a 2-star key unit with its items"
         },
         {
           "id": "b",
@@ -151,7 +151,7 @@
         },
         {
           "id": "c",
-          "text": "Never: staying open until stage 5 is safest"
+          "text": "Never: staying open to every plan until stage 5 is safest"
         }
       ],
       "correctOptionId": "a",
@@ -188,7 +188,7 @@
         },
         {
           "id": "flexible",
-          "text": "Keep the strongest units and let the items hold",
+          "text": "Keep your strongest units and leave the items on the holder",
           "risk": "You stay open a little longer, so you might pass on a unit that later turns out to be your carry."
         },
         {

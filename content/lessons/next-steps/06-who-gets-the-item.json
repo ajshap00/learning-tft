@@ -142,11 +142,11 @@
         },
         {
           "id": "c",
-          "text": "Nothing, because items can never move"
+          "text": "Nothing, because items stay on the unit that holds them"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Selling a unit puts its items back on your bench, so you can pass them to the stronger unit."
+      "explanation": "Selling a unit puts its items back on your bench, so you can pass them to the 2-star. A 2-star with the same job makes a better holder, so the items do more there."
     }
   ]
 }

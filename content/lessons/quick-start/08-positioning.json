@@ -25,7 +25,7 @@
       "lines": [
         "Units mostly attack the nearest enemy, so tanks standing in front take the first hits while your damage dealers work behind them.",
         "Melee units have to walk up close to hit, while ranged units can hit from far away, so a ranged unit can do its job from the back.",
-        "Marksmen, which hit again and again from range, and casters, which win fights with their ability, are the usual back-row units."
+        "Marksmen, which hit again and again from range, and casters, which win fights with a special move called their ability, are the usual back-row units."
       ],
       "figure": {"kind": "units", "pick": "back-line"}
     },
@@ -108,7 +108,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The back row keeps it far from the enemy, which matters because units mostly attack the nearest enemy."
+      "explanation": "Units mostly attack the nearest enemy, so in the back row, behind your tanks, a fragile ranged unit gets hit later, while it can still attack from range."
     },
     {
       "question": "Your carry is a melee unit. What helps it keep hitting?",
@@ -119,15 +119,15 @@
         },
         {
           "id": "b",
-          "text": "Standing alone in a far corner"
+          "text": "Standing alone in a far corner, away from your tanks"
         },
         {
           "id": "c",
-          "text": "Sitting on the bench until the fight ends"
+          "text": "Sitting on the bench, safe until the fight ends"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Melee units fight up close, so a tank beside your melee carry takes the first hits while the carry deals damage."
+      "explanation": "Melee units fight up close, so a tank beside your melee carry takes the first hits while the carry deals damage. Alone, the carry takes those hits itself, and on the bench it doesn't fight at all."
     },
     {
       "question": "The enemy's strongest units attack your left side. Where should your carry go?",
@@ -146,7 +146,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Keep your carry away from the side the enemy attacks, and remember that moving units between fights is free."
+      "explanation": "Keep your carry away from the side the enemy attacks, so their strongest units must get through the rest of your team first. Moving units between fights is free."
     }
   ]
 }

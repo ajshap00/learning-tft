@@ -47,7 +47,7 @@
             "Even if you lose a fight or two meanwhile, early losses cost only a little health."
           ],
           "changes": [
-            { "if": "If buying dropped you below 30 gold", "then": "Think twice: a cheap upgrade can still be worth it, but losing an interest step costs you a coin every round." },
+            { "if": "If buying dropped you below 30 gold", "then": "Think twice: a cheap upgrade can still be worth it, but dropping below 30 costs you a coin of interest every round." },
             { "if": "If the parts made a poor item", "then": "Combine them anyway rather than wait, because parts on the bench do nothing." }
           ]
         }

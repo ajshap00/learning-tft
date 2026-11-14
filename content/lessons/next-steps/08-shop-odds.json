@@ -108,7 +108,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Expensive units show up more often at high levels, so level up before you roll for them."
+      "explanation": "Your level sets the shop odds: low levels offer mostly cheap units, and expensive units show up more often as you level. So level up before you roll for them."
     },
     {
       "question": "Two other players hold copies of the unit you want. What does that mean for you?",
@@ -146,7 +146,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Reroll at a level where the cost you need is common, which for cheap units means a lower level."
+      "explanation": "Reroll at a level where the cost you need is common. For cheap units that's a lower level, because higher levels fill more of the shop with expensive units."
     }
   ]
 }

@@ -63,7 +63,7 @@
       "heading": "Capping out",
       "lines": [
         "A capped board is one the shop can barely improve: every unit upgraded as far as you can reasonably get it, at your final level.",
-        "Once you're capped, gold matters less and positioning matters more, because the remaining fights are decided by matchups.",
+        "Once you're capped, gold matters less and positioning more, because the remaining fights come down to matchups: who you meet and how you place against them.",
         "Until then, gold you still hold at the end is wasted, so spend it on the upgrades that remain."
       ],
       "figure": {
@@ -121,7 +121,7 @@
   ],
   "checks": [
     {
-      "question": "Stage 5, level 9, medium health, your carry and main tank both 1-star, a little over {{maxInterestGold}} gold. What fits?",
+      "question": "It's stage 5 and you're level 9, with medium health and a little over {{maxInterestGold}} gold. Your carry and main tank are both still 1-star. What fits?",
       "options": [
         {
           "id": "a",
@@ -133,11 +133,11 @@
         },
         {
           "id": "c",
-          "text": "Hold to keep full interest"
+          "text": "Hold your gold to keep full interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The board stands or falls on its carry and tank, so upgrading them comes before a bigger board. Interest matters little this late."
+      "explanation": "The board stands or falls on its carry and tank, so upgrading them comes before a bigger board. This late, few rounds are left for interest to pay you back."
     },
     {
       "question": "Three players are left. You're second in health and the third player is nearly knocked out. Your board loses to the leader. What does the lesson suggest?",
@@ -228,7 +228,7 @@
       "why": [
         "Upgrading the essential units does more for the board than one extra unit in a flex slot.",
         "You hold {{rolls}} rerolls' worth of gold, and this late interest has few rounds left to pay you back, so spending beats holding.",
-        "Each reroll can show copies for the carry, the tank or a flex upgrade.",
+        "Each reroll can show copies for the carry, the tank or an upgrade for a flex slot.",
         "Once the tank is upgraded and the board starts winning, leveling becomes the next upgrade."
       ],
       "changes": [
@@ -319,7 +319,7 @@
       "setup": [
         "It's 6-2 and three players are left: the leader with plenty of health, you with medium health, and a third player close to knocked out.",
         "Your board beats the third player but has lost to the leader each time you've met, and your 5-cost carry is still 1-star.",
-        "You have some gold, and one bold move left: selling two upgraded flex units to fund a big roll for your carry's next upgrade."
+        "You have some gold, and one bold move left: selling two upgraded units from your flex slots to fund a big roll for your carry's next upgrade."
       ],
       "state": {
         "stage": "6-2",
@@ -345,7 +345,7 @@
         },
         {
           "id": "bold",
-          "text": "Sell the two flex units and roll for the carry upgrade",
+          "text": "Sell two flex-slot units to roll for the carry upgrade",
           "risk": "If the roll misses, the board is weaker for a fight or two, which matters only if the third player can still pass you."
         },
         {
@@ -362,8 +362,8 @@
       ],
       "why": [
         "When your place is nearly secured, a bold move costs little if it fails and is the only real chance at 1st place.",
-        "Selling flex units, not essential ones, keeps the board's core while funding the roll.",
-        "If the roll hits, position against the leader's board for the deciding fights."
+        "Selling flex-slot units, not essential ones, keeps the board's core while funding the roll.",
+        "If the roll finds the upgrade, position against the leader's board for the deciding fights."
       ],
       "changes": [
         {

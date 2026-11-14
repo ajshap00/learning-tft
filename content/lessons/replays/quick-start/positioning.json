@@ -39,15 +39,15 @@
           "matters": [
             "Units mostly attack the nearest enemy, so whoever stands in front takes the first hits.",
             "The new unit is a melee tank, so it has to be close to the enemy to do its job.",
-            "Your carry is already safe in the back rows, behind your front line."
+            "Your carry is already safe in the back rows, behind your tanks."
           ],
           "why": [
             "Tanks go in the front rows and damage dealers in the back, so a new tank strengthens the wall that protects your carry.",
-            "Put it where the enemy will reach first, so it soaks up hits that would otherwise land on your back row."
+            "Put it where the enemy will reach first, so it takes hits that would otherwise land on your back row."
           ],
           "changes": [
             { "if": "If the new unit were a ranged caster", "then": "It would go in the back rows instead, where it can work from range behind your tanks." },
-            { "if": "If enemies jump to your back row", "then": "Keep a tank right beside your carry too, so the jumpers hit the tank first." }
+            { "if": "If enemies jump to your back row", "then": "Keep a tank right beside your carry too, so the units that jump in hit the tank first." }
           ]
         }
       ],
@@ -194,7 +194,7 @@
             {
               "id": "stay",
               "text": "Leave your carry where it is",
-              "risk": "Their strongest units and the jumper reach your carry first, and at low health a heavy loss could knock you out."
+              "risk": "Their strongest units and the unit that jumps in reach your carry first, and at low health a heavy loss could knock you out."
             },
             {
               "id": "front",
@@ -210,7 +210,7 @@
           ],
           "why": [
             "Moving your carry to the far corner makes the enemy's strongest units fight through more of your team before they reach it.",
-            "If you can, keep a tank right beside your carry in its new corner, so the jumper hits the tank first."
+            "If you can, keep a tank right beside your carry in its new corner, so the unit that jumps in hits the tank first."
           ],
           "changes": [
             { "if": "If their strength faced your other side", "then": "Leave your carry where it is, because it's already away from the attack." },

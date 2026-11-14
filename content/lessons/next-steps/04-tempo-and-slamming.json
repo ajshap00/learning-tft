@@ -108,19 +108,19 @@
       "options": [
         {
           "id": "a",
-          "text": "A finished item can't be split back into parts, so a flexible one stays useful"
+          "text": "Items can't be split, and your final board isn't set yet"
         },
         {
           "id": "b",
-          "text": "They cost less gold to build"
+          "text": "They cost less gold to build than other items"
         },
         {
           "id": "c",
-          "text": "They turn the holder into a 2-star"
+          "text": "They upgrade the unit holding them to 2-star"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A finished item can't be split back into parts, so early on an item many units can use keeps helping whatever your board becomes."
+      "explanation": "Once you build an item, it stays that item: you can't take it apart and build something else. Early on your final board isn't settled, so an item many units can use keeps helping whatever your board becomes."
     },
     {
       "question": "It's stage 2, you're losing health and you hold two parts. What does the lesson suggest?",
@@ -139,26 +139,26 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early in the game and losing health are both times to slam, because parts on the bench help in no fights."
+      "explanation": "Both facts point the same way: early on almost any finished item makes your board stronger, and losing health means you need fights won now. Parts on the bench help in no fights."
     },
     {
       "question": "When can holding a part make sense?",
       "options": [
         {
           "id": "a",
-          "text": "It's needed for your carry's key item and you're healthy and winning"
+          "text": "When your carry's key item needs it and you're healthy and winning"
         },
         {
           "id": "b",
-          "text": "You are losing every fight"
+          "text": "When you're losing every fight and your health is dropping"
         },
         {
           "id": "c",
-          "text": "Always, because the perfect item matters most"
+          "text": "Always, because waiting for the perfect item pays off later"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Hold a part only when it's needed for your carry's key item and you're healthy and winning anyway."
+      "explanation": "Holding a part only pays when it finishes your carry's most important item and you can afford to wait, because you're healthy and already winning. When your health is low, build now instead."
     }
   ]
 }

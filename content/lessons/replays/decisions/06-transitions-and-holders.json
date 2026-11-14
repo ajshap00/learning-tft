@@ -69,7 +69,7 @@
             },
             {
               "if": "With low health",
-              "then": "Roll deeper, for the carry and then the tank, because the next losses could knock you out."
+              "then": "Spend more of your gold on rerolls, for the carry and then the tank, because the next losses could knock you out."
             }
           ],
           "figure": {
@@ -372,11 +372,11 @@
           "options": [
             {
               "id": "a",
-              "text": "No, never upgrade a unit you'll replace"
+              "text": "No, never upgrade a unit you'll replace later"
             },
             {
               "id": "b",
-              "text": "Yes, and roll for its 3-star too"
+              "text": "Yes, and keep rolling for its 3-star too"
             },
             {
               "id": "c",

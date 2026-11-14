@@ -35,7 +35,7 @@
       "lines": [
         "Tanks are tough, with lots of health, armor and magic resist.",
         "They gain a little mana per attack and more from taking damage, and enemies are more likely to target them, which keeps hits off others.",
-        "Fighters gain mana per attack, plus a bonus that can change between sets."
+        "Fighters gain mana per attack, plus a bonus that can change between sets, the versions of the game that each bring their own units."
       ],
       "figure": {"kind": "units", "pick": "front-line"},
       "focus": "place"
@@ -170,7 +170,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The first half of a role is the damage type, and Magic units grow stronger with ability power."
+      "explanation": "The first half of a role is the damage type, and Magic units grow stronger with ability power. Where it stands and how it gains mana come from the second half, Tank."
     },
     {
       "question": "How does a tank fill its mana bar?",
@@ -196,19 +196,19 @@
       "options": [
         {
           "id": "a",
-          "text": "Nothing in front takes the hits, so they fall fast"
+          "text": "Nothing stands in front to take the hits"
         },
         {
           "id": "b",
-          "text": "They cannot cast their abilities"
+          "text": "None of them can cast their abilities"
         },
         {
           "id": "c",
-          "text": "They gain no mana at all"
+          "text": "None of them gains any mana"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Marksmen and casters are back-line jobs, so without tanks or fighters in front, enemies reach them at once."
+      "explanation": "Marksmen and casters are back-line jobs, so without tanks or fighters in front, enemies reach them at once. They still gain mana and cast, but they fall before they can do much."
     }
   ]
 }

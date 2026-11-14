@@ -97,38 +97,38 @@
       "options": [
         {
           "id": "a",
-          "text": "None, because mixed results pay no streak gold"
+          "text": "None, because the results keep changing"
         },
         {
           "id": "b",
-          "text": "The biggest streak bonus"
+          "text": "The biggest bonus, for every fight you played"
         },
         {
           "id": "c",
-          "text": "Double gold for both kinds"
+          "text": "A small streak bonus for the two wins"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Streak gold needs several wins or several losses in a row, so mixed results pay none."
+      "explanation": "Streak gold needs at least {{streakStep1Length}} wins or {{streakStep1Length}} losses in a row. Win, lose, win breaks the run each time, so it pays nothing, while the lost fight still costs health."
     },
     {
       "question": "You come out of a long loss streak with less health than most. What do you need from stage 4?",
       "options": [
         {
           "id": "a",
-          "text": "To win most of its fights, so spend your gold a round earlier"
+          "text": "Wins in most of its fights, so spend gold a round early"
         },
         {
           "id": "b",
-          "text": "Nothing, because the streak gold is enough"
+          "text": "Nothing special, because the streak gold covers you"
         },
         {
           "id": "c",
-          "text": "More losses, for earlier carousel picks"
+          "text": "More losses, so you get earlier carousel picks"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With less health than most, you need to win most of stage 4, which is why many players spend their gold a round earlier."
+      "explanation": "With less health than most players, you can't afford many more losses, and later losses cost more. So you need to win most of stage 4, which is why many players in that spot spend their gold a round earlier."
     },
     {
       "question": "You've won {{streakStep1Length}} fights in a row. What does the streak pay?",

@@ -89,7 +89,7 @@
       "heading": "Find the missing box",
       "lines": [
         "Say you lose a fight in stage 4 and your carry died early, before it got many hits in.",
-        "That loss cost {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit still standing, and the box to check first is the last damage one: range, or something protecting your carry.",
+        "That loss cost {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit left, and the box to check first is the damage checklist's last one: range, or something protecting your carry.",
         "Put a tank in front of it, or keep it away from the corner the enemy attacks, then watch the next fight."
       ],
       "figure": {
@@ -168,19 +168,19 @@
       "options": [
         {
           "id": "a",
-          "text": "Armor only cuts attack damage, so magic finds a weak spot"
+          "text": "Armor only cuts attack damage, leaving it weak to magic"
         },
         {
           "id": "b",
-          "text": "Armor stops working after a few items"
+          "text": "Armor stops working once a tank holds a few items"
         },
         {
           "id": "c",
-          "text": "Armor lowers the tank's health"
+          "text": "Each armor item lowers the tank's health a little"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Armor only cuts attack damage and magic resist only cuts magic damage. Health counts against both, so cover both kinds instead of piling up one resistance."
+      "explanation": "Armor only cuts attack damage, so the tank stays soft against magic, and the enemy only needs that kind. Mix in magic resist, or health, which counts against both."
     },
     {
       "question": "Which box on the damage checklist is a yes-or-no one?",
@@ -214,11 +214,11 @@
         },
         {
           "id": "c",
-          "text": "Whether it has the most health"
+          "text": "Whether it has more health than the unit it replaces"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Every unit must earn its place, and a costlier unit isn't automatically better."
+      "explanation": "Every unit should add to a trait that helps your carry or tick a checklist box. A costlier unit that does neither isn't automatically better."
     }
   ]
 }

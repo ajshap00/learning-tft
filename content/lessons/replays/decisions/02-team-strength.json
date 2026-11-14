@@ -13,7 +13,7 @@
           "setup": [
             "It's 4-3, you're level 8, and your 4-cost carry holds two items while your main tank holds one.",
             "You lost the last two fights the same way: the enemy front line kept healing, so your carry's damage never finished it.",
-            "You can build one more item this round, and scouting shows several boards in the lobby heal a lot."
+            "You can build one more item this round, and scouting shows several other players' boards heal a lot."
           ],
           "state": {
             "stage": "4-3",
@@ -50,7 +50,7 @@
           "matters": [
             "How you lost: the enemy healed back your damage, so your carry never broke through.",
             "Anti-heal is a yes-or-no box, and right now your board doesn't have it.",
-            "Scouting says healing is common in this lobby, so the box will matter in more than one fight."
+            "Scouting says healing is common among the boards you'll meet, so the box will matter in more than one fight."
           ],
           "why": [
             "When a yes-or-no box is empty and the enemy relies on it, filling it changes the fight more than adding to a box that's already ticked.",
@@ -59,7 +59,7 @@
           ],
           "changes": [
             {
-              "if": "If the lobby barely heals",
+              "if": "If the other boards barely heal",
               "then": "Anti-heal can wait, so build your carry's next damage item instead."
             },
             {
@@ -75,7 +75,7 @@
       ],
       "checks": [
         {
-          "question": "Your carry holds two attack damage items but attacks slowly, and fights end before it does much. Which box is emptiest?",
+          "question": "Your carry holds two attack damage items but attacks slowly, and fights end before it does much. Which checklist box is it missing most?",
           "options": [
             {
               "id": "a",
@@ -83,7 +83,7 @@
             },
             {
               "id": "b",
-              "text": "Attack speed, so it hits more often"
+              "text": "An attack speed item"
             },
             {
               "id": "c",

@@ -105,11 +105,11 @@
             },
             {
               "id": "b",
-              "text": "On the bench, until the carry arrives"
+              "text": "On the bench, so it's ready when the carry arrives"
             },
             {
               "id": "c",
-              "text": "On whichever unit cost the least"
+              "text": "On whichever unit on your board cost the least"
             }
           ],
           "correctOptionId": "a",
@@ -414,15 +414,15 @@
           "options": [
             {
               "id": "a",
-              "text": "Every player buys from one shared pool, so their copies are gone for you"
+              "text": "Their copies come out of the one pool every player shares"
             },
             {
               "id": "b",
-              "text": "The shop hides a unit once two players own it"
+              "text": "The shop stops offering a unit once two players own it"
             },
             {
               "id": "c",
-              "text": "Those units cost more gold to buy"
+              "text": "Units that others collect start costing you more gold"
             }
           ],
           "correctOptionId": "a",

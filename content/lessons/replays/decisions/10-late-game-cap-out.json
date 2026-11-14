@@ -87,7 +87,7 @@
           "options": [
             {
               "id": "a",
-              "text": "The flex units, since they're cheaper to upgrade"
+              "text": "The units in flex slots, since they're cheaper to upgrade"
             },
             {
               "id": "b",
@@ -150,7 +150,7 @@
           "title": "Four left and a rival close behind",
           "setup": [
             "It's 5-5 and four players are left: the leader far ahead, you second with medium health and the third player close behind you.",
-            "Your 3-cost carry and main tank are 3-star with three items each, and some flex units are still 1-star.",
+            "Your 3-cost carry and main tank are 3-star with three items each, and some units in your flex slots are still 1-star.",
             "The third player has beaten you once and could still pass you."
           ],
           "state": {
@@ -170,12 +170,12 @@
           "options": [
             {
               "id": "bold",
-              "text": "Sell two flex units to fund a big roll for 5-cost units",
+              "text": "Sell two flex-slot units to fund a big roll for 5-cost units",
               "risk": "If the roll misses, your board is weaker for the fights that decide whether the third player passes you."
             },
             {
               "id": "safe",
-              "text": "Level to 8, then upgrade flex units with what's left",
+              "text": "Level to 8, then upgrade flex-slot units with what's left",
               "risk": "Your board stays a step behind the leader, so 1st place is less likely."
             },
             {
@@ -188,12 +188,12 @@
           "matters": [
             "The player below you could still pass you, so your place isn't secured yet.",
             "Level 8 costs {{levelGold}} gold from here and leaves {{goldAfterLevel}} for a few rerolls.",
-            "Your essential units are finished, so the gains left are an extra unit and flex upgrades."
+            "Your essential units are finished, so the gains left are an extra unit and upgrades for your flex slots."
           ],
           "why": [
             "When the player below you could still pass you, keep the board that beats them and spend only on safe upgrades.",
-            "A level and a few flex upgrades make the board stronger for sure, while selling units for a gamble could make it weaker.",
-            "The spend-or-save table would hold here, but late in the game few rounds are left for interest to pay you back, so safe upgrades beat saving."
+            "A level and a few flex-slot upgrades make the board stronger for sure, while selling units for a gamble could make it weaker.",
+            "The first Advanced lesson's spend-or-save rule would say hold here, but this late, few rounds are left for interest to pay you back, so safe upgrades beat saving."
           ],
           "changes": [
             {
@@ -284,7 +284,7 @@
           "title": "A finished core at level 8",
           "setup": [
             "It's 5-6 and your board rolled at a low level for its 1-cost 3-stars before leveling to 8.",
-            "Your 1-cost carry and your main tank are 3-star with three items each, and three flex units are still 1-star.",
+            "Your 1-cost carry and your main tank are 3-star with three items each, and the three units in your flex slots are still 1-star.",
             "Your health is medium, and you hold well over {{maxInterestGold}} gold."
           ],
           "state": {
@@ -304,13 +304,13 @@
           "options": [
             {
               "id": "roll8",
-              "text": "Roll at 8 to 2-star your flex units",
-              "risk": "Flex upgrades add less than a new strong unit, and at 8 the shop rarely shows the 5-cost units that could fill a new slot."
+              "text": "Roll at 8 to get your flex-slot units to 2-star",
+              "risk": "Upgrades for flex slots add less than a new strong unit, and at 8 the shop rarely shows the 5-cost units that could fill a new slot."
             },
             {
               "id": "level9",
               "text": "Level to 9, then roll a little for a strong unit",
-              "risk": "You drop below {{maxInterestGold}}, and the flex units stay 1-star for now."
+              "risk": "You drop below {{maxInterestGold}}, and the flex-slot units stay 1-star for now."
             },
             {
               "id": "hold",

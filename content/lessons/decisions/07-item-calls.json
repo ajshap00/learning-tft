@@ -1,0 +1,301 @@
+{
+  "id": "item-calls",
+  "track": "decisions",
+  "order": 7,
+  "title": "Make item calls for your board",
+  "subtitle": "When to slam, what to build, and when an item sets your plan.",
+  "icon": "item-call",
+  "goal": "choose which item to build, and when, by looking at the board you actually have.",
+  "buildsOn": [
+    "tempo-and-slamming",
+    "who-gets-the-item",
+    "team-strength"
+  ],
+  "visual": "situations",
+  "visualAlt": "Two worked situations, three item parts early in the game and one item to build in stage 4. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "pictureTask": "Pick a move in each one, then read the walkthrough to see how the board decides the item.",
+  "sections": [
+    {
+      "heading": "Flexible and specific items",
+      "lines": [
+        "Some finished items suit many carries, while others do one job for one kind of unit, and that difference decides how early you can build them.",
+        "A flexible item is safe to build early, because whichever carry you end up with can probably use it.",
+        "A specific item is strongest when you already know who will hold it, so it usually waits until your plan is clear."
+      ],
+      "figure": {
+        "kind": "recipe",
+        "item": "carry"
+      }
+    },
+    {
+      "heading": "Judge by the actual board",
+      "lines": [
+        "An item is only as good as the unit holding it, so look at your carry's damage type, range and job before you build.",
+        "Attack damage does little on a caster, and a tank item does little on a back-line unit that is never hit.",
+        "The cheat sheet shows each item's best holders, which helps when two items look equally strong."
+      ],
+      "figure": {
+        "kind": "items",
+        "show": "carry"
+      }
+    },
+    {
+      "heading": "Choosing between strong options",
+      "lines": [
+        "When two items both look good, build the one that fixes how you're losing right now.",
+        "If your front line falls before your carry gets going, a tank item wins more fights than a third damage item.",
+        "If your front line holds but the enemy outlasts you, the carry's next damage item is the better call."
+      ],
+      "figure": {
+        "kind": "items",
+        "show": "tank"
+      }
+    },
+    {
+      "heading": "Items that set plans",
+      "lines": [
+        "Early in the game, a finished item that suits one kind of carry is a signal, and following it is often the easiest direction.",
+        "Later, when your board is mostly built, don't tear it apart for one item; give the item to the best unit you have instead.",
+        "An emblem works the same way: early it can point you at a trait, while late it's only worth using if it switches a trait up a step."
+      ],
+      "figure": {
+        "kind": "recipe",
+        "item": "emblem"
+      }
+    },
+    {
+      "heading": "Parts you hold",
+      "lines": [
+        "Holding parts is like holding gold: it buys a better item later and costs strength now.",
+        "With high health and your carry's key item one part away, waiting can be right; otherwise build now.",
+        "When you hold three parts, you build one item and keep one part, so keep the part that finishes something useful for most boards."
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Before you build",
+        "items": [
+          "Who holds it now, and who holds it later?",
+          "Does it suit their damage type and job?",
+          "Does it fix how I'm losing fights?",
+          "Which part do I keep, and what can it finish?"
+        ]
+      }
+    }
+  ],
+  "terms": [
+    {
+      "term": "flexible item",
+      "meaning": "A finished item that many different carries can use."
+    }
+  ],
+  "inGame": [
+    "In stage 2, build items early, preferring flexible ones, because a finished item helps every fight from then on.",
+    "Point at an item to read what it gives before you build it, and check it suits the unit that will hold it.",
+    "After a lost fight in stage 4, ask whether your front line or your carry gave way first, then build for that.",
+    "At a carousel, pick the part that finishes the item your board needs most.",
+    "Next game, before each item, say out loud who will hold it now and who will hold it later."
+  ],
+  "mistake": "Building the strongest-looking item for a unit that can't use it wastes both parts, because a finished item can't be split. Check the holder's damage type and job first. If no one on your board fits, hold the parts or build a flexible item.",
+  "checks": [
+    {
+      "question": "Stage 4: your front line keeps falling before your carry gets going. You can build your carry's third item or your main tank's second. Which?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The main tank's item, to hold the front line longer"
+        },
+        {
+          "id": "b",
+          "text": "The carry's item, because damage always comes first"
+        },
+        {
+          "id": "c",
+          "text": "Neither: hold both parts for later"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Build for how you're losing. If the front line falls first, your carry never gets the time to deal its damage, so the tank item wins more fights."
+    },
+    {
+      "question": "It's stage 2 and you hold three parts with no clear plan. What does the lesson suggest?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Build a flexible item for a unit that can use it, and keep the most useful part"
+        },
+        {
+          "id": "b",
+          "text": "Hold all three until you know your final carry"
+        },
+        {
+          "id": "c",
+          "text": "Build the most specific item you can, then find a carry for it"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "An early flexible item helps now and fits most plans, and the part you keep decides what you can finish next."
+    },
+    {
+      "question": "Stage 4, your board is mostly built, and the carousel gives you an item that suits a different kind of carry. What fits best?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give it to the best unit on your board that can use it"
+        },
+        {
+          "id": "b",
+          "text": "Switch to a new board built around that item"
+        },
+        {
+          "id": "c",
+          "text": "Sell your carry to make room for one that uses it"
+        }
+      ],
+      "correctOptionId": "a",
+      "explanation": "Late in the game, one item isn't worth rebuilding a board for. Early, an item like that can set your plan; by stage 4 it fits into the board you have."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "three-parts",
+      "title": "Three parts at 2-5",
+      "setup": [
+        "It's 2-5 and you hold three item parts, so you can build one finished item and keep one part.",
+        "Your strongest unit is a 2-star 3-cost unit, the carry of a board that stays at level 7 and rolls there.",
+        "Your health is high after a mixed stage."
+      ],
+      "state": {
+        "stage": "2-5",
+        "health": 72,
+        "gold": 22,
+        "level": 4,
+        "xp": 4,
+        "results": "LWL"
+      },
+      "scene": {
+        "plan": "reroll",
+        "carryCost": 3,
+        "carryStars": 2,
+        "parts": 3,
+        "highlight": "carry"
+      },
+      "question": "What's the item call?",
+      "options": [
+        {
+          "id": "build-for-it",
+          "text": "Build an item your 2-star unit uses, keep the most useful part",
+          "risk": "If you later switch to another carry, the item may not suit it, though you can move it to whichever unit fits best."
+        },
+        {
+          "id": "hold",
+          "text": "Hold all three parts until your plan is clear",
+          "risk": "Parts on the bench help in no fights, so you play the rest of stage 2 weaker than you could."
+        },
+        {
+          "id": "specific",
+          "text": "Build the item that suits a carry you don't have yet",
+          "risk": "It sits on a unit that can't use it well, and a finished item can't be split back into parts."
+        }
+      ],
+      "bestOptionId": "build-for-it",
+      "matters": [
+        "Your strongest unit is a 2-star, which is the kind of unit an early item helps most.",
+        "In stage 2, almost any finished item on a unit that can use it makes the board stronger.",
+        "With three parts, the one you keep decides what you can finish when the next part arrives."
+      ],
+      "why": [
+        "An early item on an upgraded unit is the most reliable way to start winning, and it also points you towards that unit's board.",
+        "Build the pair that makes an item your 2-star can use, and keep the part that makes strong items for the most boards.",
+        "The items stay useful even if the plan changes, because selling the holder later returns them to your bench."
+      ],
+      "changes": [
+        {
+          "if": "If no unit could use any item",
+          "then": "Build the most flexible item and give it to your strongest unit anyway, or hold one more round if your health is high."
+        },
+        {
+          "if": "With low health",
+          "then": "Build now without waiting for the perfect pair: an item in the next fight beats a better one later."
+        },
+        {
+          "if": "If a carousel is next",
+          "then": "Keep the part that pairs with the most carousel parts, so the pick there finishes something useful."
+        }
+      ],
+      "figure": {
+        "kind": "recipe",
+        "item": "opening"
+      }
+    },
+    {
+      "id": "carry-or-tank",
+      "title": "One item to build in stage 4",
+      "setup": [
+        "It's 4-2, you're level 8, and your 4-cost carry holds two items while your main tank holds one.",
+        "You can build one more finished item this round.",
+        "In the last two fights your front line fell early and your carry died soon after, and your health is medium."
+      ],
+      "state": {
+        "stage": "4-2",
+        "health": 51,
+        "gold": 30,
+        "level": 8,
+        "xp": 6,
+        "results": "WLL"
+      },
+      "scene": {
+        "plan": "fast-level",
+        "carryCost": 4,
+        "highlight": "carry-and-tank"
+      },
+      "question": "Which item do you build?",
+      "options": [
+        {
+          "id": "carry",
+          "text": "The carry's third item",
+          "risk": "More damage helps only if the carry lives long enough to deal it, and so far it hasn't."
+        },
+        {
+          "id": "tank",
+          "text": "The main tank's second item",
+          "risk": "Your carry stays a little weaker for now, so fights you'd win on damage alone may take longer."
+        },
+        {
+          "id": "hold",
+          "text": "Hold the parts for a perfect item later",
+          "risk": "Stage 4 losses cost {{stageDamage}} plus the enemy units left, and parts on the bench stop none of that."
+        }
+      ],
+      "bestOptionId": "tank",
+      "matters": [
+        "How you're losing: the front line falls first, which leaves the carry exposed.",
+        "Your health is medium, so holding parts for later costs more than it saves.",
+        "Your carry already has two damage items, while your tank has only one defensive item."
+      ],
+      "why": [
+        "Build for the side that gives way first: a tank that lasts longer gives your carry the time to use the damage it already has.",
+        "This matches the tank checklist: health and resistances on the front line come before a third damage item when the front line is the problem.",
+        "Once the front line holds, the carry's third item becomes the next call."
+      ],
+      "changes": [
+        {
+          "if": "If your front line held but the enemy outlasted you",
+          "then": "Build the carry's third item, because damage is now what's missing."
+        },
+        {
+          "if": "If enemy units jumped onto your carry",
+          "then": "Move the carry away from them first, then think about a defensive item for the carry itself."
+        },
+        {
+          "if": "With high health",
+          "then": "Holding one part for the carry's perfect item can work, but only if the front line problem is solved another way."
+        }
+      ],
+      "exception": "Some carries are built to fight in front, and for them a defensive item can be part of the carry's own build. Read the carry's role before splitting items into tank and carry.",
+      "figure": {
+        "kind": "items",
+        "show": "tank"
+      }
+    }
+  ]
+}

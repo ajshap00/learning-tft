@@ -2,6 +2,7 @@ import type { BoardView } from "@/lib/boards";
 import type { PlayStep } from "@/lib/boards/derive";
 import type { TextPart } from "@/lib/boards/tips";
 import { getGlossary } from "@/lib/glossary";
+import { splitCondition } from "@/lib/boards/present";
 import { AugmentChips } from "./AugmentChips";
 import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
 import { StrengthChip } from "./StrengthChip";
@@ -72,25 +73,40 @@ function Sentences({ step }: { step: PlayStep }) {
   );
 }
 
-/** One half of the "When to play it" box: a heading with its mark, then short lines with glossary words linked. */
-function WhenList({ title, lines, tone }: { title: string; lines: BoardView["when"]["play"]; tone: "play" | "skip" }) {
+/** One half of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
+function WhenList({ title, lines, tone, id }: { title: string; lines: BoardView["when"]["play"]; tone: "play" | "skip"; id: string }) {
   if (lines.length === 0) return null;
+  const text = tone === "play" ? "text-correct" : "text-retry";
   const mark = tone === "play" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry";
   return (
     <div className="min-w-0">
-      <p className={`m-0 mb-1.5 flex items-center gap-2 text-sm font-bold tracking-wide uppercase ${tone === "play" ? "text-correct" : "text-retry"}`}>
+      <p id={id} className={`m-0 mb-2 flex items-center gap-2 text-sm font-bold tracking-wide uppercase ${text}`}>
         <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full text-xs leading-none ${mark}`}>
           {tone === "play" ? "\u2713" : "\u2715"}
         </span>
         {title}
       </p>
-      <ul className="m-0 list-none space-y-1 p-0 text-base leading-snug">
-        {lines.map((line) => (
-          <li key={line.text} className="flex gap-2">
-            <span aria-hidden="true" className={`mt-[0.55em] size-1.5 shrink-0 rounded-full ${tone === "play" ? "bg-correct" : "bg-retry"}`} />
-            <span className="min-w-0">{line.parts ? <Parts parts={line.parts} /> : line.text}</span>
-          </li>
-        ))}
+      <ul aria-labelledby={id} className="m-0 list-none space-y-2 p-0 text-base leading-snug">
+        {lines.map((line) => {
+          const split = splitCondition(line);
+          return (
+            <li key={line.text} className="flex gap-2.5">
+              <span aria-hidden="true" className={`mt-[0.5em] size-1.5 shrink-0 rounded-full ${tone === "play" ? "bg-correct" : "bg-retry"}`} />
+              <span className="min-w-0 text-ink-muted">
+                {split ? (
+                  <>
+                    <strong className="font-bold text-ink">
+                      <Parts parts={split.lead} />
+                    </strong>
+                    <Parts parts={split.rest} />
+                  </>
+                ) : (
+                  <span className="text-ink">{line.parts ? <Parts parts={line.parts} /> : line.text}</span>
+                )}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -124,7 +140,7 @@ export function BoardCard({ board }: { board: BoardView }) {
     <article
       id={board.id}
       aria-labelledby={headingId}
-      className="flex min-w-0 scroll-mt-20 sm:scroll-mt-36 flex-col gap-5 rounded-card bg-surface p-4 shadow-card sm:gap-6 sm:p-6"
+      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 rounded-card bg-surface p-4 shadow-card sm:scroll-mt-36 sm:p-6"
     >
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
@@ -149,65 +165,73 @@ export function BoardCard({ board }: { board: BoardView }) {
       </header>
 
       {(board.when.play.length > 0 || board.when.skip.length > 0) && (
-        <section aria-labelledby={`${headingId}-when`} className="rounded-control border border-line bg-sunken/60 px-4 py-3">
-          <h3 id={`${headingId}-when`} className={`m-0 ${LABEL}`}>
+        <section aria-labelledby={`${headingId}-when`} className="rounded-control border border-line bg-sunken/60 px-4 py-3.5 sm:px-5">
+          {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
+          <h3 id={`${headingId}-when`} className="sr-only">
             When to play it
           </h3>
-          <div className="mt-2 grid gap-3 md:grid-cols-2 md:gap-5">
-            <WhenList title="Play it when" lines={board.when.play} tone="play" />
-            <WhenList title="Skip it when" lines={board.when.skip} tone="skip" />
+          {/* Side by side with a hairline between them once each half has room for its lines. */}
+          <div className="grid gap-4 @2xl:grid-cols-2 @2xl:gap-0 @2xl:divide-x @2xl:divide-line">
+            <div className="min-w-0 @2xl:pr-6">
+              <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} />
+            </div>
+            <div className="min-w-0 border-t border-line pt-4 empty:hidden @2xl:border-t-0 @2xl:pt-0 @2xl:pl-6">
+              <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} />
+            </div>
           </div>
         </section>
       )}
 
-      {/* Picture beside items and traits from laptop width; in the wide details panel (xl) picture, items and traits are three columns. */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,0.85fr)] xl:gap-8">
-        <div className="flex min-w-0 flex-col gap-4">
-          <section aria-labelledby={`${headingId}-positioning`}>
-            <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
-              Positioning
-            </h3>
-            <BoardPicture board={board} />
-          </section>
-          {board.augments.length > 0 && (
-            <section aria-labelledby={`${headingId}-augments`}>
-              <h3 id={`${headingId}-augments`} className={`mb-2 ${LABEL}`}>
-                Good augments
-              </h3>
-              <AugmentChips augments={board.augments} labelId={`${headingId}-augments`} />
-            </section>
-          )}
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-5 xl:contents">
-          <section aria-labelledby={`${headingId}-carry`} className="min-w-0">
-            <h3 id={`${headingId}-carry`} className={`mb-2 ${LABEL}`}>
-              Items
-            </h3>
-            <ItemHolders board={board} />
-          </section>
-          <section aria-labelledby={`${headingId}-traits`} className="min-w-0">
-            <h3 id={`${headingId}-traits`} className={`mb-2 ${LABEL}`}>
-              Traits
-            </h3>
-            <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-              {board.traits.map((trait) => (
-                <TraitChip key={trait.id} trait={trait} />
-              ))}
-            </ul>
-          </section>
-        </div>
+      {/*
+        The comp at a glance, laid out by the card's own width (container queries, so the same card fits the
+        details panel at any size): narrow, one column (board, items, traits); medium, the board beside a
+        narrow column of traits (always seven or eight, so the two stay even) with the item cards across the
+        width under them; wide, the board beside the item cards
+        with the traits under the items. The board's ground stretches to its row, so no column leaves a hole. Good augments then span the width.
+      */}
+      <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_12.5rem] @3xl:gap-x-6 @3xl:[grid-template-areas:'board_traits'_'items_items'] @6xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] @6xl:grid-rows-[auto_1fr] @6xl:gap-x-8 @6xl:[grid-template-areas:'board_items'_'board_traits']">
+        <section aria-labelledby={`${headingId}-positioning`} className="flex min-w-0 flex-col @3xl:[grid-area:board]">
+          <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
+            Positioning
+          </h3>
+          <BoardPicture board={board} fill />
+        </section>
+        <section aria-labelledby={`${headingId}-carry`} className="min-w-0 @3xl:[grid-area:items]">
+          <h3 id={`${headingId}-carry`} className={`mb-2 ${LABEL}`}>
+            Items
+          </h3>
+          <ItemHolders board={board} />
+        </section>
+        <section aria-labelledby={`${headingId}-traits`} className="min-w-0 @3xl:[grid-area:traits]">
+          <h3 id={`${headingId}-traits`} className={`mb-2 ${LABEL}`}>
+            Traits
+          </h3>
+          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-1.5 p-0">
+            {board.traits.map((trait) => (
+              <TraitChip key={trait.id} trait={trait} fill />
+            ))}
+          </ul>
+        </section>
       </div>
 
+      {board.augments.length > 0 && (
+        <section aria-labelledby={`${headingId}-augments`}>
+          <h3 id={`${headingId}-augments`} className={`mb-2 ${LABEL}`}>
+            Good augments
+          </h3>
+          <AugmentChips augments={board.augments} labelId={`${headingId}-augments`} />
+        </section>
+      )}
+
       {board.steps.length > 0 && (
-        <section aria-labelledby={`${headingId}-how`} className="border-t border-line pt-5">
+        <section aria-labelledby={`${headingId}-how`} className="border-t border-line pt-4">
           <h3 id={`${headingId}-how`} className={`mb-2 ${LABEL}`}>
             How to play it
           </h3>
-          {plan && <p className="m-0 mb-4 max-w-prose text-lg leading-snug">{plan.text}</p>}
+          {plan && <p className="m-0 mb-3 max-w-prose text-lg leading-snug">{plan.text}</p>}
 
           {/* The stages: one column on phones (each is at most three short lines, so nothing needs folding), two balanced columns from tablet width, a row of four in the wide panel. */}
-          <ol className="m-0 grid list-none gap-2 p-0 md:grid-cols-2 md:gap-3 xl:grid-flow-col xl:grid-cols-none xl:auto-cols-fr" aria-label="Stage by stage">
+          <ol className="m-0 grid list-none gap-2 p-0 @2xl:grid-cols-2 @2xl:gap-3 @5xl:grid-flow-col @5xl:grid-cols-none @5xl:auto-cols-fr" aria-label="Stage by stage">
             {blocks.map((step) => (
               <li key={step.label} className="min-w-0 rounded-control bg-sunken px-3.5 py-2.5">
                 <p className="m-0 mb-1.5">

@@ -68,6 +68,8 @@ export function toPlayerMatchRecord(raw: RiotMatchDto, puuid: string): PlayerMat
     placement: player.placement,
     level: player.level,
     lastRound: player.last_round,
+    // The column is NOT NULL, so a missing number is saved as 0. Nothing reads it back:
+    // grades and the lobby read gold from the raw match, where missing stays unknown.
     goldLeft: player.gold_left ?? 0,
     damageToPlayers: player.total_damage_to_players ?? 0,
     playersEliminated: player.players_eliminated ?? 0,
@@ -85,6 +87,27 @@ export function toPlayerMatchRecord(raw: RiotMatchDto, puuid: string): PlayerMat
       tierTotal: trait.tier_total,
     })),
   };
+}
+
+/**
+ * The PUUID the player played a stored game with. A player who changes their
+ * Riot ID keeps their old games (lib/player/link.ts), so it is not always the
+ * linked one: the player is the participant whose placement, level and last
+ * round match the saved game, the linked PUUID first. Null when no single
+ * participant fits. Stored JSON is not trusted.
+ */
+export function ownPuuid(
+  raw: RiotMatchDto,
+  game: { placement: number; level: number; lastRound: number },
+  linkedPuuid: string,
+): string | null {
+  const participants = Array.isArray(raw?.info?.participants) ? raw.info.participants : [];
+  const fits = participants
+    .filter((p) => p?.placement === game.placement && p.level === game.level && p.last_round === game.lastRound)
+    .map((p) => p.puuid)
+    .filter((puuid): puuid is string => typeof puuid === "string" && puuid !== "");
+  if (fits.includes(linkedPuuid)) return linkedPuuid;
+  return fits.length === 1 ? fits[0] : null;
 }
 
 /**

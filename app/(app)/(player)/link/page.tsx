@@ -91,7 +91,7 @@ async function LinkContent() {
       </Card>
       <h2 className="mt-12 text-2xl">Link a different Riot ID</h2>
       <p className="mt-2 mb-6 text-base text-ink-muted">
-        You can link one Riot ID at a time. Linking another one replaces this one.
+        You can link one Riot ID at a time. Linking another one replaces this one; the games and grades you already have stay in your history.
       </p>
       <LinkRiotIdForm replacing />
     </TesterFrame>

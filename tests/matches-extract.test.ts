@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   hasPlayerName,
+  ownPuuid,
   patchFromGameVersion,
   removeOtherPlayersNames,
   removePlayerName,
@@ -137,5 +138,33 @@ describe("hasPlayerName", () => {
     expect(hasPlayerName(removePlayerName(match, LINKED_PUUID), LINKED_PUUID)).toBe(false);
     expect(hasPlayerName(match, "someone-else")).toBe(false);
     expect(hasPlayerName({ info: {} } as unknown as RiotMatchDto, LINKED_PUUID)).toBe(false);
+  });
+});
+
+describe("ownPuuid", () => {
+  const game = { placement: linked.placement, level: linked.level, lastRound: linked.last_round };
+
+  it("is the linked PUUID when the player is in the game", () => {
+    expect(ownPuuid(match, game, LINKED_PUUID)).toBe(LINKED_PUUID);
+  });
+
+  it("finds the seat of a game kept from a Riot ID linked before", () => {
+    expect(ownPuuid(match, game, "new-account")).toBe(LINKED_PUUID);
+  });
+
+  it("finds the old seat even when the new account sat in the same lobby", () => {
+    const other = match.info.participants.find((p) => p.puuid !== LINKED_PUUID)!;
+    expect(ownPuuid(match, game, other.puuid)).toBe(LINKED_PUUID);
+  });
+
+  it("gives every seat of the fixture a single match", () => {
+    for (const p of match.info.participants) {
+      expect(ownPuuid(match, { placement: p.placement, level: p.level, lastRound: p.last_round }, "x")).toBe(p.puuid);
+    }
+  });
+
+  it("is null when no participant fits, or the stored JSON has no participants", () => {
+    expect(ownPuuid(match, { ...game, placement: 99 }, "x")).toBeNull();
+    expect(ownPuuid({} as RiotMatchDto, game, LINKED_PUUID)).toBeNull();
   });
 });

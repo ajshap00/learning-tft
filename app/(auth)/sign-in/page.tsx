@@ -27,7 +27,7 @@ const KEEPS = ["Lessons you have finished", "Your quiz grades and final quiz res
 export default function SignInPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Container width="narrow" className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-start md:gap-10">
+      <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] md:items-start md:gap-10">
         <header>
           <h1 className="text-4xl sm:text-5xl">Sign in</h1>
           <p className="mt-3 max-w-prose text-lg text-ink-muted">
@@ -111,14 +111,14 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
       {!anyReady && (
         <p className="m-0 text-base text-ink-muted">Sign-in is not switched on yet. Everything else works without it.</p>
       )}
-      <p className="m-0 text-sm text-ink-muted">
+      <p className="m-0 text-base text-ink-muted">
         The first sign-in makes your account. From Google or Discord we keep only your email address and their ID for your account.{" "}
         <a href="#your-data" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
           What we fetch from Riot
         </a>
       </p>
       <Button href={LESSONS_HREF} variant="ghost" fullWidth>
-        Keep learning without an account
+        Learn without an account
       </Button>
     </div>
   );

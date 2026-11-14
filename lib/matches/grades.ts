@@ -4,6 +4,7 @@ import { RATING_CONFIG_VERSION } from "@/config/rating";
 import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
 import type { RiotMatchDto } from "@/lib/riot/types";
 import { getSetLookup, standardQueueIds } from "@/lib/sets";
+import { ownPuuid } from "./extract";
 import { gradeStoredGame } from "./grading";
 
 function asJson(value: unknown): Prisma.InputJsonValue {
@@ -38,16 +39,22 @@ export async function ensureGrades(prisma: PrismaClient, userId: string): Promis
         { grade: { is: { configVersion: { not: RATING_CONFIG_VERSION } } } },
       ],
     },
-    select: { id: true, match: { select: { raw: true, setNumber: true } } },
+    select: {
+      id: true,
+      placement: true,
+      level: true,
+      lastRound: true,
+      match: { select: { raw: true, setNumber: true } },
+    },
   });
 
   let graded = 0;
   for (const row of pending) {
-    const grade = gradeStoredGame(
-      { raw: row.match.raw as unknown as RiotMatchDto, setNumber: row.match.setNumber },
-      account.puuid,
-      getSetLookup,
-    );
+    const raw = row.match.raw as unknown as RiotMatchDto;
+    // A game kept from a Riot ID linked before is graded for the player who played it.
+    const puuid = ownPuuid(raw, row, account.puuid);
+    if (!puuid) continue;
+    const grade = gradeStoredGame({ raw, setNumber: row.match.setNumber }, puuid, getSetLookup);
     if (!grade) continue;
 
     const data = {

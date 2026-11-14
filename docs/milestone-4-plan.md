@@ -198,7 +198,7 @@ model QuizAnswer {
 - strips this PUUID's `riotIdGameName` and `riotIdTagline` from `Match.raw` for matches other users still link to, with a new `removePlayerName(raw, puuid)` beside `removeOtherPlayersNames` in `lib/matches/extract.ts`;
 - deletes the `LeagueEntries` row for that PUUID.
 
-**Problem in today's code:** when you link a different Riot ID, `saveRiotLink` (`lib/player/link.ts`) deletes your games but leaves `Match` rows that can still hold the old account's name in `raw`. Plan: call the shared cleanup there too.
+**Problem in today's code:** when you link a different Riot ID, `saveRiotLink` (`lib/player/link.ts`) deletes your games but leaves `Match` rows that can still hold the old account's name in `raw`. Plan: call the shared cleanup there too. (Changed 2026-11-14, owner: relinking now keeps the user's games and grades as history and only removes the old Riot ID and cached ranks; see `lib/player/link.ts`.)
 
 ### Lesson progress and quiz gradebook (uploaded from the browser once)
 

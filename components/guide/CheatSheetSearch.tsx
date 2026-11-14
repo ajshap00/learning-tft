@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState, useMemo, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AugmentIcon } from "@/components/game/AugmentCard";
 import { ItemPicture } from "@/components/game/InfoCards";
 import { TraitHex } from "@/components/game/TraitBadge";
@@ -20,13 +20,31 @@ import {
   type SearchPayload,
 } from "@/lib/search/match";
 import { openEntry } from "./open-entry";
+import { SectionBarSearch } from "./SectionNav";
 
 /** Results shown at first, and how many more each "Show more" adds. */
 const FIRST = 10;
 const MORE = 20;
 
-/** The id of the search input: the section bar's Search link focuses it. */
+/** The id of the search input. */
 export const CHEAT_SEARCH_ID = "cheat-search";
+const PANEL_ID = "cheat-search-panel";
+
+/** The magnifier, drawn once for the field and the phone's search button. */
+function SearchGlyph({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className}>
+      <circle cx="8" cy="8" r="5.5" />
+      <path d="m12.5 12.5 3.5 3.5" />
+    </svg>
+  );
+}
+
+const CROSS = (
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+    <path d="m3.5 3.5 9 9M12.5 3.5l-9 9" />
+  </svg>
+);
 
 const CATEGORY_WORD: Record<Exclude<SearchFilter, "all">, { one: string; many: string }> = {
   unit: { one: "unit", many: "units" },
@@ -112,15 +130,20 @@ const ROW =
   "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-left no-underline transition-colors duration-150 hover:bg-raised sm:px-3";
 
 /**
- * The cheat sheet's search: one field, a box with a row of filter chips (All,
- * Units, Items, Traits, Augments, Game terms) along its lower edge, over an index built on the server from
- * the page's own data. Matches as you type (case, accents and punctuation
- * ignored; prefix, then a word inside, then a part of a word; one typo when
- * nothing else matches), and the chips count the matches per kind. A result
- * opens its entry on the page (the section opens its fold and the entry's
- * card); augments have no section, so an augment result unfolds its full
- * text in place. Escape or the clear button empties the box; the arrow keys
- * move between results as well as Tab.
+ * The cheat sheet's search, in the start slot of the sticky section bar
+ * (`guide/SectionNav`): a compact field (on phones a search button that opens
+ * the field across the bar), and a panel that drops from the bar while the
+ * field is in use: filter chips (All, Units, Items, Traits, Augments, Game
+ * terms) and the results, over an index built on the server from the page's
+ * own data. Matches as you type (case, accents and punctuation ignored;
+ * prefix, then a word inside, then a part of a word; one typo when nothing
+ * else matches), and the chips count the matches per kind. A result opens its
+ * entry on the page (the panel closes, the section opens its fold and the
+ * entry's card); augments have no section, so an augment result unfolds its
+ * full text in place. The panel opens when the field takes focus or gets
+ * text, and closes on Escape, a press outside it, Tab out of it or a result;
+ * the text stays for next time. Escape with the panel shut, or the clear
+ * button, empties the box; the arrow keys move between results as well as Tab.
  */
 export function CheatSheetSearch({
   payload,
@@ -137,8 +160,16 @@ export function CheatSheetSearch({
   const [filter, setFilter] = useState<SearchFilter>("all");
   const [limit, setLimit] = useState(FIRST);
   const [openAugments, setOpenAugments] = useState<ReadonlySet<string>>(() => new Set());
+  const [open, setOpen] = useState(false);
+  const { searching, setSearching } = useContext(SectionBarSearch);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const phoneButton = useRef<HTMLButtonElement>(null);
+  // Set while Escape hands focus back to the field, so that focus does not reopen the panel it just closed.
+  const refocusing = useRef(false);
+  // Set when a phone's field closes by Escape or Close: its search button takes focus once it is drawn again.
+  const focusButton = useRef(false);
   const index = useMemo(() => prepare(payload.entries), [payload]);
   const result = useMemo(() => search(index, query, filter), [index, query, filter]);
   const typed = query.trim() !== "";
@@ -154,12 +185,72 @@ export function CheatSheetSearch({
     change({ query: "" });
     input.current?.focus();
   };
+  /** Shuts the panel (the text stays); on a phone the field folds back into its button. */
+  const close = (refocus: boolean) => {
+    setOpen(false);
+    const phone = searching;
+    setSearching(false);
+    if (!refocus) return;
+    if (phone) {
+      focusButton.current = true;
+      return;
+    }
+    refocusing.current = true;
+    input.current?.focus();
+    refocusing.current = false;
+  };
+
+  // A press anywhere outside the field and its panel closes the panel (the press still reaches what it hit).
+  useEffect(() => {
+    if (!open && !searching) return;
+    const onDown = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) close(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  });
+
+  // Opening sticks the bar to the top of the window first, so the panel has the screen below it.
+  useEffect(() => {
+    if (!open) return;
+    const bar = box.current?.parentElement;
+    const top = bar?.getBoundingClientRect().top ?? 0;
+    if (top > 1) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollBy({ top, behavior: reduce ? "auto" : "smooth" });
+    }
+  }, [open]);
+
+  // The phone's field takes focus as soon as its button opens it, and hands focus back to the button when it closes.
+  useEffect(() => {
+    if (searching) input.current?.focus();
+    else if (focusButton.current) {
+      focusButton.current = false;
+      phoneButton.current?.focus();
+    }
+  }, [searching]);
+
+  const onBoxKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape" && (open || searching)) {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    }
+  };
+  // Tabbing out of the field and its panel closes the panel without moving focus.
+  const onBoxBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && !event.currentTarget.contains(next)) close(false);
+  };
 
   const onInputKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Escape" && open) return; // the box's handler closes the panel
     if (event.key === "Escape" && (query !== "" || filter !== "all")) {
       event.preventDefault();
+      event.stopPropagation();
       change(query !== "" ? { query: "" } : { filter: "all" });
     } else if (event.key === "ArrowDown") {
+      if (!open) setOpen(true);
       const first = list.current?.querySelector<HTMLElement>("[data-result]");
       if (first) {
         event.preventDefault();
@@ -188,61 +279,87 @@ export function CheatSheetSearch({
       : "";
 
   return (
-    <section aria-labelledby="search-heading" className="mt-8 rounded-card bg-surface p-4 shadow-card sm:p-5">
-      <h2 id="search-heading" className="text-xl sm:text-2xl">
-        <label htmlFor={CHEAT_SEARCH_ID}>Search the cheat sheet</label>
-      </h2>
-      <p className="mt-1 max-w-prose text-sm text-ink-muted">Units, items, traits and augments from {setLabel}, plus game terms from every set.</p>
+    <div ref={box} role="search" onKeyDown={onBoxKey} onBlur={onBoxBlur} className={`flex items-center ${searching ? "max-sm:flex-1" : ""}`}>
+      {/* Phones: a search button (icon and word, so a first-timer sees it) in the bar; pressed, the field below takes the whole bar. */}
+      <button
+        ref={phoneButton}
+        type="button"
+        onClick={() => {
+          setSearching(true);
+          setOpen(true);
+        }}
+        aria-expanded={searching}
+        aria-controls={PANEL_ID}
+        className={`h-11 shrink-0 cursor-pointer items-center gap-1.5 self-center rounded-control border-2 border-line-strong bg-sunken px-3 text-sm font-bold text-ink-muted transition-colors duration-150 hover:border-ink-muted hover:text-ink sm:hidden ${searching ? "hidden" : "inline-flex"}`}
+      >
+        <SearchGlyph />
+        Search<span className="sr-only"> the cheat sheet</span>
+      </button>
 
       {/*
-        One search field: the box and its filter chips share a frame (the chips sit on its lower edge, under a
-        hairline), so the chips read as part of the search, not as another row of navigation.
+        From sm the field rests narrow (so every section link fits beside it) and, while focused, widens to the
+        right over the first links (its slot keeps its width, so nothing moves; a short fade softens the covered
+        link's cut edge). On a phone it fills the bar.
       */}
-      <div className="mt-4 rounded-control border-2 border-line-strong bg-sunken transition-colors duration-150 hover:border-ink-muted has-[input:focus-visible]:border-ink-muted has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-focus has-[input:focus-visible]:outline-solid">
-        <div className="relative flex items-center">
-          <svg
-            aria-hidden="true"
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="pointer-events-none absolute left-4 text-ink-muted"
+      <div className={`relative self-center sm:block sm:h-11 sm:w-40 ${searching ? "flex flex-1" : "hidden"}`}>
+        <div className="relative flex w-full items-center after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:hidden after:w-12 after:bg-linear-to-r after:from-paper after:to-transparent sm:absolute sm:inset-y-0 sm:left-0 sm:z-10 sm:has-[input:focus]:w-72 sm:has-[input:focus]:after:block">
+        <SearchGlyph className="pointer-events-none absolute left-3 text-ink-muted" />
+        <input
+          ref={input}
+          id={CHEAT_SEARCH_ID}
+          type="search"
+          value={query}
+          onChange={(e) => {
+            change({ query: e.target.value });
+            setOpen(true);
+          }}
+          onFocus={() => {
+            if (!refocusing.current) setOpen(true);
+          }}
+          onClick={() => setOpen(true)}
+          onKeyDown={onInputKey}
+          placeholder="Search"
+          aria-label="Search the cheat sheet"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          aria-describedby="search-status"
+          aria-controls={PANEL_ID}
+          className="block h-11 w-full min-w-0 rounded-control border-2 border-line-strong bg-sunken pr-11 pl-9 text-base text-ink transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-ink-muted focus-visible:outline-offset-1 [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {query !== "" && (
+          <button
+            type="button"
+            onClick={clear}
+            className="absolute right-0 inline-flex size-11 cursor-pointer items-center justify-center rounded-control text-ink-muted hover:text-ink"
           >
-            <circle cx="8" cy="8" r="5.5" />
-            <path d="m12.5 12.5 3.5 3.5" />
-          </svg>
-          <input
-            ref={input}
-            id={CHEAT_SEARCH_ID}
-            type="search"
-            value={query}
-            onChange={(e) => change({ query: e.target.value })}
-            onKeyDown={onInputKey}
-            placeholder="Search by name"
-            autoComplete="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            aria-describedby="search-status"
-            className="block min-h-14 w-full min-w-0 scroll-mt-24 rounded-t-control bg-transparent pr-14 pl-11 text-base text-ink placeholder:text-ink-muted focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
-          />
-          {query !== "" && (
-            <button
-              type="button"
-              onClick={clear}
-              className="absolute right-1 inline-flex size-12 cursor-pointer items-center justify-center rounded-control text-ink-muted hover:bg-raised hover:text-ink"
-            >
-              <span className="sr-only">Clear the search</span>
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                <path d="m3.5 3.5 9 9M12.5 3.5l-9 9" />
-              </svg>
-            </button>
-          )}
+            <span className="sr-only">Clear the search</span>
+            {CROSS}
+          </button>
+        )}
         </div>
+      </div>
+      {searching && (
+        <button
+          type="button"
+          onClick={() => close(true)}
+          className="ml-1 inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-sm font-bold text-ink-muted hover:bg-raised hover:text-ink sm:hidden"
+        >
+          Close
+        </button>
+      )}
 
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-1 border-t border-line p-1.5">
+      {/*
+        The panel drops from the bar (it hangs from the sticky bar, not from the field): full width on phones,
+        under the field from sm. Kept drawn so it fades both ways (motion-pop), inert while shut.
+      */}
+      <div
+        id={PANEL_ID}
+        data-state={open ? "open" : "closed"}
+        inert={!open}
+        className="motion-pop absolute top-full right-0 left-0 z-10 max-h-[calc(100dvh-4.5rem)] origin-top-left overflow-y-auto overscroll-contain rounded-b-card bg-surface p-3 shadow-lift ring-1 ring-line sm:mt-2 sm:right-auto sm:w-[min(40rem,100%)] sm:rounded-card sm:p-4"
+      >
+        <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
           {SEARCH_FILTERS.map((f) => {
             const on = f.id === filter;
             const count = typed && f.id !== "all" ? result.counts[f.id] : typed ? total : null;
@@ -252,7 +369,7 @@ export function CheatSheetSearch({
                 type="button"
                 aria-pressed={on}
                 onClick={() => change({ filter: on && f.id !== "all" ? "all" : f.id })}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 sm:text-base ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 ${
                   on ? "bg-ink text-surface" : "text-ink-muted hover:bg-raised hover:text-ink"
                 }`}
               >
@@ -268,144 +385,148 @@ export function CheatSheetSearch({
             );
           })}
         </div>
-      </div>
 
-      {filter === "augment" && augmentsLesson && (
-        <p className="mt-2 text-sm">
-          <Link href={augmentsLesson.href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
-            Learn it: {augmentsLesson.title}
-          </Link>
+        {filter === "augment" && augmentsLesson && (
+          <p className="mt-2 text-sm">
+            <Link href={augmentsLesson.href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
+              Learn it: {augmentsLesson.title}
+            </Link>
+          </p>
+        )}
+
+        <p id="search-status" aria-live="polite" className={`text-sm text-ink-muted tabular ${status ? "mt-3" : "sr-only"}`}>
+          {status}
         </p>
-      )}
 
-      <p id="search-status" aria-live="polite" className={`text-sm text-ink-muted tabular ${status ? "mt-3" : "sr-only"}`}>
-        {status}
-      </p>
-
-      {!typed && !kind && (
-        <p className="mt-3 text-sm text-ink-muted">Type part of a name, or pick a kind above to list all of them.</p>
-      )}
-
-      {typed && result.hits.length === 0 && (
-        <div className="mt-3 rounded-control bg-sunken p-4">
-          <p className="text-base">
-            Nothing matches &quot;{query.trim()}&quot;{kind ? ` in ${filterLabel}` : ""}.
+        {!typed && !kind && (
+          <p className="mt-3 max-w-prose text-sm text-ink-muted">
+            Units, items, traits and augments from {setLabel}, plus game terms from every set. Type part of a name, or pick a
+            kind above to list all of them.
           </p>
-          <p className="mt-1 text-sm text-ink-muted">
-            {kind && total > 0
-              ? `${total} ${total === 1 ? "match" : "matches"} in other kinds. Search everything to see ${total === 1 ? "it" : "them"}.`
-              : "Check the spelling, or try fewer letters."}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {kind && total > 0 && (
+        )}
+
+        {typed && result.hits.length === 0 && (
+          <div className="mt-3 rounded-control bg-sunken p-4">
+            <p className="text-base">
+              Nothing matches &quot;{query.trim()}&quot;{kind ? ` in ${filterLabel}` : ""}.
+            </p>
+            <p className="mt-1 text-sm text-ink-muted">
+              {kind && total > 0
+                ? `${total} ${total === 1 ? "match" : "matches"} in other kinds. Search everything to see ${total === 1 ? "it" : "them"}.`
+                : "Check the spelling, or try fewer letters."}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {kind && total > 0 && (
+                <button
+                  type="button"
+                  onClick={() => change({ filter: "all" })}
+                  className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-surface"
+                >
+                  Search everything
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => change({ filter: "all" })}
+                onClick={clear}
                 className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-surface"
               >
-                Search everything
+                Clear the search
               </button>
-            )}
-            <button
-              type="button"
-              onClick={clear}
-              className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-surface"
-            >
-              Clear the search
-            </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {shown.length > 0 && (
-        <ul ref={list} onKeyDown={onListKey} aria-label="Search results" className="m-0 mt-2 list-none divide-y divide-line p-0">
-          {shown.map((entry) => {
-            const anchor = entryAnchor(entry);
-            const key = `${entry.c}:${entry.id}`;
-            if (!anchor) {
-              const open = openAugments.has(entry.id);
-              const lines = (entry.text ?? "").split("\n").filter(Boolean);
+        {shown.length > 0 && (
+          <ul ref={list} onKeyDown={onListKey} aria-label="Search results" className="m-0 mt-2 list-none divide-y divide-line p-0">
+            {shown.map((entry) => {
+              const anchor = entryAnchor(entry);
+              const key = `${entry.c}:${entry.id}`;
+              if (!anchor) {
+                const open = openAugments.has(entry.id);
+                const lines = (entry.text ?? "").split("\n").filter(Boolean);
+                return (
+                  <li key={key} className="py-1">
+                    <button
+                      type="button"
+                      data-result
+                      aria-expanded={open}
+                      onClick={() =>
+                        setOpenAugments((prev) => {
+                          const next = new Set(prev);
+                          if (!next.delete(entry.id)) next.add(entry.id);
+                          return next;
+                        })
+                      }
+                      className={ROW}
+                    >
+                      <ResultBody
+                        entry={open ? { ...entry, text: undefined } : entry}
+                        imageBase={payload.imageBase}
+                        trailing={
+                          <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-ink-muted">
+                            <span className="max-sm:sr-only">{open ? "Less" : "More"}</span>
+                            <ChevronDownIcon size={16} className={`transition-transform duration-150 ease-snap ${open ? "rotate-180" : ""}`} />
+                          </span>
+                        }
+                      />
+                    </button>
+                    <Collapse open={open} className="pr-2 pb-2 pl-[3.75rem] text-sm text-ink sm:pl-[4.25rem]">
+                      {lines.map((line, i) => (
+                        <p key={i} className={`max-w-prose ${i > 0 ? "mt-1" : ""}`}>
+                          {line}
+                        </p>
+                      ))}
+                    </Collapse>
+                  </li>
+                );
+              }
               return (
                 <li key={key} className="py-1">
-                  <button
-                    type="button"
+                  <a
+                    href={`#${anchor}`}
                     data-result
-                    aria-expanded={open}
-                    onClick={() =>
-                      setOpenAugments((prev) => {
-                        const next = new Set(prev);
-                        if (!next.delete(entry.id)) next.add(entry.id);
-                        return next;
-                      })
-                    }
+                    onClick={(event) => {
+                      event.preventDefault();
+                      close(false);
+                      openEntry(anchor);
+                    }}
                     className={ROW}
                   >
                     <ResultBody
-                      entry={open ? { ...entry, text: undefined } : entry}
+                      entry={entry}
                       imageBase={payload.imageBase}
                       trailing={
-                        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-ink-muted">
-                          <span className="max-sm:sr-only">{open ? "Less" : "More"}</span>
-                          <ChevronDownIcon size={16} className={`transition-transform duration-150 ease-snap ${open ? "rotate-180" : ""}`} />
+                        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">
+                          <span className="max-sm:sr-only">Open</span>
+                          <ArrowRightIcon size={16} />
                         </span>
                       }
                     />
-                  </button>
-                  <Collapse open={open} className="pr-2 pb-2 pl-[3.75rem] text-sm text-ink sm:pl-[4.25rem]">
-                    {lines.map((line, i) => (
-                      <p key={i} className={`max-w-prose ${i > 0 ? "mt-1" : ""}`}>
-                        {line}
-                      </p>
-                    ))}
-                  </Collapse>
+                  </a>
+                  {entry.lesson && (
+                    <Link
+                      href={entry.lesson.href}
+                      className="ml-[3.75rem] inline-flex min-h-12 items-center text-sm font-bold text-ink-muted underline decoration-primary underline-offset-2 hover:text-ink sm:ml-[4.25rem]"
+                    >
+                      Learn it: {entry.lesson.title}
+                    </Link>
+                  )}
                 </li>
               );
-            }
-            return (
-              <li key={key} className="py-1">
-                <a
-                  href={`#${anchor}`}
-                  data-result
-                  onClick={(event) => {
-                    event.preventDefault();
-                    openEntry(anchor);
-                  }}
-                  className={ROW}
-                >
-                  <ResultBody
-                    entry={entry}
-                    imageBase={payload.imageBase}
-                    trailing={
-                      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">
-                        <span className="max-sm:sr-only">Open</span>
-                        <ArrowRightIcon size={16} />
-                      </span>
-                    }
-                  />
-                </a>
-                {entry.lesson && (
-                  <Link
-                    href={entry.lesson.href}
-                    className="ml-[3.75rem] inline-flex min-h-12 items-center text-sm font-bold text-ink-muted underline decoration-primary underline-offset-2 hover:text-ink sm:ml-[4.25rem]"
-                  >
-                    Learn it: {entry.lesson.title}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+            })}
+          </ul>
+        )}
 
-      {result.hits.length > shown.length && (
-        <button
-          type="button"
-          onClick={() => setLimit((n) => n + MORE)}
-          className="mt-2 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-sunken"
-        >
-          Show more ({result.hits.length - shown.length} left)
-        </button>
-      )}
-    </section>
+        {result.hits.length > shown.length && (
+          <button
+            type="button"
+            onClick={() => setLimit((n) => n + MORE)}
+            className="mt-2 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-sunken"
+          >
+            Show more ({result.hits.length - shown.length} left)
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

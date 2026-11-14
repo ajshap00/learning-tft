@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
 import { GameScreen } from "@/components/game/GameScreen";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
@@ -267,7 +268,9 @@ function Coach({
             <QuestionIcon size={18} />
             {hintFor === current ? "Hide the hint" : "Show me how"}
           </button>
-          {hintFor === current && <p className="mt-1 rounded-control bg-sunken px-3 py-2.5 text-base">{task.hint}</p>}
+          <Collapse open={hintFor === current} className="pt-1">
+            <p className="m-0 rounded-control bg-sunken px-3 py-2.5 text-base">{task.hint}</p>
+          </Collapse>
         </div>
       )}
 

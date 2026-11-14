@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { Collapse } from "@/components/ui/Collapse";
 import { cardParts } from "@/lib/lessons/idea-cards";
 import type { LessonSection, LessonTerm } from "@/lib/lessons/types";
 import { ArrowRightIcon } from "./icons";
@@ -70,9 +71,9 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                 <div className="min-w-0 flex-1">
                   <h2 className="text-xl leading-tight">{section.heading}</h2>
                   {/* Opened, the card reads in its own order: the body, then the takeaway it ends on. */}
-                  <div id={panelId} hidden={!isOpen}>
-                    <p className="mt-1.5 animate-rise text-lg leading-relaxed text-ink">{body}</p>
-                  </div>
+                  <Collapse open={isOpen} id={panelId}>
+                    <p className="mt-1.5 text-lg leading-relaxed text-ink">{body}</p>
+                  </Collapse>
                   <p className="mt-1.5 text-lg leading-snug font-bold">{takeaway ?? body}</p>
                   {figure && (fresh[i] || isOpen || !takeaway) && (
                     <div className="mt-3">

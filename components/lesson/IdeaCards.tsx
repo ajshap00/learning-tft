@@ -240,7 +240,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                   per side (and two pictures never stack up on phones). */}
               {figure && !figureAside && !picture && <div className="mt-5">{figure}</div>}
               {figure && !figureAside && picture && (
-                <details className="group mt-3">
+                <details className="motion-details group mt-3">
                   <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control px-3 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
                       <ArrowRightIcon size={14} />

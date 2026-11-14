@@ -7,6 +7,7 @@ import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ChevronDownIcon, CoinIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import { DotList } from "@/components/ui/DotList";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { StepHex, TraitHex } from "@/components/game/TraitBadge";
@@ -56,12 +57,16 @@ export function TraitsAndUnits({
   // How the last press on a trait's member row was made: a tap on a portrait opens its card instead of picking the trait.
   const memberPointer = useRef("mouse");
   const [openCosts, setOpenCosts] = useState<Set<number>>(() => new Set(costs.slice(0, 1)));
-  const flipCost = (cost: number) =>
+  // The cost group a search result opened (then scrolled to): it opens at once, so the scroll lands right.
+  const [jumped, setJumped] = useState<number | null>(null);
+  const flipCost = (cost: number) => {
+    setJumped(null);
     setOpenCosts((open) => {
       const next = new Set(open);
       if (!next.delete(cost)) next.add(cost);
       return next;
     });
+  };
   // The entry a search result opened, marked until another is opened.
   const [lit, setLit] = useState<string | null>(null);
 
@@ -72,7 +77,10 @@ export function TraitsAndUnits({
     flushSync(() => {
       setLit(anchor);
       if (trait) setAllTraits(true);
-      if (unit) setOpenCosts((open) => (open.has(unit.cost) ? open : new Set([...open, unit.cost])));
+      if (unit) {
+        setJumped(unit.cost);
+        setOpenCosts((open) => (open.has(unit.cost) ? open : new Set([...open, unit.cost])));
+      }
     });
     bringIntoView(anchor, trait ? "button" : undefined);
   });
@@ -229,38 +237,38 @@ export function TraitsAndUnits({
                   </button>
                 )}
               </div>
-              <ul
-                id={`units-cost-${cost}`}
-                className={`mt-3 list-none grid-cols-2 gap-3 p-0 sm:grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 ${open ? "grid" : "hidden"}`}
-              >
-                {group.map((unit) => {
-                  const dim = pickedTrait !== null && !members.has(unit.id);
-                  const hit = pickedTrait !== null && members.has(unit.id);
-                  const marked = hit || lit === unitAnchor(unit.id);
-                  return (
-                    <li key={unit.id} id={unitAnchor(unit.id)} className="scroll-mt-20">
-                      <HoverCard
-                        focusable
-                        label={pickedTrait ? `${unit.name}, ${hit ? "has" : "does not have"} ${pickedTrait.name}` : unit.name}
-                        card={<UnitInfo unit={unit} />}
-                        className={`flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center shadow-card transition-[opacity,background-color] duration-200 hover:bg-raised ${
-                          dim ? "opacity-80" : ""
-                        } ${marked ? "ring-2 ring-accent" : ""}`}
-                      >
-                        <UnitPortrait
-                          unit={unit}
-                          sizes="112px"
-                          edge
-                          dim={dim}
-                          className="aspect-square w-full max-w-28 rounded-lg"
-                        />
-                        <p className="text-base leading-tight font-bold">{unit.name}</p>
-                        <DotList items={unit.traits.map((t) => t.name)} className="block text-sm leading-snug text-ink-muted" />
-                      </HoverCard>
-                    </li>
-                  );
-                })}
-              </ul>
+              {/* Phones fold each cost group open and shut; from sm every group shows. */}
+              <Collapse open={open} openFrom="sm" instant={jumped === cost} id={`units-cost-${cost}`} className="pt-3">
+                <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                  {group.map((unit) => {
+                    const dim = pickedTrait !== null && !members.has(unit.id);
+                    const hit = pickedTrait !== null && members.has(unit.id);
+                    const marked = hit || lit === unitAnchor(unit.id);
+                    return (
+                      <li key={unit.id} id={unitAnchor(unit.id)} className="scroll-mt-20">
+                        <HoverCard
+                          focusable
+                          label={pickedTrait ? `${unit.name}, ${hit ? "has" : "does not have"} ${pickedTrait.name}` : unit.name}
+                          card={<UnitInfo unit={unit} />}
+                          className={`flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center shadow-card transition-[opacity,background-color] duration-200 hover:bg-raised ${
+                            dim ? "opacity-80" : ""
+                          } ${marked ? "ring-2 ring-accent" : ""}`}
+                        >
+                          <UnitPortrait
+                            unit={unit}
+                            sizes="112px"
+                            edge
+                            dim={dim}
+                            className="aspect-square w-full max-w-28 rounded-lg"
+                          />
+                          <p className="text-base leading-tight font-bold">{unit.name}</p>
+                          <DotList items={unit.traits.map((t) => t.name)} className="block text-sm leading-snug text-ink-muted" />
+                        </HoverCard>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Collapse>
             </div>
           );
         })}

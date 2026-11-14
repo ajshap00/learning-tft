@@ -105,7 +105,7 @@ export function Stage({
       )}
       {note &&
         (noteLabel ? (
-          <details className="group mt-3 text-xs leading-snug text-ink-muted">
+          <details className="motion-details group mt-3 text-xs leading-snug text-ink-muted">
             <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control font-bold underline underline-offset-4 hover:text-ink [&::-webkit-details-marker]:hidden">
               <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
                 <ArrowRightIcon size={14} />

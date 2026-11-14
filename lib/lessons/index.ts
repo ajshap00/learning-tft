@@ -57,6 +57,60 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Fails with a message about the content being checked. */
+export type Fail = (problem: string) => never;
+/** Reads a required text field and fills its {{placeholders}} (plus any extra values, such as a situation's own). */
+export type TextReader = (value: unknown, field: string, extra?: Rules) => string;
+
+/** Word count as the limits count it. */
+export const wordCount = (value: string) => value.trim().split(/\s+/).length;
+
+/** The text reader every lesson part uses: a non-empty string with its placeholders filled from rulesData. */
+export function textReader(rulesData: Rules, fail: Fail): TextReader {
+  return (value, field, extra) => {
+    if (typeof value !== "string" || value.trim() === "") {
+      return fail(`"${field}" must be a non-empty string`);
+    }
+    try {
+      return resolvePlaceholders(value, extra ? { ...rulesData, ...extra } : rulesData);
+    } catch (error) {
+      return fail(`"${field}": ${(error as Error).message}`);
+    }
+  };
+}
+
+/** Fails when a sentence of the text runs past LESSON_LIMITS.sentenceWords. */
+export function sentenceChecker(fail: Fail): (value: string, field: string) => void {
+  return (value, field) => {
+    for (const sentence of value.split(/(?<=[.?!])\s+/)) {
+      if (wordCount(sentence) > LESSON_LIMITS.sentenceWords) fail(`"${field}" has a sentence over ${LESSON_LIMITS.sentenceWords} words`);
+    }
+  };
+}
+
+/** One quick-check question: a question, at least 2 options with unique ids, the right one among them, and why. */
+export function validateCheck(raw: unknown, at: string, fail: Fail, text: TextReader): LessonCheck {
+  if (!isRecord(raw)) return fail(`"${at}" must be an object`);
+  const question = text(raw.question, `${at}.question`);
+  if (!Array.isArray(raw.options) || raw.options.length < 2) {
+    fail(`"${at}.options" must have at least 2 options`);
+  }
+  const seen = new Set<string>();
+  const options: CheckOption[] = (raw.options as unknown[]).map((option, i) => {
+    if (!isRecord(option)) return fail(`"${at}.options[${i}]" must be an object`);
+    const optionId = text(option.id, `${at}.options[${i}].id`);
+    if (seen.has(optionId)) fail(`duplicate option id "${optionId}" in ${at}`);
+    seen.add(optionId);
+    return { id: optionId, text: text(option.text, `${at}.options[${i}].text`) };
+  });
+  const correctOptionId = text(raw.correctOptionId, `${at}.correctOptionId`);
+  if (!seen.has(correctOptionId)) {
+    fail(`"${at}.correctOptionId" "${correctOptionId}" is not one of the options`);
+  }
+  const explanation = text(raw.explanation, `${at}.explanation`);
+  return { question, options, correctOptionId, explanation };
+}
+
 /**
  * Validate one raw lesson object and return it with placeholders resolved.
  * Throws an Error naming the lesson id when anything is missing or invalid.
@@ -69,16 +123,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   const fail = (problem: string): never => {
     throw new Error(`Lesson "${label}": ${problem}`);
   };
-  const text = (value: unknown, field: string, extra?: Rules): string => {
-    if (typeof value !== "string" || value.trim() === "") {
-      return fail(`"${field}" must be a non-empty string`);
-    }
-    try {
-      return resolvePlaceholders(value, extra ? { ...rulesData, ...extra } : rulesData);
-    } catch (error) {
-      return fail(`"${field}": ${(error as Error).message}`);
-    }
-  };
+  const text = textReader(rulesData, fail);
 
   if (!isRecord(raw)) fail("must be an object");
   const lesson = raw as Record<string, unknown>;
@@ -90,21 +135,16 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   if (typeof order !== "number" || !Number.isInteger(order) || order < 1) {
     fail(`"order" must be a positive whole number`);
   }
-  const words = (value: string) => value.trim().split(/\s+/).length;
   const L = LESSON_LIMITS;
   const shape = TRACK_SHAPE[track];
-  const checkSentences = (value: string, field: string) => {
-    for (const sentence of value.split(/(?<=[.?!])\s+/)) {
-      if (words(sentence) > L.sentenceWords) fail(`"${field}" has a sentence over ${L.sentenceWords} words`);
-    }
-  };
+  const checkSentences = sentenceChecker(fail);
 
   const title = text(lesson.title, "title");
-  if (words(title) < L.titleWords.min || words(title) > L.titleWords.max || title.length > L.titleChars) {
+  if (wordCount(title) < L.titleWords.min || wordCount(title) > L.titleWords.max || title.length > L.titleChars) {
     fail(`"title" must be ${L.titleWords.min} to ${L.titleWords.max} words and at most ${L.titleChars} characters`);
   }
   const subtitle = text(lesson.subtitle, "subtitle");
-  if (words(subtitle) > L.subtitleWords || subtitle.length > L.subtitleChars) {
+  if (wordCount(subtitle) > L.subtitleWords || subtitle.length > L.subtitleChars) {
     fail(`"subtitle" must be at most ${L.subtitleWords} words and ${L.subtitleChars} characters`);
   }
   if (!LESSON_ICONS.includes(lesson.icon as LessonIconName)) fail(`"icon" must be one of ${LESSON_ICONS.join(", ")}`);
@@ -122,7 +162,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
     const at = `sections[${n}]`;
     if (!isRecord(raw)) return fail(`"${at}" must be an object`);
     const heading = text(raw.heading, `${at}.heading`);
-    if (words(heading) > L.headingWords) fail(`"${at}.heading" must be at most ${L.headingWords} words`);
+    if (wordCount(heading) > L.headingWords) fail(`"${at}.heading" must be at most ${L.headingWords} words`);
     const count = Array.isArray(raw.lines) ? raw.lines.length : 0;
     if (count < shape.linesPerSection.min || count > shape.linesPerSection.max) {
       fail(`"${at}.lines" must have ${shape.linesPerSection.min} to ${shape.linesPerSection.max} lines`);
@@ -153,7 +193,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
       if (!isRecord(raw)) return fail(`"${at}" must be an object`);
       const term = text(raw.term, `${at}.term`);
       const meaning = text(raw.meaning, `${at}.meaning`);
-      if (words(meaning) > L.termMeaningWords) fail(`"${at}.meaning" must be under ${L.termMeaningWords + 1} words`);
+      if (wordCount(meaning) > L.termMeaningWords) fail(`"${at}.meaning" must be under ${L.termMeaningWords + 1} words`);
       return { term, meaning };
     });
   }
@@ -178,28 +218,7 @@ export function validateLesson(raw: unknown, rulesData: Rules = rules): Lesson {
   if (!Array.isArray(lesson.checks) || lesson.checks.length < MIN_CHECKS || lesson.checks.length > MAX_CHECKS) {
     fail(`"checks" must be an array of ${MIN_CHECKS} to ${MAX_CHECKS} questions`);
   }
-  const checks = (lesson.checks as unknown[]).map((raw, n): LessonCheck => {
-    const at = `checks[${n}]`;
-    if (!isRecord(raw)) return fail(`"${at}" must be an object`);
-    const question = text(raw.question, `${at}.question`);
-    if (!Array.isArray(raw.options) || raw.options.length < 2) {
-      fail(`"${at}.options" must have at least 2 options`);
-    }
-    const seen = new Set<string>();
-    const options: CheckOption[] = (raw.options as unknown[]).map((option, i) => {
-      if (!isRecord(option)) return fail(`"${at}.options[${i}]" must be an object`);
-      const optionId = text(option.id, `${at}.options[${i}].id`);
-      if (seen.has(optionId)) fail(`duplicate option id "${optionId}" in ${at}`);
-      seen.add(optionId);
-      return { id: optionId, text: text(option.text, `${at}.options[${i}].text`) };
-    });
-    const correctOptionId = text(raw.correctOptionId, `${at}.correctOptionId`);
-    if (!seen.has(correctOptionId)) {
-      fail(`"${at}.correctOptionId" "${correctOptionId}" is not one of the options`);
-    }
-    const explanation = text(raw.explanation, `${at}.explanation`);
-    return { question, options, correctOptionId, explanation };
-  });
+  const checks = (lesson.checks as unknown[]).map((raw, n) => validateCheck(raw, `checks[${n}]`, fail, text));
 
   let buildsOn: string[] | undefined;
   if (lesson.buildsOn !== undefined) {

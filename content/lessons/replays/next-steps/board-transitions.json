@@ -12,7 +12,7 @@
           "setup": [
             "It's 3-3. Your board stays at level 6 and rolls for a 2-cost carry, and three traits are switched on.",
             "A 3-cost unit from your board's plan sits on your bench, ready for the board once you level up.",
-            "Every space on the board is taken, and two of your units are 2-star."
+            "Every space on the board is taken, two of your units are 2-star, and your 1-cost front-row unit is 1-star and shares a trait with the new one."
           ],
           "state": {
             "stage": "3-3",
@@ -33,42 +33,42 @@
             {
               "id": "bench",
               "text": "Keep it on the bench until you level and have a space",
-              "risk": "It helps in no fights until then, and it takes up a bench space you might want for pairs."
+              "risk": "It helps in no fights until then, while a weaker unit keeps its space on the board."
+            },
+            {
+              "id": "swap-weak",
+              "text": "Swap it in for your 1-star 1-cost front-row unit",
+              "risk": "The cheap unit leaves the board, so check first that no trait it kept on would switch off."
             },
             {
               "id": "swap",
               "text": "Swap it in now for one of your 2-star units",
               "risk": "A 1-star swapped in for a 2-star is often weaker, and if the 2-star keeps a trait on, every unit sharing that trait loses its bonus."
-            },
-            {
-              "id": "sell",
-              "text": "Sell it, because the board is full",
-              "risk": "You'd get its gold back, but you'd have to find it again later, when your board's plan adds it."
             }
           ],
-          "bestOptionId": "bench",
+          "bestOptionId": "swap-weak",
           "matters": [
             "Your board is full, so the new unit can only go on by taking another unit's space.",
             "Two of your units are 2-star, and early on an upgraded cheap unit often beats a 1-star more expensive one.",
-            "Your health is high and your gold is below the top interest step, so there's no rush to level this round."
+            "Your 1-star 1-cost front-row unit is your weakest, and the new unit shares a trait with it, so that trait keeps its count."
           ],
           "why": [
-            "Collect the next pieces on your bench before you swap them in, so your board stays strong the whole way.",
-            "Swapping out a 2-star now could make the board weaker, and a swap that turns a trait off weakens every unit sharing it.",
-            "When you do level, the new unit gets its own space and nothing has to leave."
+            "In stage 3, replace your weakest unit with a stronger one that shares a trait, one swap at a time.",
+            "A 1-star 3-cost unit is stronger than a 1-star 1-cost one, and no trait switches off, so the board gets stronger at once.",
+            "Swapping out a 2-star instead could make the board weaker, and leaving the new unit on the bench wastes it until you level."
           ],
           "changes": [
             {
+              "if": "If your only swap were a 2-star",
+              "then": "Keep the new unit on the bench until you level, because an upgraded cheap unit often beats a 1-star dearer one."
+            },
+            {
+              "if": "If the swap switched a trait off",
+              "then": "Wait until you hold the unit that keeps it on, because a trait switching off weakens every unit sharing it."
+            },
+            {
               "if": "With low health",
-              "then": "Level now if you can afford it, because the sure extra unit is the quickest way to stop losing."
-            },
-            {
-              "if": "With gold above the top interest step",
-              "then": "Spend the gold above it on experience and put the new unit on, because your interest stays at its most."
-            },
-            {
-              "if": "If the new unit were 2-star",
-              "then": "Swap it in once it's clearly stronger than the unit it replaces, after checking that no trait would switch off."
+              "then": "Level now as well if you can afford it, because the sure extra unit is the quickest way to stop losing."
             }
           ],
           "figure": {

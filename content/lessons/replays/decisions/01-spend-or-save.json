@@ -39,7 +39,7 @@
             {
               "id": "level",
               "text": "Buy experience to level 7 with the spare gold",
-              "risk": "Your pile stops growing for a round, though you still hold {{goldAfterLevel}} afterwards and keep full interest."
+              "risk": "Your pile stops growing for a round, though you still hold {{goldAfterLevel}} afterward and keep full interest."
             },
             {
               "id": "roll",
@@ -56,7 +56,7 @@
           "why": [
             "Gold above {{maxInterestGold}} earns no extra interest, so spending it costs you nothing in income.",
             "Leveling is a sure gain here, because the new slot goes straight to the strong unit from your bench.",
-            "You still hold {{goldAfterLevel}} afterwards, so next round's interest stays at +{{interest}}."
+            "You still hold {{goldAfterLevel}} afterward, so next round's interest stays at +{{interest}}."
           ],
           "changes": [
             {

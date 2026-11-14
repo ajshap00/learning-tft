@@ -192,7 +192,7 @@
           "matters": [
             "It's stage 5, when saved gold does little, because there are few rounds left for its interest to pay you back.",
             "Your core units are already upgraded, so the next gain comes from adding a strong unit rather than more copies.",
-            "Level 8 costs {{levelGold}} gold and leaves you {{goldAfterLevel}}, enough to keep buying upgrades afterwards."
+            "Level 8 costs {{levelGold}} gold and leaves you {{goldAfterLevel}}, enough to keep buying upgrades afterward."
           ],
           "why": [
             "Adding the strong unit makes the board better at once, which medium health needs this late in the game.",

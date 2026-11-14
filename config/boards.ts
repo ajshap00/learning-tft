@@ -136,7 +136,10 @@ export const BOARD_CONSENSUS = {
  * between different carries run 0 to 3 of 3, and at 2 of 3 a carry's items
  * already fit the other carry; unit overlaps between main boards run 0 to
  * 5, and of the three pairs at 5 only one passes the other checks (in the
- * others one board fields the other's carry, or is Niche).
+ * others one board fields the other's carry, or is Niche). The line always
+ * reads "{carry} is contested: pivot to {board}"; over the word budget only
+ * the reason after it shrinks (the shared items by name, then how many,
+ * then none), never "pivot to" or the board (owner's lead, 2026-11-14).
  */
 export const BOARD_DECIDE = {
   commitItems: 2,

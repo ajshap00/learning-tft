@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { HubLane, HubMeter, MeterDone, NextPanel, RailNode, RailSegment, RowText, railRowClass } from "@/components/hub/Hub";
+import { HubLinks } from "@/components/hub/HubLinks";
 import { lookOf, type LaneLook } from "@/components/hub/looks";
 import { BookIcon, ArrowRightIcon } from "@/components/lesson/icons";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
@@ -11,8 +12,8 @@ import { Sheet } from "@/components/paper/Sheet";
 import { Button } from "@/components/ui/Button";
 import { QUIZ } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
-import { timeAgo } from "@/lib/format";
-import type { LessonIconName } from "@/lib/lessons/types";
+import { listWords, timeAgo } from "@/lib/format";
+import { LESSONS_HREF, type LessonIconName } from "@/lib/lessons/types";
 import { attemptScore, type QuizAttempt } from "@/lib/quizzes/attempt";
 import { choiceSection, type RunChoice } from "@/lib/quizzes/bank";
 import type { Gradebook } from "@/lib/quizzes/gradebook";
@@ -30,30 +31,37 @@ export function choiceName(choice: RunChoice): string {
   return QUIZ_SUBJECTS.find((s) => s.id === choice)?.name ?? choice;
 }
 
-const SECTION_LANE: Record<QuizSection, number> = { fundamentals: 0, advanced: 1 };
+const SECTION_LANE: Record<QuizSection, number> = {
+  fundamentals: 0,
+  advanced: 1,
+};
 const subjectOf = (id: QuizSubject) => QUIZ_SUBJECTS.find((s) => s.id === id)!;
 const sectionOf = (id: QuizSection) => QUIZ_SECTIONS.find((s) => s.id === id)!;
 /** Each section's mix, shown when the section has more than one subject. */
 const MIX: Record<QuizSection, { id: RunChoice; name: string; blurb: (n: number) => string }> = {
-  fundamentals: { id: "mixed", name: "Mixed", blurb: (n) => `A bit of all ${n} subjects.` },
-  advanced: { id: "mixed-advanced", name: "All advanced", blurb: () => "A bit of each, easiest first." },
+  fundamentals: {
+    id: "mixed",
+    name: "Mixed",
+    blurb: (n) => `A bit of all ${n} subjects.`,
+  },
+  advanced: {
+    id: "mixed-advanced",
+    name: "All advanced",
+    blurb: () => "A bit of each, easiest first.",
+  },
 };
 /** What each lane says about itself beyond the section's blurb. */
 const LANE_COPY: Record<QuizSection, { title: string; needs?: string }> = {
   fundamentals: { title: "How the game works" },
-  advanced: { title: "Real game moments", needs: "Best after a few games of your own." },
+  advanced: {
+    title: "Real game moments",
+    needs: "Best after a few games of your own.",
+  },
 };
 
-/** "Strong · 9 of 10 right", "2 of 3 right · 2 more for a grade", or nothing before the first answer. */
-function gradeLine({ grade }: HubSubject): ReactNode {
-  if (grade.answered === 0) return null;
-  if (grade.letter)
-    return (
-      <>
-        {LETTER_LABELS[grade.letter]}
-        <span className="sr-only"> (quiz grade {grade.letter})</span> · {grade.correct} of {grade.answered} right
-      </>
-    );
+/** A row's line under its blurb: "2 of 3 right · 2 more for a grade" on the way to a letter (the letter itself is on the gradebook sheet). */
+function progressLine({ grade }: HubSubject): string | null {
+  if (grade.answered === 0 || grade.letter) return null;
   return `${grade.correct} of ${grade.answered} right · ${QUIZ.minAnswers - grade.answered} more for a grade`;
 }
 
@@ -109,12 +117,25 @@ export function QuizHub(props: Props) {
   const hub = quizHubState(subjects, book);
   const started = hub.answered > 0;
   const iconFor = (id: QuizSubject) => lessons[id]?.[0]?.icon;
-  const shared = { hub, ready, lessons, busy, failed: rowFailed, onStart, onPrefetch, iconFor };
+  const shared = {
+    hub,
+    ready,
+    lessons,
+    busy,
+    failed: rowFailed,
+    onStart,
+    onPrefetch,
+    iconFor,
+  };
 
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-5">
-        {saved && ready ? <PausedPanel attempt={saved} iconFor={iconFor} busy={busy} onResume={props.onResume} onStart={(c) => onStart(c, "panel")} /> : <NextUp {...shared} started={started} />}
+        {saved && ready ? (
+          <PausedPanel attempt={saved} iconFor={iconFor} busy={busy} onResume={props.onResume} onStart={(c) => onStart(c, "panel")} />
+        ) : (
+          <NextUp {...shared} started={started} />
+        )}
         <HubMeter
           ready={ready}
           // Nothing graded yet: how many subjects there are, not a score of zero.
@@ -127,7 +148,11 @@ export function QuizHub(props: Props) {
               label: sectionOf(lane.section).name,
               t,
               status: lane.graded === lane.total ? <MeterDone>All graded</MeterDone> : `${lane.graded} of ${lane.total} graded`,
-              pips: lane.subjects.map((s) => ({ id: s.id, lit: ready && s.grade.letter !== null, next: ready && s.id === hub.next.subject })),
+              pips: lane.subjects.map((s) => ({
+                id: s.id,
+                lit: ready && s.grade.letter !== null,
+                next: ready && s.id === hub.next.subject,
+              })),
             })),
             {
               id: "gradebook",
@@ -145,10 +170,34 @@ export function QuizHub(props: Props) {
       {/* Wide screens: Fundamentals on the left; the shorter Advanced lane and the gradebook share the right column, headers aligned. */}
       <div className="mt-14 grid gap-y-14 sm:mt-16 lg:grid-cols-2 lg:grid-rows-[auto_auto_1fr] lg:gap-x-8 lg:gap-y-0">
         {hub.lanes.map((lane, t) => (
-          <SubjectLane key={lane.section} lane={lane} t={t} last={t === hub.lanes.length - 1} rows={t === 0 ? 3 : 2} history={history} now={now} started={started} {...shared} />
+          <SubjectLane
+            key={lane.section}
+            lane={lane}
+            t={t}
+            last={t === hub.lanes.length - 1}
+            rows={t === 0 ? 3 : 2}
+            history={history}
+            now={now}
+            started={started}
+            {...shared}
+          />
         ))}
         <Gradebook hub={hub} ready={ready} now={now} />
       </div>
+      <HubLinks
+        links={[
+          {
+            href: LESSONS_HREF,
+            title: "Read a lesson",
+            line: "Missed a question? Every lesson is there to read again.",
+          },
+          {
+            href: "/cheat-sheet",
+            title: "Open the cheat sheet",
+            line: "Need to look something up? A map of the game screen, item recipes, traits and units.",
+          },
+        ]}
+      />
     </>
   );
 }
@@ -173,8 +222,7 @@ function FromLessons({ links, className = "" }: { links: HubLessons[QuizSubject]
       className={`group/from flex w-fit min-h-11 items-center py-2 text-base leading-snug text-ink-muted no-underline transition-colors duration-150 hover:text-ink ${className}`}
     >
       <span>
-        From lessons:{" "}
-        <span className="font-bold underline decoration-line-strong underline-offset-4 group-hover/from:decoration-ink">{lesson.title}</span>
+        From lessons: <span className="font-bold underline decoration-line-strong underline-offset-4 group-hover/from:decoration-ink">{lesson.title}</span>
       </span>
     </Link>
   );
@@ -244,7 +292,13 @@ function PausedPanel({
       ground={t}
       srTitle="Your quiz is waiting"
       iconClass={`${look.tint} ${look.text}`}
-      icon={mix ? <span className="font-display text-xl sm:text-3xl">Mix</span> : <SubjectIcon icon={iconFor(attempt.choice as QuizSubject)} size={40} className="sm:size-14" />}
+      icon={
+        mix ? (
+          <span className="font-display text-xl sm:text-3xl">Mix</span>
+        ) : (
+          <SubjectIcon icon={iconFor(attempt.choice as QuizSubject)} size={40} className="sm:size-14" />
+        )
+      }
       title={`Your ${choiceName(attempt.choice)} quiz is waiting`}
       subtitle={`${answered} of ${total} answered. Starting another quiz drops the rest of this one; the answers you gave still count.`}
     >
@@ -256,7 +310,7 @@ function PausedPanel({
         {busy === attempt.choice ? "Loading the questions…" : "Start over"}
       </Button>
       <p className="text-base font-bold text-ink-muted tabular">
-        {sectionOf(section).name} · Question {Math.min(answered + 1, total)} of {total}
+        {sectionOf(section).name} · Question {attempt.index + 1} of {total}
       </p>
     </NextPanel>
   );
@@ -279,7 +333,15 @@ function SubjectLane({
   onStart,
   onPrefetch,
   iconFor,
-}: Shared & { lane: Lane; t: number; last: boolean; rows: 2 | 3; history: QuizHistory; now: number | null; started: boolean }) {
+}: Shared & {
+  lane: Lane;
+  t: number;
+  last: boolean;
+  rows: 2 | 3;
+  history: QuizHistory;
+  now: number | null;
+  started: boolean;
+}) {
   const look = lookOf(t);
   const section = sectionOf(lane.section);
   const copy = LANE_COPY[lane.section];
@@ -296,7 +358,7 @@ function SubjectLane({
       needs={copy.needs}
       count={`${lane.graded} of ${lane.total} graded`}
       last={last}
-      current={current && ready}
+      current={current && ready && !hub.allGraded}
       // The first lane spans the right column's lane and the gradebook under it, so its rows run on past the second lane's.
       className={`relative isolate scroll-mt-6 md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-1 lg:grid-rows-subgrid ${rows === 3 ? "lg:row-span-3" : "lg:row-span-2"}`}
       groundClassName="-inset-x-3 top-0 -z-10 h-28 rounded-t-card md:right-auto md:w-[17rem] lg:-right-3 lg:w-auto"
@@ -309,10 +371,12 @@ function SubjectLane({
             const isNext = ready && s.id === hub.next.subject;
             const lit = isNext && current;
             const when = ago(s.lastAt, now);
-            const line = gradeLine(s);
+            const line = progressLine(s) ?? (isDone && when ? `Last taken ${when}` : null);
             return (
               <li key={s.id} className="relative pb-2 last:pb-0">
-                {i < lane.subjects.length - 1 && <RailSegment look={look} joined={isDone && graded(lane.subjects[i + 1])} delay={`${150 + t * 120 + i * 55}ms`} />}
+                {i < lane.subjects.length - 1 && (
+                  <RailSegment look={look} joined={isDone && graded(lane.subjects[i + 1])} delay={`${150 + t * 120 + i * 55}ms`} />
+                )}
                 <QuizRowButton look={look} lit={lit} choice={s.id} busy={busy} onStart={onStart} onPrefetch={onPrefetch}>
                   <RailNode look={look} lit={lit} done={isDone} next={isNext}>
                     <SubjectIcon icon={iconFor(s.id)} size={24} />
@@ -323,7 +387,7 @@ function SubjectLane({
                     done={isDone}
                     doneLabel="Graded"
                     dim={false}
-                    pill={lit ? (started ? "Up next" : "Start here") : undefined}
+                    pill={lit ? (hub.allGraded ? "Lowest grade" : started ? "Up next" : "Start here") : undefined}
                     title={subject.name}
                     subtitle={subject.blurb}
                   >
@@ -334,13 +398,13 @@ function SubjectLane({
                       line && (
                         <span className="mt-1.5 block text-sm font-bold text-ink-muted tabular">
                           {line}
-                          {when && ` · ${when}`}
+                          {!isDone && line && when && ` · ${when}`}
                         </span>
                       )
                     )}
                   </RowText>
                 </QuizRowButton>
-                <FromLessons links={lessons[s.id]} className="-mt-1 pl-[4.25rem]" />
+                {lit && <FromLessons links={lessons[s.id]} className="-mt-1 pl-[4.25rem]" />}
                 {failed === s.id && <LoadFailed className="pl-[4.25rem]" />}
               </li>
             );
@@ -402,9 +466,19 @@ function QuizRowButton({
       onClick={() => onStart(choice)}
       onPointerEnter={() => onPrefetch(choice)}
       onFocus={() => onPrefetch(choice)}
-      className={`${railRowClass(look, lit)} w-full cursor-pointer text-left`}
+      className={`${railRowClass(look, lit)} relative w-full cursor-pointer pr-11 text-left`}
     >
+      <span className="sr-only">Start quiz: </span>
       {children}
+      {/* The start cue: a row starts its quiz, it does not open a page about it. */}
+      <span
+        aria-hidden="true"
+        className={`absolute top-1/2 right-3 -translate-y-1/2 transition-[translate,color] duration-150 ease-snap group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:text-ink ${
+          lit ? look.text : "text-ink-muted"
+        }`}
+      >
+        <ArrowRightIcon size={20} />
+      </span>
     </button>
   );
 }
@@ -420,50 +494,58 @@ function Gradebook({ hub, ready, now }: { hub: ReturnType<typeof quizHubState>; 
       <p className="mt-1.5 max-w-prose text-base leading-snug text-ink-muted">
         Your last {QUIZ.windowSize} answers in each subject count, and a letter shows after {QUIZ.minAnswers}.
       </p>
-      {hub.lanes.map((lane, t) => (
-        <div key={lane.section} className="mt-5">
-          <h3 className={`text-base font-bold ${lookOf(t).text}`}>{sectionOf(lane.section).name}</h3>
-          <ul className="m-0 mt-1 list-none divide-y divide-line p-0">
-            {lane.subjects.map((s) => {
-              const { grade } = s;
-              const letter = ready ? grade.letter : null;
-              const when = ago(s.lastAt, now);
-              return (
-                <li key={s.id} className="flex items-center gap-3 py-2.5">
-                  <MarkerGrade letter={letter} index={index++} label={false} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="text-base leading-tight font-extrabold">{subjectOf(s.id).name}</span>
-                      {ready && s.id === hub.next.subject && <span className="font-hand text-lg leading-tight text-marker">try this next!</span>}
-                    </span>
-                    <span className="mt-0.5 block text-sm text-ink-muted">
-                      {!ready || grade.answered === 0 ? (
-                        "Not taken yet"
-                      ) : grade.letter ? (
-                        <>
-                          <span className="font-bold text-ink">{LETTER_LABELS[grade.letter]}</span>
-                          <span className="sr-only"> (quiz grade {grade.letter})</span> · {grade.correct} of {grade.answered} right
-                        </>
-                      ) : (
-                        `${grade.correct} of ${grade.answered} right · ${QUIZ.minAnswers - grade.answered} more for a grade`
-                      )}
-                      {ready && when && ` · ${when}`}
-                    </span>
-                    {ready && grade.answered > 0 && (
-                      <span aria-hidden="true" className="mt-1.5 block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-sunken">
-                        <span
-                          className={`block h-full origin-left animate-fill rounded-full ${grade.letter ? LETTER_FILL[grade.letter] : "bg-accent"}`}
-                          style={{ width: `${Math.max((grade.share ?? 0) * 100, 4)}%` }}
-                        />
-                      </span>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+      {!ready || hub.answered === 0 ? (
+        <p className="mt-5 max-w-prose text-base leading-snug font-bold text-ink">Nothing here yet. Take any quiz and its subject joins your gradebook.</p>
+      ) : (
+        hub.lanes.map((lane, t) => {
+          const taken = lane.subjects.filter((s) => s.grade.answered > 0);
+          const waiting = lane.subjects.filter((s) => s.grade.answered === 0).map((s) => subjectOf(s.id).name);
+          return (
+            <div key={lane.section} className="mt-5">
+              <h3 className={`text-base font-bold ${lookOf(t).text}`}>{sectionOf(lane.section).name}</h3>
+              {taken.length > 0 && (
+                <ul className="m-0 mt-1 list-none divide-y divide-line p-0">
+                  {taken.map((s) => {
+                    const { grade } = s;
+                    const when = ago(s.lastAt, now);
+                    return (
+                      <li key={s.id} className="flex items-center gap-3 py-2.5">
+                        <MarkerGrade letter={grade.letter} index={index++} label={false} />
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-baseline gap-x-2">
+                            <span className="text-base leading-tight font-extrabold">{subjectOf(s.id).name}</span>
+                            {ready && s.id === hub.next.subject && <span className="font-hand text-lg leading-tight text-marker">try this next!</span>}
+                          </span>
+                          <span className="mt-0.5 block text-sm text-ink-muted">
+                            {grade.letter ? (
+                              <>
+                                <span className="font-bold text-ink">{LETTER_LABELS[grade.letter]}</span>
+                                <span className="sr-only"> (quiz grade {grade.letter})</span> · {grade.correct} of {grade.answered} right
+                              </>
+                            ) : (
+                              `${grade.correct} of ${grade.answered} right · ${QUIZ.minAnswers - grade.answered} more for a grade`
+                            )}
+                            {when && ` · ${when}`}
+                          </span>
+                          <span aria-hidden="true" className="mt-1.5 block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-sunken">
+                            <span
+                              className={`block h-full origin-left animate-fill rounded-full ${grade.letter ? LETTER_FILL[grade.letter] : "bg-accent"}`}
+                              style={{
+                                width: `${Math.max((grade.share ?? 0) * 100, 4)}%`,
+                              }}
+                            />
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {waiting.length > 0 && <p className="mt-1.5 text-sm leading-snug text-ink-muted">Not taken yet: {listWords(waiting)}.</p>}
+            </div>
+          );
+        })
+      )}
       <p className="mt-5 max-w-prose text-base leading-snug text-ink-muted">
         Quiz grades are private and never compared with anyone. They are separate from coaching grades, which are part of Riot-powered coaching for invited
         testers.

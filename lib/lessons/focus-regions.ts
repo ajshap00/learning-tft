@@ -7,7 +7,7 @@
  * and a test checks that each visual's component marks every listed part with
  * `focusRegion("name")`.
  *
- * Labels finish "Look here first: ..." / "In the picture: ...", so they are
+ * Labels finish the card's "In the picture: ..." link (phones), so they are
  * short noun phrases in lower case. Never a unit, trait or item name.
  */
 export const PICTURE_REGIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -98,25 +98,13 @@ export function focusRegion(region: string) {
 }
 
 /**
- * The style rules for a guided picture (components/lesson/PictureGuide), scoped to `[data-guide="<scope>"]`.
- * With a `region`, the parts that neither are, hold nor sit inside the lit part are dimmed (only the outermost
- * such part, so a dimmed part inside a dimmed part is not dimmed twice; 80% keeps muted small print at 4.5:1
- * or better, even on a lit tile), a dimmed part lights up again under the
- * pointer or keyboard focus, and the lit part gets a dashed cream outline, unlike the solid yellow keyboard ring.
+ * The style rules for a guided picture (components/lesson/PictureGuide), scoped to `[data-guide="<scope>"]`: the
+ * part the open card points at gets a dashed cream outline, unlike the solid yellow keyboard ring (solid once it
+ * has focus). The rest of the picture is left as it is (nothing dims, 2026-11-14). Empty when no part is named.
  * Region names are checked by the lesson loader (lower-case words and hyphens), so they are safe in a selector.
  */
 export function guideCss(scope: string, region: string | null): string {
-  const box = `[data-guide="${scope}"]`;
-  const base = `${box} [data-focus-region]{transition:opacity 320ms var(--ease-snap),filter 320ms var(--ease-snap)}`;
-  if (!region) return base;
-  const lit = `[data-focus-region="${region}"]`;
-  // A part the reader has picked in the picture itself (`data-picked`, the game screen's picked part) is never dimmed.
-  const dimmed = `[data-focus-region]:not(${lit}):not(:has(${lit})):not(${lit} *):not([data-picked])`;
-  return [
-    base,
-    `${box} ${dimmed}:not(${dimmed} *){opacity:.8;filter:saturate(.4)}`,
-    `${box} ${dimmed}:is(:hover,:focus-within){opacity:1;filter:none}`,
-    `${box} ${lit}{outline:2px dashed var(--color-ink);outline-offset:4px}`,
-    `${box} ${lit}:focus{outline-style:solid}`,
-  ].join("\n");
+  if (!region) return "";
+  const lit = `[data-guide="${scope}"] [data-focus-region="${region}"]`;
+  return [`${lit}{outline:2px dashed var(--color-ink);outline-offset:4px}`, `${lit}:focus{outline-style:solid}`].join("\n");
 }

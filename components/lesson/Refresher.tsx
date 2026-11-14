@@ -112,7 +112,7 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
   if (picture == null) return list;
   const focus = last === null ? null : (guide?.focus[last] ?? null);
   const shown = guide ? (
-    <PictureGuide focus={focus} number={last === null ? null : last + 1} task={guide.task}>
+    <PictureGuide focus={focus} task={guide.task}>
       {picture}
     </PictureGuide>
   ) : (

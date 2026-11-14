@@ -1,6 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { ArrowRightIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons";
 import { focusRegion } from "@/lib/lessons/focus-regions";
+import { useGuideTask } from "@/components/lesson/PictureGuide";
 
 /** How a verdict caption reads: a good fit, nearly, or worth another go. */
 export type Verdict = "good" | "okay" | "poor";
@@ -27,6 +30,8 @@ const VERDICT_LOOK: Record<Verdict, { box: string; mark: string }> = {
  * short status such as the round), and `controlsFirst` puts the controls
  * right under that line, above the picture, so the first thing to press is
  * in view on load (for a picture taller than its controls are worth waiting for).
+ * Inside a lesson's guided picture (PictureGuide) the lesson's task line sits
+ * under the label row as one quiet line, right over the first controls.
  */
 export function Stage({
   alt,
@@ -63,6 +68,7 @@ export function Stage({
   controlsFirst?: boolean;
 }) {
   const look = verdict ? VERDICT_LOOK[verdict] : null;
+  const task = useGuideTask();
   const controlRow = controls && (
     <div className={`flex flex-wrap items-center gap-2 ${controlsFirst ? "mb-3" : "mt-3 sm:mt-4"}`}>{controls}</div>
   );
@@ -80,6 +86,7 @@ export function Stage({
       ) : (
         picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />
       )}
+      {task && <p className="mt-0 mb-3 max-w-prose text-base leading-snug text-ink-muted">{task}</p>}
       {controlsFirst && controlRow}
       <div>{children}</div>
       {!controlsFirst && controlRow}

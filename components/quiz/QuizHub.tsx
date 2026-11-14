@@ -239,7 +239,7 @@ function NextUp({ hub, ready, lessons, busy, onStart, onPrefetch, iconFor, start
     <NextPanel
       ready={ready}
       ground={t}
-      srTitle={!started ? "Start here" : hub.allGraded ? "Practise your lowest grade" : "Your next quiz"}
+      srTitle={!started ? "Start here" : hub.allGraded ? "Practice your lowest grade" : "Your next quiz"}
       iconClass={`${look.tint} ${look.text}`}
       icon={<SubjectIcon icon={iconFor(subject)} size={40} className="sm:size-14" />}
       title={s.name}
@@ -494,7 +494,7 @@ function Gradebook({ hub, ready, now }: { hub: ReturnType<typeof quizHubState>; 
       <p className="mt-1.5 max-w-prose text-base leading-snug text-ink-muted">
         Your last {QUIZ.windowSize} answers in each subject count, and a letter shows after {QUIZ.minAnswers}.
       </p>
-      {!ready || hub.answered === 0 ? (
+      {!ready ? null : hub.answered === 0 ? (
         <p className="mt-5 max-w-prose text-base leading-snug font-bold text-ink">Nothing here yet. Take any quiz and its subject joins your gradebook.</p>
       ) : (
         hub.lanes.map((lane, t) => {

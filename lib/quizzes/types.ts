@@ -221,7 +221,47 @@ export type QuizPicture =
   /** Fight results, oldest first. */
   | { type: "streak"; results: ("win" | "loss")[] }
   /** An augment moment: the facts, the board and the traits switched on. */
-  | { type: "moment"; facts: { label: string; value: string }[]; board: QuizUnit[]; traitsOn: { name: string; count: number }[] };
+  | { type: "moment"; facts: { label: string; value: string }[]; board: QuizUnit[]; traitsOn: { name: string; count: number }[] }
+  /** An advanced scenario: the facts row, the board with stars and items, the bench, held parts and items, the traits switched on. */
+  | {
+      type: "scenario";
+      facts: { label: string; value: string }[];
+      board: QuizPiece[];
+      bench: { unit: QuizUnit; stars: number }[];
+      components: ItemView[];
+      items: ItemView[];
+      traitsOn: QuizTraitOn[];
+      /** The board for screen readers. */
+      label: string;
+    };
+
+/** A trait switched on, with how many units count toward it. */
+export type QuizTraitOn = { name: string; count: number; iconUrl?: string | null };
+
+/**
+ * An authored advanced scenario (data/sets/<set>/advanced-quiz.json) as sent
+ * to the page: placeholders filled, units and items by id (looked up in the
+ * kit), traits counted from the board, the lesson looked up.
+ */
+export type QuizScenarioData = {
+  id: string;
+  kind: ScenarioKind;
+  subject: QuizSubject;
+  difficulty: Difficulty;
+  facts: { round: string; level: number; health: number; gold: number; streak: number };
+  board: { unitId: string; row: number; col: number; stars: number; itemIds: string[] }[];
+  bench: { unitId: string; stars: number }[];
+  components: string[];
+  items: string[];
+  traitsOn: QuizTraitOn[];
+  prompt: string;
+  context: string;
+  options: { id: string; text: string; itemId?: string; unitId?: string; note: string }[];
+  answer: string;
+  explanation: string;
+  takeaway: string;
+  lesson: QuizLesson;
+};
 
 export type QuizQuestion = {
   /** Same key, same question: a run never repeats one. */
@@ -238,6 +278,8 @@ export type QuizQuestion = {
   explanation: string;
   /** Per option id: why that option is weaker here, or when it would be right. Shown after an answer. */
   optionNotes?: Record<string, string>;
+  /** Why the answer wins, in one line (authored scenarios); shown in the results' review. */
+  answerNote?: string;
   /** One line to use in future games, shown after any answer. */
   takeaway?: string;
   /** The lesson that teaches it (a scenario's own, else added by makeRun from the kit). */
@@ -294,12 +336,14 @@ export type QuizKit = {
   /** Shop odds per level (level 1 first, costs 1 to 5), or null when not downloaded. */
   shopOdds: number[][] | null;
   augmentMoments: QuizAugmentMoment[];
+  /** Authored advanced scenarios; none when the set has no advanced-quiz.json or it has problems. */
+  advanced: QuizScenarioData[];
   boards: QuizBoardData[];
   /** For each saved board's carry, every item any saved board puts on it (variants included). */
   heldItems: Record<string, string[]>;
-  /** Units on the saved boards or augment moments that `units` lacks. */
+  /** Units on the saved boards, augment moments or advanced scenarios that `units` lacks. */
   extraUnits: QuizUnit[];
-  /** Items held on the saved boards that `recipes` and `components` lack (artifacts, radiant items). */
+  /** Items on the saved boards or advanced scenarios that `recipes` and `components` lack (artifacts, radiant items). */
   extraItems: ItemView[];
   /** The lesson behind each generated kind, when it exists. */
   lessons: Partial<Record<GeneratedKind, QuizLesson>>;

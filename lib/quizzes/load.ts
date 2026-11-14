@@ -1,14 +1,19 @@
 import "server-only";
 
+import { existsSync } from "node:fs";
+import path from "node:path";
 import levelOrRoll from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { getRecommendedBoards } from "@/lib/boards";
 import { getLesson } from "@/lib/lessons";
+import type { TrackId } from "@/lib/lessons/types";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { getCatalog } from "@/lib/sets/catalog";
-import { toQuizKit, validateScenarios } from "./kit";
-import { KIND_LESSON, type GeneratedKind, type QuizKit } from "./types";
+import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
+import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
+import type { SetLookup } from "@/lib/sets/lookup";
+import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
+import { toQuizKit, validateScenarios, type KitExtras } from "./kit";
+import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData } from "./types";
 
 /** Each kind's lesson title and link, for those whose lesson exists. */
 export function quizLessons(): QuizKit["lessons"] {
@@ -20,6 +25,105 @@ export function quizLessons(): QuizKit["lessons"] {
   return out;
 }
 
+const lessonExists = (track: string, id: string) => Boolean(getLesson(track as TrackId, id));
+
+/** The set's units (with a picture) and items as views, for the advanced scenarios. */
+function setViews(lookup: SetLookup, catalog: Catalog) {
+  const units = new Map<string, UnitView>(catalog.units.map((u) => [u.id, u]));
+  for (const u of lookup.setUnits()) if (!units.has(u.id) && (u.iconUrl || u.imageUrl)) units.set(u.id, toUnitView(u, lookup));
+  const items = new Map<string, ItemView>([...catalog.components, ...catalog.recipes, ...catalog.radiants, ...catalog.artifacts].map((i) => [i.id, i]));
+  return { units, items };
+}
+
+/** What the advanced scenario checks need: the current set's pictured units and items, and the lessons. */
+export function advancedCatalogue(lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): AdvancedCatalogue {
+  const { units, items } = setViews(lookup, catalog);
+  return {
+    unit: (id) => {
+      const u = units.get(id);
+      return u ? { name: u.name, traits: lookup.unit(id)?.traits ?? [] } : null;
+    },
+    item: (id) => {
+      const i = items.get(id);
+      return i ? { name: i.name, isComponent: i.isComponent, ...(i.category ? { category: i.category } : {}), recipe: i.recipe ? [i.recipe[0].id, i.recipe[1].id] : null } : null;
+    },
+    trait: (id) => {
+      const t = lookup.trait(id);
+      return t ? { name: t.name, breakpoints: t.breakpoints } : null;
+    },
+    recommendedItems: (id) => lookup.recommendedItems(id),
+    lessonExists,
+  };
+}
+
+/**
+ * data/sets/<set>/advanced-quiz.json, checked (`validateAdvancedQuiz`) against
+ * the set data, the lessons and data/rules.json. A file with any problem is
+ * not used and the problems are returned (and logged by the kit); the tests
+ * fail on them. No file: no problems and no scenarios.
+ */
+export function loadAdvancedQuiz(setNumber: number, lookup: SetLookup): { file: AdvancedQuizFile | null; problems: string[]; cat: AdvancedCatalogue } {
+  const cat = advancedCatalogue(lookup);
+  if (!existsSync(path.join(process.cwd(), "data", "sets", String(setNumber), "advanced-quiz.json"))) return { file: null, problems: [], cat };
+  const file = loadSetFile<AdvancedQuizFile>("advanced-quiz.json", setNumber);
+  const problems = validateAdvancedQuiz(file, cat, rules);
+  return { file: problems.length === 0 ? file : null, problems, cat };
+}
+
+/** The advanced scenarios as kit values, with the units and items they picture. */
+export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullable<KitExtras["advanced"]> {
+  const { file, problems, cat } = loadAdvancedQuiz(setNumber, lookup);
+  if (problems.length > 0) console.error(`advanced-quiz.json for set ${setNumber} has problems and is not used:\n${problems.join("\n")}`);
+  if (!file) return { scenarios: [], units: [], items: [] };
+  const views = setViews(lookup, getCatalog(lookup));
+  const unitIds = new Set<string>();
+  const itemIds = new Set<string>();
+  const scenarios = file.scenarios.map((s): QuizScenarioData => {
+    const text = (t: string) => resolveScenarioText(t, s, cat, rules);
+    for (const p of s.board) {
+      unitIds.add(p.unitId);
+      for (const id of p.itemIds ?? []) itemIds.add(id);
+    }
+    for (const b of s.bench ?? []) unitIds.add(b.unitId);
+    for (const id of [...(s.components ?? []), ...(s.items ?? [])]) itemIds.add(id);
+    for (const o of s.options) {
+      if (o.unitId) unitIds.add(o.unitId);
+      if (o.itemId) itemIds.add(o.itemId);
+    }
+    const lesson = getLesson(s.lesson.track as TrackId, s.lesson.id)!;
+    return {
+      id: s.id,
+      kind: s.kind,
+      subject: s.subject,
+      difficulty: s.difficulty,
+      facts: { round: s.facts.round, level: s.facts.level, health: s.facts.health, gold: s.facts.gold, streak: s.facts.streak ?? 0 },
+      board: s.board.map((p) => ({ unitId: p.unitId, row: p.row, col: p.col, stars: p.stars, itemIds: p.itemIds ?? [] })),
+      bench: (s.bench ?? []).map((b) => ({ unitId: b.unitId, stars: b.stars })),
+      components: s.components ?? [],
+      items: s.items ?? [],
+      traitsOn: scenarioTraitsOn(s.board, cat).map((t) => ({ name: t.name, count: t.count, iconUrl: lookup.trait(t.id)?.imageUrl ?? null })),
+      prompt: text(s.prompt),
+      context: text(s.context),
+      options: s.options.map((o) => ({
+        id: o.id,
+        text: optionText(o, s, cat, rules),
+        ...(o.itemId ? { itemId: o.itemId } : {}),
+        ...(o.unitId ? { unitId: o.unitId } : {}),
+        note: text(o.note),
+      })),
+      answer: s.answer,
+      explanation: text(s.explanation),
+      takeaway: text(s.takeaway),
+      lesson: { title: lesson.title, href: `/lessons/${s.lesson.track}/${s.lesson.id}` },
+    };
+  });
+  return {
+    scenarios,
+    units: [...unitIds].flatMap((id) => views.units.get(id) ?? []),
+    items: [...itemIds].flatMap((id) => views.items.get(id) ?? []),
+  };
+}
+
 /** The quiz kit for the current set, or null when its data was never downloaded. */
 export function getQuizKit(): QuizKit | null {
   const setNumber = currentSetNumber();
@@ -29,6 +133,7 @@ export function getQuizKit(): QuizKit | null {
     shopOdds: lookup.shopOdds(),
     augments: augmentChoiceView(setNumber, lookup),
     boards: getRecommendedBoards(setNumber)?.boards ?? [],
+    advanced: advancedExtras(setNumber, lookup),
     lessons: quizLessons(),
   });
 }

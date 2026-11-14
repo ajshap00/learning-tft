@@ -4,7 +4,7 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { StarMark } from "@/components/game/StarMark";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { CheckIcon, CoinIcon, PlusIcon, RetryIcon } from "@/components/lesson/icons";
-import type { QuizPicture as Picture, QuizPiece, QuizUnit } from "@/lib/quizzes/types";
+import type { QuizPicture as Picture, QuizPiece, QuizTraitOn, QuizUnit } from "@/lib/quizzes/types";
 
 const toHex = (board: QuizPiece[]): HexPiece[] =>
   board.map((p) => ({ row: p.row, col: p.col, marked: p.marked, unit: { ...p.unit, stars: p.stars ?? 1, items: p.items ?? [] } }));
@@ -155,17 +155,62 @@ export function QuizPicture({ picture }: { picture: Picture }) {
                   </li>
                 ))}
               </ul>
-              {picture.traitsOn.length > 0 && (
-                <ul className="m-0 mt-3 flex list-none flex-wrap justify-center gap-2 p-0" aria-label="Traits switched on">
-                  {picture.traitsOn.map((t) => (
-                    <li key={t.name} className="rounded-full bg-sunken px-3 py-1 text-sm font-bold">
-                      <span className="text-accent tabular">{t.count}</span> {t.name}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <TraitsOn traits={picture.traitsOn} />
             </GamePicture>
           )}
+        </div>
+      );
+    case "scenario":
+      return (
+        <div className="grid gap-3">
+          <Facts facts={picture.facts} />
+          <GamePicture label="Picture: your board, enemy side at the top, and your bench">
+            <div className="mx-auto max-w-md">
+              <HexBoard pieces={toHex(picture.board)} label={picture.label} />
+            </div>
+            <TraitsOn traits={picture.traitsOn} />
+            {(picture.bench.length > 0 || picture.components.length > 0 || picture.items.length > 0) && (
+              <div className="mt-4 flex flex-wrap items-start justify-center gap-x-8 gap-y-4 border-t border-line pt-4">
+                {picture.bench.length > 0 && (
+                  <BenchGroup title="Bench">
+                    {picture.bench.map((b, i) => (
+                      <li key={`${b.unit.id}-${i}`} className="relative flex w-14 flex-col items-center gap-1">
+                        <UnitPortrait unit={b.unit} sizes="48px" quality={75} edge card={false} className="size-12 rounded-md" />
+                        {b.stars >= 2 && (
+                          <span className="pointer-events-none absolute inset-x-0 -top-2 flex justify-center" style={{ fontSize: 13 }}>
+                            <StarMark stars={b.stars} />
+                          </span>
+                        )}
+                        <span className="w-full truncate text-center text-xs font-bold">{b.unit.name}</span>
+                      </li>
+                    ))}
+                  </BenchGroup>
+                )}
+                {picture.components.length > 0 && (
+                  <BenchGroup title="Item parts">
+                    {picture.components.map((item, i) => (
+                      <li key={`${item.id}-${i}`}>
+                        <Labelled name={item.name}>
+                          <ItemIcon item={item} size={44} focusable />
+                        </Labelled>
+                      </li>
+                    ))}
+                  </BenchGroup>
+                )}
+                {picture.items.length > 0 && (
+                  <BenchGroup title="Finished items">
+                    {picture.items.map((item, i) => (
+                      <li key={`${item.id}-${i}`}>
+                        <Labelled name={item.name}>
+                          <ItemIcon item={item} size={44} focusable />
+                        </Labelled>
+                      </li>
+                    ))}
+                  </BenchGroup>
+                )}
+              </div>
+            )}
+          </GamePicture>
         </div>
       );
     case "facts":
@@ -192,6 +237,32 @@ function Facts({ facts }: { facts: { label: string; value: string }[] }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+function TraitsOn({ traits }: { traits: QuizTraitOn[] }) {
+  if (traits.length === 0) return null;
+  return (
+    <ul className="m-0 mt-3 flex list-none flex-wrap justify-center gap-2 p-0" aria-label="Traits switched on">
+      {traits.map((t) => (
+        <li key={t.name} className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm font-bold">
+          {t.iconUrl && <Image src={t.iconUrl} alt="" width={16} height={16} className="size-4" />}
+          <span className="text-accent tabular">{t.count}</span> {t.name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** One group under the board (bench units, parts, finished items), titled. */
+function BenchGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <p className="m-0 text-sm font-bold text-ink-muted">{title}</p>
+      <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0" aria-label={title}>
+        {children}
+      </ul>
+    </div>
   );
 }
 

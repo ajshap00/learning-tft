@@ -1,0 +1,290 @@
+/**
+ * The advanced quiz scenarios: authored game moments for the "Item decisions"
+ * and "Game decisions" subjects, read from data/sets/<set>/advanced-quiz.json
+ * (set-specific names live only there). This file holds the file's shape, its
+ * checks and the text placeholders; lib/quizzes/load.ts reads the file on the
+ * server, and the makers turn each scenario into one question.
+ *
+ * Text fields may use placeholders, so names and recipes always match the set
+ * data and the picture: {{unit:ID}}, {{item:ID}}, {{trait:ID}} (the name),
+ * {{parts:ID}} ("Part A + Part B", the item's recipe), {{left:ID}} (the parts
+ * still held after building that item from the scenario's `components`), and
+ * {{key}} for a number in data/rules.json. Trait counts are worked out from
+ * the board, never entered. Pure: no file access, no set data imports.
+ */
+
+import { fightsBefore, plays, traitCounts } from "@/lib/lessons/augment-choice";
+import { SCENARIO_KINDS, KIND_SUBJECT, type Difficulty, type QuizSubject, type ScenarioKind } from "./types";
+
+export type ScenarioPiece = { unitId: string; row: number; col: number; stars: number; itemIds?: string[] };
+export type ScenarioBenchUnit = { unitId: string; stars: number };
+export type ScenarioOption = { id: string; text?: string; itemId?: string; unitId?: string; note: string };
+
+export type AdvancedScenario = {
+  id: string;
+  subject: QuizSubject;
+  kind: ScenarioKind;
+  difficulty: Difficulty;
+  facts: { round: string; level: number; health: number; gold: number; streak?: number };
+  board: ScenarioPiece[];
+  bench?: ScenarioBenchUnit[];
+  /** Item parts on the bench. */
+  components?: string[];
+  /** Finished items on the bench, not yet given to a unit. */
+  items?: string[];
+  /**
+   * The unit the item choice serves (it may not be on the board yet). When
+   * given, the answer's item must be one of that unit's recommended items
+   * (unit-items.json) and no other option's item may be.
+   */
+  carry?: string;
+  prompt: string;
+  context: string;
+  options: ScenarioOption[];
+  answer: string;
+  explanation: string;
+  takeaway: string;
+  lesson: { track: string; id: string };
+};
+
+export type AdvancedQuizFile = {
+  _note?: string;
+  _sources?: Record<string, string>;
+  checkedOn: string;
+  scenarios: AdvancedScenario[];
+};
+
+/** What the checks need from the set data and the lessons. */
+export type AdvancedCatalogue = {
+  /** A unit of the current set with a picture, or null. */
+  unit(id: string): { name: string; traits: string[] } | null;
+  /** An item of the current set (parts, finished, radiant, artifacts), or null. */
+  item(id: string): { name: string; isComponent: boolean; category?: string; recipe: [string, string] | null } | null;
+  trait(id: string): { name: string; breakpoints: number[] } | null;
+  /** The unit's recommended items (unit-items.json), best first. */
+  recommendedItems(unitId: string): string[];
+  lessonExists(track: string, id: string): boolean;
+};
+
+/** The rules the checks read from data/rules.json (and its numbers for {{key}} placeholders). */
+export type AdvancedRules = {
+  startingHealth: number;
+  eliminatedAtHealth: number;
+  maxLevel: number;
+  benchSize: number;
+  itemsPerUnit: number;
+  copiesToUpgrade: number;
+  carouselRound: number;
+  monsterRound: number;
+  playerDamageBaseByStage: number[];
+  playerDamagePerUnit: number;
+};
+
+export const SCENARIO_SUBJECTS: readonly QuizSubject[] = ["item-decisions", "game-decisions"];
+
+/** Kinds whose item options must each be built from the scenario's held parts. */
+const FROM_PARTS: ReadonlySet<ScenarioKind> = new Set(["item-from-parts", "item-slam"]);
+
+export const BOARD_ROWS = 4;
+export const BOARD_COLS = 7;
+const ROUND = /^[1-9]-[1-9]$/;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const TOKEN = /\{\{(unit|item|trait|parts|left):([^}]+)\}\}/g;
+const RULE_TOKEN = /\{\{(\w+)\}\}/g;
+
+/** The parts left after taking an item's recipe out of the held parts (each part once), or null when they can't build it. */
+export function partsLeft(held: readonly string[], recipe: readonly [string, string] | null): string[] | null {
+  if (!recipe) return null;
+  const left = [...held];
+  for (const part of recipe) {
+    const at = left.indexOf(part);
+    if (at < 0) return null;
+    left.splice(at, 1);
+  }
+  return left;
+}
+
+/**
+ * Fill a scenario's placeholders. Throws naming the placeholder when an id is
+ * unknown or an item can't be built from the held parts.
+ */
+export function resolveScenarioText(text: string, s: Pick<AdvancedScenario, "components">, cat: AdvancedCatalogue, rules: Record<string, unknown>): string {
+  const named = text.replace(TOKEN, (_m, kind: string, id: string) => {
+    if (kind === "unit") return cat.unit(id)?.name ?? fail(`unknown unit ${id}`);
+    if (kind === "trait") return cat.trait(id)?.name ?? fail(`unknown trait ${id}`);
+    const item = cat.item(id) ?? fail(`unknown item ${id}`);
+    if (kind === "item") return item.name;
+    if (!item.recipe) return fail(`${id} has no recipe`);
+    if (kind === "parts") return item.recipe.map((p) => cat.item(p)?.name ?? fail(`unknown part ${p}`)).join(" + ");
+    const left = partsLeft(s.components ?? [], item.recipe) ?? fail(`${id} can't be built from the held parts`);
+    if (left.length === 0) return "no parts";
+    return left.map((p) => cat.item(p)?.name ?? p).join(" and ");
+  });
+  const filled = named.replace(RULE_TOKEN, (_m, key: string) => {
+    const value = rules[key];
+    if (typeof value !== "number" && typeof value !== "string") return fail(`unknown placeholder {{${key}}}`);
+    return String(value);
+  });
+  if (filled.includes("{{") || filled.includes("}}")) fail("a placeholder is malformed");
+  return filled;
+}
+
+function fail(problem: string): never {
+  throw new Error(problem);
+}
+
+const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n);
+const isText = (t: unknown): t is string => typeof t === "string" && t.trim() !== "";
+
+/**
+ * Checks an advanced quiz file against the set data, the lessons and
+ * data/rules.json. Returns the problems (empty when good):
+ * ids unique; subject and kind known and agreeing; difficulty 1 to 3; facts
+ * possible by the rules (a round like 3-2, level 1 to max, health above 0
+ * and no lower than the fights so far allow, a streak no longer than those
+ * fights); board positions on your half (rows 0 to 3, columns 0 to 6), one
+ * unit a hex, no more units than the level, stars 1 to 3, at most
+ * `itemsPerUnit` finished items each and no emblems (traits are counted from
+ * units alone); a bench that fits; no three same-star copies (they would have
+ * combined); every unit and item id in the current set; `components` are
+ * item parts and `items` finished items; options unique, each with a note;
+ * item options built from the held parts for item-from-parts and item-slam;
+ * the `carry` rule; the answer among the options; the lesson exists; every
+ * placeholder fills.
+ */
+export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalogue, rules: AdvancedRules & Record<string, unknown>): string[] {
+  const problems: string[] = [];
+  if (!DAY.test(file?.checkedOn ?? "")) problems.push(`file: checkedOn "${file?.checkedOn}" is not a date`);
+  if (!Array.isArray(file?.scenarios)) return [...problems, "file: scenarios must be a list"];
+  const ids = new Set<string>();
+  for (const [i, s] of file.scenarios.entries()) {
+    const where = `scenario ${isText(s?.id) ? s.id : `#${i}`}`;
+    const say = (what: string) => problems.push(`${where}: ${what}`);
+    if (!isText(s?.id) || ids.has(s.id)) say("id is missing or repeated");
+    ids.add(s?.id);
+    if (!SCENARIO_SUBJECTS.includes(s.subject)) say(`subject "${s.subject}" is not ${SCENARIO_SUBJECTS.join(" or ")}`);
+    if (!SCENARIO_KINDS.includes(s.kind)) say(`kind "${s.kind}" is unknown`);
+    else if (KIND_SUBJECT[s.kind] !== s.subject) say(`kind ${s.kind} belongs to ${KIND_SUBJECT[s.kind]}, not ${s.subject}`);
+    if (![1, 2, 3].includes(s.difficulty)) say(`difficulty ${s.difficulty} is not 1, 2 or 3`);
+
+    // Facts against the rules.
+    const f = s.facts ?? ({} as AdvancedScenario["facts"]);
+    const streak = f.streak ?? 0;
+    if (!ROUND.test(f.round ?? "")) say(`round "${f.round}" must look like 3-2`);
+    const fights = fightsBefore(f.round ?? "", rules);
+    if (!isInt(f.level) || f.level < 1 || f.level > rules.maxLevel) say(`level ${f.level} is not 1 to ${rules.maxLevel}`);
+    if (!isInt(f.health) || f.health <= rules.eliminatedAtHealth || f.health > rules.startingHealth)
+      say(`health ${f.health} is not above ${rules.eliminatedAtHealth} and at most ${rules.startingHealth}`);
+    if (!isInt(f.gold) || f.gold < 0) say(`gold ${f.gold} is not a whole number of 0 or more`);
+    if (!isInt(streak) || Math.abs(streak) > fights.length) say(`a streak of ${streak} is longer than the ${fights.length} player fights before ${f.round}`);
+    const base = (stage: number) => rules.playerDamageBaseByStage[Math.min(stage, rules.playerDamageBaseByStage.length) - 1] ?? 0;
+    const mostLost = fights.reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit * rules.maxLevel, 0);
+    if (isInt(f.health) && f.health < rules.startingHealth - mostLost) say(`health ${f.health} is lower than ${fights.length} player fights can take you`);
+    if (streak < 0 && isInt(f.health)) {
+      const leastLost = fights.slice(streak).reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit, 0);
+      if (f.health > rules.startingHealth - leastLost) say(`health ${f.health} is higher than ${-streak} lost fights allow`);
+    }
+
+    // The board and bench.
+    const board = Array.isArray(s.board) ? s.board : [];
+    const bench = Array.isArray(s.bench) ? s.bench : [];
+    if (board.length === 0) say("the board is empty");
+    if (isInt(f.level) && board.length > f.level) say(`${board.length} units on the board is more than level ${f.level} allows`);
+    if (bench.length > rules.benchSize) say(`${bench.length} units do not fit a bench of ${rules.benchSize}`);
+    const hexes = new Set<string>();
+    for (const p of board) {
+      const at = `${p.unitId} at ${p.row},${p.col}`;
+      if (!cat.unit(p.unitId)) say(`unit ${p.unitId} is not in the set data`);
+      if (!isInt(p.row) || p.row < 0 || p.row >= BOARD_ROWS || !isInt(p.col) || p.col < 0 || p.col >= BOARD_COLS) say(`${at} is off your half of the board`);
+      if (hexes.has(`${p.row},${p.col}`)) say(`${at} shares a hex`);
+      hexes.add(`${p.row},${p.col}`);
+      if (![1, 2, 3].includes(p.stars)) say(`${at}: stars ${p.stars} is not 1 to 3`);
+      const held = p.itemIds ?? [];
+      if (held.length > rules.itemsPerUnit) say(`${at} holds more than ${rules.itemsPerUnit} items`);
+      for (const id of held) {
+        const item = cat.item(id);
+        if (!item) say(`${at}: item ${id} is not in the set data`);
+        else if (item.isComponent) say(`${at}: ${id} is an item part; units on the board hold finished items here`);
+        else if (item.category === "emblem") say(`${at}: ${id} is an emblem, which would change the trait counts`);
+      }
+    }
+    for (const b of bench) {
+      if (!cat.unit(b.unitId)) say(`bench unit ${b.unitId} is not in the set data`);
+      if (![1, 2, 3].includes(b.stars)) say(`bench ${b.unitId}: stars ${b.stars} is not 1 to 3`);
+    }
+    const copies = new Map<string, number>();
+    for (const u of [...board, ...bench]) if (u.stars < 3) copies.set(`${u.unitId}:${u.stars}`, (copies.get(`${u.unitId}:${u.stars}`) ?? 0) + 1);
+    for (const [key, n] of copies) if (n >= rules.copiesToUpgrade) say(`${n} copies of ${key.replace(":", " at ")} stars would have combined`);
+    for (const id of s.components ?? []) if (!cat.item(id)?.isComponent) say(`component ${id} is not an item part of the set`);
+    for (const id of s.items ?? []) {
+      const item = cat.item(id);
+      if (!item || item.isComponent) say(`item ${id} is not a finished item of the set`);
+    }
+
+    // Options and the answer.
+    const options = Array.isArray(s.options) ? s.options : [];
+    if (options.length < 2 || options.length > 4) say(`${options.length} options; give 2 to 4`);
+    const optionIds = new Set<string>();
+    for (const o of options) {
+      if (!isText(o.id) || optionIds.has(o.id)) say(`option id "${o.id}" is missing or repeated`);
+      optionIds.add(o.id);
+      if (!isText(o.note)) say(`option ${o.id} has no note`);
+      if (!isText(o.text) && !o.itemId && !o.unitId) say(`option ${o.id} needs text, an item or a unit`);
+      if (o.unitId && !cat.unit(o.unitId)) say(`option ${o.id}: unit ${o.unitId} is not in the set data`);
+      if (o.itemId) {
+        const item = cat.item(o.itemId);
+        if (!item) say(`option ${o.id}: item ${o.itemId} is not in the set data`);
+        else if (FROM_PARTS.has(s.kind) && !partsLeft(s.components ?? [], item.recipe))
+          say(`option ${o.id}: ${o.itemId} can't be built from the held parts`);
+      }
+    }
+    if (!optionIds.has(s.answer)) say(`answer "${s.answer}" is not one of the options`);
+    if (s.carry !== undefined) {
+      if (!cat.unit(s.carry)) say(`carry ${s.carry} is not in the set data`);
+      const wanted = new Set(cat.recommendedItems(s.carry));
+      const on = options.filter((o) => o.itemId && wanted.has(o.itemId)).map((o) => o.id);
+      if (options.some((o) => o.itemId) && (on.length !== 1 || on[0] !== s.answer))
+        say(`exactly the answer's item should be one of ${s.carry}'s recommended items; these are: ${on.join(", ") || "none"}`);
+    }
+
+    // Text and lesson.
+    for (const field of ["prompt", "context", "explanation", "takeaway"] as const) if (!isText(s[field])) say(`"${field}" must be a non-empty string`);
+    if (!s.lesson || !cat.lessonExists(s.lesson.track, s.lesson.id)) say(`lesson ${s.lesson?.track}/${s.lesson?.id} does not exist`);
+    const texts = [s.prompt, s.context, s.explanation, s.takeaway, ...options.flatMap((o) => [o.text ?? "", o.note])];
+    for (const text of texts) {
+      if (typeof text !== "string") continue;
+      try {
+        resolveScenarioText(text, s, cat, rules);
+      } catch (e) {
+        say(`"${text.slice(0, 40)}...": ${(e as Error).message}`);
+      }
+    }
+    const shown = options.map((o) => optionText(o, s, cat, rules));
+    if (new Set(shown).size !== shown.length) say("two options read the same");
+  }
+  return problems;
+}
+
+/** An option's words: its text, else its item's or unit's name. */
+export function optionText(o: ScenarioOption, s: Pick<AdvancedScenario, "components">, cat: AdvancedCatalogue, rules: Record<string, unknown>): string {
+  try {
+    if (o.text) return resolveScenarioText(o.text, s, cat, rules);
+  } catch {
+    return o.text ?? "";
+  }
+  return (o.itemId && cat.item(o.itemId)?.name) || (o.unitId && cat.unit(o.unitId)?.name) || o.id;
+}
+
+/** Traits switched on by the board (each unit once), most units first. */
+export function scenarioTraitsOn(board: readonly ScenarioPiece[], cat: AdvancedCatalogue): { id: string; name: string; count: number }[] {
+  const counts = traitCounts(
+    board.map((p) => p.unitId),
+    (id) => cat.unit(id)?.traits ?? [],
+  );
+  return [...counts]
+    .flatMap(([id, count]) => {
+      const trait = cat.trait(id);
+      return trait && plays(counts, trait.breakpoints, id) ? [{ id, name: trait.name, count }] : [];
+    })
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}

@@ -1,0 +1,92 @@
+{
+  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row) }, board: [{ unitId, row (0 = front) to 3, col 0 to 6, stars 1 to 3, itemIds? (finished items, no emblems) }], bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then exactly the answer's item must be one of its recommended items in unit-items.json), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. These first three are proof scenarios, to be reviewed and extended.",
+  "_sources": {
+    "units, traits, roles, recipes": "set-details.json (game files)",
+    "recommended items and holders": "unit-items.json",
+    "boards": "meta-boards.json (da-karma18, da-18-ahri: units, positions, early item holders)",
+    "decision rules": "lessons next-steps/tempo-and-slamming (three parts, slamming), next-steps/who-gets-the-item (item holders), next-steps/streaks (ending a loss streak), decisions/spend-or-save (low health: spend now)"
+  },
+  "checkedOn": "2026-11-13",
+  "scenarios": [
+    {
+      "id": "three-parts-karma",
+      "subject": "item-decisions",
+      "kind": "item-from-parts",
+      "difficulty": 2,
+      "facts": { "round": "2-5", "level": 4, "health": 84, "gold": 22, "streak": 2 },
+      "board": [
+        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 1 },
+        { "unitId": "DA_18_Yunara", "row": 3, "col": 4, "stars": 1 },
+        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 5, "stars": 1 },
+        { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 2 }
+      ],
+      "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_TearOfTheGoddess", "DA_Component_SparringGloves"],
+      "carry": "DA_Karma18",
+      "prompt": "You hold three item parts. Which item do you build for {{unit:DA_Karma18}}?",
+      "context": "Round 2-5. Your board is built around {{unit:DA_Karma18}}, a Magic Caster, and three parts sit on your bench.",
+      "options": [
+        { "id": "archangels", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} isn't one of {{unit:DA_Karma18}}'s usual items, and building it leaves {{left:DA_ArchangelsStaff}}." },
+        { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "One of {{unit:DA_Karma18}}'s usual items, and it keeps {{left:DA_JeweledGauntlet}} for the next one." },
+        { "id": "justice", "itemId": "DA_HandOfJustice", "note": "{{item:DA_HandOfJustice}} isn't one of {{unit:DA_Karma18}}'s usual items either, and it leaves {{left:DA_HandOfJustice}}." }
+      ],
+      "answer": "gauntlet",
+      "explanation": "{{item:DA_JeweledGauntlet}} ({{parts:DA_JeweledGauntlet}}) is one of {{unit:DA_Karma18}}'s usual items. It also leaves {{left:DA_JeweledGauntlet}}, and two of those make {{item:DA_BlueBuff}}, another of {{unit:DA_Karma18}}'s items.",
+      "takeaway": "With three parts, build your carry's item from the pair that leaves the part its next item needs.",
+      "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
+    },
+    {
+      "id": "holder-before-ahri",
+      "subject": "item-decisions",
+      "kind": "item-holder",
+      "difficulty": 1,
+      "facts": { "round": "3-1", "level": 5, "health": 76, "gold": 30, "streak": 0 },
+      "board": [
+        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
+        { "unitId": "DA_Krug18", "row": 0, "col": 3, "stars": 1 },
+        { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 1 },
+        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 2 },
+        { "unitId": "DA_18_Yunara", "row": 3, "col": 5, "stars": 1 }
+      ],
+      "items": ["DA_JeweledGauntlet"],
+      "carry": "DA_18_Ahri",
+      "prompt": "You just made {{item:DA_JeweledGauntlet}} for {{unit:DA_18_Ahri}}, who isn't on your board yet. What do you do with it?",
+      "context": "Round 3-1. Your plan is built around {{unit:DA_18_Ahri}}, a 4-cost Magic Caster. For now, these are your units.",
+      "options": [
+        { "id": "karma", "unitId": "DA_Karma18", "text": "Give it to {{unit:DA_Karma18}} for now", "note": "A Magic Caster like {{unit:DA_18_Ahri}}, and the item is one of its usual ones." },
+        { "id": "rakan", "unitId": "DA_18_Rakan", "text": "Give it to {{unit:DA_18_Rakan}}, your 2-star tank", "note": "{{unit:DA_18_Rakan}} is a Magic Tank: its job is taking hits, so a damage item does little on it." },
+        { "id": "yunara", "unitId": "DA_18_Yunara", "text": "Give it to {{unit:DA_18_Yunara}}", "note": "{{unit:DA_18_Yunara}} is an Attack Caster, and {{item:DA_JeweledGauntlet}} gives ability power, which suits a Magic unit." },
+        { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Ahri}} arrives", "note": "An item on the bench helps in no fights. On a holder it helps from the next fight, and it moves when you sell the holder." }
+      ],
+      "answer": "karma",
+      "explanation": "{{unit:DA_18_Ahri}} hasn't arrived, so give the item to a holder with the same job: {{unit:DA_Karma18}} is a Magic Caster too, and {{item:DA_JeweledGauntlet}} is one of its usual items. When {{unit:DA_18_Ahri}} comes, sell {{unit:DA_Karma18}} and the item goes back to your bench to move.",
+      "takeaway": "Carry not here yet? Park its item on a unit with the same job, and move it later.",
+      "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
+    },
+    {
+      "id": "end-the-loss-streak",
+      "subject": "game-decisions",
+      "kind": "game-streak",
+      "difficulty": 2,
+      "facts": { "round": "4-1", "level": 6, "health": 38, "gold": 52, "streak": -6 },
+      "board": [
+        { "unitId": "DA_18_Leona", "row": 0, "col": 2, "stars": 2 },
+        { "unitId": "DA_18_Sejuani", "row": 0, "col": 4, "stars": 1 },
+        { "unitId": "DA_18_Yorick", "row": 1, "col": 3, "stars": 2 },
+        { "unitId": "DA_18_Kayle", "row": 3, "col": 2, "stars": 1 },
+        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 5, "stars": 1 },
+        { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 2 }
+      ],
+      "prompt": "Round 4-1, after six losses in a row. What's your plan this round?",
+      "context": "You're at 38 health with 52 gold saved up during the loss streak.",
+      "options": [
+        { "id": "spend", "text": "Spend your gold now to get strong", "note": "Ends the streak while you still have health to spare." },
+        { "id": "streak", "text": "Keep the loss streak going for more gold", "note": "A loss streak has to end before your health runs out, and at 38 a few stage 4 losses could end your game." },
+        { "id": "hold", "text": "Hold above {{maxInterestGold}} gold to keep full interest", "note": "Interest only pays if you live to collect it. With low health, spend before the next loss." }
+      ],
+      "answer": "spend",
+      "explanation": "After a long loss streak you have less health than most players, so you need to win most of stage 4. Spend your saved gold now, a round earlier than most, to get strong enough to stop losing: that's stabilising.",
+      "takeaway": "On a loss streak, plan the round you'll spend: by stage 4, spend to stabilise before your health runs out.",
+      "lesson": { "track": "next-steps", "id": "streaks" }
+    }
+  ]
+}

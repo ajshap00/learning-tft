@@ -276,7 +276,7 @@
           "id": "pricier-unit-late",
           "title": "Who earns the last slot",
           "setup": [
-            "It's 5-1 and your board stayed low until its 3-stars were done, then levelled to 8.",
+            "It's 5-1 and your board stayed at a low level until its 3-stars were done, then levelled to 8.",
             "Your 1-cost carry is 3-star with three items, and your main tank is 3-star too.",
             "One unit on your board adds to no trait and ticks no box, so you're replacing it, and you have three choices."
           ],
@@ -318,7 +318,7 @@
             "Your front line already holds, so more front line isn't a gap."
           ],
           "why": [
-            "A trait step that boosts your carry helps in every fight, which is more than a lone unit's stats.",
+            "A trait step that boosts your carry helps in every fight, which is worth more than a lone unit's stats.",
             "The 5-cost unit's price says it's strong on its own, but on this board it would add nothing to what your carry does.",
             "Ask the same question before every late unit: what does it add to my carry or the checklists?"
           ],
@@ -371,7 +371,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, weakening effects, or units that reach the enemy's back line."
+          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, weakening effects or units that reach the enemy's back line."
         },
         {
           "question": "You lost a stage 4 fight and want to fix your board. What's the useful question to ask?",

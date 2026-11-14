@@ -3,6 +3,9 @@ import "server-only";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { lessonBoards } from "@/lib/boards/derive";
 import { TRACK_IDS, getLessons, getTrack, type Lesson, type TrackId } from "@/lib/lessons";
+import { getQuizKit } from "@/lib/quizzes/load";
+import { allLevelOrRoll } from "@/lib/quizzes/makers";
+import type { QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 
@@ -13,6 +16,10 @@ import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
  */
 
 export type PreviewTrack = { id: TrackId; level: string; levelLine: string; count: number };
+/** One real quiz moment, trimmed to what its picture draws. */
+export type QuizMoment = Pick<QuizQuestion, "subject" | "prompt" | "context" | "options" | "correctOptionId" | "explanation"> & {
+  facts: { label: string; value: string }[];
+};
 export type BoardPicture = { row: number; col: number; marked?: boolean; unit: UnitView & { stars?: number; items?: ItemView[] } }[];
 
 export type LandingPreview = {
@@ -24,6 +31,8 @@ export type LandingPreview = {
   recipe: { item: ItemView; parts: [ItemView, ItemView] } | null;
   /** One unit per cost, cheapest first, for the "units by cost" strip. */
   byCost: UnitView[];
+  /** The first authored "level or roll" quiz moment, placeholders filled, as the quizzes show it. */
+  quizMoment: QuizMoment | null;
 };
 
 /** A unit for a picture with a card: the catalogue view without its long extras (item suggestions, other forms). */
@@ -67,5 +76,20 @@ export function getLandingPreview(): LandingPreview {
     return unit ? [cardUnit(unit)] : [];
   });
 
-  return { firstLesson, tracks, board, recipe, byCost };
+  const kit = getQuizKit();
+  const question = kit ? allLevelOrRoll(kit)[0] : undefined;
+  const quizMoment: QuizMoment | null =
+    question && question.picture.type === "facts"
+      ? {
+          subject: question.subject,
+          prompt: question.prompt,
+          context: question.context,
+          options: question.options.map(({ id, text }) => ({ id, text })),
+          correctOptionId: question.correctOptionId,
+          explanation: question.explanation,
+          facts: question.picture.facts,
+        }
+      : null;
+
+  return { firstLesson, tracks, board, recipe, byCost, quizMoment };
 }

@@ -25,7 +25,7 @@ export type QuizSubject =
 export type QuizSection = "fundamentals" | "advanced";
 
 export const QUIZ_SECTIONS: ReadonlyArray<{ id: QuizSection; name: string; blurb: string }> = [
-  { id: "fundamentals", name: "Fundamentals", blurb: "Learn how the game works: items, traits, the shop, gold." },
+  { id: "fundamentals", name: "Fundamentals", blurb: "Learn how the game works: items, traits, the shop and gold." },
   { id: "advanced", name: "Advanced decisions", blurb: "Judge real game moments, where several things matter at once." },
 ];
 
@@ -34,13 +34,13 @@ export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSectio
   { id: "traits", section: "fundamentals", name: "Traits", blurb: "Which unit switches a trait on." },
   { id: "positioning", section: "fundamentals", name: "Positioning", blurb: "Where each kind of unit stands." },
   { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Shop odds, copies for stars, selling." },
-  { id: "levelling", section: "fundamentals", name: "Levelling", blurb: "Buy experience, refresh the shop, or hold." },
+  { id: "levelling", section: "fundamentals", name: "Levelling", blurb: "Buy experience, reroll or hold." },
   { id: "gold", section: "fundamentals", name: "Gold", blurb: "Interest and streak gold." },
   // The id stays "decisions" (stored grades use it); the name keeps it apart from the Advanced "decisions" lesson track.
   { id: "decisions", section: "fundamentals", name: "Health and spending", blurb: "Health, losses and when to spend." },
   { id: "boards", section: "fundamentals", name: "Boards", blurb: "Carries and their items on real boards." },
   { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
-  { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your parts, and who holds it." },
+  { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your parts and who holds it." },
   { id: "game-decisions", section: "advanced", name: "Game decisions", blurb: "Health, gold and tempo: when to commit, roll or level." },
 ];
 

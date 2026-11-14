@@ -10,10 +10,10 @@
   "checkedOn": "2026-11-13",
   "avoid": ["DA_BronzeForLifeI", "DA_BronzeForLifeII"],
   "augments": {
-    "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 XP." },
+    "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 experience." },
     "DA_FeelingLucky": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold, plus 4 more if a coin flip lands heads." },
-    "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item components." },
-    "DA_FocusedFire": { "kind": "combat", "short": "Your team gains 10% Attack Damage, and 5% more every 5 seconds of a fight." },
+    "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item parts." },
+    "DA_FocusedFire": { "kind": "combat", "short": "Your team gains 10% attack damage, and 5% more every 5 seconds of a fight." },
     "DA_18_InfernoTraitAugment": { "kind": "trait", "trait": "DA_18_Inferno", "short": "Your 1- and 2-cost Inferno units hit harder. Gain a Varus and an Akali." },
     "DA_18_BranchingOut": { "kind": "direction", "short": "Gain a random emblem." },
     "DA_18_BranchingOutPlus": { "kind": "direction", "short": "Gain a random emblem and a Reforger." },
@@ -21,12 +21,12 @@
     "DA_BacklineBlueprint": { "kind": "direction", "short": "Gain a 3-cost unit that isn't a tank, and an emblem for its class." },
     "DA_SpreadingRootsPlus": { "kind": "direction", "short": "Gain 2 random emblems and 2 gold." },
     "DA_MoneyHungry_NotBroken": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now, and 7 more at the start of every stage." },
-    "DA_ExplosiveGrowth": { "kind": "economy", "pays": "xp", "short": "Gain 7 XP now and at the start of each of the next 3 rounds." },
-    "DA_BodyguardTraining": { "kind": "combat", "short": "Your units gain 15 Armor and Magic Resist, plus 2 for each player level." },
+    "DA_ExplosiveGrowth": { "kind": "economy", "pays": "xp", "short": "Gain 7 experience now and at the start of each of the next 3 rounds." },
+    "DA_BodyguardTraining": { "kind": "combat", "short": "Your units gain 15 armor and magic resist, plus 2 for each player level." },
     "DA_Swordsmith": { "kind": "item", "short": "Gain 2 random finished items made with a B.F. Sword." },
 
-    "DA_18_ElderwoodTraitAugment": { "kind": "trait", "trait": "DA_18_Elderwood", "short": "Units next to an Elderwood plant gain 15% Attack Speed and heal over time." },
-    "DA_18_FaeTraitAugment": { "kind": "trait", "trait": "DA_18_Fae", "short": "Fae units gain 18% Attack Damage and Ability Power, and Fae pixies get stronger." },
+    "DA_18_ElderwoodTraitAugment": { "kind": "trait", "trait": "DA_18_Elderwood", "short": "Units next to an Elderwood plant gain 15% attack speed and heal over time." },
+    "DA_18_FaeTraitAugment": { "kind": "trait", "trait": "DA_18_Fae", "short": "Fae units gain 18% attack damage and ability power, and Fae pixies get stronger." },
     "DA_GainGold": { "kind": "economy", "pays": "gold", "short": "Gain 21 gold." },
     "DA_TradeSectorPlus": { "kind": "economy", "pays": "rerolls", "short": "Gain a free shop reroll every round, and 8 gold now." },
     "DA_CelestialBlessingII": { "kind": "combat", "short": "Your units heal for 18% of the damage they deal; extra healing becomes a shield." },
@@ -34,16 +34,16 @@
 
     "DA_RollingForDays": { "kind": "economy", "pays": "rerolls", "short": "Gain 10 free shop rerolls." },
     "DA_PatienceIsAVirtue": { "kind": "economy", "pays": "rerolls", "short": "Gain 5 rerolls now, and 1 free each round after a round you bought no unit." },
-    "DA_CognitiveTax": { "kind": "economy", "pays": "gold", "short": "Gain 8 gold and 1 XP." },
+    "DA_CognitiveTax": { "kind": "economy", "pays": "gold", "short": "Gain 8 gold and 1 experience." },
     "DA_CelestialBlessingI": { "kind": "combat", "short": "Your units heal for 12% of the damage they deal; extra healing becomes a shield." },
     "DA_ExtraBuckles": { "kind": "item", "short": "Gain a Giant's Belt, and 2 more once your units have taken 75000 damage." },
 
-    "DA_TonsOfStatsII": { "kind": "combat", "short": "Your team gains 88 Health, plus 8 or 8% of six other stats." },
+    "DA_TonsOfStatsII": { "kind": "combat", "short": "Your team gains 88 health, plus 8 or 8% of six other stats." },
     "DA_RadiantRelic": { "kind": "item", "short": "Choose 1 of 5 Radiant items, and gain a Magnetic Remover." },
     "DA_HedgeFund": { "kind": "economy", "pays": "gold", "short": "Gain 22 gold, and your interest can go up to 10 gold a round." },
-    "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 XP now, and 2 extra each time you buy XP." },
+    "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 experience now, and 2 extra each time you buy experience." },
     "DA_TheTraitTree": { "kind": "direction", "short": "Gain 3 random emblems and 2 gold." },
-    "DA_Flexible": { "kind": "direction", "short": "Gain an emblem now and one each stage. Units gain 30 Health per emblem held." },
+    "DA_Flexible": { "kind": "direction", "short": "Gain an emblem now and one each stage. Units gain 30 health per emblem held." },
 
     "DA_LateGameSpecialist": { "kind": "economy", "pays": "gold", "short": "When you reach level 9, gain 27 gold." },
     "DA_ItemGrabBag": { "kind": "item", "short": "Gain 1 random finished item." },
@@ -51,10 +51,10 @@
     "DA_18_SprykinAugment": { "kind": "trait", "trait": "DA_18_Sprykin", "short": "With Sprykin on, gain a second BFF summon, 45% as strong. Gain a Teemo, Veigar and Kobuko." },
     "DA_MoneyMonsoon": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now and every round for the rest of the game." },
     "DA_InvestedPlus": { "kind": "economy", "pays": "gold", "short": "Gain 26 gold, and a free reroll each round per 10 gold held above 50 (up to 80)." },
-    "DA_ShoppingSpree": { "kind": "economy", "pays": "rerolls", "short": "Gain 6 gold, and free shop refreshes each time you level up." },
+    "DA_ShoppingSpree": { "kind": "economy", "pays": "rerolls", "short": "Gain 6 gold, and free shop rerolls each time you level up." },
     "DA_HardCommit": { "kind": "direction", "short": "Gain a random emblem, plus a unit of that trait now and at each stage, and 3 gold." },
-    "DA_GiantAndMighty": { "kind": "combat", "short": "Your team gains 225 Health and 10% max Health." },
-    "DA_18_LunarTraitAugment": { "kind": "trait", "trait": "DA_18_Lunar", "short": "Lunar units gain 100 Health and 8% Damage Amp for each Solar unit you field." }
+    "DA_GiantAndMighty": { "kind": "combat", "short": "Your team gains 225 health and 10% max health." },
+    "DA_18_LunarTraitAugment": { "kind": "trait", "trait": "DA_18_Lunar", "short": "Lunar units gain 100 health and 8% damage amp for each Solar unit you field." }
   },
   "situations": [
     {
@@ -74,7 +74,7 @@
         "offer": ["DA_CognitiveTaxPlus", "DA_FocusedFire", "DA_18_BranchingOut"],
         "best": "DA_CognitiveTaxPlus",
         "notes": {
-          "DA_FocusedFire": "At full health this early you have time to collect what economy pays, and extra fight power adds less. Combat cards are the pick when your health is low and you need wins now.",
+          "DA_FocusedFire": "At full health this early you have time to collect what an economy card pays, and extra fight power adds less. Combat cards are the pick when your health is low and you need wins now.",
           "DA_18_BranchingOut": "At 2-1 it's too early to know your board, so an emblem is a guess, while gold now pays off all game. A direction card helps most at 3-2 with no plan."
         },
         "takeaway": "Full health and a weak start at the first augment? Take the economy card.",
@@ -153,7 +153,7 @@
         "offer": ["DA_GainGold", "DA_CelestialBlessingII", "DA_18_ElderwoodTraitAugment"],
         "best": "DA_18_ElderwoodTraitAugment",
         "notes": {
-          "DA_GainGold": "Gold is fine while your health is good, but it's a one-off, while the trait card helps every fight your four Elderwood units play. Gold fits better at the first augment with a weak start.",
+          "DA_GainGold": "Gold is fine while your health is good, but it's a one-off, whereas the trait card helps every fight your four Elderwood units play. Gold fits better at the first augment with a weak start.",
           "DA_CelestialBlessingII": "Healing helps any board, but a boost for the trait four of your units play fits this board better. It's the pick when your board has no trait worth boosting."
         },
         "takeaway": "Four or more units of one trait? Its trait card is usually your best pick.",
@@ -235,7 +235,7 @@
           "DA_LevelUp": "Cheaper levels pay off over the coming rounds, and at 26 health the next fights decide whether you see them. With high health and time to level, it would be a fine pick.",
           "DA_TheTraitTree": "Building around new emblems takes rounds you don't have at 26 health. Emblems fit a board with no plan yet, at 3-2."
         },
-        "takeaway": "Low on health, take the augment that makes your board stronger from the next fight.",
+        "takeaway": "Low on health? Take the augment that makes your board stronger from the next fight.",
         "difficulty": 1,
         "extra": { "direction": "Riftbeast, mostly built" }
       },
@@ -354,7 +354,7 @@
         "best": "DA_18_SprykinAugment",
         "notes": {
           "DA_GainGold": "A one-off sum of gold, while the trait card strengthens every fight your Sprykin units play. Gold fits the first augment with a weak start.",
-          "DA_BodyguardTraining": "Tougher units help any board, but a boost for the trait your board already plays fits better. It's the pick for a low board with no trait worth boosting."
+          "DA_BodyguardTraining": "Tougher units help any board, but a boost for the trait your board already plays fits better. It's the pick for a board low on health with no trait worth boosting."
         },
         "takeaway": "Your board plays a trait and its card shows up? It fits better than a general boost.",
         "difficulty": 2,
@@ -394,7 +394,7 @@
         "offer": ["DA_TradeSectorPlus", "DA_CelestialBlessingII", "DA_18_LunarTraitAugment"],
         "best": "DA_18_LunarTraitAugment",
         "notes": {
-          "DA_TradeSectorPlus": "Free rerolls pay over the coming rounds, and at the last augment with medium health power now is the better buy. Rerolls suit a bench full of pairs.",
+          "DA_TradeSectorPlus": "Free rerolls pay over the coming rounds, and at the last augment with medium health, power now is the better buy. Rerolls suit a bench full of pairs.",
           "DA_CelestialBlessingII": "Healing helps every board, but the trait card adds more to the units you field: your Lunar units gain from each of your three Solar units. It's the pick when no trait card fits."
         },
         "takeaway": "At the last augment, a trait card that fits your board adds power now to units you already field.",
@@ -554,7 +554,7 @@
         "offer": ["DA_ShoppingSpree", "DA_TonsOfStatsII", "DA_HardCommit"],
         "best": "DA_HardCommit",
         "notes": {
-          "DA_ShoppingSpree": "Its refreshes come only as you level, and with no trait of two or more units on you don't know what to roll for. Rerolls suit a board with pairs waiting.",
+          "DA_ShoppingSpree": "Its free rerolls come only as you level, and with no trait of two or more units on you don't know what to roll for. Rerolls suit a board with pairs waiting.",
           "DA_TonsOfStatsII": "Stats on a board with no real trait on still leave it weak; you need a direction first. It's the pick when you're low and your board is set."
         },
         "takeaway": "Nothing switched on at 3-2? Emblems or units to build around come first.",
@@ -563,7 +563,7 @@
       },
       "offers": {
         "economy": [
-          { "id": "DA_ShoppingSpree", "why": "Refreshes help, but with no plan yet you don't know what to roll for. A direction helps more." },
+          { "id": "DA_ShoppingSpree", "why": "Rerolls help, but with no plan yet you don't know what to roll for. A direction helps more." },
           { "id": "DA_MoneyMonsoon", "why": "Gold every round helps, but with no plan yet, a direction helps more." }
         ],
         "fight": [

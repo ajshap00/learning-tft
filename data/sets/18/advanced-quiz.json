@@ -32,7 +32,7 @@
         { "id": "perfect", "text": "Keep the parts until a third one lets you choose", "note": "Waiting for more choice leaves both parts doing nothing for rounds, while each loss costs health, and the item they make already fits almost any board." }
       ],
       "answer": "slam",
-      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move it. Waiting would only make sense if you were healthy and winning, and a part were needed for your carry's most important item.",
+      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move the item. Waiting would only make sense if you were healthy and winning, and a part were needed for your carry's most important item.",
       "takeaway": "Losing in stage 2 with two parts? Build the item now and put it on your strongest unit that can use it.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
@@ -192,11 +192,11 @@
         { "unitId": "DA_18_Ezreal", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper"] }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_ChainVest", "DA_Component_SparringGloves"],
-      "prompt": "Your front line fell early in the last two fights, and your carry died soon after. Which item do you build?",
+      "prompt": "Your front line fell early in the last two fights, and your carry fell soon after. Which item do you build?",
       "context": "Round 4-2, medium health. {{unit:DA_18_Ezreal}} holds two damage items; your main tank {{unit:DA_18_Sett}} holds one. Both items below need your only {{item:DA_Component_SparringGloves}}, so you can build one of them.",
       "options": [
         { "id": "tank", "itemId": "DA_SteadfastHeart", "text": "{{item:DA_SteadfastHeart}} for {{unit:DA_18_Sett}}", "note": "On {{unit:DA_18_Sett}}'s usual list: armor and more health, so your main tank lasts long enough for your carry to work." },
-        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "A third damage item on {{unit:DA_18_Ezreal}} adds little while your carry dies soon after the front line falls: it never gets the time to use it. It becomes the pick once your front line holds and your carry still loses the damage race." },
+        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "A third damage item on {{unit:DA_18_Ezreal}} adds little while your carry falls soon after the front line does: it never gets the time to use it. It becomes the pick once your front line holds and your carry still loses the damage race." },
         { "id": "hold", "text": "Hold the parts for a perfect item later", "note": "At medium health in stage 4, every loss costs more. Parts on the bench help in no fights." }
       ],
       "answer": "tank",
@@ -225,7 +225,7 @@
       "context": "Round 4-5. {{unit:DA_18_Aphelios}}, your carry, holds two items, and your main tank {{unit:DA_18_Hecarim}} holds three. Your two parts make {{item:DA_InfinityEdge}}.",
       "options": [
         { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Aphelios}}", "note": "Your carry's third item: attack damage and critical strike chance, on {{unit:DA_18_Aphelios}}'s usual list." },
-        { "id": "tank", "text": "Keep the parts for a second tank item on {{unit:DA_18_Lillia}}", "note": "Your front line already lasts to the end of fights, so more toughness there doesn't fix a carry that can't finish the enemy, and parts on the bench help no fight." },
+        { "id": "tank", "text": "Keep the parts for a second tank item on {{unit:DA_18_Lillia}}", "note": "Your front line already lasts to the end of fights, so more toughness there doesn't fix a carry that can't finish the enemy, and parts on the bench help in no fights." },
         { "id": "spread", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "Items add up best on one carry: a third item on {{unit:DA_18_Aphelios}} does more than a second on {{unit:DA_18_Ezreal}}." }
       ],
       "answer": "carry",
@@ -252,7 +252,7 @@
       "context": "Round 3-2. {{unit:DA_18_Teemo}}, your 2-star carry, holds {{item:DA_JeweledGauntlet}}. {{unit:DA_18_Teemo}} and {{unit:DA_18_LeBlanc}} both list {{item:DA_SpearOfShojin}} among their usual items.",
       "options": [
         { "id": "teemo", "unitId": "DA_18_Teemo", "text": "{{unit:DA_18_Teemo}}, your carry", "note": "Stacked on your carry, it adds to the item already there." },
-        { "id": "leblanc", "unitId": "DA_18_LeBlanc", "text": "{{unit:DA_18_LeBlanc}}, so two units have an item", "note": "{{unit:DA_18_LeBlanc}} can use it, but items add up: on one carry they win more fights than spread one each. It would go to {{unit:DA_18_LeBlanc}} only once {{unit:DA_18_Teemo}} held {{itemsPerUnit}} items." },
+        { "id": "leblanc", "unitId": "DA_18_LeBlanc", "text": "{{unit:DA_18_LeBlanc}}, so two units have an item", "note": "{{unit:DA_18_LeBlanc}} can use it, but items add up: on one carry they win more fights than spread out one per unit. It would go to {{unit:DA_18_LeBlanc}} only once {{unit:DA_18_Teemo}} held {{itemsPerUnit}} items." },
         { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Teemo}} is 3-star", "note": "An item on the bench helps in no fights, and a unit keeps its items when it upgrades." }
       ],
       "answer": "teemo",
@@ -359,7 +359,7 @@
       ],
       "items": ["DA_GuinsoosRageblade"],
       "prompt": "A {{item:DA_GuinsoosRageblade}} just landed on your bench, and {{unit:DA_Karma18}}'s item slots are full. Who gets it?",
-      "context": "Round 4-5. Your board is built around a 3-star {{unit:DA_Karma18}}, and a 2-star {{unit:DA_18_Yunara}}, an Attack Caster with one free slot, is your second carry. Of your units, only {{unit:DA_18_Kayle}}, 1-star with no items, has {{item:DA_GuinsoosRageblade}} on its usual list, first.",
+      "context": "Round 4-5. Your board is built around a 3-star {{unit:DA_Karma18}}, and a 2-star {{unit:DA_18_Yunara}}, an Attack Caster with one free slot, is your second carry. Of your units, only {{unit:DA_18_Kayle}}, 1-star with no items, has {{item:DA_GuinsoosRageblade}} on its usual list, where it comes first.",
       "options": [
         { "id": "yunara", "unitId": "DA_18_Yunara", "text": "Give it to {{unit:DA_18_Yunara}}", "note": "Your 2-star second carry has a free slot, and attack speed means more attacks: each one adds damage and mana, so {{unit:DA_18_Yunara}} casts more often." },
         { "id": "kayle", "unitId": "DA_18_Kayle", "text": "Give it to {{unit:DA_18_Kayle}}", "note": "{{unit:DA_18_Kayle}} uses it well and lists it first, but it's only 1-star at 4-5, while {{unit:DA_18_Yunara}} is 2-star. On your 2-star carry the item does more in every fight." },
@@ -416,7 +416,7 @@
       "prompt": "You just bought {{unit:DA_18_Ahri}}, the carry your items were built for. How do you handle it?",
       "context": "Round 4-2, just after the augment, medium health, level 7 with a full board. {{unit:DA_Karma18}} holds {{unit:DA_18_Ahri}}'s two items, and {{unit:DA_18_Ahri}} has the same traits as {{unit:DA_Karma18}}.",
       "options": [
-        { "id": "move", "text": "Sell {{unit:DA_Karma18}}, put {{unit:DA_18_Ahri}} in its place and move its items", "note": "The items do far more on the carry they were built for, and selling the holder puts them on your bench to move in the same planning time." },
+        { "id": "move", "text": "Sell {{unit:DA_Karma18}}, put {{unit:DA_18_Ahri}} in its place and move the items", "note": "The items do far more on the carry they were built for, and selling the holder puts them on your bench to move in the same planning time." },
         { "id": "leave", "text": "Swap {{unit:DA_18_Ahri}} in for {{unit:DA_18_Sentry}}, and leave the items on {{unit:DA_Karma18}}", "note": "{{unit:DA_18_Ahri}} fights without its items while a unit you'll sell keeps them. This is the moment the holder was for." },
         { "id": "wait", "text": "Keep {{unit:DA_18_Ahri}} on the bench until a second copy comes", "note": "Swapping costs no gold, so waiting buys nothing: on the bench {{unit:DA_18_Ahri}} uses none of its items, and every fight until a second copy comes is played without them." }
       ],
@@ -445,7 +445,7 @@
       "context": "Round 4-2, medium health, level 7 with a full board.",
       "options": [
         { "id": "karma-only", "text": "Sell {{unit:DA_Karma18}}, add {{unit:DA_18_Ahri}} and give it {{unit:DA_Karma18}}'s items; leave {{unit:DA_18_Yorick}} as is", "note": "The damage items reach the carry, and the tank items stay in your front line until {{unit:DA_Sentinel18}} comes." },
-        { "id": "both", "text": "Sell {{unit:DA_Karma18}} and {{unit:DA_18_Yorick}}, and give {{unit:DA_18_Ahri}} the damage items", "note": "Taking the tank items off {{unit:DA_18_Yorick}} before {{unit:DA_Sentinel18}} arrives leaves your front line without them, and they'd sit on the bench helping no fight." },
+        { "id": "both", "text": "Sell {{unit:DA_Karma18}} and {{unit:DA_18_Yorick}}, and give {{unit:DA_18_Ahri}} the damage items", "note": "Taking the tank items off {{unit:DA_18_Yorick}} before {{unit:DA_Sentinel18}} arrives leaves your front line without them, and they'd sit on the bench helping in no fights." },
         { "id": "yorick", "text": "Sell {{unit:DA_18_Yorick}} and give {{unit:DA_18_Ahri}} the tank items it held", "note": "Those are tank items: health and armor do little on a carry standing at the back, and your front line loses them." },
         { "id": "bench", "text": "Keep {{unit:DA_18_Ahri}} on the bench until it's 2-star", "note": "A carry on the bench wins no fights, and at medium health in stage 4 the board needs it now." }
       ],
@@ -512,7 +512,7 @@
         { "id": "rolldown", "text": "Roll down now until {{unit:DA_18_Teemo}} is 3-star", "note": "At high health a roll-down throws away interest for copies you can find more cheaply over a few rounds." }
       ],
       "answer": "slow",
-      "explanation": "At high health the usual call is to hold, and slow rolling still holds: you spend only the gold above {{maxInterestGold}}, which earns no extra interest, so your +{{maxInterest}} keeps coming. Each round that gold buys a few rerolls at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying.",
+      "explanation": "At high health the usual call is to hold, and slow rolling still counts as holding: you spend only the gold above {{maxInterestGold}}, which earns no extra interest, so your +{{maxInterest}} keeps coming. Each round that gold buys a few rerolls at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying.",
       "takeaway": "High health on a reroll plan? Keep {{maxInterestGold}} gold and roll only what's above it.",
       "lesson": { "track": "decisions", "id": "roll-down-or-save" }
     },
@@ -568,11 +568,11 @@
         { "unitId": "DA_18_Hecarim", "stars": 1 }
       ],
       "prompt": "Medium health and plenty of gold at 4-1. What's your move?",
-      "context": "Round 4-1, and you've lost your last two fights. Your carry {{unit:DA_CrimsonRaptor18}} costs 3 and is 1-star with a second copy on the bench; your main tank {{unit:DA_18_Hecarim}}, also a 3-cost unit, has a pair too. No other unit is waiting to go on the board.",
+      "context": "Round 4-1, and you've lost your last two fights. Your carry {{unit:DA_CrimsonRaptor18}} is a 3-cost unit, 1-star with a second copy on the bench; your main tank {{unit:DA_18_Hecarim}}, also a 3-cost unit, has a pair too. No other unit is waiting to go on the board.",
       "options": [
         { "id": "roll-7", "text": "Roll at level 7 for {{unit:DA_CrimsonRaptor18}} and {{unit:DA_18_Hecarim}}", "note": "Level 7 is where 3-cost units are most common, and both pairs make every shop worth looking at." },
         { "id": "level-roll", "text": "Level to 8, then roll", "note": "That's the plan for a 4-cost carry. 3-cost units drop from 40% of the shop at level 7 to 32% at level 8, so levelling makes your carry rarer and costs gold you need for rolls." },
-        { "id": "hold", "text": "Hold and keep full interest", "note": "Your board is losing now, stage 4 losses add up quickly, and two pairs are exactly when rolling pays. Waiting for the 4-2 augment won't change which units you need." }
+        { "id": "hold", "text": "Hold and keep full interest", "note": "Your board is losing now, stage 4 losses add up quickly, and two pairs are exactly the moment rolling pays. Waiting for the 4-2 augment won't change which units you need." }
       ],
       "answer": "roll-7",
       "explanation": "Each plan has its own moment to spend. Boards built on a 3-cost carry stay at 7 and roll there, because level 7 is where 3-cost units are most common (40% of the shop, against 32% at level 8). With medium health, two losses in a row and two pairs, rolling now finds the copies that turn this board into a winning one. Waiting a round for the 4-2 augment pays when the card could change your plan, but this board and its items are already set on these two units.",
@@ -604,7 +604,7 @@
         { "id": "copy", "text": "Keep your gold and wait for a second {{unit:DA_18_Ahri}} before changing the board", "note": "That waits on a copy that may take many rounds, since 4-cost units are 10% of the shop at level 7. What should decide the level is the augment, and it comes next round." }
       ],
       "answer": "wait",
-      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favours one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Levelling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62, so levelling then leaves 34, more than the 31 you'd hold at 4-2 after levelling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up, or the board needs to stabilise now.",
+      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favours one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Levelling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62, so levelling then leaves 34, more than the 31 you'd hold at 4-2 after levelling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilise now.",
       "takeaway": "An augment round next and health to spare? See the card before you commit gold to a level.",
       "lesson": { "track": "decisions", "id": "spend-or-save" }
     },
@@ -629,7 +629,7 @@
       ],
       "answer": "flexible",
       "explanation": "With no clear signal (no 2-star key unit, no augment pointing one way), stay flexible: play your best units while your items and gold keep several plans open. {{item:DA_GuinsoosRageblade}} and {{item:DA_LastWhisper}} are on many attack carries' usual lists, so whichever carry you end up with can take them. Commit as soon as a signal arrives.",
-      "takeaway": "No signal yet? Play your strongest units, keep flexible items, and commit when the game points one way.",
+      "takeaway": "No signal yet? Play your strongest units, keep flexible items and commit when the game points one way.",
       "lesson": { "track": "decisions", "id": "transitions-and-holders" }
     },
     {
@@ -819,7 +819,7 @@
       ],
       "answer": "change",
       "explanation": "Count the copies: {{poolCopiesCost1}} minus the 11 you can see leaves 19. You need 7 of them and the two rivals 9 more between them, so 16 of the last 19 would have to reach just three players while everyone else buys copies too. The earlier you notice, the cheaper the change, because in stage 2 units are cheap and your items still fit many carries. Keep your item, play your strongest board and stay open for a carry with the same job.",
-      "takeaway": "Two others already on your board in stage 2? Change early, while it's cheap.",
+      "takeaway": "Two other players already chasing the unit you need in stage 2? Change early, while it's cheap.",
       "lesson": { "track": "decisions", "id": "contested-boards" }
     },
     {
@@ -899,7 +899,7 @@
       "context": "Round 3-3, high health. Your board stays at level 6 and rolls for {{unit:DA_18_Warwick}}, a 2-cost carry holding two items. {{unit:DA_18_Warwick}} and {{unit:DA_Murkwolf18}} have pairs on the bench, scouting shows the players you could meet are still on mostly 1-star boards, and your last two wins were close.",
       "options": [
         { "id": "roll-some", "text": "Roll some gold for the pairs, keep a little interest", "note": "Weaker opponents, two pairs at the level where 2-cost units are common: a few rolls keep the streak paying." },
-        { "id": "hold", "text": "Hold everything and build to {{maxInterestGold}}", "note": "Your last wins were close, so standing still risks the streak, and its gold and the health it takes from others would stop while these opponents look beatable." },
+        { "id": "hold", "text": "Hold everything and build to {{maxInterestGold}}", "note": "Your last wins were close, so standing still risks the streak. Losing it would stop both its gold and the health it takes from others, right when these opponents look beatable." },
         { "id": "level", "text": "Level to 7 for a bigger board", "note": "This plan rolls at 6, and no strong unit is waiting for the new slot." }
       ],
       "answer": "roll-some",
@@ -927,9 +927,9 @@
       "prompt": "You're on a win streak of four, but scouting shows your two likely opponents just levelled and upgraded their carries. What fits best?",
       "context": "Round 3-2, high health. {{unit:DA_18_MasterYi_AD}} and {{unit:DA_Krug18}} have pairs on the bench, and you hold 38 gold.",
       "options": [
-        { "id": "hold", "text": "Let the streak go and keep building your gold", "note": "Spending to protect a streak you'll probably lose wastes both. Your high health can pay for a loss while interest builds." },
+        { "id": "hold", "text": "Let the streak go and keep building your gold", "note": "Spending to protect a streak you'll probably lose can cost you both the gold and the streak. Your high health can pay for a loss while interest builds." },
         { "id": "roll-some", "text": "Roll some gold for the pairs to protect the streak", "note": "With pairs and a streak this would usually be right, but the players you'll meet just got stronger, so the rolls likely buy neither the streak nor the gold back." },
-        { "id": "roll-all", "text": "Roll everything to keep the streak going", "note": "That spends your whole economy against boards that just spiked, and a lost streak leaves you with neither." }
+        { "id": "roll-all", "text": "Roll everything to keep the streak going", "note": "That spends your whole economy against boards that just spiked, and if the streak breaks anyway, you're left with neither the streak nor the gold." }
       ],
       "answer": "hold",
       "explanation": "A board is only strong compared with the boards you're about to meet. Rolling a little for pairs to keep a streak is usually worth it at high health, but here the lobby has just spiked, so your streak probably ends either way. Let it go, keep your interest and plan your own spike.",
@@ -955,12 +955,12 @@
       "context": "Round 3-6, high health. Your board levels to 8 early in stage 4 and rolls there for a 4-cost carry; {{unit:DA_Karma18}} holds its items. No pairs on the bench.",
       "options": [
         { "id": "save", "text": "Save past {{maxInterestGold}} now and plan your big spend for early stage 4", "note": "Your health can pay for a few stage 3 losses, and the gold buys your stage 4 spike." },
-        { "id": "drip", "text": "Keep spending a little every round to win some fights", "note": "That's the middle lane: mixed results pay no streak gold, still cost health, and leave no gold for your spike." },
+        { "id": "drip", "text": "Keep spending a little every round to win some fights", "note": "That's the middle lane: mixed results pay no streak gold, still cost health and leave no gold for your spike." },
         { "id": "rolldown", "text": "Roll down at level 7 now", "note": "Your carry is a 4-cost unit, only 10% of the shop at level 7, so these rolls rarely find it, and spending now leaves nothing for stage 4." }
       ],
       "answer": "save",
-      "explanation": "The worst place is the middle: half-spending, then losing anyway, earns no streak gold and still costs health. With high health and no pairs, the lane that fits is saving: hold, let interest build, and spend big when your board levels to 8 in stage 4.",
-      "takeaway": "Pick a lane: spend to win, or save for a later spike, and spend like you mean it.",
+      "explanation": "The worst place is the middle: half-spending, then losing anyway, earns no streak gold and still costs health. With high health and no pairs, the lane that fits is saving: hold, let interest build and spend big when your board levels to 8 in stage 4.",
+      "takeaway": "Pick a lane and commit to it: spend to win now, or save for one big spend later.",
       "lesson": { "track": "decisions", "id": "streak-or-stabilise" }
     },
     {
@@ -1044,15 +1044,15 @@
       ],
       "bench": [{ "unitId": "DA_18_Ashe", "stars": 1 }],
       "prompt": "Three players left. How do you play it?",
-      "context": "Round 6-2, medium health. The leader has plenty of health; the third player is close to knocked out. Your board beats the third player but has lost to the leader every time, and your carry {{unit:DA_18_Ashe}} is still 1-star, with a second copy on the bench.",
+      "context": "Round 6-2, medium health. The leader has plenty of health; the third player is close to being knocked out. Your board beats the third player but has lost to the leader every time, and your carry {{unit:DA_18_Ashe}} is still 1-star, with a second copy on the bench.",
       "options": [
-        { "id": "bold", "text": "Roll all your gold for {{unit:DA_18_Ashe}}'s 2-star", "note": "Second place is nearly secure, so a big roll costs little if it misses and is your real chance at first." },
-        { "id": "safe", "text": "Keep the board and spend only on small upgrades", "note": "Safe play keeps a board that already loses to the leader, which most likely means finishing second." },
+        { "id": "bold", "text": "Roll all your gold for {{unit:DA_18_Ashe}}'s 2-star", "note": "2nd place is nearly secure, so a big roll costs little if it misses and is your real chance at 1st." },
+        { "id": "safe", "text": "Keep the board and spend only on small upgrades", "note": "Safe play keeps a board that already loses to the leader, which most likely means finishing 2nd." },
         { "id": "hold", "text": "Hold your gold for later rounds", "note": "With three players left there are few rounds for gold to matter, and gold you hold at the end is wasted." }
       ],
       "answer": "bold",
-      "explanation": "Look at the players around you before you take a risk. The third player is close to knocked out, so your second place is nearly secure, while staying as you are probably means losing to the leader again. A bold roll costs little if it fails and is your only real chance at first. If it hits, position against the leader's board.",
-      "takeaway": "Place nearly secured? Take the bold move that could win first.",
+      "explanation": "Look at the players around you before you take a risk. The third player is close to being knocked out, so your 2nd place is nearly secure, while staying as you are probably means losing to the leader again. A bold roll costs little if it fails and is your only real chance at 1st. If it hits, position against the leader's board.",
+      "takeaway": "Place nearly secured? Take the bold move that could win 1st place.",
       "lesson": { "track": "decisions", "id": "late-game-cap-out" }
     }
   ]

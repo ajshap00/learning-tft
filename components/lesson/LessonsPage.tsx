@@ -8,9 +8,9 @@ import { LessonIndexBoard, type TrackBoard } from "./LessonIndexBoard";
 /** Every level in course order with its lessons, for the board (server side, from the lesson registry). */
 export function trackBoards(): TrackBoard[] {
   return TRACK_IDS.map((id) => {
-    const { title, description, level, levelLine, needs } = getTrack(id);
+    const { title, description, level, needs } = getTrack(id);
     const lessons = getLessons(id).map(({ id: lessonId, title, subtitle, icon }) => ({ id: lessonId, title, subtitle, icon }));
-    return { id, title, description, level, levelLine, ...(needs ? { needs } : {}), lessons };
+    return { id, title, description, level, ...(needs ? { needs } : {}), lessons };
   });
 }
 
@@ -33,11 +33,11 @@ export function LessonsPage({ trackId = TRACK_IDS[0] }: { trackId?: TrackId }) {
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Lessons</h1>
       <p className="mt-3 max-w-prose text-lg text-ink-muted">
-        {levelsLine(tracks)} Each level builds on the one before, so start at the top.
+        {levelsLine(tracks)} Each level builds on the one before, so start with {tracks[0].level}.
       </p>
       <LessonIndexBoard tracks={tracks} trackId={trackId} />
 
-      {/* Two ways to keep going besides the lessons: lit tiles with a 56px target, quieter than the track's Start. */}
+      {/* Two ways to keep going besides the lessons: lit tiles with a 56px target, quieter than the Continue button. */}
       <ul className="m-0 mt-12 grid list-none gap-3 p-0 sm:grid-cols-2">
         {[
           { href: "/quizzes", title: "Take a quiz", line: "Want to test yourself? Fill in your gradebook." },

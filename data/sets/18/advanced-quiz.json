@@ -1,5 +1,5 @@
 {
-  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row), xp? (experience already gained towards the next level, below what that level takes in data/rules.json; the picture then shows it) }, board: [{ unitId, row (0 = front) to 3, col 0 to 6, stars 1 to 3, itemIds? (finished items, no emblems) }], bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then exactly the answer's item must be one of its recommended items in unit-items.json), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. Writing rules: every wrong option loses for a reason the moment itself shows (health, stage, items, board, copies, lobby); item distractors are on no listed item list of any unit on the board unless the question is about priority between holders; economy answers agree with the spend-or-save table (lib/lessons/spend-or-save.ts) for the moment's health band, pairs, waiting unit and gold, and where the lesson adds something the table leaves out (slow rolling, a lobby that just got stronger, a contest, an augment round coming next), the explanation says so; a level-up answer states its gold cost (give `xp` so the cost is checkable and pictured). The table reads one round alone: the round before an augment round, a spend answer states what beats waiting one round to see the card (falling health, a loss streak, a board already committed), and a wait answer states why the health and board can afford it. Augment cards are described by kind (the game offers one tier per pick), never named.",
+  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row), xp? (experience already gained towards the next level, below what that level takes in data/rules.json; the picture then shows it) }, board: [{ unitId, row (0 = front) to 3, col 0 to 6, stars 1 to 3, itemIds? (finished items, no emblems) }], bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then the answer's item must be a good fit for it by its role and the item's stats, lib/game/item-fit holderFit, and at difficulty 1 every other item option a poor fit), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. Writing rules: every wrong option loses for a reason the moment itself shows (health, stage, items, board, copies, lobby); best-in-slot is a recommendation, not a requirement: whether a unit can use an item comes from its role and the item's stats (lib/game/item-fit), never from its usual list alone, so a wrong item option loses for a reason the board shows (a poor fit, the part it spends, a stronger fit for the same carry, a holder about to be replaced), and a usual list may break a tie between good fits but never makes an item unusable; a bench item given to a unit goes to one with a free slot that uses it; economy answers agree with the spend-or-save table (lib/lessons/spend-or-save.ts) for the moment's health band, pairs, waiting unit and gold, and where the lesson adds something the table leaves out (slow rolling, a lobby that just got stronger, a contest, an augment round coming next), the explanation says so; a level-up answer states its gold cost (give `xp` so the cost is checkable and pictured). The table reads one round alone: the round before an augment round, a spend answer states what beats waiting one round to see the card (falling health, a loss streak, a board already committed), and a wait answer states why the health and board can afford it. Augment cards are described by kind (the game offers one tier per pick), never named.",
   "_sources": {
     "units, traits, roles, recipes": "set-details.json (game files)",
     "recommended items and holders": "unit-items.json (each unit's usual items; 'many units list it' counts these lists)",
@@ -54,7 +54,7 @@
       "context": "Round 3-1, two losses in a row. {{unit:DA_18_Yunara}}, an Attack Caster, is your carry for now and holds {{item:DA_SpearOfShojin}}. Its usual items also include {{item:DA_LastWhisper}} and {{item:DA_Deathblade}}.",
       "options": [
         { "id": "whisper", "itemId": "DA_LastWhisper", "note": "Another of {{unit:DA_18_Yunara}}'s usual items, giving attack damage, attack speed and critical strike chance: the same kind of job {{item:DA_InfinityEdge}} would do." },
-        { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "{{item:DA_NashorsTooth}} isn't on {{unit:DA_18_Yunara}}'s usual list or anyone else's on your board, and much of what it gives is ability power, which does little for a unit that deals attack damage." },
+        { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "Its attack speed and critical strike chance help {{unit:DA_18_Yunara}}, but its ability power and health do little for a back-line unit that deals attack damage. {{item:DA_LastWhisper}} puts all of its stats into that damage." },
         { "id": "wait", "text": "Keep the {{item:DA_Component_SparringGloves}} until a {{item:DA_Component_BFSword}} comes for {{item:DA_InfinityEdge}}", "note": "Holding a part pays only when you're healthy and winning anyway. You've lost two in a row, so a good item now beats the perfect one later." }
       ],
       "answer": "whisper",
@@ -111,8 +111,8 @@
       "context": "Round 2-5, high health. {{unit:DA_18_Azir}}, a 3-cost Magic Marksman, is one copy from 2-star, the carry of a board that stays at level 7 and rolls there.",
       "options": [
         { "id": "guinsoo", "itemId": "DA_GuinsoosRageblade", "note": "The first item on {{unit:DA_18_Azir}}'s usual list, and it keeps {{left:DA_GuinsoosRageblade}}, a part of the first item many tanks list." },
-        { "id": "ionic", "itemId": "DA_IonicSpark", "note": "{{item:DA_IonicSpark}} isn't on {{unit:DA_18_Azir}}'s list or anyone else's on your board; the units that list it fight in front. It leaves {{left:DA_IonicSpark}}." },
-        { "id": "kraken", "itemId": "DA_KrakensFury", "note": "{{item:DA_KrakensFury}} gives attack damage, and {{unit:DA_18_Azir}} deals magic damage. It isn't on its list, and it leaves {{left:DA_KrakensFury}}." }
+        { "id": "ionic", "itemId": "DA_IonicSpark", "note": "{{item:DA_IonicSpark}} gives mostly magic resist and health, which suit a unit that fights in front, not {{unit:DA_18_Azir}} at the back. It leaves {{left:DA_IonicSpark}}." },
+        { "id": "kraken", "itemId": "DA_KrakensFury", "note": "{{item:DA_KrakensFury}} builds attack damage, and {{unit:DA_18_Azir}} deals magic damage. It leaves {{left:DA_KrakensFury}}." }
       ],
       "answer": "guinsoo",
       "explanation": "Build for the strongest unit you have that can use it: an item on a unit about to be 2-star helps now and grows with it, and it points you at that unit's board. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) is first on {{unit:DA_18_Azir}}'s usual list. The part you keep, {{left:DA_GuinsoosRageblade}}, makes {{item:DA_GargoyleStoneplate}} with a {{item:DA_Component_ChainVest}}, the first item on many tanks' lists, so it stays useful whatever you pick up next.",
@@ -123,7 +123,7 @@
       "id": "attack-carry-from-parts",
       "subject": "item-decisions",
       "kind": "item-from-parts",
-      "difficulty": 1,
+      "difficulty": 2,
       "facts": { "round": "3-1", "level": 5, "health": 78, "gold": 20 },
       "board": [
         { "unitId": "DA_18_Ornn", "row": 0, "col": 2, "stars": 1 },
@@ -139,7 +139,7 @@
       "options": [
         { "id": "edge", "itemId": "DA_InfinityEdge", "note": "Attack damage and critical strike chance for an Attack unit, and it's on {{unit:DA_18_Xayah}}'s usual list." },
         { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units, not {{unit:DA_18_Xayah}}." },
-        { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Neither {{unit:DA_18_Xayah}} nor anyone else on your board lists {{item:DA_HextechGunblade}}." }
+        { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "{{item:DA_HextechGunblade}} gives some attack damage, but half its damage stats are ability power, which {{unit:DA_18_Xayah}} doesn't use. {{item:DA_InfinityEdge}} puts all of it into attack damage and critical strike chance." }
       ],
       "answer": "edge",
       "explanation": "Match the item to the carry's damage: attack damage items for Attack units, ability power for Magic units. {{unit:DA_18_Xayah}} deals attack damage, and {{item:DA_InfinityEdge}} ({{parts:DA_InfinityEdge}}) gives attack damage and critical strike chance. It's on {{unit:DA_18_Xayah}}'s usual list.",
@@ -166,11 +166,11 @@
       "context": "Round 3-2. {{unit:DA_Karma18}}, your 2-star Magic Caster carry, holds {{item:DA_JeweledGauntlet}}. Its usual items also include {{item:DA_BlueBuff}} and {{item:DA_RabadonsDeathcap}}.",
       "options": [
         { "id": "blue", "itemId": "DA_BlueBuff", "note": "One of {{unit:DA_Karma18}}'s usual items, and it keeps {{left:DA_BlueBuff}}, half of {{item:DA_RabadonsDeathcap}}." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} isn't on {{unit:DA_Karma18}}'s usual list or anyone else's on your board, and it spends the Rod that {{item:DA_RabadonsDeathcap}} needs, leaving a lone Tear." },
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but {{item:DA_BlueBuff}} gives far more mana, so it casts sooner, and it keeps the Rod that {{item:DA_RabadonsDeathcap}} needs instead of a lone Tear." },
         { "id": "hold", "text": "Hold all three parts for now", "note": "Parts on the bench help in no fights, and you can already build one of your carry's usual items, so there's nothing to wait for." }
       ],
       "answer": "blue",
-      "explanation": "Build the item your carry uses, from the pair that leaves a part of its next item. {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) is one of {{unit:DA_Karma18}}'s usual items, and the {{left:DA_BlueBuff}} you keep needs just one more Rod to make {{item:DA_RabadonsDeathcap}}, another.",
+      "explanation": "Both items suit a Magic Caster, so let the parts and the carry decide. {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) is one of {{unit:DA_Karma18}}'s usual items, and its mana makes it cast sooner. The {{left:DA_BlueBuff}} you keep needs just one more Rod to make {{item:DA_RabadonsDeathcap}}, another.",
       "takeaway": "Pick the pair that makes your carry's item and keeps a part of its next one.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
@@ -255,7 +255,7 @@
         { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Teemo}} is 3-star", "note": "An item on the bench helps in no fights, and a unit keeps its items when it upgrades." }
       ],
       "answer": "teemo",
-      "explanation": "Your carry gets items before anyone else: {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, because items add up. {{item:DA_SpearOfShojin}} is on {{unit:DA_18_Teemo}}'s usual list, so it goes there.",
+      "explanation": "Your carry gets items before anyone else: {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, because items add up. {{unit:DA_18_Teemo}}, a Magic Caster, uses its ability power and mana, so it goes there.",
       "takeaway": "Stack your damage items on one carry instead of spreading them.",
       "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
     },
@@ -278,13 +278,13 @@
       "prompt": "Which item do you work towards next for {{unit:DA_18_Cassiopeia}}?",
       "context": "Round 4-1. {{unit:DA_18_Cassiopeia}}, a 2-star Magic Caster, is your carry and holds {{item:DA_ArchangelsStaff}}.",
       "options": [
-        { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "First on {{unit:DA_18_Cassiopeia}}'s usual list." },
-        { "id": "deathblade", "itemId": "DA_Deathblade", "note": "{{item:DA_Deathblade}} gives attack damage, and {{unit:DA_18_Cassiopeia}} deals magic damage. It isn't on its list." },
-        { "id": "titans", "itemId": "DA_TitansResolve", "note": "{{item:DA_TitansResolve}} gives attack speed and armor, a fit for units that fight up close, and nobody on your board lists it." }
+        { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Ability power and mana for a Magic Caster, plus healing, and it's first on {{unit:DA_18_Cassiopeia}}'s usual list." },
+        { "id": "deathblade", "itemId": "DA_Deathblade", "note": "{{item:DA_Deathblade}} gives attack damage, and {{unit:DA_18_Cassiopeia}} deals magic damage, so most of it goes unused." },
+        { "id": "titans", "itemId": "DA_TitansResolve", "note": "{{item:DA_TitansResolve}} gives attack speed and armor, and its bonus grows as the holder attacks or takes hits, a fit for a unit fighting up close. {{unit:DA_18_Cassiopeia}} stands at the back and deals magic damage." }
       ],
       "answer": "gunblade",
-      "explanation": "Your carry's next item should be one it actually uses. {{unit:DA_18_Cassiopeia}} deals magic damage, and {{item:DA_HextechGunblade}} is first on its usual list. The cheat sheet shows each item's best holders when you're unsure.",
-      "takeaway": "Plan your carry's next item from its own list, not from the item that sounds strongest.",
+      "explanation": "Your carry's next item should be one its role actually uses. {{unit:DA_18_Cassiopeia}} is a Magic Caster, and {{item:DA_HextechGunblade}} gives ability power and mana, plus healing; it's also first on its usual list. The cheat sheet shows each item's best holders when two items look alike.",
+      "takeaway": "Plan your carry's next item from what its role uses, not from the item that sounds strongest.",
       "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
     },
     {
@@ -308,7 +308,7 @@
       "options": [
         { "id": "edge", "itemId": "DA_InfinityEdge", "note": "First on {{unit:DA_18_Sivir}}'s usual list: attack damage and critical strike chance for a unit that deals attack damage." },
         { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units. {{unit:DA_18_Sivir}} casts, but its damage is attack damage." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "The word caster makes {{item:DA_ArchangelsStaff}} tempting, but its ability power does little for {{unit:DA_18_Sivir}}, and it isn't on the list." }
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "The word caster makes {{item:DA_ArchangelsStaff}} tempting, but its ability power does little for {{unit:DA_18_Sivir}}." }
       ],
       "answer": "edge",
       "explanation": "Judge an item by the unit that will hold it, and its damage type comes first. {{unit:DA_18_Sivir}} casts abilities but deals attack damage, so ability power does little for it. {{item:DA_InfinityEdge}} adds attack damage and critical strike chance, and it's first on {{unit:DA_18_Sivir}}'s usual list.",
@@ -332,8 +332,8 @@
       "context": "Round 2-3. No unit on your board is 2-star yet, so you don't know your final carry.",
       "options": [
         { "id": "spear", "itemId": "DA_SpearOfShojin", "note": "One of the items most often on units' usual lists in this set, including {{unit:DA_18_Yunara}}'s and {{unit:DA_Karma18}}'s, so it fits whatever board you end up with." },
-        { "id": "slayer", "itemId": "DA_GiantSlayer", "note": "Very few units list {{item:DA_GiantSlayer}}, and a finished item can't be split back into parts, so it may end up on nobody who wants it." },
-        { "id": "void", "itemId": "DA_VoidStaff", "note": "{{item:DA_VoidStaff}} suits a narrower group of casters, and nobody on your board lists it." }
+        { "id": "slayer", "itemId": "DA_GiantSlayer", "note": "{{item:DA_GiantSlayer}} gives a little of everything, but its extra damage counts only against tanks, and few units have it among their usual items. {{item:DA_SpearOfShojin}}'s mana on every attack helps both your casters." },
+        { "id": "void", "itemId": "DA_VoidStaff", "note": "{{item:DA_VoidStaff}} is mostly ability power: it suits {{unit:DA_Karma18}}, but does little for {{unit:DA_18_Yunara}}, who deals attack damage. This early, keep both open." }
       ],
       "answer": "spear",
       "explanation": "With no clear plan yet, build a flexible item: one many carries use, so it stays useful whatever board you end up with. A finished item can't be split back into parts, which is why early items should be ones lots of units want. {{item:DA_SpearOfShojin}} ({{parts:DA_SpearOfShojin}}) is on far more units' usual lists than the other two.",
@@ -347,26 +347,26 @@
       "difficulty": 3,
       "facts": { "round": "4-5", "level": 8, "health": 56, "gold": 20 },
       "board": [
+        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
         { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 3, "stars": 1 },
         { "unitId": "DA_18_Sejuani", "row": 0, "col": 4, "stars": 2, "itemIds": ["DA_GargoyleStoneplate", "DA_WarmogsArmor"] },
         { "unitId": "DA_18_Leona", "row": 2, "col": 1, "stars": 2 },
         { "unitId": "DA_18_Yorick", "row": 2, "col": 2, "stars": 2 },
         { "unitId": "DA_18_Yunara", "row": 2, "col": 6, "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_Deathblade"] },
         { "unitId": "DA_18_Kayle", "row": 3, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 5, "stars": 2, "itemIds": ["DA_VoidStaff"] },
         { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 3, "itemIds": ["DA_JeweledGauntlet", "DA_BlueBuff", "DA_RabadonsDeathcap"] }
       ],
       "items": ["DA_GuinsoosRageblade"],
-      "prompt": "A {{item:DA_GuinsoosRageblade}} just landed on your bench. Your carry {{unit:DA_Karma18}} doesn't use it. What do you do?",
-      "context": "Round 4-5. Your board is mostly built around a 3-star {{unit:DA_Karma18}} with full items. Of your units, only {{unit:DA_18_Kayle}} lists {{item:DA_GuinsoosRageblade}}, first on its usual list.",
+      "prompt": "A {{item:DA_GuinsoosRageblade}} just landed on your bench, and {{unit:DA_Karma18}}'s item slots are full. Who gets it?",
+      "context": "Round 4-5. Your board is built around a 3-star {{unit:DA_Karma18}}, and a 2-star {{unit:DA_18_Yunara}}, an Attack Caster with one free slot, is your second carry. Of your units, only {{unit:DA_18_Kayle}} has {{item:DA_GuinsoosRageblade}} on its usual list, first.",
       "options": [
-        { "id": "kayle", "unitId": "DA_18_Kayle", "text": "Give it to {{unit:DA_18_Kayle}}", "note": "It goes to work in the next fight, on a unit that lists it first." },
-        { "id": "switch", "text": "Switch to a board built around a carry that uses it", "note": "Late in the game, one item isn't worth tearing up a mostly built board: the rounds spent rebuilding cost more fights than the item wins." },
-        { "id": "bench", "text": "Keep it on the bench for a better holder later", "note": "An item on the bench helps in no fights, and a unit that lists it is already on your board." }
+        { "id": "yunara", "unitId": "DA_18_Yunara", "text": "Give it to {{unit:DA_18_Yunara}}", "note": "Your 2-star second carry has a free slot, and attack speed means more attacks: each one adds damage and mana, so {{unit:DA_18_Yunara}} casts more often." },
+        { "id": "kayle", "unitId": "DA_18_Kayle", "text": "Give it to {{unit:DA_18_Kayle}}", "note": "{{unit:DA_18_Kayle}} uses it well and lists it first, but a 1-star 2-cost unit at 4-5 is likely to be replaced soon. On your 2-star carry the item does more in every fight." },
+        { "id": "bench", "text": "Keep it on the bench for a better holder later", "note": "An item on the bench helps in no fights, and at 56 health in stage 4 every loss costs more. {{unit:DA_18_Yunara}} can use it from the next fight." }
       ],
-      "answer": "kayle",
-      "explanation": "Early in the game, an item that suits one kind of carry can set your plan. By stage 4, with your board mostly built, don't rebuild for one item: give it to the best unit you have that can use it. {{item:DA_GuinsoosRageblade}} is first on {{unit:DA_18_Kayle}}'s usual list, so it helps from the next fight.",
-      "takeaway": "Late in the game, fit a stray item into the board you have; don't build a new board around it.",
+      "answer": "yunara",
+      "explanation": "A unit's usual items are its best fits, not the only ones it can use. {{item:DA_GuinsoosRageblade}}'s ability power does little for {{unit:DA_18_Yunara}}, but its attack speed, which grows by 7% every second of a fight, does a lot: as an Attack Caster, {{unit:DA_18_Yunara}} gains mana from every attack, and {{item:DA_SpearOfShojin}} adds more, so faster attacks mean more damage and more casts. {{unit:DA_18_Kayle}} lists it first, but a 1-star 2-cost unit at 4-5 is likely to be replaced, so the item does more on your 2-star carry now.",
+      "takeaway": "An item off your carry's usual list still belongs on it when its stats suit the carry's job: equip it now rather than wait for a perfect holder.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
     {

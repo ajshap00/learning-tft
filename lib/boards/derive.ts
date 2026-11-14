@@ -1,5 +1,6 @@
 import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
+import { isTankRole } from "@/lib/sets/roles";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { augmentPriorityLine, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
 import { boardStrength, type Strength } from "./strength";
@@ -251,12 +252,17 @@ export function placeUnits<T extends { ranged: boolean; cost?: number; carry?: b
 }
 
 /**
- * The board's tank, as the Recommended boards page names it: the first unit
- * in saved order that is not the carry, is melee and holds an item. The
- * teaching examples (./examples) use the same unit.
+ * The board's tank, as the Recommended boards page names it: of the units
+ * that are not the carry and hold an item, the one whose game role is a tank
+ * with the most items (the first in saved order on a tie); on a board with no
+ * such unit, the first melee one. The teaching examples (./examples) use the
+ * same unit.
  */
-export function boardTank<T extends { items: readonly unknown[] }>(units: readonly T[], carry: T, ranged: (unit: T) => boolean): T | null {
-  return units.find((u) => u !== carry && u.items.length > 0 && !ranged(u)) ?? null;
+export function boardTank<T extends { items: readonly unknown[] }>(units: readonly T[], carry: T, unitOf: (unit: T) => Pick<UnitView, "ranged" | "role">): T | null {
+  const holders = units.filter((u) => u !== carry && u.items.length > 0);
+  const tanks = holders.filter((u) => isTankRole(unitOf(u)));
+  if (tanks.length > 0) return tanks.reduce((best, u) => (u.items.length > best.items.length ? u : best));
+  return holders.find((u) => !unitOf(u).ranged) ?? null;
 }
 
 const onBoard = (hex: { row: number; col: number } | undefined) =>
@@ -544,7 +550,7 @@ export function toBoardViews(
         if (t.steps.some((step) => step.units <= n && TEAM_SIZE_WORDS.test(step.text))) unread.push(`${t.name}'s team size step`);
       }
       const active = traits.filter((t) => t.active);
-      const tankView = boardTank(views, carry, (v) => v.view.ranged);
+      const tankView = boardTank(views, carry, (v) => v.view);
       const carryName = baseName(carry.view.name);
       return [
         {

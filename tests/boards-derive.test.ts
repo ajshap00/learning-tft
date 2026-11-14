@@ -12,6 +12,7 @@ import { WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards
 import { BOARD_DECIDE, BOARD_WHEN } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
+import { isTankRole } from "@/lib/sets/roles";
 
 describe("board wording", () => {
   it("names a board by its top trait and carry, with a second trait when asked", () => {
@@ -199,6 +200,15 @@ describe("the saved boards for the current set", () => {
       expect(view?.carry.unit.id).toBe(board.carry);
       expect(view?.pieces).toHaveLength(board.units.length);
       for (const left of board.guide!.leftOut) expect(lookup.unit(left)).toBeUndefined();
+    }
+  });
+
+  it("names as the tank a unit whose game role is a tank whenever one holds items, the one with the most", () => {
+    for (const v of views) {
+      const tanks = v.pieces.filter((p) => p.unit.id !== v.carry.unit.id && p.items.length > 0 && isTankRole(p.unit));
+      if (tanks.length === 0) continue;
+      expect(v.tank && isTankRole(v.tank.unit), v.id).toBe(true);
+      expect(v.tank!.items.length, v.id).toBe(Math.max(...tanks.map((p) => p.items.length)));
     }
   });
 });

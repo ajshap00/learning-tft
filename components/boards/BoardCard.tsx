@@ -19,18 +19,21 @@ const STEP_DOT: Record<string, string> = {
   "Stage 5 and later": "bg-primary",
 };
 
-const LABEL = "text-sm font-bold tracking-wide text-ink-muted uppercase";
+const LABEL = "text-sm font-bold text-ink-muted";
 
 /**
- * The top of a wide card (from 64rem): two equal columns. On the left the board, with the item cards
- * directly under it; on the right "When to play it" beside the board, with the traits under it. The box's
- * height depends on its words, so the traits start under whichever of the board and the box ends lower,
- * and the empty last row lets the item cards run on past the traits. The rows have no gap (the item cards
- * and traits keep their distance with a top margin), so neither column opens a hole inside itself when
- * the other runs longer. Grid areas keep the page order (board, when, items, traits) for phones.
+ * The top of a wide card (from 64rem): two equal columns, the board on the left and "When to play it"
+ * beside it. From a 72rem card (1366 and up) the item cards sit directly under the board and the traits
+ * under the box: the box's height depends on its words, so the traits start under whichever of the board
+ * and the box ends lower, and the empty last row lets the item cards run on past the traits. On a 64 to
+ * 72rem card (1180 to 1280 screens) the columns are narrow, so the box wraps tall: the traits sit under
+ * the board instead (keeping them on the first screen at 1280x720) and the item cards run across the
+ * full width under both. The rows have no gap (the item cards and traits keep their distance with a top
+ * margin), so neither column opens a hole inside itself when the other runs longer. Grid areas keep the
+ * page order (board, when, items, traits) for phones.
  */
 const TOP_LAYOUT =
-  "@5xl:grid-cols-2 @5xl:grid-rows-[auto_auto_auto_1fr] @5xl:[grid-template-areas:'board_when'_'items_when'_'items_traits'_'items_.']";
+  "@5xl:grid-cols-2 @5xl:grid-rows-[auto_1fr_auto] @5xl:[grid-template-areas:'board_when'_'traits_when'_'items_items'] @6xl:grid-rows-[auto_auto_auto_1fr] @6xl:[grid-template-areas:'board_when'_'items_when'_'items_traits'_'items_.']";
 
 /** Glossary anchors by every name a word goes by (its term and the names it is also called), lower case. */
 let anchors: Map<string, string> | null = null;
@@ -83,22 +86,24 @@ function Sentences({ step }: { step: PlayStep }) {
   );
 }
 
-/** Colours of each part of the "When to play it" box: heading text, heading mark, line dot. */
+/** Colours of each part of the "When to play it" box: heading text, heading mark, line dot; and the mark's icon (a tick, a cross, an arrow) as an SVG path on a 16-unit grid. */
 const WHEN_TONE = {
-  play: { text: "text-correct", mark: "bg-correct-tint text-correct", dot: "bg-correct", glyph: "\u2713" },
-  skip: { text: "text-retry", mark: "bg-retry-tint text-retry", dot: "bg-retry", glyph: "\u2715" },
-  decide: { text: "text-accent", mark: "bg-accent-tint text-accent", dot: "bg-accent", glyph: "\u2192" },
+  play: { text: "text-correct", mark: "bg-correct-tint text-correct", dot: "bg-correct", iconPath: "M3 8.5l3.2 3L13 4.5" },
+  skip: { text: "text-retry", mark: "bg-retry-tint text-retry", dot: "bg-retry", iconPath: "M4 4l8 8M12 4l-8 8" },
+  decide: { text: "text-accent", mark: "bg-accent-tint text-accent", dot: "bg-accent", iconPath: "M3 8h10M9 4l4 4-4 4" },
 } as const;
 
 /** One part of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
 function WhenList({ title, lines, tone, id }: { title: string; lines: BoardView["when"]["play"]; tone: keyof typeof WHEN_TONE; id: string }) {
   if (lines.length === 0) return null;
-  const { text, mark, dot, glyph } = WHEN_TONE[tone];
+  const { text, mark, dot, iconPath } = WHEN_TONE[tone];
   return (
     <div className="min-w-0">
-      <p id={id} className={`m-0 mb-2 flex items-center gap-2 text-sm font-bold tracking-wide uppercase ${text}`}>
+      <p id={id} className={`m-0 mb-2 flex items-center gap-2 text-sm font-bold ${text}`}>
         <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full text-xs leading-none ${mark}`}>
-          {glyph}
+          <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
+            <path d={iconPath} />
+          </svg>
         </span>
         {title}
       </p>
@@ -130,7 +135,7 @@ function WhenList({ title, lines, tone, id }: { title: string; lines: BoardView[
 
 function BlockLabel({ step }: { step: PlayStep }) {
   return (
-    <span className="flex items-center gap-2 text-sm font-bold tracking-wide text-ink uppercase">
+    <span className="flex items-center gap-2 text-sm font-bold text-ink">
       <span aria-hidden="true" className={`size-2.5 rounded-full ${STEP_DOT[step.label] ?? "bg-primary"}`} />
       {step.label}
     </span>

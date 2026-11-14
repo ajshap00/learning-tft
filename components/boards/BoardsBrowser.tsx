@@ -437,7 +437,7 @@ export function BoardsBrowser({
                 // The switch and its one line share a row when there is room, so the board comes up sooner.
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <p id="versions-label" className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">
+                    <p id="versions-label" className="m-0 text-sm font-bold text-ink-muted">
                       {openTabs.length} versions
                     </p>
                     {/* The row scrolls, so it clips past its 4px padding: each tab's focus ring sits 1px out (3px + 1px fits). */}
@@ -471,7 +471,7 @@ export function BoardsBrowser({
                         This version: <strong className="font-bold text-ink">{shownTab.change}</strong>. Same carry and play style as Main.
                       </>
                     ) : (
-                      "Every version keeps the same carry and play style. Switch above to see what changes."
+                      "Every version keeps the same carry and play style. Pick a version to see what changes."
                     )}
                   </p>
                 </div>

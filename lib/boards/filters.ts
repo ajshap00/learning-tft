@@ -44,7 +44,7 @@ export type MasterRecord = {
 export const SORTS = ["rank", "avgPlace", "top4Rate", "winRate", "easiest"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_WORDS: Record<Sort, string> = {
-  rank: "Our ranking",
+  rank: "Strongest first",
   avgPlace: "Best average place",
   top4Rate: "Most top 4s",
   winRate: "Most 1st places",

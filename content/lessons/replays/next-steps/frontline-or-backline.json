@@ -12,7 +12,7 @@
           "setup": [
             "It's 4-3 and you've lost your last three fights, with a board that levelled to 8 for its 4-cost carry, which holds two items.",
             "Each time, your front line fell in seconds, the enemy reached your carry, and it barely cast.",
-            "A strong 5-cost unit whose card says Magic Tank sits on your bench, ready for the board once you level up."
+            "A strong 5-cost unit whose card says Magic Tank sits on your bench, and it's the tank your board's plan uses instead of your 1-cost front-row tank."
           ],
           "state": {
             "stage": "4-3",
@@ -32,8 +32,8 @@
           "options": [
             {
               "id": "front",
-              "text": "Level to 9 and put the new tank in your front row",
-              "risk": "It costs {{levelGold}} gold and leaves {{goldAfterLevel}}, so there's little left to roll with this round."
+              "text": "Swap the new tank in for your 1-cost front-row tank",
+              "risk": "Your board doesn't grow, so you're no bigger than before, only much sturdier in front."
             },
             {
               "id": "carry",
@@ -50,7 +50,7 @@
           "matters": [
             "Your front gave way first in all three losses, and that's the side that tells you what to fix.",
             "Your carry barely cast because enemies reached it, not because it lacked damage.",
-            "The new unit is a tank, and levelling adds it without taking anyone off the board."
+            "The new unit is a much stronger tank, and swapping it for your 1-cost tank costs no gold, because selling the old one pays you back."
           ],
           "why": [
             "If your front falls fast and the enemy reaches your back line, strengthen the front.",
@@ -120,23 +120,23 @@
           "explanation": "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} for each enemy unit still standing, so every enemy unit you take down is health you keep."
         },
         {
-          "question": "Your front gives way fast, and you've built one defensive item. Who gets it?",
+          "question": "Which units make up your front line?",
           "options": [
             {
               "id": "a",
-              "text": "Your main tank"
+              "text": "The tanks and fighters in the front rows"
             },
             {
               "id": "b",
-              "text": "Your carry, so it survives longer"
+              "text": "The damage dealers in the back row"
             },
             {
               "id": "c",
-              "text": "Nobody until you have a second item"
+              "text": "The units on your bench"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "When the front falls first, the front gets the next defensive item. Your main tank is the unit that takes the most hits, so it gets the most from it."
+          "explanation": "Your board has two halves: the front line is the tanks and fighters in the front rows, and the back line is the damage dealers behind them."
         }
       ],
       "figures": {
@@ -167,7 +167,7 @@
             "gold": 30,
             "level": 5,
             "xp": 14,
-            "results": "WLWWLLWL"
+            "results": "LLLLLWLL"
           },
           "scene": {
             "plan": "reroll",
@@ -299,7 +299,7 @@
           "title": "Six units in front, one behind",
           "setup": [
             "It's 4-1. Your board levels high for a 5-cost carry, and for now six tanks and fighters stand in front, with one damage dealer behind them.",
-            "Your fights keep going the same way: your front line lasts the whole fight, but the enemy team never falls, so you lose anyway.",
+            "Your recent fights keep going the same way: your front line lasts the whole fight, but the enemy team never falls, so you lose anyway.",
             "Your carry sits on your bench, ready for the board once you level up, and your health is still high."
           ],
           "state": {
@@ -308,7 +308,7 @@
             "gold": 62,
             "level": 7,
             "xp": 46,
-            "results": "WWLWWWLWWL"
+            "results": "WWWWWLWLLL"
           },
           "scene": {
             "plan": "fast-level",
@@ -386,23 +386,23 @@
           "explanation": "Tanks keep the enemy busy, and damage dealers win the fight while they do. That's why each side needs the other."
         },
         {
-          "question": "Your tanks are 1-star and fall in seconds, and you have gold for one upgrade: a 2-star tank or a 2-star back-row unit. Which first?",
+          "question": "Your main tank holds three health items and keeps falling fast to a board that deals magic damage. What helps it most?",
           "options": [
             {
               "id": "a",
-              "text": "The 2-star tank"
+              "text": "An item that adds magic resist"
             },
             {
               "id": "b",
-              "text": "The 2-star back-row unit"
+              "text": "A fourth health item"
             },
             {
               "id": "c",
-              "text": "Neither, so save the gold"
+              "text": "An item that adds armor"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "When the front falls first, your next gold goes to the front, such as another front-line unit or a 2-star tank. Then your damage dealers get time to work."
+          "explanation": "Magic resist cuts magic damage and armor only cuts attack damage. A tank with a mix of health, armor and magic resist holds out longest, and this one has no magic resist at all."
         },
         {
           "question": "Your board has five tanks and only one damage dealer. What usually happens in its fights?",

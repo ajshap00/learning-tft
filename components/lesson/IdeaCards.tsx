@@ -278,7 +278,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
 
       {figureAside ? (
         <StickyAside className="hidden min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-2 lg:block">
-          {figure && <div key={current} className="animate-rise">{figure}</div>}
+          {figure && <div key={current} className={moved ? "animate-rise" : undefined}>{figure}</div>}
         </StickyAside>
       ) : (
         <StickyAside sticky={!wide} className={`min-w-0 ${wide ? "lg:row-start-5 lg:mt-8" : "lg:col-start-2 lg:row-span-3 lg:row-start-2"}`}>

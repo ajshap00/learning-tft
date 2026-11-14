@@ -81,7 +81,12 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
 
   return (
     <div ref={topRef} className="scroll-mt-4">
-      <div role="tablist" aria-label="Situations in this lesson" className="flex flex-col gap-1 rounded-card bg-sunken p-1.5 sm:flex-row">
+      {/* The situations as a quiet row of tabs on a hairline, like the card menu (secondary to the lesson's steps). */}
+      <div
+        role="tablist"
+        aria-label="Situations in this lesson"
+        className="-mx-5 flex gap-0.5 overflow-x-auto border-b border-line px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      >
         {scenarios.map((s, i) => {
           const selected = i === active;
           const done = progress[i].open;
@@ -99,17 +104,21 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(i)}
               onKeyDown={(event) => onTabKey(event, i)}
-              className={`flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left text-base leading-tight font-bold transition-colors duration-150 ${
-                selected ? "bg-raised text-ink shadow-lift" : "bg-transparent text-ink-muted hover:bg-surface hover:text-ink"
+              className={`relative -mb-px flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 text-left text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
+                selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
               }`}
             >
-              <span aria-hidden="true" className={`font-display text-xl leading-none ${selected ? "text-accent" : ""}`}>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-200 ease-snap ${selected ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
+              />
+              <span aria-hidden="true" className={`text-sm tabular ${selected ? "text-accent" : "text-ink-muted"}`}>
                 {i + 1}
               </span>
               <span className="min-w-0">{s.title}</span>
               {done && (
-                <span aria-hidden="true" className="ml-auto flex size-5 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
-                  <CheckIcon size={12} />
+                <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
+                  <CheckIcon size={10} />
                 </span>
               )}
               {done && <span className="sr-only">, walked through</span>}
@@ -272,7 +281,7 @@ function Situation({
           <h4 ref={walkRef} id={`${baseId}-walk`} tabIndex={-1} className="font-display text-2xl font-normal tracking-normal text-accent outline-none sm:text-3xl">
             The walkthrough
           </h4>
-          <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:gap-6">
+          <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-8">
             <Panel title="What matters here" accent="text-sky">
               <ul className="m-0 grid list-none gap-2 p-0">
                 {s.matters.map((line) => (
@@ -286,7 +295,7 @@ function Situation({
             <Panel title="Your options and their risks" accent="text-sky">
               <ul className="m-0 grid list-none gap-3 p-0">
                 {options.map((o) => (
-                  <li key={o.id} className={`rounded-control px-3 py-2.5 ${o.id === s.bestOptionId ? "bg-correct-tint" : "bg-sunken"}`}>
+                  <li key={o.id} className={`rounded-control px-3 py-2.5 ${o.id === s.bestOptionId ? "bg-correct-tint" : "bg-surface"}`}>
                     <p className="flex flex-wrap items-baseline gap-x-2 text-lg leading-snug font-bold">
                       {o.text}
                       {o.id === s.bestOptionId && <span className="text-sm text-correct">Best here</span>}
@@ -370,9 +379,10 @@ function Facts({ facts }: { facts: SceneFacts }) {
   );
 }
 
+/** One part of the walkthrough: a coloured heading over a hairline, straight on the page (no box, so the option tiles inside are the only tiles). */
 function Panel({ title, accent, wide = false, children }: { title: string; accent: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className={`min-w-0 rounded-card bg-surface p-4 shadow-card sm:p-5 ${wide ? "lg:col-span-2" : ""}`}>
+    <div className={`min-w-0 border-t border-line pt-4 ${wide ? "lg:col-span-2" : ""}`}>
       <h5 className={`mb-2.5 text-lg leading-tight font-extrabold ${accent}`}>{title}</h5>
       {children}
     </div>

@@ -184,7 +184,7 @@ export function LessonSteps({ steps }: { steps: LessonStep[] }) {
             aria-labelledby={`${baseId}-tab-${step.id}`}
             tabIndex={-1}
             hidden={i !== active}
-            className="pt-6 outline-none sm:pt-8"
+            className="pt-5 outline-none sm:pt-6"
           >
             <StepReadyContext.Provider value={readySetters[step.id]}>
               <StepNextContext.Provider value={stepNext}>

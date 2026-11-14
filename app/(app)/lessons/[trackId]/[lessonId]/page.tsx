@@ -151,8 +151,13 @@ async function LessonContent({ params }: LessonPageProps) {
     </div>
   );
 
+  /**
+   * The quick check, with the lesson's key points beside it on wide screens: each card's heading and its last
+   * sentence (the takeaway the card ends on), word for word, so the answer can be looked back on without leaving.
+   */
   const check = (
-    <div className="max-w-2xl">
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-14">
+      <div className="min-w-0">
       <LessonCheck
         key={lesson.id}
         lessonId={lesson.id}
@@ -160,6 +165,23 @@ async function LessonContent({ params }: LessonPageProps) {
         nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
         nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
       />
+      </div>
+      <aside aria-label="Key points from this lesson" className="hidden lg:sticky lg:top-6 lg:block">
+        <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">Key points</h2>
+        <ol className="m-0 mt-3 grid list-none gap-4 p-0">
+          {lesson.sections.map((section, i) => (
+            <li key={section.heading} className="flex gap-3">
+              <span aria-hidden="true" className="mt-0.5 w-4 shrink-0 text-sm font-bold text-accent tabular">
+                {i + 1}
+              </span>
+              <p className="m-0 text-base leading-snug">
+                <span className="block font-bold">{section.heading}</span>
+                <span className="text-ink-muted">{section.lines[section.lines.length - 1]}</span>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </aside>
     </div>
   );
 
@@ -180,15 +202,16 @@ async function LessonContent({ params }: LessonPageProps) {
             <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
           </p>
           {lesson.buildsOn && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-sm font-bold text-ink-muted">Builds on</span>
+            // One sideways-scrolling row on phones (it would otherwise stack three rows above the lesson), wrapping from `sm`.
+            <div className="-mx-5 mt-2 flex items-center gap-1.5 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+              <span className="mr-1 shrink-0 text-sm font-bold text-ink-muted">Builds on</span>
               {lesson.buildsOn.map((id) => {
                 const link = lessonLink(id);
                 return link ? (
                   <Link
                     key={id}
                     href={link.href}
-                    className="inline-flex min-h-11 items-center rounded-control bg-surface px-3 text-sm font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-control bg-surface px-3 text-sm font-bold whitespace-nowrap text-ink no-underline transition-colors duration-150 hover:bg-raised"
                   >
                     {link.title}
                   </Link>

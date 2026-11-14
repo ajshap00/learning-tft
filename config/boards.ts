@@ -109,6 +109,37 @@ export const BOARD_CONSENSUS = {
 } as const;
 
 /**
+ * The "Requires:" line on a Boards page tile (lib/boards/requirements.ts):
+ * only what a board is built around and cannot realistically be played
+ * without, never what it is merely stronger with (owner, 2026-11-14).
+ *
+ * Emblem: a site flags it required (MetaTFT's page) and a second source
+ * backs it: a stats site sees it in at least `emblemShare` of the comp's
+ * games, or another site tags the comp emblem-dependent (tactics.tools).
+ * Patch 18.6: the flagged emblems' MetaTFT shares are 0.50, 0.58, 0.59,
+ * 0.71, 0.82 and 0.98. 0.75 (three games in four) sits in the gap above
+ * 0.71: a quarter of games or more without it is a real way to play the
+ * board without it (the owner ruled the Master Yi board, flagged at 0.50,
+ * does not need its emblem). An emblem-dependent tag that names no emblem
+ * labels nothing.
+ *
+ * Special item (`specialKinds`: Ornn artifacts and radiant items, which
+ * cannot be crafted from parts): on the carry in at least `specialItemShare`
+ * of the comp's records that list the carry's items, over at least
+ * `specialItemBuilds` of them (one or two builds are one or two opinions,
+ * not a consensus). Patch 18.6: no artifact or radiant item is in more than
+ * one of a carry's builds (Dawncore on Veigar and Flickerblades on Kayle,
+ * each one of three), so none is labelled. Augments: the data saves only
+ * recommended augments, no dependency, so none is ever labelled.
+ */
+export const BOARD_REQUIRES = {
+  emblemShare: 0.75,
+  specialKinds: ["artifact", "radiant"],
+  specialItemShare: 0.8,
+  specialItemBuilds: 3,
+} as const;
+
+/**
  * The "Commit or pivot" lines in a board's When box (lib/boards/when.ts):
  * when the game has given you enough to go all in on the board, and which
  * other saved board to move to if its carry is contested. Both are built

@@ -418,8 +418,9 @@ function RunResults({
   return (
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl animate-rise">
       <div className="ruled rounded-card bg-surface p-6 shadow-lift sm:p-8">
-        <p className="text-sm font-bold text-ink-muted">
-          <LevelTag choice={run.choice} /> {choiceName(run.choice)} quiz
+        <p className="flex flex-col items-start gap-1 text-sm font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
+          <LevelTag choice={run.choice} />
+          <span>{choiceName(run.choice)} quiz</span>
         </p>
         <h2 id="run-score" className="mt-1 text-2xl sm:text-3xl">
           Quiz finished

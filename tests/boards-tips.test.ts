@@ -72,9 +72,9 @@ describe("Plan: the play style in one short line", () => {
     expect(steps.map((s) => s.text).join(" ")).not.toMatch(/shop slots|copies|fresh shops/);
   });
 
-  it("fast-level without a cost rolls for the board's dearest units, which are not listed again to add", () => {
+  it("fast-level without a cost rolls for the carry and the board's dearest units, which are not listed again to add", () => {
     const steps = run(base({ board: [A, B, C, D, E, G, H], style: { raw: "Fast 9", kind: "fast-level", level: 9 } }));
-    expect(textOf(steps, "Middle")).toBe("At level 9, roll for Unit G and Unit H. Add Unit A, Unit B, Unit D and Unit E as you find them. Keep buying Unit C: this board wants it at 3 stars.");
+    expect(textOf(steps, "Middle")).toBe("At level 9, roll for Unit E, Unit G and Unit H. Add Unit A, Unit B and Unit D as you find them. Keep buying Unit C: this board wants it at 3 stars.");
   });
 
   it("reroll: stays at its reroll level, rolls for the 3-stars and levels up only when the board needs more spaces", () => {

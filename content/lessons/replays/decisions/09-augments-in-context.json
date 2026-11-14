@@ -10,17 +10,17 @@
           "id": "mid-game-trait-card",
           "title": "A trait card at 3-2",
           "setup": [
-            "It's 3-2, your second augment round, and your fights have been close, with wins and losses taking turns.",
-            "Your health is medium, and three of your units share a trait that's already switched on.",
+            "It's 3-2, your second augment round, and your fights have been close, with wins and losses taking turns, so you're not ahead of the lobby.",
+            "Your health is still high, and three of your units share a trait that's already switched on.",
             "You're offered an economy card, a trait card for that trait, and a trait card for a trait none of your units have."
           ],
           "state": {
             "stage": "3-2",
-            "health": 55,
+            "health": 80,
             "gold": 24,
             "level": 5,
             "xp": 4,
-            "results": "LWL"
+            "results": "LWLWLW"
           },
           "scene": {
             "plan": "reroll",
@@ -32,7 +32,7 @@
             {
               "id": "economy",
               "text": "The economy card, for gold over the coming rounds",
-              "risk": "Your fights are close and your health is medium, so gold that pays later does nothing for the losses that keep coming now."
+              "risk": "Your fights are close and you're not ahead, so gold that pays later does nothing to win the close fights you're playing now."
             },
             {
               "id": "fits",
@@ -47,19 +47,19 @@
           ],
           "bestOptionId": "fits",
           "matters": [
-            "Your fights are close and your health is medium, which calls for power now rather than a card that pays later.",
+            "Your fights are close and you're not ahead, which calls for power now rather than a card that pays later, even with high health.",
             "Three of your units already share the trait on the first trait card, so it strengthens units you field today.",
             "The other trait card would only work after you start again with different units."
           ],
           "why": [
-            "Close fights at medium health call for power now, and a trait card for a trait you already play adds that power straight away.",
+            "Close fights call for power now, and a trait card for a trait you already play adds that power straight away.",
             "Between the first and third augment rounds, follow a card that fits the units and items you hold, and pass on one that asks you to start again.",
-            "An economy card fits when you're healthy and early or ahead, and this board is none of those."
+            "An economy card fits when you're healthy and early or ahead; you're healthy, but it isn't early and you're not ahead."
           ],
           "changes": [
             {
-              "if": "If you were healthy and winning most fights",
-              "then": "The economy card would be the stronger pick, because you'd have the time and health to collect what it pays."
+              "if": "If you were winning most fights",
+              "then": "The economy card would be the stronger pick, because you'd be healthy and ahead, with time to collect what it pays."
             },
             {
               "if": "If only one of your units had the trait",
@@ -71,8 +71,9 @@
             }
           ],
           "figure": {
-            "kind": "trait",
-            "show": "ladder"
+            "kind": "stages",
+            "stage": "3-2",
+            "focus": "augment"
           }
         }
       ],

@@ -28,7 +28,7 @@ const traitByCard = new Map(
 );
 
 /** Words that frame a card as a change of plan, in the moment's setup, question or options. */
-const PIVOT = /\b(pivot|switch|start again|change (?:your|to|boards?|carries)\b)/i;
+const PIVOT = /\b(?:pivot|start again|(?:switch|change) (?:to|your board|boards|carries|plans))\b/i;
 
 /** Trait cards in a situation's augment picture that neither fit its board nor are framed as a pivot. */
 function misfits(s: LessonScenario): string[] {
@@ -68,5 +68,8 @@ describe("augment pictures beside a board", () => {
     const units = boardAt(sceneBoard(probe.scene)!, walkStageOf(probe.state.stage), probe.state.level);
     const plays = units.some((p) => (lookup.unit(p.unit.id)?.traits ?? []).some((t) => lookup.trait(t)?.name === traitByCard.get(trait.name)));
     expect(misfits(probe).length).toBe(plays ? 0 : 1);
+    // Ordinary trait wording ("switched on") is not a change of plan, so it must not excuse the card.
+    const worded: LessonScenario = { ...probe, setup: ["It's 2-1, and one trait is switched on and another switches on soon."] };
+    expect(misfits(worded).length).toBe(plays ? 0 : 1);
   });
 });

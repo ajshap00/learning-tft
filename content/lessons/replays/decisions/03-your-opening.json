@@ -73,7 +73,8 @@
             "kind": "health",
             "show": "loss",
             "stage": 2,
-            "survivors": 2
+            "survivors": 2,
+            "health": 86
           }
         }
       ],

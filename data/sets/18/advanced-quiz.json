@@ -4,7 +4,7 @@
     "units, traits, roles, recipes": "set-details.json (game files)",
     "recommended items and holders": "unit-items.json (each unit's usual items; 'many units list it' counts these lists)",
     "boards": "meta-boards.json: units, positions and early item holders of the saved boards (da-18-ahri, da-18-zyra, da-18-azir, da-18-aphelios, da-18-aphelios-3, da-karma18, da-18-teemo, da-18-veigar, da-18-cassiopeia, da-18-ezreal, da-18-ashe, da-18-ashe-2, da-crimsonraptor18, da-18-kayle, da-18-caitlyn, da-18-tristana, da-18-warwick, da-18-masteryi-ad, da-18-malphite, da-18-akali-ad, da-draven18, da-brambleback18, da-18-alune), with moments made up around them",
-    "numbers": "data/rules.json (interest, streak gold, pool sizes, loss damage 7 + 1 per unit in stage 4, experience per level: 56 to level 8, 68 to level 10) and set-details.json shopOdds (level 6: 2-cost 40%; level 7: 2-cost 30%, 3-cost 40%, 4-cost 10%; level 8: 3-cost 32%, 4-cost 30%)",
+    "numbers": "data/rules.json (interest, streak gold, pool sizes, loss damage 7 + 1 per unit in stage 4, experience per level: 56 to level 8, 68 to level 10) and set-details.json shopOdds (level 6: 2-cost 40%, 3-cost 25%; level 7: 2-cost 30%, 3-cost 40%, 4-cost 10%; level 8: 3-cost 32%, 4-cost 30%)",
     "decision rules": "lessons decisions/roll-down-or-save, streak-or-stabilise, transitions-and-holders, item-calls, contested-boards, augments-in-context, late-game-cap-out, and next-steps/tempo-and-slamming, who-gets-the-item"
   },
   "checkedOn": "2026-11-13",

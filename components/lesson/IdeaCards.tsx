@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { Button } from "@/components/ui/Button";
 import { cardStatus, ideaCardItems, stepCard } from "@/lib/lessons/idea-cards";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
-import { ArrowLeftIcon, ArrowRightIcon, BookIcon, CheckIcon } from "./icons";
+import { ArrowDownIcon, ArrowLeftIcon, ArrowRightIcon, BookIcon, CheckIcon } from "./icons";
 import { useStepNext } from "./LessonSteps";
 import { PictureGuide, type PictureFocus } from "./PictureGuide";
 import { StickyAside } from "./StickyAside";
@@ -57,6 +57,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   /** The button bar is held at the bottom of the window (its card runs past the fold), so it is drawn solid. */
   const [stuck, setStuck] = useState(false);
   const stepNext = useStepNext();
@@ -124,12 +125,24 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
   const headingId = `${baseId}-heading`;
   const section = item.kind === "card" ? sections[item.number - 1] : undefined;
   const figure = item.kind === "card" ? figures?.[item.number - 1] : null;
+  const cardFocus = item.kind === "card" ? (guide?.focus[item.number - 1] ?? null) : null;
+
+  /** Scrolls the picture's part into the middle of the window and moves focus to it. */
+  function showInPicture(region: string) {
+    const el = rootRef.current?.querySelector<HTMLElement>(`[data-focus-region="${region}"]`);
+    if (!el) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+    if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
+    el.focus({ preventScroll: true });
+  }
 
   return (
     // Wide screens place the parts on a grid; the DOM keeps the phone's order (menu, card, picture, buttons, link).
     // Side by side: the card, its buttons and the link on the left, the picture on the right. A wide picture: one
     // column, the card and its buttons at reading width, then the picture across the full width.
     <div
+      ref={rootRef}
       className={`grid items-start gap-5 lg:gap-y-0 ${
         wide ? "" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:gap-x-10"
       }`}
@@ -179,7 +192,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
 
       <div className={`min-w-0 lg:col-start-1 lg:row-start-2 ${wide ? "lg:max-w-2xl" : ""}`}>
         <p className="sr-only" aria-live="polite">
-          {moved ? cardStatus(items, current) : ""}
+          {moved ? `${cardStatus(items, current)}${cardFocus ? `. In the picture: ${cardFocus.label}.` : ""}` : ""}
         </p>
         <div key={current} ref={panelRef} id={panelId}>
           {section && item.kind === "card" ? (
@@ -195,6 +208,19 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                       {section.heading}
                     </h2>
                     <p className="mt-1.5 text-lg leading-normal">{section.lines.join(" ")}</p>
+                    {/* Phones: the picture comes after the card, so the card says where to look and can take you there. */}
+                    {cardFocus && (
+                      <button
+                        type="button"
+                        onClick={() => showInPicture(cardFocus.region)}
+                        className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-left text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-raised hover:text-ink lg:hidden"
+                      >
+                        <ArrowDownIcon size={16} />
+                        <span>
+                          In the picture: <span className="text-accent">{cardFocus.label}</span>
+                        </span>
+                      </button>
+                    )}
                   </div>
                   {figure}
                 </div>

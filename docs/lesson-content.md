@@ -226,3 +226,36 @@ Each maps to a rating skill area so the review can recommend it.
 - One fix per skill area, tied to a real number from the game: "You finished 6th holding 38 gold. Spending it in stage 5 could have bought upgrades."
 - Never say "bad" or "wrong". Say "next time, try".
 - Always link the fix to a lesson.
+
+## Part 1d: Advanced lessons with worked situations (added 2026-11-13)
+
+The course has three levels (`level` and `levelLine` in `content/lessons/tracks.json`, shown on the lessons page): `quick-start` is **Fundamentals** ("How TFT works"), `next-steps` is **Intermediate** ("How the mechanics work together") and `decisions` is **Advanced** ("Judge the moment and make better decisions"). Track ids are unchanged, so saved progress still works. Intermediate and Advanced carry a `needs` line naming what to finish first.
+
+The Advanced track keeps its first three lessons and adds seven built around realistic game moments. Order, so ideas build on each other:
+
+| # | Lesson (id) | Idea | Situations (the decision in each) |
+|---|---|---|---|
+| 4 | Roll now or keep saving? (`roll-down-or-save`) | Saved gold buys a board; a roll-down needs the right level and pairs; reroll and fast 8 plans spend at different moments; tempo is cheap early and dear late; when interest stops mattering | 4-1, 4-cost carry at level 7, medium health: level to 8 then roll. 3-3, 2-cost carry at level 6, high health: slow roll the gold above 50. 4-5, low health, 1-star carry at level 8: roll down now |
+| 5 | Keep the streak or stabilise? (`streak-or-stabilise`) | Strength is relative to the lobby; what a win streak is worth; power spikes; a loss streak's deadline; pick a lane | 3-3 win streak of 4, weaker opponents, pairs: roll some to keep it. 4-1 after six losses, low health, plenty of gold: level and roll to stabilise |
+| 6 | Switch boards without losing strength (`transitions-and-holders`) | Transitions; item holders and when to move items; commit or stay flexible; upgrades that last; collect then swap | 2-5 opening with magic items and no signal: stay flexible. 4-1 carry arrives on the bench: level, sell the holder, move its items |
+| 7 | Make item calls for your board (`item-calls`) | Flexible and specific items; judge by the actual holder; choose by how you lose; items that set plans (early) or not (late); parts you keep | 2-5 three parts and a 2-star 3-cost: build for it, keep the most useful part. 4-2 front line falls first: build the tank's item |
+| 8 | When others want your units (`contested-boards`) | Count copies against pool sizes; 2-star vs 3-star needs; when contesting is fine; position for the matchup; change plans for the lobby | 3-3 one rival on a 2-cost carry, plenty left: keep slow rolling. 4-1 two rivals hold 8 of a 3-cost carry: take the 2-star, level and add stronger units |
+| 9 | Pick augments for this exact game (`augments-in-context`) | Value depends on board and moment; power now or scaling; strong but not for you; when an augment changes the plan; everything works together | 2-1 strong opening: combat card. 4-2 low health, mostly built board: combat card (economy and off-board trait are weak here) |
+| 10 | Build the board that wins late (`late-game-cap-out`) | What a final board needs; essential units and flex slots; roll or level late; capping out; play the matchup; safe or bold | 5-2 level 9, 1-star carry and tank: roll at 9. 5-5 a board that jumps your carry: move it beside the tank. 6-2 three left, third nearly out: take the bold roll for first |
+
+**The situation part** (`scenarios` on a lesson whose `visual` is `"situations"`; `lib/lessons/scenarios.ts`, checked by the loader). Each lesson has 2 or 3. A situation has:
+- `id`, `title` (up to 8 words), `setup` (2 to 4 sentences);
+- `state`: `stage` (a player-fight round from stage 2), `health` (at least 5 away from a health band's edge in `config/quiz.ts`, so its band is clear), `gold`, `level`, optional `xp` (towards the next level), `results` (W and L, oldest first) and `copies` (`{ mine, seen }`, needs `scene.carryCost`);
+- `scene`, the picture by rule (`lib/lessons/scenario-scene.ts`): `plan` (`reroll` or `fast-level`) and optional `carryCost` pick the first general recommended board of that kind, most popular first, drawn at the situation's own stage and level as that board's stage walk has it (it must fill exactly the level). Extras make it a made-up moment and the label says so: `carryStars`, `pairs` (board units at 1 star with a copy on the bench, the carry first when it is 1-star), `waiting` (the next unit the walk adds, on the bench), `parts` (parts of the carry's saved items it doesn't hold yet); plus `highlight` (`carry`, `tank`, `carry-and-tank`; the early item holder stands in for a carry not yet on the board) and `traits`;
+- `question`, three `options` (`text` up to 14 words, `risk`), `bestOptionId`;
+- the walkthrough: `matters` (2 to 4 lines), `why` (2 to 4), `changes` (2 to 4 `{ if, then }`: how the answer changes with other health, gold, board or lobby), optional `exception` (when the usual rule bends) and optional `figure` (any card figure kind).
+
+Numbers in a situation's text come from its own moment through extra placeholders worked out from `data/rules.json`: `{{interest}}`, `{{spareGold}}`, `{{rolls}}`, `{{xpToNext}}`, `{{levelGold}}`, `{{goldAfterLevel}}`, `{{rollsAfterLevel}}`, `{{stageDamage}}`, `{{lossWith2}}` to `{{lossWith6}}`, `{{streakLength}}`, `{{streakGold}}`, and with `copies` `{{pool}}`, `{{poolLeft}}`, `{{toTwoStar}}`, `{{toThreeStar}}`. Shop odds are never typed: use an `odds` figure.
+
+On the page (`components/lesson/ScenarioWalk.tsx`), the situations take the picture's place, under the idea cards at full width. A row of tabs picks a situation; the moment's numbers show as the site's own fact tiles (stage, health with its band, gold with interest, level with experience, streak), the board as a labelled picture of the game (`ScenarioScene.tsx`). The player may pick a move first (locked once picked, "Not quite" for a weaker one) or open the walkthrough without picking; it is never gated. A lesson also lists `buildsOn` (lesson ids), shown under the title as links.
+
+Writing rules for situations, on top of the usual voice rules:
+- Teach judgement, not rules: say what information matters, the risk of every option, why the best one wins in this moment, and how the answer changes. Every economy answer agrees with the spend-or-save table (`lib/lessons/spend-or-save.ts`) for that health band, pairs, waiting unit and gold.
+- The text never names a unit, trait, item or augment; it says "your 4-cost carry", "the holder", "a combat card". The picture names them (alt text too). Check the setup against what the picture will show (stars, items, bench) before committing.
+- Checks test judgement with a short situation, never recall.
+- Left out for lack of data: what happens to a knocked-out player's units, exact carousel picks, augment-by-augment advice, and how specific jumping units choose targets (written only as "watch where they landed").

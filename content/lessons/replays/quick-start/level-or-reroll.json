@@ -1,0 +1,267 @@
+{
+  "lessonId": "level-or-reroll",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: spare gold above 50",
+      "situations": [
+        {
+          "id": "level-or-reroll-r1-spare-gold",
+          "title": "Spare gold on a low-level plan",
+          "setup": [
+            "It's 4-2, your health is high, and your board is built around 1-cost units, so it stays at a low level and rolls there.",
+            "Your carry is already 3-star, and two other units each have a second copy on the bench.",
+            "You hold 58 gold."
+          ],
+          "state": { "stage": "4-2", "health": 72, "gold": 58, "level": 6, "xp": 12, "results": "WWLWW" },
+          "scene": { "plan": "reroll", "carryCost": 1, "pairs": 2, "highlight": "carry" },
+          "question": "How do you spend this round?",
+          "options": [
+            {
+              "id": "roll-down",
+              "text": "Roll until both pairs become 2-stars",
+              "risk": "It can take you far below {{maxInterestGold}} gold and cost you interest, when your high health doesn't need the upgrades this round."
+            },
+            {
+              "id": "level",
+              "text": "Level to 7 because it's about the usual time",
+              "risk": "Level 7 costs {{levelGold}} gold from here, drops you below {{maxInterestGold}}, and makes the 1-cost units your plan wants rarer in the shop."
+            },
+            {
+              "id": "slow",
+              "text": "Roll only the gold above {{maxInterestGold}}",
+              "risk": "It's slower, so your pairs may take a few rounds to become 2-stars."
+            }
+          ],
+          "bestOptionId": "slow",
+          "matters": [
+            "Your health is high, so a loss costs you less right now than giving up interest would.",
+            "You hold {{spareGold}} gold above {{maxInterestGold}}, which earns nothing extra if you keep it.",
+            "Your plan wants cheap units, and the picture of the shop odds shows 1-cost units getting rarer as you level up."
+          ],
+          "why": [
+            "Slow rolling the gold above {{maxInterestGold}} keeps +{{interest}} interest coming every round while still giving you a few chances at copies.",
+            "That's the beginner rule at work: you don't spend below {{beginnerGoldFloor}}, so your savings keep earning the most.",
+            "Levelling now would add a slot your plan doesn't need and make the shop worse for the units it does need."
+          ],
+          "changes": [
+            { "if": "With low health", "then": "Roll more, even below {{maxInterestGold}}, because the beginner rule bends when you're losing a lot of health." },
+            { "if": "With 48 gold", "then": "Don't roll this round: save up to {{maxInterestGold}} first, then slow roll from there." },
+            { "if": "If your plan levelled first", "then": "A board built on pricier units would level up before rolling, because those units show up more at higher levels." }
+          ],
+          "figure": { "kind": "odds", "levels": [5, 6, 7], "cost": 1 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You're level 7 with no experience towards level 8, which takes {{xpToLevel8}}. Leaving out the free experience, how many times do you buy experience to get there?",
+          "options": [
+            { "id": "a", "text": "14" },
+            { "id": "b", "text": "7" },
+            { "id": "c", "text": "56" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Each buy gives {{xpPerBuy}} experience for {{xpCost}} gold, so {{xpToLevel8}} experience takes 14 buys. The free {{passiveXpPerRound}} experience each round cuts that down a little."
+        },
+        {
+          "question": "You hold 54 gold and want to slow roll. How many rerolls can you buy and still earn full interest?",
+          "options": [
+            { "id": "a", "text": "2" },
+            { "id": "b", "text": "4" },
+            { "id": "c", "text": "27" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Slow rolling spends only the gold above {{maxInterestGold}}, which is 4 gold here, and each reroll costs {{rerollCost}}, so you get 2."
+        },
+        {
+          "question": "Your plan is built around 1-cost units. Where do you roll for them?",
+          "options": [
+            { "id": "a", "text": "At a low level, where 1-cost units show up most" },
+            { "id": "b", "text": "At level {{maxLevel}}, where the shop is best" },
+            { "id": "c", "text": "Your level makes no difference to the shop" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "As you level up, 1-cost units show up less often, so plans built on cheap units roll at a low level."
+        }
+      ],
+      "figures": {
+        "Level changes the shop": { "kind": "odds", "levels": [3, 5, 7], "cost": 1 }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: a strong unit ready",
+      "situations": [
+        {
+          "id": "level-or-reroll-r2-unit-ready",
+          "title": "A strong 4-cost unit on the bench",
+          "setup": [
+            "It's 4-1 and your board is the kind that levels up first, because it's built around pricier units.",
+            "A strong 4-cost unit sits on your bench, ready for the board, and adding it would raise one trait to its next step and switch on another.",
+            "Your health is medium, you have no pairs on the bench, and you hold 44 gold."
+          ],
+          "state": { "stage": "4-1", "health": 52, "gold": 44, "level": 7, "xp": 28, "results": "LWLWL" },
+          "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true, "traits": true },
+          "question": "Do you level up or roll?",
+          "options": [
+            {
+              "id": "level",
+              "text": "Level to 8 and put the 4-cost unit on the board",
+              "risk": "Level 8 costs {{levelGold}} gold from here, leaving {{goldAfterLevel}}, so there's little left to roll this round."
+            },
+            {
+              "id": "roll",
+              "text": "Roll at level 7 for upgrades",
+              "risk": "With no pairs, a reroll has little to finish, and the strong unit stays on the bench, where it doesn't fight."
+            },
+            {
+              "id": "hold",
+              "text": "Hold and build up your interest",
+              "risk": "Your board stays as it is at medium health, and a stage 4 loss with five enemy units left costs {{lossWith5}} health."
+            }
+          ],
+          "bestOptionId": "level",
+          "matters": [
+            "A strong unit is ready for the board, so levelling is a sure gain: one more slot, and it fights at once.",
+            "That unit also lifts one trait to its next step and switches on another, which makes the whole team stronger.",
+            "With no pairs on the bench, a reroll has little to turn into a 2-star."
+          ],
+          "why": [
+            "Levelling pays off when one more unit switches on a trait or a strong unit is already on your bench, and here both are true.",
+            "Rolling pays off most with several pairs, which you don't have.",
+            "At medium health waiting has a cost, so take the sure gain now and rebuild your savings from what's left."
+          ],
+          "changes": [
+            { "if": "With several pairs and no strong unit", "then": "Roll at level 7 instead, because each reroll is a chance to finish an upgrade." },
+            { "if": "With high health and under {{maxInterestGold}} gold", "then": "You could save another round and level once your gold is higher, because your health can take a loss." },
+            { "if": "If the bench unit added nothing", "then": "Levelling would spend gold for very little, so hold, or roll if you have pairs." }
+          ],
+          "figure": { "kind": "odds", "levels": [7, 8], "cost": 4 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You level from 6 to 7. What changes besides the size of your board?",
+          "options": [
+            { "id": "a", "text": "The shop shows pricier units more often" },
+            { "id": "b", "text": "Your rerolls get cheaper" },
+            { "id": "c", "text": "Your units get more health" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Your level also sets the shop's odds: as you level up, 4-cost and 5-cost units show up more often and 1-cost units less."
+        },
+        {
+          "question": "{{xpCost}} gold buys {{xpPerBuy}} experience. What else could the same gold buy?",
+          "options": [
+            { "id": "a", "text": "Two rerolls" },
+            { "id": "b", "text": "One reroll" },
+            { "id": "c", "text": "Four rerolls" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A reroll costs {{rerollCost}} gold, so {{xpCost}} gold buys either {{xpPerBuy}} experience or two rerolls: a bigger team, or a better chance at stronger units."
+        },
+        {
+          "question": "You're level 9. What's the highest level you can still reach?",
+          "options": [
+            { "id": "a", "text": "{{maxLevel}}" },
+            { "id": "b", "text": "11" },
+            { "id": "c", "text": "You're already at the top" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Levels go up to {{maxLevel}}, the highest, and it takes {{xpToLevel10}} experience to get there from 9, so the last level takes a while."
+        }
+      ],
+      "figures": {
+        "Two ways to spend": { "kind": "shop", "show": "buttons", "level": 7 }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: the usual time to level",
+      "situations": [
+        {
+          "id": "level-or-reroll-r3-usual-time",
+          "title": "Pairs on the bench at 3-5",
+          "setup": [
+            "It's 3-5, and the usual pace says level 7 around {{level7Round}}, but your board is built around a 2-cost carry that rolls at level 6.",
+            "Your carry is 1-star with a second copy on the bench, and another unit has a pair too.",
+            "Nothing on your bench would add much in a seventh slot, your health is medium, and you hold 36 gold."
+          ],
+          "state": { "stage": "3-5", "health": 47, "gold": 36, "level": 6, "xp": 20, "results": "LWLLW" },
+          "scene": { "plan": "reroll", "carryCost": 2, "carryStars": 1, "pairs": 2, "highlight": "carry" },
+          "question": "What do you buy this round?",
+          "options": [
+            {
+              "id": "level",
+              "text": "Level to 7 because it's the usual time",
+              "risk": "Level 7 costs {{levelGold}} gold from here for a slot you have nothing good to fill, and it makes 2-cost units rarer in your shop."
+            },
+            {
+              "id": "roll",
+              "text": "Roll at level 6 for your pairs",
+              "risk": "Your gold drops while you look, so stop once a pair or two becomes a 2-star rather than rolling to nothing."
+            },
+            {
+              "id": "hold",
+              "text": "Hold and wait for copies to turn up",
+              "risk": "The free shop each round finishes pairs slowly, and at medium health each stage 3 loss costs {{stageDamage}} plus one for each enemy unit left."
+            }
+          ],
+          "bestOptionId": "roll",
+          "matters": [
+            "Your bench holds two pairs, one of them your carry's, so many units in the shop can finish an upgrade.",
+            "Your plan wants 2-cost units, which the picture of the shop odds shows turning up most at level 6.",
+            "Nothing new would fill a seventh slot, so a level adds little this round."
+          ],
+          "why": [
+            "With several pairs, every reroll is a chance to turn one into a 2-star, and a 2-star carry is a big jump in strength.",
+            "Levelling only because it's the usual time spends gold on a slot with nothing good to add.",
+            "At medium health the upgrades are worth buying now rather than later."
+          ],
+          "changes": [
+            { "if": "With high health", "then": "Build up to {{maxInterestGold}} gold first and slow roll from there, because your health can take a loss or two." },
+            { "if": "If your carry cost 4", "then": "Your plan would level up first, because 4-cost units show up far more often at higher levels." },
+            { "if": "With no pairs at all", "then": "A roll would have little to finish, so hold this round and let pairs come from the free shops." }
+          ],
+          "figure": { "kind": "odds", "levels": [5, 6, 7], "cost": 2 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your health is high and you hold 62 gold. Under the beginner rule, how much do you roll this round?",
+          "options": [
+            { "id": "a", "text": "Up to 12 gold, so 6 rerolls" },
+            { "id": "b", "text": "All 62 gold" },
+            { "id": "c", "text": "Nothing at all" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The beginner rule says don't spend below {{beginnerGoldFloor}}, so only the 12 gold above it goes on rerolls, at {{rerollCost}} gold each. You still earn +{{maxInterest}}."
+        },
+        {
+          "question": "You're losing a lot of health and hold 50 gold. What does the beginner rule say?",
+          "options": [
+            { "id": "a", "text": "It's fine to spend below {{beginnerGoldFloor}} now" },
+            { "id": "b", "text": "Never go below {{beginnerGoldFloor}}, whatever happens" },
+            { "id": "c", "text": "Sell units so you stay above {{beginnerGoldFloor}}" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The rule's exception is when you're losing a lot of health: then a stronger board matters more than full interest."
+        },
+        {
+          "question": "You plan to spend a big pile of gold on rerolls this round. What usually comes first?",
+          "options": [
+            { "id": "a", "text": "Levelling up, and knowing which units you want" },
+            { "id": "b", "text": "Selling your strongest unit" },
+            { "id": "c", "text": "Saving for one more round" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Rolling down usually comes right after you level up, so the shop shows the units you want, and you should know which ones they are before you start."
+        }
+      ],
+      "figures": {
+        "A steady pace": { "kind": "level", "level": 9 }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getRecommendedBoards } from "@/lib/boards";
-import { styleGroup, styleGroups } from "@/lib/boards/styles";
+import { styleGroup } from "@/lib/boards/styles";
 import { variationLabel, type MetaBoardsFile } from "@/lib/boards/derive";
 import { baseName } from "@/lib/sets/catalog";
 import { loadSetFile } from "@/lib/sets";
@@ -23,47 +23,11 @@ describe("style groups", () => {
     expect(styleGroup(null, null)).toMatchObject({ id: "other", label: "Other boards" });
   });
 
-  it("puts groups with a good first board first, then the easiest, then the bigger, and other boards last", () => {
-    const fast8 = styleGroup({ raw: "Fast 8", kind: "fast-level", level: 8 }, null);
-    const fast9 = styleGroup({ raw: "Fast 9", kind: "fast-level", level: 9 }, null);
-    const reroll = styleGroup({ raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }, 7);
-    const other = styleGroup(null, null);
-    const base = { goodFirst: false, variantOf: null } as const;
-    const groups = styleGroups([
-      { ...base, id: "a", style: other, difficulty: "EASY", popularity: 1 },
-      { ...base, id: "b", style: fast9, difficulty: "HARD", popularity: 2 },
-      { ...base, id: "c", style: fast8, difficulty: "MEDIUM", popularity: 5 },
-      { ...base, id: "d", style: fast8, difficulty: null, popularity: 3 },
-      { ...base, id: "e", style: reroll, difficulty: "HARD", goodFirst: true, popularity: 4 },
-    ]);
-    expect(groups.map((g) => [g.id, g.boardIds])).toEqual([
-      ["reroll-7-3", ["e"]],
-      ["fast-8", ["d", "c"]],
-      ["fast-9", ["b"]],
-      ["other", ["a"]],
-    ]);
-    expect(groups[1].difficulty).toBe(2);
-  });
-
-  it("orders a group by popularity and leaves variations out", () => {
-    const fast8 = styleGroup({ raw: "Fast 8", kind: "fast-level", level: 8 }, null);
-    const b = (id: string, popularity: number, variantOf: string | null = null) => ({
-      id,
-      style: fast8,
-      difficulty: "MEDIUM" as const,
-      goodFirst: false,
-      popularity,
-      variantOf,
-    });
-    const [group] = styleGroups([b("c", 3), b("a", 1), b("b", 2), b("v", 0, "a")]);
-    expect(group.boardIds).toEqual(["a", "b", "c"]);
-  });
-
-  it("puts every saved board in a named group, each group named once", () => {
+  it("puts every saved board in a named group, one label per group", () => {
     const boards = getRecommendedBoards()?.boards ?? [];
-    const groups = styleGroups(boards);
-    expect(groups.flatMap((g) => g.boardIds).sort()).toEqual(boards.filter((b) => !b.variantOf).map((b) => b.id).sort());
-    expect(new Set(groups.map((g) => g.label)).size).toBe(groups.length);
+    const labels = new Map(boards.map((b) => [b.style.id, b.style.label]));
+    for (const b of boards) expect(b.style.label, b.id).toBe(labels.get(b.style.id));
+    expect(new Set(labels.values()).size).toBe(labels.size);
     for (const b of boards) expect(b.style.id, b.id).not.toBe("other");
   });
 

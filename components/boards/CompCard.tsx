@@ -13,11 +13,11 @@ const percent = (x: number) => `${Math.round(x * 100)}%`;
  * One board on the Boards page's grid, the face of the link that opens its
  * details: the carry's picture as the hero, our name, what it cannot be played without (the "Requires:"
  * line, only when the data shows a real dependency: lib/boards/requirements.ts), its play style and
- * difficulty, the "Good first board" mark, its strength chip, at most two numbers (average place and
+ * difficulty, its strength chip, at most two numbers (average place and
  * 1st-place rate) and the games behind them (the sample size, marked when it is small). Everything else
  * waits for the details panel. Plain pictures only: the whole card is one link.
  */
-export function CompCard({ record, versions = 0, goodFirst = false }: { record: MasterRecord; versions?: number; goodFirst?: boolean }) {
+export function CompCard({ record, versions = 0 }: { record: MasterRecord; versions?: number }) {
   const { carry, numbers } = record;
   const requires = requiresLine(record.requires ?? []);
   return (
@@ -49,15 +49,6 @@ export function CompCard({ record, versions = 0, goodFirst = false }: { record: 
             <>
               <span aria-hidden="true">·</span>
               <DifficultyChip difficulty={record.difficulty} bare />
-            </>
-          )}
-          {goodFirst && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1 font-bold text-correct">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-correct" />
-                Good first board
-              </span>
             </>
           )}
           {versions > 1 && (

@@ -9,21 +9,18 @@ import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { getMetaDatabase } from "@/lib/boards/database";
 import { currentPatch } from "@/lib/sets";
-import { isRated, ratedBoards, STRENGTH_MEANING } from "@/lib/boards/strength";
+import { isRated, ratedBoards, STRENGTH_MEANING, STRENGTH_ORDER } from "@/lib/boards/strength";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
 
 /**
- * Which board a newcomer should pick, from the marks the boards really carry:
- * "Good first board" when any board has it, else the easiest difficulty
- * shown. One short sentence.
+ * Which board a newcomer should pick: an easy one (the guide's difficulty),
+ * the strongest right now, then the most played. One short sentence.
  */
-function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">[]): string {
-  const first = boards.filter((b) => b.goodFirst);
+function pickAdvice(boards: Pick<BoardView, "difficulty" | "name" | "strength" | "popularity">[]): string {
   const repeat = "and play it several games in a row.";
-  if (first.length === 1) return `New? Start with ${first[0].name} ${repeat}`;
-  if (first.length > 1) return `New? Start with ${first[0].name} or ${first[1].name} ${repeat}`;
-  const easiest = boards.find((b) => b.difficulty === "EASY");
+  const tier = (b: (typeof boards)[number]) => (isRated(b) ? STRENGTH_ORDER.indexOf(b.strength) : STRENGTH_ORDER.length);
+  const [easiest] = boards.filter((b) => b.difficulty === "EASY").sort((a, b) => tier(a) - tier(b) || a.popularity - b.popularity);
   return easiest ? `New? Start with an easy one, like ${easiest.name}, ${repeat}` : `Pick one ${repeat}`;
 }
 
@@ -75,7 +72,6 @@ export default function BoardsPage() {
             mains={mains.map((b) => b.id)}
             cards={Object.fromEntries(boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
             meanings={STRENGTH_MEANING}
-            goodFirst={mains.filter((b) => b.goodFirst).map((b) => b.id)}
             tabs={Object.fromEntries(
               mains
                 .filter((board) => board.variants.length > 0)

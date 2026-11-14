@@ -32,7 +32,7 @@ Sentence case everywhere: capital on the first word and on proper nouns only. Th
 | Item | Rule | Example |
 |---|---|---|
 | Page titles, section headings, lesson titles, card headings | Sentence case, no full stop | "Make your gold earn gold", "When to level up" |
-| Buttons, nav, tabs, badges, chips | Sentence case | "Cheat sheet", "Sign out on every device", "Top 4", "Good first board" |
+| Buttons, nav, tabs, badges, chips | Sentence case | "Cheat sheet", "Sign out on every device", "Top 4", "Stronger with one" |
 | Browser tab title | "<Page> · Learning TFT" | "Recommended boards · Learning TFT" |
 | Game words in a sentence | Lower case | gold, interest, carousel, augment, trait, reroll, item part, stage 4 |
 | Official names (units, traits, items, augments, roles) | Exactly as the game data writes them | "Attack Caster", "Magic Tank" |

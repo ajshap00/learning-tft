@@ -51,7 +51,7 @@ export function getLandingPreview(): LandingPreview {
     return { id, level, levelLine, count: getLessons(id).length };
   });
 
-  // Good first boards first, then the most played: the same pick as the boards lesson.
+  // The most played board: the same pick as the boards lesson.
   const [top] = lessonBoards((getRecommendedBoards()?.boards ?? []).filter((b) => !isVariant(b)), 1);
   const board: BoardPicture | null = top
     ? top.pieces.map((p) => ({

@@ -5,6 +5,7 @@ import { useEffect, useId, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { PlusIcon } from "@/components/lesson/icons";
 import type { Glossary, GlossaryEntry } from "@/lib/glossary";
+import { useOpenEntry } from "./open-entry";
 
 function matches(entry: GlossaryEntry, query: string): boolean {
   if (query === "") return true;
@@ -38,7 +39,8 @@ function withGroup(prev: ReadonlySet<string>, name: string, isOpen: boolean): Re
  * browser's own find reaches every word (Ctrl+F or Cmd+F, and printing, open
  * every group; Chrome and Edge also open a closed group for a match). A link to a word
  * (`#word-...`, from a "See" link, a board card or a lesson) opens its group
- * first; "See" also clears the search if needed.
+ * first; "See", a cheat sheet search result and an arriving address also
+ * clear the search if needed.
  */
 export function GlossaryList({ glossary }: { glossary: Glossary }) {
   const [query, setQuery] = useState("");
@@ -53,26 +55,29 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
 
   const setGroupOpen = (name: string, isOpen: boolean) => setOpen((prev) => withGroup(prev, name, isOpen));
 
-  // Arriving at, or moving to, a word's address opens its group and brings the word into view.
+  // Arriving at, or moving to, a word's address (or a search result for it) opens its group and brings the word into view.
+  useOpenEntry((anchor) => {
+    if (!anchor.startsWith("word-")) return;
+    // Clear the search first, so the word is on the page to scroll to.
+    flushSync(() => {
+      setQuery("");
+      setLit(anchor);
+    });
+    // The browser may already have opened the fold for the address before this page came alive.
+    const group = reveal(anchor);
+    if (group) setOpen((prev) => withGroup(prev, group, true));
+  });
+
   useEffect(() => {
-    const show = () => {
-      const anchor = decodeURIComponent(window.location.hash.slice(1));
-      // The browser may already have opened the fold for the address before this page came alive.
-      const group = anchor.startsWith("word-") ? reveal(anchor) : undefined;
-      if (group) setOpen((prev) => withGroup(prev, group, true));
-    };
     // The browser's own find (Ctrl+F or Cmd+F) and printing see every word: all groups open.
     // Browsers that open a closed <details> for a find match do so anyway; this covers the rest.
     const openAll = () => setOpen(new Set(glossary.groups.map((g) => g.name)));
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") openAll();
     };
-    show();
-    window.addEventListener("hashchange", show);
     window.addEventListener("keydown", onKey);
     window.addEventListener("beforeprint", openAll);
     return () => {
-      window.removeEventListener("hashchange", show);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("beforeprint", openAll);
     };
@@ -177,7 +182,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                             href={entry.lesson.href}
                             className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
                           >
-                            Lesson: {entry.lesson.title}
+                            Learn it: {entry.lesson.title}
                           </Link>
                         )}
                         {entry.see.length > 0 && (

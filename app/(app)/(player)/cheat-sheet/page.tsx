@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { CHEAT_SEARCH_ID, CheatSheetSearch } from "@/components/guide/CheatSheetSearch";
 import { RecipePicker } from "@/components/guide/RecipePicker";
+import { LearnLink, ScopeTag } from "@/components/guide/ReferenceTags";
 import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
 import { GlossaryList } from "@/components/guide/GlossaryList";
 import { LevelGuide } from "@/components/guide/LevelGuide";
@@ -15,6 +17,7 @@ import { longDate } from "@/lib/format";
 import { getGlossary } from "@/lib/glossary";
 import { getLevelling } from "@/lib/levelling";
 import { LESSONS_HREF } from "@/lib/lessons/types";
+import { cheatSheetReference } from "@/lib/search/server";
 import { currentPatch, currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toCheatSheet } from "@/lib/sets/cheat-sheet";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
@@ -41,7 +44,10 @@ const SECTIONS = [
  * counts, every unit by cost), the same source every other screen uses,
  * then a rough guide to when to level (with the set's shop odds) and a
  * glossary of TFT words. Reference to read between games; it never reads a
- * live game.
+ * live game. A search box at the top finds any unit, item, trait, augment or
+ * word (index built here, lib/search) and opens its entry on the page. Set
+ * sections carry the set and patch; the rest say they hold for every set.
+ * "Learn it" links come from the lessons' taught words (lib/search/lesson-links).
  */
 export default function CheatSheetPage() {
   const lookup = getSetLookup(currentSetNumber());
@@ -53,7 +59,11 @@ export default function CheatSheetPage() {
   const setNumber = currentSetNumber();
   const notes = getSetNotes(setNumber);
   const { patch } = currentPatch();
-  const glossary = getGlossary();
+  const reference = cheatSheetReference(setNumber, lookup, sheet, getGlossary());
+  const { glossary, topics } = reference;
+  const setLabel = `Set ${setNumber} · patch ${patch}`;
+  const setTag = <ScopeTag setLabel={setLabel} />;
+  const anySetTag = <ScopeTag />;
   const shown = (id: string) =>
     id === "screen"
       ? screen
@@ -77,13 +87,16 @@ export default function CheatSheetPage() {
         }
       />
 
-      <SectionNav sections={SECTIONS.filter((s) => shown(s.id))} />
+      <CheatSheetSearch payload={reference.search} setLabel={`set ${setNumber}, patch ${patch}`} augmentsLesson={topics.augments} />
+
+      <SectionNav sections={SECTIONS.filter((s) => shown(s.id))} searchId={CHEAT_SEARCH_ID} />
 
       {screen && (
         <section id="screen" aria-labelledby="screen-heading" className="mt-10 scroll-mt-20">
           <SectionHeading
             id="screen-heading"
             title="The screen"
+            aside={anySetTag}
             className="mb-5"
             intro={
               <>
@@ -101,6 +114,7 @@ export default function CheatSheetPage() {
         <SectionHeading
           id="new-heading"
           title="New in this set"
+          aside={setTag}
           intro={
             notes
               ? `What set ${setNumber} adds to the usual rules${notesPatch(notes) ? `, as it was in patch ${notesPatch(notes)}${notesPatch(notes) !== patch ? ` (the game is on ${patch} now)` : ""}` : ""}. Later patches can change the details.`
@@ -145,8 +159,10 @@ export default function CheatSheetPage() {
             <SectionHeading
               id="items-heading"
               title="Item recipes"
+              aside={setTag}
               intro="Any two item parts combine into one finished item. Put one part on a unit, then drop a second part on the same unit."
             />
+            <LearnLink lesson={topics.items} />
             <div className="mt-5">
               <RecipePicker components={sheet.components} recipes={sheet.recipes} />
             </div>
@@ -157,6 +173,7 @@ export default function CheatSheetPage() {
               <SectionHeading
                 id="radiant-heading"
                 title="Radiant items"
+                aside={setTag}
                 intro="Radiant items are much stronger versions of finished items. You can't build them from parts: they come from certain rewards during a game."
               />
               <div className="mt-5">
@@ -170,6 +187,7 @@ export default function CheatSheetPage() {
               <SectionHeading
                 id="artifacts-heading"
                 title="Artifacts"
+                aside={setTag}
                 intro="Artifacts are special items with stats and an unusual, strong effect. Like radiant items, they aren't built from parts: they come from certain rewards."
               />
               <div className="mt-5">
@@ -178,16 +196,22 @@ export default function CheatSheetPage() {
             </section>
           )}
 
-          <TraitsAndUnits traits={sheet.traits} units={sheet.units} />
+          <TraitsAndUnits
+            traits={sheet.traits}
+            units={sheet.units}
+            aside={setTag}
+            learn={{ traits: <LearnLink lesson={topics.traits} />, units: <LearnLink lesson={topics.units} /> }}
+          />
         </>
       )}
 
-      <LevelGuide levelling={getLevelling()} odds={odds} />
+      <LevelGuide levelling={getLevelling()} odds={odds} aside={anySetTag} learn={<LearnLink lesson={topics.levels} />} />
 
       <section id="words" aria-labelledby="words-heading" className="mt-16 scroll-mt-20">
         <SectionHeading
           id="words-heading"
           title="TFT words"
+          aside={anySetTag}
           intro={
             <>
               Words you&apos;ll hear from other players and in guides, in plain English. Where a lesson teaches the

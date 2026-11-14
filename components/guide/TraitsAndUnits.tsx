@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
@@ -11,6 +12,8 @@ import { SectionHeading } from "@/components/ui/PageHeader";
 import { StepHex, TraitHex } from "@/components/game/TraitBadge";
 import type { TraitView, UnitView } from "@/lib/sets/catalog";
 import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
+import { traitAnchor, unitAnchor } from "@/lib/search/match";
+import { bringIntoView, useOpenEntry } from "./open-entry";
 
 /**
  * The cheat sheet's Traits and Units sections. Each trait tile is a toggle:
@@ -23,12 +26,26 @@ import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
  * would be very long, so the traits after the first few wait behind "Show all"
  * and each cost group after the first folds behind its heading's button
  * (CSS hides them below `sm`, so the server and browser agree); picking a
- * trait opens every group so its units show.
+ * trait opens every group so its units show. A search result (or an address
+ * like `#unit-…` or `#trait-…`) opens the group or list that holds its entry,
+ * marks it and focuses it, which opens a unit's card.
  */
 
 /** Trait tiles a phone shows before "Show all". */
 const PHONE_TRAITS = 6;
-export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: UnitView[] }) {
+export function TraitsAndUnits({
+  traits,
+  units,
+  aside,
+  learn,
+}: {
+  traits: TraitView[];
+  units: UnitView[];
+  /** Set to the right of each heading (which set the lists are from). */
+  aside?: ReactNode;
+  /** "Learn it" links under each heading's intro. */
+  learn?: { traits?: ReactNode; units?: ReactNode };
+}) {
   const [picked, setPicked] = useState<string | null>(null);
   const byId = new Map(units.map((u) => [u.id, u]));
   const pickedTrait = traits.find((t) => t.id === picked) ?? null;
@@ -43,6 +60,20 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
       if (!next.delete(cost)) next.add(cost);
       return next;
     });
+  // The entry a search result opened, marked until another is opened.
+  const [lit, setLit] = useState<string | null>(null);
+
+  useOpenEntry((anchor) => {
+    const trait = traits.find((t) => traitAnchor(t.id) === anchor);
+    const unit = trait ? undefined : units.find((u) => unitAnchor(u.id) === anchor);
+    if (!trait && !unit) return;
+    flushSync(() => {
+      setLit(anchor);
+      if (trait) setAllTraits(true);
+      if (unit) setOpenCosts((open) => (open.has(unit.cost) ? open : new Set([...open, unit.cost])));
+    });
+    bringIntoView(anchor, trait ? "button" : undefined);
+  });
 
   return (
     <>
@@ -50,8 +81,10 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
         <SectionHeading
           id="traits-heading"
           title="Traits"
+          aside={aside}
           intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to pick out its units in the list below."
         />
+        {learn?.traits}
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {traits.map((trait, index) => {
             const on = trait.id === picked;
@@ -60,8 +93,9 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
             return (
               <li
                 key={trait.id}
-                className={`relative rounded-card p-4 shadow-card transition-colors duration-150 ${
-                  on ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
+                id={traitAnchor(trait.id)}
+                className={`relative scroll-mt-20 rounded-card p-4 shadow-card transition-colors duration-150 ${
+                  on || lit === traitAnchor(trait.id) ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
                 } ${!allTraits && !on && index >= PHONE_TRAITS ? "hidden sm:block" : ""}`}
               >
                 <div className="flex items-center gap-3">
@@ -140,8 +174,10 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
         <SectionHeading
           id="units-heading"
           title="Units"
+          aside={aside}
           intro="Every unit by what it costs in the shop, with its traits. Point at a unit (or tab to it) to read its ability. Cheap units show up early and often; costly ones appear as your level goes up."
         />
+        {learn?.units}
         <div aria-live="polite">
           {pickedTrait && (
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface py-2 pr-2 pl-4 shadow-card">
@@ -190,15 +226,16 @@ export function TraitsAndUnits({ traits, units }: { traits: TraitView[]; units: 
                 {group.map((unit) => {
                   const dim = pickedTrait !== null && !members.has(unit.id);
                   const hit = pickedTrait !== null && members.has(unit.id);
+                  const marked = hit || lit === unitAnchor(unit.id);
                   return (
-                    <li key={unit.id}>
+                    <li key={unit.id} id={unitAnchor(unit.id)} className="scroll-mt-20">
                       <HoverCard
                         focusable
                         label={pickedTrait ? `${unit.name}, ${hit ? "has" : "does not have"} ${pickedTrait.name}` : unit.name}
                         card={<UnitInfo unit={unit} />}
                         className={`flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center shadow-card transition-[opacity,background-color] duration-200 hover:bg-raised ${
                           dim ? "opacity-70" : ""
-                        } ${hit ? "ring-2 ring-accent" : ""}`}
+                        } ${marked ? "ring-2 ring-accent" : ""}`}
                       >
                         <UnitPortrait
                           unit={unit}

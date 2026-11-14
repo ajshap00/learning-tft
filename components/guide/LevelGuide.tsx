@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
 import { LossTable } from "@/components/guide/LossTable";
 import { SellTable } from "@/components/guide/SellTable";
@@ -19,20 +20,36 @@ const percent = (share: number | undefined) => Math.round((share ?? 0) * 100);
  * plans, and the shop odds from the set's own game files beside it. The
  * sentence about the odds is built from those files, so it follows the set.
  */
-export function LevelGuide({ levelling, odds }: { levelling: Levelling; odds: number[][] | null }) {
+export function LevelGuide({
+  levelling,
+  odds,
+  aside,
+  learn,
+}: {
+  levelling: Levelling;
+  odds: number[][] | null;
+  /** Set to the right of the heading (what the section is about). */
+  aside?: ReactNode;
+  /** A "Learn it" link under the intro. */
+  learn?: ReactNode;
+}) {
   const oddsLine = odds ? oddsSentence(odds) : null;
 
   return (
     <section id="levels" aria-labelledby="levels-heading" className="mt-16 scroll-mt-20">
-      <h2 id="levels-heading" className="text-2xl sm:text-3xl">
-        When to level up
-      </h2>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 id="levels-heading" className="text-2xl sm:text-3xl">
+          When to level up
+        </h2>
+        {aside}
+      </div>
       <p className="mt-2 max-w-prose text-base text-ink-muted">
         Find your level, then read across to how your game is going. When you&apos;re winning a lot, push your levels
         early so you stay strong and keep the streak going. When you&apos;re losing a lot, save your gold, then roll a
         round earlier than everyone else in stage 4, because you need to win most of those fights to catch up. On a
         reroll plan, stay at your chosen level until most of your 3-star units are done, and only then level up.
       </p>
+      {learn}
       <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-base">
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
           <span className="font-extrabold text-accent">Hold</span> your gold when you plan to roll at a level you haven&apos;t

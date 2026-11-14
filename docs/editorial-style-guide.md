@@ -116,7 +116,7 @@ Punctuation
 
 Spelling
 - American (owner, 2026-11-14): leveling, color, center, favor, stabilize, practice (noun and verb), canceled, gray. Applies to all site text; code identifiers, JSON keys, ids and routes keep their names.
-- Game stat names as the game writes them: "armor", "magic resist", "attack speed". One stat label still says "Armour" (`components/game/InfoCards.tsx`).
+- Game stat names as the game writes them: "armor", "magic resist", "attack speed".
 
 Abbreviations
 | Abbreviation | Rule |

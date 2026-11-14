@@ -149,7 +149,7 @@ const SCALE_TONE: Record<string, string> = {
   AP: "text-magic",
   AD: "text-attack",
   Health: "text-correct",
-  Armour: "text-accent",
+  Armor: "text-accent",
   MR: "text-sky",
 };
 

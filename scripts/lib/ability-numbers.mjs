@@ -31,7 +31,7 @@ export const SCALE_TAGS = {
   scaleAP: "AP",
   scaleAD: "AD",
   scaleHealth: "Health",
-  scaleArmor: "Armour",
+  scaleArmor: "Armor",
   scaleMR: "MR",
   scaleAS: "AS",
   scaleMana: "Mana",

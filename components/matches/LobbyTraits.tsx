@@ -29,7 +29,7 @@ export function LobbyTraits({ traits, placement }: { traits: LobbyTrait[]; place
           key={trait.id}
           className={`inline-flex min-w-0 items-center rounded-full py-0.5 pr-2.5 pl-1 text-sm sm:py-1 sm:pr-3 sm:pl-1.5 ${
             trait.active ? "bg-sunken ring-1 ring-line-strong" : "bg-sunken/60"
-          } ${open && !first.includes(trait) ? "animate-rise motion-reduce:animate-none" : ""}`}
+          } ${open && !first.includes(trait) ? "motion-pop" : ""}`}
         >
           <TraitBadge
             id={trait.id}

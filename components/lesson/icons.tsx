@@ -69,6 +69,15 @@ export function ArrowDownIcon(props: IconProps) {
   );
 }
 
+/** A disclosure's chevron: points down while closed; rotate it to show open. */
+export function ChevronDownIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M6 9l6 6 6-6" />
+    </Svg>
+  );
+}
+
 export function ArrowLeftIcon(props: IconProps) {
   return (
     <Svg {...props}>

@@ -1,0 +1,259 @@
+{
+  "lessonId": "how-you-win",
+  "track": "quick-start",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: three early losses",
+      "situations": [
+        {
+          "id": "how-you-win-r1-early-losses",
+          "title": "Three losses in a row at 2-5",
+          "setup": [
+            "It's 2-5 and you've lost all three of your fights against other players so far.",
+            "Your health is down to 82 of {{startingHealth}}, and you're worried the game is slipping away."
+          ],
+          "state": { "stage": "2-5", "health": 82, "gold": 12, "level": 4, "xp": 4, "results": "LLL" },
+          "scene": { "plan": "reroll", "carryCost": 2 },
+          "question": "What do you do now?",
+          "options": [
+            {
+              "id": "keep",
+              "text": "Keep building a team that can win later",
+              "risk": "You may lose another early fight or two while your team grows, and each costs a little health."
+            },
+            {
+              "id": "restart",
+              "text": "Sell your whole team and start again",
+              "risk": "Your next team would be weaker, so you'd lose by more, with more enemy units left standing to cost you health."
+            },
+            {
+              "id": "quit",
+              "text": "Stop trying, because the game is already lost",
+              "risk": "Most of your health is still there, and a top {{topPlacementCutoff}} finish still counts as a good game."
+            }
+          ],
+          "bestOptionId": "keep",
+          "matters": [
+            "A stage 2 loss costs only {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit still standing, so {{lossWith4}} with four enemy units left.",
+            "You still have most of your {{startingHealth}} health.",
+            "Each new stage makes a loss cost more, so the later fights are the ones that decide the game."
+          ],
+          "why": [
+            "Early losses are cheap, and panicking over them is the common mistake.",
+            "A team that can win in the later stages saves far more health than these early fights cost.",
+            "Think of your health as something you can spend: a few early losses are fine if your team gets stronger for later."
+          ],
+          "changes": [
+            { "if": "With the same losses in stage 5", "then": "Each loss would cost far more, so a team that keeps losing then needs fixing straight away." },
+            { "if": "If you'd won all three fights", "then": "Same plan: keep building, because the later stages decide the game either way." }
+          ],
+          "figure": { "kind": "health", "show": "loss", "stage": 2, "survivors": 4, "health": 82 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You finish 5th. Is that a good game?",
+          "options": [
+            { "id": "a", "text": "Not quite: a good finish is the top {{topPlacementCutoff}}" },
+            { "id": "b", "text": "Yes, anything but last is good" },
+            { "id": "c", "text": "No, only first place counts" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Finishing in the top {{topPlacementCutoff}} counts as a good game, so 5th misses by one place. You don't have to win to play well, though first is still the aim."
+        },
+        {
+          "question": "You lose a stage 2 fight with 4 enemy units still standing. How much health do you lose?",
+          "options": [
+            { "id": "a", "text": "6" },
+            { "id": "b", "text": "4" },
+            { "id": "c", "text": "2" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A stage 2 loss costs a base of {{damageStage2}}, plus {{playerDamagePerUnit}} for each enemy unit left standing, so 6 in all."
+        },
+        {
+          "question": "Two players are knocked out in the same round: one ends on -3 health, the other on -10. Who places higher?",
+          "options": [
+            { "id": "a", "text": "The one on -3" },
+            { "id": "b", "text": "The one on -10" },
+            { "id": "c", "text": "They share the same place" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "When two players are knocked out in the same round, whoever fell less far below {{eliminatedAtHealth}} places higher."
+        }
+      ],
+      "figures": {
+        "How fights work": { "kind": "board", "step": "mid", "highlight": "none" }
+      }
+    },
+    {
+      "id": "r2",
+      "label": "New situation: five players left",
+      "situations": [
+        {
+          "id": "how-you-win-r2-five-left",
+          "title": "Low health with five players left",
+          "setup": [
+            "It's 5-2 and five players are still in the game.",
+            "Your health is low, and one other player has even less than you.",
+            "A stage 5 loss now costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit still standing."
+          ],
+          "state": { "stage": "5-2", "health": 23, "gold": 20, "level": 9, "xp": 12, "results": "WLLWL" },
+          "scene": { "plan": "fast-level", "carryCost": 5 },
+          "question": "What should you play for now?",
+          "options": [
+            {
+              "id": "outlast",
+              "text": "Outlast at least one more player for a top {{topPlacementCutoff}} finish",
+              "risk": "First place may be out of reach, though you'll still take it if your team gets strong enough."
+            },
+            {
+              "id": "first",
+              "text": "Aim only for first, because nothing else counts",
+              "risk": "A top {{topPlacementCutoff}} finish counts as a good game, so ignoring it throws away a good result that's within reach."
+            },
+            {
+              "id": "accept",
+              "text": "Accept 5th, because your health is too low",
+              "risk": "Your place depends on when you're knocked out, and every player knocked out before you moves you up a place."
+            }
+          ],
+          "bestOptionId": "outlast",
+          "matters": [
+            "Your place depends on when you're knocked out, so with five players left, outlasting one more means 4th or better.",
+            "A loss with four enemy units left costs {{lossWith4}} here, so you can survive one loss like that but not two.",
+            "Another player has less health than you, so they're closer to being knocked out."
+          ],
+          "why": [
+            "Finishing in the top {{topPlacementCutoff}} counts as a good game, so outlasting one more player is a real goal.",
+            "Every fight you survive gives the players below you another chance to be knocked out first.",
+            "First place is still worth aiming for if your team gets there, but a good finish comes first."
+          ],
+          "changes": [
+            { "if": "With high health", "then": "You can aim higher, because your health can take several more losses before you're out." },
+            { "if": "If you're both knocked out next round", "then": "Whoever falls less far below {{eliminatedAtHealth}} places higher, so even then a narrow loss beats a heavy one." }
+          ],
+          "figure": { "kind": "health", "show": "places" }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You're the third player knocked out of {{players}}. What place do you finish?",
+          "options": [
+            { "id": "a", "text": "6th" },
+            { "id": "b", "text": "3rd" },
+            { "id": "c", "text": "5th" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "The first player knocked out finishes last, 8th, so the second finishes 7th and the third 6th."
+        },
+        {
+          "question": "Which costs more health: losing in stage 2 with 5 enemy units left, or losing in stage 4 with 1 left?",
+          "options": [
+            { "id": "a", "text": "Stage 4 with 1 left" },
+            { "id": "b", "text": "Stage 2 with 5 left" },
+            { "id": "c", "text": "They cost the same" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Stage 2 costs {{damageStage2}} plus 5, which is 7, while stage 4 costs {{damageStage4}} plus 1, which is 8. The base grows every stage, so later losses usually cost more."
+        },
+        {
+          "question": "Two players are knocked out in the same round, and both end on -4 health. Who places higher?",
+          "options": [
+            { "id": "a", "text": "Whoever had more health before that round" },
+            { "id": "b", "text": "Whoever had more units on the board" },
+            { "id": "c", "text": "Neither, because they share the place" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "When both fall equally far below {{eliminatedAtHealth}}, whoever had more health before the round places higher."
+        }
+      ],
+      "figures": {
+        "How fights work": { "kind": "board", "step": "final", "highlight": "none" }
+      }
+    },
+    {
+      "id": "r3",
+      "label": "New situation: losses start to add up",
+      "situations": [
+        {
+          "id": "how-you-win-r3-dearer-losses",
+          "title": "Medium health in stage 3",
+          "setup": [
+            "It's 3-5 and your health is medium after several losses.",
+            "Your early losses cost little, but a stage 3 loss now costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing."
+          ],
+          "state": { "stage": "3-5", "health": 50, "gold": 22, "level": 6, "xp": 12, "results": "WLLLWL" },
+          "scene": { "plan": "reroll", "carryCost": 2 },
+          "question": "How do you treat the coming fights?",
+          "options": [
+            {
+              "id": "stronger",
+              "text": "Make your team stronger now, because losses cost more each stage",
+              "risk": "Your team for the later stages may grow a little more slowly while you strengthen it now."
+            },
+            {
+              "id": "cheap",
+              "text": "Carry on as before, since losses are cheap",
+              "risk": "Stage 3 isn't early any more: a loss with four enemy units left costs {{lossWith4}}, far more than in stage 2."
+            },
+            {
+              "id": "restart",
+              "text": "Sell your team and start again",
+              "risk": "A fresh team is weaker, so you'd lose by more, with more enemy units left standing to cost you health."
+            }
+          ],
+          "bestOptionId": "stronger",
+          "matters": [
+            "Your health is medium, and each new stage makes a loss cost more.",
+            "A stage 3 loss with four enemy units left costs {{lossWith4}}, and losses in stages 4 and 5 cost more again.",
+            "Even in a fight you lose, every enemy unit your team takes down saves you {{playerDamagePerUnit}} health."
+          ],
+          "why": [
+            "Early losses are cheap, but these aren't early losses any more, so your team needs to start winning, or at least losing narrowly.",
+            "A narrow loss costs less than a heavy one, so a stronger team saves health even in the fights it loses.",
+            "Keeping your health now gives you room to reach the top {{topPlacementCutoff}} later."
+          ],
+          "changes": [
+            { "if": "With high health", "then": "You can afford a few more losses while your team grows, but don't wait long, because losses keep getting dearer." },
+            { "if": "With low health", "then": "Every fight matters now, because one or two heavy losses could knock you out." }
+          ],
+          "figure": { "kind": "health", "show": "loss", "stage": 3, "survivors": 4, "health": 50 }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your team loses, but takes down most of the enemy team first. Why does that help?",
+          "options": [
+            { "id": "a", "text": "Fewer enemy units left standing means less health lost" },
+            { "id": "b", "text": "It doesn't, because every loss costs the same" },
+            { "id": "c", "text": "You win back health for each unit you take down" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A loss costs the stage's base plus {{playerDamagePerUnit}} for each enemy unit still standing, so a narrow loss costs less than a heavy one."
+        },
+        {
+          "question": "As a fight starts, you notice your team is set up badly. What can you do once it begins?",
+          "options": [
+            { "id": "a", "text": "Nothing, because the fight plays out by itself" },
+            { "id": "b", "text": "Move your units around during the fight" },
+            { "id": "c", "text": "Pause the fight and start it again" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "You don't control the fight: it plays out by itself while you watch, so set your team up before it begins."
+        },
+        {
+          "question": "Why do late losses hurt more than early ones?",
+          "options": [
+            { "id": "a", "text": "The base damage grows every stage" },
+            { "id": "b", "text": "Late losses count twice" },
+            { "id": "c", "text": "Your health shrinks on its own each stage" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A loss costs a base amount that grows every stage, plus {{playerDamagePerUnit}} for each enemy unit left, so the same loss costs more as the game goes on."
+        }
+      ]
+    }
+  ]
+}

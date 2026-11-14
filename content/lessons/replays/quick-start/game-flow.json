@@ -68,7 +68,7 @@
           "options": [
             { "id": "a", "text": "No, the first one is at 2-{{carouselRound}}" },
             { "id": "b", "text": "Yes, at 1-{{carouselRound}}" },
-            { "id": "c", "text": "Yes, every round of stage 1 is one" }
+            { "id": "c", "text": "Yes, at the end of stage 1, before stage 2 starts" }
           ],
           "correctOptionId": "a",
           "explanation": "Stage 1 is the opening encounter and then monster rounds. The first carousel is at 2-{{carouselRound}}, and every later stage has one in round {{carouselRound}}."
@@ -77,8 +77,8 @@
           "question": "When do you buy units and move them around?",
           "options": [
             { "id": "a", "text": "In the planning time at the start of a round" },
-            { "id": "b", "text": "While the fight plays out" },
-            { "id": "c", "text": "Only on carousel rounds" }
+            { "id": "b", "text": "During the fight, while you watch it play out" },
+            { "id": "c", "text": "On carousel rounds and monster rounds" }
           ],
           "correctOptionId": "a",
           "explanation": "Each round starts with a short planning time for buying and moving units. Then the fight plays out by itself, so make your changes before it begins."
@@ -152,7 +152,7 @@
           "question": "You're offered three augments and don't want one of them. What can you usually do?",
           "options": [
             { "id": "a", "text": "Swap that card for a new one" },
-            { "id": "b", "text": "Skip augments for the rest of the game" },
+            { "id": "b", "text": "Skip this augment round and pick two next time" },
             { "id": "c", "text": "Trade it to another player" }
           ],
           "correctOptionId": "a",
@@ -162,8 +162,8 @@
           "question": "You pick an augment at 2-1. When does its bonus end?",
           "options": [
             { "id": "a", "text": "It lasts for the rest of the game" },
-            { "id": "b", "text": "At the end of stage 2" },
-            { "id": "c", "text": "At the next carousel" }
+            { "id": "b", "text": "Once stage 2 ends and stage 3 begins" },
+            { "id": "c", "text": "When you pick your next augment" }
           ],
           "correctOptionId": "a",
           "explanation": "An augment is a bonus that lasts for the rest of the game, which is why it's worth picking one that fits your team."

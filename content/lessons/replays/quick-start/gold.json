@@ -142,7 +142,7 @@
       ],
       "checks": [
         {
-          "question": "You hold 63 gold. How much can you spend and still earn the most interest?",
+          "question": "You hold 63 gold. What's the most you can spend and still earn the most interest?",
           "options": [
             { "id": "a", "text": "13 gold" },
             { "id": "b", "text": "3 gold" },
@@ -155,8 +155,8 @@
           "question": "You win this round's fight against another player while holding 20 gold. What do you earn on top of your round income?",
           "options": [
             { "id": "a", "text": "2 gold of interest and {{pvpWinGold}} for the win" },
-            { "id": "b", "text": "Only 2 gold of interest" },
-            { "id": "c", "text": "{{maxInterest}} gold for the win" }
+            { "id": "b", "text": "2 gold of interest, but nothing extra for the win" },
+            { "id": "c", "text": "{{pvpWinGold}} for the win and {{maxInterest}} gold of interest" }
           ],
           "correctOptionId": "a",
           "explanation": "20 gold holds two full steps of {{interestPerGold}}, so you earn +2 interest, and winning a fight against a player pays +{{pvpWinGold}} gold more."
@@ -232,7 +232,7 @@
           "question": "In stage 3 you spend every coin and end the round on 0 gold. What do you still get next round, before any streak or win gold?",
           "options": [
             { "id": "a", "text": "{{baseIncome}} gold of income" },
-            { "id": "b", "text": "Nothing, because interest is your only income" },
+            { "id": "b", "text": "Nothing, because you need gold saved to earn income" },
             { "id": "c", "text": "+{{maxInterest}} interest" }
           ],
           "correctOptionId": "a",
@@ -242,7 +242,7 @@
           "question": "You hold 41 gold and reroll once. What happens to your interest?",
           "options": [
             { "id": "a", "text": "It drops from 4 gold to 3" },
-            { "id": "b", "text": "It stays at 4 gold" },
+            { "id": "b", "text": "It stays at 4 gold, since you held 41" },
             { "id": "c", "text": "It drops to 0 gold" }
           ],
           "correctOptionId": "a",
@@ -252,8 +252,8 @@
           "question": "Why is a coin saved in stage 2 worth more than a coin saved in stage 5?",
           "options": [
             { "id": "a", "text": "It can earn interest in more rounds still to come" },
-            { "id": "b", "text": "Gold buys more in stage 2" },
-            { "id": "c", "text": "Interest pays more early in the game" }
+            { "id": "b", "text": "Units are cheaper in stage 2" },
+            { "id": "c", "text": "Interest pays a higher rate early in the game" }
           ],
           "correctOptionId": "a",
           "explanation": "Saved gold earns interest every round, so a coin saved early keeps earning for longer. That's why saving pays most early on."

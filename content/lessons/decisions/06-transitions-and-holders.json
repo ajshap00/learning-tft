@@ -109,11 +109,11 @@
         },
         {
           "id": "b",
-          "text": "Wait until the carry is 3-star before moving anything"
+          "text": "Wait until the carry is 2-star before moving the items"
         },
         {
           "id": "c",
-          "text": "Keep both and give the carry new items later"
+          "text": "Keep the holder fighting and give the carry new items later"
         }
       ],
       "correctOptionId": "a",
@@ -128,15 +128,15 @@
         },
         {
           "id": "b",
-          "text": "Yes: 3-star units always beat pricier ones"
+          "text": "Yes: 3-stars save more health while your final board comes together"
         },
         {
           "id": "c",
-          "text": "Yes: it's the quickest way to your final board"
+          "text": "No: sell them now and roll for final-board units instead"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Gold spent on units you'll sell soon can't help your final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is."
+      "explanation": "Gold spent on units you'll sell soon can't help your final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is, and selling them too early only weakens the board."
     },
     {
       "question": "When is the right time to commit to one plan?",
@@ -147,11 +147,11 @@
         },
         {
           "id": "b",
-          "text": "Always at the very first round, before you see any shops"
+          "text": "Early in stage 2, once the first few shops show which units are around"
         },
         {
           "id": "c",
-          "text": "Never: staying open to every plan until stage 5 is safest"
+          "text": "In stage 4, once your bench holds pieces for every plan you considered"
         }
       ],
       "correctOptionId": "a",

@@ -150,11 +150,11 @@
         },
         {
           "id": "b",
-          "text": "When you're losing every fight and your health is dropping"
+          "text": "When you're losing fights and your health is dropping"
         },
         {
           "id": "c",
-          "text": "Always, because waiting for the perfect item pays off later"
+          "text": "When it's stage 2 and almost any item would help"
         }
       ],
       "correctOptionId": "a",

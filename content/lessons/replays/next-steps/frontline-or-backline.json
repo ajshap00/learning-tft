@@ -95,7 +95,7 @@
             },
             {
               "id": "c",
-              "text": "Only the result at the end"
+              "text": "Which units the other player had upgraded"
             }
           ],
           "correctOptionId": "a",
@@ -114,7 +114,7 @@
             },
             {
               "id": "c",
-              "text": "Only the enemy units left, with nothing for the stage"
+              "text": "{{playerDamagePerUnit}} per enemy unit left, with no base amount"
             }
           ],
           "correctOptionId": "a",
@@ -239,7 +239,7 @@
             },
             {
               "id": "c",
-              "text": "It wasn't, because a loss is a loss"
+              "text": "It wasn't, because a loss costs the same either way"
             }
           ],
           "correctOptionId": "a",
@@ -254,11 +254,11 @@
             },
             {
               "id": "b",
-              "text": "Moving it to the far back corner alone"
+              "text": "Moving it to a back corner, away from your tanks"
             },
             {
               "id": "c",
-              "text": "Nothing, because melee carries always fall first"
+              "text": "Moving it in front of your tanks, so it reaches enemies first"
             }
           ],
           "correctOptionId": "a",
@@ -273,11 +273,11 @@
             },
             {
               "id": "b",
-              "text": "One with three items that all add armor"
+              "text": "One with three items that add armor"
             },
             {
               "id": "c",
-              "text": "One with three damage items"
+              "text": "One with three health items"
             }
           ],
           "correctOptionId": "a",
@@ -380,14 +380,14 @@
             },
             {
               "id": "c",
-              "text": "Both do the same job"
+              "text": "Tanks win the fight, and damage dealers guard the back row"
             }
           ],
           "correctOptionId": "a",
           "explanation": "Tanks keep the enemy busy, and damage dealers win the fight while they do. That's why each side needs the other."
         },
         {
-          "question": "Your main tank holds three health items and keeps falling fast to a board that deals magic damage. What helps it most?",
+          "question": "Your main tank holds two health items and keeps falling fast to a board that deals magic damage. What should its third item add?",
           "options": [
             {
               "id": "a",
@@ -395,7 +395,7 @@
             },
             {
               "id": "b",
-              "text": "A fourth health item"
+              "text": "Another item that adds health"
             },
             {
               "id": "c",
@@ -414,11 +414,11 @@
             },
             {
               "id": "b",
-              "text": "It wins quickly, because tanks never fall"
+              "text": "It wins, because the enemy can't break through"
             },
             {
               "id": "c",
-              "text": "The damage dealer falls first every time"
+              "text": "The tanks fall quickly, leaving the carry alone"
             }
           ],
           "correctOptionId": "a",

@@ -93,7 +93,7 @@
             },
             {
               "id": "c",
-              "text": "Nothing, because only win streaks pay"
+              "text": "Nothing, because loss streaks pay no gold"
             }
           ],
           "correctOptionId": "a",
@@ -131,7 +131,7 @@
             },
             {
               "id": "c",
-              "text": "Never, because the streak gold keeps coming"
+              "text": "Once the streak ends, so you keep the streak gold"
             }
           ],
           "correctOptionId": "a",
@@ -231,11 +231,11 @@
             },
             {
               "id": "b",
-              "text": "+{{streakStep1Gold}} gold for the two losses"
+              "text": "+{{streakStep1Gold}} gold, because the last two were losses"
             },
             {
               "id": "c",
-              "text": "+{{maxStreakGold}} gold for playing five fights"
+              "text": "+{{maxStreakGold}} gold, because you've played five fights"
             }
           ],
           "correctOptionId": "a",
@@ -250,11 +250,11 @@
             },
             {
               "id": "b",
-              "text": "Loss streaks pay less gold than win streaks"
+              "text": "Loss streaks pay less gold, so it's a poor trade"
             },
             {
               "id": "c",
-              "text": "The game stops paying interest during a streak"
+              "text": "Interest stops during a loss streak"
             }
           ],
           "correctOptionId": "a",
@@ -269,11 +269,11 @@
             },
             {
               "id": "b",
-              "text": "Lose the next few on purpose to start a streak"
+              "text": "Lose the next few on purpose, so a loss streak starts"
             },
             {
               "id": "c",
-              "text": "Stop buying units until a streak starts by itself"
+              "text": "Save gold and wait for a streak to start by itself"
             }
           ],
           "correctOptionId": "a",
@@ -372,7 +372,7 @@
             },
             {
               "id": "b",
-              "text": "One gold more than last round"
+              "text": "One gold more, because each win adds to the bonus"
             },
             {
               "id": "c",
@@ -391,11 +391,11 @@
             },
             {
               "id": "b",
-              "text": "Spend everything, because streaks always pay back"
+              "text": "Spend big to keep it, because a streak is worth protecting"
             },
             {
               "id": "c",
-              "text": "Sell your board so you start losing instead"
+              "text": "Sell units, so a loss streak starts instead"
             }
           ],
           "correctOptionId": "a",
@@ -410,11 +410,11 @@
             },
             {
               "id": "b",
-              "text": "More bonus gold each round than a loss streak"
+              "text": "A bigger streak bonus, because win streaks pay double"
             },
             {
               "id": "c",
-              "text": "The first pick at every carousel"
+              "text": "Earlier picks at the carousel"
             }
           ],
           "correctOptionId": "a",

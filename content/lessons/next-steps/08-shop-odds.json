@@ -123,7 +123,7 @@
         },
         {
           "id": "c",
-          "text": "Nothing, because every player has their own pool"
+          "text": "Not much, because each player has their own pool"
         }
       ],
       "correctOptionId": "a",
@@ -142,7 +142,7 @@
         },
         {
           "id": "c",
-          "text": "Anywhere, because the odds never change"
+          "text": "At the level you're at, since odds don't change with level"
         }
       ],
       "correctOptionId": "a",

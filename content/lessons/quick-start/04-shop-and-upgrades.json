@@ -24,7 +24,7 @@
       "heading": "Upgrading",
       "lines": [
         "Every unit you buy starts as a 1-star, and {{copiesToUpgrade}} copies of the same unit combine into one 2-star unit, much stronger than a single copy.",
-        "A 2-star has about 1.8 times the health and 1.5 times the attack damage of one copy.",
+        "A 2-star has about {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage of one copy.",
         "Say you own two copies and a third shows up in the shop: buying it turns all three into a 2-star straight away.",
         "Keep going, and {{copiesToUpgrade}} copies of a 2-star combine into a 3-star."
       ],
@@ -151,11 +151,11 @@
         },
         {
           "id": "b",
-          "text": "Keep them all in case more copies come"
+          "text": "Keep them on the bench in case more copies come"
         },
         {
           "id": "c",
-          "text": "Buy one copy of every new unit you see"
+          "text": "Buy more different units, so you have more choices"
         }
       ],
       "correctOptionId": "a",

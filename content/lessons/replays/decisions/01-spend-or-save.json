@@ -86,7 +86,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Hold until you reach {{maxInterestGold}} gold"
+              "text": "Hold, so the gold can earn interest before you spend"
             },
             {
               "id": "b",
@@ -94,7 +94,7 @@
             },
             {
               "id": "c",
-              "text": "Roll the little gold you have"
+              "text": "Roll, so the little gold you have can find upgrades"
             }
           ],
           "correctOptionId": "b",
@@ -105,11 +105,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Roll until the gold runs out"
+              "text": "Roll a little to look for pairs"
             },
             {
               "id": "b",
-              "text": "Level to add whatever unit you can find"
+              "text": "Level to add one more unit from the shop"
             },
             {
               "id": "c",
@@ -128,15 +128,15 @@
             },
             {
               "id": "b",
-              "text": "Level first, then decide"
+              "text": "Level, and keep the rest for interest"
             },
             {
               "id": "c",
-              "text": "Hold one more round for interest"
+              "text": "Hold one round to reach full interest"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, which is the quickest way to a stronger board."
+          "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, which is the quickest way to a stronger board. A level adds a slot with nothing strong ready to fill it."
         }
       ]
     },
@@ -230,7 +230,7 @@
             },
             {
               "id": "c",
-              "text": "Roll down for upgrades"
+              "text": "Roll a few times to look for pairs, keeping some gold"
             }
           ],
           "correctOptionId": "b",
@@ -241,15 +241,15 @@
           "options": [
             {
               "id": "a",
-              "text": "Roll only, and leave the unit on the bench"
+              "text": "Roll down for the pairs, and level next round"
             },
             {
               "id": "b",
-              "text": "Level only, and keep the rest for interest"
+              "text": "Level for the strong unit, and hold the rest for interest"
             },
             {
               "id": "c",
-              "text": "Level, then roll"
+              "text": "Level for the strong unit, then roll for the pairs"
             }
           ],
           "correctOptionId": "c",
@@ -264,15 +264,15 @@
             },
             {
               "id": "b",
-              "text": "Interest isn't paid at low health"
+              "text": "Medium health means your board is strong enough to wait"
             },
             {
               "id": "c",
-              "text": "The shop shows better units at low health"
+              "text": "Losses cost more health when your health is low"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Medium health can still pay for a loss while pairs arrive. Low health can't, so you roll or level straight away instead of waiting."
+          "explanation": "Medium health can still pay for a loss while pairs arrive. Low health can't, so you roll or level straight away instead of waiting. The board is the same in both games, and a loss costs the same health either way."
         }
       ]
     },
@@ -357,19 +357,19 @@
           "options": [
             {
               "id": "a",
-              "text": "Hold now and spend next round"
+              "text": "Level now, and hold the rest for next round"
             },
             {
               "id": "b",
-              "text": "Level, then roll"
+              "text": "Level, then roll with what's left"
             },
             {
               "id": "c",
-              "text": "Buy experience slowly over two rounds"
+              "text": "Roll down now, and level next round"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding, or leveling slowly with nothing else, only costs more health."
+          "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding part of the gold, or putting the level off a round, only costs more health."
         },
         {
           "question": "It's 4-5, with no augment round left to wait for. Your health is medium, a strong unit sits on your bench ready for the board, and you have no pairs. What fits?",
@@ -380,11 +380,11 @@
             },
             {
               "id": "b",
-              "text": "Roll for upgrades"
+              "text": "Roll, so the board can find a few upgrades"
             },
             {
               "id": "c",
-              "text": "Hold until pairs arrive"
+              "text": "Hold, so pairs can arrive before you spend"
             }
           ],
           "correctOptionId": "a",
@@ -399,7 +399,7 @@
             },
             {
               "id": "b",
-              "text": "The shop starts showing better units to buy"
+              "text": "The pile buys a strong board later, in one big roll"
             },
             {
               "id": "c",
@@ -407,7 +407,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Every loss while you wait costs health, and gold you still hold when you're knocked out buys nothing. Once your health is low, spend before the next loss."
+          "explanation": "Every loss while you wait costs health, and gold you still hold when you're knocked out buys nothing. The big roll often comes too late, so once your health is low, spend before the next loss."
         }
       ]
     }

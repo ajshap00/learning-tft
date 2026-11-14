@@ -57,7 +57,7 @@
           "options": [
             { "id": "a", "text": "No, copies of the same unit count once" },
             { "id": "b", "text": "Yes, that's 3 units with the trait" },
-            { "id": "c", "text": "Only once the copy upgrades" }
+            { "id": "c", "text": "Yes, as long as the copy also stands on the board" }
           ],
           "correctOptionId": "a",
           "explanation": "Two copies of the same unit count only once, so you have 2 of 3. You need a different unit with that trait to turn it on."
@@ -76,8 +76,8 @@
           "question": "A trait's color changes from bronze to silver. What happened?",
           "options": [
             { "id": "a", "text": "You reached its next step with more units that have it" },
-            { "id": "b", "text": "You won a fight" },
-            { "id": "c", "text": "One of its units upgraded to 2 stars" }
+            { "id": "b", "text": "You won enough fights with that trait on" },
+            { "id": "c", "text": "One of its units upgraded, which raises the trait" }
           ],
           "correctOptionId": "a",
           "explanation": "A trait's color shows how far along it is, from bronze to silver to gold, and it moves up when you add enough different units with that trait."
@@ -142,7 +142,7 @@
           "options": [
             { "id": "a", "text": "Nothing yet: you still have the 2-unit bonus" },
             { "id": "b", "text": "Part of the 4-unit bonus, growing with each unit" },
-            { "id": "c", "text": "The 6-unit bonus for the whole team" }
+            { "id": "c", "text": "A bigger 2-unit bonus, because each unit adds a little" }
           ],
           "correctOptionId": "a",
           "explanation": "Bonuses grow one step at a time, so with 3 units you still have the 2-unit bonus. A fourth unit with the trait reaches the next step."
@@ -152,17 +152,17 @@
           "options": [
             { "id": "a", "text": "Build toward it with more units that have it" },
             { "id": "b", "text": "Avoid it and spread across new traits" },
-            { "id": "c", "text": "Sell them, because early units don't matter" }
+            { "id": "c", "text": "Sell them and buy pricier units instead" }
           ],
           "correctOptionId": "a",
           "explanation": "Look at the traits your first units share, pick one or two to build toward, and buy units with those traits when the shop offers them."
         },
         {
-          "question": "You move a unit from your board to your bench. What happens to its traits' counts?",
+          "question": "You move your only copy of a unit from your board to your bench. What happens to its traits' counts?",
           "options": [
             { "id": "a", "text": "Each goes down by one" },
-            { "id": "b", "text": "Nothing, because it still counts from the bench" },
-            { "id": "c", "text": "Each goes up by one" }
+            { "id": "b", "text": "They stay the same" },
+            { "id": "c", "text": "They drop once the round ends" }
           ],
           "correctOptionId": "a",
           "explanation": "Only units on the board count toward traits, so moving one to the bench takes it out of every trait it was counting for."
@@ -224,8 +224,8 @@
           "question": "Your board has six different traits with one unit each, and none of them is switched on. What does that tell you?",
           "options": [
             { "id": "a", "text": "Your units are spread too thin across traits" },
-            { "id": "b", "text": "Your team is well balanced" },
-            { "id": "c", "text": "Traits don't matter for this team" }
+            { "id": "b", "text": "Your team is well balanced across many traits" },
+            { "id": "c", "text": "Your traits will turn on once your units upgrade" }
           ],
           "correctOptionId": "a",
           "explanation": "Spread your units across many traits and few of them turn on, so your team gets few bonuses. Pick one or two traits and build toward them instead."
@@ -244,8 +244,8 @@
           "question": "A few strong teams use very few traits on purpose. What do they rely on instead?",
           "options": [
             { "id": "a", "text": "A handful of very strong units" },
-            { "id": "b", "text": "Holding lots of gold" },
-            { "id": "c", "text": "Picking first on every carousel" }
+            { "id": "b", "text": "Holding lots of gold for interest" },
+            { "id": "c", "text": "Picking first at the carousels" }
           ],
           "correctOptionId": "a",
           "explanation": "Those teams rely on a handful of very strong units instead of trait bonuses, but learning traits comes first."

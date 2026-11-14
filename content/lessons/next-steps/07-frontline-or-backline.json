@@ -121,7 +121,7 @@
         },
         {
           "id": "c",
-          "text": "Your bench"
+          "text": "Both sides equally"
         }
       ],
       "correctOptionId": "a",
@@ -136,7 +136,7 @@
         },
         {
           "id": "b",
-          "text": "Items only work on front-line units"
+          "text": "Traits need units in both rows to turn on"
         },
         {
           "id": "c",

@@ -101,11 +101,11 @@
         },
         {
           "id": "b",
-          "text": "The biggest bonus, for every fight you played"
+          "text": "The biggest bonus, because you fought every round"
         },
         {
           "id": "c",
-          "text": "A small streak bonus for the two wins"
+          "text": "A small bonus, because two of them were wins"
         }
       ],
       "correctOptionId": "a",
@@ -120,7 +120,7 @@
         },
         {
           "id": "b",
-          "text": "Nothing special, because the streak gold covers you"
+          "text": "Streak gold, so keep saving until stage 5"
         },
         {
           "id": "c",

@@ -23,7 +23,7 @@
     {
       "heading": "Three broad kinds",
       "lines": [
-        "Most augments fall into three broad kinds: economy augments give you gold, experience, units or rerolls, while combat and item augments make your fights stronger now.",
+        "Most augments fall into three broad kinds: economy augments give you gold, experience, units or rerolls, while combat augments and item augments make your fights stronger now.",
         "Trait augments boost one trait, so they only help a board that plays it."
       ],
       "figure": {"kind": "augments", "show": "kinds"},
@@ -150,7 +150,7 @@
         },
         {
           "id": "c",
-          "text": "A trait you don't play"
+          "text": "Gold"
         }
       ],
       "correctOptionId": "a",

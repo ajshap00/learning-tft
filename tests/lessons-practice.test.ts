@@ -265,7 +265,7 @@ describe("practice plans for the quick-start lessons", () => {
         if (shown) kept.push(`${lesson.id} ${i + 1}`);
         // Every "press this part" hint offers the row as the other way, so an open hint shows it.
         if (task.target) {
-          expect(task.hint, lesson.id).toMatch(/row of buttons above/);
+          expect(task.hint, lesson.id).toMatch(/row of part buttons/);
           expect(showsPartRow(plan, task, true), lesson.id).toBe(true);
         } else expect(showsPartRow(plan, task, true), lesson.id).toBe(false);
       });

@@ -31,7 +31,7 @@
     {
       "heading": "What a roll-down needs",
       "lines": [
-        "Rolling down means spending most of your gold in one round, rerolling at {{rerollCost}} gold a time to find upgrades.",
+        "Rolling down means spending most of your gold in one round, down to a gold floor you pick first, rerolling at {{rerollCost}} gold a time to find upgrades.",
         "It works best right after a level up, at the level where the units you need are common, and with pairs already on your bench.",
         "Without those, the same gold buys shop after shop of units you can't use."
       ],
@@ -125,15 +125,15 @@
         },
         {
           "id": "b",
-          "text": "Roll at level 7 until the gold runs out"
+          "text": "Roll at level 7 now, since the losses are piling up"
         },
         {
           "id": "c",
-          "text": "Hold for interest and level next stage"
+          "text": "Hold for the next augment round, then decide how to spend"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the 4-2 augment or the next stage only lets them pile higher."
+      "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the next augment round or the next stage only lets them pile higher."
     },
     {
       "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the gold above {{maxInterestGold}}?",
@@ -144,15 +144,15 @@
         },
         {
           "id": "b",
-          "text": "2-cost units get more common at higher levels"
+          "text": "Your gold below {{maxInterestGold}} is saved, since the board levels to 8 later"
         },
         {
           "id": "c",
-          "text": "Rolling down never finds copies early in the game"
+          "text": "Rolling slowly finds more copies than one big roll would, so it's safer"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With high health you can afford a slower search. Rolling only the gold above {{maxInterestGold}} keeps your interest at its highest, +{{maxInterest}} gold a round, while each round still gives you a few chances."
+      "explanation": "With high health you can afford a slower search. Rolling only the gold above {{maxInterestGold}} keeps your interest at its highest, +{{maxInterest}} gold a round, while each round still gives you a few chances. A 2-cost board stays at level 6 rather than saving for 8, and a reroll costs the same whenever you buy it."
     },
     {
       "question": "When is keeping your interest worth the least?",
@@ -163,15 +163,15 @@
         },
         {
           "id": "b",
-          "text": "In stage 2, when each loss costs only a little health"
+          "text": "In stage 2, when each loss costs little health"
         },
         {
           "id": "c",
-          "text": "Whenever your board is winning most of its fights"
+          "text": "Mid game, when your board is winning most of its fights"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Late losses are big and few rounds are left for interest to pay back, so at low health the gold should become a stronger board now."
+      "explanation": "Late losses are big and few rounds are left for interest to pay back, so at low health the gold should become a stronger board now. Earlier, or while your board wins, interest still has time to pay you back."
     }
   ],
   "scenarios": [

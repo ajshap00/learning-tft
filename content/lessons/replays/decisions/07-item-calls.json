@@ -80,7 +80,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Ignore it until your board settles in stage 4"
+              "text": "Note it, but it rarely matters before stage 4"
             },
             {
               "id": "b",
@@ -88,7 +88,7 @@
             },
             {
               "id": "c",
-              "text": "Sell the unit holding it to free the item"
+              "text": "Build around your strongest unit instead of the item"
             }
           ],
           "correctOptionId": "b",
@@ -103,11 +103,11 @@
             },
             {
               "id": "b",
-              "text": "Build whichever sounds stronger"
+              "text": "Build the one with the bigger stats for your carry"
             },
             {
               "id": "c",
-              "text": "Build neither and wait"
+              "text": "Hold both sets of parts until a perfect item appears"
             }
           ],
           "correctOptionId": "a",
@@ -214,7 +214,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Yes, always build the moment you can"
+              "text": "Build something else now, since an item helps once it's on a unit"
             },
             {
               "id": "b",
@@ -222,7 +222,7 @@
             },
             {
               "id": "c",
-              "text": "Give the part to the weakest unit"
+              "text": "Yes: at high health, building now usually wins more"
             }
           ],
           "correctOptionId": "b",
@@ -237,15 +237,15 @@
             },
             {
               "id": "b",
-              "text": "Nothing, because you can split it later"
+              "text": "Little, because a strong item suits any unit"
             },
             {
               "id": "c",
-              "text": "Only the gold the parts were worth"
+              "text": "A small stat loss, as the stats still work on most units"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A finished item can't be split back into parts, so a wrong call wastes both. Check the holder's damage type and job first."
+          "explanation": "A finished item can't be split back into parts, so a wrong call wastes both. An item is only as good as its holder, so check the holder's damage type and job first."
         },
         {
           "question": "Your parts make a specific item, but no unit on your board can use it well. What fits?",
@@ -256,7 +256,7 @@
             },
             {
               "id": "b",
-              "text": "Give it to your sturdiest unit"
+              "text": "Build it for your sturdiest unit, so it isn't wasted"
             },
             {
               "id": "c",
@@ -344,11 +344,11 @@
           "options": [
             {
               "id": "a",
-              "text": "Wait for the perfect one"
+              "text": "Wait a round or two for the perfect one"
             },
             {
               "id": "b",
-              "text": "Hold the parts until stage 5"
+              "text": "Hold the parts, since the perfect item wins more fights"
             },
             {
               "id": "c",
@@ -371,7 +371,7 @@
             },
             {
               "id": "c",
-              "text": "Whichever unit costs more"
+              "text": "Whichever of the two is 2-star"
             }
           ],
           "correctOptionId": "a",
@@ -390,7 +390,7 @@
             },
             {
               "id": "c",
-              "text": "Any item, since you can split it later"
+              "text": "The strongest item your parts make right now"
             }
           ],
           "correctOptionId": "b",

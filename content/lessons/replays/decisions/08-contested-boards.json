@@ -115,7 +115,7 @@
             },
             {
               "id": "b",
-              "text": "Fine, because you only need a few copies"
+              "text": "Fine, because the pool holds plenty of copies"
             },
             {
               "id": "c",
@@ -130,11 +130,11 @@
           "options": [
             {
               "id": "a",
-              "text": "They share the copies evenly and all do well"
+              "text": "They each find enough, since the pool is large"
             },
             {
               "id": "b",
-              "text": "The first to roll always wins"
+              "text": "They usually all get there, a round or two later"
             },
             {
               "id": "c",
@@ -238,7 +238,7 @@
             },
             {
               "id": "c",
-              "text": "Move every unit to the back row"
+              "text": "Keep your carry in the corner, the safest spot against anyone"
             }
           ],
           "correctOptionId": "b",
@@ -249,7 +249,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Yes, always avoid shared units"
+              "text": "Usually: shared units leave fewer copies for your upgrades"
             },
             {
               "id": "b",
@@ -257,7 +257,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, and sell your carry first"
+              "text": "Yes, if you can keep your items for a new carry"
             }
           ],
           "correctOptionId": "b",
@@ -268,11 +268,11 @@
           "options": [
             {
               "id": "a",
-              "text": "The carry, and sell its items"
+              "text": "Your carry's 2-star, adding a second carry beside it"
             },
             {
               "id": "b",
-              "text": "Nothing: start the board again"
+              "text": "Your front line, building new items for the new carry"
             },
             {
               "id": "c",
@@ -371,7 +371,7 @@
           "options": [
             {
               "id": "a",
-              "text": "No: a rival makes any 2-star impossible"
+              "text": "Barely: you'd need nearly every copy left in the pool"
             },
             {
               "id": "b",
@@ -379,7 +379,7 @@
             },
             {
               "id": "c",
-              "text": "Only once you reach level 10"
+              "text": "Only if you level up first, so 4-costs show more"
             }
           ],
           "correctOptionId": "b",
@@ -394,11 +394,11 @@
             },
             {
               "id": "b",
-              "text": "It lets you move units during the fight"
+              "text": "It shows which units they still need to buy"
             },
             {
               "id": "c",
-              "text": "It tells you the order of every fight"
+              "text": "It shows how much gold they'll spend next round"
             }
           ],
           "correctOptionId": "a",

@@ -105,11 +105,11 @@
         },
         {
           "id": "b",
-          "text": "Spend all your gold every round"
+          "text": "Spend your gold each round on rerolls for upgrades"
         },
         {
           "id": "c",
-          "text": "Stop buying experience until the end"
+          "text": "Save gold and hold off leveling until stage 5"
         }
       ],
       "correctOptionId": "a",
@@ -124,11 +124,11 @@
         },
         {
           "id": "b",
-          "text": "Saving every coin and fielding as few units as you can"
+          "text": "Pricier 1-star units and parts held for perfect items"
         },
         {
           "id": "c",
-          "text": "Buying one copy of every unit you see"
+          "text": "Units with many traits, and parts saved for later"
         }
       ],
       "correctOptionId": "a",

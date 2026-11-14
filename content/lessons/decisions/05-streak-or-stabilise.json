@@ -116,11 +116,11 @@
         },
         {
           "id": "b",
-          "text": "Roll everything to keep the streak going"
+          "text": "Roll some of your gold to keep the streak going"
         },
         {
           "id": "c",
-          "text": "Sell a unit to free gold for rolls"
+          "text": "Level up now so your board keeps pace with theirs"
         }
       ],
       "correctOptionId": "a",
@@ -135,15 +135,15 @@
         },
         {
           "id": "b",
-          "text": "Streak gold stops being paid after stage 3"
+          "text": "Losses cost less health the longer a streak runs"
         },
         {
           "id": "c",
-          "text": "You can't roll while on a loss streak"
+          "text": "Streak gold stops being paid once the bonus tops out"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The bonus never goes above +{{maxStreakGold}} gold a round, but each stage's losses take more health, so spend to stabilize while you still have health left to play with."
+      "explanation": "The bonus grows to +{{maxStreakGold}} gold a round and stays there. The deadline is health: each stage's losses take more, so spend to stabilize while you still have health left to play with."
     },
     {
       "question": "Your results go win, loss, win, loss through stage 3, and you've been half-spending each round. What's the lesson's advice?",
@@ -154,15 +154,15 @@
         },
         {
           "id": "b",
-          "text": "Keep spending a little every round"
+          "text": "Keep half-spending: a little gold each round keeps the board level"
         },
         {
           "id": "c",
-          "text": "Lose on purpose to start a loss streak"
+          "text": "Switch each round: spend after a loss, save after a win"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Mixed results pay no streak gold and still cost health. Choosing one lane, winning now or saving for later, and spending to match it does better than drifting in the middle."
+      "explanation": "Mixed results pay no streak gold and still cost health. Choosing one lane, winning now or saving for later, and changing it only when scouting shows something new does better than drifting in the middle."
     }
   ],
   "scenarios": [

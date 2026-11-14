@@ -135,11 +135,11 @@
             },
             {
               "id": "b",
-              "text": "The price of a reroll"
+              "text": "The price of each reroll in your shop"
             },
             {
               "id": "c",
-              "text": "Nothing else changes"
+              "text": "How much interest your gold earns"
             }
           ],
           "correctOptionId": "a",
@@ -256,7 +256,7 @@
             },
             {
               "id": "c",
-              "text": "Leveling is only allowed after stage 4"
+              "text": "Leveling up costs less for cheap plans"
             }
           ],
           "correctOptionId": "a",
@@ -271,11 +271,11 @@
             },
             {
               "id": "b",
-              "text": "More often, because higher is always better"
+              "text": "More often, because higher levels show more units"
             },
             {
               "id": "c",
-              "text": "Exactly as often"
+              "text": "About as often, because 3-cost odds hold steady"
             }
           ],
           "correctOptionId": "a",
@@ -290,7 +290,7 @@
             },
             {
               "id": "b",
-              "text": "Nothing, because rerolls are free at that level"
+              "text": "Little, because rare units show up after a few tries"
             },
             {
               "id": "c",
@@ -397,7 +397,7 @@
             },
             {
               "id": "b",
-              "text": "Yes, good odds always find the copies"
+              "text": "Yes, good odds make up for the missing copies"
             },
             {
               "id": "c",
@@ -420,7 +420,7 @@
             },
             {
               "id": "c",
-              "text": "Each player may buy only one copy"
+              "text": "Expensive units leave the pool when someone sells them"
             }
           ],
           "correctOptionId": "a",
@@ -439,7 +439,7 @@
             },
             {
               "id": "c",
-              "text": "Nothing, because the odds are all that matter"
+              "text": "How many rounds are left in the stage"
             }
           ],
           "correctOptionId": "a",

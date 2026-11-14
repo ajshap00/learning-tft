@@ -56,8 +56,8 @@
           "question": "Which units usually stand in your back rows?",
           "options": [
             { "id": "a", "text": "Marksmen and casters, which work from range" },
-            { "id": "b", "text": "Your toughest tanks" },
-            { "id": "c", "text": "Melee units that must walk up close" }
+            { "id": "b", "text": "Your toughest tanks, which guard from behind" },
+            { "id": "c", "text": "Melee units, which are safest at the back" }
           ],
           "correctOptionId": "a",
           "explanation": "Marksmen hit again and again from range, and casters win fights with their ability, so both do their job from the back rows."
@@ -67,7 +67,7 @@
           "options": [
             { "id": "a", "text": "Units mostly attack the nearest enemy" },
             { "id": "b", "text": "Tanks heal the units behind them" },
-            { "id": "c", "text": "Enemies can never reach the back rows" }
+            { "id": "c", "text": "Enemies can't walk past a tank while it stands" }
           ],
           "correctOptionId": "a",
           "explanation": "Because units mostly attack the nearest enemy, tanks standing in front take the first hits while your damage dealers work behind them."
@@ -160,7 +160,7 @@
           "options": [
             { "id": "a", "text": "Enemies reach your damage dealers at once" },
             { "id": "b", "text": "Your damage dealers step back to stay safe" },
-            { "id": "c", "text": "Nothing changes" }
+            { "id": "c", "text": "Your damage dealers stay safe at range" }
           ],
           "correctOptionId": "a",
           "explanation": "Without tanks in front, nothing stands between the enemy and your damage dealers, so they're hit straight away."
@@ -224,7 +224,7 @@
           "options": [
             { "id": "a", "text": "The left, with fewer units" },
             { "id": "b", "text": "The right, with more units" },
-            { "id": "c", "text": "Neither, because every board is even" }
+            { "id": "c", "text": "Neither, because units spread out once the fight starts" }
           ],
           "correctOptionId": "a",
           "explanation": "The weak side is the side of a board with fewer or weaker units, and many players aim units that jump into the back row at it."

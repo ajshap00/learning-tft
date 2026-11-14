@@ -15,7 +15,7 @@
       "heading": "Stats and multipliers",
       "lines": [
         "Bigger raw numbers, like more health or more attack damage, win fights more often than smaller ones.",
-        "But some things multiply what you already have, and those often decide a close fight.",
+        "But multipliers, things that make what you already have count for more, often decide a close fight.",
         "A strong team ticks most boxes on two checklists: one for dealing damage and one for staying alive."
       ],
       "figure": {
@@ -172,15 +172,15 @@
         },
         {
           "id": "b",
-          "text": "Armor stops working once a tank holds a few items"
+          "text": "Armor only cuts damage from melee units, leaving it weak to ranged ones"
         },
         {
           "id": "c",
-          "text": "Each armor item lowers the tank's health a little"
+          "text": "Armor only cuts damage from abilities, leaving it weak to attacks"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Armor only cuts attack damage, so the tank stays soft against magic, and the enemy only needs that kind. Mix in magic resist, or health, which counts against both."
+      "explanation": "Armor only cuts attack damage, so more of it still helps against attacks but leaves the tank soft against magic, and the enemy only needs that kind. Mix in magic resist, or health, which counts against both."
     },
     {
       "question": "Which box on the damage checklist is a yes-or-no one?",
@@ -210,15 +210,15 @@
         },
         {
           "id": "b",
-          "text": "Whether it's the most expensive unit in the shop"
+          "text": "Whether it costs more than the unit it would replace"
         },
         {
           "id": "c",
-          "text": "Whether it has more health than the unit it replaces"
+          "text": "Whether it has more health, so the front line lasts longer"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Every unit should add to a trait that helps your carry or tick a checklist box. A costlier unit that does neither isn't automatically better."
+      "explanation": "Every unit should add to a trait that helps your carry or tick a checklist box. A costlier or sturdier unit that does neither isn't automatically better."
     }
   ]
 }

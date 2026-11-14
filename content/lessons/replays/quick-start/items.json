@@ -57,7 +57,7 @@
           "options": [
             { "id": "a", "text": "They join into one finished item" },
             { "id": "b", "text": "The unit holds them as two separate parts" },
-            { "id": "c", "text": "Nothing happens until the next round" }
+            { "id": "c", "text": "They join at the start of the next fight" }
           ],
           "correctOptionId": "a",
           "explanation": "{{componentsPerItem}} parts combine into one finished item when you give both to the same unit."
@@ -76,8 +76,8 @@
           "question": "You combine a special part with a normal part. What do you get?",
           "options": [
             { "id": "a", "text": "An emblem, which gives its holder an extra trait" },
-            { "id": "b", "text": "An item that lets one more unit fight" },
-            { "id": "c", "text": "Nothing, because they don't combine" }
+            { "id": "b", "text": "An item that lets one more unit fight on your board" },
+            { "id": "c", "text": "A stronger normal item, which adds more stats" }
           ],
           "correctOptionId": "a",
           "explanation": "A special part with a normal part makes an emblem, which gives the unit holding it an extra trait. Two special parts together make the item that lets one more unit fight."
@@ -141,8 +141,8 @@
           "question": "Your unit already holds {{itemsPerUnit}} items. Can it take another?",
           "options": [
             { "id": "a", "text": "No, {{itemsPerUnit}} is the most a unit can hold" },
-            { "id": "b", "text": "Yes, as many as you like" },
-            { "id": "c", "text": "Only once it's 2-star" }
+            { "id": "b", "text": "Yes, if the new one is a part, not a finished item" },
+            { "id": "c", "text": "Yes, once it upgrades to 2 stars" }
           ],
           "correctOptionId": "a",
           "explanation": "A unit can hold {{itemsPerUnit}} items, so the next item goes to your next most important unit, usually your main tank."
@@ -151,8 +151,8 @@
           "question": "You have two special parts. What do they make together?",
           "options": [
             { "id": "a", "text": "An item that lets one more unit fight on your board" },
-            { "id": "b", "text": "An emblem" },
-            { "id": "c", "text": "Nothing, because special parts only work alone" }
+            { "id": "b", "text": "An emblem, which gives its holder an extra trait" },
+            { "id": "c", "text": "A stronger emblem with two extra traits" }
           ],
           "correctOptionId": "a",
           "explanation": "Two special parts together make an item that lets one more unit fight on your board."
@@ -161,8 +161,8 @@
           "question": "It's stage 3 and you've finished a strong item. Who usually gets it?",
           "options": [
             { "id": "a", "text": "Your carry, the unit that deals most of your damage" },
-            { "id": "b", "text": "Whichever unit has no items yet" },
-            { "id": "c", "text": "A unit on your bench" }
+            { "id": "b", "text": "Whichever unit has no items yet, to spread them out" },
+            { "id": "c", "text": "Your cheapest unit, since it needs the most help" }
           ],
           "correctOptionId": "a",
           "explanation": "Items work best stacked, so give them to your carry first and your main tank next. By stage 3 or 4, pick your carry and give it your best items."
@@ -236,7 +236,7 @@
           "options": [
             { "id": "a", "text": "Build the okay item now" },
             { "id": "b", "text": "Wait for the perfect one" },
-            { "id": "c", "text": "Sell the parts" }
+            { "id": "c", "text": "Keep the parts until your carry arrives" }
           ],
           "correctOptionId": "a",
           "explanation": "An item you make now helps in every fight until you get a better one, while parts on the bench do nothing."

@@ -150,8 +150,8 @@
           "question": "You level from 6 to 7. What changes besides the size of your board?",
           "options": [
             { "id": "a", "text": "The shop shows pricier units more often" },
-            { "id": "b", "text": "Your rerolls get cheaper" },
-            { "id": "c", "text": "Your units get more health" }
+            { "id": "b", "text": "Rerolls get cheaper at the higher level" },
+            { "id": "c", "text": "Your units on the board get more health" }
           ],
           "correctOptionId": "a",
           "explanation": "Your level also sets the shop's odds: as you level up, 4-cost and 5-cost units show up more often and 1-cost units less."
@@ -237,8 +237,8 @@
           "question": "Your health is high and you hold 62 gold. Under the beginner rule, how much do you roll this round?",
           "options": [
             { "id": "a", "text": "Up to 12 gold, so 6 rerolls" },
-            { "id": "b", "text": "All 62 gold" },
-            { "id": "c", "text": "Nothing at all" }
+            { "id": "b", "text": "All 62 gold at once" },
+            { "id": "c", "text": "None of it, to keep earning interest" }
           ],
           "correctOptionId": "a",
           "explanation": "The beginner rule says don't spend below {{beginnerGoldFloor}}, so only the 12 gold above it goes on rerolls, at {{rerollCost}} gold each. You still earn the full +{{maxInterest}} interest."
@@ -246,9 +246,9 @@
         {
           "question": "You're losing a lot of health and hold 50 gold. What does the beginner rule say?",
           "options": [
-            { "id": "a", "text": "It's fine to spend below {{beginnerGoldFloor}} now" },
-            { "id": "b", "text": "Never go below {{beginnerGoldFloor}}, whatever happens" },
-            { "id": "c", "text": "Sell units so you stay above {{beginnerGoldFloor}}" }
+            { "id": "a", "text": "It's fine to spend below {{beginnerGoldFloor}} now, to stop losing health" },
+            { "id": "b", "text": "Stay above {{beginnerGoldFloor}}, so you keep earning interest" },
+            { "id": "c", "text": "Save more first, so you reach full interest" }
           ],
           "correctOptionId": "a",
           "explanation": "The rule's exception is when you're losing a lot of health: then a stronger board matters more than full interest."
@@ -257,7 +257,7 @@
           "question": "You plan to spend a big pile of gold on rerolls this round. What usually comes first?",
           "options": [
             { "id": "a", "text": "Leveling up, and knowing which units you want" },
-            { "id": "b", "text": "Selling your strongest unit" },
+            { "id": "b", "text": "Waiting for the carousel, to see what it offers" },
             { "id": "c", "text": "Saving for one more round" }
           ],
           "correctOptionId": "a",

@@ -117,11 +117,11 @@
           "options": [
             {
               "id": "a",
-              "text": "The board is finished"
+              "text": "The board is ready, since its damage boxes are full"
             },
             {
               "id": "b",
-              "text": "Only damage boxes matter late in the game"
+              "text": "The carry needs a third item to end fights sooner"
             },
             {
               "id": "c",
@@ -344,11 +344,11 @@
             },
             {
               "id": "b",
-              "text": "Armor and magic resist each cut every kind of damage"
+              "text": "Armor cuts melee hits and magic resist cuts ranged ones, so both are covered"
             },
             {
               "id": "c",
-              "text": "Three different items always beat three of the same"
+              "text": "Health works best against magic, so it covers what armor misses"
             }
           ],
           "correctOptionId": "a",
@@ -359,7 +359,7 @@
           "options": [
             {
               "id": "a",
-              "text": "A third item on your carry"
+              "text": "A third damage item on your carry, to win the race"
             },
             {
               "id": "b",
@@ -367,18 +367,18 @@
             },
             {
               "id": "c",
-              "text": "More armor on your back line"
+              "text": "More armor on your back-line units, so they last longer"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, weakening effects or units that reach the enemy's back line."
+          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, weakening effects or units that reach the enemy's back line. A damage item isn't on that checklist, and armor alone leaves the enemy carry free to keep hitting."
         },
         {
           "question": "You lost a stage 4 fight and want to fix your board. What's the useful question to ask?",
           "options": [
             {
               "id": "a",
-              "text": "Which unit in the shop costs the most?"
+              "text": "Which unit should I swap for a costlier one?"
             },
             {
               "id": "b",
@@ -386,7 +386,7 @@
             },
             {
               "id": "c",
-              "text": "How much gold can I save next round?"
+              "text": "Should I roll more next round to upgrade?"
             }
           ],
           "correctOptionId": "b",

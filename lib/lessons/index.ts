@@ -9,6 +9,7 @@ import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import { verifiedProblems } from "@/lib/sets/verified";
 import { validateFigure } from "./figures";
 import { PICTURE_REGIONS, hasPictureRegion } from "./focus-regions";
+import { ruleExamplePlaceholders } from "./rule-examples";
 import { SCENARIO_COUNT, SITUATIONS_VISUAL, validateScenario, type LessonScenario } from "./scenarios";
 import {
   LESSON_ICONS,
@@ -346,9 +347,13 @@ function validateTracks(raw: unknown, rulesData: Rules): Record<TrackId, Track> 
   return result;
 }
 
-/** Everything a lesson placeholder can name: rules.json, the level timings and the loss damage per stage. */
+/**
+ * Everything a lesson placeholder can name: rules.json, the level timings, the
+ * loss damage per stage and the worked examples from rules.json (star
+ * multipliers, copies left in the pool, copies still needed).
+ */
 export function lessonValues(): Rules {
-  return { ...rules, ...levelTimingPlaceholders(getLevelling()), ...playerDamagePlaceholders() };
+  return { ...rules, ...levelTimingPlaceholders(getLevelling()), ...playerDamagePlaceholders(), ...ruleExamplePlaceholders() };
 }
 
 // Loaded lazily on first use, then cached. Validation errors surface on the

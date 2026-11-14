@@ -21,6 +21,8 @@ import { toAreaTiles } from "@/lib/matches/area-tiles";
 import { getPlayerGameDetail } from "@/lib/matches/detail";
 import type { GameDetail } from "@/lib/matches/detail-view";
 import type { LobbyNames, LobbyRanks, LobbyView } from "@/lib/matches/lobby";
+import { PROFILE_MIN_GAMES } from "@/lib/matches/profile";
+import { countGradedGames } from "@/lib/player/card";
 import { getCurrentPlayer } from "@/lib/player/session";
 import { selfChecks } from "@/lib/rating/describe";
 import { SectionHeading } from "@/components/ui/PageHeader";
@@ -73,12 +75,10 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
     );
   }
 
-  const game = await getPlayerGameDetail(
-    getPrisma(),
-    player.userId,
-    decodeURIComponent(id),
-    player.riotAccount.puuid,
-  );
+  const [game, graded] = await Promise.all([
+    getPlayerGameDetail(getPrisma(), player.userId, decodeURIComponent(id), player.riotAccount.puuid),
+    countGradedGames(getPrisma(), player.userId),
+  ]);
   if (!game) notFound();
 
   return (
@@ -95,6 +95,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
               student={`${player.riotAccount.gameName}#${player.riotAccount.tagLine}`}
               queueLabel={game.queueLabel}
               placement={game.placement}
+              reportHref={graded >= PROFILE_MIN_GAMES ? "/matches#report-heading" : undefined}
               className="mx-auto max-w-3xl xl:max-w-none"
             />
           ) : (

@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { StarIcon } from "@/components/lesson/icons";
 import { LETTER_LABELS } from "@/content/grading";
 import type { GradeLetter } from "@/lib/rating/types";
+import { LETTER_INK } from "./grades";
 
 /** A pen loop that overshoots its start, the way a teacher circles a grade. */
 const CIRCLE = "M54 8 C82 7 95 26 93 48 C91 73 70 92 46 91 C21 90 5 71 7 47 C9 24 27 8 58 12";
@@ -9,23 +10,8 @@ const CIRCLE = "M54 8 C82 7 95 26 93 48 C91 73 70 92 46 91 C21 90 5 71 7 47 C9 2
 /** Each grade on a sheet leans a little differently, so the column looks handwritten. */
 const TILTS = ["-rotate-6", "rotate-3", "-rotate-2", "rotate-6", "-rotate-3", "rotate-2"];
 
-/** Each letter has its own marker colour, from the site's accents: best in gold, then green, blue, orange, red-pink. */
-const LETTER_INK: Record<GradeLetter, string> = {
-  S: "text-accent",
-  A: "text-correct",
-  B: "text-sky",
-  C: "text-retry",
-  D: "text-marker",
-};
-
-/** The same colours as fills, for the progress bar beside a grade, so the bar and its letter match. */
-export const LETTER_FILL: Record<GradeLetter, string> = {
-  S: "bg-accent",
-  A: "bg-correct",
-  B: "bg-sky",
-  C: "bg-retry",
-  D: "bg-marker",
-};
+// One colour per letter, shared by every sheet (./grades). LETTER_FILL stays exported here for older imports.
+export { LETTER_FILL } from "./grades";
 
 const sizes = {
   sm: { box: "size-12", text: "text-3xl", star: 16, stroke: 5 },
@@ -34,22 +20,25 @@ const sizes = {
 
 /**
  * A grade written in marker and circled, as on a marked test. Each letter
- * has its own colour (see LETTER_INK); a subject with no grade yet shows an
+ * has its own colour (LETTER_INK in ./grades); a subject with no grade yet shows an
  * empty dashed circle. The letter lands first, then the circle is drawn around it; S also
  * gets a gold star sticker with a dark outline. `index` staggers the motion
  * down a column. Screen readers hear "A, Strong" unless `label` is false
- * (say it nearby).
+ * (say it nearby). `emptyLabel` is what screen readers hear for no grade
+ * (default "No grade: not enough data"; a quiz says "No grade yet").
  */
 export function MarkerGrade({
   letter,
   size = "sm",
   index = 0,
   label = true,
+  emptyLabel = "No grade: not enough data",
 }: {
   letter: GradeLetter | null;
   size?: keyof typeof sizes;
   index?: number;
   label?: boolean;
+  emptyLabel?: string;
 }) {
   const s = sizes[size];
   if (!letter) {
@@ -62,7 +51,7 @@ export function MarkerGrade({
         >
           ?
         </span>
-        {label && <span className="sr-only">No grade: not enough data</span>}
+        {label && <span className="sr-only">{emptyLabel}</span>}
       </span>
     );
   }

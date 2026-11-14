@@ -67,6 +67,8 @@ const BODY: [string, string][] = [
   ["sky", "raised"],
   ["retry", "sunken"],
   ["retry", "raised"],
+  // A letter on its own tint (components/paper/grades LETTER_TINT; the others are listed above).
+  ["marker", "primary-tint"],
   ["sky", "paper"],
   ["sky", "surface"],
   ["sky", "sky-tint"],

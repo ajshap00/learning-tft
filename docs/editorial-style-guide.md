@@ -93,7 +93,7 @@ One term per thing. Glossary `term` and `alsoCalled` entries in `content/glossar
 
 Rank words: never "rank", "ranked", "ranking", "MMR", "ELO", "climb" or "ladder" for the coaching grade, the player or their progress (tests and loaders reject them in grade text, replays and boards tips). The only exception is Riot's own ranked standing, shown as Riot names it: "Ranked now · from Riot", "Gold II · 45 LP", "ranked games". No leaderboards.
 
-Taught words: pivot, tempo, slam and similar appear in lessons only once a lesson has taught them. Undefined shorthand is out of lesson and replay text altogether (econ, rolldown, cap, flex), and so is "unit waiting": say "a strong unit on the bench ready for the board" (`docs/lesson-content.md`; the replay test rejects "econ" and "rolldown").
+Taught words: pivot, tempo, slam and similar appear in lessons only once a lesson has taught them. Undefined shorthand is out of lesson and replay text altogether (econ, rolldown, cap, flex), and so is "unit waiting": say "a strong unit on the bench ready for the board" (`docs/lesson-content.md`; the replay test rejects "econ" and "rolldown"). One exception: "flex slot" is a taught term (Advanced lesson 10, "Build the board that wins late"), so it may appear in that lesson once it is taught and in its replays; bare "flex" stays out.
 
 ## 5. Numbers, punctuation and spelling
 

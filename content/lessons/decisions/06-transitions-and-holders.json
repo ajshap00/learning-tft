@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 6,
   "title": "Switch boards without losing strength",
-  "subtitle": "Item holders, moving items, committing, and what's worth upgrading.",
+  "subtitle": "Item holders, moving items, committing and what's worth upgrading.",
   "icon": "holder-swap",
   "goal": "move from your opening board to your final one at the right time, using item holders and only the upgrades that last.",
   "buildsOn": [
@@ -21,7 +21,7 @@
       "lines": [
         "A transition is the switch from the board that keeps you alive early to the board you plan to finish with.",
         "Done well, your board never gets weaker along the way: the new units come in only once they're better than what they replace.",
-        "Done badly, you sell too early, lose fights while you rebuild, and pay for it in health."
+        "Done badly, you sell too early, lose fights while you rebuild and pay for it in health."
       ],
       "figure": {
         "kind": "board",
@@ -33,7 +33,7 @@
       "heading": "Holders keep items working",
       "lines": [
         "An item holder carries your carry's items until the carry arrives, so those items win fights from the start.",
-        "A good holder can use the same kind of items, attack items on an Attack unit and magic items on a Magic unit.",
+        "A good holder can use the same kind of items: attack items on an Attack unit and magic items on a Magic unit.",
         "When the carry is on your board, sell the holder: its items return to your bench and go straight onto the carry."
       ],
       "figure": {
@@ -44,7 +44,7 @@
     {
       "heading": "Commit or stay flexible",
       "lines": [
-        "Early on, stay flexible: play your strongest units, build items that many carries use, and keep two or three possible plans in mind.",
+        "Early on, stay flexible: play your strongest units, build items that many carries use and keep two or three possible plans in mind.",
         "Commit when the game hands you a clear signal, such as a 2-star key unit and items that suit it.",
         "Committing too late costs you too: by stage 4 you need the pieces of one board, not a bench full of maybes."
       ],
@@ -227,7 +227,7 @@
       "title": "Your carry arrives at 4-2",
       "setup": [
         "It's 4-2, you've just picked this round's augment, and your board levels to 8 first. At level 7, an early unit still holds your 4-cost carry's items.",
-        "You've just bought the carry and it sits on your bench at 1-star, and you can afford level 8 this round.",
+        "You've just bought the carry, which sits on your bench at 1-star, and you can afford level 8 this round.",
         "Your health is medium."
       ],
       "state": {
@@ -253,7 +253,7 @@
         },
         {
           "id": "move",
-          "text": "Level, add the carry, sell the holder, move its items",
+          "text": "Level, add the carry, sell the holder and move its items",
           "risk": "The board loses whatever the holder added, such as a trait it switched on, until you fill that gap."
         },
         {

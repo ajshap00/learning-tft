@@ -4,9 +4,9 @@
   "track": "decisions",
   "order": 4,
   "title": "Roll now or keep saving?",
-  "subtitle": "Levelling hard, rolling down, and when giving up interest pays off.",
+  "subtitle": "Levelling hard, rolling down and when giving up interest pays off.",
   "icon": "roll-down",
-  "goal": "judge when to level hard, when to roll down, and when keeping interest stops being worth it.",
+  "goal": "judge when to level hard, when to roll down and when keeping interest stops being worth it.",
   "buildsOn": [
     "spend-or-save",
     "shop-odds",
@@ -32,7 +32,7 @@
       "heading": "What a roll-down needs",
       "lines": [
         "Rolling down means spending most of your gold in one round, rerolling at {{rerollCost}} gold a time to find upgrades.",
-        "It works best right after a level up, at the level where the cost you need is common, with pairs already on your bench.",
+        "It works best right after a level up, at the level where the units you need are common, and with pairs already on your bench.",
         "Without those, the same gold buys shop after shop of units you can't use."
       ],
       "figure": {
@@ -112,7 +112,7 @@
   "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
   "checks": [
     {
-      "question": "Stage 4-1, three losses in a row at medium health, plenty of gold, two pairs and a strong unit ready on your bench. Your board levels to 8 first. What fits?",
+      "question": "Round 4-1, three losses in a row at medium health, plenty of gold, two pairs and a strong unit ready on your bench. Your board levels to 8 first. What fits?",
       "options": [
         {
           "id": "a",
@@ -216,7 +216,7 @@
         "Your health is medium and it's stage 4, where every loss costs more than it did in stage 3.",
         "Buying level 8 costs {{levelGold}} gold from where you are, which leaves {{goldAfterLevel}} for {{rollsAfterLevel}} rerolls.",
         "A strong unit is ready to go straight on the board, and two pairs mean many units in the shop can upgrade something.",
-        "Your carry costs 4, and the picture of the shop odds shows how much more often 4-cost units turn up at level 8."
+        "Your carry is a 4-cost unit, and the picture of the shop odds shows how much more often 4-cost units turn up at level 8."
       ],
       "why": [
         "Level and roll is the strongest and most expensive move. It's saved for exactly this: medium health, pairs, a strong unit ready on the bench and gold for both.",
@@ -233,7 +233,7 @@
           "then": "Same move, but roll nearly everything: there's no point keeping gold if the next few losses knock you out."
         },
         {
-          "if": "If your carry cost 3",
+          "if": "If your carry were a 3-cost unit",
           "then": "Stay at 7 and roll there instead, because 3-cost units are most common at level 7 and get rarer at 8."
         },
         {
@@ -284,7 +284,7 @@
         {
           "id": "roll-down",
           "text": "Roll down now until the carry is 3-star",
-          "risk": "A 3-star takes {{copiesForThreeStar}} copies, more than one roll usually finds, and spending to nothing gives up interest you don't need to give up yet."
+          "risk": "A 3-star takes {{copiesForThreeStar}} copies, more than one roll usually finds, and spending down to nothing gives up interest you don't need to give up yet."
         },
         {
           "id": "slow",

@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 9,
   "title": "Pick augments for this exact game",
-  "subtitle": "Augment value for your board and moment: power now, scaling, and fit.",
+  "subtitle": "Augment value for your board and moment: power now, scaling and fit.",
   "icon": "augment-fit",
   "goal": "judge an augment by your board, your health and the round, rather than by how strong it sounds.",
   "buildsOn": [
@@ -20,7 +20,7 @@
       "heading": "Value depends on you",
       "lines": [
         "An augment has no fixed value: the same card can be the best pick in one game and a poor one in the next.",
-        "What decides it is your board, your health, your gold and the round you're offered it at, {{augmentRounds}}.",
+        "What decides it is your board, your health, your gold and the round, since augments come at {{augmentRounds}}.",
         "So read each card and ask what it does for this board, at this moment, rather than how strong it sounds."
       ],
       "figure": {
@@ -235,7 +235,7 @@
       "title": "Low health at the 4-2 augment",
       "setup": [
         "It's 4-2, your third augment round, and your board is mostly built around a 4-cost carry that's still 1-star.",
-        "Your health is low after a run of losses, and you're offered an economy card, a combat card, and a trait card for a trait your board doesn't use."
+        "Your health is low after a run of losses, and you're offered an economy card, a combat card and a trait card for a trait your board doesn't use."
       ],
       "state": {
         "stage": "4-2",

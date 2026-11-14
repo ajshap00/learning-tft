@@ -8,13 +8,13 @@
   "icon": "scales",
   "goal": "read your health as high, medium or low and choose whether to hold, level, roll, or level and roll.",
   "visual": "spend-or-save",
-  "visualAlt": "A short path from your health to a move. First pick high, medium or low health, then answer only the yes or no questions that matter at that health: a long win streak, several pairs on the bench, a strong unit ready for the board, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
+  "visualAlt": "A short path from your health to a move. First pick high, medium or low health, then answer only the yes-or-no questions that matter at that health: a long win streak, several pairs on the bench, a strong unit ready for the board, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
   "pictureTask": "Pick your health, answer the questions that follow, and see which move the path ends on and why.",
   "sections": [
     {
       "heading": "Three things to trade",
       "lines": [
-        "Every game you manage three resources, gold, health and item parts, and each one can be traded for the others.",
+        "Every game you manage gold, health and item parts, three resources that can each be traded for the others.",
         "Spend gold now and you usually keep health, because a stronger board loses fewer fights.",
         "Hold gold instead and you usually lose some health, but the gold keeps earning interest for later.",
         "Hold {{maxInterestGold}} gold and interest alone pays +{{maxInterest}} every round, so your savings keep growing even while you spend nothing."
@@ -30,7 +30,7 @@
       "lines": [
         "Rolling means paying {{rerollCost}} gold a time to reroll the shop, and it can improve your board a lot, but it's never guaranteed.",
         "It works best when your bench holds several pairs, because every reroll is a chance to finish one.",
-        "Levelling is a sure gain, an extra board slot and better odds for pricier units, but it's small unless a strong unit on your bench is ready for the board.",
+        "Levelling is a sure gain (an extra board slot and better odds for pricier units), but it's small unless a strong unit on your bench is ready for the board.",
         "Say two pairs sit on your bench: each reroll shows {{shopSize}} new units, and any of them could be the copy that finishes one."
       ],
       "figure": {
@@ -72,7 +72,7 @@
       "heading": "Medium and low health",
       "lines": [
         "With medium health, level up if a strong unit is ready for the board, or roll if you hold several pairs; with neither, hold your gold until pairs arrive.",
-        "With low health there's no room left, so act now: roll hard or level and roll, or with little gold, no pairs and a strong unit ready, level alone.",
+        "With low health there's no room left, so act now: roll hard or level and roll, or, with little gold, no pairs and a strong unit ready, level alone.",
         "Check the round too: with medium health, a steady board and an augment round next, waiting a round to see the card can beat levelling now.",
         "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
       ],
@@ -102,7 +102,7 @@
       "lines": [
         "A common mistake is holding a big pile of gold while your health keeps dropping, waiting for a perfect moment that never comes.",
         "Every loss in the meantime costs health, and gold you still hold when you're knocked out is wasted.",
-        "The fix: once your health is low, spend now, rolling hard or levelling and rolling, before the next loss."
+        "The fix: once your health is low, spend before the next loss, either by rolling hard or by levelling and rolling."
       ],
       "figure": {
         "kind": "health",

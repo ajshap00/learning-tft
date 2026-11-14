@@ -264,7 +264,7 @@ describe("situation words match their pictures", () => {
     "level-8-moment": (v) => v.carry === null && v.holderItems === 2,
     "slow-roll-moment": (v) => v.carry?.cost === 2 && v.carry.stars === 1,
     "spend-it-moment": (v) => v.carry?.cost === 4 && v.carry.stars === 1,
-    "protect-streak": (v) => v.carry?.stars === 1 && v.carry.items === 2,
+    "protect-streak": (v) => v.carry?.stars === 1 && v.carry.items === 2 && v.tank?.stars === 2 && v.tank.items === 1,
     "cash-in": (v) => v.carry === null && v.holderItems > 0,
     "stay-flexible": (v) => v.twoStars === 0 && v.holderItems === 2,
     "carry-arrives": (v) => v.carry === null && v.waitingIsCarry && v.holderItems > 0,

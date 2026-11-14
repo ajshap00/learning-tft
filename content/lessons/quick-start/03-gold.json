@@ -4,7 +4,7 @@
   "track": "quick-start",
   "order": 3,
   "title": "Make your gold earn gold",
-  "subtitle": "How you earn gold, how interest works, and what to spend on.",
+  "subtitle": "How you earn gold, how interest works and what to spend on.",
   "icon": "interest",
   "goal": "work out your interest and know why saving pays early on.",
   "visual": "gold-interest",
@@ -79,7 +79,7 @@
     "Interest is counted on the gold you hold when the round ends, so that is the number to watch.",
     "In stages 2 and 3, try to build up to {{maxInterestGold}} gold, because from then on you earn the full +{{maxInterest}} every round.",
     "Health matters too: if you're losing a lot of health, spending some savings on a big upgrade is fine. Spend down to 0 only when you're about to be knocked out.",
-    "Streak gold starts at {{streakStep1Length}} in a row and grows to +{{maxStreakGold}} a round at {{streakStep3Length}} or more. Even on a losing streak, play your strongest team, because that saves health.",
+    "Streak gold starts at {{streakStep1Length}} in a row and grows to +{{maxStreakGold}} a round at {{streakStep3Length}} or more. Even on a loss streak, play your strongest team, because that saves health.",
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],
   "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",

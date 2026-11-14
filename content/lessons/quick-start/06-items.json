@@ -4,7 +4,7 @@
   "track": "quick-start",
   "order": 6,
   "title": "Combine parts into finished items",
-  "subtitle": "Where item parts come from, how they combine, and who holds them.",
+  "subtitle": "Where item parts come from, how they combine and who holds them.",
   "icon": "combine",
   "goal": "combine item parts and choose which unit holds them.",
   "visual": "item-combine",
@@ -33,7 +33,7 @@
       "heading": "Who holds them",
       "lines": [
         "Items work best stacked on one unit rather than spread around.",
-        "Give them to your carry first, the unit that deals most of your damage, and to your main tank next.",
+        "Give them to your carry first, the unit that deals most of your damage, and to your main tank next, the tough front unit that takes the most hits.",
         "By stage 3 or 4, pick your carry and give it your best items."
       ],
       "figure": {"kind": "items", "show": "stacked"}

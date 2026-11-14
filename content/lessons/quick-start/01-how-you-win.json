@@ -43,10 +43,10 @@
     {
       "heading": "A good finish",
       "lines": [
-        "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes first.",
+        "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes 1st.",
         "If two players are knocked out in the same round, whoever fell less far below {{eliminatedAtHealth}} places higher; if that's equal, whoever had more health before the round does.",
         "Finishing in the top {{topPlacementCutoff}} counts as a good game, so you don't have to win to have played well.",
-        "First place is still the goal to aim for."
+        "1st place is still the goal to aim for."
       ],
       "figure": {"kind": "health", "show": "places"}
     },

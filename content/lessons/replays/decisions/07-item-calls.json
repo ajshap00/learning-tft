@@ -1,0 +1,401 @@
+{
+  "lessonId": "item-calls",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: an emblem late on",
+      "situations": [
+        {
+          "id": "late-emblem",
+          "title": "An emblem on a mostly built board",
+          "setup": [
+            "It's 4-5 and your 3-cost carry is 3-star holding three items, and your 3-star main tank holds three too.",
+            "You've just made an emblem, an item that gives its holder an extra trait.",
+            "Your board is mostly built, and a few units still have free item slots."
+          ],
+          "state": {
+            "stage": "4-5",
+            "health": 50,
+            "gold": 30,
+            "level": 7,
+            "xp": 20,
+            "results": "WLWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 3,
+            "highlight": "carry-and-tank",
+            "traits": true
+          },
+          "question": "Where does the emblem go?",
+          "options": [
+            {
+              "id": "step",
+              "text": "Give it to a unit whose trait it lifts a step",
+              "risk": "If no trait would go up a step it adds little, so check the trait list before you place it."
+            },
+            {
+              "id": "rebuild",
+              "text": "Rebuild your board around the emblem's trait",
+              "risk": "Tearing apart a mostly built board this late loses fights while you search for the new units."
+            },
+            {
+              "id": "bench",
+              "text": "Keep it on the bench until a better use comes along",
+              "risk": "An item on the bench helps in no fights, and late in the game there are few rounds left to wait."
+            }
+          ],
+          "bestOptionId": "step",
+          "matters": [
+            "Late in the game, an emblem is worth using when it switches a trait up a step.",
+            "Your carry and main tank have no free slots, so the emblem goes on another unit.",
+            "Your board is mostly built, so a new plan would cost rounds you don't have."
+          ],
+          "why": [
+            "Early, an emblem can point you at a trait; late, its job is to push a trait you already play up a step.",
+            "Look at the trait list, find a unit with a free slot whose new trait counts towards a step, and place it there.",
+            "Don't tear apart a mostly built board for one item."
+          ],
+          "changes": [
+            {
+              "if": "If it were stage 2",
+              "then": "The emblem could set your plan, because you'd have few units and many options left."
+            },
+            {
+              "if": "If your carry had a free slot",
+              "then": "Give the carry its own best item first, and use the emblem there only if it also lifts a trait."
+            }
+          ],
+          "figure": {
+            "kind": "recipe",
+            "item": "emblem"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Early in stage 2 you build a finished item that suits one kind of carry. How should it shape your plan?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Ignore it until stage 4"
+            },
+            {
+              "id": "b",
+              "text": "Treat it as a signal: following it is often the easiest direction"
+            },
+            {
+              "id": "c",
+              "text": "Sell the unit holding it"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Early in the game, a finished item that suits one kind of carry is a signal. Following it is often the easiest direction, because the item is already working."
+        },
+        {
+          "question": "Two items both look strong for your board. How do you choose?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Build the one that fixes how you're losing now"
+            },
+            {
+              "id": "b",
+              "text": "Build whichever sounds stronger"
+            },
+            {
+              "id": "c",
+              "text": "Build neither and wait"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "When two items both look good, the one that fixes how you're losing wins more fights. Build a tank item if the front line falls first, and a damage item if the enemy outlasts you."
+        },
+        {
+          "question": "Your carry casts spells. Which item suits it worst?",
+          "options": [
+            {
+              "id": "a",
+              "text": "An item that gives mana"
+            },
+            {
+              "id": "b",
+              "text": "An item that gives ability power"
+            },
+            {
+              "id": "c",
+              "text": "An attack damage item"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "An item is only as good as the unit holding it. Attack damage does little on a caster, so check the carry's damage type before you build."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: the carry gets jumped",
+      "situations": [
+        {
+          "id": "carry-jumped",
+          "title": "Your carry keeps dying first",
+          "setup": [
+            "It's 4-6, you're level 8, and your 4-cost carry holds two items while your main tank holds one.",
+            "In the last two fights, enemy units jumped onto your carry in the back row and it died first, while your front line barely took a hit.",
+            "You can build one more item this round."
+          ],
+          "state": {
+            "stage": "4-6",
+            "health": 46,
+            "gold": 24,
+            "level": 8,
+            "xp": 18,
+            "results": "WLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "highlight": "carry-and-tank"
+          },
+          "question": "What's the call?",
+          "options": [
+            {
+              "id": "damage",
+              "text": "Build the carry's third damage item",
+              "risk": "More damage helps only if the carry lives long enough to deal it, and right now it dies first."
+            },
+            {
+              "id": "tank",
+              "text": "Build the main tank's second item",
+              "risk": "Your front line wasn't being hit, so a tank item fixes a problem you don't have."
+            },
+            {
+              "id": "protect",
+              "text": "Move the carry beside the tank, then build it a defensive item",
+              "risk": "The carry deals a little less than it would with a third damage item, so some fights take longer."
+            }
+          ],
+          "bestOptionId": "protect",
+          "matters": [
+            "How you lose: the danger comes from units jumping to your back row, not through your front line.",
+            "Your tank is barely touched, so its items aren't what's missing.",
+            "Your carry already has two damage items, enough to win fights if it stays alive."
+          ],
+          "why": [
+            "Build for the part of the board that gives way first, and here that's the carry itself.",
+            "Moving it next to a sturdy unit costs nothing and gives it time, and a defensive item buys it a little more.",
+            "Once the carry survives the jump, its third damage item becomes the next call."
+          ],
+          "changes": [
+            {
+              "if": "If the front line fell first instead",
+              "then": "Build the main tank's item, because the carry is exposed as soon as the front line goes."
+            },
+            {
+              "if": "If your carry were built to fight in front",
+              "then": "A defensive item may already be part of its own build, so read its role before you choose."
+            },
+            {
+              "if": "With low health",
+              "then": "Build the defensive item now rather than waiting for a perfect part, because an item in the next fight beats a better one later."
+            }
+          ],
+          "figure": {
+            "kind": "items",
+            "show": "carry"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your health is high, and your carry's key item is one part away. Do you use your part on something else now?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, always build the moment you can"
+            },
+            {
+              "id": "b",
+              "text": "Waiting for the key item can be right here"
+            },
+            {
+              "id": "c",
+              "text": "Give the part to the weakest unit"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Holding parts is like holding gold: it costs strength now and buys a better item later. With high health and the key item one part away, waiting can be right; otherwise build now."
+        },
+        {
+          "question": "You built the strongest-looking item for a unit that can't use it. What did that cost you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Both parts, because a finished item can't be split"
+            },
+            {
+              "id": "b",
+              "text": "Nothing, because you can split it later"
+            },
+            {
+              "id": "c",
+              "text": "Only the gold the parts were worth"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A finished item can't be split back into parts, so a wrong call wastes both. Check the holder's damage type and job first."
+        },
+        {
+          "question": "When is a specific item usually best built?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Before anything else, in your first stage"
+            },
+            {
+              "id": "b",
+              "text": "Only in stage 5"
+            },
+            {
+              "id": "c",
+              "text": "Once you know who will hold it"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A specific item does one job for one kind of unit, so it's strongest once your plan is clear and you know its holder."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: a tank item, no tank",
+      "situations": [
+        {
+          "id": "tank-item-early",
+          "title": "A tank item before the tank arrives",
+          "setup": [
+            "It's 4-1 and your board levels to 8 first, so an early unit in your back row still holds your 4-cost carry's two items.",
+            "Nothing in your front row holds an item, and your main tank joins the board once you level.",
+            "You've just picked up the parts to make a tank item."
+          ],
+          "state": {
+            "stage": "4-1",
+            "health": 50,
+            "gold": 40,
+            "level": 7,
+            "xp": 28,
+            "results": "LLW"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "highlight": "carry"
+          },
+          "question": "Who gets the tank item?",
+          "options": [
+            {
+              "id": "front",
+              "text": "Build it now for a front-row unit",
+              "risk": "That unit leaves once your main tank arrives, so you'll have to move the item then."
+            },
+            {
+              "id": "holder",
+              "text": "Build it for the unit holding your carry's items",
+              "risk": "It stands in the back row and is rarely hit, so a tank item does little there."
+            },
+            {
+              "id": "wait",
+              "text": "Keep the parts until your main tank arrives",
+              "risk": "Parts on the bench help in no fights, and a loss with four enemy units left costs {{lossWith4}} health here."
+            }
+          ],
+          "bestOptionId": "front",
+          "matters": [
+            "An item is only as good as the unit holding it, and a tank item needs a unit that gets hit.",
+            "Your front row takes the first hits, and none of it holds an item.",
+            "Stage 4 losses cost {{stageDamage}} plus the enemy units left, so an item working now beats one waiting on the bench."
+          ],
+          "why": [
+            "A tank item on a front-row unit wins fights from the next round, the same reason a holder carries your carry's items.",
+            "When the main tank arrives, sell the front-row unit and its item comes back to your bench, ready for the tank.",
+            "A back-row unit is rarely hit, so the same item there would do little."
+          ],
+          "changes": [
+            {
+              "if": "If your main tank were already on the board",
+              "then": "Give it straight to the tank, because it holds your front line for the rest of the game."
+            },
+            {
+              "if": "If your front line already held well",
+              "then": "Build for whatever gives way first instead, which may be your carry's next item."
+            }
+          ],
+          "figure": {
+            "kind": "recipe",
+            "item": "tank"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your health is low. Your parts make a good-enough item now, or a perfect one in a round or two. What fits?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Wait for the perfect one"
+            },
+            {
+              "id": "b",
+              "text": "Hold the parts until stage 5"
+            },
+            {
+              "id": "c",
+              "text": "Build the good-enough item now"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Parts on the bench help in no fights. At low health, an item in the next fight beats a better one later."
+        },
+        {
+          "question": "A new attack item could go on your attack carry or on a caster beside it. Who gets it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The attack carry"
+            },
+            {
+              "id": "b",
+              "text": "The caster"
+            },
+            {
+              "id": "c",
+              "text": "Whichever unit costs more"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "An item is only as good as the unit holding it. Attack items belong on a unit that deals attack damage."
+        },
+        {
+          "question": "Which item is safe to build before you know your final carry?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A specific item for one kind of unit"
+            },
+            {
+              "id": "b",
+              "text": "A flexible item that many carries can use"
+            },
+            {
+              "id": "c",
+              "text": "Any item, since you can split it later"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Whichever carry you end up with can probably use a flexible item, so it's safe early. A specific item waits until you know its holder."
+        }
+      ]
+    }
+  ]
+}

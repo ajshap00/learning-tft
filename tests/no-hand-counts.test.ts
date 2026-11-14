@@ -28,6 +28,9 @@ const FILES = [
   "components/lesson/LessonsPage.tsx",
   "components/lesson/LessonIndexBoard.tsx",
   "components/lesson/LessonNav.tsx",
+  ...sources("components/hub"),
+  "components/quiz/QuizHub.tsx",
+  "app/(app)/(player)/quizzes/page.tsx",
 ];
 
 describe("no hand-typed counts", () => {

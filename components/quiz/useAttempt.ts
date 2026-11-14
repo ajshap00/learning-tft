@@ -25,6 +25,12 @@ export function deviceHistory(): QuizHistory {
   return parseHistory(history.read());
 }
 
+/** The attempt history, kept current (empty on the server and during hydration). */
+export function useDeviceHistory(): QuizHistory {
+  const raw = useDeviceRaw(history);
+  return useMemo(() => parseHistory(raw), [raw]);
+}
+
 export function saveDeviceHistory(next: QuizHistory) {
   history.write(serializeHistory(next));
 }

@@ -2,12 +2,12 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { play } from "@/components/game/motion";
+import { calm, play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
-import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
+import { ArrowRightIcon, BookIcon, CheckIcon, ChevronDownIcon, QuestionIcon, RetryIcon } from "./icons";
 import { finishStoredReplay } from "./replayStorage";
 import { completeLesson } from "./useProgress";
 
@@ -22,6 +22,11 @@ export type LessonCheckProps = {
   replayId?: string;
   /** "What you learned" (LessonRecap), shown once the last question is answered, above the way on. */
   recap?: ReactNode;
+  /**
+   * "From the cards": a short recap of the lesson's cards, beside the question on wide screens and a
+   * press-to-open list under it on phones. A "not quite" points back at it.
+   */
+  cards?: ReactNode;
 };
 
 type Feedback = "none" | "retry" | "correct";
@@ -31,9 +36,11 @@ type Feedback = "none" | "retry" | "correct";
  * option, press Check, see kind feedback. A "not quite" pick is marked as
  * tried and the player picks again; the answer is only shown once they find
  * it. After the last question the lesson is marked done (first try counts
- * only when every question was right the first time).
+ * only when every question was right the first time). With `cards`, a recap
+ * of the lesson's cards sits beside the question (wide screens) or folds under
+ * it (phones), and a "not quite" offers a way back to it, never the answer.
  */
-export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, recap }: LessonCheckProps) {
+export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, recap, cards }: LessonCheckProps) {
   const router = useRouter();
   const baseId = useId();
   const [index, setIndex] = useState(0);
@@ -46,6 +53,10 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
   const tileRefs = useRef<Record<string, HTMLLabelElement | null>>({});
   const actionRef = useRef<HTMLDivElement | null>(null);
   const questionRef = useRef<HTMLSpanElement | null>(null);
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const asideRef = useRef<HTMLElement | null>(null);
+  const foldRef = useRef<HTMLDivElement | null>(null);
+  const foldButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const check = checks[index];
   const { question, correctOptionId, explanation } = check;
@@ -98,15 +109,27 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
     setSelected(null);
     setFeedback("retry");
     setAnnouncement(
-      `Not quite. "${pickedText}" is marked as tried. Pick another answer, then press Check again.`,
+      `Not quite. "${pickedText}" is marked as tried.${cards ? " Look back at the cards for help." : ""} Pick another answer, then press Check again.`,
     );
     // The Check button is disabled again, so move focus back into the options.
     const firstOpen = options.find((o) => !nextTried.includes(o.id));
     if (firstOpen) optionRefs.current[firstOpen.id]?.focus();
   }
 
-  return (
-    <section aria-labelledby={`${baseId}-question`}>
+  /** From a "not quite": bring the cards recap into view (the aside beside the question, or the list under it, opened) and move focus to it. */
+  function showCards() {
+    const aside = asideRef.current;
+    const wide = aside !== null && aside.getClientRects().length > 0;
+    if (!wide) setCardsOpen(true);
+    requestAnimationFrame(() => {
+      (wide ? aside : foldRef.current)?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+      // Focus lands on the aside (named "From this lesson's cards") or on the opened list's own button.
+      (wide ? aside : foldButtonRef.current)?.focus({ preventScroll: true });
+    });
+  }
+
+  const section = (
+    <section aria-labelledby={`${baseId}-question`} className="min-w-0">
       {total > 1 && (
         <div className="mb-4 flex items-center gap-3">
           <p className="text-base font-bold text-sky">
@@ -189,6 +212,27 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
         </div>
       </fieldset>
 
+      {cards && (
+        // Phones: the cards recap folds under the question (wide screens have it beside the question instead).
+        <div ref={foldRef} className="mt-4 scroll-mt-6 scroll-mb-28 rounded-control bg-surface lg:hidden">
+          <button
+            ref={foldButtonRef}
+            type="button"
+            aria-expanded={cardsOpen}
+            aria-controls={`${baseId}-cards`}
+            onClick={() => setCardsOpen((o) => !o)}
+            className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-control bg-transparent px-4 text-left text-base font-bold text-ink-muted hover:text-ink"
+          >
+            <BookIcon size={18} />
+            <span className="flex-1">From the cards</span>
+            <ChevronDownIcon size={18} className={`transition-transform duration-200 ease-snap ${cardsOpen ? "rotate-180" : ""}`} />
+          </button>
+          <div id={`${baseId}-cards`} hidden={!cardsOpen} className="px-4 pb-4">
+            {cards}
+          </div>
+        </div>
+      )}
+
       {/* Screen readers hear the result here; the panel below is the visual version. */}
       <p aria-live="polite" className="sr-only">
         {announcement}
@@ -202,11 +246,23 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-paper text-retry">
             <RetryIcon size={20} />
           </span>
-          <p className="leading-snug">
-            <strong className="block text-lg text-retry">Not quite</strong>
-            That one is marked as tried. Have another look and pick a different answer.
-            <span className="hidden lg:inline"> The cards beside the question can help.</span>
-          </p>
+          <div className="min-w-0 leading-snug">
+            <p className="m-0">
+              <strong className="block text-lg text-retry">Not quite</strong>
+              That one is marked as tried. {cards ? "Look back at the cards, then pick a different answer." : "Have another look and pick a different answer."}
+            </p>
+            {cards && (
+              <button
+                type="button"
+                onClick={showCards}
+                className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-base font-bold text-ink underline decoration-retry underline-offset-4 hover:bg-paper/60"
+              >
+                <BookIcon size={16} />
+                <span className="lg:hidden">Open the cards</span>
+                <span className="hidden lg:inline">See the cards beside the question</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -249,5 +305,21 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
         </Button>
       </div>
     </section>
+  );
+
+  if (!cards) return section;
+  return (
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] lg:gap-14">
+      {section}
+      <aside
+        ref={asideRef}
+        tabIndex={-1}
+        aria-label="From this lesson's cards"
+        className="hidden scroll-mt-6 rounded-control outline-none focus:outline-3 focus:outline-offset-4 focus:outline-focus lg:sticky lg:top-6 lg:block"
+      >
+        <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">From the cards</h2>
+        {cards}
+      </aside>
+    </div>
   );
 }

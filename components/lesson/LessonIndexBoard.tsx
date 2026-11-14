@@ -250,10 +250,11 @@ function TrackLane({
               <li key={lesson.id} className={`relative ${lit ? "py-1" : ""}`}>
                 {i > 0 && <RailHalf look={look} at="top" joined={isDone && doneAt(i - 1)} delay={delay(0)} />}
                 {i < total - 1 && <RailHalf look={look} at="bottom" joined={isDone && doneAt(i + 1)} delay={delay(1)} />}
+                {/* Every row is a 48px target (the course's tap size), so rows sit on a 48px pitch: a smaller row with a larger hit area would overlap its neighbours. */}
                 <Link
                   href={lessonHref(track.id, lesson.id)}
                   aria-current={lit ? "step" : undefined}
-                  className={`group relative grid min-h-11 items-center grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2.5 rounded-control px-1.5 text-ink no-underline transition-colors duration-150 lg:min-h-10 ${
+                  className={`group relative grid min-h-12 items-center grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2.5 rounded-control px-1.5 text-ink no-underline transition-colors duration-150 ${
                     lit ? `bg-raised py-2.5 shadow-lift ring-2 ${look.ring}` : "py-1 hover:bg-surface"
                   }`}
                 >

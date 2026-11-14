@@ -66,8 +66,10 @@ function ordered(players: RacePlayer[]): RacePlayer[] {
  * game's rule (the stage's base damage plus 1 per enemy unit left standing,
  * lib/game/player-damage); the crossed swords mark the player you fight next.
  * The fights are an example game. Win a fight and Lose a fight sit at the top,
- * under the picture label and the round, so they are in view on load. Parts a
- * card can point at: the player list, what your fight did and your own row.
+ * under the picture label and the round, so they are in view on load. A quiet
+ * key under the list says how a round is named ("2-1": stage 2, round 1) and
+ * what the small number on a picture is (the level). Parts a card can point
+ * at: the player list, what your fight did and your own row.
  */
 export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (string | null)[] }) {
   const [state, setState] = useState(startRace);
@@ -109,6 +111,8 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
   const you = state.players.find((p) => p.you)!;
   const lost = state.hits[YOU];
   const { name: roundName, stage } = raceRound(state.round);
+  // The key's example: the first round the race plays ("2-1"), named the way the label names every round.
+  const firstRound = raceRound(1);
   const opponentHit = state.round > 0 && !lost && fought && state.hits[fought] ? ([fought, state.hits[fought]] as const) : undefined;
 
   return (
@@ -118,7 +122,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
       labelAside={
         // The round, on the label's line: the cause comes before the list shows the effect.
         <p aria-hidden="true" className="m-0 text-sm font-bold text-ink tabular">
-          {state.round === 0 ? "Before 2-1" : `Round ${roundName}`}
+          {state.round === 0 ? `Before ${firstRound.name}` : `Round ${roundName}`}
           <span className="font-normal text-ink-muted"> · {state.players.filter((p) => p.place === null).length} players left</span>
         </p>
       }
@@ -254,6 +258,22 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
             );
           })}
         </ol>
+
+        {/* A quiet key for the two marks a beginner has not met yet: the round's name and the level badge. */}
+        <p className="m-0 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ink/10 px-1 pt-2 text-xs leading-snug text-ink-muted">
+          <span>
+            <strong className="font-bold text-ink tabular">{firstRound.name}</strong> means stage {firstRound.stage}, round {firstRound.name.split("-")[1]}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="flex size-4 items-center justify-center rounded-full game-button text-[0.65rem] leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular"
+            >
+              4
+            </span>
+            The small number on a picture is that player&apos;s level
+          </span>
+        </p>
       </Scene>
     </Stage>
   );

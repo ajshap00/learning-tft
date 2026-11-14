@@ -18,7 +18,7 @@
         "Every unit also has a mana bar, and when the bar is full, the unit casts its ability."
       ],
       "figure": {"kind": "units", "pick": "roles"},
-      "focus": "jobs"
+      "focus": "damage"
     },
     {
       "heading": "Attack, Magic or Hybrid",

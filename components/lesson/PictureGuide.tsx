@@ -84,16 +84,38 @@ export function PictureGuide({
     if (readShowAll()) setShowAll(true);
   }, []);
 
-  // When the lit part is out of the window (a tall picture, or a phone), offer to bring it into view.
+  // When the lit part is wholly out of the window (a tall picture, or a phone), offer to bring it into view. The
+  // part is looked up afresh on each check, because a picture may redraw it (a new fight, a new question).
   useEffect(() => {
-    const el = region ? boxRef.current?.querySelector(`[data-focus-region="${region}"]`) : null;
-    if (!el || typeof IntersectionObserver === "undefined") {
+    if (!region) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOffscreen(false);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => setOffscreen(!entry.isIntersecting), { threshold: 0 });
-    observer.observe(el);
-    return () => observer.disconnect();
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const parts = Array.from(boxRef.current?.querySelectorAll<HTMLElement>(`[data-focus-region="${region}"]`) ?? []);
+      const seen = parts.some((part) => {
+        const box = part.getBoundingClientRect();
+        return box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
+      });
+      setOffscreen(parts.length > 0 && !seen);
+    };
+    const soon = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    const resize = new ResizeObserver(soon);
+    if (boxRef.current) resize.observe(boxRef.current);
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", soon);
+      window.removeEventListener("resize", soon);
+    };
   }, [region]);
 
   function toggle() {

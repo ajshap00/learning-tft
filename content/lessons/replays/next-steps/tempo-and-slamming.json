@@ -81,7 +81,7 @@
       ],
       "checks": [
         {
-          "question": "It's stage 4, your health is medium, and two parts make a good but not perfect item for your carry. What fits?",
+          "question": "It's stage 4, your health is medium and two parts make a good but not perfect item for your carry. What fits?",
           "options": [
             {
               "id": "a",
@@ -378,7 +378,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Greedy play spends health on purpose. That only works when you have health to spare, and early, while losses are still cheap."
+          "explanation": "Greedy play spends health on purpose. That only works when you have health to spare and it's still early, while losses are cheap."
         },
         {
           "question": "You built an item in stage 2, and now you'd like its parts back for something else. What happens?",

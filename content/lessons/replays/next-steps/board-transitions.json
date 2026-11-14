@@ -174,7 +174,7 @@
           "options": [
             {
               "id": "level",
-              "text": "Level to 8 and put the strong unit from your bench on",
+              "text": "Level to 8 and put the strong unit from your bench on the board",
               "risk": "It costs {{levelGold}} gold and leaves {{goldAfterLevel}}, so you earn less interest from here on."
             },
             {
@@ -202,7 +202,7 @@
           "changes": [
             {
               "if": "With low health",
-              "then": "Level and keep spending on upgrades until the board can win, because saved gold is no use once you're out."
+              "then": "Level and keep spending on upgrades until the board can win, because saved gold is no use once you're knocked out."
             },
             {
               "if": "If your carry were still 1-star",
@@ -317,7 +317,7 @@
             {
               "id": "roll",
               "text": "Roll at level 8 for your carry's third copy",
-              "risk": "If the copy doesn't show, you've spent gold you could have put towards a level."
+              "risk": "If the copy doesn't show up, you've spent gold you could have put towards a level."
             },
             {
               "id": "level",
@@ -333,7 +333,7 @@
           "bestOptionId": "roll",
           "matters": [
             "Your carry is a core unit, and it's 1-star with a second copy already on the bench, so one more copy upgrades it.",
-            "A 2-star has much more health and attack damage than the same unit at 1 star, so that upgrade changes every fight.",
+            "A 2-star has much more health and hits much harder than the same unit at 1 star, so that upgrade changes every fight.",
             "You hold {{rolls}} rerolls' worth of gold, or level 9 for {{levelGold}} with {{rollsAfterLevel}} rerolls left after it."
           ],
           "why": [

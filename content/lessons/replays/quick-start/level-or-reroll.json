@@ -99,11 +99,11 @@
           "id": "level-or-reroll-r2-unit-ready",
           "title": "A strong 4-cost unit on the bench",
           "setup": [
-            "It's 4-1 and your board is the kind that levels up first, because it's built around pricier units.",
+            "It's 4-2, you've just picked this round's augment, and your board is the kind that levels up first, because it's built around pricier units.",
             "A strong 4-cost unit sits on your bench, ready for the board, and adding it would raise one trait to its next step and switch on another.",
             "Your health is medium, you have no pairs on the bench, and you hold 44 gold."
           ],
-          "state": { "stage": "4-1", "health": 52, "gold": 44, "level": 7, "xp": 28, "results": "LWLWL" },
+          "state": { "stage": "4-2", "health": 52, "gold": 44, "level": 7, "xp": 28, "results": "LWLWL" },
           "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true, "traits": true },
           "question": "Do you level up or roll?",
           "options": [
@@ -127,17 +127,19 @@
           "matters": [
             "A strong unit is ready for the board, so levelling is a sure gain: one more slot, and it fights at once.",
             "That unit also lifts one trait to its next step and switches on another, which makes the whole team stronger.",
-            "With no pairs on the bench, a reroll has little to turn into a 2-star."
+            "With no pairs on the bench, a reroll has little to turn into a 2-star.",
+            "This round's augment is already picked, so no new card is coming that could change what the board needs."
           ],
           "why": [
             "Levelling pays off when one more unit switches on a trait or a strong unit is already on your bench, and here both are true.",
             "Rolling pays off most with several pairs, which you don't have.",
-            "At medium health waiting has a cost, so take the sure gain now and rebuild your savings from what's left."
+            "At medium health waiting has a cost, and with the augment picked there's nothing left to wait for, so take the sure gain now and rebuild your savings from what's left."
           ],
           "changes": [
             { "if": "With several pairs and no strong unit", "then": "Roll at level 7 instead, because each reroll is a chance to finish an upgrade." },
             { "if": "With high health and under {{maxInterestGold}} gold", "then": "You could save another round and level once your gold is higher, because your health can take a loss." },
-            { "if": "If the bench unit added nothing", "then": "Levelling would spend gold for very little, so hold, or roll if you have pairs." }
+            { "if": "If the bench unit added nothing", "then": "Levelling would spend gold for very little, so hold, or roll if you have pairs." },
+            { "if": "If it were 4-1, a round before the augment", "then": "With your health steady, you could wait one round, see the card, then decide on the level." }
           ],
           "figure": { "kind": "odds", "levels": [7, 8], "cost": 4 }
         }

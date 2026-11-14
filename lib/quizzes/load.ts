@@ -11,7 +11,7 @@ import { augmentChoiceView } from "@/lib/lessons/augment-examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
-import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
+import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, xpToNext, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
 import { toQuizKit, validateScenarios, type KitExtras } from "./kit";
 import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData } from "./types";
 
@@ -98,7 +98,14 @@ export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullabl
       kind: s.kind,
       subject: s.subject,
       difficulty: s.difficulty,
-      facts: { round: s.facts.round, level: s.facts.level, health: s.facts.health, gold: s.facts.gold, streak: s.facts.streak ?? 0 },
+      facts: {
+        round: s.facts.round,
+        level: s.facts.level,
+        health: s.facts.health,
+        gold: s.facts.gold,
+        streak: s.facts.streak ?? 0,
+        ...(s.facts.xp !== undefined ? { xp: { have: s.facts.xp, need: xpToNext(s.facts.level, rules)! } } : {}),
+      },
       board: s.board.map((p) => ({ unitId: p.unitId, row: p.row, col: p.col, stars: p.stars, itemIds: p.itemIds ?? [] })),
       bench: (s.bench ?? []).map((b) => ({ unitId: b.unitId, stars: b.stars })),
       components: s.components ?? [],

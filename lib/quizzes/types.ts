@@ -264,7 +264,8 @@ export type QuizScenarioData = {
   kind: ScenarioKind;
   subject: QuizSubject;
   difficulty: Difficulty;
-  facts: { round: string; level: number; health: number; gold: number; streak: number };
+  /** `xp`: experience gained towards the next level and what that level takes, when the scenario gives it. */
+  facts: { round: string; level: number; health: number; gold: number; streak: number; xp?: { have: number; need: number } };
   board: { unitId: string; row: number; col: number; stars: number; itemIds: string[] }[];
   bench: { unitId: string; stars: number }[];
   components: string[];

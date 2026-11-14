@@ -19,7 +19,7 @@
     "pairs": 1,
     "context": "Your board won its last fight comfortably, and nothing on your bench or in your shop would improve it.",
     "answer": "save",
-    "explanation": "You're healthy, on pace, and nothing you could buy adds much this round. Hold and reach {{maxInterestGold}} gold, so when you level to 8 you have the gold to roll there."
+    "explanation": "You're healthy, on pace, and nothing you could buy adds much this round. The 4-2 augment comes next and may change what you want to buy, so hold and reach {{maxInterestGold}} gold: when you level to 8, you'll have the gold to roll there."
   },
   {
     "id": "behind-at-4-1",
@@ -30,7 +30,7 @@
     "pairs": 1,
     "context": "Stage 4 has started, fights now cost more health, and a strong 4-cost unit waits on your bench with no room on the board.",
     "answer": "level",
-    "explanation": "Level 7 around 4-1 is a common pace, and you're at 6 with a strong unit waiting for a slot. Buy experience first: one more unit helps every fight from here on."
+    "explanation": "Level 7 around 4-1 is a common pace, and you're at 6 with a strong unit waiting for a slot. This level only catches you up, so buy it now rather than wait for the 4-2 augment: one more unit helps every fight from here on."
   },
   {
     "id": "behind-at-5-1",

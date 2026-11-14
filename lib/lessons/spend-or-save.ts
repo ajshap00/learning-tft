@@ -19,6 +19,15 @@
  *   or a unit waits and you have gold above the top interest step to spend on
  *   experience.
  *
+ * The table reads one round on its own and knows nothing of the round number.
+ * Timing is the lesson's job, not the table's: the round before an augment
+ * round, with health to spare and a board holding its own, waiting one round
+ * to see the card can beat the table's level (the advanced quiz's
+ * "wait-for-the-4-2-augment"). So the spend-or-save quiz states that no
+ * augment round comes next, and the lesson text says when the table's move
+ * waits a round. Adding the round as a sixth input was left out on purpose:
+ * it would double the moments and the picture's path.
+ *
  * The lesson picture walks the same table as a short path (`walkPath`): your
  * health first, then only the yes/no questions that can still change the move,
  * in a fixed order per health band. Which questions show is worked out from

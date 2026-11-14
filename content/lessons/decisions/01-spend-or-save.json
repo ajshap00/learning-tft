@@ -72,7 +72,7 @@
       "lines": [
         "With medium health, level up if a strong unit is ready for the board, or roll if you hold several pairs; with neither, hold your gold until pairs arrive.",
         "With low health there's no room left, so act now: roll hard or level and roll, or with little gold, no pairs and a strong unit ready, level alone.",
-        "Sitting still, or levelling slowly with nothing to add, only costs more health.",
+        "Check the round too: with medium health, a steady board and an augment round next, waiting a round to see the card can beat levelling now.",
         "Losses also grow as the game goes on: in stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left, {{lossStage5With3Units}}."
       ],
       "figure": {

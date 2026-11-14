@@ -1,0 +1,328 @@
+{
+  "lessonId": "your-opening",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: no item, no upgrades",
+      "situations": [
+        {
+          "id": "bare-opening",
+          "title": "An opening with nothing to build on",
+          "setup": [
+            "It's 2-3 and none of your four units is 2-star yet, and none of them holds an item.",
+            "You took an economy card at your first augment, and you've lost both fights in stage 2 so far.",
+            "Your health is still high."
+          ],
+          "state": {
+            "stage": "2-3",
+            "health": 86,
+            "gold": 14,
+            "level": 4,
+            "xp": 2,
+            "results": "LL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2
+          },
+          "question": "Which plan do you pick for the rest of stage 2?",
+          "options": [
+            {
+              "id": "wins",
+              "text": "Spend to start winning from here",
+              "risk": "With no item and no upgrades, your gold buys little strength, and a win streak you can't keep pays little."
+            },
+            {
+              "id": "save",
+              "text": "Save, and keep fielding your strongest board",
+              "risk": "You'll probably lose more fights, so the gold must buy you a strong board by stage 4."
+            },
+            {
+              "id": "middle",
+              "text": "Spend a little each round and see",
+              "risk": "Mixed results earn no streak gold and still cost health, which is the worst of both plans."
+            }
+          ],
+          "bestOptionId": "save",
+          "matters": [
+            "The win-streak checklist asks for an item on a 2-star unit, some upgrades and an item or combat card, and you tick none of them.",
+            "An economy card pays more the longer you save, so it points towards saving.",
+            "Stage 2 losses are cheap: one with two enemy units left costs {{lossWith2}} health."
+          ],
+          "why": [
+            "Saving suits an opening with no clear direction, few upgrades and an economy card, which is exactly this one.",
+            "Saving means holding your gold while you still field your best units, not losing on purpose.",
+            "Each loss adds loss streak gold and an earlier carousel pick, while the gold you hold earns interest."
+          ],
+          "changes": [
+            {
+              "if": "If you'd taken a combat card",
+              "then": "That's one box; you'd still want an item on a 2-star and some upgrades before spending to win."
+            },
+            {
+              "if": "If a key unit arrived with an item",
+              "then": "That's a clear signal, so point your plan at its board, and decide again by the end of stage 2."
+            },
+            {
+              "if": "If it were stage 4",
+              "then": "Saving would cost far more, because losses grow each stage, so by then the gold must already have bought a strong board."
+            }
+          ],
+          "figure": {
+            "kind": "augments",
+            "show": "kinds"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "You've decided to save through stage 2. What does that mean for your board?",
+          "options": [
+            { "id": "a", "text": "Sell units so you lose faster" },
+            { "id": "b", "text": "Keep fielding your strongest units and only hold your gold" },
+            { "id": "c", "text": "Leave spaces empty to save gold" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Saving means holding your gold while you still play your strongest board. Losing on purpose only costs extra health."
+        },
+        {
+          "question": "You hold three parts, and two of them make an item your 2-star unit can use. Which two do you combine?",
+          "options": [
+            { "id": "a", "text": "The pair that makes its item and leaves a part useful for many boards" },
+            { "id": "b", "text": "Any pair, as long as an item gets built" },
+            { "id": "c", "text": "None, until a fourth part arrives" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "An early item on an upgraded unit helps you win now, and the part you keep decides what the next part can finish. Keep the one that makes strong items for many boards."
+        },
+        {
+          "question": "You saved through stage 2 and it's now early stage 3. What should you have decided?",
+          "options": [
+            { "id": "a", "text": "Which player to lose to next" },
+            { "id": "b", "text": "How to keep saving until stage 5" },
+            { "id": "c", "text": "The round in stage 3 or 4 when you'll spend the gold" }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Saving only pays if the gold becomes a strong board in time, and you must be strong by stage 4. Pick the round you'll spend it."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: a streak worth keeping",
+      "situations": [
+        {
+          "id": "opening-worth-a-streak",
+          "title": "Three wins and every box ticked",
+          "setup": [
+            "It's 2-5 and you've won all three fights this stage, and your best unit is a 2-star 1-cost unit holding an item.",
+            "Two more units have pairs on the bench, and you took a combat card at your first augment.",
+            "Your health is full, and scouting shows the boards you could meet next have no 2-star units holding items."
+          ],
+          "state": {
+            "stage": "2-5",
+            "health": 100,
+            "gold": 22,
+            "level": 4,
+            "xp": 6,
+            "results": "WWW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "carryStars": 2,
+            "pairs": 2,
+            "highlight": "carry"
+          },
+          "question": "How do you play the rest of stage 2?",
+          "options": [
+            {
+              "id": "save",
+              "text": "Hold your gold and let the streak end if it ends",
+              "risk": "Your board is ready to win now, and letting the streak go gives up streak gold, health kept and health the others lose."
+            },
+            {
+              "id": "spend",
+              "text": "Spend some gold to finish pairs and keep winning",
+              "risk": "You earn less interest this stage, so you'll have less saved when the bigger spending moments come."
+            },
+            {
+              "id": "all-in",
+              "text": "Roll everything now for 3-stars",
+              "risk": "A 3-star takes {{copiesForThreeStar}} copies, and spending to nothing leaves no gold for stage 3, when the streak only needs your board to stay ahead."
+            }
+          ],
+          "bestOptionId": "spend",
+          "matters": [
+            "All four boxes are ticked: an item on a 2-star unit, some upgrades, a combat card and next opponents that look beatable.",
+            "Your streak is {{streakLength}} long, so it pays +{{streakGold}} a round on top of +{{pvpWinGold}} for each win.",
+            "Two pairs mean a few rerolls can finish an upgrade."
+          ],
+          "why": [
+            "With every box ticked, play for wins: a streak you can keep pays streak gold, saves your health and costs others theirs.",
+            "Spend only what keeps the board ahead, mostly finishing pairs, and keep the rest earning interest.",
+            "Scout again each round, because the streak is worth paying for only while the next opponents stay beatable."
+          ],
+          "changes": [
+            {
+              "if": "If the next opponents looked stronger",
+              "then": "Save for now and scout again, because a streak you can't keep pays little."
+            },
+            {
+              "if": "With no item on any unit",
+              "then": "Build one from your parts first, because an item on an upgraded unit is the most reliable way to keep winning."
+            },
+            {
+              "if": "If you'd taken an economy card",
+              "then": "Three boxes are still ticked, so scout: if the next opponents look beatable, keeping the streak can still be right."
+            }
+          ],
+          "figure": {
+            "kind": "streak",
+            "results": "WWW"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your next opponents look beatable, but no unit of yours holds an item and you have few upgrades. How safe is playing for wins?",
+          "options": [
+            { "id": "a", "text": "Not very: too few boxes are ticked, so saving may suit you better" },
+            { "id": "b", "text": "Very safe, because beatable opponents are all that matters" },
+            { "id": "c", "text": "Safe, as long as you roll every round" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Play for wins when most boxes are true: an item on a 2-star unit, some upgrades, an item or combat card and beatable opponents. One box out of four isn't enough."
+        },
+        {
+          "question": "You can't make the exact item your best unit wants. What fits?",
+          "options": [
+            { "id": "a", "text": "Wait until you can build the exact one" },
+            { "id": "b", "text": "Build one that does the same job" },
+            { "id": "c", "text": "Give your parts to your weakest unit" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "An item you can use now helps you win now. If you can't make the exact one, an item that does the same job is fine."
+        },
+        {
+          "question": "Why scout the next opponents before you spend to keep a streak?",
+          "options": [
+            { "id": "a", "text": "Scouting adds gold to the streak" },
+            { "id": "b", "text": "The shop only opens after you scout" },
+            { "id": "c", "text": "A streak you can't keep pays little, so they must look beatable" }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Spending to keep a streak only pays while you keep winning. If the next boards look stronger, save for now and scout again."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: tempted to stop saving",
+      "situations": [
+        {
+          "id": "saving-through-stage-2",
+          "title": "Four losses while you save",
+          "setup": [
+            "It's 2-6 and you chose to save this stage, so you've lost four in a row while holding your gold.",
+            "One early unit holds two items, but nothing on your board is 2-star, and your plan levels high in stage 4 for a 4-cost carry.",
+            "Your health is still high."
+          ],
+          "state": {
+            "stage": "2-6",
+            "health": 78,
+            "gold": 36,
+            "level": 4,
+            "xp": 8,
+            "results": "LLLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "highlight": "carry"
+          },
+          "question": "Your streak gold and interest are building. What now?",
+          "options": [
+            {
+              "id": "roll",
+              "text": "Roll down now to stop the losses",
+              "risk": "Stage 2 losses are the cheapest of the game, and rolling now ends the streak gold and spends gold your stage 4 board needs."
+            },
+            {
+              "id": "keep",
+              "text": "Keep saving and keep fielding your strongest board",
+              "risk": "You'll take a few more small losses, so the gold must become a strong board by stage 4."
+            },
+            {
+              "id": "swap",
+              "text": "Win a round or two, then go back to saving",
+              "risk": "Switching plans every round gives mixed results: no streak gold, and health lost anyway."
+            }
+          ],
+          "bestOptionId": "keep",
+          "matters": [
+            "A loss here with three enemy units left costs {{lossWith3}} health, among the smallest losses of the game.",
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, and your gold earns +{{interest}} interest.",
+            "Your plan's big moment comes in stage 4, so the gold already has a job waiting."
+          ],
+          "why": [
+            "You picked saving for good reasons and nothing has changed, so stick with it for a few rounds rather than changing your mind.",
+            "Every loss now is cheap, while streak gold and interest grow your savings round by round.",
+            "The real deadline is stage 4, when a loss costs {{damageStage4}} plus the enemy units left, so plan the round you'll spend."
+          ],
+          "changes": [
+            {
+              "if": "If your health were dropping fast",
+              "then": "Spend earlier, in stage 3, because the plan only works with health left for the rest of the game."
+            },
+            {
+              "if": "If a 2-star key unit with fitting items arrived",
+              "then": "That's new information and a stronger board, so playing for wins can become the better plan."
+            },
+            {
+              "if": "If it were 4-1",
+              "then": "Spend now: losses are big from here, and saved gold must become a strong board."
+            }
+          ],
+          "figure": {
+            "kind": "streak",
+            "results": "LLLL"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "When does an augment count as a clear signal in the opening?",
+          "options": [
+            { "id": "a", "text": "Whenever it's a combat card" },
+            { "id": "b", "text": "When it points towards one plan" },
+            { "id": "c", "text": "Only at the third augment round" }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A clear signal is something that points one way: an early key unit with an item it can use, or an augment that points towards one plan."
+        },
+        {
+          "question": "You saved through stage 2 and reach stage 4 with lots of gold but a weak board. What's the danger?",
+          "options": [
+            { "id": "a", "text": "From far behind there's no reliable way back, so the gold must become a strong board now" },
+            { "id": "b", "text": "Interest stops being paid in stage 4" },
+            { "id": "c", "text": "Loss streaks pay nothing in stage 4" }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Saving's risk is real: losses grow each stage, so you must be strong by stage 4. Spend the gold on your board before the losses pile up."
+        },
+        {
+          "question": "An item on an upgraded unit early in the game does two jobs. What are they?",
+          "options": [
+            { "id": "a", "text": "It earns interest and saves gold" },
+            { "id": "b", "text": "It switches on traits and adds a board slot" },
+            { "id": "c", "text": "It starts winning fights and points you towards the carry that wants it" }
+          ],
+          "correctOptionId": "c",
+          "explanation": "An early item on an upgraded unit is the most reliable way to start winning, and the carry that wants that item becomes your plan."
+        }
+      ]
+    }
+  ]
+}

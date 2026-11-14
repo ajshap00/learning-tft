@@ -1,0 +1,397 @@
+{
+  "lessonId": "team-strength",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: the enemy heals it back",
+      "situations": [
+        {
+          "id": "enemy-heals-back",
+          "title": "Your damage keeps getting healed back",
+          "setup": [
+            "It's 4-3, you're level 8, and your 4-cost carry holds two items while your main tank holds one.",
+            "You lost the last two fights the same way: the enemy front line kept healing, so your carry's damage never finished it.",
+            "You can build one more item this round, and scouting shows several boards in the lobby heal a lot."
+          ],
+          "state": {
+            "stage": "4-3",
+            "health": 50,
+            "gold": 30,
+            "level": 8,
+            "xp": 12,
+            "results": "WLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Which box do you fill with this item?",
+          "options": [
+            {
+              "id": "damage",
+              "text": "A third damage item for your carry",
+              "risk": "More damage still gets healed back, so the enemy front line can outlast your carry again."
+            },
+            {
+              "id": "anti-heal",
+              "text": "An item that adds anti-heal",
+              "risk": "It adds less raw damage than a pure damage item, so it helps less against boards that barely heal."
+            },
+            {
+              "id": "tank",
+              "text": "A second item for your main tank",
+              "risk": "Your front line wasn't what lost these fights, and the enemy still heals back whatever your carry deals."
+            }
+          ],
+          "bestOptionId": "anti-heal",
+          "matters": [
+            "How you lost: the enemy healed back your damage, so your carry never broke through.",
+            "Anti-heal is a yes-or-no box, and right now your board doesn't have it.",
+            "Scouting says healing is common in this lobby, so the box will matter in more than one fight."
+          ],
+          "why": [
+            "When a yes-or-no box is empty and the enemy relies on it, filling it changes the fight more than adding to a box that's already ticked.",
+            "Anti-heal cuts the enemy's healing, so the damage your carry already deals finally sticks.",
+            "After that, your next item goes back to the scale boxes, like more damage or more health up front."
+          ],
+          "changes": [
+            {
+              "if": "If the lobby barely heals",
+              "then": "Anti-heal can wait, so build your carry's next damage item instead."
+            },
+            {
+              "if": "If your front line fell first",
+              "then": "Build the main tank's item, because a carry can't use its damage once the front line is gone."
+            },
+            {
+              "if": "If one of your units already gives anti-heal",
+              "then": "The box is ticked already, so build for a scale box instead."
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your carry holds two attack damage items but attacks slowly, and fights end before it does much. Which box is emptiest?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A third attack damage item"
+            },
+            {
+              "id": "b",
+              "text": "Attack speed, so it hits more often"
+            },
+            {
+              "id": "c",
+              "text": "More health on the carry"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A carry needs a damage stat plus attack speed or mana. A damage stat mixed with attack speed beats a pile of only one, so the slow attacks are the gap."
+        },
+        {
+          "question": "Your melee carry has good items but keeps dying before it lands many hits. What does it need first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Protection or healing, so it keeps hitting"
+            },
+            {
+              "id": "b",
+              "text": "A third damage item"
+            },
+            {
+              "id": "c",
+              "text": "A pricier unit beside it"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A melee carry fights up close, so it needs protection or healing to keep hitting. Damage it never gets to deal doesn't help."
+        },
+        {
+          "question": "It's stage 5. Your board ticks every damage box, but nothing stuns, weakens or reaches the enemy's back line. What does that tell you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The board is finished"
+            },
+            {
+              "id": "b",
+              "text": "Only damage boxes matter late in the game"
+            },
+            {
+              "id": "c",
+              "text": "The tank checklist still has an empty box"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Ways to stop enemy damage, such as a stun, weakening effects or units that reach their back line, are on the tank checklist. By the late game, aim to tick every box that applies to your board."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: a tank with one resistance",
+      "situations": [
+        {
+          "id": "one-resistance-tank",
+          "title": "Your tank melts to attack damage",
+          "setup": [
+            "It's 4-2, you're level 8 and every unit on your board is 2-star, your 4-cost carry included.",
+            "Your main tank holds one item, which gives magic resist and some health, and the carry holds two.",
+            "In the last two fights your tank fell early to boards dealing mostly attack damage, and you can build one more item."
+          ],
+          "state": {
+            "stage": "4-2",
+            "health": 52,
+            "gold": 28,
+            "level": 8,
+            "xp": 6,
+            "results": "WWLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "upgraded": true,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Which item do you build?",
+          "options": [
+            {
+              "id": "more-mr",
+              "text": "A second magic resist item for the tank",
+              "risk": "Magic resist does nothing against attack damage, so the tank stays soft against the very boards that beat you."
+            },
+            {
+              "id": "armor",
+              "text": "An armor item for the tank",
+              "risk": "It does nothing against magic damage, though the item the tank already holds covers that."
+            },
+            {
+              "id": "carry",
+              "text": "A third damage item for the carry",
+              "risk": "If the tank still falls early, your carry is exposed before it can use the extra damage."
+            }
+          ],
+          "bestOptionId": "armor",
+          "matters": [
+            "How you lost: the tank fell early, and the damage that beat it was attack damage.",
+            "Armor cuts only attack damage, and magic resist cuts only magic damage, while health counts against both.",
+            "Your tank has magic resist and some health, but nothing that cuts attack damage."
+          ],
+          "why": [
+            "A second resistance of the same kind leaves the weak spot the enemy already found.",
+            "An armor item covers that weak spot, so the tank holds against both kinds of damage.",
+            "With the front line holding, your carry gets time to use the two damage items it has, and its third item becomes the next call."
+          ],
+          "changes": [
+            {
+              "if": "If magic damage had beaten the tank instead",
+              "then": "Add health, which counts against both kinds, because a second magic resist item would leave attack damage as a weak spot."
+            },
+            {
+              "if": "If the tank held but the enemy outlasted you",
+              "then": "Build the carry's third damage item, because damage is now what's missing."
+            },
+            {
+              "if": "If your carry fell first, with the tank untouched",
+              "then": "Check range and protection first: move the carry away from where the enemy attacks."
+            }
+          ],
+          "figure": {
+            "kind": "items",
+            "show": "tank"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your caster carry has plenty of ability power but casts rarely. Which box is missing?",
+          "options": [
+            {
+              "id": "a",
+              "text": "More ability power"
+            },
+            {
+              "id": "b",
+              "text": "Armor"
+            },
+            {
+              "id": "c",
+              "text": "Mana, so it casts more often"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A carry needs a damage stat plus attack speed or mana. A caster with lots of ability power that rarely casts is missing the mana half."
+        },
+        {
+          "question": "The enemy front line is very tough and your carry's hits barely dent it. Which damage box helps most?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Lowering enemy resistances"
+            },
+            {
+              "id": "b",
+              "text": "Healing on your carry"
+            },
+            {
+              "id": "c",
+              "text": "More health on your tank"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Lowering enemy resistances makes every hit count for more, which is exactly what you need against a tough front line."
+        },
+        {
+          "question": "Your ranged carry stands safely at the back and keeps hitting until the end of each fight, but you still lose. Which box is least likely to be the problem?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A damage stat"
+            },
+            {
+              "id": "b",
+              "text": "Range, or something protecting your carry"
+            },
+            {
+              "id": "c",
+              "text": "Anti-heal"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A carry that stays alive and keeps hitting already has range or protection. The gap is more likely damage, or anti-heal if the enemy heals."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: the last slot late on",
+      "situations": [
+        {
+          "id": "pricier-unit-late",
+          "title": "Who earns the last slot",
+          "setup": [
+            "It's 5-1 and your board stayed low until its 3-stars were done, then levelled to 8.",
+            "Your 1-cost carry is 3-star with three items, and your main tank is 3-star too.",
+            "One unit on your board adds to no trait and ticks no box, so you're replacing it, and you have three choices."
+          ],
+          "state": {
+            "stage": "5-1",
+            "health": 48,
+            "gold": 26,
+            "level": 8,
+            "xp": 20,
+            "results": "LWLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Which unit takes the slot?",
+          "options": [
+            {
+              "id": "pricey",
+              "text": "A 5-cost unit whose trait you don't play",
+              "risk": "It shares no trait with your board and ticks no empty box, so it adds less than its price suggests."
+            },
+            {
+              "id": "trait",
+              "text": "A cheaper unit that switches your carry's trait up a step",
+              "risk": "Its own stats are lower than the 5-cost's, so it adds less on its own."
+            },
+            {
+              "id": "tank",
+              "text": "A second tank, though your front line already holds",
+              "risk": "Your front line isn't losing you fights, so the slot fixes a problem you don't have."
+            }
+          ],
+          "bestOptionId": "trait",
+          "matters": [
+            "Every unit should add to a trait that helps your carry, or bring something from the checklists.",
+            "A costlier unit isn't automatically better, so ask what each one adds.",
+            "Your front line already holds, so more front line isn't a gap."
+          ],
+          "why": [
+            "A trait step that boosts your carry helps in every fight, which is more than a lone unit's stats.",
+            "The 5-cost unit's price says it's strong on its own, but on this board it would add nothing to what your carry does.",
+            "Ask the same question before every late unit: what does it add to my carry or the checklists?"
+          ],
+          "changes": [
+            {
+              "if": "If the 5-cost unit stunned the enemy back line",
+              "then": "It could earn the slot, because it would tick an empty box on the tank checklist."
+            },
+            {
+              "if": "If your front line kept falling first",
+              "then": "The second tank becomes the right call, because health up front is now the gap."
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your tank holds one armor item, one magic resist item and one health item. Why is that a good mix?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Each resistance covers one kind of damage, and health counts against both"
+            },
+            {
+              "id": "b",
+              "text": "Armor and magic resist each cut every kind of damage"
+            },
+            {
+              "id": "c",
+              "text": "Three different items always beat three of the same"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Armor cuts only attack damage and magic resist only magic damage, while health counts against both. Mixing them leaves no weak spot for the enemy to find."
+        },
+        {
+          "question": "The enemy carry sits in their back line and shreds your team before your front line reaches it. Which tank-checklist box helps?",
+          "options": [
+            {
+              "id": "a",
+              "text": "A third item on your carry"
+            },
+            {
+              "id": "b",
+              "text": "Units that reach the enemy back line, or a stun"
+            },
+            {
+              "id": "c",
+              "text": "More armor on your back line"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, weakening effects, or units that reach the enemy's back line."
+        },
+        {
+          "question": "You lost a stage 4 fight and want to fix your board. What's the useful question to ask?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Which unit in the shop costs the most?"
+            },
+            {
+              "id": "b",
+              "text": "Which box was unticked in that fight?"
+            },
+            {
+              "id": "c",
+              "text": "How much gold can I save next round?"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A lost fight usually points at a missing box, such as anti-heal, resistances or a carry that never got to hit. Name it, then fill it with your next item or unit."
+        }
+      ]
+    }
+  ]
+}

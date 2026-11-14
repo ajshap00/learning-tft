@@ -465,15 +465,16 @@ export function GameScreen({
   return (
     <div>
       {/*
-        One control deck above the picture: the part buttons on a sunken track (one sideways-scrolling row on
-        phones, wrapping from sm), and the picked part's explanation under them in the same panel.
+        One control deck above the picture, outlined like the picture's frame so it reads as the picture's own
+        controls (not another page-wide bar): the part buttons (one sideways-scrolling row on phones, wrapping
+        from sm), a hairline, and the picked part's explanation under them in the same panel.
       */}
-      <div hidden={!parts} className="rounded-card bg-surface shadow-card">
+      <div hidden={!parts} className="rounded-card bg-surface ring-1 ring-line">
         <div
           ref={partRow}
           role="group"
           aria-label="Parts of the game screen"
-          className="relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line bg-sunken/60 p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+          className="relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
         >
           <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-top-left rounded-control bg-raised opacity-0 ring-2 ring-accent ring-inset" />
           {ORDER.map((id) => (
@@ -508,14 +509,15 @@ export function GameScreen({
         that holds the stage bar, the board (with its team-size mark over its top edge), the bench and the
         shop's cards on one centre line; the shop bar runs along the bottom. It keeps a readable size and, on a phone,
         scrolls sideways in its box, starting with the highlighted part (the board by default) in view.
-        One cue tells the two modes apart; the picture itself is the same. A badge on the frame's top-left edge
-        (outside the scrolling box, so it never scrolls away): quiet "Look around" on the still picture ("Picture of the game" while the
+        One cue tells the two modes apart; the picture itself is the same. A badge just above the frame's top-left corner
+        (outside the scrolling box, so it never scrolls away; above the frame, not on its edge, so it never covers the
+        picked part's tag on the items column or trait list): quiet "Look around" on the still picture ("Picture of the game" while the
         part row is hidden), a pink "Your turn" with one entrance pop in the practice round, whose frame also gets a pink ring.
       */}
-      <div className="relative mt-5">
+      <div className="relative mt-10">
         <p
           key={playing ? "play" : "look"}
-          className={`pointer-events-none absolute -top-3.5 left-3 z-10 m-0 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
+          className={`pointer-events-none absolute bottom-full left-3 z-10 mx-0 mt-0 mb-1 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
             playing ? "animate-pop bg-primary text-on-primary shadow-press" : "bg-surface text-ink-muted ring-1 ring-line-strong"
           }`}
         >

@@ -111,8 +111,8 @@ const ROW =
   "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-left no-underline transition-colors duration-150 hover:bg-raised sm:px-3";
 
 /**
- * The cheat sheet's search: one box and a row of filter chips (All, Units,
- * Items, Traits, Augments, Game terms) over an index built on the server from
+ * The cheat sheet's search: one field, a box with a row of filter chips (All,
+ * Units, Items, Traits, Augments, Game terms) along its lower edge, over an index built on the server from
  * the page's own data. Matches as you type (case, accents and punctuation
  * ignored; prefix, then a word inside, then a part of a word; one typo when
  * nothing else matches), and the chips count the matches per kind. A result
@@ -193,74 +193,80 @@ export function CheatSheetSearch({
       </h2>
       <p className="mt-1 max-w-prose text-sm text-ink-muted">Units, items, traits and augments from {setLabel}, plus game terms from every set.</p>
 
-      <div className="relative mt-3 flex items-center">
-        <svg
-          aria-hidden="true"
-          width="18"
-          height="18"
-          viewBox="0 0 18 18"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          className="pointer-events-none absolute left-4 text-ink-muted"
-        >
-          <circle cx="8" cy="8" r="5.5" />
-          <path d="m12.5 12.5 3.5 3.5" />
-        </svg>
-        <input
-          ref={input}
-          id={CHEAT_SEARCH_ID}
-          type="search"
-          value={query}
-          onChange={(e) => change({ query: e.target.value })}
-          onKeyDown={onInputKey}
-          placeholder="Search by name"
-          autoComplete="off"
-          spellCheck={false}
-          enterKeyHint="search"
-          aria-describedby="search-status"
-          className="block min-h-14 w-full min-w-0 scroll-mt-24 rounded-control border-2 border-line-strong bg-sunken pr-14 pl-11 text-base text-ink placeholder:text-ink-muted hover:border-ink-muted [&::-webkit-search-cancel-button]:appearance-none"
-        />
-        {query !== "" && (
-          <button
-            type="button"
-            onClick={clear}
-            className="absolute right-1 inline-flex size-12 cursor-pointer items-center justify-center rounded-control text-ink-muted hover:bg-raised hover:text-ink"
+      {/*
+        One search field: the box and its filter chips share a frame (the chips sit on its lower edge, under a
+        hairline), so the chips read as part of the search, not as another row of navigation.
+      */}
+      <div className="mt-4 rounded-control border-2 border-line-strong bg-sunken transition-colors duration-150 hover:border-ink-muted has-[input:focus-visible]:border-ink-muted has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-3 has-[input:focus-visible]:outline-focus has-[input:focus-visible]:outline-solid">
+        <div className="relative flex items-center">
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="pointer-events-none absolute left-4 text-ink-muted"
           >
-            <span className="sr-only">Clear the search</span>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="m3.5 3.5 9 9M12.5 3.5l-9 9" />
-            </svg>
-          </button>
-        )}
-      </div>
-
-      <div role="group" aria-label="Show" className="mt-3 flex flex-wrap gap-2">
-        {SEARCH_FILTERS.map((f) => {
-          const on = f.id === filter;
-          const count = typed && f.id !== "all" ? result.counts[f.id] : typed ? total : null;
-          return (
+            <circle cx="8" cy="8" r="5.5" />
+            <path d="m12.5 12.5 3.5 3.5" />
+          </svg>
+          <input
+            ref={input}
+            id={CHEAT_SEARCH_ID}
+            type="search"
+            value={query}
+            onChange={(e) => change({ query: e.target.value })}
+            onKeyDown={onInputKey}
+            placeholder="Search by name"
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            aria-describedby="search-status"
+            className="block min-h-14 w-full min-w-0 scroll-mt-24 rounded-t-control bg-transparent pr-14 pl-11 text-base text-ink placeholder:text-ink-muted focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          {query !== "" && (
             <button
-              key={f.id}
               type="button"
-              aria-pressed={on}
-              onClick={() => change({ filter: on && f.id !== "all" ? "all" : f.id })}
-              className={`inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-full px-4 text-base font-bold transition-colors duration-150 ${
-                on ? "bg-ink text-surface" : "bg-raised text-ink hover:bg-sunken"
-              }`}
+              onClick={clear}
+              className="absolute right-1 inline-flex size-12 cursor-pointer items-center justify-center rounded-control text-ink-muted hover:bg-raised hover:text-ink"
             >
-              {f.label}
-              {count !== null && (
-                <span className={`tabular text-sm ${on ? "text-surface" : "text-ink-muted"}`}>
-                  <span className="sr-only">, </span>
-                  {count}
-                  <span className="sr-only"> {count === 1 ? "match" : "matches"}</span>
-                </span>
-              )}
+              <span className="sr-only">Clear the search</span>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <path d="m3.5 3.5 9 9M12.5 3.5l-9 9" />
+              </svg>
             </button>
-          );
-        })}
+          )}
+        </div>
+
+        <div role="group" aria-label="Show" className="flex flex-wrap gap-1 border-t border-line p-1.5">
+          {SEARCH_FILTERS.map((f) => {
+            const on = f.id === filter;
+            const count = typed && f.id !== "all" ? result.counts[f.id] : typed ? total : null;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => change({ filter: on && f.id !== "all" ? "all" : f.id })}
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 sm:text-base ${
+                  on ? "bg-ink text-surface" : "text-ink-muted hover:bg-raised hover:text-ink"
+                }`}
+              >
+                {f.label}
+                {count !== null && (
+                  <span className={`tabular text-sm ${on ? "text-surface" : "text-ink-muted"}`}>
+                    <span className="sr-only">, </span>
+                    {count}
+                    <span className="sr-only"> {count === 1 ? "match" : "matches"}</span>
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filter === "augment" && augmentsLesson && (

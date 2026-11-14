@@ -18,7 +18,7 @@ import {
   type MasterRecord,
   type Sort,
 } from "@/lib/boards/filters";
-import { STRENGTH_ORDER, type Strength } from "@/lib/boards/strength";
+import { STRENGTH_ORDER, type RatedStrength } from "@/lib/boards/strength";
 import { CompareView } from "./CompareView";
 import { CompCard } from "./CompCard";
 import { CompNumbers } from "./CompNumbers";
@@ -91,7 +91,7 @@ function useInView<T extends Element>() {
 
 /**
  * The Boards page's browser. One calm default view: the boards with a full
- * plan in Strong, Playable, Niche and Not rated yet sections, each a grid of
+ * plan in Strong, Playable and Niche sections, each a grid of
  * compact cards (./CompCard). One tidy control bar, sticky at the top: a
  * search box, a single Filters button (play style, main trait, carry,
  * difficulty, emblem; picked values show as removable chips under the bar)
@@ -112,14 +112,14 @@ export function BoardsBrowser({
   meanings,
   goodFirst,
 }: {
-  /** Every comp in the meta database, in rank order. */
+  /** Every rated comp in the meta database, in rank order (the page leaves comps with no play numbers out). */
   records: MasterRecord[];
   /** The saved main boards that have a full card (meta-boards.json ids). */
   mains: string[];
   cards: Record<string, ReactNode>;
   /** Versions of each main board that has variations, by main board id. */
   tabs: Record<string, BrowserTab[]>;
-  meanings: Record<Strength, string>;
+  meanings: Record<RatedStrength, string>;
   /** Boards marked "Good first board". */
   goodFirst: string[];
 }) {
@@ -492,7 +492,7 @@ function Tier({
   hrefFor,
   onOpen,
 }: {
-  strength: Strength;
+  strength: RatedStrength;
   meaning: string;
   records: MasterRecord[];
   tabs: Record<string, BrowserTab[]>;

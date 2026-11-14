@@ -9,7 +9,7 @@ import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
 import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { getMetaDatabase } from "@/lib/boards/database";
 import { currentPatch } from "@/lib/sets";
-import { STRENGTH_MEANING } from "@/lib/boards/strength";
+import { isRated, ratedBoards, STRENGTH_MEANING } from "@/lib/boards/strength";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
 
@@ -42,14 +42,21 @@ function pickAdvice(boards: Pick<BoardView, "goodFirst" | "difficulty" | "name">
 export default function BoardsPage() {
   const data = getRecommendedBoards();
   const db = getMetaDatabase();
-  const mains = data?.boards.filter((b) => !b.variantOf) ?? [];
-  const byId = new Map(data?.boards.map((b) => [b.id, b]));
+  // Only rated boards and comps show (owner, 2026-11-14): one with no play numbers is left off the page, Compare included.
+  // A card shows only when its board and its comp are both rated, so the section (the comp's label) and the chip (the board's) agree.
+  const ratedComps = db?.records.filter(isRated) ?? [];
+  const ratedCards = new Set(ratedComps.flatMap((r) => (r.cardId ? [r.cardId] : [])));
+  const boards = ratedBoards((data?.boards ?? []).filter((b) => ratedCards.has(b.id)));
+  const shown = new Set(boards.map((b) => b.id));
+  const records = ratedComps.map((r) => (r.cardId && !shown.has(r.cardId) ? { ...r, cardId: null } : r));
+  const mains = boards.filter((b) => !b.variantOf);
+  const byId = new Map(boards.map((b) => [b.id, b]));
   const now = currentPatch();
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Recommended boards" intro={data && data.boards.length > 0 ? "The boards doing best this patch, each with a short plan to follow." : undefined} />
-      {data && db && data.boards.length > 0 ? (
+      <PageHeader title="Recommended boards" intro={boards.length > 0 ? "The boards doing best this patch, each with a short plan to follow." : undefined} />
+      {data && db && boards.length > 0 ? (
         <>
           {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
           <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
@@ -64,9 +71,9 @@ export default function BoardsPage() {
           </p>
 
           <BoardsBrowser
-            records={db.records}
+            records={records}
             mains={mains.map((b) => b.id)}
-            cards={Object.fromEntries(data.boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
+            cards={Object.fromEntries(boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
             meanings={STRENGTH_MEANING}
             goodFirst={mains.filter((b) => b.goodFirst).map((b) => b.id)}
             tabs={Object.fromEntries(

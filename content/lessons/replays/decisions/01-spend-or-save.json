@@ -83,9 +83,18 @@
         {
           "question": "Your health is low and gold is short. There are no pairs on your bench, but a strong unit sits there ready for the board. What fits?",
           "options": [
-            { "id": "a", "text": "Hold until you reach {{maxInterestGold}} gold" },
-            { "id": "b", "text": "Level, so the strong unit goes on the board" },
-            { "id": "c", "text": "Roll the little gold you have" }
+            {
+              "id": "a",
+              "text": "Hold until you reach {{maxInterestGold}} gold"
+            },
+            {
+              "id": "b",
+              "text": "Level, so the strong unit goes on the board"
+            },
+            {
+              "id": "c",
+              "text": "Roll the little gold you have"
+            }
           ],
           "correctOptionId": "b",
           "explanation": "Low health means act now, never hold. With little gold and nothing to finish, a few rolls rarely hit, while a level with a strong unit ready is a sure gain."
@@ -93,9 +102,18 @@
         {
           "question": "Medium health, no pairs, nothing ready on your bench, and you're well short of {{maxInterestGold}} gold. What fits?",
           "options": [
-            { "id": "a", "text": "Roll until the gold runs out" },
-            { "id": "b", "text": "Level to add whatever unit you can find" },
-            { "id": "c", "text": "Hold and let pairs arrive from the shop" }
+            {
+              "id": "a",
+              "text": "Roll until the gold runs out"
+            },
+            {
+              "id": "b",
+              "text": "Level to add whatever unit you can find"
+            },
+            {
+              "id": "c",
+              "text": "Hold and let pairs arrive from the shop"
+            }
           ],
           "correctOptionId": "c",
           "explanation": "With medium health you roll for pairs or level for a strong unit, and here you have neither. A roll or a level would buy little, so hold and keep earning interest until something worth spending on shows up."
@@ -103,9 +121,18 @@
         {
           "question": "Low health, plenty of gold and several pairs on your bench, but nothing ready to add. What fits?",
           "options": [
-            { "id": "a", "text": "Roll hard for the pairs" },
-            { "id": "b", "text": "Level first, then see" },
-            { "id": "c", "text": "Hold one more round for interest" }
+            {
+              "id": "a",
+              "text": "Roll hard for the pairs"
+            },
+            {
+              "id": "b",
+              "text": "Level first, then see"
+            },
+            {
+              "id": "c",
+              "text": "Hold one more round for interest"
+            }
           ],
           "correctOptionId": "a",
           "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, which is the quickest way to a stronger board."
@@ -122,15 +149,15 @@
           "setup": [
             "It's 3-5 and your board stays at level 6 to roll for a 2-cost carry, which is 1-star holding two items.",
             "No unit on your board has a second copy on the bench, and nothing on the bench is ready to go in.",
-            "Your health is medium after a mixed stage, and you're well short of {{maxInterestGold}} gold."
+            "Your health is medium after a rough start, and you're well short of {{maxInterestGold}} gold."
           ],
           "state": {
             "stage": "3-5",
-            "health": 50,
+            "health": 55,
             "gold": 34,
             "level": 6,
             "xp": 14,
-            "results": "WLLWL"
+            "results": "LLLWLWLL"
           },
           "scene": {
             "plan": "reroll",
@@ -192,9 +219,18 @@
         {
           "question": "High health, no win streak and no pairs, with a strong unit on your bench, but you hold less than {{maxInterestGold}} gold. What fits?",
           "options": [
-            { "id": "a", "text": "Level now, even though it cuts your interest" },
-            { "id": "b", "text": "Hold, and level once you have gold above {{maxInterestGold}}" },
-            { "id": "c", "text": "Roll down for upgrades" }
+            {
+              "id": "a",
+              "text": "Level now, even though it cuts your interest"
+            },
+            {
+              "id": "b",
+              "text": "Hold, and level once you have gold above {{maxInterestGold}}"
+            },
+            {
+              "id": "c",
+              "text": "Roll down for upgrades"
+            }
           ],
           "correctOptionId": "b",
           "explanation": "With high health, a level is worth buying with the gold above {{maxInterestGold}}, which earns no extra interest. Below that, your health can pay for a loss while the gold keeps earning."
@@ -202,9 +238,18 @@
         {
           "question": "Low health, plenty of gold, several pairs, and a strong unit ready on your bench. What fits?",
           "options": [
-            { "id": "a", "text": "Roll only, and leave the unit on the bench" },
-            { "id": "b", "text": "Level only, and keep the rest for interest" },
-            { "id": "c", "text": "Level, then roll" }
+            {
+              "id": "a",
+              "text": "Roll only, and leave the unit on the bench"
+            },
+            {
+              "id": "b",
+              "text": "Level only, and keep the rest for interest"
+            },
+            {
+              "id": "c",
+              "text": "Level, then roll"
+            }
           ],
           "correctOptionId": "c",
           "explanation": "Low health with a lot of gold calls for the strongest move. Level for the sure gain of the strong unit, then roll for the pairs, because gold you hold now only costs health."
@@ -212,9 +257,18 @@
         {
           "question": "Your board is the same in two games, with no pairs and nothing to add. Why can holding be right at medium health but wrong at low health?",
           "options": [
-            { "id": "a", "text": "Low health leaves no room for more losses, so you act now" },
-            { "id": "b", "text": "Interest isn't paid at low health" },
-            { "id": "c", "text": "The shop shows better units at low health" }
+            {
+              "id": "a",
+              "text": "Low health leaves no room for more losses, so you act now"
+            },
+            {
+              "id": "b",
+              "text": "Interest isn't paid at low health"
+            },
+            {
+              "id": "c",
+              "text": "The shop shows better units at low health"
+            }
           ],
           "correctOptionId": "a",
           "explanation": "Medium health can still pay for a loss while pairs arrive. Low health can't, so you roll or level straight away instead of waiting."
@@ -300,9 +354,18 @@
         {
           "question": "Stage 4, low health, plenty of gold, no pairs on your bench, and a level would add a strong unit. What fits?",
           "options": [
-            { "id": "a", "text": "Hold now and spend next round" },
-            { "id": "b", "text": "Level, then roll" },
-            { "id": "c", "text": "Buy experience slowly over two rounds" }
+            {
+              "id": "a",
+              "text": "Hold now and spend next round"
+            },
+            {
+              "id": "b",
+              "text": "Level, then roll"
+            },
+            {
+              "id": "c",
+              "text": "Buy experience slowly over two rounds"
+            }
           ],
           "correctOptionId": "b",
           "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding, or levelling slowly with nothing else, only costs more health."
@@ -310,9 +373,18 @@
         {
           "question": "Medium health, a strong unit ready on your bench, and no pairs. What fits?",
           "options": [
-            { "id": "a", "text": "Level, so the unit goes on the board" },
-            { "id": "b", "text": "Roll for upgrades" },
-            { "id": "c", "text": "Hold until pairs arrive" }
+            {
+              "id": "a",
+              "text": "Level, so the unit goes on the board"
+            },
+            {
+              "id": "b",
+              "text": "Roll for upgrades"
+            },
+            {
+              "id": "c",
+              "text": "Hold until pairs arrive"
+            }
           ],
           "correctOptionId": "a",
           "explanation": "With medium health, levelling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything."
@@ -320,9 +392,18 @@
         {
           "question": "Your health is low and you keep holding a big pile of gold, waiting for the perfect moment. What usually happens?",
           "options": [
-            { "id": "a", "text": "Interest grows until it pays for the losses" },
-            { "id": "b", "text": "The shop starts showing better units" },
-            { "id": "c", "text": "You keep losing health, and gold left when you're knocked out is wasted" }
+            {
+              "id": "a",
+              "text": "Interest grows until it pays for the losses"
+            },
+            {
+              "id": "b",
+              "text": "The shop starts showing better units"
+            },
+            {
+              "id": "c",
+              "text": "You keep losing health, and gold left when you're knocked out is wasted"
+            }
           ],
           "correctOptionId": "c",
           "explanation": "Every loss while you wait costs health, and gold you still hold when you're knocked out buys nothing. Once your health is low, spend before the next loss."

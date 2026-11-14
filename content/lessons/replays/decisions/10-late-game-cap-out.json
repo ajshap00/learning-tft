@@ -101,23 +101,23 @@
           "explanation": "The board stands or falls on its essential units, so upgrade them before the flex slots."
         },
         {
-          "question": "When is a board capped?",
+          "question": "Four players are left. The player just below you has as much health as you and beats you sometimes. Do you sell units for a risky roll?",
           "options": [
             {
               "id": "a",
-              "text": "When the shop can barely improve it at your final level"
+              "text": "Yes, a bold move is always worth it late"
             },
             {
               "id": "b",
-              "text": "When you hold {{maxInterestGold}} gold"
+              "text": "No: keep the board that beats them and make safe upgrades"
             },
             {
               "id": "c",
-              "text": "When it has one 3-star unit"
+              "text": "Yes, but only with your carry"
             }
           ],
-          "correctOptionId": "a",
-          "explanation": "A capped board has every unit upgraded as far as you can reasonably get it, at your final level. Until then, spend on the upgrades that remain."
+          "correctOptionId": "b",
+          "explanation": "When the player below you could still pass you, a failed gamble could cost you a place. Keep the board that beats them and spend only on safe upgrades."
         },
         {
           "question": "Four players are left and you'll meet the same opponent again. What do you position against?",
@@ -192,7 +192,7 @@
           "why": [
             "When the player below you could still pass you, keep the board that beats them and spend only on safe upgrades.",
             "A level and a few flex upgrades make the board stronger for sure, while selling units for a gamble could make it weaker.",
-            "Look at the health of the players around you before you take a risk, not only at your own."
+            "The spend-or-save table would hold here, but late in the game few rounds are left for interest to pay you back, so safe upgrades beat saving."
           ],
           "changes": [
             {
@@ -216,23 +216,23 @@
       ],
       "checks": [
         {
-          "question": "Late in the game, what does levelling buy compared with rolling?",
+          "question": "Your board is capped, and you'll meet the leader next. What's the best use of your planning time?",
           "options": [
             {
               "id": "a",
-              "text": "Levelling buys one more unit and better 5-cost odds; rolling buys upgrades at your level"
+              "text": "Scout the leader and move your carry and tank to meet its board"
             },
             {
               "id": "b",
-              "text": "They buy the same thing"
+              "text": "Roll for any unit the shop shows"
             },
             {
               "id": "c",
-              "text": "Levelling upgrades your units; rolling adds a slot"
+              "text": "Sell a unit to rebuild your interest"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A late level adds a unit and makes 5-cost units more common, while rolling hunts for upgrades at the level you're at."
+          "explanation": "Once you're capped, positioning matters more than gold. Look at where the leader's damage comes from and where its units landed, and place your carry and tank to meet it."
         },
         {
           "question": "Before you take a late risk, whose health should you look at?",
@@ -365,42 +365,42 @@
           "explanation": "Each {{xpCost}} gold always buys {{xpPerBuy}} experience, but the last levels need so much experience that they cost a lot of gold."
         },
         {
-          "question": "What does a final board need, at its simplest?",
+          "question": "When is a bold late move cheap?",
           "options": [
             {
               "id": "a",
-              "text": "As many 5-cost units as possible"
+              "text": "Whenever you hold plenty of gold"
             },
             {
               "id": "b",
-              "text": "A carry with full items, a front line that holds, and units that switch traits up and tick checklist boxes"
+              "text": "When the player below you is close behind"
             },
             {
               "id": "c",
-              "text": "Three units of every trait"
-            }
-          ],
-          "correctOptionId": "b",
-          "explanation": "A final board needs a carry with its full set of items and a front line that holds long enough. Around them, the other units switch traits up and tick the checklist boxes."
-        },
-        {
-          "question": "What is gold you still hold at the end of a game worth?",
-          "options": [
-            {
-              "id": "a",
-              "text": "It counts towards your place"
-            },
-            {
-              "id": "b",
-              "text": "It carries over to your next game"
-            },
-            {
-              "id": "c",
-              "text": "Nothing, so spend it on the upgrades that remain"
+              "text": "When your place is nearly secured, so failing costs little"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Until your board is capped, gold you still hold at the end is wasted, so spend it on the upgrades that remain."
+          "explanation": "Look at the health of the players around you before taking a risk. If nobody below can pass you, a bold move that misses costs little, and it may win you a higher place."
+        },
+        {
+          "question": "With three players left, you'll face a different opponent next round from last round. Do you keep last round's layout?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, a capped board needs no changes"
+            },
+            {
+              "id": "b",
+              "text": "No: scout who you'll meet and position against their board"
+            },
+            {
+              "id": "c",
+              "text": "Yes, layouts only matter against the leader"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "With few players left you know who you'll meet, so position against that board. The right layout depends on who you meet."
         }
       ]
     }

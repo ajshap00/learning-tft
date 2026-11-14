@@ -29,12 +29,12 @@ const MAX_LEVEL = 9;
 function caption(state: RaceState): string {
   const top = rules.topPlacementCutoff;
   const you = state.players.find((p) => p.you)!;
-  const rule = `A top ${top} finish counts as a good game; the last one standing is 1st.`;
+  const rule = `A top-${top} finish counts as a good game; the last one standing is 1st.`;
   if (state.round === 0) return `This is the player list from the side of the game screen. Everyone starts with ${rules.startingHealth} health. ${rule}`;
   if (state.over) {
     return you.place === 1 ? `You finished 1st. ${rule}` : `You finished ${ordinal(you.place!)}${you.place! <= top ? `, in the top ${top}` : ""}. ${rule}`;
   }
-  if (you.place !== null) return `You finished ${ordinal(you.place)}${you.place <= top ? `: a top ${top} finish, so a good game` : ""}. Places are handed out from the bottom.`;
+  if (you.place !== null) return `You finished ${ordinal(you.place)}${you.place <= top ? `: a top-${top} finish, so a good game` : ""}. Places are handed out from the bottom.`;
   const lost = state.hits[YOU];
   const { name, stage } = raceRound(state.round);
   return lost
@@ -151,7 +151,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
           {state.round === 0 ? (
             <p className="m-0 text-sm leading-snug text-ink-muted">Everyone starts on {rules.startingHealth} health. Play a round to see who loses some.</p>
           ) : you.place !== null && !out.has(YOU) ? (
-            <p className="m-0 text-sm leading-snug text-ink-muted">You are out. The others keep fighting until one is left.</p>
+            <p className="m-0 text-sm leading-snug text-ink-muted">You are knocked out. The others keep fighting until one is left.</p>
           ) : lost ? (
             <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug">
               <span className="rounded-full bg-retry-tint px-2.5 py-1 font-bold text-retry">You lost {lost}</span>

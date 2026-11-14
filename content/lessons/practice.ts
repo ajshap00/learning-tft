@@ -177,7 +177,7 @@ function gold(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `End with ${target} gold or more.`,
-        why: `Interest: at the end of a round you earn ${rules.interestPerStep} extra gold for every ${target} gold you hold, up to ${rules.maxInterest}.`,
+        why: `Interest: at the end of a round you earn ${rules.interestPerStep} extra gold for every ${target} gold you hold, up to ${rules.maxInterest} a round.`,
         hint: "Selling a unit gives its gold back. Press a unit on your bench to pick it up, then press Sell.",
         praise: `${target} gold or more. In a real game that would earn you interest at the end of the round.`,
         done: (s) => (s?.gold ?? 0) >= target,
@@ -212,7 +212,7 @@ function shopAndUpgrades(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `Buy the ${copy.name} in the shop.`,
-        why: `You already have ${pairs} on your bench. ${rules.copiesToUpgrade} copies of the same unit join into one stronger 2-star unit.`,
+        why: `You already have ${pairs} copies on your bench. ${rules.copiesToUpgrade} copies of the same unit join into one stronger 2-star unit.`,
         hint: `It's the shop card with the same picture as the units on your bench. Press it to buy it for ${copy.cost} gold.`,
         praise: `The copies joined into a 2-star ${copy.name}. Look for the two stars on its picture.`,
         done: (s) => (holding(s, copy.id)?.stars ?? 0) >= 2,
@@ -299,7 +299,7 @@ function items(ctx: PracticeContext): PracticePlan | null {
       {
         instruction: `Put an item part on ${carry.name}, your ranged carry.`,
         why: "Your carry is the unit you want to deal most of the damage. Ranged units attack from the back row, so they live longer.",
-        hint: `Press an item in the storage on the left, under the traits. Then press ${carry.name} in the back row.`,
+        hint: `Press an item part in the storage on the left, under the traits. Then press ${carry.name} in the back row.`,
         praise: "One part on. A part gives a small bonus by itself.",
         done: (s) => (onBoardAt(s, carry.id)?.items.length ?? 0) >= 1,
       },
@@ -335,8 +335,8 @@ function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `Buy experience until you reach level ${level + 1}.`,
-        why: "Your level is how many units can fight at once. Experience (XP) raises it; buying XP costs gold.",
-        hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} XP for ${rules.xpCost} gold. The blue bar shows how close you are.`,
+        why: "Your level sets how many units can fight at once. Experience raises it, and buying experience costs gold.",
+        hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} experience for ${rules.xpCost} gold. The blue bar shows how close you are.`,
         praise: `Level ${level + 1}. One more unit can fight now.`,
         done: (s) => (s?.level ?? 0) >= level + 1,
       },
@@ -377,7 +377,7 @@ function shopOdds(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Buy experience until you reach level ${level + 1}, and watch the odds change.`,
-        hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} XP for ${rules.xpCost} gold.`,
+        hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} experience for ${rules.xpCost} gold.`,
         praise: "New level, new odds: cheap units show up a little less, pricier ones a little more.",
         done: (s) => (s?.level ?? 0) >= level + 1,
       },
@@ -512,14 +512,14 @@ function whoGetsTheItem(ctx: PracticeContext): PracticePlan | null {
         instruction: `Give ${guard.name} to the unit that takes the hits.`,
         why: `${guard.name} gives ${guard.statWords!.join(" and ")}, which helps a unit stay standing.`,
         hint: `Press ${guard.name} in the item storage, then press ${melee.name} in the front row.`,
-        praise: `${melee.name} stands in front, so it uses that the most.`,
+        praise: `${melee.name} stands in front and takes the hits, so it gets the most from it.`,
         done: (s) => holds(s, melee.id, guard.id),
       },
       {
         instruction: `Give ${hit.name} to your damage dealer.`,
         why: `${hit.name} gives ${hit.statWords!.join(" and ")}, which adds damage.`,
         hint: `Press ${hit.name} in the item storage, then press ${ranged.name} in the back row.`,
-        praise: `${ranged.name} deals the damage from the back, so it uses that the most.`,
+        praise: `${ranged.name} deals the damage from the back, so it gets the most from it.`,
         done: (s) => holds(s, ranged.id, hit.id),
       },
     ],
@@ -549,7 +549,7 @@ function tempoAndSlamming(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: "Slam an item: give both parts to one unit on the board.",
-        why: `Parts in storage help in no fights. ${parts.first.name} and ${parts.second.name} make ${parts.result.name} right now.`,
+        why: `Parts sitting in storage don't help in any fight. ${parts.first.name} and ${parts.second.name} make ${parts.result.name} right now.`,
         hint: `Press ${parts.first.name} in the item storage, then a unit. Then press ${parts.second.name} and the same unit.`,
         praise: `${parts.result.name} is made. It helps in every fight from now on.`,
         done: finishedOnBoard,

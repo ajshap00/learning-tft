@@ -38,7 +38,7 @@ const BAND_HINT: Record<HealthBand, string> = {
 
 /** Each yes/no question in plain words, with a short line saying what it means. */
 const QUESTION_WORDS: Record<Question, { ask: string; hint: string }> = {
-  winStreak: { ask: "Are you on a long win streak?", hint: "High health spends gold to keep a long streak going." },
+  winStreak: { ask: "Are you on a long win streak?", hint: "With high health, you can spend gold to keep a long streak going." },
   unitReady: { ask: "Is a strong unit on your bench ready for the board?", hint: "One that makes your board better as soon as a level gives it a spot." },
   pairs: { ask: "Do you have several pairs on your bench?", hint: "Two copies of a unit, one copy short of an upgrade." },
   gold: {

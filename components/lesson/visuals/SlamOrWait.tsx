@@ -64,7 +64,7 @@ export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: strin
           ? "The item helps in every fight."
           : arrived
             ? `${example.arriving.name} arrived. ${example.waited.name} is built at last.`
-            : "Parts on the bench help in no fights."}
+            : "Parts on the bench don't help in any fight."}
       </>
     );
   } else if (done) {

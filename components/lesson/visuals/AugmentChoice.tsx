@@ -43,7 +43,7 @@ const TIER_PLATE: Record<Tier, { word: string; style: CSSProperties }> = {
 };
 const TIER_EDGE: Record<Tier, string> = { silver: "border-game-tier-silver/45", gold: "border-game-tier-gold/55", prismatic: "border-game-tier-prism-deep/70" };
 
-const PAYS_WORD = { gold: "gold", xp: "XP", rerolls: "rerolls", units: "units" } as const;
+const PAYS_WORD = { gold: "gold", xp: "experience", rerolls: "rerolls", units: "units" } as const;
 const kindWords = (card: AugmentCardView) =>
   card.kind === "economy" ? `Economy${card.pays ? ` · ${PAYS_WORD[card.pays]}` : ""}` : card.kind.charAt(0).toUpperCase() + card.kind.slice(1);
 

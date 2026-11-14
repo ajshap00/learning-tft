@@ -129,7 +129,7 @@ export function UnitMerge({
     }
   }, [copies, joining, bench.length]);
 
-  let caption = `${name} is a ${cost}-cost unit, so each copy costs ${cost} gold. Tap the shop card to buy copies. ${rules.copiesToUpgrade} copies combine into a 2-star.`;
+  let caption = `${name} is a ${cost}-cost unit, so each copy costs ${cost} gold. Press the shop card to buy copies. ${rules.copiesToUpgrade} copies combine into a 2-star.`;
   if (copies > 0) {
     const toNext = rules.copiesToUpgrade - (copies % rules.copiesToUpgrade);
     caption = `${copies} ${copies === 1 ? "copy" : "copies"} bought. ${toNext} more for the next upgrade.`;
@@ -216,7 +216,7 @@ export function UnitMerge({
               />
             ) : null}
           </div>
-          <p className="mt-1.5 mb-0 text-xs text-ink-muted">{done ? "No more copies needed." : "Tap the shop card to buy a copy."}</p>
+          <p className="mt-1.5 mb-0 text-xs text-ink-muted">{done ? "No more copies needed." : "Press the shop card to buy a copy."}</p>
         </div>
       </Scene>
     </Stage>

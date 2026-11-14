@@ -97,7 +97,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
               );
             })}
           </div>
-          <SceneLabel className="mt-3">Bench · tap a unit to put it on the board</SceneLabel>
+          <SceneLabel className="mt-3">Bench · press a unit to put it on the board</SceneLabel>
           <div className="mt-1.5 grid min-h-24 grid-cols-4 gap-1.5">
             {units
               .filter((u) => !onBoard.includes(u.id))

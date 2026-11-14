@@ -359,7 +359,7 @@ function Facts({ facts }: { facts: SceneFacts }) {
       ),
       sub: `+${facts.interest} interest`,
     },
-    { label: "Level", value: facts.level, sub: facts.xp ? `${facts.xp.have}/${facts.xp.need} xp` : "top level" },
+    { label: "Level", value: facts.level, sub: facts.xp ? `${facts.xp.have}/${facts.xp.need} XP` : "top level" },
     ...(facts.streak
       ? [
           facts.streak.kind === "mixed"

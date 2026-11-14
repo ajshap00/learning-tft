@@ -89,7 +89,7 @@ const REASONS: Record<RuleId, string> = {
   "low-level-unit":
     "Your health is low and gold is short, so take the sure gain: level and put the strong unit from your bench on the board.",
   "low-roll-anyway":
-    "Your health is low, so sitting still isn't an option; roll for upgrades now, because saved gold is no use once you're out.",
+    "Your health is low, so sitting still isn't an option; roll for upgrades now, because saved gold is no use once you're knocked out.",
   "mid-both":
     "You hold pairs, a strong unit is ready for the board and you have lots of gold, so level to add the unit and roll for the pairs.",
   "mid-roll": "With medium health and several pairs on the bench, rolling has a good chance of finding the copies you need.",

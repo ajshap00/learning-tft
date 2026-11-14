@@ -167,7 +167,7 @@
       "alsoCalled": [
         "ability power"
       ],
-      "meaning": "Makes abilities stronger. An AP carry deals most of its damage with its ability.",
+      "meaning": "A stat that makes abilities stronger. An AP carry deals most of its damage with its ability.",
       "group": "The basics",
       "lessonId": "unit-classes",
       "see": [
@@ -176,7 +176,7 @@
     },
     {
       "term": "role",
-      "meaning": "A unit's damage type and job, such as Magic Tank. It tells you where it stands and how it gains mana.",
+      "meaning": "A unit's damage type and job, such as Magic Tank. It tells you where the unit stands and how it gains mana.",
       "group": "The basics",
       "lessonId": "unit-classes",
       "see": [
@@ -274,7 +274,7 @@
         "win streak",
         "loss streak"
       ],
-      "meaning": "Several wins in a row, or several losses in a row. From {{streakStep1Length}} in a row both kinds pay bonus gold each round, up to +{{maxStreakGold}} at {{streakStep3Length}} or more.",
+      "meaning": "Several wins in a row, or several losses in a row. From {{streakStep1Length}} in a row, both kinds pay bonus gold each round, up to +{{maxStreakGold}} at {{streakStep3Length}} or more.",
       "group": "Gold and levels",
       "lessonId": "streaks",
       "see": [
@@ -330,7 +330,7 @@
     },
     {
       "term": "level",
-      "meaning": "How many units can fight on your board. Higher levels also show expensive units in the shop more often.",
+      "meaning": "Your level sets how many units can fight on your board. Higher levels also show expensive units in the shop more often.",
       "group": "Gold and levels",
       "lessonId": "level-or-reroll",
       "see": [
@@ -463,7 +463,7 @@
     },
     {
       "term": "emblem",
-      "meaning": "An item that gives the unit holding it an extra trait, and some do a little more. It's made from a special item part and a normal one.",
+      "meaning": "An item that gives the unit holding it an extra trait; some do a little more. It's made from a special item part and a normal one.",
       "group": "Items",
       "see": [
         "trait"
@@ -560,7 +560,7 @@
       "alsoCalled": [
         "solo front line"
       ],
-      "meaning": "Your front unit that takes the most hits, so it's the one that gets your tank items.",
+      "meaning": "The front-line unit that takes the most hits, so it's the one that gets your tank items.",
       "group": "Your board and plan",
       "lessonId": "who-gets-the-item",
       "see": [
@@ -630,7 +630,7 @@
     },
     {
       "term": "force",
-      "meaning": "Committing to one comp no matter what your shops, items and augments point to.",
+      "meaning": "Committing to one board no matter what your shops, items and augments point to.",
       "group": "Your board and plan",
       "see": [
         "flex"

@@ -1,0 +1,399 @@
+{
+  "lessonId": "augments-in-context",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: a weak first augment round",
+      "situations": [
+        {
+          "id": "weak-first-augment",
+          "title": "A weak opening at 2-1",
+          "setup": [
+            "It's 2-1, your first augment round, and your opening is weak: no unit is 2-star, none holds an item, and you have no pairs.",
+            "Your health is full, and you're offered an economy card, a combat card, and a trait card for a trait one of your units has."
+          ],
+          "state": {
+            "stage": "2-1",
+            "health": 100,
+            "gold": 10,
+            "level": 4,
+            "xp": 2
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 2
+          },
+          "question": "Which kind of card do you take?",
+          "options": [
+            {
+              "id": "economy",
+              "text": "The economy card, for gold over the game",
+              "risk": "It pays later, so expect some early losses while you build towards a later spike."
+            },
+            {
+              "id": "combat",
+              "text": "The combat card, to win now",
+              "risk": "A boost on a weak board still loses most early fights, so it adds little now and less later."
+            },
+            {
+              "id": "trait",
+              "text": "The trait card, for one unit's trait",
+              "risk": "It helps only if you end up playing many units of that trait, and right now you have one."
+            }
+          ],
+          "bestOptionId": "economy",
+          "matters": [
+            "Your opening ticks no win-streak box: no item on a 2-star unit and no upgrades.",
+            "Your health is full and it's the first augment round, so there's time to collect what a scaling card pays.",
+            "Stage 2 losses are the cheapest of the game."
+          ],
+          "why": [
+            "Scaling suits high health and an early round, because you have time to collect what it pays.",
+            "A weak opening is the kind that saves anyway, and an economy card makes saving pay more.",
+            "Then commit to saving for a few rounds, rather than trying to half-win."
+          ],
+          "changes": [
+            {
+              "if": "With a strong opening and pairs",
+              "then": "Take the combat card, because it turns a lead into wins and streak gold."
+            },
+            {
+              "if": "If the trait card fit three units",
+              "then": "It can be the best pick, because it boosts units you already hold."
+            },
+            {
+              "if": "If it were the third augment round",
+              "then": "Power now usually wins, because there's little time left for a scaling card to pay."
+            }
+          ],
+          "figure": {
+            "kind": "augments",
+            "show": "economy"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "At the third augment round, a card asks you to build a new board around a trait you don't play. Is it worth it?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Yes, because trait cards always win late"
+            },
+            {
+              "id": "b",
+              "text": "Rarely: your board is mostly built, so the switch rarely pays"
+            },
+            {
+              "id": "c",
+              "text": "Yes, as long as you sell your carry first"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "By the third augment round your board is mostly built, so a card that asks for a new board rarely pays for the rounds and health the switch costs."
+        },
+        {
+          "question": "The same card was your best pick last game and a poor one this game. How can that be?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The card changed between games"
+            },
+            {
+              "id": "b",
+              "text": "Augments are random in strength"
+            },
+            {
+              "id": "c",
+              "text": "Its value depends on your board, health, gold and the round"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "An augment has no fixed value. Read each card and ask what it does for this board at this moment, rather than how strong it sounds."
+        },
+        {
+          "question": "Your health is low at an augment round. Which kind of card is usually the weakest pick for you?",
+          "options": [
+            {
+              "id": "a",
+              "text": "An economy card that pays over the coming rounds"
+            },
+            {
+              "id": "b",
+              "text": "A combat card that suits your carry"
+            },
+            {
+              "id": "c",
+              "text": "A card that fixes what your board is missing"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "An economy card at low health is the common case of strong but not for you: it pays later, and you need fights won now."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: two combat cards, one carry",
+      "situations": [
+        {
+          "id": "card-that-fits-the-carry",
+          "title": "Two combat cards and a caster carry",
+          "setup": [
+            "It's 4-2, your third augment round, and your board is built around a 4-cost carry that casts spells, still 1-star with two items.",
+            "Your health is medium, and you're offered an economy card, a combat card that boosts attack speed and a combat card that boosts ability power."
+          ],
+          "state": {
+            "stage": "4-2",
+            "health": 50,
+            "gold": 30,
+            "level": 8,
+            "xp": 12,
+            "results": "WLWL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 4,
+            "highlight": "carry"
+          },
+          "question": "Which card do you take?",
+          "options": [
+            {
+              "id": "economy",
+              "text": "The economy card, for gold over the coming rounds",
+              "risk": "It's the last augment round and your health is medium, so the gold may come too late to matter."
+            },
+            {
+              "id": "speed",
+              "text": "The combat card that boosts attack speed",
+              "risk": "Your carry waits to cast, so faster attacks help it far less than they would help an attacker."
+            },
+            {
+              "id": "power",
+              "text": "The combat card that boosts ability power",
+              "risk": "It does little for units that deal attack damage, so it's only as good as your caster carry."
+            }
+          ],
+          "bestOptionId": "power",
+          "matters": [
+            "Your carry casts spells, so ability power makes each of its casts hit harder.",
+            "It's the third augment round, so the card has only the rest of this game to pay off.",
+            "Your health is medium, and stage 4 losses cost {{stageDamage}} plus the enemy units left."
+          ],
+          "why": [
+            "Judge each new piece by what your board already does: a boost to the stat your carry uses beats a general one.",
+            "An attack speed card helps a carry built on attacks far more than a carry that waits to cast.",
+            "Late in the game, power now is the surer buy, so the combat card that fits beats the economy card."
+          ],
+          "changes": [
+            {
+              "if": "If your carry attacked instead of casting",
+              "then": "The attack speed card would fit, and the ability power card would help it less."
+            },
+            {
+              "if": "If a card filled a missing checklist box",
+              "then": "Prefer it, because fixing what your board lacks can matter more than a general boost."
+            },
+            {
+              "if": "At the first augment round with full health",
+              "then": "The economy card becomes a real option, because there's time to collect what it pays."
+            }
+          ],
+          "figure": {
+            "kind": "augments",
+            "show": "kinds"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Your board lacks anti-heal against a lobby that heals a lot, and one card would fill that gap. How does it compare with a general boost?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It can matter more, because it fills what your board lacks"
+            },
+            {
+              "id": "b",
+              "text": "A general boost always wins"
+            },
+            {
+              "id": "c",
+              "text": "Neither makes a difference"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Ask what your board is missing, using the damage and tank checklists, and prefer the card that fills that gap."
+        },
+        {
+          "question": "Why does power now suit a late augment round?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Scaling cards stop working late"
+            },
+            {
+              "id": "b",
+              "text": "There's little time left to collect what a scaling card pays"
+            },
+            {
+              "id": "c",
+              "text": "Late rounds only offer combat cards"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A reward you won't live to collect is worth nothing, so late in the game, power from the next fight is the surer buy."
+        },
+        {
+          "question": "Why can a card that points one way set your whole plan at the first augment round?",
+          "options": [
+            {
+              "id": "a",
+              "text": "You have few units and many options left"
+            },
+            {
+              "id": "b",
+              "text": "First-round cards are always the strongest"
+            },
+            {
+              "id": "c",
+              "text": "You can't change plans after the first round"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "At the first augment round your board is small and open, so following a card that points one way costs little."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: healthy, little left to buy",
+      "situations": [
+        {
+          "id": "healthy-late-card",
+          "title": "High health and a finished core",
+          "setup": [
+            "It's 4-2, your third augment round, and your 3-cost carry and main tank are both 3-star with three items each.",
+            "Your health is high, and you're offered an economy card, a combat card that suits your carry, and a trait card for a trait your board doesn't use."
+          ],
+          "state": {
+            "stage": "4-2",
+            "health": 72,
+            "gold": 44,
+            "level": 7,
+            "xp": 10,
+            "results": "WWLW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 3,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Which kind of card do you take?",
+          "options": [
+            {
+              "id": "economy",
+              "text": "The economy card, for gold over the coming rounds",
+              "risk": "Your core is already finished, so the extra gold has less left to buy, and it arrives late."
+            },
+            {
+              "id": "combat",
+              "text": "The combat card that suits your carry",
+              "risk": "It adds nothing to your gold, so levelling later has to come from your own income."
+            },
+            {
+              "id": "trait",
+              "text": "The trait card, then build towards that trait",
+              "risk": "Your board is mostly built, and switching to a new trait now costs rounds and health it rarely pays back."
+            }
+          ],
+          "bestOptionId": "combat",
+          "matters": [
+            "Your carry and main tank are finished, so the shop has little left that makes them stronger.",
+            "It's the last augment round, so the card has only the rest of this game to pay off.",
+            "Your health is high, which makes a scaling card possible but not the better buy."
+          ],
+          "why": [
+            "Late in the game, power now is usually the better buy, even with high health.",
+            "Gold matters less once the core is upgraded, while a combat card that suits your carry wins fights from the next one.",
+            "The trait card is strong in general but weak for this board, because it asks for a new one."
+          ],
+          "changes": [
+            {
+              "if": "If the trait card fit your main trait",
+              "then": "It could be the best pick, because it adds power now to units you already field."
+            },
+            {
+              "if": "If your carry were still 1-star",
+              "then": "The economy card would have more to buy, but the combat card still adds power from the next fight."
+            },
+            {
+              "if": "At the first augment round",
+              "then": "With this much health, the economy card would be a strong pick, because there'd be time to collect it."
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "A card boosts a trait none of your units play. When can it still be worth taking?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Early on, if building towards it costs little"
+            },
+            {
+              "id": "b",
+              "text": "Late, once your board is finished"
+            },
+            {
+              "id": "c",
+              "text": "Never, whatever the round"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "If a card only works after you change your board, count the rounds and health the change would cost. Early, with few units, that cost is small."
+        },
+        {
+          "question": "Your carry attacks rather than casts. Which combat card helps it more?",
+          "options": [
+            {
+              "id": "a",
+              "text": "One that boosts ability power"
+            },
+            {
+              "id": "b",
+              "text": "They help it equally"
+            },
+            {
+              "id": "c",
+              "text": "One that boosts attack speed"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "A combat card that boosts attack speed helps a carry built on attacks far more than a carry that waits to cast."
+        },
+        {
+          "question": "Before choosing an augment, which question helps most?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Which card sounds strongest?"
+            },
+            {
+              "id": "b",
+              "text": "What is my board missing, by the damage and tank checklists?"
+            },
+            {
+              "id": "c",
+              "text": "Which card did I take last game?"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "Your units, traits, items and augments add up to one board, so prefer the card that fills what your board is missing."
+        }
+      ]
+    }
+  ]
+}

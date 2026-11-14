@@ -53,7 +53,7 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | Cheat sheet | Cheat sheet | the cheat sheet | guide, reference |
 | Boards | Boards (nav), Recommended boards (page title) | the recommended boards, a recommended board | comps, tier list, meta comps |
 | Coaching grade | Coaching grade | your coaching grade | rank, rating, MMR, ELO, score as a standalone name |
-| Grade subjects | Gold, Levelling, Upgrades, Items, Result for your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
+| Grade subjects | Gold, Leveling, Upgrades, Items, Result for your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
 | Grade words | Excellent, Strong, Solid, Getting there, Room to grow (`LETTER_LABELS`) | | |
 | Board strength | Strong, Playable, Niche, Not rated yet | | |
 | School sheets | Report card, Test results, Student card | the report card, your gradebook | |
@@ -73,7 +73,7 @@ One term per thing. Glossary `term` and `alsoCalled` entries in `content/glossar
 | 2-star, 3-star, 1-star | two-star, 2*, ★★ | "at 3 stars", "to 2 stars" after a preposition is fine. 539 uses; "two-star" only in code ids. |
 | level 1 to level 10 | level 11 | The highest level is `maxLevel` (10). |
 | experience | XP | 83 to 17 in content. "XP" only on the game's own labels inside game pictures ("Buy XP"), in tight table headings ("XP needed") and as the glossary term. |
-| level up (verb and noun), levelling | level-up, leveling | Open in both uses: "right after a level up". No reader copy uses "level-up" today. |
+| level up (verb and noun), leveling | level-up, levelling | Open in both uses: "right after a level up". No reader copy uses "level-up" today. |
 | reroll (noun and verb), roll (verb) | re-roll, refresh the shop | "Reroll" is the word lesson 3 teaches; "roll" is the accepted verb for rerolling, in set phrases too ("roll at level 7", "slow roll", "Roll now or keep saving?"). "Refresh the shop" may follow once as a gloss for beginners; about 16 uses in quiz and grading text read as a synonym and should become "reroll". |
 | roll down (verb), a roll-down (noun) | rolldown | Matches the 23 existing "roll-down" nouns. |
 | health | HP, life, hit points | |
@@ -115,7 +115,7 @@ Punctuation
 - "·" separates short items in a line: "Fundamentals · Lesson 3 of 9".
 
 Spelling
-- British: levelling, colour, centre, favour, stabilise, practise (verb) and practice (noun). 186 "levelling" to 0 "leveling"; 41 "-ise" forms to 0 "-ize".
+- American (owner, 2026-11-14): leveling, color, center, favor, stabilize, practice (noun and verb), canceled, gray. Applies to all site text; code identifiers, JSON keys, ids and routes keep their names.
 - Game stat names as the game writes them: "armor", "magic resist", "attack speed". One stat label still says "Armour" (`components/game/InfoCards.tsx`).
 
 Abbreviations

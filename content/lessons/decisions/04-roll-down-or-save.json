@@ -87,7 +87,7 @@
           "Am I at the level where my units are common?",
           "Do I hold pairs, or a strong unit ready on my bench?",
           "Will waiting cost more health than interest pays?",
-          "How much gold will I keep afterwards?"
+          "How much gold will I keep afterward?"
         ]
       }
     }
@@ -107,7 +107,7 @@
     "Before a big roll, pick your gold floor, so one unlucky roll doesn't leave you with nothing.",
     "Scout before you roll: copies other players hold are copies you can't find.",
     "After the roll, if your board now wins, stop and let your interest build back up.",
-    "Next game, note your health and gold at each big roll, then check afterwards whether the moment matched your plan."
+    "Next game, note your health and gold at each big roll, then check afterward whether the moment matched your plan."
   ],
   "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry hides at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
   "checks": [

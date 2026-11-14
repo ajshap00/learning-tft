@@ -81,7 +81,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
 
   return (
     <div ref={topRef} className="scroll-mt-4">
-      {/* The situations as a quiet row of tabs on a hairline, like the card menu (secondary to the lesson's steps). One situation needs no tabs. */}
+      {/* The situations as a quiet row of tabs on a hairline, quiet and secondary to the lesson's steps. One situation needs no tabs. */}
       {scenarios.length > 1 && (
         <div
           role="tablist"

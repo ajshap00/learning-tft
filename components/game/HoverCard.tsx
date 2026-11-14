@@ -103,12 +103,41 @@ function placeFor(trigger: HTMLElement | null): CSSProperties | null {
  * last of them: leaving an inner trigger hands the card back to the outer
  * one. The first card opens after OPEN_DELAY; while one is open, moving to a
  * neighbour switches at once.
+ *
+ * A trigger counts only once the pointer has really moved. When the page
+ * changes under a resting pointer (a lesson step opens where its Next button
+ * was, the page scrolls), the browser reports the pointer entering whatever is
+ * now under it, with no movement: that must not open a card. So a trigger
+ * entered is "armed" by the next pointer move to a new spot (a real entry is
+ * always followed by one), and only armed triggers own the card.
  */
 /** `quiet`: another card was open a moment ago (the pointer moved to a neighbour), so this one switches in without a fade. `instant`: it is being replaced, so it goes at once. */
 type Entry = { show: (byFocus: boolean, quiet: boolean) => void; hide: (instant: boolean) => void };
 const hovered: Entry[] = [];
+/** Hovered triggers the pointer has moved over since entering them (see above). */
+const armed = new Set<Entry>();
 let active: Entry | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
+/** Where the mouse last moved to, so a move event that goes nowhere does not arm a trigger. */
+let lastMove: { x: number; y: number } | null = null;
+/** HoverCards on the page, so the one pointer listener is added with the first and removed with the last. */
+let mounted = 0;
+
+function onMove(event: PointerEvent) {
+  if (event.pointerType !== "mouse") return;
+  if (lastMove && lastMove.x === event.clientX && lastMove.y === event.clientY) return;
+  lastMove = { x: event.clientX, y: event.clientY };
+  const fresh = hovered.filter((entry) => !armed.has(entry));
+  if (fresh.length === 0) return;
+  fresh.forEach((entry) => armed.add(entry));
+  settle(active ? 0 : OPEN_DELAY);
+}
+function listen() {
+  if (mounted++ === 0) document.addEventListener("pointermove", onMove, { capture: true, passive: true });
+}
+function unlisten() {
+  if (--mounted === 0) document.removeEventListener("pointermove", onMove, { capture: true });
+}
 
 function clearTimer() {
   if (timer) clearTimeout(timer);
@@ -126,18 +155,19 @@ function settle(delay: number) {
   clearTimer();
   timer = setTimeout(() => {
     timer = null;
-    const top = hovered[hovered.length - 1] ?? null;
+    const top = hovered.findLast((entry) => armed.has(entry)) ?? null;
     if (top !== active) activate(top);
   }, delay);
 }
 const store = {
+  /** Kept in order but not armed: the pointer move that follows a real entry arms it (onMove). */
   enter(entry: Entry) {
     if (!hovered.includes(entry)) hovered.push(entry);
-    settle(active ? 0 : OPEN_DELAY);
   },
   leave(entry: Entry) {
     const at = hovered.indexOf(entry);
     if (at >= 0) hovered.splice(at, 1);
+    armed.delete(entry);
     settle(CLOSE_DELAY);
   },
   /** The pointer reached the open card: keep it. */
@@ -150,10 +180,12 @@ const store = {
   close(entry: Entry) {
     const at = hovered.indexOf(entry);
     if (at >= 0) hovered.splice(at, 1);
+    armed.delete(entry);
     if (active === entry) activate(null);
   },
   closeAll() {
     hovered.length = 0;
+    armed.clear();
     activate(null);
   },
   isActive(entry: Entry) {
@@ -316,7 +348,13 @@ export function HoverCard({
     };
   }, [place, me]);
 
-  useEffect(() => () => store.close(me), [me]);
+  useEffect(() => {
+    listen();
+    return () => {
+      unlisten();
+      store.close(me);
+    };
+  }, [me]);
 
   const content = place ? (typeof card === "function" ? card() : card) : null;
   return (

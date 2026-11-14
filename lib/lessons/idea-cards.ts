@@ -1,25 +1,25 @@
 import type { LessonSection } from "./types";
 
-/** One entry in the card menu of a lesson's idea step: a numbered card, or the closing "New words" list. */
-export type IdeaCardItem = { kind: "card"; number: number; heading: string } | { kind: "words"; heading: string };
+/**
+ * One card of a lesson's idea step, in reading order. The lesson's new words are not a card of their own: each is
+ * explained where it first appears (a toggle-tip on the underlined word) and listed under the last card.
+ */
+export type IdeaCardItem = { number: number; heading: string };
 
-/** The menu entries in reading order: every section as a numbered card, then "New words" when the lesson has any. */
-export function ideaCardItems(sections: Pick<LessonSection, "heading">[], termCount = 0): IdeaCardItem[] {
-  const cards: IdeaCardItem[] = sections.map((section, i) => ({ kind: "card", number: i + 1, heading: section.heading }));
-  return termCount > 0 ? [...cards, { kind: "words", heading: "New words" }] : cards;
+/** The cards in reading order: every section as a numbered card. */
+export function ideaCardItems(sections: Pick<LessonSection, "heading">[]): IdeaCardItem[] {
+  return sections.map((section, i) => ({ number: i + 1, heading: section.heading }));
 }
 
-/** Moves through the menu by one, stopping at the first and last entries (no wrap-around). */
+/** Moves through the cards by one, stopping at the first and last (no wrap-around). */
 export function stepCard(index: number, delta: -1 | 1, count: number): number {
   return Math.min(Math.max(index + delta, 0), Math.max(count - 1, 0));
 }
 
-/** What the screen reader hears when a card opens: "Card 2 of 6: Rolling or levelling". */
+/** What the screen reader hears when a card opens: "Card 2 of 6: Rolling or leveling". */
 export function cardStatus(items: IdeaCardItem[], index: number): string {
   const item = items[index];
-  if (!item) return "";
-  const cards = items.filter((entry) => entry.kind === "card").length;
-  return item.kind === "words" ? "New words" : `Card ${item.number} of ${cards}: ${item.heading}`;
+  return item ? `Card ${item.number} of ${items.length}: ${item.heading}` : "";
 }
 
 /** A card's text in two parts: the body, and its last sentence as the takeaway (the card's point), when it has more than one. */
@@ -31,8 +31,8 @@ export function cardParts(lines: readonly string[]): { body: string; takeaway: s
 export type TermRun = { text: string; term?: string };
 
 /**
- * Splits a card's text so the lesson's new words can be picked out (the reading card underlines them in the
- * New words colour). Each term is marked once, at its first appearance, as a whole word with an optional plural
+ * Splits a card's text so the lesson's new words can be picked out (the reading card underlines them in sky
+ * and each opens its meaning). Each term is marked once, at its first appearance, as a whole word with an optional plural
  * ("unit" also marks "units"); longer terms win over shorter ones inside them ("main tank" before "tank"). The
  * words themselves never change.
  */

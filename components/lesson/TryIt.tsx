@@ -1,22 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { practicePlan, type PracticePlan } from "@/content/lessons/practice";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
 import { GameScreen } from "@/components/game/GameScreen";
+import { Button } from "@/components/ui/Button";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
-import { CheckIcon, QuestionIcon, RetryIcon } from "./icons";
-import { useStepReady } from "./LessonSteps";
+import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
+import { useStepNext, useStepReady } from "./LessonSteps";
 import { usePressVerb } from "./usePressVerb";
 
 /**
  * The lesson's "Try it" step: the practice round (or the look-around picture)
  * beside a coach that gives one task at a time, a "Show me how" hint, a kind
  * confirmation when a task is done, and "You did it" at the end, which lights
- * up the Next button. Tasks never block: Next always works. A made-up moment:
- * it never reads a live game.
+ * up the Next button and shows one in the coach. Tasks never block: Next
+ * always works. One instruction at a time: while a task waits, the picture's
+ * row of part buttons stays hidden (unless the task needs it, see
+ * content/lessons/practice `showsPartRow`) and no part is picked; the row comes
+ * back for free exploring once the tasks are done. A made-up moment: it never
+ * reads a live game.
  */
 export function TryIt({
   lessonId,
@@ -40,7 +45,11 @@ export function TryIt({
   const [picked, setPicked] = useState<ScreenAreaId | null>(null);
   // Counts presses on the picture's parts, so pressing the same wrong part again still answers.
   const [presses, setPresses] = useState(0);
-  const [asking, setAsking] = useState(false);
+  const [cues, setCues] = useState<Cues>({ asking: false, explore: false, done: false });
+  const onCues = useCallback(
+    (next: Cues) => setCues((c) => (c.asking === next.asking && c.explore === next.explore && c.done === next.done ? c : next)),
+    [],
+  );
 
   function onState(state: SandboxState) {
     setGame(state);
@@ -56,10 +65,10 @@ export function TryIt({
   return (
     // The coach sits above the picture (the picture needs the full width) and stays in view while you play.
     <div className="space-y-5">
-      <Coach plan={plan} game={game} picked={picked} presses={presses} first={first} onAsking={setAsking} />
+      <Coach plan={plan} game={game} picked={picked} presses={presses} first={first} onCues={onCues} />
       {/* While a "press the part" task waits, every part of the picture shows its own outline (GameScreen `asking`), the same for all, so none gives the answer away. */}
       <div className="min-w-0">
-        {asking && (
+        {cues.explore && (
           <p className="m-0 mb-3 text-sm font-bold text-sky">
             Every part of the picture can be pressed, and so can the buttons above it.
           </p>
@@ -72,17 +81,24 @@ export function TryIt({
           setup={plan.setup}
           seed={plan.seed}
           highlight={plan.highlight}
+          startPicked={startPart(plan)}
+          parts={cues.explore}
           onPick={(area) => {
             setPicked(area);
             setPresses((n) => n + 1);
           }}
           onState={onState}
-          asking={asking}
+          asking={cues.asking}
         />
       </div>
+      {/* Quiet, just above the step's own Next button. */}
+      {!cues.done && <p className="m-0 text-right text-sm text-ink-muted">You can press Next at any time.</p>}
     </div>
   );
 }
+
+/** What the coach tells the picture: a "press this part" task waits, the part buttons show, every task is done. */
+type Cues = { asking: boolean; explore: boolean; done: boolean };
 
 /** The ticks after this change: the same array when nothing changed. */
 function advance(
@@ -114,17 +130,18 @@ function Coach({
   picked,
   presses,
   first,
-  onAsking,
+  onCues,
 }: {
   plan: PracticePlan;
   game: SandboxState | null;
   picked: ScreenAreaId | null;
   presses: number;
   first: SandboxState | null;
-  /** Tells the picture whether a "press this part" task is waiting, so it can look pressable. */
-  onAsking: (asking: boolean) => void;
+  /** Tells the picture whether a "press this part" task is waiting (so it can look pressable), and whether its part buttons show. */
+  onCues: (cues: Cues) => void;
 }) {
   const setReady = useStepReady();
+  const stepNext = useStepNext();
   const total = plan.tasks.length;
   // Tasks once done stay done (except checklist items marked live).
   const [ticked, setTicked] = useState<boolean[]>(() => plan.tasks.map(() => false));
@@ -145,9 +162,10 @@ function Coach({
 
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
   const asking = Boolean(task?.target);
+  const explore = showsPartRow(plan, task, hintFor === current);
   useEffect(() => {
-    onAsking(asking);
-  }, [asking, onAsking]);
+    onCues({ asking, explore, done: allDone });
+  }, [asking, explore, allDone, onCues]);
   // A press on another part while a "press this part" task waits.
   const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
 
@@ -157,14 +175,13 @@ function Coach({
       className="rounded-card bg-surface p-5 shadow-card lg:sticky lg:top-2 lg:z-30 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-8 lg:shadow-lift"
     >
       <div className="min-w-0">
-      <p className="text-sm font-bold tracking-wide text-ink-muted uppercase">
-        {plan.checklist ? "Free play" : "Try it yourself"}
-      </p>
+      {/* The step's tab already says "Try it"; free play is a different way of working, so it says so. */}
+      {plan.checklist && <p className="mb-3 text-sm font-bold tracking-wide text-ink-muted uppercase">Free play</p>}
 
       {/* Spoken when a task is done or the next one appears. */}
       <div aria-live="polite">
         {allDone ? (
-          <div className="mt-3 animate-pop">
+          <div className="animate-pop">
             <p className="flex items-center gap-2 text-2xl font-extrabold text-correct">
               <CheckIcon size={26} />
               You did it
@@ -173,11 +190,17 @@ function Coach({
               {plan.checklist ? "Every item on the list is done." : plan.tasks[total - 1].praise} Press Next for a quick
               check, or keep playing.
             </p>
+            {stepNext && (
+              <Button variant="advance" size="lg" fullWidth className="mt-4 sm:w-auto" onClick={stepNext.go}>
+                Next: {stepNext.label}
+                <ArrowRightIcon />
+              </Button>
+            )}
           </div>
         ) : (
           <>
             {lastDone >= 0 && (
-              <p key={lastDone} className="mt-3 flex animate-rise gap-2 rounded-control bg-correct-tint px-3 py-2.5 text-base">
+              <p key={lastDone} className="mb-4 flex animate-rise gap-2 rounded-control bg-correct-tint px-3 py-2.5 text-base">
                 <CheckIcon size={20} className="mt-0.5 shrink-0 text-correct" />
                 <span>
                   <strong className="font-bold text-correct">Done. </strong>
@@ -186,11 +209,13 @@ function Coach({
               </p>
             )}
             {task && !plan.checklist && (
-              <div key={current} className="mt-4 animate-rise">
-                <p className="text-sm font-bold text-sky">
-                  Task {current + 1} of {total}
-                </p>
-                <p className="mt-1 text-xl leading-snug font-extrabold">{task.instruction}</p>
+              <div key={current} className="animate-rise">
+                {total > 1 && (
+                  <p className="mb-1 text-sm font-bold text-sky">
+                    Task {current + 1} of {total}
+                  </p>
+                )}
+                <p className="text-xl leading-snug font-extrabold">{task.instruction}</p>
                 {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
                 {missed && (
                   <p key={presses} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
@@ -208,7 +233,7 @@ function Coach({
       </div>
 
       {plan.checklist && (
-        <ul className="m-0 mt-4 list-none space-y-2 p-0">
+        <ul className={`m-0 list-none space-y-2 p-0 ${allDone ? "mt-4" : ""}`}>
           {plan.tasks.map((t, i) => (
             <li key={t.instruction} className="flex items-start gap-2.5 text-base">
               <span
@@ -259,7 +284,6 @@ function Coach({
         </ol>
       )}
 
-      <p className="mt-4 text-sm text-ink-muted">You can press Next at any time.</p>
       </div>
     </aside>
   );

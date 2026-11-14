@@ -18,6 +18,7 @@ import {
   type RacePlayer,
   type RaceState,
 } from "@/lib/lessons/health-race";
+import { focusRegion } from "@/lib/lessons/focus-regions";
 import { Delta, TickNumber, flash } from "./Change";
 import { Scene, Stage, StageButton } from "./Stage";
 
@@ -64,7 +65,9 @@ function ordered(players: RacePlayer[]): RacePlayer[] {
  * result line says what your fight did and works out your loss from the
  * game's rule (the stage's base damage plus 1 per enemy unit left standing,
  * lib/game/player-damage); the crossed swords mark the player you fight next.
- * The fights are an example game.
+ * The fights are an example game. Win a fight and Lose a fight sit at the top,
+ * under the picture label and the round, so they are in view on load. Parts a
+ * card can point at: the player list, what your fight did and your own row.
  */
 export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (string | null)[] }) {
   const [state, setState] = useState(startRace);
@@ -112,6 +115,14 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
     <Stage
       alt={alt}
       picture="The game's player list · made-up example"
+      labelAside={
+        // The round, on the label's line: the cause comes before the list shows the effect.
+        <p aria-hidden="true" className="m-0 text-sm font-bold text-ink tabular">
+          {state.round === 0 ? "Before 2-1" : `Round ${roundName}`}
+          <span className="font-normal text-ink-muted"> · {state.players.filter((p) => p.place === null).length} players left</span>
+        </p>
+      }
+      controlsFirst
       caption={
         <>
           <span className="font-bold">{raceHeadline(state)}</span> {caption(state)}
@@ -142,12 +153,8 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
       }
     >
       <Scene className="px-2 sm:px-3">
-        {/* The round and what your fight just did: the cause, before the list shows the effect. */}
-        <div aria-hidden="true" className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-ink/10 px-1 pb-2.5">
-          <p className="m-0 text-sm font-bold text-ink tabular">{state.round === 0 ? "Before 2-1" : `Round ${roundName}`}</p>
-          <p className="m-0 text-xs text-ink-muted tabular">{state.players.filter((p) => p.place === null).length} players left</p>
-        </div>
-        <div ref={resultRef} aria-hidden="true" className="mb-2 min-h-11 px-1">
+        {/* What your fight just did: the cause, before the list shows the effect. */}
+        <div ref={resultRef} {...focusRegion("result")} className="mb-2 min-h-11 border-b border-ink/10 px-1 pb-2">
           {state.round === 0 ? (
             <p className="m-0 text-sm leading-snug text-ink-muted">Everyone starts on {rules.startingHealth} health. Play a round to see who loses some.</p>
           ) : you.place !== null && !out.has(YOU) ? (
@@ -175,7 +182,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
           )}
         </div>
 
-        <ol ref={listRef} className="m-0 grid list-none gap-1 p-0">
+        <ol ref={listRef} {...focusRegion("list")} className="m-0 grid list-none gap-1 rounded-control p-0">
           {ordered(state.players).map((p, row) => {
             const i = state.players.findIndex((x) => x.name === p.name);
             const hit = state.hits[p.name];
@@ -189,6 +196,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
               <li
                 key={p.name}
                 data-player={p.name}
+                {...(p.you ? focusRegion("you") : {})}
                 className={`grid min-h-11 grid-cols-[1.25rem_auto_minmax(0,1fr)_2.5rem_2.75rem] items-center gap-x-2 rounded-control px-1.5 py-1 sm:gap-x-3 sm:px-2 ${
                   p.you ? "bg-ink/[0.07] ring-1 ring-accent/60" : ""
                 } ${isOut ? "opacity-55" : ""}`}

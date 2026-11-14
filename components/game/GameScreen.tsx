@@ -74,7 +74,9 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * bevelled buttons). Every part can be picked (on the picture or from the row of
  * names) and is then outlined and explained. Pointing at a unit, a trait or
  * an item shows its card, as the game does. `highlight` starts on one part
- * (the board when not given).
+ * (the board when not given). A lesson's guided tasks can start with no part
+ * picked (`startPicked={null}`) and keep the row of part buttons out of the
+ * way until the tasks are done (`parts={false}`).
  *
  * `mode="look"` (default) is a still picture, hidden from screen readers and
  * described by the row of part buttons. `mode="play"` makes it a practice
@@ -99,6 +101,8 @@ export function GameScreen({
   onPick,
   onState,
   asking = false,
+  startPicked,
+  parts = true,
 }: {
   screen: DemoScreen;
   highlight?: ScreenAreaId;
@@ -118,9 +122,21 @@ export function GameScreen({
    * picked with Enter or Space.
    */
   asking?: boolean;
+  /**
+   * The part picked at the start, when it differs from `highlight` (which
+   * also sets the part a phone's picture starts scrolled to). null: none until
+   * the player picks one.
+   */
+  startPicked?: ScreenAreaId | null;
+  /**
+   * Shows the row of part buttons and the picked part's explanation above the
+   * picture (default). False hides them (still in the page, so they come back
+   * as they were) while a lesson task is done on the picture itself.
+   */
+  parts?: boolean;
 }) {
-  const [picked, setPicked] = useState<ScreenAreaId>(highlight ?? "board");
-  const area = SCREEN_AREAS[picked];
+  const [picked, setPicked] = useState<ScreenAreaId | null>(startPicked === undefined ? (highlight ?? "board") : startPicked);
+  const area = picked ? SCREEN_AREAS[picked] : null;
   const playing = mode === "play" && kit !== undefined && setup !== undefined;
 
   const [game, setGame] = useState<SandboxState | null>(() =>
@@ -176,7 +192,7 @@ export function GameScreen({
     });
     watch.observe(row);
     return () => watch.disconnect();
-  }, [picked]);
+  }, [picked, parts]);
   // The yellow mark slides from the part button picked before to the new one (still: it just moves).
   const indicator = useRef<HTMLSpanElement | null>(null);
   const lastPicked = useRef(picked);
@@ -185,7 +201,8 @@ export function GameScreen({
     const mark = indicator.current;
     const was = lastPicked.current;
     lastPicked.current = picked;
-    if (!row || !mark || was === picked || calm()) return;
+    // A hidden row (parts={false}) has no size to slide across.
+    if (!row || !mark || !parts || was === picked || calm()) return;
     const from = row.querySelector<HTMLElement>(`[data-area="${was}"]`);
     const to = row.querySelector<HTMLElement>(`[data-area="${picked}"]`);
     if (!from || !to) return;
@@ -209,8 +226,8 @@ export function GameScreen({
     };
     slide.addEventListener("finish", done);
     slide.addEventListener("cancel", done);
-  }, [picked]);
-  const explanation = usePlayOnChange<HTMLParagraphElement, ScreenAreaId>(picked, FRAMES.fadeUp, { speed: "base", id: "explain" });
+  }, [picked, parts]);
+  const explanation = usePlayOnChange<HTMLParagraphElement, ScreenAreaId | null>(picked, FRAMES.fadeUp, { speed: "base", id: "explain" });
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const status = usePlayOnChange<HTMLParagraphElement, Notice | null>(notice, FRAMES.fadeUp, { speed: "base", id: "status" });
@@ -450,7 +467,7 @@ export function GameScreen({
         One control deck above the picture: the part buttons on a sunken track (one sideways-scrolling row on
         phones, wrapping from sm), and the picked part's explanation under them in the same panel.
       */}
-      <div className="rounded-card bg-surface shadow-card">
+      <div hidden={!parts} className="rounded-card bg-surface shadow-card">
         <div
           ref={partRow}
           role="group"
@@ -474,9 +491,13 @@ export function GameScreen({
             </button>
           ))}
         </div>
-        <p ref={explanation} aria-live="polite" className="m-0 px-4 py-2.5 text-base">
-          <strong className="font-bold text-accent">{area.name}. </strong>
-          {area.text}
+        <p ref={explanation} aria-live="polite" className={`m-0 px-4 text-base ${area ? "py-2.5" : ""}`}>
+          {area && (
+            <>
+              <strong className="font-bold text-accent">{area.name}. </strong>
+              {area.text}
+            </>
+          )}
         </p>
       </div>
 
@@ -863,7 +884,7 @@ function Part({
   children,
 }: {
   id: ScreenAreaId;
-  picked: ScreenAreaId;
+  picked: ScreenAreaId | null;
   onPick: (id: ScreenAreaId) => void;
   className: string;
   playing: boolean;

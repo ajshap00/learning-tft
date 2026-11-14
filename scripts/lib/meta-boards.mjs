@@ -121,6 +121,22 @@ export const TO_SOURCE_READ = {
   }),
 };
 
+/**
+ * A source's patch label as the saved files write it: set-style ("18.6") as is;
+ * the game client's number ("16.22", as tactics.tools gives it) kept as
+ * `clientVersion`, with `patch` the current set-style patch when that number is
+ * the saved set files' client version (`clientNow`, from manifest.json), else no
+ * `patch`. A missing label stays missing.
+ * @param {string | null | undefined} raw
+ * @param {{ setNumber: number, currentPatch: string, clientNow: string }} context
+ * @returns {{ patch?: string, clientVersion?: string }}
+ */
+export function savedPatch(raw, { setNumber, currentPatch, clientNow }) {
+  if (typeof raw !== "string" || raw === "") return {};
+  if (raw.startsWith(`${setNumber}.`)) return { patch: raw };
+  return raw === clientNow ? { patch: currentPatch, clientVersion: raw } : { clientVersion: raw };
+}
+
 /** TFT Academy's comps page as `mergeBoards` reads it. @returns {SourceRead} */
 export const fromTftAcademy = (html) => TO_SOURCE_READ.tftacademy(readTftAcademy(html));
 /** MetaTFT's comps and their numbers as `mergeBoards` reads them. @returns {SourceRead} */

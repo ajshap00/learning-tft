@@ -47,7 +47,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
-import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards } from "./lib/meta-boards.mjs";
+import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards, savedPatch } from "./lib/meta-boards.mjs";
 import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
 import { buildCompsFile, liftsOf, promotedGuides } from "./lib/meta-comps.mjs";
 import { SOURCE_READERS, makeResolver, readerById } from "./lib/sources/index.mjs";
@@ -382,11 +382,10 @@ async function main() {
   const clientNow = manifest.dataDragonVersion.split(".").slice(0, 2).join(".");
   for (const r of read) {
     for (const holder of [r, r.result]) {
-      const raw = holder.patch;
-      if (typeof raw !== "string" || raw.startsWith(`${setNumber}.`)) continue;
-      holder.clientVersion = raw;
-      if (raw === clientNow) holder.patch = currentPatchLabel;
-      else delete holder.patch;
+      if (typeof holder.patch !== "string" || holder.patch.startsWith(`${setNumber}.`)) continue;
+      const saved = savedPatch(holder.patch, { setNumber, currentPatch: currentPatchLabel, clientNow });
+      delete holder.patch;
+      Object.assign(holder, saved);
     }
     if (r.clientVersion && r.clientVersion !== clientNow) console.log(`  note: ${r.name} gives client patch ${r.clientVersion}, not ${clientNow} (the saved set files); no set-style patch saved for it`);
   }

@@ -53,7 +53,7 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | Cheat sheet | Cheat sheet | the cheat sheet | guide, reference |
 | Boards | Boards (nav), Recommended boards (page title) | the recommended boards, a recommended board | comps, tier list, meta comps |
 | Coaching grade | Coaching grade | your coaching grade | rank, rating, MMR, ELO, score as a standalone name |
-| Riot-powered coaching (Riot ID, games, coaching grades, ranked standing) | For invited testers | "Riot-powered coaching is for invited testers" (add "for now" where it reads as a status) | beta, early access |
+| Riot-powered coaching (Riot ID, games, coaching grades, ranked standing) | For invited testers | "Riot-powered coaching is for invited testers" (add "for now" where it reads as a status) | |
 | Grade subjects | Gold, Leveling, Upgrades, Items, Result for your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
 | Grade words | Excellent, Strong, Solid, Getting there, Room to grow (`LETTER_LABELS`) | | |
 | Board strength | Strong, Playable, Niche | | "Not rated yet" on the page (boards with no play numbers are left off) |

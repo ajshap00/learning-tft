@@ -10,6 +10,7 @@ import {
   rerollLevelOf,
   resolveGuide,
   SAME_BOARD_OVERLAP,
+  savedPatch,
   styleKey,
   VARIANT_MIN_SHARED,
 } from "../scripts/lib/meta-boards.mjs";
@@ -429,5 +430,15 @@ describe("mergeBoards promote", () => {
   it("never promotes a comp one of whose guides is saved already, nor one the skip list leaves out", () => {
     expect(mergeBoards(sources(), catalog, { perStyle: 0, promote: [["g1", "g3"]] }).boards.map((b) => b.carry)).toEqual(["U3"]);
     expect(mergeBoards(sources(), catalog, { perStyle: 0, promote: [["g2"]], skip: { u6: "fails a check" } }).boards.map((b) => b.carry)).toEqual(["U3"]);
+  });
+});
+
+describe("a source's saved patch", () => {
+  const context = { setNumber: 18, currentPatch: "18.6", clientNow: "16.22" };
+  it("keeps a set-style patch, maps the saved files' client number to the current patch, and keeps any other client number apart", () => {
+    expect(savedPatch("18.6", context)).toEqual({ patch: "18.6" });
+    expect(savedPatch("16.22", context)).toEqual({ patch: "18.6", clientVersion: "16.22" });
+    expect(savedPatch("16.21", context)).toEqual({ clientVersion: "16.21" });
+    expect(savedPatch(null, context)).toEqual({});
   });
 });

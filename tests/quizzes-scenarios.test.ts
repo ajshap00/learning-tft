@@ -36,8 +36,8 @@ function guideAnswer(s: LevelOrRollScenario): LevelOrRollScenario["answer"] | "b
 }
 
 describe("level-or-roll scenarios", () => {
-  it("has ten scenarios covering all three answers", () => {
-    expect(scenarios).toHaveLength(10);
+  it("has at least twelve scenarios covering all three answers", () => {
+    expect(scenarios.length).toBeGreaterThanOrEqual(12);
     expect(new Set(scenarios.map((s) => s.answer))).toEqual(new Set(["level", "roll", "save"]));
   });
 

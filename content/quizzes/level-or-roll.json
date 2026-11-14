@@ -108,5 +108,71 @@
     "context": "Two more gold and you reach full interest.",
     "answer": "save",
     "explanation": "You are healthy and on pace. Holding gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
+  },
+  {
+    "id": "behind-at-3-6",
+    "stage": "3-6",
+    "health": 45,
+    "gold": 52,
+    "level": 4,
+    "pairs": 1,
+    "context": "You've lost three of your last four fights, each time with one unit fewer than the board you met.",
+    "answer": "level",
+    "explanation": "Level 4 this late in stage 3 is a level behind, and the missing unit is costing you fights. Buy experience until you level, then keep the rest so it still earns interest."
+  },
+  {
+    "id": "behind-at-4-5",
+    "stage": "4-5",
+    "health": 48,
+    "gold": 56,
+    "level": 6,
+    "pairs": 1,
+    "context": "Late in stage 4, most boards around you field seven or eight units, and you field six.",
+    "answer": "level",
+    "explanation": "Level 7 is the usual pace for stage 4, and you're a level short. Every fight from here costs more health, and one more unit on the board helps all of them, so buy experience first."
+  },
+  {
+    "id": "pairs-low-health-4-5",
+    "stage": "4-5",
+    "health": 30,
+    "gold": 26,
+    "level": 7,
+    "pairs": 3,
+    "context": "Three units on your board each have a copy waiting on the bench, and you've lost three in a row.",
+    "answer": "roll",
+    "explanation": "Level 7 is on pace for stage 4, and your health is low. With three pairs, every refresh has a real chance of finishing one, which makes your board stronger right away."
+  },
+  {
+    "id": "pairs-low-health-5-2",
+    "stage": "5-2",
+    "health": 18,
+    "gold": 38,
+    "level": 8,
+    "pairs": 2,
+    "context": "Two units on your board each have a copy waiting on the bench.",
+    "answer": "roll",
+    "explanation": "You're at the usual stage 5 level and very low on health. Refreshing the shop for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
+  },
+  {
+    "id": "healthy-quiet-3-3",
+    "stage": "3-3",
+    "health": 82,
+    "gold": 36,
+    "level": 6,
+    "pairs": 1,
+    "context": "You won your last fight, and your shop has nothing that upgrades your board.",
+    "answer": "save",
+    "explanation": "You're healthy, on pace and have little to buy. Each {{interestPerGold}} gold you hold adds interest, so hold and build towards {{maxInterestGold}} gold, which pays the full +{{maxInterest}} every round."
+  },
+  {
+    "id": "healthy-two-losses-3-2",
+    "stage": "3-2",
+    "health": 68,
+    "gold": 28,
+    "level": 6,
+    "pairs": 0,
+    "context": "You've lost two fights in a row, but nothing in your shop fits your board.",
+    "answer": "save",
+    "explanation": "Your health is still high, so it can pay for a loss or two while your gold grows. With nothing to finish and no unit to add, a refresh or a level buys little, so hold."
   }
 ]

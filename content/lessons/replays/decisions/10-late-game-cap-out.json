@@ -1,0 +1,408 @@
+{
+  "lessonId": "late-game-cap-out",
+  "track": "decisions",
+  "replays": [
+    {
+      "id": "r1",
+      "label": "New situation: an upgraded board, low health",
+      "situations": [
+        {
+          "id": "level-ten-low",
+          "title": "Level 9, everything upgraded, low health",
+          "setup": [
+            "It's 5-3, you're level 9, and every unit on your board is at least 2-star, your 5-cost carry and its three items included.",
+            "Your health is low after three losses in a row, and you hold more than {{maxInterestGold}} gold."
+          ],
+          "state": {
+            "stage": "5-3",
+            "health": 30,
+            "gold": 60,
+            "level": 9,
+            "xp": 30,
+            "results": "WLLL"
+          },
+          "scene": {
+            "plan": "fast-level",
+            "carryCost": 5,
+            "upgraded": true,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Where does your gold go?",
+          "options": [
+            {
+              "id": "hold",
+              "text": "Hold and keep full interest",
+              "risk": "A stage 5 loss with six enemy units left costs {{lossWith6}} health, and few rounds are left for interest to pay you back."
+            },
+            {
+              "id": "roll9",
+              "text": "Roll at 9 for 3-star upgrades",
+              "risk": "A 3-star of a pricey unit takes {{copiesForThreeStar}} copies, so most rerolls at 9 add little to a board this upgraded."
+            },
+            {
+              "id": "level-roll",
+              "text": "Level to {{maxLevel}}, then roll the rest",
+              "risk": "You spend almost everything, so if the new unit doesn't turn the fights there's little left to try again."
+            }
+          ],
+          "bestOptionId": "level-roll",
+          "matters": [
+            "Your core is done: the carry and main tank are both upgraded.",
+            "Level {{maxLevel}} costs {{levelGold}} gold from here and leaves {{goldAfterLevel}} for rerolls.",
+            "Your health is low, and stage 5 losses take {{stageDamage}} plus the enemy units left."
+          ],
+          "why": [
+            "Roll first while your carry or main tank is 1-star; level once they're upgraded and a strong unit can fill the new slot.",
+            "With the core done, one more strong unit is the biggest gain left, and level {{maxLevel}} shows 5-cost units more often than any other level.",
+            "At low health, gold you still hold when you're knocked out is wasted, so spend it on the upgrades that remain."
+          ],
+          "changes": [
+            {
+              "if": "If the carry and tank were 1-star",
+              "then": "Roll at 9 for their upgrades first, because the board stands or falls on them."
+            },
+            {
+              "if": "With high health",
+              "then": "You could keep {{maxInterestGold}} for a round, but by stage 6 the gold should be on the board."
+            },
+            {
+              "if": "If you were already capped at {{maxLevel}}",
+              "then": "Gold matters less now, so scout the players left and position against them."
+            }
+          ],
+          "figure": {
+            "kind": "odds",
+            "levels": [
+              9,
+              10
+            ],
+            "cost": 5
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Which units should you upgrade first in the late game?",
+          "options": [
+            {
+              "id": "a",
+              "text": "The flex units, since they're cheaper to upgrade"
+            },
+            {
+              "id": "b",
+              "text": "Whichever unit the shop happens to show"
+            },
+            {
+              "id": "c",
+              "text": "The carry, the main tank and the units that keep your main traits on"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "The board stands or falls on its essential units, so upgrade them before the flex slots."
+        },
+        {
+          "question": "When is a board capped?",
+          "options": [
+            {
+              "id": "a",
+              "text": "When the shop can barely improve it at your final level"
+            },
+            {
+              "id": "b",
+              "text": "When you hold {{maxInterestGold}} gold"
+            },
+            {
+              "id": "c",
+              "text": "When it has one 3-star unit"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A capped board has every unit upgraded as far as you can reasonably get it, at your final level. Until then, spend on the upgrades that remain."
+        },
+        {
+          "question": "Four players are left and you'll meet the same opponent again. What do you position against?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Where that board's damage came from and where its units landed last time"
+            },
+            {
+              "id": "b",
+              "text": "The board most players use"
+            },
+            {
+              "id": "c",
+              "text": "Nothing: keep the layout you started with"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "With few players left you know who you'll meet, so position against their board, not against boards in general."
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "label": "New situation: the player below could pass",
+      "situations": [
+        {
+          "id": "keep-third-safe",
+          "title": "Four left and a rival close behind",
+          "setup": [
+            "It's 5-5 and four players are left: the leader far ahead, you second with medium health, and the third player close behind you.",
+            "Your 3-cost carry and main tank are 3-star with three items each, and some flex units are still 1-star.",
+            "The third player has beaten you once and could still pass you."
+          ],
+          "state": {
+            "stage": "5-5",
+            "health": 48,
+            "gold": 52,
+            "level": 7,
+            "xp": 40,
+            "results": "WLWW"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 3,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Which way do you play it?",
+          "options": [
+            {
+              "id": "bold",
+              "text": "Sell two flex units to fund a big roll for 5-cost units",
+              "risk": "If the roll misses, your board is weaker for the fights that decide whether the third player passes you."
+            },
+            {
+              "id": "safe",
+              "text": "Level to 8, then upgrade flex units with what's left",
+              "risk": "Your board stays a step behind the leader, so first place is less likely."
+            },
+            {
+              "id": "hold",
+              "text": "Hold your gold for later rounds",
+              "risk": "Only a few fights are left, and gold you still hold at the end is wasted."
+            }
+          ],
+          "bestOptionId": "safe",
+          "matters": [
+            "The player below you could still pass you, so your place isn't secured yet.",
+            "Level 8 costs {{levelGold}} gold from here and leaves {{goldAfterLevel}} for a few rerolls.",
+            "Your essential units are finished, so the gains left are an extra unit and flex upgrades."
+          ],
+          "why": [
+            "When the player below you could still pass you, keep the board that beats them and spend only on safe upgrades.",
+            "A level and a few flex upgrades make the board stronger for sure, while selling units for a gamble could make it weaker.",
+            "Look at the health of the players around you before you take a risk, not only at your own."
+          ],
+          "changes": [
+            {
+              "if": "If the third player were nearly knocked out",
+              "then": "Your place would be nearly secured, so a bold move for first would cost little if it failed."
+            },
+            {
+              "if": "With low health",
+              "then": "Safe upgrades still come first, because a single lost fight could cost you a place."
+            },
+            {
+              "if": "If you'd already beaten the leader once",
+              "then": "Keep to safe upgrades and position against the leader for the deciding fights."
+            }
+          ],
+          "figure": {
+            "kind": "health",
+            "show": "lobby"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "question": "Late in the game, what does levelling buy compared with rolling?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Levelling buys one more unit and better 5-cost odds; rolling buys upgrades at your level"
+            },
+            {
+              "id": "b",
+              "text": "They buy the same thing"
+            },
+            {
+              "id": "c",
+              "text": "Levelling upgrades your units; rolling adds a slot"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "A late level adds a unit and makes 5-cost units more common, while rolling hunts for upgrades at the level you're at."
+        },
+        {
+          "question": "Before you take a late risk, whose health should you look at?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Only your own"
+            },
+            {
+              "id": "b",
+              "text": "Only the leader's"
+            },
+            {
+              "id": "c",
+              "text": "The players just above and below you, as well as your own"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Whether a bold move is cheap depends on whether the player below you could still pass you, so check the health around you first."
+        },
+        {
+          "question": "Your final board's carry is still missing an item. Where should your late gold and items go first?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Into a new trait"
+            },
+            {
+              "id": "b",
+              "text": "Into what the final board is missing, starting with the carry's full items"
+            },
+            {
+              "id": "c",
+              "text": "Into savings for interest"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A final board needs a carry with its full set of items and a front line that holds. Whatever's missing is where late gold goes first."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "label": "New situation: the core is finished",
+      "situations": [
+        {
+          "id": "core-done-level-9",
+          "title": "A finished core at level 8",
+          "setup": [
+            "It's 5-1, and your board rolled at a low level for its 1-cost 3-stars before levelling to 8.",
+            "Your 1-cost carry and your main tank are 3-star with three items each, and three flex units are still 1-star.",
+            "Your health is medium, and you hold well over {{maxInterestGold}} gold."
+          ],
+          "state": {
+            "stage": "5-1",
+            "health": 50,
+            "gold": 70,
+            "level": 8,
+            "xp": 40,
+            "results": "WLWL"
+          },
+          "scene": {
+            "plan": "reroll",
+            "carryCost": 1,
+            "highlight": "carry-and-tank"
+          },
+          "question": "Where does your gold go?",
+          "options": [
+            {
+              "id": "roll8",
+              "text": "Roll at 8 to 2-star your flex units",
+              "risk": "Flex upgrades add less than a new strong unit, and at 8 the shop rarely shows the 5-cost units that could fill a new slot."
+            },
+            {
+              "id": "level9",
+              "text": "Level to 9, then roll a little for a strong unit",
+              "risk": "You drop below {{maxInterestGold}}, and the flex units stay 1-star for now."
+            },
+            {
+              "id": "hold",
+              "text": "Hold and keep full interest",
+              "risk": "Few rounds are left for interest to pay you back, and gold you still hold at the end is wasted."
+            }
+          ],
+          "bestOptionId": "level9",
+          "matters": [
+            "Your carry and main tank, the essential units, are both 3-star with their items.",
+            "Level 9 costs {{levelGold}} gold from here, leaving {{goldAfterLevel}}.",
+            "Your health is medium, and stage 5 losses take {{stageDamage}} plus the enemy units left."
+          ],
+          "why": [
+            "Roll first while the carry or main tank is 1-star; level when they're upgraded and a strong unit would fill the new slot.",
+            "Level 9 adds a slot and better odds for 5-cost units, the kind of strong unit a flex slot can't match at 1-star.",
+            "This late, few rounds are left for interest to pay you back, so the gold belongs on the board."
+          ],
+          "changes": [
+            {
+              "if": "If your carry were still 2-star",
+              "then": "Roll at 8 for its 3-star first, because 1-cost units get rarer every level you go up."
+            },
+            {
+              "if": "With low health",
+              "then": "Level and roll most of what's left, because the next loss matters more than interest."
+            },
+            {
+              "if": "If a strong unit were ready on the bench",
+              "then": "Level all the more surely, because the ninth slot goes straight to it."
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "question": "Why is a level this late in the game a big spend?",
+          "options": [
+            {
+              "id": "a",
+              "text": "Level 9 takes {{xpToLevel9}} experience and level {{maxLevel}} another {{xpToLevel10}}"
+            },
+            {
+              "id": "b",
+              "text": "Experience costs more gold each stage"
+            },
+            {
+              "id": "c",
+              "text": "Levelling stops your interest for the rest of the game"
+            }
+          ],
+          "correctOptionId": "a",
+          "explanation": "Each {{xpCost}} gold always buys {{xpPerBuy}} experience, but the last levels need so much experience that they cost a lot of gold."
+        },
+        {
+          "question": "What does a final board need, at its simplest?",
+          "options": [
+            {
+              "id": "a",
+              "text": "As many 5-cost units as possible"
+            },
+            {
+              "id": "b",
+              "text": "A carry with full items, a front line that holds, and units that switch traits up and tick checklist boxes"
+            },
+            {
+              "id": "c",
+              "text": "Three units of every trait"
+            }
+          ],
+          "correctOptionId": "b",
+          "explanation": "A final board needs a carry with its full set of items and a front line that holds long enough. Around them, the other units switch traits up and tick the checklist boxes."
+        },
+        {
+          "question": "What is gold you still hold at the end of a game worth?",
+          "options": [
+            {
+              "id": "a",
+              "text": "It counts towards your place"
+            },
+            {
+              "id": "b",
+              "text": "It carries over to your next game"
+            },
+            {
+              "id": "c",
+              "text": "Nothing, so spend it on the upgrades that remain"
+            }
+          ],
+          "correctOptionId": "c",
+          "explanation": "Until your board is capped, gold you still hold at the end is wasted, so spend it on the upgrades that remain."
+        }
+      ]
+    }
+  ]
+}

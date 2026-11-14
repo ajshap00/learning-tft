@@ -49,8 +49,9 @@ async function SettingsContent() {
           <SectionHeading id="keep-heading" title="Sign in to keep your progress" />
           <p className="mt-3 max-w-prose text-base text-ink-muted">
             Right now your lessons and quiz grades are saved in this browser only.
-            {riot ? ` Your Riot ID ${riot}, your games and their coaching grades are stored on our server, and only this browser can open them.` : ""}{" "}
+            {riot ? ` Your Riot ID ${riot}, your games and their coaching grades are stored on our server, linked to this browser.` : ""}{" "}
             Sign in and they move into your account, on any device.
+            {riot ? " If that account already has a different Riot ID, it keeps its own and this one is dropped." : ""}
           </p>
           <Button href="/sign-in?next=%2Fsettings" className="mt-5">
             Sign in
@@ -118,8 +119,9 @@ const SHARED_GAMES = "A game another player on this site also played stays in th
 
 /**
  * What linking a Riot ID fetches and who sees it. Every sentence is checked
- * against the code: lib/matches/sync.ts (recent games, other players' names
- * removed), lib/matches/ranks.ts (current standings), lib/matches/lobby.ts
+ * against the code: lib/matches/sync.ts (recent games; other players' names
+ * removed before a match is first stored), lib/matches/ranks.ts (standings
+ * when Profile or a game opens), lib/matches/lobby.ts
  * (names looked up, not kept) and the Sample* tables (no names or player IDs).
  */
 function WhatWeKeep() {
@@ -128,13 +130,13 @@ function WhatWeKeep() {
       <SectionHeading id="keep-data-heading" title="What we fetch from Riot" />
       <ul className="mt-3 max-w-prose list-disc space-y-2 pl-6 text-base text-ink-muted marker:text-ink-muted">
         <li>
-          When you link a Riot ID, we fetch your Riot account (its player ID and Riot ID), your recent finished TFT games and
-          current ranked standings for you and the players in those games.
+          When you link a Riot ID, we fetch your Riot account (its player ID and Riot ID) and your recent finished TFT games.
         </li>
+        <li>When you open your profile or a game, we fetch current ranked standings for you and the players in that game.</li>
         <li>Your game history and coaching grades are shown only to you.</li>
         <li>
-          Other players&apos; names are removed from the games we store. We look up their current names from Riot when you open
-          a game and don&apos;t keep them.
+          When we store a game, we keep only the Riot ID of the player who brought it in and remove everyone else&apos;s. We look
+          up other players&apos; current names from Riot when you open a game and don&apos;t keep them.
         </li>
         <li>For team statistics, we sample high-ranked games separately and store them without names, Riot IDs or player IDs.</li>
       </ul>

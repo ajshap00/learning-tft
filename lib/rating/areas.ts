@@ -40,7 +40,7 @@ import type {
 export { boardValue, unitValue };
 
 /**
- * The six subjects of the coaching grade (docs/rating-spec.md, version 4.1).
+ * The six subjects of the coaching grade (docs/rating-spec.md, version 4.2).
  * Pure functions: every number comes from config/rating.ts.
  */
 

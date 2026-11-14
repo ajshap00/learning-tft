@@ -457,7 +457,7 @@ export function GameScreen({
           aria-label="Parts of the game screen"
           className="relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line bg-sunken/60 p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
         >
-          <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-top-left rounded-control bg-accent opacity-0" />
+          <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-top-left rounded-control bg-raised opacity-0 ring-2 ring-accent ring-inset" />
           {ORDER.map((id) => (
             <button
               key={id}
@@ -466,7 +466,8 @@ export function GameScreen({
               aria-pressed={id === picked}
               onClick={() => pickAndShow(id)}
               className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-sm font-bold whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-[0.96] sm:text-base ${
-                id === picked ? "bg-accent text-on-accent" : "bg-transparent text-ink-muted hover:bg-raised hover:text-ink"
+                // The picked part: a yellow ring on a lit tile, never a yellow fill (in lessons that means the next step).
+                id === picked ? "bg-raised text-ink ring-2 ring-accent ring-inset" : "bg-transparent text-ink-muted hover:bg-raised hover:text-ink"
               }`}
             >
               {SCREEN_AREAS[id].label}

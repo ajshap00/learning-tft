@@ -73,11 +73,11 @@ async function TrackDone({ params }: DonePageProps) {
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
         {trackId === "quick-start" ? (
-          <Button href="/link" size="lg" fullWidth className="sm:w-auto">
+          <Button href="/link" variant="advance" size="lg" fullWidth className="sm:w-auto">
             Link your Riot ID
           </Button>
         ) : (
-          <Button href="/quizzes" size="lg" fullWidth className="sm:w-auto">
+          <Button href="/quizzes" variant="advance" size="lg" fullWidth className="sm:w-auto">
             Take a quiz
           </Button>
         )}

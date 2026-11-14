@@ -93,8 +93,8 @@ function useInView<T extends Element>() {
  * The Boards page's browser. One calm default view: the boards with a full
  * plan in Strong, Playable and Niche sections, each a grid of
  * compact cards (./CompCard). One tidy control bar, sticky at the top: a
- * search box, a single Filters button (play style, main trait, carry,
- * difficulty, emblem; picked values show as removable chips under the bar)
+ * search box, a single Filters button (play style, difficulty, emblem;
+ * picked values show as removable chips under the bar)
  * and a sort menu (./SortMenu). "Compare" swaps the grid for every comp in the meta
  * database as one sortable table of our consensus numbers (./CompareView).
  * Picking a board opens its details in a wide panel over the page (all but
@@ -331,7 +331,7 @@ export function BoardsBrowser({
               )),
             )}
             <li>
-              <button type="button" onClick={() => setFilters({ ...filters, style: [], trait: [], carry: [], difficulty: [], emblem: [] })} className="min-h-9 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
+              <button type="button" onClick={() => setFilters({ ...filters, style: [], difficulty: [], emblem: [] })} className="min-h-9 cursor-pointer px-2 text-sm font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
                 Clear all
               </button>
             </li>
@@ -592,7 +592,7 @@ function FilterDialog({
         <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
           <button
             type="button"
-            onClick={() => onChange({ ...filters, style: [], trait: [], carry: [], difficulty: [], emblem: [] })}
+            onClick={() => onChange({ ...filters, style: [], difficulty: [], emblem: [] })}
             className="min-h-11 cursor-pointer px-1 text-base font-bold text-ink-muted underline underline-offset-4 hover:text-ink"
           >
             Clear all

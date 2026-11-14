@@ -408,9 +408,9 @@ describe("filters", () => {
 
   it("filters any-of within a filter and all-of across filters", () => {
     expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, difficulty: ["EASY", "HARD"] })).map((r) => r.id)).toEqual(["a", "b"]);
-    expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, difficulty: ["HARD"], trait: ["Elderwood"] })).map((r) => r.id)).toEqual(["a"]);
+    expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, difficulty: ["HARD"], q: "elderwood" })).map((r) => r.id)).toEqual(["a"]);
     expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, emblem: ["required"] })).map((r) => r.id)).toEqual(["b"]);
-    expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, carry: ["Azir"], style: ["fast-9"] }))).toEqual([]);
+    expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, q: "azir", style: ["fast-9"] }))).toEqual([]);
   });
 
   it("sorts with missing values last, ties by rank", () => {
@@ -424,7 +424,6 @@ describe("filters", () => {
   it("lists filter options with counts and round-trips filters through the address", () => {
     const opts = facetOptions([a, b, c]);
     expect(opts.difficulty).toEqual([{ value: "EASY", count: 1 }, { value: "HARD", count: 1 }]);
-    expect(opts.carry[0]).toEqual({ value: "Draven", count: 2 });
     const f = { ...NO_FILTERS, q: "draven", style: ["fast-9", "fast-8"], emblem: ["none" as const] };
     const q = queryOf(f, "winRate", "compare");
     expect(q).toBe("?q=draven&style=fast-9,fast-8&emblem=none&sort=winRate&view=compare");

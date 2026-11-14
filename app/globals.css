@@ -504,8 +504,8 @@
 
 /* Less motion: animations end at once and changes are instant. Transitions get 0s, not a tiny duration: every
    element's transition-property defaults to `all`, so a tiny duration made each one a transition, and Chrome then
-   started a scrollbar-color transition on every element whenever the whole page restyled (about 4,600 per
-   drag start and end in the practice round, 2026-11-13). With 0s no transition is created. */
+   started a scrollbar-color transition on every element whenever the whole page restyled (about 4,600 at
+   each drag start and end in the practice round, 14,500 per drag, 2026-11-13). With 0s no transition is created. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

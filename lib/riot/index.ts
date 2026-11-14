@@ -1,10 +1,10 @@
 import "server-only";
 
 import { getRiotPlatform, getRiotRegion, type RiotRegion } from "@/config/regions";
-import { MAX_LIMITER_WAIT_MS, RATE_LIMIT_WINDOWS } from "@/config/riot";
+import { KEY_PROBLEM_LOG_INTERVAL_MS, MAX_LIMITER_WAIT_MS, RATE_LIMIT_WINDOWS } from "@/config/riot";
 import { createNameCache, type NameCache } from "./accountNames";
 import { createRiotClient, type RiotClient } from "./client";
-import { RiotKeyError } from "./errors";
+import { logKeyProblem, RiotKeyError } from "./errors";
 import { RateLimiter } from "./rateLimiter";
 
 /**
@@ -34,7 +34,10 @@ function limiterFor(region: RiotRegion): RateLimiter {
 /** The Riot client for the configured region. Throws RiotKeyError when no key is set. */
 export function getRiotClient(region: RiotRegion = getRiotRegion()): RiotClient {
   const apiKey = process.env.RIOT_API_KEY?.trim();
-  if (!apiKey) throw new RiotKeyError("RIOT_API_KEY is not set.");
+  if (!apiKey) {
+    logKeyProblem("RIOT_API_KEY is not set.", KEY_PROBLEM_LOG_INTERVAL_MS);
+    throw new RiotKeyError("RIOT_API_KEY is not set.");
+  }
   // League calls go to the platform host (RIOT_PLATFORM) through this same limiter.
   return createRiotClient({ apiKey, region, platform: getRiotPlatform(), limiter: limiterFor(region) });
 }

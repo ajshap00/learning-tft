@@ -17,6 +17,9 @@ export const MAX_LIMITER_WAIT_MS = 10_000;
 /** How many times to retry a request that Riot answered with 429. */
 export const MAX_RATE_LIMIT_RETRIES = 2;
 
+/** A missing, wrong or expired key is logged at most this often per server process, so page views do not flood the log. */
+export const KEY_PROBLEM_LOG_INTERVAL_MS = 60_000;
+
 /** Wait used when a 429 response has no Retry-After header. */
 export const DEFAULT_RETRY_AFTER_SECONDS = 2;
 

@@ -69,6 +69,21 @@ export class RiotResponseError extends RiotError {
   }
 }
 
+let lastKeyProblemLog = Number.NEGATIVE_INFINITY;
+
+/**
+ * One server log line when Riot rejects the key or none is set, at most once
+ * per interval (config/riot.ts). Many page lookups swallow Riot errors and
+ * fall back quietly, so this is where an expired key shows up. Only the
+ * status or reason is logged: never the key, a URL or a player ID.
+ */
+export function logKeyProblem(detail: string, intervalMs: number, now: number = Date.now()): boolean {
+  if (now - lastKeyProblemLog < intervalMs) return false;
+  lastKeyProblemLog = now;
+  console.error(`[riot] ${detail} Replace RIOT_API_KEY (see docs/technical-spec.md, "Riot access").`);
+  return true;
+}
+
 export function isRiotError(error: unknown): error is RiotError {
   return error instanceof RiotError;
 }
@@ -103,8 +118,7 @@ export function publicRiotError(error: unknown): PublicError {
       return {
         code: "key",
         status: 503,
-        message:
-          "The app's connection to Riot has expired. This is on our side, not yours. Please try again later.",
+        message: "Riot data is unavailable right now. This is on our side, not yours. Please try again later.",
       };
     case "rate-limited": {
       const seconds = (error as RiotRateLimitedError).retryAfterSeconds;

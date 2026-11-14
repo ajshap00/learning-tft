@@ -80,15 +80,15 @@
           "options": [
             {
               "id": "a",
-              "text": "Ignore it until stage 4"
+              "text": "Ignore it until your board settles in stage 4"
             },
             {
               "id": "b",
-              "text": "Treat it as a signal to follow"
+              "text": "Treat it as a signal, often worth following"
             },
             {
               "id": "c",
-              "text": "Sell the unit holding it"
+              "text": "Sell the unit holding it to free the item"
             }
           ],
           "correctOptionId": "b",

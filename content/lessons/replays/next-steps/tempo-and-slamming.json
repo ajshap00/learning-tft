@@ -72,7 +72,7 @@
               "then": "Build the item and give it straight to your carry."
             }
           ],
-          "exception": "If you were healthy, winning, and held only one part of your carry's most important item, keeping that part for it could make sense.",
+          "exception": "If you were healthy, winning and held only one part of your carry's most important item, keeping that part for it could make sense.",
           "figure": {
             "kind": "recipe",
             "item": "carry"
@@ -85,7 +85,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Build it now, because an item that does the job helps in every fight"
+              "text": "Build it now so it helps in every fight"
             },
             {
               "id": "b",

@@ -10,9 +10,9 @@
   "checkedOn": "2026-11-13",
   "avoid": ["DA_BronzeForLifeI", "DA_BronzeForLifeII"],
   "augments": {
-    "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 experience." },
+    "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 XP." },
     "DA_FeelingLucky": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold, plus 4 more if a coin flip lands heads." },
-    "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item parts." },
+    "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item components." },
     "DA_FocusedFire": { "kind": "combat", "short": "Your team gains 10% attack damage, and 5% more every 5 seconds of a fight." },
     "DA_18_InfernoTraitAugment": { "kind": "trait", "trait": "DA_18_Inferno", "short": "Your 1- and 2-cost Inferno units hit harder. Gain a Varus and an Akali." },
     "DA_18_BranchingOut": { "kind": "direction", "short": "Gain a random emblem." },
@@ -21,7 +21,7 @@
     "DA_BacklineBlueprint": { "kind": "direction", "short": "Gain a 3-cost unit that isn't a tank, and an emblem for its class." },
     "DA_SpreadingRootsPlus": { "kind": "direction", "short": "Gain 2 random emblems and 2 gold." },
     "DA_MoneyHungry_NotBroken": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now, and 7 more at the start of every stage." },
-    "DA_ExplosiveGrowth": { "kind": "economy", "pays": "xp", "short": "Gain 7 experience now and at the start of each of the next 3 rounds." },
+    "DA_ExplosiveGrowth": { "kind": "economy", "pays": "xp", "short": "Gain 7 XP now and at the start of each of the next 3 rounds." },
     "DA_BodyguardTraining": { "kind": "combat", "short": "Your units gain 15 armor and magic resist, plus 2 for each player level." },
     "DA_Swordsmith": { "kind": "item", "short": "Gain 2 random finished items made with a B.F. Sword." },
 
@@ -34,14 +34,14 @@
 
     "DA_RollingForDays": { "kind": "economy", "pays": "rerolls", "short": "Gain 10 free shop rerolls." },
     "DA_PatienceIsAVirtue": { "kind": "economy", "pays": "rerolls", "short": "Gain 5 rerolls now, and 1 free each round after a round you bought no unit." },
-    "DA_CognitiveTax": { "kind": "economy", "pays": "gold", "short": "Gain 8 gold and 1 experience." },
+    "DA_CognitiveTax": { "kind": "economy", "pays": "gold", "short": "Gain 8 gold and 1 XP." },
     "DA_CelestialBlessingI": { "kind": "combat", "short": "Your units heal for 12% of the damage they deal; extra healing becomes a shield." },
     "DA_ExtraBuckles": { "kind": "item", "short": "Gain a Giant's Belt, and 2 more once your units have taken 75000 damage." },
 
     "DA_TonsOfStatsII": { "kind": "combat", "short": "Your team gains 88 health, plus 8 or 8% of six other stats." },
     "DA_RadiantRelic": { "kind": "item", "short": "Choose 1 of 5 Radiant items, and gain a Magnetic Remover." },
     "DA_HedgeFund": { "kind": "economy", "pays": "gold", "short": "Gain 22 gold, and your interest can go up to 10 gold a round." },
-    "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 experience now, and 2 extra each time you buy experience." },
+    "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 XP now, and 2 extra each time you buy XP." },
     "DA_TheTraitTree": { "kind": "direction", "short": "Gain 3 random emblems and 2 gold." },
     "DA_Flexible": { "kind": "direction", "short": "Gain an emblem now and one each stage. Units gain 30 health per emblem held." },
 

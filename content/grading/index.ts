@@ -74,7 +74,7 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
   },
   items: {
     strong: "Ends games with items finished: three on one strong unit and defensive ones on the tank.",
-    steady: "Ends with most items finished, but sometimes with fewer items than the top 4, a carry short of three items or a front line without defensive items.",
+    steady: "Ends with most items finished, but sometimes with fewer items than the top 4, a carry short of a full set of items or a front line without defensive items.",
     practice: "Often ends with item parts unbuilt. Combine them early.",
   },
   positioning: {

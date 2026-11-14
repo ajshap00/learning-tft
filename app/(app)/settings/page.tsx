@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { DeleteDataForm } from "@/components/account/DeleteDataForm";
 import { SignOutButton } from "@/components/site/AccountMenu";
+import { YourData } from "@/components/site/YourData";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
@@ -61,7 +62,7 @@ async function SettingsContent() {
             Sign in
           </Button>
         </section>
-        <WhatWeKeep />
+        <YourData />
         <DeleteSection
           title="Delete my data on this site"
           text={`Deletes your Riot ID link, your games and their coaching grades from our database, and the lessons and quiz grades saved in this browser. ${SHARED_GAMES} This cannot be undone.`}
@@ -88,7 +89,7 @@ async function SettingsContent() {
             <dd className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg font-bold">
               {riot ?? (
                 <span className="font-normal text-ink-muted">
-                  {riotAccess ? "Not linked yet" : `${linked ? "Saved. " : ""}Riot features are in a private test for now.`}
+                  {riotAccess ? "Not linked yet" : `${linked ? "Saved. " : ""}Riot-powered coaching is for invited testers for now.`}
                 </span>
               )}
               {riotAccess && (
@@ -113,7 +114,7 @@ async function SettingsContent() {
         </div>
       </section>
 
-      <WhatWeKeep />
+      <YourData />
 
       <DeleteSection
         title="Delete account"
@@ -126,33 +127,6 @@ async function SettingsContent() {
 
 /** A finished match is stored once for everyone in it, so deleting one player leaves it in the others' histories (lib/player/forget.ts). */
 const SHARED_GAMES = "A game another player on this site also played stays in their history.";
-
-/**
- * What linking a Riot ID fetches and who sees it. Every sentence is checked
- * against the code: lib/matches/sync.ts (recent games; other players' names
- * removed before a match is first stored), lib/matches/ranks.ts (standings
- * when Profile or a game opens), lib/matches/lobby.ts
- * (names looked up, not kept) and the Sample* tables (no names or player IDs).
- */
-function WhatWeKeep() {
-  return (
-    <section aria-labelledby="keep-data-heading" className="mt-16">
-      <SectionHeading id="keep-data-heading" title="What we fetch from Riot" />
-      <ul className="mt-3 max-w-prose list-disc space-y-2 pl-6 text-base text-ink-muted marker:text-ink-muted">
-        <li>
-          When you link a Riot ID, we fetch your Riot account (its player ID and Riot ID) and your recent finished TFT games.
-        </li>
-        <li>When you open your profile or a game, we fetch current ranked standings for you and the players in that game.</li>
-        <li>Your game history and coaching grades are shown only to you.</li>
-        <li>
-          When we store a game, we keep only the Riot ID of the player who brought it in and remove everyone else&apos;s. We look
-          up other players&apos; current names from Riot when you open a game and don&apos;t keep them.
-        </li>
-        <li>For team statistics, we sample high-ranked games separately and store them without names, Riot IDs or player IDs.</li>
-      </ul>
-    </section>
-  );
-}
 
 function DeleteSection({ title, text, action }: { title: string; text: string; action: string }) {
   return (

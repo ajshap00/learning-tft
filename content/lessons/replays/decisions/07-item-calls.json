@@ -113,7 +113,7 @@
           "explanation": "When two items both look good, the one that fixes how you're losing wins more fights. Build a tank item if the front line falls first, and a damage item if the enemy outlasts you."
         },
         {
-          "question": "Your carry casts spells. Which item suits it worst?",
+          "question": "Your carry is a Magic Caster. Which item suits it worst?",
           "options": [
             {
               "id": "a",
@@ -129,7 +129,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "An item is only as good as the unit holding it. Attack damage does little on a caster, so check the carry's damage type before you build."
+          "explanation": "An item is only as good as the unit holding it. Attack damage does little on a Magic Caster, so check the carry's damage type before you build."
         }
       ]
     },
@@ -358,7 +358,7 @@
           "explanation": "Parts on the bench help in no fights. At low health, an item in the next fight beats a better one later."
         },
         {
-          "question": "A new attack item could go on your attack carry or on a caster beside it. Who gets it?",
+          "question": "A new attack item could go on your attack carry or on a Magic Caster beside it. Who gets it?",
           "options": [
             {
               "id": "a",

@@ -31,8 +31,9 @@
       "heading": "Judge by the actual board",
       "lines": [
         "An item is only as good as the unit holding it, so look at your carry's damage type, range and job before you build.",
-        "Attack damage does little on a caster, and a tank item does little on a back-line unit that is never hit.",
-        "The cheat sheet shows each item's best holders, which helps when two items look equally strong."
+        "Attack damage does little on a Magic Caster, and a tank item does little on a back-line unit that is never hit.",
+        "The cheat sheet shows each item's best holders, which helps when two items look equally strong.",
+        "A unit's usual items are its best fits, not its only ones: an item whose stats suit its damage type and job still wins fights now."
       ],
       "figure": {
         "kind": "items",
@@ -55,7 +56,7 @@
       "heading": "Items that set plans",
       "lines": [
         "Early in the game, a finished item that suits one kind of carry is a signal, and following it is often the easiest direction.",
-        "Later, when your board is mostly built, don't tear it apart for one item; give the item to the best unit you have instead.",
+        "Later, when your board is mostly built, don't tear it apart for one item. Give it to the strongest unit whose job its stats suit, even if that unit doesn't list it.",
         "An emblem works the same way: early it can point you at a trait, while late it's only worth using if it switches a trait up a step."
       ],
       "figure": {

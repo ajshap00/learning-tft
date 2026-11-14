@@ -83,7 +83,7 @@
       ],
       "checks": [
         {
-          "question": "Your final carry will be a caster. Which early unit should hold its magic items until it arrives?",
+          "question": "Your final carry will be a Magic Caster. Which early unit should hold its magic items until it arrives?",
           "options": [
             {
               "id": "a",
@@ -91,7 +91,7 @@
             },
             {
               "id": "b",
-              "text": "An early caster that can use them"
+              "text": "An early Magic unit that can use them"
             },
             {
               "id": "c",
@@ -99,7 +99,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A good holder uses the same kind of items, magic items on a caster and attack items on an attack unit, so the items win fights before the carry arrives."
+          "explanation": "A good holder uses the same kind of items, magic items on a Magic unit and attack items on an Attack unit, so the items win fights before the carry arrives."
         },
         {
           "question": "A unit for your final board has arrived. When does it go on the board?",

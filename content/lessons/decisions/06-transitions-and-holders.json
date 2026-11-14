@@ -32,7 +32,7 @@
       "heading": "Holders keep items working",
       "lines": [
         "An item holder carries your carry's items until the carry arrives, so those items win fights from the start.",
-        "A good holder can use the same kind of items, attack items on an attack unit and magic items on a caster.",
+        "A good holder can use the same kind of items, attack items on an Attack unit and magic items on a Magic unit.",
         "When the carry is on your board, sell the holder: its items return to your bench and go straight onto the carry."
       ],
       "figure": {

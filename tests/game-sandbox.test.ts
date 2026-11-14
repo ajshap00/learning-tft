@@ -275,7 +275,7 @@ describe("buyXp", () => {
     expect(once.event?.text).toBe("Bought 4 experience for 4 gold: 4 of 6 toward level 4.");
     const twice = buyXp(once, KIT);
     expect(twice).toMatchObject({ gold: 12, level: 4, xp: 2 });
-    expect(twice.event?.text).toBe("Bought 4 experience for 4 gold. Level up! You are level 4, so 4 units can fight.");
+    expect(twice.event?.text).toBe("Bought 4 experience for 4 gold. Level up. You are level 4, so 4 units can fight.");
     expect(twice.counts.levelUps).toBe(1);
   });
 

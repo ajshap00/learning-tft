@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 2,
   "title": "What makes a team strong",
-  "subtitle": "Damage and tank checklists, mixing stats, and units that earn their place.",
+  "subtitle": "Damage and tank checklists, units that earn their place and mixing stats.",
   "icon": "strength",
   "goal": "check a team against the damage and tank checklists and spot what it's missing.",
   "visual": "team-strength",

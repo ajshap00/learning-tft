@@ -44,7 +44,7 @@
       "heading": "When contesting is fine",
       "lines": [
         "Contesting is fine when plenty of copies are left for what you need, when you already hold more copies than your rival, or when you only need 2-stars.",
-        "It's a problem when two or more players roll for the same cheap 3-star, or when your rival is ahead and rolling first.",
+        "It's a problem when two or more other players roll for the same cheap 3-star, or when your rival is ahead and rolling first.",
         "When it's a problem, keep your items and change the carry, choosing one with the same job, as the scouting lesson shows."
       ],
       "figure": {
@@ -168,7 +168,7 @@
       "title": "A rival on your 2-cost carry",
       "setup": [
         "It's 3-3 and your board rolls for a 2-cost carry at level 6; your carry is already 2-star.",
-        "Scouting shows one other player collecting the same carry, with 5 copies on their board and bench, while you hold 4.",
+        "Scouting shows one other player collecting the same carry, with 5 copies on their board and bench, while you hold 4, and they aren't rolling hard for it.",
         "Your health is high and your gold sits just above the {{maxInterestGold}} mark."
       ],
       "state": {
@@ -220,7 +220,7 @@
       "changes": [
         {
           "if": "If two rivals held 5 copies each",
-          "then": "Only a few copies would be left, so stop chasing the 3-star and build around the 2-star or a carry with the same job."
+          "then": "Two other players would be racing you for the same cheap 3-star, so stop chasing it and build around the 2-star or a carry with the same job."
         },
         {
           "if": "With low health",

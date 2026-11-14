@@ -29,15 +29,15 @@
     {
       "heading": "Roll at the right level",
       "lines": [
-        "To find a particular unit, reroll at the level where its cost is most common.",
-        "That way each reroll gives you the best chance of seeing it."
+        "To find a particular unit, reroll at a level where its cost is common.",
+        "That way each reroll gives you a good chance of seeing it."
       ],
       "figure": {"kind": "odds", "levels": [5, 7, 9], "cost": 3}
     },
     {
-      "heading": "One best level per cost",
+      "heading": "A level for each cost",
       "lines": [
-        "Each cost has one level where it shows up most often.",
+        "Each cost is common at some levels and rare at others.",
         "That's why some plans stay at one level and roll there for cheap 3-stars, while others level up first and only roll once expensive units are common."
       ],
       "figure": {"kind": "level", "level": 8}
@@ -140,7 +140,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Reroll at the level where the cost you need is most common, which for cheap units means a lower level."
+      "explanation": "Reroll at a level where the cost you need is common, which for cheap units means a lower level."
     }
   ]
 }

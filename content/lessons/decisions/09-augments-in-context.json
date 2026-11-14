@@ -165,7 +165,8 @@
       "title": "A strong opening at 2-1",
       "setup": [
         "It's 2-1, your first augment round, and your opening is strong: your best unit is a 2-star 1-cost unit holding an item, and two more units have pairs.",
-        "Your health is full, and you're offered an economy card, a combat card and a trait card for a trait one of your units has."
+        "Your health is full, and you're offered an economy card, a combat card and a trait card for a trait one of your units has.",
+        "Scouting shows the boards you'll meet are about as strong as yours, so a little more power decides whether you start a win streak or end up with mixed results."
       ],
       "state": {
         "stage": "2-1",
@@ -201,7 +202,7 @@
       "bestOptionId": "combat",
       "matters": [
         "Your opening is strong: an item on a 2-star unit and two pairs, which is the start of a win streak.",
-        "Your health is high, so an economy card would be safe, but it would waste the lead your board already has.",
+        "Your health is high, so an economy card would be safe, but in close fights it risks mixed results, which pay least.",
         "The trait card fits only one of your units, so it doesn't fit your board yet."
       ],
       "why": [

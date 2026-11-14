@@ -34,7 +34,7 @@
       "lines": [
         "Tanks are tough, with lots of health, armor and magic resist.",
         "They gain a little mana per attack and more from taking damage, and enemies are more likely to target them, which keeps hits off others.",
-        "Fighters gain mana per attack, plus a small bonus that can change between sets."
+        "Fighters gain mana per attack, plus a bonus that can change between sets."
       ],
       "figure": {"kind": "units", "pick": "front-line"},
       "focus": "place"

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { LaneGround, LaneTitle, MeterDone, MeterPips, NextPanel } from "@/components/hub/Hub";
 import { lookOf, rowNumber, type LaneLook } from "@/components/hub/looks";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import { countWord } from "@/lib/format";
 import { hubState, type HubState } from "@/lib/lessons/hub";
 import { isCompleted, type Progress } from "@/lib/lessons/progress";
@@ -235,11 +236,12 @@ function TrackLane({
           <ChevronDownIcon size={22} className={`transition-transform duration-200 ease-snap ${open ? "rotate-180" : ""}`} />
         </button>
       </header>
-      <div id={`${id}-lessons`} className={open ? "" : "max-lg:hidden"}>
-        <div id={`${id}-about`} hidden={!aboutOpen} className="mb-3">
+      {/* Below lg the lane folds open and shut; from lg it is always open. */}
+      <Collapse open={open} openFrom="lg" id={`${id}-lessons`}>
+        <Collapse open={aboutOpen} id={`${id}-about`} className="mb-3">
           <p className="max-w-prose text-base leading-relaxed text-ink-muted">{track.description}</p>
           {track.needs && <p className="mt-2 max-w-prose text-base leading-snug text-ink">{track.needs}</p>}
-        </div>
+        </Collapse>
         <ol className="m-0 list-none p-0">
           {track.lessons.map((lesson, i) => {
             const isDone = doneAt(i);
@@ -282,7 +284,7 @@ function TrackLane({
           })}
         </ol>
         {end && <div className="mt-2">{end}</div>}
-      </div>
+      </Collapse>
     </section>
   );
 }

@@ -258,6 +258,8 @@
   --transition-duration-slow: 340ms; /* large panels arriving (the board details) */
   --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+  /* A bare `transition` or `transition-colors` (150ms, Tailwind's default) uses the snap ease too. */
+  --default-transition-timing-function: var(--ease-snap);
   --animate-rise: rise 560ms var(--ease-snap) both;
   --animate-pop: pop 520ms var(--ease-snap) both;
   --animate-flip-in: flip-in 640ms var(--ease-snap) both;
@@ -559,6 +561,36 @@
     animation: none;
     transition-duration: var(--transition-duration-fast);
   }
+  /* A fold only on narrow screens (ui/Collapse `openFrom`): always open from that width up. */
+  @media (width >= 40rem) {
+    &[data-open-from="sm"][data-state] {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+    &[data-open-from="sm"][data-state] > * {
+      overflow: visible;
+      opacity: 1;
+      translate: none;
+    }
+  }
+  @media (width >= 64rem) {
+    &[data-open-from="lg"][data-state] {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+    &[data-open-from="lg"][data-state] > * {
+      overflow: visible;
+      opacity: 1;
+      translate: none;
+    }
+  }
+  /* Opened by the page (a search result or a #link that then scrolls to what is inside): no animation, so the
+     scroll lands on the final layout. Set data-motion="instant" for that change. */
+  &[data-motion="instant"],
+  &[data-motion="instant"] > * {
+    transition: none;
+    animation: none;
+  }
 }
 
 /*
@@ -582,6 +614,11 @@
       overflow: visible;
       opacity: 1;
       animation: motion-clip var(--transition-duration-base);
+    }
+    /* Opened by the page before it scrolls inside (see motion-collapse). */
+    &[data-motion="instant"]::details-content {
+      transition: none;
+      animation: none;
     }
     /* The global reduced-motion rule below reaches *, ::before and ::after only, not ::details-content (and
        naming it there would void that whole rule in browsers that lack it). */

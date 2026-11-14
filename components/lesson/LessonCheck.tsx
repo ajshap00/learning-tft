@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { calm, play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
+import { Collapse } from "@/components/ui/Collapse";
 import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
@@ -54,6 +55,8 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
   const actionRef = useRef<HTMLDivElement | null>(null);
   const questionRef = useRef<HTMLSpanElement | null>(null);
   const [cardsOpen, setCardsOpen] = useState(false);
+  // Opened from a "not quite" (then scrolled to): at once, so the scroll lands on the whole list.
+  const [cardsJump, setCardsJump] = useState(false);
   const asideRef = useRef<HTMLElement | null>(null);
   const foldRef = useRef<HTMLDivElement | null>(null);
   const foldButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -120,7 +123,10 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
   function showCards() {
     const aside = asideRef.current;
     const wide = aside !== null && aside.getClientRects().length > 0;
-    if (!wide) setCardsOpen(true);
+    if (!wide) {
+      setCardsJump(true);
+      setCardsOpen(true);
+    }
     requestAnimationFrame(() => {
       (wide ? aside : foldRef.current)?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
       // Focus lands on the aside (named "From this lesson's cards") or on the opened list's own button.
@@ -220,16 +226,19 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
             type="button"
             aria-expanded={cardsOpen}
             aria-controls={`${baseId}-cards`}
-            onClick={() => setCardsOpen((o) => !o)}
+            onClick={() => {
+              setCardsJump(false);
+              setCardsOpen((o) => !o);
+            }}
             className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-control bg-transparent px-4 text-left text-base font-bold text-ink-muted hover:text-ink"
           >
             <BookIcon size={18} />
             <span className="flex-1">From the cards</span>
             <ChevronDownIcon size={18} className={`transition-transform duration-200 ease-snap ${cardsOpen ? "rotate-180" : ""}`} />
           </button>
-          <div id={`${baseId}-cards`} hidden={!cardsOpen} className="px-4 pb-4">
+          <Collapse open={cardsOpen} instant={cardsJump} id={`${baseId}-cards`} className="px-4 pb-4">
             {cards}
-          </div>
+          </Collapse>
         </div>
       )}
 

@@ -16,7 +16,12 @@ function matches(entry: GlossaryEntry, query: string): boolean {
 function reveal(anchor: string): string | undefined {
   const word = document.getElementById(anchor);
   const fold = word?.closest("details");
-  if (fold && !fold.open) fold.open = true;
+  if (fold && !fold.open) {
+    // Opened at once (no fold animation), so the scroll lands on the final layout.
+    fold.dataset.motion = "instant";
+    fold.open = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => delete fold.dataset.motion));
+  }
   word?.scrollIntoView({ block: "start" });
   return fold?.dataset.group;
 }
@@ -142,7 +147,9 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
             onToggle={(event) => {
               if (q === "") setGroupOpen(group.name, event.currentTarget.open);
             }}
-            className="group/words rounded-card bg-surface shadow-card"
+            // Folds opened by a search open at once; a press on a fold opens or closes it smoothly.
+            data-motion={q !== "" ? "instant" : undefined}
+            className="motion-details group/words rounded-card bg-surface shadow-card"
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 hover:bg-raised sm:px-5 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1">

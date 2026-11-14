@@ -7,6 +7,7 @@ import { ItemPicture } from "@/components/game/InfoCards";
 import { TraitHex } from "@/components/game/TraitBadge";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ArrowRightIcon, BookIcon, ChevronDownIcon } from "@/components/lesson/icons";
+import { Collapse } from "@/components/ui/Collapse";
 import {
   SEARCH_FILTERS,
   entryAnchor,
@@ -350,15 +351,13 @@ export function CheatSheetSearch({
                       }
                     />
                   </button>
-                  {open && (
-                    <div className="pr-2 pb-2 pl-[3.75rem] text-sm text-ink sm:pl-[4.25rem]">
-                      {lines.map((line, i) => (
-                        <p key={i} className={`max-w-prose ${i > 0 ? "mt-1" : ""}`}>
-                          {line}
-                        </p>
-                      ))}
-                    </div>
-                  )}
+                  <Collapse open={open} className="pr-2 pb-2 pl-[3.75rem] text-sm text-ink sm:pl-[4.25rem]">
+                    {lines.map((line, i) => (
+                      <p key={i} className={`max-w-prose ${i > 0 ? "mt-1" : ""}`}>
+                        {line}
+                      </p>
+                    ))}
+                  </Collapse>
                 </li>
               );
             }

@@ -72,7 +72,7 @@ Reference to read between games, built from saved set files: a labelled map of t
 
 #### New in this set (added 2026-11-12)
 
-- **New in this set** (cheat sheet, after The screen): hand-written notes on the set's own mechanic in `data/sets/<set>/set-notes.json` (`title`, 3 to 6 `paragraphs`, `source` naming the patch, `checkedOn`), loaded and checked by `lib/sets/set-notes.ts` (sentences up to 30 words, no rank words), tested in `tests/sets-set-notes.test.ts`. Set-specific names are allowed there because the text is set data. The section says which patch it describes; a set without the file shows an empty state.
+- **New in this set** (cheat sheet, after The screen): hand-written notes on the set's own mechanic in `data/sets/<set>/set-notes.json` (`title`, 3 to 6 `paragraphs`, `source`, and `_verified`, whose `patch` and `checkedOn` the page shows as "as it was in patch …" and "Checked on …"), loaded and checked by `lib/sets/set-notes.ts` (sentences up to 30 words, no rank words, a valid `_verified`), tested in `tests/sets-set-notes.test.ts`. Set-specific names are allowed there because the text is set data. The section says which patch it describes; a set without the file shows an empty state.
 - Unit cards no longer show stats (owner, 2026-11-12); the 1-star stats and per-star attack damage stay in set-details.json and the catalogue (`lib/sets/star-stats.ts` was removed with the card's star table). `rules.healthStarMultipliers` and `rules.attackDamageStarMultipliers` stay in data/rules.json.
 - The game-screen stage bar colours played fights blue if won and red if lost (`game-won`, `game-lost` tokens; demo results in `lib/sets/demo-screen.ts`, `withResults` in `lib/game/stage-rounds.ts`).
 

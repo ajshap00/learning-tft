@@ -12,7 +12,7 @@
           "title": "Six losses at 3-5, rolling at level 6",
           "setup": [
             "It's 3-5 after six losses in a row, so your streak pays the top bonus and you've saved plenty of gold.",
-            "Your board stays at level 6 to roll for a 2-cost carry, which is 1-star holding two items with a second copy on the bench.",
+            "Your board stays at level 6 to roll for a 2-cost carry. It's 1-star and holds two items, with a second copy on the bench.",
             "Another unit has a pair too, and your health is medium."
           ],
           "state": {
@@ -55,7 +55,7 @@
             "One more loss pays only +{{streakGold}} gold."
           ],
           "why": [
-            "A loss streak saves up gold for one big spend, and the right moment is your plan's own spike, which for this board is now.",
+            "A loss streak saves up gold for one big spend. The right moment is your plan's own spike, and for this board that's now.",
             "Rolling at 6 hunts for exactly the copies you need, and with medium health and pairs, rolling is the move.",
             "Stop once your carry and main tank are 2-star and the board starts winning, then rebuild your interest."
           ],
@@ -325,7 +325,7 @@
             "Level 7 costs only {{levelGold}} gold from here, a small spend that locks in no plan before the 4-2 augment. The new slot goes straight to the strong unit on your bench."
           ],
           "why": [
-            "A streak is worth paying for when the spend makes you stronger, and a level with a strong unit ready is a sure gain.",
+            "A streak is worth paying for when the spend makes you stronger. A level with a strong unit ready is a sure gain.",
             "Leveling now meets the lobby's spike with a bigger board instead of waiting for the streak to break.",
             "Your carry is finished, so the low level your plan needed has done its job, and the level no longer hurts it."
           ],

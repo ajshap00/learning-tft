@@ -13,14 +13,14 @@
     "your-opening"
   ],
   "visual": "situations",
-  "visualAlt": "Two worked situations, an opening that hasn't committed yet and a carry arriving to take its items. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board at that moment built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "visualAlt": "Two worked situations, an opening that hasn't committed yet and a carry arriving to take its items. Each shows the moment's stage, health, gold and level as fact tiles. Each also has a picture of your board at that moment, built from a recommended board. Then come three moves to choose from and a walkthrough of which move fits and why.",
   "pictureTask": "Pick a move in each one, then read the walkthrough to see when to commit and when to move items.",
   "sections": [
     {
       "heading": "What a transition is",
       "lines": [
         "A transition is the switch from the board that keeps you alive early to the board you plan to finish with.",
-        "Done well, your board never gets weaker along the way: the new units come in only once they're better than what they replace.",
+        "Done well, your board never gets weaker along the way. The new units come in only once they're better than what they replace.",
         "Done badly, you sell too early, lose fights while you rebuild and pay for it in health."
       ],
       "figure": {
@@ -34,7 +34,7 @@
       "lines": [
         "An item holder carries your carry's items until the carry arrives, so those items win fights from the start.",
         "A good holder can use the same kind of items: attack items on an Attack unit and magic items on a Magic unit.",
-        "When the carry is on your board, sell the holder: its items return to your bench and go straight onto the carry."
+        "When the carry is on your board, sell the holder. Its items return to your bench, and they go straight onto the carry."
       ],
       "figure": {
         "kind": "items",
@@ -44,9 +44,9 @@
     {
       "heading": "Commit or stay flexible",
       "lines": [
-        "Early on, stay flexible: play your strongest units, build items that many carries use and keep two or three possible plans in mind.",
+        "Early on, stay flexible. Play your strongest units, build items that many carries use, and keep two or three possible plans in mind.",
         "Commit to one plan when the game hands you a clear signal, such as a 2-star core unit and items that suit it.",
-        "Committing too late costs you too: by stage 4 you need the pieces of one board, not a bench full of maybes."
+        "Committing too late costs you too. By stage 4, you need the pieces of one board, not a bench full of maybes."
       ],
       "figure": {
         "kind": "recipe",
@@ -57,7 +57,7 @@
       "heading": "Upgrades that last",
       "lines": [
         "Before you roll for an upgrade, ask whether the unit will still be on your final board.",
-        "A 2-star early unit is worth finding if it saves health now, but rolling for a 3-star of a unit you'll sell soon throws gold away.",
+        "A 2-star early unit is worth finding if it saves health now. But rolling for a 3-star of a unit you'll sell soon throws gold away.",
         "Save the big rolls for the units that stay: your carry, your main tank and the units that switch on your main traits."
       ],
       "figure": {
@@ -68,7 +68,7 @@
     {
       "heading": "Collect, then swap",
       "lines": [
-        "Collect the final board's units on your bench while your current board keeps fighting, then swap them in one or two at a time.",
+        "Collect the final board's units on your bench while your current board keeps fighting. Then swap them in one or two at a time.",
         "Check your traits after each swap, because a new unit that switches a trait off can leave the whole board weaker.",
         "Your bench holds only {{benchSize}} units, so keep the pieces you'll use and sell the rest."
       ],
@@ -87,7 +87,7 @@
     }
   ],
   "inGame": [
-    "Most transitions happen around a level up, often early in stage 4 for boards that level to 8, because pricier units show up more then.",
+    "Most transitions happen around a level up, because pricier units show up more then. For boards that level to 8, that's often early in stage 4.",
     "When you buy a unit for your final board, check whether it can stand in for an early unit straight away.",
     "When the carry arrives, sell the holder and move its items in the same planning time, so no fight is played without them.",
     "Late in stage 3, count which final units you already hold and which you still need.",
@@ -204,9 +204,9 @@
         "Nothing on your board is a clear signal yet: no 2-star core unit and no augment pointing one way."
       ],
       "why": [
-        "With no clear signal, the strongest move is to keep playing your best units while your items and gold keep several plans possible.",
+        "With no clear signal, the strongest move is to keep playing your best units. Meanwhile, your items and gold keep several plans possible.",
         "The holder keeps those items winning fights now, and whichever carry you end up with can take them later.",
-        "Commit as soon as a signal arrives, such as a core unit at 2-star or a fitting augment, ideally before stage 3 ends."
+        "Commit as soon as a signal arrives, such as a core unit at 2-star or a fitting augment. Ideally, that's before stage 3 ends."
       ],
       "changes": [
         {
@@ -231,7 +231,7 @@
       "id": "carry-arrives",
       "title": "Your carry arrives at 4-2",
       "setup": [
-        "It's 4-2, you've just picked this round's augment, and your board levels to 8 first. At level 7, an early unit still holds your 4-cost carry's items.",
+        "It's 4-2, and you've just picked this round's augment. Your board levels to 8 first. At level 7, an early unit still holds your 4-cost carry's items.",
         "You've just bought the carry, which sits on your bench at 1-star, and you can afford level 8 this round.",
         "Your health is medium."
       ],
@@ -274,7 +274,7 @@
         "Your health is medium, so stage 4 losses matter and the board needs to get stronger now."
       ],
       "why": [
-        "This is the moment the holder was for: once the carry is on the board, the items do far more on it than on a unit you'll sell.",
+        "This is the moment the holder was for. Once the carry is on the board, the items do far more on it than on a unit you'll sell.",
         "Selling the holder puts its items on your bench, so they go straight onto the carry in the same planning time.",
         "Then keep the rest of your gold to rebuild interest, and roll only if the board still looks too weak to win."
       ],
@@ -285,7 +285,7 @@
         },
         {
           "if": "If the holder switched on a key trait",
-          "then": "Keep it on the board, items and all, until you hold a unit that keeps the trait on, then sell it and move the items in the same planning time."
+          "then": "Keep it on the board, items and all, until you hold a unit that keeps the trait on. Then sell it and move the items in the same planning time."
         },
         {
           "if": "With low health",

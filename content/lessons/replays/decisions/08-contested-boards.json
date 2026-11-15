@@ -11,7 +11,7 @@
           "id": "four-cost-two-star",
           "title": "A rival on your 4-cost carry",
           "setup": [
-            "It's 4-2, you're level 8 and your 4-cost carry is on the board at 1-star with a second copy on the bench.",
+            "It's 4-2 and you're level 8. Your 4-cost carry is on the board at 1-star, with a second copy on the bench.",
             "Scouting shows one other player holding 3 copies of the same carry.",
             "Your health is medium."
           ],
@@ -53,7 +53,7 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "The pool holds {{pool}} copies of each 4-cost unit, so with 5 already held by you and your rival, at most {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 4-cost unit. You and your rival already hold 5, so at most {{poolLeft}} are left.",
             "Your carry's 2-star needs only {{toTwoStar}} more copy.",
             "Your health is medium in stage 4, and level 8 is where 4-cost units turn up often."
           ],
@@ -154,7 +154,7 @@
           "id": "one-cost-plenty-left",
           "title": "A rival on your 1-cost carry",
           "setup": [
-            "It's 3-2 and your board buys no levels while it rolls for a 1-cost carry, which is already 2-star with two items.",
+            "It's 3-2. Your board buys no levels while it rolls for a 1-cost carry, which is already 2-star with two items.",
             "Scouting shows one other player collecting it too, with 2 copies on their board and bench.",
             "Your health is high, and you hold a little over {{maxInterestGold}} gold."
           ],
@@ -195,13 +195,13 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "The pool holds {{pool}} copies of each 1-cost unit, so with 5 already held by you and your rival, at most {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 1-cost unit. You and your rival already hold 5, so at most {{poolLeft}} are left.",
             "You need {{toThreeStar}} more for the 3-star, far fewer than are left.",
             "You hold more copies than your rival, and your health is high."
           ],
           "why": [
             "This contest is fine: plenty of copies are left, and you're ahead of your rival.",
-            "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while you find copies, and scouting tells you if the rival speeds up.",
+            "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while you find copies. Scouting tells you if the rival speeds up.",
             "A race for a cheap 3-star goes wrong when two or more players chase it, or when the rival gets ahead and rolls first."
           ],
           "changes": [
@@ -335,13 +335,13 @@
           ],
           "bestOptionId": "switch",
           "matters": [
-            "The pool holds {{pool}} copies of each 2-cost unit, so with 14 already held by you and your rivals, at most {{poolLeft}} are left.",
+            "The pool holds {{pool}} copies of each 2-cost unit. You and your rivals already hold 14, so at most {{poolLeft}} are left.",
             "You need {{toThreeStar}} more for the 3-star, and two rivals are rolling for the same copies.",
             "It's early stage 3 and your health is high, so a change now costs little."
           ],
           "why": [
             "Two or more players rolling for the same cheap 3-star is the contest that hurts most, and here there are three of you.",
-            "The earlier you notice, the cheaper the change: units are cheap now, and your items still fit a carry with the same job.",
+            "The earlier you notice, the cheaper the change. Units are cheap now, and your items still fit a carry with the same job.",
             "Keep the items, pick a carry that uses them, and count its copies too before you commit."
           ],
           "changes": [

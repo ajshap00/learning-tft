@@ -47,7 +47,7 @@
           ],
           "bestOptionId": "save",
           "matters": [
-            "The win-streak checklist asks for an item on a 2-star unit, some upgrades and clear wins so far, and you tick none of them.",
+            "The win-streak checklist asks for an item on a 2-star unit, some upgrades and clear wins so far. You tick none of them.",
             "You've lost both fights, so there's no win streak to protect, and a loss streak is already starting.",
             "Stage 2 losses are cheap: one with two enemy units left costs {{lossWith2}} health."
           ],
@@ -67,7 +67,7 @@
             },
             {
               "if": "If it were stage 4",
-              "then": "Saving would cost far more, because losses grow each stage, so by then the gold must already have bought a strong board."
+              "then": "Saving would cost far more, because losses grow each stage. So by then, the gold must already have bought a strong board."
             }
           ],
           "figure": {
@@ -120,7 +120,7 @@
           "id": "opening-worth-a-streak",
           "title": "Three wins and every box ticked",
           "setup": [
-            "It's 2-5, you've won all three fights this stage with units to spare, and your best unit is a 2-star 1-cost unit holding an item.",
+            "It's 2-5, and you've won all three fights this stage with units to spare. Your best unit is a 2-star 1-cost unit holding an item.",
             "Two more units have pairs on the bench, and you took an economy card at your first augment.",
             "Your health is full, and scouting shows the boards you could meet next have no 2-star units holding items."
           ],
@@ -164,7 +164,7 @@
             "Two pairs mean a few rerolls can finish an upgrade."
           ],
           "why": [
-            "With every box ticked, play for wins: a streak you can keep pays streak gold, saves your health and costs others theirs.",
+            "With every box ticked, play for wins. A streak you can keep pays streak gold, saves your health and costs others theirs.",
             "Spend only what keeps the board ahead, mostly finishing pairs, and keep the rest earning interest.",
             "Scout again each round, because the streak is worth paying for only while the next opponents stay beatable."
           ],
@@ -179,7 +179,7 @@
             },
             {
               "if": "If your three wins had been close",
-              "then": "Three boxes are still ticked, so scout: if the next opponents look beatable, keeping the streak can still be right."
+              "then": "Three boxes are still ticked, so scout. If the next opponents look beatable, keeping the streak can still be right."
             }
           ],
           "figure": {
@@ -230,7 +230,7 @@
           "title": "Four losses while you save",
           "setup": [
             "It's 2-6 and you chose to save this stage, so you've lost four in a row while holding your gold.",
-            "One early unit holds two items, but nothing on your board is 2-star, and your plan levels high in stage 4 for a 4-cost carry.",
+            "One early unit holds two items, but nothing on your board is 2-star. Your plan levels high in stage 4 for a 4-cost carry.",
             "Your health is still high."
           ],
           "state": {

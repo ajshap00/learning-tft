@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { practicePlan, showsPartRow, startPart, type PracticePlan, type PracticeTask } from "@/content/lessons/practice";
 import { GameScreen } from "@/components/game/GameScreen";
+import { calm } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
@@ -41,6 +42,13 @@ export function TryIt({
 }) {
   const press = usePressVerb();
   const plan = useMemo(() => practicePlan(lessonId, { kit, screen, example, press }), [lessonId, kit, screen, example, press]);
+  if (!plan) {
+    return <GameScreen key={lessonId} screen={screen} highlight={fallbackArea} />;
+  }
+  return <Practice key={lessonId} plan={plan} kit={kit} screen={screen} />;
+}
+
+function Practice({ plan, kit, screen }: { plan: PracticePlan; kit: SandboxKit; screen: DemoScreen }) {
   const [game, setGame] = useState<SandboxState | null>(null);
   const [first, setFirst] = useState<SandboxState | null>(null);
   const [picked, setPicked] = useState<ScreenAreaId | null>(null);
@@ -51,6 +59,7 @@ export function TryIt({
     (next: Cues) => setCues((c) => (c.asking === next.asking && c.explore === next.explore && c.done === next.done && c.hint === next.hint ? c : next)),
     [],
   );
+  const progress = useProgress(plan, game, picked, first);
 
   function onState(state: SandboxState) {
     setGame(state);
@@ -59,14 +68,11 @@ export function TryIt({
     else setFirst((f) => f ?? state);
   }
 
-  if (!plan) {
-    return <GameScreen key={lessonId} screen={screen} highlight={fallbackArea} />;
-  }
-
   return (
-    // The coach sits above the picture (the picture needs the full width) and stays in view while you play.
+    // The coach sits above the picture (the picture needs the full width) and stays in view while you play on wide
+    // screens; on narrower ones, where it scrolls away, a short copy rides under the picture (CoachStrip).
     <div className="space-y-5">
-      <Coach plan={plan} game={game} picked={picked} presses={presses} first={first} onCues={onCues} />
+      <Coach plan={plan} progress={progress} presses={presses} onCues={onCues} />
       {/* While a "press the part" task waits, every part of the picture shows its own outline (GameScreen `asking`), the same for all, so none gives the answer away. */}
       <div className="min-w-0">
         {cues.explore && (
@@ -75,7 +81,6 @@ export function TryIt({
           </p>
         )}
         <GameScreen
-          key={lessonId}
           screen={screen}
           mode={plan.mode}
           kit={kit}
@@ -91,6 +96,7 @@ export function TryIt({
           }}
           onState={onState}
           asking={cues.asking}
+          coach={<CoachStrip plan={plan} progress={progress} presses={presses} />}
         />
       </div>
       {/* Quiet, just above the step's own Next button. */}
@@ -126,51 +132,71 @@ function advance(
   return next.every((t, i) => t === prev[i]) ? prev : next;
 }
 
-function Coach({
-  plan,
-  game,
-  picked,
-  presses,
-  first,
-  onCues,
-}: {
-  plan: PracticePlan;
-  game: SandboxState | null;
-  picked: ScreenAreaId | null;
-  presses: number;
-  first: SandboxState | null;
-  /** Tells the picture whether a "press this part" task is waiting (so it can look pressable), and whether its part buttons show. */
-  onCues: (cues: Cues) => void;
-}) {
+/** Where the tasks stand: worked out once, read by the coach and by its short copy under the picture. */
+type Progress = {
+  ticked: boolean[];
+  total: number;
+  allDone: boolean;
+  /** The task waiting now (the first unticked one), or -1. */
+  current: number;
+  task: PracticeTask | null;
+  /** The task just done, whose praise shows (one at a time only), or -1. */
+  lastDone: number;
+  /** A press on another part while a "press this part" task waits: that part's name. */
+  missed: string | null;
+  /** Why the moment does not count yet (the task's `notQuite`), or null. */
+  notQuite: string | null;
+};
+
+function useProgress(plan: PracticePlan, game: SandboxState | null, picked: ScreenAreaId | null, first: SandboxState | null): Progress {
   const setReady = useStepReady();
-  const stepNext = useStepNext();
   const total = plan.tasks.length;
   // Tasks once done stay done (except checklist items marked live).
   const [ticked, setTicked] = useState<boolean[]>(() => plan.tasks.map(() => false));
-  const [hintFor, setHintFor] = useState<number | null>(null);
-
   // Worked out while rendering (React's "adjust state on change" pattern), so no extra pass.
   const advanced = advance(plan, ticked, game, picked, first);
   if (advanced !== ticked) setTicked(advanced);
 
-  const doneCount = ticked.filter(Boolean).length;
+  const doneCount = advanced.filter(Boolean).length;
   const allDone = doneCount === total;
-  const current = plan.checklist ? ticked.findIndex((t) => !t) : doneCount;
-  const lastDone = plan.checklist ? -1 : doneCount - 1;
-
   useEffect(() => {
     setReady(allDone);
   }, [allDone, setReady]);
 
+  const current = plan.checklist ? advanced.findIndex((t) => !t) : doneCount;
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
+  const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
+  const notQuite = task && !plan.checklist ? (task.notQuite?.(game, picked, first) ?? null) : null;
+  return { ticked: advanced, total, allDone, current, task, lastDone: plan.checklist ? -1 : doneCount - 1, missed, notQuite };
+}
+
+/** "Not that one: that's the shop." for a press on the wrong part. */
+function missedLine(missed: string) {
+  return `that's ${/^(your|the) /i.test(missed) ? missed.toLowerCase() : `the ${missed.toLowerCase()}`}. Try again.`;
+}
+
+function Coach({
+  plan,
+  progress,
+  presses,
+  onCues,
+}: {
+  plan: PracticePlan;
+  progress: Progress;
+  presses: number;
+  /** Tells the picture whether a "press this part" task is waiting (so it can look pressable), and whether its part buttons show. */
+  onCues: (cues: Cues) => void;
+}) {
+  const stepNext = useStepNext();
+  const { ticked, total, allDone, current, task, lastDone, missed, notQuite } = progress;
+  const [hintFor, setHintFor] = useState<number | null>(null);
+
   const asking = Boolean(task?.target);
   const explore = showsPartRow(plan, task, hintFor === current);
   const hint = hintFor === current && task?.target ? task.target : null;
   useEffect(() => {
     onCues({ asking, explore, done: allDone, hint });
   }, [asking, explore, allDone, hint, onCues]);
-  // A press on another part while a "press this part" task waits.
-  const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
 
   return (
     <aside
@@ -220,14 +246,24 @@ function Coach({
                 )}
                 <p className="text-xl leading-snug font-extrabold">{task.instruction}</p>
                 {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
-                {missed && (
+                {missed ? (
                   <p key={presses} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
                     <RetryIcon size={20} className="mt-0.5 shrink-0 text-retry" />
                     <span>
                       <strong className="font-bold text-retry">Not that one: </strong>
-                      that&apos;s {/^(your|the) /i.test(missed) ? missed.toLowerCase() : `the ${missed.toLowerCase()}`}. Try again.
+                      {missedLine(missed)}
                     </span>
                   </p>
+                ) : (
+                  notQuite && (
+                    <p key={notQuite} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
+                      <RetryIcon size={20} className="mt-0.5 shrink-0 text-retry" />
+                      <span>
+                        <strong className="font-bold text-retry">Not quite: </strong>
+                        {notQuite}
+                      </span>
+                    </p>
+                  )
                 )}
               </div>
             )}
@@ -291,5 +327,92 @@ function Coach({
 
       </div>
     </aside>
+  );
+}
+
+/**
+ * The coach in short, in the frame under the picture, below `lg`: there the coach sits above a tall stacked
+ * picture and scrolls away while you play, so this keeps the latest reply and the task now beside the shop, and
+ * "You did it" with Next at the end. Only a copy: the coach's own live region speaks every change once, so this
+ * text is hidden from screen readers (its Next button is not). Wide screens keep the coach in view and skip it.
+ * When a new reply comes while the strip is partly off screen, the page scrolls just enough to show it.
+ */
+function CoachStrip({ plan, progress, presses }: { plan: PracticePlan; progress: Progress; presses: number }) {
+  const stepNext = useStepNext();
+  const { ticked, total, allDone, current, task, lastDone, missed, notQuite } = progress;
+  const box = useRef<HTMLDivElement>(null);
+  const said = allDone ? "done" : `${current}|${lastDone}|${missed ? presses : ""}|${notQuite ?? ""}`;
+  const lastSaid = useRef(said);
+  useEffect(() => {
+    if (lastSaid.current === said) return;
+    lastSaid.current = said;
+    // Measured two frames on, once the coach above has grown or shrunk with the same change.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        // The frame's band around the strip: the strip itself may still be mid pop (scaled).
+        const el = box.current?.parentElement;
+        // Hidden (wide screens): nothing to do.
+        if (!el || el.offsetParent === null) return;
+        const { top, bottom } = el.getBoundingClientRect();
+        if (top < 0 || bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [said]);
+
+  if (allDone) {
+    return (
+      <div ref={box} className="flex animate-pop flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p aria-hidden="true" className="m-0 flex items-center gap-2 text-xl font-extrabold text-correct">
+          <CheckIcon size={22} />
+          You did it
+        </p>
+        {stepNext && (
+          <Button variant="advance" onClick={stepNext.go} className="max-sm:w-full">
+            Next: {stepNext.label}
+            <ArrowRightIcon />
+          </Button>
+        )}
+      </div>
+    );
+  }
+
+  // The newest reply: a miss or a "not quite" for the task waiting, else the praise for the one just done.
+  const reply = missed
+    ? { key: `missed-${presses}`, tone: "no" as const, lead: "Not that one: ", text: missedLine(missed) }
+    : notQuite
+      ? { key: `nq-${notQuite}`, tone: "no" as const, lead: "Not quite: ", text: notQuite }
+      : lastDone >= 0
+        ? { key: `done-${lastDone}`, tone: "ok" as const, lead: "Done. ", text: plan.tasks[lastDone].praise }
+        : null;
+  const left = ticked.filter((t) => !t).length;
+
+  return (
+    <div ref={box} aria-hidden="true" className="space-y-2">
+      {reply && (
+        <p
+          key={reply.key}
+          className={`m-0 flex animate-rise gap-2 rounded-control px-2.5 py-2 text-sm leading-snug ${reply.tone === "ok" ? "bg-correct-tint" : "bg-retry-tint"}`}
+        >
+          {reply.tone === "ok" ? (
+            <CheckIcon size={18} className="shrink-0 text-correct" />
+          ) : (
+            <RetryIcon size={18} className="shrink-0 text-retry" />
+          )}
+          <span>
+            <strong className={`font-bold ${reply.tone === "ok" ? "text-correct" : "text-retry"}`}>{reply.lead}</strong>
+            {reply.text}
+          </span>
+        </p>
+      )}
+      {task && (
+        <p key={current} className="m-0 animate-rise px-1 text-base leading-snug">
+          <span className="mr-1.5 text-sm font-bold text-sky">
+            {plan.checklist ? `To do (${left} left):` : total > 1 ? `Task ${current + 1} of ${total}:` : "Your task:"}
+          </span>
+          <strong className="font-extrabold">{task.instruction}</strong>
+        </p>
+      )}
+    </div>
   );
 }

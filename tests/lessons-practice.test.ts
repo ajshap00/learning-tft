@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { freePlaySetup, practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
-import { buy, buyXp, combine, createSandbox, giveItem, move, reroll, sell, seededRng, type Place, type SandboxState } from "@/lib/game/sandbox";
+import { freePlaySetup, guarded, practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
+import { allPieces, buy, buyXp, combine, createSandbox, giveItem, move, reroll, sell, seededRng, shopOddsFor, type Place, type SandboxState } from "@/lib/game/sandbox";
 import { getLessons } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { pickExamples } from "@/lib/lessons/example-needs";
@@ -141,37 +141,125 @@ describe("practice plans for the quick-start lessons", () => {
     expect(progress(plan, s2, null, s0)).toBe(2);
   });
 
-  it("level or reroll: buying XP levels up, then one more unit fits", () => {
+  it("level or reroll: a full board and two pairs, so rolling is the move", () => {
     const plan = practicePlan("level-or-reroll", ctx)!;
     const s0 = start(plan);
-    let s = s0;
-    while (s.level === s0.level) s = buyXp(s, kit);
-    expect(progress(plan, s, null, s0)).toBe(1);
-    s = move(s, { at: "bench", slot: 0 }, free(s, 2));
-    expect(progress(plan, s, null, s0)).toBe(2);
+    expect(plan.tasks).toHaveLength(1);
+    expect(s0.board).toHaveLength(s0.level);
+    // Two pairs: one copy of each fights and the rest wait on the bench, so a second copy adds no trait.
+    const benched = s0.bench.filter((p) => p !== null).map((p) => p!.unit.id);
+    const kinds = [...new Set(benched)];
+    expect(kinds).toHaveLength(2);
+    for (const id of kinds) {
+      expect(allPieces(s0).filter((p) => p.unit.id === id)).toHaveLength(rules.copiesToUpgrade - 1);
+      expect(s0.board.some((p) => p.unit.id === id)).toBe(true);
+      // The shop can show the third copy at this level.
+      expect(shopOddsFor(s0.level, kit.rules)[kit.units.find((u) => u.id === id)!.cost - 1]).toBeGreaterThan(0);
+    }
+    // Enough gold for either move, and a reroll after one Buy XP.
+    expect(s0.gold).toBeGreaterThanOrEqual(kit.rules.xpCost + kit.rules.rerollCost);
+    const task = plan.tasks[0];
+    expect(task.done(s0, null, s0)).toBe(false);
+    expect(task.notQuite!(s0, null, s0)).toBeNull();
+
+    // Rolling: done, with the "when leveling wins" line in the praise.
+    const rolled = reroll(s0, kit, seededRng(2));
+    expect(task.done(rolled, null, s0)).toBe(true);
+    expect(task.praise).toMatch(/Leveling wins instead when .*switches on a trait/);
+
+    // Leveling first: not done, a "not quite" that points back to rolling, then rolling still finishes it.
+    const leveled = buyXp(s0, kit);
+    expect(task.done(leveled, null, s0)).toBe(false);
+    expect(task.notQuite!(leveled, null, s0)).toMatch(/switches on a trait.*add no trait.*rolling for the third copy.*You still have gold to reroll\./);
+    // The first shop holds no third copy, so the choice is level or roll, not a cheap buy.
+    for (const id of kinds) expect(s0.shop.some((u) => u?.id === id)).toBe(false);
+    let broke = leveled;
+    while (broke.gold >= kit.rules.xpCost && broke.level < 10) broke = buyXp(broke, kit);
+    if (broke.gold < kit.rules.rerollCost) expect(task.notQuite!(broke, null, s0)).toMatch(/Start over/);
+    const thenRolled = reroll(leveled, kit, seededRng(2));
+    expect(task.done(thenRolled, null, s0)).toBe(true);
   });
 
-  it("positioning: melee to the front row, ranged to the back row", () => {
+  it("positioning: melee to either front row, then the ranged carry guarded in the back rows", () => {
     const plan = practicePlan("positioning", ctx)!;
+    const [front, back] = plan.tasks;
     const s0 = start(plan);
     const melee = s0.board.find((p) => !p.unit.ranged)!;
     const ranged = s0.board.find((p) => p.unit.ranged)!;
     expect(melee.row).toBe(3);
     expect(ranged.row).toBe(0);
-    const s1 = move(s0, placeOf(s0, melee.unit.id), { at: "board", row: 0, col: 1 });
+    expect(front.notQuite!(s0, null, s0)).toBeNull();
+    // A back-row move does not count, with a reason; row 2 (index 1) is a front row and counts.
+    const stillBack = move(s0, placeOf(s0, melee.unit.id), { at: "board", row: 2, col: 2 });
+    expect(front.done(stillBack, null, s0)).toBe(false);
+    expect(front.notQuite!(stillBack, null, s0)).toMatch(/back rows/);
+    const s1 = move(s0, placeOf(s0, melee.unit.id), { at: "board", row: 1, col: 1 });
     expect(progress(plan, s1, null, s0)).toBe(1);
-    const s2 = move(s1, placeOf(s1, ranged.unit.id), { at: "board", row: 3, col: 5 });
-    expect(progress(plan, s2, null, s0)).toBe(2);
+    expect(back.notQuite!(s1, null, s0)).toBeNull();
+
+    // Still in a front row: not yet.
+    const frontRow = move(s1, placeOf(s1, ranged.unit.id), { at: "board", row: 1, col: 5 });
+    expect(back.done(frontRow, null, s0)).toBe(false);
+    expect(back.notQuite!(frontRow, null, s0)).toMatch(/front rows/);
+    // Back corner on the other side from the tank, nothing in front: not yet, and no praise.
+    const corner = move(s1, placeOf(s1, ranged.unit.id), { at: "board", row: 3, col: 6 });
+    expect(guarded(corner, ranged.unit.id)).toBe(false);
+    expect(back.done(corner, null, s0)).toBe(false);
+    expect(back.notQuite!(corner, null, s0)).toMatch(/nothing guards it/);
+    // Behind the tank, either back row: done.
+    const behind = move(s1, placeOf(s1, ranged.unit.id), { at: "board", row: 3, col: 1 });
+    expect(progress(plan, behind, null, s0)).toBe(2);
+    const behindRow2 = move(s1, placeOf(s1, ranged.unit.id), { at: "board", row: 2, col: 2 });
+    expect(back.done(behindRow2, null, s0)).toBe(true);
+    // The natural first move, dropping the melee unit onto the ranged one, swaps them into a guarded pair.
+    const swapped = move(s0, placeOf(s0, melee.unit.id), placeOf(s0, ranged.unit.id));
+    expect(progress(plan, swapped, null, s0)).toBe(2);
   });
 
-  it("gold: find it, buy, then sell back up to the interest line", () => {
+  it("guarded: a back-row carry with a melee unit in front or beside, on the same side", () => {
+    const [tank, carry] = [example.early.pieces.find((p) => !p.unit.ranged)!.unit, example.early.pieces.find((p) => p.unit.ranged)!.unit];
+    const at = (t: [number, number], c: [number, number]) =>
+      createSandbox(kit, { gold: 0, level: 2, board: [{ unit: tank, row: t[0], col: t[1] }, { unit: carry, row: c[0], col: c[1] }] }, seededRng(1));
+    expect(guarded(at([0, 3], [3, 3]), carry.id)).toBe(true); // straight behind
+    expect(guarded(at([0, 3], [3, 4]), carry.id)).toBe(true); // next column
+    expect(guarded(at([0, 0], [3, 2]), carry.id)).toBe(true); // same half
+    expect(guarded(at([3, 5], [3, 6]), carry.id)).toBe(true); // beside, same row
+    expect(guarded(at([0, 1], [3, 6]), carry.id)).toBe(false); // the other side
+    expect(guarded(at([0, 3], [3, 6]), carry.id)).toBe(false); // middle tank, far corner
+    expect(guarded(at([3, 3], [2, 3]), carry.id)).toBe(false); // tank behind the carry
+    expect(guarded(at([0, 3], [1, 3]), carry.id)).toBe(false); // carry in a front row
+  });
+
+  it("gold: find it, then buy and stay on the interest line", () => {
     const plan = practicePlan("gold", ctx)!;
+    expect(plan.tasks).toHaveLength(2);
     const s0 = start(plan);
+    const line = rules.interestPerGold;
+    expect(s0.gold).toBeGreaterThan(line);
+    expect(s0.gold).toBeLessThanOrEqual(line + 2);
+    expect(s0.bench.every((p) => p === null)).toBe(true);
     expect(progress(plan, s0, "gold", s0)).toBe(1);
-    const s1 = buy(s0, kit, 0);
-    expect(progress(plan, s1, "gold", s0)).toBe(2);
-    const s2 = sell(s1, kit, { at: "bench", slot: 0 });
-    expect(progress(plan, s2, "gold", s0)).toBe(3);
+    const task = plan.tasks[1];
+    expect(task.instruction).toBe(`Buy a unit and still end on ${line} gold or more.`);
+    expect(task.notQuite!(s0, "gold", s0)).toBeNull();
+    // The cheap card works.
+    const cheap = s0.shop.findIndex((u) => u !== null && s0.gold - u.cost >= line);
+    expect(cheap).toBeGreaterThanOrEqual(0);
+    expect(progress(plan, buy(s0, kit, cheap), "gold", s0)).toBe(2);
+    // A pricier card drops below: not quite, with the reason and selling back as the way out.
+    const dear = s0.shop.findIndex((u) => u !== null && s0.gold - u.cost < line);
+    expect(dear).toBeGreaterThanOrEqual(0);
+    const s1 = buy(s0, kit, dear);
+    expect(progress(plan, s1, "gold", s0)).toBe(1);
+    expect(task.notQuite!(s1, "gold", s0)).toMatch(new RegExp(`under ${line}.*Sell ${s0.shop[dear]!.name} back`));
+    // Selling it back, then buying the cheap card, finishes it.
+    const s2 = sell(s1, kit, placeOf(s1, s0.shop[dear]!.id));
+    expect(task.notQuite!(s2, "gold", s0)).toBeNull();
+    // Buying and selling back is not the lesson: nothing bought is held, so it does not count.
+    expect(progress(plan, s2, "gold", s0)).toBe(1);
+    expect(progress(plan, buy(s2, kit, cheap), "gold", s0)).toBe(2);
+    // A reroll spends gold that does not come back.
+    expect(task.notQuite!(reroll(s0, kit, seededRng(2)), "gold", s0)).toMatch(/Start over/);
   });
 
   it("first game plan: buy, field, make an item and end on the interest line", () => {

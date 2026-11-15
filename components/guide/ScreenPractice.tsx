@@ -24,8 +24,8 @@ export function ScreenPractice({ screen, kit }: { screen: DemoScreen; kit: Sandb
   const swap = usePlayOnChange<HTMLDivElement, GameScreenMode>(mode, FRAMES.fadeUp, { speed: "move", id: "mode-switch" });
   return (
     <div>
-      {/* Two equal segments with one raised thumb that slides to the picked one. */}
-      <div role="group" aria-label="How to use the picture" className="relative mb-3 inline-grid grid-cols-2 gap-1 rounded-card bg-sunken p-1 ring-1 ring-line">
+      {/* Two equal segments with one raised thumb that slides to the picked one (the full width on a phone). */}
+      <div role="group" aria-label="How to use the picture" className="relative mb-3 inline-grid grid-cols-2 gap-1 rounded-card bg-sunken p-1 ring-1 ring-line max-sm:mb-2 max-sm:grid max-sm:w-full">
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-control bg-raised shadow-lift transition-[translate] duration-200 ease-snap ${
@@ -48,9 +48,9 @@ export function ScreenPractice({ screen, kit }: { screen: DemoScreen; kit: Sandb
       </div>
       <div ref={swap}>
         {mode === "look" ? (
-          <GameScreen key="look" screen={screen} />
+          <GameScreen key="look" screen={screen} variant="reference" />
         ) : (
-          <GameScreen key="play" screen={screen} mode="play" kit={kit} setup={freePlaySetup(screen)} seed={11} />
+          <GameScreen key="play" screen={screen} mode="play" kit={kit} setup={freePlaySetup(screen)} seed={11} variant="reference" />
         )}
       </div>
     </div>

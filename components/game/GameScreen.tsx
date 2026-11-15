@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import { dropId, parseDrop } from "@/lib/game/drag";
@@ -50,6 +50,7 @@ import { calm, FRAMES, play, usePlayOnChange } from "./motion";
 import { usePracticeMotion } from "./usePracticeMotion";
 import { DragGhost, useDrag } from "./useDrag";
 import { focusRegion } from "@/lib/lessons/focus-regions";
+import { useScrollFade } from "@/components/ui/useScrollFade";
 
 const ORDER: ScreenAreaId[] = ["stage", "items", "traits", "board", "players", "bench", "gold", "level", "odds", "shop"];
 
@@ -92,6 +93,11 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * where it goes (Escape or picking it again puts it down); that is also the
  * keyboard path. Every action is announced in a line under the picture.
  *
+ * `variant="reference"` (the cheat sheet) lays it out for phones below `sm`: the part buttons and the explanation
+ * become one full-width deck that sticks to the top of the window on the still picture (so a part picked on the
+ * picture is explained in view), the explanation keeps a fixed three lines with a chevron to open the rest, and the picture
+ * runs edge to edge. Lessons leave it out and look as before.
+ *
  * A moment for teaching (lib/sets/demo-screen: a recommended board partway through a game): it never shows or reads a live game. Give
  * the component a `key` per lesson so it starts fresh on each.
  */
@@ -108,6 +114,7 @@ export function GameScreen({
   startPicked,
   parts = true,
   coach,
+  variant = "lesson",
 }: {
   screen: DemoScreen;
   highlight?: ScreenAreaId;
@@ -143,10 +150,15 @@ export function GameScreen({
    * picture below `lg`, where the coach above scrolls out of view while you play.
    */
   coach?: ReactNode;
+  /** "reference": the cheat sheet's phone layout (see above). Lessons keep the default. */
+  variant?: "lesson" | "reference";
 }) {
   const [picked, setPicked] = useState<ScreenAreaId | null>(startPicked === undefined ? (highlight ?? "board") : startPicked);
   const area = picked ? SCREEN_AREAS[picked] : null;
   const playing = mode === "play" && kit !== undefined && setup !== undefined;
+  const reference = variant === "reference";
+  // The cheat sheet's phone deck sticks on the still picture only: in the practice round the room goes to dragging.
+  const stuck = reference && !playing;
 
   const [game, setGame] = useState<SandboxState | null>(() =>
     mode === "play" && kit && setup ? createSandbox(kit, setup, seededRng(seed)) : null,
@@ -155,6 +167,8 @@ export function GameScreen({
   // On a phone the part buttons are one sideways row: keep the picked one (or, with none picked, the highlighted one)
   // in view (sideways only, never the page).
   const partRow = useRef<HTMLDivElement | null>(null);
+  const deck = useRef<HTMLDivElement | null>(null);
+  const rowFade = useScrollFade(partRow);
   useEffect(() => {
     const row = partRow.current;
     if (!row) return;
@@ -210,6 +224,22 @@ export function GameScreen({
     slide.addEventListener("cancel", done);
   }, [picked, parts]);
   const explanation = usePlayOnChange<HTMLParagraphElement, ScreenAreaId | null>(picked, FRAMES.fadeUp, { speed: "base", id: "explain" });
+  // The cheat sheet's phone explanation: three lines tall whatever the part, opened in full by More (for that part
+  // only, so picking another closes it again). `full` is the whole text's height, for the opening.
+  const explainBody = useRef<HTMLSpanElement | null>(null);
+  const explainId = useId();
+  const [moreFor, setMoreFor] = useState<ScreenAreaId | null>(null);
+  const more = picked !== null && moreFor === picked;
+  const [full, setFull] = useState(0);
+  useEffect(() => {
+    const body = explainBody.current;
+    if (!reference || !body) return;
+    const watch = new ResizeObserver(() => setFull(body.offsetHeight));
+    watch.observe(body);
+    return () => watch.disconnect();
+  }, [reference]);
+  // Three lines of 1.25rem (20px): taller text is cut there and faded.
+  const clamped = full > 61;
   const [held, setHeld] = useState<Held>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const status = usePlayOnChange<HTMLParagraphElement, Notice | null>(notice, FRAMES.fadeUp, { speed: "base", id: "status" });
@@ -284,7 +314,19 @@ export function GameScreen({
     pick(id);
     const target = arena.current?.querySelector<HTMLElement>(`[data-part="${id}"]`);
     if (!target) return;
-    target.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+    const behavior = calm() ? "auto" : "smooth";
+    // Under the cheat sheet's stuck phone deck the part comes just below the deck (a scroll margin alone lands it
+    // under the deck in Chrome), or up from the bottom edge, never further than its top allows.
+    const deckBox = deck.current;
+    if (deckBox && getComputedStyle(deckBox).position === "sticky") {
+      const top = deckBox.getBoundingClientRect().bottom + 8;
+      const box = target.getBoundingClientRect();
+      const bottom = window.innerHeight - 8;
+      const by = box.top < top ? box.top - top : box.bottom > bottom ? Math.min(box.bottom - bottom, box.top - top) : 0;
+      if (by !== 0) window.scrollBy({ top: by, behavior });
+      return;
+    }
+    target.scrollIntoView({ block: "nearest", behavior });
   }
 
   /**
@@ -450,12 +492,29 @@ export function GameScreen({
         controls (not another page-wide bar): the part buttons (one sideways-scrolling row on phones, wrapping
         from sm), a hairline, and the picked part's explanation under them in the same panel.
       */}
-      <div hidden={!parts} className="rounded-card bg-surface ring-1 ring-line">
+      {/*
+        The cheat sheet on a phone: the deck runs edge to edge (out over the page's 20px gutters) with a hairline above
+        and below, and on the still picture it sticks to the top of the window, over the page's section bar, while the
+        picture is in view. Its row of names fades at an edge that hides more names.
+      */}
+      <div
+        ref={deck}
+        hidden={!parts}
+        className={`rounded-card bg-surface ring-1 ring-line ${
+          reference
+            ? `max-sm:-mx-5 max-sm:rounded-none max-sm:border-y max-sm:border-line max-sm:ring-0 ${
+                stuck ? "max-sm:sticky max-sm:top-0 max-sm:z-40 max-sm:shadow-[0_10px_18px_-14px_rgb(0_0_0/0.9)]" : ""
+              }`
+            : ""
+        }`}
+      >
         <div
           ref={partRow}
           role="group"
           aria-label="Parts of the game screen"
-          className="relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible"
+          className={`relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible ${
+            reference ? `max-sm:rounded-none max-sm:px-2 max-sm:py-1 ${rowFade}` : ""
+          }`}
         >
           <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 origin-top-left rounded-control bg-raised opacity-0 ring-2 ring-accent ring-inset" />
           {ORDER.map((id) => (
@@ -474,14 +533,69 @@ export function GameScreen({
             </button>
           ))}
         </div>
-        <p ref={explanation} aria-live="polite" className={`m-0 px-4 text-base ${area ? "py-2.5" : ""}`}>
-          {area && (
-            <>
-              <strong className="font-bold text-accent">{area.name}. </strong>
-              {area.text}
-            </>
-          )}
-        </p>
+        {reference ? (
+          // The phone explanation keeps three lines (the whole text stays in the live region); More opens the rest.
+          <div className="flex items-end">
+            <p
+              ref={explanation}
+              id={explainId}
+              aria-live="polite"
+              className={`m-0 min-w-0 flex-1 px-4 text-base ${area ? "py-2.5" : ""} max-sm:px-5 max-sm:py-2 max-sm:text-sm max-sm:leading-5`}
+            >
+              <span
+                style={{ "--explain-full": `${full}px` } as CSSProperties}
+                className={`block max-sm:overflow-hidden max-sm:transition-[height] max-sm:duration-base max-sm:ease-glide ${
+                  more
+                    ? "max-sm:h-(--explain-full)"
+                    : `max-sm:h-15 ${clamped ? "max-sm:[mask-image:linear-gradient(to_bottom,black_calc(100%-1.25rem),rgb(0_0_0/0.2))]" : ""}`
+                }`}
+              >
+                <span ref={explainBody} className="block">
+                  {area && (
+                    <>
+                      <strong className="font-bold text-accent">{area.name}. </strong>
+                      {area.text}
+                    </>
+                  )}
+                </span>
+              </span>
+            </p>
+            {area && clamped && (
+              <button
+                type="button"
+                aria-expanded={more}
+                aria-controls={explainId}
+                onClick={() => setMoreFor(more ? null : picked)}
+                className="mr-1 mb-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-raised hover:text-ink sm:hidden"
+              >
+                <svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={`transition-[rotate] duration-base ease-glide ${more ? "rotate-180" : ""}`}
+                >
+                  <path d="m3 5.5 4 4 4-4" />
+                </svg>
+                <span className="sr-only">{more ? "Show less" : "Show the whole explanation"}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <p ref={explanation} aria-live="polite" className={`m-0 px-4 text-base ${area ? "py-2.5" : ""}`}>
+            {area && (
+              <>
+                <strong className="font-bold text-accent">{area.name}. </strong>
+                {area.text}
+              </>
+            )}
+          </p>
+        )}
       </div>
 
       {/*
@@ -498,19 +612,26 @@ export function GameScreen({
         picked part's tag on the items column or trait list): quiet "Look around" on the still picture ("Picture of the game" while the
         part row is hidden), a pink "Your turn" with one entrance pop in the practice round, whose frame also gets a pink ring.
       */}
-      <div className="relative mt-10">
+      {/* The cheat sheet on a phone: the switch above already names the mode, so the badge steps aside and the
+          picture runs edge to edge straight under the deck (the practice round's pink ring becomes pink edges above and
+          below it). */}
+      <div className={`relative mt-10 ${reference ? "max-sm:mt-0" : ""}`}>
         <p
           key={playing ? "play" : "look"}
           className={`pointer-events-none absolute bottom-full left-3 z-10 mx-0 mt-0 mb-1 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
             playing ? "animate-pop bg-primary text-on-primary shadow-press" : "bg-surface text-ink-muted ring-1 ring-line-strong"
-          }`}
+          } ${reference ? "max-sm:hidden" : ""}`}
         >
           {/* While a lesson task runs with the part row hidden, the badge only marks the picture, so it never competes with the task. */}
           {playing ? "Your turn: buy, drag and sell" : parts ? "Look around: pick a part" : "Picture of the game"}
         </p>
         {/* The frame: the picture with the status strip fixed under it. The picture's box is the container the
             layout switches on; it scrolls sideways only as a last resort, in a box narrower than any phone. */}
-        <div className={`overflow-hidden rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"}`}>
+        <div
+          className={`overflow-hidden rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"} ${
+            reference ? `max-sm:-mx-5 max-sm:rounded-none max-sm:shadow-none max-sm:ring-0 ${playing ? "max-sm:border-y-2 max-sm:border-primary" : ""}` : ""
+          }`}
+        >
         <div className="@container/screen relative overflow-x-auto">
           <div
             aria-hidden={playing || asking ? undefined : true}
@@ -518,7 +639,9 @@ export function GameScreen({
             aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
             ref={arena}
             onKeyDown={playing ? onKey : undefined}
-            className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-2 [--game-rail:14rem] gap-y-2.5 px-3 pt-3 text-ink @max-5xl/screen:min-w-0 @max-5xl/screen:grid-cols-[minmax(0,36rem)] @max-5xl/screen:justify-center @max-5xl/screen:px-2"
+            className={`arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-2 [--game-rail:14rem] gap-y-2.5 px-3 pt-3 text-ink @max-5xl/screen:min-w-0 @max-5xl/screen:grid-cols-[minmax(0,36rem)] @max-5xl/screen:justify-center @max-5xl/screen:px-2 ${
+              reference ? "max-sm:gap-y-1.5" : ""
+            }`}
           >
             {/*
               The stage the board and bench stand on: one dark plate behind both, lit from above with a soft
@@ -647,6 +770,8 @@ export function GameScreen({
                   return piece ? (
                     <HoverCard
                       key={i}
+                      // A tap picks the unit up; a finger held on it opens its card.
+                      touch="hold"
                       card={<UnitInfo unit={piece.unit} items={piece.items} />}
                       className={`${well} ${on ? "-translate-y-1" : ""}`}
                     >
@@ -718,6 +843,7 @@ export function GameScreen({
                               short={gold < unit.cost}
                               upgrade={completesUpgrade(game, kit, unit.id)}
                               deal={game.counts.rerolls > 0 ? i : undefined}
+                              fit={reference}
                               label={`Buy ${unit.name}, ${unit.cost}-cost, costs ${unit.cost} gold${
                                 gold < unit.cost ? " (not enough gold)" : ""
                               }${completesUpgrade(game, kit, unit.id) ? ", buying it makes a 2-star" : ""}. ${unit.traits.map((t) => t.name).join(", ")}`}
@@ -726,7 +852,7 @@ export function GameScreen({
                             <EmptyShopSlot key={`${i}-empty`} />
                           ),
                         )
-                      : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} />)}
+                      : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} fit={reference} />)}
                   </div>
                   {/* Holding a unit turns the shop into the sell zone, as dragging one onto the shop does in the game. */}
                   {heldPiece && kit && (
@@ -764,14 +890,15 @@ export function GameScreen({
               </span>
             )}
           </p>
-          {/* Start over only works in the practice round; the still picture keeps its space so nothing moves. */}
+          {/* Start over only works in the practice round; the still picture keeps its space so nothing moves (the
+              cheat sheet's phone layout drops it there, where it would be a whole empty row). */}
           <button
             type="button"
             onClick={startOver}
             disabled={!playing}
             aria-hidden={playing ? undefined : true}
             tabIndex={playing ? undefined : -1}
-            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-end rounded-control px-3 font-bold sm:self-center text-ink ring-1 ring-line-strong transition-[background-color,scale] duration-150 hover:bg-raised active:scale-[0.97] ${playing ? "" : "invisible"}`}
+            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-end rounded-control px-3 font-bold sm:self-center text-ink ring-1 ring-line-strong transition-[background-color,scale] duration-150 hover:bg-raised active:scale-[0.97] ${playing ? "" : `invisible ${reference ? "max-sm:hidden" : ""}`}`}
           >
             <RetryIcon size={18} />
             Start over

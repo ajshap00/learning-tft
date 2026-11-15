@@ -97,7 +97,7 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
 
   // Only shown when you finished below your team's strength (hasShortfall).
   positioning: ({ placement, expectedPlacement, boardsRanked }) =>
-    `Next time, try looking at other boards between rounds and moving your units to match. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`,
+    `Next time, try watching how you lose fights and strengthening the side that gives way first. Your team's strength put you at about ${placeText(expectedPlacement)} of ${boardsRanked}, and you finished ${ordinal(placement)}.`,
 
   scouting: ({ contesters }) =>
     `Next time, try checking other boards early for players going for the same units. ${plural(contesters, "other player", "other players")} ended with 2 or more of your main units, and they share the same copies.`,

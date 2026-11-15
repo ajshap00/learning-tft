@@ -52,7 +52,7 @@ export function BoardPicture({
   board,
   tag = null,
 }: {
-  board: BoardView;
+  board: Pick<BoardView, "pieces" | "carry">;
   /** Optional words for a picture tag above the board; left out by default (owner, 2026-11-12: unneeded on board cards). */
   tag?: string | null;
 }) {
@@ -98,7 +98,7 @@ const ROLE_MARK = { carry: "bg-accent-tint text-accent", tank: "bg-sky-tint text
  * (one column in a narrow lesson picture, two or three across in the wide
  * Boards details).
  */
-export function ItemHolders({ board }: { board: BoardView }) {
+export function ItemHolders({ board }: { board: Pick<BoardView, "pieces" | "carry"> }) {
   const carryId = board.carry.unit.id;
   const roleOf = (unit: BoardView["carry"]["unit"]): keyof typeof ROLE_MARK | null =>
     unit.id === carryId ? "carry" : isTankRole(unit) ? "tank" : null;
@@ -116,7 +116,7 @@ export function ItemHolders({ board }: { board: BoardView }) {
             key={row.unit.id}
             className={`flex min-w-0 items-center gap-2.5 rounded-control p-1.5 pr-2 ${role === "carry" ? "bg-accent-tint/40 ring-1 ring-accent/50" : "bg-sunken"}`}
           >
-            <UnitPortrait unit={row.unit} items={row.items} sizes="48px" quality={75} edge className="size-12 shrink-0 rounded-md" />
+            <UnitPortrait unit={row.unit} items={row.items} sizes="48px" quality={90} edge className="size-12 shrink-0 rounded-md" />
             <div className="min-w-0 flex-1">
               <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span className="min-w-0 truncate leading-tight font-bold">{name}</span>

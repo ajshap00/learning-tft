@@ -60,7 +60,6 @@ export type ExampleBoard = {
   /** The saved board's id (meta-boards.json), or "made-up" for the fallback. */
   id: string;
   name: string;
-  popularity: number;
   /**
    * Only for a set with no saved boards at all: the old made-up board
    * (lib/sets/demo-screen `madeUpExampleBoard`), labelled "Example board".

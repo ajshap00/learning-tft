@@ -1,6 +1,9 @@
 /**
- * How the Recommended boards page labels a board Strong, Playable, Niche or
- * Not rated yet (lib/boards/strength.ts). Our own labels, worked out only
+ * How a board is labelled Strong, Playable, Niche or Not rated yet
+ * (lib/boards/strength.ts). Owner, 2026-11-15: the Boards page shows the
+ * labels as its tiers, names only; the numbers are never shown, and with
+ * the labels they decide which boards show (rated ones), pivot targets and
+ * viability lines. Our own labels, worked out only
  * from plain facts that `npm run fetch-meta-boards` saves for the whole
  * current patch: each stats site's games, average place (1 is best; every
  * game averages 4.5) and 1st-place rate (every board averages 12.5%, one in

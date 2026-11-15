@@ -8,7 +8,7 @@
   "icon": "two-boards",
   "goal": "pick one or two boards and learn to play them well.",
   "visual": "starter-boards",
-  "visualAlt": "Strong finished boards that other players are winning with in this set. They show every unit in its place, the units that hold items listed beside the board, the traits it switches on, the level it needs and its plan.",
+  "visualAlt": "Recommended finished boards for this set. They show every unit in its place, the units that hold items listed beside the board, the traits it switches on, the level it needs and its plan.",
   "pictureTask": "Press each board, then check its carry, its tanks and the level it needs.",
   "sections": [
     {
@@ -47,7 +47,7 @@
       "lines": [
         "A good first board has few traits to keep track of and a cheaper carry. A cheaper carry is easier to find and upgrade.",
         "Look for a clear carry and a sturdy tank to protect it.",
-        "Here you see one recommended board's carry and main tank. The main picture shows more strong finished boards that players are winning with."
+        "Here you see one recommended board's carry and main tank. The main picture shows more recommended finished boards."
       ],
       "figure": {"kind": "units", "pick": "carry-and-tank"},
       "focus": "board"

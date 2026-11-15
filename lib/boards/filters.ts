@@ -1,54 +1,67 @@
 import { normalize } from "@/lib/search/match";
 import type { Difficulty, EmblemNeed } from "./consensus";
-import type { Strength } from "./strength";
+import type { RatedStrength, Strength } from "./strength";
+import { STRENGTH_ORDER } from "./tiers";
 import type { StyleGroup } from "./styles";
 
 /**
- * The meta database as the Boards page's browser reads it (plain data, safe
- * for client components; built on the server by ./database.ts), and the
- * page's search, filters and sort over it. Pure.
+ * The Boards page's tiles as its browser reads them (plain data, safe for
+ * client components; built on the server by ./database.ts), and the page's
+ * search, filters and strength-tier sections over them. Pure.
+ *
+ * Board statistics are internal only (owner, 2026-11-15): a tile carries its
+ * tier name (Strong, Playable, Niche) and nothing behind it: no placement,
+ * rate, games count or rank. The full record with those numbers
+ * (`MasterRecord`) stays on the server.
  */
 
 export type UnitFace = { id: string; name: string; cost: number; portraitUrl: string | null; splashUrl: string | null };
 
-/** One comp of the meta database: its consensus (./consensus.ts) plus what the page shows. */
-export type MasterRecord = {
+/** One board as the page's browser gets it: what it is, how it is played and its tier, never its numbers. */
+export type BoardTile = {
   id: string;
-  /** Consensus rank, 1 first. */
-  rank: number;
-  /** Our name: its leading trait and its carry ("Elderwood with Draven"), never a site's name. */
+  /** Its strength tier this patch (./strength): the name only. */
+  tier: RatedStrength;
+  /** Our name: its leading trait and its carry ("Elderwood Draven"), never a site's name. */
   name: string;
-  /** The saved board with a full card (meta-boards.json id; a variation opens on its main board), or null. */
+  /** The saved board with a full card (meta-boards.json id; a variation opens on its main board). */
   cardId: string | null;
   carry: UnitFace;
-  /** Other carries most of its sources agree on (unit names). */
-  carries: string[];
   core: UnitFace[];
   flex: UnitFace[];
   style: StyleGroup;
   difficulty: Difficulty | null;
   emblem: { need: EmblemNeed; items: string[] };
-  itemsDependent: boolean | null;
-  /** What it cannot be played without, by name, for the tile's "Requires:" line (./requirements.ts); absent or empty: nothing. */ requires?: string[];
-  strength: Strength;
-  /** Our consensus numbers (lib/boards/consensus.ts): which sites they come from stays in the data files, never on the page. `games`: the sample size behind them (how often it is played), shown beside them, never a ranking. */
-  numbers: { games: number; share: number | null; avgPlace: number | null; top4Rate: number | null; winRate: number | null };
+  /** What it cannot be played without (./requirements.ts), each with its item picture, for the tile's badges; absent or empty: nothing. */
+  requires?: { name: string; icon: string | null }[];
   /** Switched-on traits, the leading one first. */
   traits: string[];
-  /** One or two sentences in our own words, from the facts above. */
-  assessment: string;
   /** Lower-case words the search box matches: name, units, traits, style. */
   search: string;
 };
 
-export const SORTS = ["rank", "avgPlace", "top4Rate", "winRate", "easiest"] as const;
-export type Sort = (typeof SORTS)[number];
-export const SORT_WORDS: Record<Sort, string> = {
-  rank: "Strongest first",
-  avgPlace: "Best average place",
-  top4Rate: "Most top 4s",
-  winRate: "Most 1st places",
-  easiest: "Easiest first",
+/** A board's facts without its tier: what the search and filters read (a tile and a server record both have them). */
+export type BoardFacts = Omit<BoardTile, "tier">;
+
+/**
+ * One comp of the meta database with its consensus (./consensus.ts): server
+ * side only. Its rank, strength label, numbers and assessment are internal
+ * (owner, 2026-11-15): they choose which boards the page shows (rated only)
+ * and keep the tips current, and are never sent to the browser
+ * (./database.ts `toTile` keeps only the `BoardTile` fields; the tier is
+ * its strength label).
+ */
+export type MasterRecord = BoardFacts & {
+  /** Consensus rank, 1 first. */
+  rank: number;
+  /** Other carries most of its sources agree on (unit names). */
+  carries: string[];
+  itemsDependent: boolean | null;
+  strength: Strength;
+  /** Our consensus numbers (lib/boards/consensus.ts); which sites they come from stays in the data files. */
+  numbers: { games: number; share: number | null; avgPlace: number | null; top4Rate: number | null; winRate: number | null };
+  /** One or two sentences from the numbers above, in our own words. */
+  assessment: string;
 };
 
 export type Filters = {
@@ -75,23 +88,23 @@ export const EMBLEM_WORD: Record<EmblemNeed, string> = { required: "Needs an emb
 export const NO_FILTERS: Filters = { q: "", style: [], difficulty: [], emblem: [], unit: [], trait: [] };
 
 /** Every unit on a record's board (carry, core and flex), one per name, the carry first. */
-export function boardUnits(r: MasterRecord): UnitFace[] {
+export function boardUnits(r: BoardFacts): UnitFace[] {
   const seen = new Set<string>();
   return [r.carry, ...r.core, ...r.flex].filter((u) => !seen.has(u.name) && Boolean(seen.add(u.name)));
 }
 
 /** The names a record offers for one search facet: its board's units, or its switched-on traits. */
-const pickNames = (r: MasterRecord, key: PickKey): string[] => (key === "unit" ? boardUnits(r).map((u) => u.name) : r.traits);
+const pickNames = (r: BoardFacts, key: PickKey): string[] => (key === "unit" ? boardUnits(r).map((u) => u.name) : r.traits);
 
 /** A record's value for one filter. */
-export function facetValue(r: MasterRecord, key: FilterKey): string | null {
+export function facetValue(r: BoardFacts, key: FilterKey): string | null {
   if (key === "style") return r.style.id;
   if (key === "difficulty") return r.difficulty;
   return r.emblem.need;
 }
 
 /** Words for a facet value as the chips and the Filters panel show it. */
-export function facetWord(records: readonly MasterRecord[], key: FilterKey, value: string): string {
+export function facetWord(records: readonly BoardFacts[], key: FilterKey, value: string): string {
   if (key === "style") return records.find((r) => r.style.id === value)?.style.label ?? value;
   if (key === "difficulty") return DIFFICULTY_WORD[value as Difficulty] ?? value;
   if (key === "emblem") return EMBLEM_WORD[value as EmblemNeed] ?? value;
@@ -104,7 +117,7 @@ export function facetWord(records: readonly MasterRecord[], key: FilterKey, valu
  * accent-insensitively); values within one dialog filter, any of them;
  * across filters, all.
  */
-export function matches(r: MasterRecord, f: Filters): boolean {
+export function matches(r: BoardFacts, f: Filters): boolean {
   const words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (words.some((w) => !r.search.includes(w))) return false;
   for (const key of PICK_KEYS) {
@@ -120,29 +133,18 @@ export function matches(r: MasterRecord, f: Filters): boolean {
   });
 }
 
-const DIFFICULTY_ORDER: Record<Difficulty, number> = { EASY: 0, MEDIUM: 1, HARD: 2 };
-
-/** Records in the chosen order; anything missing (no numbers, no difficulty) last, then by rank. */
-export function sortRecords<T extends MasterRecord>(records: readonly T[], sort: Sort): T[] {
-  const key = (r: MasterRecord): number | null => {
-    if (sort === "rank") return r.rank;
-    if (sort === "avgPlace") return r.numbers.avgPlace;
-    if (sort === "top4Rate") return r.numbers.top4Rate === null ? null : -r.numbers.top4Rate;
-    if (sort === "winRate") return r.numbers.winRate === null ? null : -r.numbers.winRate;
-    return r.difficulty ? DIFFICULTY_ORDER[r.difficulty] : null;
-  };
-  return records.slice().sort((a, b) => {
-    const ka = key(a);
-    const kb = key(b);
-    if (ka === null && kb === null) return a.rank - b.rank;
-    if (ka === null) return 1;
-    if (kb === null) return -1;
-    return ka - kb || a.rank - b.rank;
-  });
+/**
+ * Boards in strength-tier sections (owner, 2026-11-15): Strong, Playable,
+ * Niche, each keeping the order it is given (the server sends tiles in
+ * consensus order within each tier, lib/boards/database `boardsPage`).
+ * Empty tiers are left out.
+ */
+export function tierSections<T extends { tier: RatedStrength }>(boards: readonly T[]): { tier: RatedStrength; boards: T[] }[] {
+  return STRENGTH_ORDER.map((tier) => ({ tier, boards: boards.filter((b) => b.tier === tier) })).filter((s) => s.boards.length > 0);
 }
 
 /** The values each filter can take over these records, with how many records have each, most first (styles and difficulty in their own order). */
-export function facetOptions(records: readonly MasterRecord[]): Record<FilterKey, { value: string; count: number }[]> {
+export function facetOptions(records: readonly BoardFacts[]): Record<FilterKey, { value: string; count: number }[]> {
   const out = {} as Record<FilterKey, { value: string; count: number }[]>;
   for (const key of FILTER_KEYS) {
     const counts = new Map<string, number>();
@@ -174,13 +176,11 @@ export function filtersFromQuery(params: URLSearchParams): Filters {
   };
 }
 
-/** The query for filters, a sort and a view (defaults left out, so a plain page has no query). */
-export function queryOf(f: Filters, sort: Sort, view: "cards" | "compare"): string {
+/** The query for filters (empty ones left out, so a plain page has no query). Old `sort=` and `view=` links are simply ignored. */
+export function queryOf(f: Filters): string {
   const params = new URLSearchParams();
   if (f.q.trim()) params.set("q", f.q.trim());
   for (const key of [...FILTER_KEYS, ...PICK_KEYS]) if ((f[key] as string[]).length) params.set(key, (f[key] as string[]).join(","));
-  if (sort !== "rank") params.set("sort", sort);
-  if (view === "compare") params.set("view", "compare");
   const s = params.toString().replace(/%2C/g, ",");
   return s ? `?${s}` : "";
 }
@@ -197,7 +197,7 @@ export const clearPicks = (f: Filters): Filters => ({ ...NO_FILTERS, q: f.q });
 export type Suggestion = { kind: PickKey; name: string; count: number; face?: UnitFace };
 
 /** Every unit and trait in these records' boards, each with how many records have it (most first, then by name). */
-export function suggestionPool(records: readonly MasterRecord[]): Suggestion[] {
+export function suggestionPool(records: readonly BoardFacts[]): Suggestion[] {
   const out: Suggestion[] = [];
   for (const kind of PICK_KEYS) {
     const found = new Map<string, Suggestion>();

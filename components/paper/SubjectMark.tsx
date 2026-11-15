@@ -1,12 +1,13 @@
-import { StarIcon } from "@/components/lesson/icons";
+import { ArrowRightIcon, StarIcon } from "@/components/lesson/icons";
 
 /**
  * The two markers a subject can carry on a school sheet, each a word as well
  * as a colour:
  * - `strongest`: a small green tag with a gold star, "Strongest", printed in
  *   the site's type (a fact, not a teacher's remark).
- * - `practice`: "try this next!" in the teacher's red hand, on the one subject
- *   to work on (the only exclamation mark the site allows). `label` swaps the words.
+ * - `practice`: "Try this next", the same small tag in the teacher's marker
+ *   pink with an arrow, on the one subject to work on (owner, 2026-11-15: a
+ *   tag like "Strongest", not loose coloured text). `label` swaps the words.
  * - `lowest`: a quiet printed "Lowest grade" tag, for the lowest subject when
  *   it is not the one to try next (a fact, kept calm: no red pen).
  * Inline, so it sits after the subject's name on the same line.
@@ -27,5 +28,10 @@ export function SubjectMark({ kind, label }: { kind: "strongest" | "practice" | 
       </span>
     );
   }
-  return <span className="font-hand text-lg leading-none font-normal text-marker">{label ?? "try this next!"}</span>;
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-primary-tint py-0.5 pr-1.5 pl-2 text-xs leading-none font-bold text-marker">
+      {label ?? "Try this next"}
+      <ArrowRightIcon size={12} />
+    </span>
+  );
 }

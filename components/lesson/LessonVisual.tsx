@@ -9,6 +9,7 @@
 // This server component picks the visual and hands it only the props it needs
 // (never the whole art bundle); each visual loads lazily (LazyVisuals), so a
 // lesson downloads only its own.
+import { pictureBoard } from "@/lib/boards/derive";
 import type { LessonArt } from "@/lib/lessons/art";
 import type { FigureSpec } from "@/lib/lessons/figures";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
@@ -93,7 +94,7 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
     case "role-chart":
       return <RoleChart alt={alt} chart={art.roleChart} />;
     case "starter-boards":
-      return <StarterBoards alt={alt} boards={art.recommendedBoards} fallback={art.starterBoards} />;
+      return <StarterBoards alt={alt} boards={art.recommendedBoards.map(pictureBoard)} fallback={art.starterBoards} />;
     case "board-stages":
       return <BoardStages alt={alt} stages={art.boardStages} />;
     case "streak-track":

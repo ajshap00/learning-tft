@@ -1,6 +1,6 @@
 # Rating Spec — Version 4.2
 
-Version 4.2 (2026-11-14, config version 14) is an honesty pass: the grade now only claims what finished match data shows (`docs/milestone-4b-plan.md`, section 2: no positions, no timing, no shops, no scouting). Two subjects are renamed on screen to say what they measure: Positioning becomes **Result for your team** and Scouting becomes **Contested units**. Their keys in code and in stored grades stay `positioning` and `scouting`, so saved grades keep working. Contested units now leaves sparse boards out, as every lobby comparison already did, and a missing gold number is "not enough data" instead of scoring as 0 gold. Weights and thresholds are unchanged, and no score of the 360 stored boards moved (see "Validation").
+Version 4.2 (2026-11-14, config version 14) is an honesty pass: the grade now only claims what finished match data shows (`docs/milestone-4b-plan.md`, section 2: no positions, no timing, no shops, no scouting). Two subjects are renamed on screen to say what they measure: Positioning becomes **Result for your team** (renamed **Making the most of your team** on 2026-11-15, linked to the lesson on reading lost fights) and Scouting becomes **Contested units**. Their keys in code and in stored grades stay `positioning` and `scouting`, so saved grades keep working. Contested units now leaves sparse boards out, as every lobby comparison already did, and a missing gold number is "not enough data" instead of scoring as 0 gold. Weights and thresholds are unchanged, and no score of the 360 stored boards moved (see "Validation").
 
 Version 4.1 (2026-11-13) is a calibration pass over every board of every stored lobby (360 boards, not only the owner's 45). Version 4 had lost discrimination: Items scored 100 in 93% of games, and 8th places mostly earned A or B. Version 4.1 rebuilds Items from checks that vary between games, reweights the subjects by how well each separates top-4 from bottom-4 boards, and narrows the letter bands to 10 points, so letters follow a gradient by place (see "Calibration targets" and "Validation").
 
@@ -94,7 +94,7 @@ The record shows the items held at the end, not when they were built, so the wor
 
 Players knocked out early had less time to build items, so item slots used partly reflects how long a player lasted (within the same stage reached it barely separates places); it is still the plainest item habit the record shows: finished items help in every fight, parts on the bench do not.
 
-### 5. Result for your team (key `positioning`, weight 20) — lesson: Position for success (`positioning`)
+### 5. Making the most of your team (key `positioning`, weight 20) — lesson: Front line or back line? (`frontline-or-backline`)
 Unchanged rules (weight 20); named Positioning before version 4.2. Riot's record has no board positions, so this does not measure positioning: it compares where the player finished with where the final team's board value put them. The wording says only that ("finished 2 places higher than its strength suggested"), never that fights, unit placement or saved health won places.
 - Unit value = cost × star multiplier (1-star 1, 2-star 3, 3-star 9). Board value = sum over fielded units.
 - Expected place = where the player's board value ranks among the lobby's usable final boards (1 = strongest; ties share the average place).
@@ -126,7 +126,7 @@ Version 4.1 narrowed the bands from 15 to 10 points: with 15-point bands no choi
 Checked over every board of every stored lobby, never only the owner's games:
 - Each subject separates: its top-4 median is clearly above its bottom-4 median (both reported, with the correlation with placement), with a real spread (no subject at 100 for most boards). **Not met** for Gold, Leveling and Contested units (at 100 for 70%, 93% and 57% of boards, equal medians): they were down-weighted, not fixed (see "Validation").
 - Overall letters follow a gradient: 1st–2nd mostly S/A, 3rd–4th mostly A/B, 5th–6th mostly B/C, 7th–8th mostly C/D, while an 8th place with genuinely good numbers can still earn a B.
-- Placement stays out of the formula directly: Result for your team already compares place with team strength.
+- Placement stays out of the formula directly: Making the most of your team already compares place with team strength.
 
 Each subject gets its own letter from the same table. When 2 or more subjects have no data, the letter stops at A and the screen says "Marked on N of 6 subjects".
 
@@ -134,7 +134,7 @@ Each subject gets its own letter from the same table. When 2 or more subjects ha
 
 Templates, no AI:
 1. Something that went well: a top-4 finish first; otherwise the best-scoring subject with its number.
-2. One "next time, try" sentence for the weakest subject with its number, chosen only among subjects scoring under 90 whose own facts show a real shortfall (version 4.1, config version 13): Gold left gold that cost points; Leveling below the expected level; Upgrades below the top-4 median; Items with any rule taking points off (the item count is itself a comparison with the top 4); Result for your team finished below the place the team's strength predicted; Contested units with at least one other final board sharing the core. A subject that matched or beat the top 4 is never the nudge, even when it is the lowest score (a winner whose upgrades beat the top 4 is not told to upgrade more). No subject with a shortfall → no line (a top-4 finish is already the praise). A near-empty final board overrides all of this: "try filling every slot your level allows", linked to the level lesson.
+2. One "next time, try" sentence for the weakest subject with its number, chosen only among subjects scoring under 90 whose own facts show a real shortfall (version 4.1, config version 13): Gold left gold that cost points; Leveling below the expected level; Upgrades below the top-4 median; Items with any rule taking points off (the item count is itself a comparison with the top 4); Making the most of your team finished below the place the team's strength predicted; Contested units with at least one other final board sharing the core. A subject that matched or beat the top 4 is never the nudge, even when it is the lowest score (a winner whose upgrades beat the top 4 is not told to upgrade more). No subject with a shortfall → no line (a top-4 finish is already the praise). A near-empty final board overrides all of this: "try filling every slot your level allows", linked to the level lesson.
 3. Link to that subject's lesson.
 
 ## Test results (one game)
@@ -152,7 +152,7 @@ Each subject shows its letter, its score and one line from this game's numbers (
 - did your carry (named) die before casting, and where should it stand;
 - when you spent: the grade sees only the gold left at the end;
 - item parts on the bench aren't in Riot's record;
-- team strength and Result for your team come from the end of the game, and players knocked out early leave earlier teams;
+- team strength and Making the most of your team come from the end of the game, and players knocked out early leave earlier teams;
 - Contested units compares final teams only: it can't see whose boards you looked at, what your shops offered or who changed plans;
 - judging how strong your team plan was this patch comes in a later update.
 
@@ -178,11 +178,11 @@ Over all 360 boards of the 45 stored normal and ranked lobbies (every player of 
 | Leveling | 100 / 100 | 100 / 100 | 0.12 | 93% |
 | Upgrades | 75 / 47.6 | 75 / 47.6 | 0.72 | 6% |
 | Items | 100 / 100 | 100 / 85.8 | 0.25 → 0.54 | 93% → 35% |
-| Result for your team (was Positioning) | 87.5 / 75 | 87.5 / 75 | 0.46 | 23% |
+| Making the most of your team (was Positioning) | 87.5 / 75 | 87.5 / 75 | 0.46 | 23% |
 | Contested units (was Scouting) | 100 / 100 | 100 / 100 | 0.11 | 57% |
 | Overall | 88.9 / 78.9 | 85.5 / 70.4 | 0.77 → 0.88 | |
 
-Gold, Leveling and Contested units do not separate places in the stored lobbies: bottom-4 players mostly spend their gold before they go out, reach the level expected for the stage they went out in, and are contested as often as winners (a round-by-round levelling table from the levelling guide was tried and separated no better). They stay as coaching habits with small weights (5, 10, 5). Upgrades (35), Items (25) and Result for your team (20) carry the grade.
+Gold, Leveling and Contested units do not separate places in the stored lobbies: bottom-4 players mostly spend their gold before they go out, reach the level expected for the stage they went out in, and are contested as often as winners (a round-by-round levelling table from the levelling guide was tried and separated no better). They stay as coaching habits with small weights (5, 10, 5). Upgrades (35), Items (25) and Making the most of your team (20) carry the grade.
 
 Version 4.2 check (2026-11-14, same 45 lobbies, 360 boards, graded before and after with the version 4.2 code): no board's overall score or letter changed, so the tables above still hold. None of the 360 boards lacks a gold number, and the 3 lobbies with a sparse board had none holding 2 of another player's core units.
 
@@ -213,9 +213,9 @@ Earlier checks (version 4, same boards):
 
 ## Known limits (shown to the player in plain words)
 
-- The grade cannot see decisions during the game: when gold was spent, when levels were bought, rerolls, where units stood, what was scouted. Result for your team and Contested units are worked out from the final boards, not watched, and are named for what they measure.
-- Placement is shown beside the grade; Result for your team compares it with team strength instead.
-- Players knocked out early leave earlier boards, so team comparisons, Upgrades and Result for your team are rough.
+- The grade cannot see decisions during the game: when gold was spent, when levels were bought, rerolls, where units stood, what was scouted. Making the most of your team and Contested units are worked out from the final boards, not watched, and are named for what they measure.
+- Placement is shown beside the grade; Making the most of your team compares it with team strength instead.
+- Players knocked out early leave earlier boards, so team comparisons, Upgrades and Making the most of your team are rough.
 - Board style is read from the final board, so a reroll that never reached 3 stars reads as a standard board.
 - It does not yet know which comps are strong this patch (milestone 4b).
 - Thresholds were tuned on 45 lobbies (360 boards). Tune again as more games are stored.
@@ -223,13 +223,13 @@ Earlier checks (version 4, same boards):
 ## Worked examples (tests in `tests/rating-grade.test.ts` and `tests/rating-areas.test.ts`)
 
 1. **Strong win.** 1st on a high-cost board, level 9 in stage 6, more upgrade value than the top 4, a main carry with 3 offensive items, a tank with 3 defensive items, nothing loose, nobody contesting. Every subject 100 → 100, S.
-2. **Rough loss.** 8th, out in stage 4 at level 5 on a standard board with 45 gold, 3 loose parts, no finished items, no defensive items, no upgrades (top 4 have upgrade value 8 each and no items), weakest board in the lobby, 2 players contesting. Gold 35, Leveling 30 (expected 7), Upgrades 0, Items 100 − 45 − 30 − 15 = 10, Result for your team 75, Contested units 45 → 35 × .05 + 30 × .10 + 0 × .35 + 10 × .25 + 75 × .20 + 45 × .05 = 24.5, D. Weakest: Upgrades.
+2. **Rough loss.** 8th, out in stage 4 at level 5 on a standard board with 45 gold, 3 loose parts, no finished items, no defensive items, no upgrades (top 4 have upgrade value 8 each and no items), weakest board in the lobby, 2 players contesting. Gold 35, Leveling 30 (expected 7), Upgrades 0, Items 100 − 45 − 30 − 15 = 10, Making the most of your team 75, Contested units 45 → 35 × .05 + 30 × .10 + 0 × .35 + 10 × .25 + 75 × .20 + 45 × .05 = 24.5, D. Weakest: Upgrades.
 3. **Average game.** Every subject 75 → 75, B.
 4. **Short game.** Ended in stage 3 with no unit holding 3 finished items and no defensive items → neither the full-carry nor the front-line penalty applies.
 5. **Reroll levelling.** A 3-star 2-cost unit holding 3 finished items makes a 2-cost reroll board: level 7 in stage 5 meets the expected 7 → 100. The same level on a standard board → 65.
 6. **High-cost levelling.** Six of eight units cost 4 or 5, no low-cost 3-star: level 8 in stage 6 → expected 9 → 65.
 7. **Upgrade value.** Two 2-star 4-costs and a 3-star 1-cost = 4 + 4 + 3 = 11; top-4 median 22 → 37.5.
 8. **Items.** One loose part alone → no penalty; two → 30 off. A caster holding two defensive items and nothing offensive → 15 off, and the line says "Defensive items on <caster>: give them to your front line". 6 finished items against a top-4 median of 8 → (1 − 6/8) × 60 = 15 off. A magic caster as main carry holding 3 attack-damage items → 10 off; the same items on a magic marksman → nothing.
-9. **Good numbers, 8th place.** Gold 100, Leveling 100, Upgrades 45, Items 90, Result for your team 75 (the weakest team, finishing where its strength put it), Contested units 100 → 5 + 10 + 15.75 + 22.5 + 15 + 5 = 73.3, B.
+9. **Good numbers, 8th place.** Gold 100, Leveling 100, Upgrades 45, Items 90, Making the most of your team 75 (the weakest team, finishing where its strength put it), Contested units 100 → 5 + 10 + 15.75 + 22.5 + 15 + 5 = 73.3, B.
 10. **Missing gold.** A game whose record has no `gold_left` → Gold "not enough data", graded on the other 5 subjects (`tests/rating-areas.test.ts`, `tests/matches-grading.test.ts`).
 11. **Sparse contester.** A level-9 board with 3 units holding 2 of your core units is not counted; a level-8 board with 6 units is (`tests/rating-areas.test.ts`).

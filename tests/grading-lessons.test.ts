@@ -9,7 +9,7 @@ const EXPECTED: Record<AreaKey, string> = {
   levelling: "/lessons/quick-start/level-or-reroll",
   upgrades: "/lessons/quick-start/shop-and-upgrades",
   items: "/lessons/quick-start/items",
-  positioning: "/lessons/quick-start/positioning",
+  positioning: "/lessons/next-steps/frontline-or-backline",
   scouting: "/lessons/next-steps/scouting-and-pivoting",
 };
 

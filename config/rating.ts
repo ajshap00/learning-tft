@@ -61,7 +61,7 @@ export const LOBBY_SIZE = 8;
  */
 export const SPARSE_BOARD_SLACK = 2;
 
-/** Team strength, used by Result for your team (key "positioning"): board value against the lobby. */
+/** Team strength, used by Making the most of your team (key "positioning"): board value against the lobby. */
 export const TEAM = {
   /** Unit value = cost × this, by star level (index 0 = 1 star). Higher stars use the last value. */
   starMultipliers: [1, 3, 9],
@@ -215,7 +215,7 @@ export const ITEM_COMPONENT_ID_PATTERN = /_Component_/;
 export const MIN_COMPONENTS_PER_SET = 8;
 
 /**
- * Result for your team (key "positioning"): your final team's strength (board
+ * Making the most of your team (key "positioning"): your final team's strength (board
  * value) ranked against the lobby's final boards gives an expected place, and
  * the score compares your finish with it. Riot's record has no board
  * positions, so this measures the finish against board value only.

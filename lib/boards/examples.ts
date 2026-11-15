@@ -283,7 +283,6 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
         {
           id: board.id,
           name: view.name,
-          popularity: board.popularity,
           madeUp: false,
           ...base,
           mid: { ...stepOf("mid", midPieces, catalog), level: midLevel },

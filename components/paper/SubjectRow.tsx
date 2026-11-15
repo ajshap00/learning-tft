@@ -13,9 +13,9 @@ export type SheetSubject = {
   letter: GradeLetter | null;
   /** 0 to 100, or null without enough data. Drawn as the row's bar. */
   score: number | null;
-  /** The one subject to work on next: "try this next!" in marker. */
+  /** The one subject to work on next: a small "Try this next" tag in marker pink. */
   focus?: boolean;
-  /** Words for the focus marker instead of "try this next!" (such as "lowest grade"). */
+  /** Words for the focus tag instead of "Try this next" (such as "lowest grade"). */
   focusLabel?: string;
   /** The best subject on the sheet: a small green "Strongest" tag with a star. */
   strongest?: boolean;

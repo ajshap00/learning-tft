@@ -1,4 +1,5 @@
-import { STRENGTH_WORDS, type RatedStrength, type Strength } from "@/lib/boards/strength";
+import type { RatedStrength, Strength } from "@/lib/boards/strength";
+import { STRENGTH_WORDS } from "@/lib/boards/tiers";
 
 /** Bars lit and colours per label: three yellow bars for Strong, two blue for Playable, one grey for Niche. */
 const LOOK: Record<RatedStrength, { bars: number; chip: string; bar: string }> = {
@@ -8,8 +9,9 @@ const LOOK: Record<RatedStrength, { bars: number; chip: string; bar: string }> =
 };
 
 /**
- * A board's strength right now (lib/boards/strength: our own label from the
- * saved play facts), as a small chip: a three-step meter and the word.
+ * A board's strength tier right now (lib/boards/strength: our own label from
+ * the saved play facts; the name only, the numbers stay internal, owner
+ * 2026-11-15), as a small chip: a three-step meter and the word.
  * `size="sm"` for small marks, the default for card headers, `"lg"` for the
  * boards page's section headings. Draws nothing for a board with no play
  * numbers ("unrated"): the boards page leaves those boards off.

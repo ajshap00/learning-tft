@@ -1,8 +1,7 @@
 import type { StyleFacts } from "./tips";
 
 /**
- * The Recommended boards page's play-style chips (each picks out its boards
- * in the Strong, Playable and Niche sections): boards by how they are played, in our
+ * The Recommended boards page's play styles (the Filters' play-style chips and each tile's style line): boards by how they are played, in our
  * own words, from each board's saved guide style and reroll level (never
  * from board names): "Fast 8", "Fast 9", and reroll groups named by the
  * level you roll at and the carry's cost, like "Level 7 reroll (3-cost

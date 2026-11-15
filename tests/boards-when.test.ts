@@ -300,8 +300,8 @@ describe("review fixes", () => {
     // Wide: Units C, E and G give 3, steps 2 and 4: one more reaches 4.
     const c = ctx({ strength: "niche", lifts, recommended: ["blade", "string"] });
     const box = whenSignals(c);
-    expect(signalText(c, box.play[0])).toBe("Worth it if you hold a Wide Emblem: games with one average 0.53 places better.");
-    expect(signalText(c, box.play[1])).toBe("A Plate on the team helps too: games with one average 0.38 places better.");
+    expect(signalText(c, box.play[0])).toBe("You hold a Wide Emblem: this board works best with one.");
+    expect(signalText(c, box.play[1])).toBe("A Plate on the team helps too.");
     expect(checkWhen(c, whenLines(c, box))).toEqual([]);
     // With Wide at 2 (steps 2 and 4), one more unit reaches no step: the emblem line goes.
     const noStep = ctx({ strength: "niche", lifts }, { board: [A, C, E] });
@@ -461,8 +461,8 @@ describe("a Niche board's viability conditions", () => {
     const when = whenSignals(c);
     expect(when.play.length).toBeLessThanOrEqual(3);
     expect(when.play.slice(0, 2).map((s) => s.kind)).toEqual(["viable", "viable"]);
-    expect(signalText(c, when.play[0])).toBe("Worth it if you hold a Wide Emblem: games with one average 0.53 places better.");
-    expect(signalText(c, when.play[1])).toBe("You can also build Big Blade and Plate: those games average 0.48 places better.");
+    expect(signalText(c, when.play[0])).toBe("You hold a Wide Emblem: this board works best with one.");
+    expect(signalText(c, when.play[1])).toBe("You can also build Big Blade and Plate: this board works best with them.");
     expect(checkWhen(c, whenLines(c, when))).toEqual([]);
   });
 

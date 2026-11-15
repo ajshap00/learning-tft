@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { getRecommendedBoards } from "@/lib/boards";
+import { boardsPage, getMetaDatabase, toTile } from "@/lib/boards/database";
+import { pictureBoard } from "@/lib/boards/derive";
+import { tierSections, type MasterRecord } from "@/lib/boards/filters";
+import { STRENGTH_MEANING, STRENGTH_ORDER } from "@/lib/boards/tiers";
+
+/*
+ * The Boards page with tiers but no statistics (owner, 2026-11-15): boards in
+ * Strong, Playable and Niche sections, consensus order within a tier; the
+ * browser gets each board's tier name and never a number, rank or score.
+ */
+
+const TILE_KEYS = ["cardId", "carry", "core", "difficulty", "emblem", "flex", "id", "name", "requires", "search", "style", "tier", "traits"];
+/** Key names and words that would mean a statistic reached the browser. */
+const STAT = /"(rank|strength|numbers|assessment|popularity|games|share|avgPlace|top4Rate|winRate|itemsDependent|carries|lifts|gain|score)"\s*:|places better|avg place|average place/i;
+
+describe("tier sections", () => {
+  it("groups Strong, Playable, then Niche, keeping the given order within each and leaving out empty tiers", () => {
+    const boards = [
+      { id: "n1", tier: "niche" as const },
+      { id: "s2", tier: "strong" as const },
+      { id: "s1", tier: "strong" as const },
+      { id: "n0", tier: "niche" as const },
+    ];
+    expect(tierSections(boards).map((s) => [s.tier, s.boards.map((b) => b.id)])).toEqual([
+      ["strong", ["s2", "s1"]],
+      ["niche", ["n1", "n0"]],
+    ]);
+  });
+
+  it("explains each tier in words, with no figures", () => {
+    for (const tier of STRENGTH_ORDER) expect(STRENGTH_MEANING[tier]).not.toMatch(/\d|%/);
+  });
+});
+
+describe("what the browser gets", () => {
+  const record: MasterRecord & { strength: "strong" } = {
+    id: "c1",
+    rank: 1,
+    name: "Elderwood Draven",
+    cardId: "board-1",
+    carry: { id: "d", name: "Draven", cost: 4, portraitUrl: null, splashUrl: null },
+    carries: ["Ezreal"],
+    core: [],
+    flex: [],
+    style: { id: "fast-9", label: "Fast 9", name: "Fast 9" },
+    difficulty: "HARD",
+    emblem: { need: "optional", items: ["Elderwood Emblem"] },
+    itemsDependent: true,
+    requires: [{ name: "Elderwood Emblem", icon: null }],
+    strength: "strong",
+    numbers: { games: 50000, share: 0.03, avgPlace: 4.21, top4Rate: 0.55, winRate: 0.2 },
+    traits: ["Elderwood"],
+    assessment: "Averages 4.21 place over 50k games this patch.",
+    search: "elderwood draven",
+  };
+
+  it("a tile keeps what the board is, how it is played and its tier name, and no number", () => {
+    const tile = toTile(record);
+    expect(Object.keys(tile).sort()).toEqual(TILE_KEYS);
+    expect(tile.tier).toBe("strong");
+    expect(JSON.stringify(tile)).not.toMatch(STAT);
+    expect(JSON.stringify(tile)).not.toMatch(/\d\.\d/);
+    expect(Object.keys(toTile({ ...record, requires: [] }))).not.toContain("requires");
+  });
+
+  const data = getRecommendedBoards();
+  const db = getMetaDatabase();
+
+  it("the saved set's page: rated boards only, one tile each, tiers in order, consensus order within a tier, no statistic", () => {
+    const records = db?.records ?? [];
+    const page = boardsPage(data?.boards ?? [], records);
+    expect(page.mains.length).toBeGreaterThan(0);
+    for (const tile of page.tiles) expect(TILE_KEYS).toEqual(expect.arrayContaining(Object.keys(tile)));
+    expect(JSON.stringify(page.tiles)).not.toMatch(STAT);
+    expect(page.tiles.map((t) => t.cardId).sort()).toEqual(page.boards.map((x) => x.id).sort());
+    // Tiers in page order, and within one the internal consensus rank (read here, never sent).
+    const rank = new Map(records.map((r) => [r.id, r.rank]));
+    const key = (t: (typeof page.tiles)[number]) => [STRENGTH_ORDER.indexOf(t.tier), rank.get(t.id) ?? 0];
+    for (let i = 1; i < page.tiles.length; i++) {
+      const [ta, ra] = key(page.tiles[i - 1]);
+      const [tb, rb] = key(page.tiles[i]);
+      expect(ta < tb || (ta === tb && ra < rb), `${page.tiles[i - 1].id} before ${page.tiles[i].id}`).toBe(true);
+    }
+    // The same page whatever order the boards and comps come in.
+    const again = boardsPage((data?.boards ?? []).slice().reverse(), records.slice().reverse());
+    expect(again.mains).toEqual(page.mains);
+    expect(again.tiles.map((t) => t.id)).toEqual(page.tiles.map((t) => t.id));
+    // Only rated boards show, and a tile's tier is its board's label.
+    const strength = new Map((data?.boards ?? []).map((x) => [x.id, x.strength]));
+    for (const t of page.tiles) expect(strength.get(t.cardId!)).toBe(t.tier);
+  });
+
+  it("a lesson's board picture gets no popularity, strength or tips", () => {
+    const board = data?.boards[0];
+    expect(board).toBeDefined();
+    const picture = pictureBoard(board!);
+    expect(Object.keys(picture).sort()).toEqual(["carry", "difficulty", "id", "level", "name", "pieces", "steps", "traits"]);
+    // Items carry their own game stats ("stats": [{ key: "AD" }]); those are item facts, not board statistics.
+    expect(JSON.stringify(picture)).not.toMatch(STAT);
+  });
+});

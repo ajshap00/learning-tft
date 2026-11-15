@@ -59,15 +59,15 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | Boards | Boards (nav), Recommended boards (page title) | the recommended boards, a recommended board | comps, tier list, meta comps |
 | Coaching grade | Coaching grade | your coaching grade | rank, rating, MMR, ELO, score as a standalone name |
 | Riot-powered coaching (Riot ID, games, coaching grades, ranked standing) | For invited testers | "Riot-powered coaching is for invited testers" (add "for now" where it reads as a status) | |
-| Grade subjects | Gold, Leveling, Upgrades, Items, Result for your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
+| Grade subjects | Gold, Leveling, Upgrades, Items, Making the most of your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
 | Grade words | Excellent, Strong, Solid, Getting there, Room to grow (`LETTER_LABELS`) | | |
-| Board strength | Strong, Playable, Niche | | "Not rated yet" on the page (boards with no play numbers are left off) |
+| Board strength | Strong, Playable, Niche (tier names only) | | Owner, 2026-11-15: the Boards page is grouped in these tiers, but no number behind them is shown: no average place, rates, games counts or "how it's ranked" text with figures |
 | School sheets | Report card (lessons and quizzes, on Profile for everyone), Coaching report card (games, testers), Test results, Student card | the report card, your coaching report card, your gradebook | |
 | Profile | Profile (nav) | your profile, your games | match history |
 
 The last column bans those words only as names for the feature: "nervous beginners" and "Test results" stay.
 
-"Comp" appears in the Compare view on purpose: Compare lists every comp in the database, and only some have a full board card. Use "board" everywhere else.
+Use "board" on the site, not "comp" (the Compare view, the one place "comp" appeared, was removed on 2026-11-15).
 
 ## 4. Terminology
 
@@ -137,7 +137,7 @@ Abbreviations
 | MR | "magic resist" in prose; MR only as a glossary alias. |
 | LP | Only inside Riot's ranked standing ("45 LP"). Never explained or used elsewhere. |
 | PvP, PvE | Glossary only. In prose: "a fight against another player", "a monster round". |
-| Avg | Only in the Compare table heading, where space is tight. "Average place" elsewhere. |
+| Avg | Not used. "Average place" for the player's own games; board averages are never shown. |
 
 ## 6. What editors must not change
 

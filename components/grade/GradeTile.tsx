@@ -6,7 +6,7 @@ import type { GradeLetter } from "@/lib/rating/types";
  * A grade letter on a small square tile in the site's display face, for
  * places where the circled marker grade (paper/MarkerGrade) is too loud: the
  * letter in its own colour on that colour's tint (paper/grades, the same
- * convention as every sheet). S alone is lit: solid yellow with the glow,
+ * convention as every sheet). S alone is lit: solid gold with the glow,
  * the earned moment. Never colour alone: the letter is always visible, and
  * screen readers hear "Coaching grade A, Strong" (`what` swaps the first
  * words, such as "Quiz grade"), or the caller hides it and says it nearby.
@@ -37,7 +37,7 @@ export function GradeTile({
   const tone = !letter
     ? "border-2 border-dashed border-line-strong bg-transparent text-ink-muted"
     : letter === "S"
-      ? "bg-accent text-on-accent shadow-glow"
+      ? "bg-grade-s text-on-accent shadow-glow"
       : `${LETTER_TINT[letter]} ${LETTER_INK[letter]}`;
   return (
     <span

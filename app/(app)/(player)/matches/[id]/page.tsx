@@ -41,7 +41,7 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
   return (
     <Container className="pt-4 pb-14 sm:pt-6 sm:pb-20">
       <Link
-        href="/matches"
+        href="/matches#games"
         className="inline-flex min-h-12 items-center gap-2 rounded-control px-1 font-bold text-ink-muted no-underline hover:text-ink"
       >
         <ArrowLeftIcon size={20} />
@@ -124,7 +124,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
       </div>
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-        <Button href="/matches" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+        <Button href="/matches#games" variant="secondary" size="lg" fullWidth className="sm:w-auto">
           Back to your profile
         </Button>
         <p className="text-base text-ink-muted">

@@ -24,6 +24,11 @@ export type ReportTrackState = {
   total: number;
   /** The track's first unfinished lesson, or undefined when every lesson is done. */
   nextLesson?: ReportLesson;
+  /**
+   * A quiet "Continue: <lesson>" link for this level: its next lesson, only once the level is started and only when
+   * it is not the teacher's note's one next step (so the page never recommends two different lessons as loudly).
+   */
+  continueLesson?: ReportLesson;
   final: FinalStatus;
   /** Practice quiz subjects practiced under this track (SUBJECT_TRACK) with a letter, of how many. */
   graded: number;
@@ -117,12 +122,18 @@ export function learningReport(
     .slice(0, learnedCount)
     .map(({ id, title, goal, track, level }) => ({ id, title, goal, track, level }));
 
+  // The one next step, the same pick as the lessons page's Continue panel (hubState: the first unfinished lesson of
+  // the first unfinished level), unless a level's final quiz is ready first.
   const ready = trackStates.find((t) => t.final.state === "ready");
   const nextTrack = hub.next ? trackStates[hub.next.track] : undefined;
   let next: NextStep | null = null;
   if (ready) next = { kind: "final", track: ready.id, level: ready.level };
   else if (nextTrack?.nextLesson) next = { kind: "lesson", track: nextTrack.id, lesson: nextTrack.nextLesson, first: hub.done === 0 };
   else if (grades.length > 0) next = { kind: "quiz", subject: practice };
+  const nextLessonId = next?.kind === "lesson" ? next.lesson.id : undefined;
+  for (const track of trackStates) {
+    if (track.nextLesson && track.done > 0 && track.nextLesson.id !== nextLessonId) track.continueLesson = track.nextLesson;
+  }
 
   const answered = grades.reduce((n, g) => n + g.answered, 0);
   const finalResults = Object.values(finals).reduce((n, list) => n + (list?.length ?? 0), 0);

@@ -169,11 +169,11 @@ export type BoardView = {
   planFrom: "notes" | "timings" | null;
 };
 
-/** The board's name: its top trait (or top two, to tell boards apart) and its carry. */
+/** The board's name: its top trait (or top two, to tell boards apart) and its carry, with no "with" between (owner, 2026-11-15: "Invoker Ahri"). */
 export function boardName(traitNames: string[], carryName: string, useTwo = false): string {
   const [first, second] = traitNames;
   if (!first) return `Built around ${carryName}`;
-  return useTwo && second ? `${first} and ${second} with ${carryName}` : `${first} with ${carryName}`;
+  return useTwo && second ? `${first} and ${second} ${carryName}` : `${first} ${carryName}`;
 }
 
 /**
@@ -625,13 +625,27 @@ export function whenContextOf(view: BoardView): WhenContext | undefined {
 }
 
 /**
- * The boards the "Master two go-to boards" lesson shows: the most popular
- * (popularity 1 is the most played), up to `limit`. Pure; keeps each board
- * as it is.
+ * The boards the "Master two go-to boards" lesson and the home page's
+ * picture show: the most played (popularity 1), up to `limit`. Internal use
+ * of the board statistics (owner, 2026-11-15: stats are internal only): the
+ * pick may follow popularity, but no page says so, and the browser gets the
+ * boards through `pictureBoard`, without it. Pure; keeps each board as it is.
  */
 export function lessonBoards<T extends { popularity: number }>(boards: T[], limit = 3): T[] {
   return boards
     .slice()
     .sort((a, b) => a.popularity - b.popularity)
     .slice(0, limit);
+}
+
+/** What a lesson's board picture draws (components/lesson/visuals/StarterBoards): no popularity, strength, tips or tip input. */
+export type PictureBoard = Pick<BoardView, "id" | "name" | "pieces" | "carry" | "traits" | "level" | "difficulty" | "steps">;
+
+/**
+ * A board as a client lesson picture gets it: an allow-list of the fields it
+ * draws, so its popularity and strength label (internal only, owner,
+ * 2026-11-15) never reach the browser.
+ */
+export function pictureBoard(b: BoardView): PictureBoard {
+  return { id: b.id, name: b.name, pieces: b.pieces, carry: b.carry, traits: b.traits, level: b.level, difficulty: b.difficulty, steps: b.steps };
 }

@@ -143,8 +143,9 @@ function BlockLabel({ step }: { step: PlayStep }) {
 }
 
 /**
- * One recommended board, as one wide card: a header line (our name for it,
- * its strength right now, the source's difficulty), then the comp with the board picture ("Positioning") as the
+ * One recommended board, as one wide card: a header line (our name for it, its
+ * tier chip and the source's difficulty; no numbers: they are internal only,
+ * owner 2026-11-15), then the comp with the board picture ("Positioning") as the
  * centrepiece: the units' items, "When to play it" (play, skip, commit or
  * pivot) and the traits around it (TOP_LAYOUT), "Good augments" across the
  * width, then "How to play it": the Plan line and the board's stage blocks in

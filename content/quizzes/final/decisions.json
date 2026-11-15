@@ -12,28 +12,28 @@
         "spend-or-save",
         "roll-down-or-save"
       ],
-      "kind": "why",
-      "question": "It's 4-1 and your board, which levels to 8 for a 4-cost carry, has won its last three fights. Your health is medium at 50, you're close to level 8 with 70 gold, two pairs sit on your bench and a strong unit is ready for a slot. Why level, add the unit and roll only until the board stays ahead, rather than roll nearly everything?",
+      "kind": "decision",
+      "question": "It's 4-2 and your board has won its last three fights, built around a 4-cost carry that's already 2-star with its items. You're on medium health, close to level 8, with 70 gold, pairs of two extra units and a strong unit waiting for an eighth slot. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Rolling at level 8 rarely shows 4-cost units, so the gold is better saved"
+          "text": "Level to 8 and roll down nearly everything"
         },
         {
           "id": "b",
-          "text": "A full roll is for a weak board; this one wins, so interest can build back"
+          "text": "Level to 8, add the unit, then roll a few times"
         },
         {
           "id": "c",
-          "text": "Leveling with pairs on the bench makes those pairs harder to finish"
+          "text": "Roll at level 7 for the pairs and level next round"
         },
         {
           "id": "d",
-          "text": "Medium health is the band where keeping full interest matters most"
+          "text": "Hold all 70 for interest, since the board is winning"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Leveling and rolling together is the strongest and costliest move, meant for a weak board, and this board already wins. You still level for the strong unit and roll a little for the pairs, then stop once the board stays ahead, so your interest builds back up."
+      "explanation": "Level 8 is on time for a winning board at 4-2, and the strong unit goes straight in. Your carry is already found and upgraded, and the board already wins, so there's nothing a big roll must find: roll a little for the pairs and stop once it looks safe, keeping the rest to rebuild interest. Rolling down nearly everything is for a losing or low-health board. Rolling at 7 rarely shows 4-cost units and leaves the strong unit on the bench, and holding keeps a winning board weaker just as the lobby gets stronger."
     },
     {
       "id": "dc-low-health-roll-at-seven",
@@ -41,29 +41,29 @@
         "spend-or-save",
         "roll-down-or-save"
       ],
-      "kind": "why",
+      "kind": "decision",
       "group": "dc-three-cost-rolls-at-seven",
-      "question": "You're low on health at 4-3 with 58 gold, and your board rolls for a 3-cost carry at level 7. Your carry and another unit each have a pair on the bench, but nothing is ready for an eighth slot. Why is rolling down at 7 better than leveling to 8 first?",
+      "question": "You're low on health at 4-3 with 58 gold, on a board that stays at level 7 on purpose to roll for a 3-cost carry. Your carry and another unit each have a pair on the bench, and nothing is ready for an eighth slot. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "3-cost units are most common at 7, and no unit needs an eighth slot"
+          "text": "Roll down at level 7 for the two pairs"
         },
         {
           "id": "b",
-          "text": "Rolling down keeps your interest paying, while buying a level uses it up"
+          "text": "Level to 8 first, then roll what's left"
         },
         {
           "id": "c",
-          "text": "A level helps little until most of your board is 2-star"
+          "text": "Roll only the gold above {{maxInterestGold}}, keeping full interest"
         },
         {
           "id": "d",
-          "text": "Level 8 costs too much experience to buy before stage 5"
+          "text": "Hold one more round so you can roll more next time"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Low health means spend now, and with pairs to finish and no strong unit to add, the gold should become rerolls at the level where your units turn up most. Level 8 would make your 3-cost units rarer and open a slot with nothing good to put in it."
+      "explanation": "Low health means stabilize now, and with two pairs every reroll can finish an upgrade. Level 7 is where 3-cost units turn up most, so roll down here. Level 8 makes your 3-cost units rarer and buys a slot with nothing to put in it. A few rerolls above {{maxInterestGold}} are too little to stop the losses, and holding costs another loss's worth of health."
     },
     {
       "id": "dc-level-on-the-timetable",
@@ -71,29 +71,28 @@
         "spend-or-save",
         "roll-down-or-save"
       ],
-      "kind": "mistake",
-      "group": "dc-three-cost-rolls-at-seven",
-      "question": "At 4-1, a player whose board rolls for a 3-cost carry at level 7 has medium health, 60 gold and two pairs, but no strong unit ready for a new slot. They level to 8 because the usual timings say so, add a unit that ticks no box and have little gold left to roll. What went wrong?",
+      "kind": "decision",
+      "question": "It's 3-5, you're on high health with 58 gold, and your board stays at level 6 on purpose to 3-star a 2-cost carry that's already 2-star and winning fights. Most of the lobby is leveling to 7 around now. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Level 8 belongs in stage 5, once the board is complete"
+          "text": "Level to 7 on time, like the rest of the lobby"
         },
         {
           "id": "b",
-          "text": "With medium health, holding all of it for interest was the right call"
+          "text": "Roll down at 6 until the carry is 3-star"
         },
         {
           "id": "c",
-          "text": "Selling the pairs would have paid for both the level and the rolls"
+          "text": "Stay at 6 and roll the gold above {{maxInterestGold}}"
         },
         {
           "id": "d",
-          "text": "Rolling at 7 for the pairs would have done more than the new slot"
+          "text": "Hold it all and level to 7 next round"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "A level only helps if the new slot gets a unit that makes the board better, and a 3-cost carry is easiest to find at 7. Rolling at 7 for the two pairs was the medium-health move; holding fits only when there are no pairs and nothing to add."
+      "correctOptionId": "c",
+      "explanation": "The usual level timings are for boards that level toward pricier carries. Yours stays at 6 because that's where 2-cost units turn up most, so level 7 would make your carry's copies rarer and spend gold this plan doesn't need for levels. With high health and a winning board, slow roll: spend the gold above {{maxInterestGold}} each round for a few looks at copies and keep your interest. A full roll-down at high health spends in one round what a few rounds would find more cheaply, and holding passes up the copies you're here for."
     },
     {
       "id": "dc-no-gold-for-both",
@@ -102,7 +101,7 @@
         "roll-down-or-save"
       ],
       "kind": "scenario",
-      "question": "You're low on health at 4-3, and your 40 gold covers a level or a roll-down, not both. You've only just reached level 7 on a board that levels to 8 for a 4-cost carry, your main tank and a 2-cost unit each have a pair, and a strong 4-cost unit waits on your bench for a slot. What do you do?",
+      "question": "You're low on health at 4-3 and just reached level 7 on a board that levels to 8 for a 4-cost carry, but your 40 gold can't buy level 8 this round. Every slot holds a core unit, a strong 4-cost unit waits on your bench for the eighth, and your main tank and a 2-cost unit each have a pair. What do you do?",
       "options": [
         {
           "id": "a",
@@ -122,7 +121,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Level 8 takes {{xpToLevel8}} experience from level 7, more than your 40 gold can buy, so experience now can't put the strong unit in this round and leaves nothing to roll. With low health and two pairs, rerolls are the quickest way to a stronger board before the next loss."
+      "explanation": "Level 8 takes {{xpToLevel8}} experience from level 7, more than your 40 gold can buy, so experience now can't put the strong unit in this round and leaves nothing to roll. With low health and two pairs, rerolls at 7 are the quickest way to a stronger board before the next loss. Keep the strong unit on the bench for level 8 rather than swap out a core unit. Holding or selling it only costs more health."
     },
     {
       "id": "dc-mixed-damage-tank-item",
@@ -189,29 +188,29 @@
         "team-strength",
         "augments-in-context"
       ],
-      "kind": "why",
+      "kind": "decision",
       "group": "dc-anti-heal",
-      "question": "Your board already has a unit that applies anti-heal, and the boards you meet heal a lot. You're choosing between a second anti-heal effect and something that ticks a box your board is missing. Why is the second anti-heal usually the weaker pick?",
+      "question": "Your board already has a unit that applies anti-heal, and the boards you meet heal a lot, but your front line keeps falling early. Your components make either an anti-heal item for your carry or a health item for your main tank. Which do you build?",
       "options": [
         {
           "id": "a",
-          "text": "Anti-heal works best when it sits on your main tank"
+          "text": "The anti-heal item, since the enemies heal a lot"
         },
         {
           "id": "b",
-          "text": "Anti-heal mostly matters in the early game, not later"
+          "text": "Neither yet: hold the components for the next carousel"
         },
         {
           "id": "c",
-          "text": "Armor and magic resist cut damage, while anti-heal doesn't"
+          "text": "The anti-heal item, but on your main tank"
         },
         {
           "id": "d",
-          "text": "It's a yes-or-no box, and your board already ticks it"
+          "text": "The health item for your main tank"
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Some boxes are yes or no: you either have anti-heal or you don't, so one source already does that job. The missing box is where the next piece adds the most, which is how both items and augments should be judged."
+      "explanation": "Anti-heal is a yes-or-no box: one source already cuts the enemy's healing, so a second adds little. The box you're missing is a front line that holds, and the health item fills it. Components on the bench help no fight, and anti-heal on the tank is still a second copy of a box you already tick."
     },
     {
       "id": "dc-all-attack-speed",
@@ -366,7 +365,7 @@
         "spend-or-save"
       ],
       "kind": "mistake",
-      "question": "At 4-3, a player with medium health has lost three of their last four fights while holding 62 gold and two pairs. They're proud of keeping their interest at its highest all game. What's the misunderstanding?",
+      "question": "At 4-3, a player who reached level 8 on time with a board built for a 4-cost carry has medium health, 62 gold and two pairs, and has lost three of their last four fights. They're proud of keeping their interest at its highest all game. What's the misunderstanding?",
       "options": [
         {
           "id": "a",
@@ -374,7 +373,7 @@
         },
         {
           "id": "b",
-          "text": "Gold is for buying a board, and these losses cost more than interest pays"
+          "text": "Gold buys a board, and each loss costs more than interest pays"
         },
         {
           "id": "c",
@@ -382,11 +381,11 @@
         },
         {
           "id": "d",
-          "text": "They should have spent it all on experience rather than rolling"
+          "text": "Gold should go to level 9, since a bigger board wins more"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Saved gold isn't a score: it's there to buy a board when it matters, and in stage 4 each loss costs more than a round's interest pays. With medium health and two pairs, rolling is the move; leveling without a strong unit to add buys little."
+      "explanation": "Saved gold isn't a score: it's there to buy a board when it matters, and in stage 4 each loss costs more than a round's interest pays. Level 8 in stage 4 is when this board does its big roll, so with two pairs and a losing board, that gold should have become upgrades. Interest pays the same win or lose, so the problem wasn't the interest itself, and level 9 usually comes in stage 5, once the carry and tank are upgraded."
     },
     {
       "id": "dc-fast-8-pairs-in-stage-3",
@@ -416,7 +415,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Each plan has its own moment to spend, and a board that levels to 8 spends big early in stage 4, so gold rolled away now on early units is gold the spike won't have. High health with no streak lets you hold and let a few losses pass."
+      "explanation": "Your board's big moment is the level 8 roll-down around {{level8Round}}, so gold rolled now on early 1-cost units you'll sell is gold that roll-down won't have, and it can make level 7 and 8 late. High health with no streak lets a loss or two pass while you save. Rolling at 6, in full or half, spends that gold on units that won't last, and level 7 isn't due until about {{level7Round}}, so buying it now and rolling the rest empties your savings ahead of pace."
     },
     {
       "id": "dc-why-healthy-roll-less",
@@ -424,28 +423,28 @@
         "roll-down-or-save",
         "spend-or-save"
       ],
-      "kind": "why",
-      "question": "Two players reach 4-1 on the same board that levels to 8, each close to level 8, with 64 gold, two pairs and a strong unit ready for the board. One has medium health, the other high health and a win streak. Why might the healthy player level but roll much less than the other?",
+      "kind": "decision",
+      "question": "It's 3-2, you're level 6 on pace on a board that levels to 8, with medium health and 46 gold. Three units your final board keeps each have a pair on the bench, and your last two fights were close losses. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Their streak gold pays for the rolls, so they need fewer"
+          "text": "Roll down to a low gold floor for all three pairs"
         },
         {
           "id": "b",
-          "text": "Rolling isn't guaranteed, so a healthy player can skip it"
+          "text": "Hold everything for the level 8 roll-down"
         },
         {
           "id": "c",
-          "text": "Players with high health get the first carousel pick"
+          "text": "Buy experience to level 7 with most of it"
         },
         {
           "id": "d",
-          "text": "They can afford a few losses while their savings keep earning"
+          "text": "Roll a few times for the pairs, then stop"
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Saving asks whether a round's interest is worth the health a loss costs, and with high health that trade still pays, so level for the strong unit and keep most of the rest. The medium-health player can't afford those losses in stage 4, so they roll for the pairs."
+      "explanation": "These pairs belong to units you'll keep, so each 2-star now helps every fight to the end, not just this round, and three pairs give each reroll real chances. A few rolls, stopping around 40 gold, keep most of your interest and the gold for level 7 and the level 8 roll-down. Rolling down at 6 spends that roll-down early. Holding passes up upgrades that last while close losses add up, and level 7 isn't due until about {{level7Round}}, so buying it now breaks your savings ahead of pace."
     },
     {
       "id": "dc-stage-6-gold-left",
@@ -500,7 +499,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "A loss streak has a deadline, and when health drops faster than planned you spend now rather than wait for the planned round. Low health with plenty of gold, pairs and a strong unit ready is the moment to level and roll; one more loss in stage 3 or 4 costs more than its streak gold."
+      "explanation": "A loss streak has a deadline, and when health drops faster than planned you spend now rather than wait for the planned round. Low health with plenty of gold, pairs and a strong unit ready is the moment to level and roll. Rolling only the gold above {{maxInterestGold}} is far too little to stop the losses, and one more loss costs more than its streak gold."
     },
     {
       "id": "dc-lobby-spikes-stage-3",
@@ -530,7 +529,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Boards that roll for cheap 3-stars often spike in stage 3, so the boards you meet are about to get stronger, while yours spikes early in stage 4. Rolling at 6 with nothing to finish spends the gold your own spike needs on a streak that will probably end anyway."
+      "explanation": "Boards that roll for cheap 3-stars often spike in stage 3, so the boards you meet are about to get stronger, while yours spikes early in stage 4. Rolling at 6 with nothing to finish spends the gold your own spike needs on a streak that will probably end anyway. Level 7 isn't due until about {{level7Round}}, so buying it now to race them breaks your savings ahead of pace, and selling a unit weakens the board for a few rerolls with no pair to finish."
     },
     {
       "id": "dc-one-lucky-win",
@@ -559,35 +558,35 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round. Half-spending puts you in the middle, which pays least, and saving never means losing on purpose."
+      "explanation": "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round. That win came from the other player's mistake, not a stronger board, so spending for a win streak now would drain your 4-1 gold on a board that still loses most fights. Half-spending puts you in the middle, which pays least, and saving never means losing on purpose."
     },
     {
       "id": "dc-win-streak-worth-more",
       "lessons": [
         "streak-or-stabilise"
       ],
-      "kind": "why",
-      "question": "At 3-5, you and another player both hold 40 gold and both have a streak of five. Yours is a win streak, theirs a loss streak, so the streak bonus is the same. Why is your position usually the better one?",
+      "kind": "decision",
+      "question": "It's 3-3, you're level 6 on pace on a board that levels to 8, and you've won five in a row with high health and 44 gold. Your main tank, a unit your final board keeps, is one copy from 2-star, and your last two wins were close. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Win streaks pay twice the streak bonus of loss streaks"
+          "text": "Hold every gold, since high health can pay for a loss"
         },
         {
           "id": "b",
-          "text": "Their loss streak stops paying once stage 4 begins"
+          "text": "Roll down at 6 for the tank and any other pairs"
         },
         {
           "id": "c",
-          "text": "You also earn gold for each win and kept your health"
+          "text": "Roll once or twice for the tank's copy, then stop"
         },
         {
           "id": "d",
-          "text": "Players on a loss streak earn no interest on their gold"
+          "text": "Buy experience to level 7 right away"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A win streak pays three ways: streak gold plus +{{pvpWinGold}} for each win, the health you keep and the health the other player loses. Both streaks pay the same bonus, but the loss streak paid for it with health."
+      "explanation": "A five-win streak pays streak gold and win gold every round, and your last two wins were close, so a 2-star tank could decide the next fight. One or two rerolls cost little: your interest barely moves, and the gold for level 7 and the level 8 roll-down stays safe. Holding risks a streak worth far more than those rerolls. Rolling down at 6 spends that roll-down's gold, and level 7 isn't due until about {{level7Round}}, so buying it now breaks your savings ahead of pace."
     },
     {
       "id": "dc-holder-keeps-the-trait",
@@ -654,7 +653,7 @@
         "spend-or-save"
       ],
       "kind": "scenario",
-      "question": "You're low on health at 3-5, level 6 with 30 gold, on a board that will level to 8 in stage 4 for a 4-cost carry. For now, an early 2-cost tank and a 1-cost unit each have a pair on the bench. Do you spend now or save for stage 4?",
+      "question": "You're low on health at 3-5, level 6 with 30 gold, on a board that will level to 8 in stage 4 for a 4-cost carry. For now, an early 2-cost tank and a 1-cost unit each have a pair on the bench, and nothing new is ready for a slot. Do you spend now or save for stage 4?",
       "options": [
         {
           "id": "a",
@@ -666,7 +665,7 @@
         },
         {
           "id": "c",
-          "text": "Level to 7 so one more early unit fits"
+          "text": "Buy experience toward level 7"
         },
         {
           "id": "d",
@@ -674,7 +673,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "At low health you spend now, and a 2-star early unit is worth finding when it saves health, even though you'll sell it later. Rolling on for 3-stars of units that won't stay throws away gold the final board needs."
+      "explanation": "At low health you spend now, and a 2-star early unit is worth finding when it saves health, even though you'll sell it later. Rolling on for 3-stars of units that won't stay throws away gold the final board needs. Level 7 is due about now, but 30 gold can't buy it and the rolls too, and with nothing ready to add, two 2-stars this round save more health than an empty slot. Holding until stage 4 risks losses you can't afford."
     },
     {
       "id": "dc-holder-sold-too-soon",
@@ -727,7 +726,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "A specific item is strongest once you know who will hold it, and committing to the carry is that moment. Flexible items are the safe call while the plan is open, which it no longer is."
+      "explanation": "Once you know who will hold it, build what that carry needs most. The specific item feeds how your Magic Caster wins fights, so it does more in every fight from now on. Flexible items are the safe call while the plan is open, which it no longer is."
     },
     {
       "id": "dc-early-emblem-direction",
@@ -764,28 +763,28 @@
         "item-calls",
         "spend-or-save"
       ],
-      "kind": "why",
-      "question": "It's 4-3 with a carousel next round. Your health is medium at 48, and you hold two components that make a good-enough item for your carry, though its best item is one component away. Why build the good-enough item now rather than wait for the carousel?",
+      "kind": "decision",
+      "question": "It's 4-3 with a carousel next round, and your health is medium. Your two components make a good-enough item for your carry, though its best item is one component away. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Carousel components go to whoever has the most health first"
+          "text": "Hold both and grab the missing component at the carousel"
         },
         {
           "id": "b",
-          "text": "An item built now can still be swapped for the best one later"
+          "text": "Hold both until your carry is 2-star"
         },
         {
           "id": "c",
-          "text": "With medium health, interest matters more than items"
+          "text": "Build the item, but give it to your main tank"
         },
         {
           "id": "d",
-          "text": "Waiting costs strength this fight, and medium health can't spare it"
+          "text": "Build the good-enough item for your carry now"
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Holding components is like holding gold: it buys a better item later and costs strength now, so waiting for the perfect component suits high health only. With medium health in stage 4, an item helping in this round's fight is worth more."
+      "explanation": "Holding components is like holding gold: it buys a better item later and costs strength now. With medium health in stage 4, an item that helps in this round's fight is worth more than a perfect one later, and the carousel may not offer the component you need. Waiting for a 2-star wastes fights, and a carry's item does little on a tank."
     },
     {
       "id": "dc-not-on-the-recommended-list",
@@ -879,28 +878,28 @@
       "lessons": [
         "contested-boards"
       ],
-      "kind": "why",
-      "question": "Two players race each other for the same 3-star of a 1-cost unit, and two other players race for the same 3-star of a 3-cost unit. Why does the 3-cost race usually leave both players short?",
+      "kind": "decision",
+      "question": "It's 3-5, your board levels up as usual, and you and one other player each hold 4 copies of its 3-cost carry, both chasing the 3-star. Your carry is already 2-star and your board wins most fights. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "3-cost units can't reach 3-star while another player holds copies"
+          "text": "Roll down now to beat them to the 3-star"
         },
         {
           "id": "b",
-          "text": "3-cost units show up in the shop from level 8 and above"
+          "text": "Slow roll until one of you gives up"
         },
         {
           "id": "c",
-          "text": "A 3-cost unit needs more copies for its 3-star than a 1-cost"
+          "text": "Sell your copies and start a new board"
         },
         {
           "id": "d",
-          "text": "Each 3-star takes half the 3-cost pool, so two would need all of it"
+          "text": "Keep the 2-star carry and stop chasing"
         }
       ],
       "correctOptionId": "d",
-      "explanation": "A 3-star takes {{copiesForThreeStar}} copies; the pool holds {{poolCopiesCost3}} of each 3-cost unit but {{poolCopiesCost1}} of each 1-cost. Two 3-stars of a 1-cost unit leave plenty spare, while two of a 3-cost unit need every copy in the pool, so both usually fall short."
+      "explanation": "A 3-star takes {{copiesForThreeStar}} copies, and the pool holds only {{poolCopiesCost3}} of each 3-cost unit, so two 3-stars would need every copy left, and the race usually leaves both short. Your 2-star carry already wins fights, so put your gold toward the rest of the board and your levels instead. Rolling for copies that probably aren't there wastes gold, fast or slow, and selling a winning board throws its strength away."
     },
     {
       "id": "dc-contest-at-low-health",
@@ -910,7 +909,7 @@
       ],
       "kind": "scenario",
       "group": "dc-three-cost-rolls-at-seven",
-      "question": "You're low on health at 4-3 with 44 gold, and your board rolls for a 3-cost carry at level 7, with a pair of your carry and a pair of your main tank. One rival holds 4 copies of your carry. What do you do?",
+      "question": "You're low on health at 4-3 with 44 gold, and your board stays at level 7 to roll for a 3-cost carry, with a pair of your carry and a pair of your main tank. One rival holds 4 copies of your carry. What do you do?",
       "options": [
         {
           "id": "a",
@@ -968,7 +967,7 @@
         "late-game-cap-out"
       ],
       "kind": "scenario",
-      "question": "It's 4-2, you're low on health, and your level 8 board is built. You're offered an economy card, a trait card for a trait none of your units have and a unit to start a new board around, and you can still reroll. What do you do?",
+      "question": "It's 4-2, you're low on health, and your level 8 board is built. You're offered a gold card, an experience card toward level 9 and a trait card for a trait none of your units have, and you can still reroll. What do you do?",
       "options": [
         {
           "id": "a",
@@ -976,7 +975,7 @@
         },
         {
           "id": "b",
-          "text": "Take the economy card for gold over the coming rounds"
+          "text": "Take the gold card for gold over the coming rounds"
         },
         {
           "id": "c",
@@ -984,11 +983,11 @@
         },
         {
           "id": "d",
-          "text": "Take the new unit and start a board around it"
+          "text": "Take the experience card and push for level 9"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "By 4-2 your team plan decides, and a low-health level 8 board needs power for the next fight. None of these cards gives it. The economy card would suit a healthy level 9 plan, and a trait card can be worth it when your units already play its trait, but neither is true here. Starting a new board at low health loses fights while you rebuild. When no card fits, the reroll is your best chance at one that does."
+      "explanation": "By 4-2 your team plan decides, and a low-health level 8 board needs power for the next fight. None of these cards gives it. The gold and experience cards would suit a healthy level 9 plan, and a trait card can be worth it when your final board is built around its trait, but neither is true here. Building toward a new trait at low health loses fights while you rebuild. When no card fits, the reroll is your best chance at one that does."
     },
     {
       "id": "dc-augment-fills-the-gap",
@@ -1097,7 +1096,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Leveling late suits a board whose carry and tank are already upgraded, with a strong unit ready for the new slot."
+      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Level 9 would take most or all of your gold and add one unit while the front line still falls; it comes next, once the tank is upgraded. Holding leaves the board losing as it is, and a flex unit doesn't fix the front line."
     },
     {
       "id": "dc-fourth-of-four-go-bold",

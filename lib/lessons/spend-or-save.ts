@@ -1,24 +1,33 @@
 /**
  * The "Spend or save?" decision table, shared by the lesson picture and the
- * spend-or-save quiz. A made-up moment (health band, pairs on the bench, a
- * strong unit waiting, how much gold, a long win streak) gives exactly one
- * suggested move with its reason. Study material only: nothing here reads a
- * live game. Health bands are a teaching simplification (config/quiz.ts).
+ * spend-or-save quiz. A made-up moment (health band, board type, pairs on the
+ * bench, a strong unit ready for the board, how much gold, a long win streak)
+ * gives exactly one suggested move with its reason. Study material only:
+ * nothing here reads a live game. Health bands are a teaching simplification
+ * (config/quiz.ts).
  *
- * The rules, from the lesson:
- * - Low health: act now, never hold. With a lot of gold, level and roll
- *   (roll only when pairs are what you need and no unit is waiting). With a
- *   little gold, roll for your pairs, or level when a unit waits and you hold
- *   no pairs; with neither, roll anyway rather than sit still.
- * - Medium health: roll when you hold pairs (level and roll when a unit also
- *   waits and you have a lot of gold); level when a unit waits; otherwise hold
- *   and let pairs arrive.
- * - High health: hold, unless you are keeping a long win streak alive (level
- *   when a unit waits; roll when you hold pairs or have gold above the top
- *   interest step; with none of these a roll or level buys little, so hold)
- *   or you have gold above the top interest step to spend: on experience when
- *   a unit waits, else on a slow roll when you hold pairs (interest stays at
- *   its most, since only gold that earns none is spent).
+ * The rules, from the lesson (owner, 2026-11-15: gold above the top interest
+ * step is not disposable; early rolls need a purpose):
+ * - Low health: act now, never hold. A board that stays at its level on
+ *   purpose (a reroll board) rolls down there. A leveling board with a lot of
+ *   gold levels and rolls (roll only when pairs are what you need and no unit
+ *   is ready); with a little gold, it rolls for its pairs, or levels when a
+ *   unit is ready and it holds no pairs; with neither, it rolls anyway rather
+ *   than sit still.
+ * - A reroll board with health to spare: slow roll the gold above the top
+ *   interest step each round at its level; with less, hold and build back up.
+ * - A leveling board (most boards: level on pace, big roll at level 8),
+ *   before that big roll:
+ *   - Medium health: level when a strong unit is ready; otherwise gold above
+ *     the top interest step goes toward the next level or stays saved for the
+ *     big roll, and below it, hold. Pairs alone don't call for a roll: they
+ *     often finish at the big roll.
+ *   - High health: on a long win streak, level when a unit is ready, spend a
+ *     roll or two when pairs could finish upgrades that keep the streak, put
+ *     gold above the top step toward the next level, or hold. Off a streak,
+ *     level with gold above the top step, otherwise hold.
+ *   Once a leveling board is at level 8 and has done its big roll, it rolls
+ *   there like a board at its level; the table does not cover that moment.
  *
  * The table reads one round on its own and knows nothing of the round number.
  * Timing is the lesson's job, not the table's: the round before an augment
@@ -26,8 +35,8 @@
  * to see the card can beat the table's level (the advanced quiz's
  * "wait-for-the-4-2-augment"). So the spend-or-save quiz states that no
  * augment round comes next, and the lesson text says when the table's move
- * waits a round. Adding the round as a sixth input was left out on purpose:
- * it would double the moments and the picture's path.
+ * waits a round. Adding the round as an input was left out on purpose: it
+ * would double the moments and the picture's path.
  *
  * The lesson picture walks the same table as a short path (`walkPath`): your
  * health first, then only the yes/no questions that can still change the move,
@@ -43,6 +52,8 @@ export type Move = "hold" | "level" | "roll" | "level-roll";
 
 export type Situation = {
   health: HealthBand;
+  /** The board stays at a low level on purpose and rolls there for its cheap units (a reroll board); false for a board that levels up as usual. */
+  reroll: boolean;
   /** Several pairs on the bench, each one copy short of an upgrade. */
   pairs: boolean;
   /** A strong unit on the bench, ready to go on the board when you level. */
@@ -70,19 +81,23 @@ type RuleId =
   | "low-roll-pairs"
   | "low-level-unit"
   | "low-roll-anyway"
-  | "mid-both"
-  | "mid-roll"
+  | "low-reroll"
+  | "reroll-slow"
+  | "reroll-build"
   | "mid-level"
-  | "mid-wait"
+  | "mid-tempo"
+  | "mid-save"
   | "high-streak-roll"
   | "high-streak-spare"
   | "high-streak-hold"
   | "high-streak-level"
   | "high-spare-xp"
-  | "high-spare-roll"
+  | "high-spare-tempo"
   | "high-hold";
 
-/** One sentence per rule, in the coach voice: what to do and why. */
+const TOP = rules.maxInterestGold;
+
+/** One or two sentences per rule, in the coach voice: what to do and why. */
 const REASONS: Record<RuleId, string> = {
   "low-both":
     "Your health is low and you have plenty of gold, so level for the sure extra unit and then roll for upgrades, because holding gold now only costs more health.",
@@ -92,45 +107,43 @@ const REASONS: Record<RuleId, string> = {
     "Your health is low and gold is short, so take the sure gain: level and put the strong unit from your bench on the board.",
   "low-roll-anyway":
     "Your health is low, so sitting still isn't an option; roll for upgrades now, because saved gold is no use once you're knocked out.",
-  "mid-both":
-    "You hold pairs, a strong unit is ready for the board and you have lots of gold, so level to add the unit and roll for the pairs.",
-  "mid-roll": "With medium health and several pairs on the bench, rolling has a good chance of finding the copies you need.",
+  "low-reroll":
+    "Your health is low and your board stays at its level on purpose, so roll down there now: its upgraded copies are what make it strong, and saved gold is no use once you're knocked out.",
+  "reroll-slow": `Your board stays at its level on purpose to find copies of its cheap units, and your health can hold, so slow roll: each round, roll only the gold above ${TOP}, and your interest stays at its most.`,
+  "reroll-build": `Your board stays at its level on purpose, but you hold ${TOP} gold or less, so hold and let your interest build back up. Once you're over ${TOP}, roll the gold above it each round.`,
   "mid-level": "With medium health and a strong unit ready for the board, leveling is a sure gain, because that unit makes your board better at once.",
-  "mid-wait":
-    "With medium health, no pairs and nothing to add, a roll or a level would buy little, so hold and let pairs arrive from the shop.",
+  "mid-tempo": `Your board levels up, and its big roll at level 8 is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Rolling it away now for pairs delays both, and pairs often finish at the big roll.`,
+  "mid-save": `Your board levels up, and with nothing ready to add and ${TOP} gold or less, hold: save toward your next level and the big roll at level 8. Medium health can pay for a loss while you build.`,
   "high-streak-roll":
-    "Your health is high, but a long win streak is worth keeping, and with pairs on the bench and nothing to add, a few rolls for upgrades help more than a level.",
-  "high-streak-spare":
-    "Your health is high, but a long win streak is worth keeping, so roll a little with the gold above the top interest step and your interest stays at its most.",
-  "high-streak-hold":
-    "You're on a long win streak, but with no pairs, nothing to add and no spare gold, a roll or a level would buy little. Your high health can pay if the streak ends.",
+    "Your health is high and a long win streak is worth keeping, so roll a little for your pairs: a roll or two that finish an upgrade can keep the streak alive. Stop there, and keep enough gold to stay on your leveling pace.",
+  "high-streak-spare": `You're on a long win streak with nothing to finish, so put the gold above ${TOP} toward your next level, or keep it for the big roll at level 8: a bigger board helps keep the streak, and your interest stays at its most.`,
+  "high-streak-hold": `You're on a long win streak, but with no pairs, nothing to add and no gold above ${TOP}, a roll or a level would buy little. Your high health can pay if the streak ends.`,
   "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit from your bench.",
-  "high-spare-xp":
-    "Your health is high and you have gold above the top interest step, so spend that spare on experience and add the strong unit from your bench.",
-  "high-spare-roll":
-    "Your health is high and you hold pairs, so slow roll only the gold above the top interest step: you look for copies and your interest stays at its most.",
-  "high-hold": "Your health is high, so you can let it pay for a few losses while your gold keeps earning interest.",
+  "high-spare-xp": `Your health is high and you hold more than ${TOP} gold, so spend the extra on experience and put the strong unit from your bench on the board. Your interest stays at its most.`,
+  "high-spare-tempo": `Your board levels up, and its big roll at level 8 is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Keeping your leveling pace keeps your board as big as the boards you meet, and pairs can wait for the big roll.`,
+  "high-hold": "Your health is high, so let it pay for a loss while your gold keeps earning interest toward your next level and the big roll at level 8.",
 };
 
 /** The rule that decides a situation, in the order the lesson gives them. */
 function ruleFor(s: Situation): RuleId {
   if (s.health === "low") {
+    if (s.reroll) return "low-reroll";
     if (s.gold === "lot") return s.pairs && !s.unitReady ? "low-roll-pairs" : "low-both";
     if (s.pairs) return "low-roll-pairs";
     return s.unitReady ? "low-level-unit" : "low-roll-anyway";
   }
+  if (s.reroll) return s.gold === "lot" ? "reroll-slow" : "reroll-build";
   if (s.health === "medium") {
-    if (s.pairs && s.unitReady && s.gold === "lot") return "mid-both";
-    if (s.pairs) return "mid-roll";
-    return s.unitReady ? "mid-level" : "mid-wait";
+    if (s.unitReady) return "mid-level";
+    return s.gold === "lot" ? "mid-tempo" : "mid-save";
   }
   if (s.winStreak) {
     if (s.unitReady) return "high-streak-level";
     if (s.pairs) return "high-streak-roll";
     return s.gold === "lot" ? "high-streak-spare" : "high-streak-hold";
   }
-  if (s.gold === "lot" && s.unitReady) return "high-spare-xp";
-  return s.gold === "lot" && s.pairs ? "high-spare-roll" : "high-hold";
+  if (s.gold === "lot") return s.unitReady ? "high-spare-xp" : "high-spare-tempo";
+  return "high-hold";
 }
 
 const RULE_MOVE: Record<RuleId, Move> = {
@@ -138,16 +151,18 @@ const RULE_MOVE: Record<RuleId, Move> = {
   "low-roll-pairs": "roll",
   "low-level-unit": "level",
   "low-roll-anyway": "roll",
-  "mid-both": "level-roll",
-  "mid-roll": "roll",
+  "low-reroll": "roll",
+  "reroll-slow": "roll",
+  "reroll-build": "hold",
   "mid-level": "level",
-  "mid-wait": "hold",
+  "mid-tempo": "level",
+  "mid-save": "hold",
   "high-streak-roll": "roll",
-  "high-streak-spare": "roll",
+  "high-streak-spare": "level",
   "high-streak-hold": "hold",
   "high-streak-level": "level",
   "high-spare-xp": "level",
-  "high-spare-roll": "roll",
+  "high-spare-tempo": "level",
   "high-hold": "hold",
 };
 
@@ -158,30 +173,75 @@ export function decide(s: Situation): Decision {
   return { move: RULE_MOVE[rule], reason: REASONS[rule] };
 }
 
+/** Spare gold on a leveling board: experience and saving for the big roll are both good uses, so the quiz leaves these out. */
+const SPARE_ON_A_LEVELING_BOARD: ReadonlySet<RuleId> = new Set(["mid-tempo", "high-spare-tempo", "high-streak-spare"]);
+
 /**
- * True when the lesson gives one clear answer. With both pairs and a strong
- * unit waiting, levelling and rolling are both defensible unless the table
- * says to do both, so the quiz leaves those moments out (the picture still
- * shows them with the table's suggestion).
+ * True when the lesson gives one clear answer, so the quiz may ask it (the
+ * picture still shows every moment with the table's suggestion). Left out:
+ * (Two blind solves, 2026-11-15, found these need facts the table lacks.)
+ * - low health on a leveling board: roll, level or both turns on the exact
+ *   gold and level;
+ * - a reroll board above low health slow rolling with no pairs, or holding
+ *   under the top step with pairs;
+ * - a win streak on a leveling board where the move is a roll or two, or a
+ *   level under the top step: whether it keeps the streak turns on how close
+ *   the fights are (the authored scenarios teach it with that fact);
+ * - medium health, a strong unit ready and under the top step, where saving
+ *   and leveling a little early are both defensible;
+ * - high health off a streak, under the top interest step, with a strong
+ *   unit ready, where saving and taking the unit now both depend on the round;
+ * - gold above the top interest step on a leveling board with nothing ready
+ *   to add, where buying experience and saving for the big roll are both good
+ *   uses (owner, 2026-11-15); the authored level-or-roll scenarios, whose
+ *   round and level decide between them, teach that call;
+ * - pairs and a strong unit together where one pulls toward a roll and the
+ *   other toward a level, unless the table says to do both;
+ * - medium health with pairs, nothing ready and the top interest step not
+ *   reached on a leveling board, where a roll or two for valuable pairs and
+ *   holding are both defensible;
+ * - medium health on a reroll board below the top interest step, where
+ *   rolling for copies and building back up are both defensible.
  */
 export function isClearCut(s: Situation): boolean {
-  return !(s.pairs && s.unitReady) || decide(s).move === "level-roll";
+  const rule = ruleFor(s);
+  if (SPARE_ON_A_LEVELING_BOARD.has(rule)) return false;
+  // High health, a strong unit ready and under the top step: saving and taking the unit now are both defensible without the round.
+  if (rule === "high-hold" && s.unitReady) return false;
+  // Medium health, under the top step, no level due yet: a unit ready pulls toward a level, savings toward holding.
+  if (rule === "mid-level" && s.gold === "little") return false;
+  // Low health on a leveling board: rolling, leveling, or both all turn on the exact gold and level.
+  if (s.health === "low" && !s.reroll) return false;
+  // A reroll board above low health: slow rolling with no pairs to finish, or rolling under the top step for pairs,
+  // are judgment calls a quiz can't settle without more facts.
+  if (s.reroll && s.health !== "low" && (s.gold === "lot" ? !s.pairs : s.pairs)) return false;
+  // A win streak on a leveling board: whether a level ahead of pace or a roll or two keeps it turns on how close the fights are.
+  if (rule === "high-streak-level" && s.gold === "little") return false;
+  if (rule === "high-streak-roll") return false;
+  if (s.health === "medium" && s.gold === "little" && (s.reroll || (s.pairs && !s.unitReady))) return false;
+  if (!(s.pairs && s.unitReady)) return true;
+  const move = decide(s).move;
+  if (move === "level-roll") return true;
+  const pairsAlone = decide({ ...s, unitReady: false }).move;
+  const unitAlone = decide({ ...s, pairs: false }).move;
+  return (pairsAlone === "roll") === (unitAlone === "roll");
 }
 
 /** Every made-up moment the controls can set, in a fixed order. */
 export function allSituations(): Situation[] {
   const out: Situation[] = [];
   for (const health of HEALTH_BANDS_ORDER)
-    for (const pairs of [true, false])
-      for (const unitReady of [true, false])
-        for (const gold of ["little", "lot"] as GoldAmount[])
-          for (const winStreak of [true, false]) out.push({ health, pairs, unitReady, gold, winStreak });
+    for (const reroll of [false, true])
+      for (const pairs of [true, false])
+        for (const unitReady of [true, false])
+          for (const gold of ["little", "lot"] as GoldAmount[])
+            for (const winStreak of [true, false]) out.push({ health, reroll, pairs, unitReady, gold, winStreak });
   return out;
 }
 
-/** A short stable key ("high-p-u-lot-s"), for quiz question keys. */
+/** A short stable key ("high-lv-p-u-lot-s"; "rr" for a reroll board), for quiz question keys. */
 export function situationKey(s: Situation): string {
-  return [s.health, s.pairs ? "p" : "np", s.unitReady ? "u" : "nu", s.gold, s.winStreak ? "s" : "ns"].join("-");
+  return [s.health, s.reroll ? "rr" : "lv", s.pairs ? "p" : "np", s.unitReady ? "u" : "nu", s.gold, s.winStreak ? "s" : "ns"].join("-");
 }
 
 /** The situation in plain words, for captions and quiz context. */
@@ -189,7 +249,8 @@ export function describeSituation(s: Situation): string {
   const bench = [s.pairs ? "several pairs on the bench" : "no pairs on the bench", s.unitReady ? "a strong unit ready for the board" : "no strong unit to add"];
   const gold = s.gold === "lot" ? "more gold than the top interest step needs" : "a little gold";
   const streak = s.winStreak ? ", and you're on a long win streak" : "";
-  return `${HEALTH_WORDS[s.health]} health, ${bench.join(", ")}, ${gold}${streak}.`;
+  const board = s.reroll ? "a board that stays at its level on purpose" : "a board that levels up as usual";
+  return `${HEALTH_WORDS[s.health]} health, ${board}, ${bench.join(", ")}, ${gold}${streak}.`;
 }
 
 /** One change to the moment, and the move it would give. */
@@ -207,10 +268,14 @@ const FLIPS: Array<{ apply: (s: Situation) => Situation; text: (s: Situation) =>
     text: (s) => (s.gold === "lot" ? `With ${rules.maxInterestGold} gold or less` : `With more than ${rules.maxInterestGold} gold`),
   },
   { apply: (s) => ({ ...s, winStreak: !s.winStreak }), text: (s) => (s.winStreak ? "Without the win streak" : "On a long win streak") },
+  {
+    apply: (s) => ({ ...s, reroll: !s.reroll }),
+    text: (s) => (s.reroll ? "If your board leveled up as usual" : "If your board stayed at its level on purpose to roll"),
+  },
 ];
 
 /**
- * The first single change (health, pairs, unit, gold, streak, in that order)
+ * The first single change (health, pairs, unit, gold, streak, board type, in that order)
  * that gives a different move, or null when no one change would.
  */
 export function whatWouldChange(s: Situation): Change | null {
@@ -222,26 +287,31 @@ export function whatWouldChange(s: Situation): Change | null {
   return null;
 }
 
-/** A yes/no question on the picture's path; "gold" asks for more gold than the top interest step needs. */
-export type Question = "winStreak" | "unitReady" | "pairs" | "gold";
+/**
+ * A yes/no question on the picture's path; "gold" asks for more gold than the
+ * top interest step needs, "reroll" whether the board stays at its level on purpose.
+ */
+export type Question = "reroll" | "winStreak" | "unitReady" | "pairs" | "gold";
 export type Answers = Record<Question, boolean>;
 
 /**
- * The order each health band asks its questions in. High health starts from
- * the win streak, the one reason it spends; medium asks about pairs first,
- * because pairs decide it before a waiting unit does; low starts from gold,
- * which picks between rolling and levelling and rolling.
+ * The order each health band asks its questions in. Every band starts from
+ * the board type, because a board that stays at its level on purpose rolls
+ * where a leveling board would not. High health then asks about the win
+ * streak; medium asks about a unit ready for the board, then gold (pairs
+ * alone never decide it on a leveling board); low starts from gold, which
+ * picks between rolling and leveling and rolling.
  */
 export const QUESTION_ORDER: Record<HealthBand, readonly Question[]> = {
-  high: ["winStreak", "unitReady", "pairs", "gold"],
-  medium: ["pairs", "unitReady", "gold"],
-  low: ["gold", "pairs", "unitReady"],
+  high: ["reroll", "winStreak", "unitReady", "pairs", "gold"],
+  medium: ["reroll", "unitReady", "gold", "pairs"],
+  low: ["reroll", "gold", "pairs", "unitReady"],
 };
 
-const QUESTIONS: readonly Question[] = ["pairs", "unitReady", "gold", "winStreak"];
+const QUESTIONS: readonly Question[] = ["reroll", "pairs", "unitReady", "gold", "winStreak"];
 
 export function situationOf(health: HealthBand, a: Answers): Situation {
-  return { health, pairs: a.pairs, unitReady: a.unitReady, gold: a.gold ? "lot" : "little", winStreak: a.winStreak };
+  return { health, reroll: a.reroll, pairs: a.pairs, unitReady: a.unitReady, gold: a.gold ? "lot" : "little", winStreak: a.winStreak };
 }
 
 /** Every full set of answers that agrees with the ones already fixed. */
@@ -275,6 +345,6 @@ export function walkPath(health: HealthBand, answers: Answers): Path {
     asked.push(q);
     fixed[q] = answers[q];
   }
-  const none: Answers = { winStreak: false, unitReady: false, pairs: false, gold: false };
+  const none: Answers = { reroll: false, winStreak: false, unitReady: false, pairs: false, gold: false };
   return { asked, situation: situationOf(health, { ...none, ...fixed }) };
 }

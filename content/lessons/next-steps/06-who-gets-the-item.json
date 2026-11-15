@@ -33,7 +33,8 @@
       "heading": "Match item and unit",
       "lines": [
         "Damage items go on your carry. Defensive items go on your main tank. Leftover or support items go on other units.",
-        "A damage item also works best when it matches the carry's role: attack damage for Attack units, ability power for Magic units."
+        "A damage item also works best when it matches the carry's role: attack damage for Attack units, ability power for Magic units.",
+          "Then ask what your carry still lacks. A carry that wins with its ability needs mana to cast often. One that wins with its attacks needs attack damage and attack speed together."
       ],
       "figure": {"kind": "units", "pick": "damage-types"},
       "focus": "items"

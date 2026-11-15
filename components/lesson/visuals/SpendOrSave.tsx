@@ -38,12 +38,16 @@ const BAND_HINT: Record<HealthBand, string> = {
 
 /** Each yes/no question in plain words, with a short line saying what it means. */
 const QUESTION_WORDS: Record<Question, { ask: string; hint: string }> = {
-  winStreak: { ask: "Are you on a long win streak?", hint: "With high health, you can spend gold to keep a long streak going." },
+  reroll: {
+    ask: "Does your board stay at a low level on purpose to roll?",
+    hint: "Most boards level up and save the big roll for level 8, and this picture covers the rounds before it. A few boards stay low on purpose to find copies of cheap units.",
+  },
+  winStreak: { ask: "Are you on a long win streak?", hint: "With high health, a small spend can keep a long streak going." },
   unitReady: { ask: "Is a strong unit on your bench ready for the board?", hint: "One that makes your board better as soon as a level gives it a spot." },
   pairs: { ask: "Do you have several pairs on your bench?", hint: "Two copies of a unit, one copy short of an upgrade." },
   gold: {
     ask: `Do you have more than ${rules.maxInterestGold} gold?`,
-    hint: `Interest stops growing at ${rules.maxInterestGold}, so gold above it is spare.`,
+    hint: `Interest stops growing at ${rules.maxInterestGold}. Gold above it can buy experience or rolls without lowering your interest.`,
   },
 };
 
@@ -74,7 +78,7 @@ export function SpendOrSave({
   picture?: string | null;
 }) {
   const [health, setHealth] = useState<HealthBand>("medium");
-  const [answers, setAnswers] = useState<Answers>({ pairs: true, unitReady: false, gold: false, winStreak: false });
+  const [answers, setAnswers] = useState<Answers>({ reroll: false, pairs: true, unitReady: false, gold: false, winStreak: false });
   // Steps animate in only after the first pick, so the page opens still.
   const [touched, setTouched] = useState(false);
   const touch = () => setTouched(true);

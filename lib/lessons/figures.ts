@@ -87,7 +87,7 @@ export type FigureSpec =
   | { kind: "odds"; levels: number[]; cost?: number }
   | { kind: "streak"; results: string }
   | { kind: "health"; show: HealthShow; stage?: number; survivors?: number; health?: number }
-  | { kind: "augments"; show: AugmentsShow }
+  | { kind: "augments"; show: AugmentsShow; round?: string }
   | { kind: "checklist"; title: string; items: string[]; ticked?: number[] };
 
 /** Limits for a checklist's own words (it is lesson text, so the loader also fills its placeholders). */
@@ -119,7 +119,7 @@ const PARAMS: Record<FigureKind, { required: string[]; optional: string[] }> = {
   odds: { required: ["levels"], optional: ["cost"] },
   streak: { required: ["results"], optional: [] },
   health: { required: ["show"], optional: ["stage", "survivors", "health"] },
-  augments: { required: ["show"], optional: [] },
+  augments: { required: ["show"], optional: ["round"] },
   checklist: { required: ["title", "items"], optional: ["ticked"] },
 };
 
@@ -239,8 +239,13 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
       if (raw.stage !== undefined || raw.survivors !== undefined || raw.health !== undefined) fail(`"${at}.stage", "survivors" and "health" go only with show "loss"`);
       return { kind, show };
     }
-    case "augments":
-      return { kind, show: choice("show", C.augments.show) };
+    case "augments": {
+      // A worked moment at an augment round shows only cards that can appear at that round.
+      const show = choice("show", C.augments.show);
+      if (raw.round === undefined) return { kind, show };
+      const round = choice("round", rules.augmentRounds.match(/\d+-\d+/g) ?? []);
+      return { kind, show, round };
+    }
     case "checklist": {
       const L = CHECKLIST_LIMITS;
       const words = (value: string) => value.trim().split(/\s+/).length;

@@ -1,4 +1,4 @@
-import { holderFit, statFit } from "@/lib/game/item-fit";
+import { fitReason, holderFit, needSentence, needWords, statFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
 import {
   HEALTH_BANDS_ORDER,
@@ -181,6 +181,16 @@ export const makeWhoHoldsIt: Maker = (kit, rng) => {
   const bench: QuizOption = { id: "bench", text: "Keep it on the bench for now" };
   const words = listWords(item.statWords!);
   const one = item.statWords!.length === 1;
+  // Lead with what each unit needs for its job (lib/game/item-fit), then what the item gives towards it.
+  const [holder, other] = defensive ? [melee, ranged] : [ranged, melee];
+  const need = needSentence(holder, roleName(holder.role!));
+  const reason = fitReason(item, holder);
+  const why =
+    need && reason
+      ? `${need} ${reason}`
+      : defensive
+        ? `${item.name} gives ${words}, which ${one ? "keeps" : "keep"} a unit standing. It helps most on ${melee.name}, the front unit that takes the hits.`
+        : `${item.name} gives ${words}, which ${one ? "adds" : "add"} damage. It helps most on ${ranged.name}, your damage dealer in the back row.`;
   return {
     key: `who-holds-it:${item.id}`,
     kind: "who-holds-it",
@@ -189,13 +199,14 @@ export const makeWhoHoldsIt: Maker = (kit, rng) => {
     picture: { type: "holder", parts: [a, b], item, board: placeBoard([melee, ranged]) },
     options: shuffle(rng, [front, back, bench]),
     correctOptionId: defensive ? "front" : "back",
-    explanation: defensive
-      ? `${item.name} gives ${words}, which ${one ? "keeps" : "keep"} a unit standing. It helps most on ${melee.name}, the front unit that takes the hits. An item on the bench helps nobody.`
-      : `${item.name} gives ${words}, which ${one ? "adds" : "add"} damage. It helps most on ${ranged.name}, your damage dealer in the back row. An item on the bench helps nobody.`,
+    explanation: `${why} An item on the bench helps nobody.`,
     optionNotes: (defensive
-      ? { back: `${ranged.name} stays behind the front row and takes fewer hits, so ${words} ${one ? "does" : "do"} less for it.`, bench: "An item on the bench helps in no fights." }
-      : { front: `${melee.name} is there to take hits; damage helps most on the unit that deals it.`, bench: "An item on the bench helps in no fights." }) as Record<string, string>,
-    takeaway: "Defensive items go on the unit in front; damage items go on your damage dealer.",
+      ? {
+          back: `${ranged.name} stays behind the front row and takes fewer hits. It needs ${needWords(other)}, and ${item.name} gives none of that.`,
+          bench: "An item on the bench helps in no fights.",
+        }
+      : { front: `${melee.name} holds the front line and needs ${needWords(other)}. ${item.name} gives none of them.`, bench: "An item on the bench helps in no fights." }) as Record<string, string>,
+    takeaway: "Ask what each unit needs for its job: toughness for the tank in front; damage, attack speed or mana for the damage dealer behind.",
   };
 };
 
@@ -251,9 +262,9 @@ export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
 
 /** One line per answer, from the quick-start lesson "Level up or reroll". */
 const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
-  level: "Behind the usual level? Level up when one more unit would switch on a trait, or a strong unit is already on your bench, ready for the board.",
-  roll: "Losing health with several pairs on the bench? Reroll: each reroll is a chance to finish one.",
-  save: "Healthy with nothing to finish? Hold your gold, so it keeps earning interest for later.",
+  level: "Behind the lobby, or is your next level due? Buy experience: a board as big as the ones you meet protects your health.",
+  roll: "Roll when it has a purpose: low health, a board that stays at its level, a streak worth keeping, or pairs of units your final board keeps.",
+  save: "Healthy, on pace and nothing worth finishing? Hold, and build toward your next level and the big roll at level 8.",
 };
 
 export const makeLevelOrRoll: Maker = (kit, rng) => {
@@ -287,7 +298,7 @@ function levelOrRollQuestion(s: LevelOrRollScenario): QuizQuestion {
 }
 
 // ---------------------------------------------------------------------------
-// Gold: spend without losing interest
+// Gold: buy experience without losing interest
 
 /** The interest numbers from data/rules.json (the lesson's interest picture passes the file itself). */
 type InterestRules = Pick<QuizKit["rules"], "interestPerGold" | "interestPerStep" | "maxInterest" | "maxInterestGold">;
@@ -302,45 +313,59 @@ export function spendableKeepingInterest(gold: number, rules: InterestRules): nu
   return gold - keep;
 }
 
+/** Answers for "how many buys of experience", from none to two. */
+const XP_BUYS_WORDS = ["Not at all yet", "Once", "Twice"] as const;
+
+/**
+ * Gold, in a game moment: you want to level up, so how many times can you buy
+ * experience this round without lowering your interest? Amounts run from just
+ * over the first interest step to just under the top step plus one more step,
+ * so the gold above the top step goes to leveling, never "spare" to throw away
+ * (owner, 2026-11-15). Kept the key `keep-interest:<gold>`.
+ */
 export const makeKeepInterest: Maker = (kit, rng) => {
   const r = kit.rules;
-  // Amounts where some gold is free to spend: not a whole step, or above the cap.
-  const top = r.maxInterestGold + 2 * r.interestPerGold;
   const amounts: number[] = [];
-  for (let g = r.interestPerGold + 1; g < top; g++) if (spendableKeepingInterest(g, r) > 0) amounts.push(g);
+  for (let g = 2 * r.interestPerGold; g < r.maxInterestGold + r.interestPerGold; g++) {
+    const buys = Math.floor(spendableKeepingInterest(g, r) / r.xpCost);
+    if (buys < XP_BUYS_WORDS.length && g >= r.xpCost) amounts.push(g);
+  }
   const gold = pick(rng, amounts);
   if (gold === undefined) return null;
-  const spend = spendableKeepingInterest(gold, r);
-  const keep = gold - spend;
+  const spare = spendableKeepingInterest(gold, r);
+  const keep = gold - spare;
+  const buys = Math.floor(spare / r.xpCost);
   const interest = interestFor(gold, r);
-  const wrong = [spend + r.interestPerGold, gold, spend - r.interestPerGold, Math.floor(gold / 2)].filter(
-    (n, i, all) => n >= 0 && n <= gold && n !== spend && all.indexOf(n) === i,
-  );
-  if (wrong.length < 2) return null;
-  const values = shuffle(rng, [spend, ...wrong.slice(0, 2)]);
+  const options = XP_BUYS_WORDS.map((text, n) => ({ id: `b${n}`, text }));
+  const after = (n: number) => gold - n * r.xpCost;
   const capped = gold >= r.maxInterestGold;
+  const step = capped ? `Interest stops at +${r.maxInterest} once you hold ${r.maxInterestGold} gold` : `${gold} gold pays +${interest}, one for each full ${r.interestPerGold}`;
+  const fits =
+    buys === 0
+      ? `Even one buy takes you to ${after(1)} gold, which pays +${interestFor(after(1), r)}. Wait for next round's income, then buy.`
+      : `Keep ${keep}, and the ${spare} above it pays for ${buys === 1 ? "one buy" : "two buys"} at ${r.xpCost} gold each. ${buys === 1 ? "A second buy" : "A third buy"} would take you to ${after(buys + 1)} and +${interestFor(after(buys + 1), r)}.`;
   return {
     key: `keep-interest:${gold}`,
     kind: "keep-interest",
     subject: KIND_SUBJECT["keep-interest"],
-    prompt: `You hold ${gold} gold. How much can you spend this round and still earn the same interest?`,
-    context: `Each ${r.interestPerGold} gold you hold earns +${r.interestPerStep} interest, up to +${r.maxInterest} at ${r.maxInterestGold} gold.`,
-    options: values.map((n) => ({ id: `g${n}`, text: `${n} gold` })),
-    correctOptionId: `g${spend}`,
+    prompt: `You hold ${gold} gold and want to level up soon. How many times can you buy experience this round and still earn +${interest} interest?`,
+    context: `Each full ${r.interestPerGold} gold you hold earns +${r.interestPerStep} interest, up to +${r.maxInterest} at ${r.maxInterestGold} gold, and each buy of experience costs ${r.xpCost} gold.`,
+    options,
+    keepOrder: true,
+    correctOptionId: `b${buys}`,
     optionNotes: Object.fromEntries(
-      values
-        .filter((n) => n !== spend)
+      options
+        .map((_, n) => n)
+        .filter((n) => n !== buys)
         .map((n) => [
-          `g${n}`,
-          n < spend
-            ? `Spending ${n} keeps your interest too, but you could spend ${spend}.`
-            : `Spending ${n} leaves ${gold - n} gold, which pays +${interestFor(gold - n, r)} instead of +${interest}.`,
+          `b${n}`,
+          n < buys
+            ? `${n === 0 ? "Waiting" : "One buy"} keeps your interest too, but you could buy ${buys === 1 ? "once" : "twice"} and reach your next level sooner at no cost to interest.`
+            : `${n === 1 ? "One buy" : "Two buys"} leave${n === 1 ? "s" : ""} you ${after(n)} gold, which pays +${interestFor(after(n), r)} instead of +${interest}.`,
         ]),
     ),
-    takeaway: `Interest counts each full ${r.interestPerGold} gold you hold, up to ${r.maxInterestGold}: the gold above that is free to spend.`,
-    explanation: capped
-      ? `Interest stops at +${r.maxInterest} once you hold ${r.maxInterestGold} gold. Keep ${keep} and the other ${spend} are free to spend.`
-      : `${gold} gold holds ${keep === r.interestPerGold ? `one full ${r.interestPerGold}` : `${keep / r.interestPerGold} full ${r.interestPerGold}s`}, so it pays +${interest}. Keep ${keep} and you can spend ${spend} without losing any interest.`,
+    takeaway: `Before you buy experience, find the interest step just below your gold: what's above it can level you up without costing any interest.`,
+    explanation: `${step}. ${fits}`,
   };
 };
 
@@ -350,7 +375,7 @@ export const makeKeepInterest: Maker = (kit, rng) => {
 export const SPEND_OR_SAVE_OPTIONS: QuizOption[] = MOVES.map((move) => ({ id: move, text: MOVE_WORDS[move] }));
 
 type Fact = Exclude<keyof Situation, "health">;
-const FACTS: readonly Fact[] = ["winStreak", "unitReady", "pairs", "gold"];
+const FACTS: readonly Fact[] = ["reroll", "winStreak", "unitReady", "pairs", "gold"];
 
 /** True when the facts given (health and `known`) settle the move, whatever the other facts are. */
 function settles(s: Situation, known: readonly Fact[], move: Move): boolean {
@@ -365,8 +390,12 @@ function settles(s: Situation, known: readonly Fact[], move: Move): boolean {
 /**
  * Each moment the quiz can ask: the lesson's path for it (lib/lessons/spend-or-save
  * walkPath), so only the facts that can change the move are stated and every
- * fact left out cannot change it. Moments that read the same are asked once;
- * only clear-cut ones (isClearCut).
+ * fact left out cannot change it. Both bench facts are always stated as they
+ * are, even when the path never asks one: pairs that don't change the move
+ * are the trap a leveling board's moment tests (owner, 2026-11-15). A reroll
+ * board's moment never has a strong unit ready, since that board doesn't
+ * level. Moments that read the same are asked once; only clear-cut ones
+ * (isClearCut).
  */
 const spendOrSaveMoments = (() => {
   let cached: { situation: Situation; asked: Fact[] }[] | null = null;
@@ -374,9 +403,11 @@ const spendOrSaveMoments = (() => {
     if (cached) return cached;
     const seen = new Map<string, { situation: Situation; asked: Fact[] }>();
     for (const s of allSituations()) {
-      const path = walkPath(s.health, { winStreak: s.winStreak, unitReady: s.unitReady, pairs: s.pairs, gold: s.gold === "lot" });
-      const key = situationKey(path.situation);
-      if (!seen.has(key) && isClearCut(path.situation)) seen.set(key, { situation: path.situation, asked: path.asked });
+      if (s.reroll && s.unitReady) continue;
+      const path = walkPath(s.health, { reroll: s.reroll, winStreak: s.winStreak, unitReady: s.unitReady, pairs: s.pairs, gold: s.gold === "lot" });
+      const situation: Situation = { ...path.situation, pairs: s.pairs, unitReady: s.unitReady };
+      const key = situationKey(situation);
+      if (!seen.has(key) && isClearCut(situation)) seen.set(key, { situation, asked: path.asked });
     }
     cached = [...seen.values()];
     return cached;
@@ -390,28 +421,34 @@ const HEALTH_LINE: Record<HealthBand, string> = {
 };
 
 /** The question per health band: the tradeoff that band weighs. */
-const SPEND_OR_SAVE_QUESTION: Record<HealthBand, string> = {
-  high: "Do you keep saving, or is this a round to spend?",
-  medium: "Do you spend this round, or hold?",
-  low: "Where should your gold go this round?",
-};
+/** One question for every band, so its wording never hints at the move (a blind solve read "where should your gold go" as "don't hold"). */
+const SPEND_OR_SAVE_QUESTION = "What do you do with your gold this round?";
 
-/** The moment in two sentences: health and gold (when it matters), then the streak (when it matters) and the bench. */
+/** The board type and timing, the stem's first sentence; the economy test reads these phrases back. */
+const BOARD_WORDS = {
+  leveling: "You're on pace on a board that levels up toward its big roll at level 8, with no level due yet and no augment round next.",
+  reroll: "You're at the low level your board stays at on purpose to roll for its cheap units, with no augment round next.",
+} as const;
+
+/**
+ * The moment in two sentences: the board type and timing (every band's path
+ * asks the board type first), then health, gold (always said, so no reader
+ * guesses it), the streak when it matters, and the bench.
+ */
 function spendOrSaveSituation(s: Situation, asked: readonly Fact[], maxGold: number): string {
-  const gold = asked.includes("gold") ? ` and you hold ${s.gold === "lot" ? "more than" : "under"} ${maxGold} gold` : "";
-  const clauses: string[] = [];
+  const clauses: string[] = [`${HEALTH_LINE[s.health]}`, `you hold ${s.gold === "lot" ? "more than" : "under"} ${maxGold} gold`];
   if (asked.includes("winStreak")) clauses.push(s.winStreak ? "you're on a long win streak" : "you're not on a win streak");
   // Both bench facts are always said (for one the path never asks, its own "no", which cannot change the move), so no reader wonders about the other.
   clauses.push(
     s.pairs && s.unitReady
-      ? "your bench holds several pairs and a strong unit ready for the board"
+      ? "your bench holds several pairs and a strong unit waiting for a new board slot"
       : s.pairs
-        ? "your bench holds several pairs but no strong unit ready for the board"
+        ? "your bench holds several pairs but no strong unit waiting for a slot"
         : s.unitReady
-          ? "your bench holds a strong unit ready for the board but no pairs"
-          : "your bench holds no pairs and no strong unit ready for the board",
+          ? "your bench holds a strong unit waiting for a new board slot but no pairs"
+          : "your bench holds no pairs and no strong unit waiting for a slot",
   );
-  return `${HEALTH_LINE[s.health]}${gold}, with no augment round next. ${cap(clauses.join(", and "))}.`;
+  return `${s.reroll ? BOARD_WORDS.reroll : BOARD_WORDS.leveling} ${listWords(clauses)}.`;
 }
 
 /**
@@ -423,17 +460,22 @@ function spendOrSaveSituation(s: Situation, asked: readonly Fact[], maxGold: num
 function spendOrSaveNote(s: Situation, asked: readonly Fact[], move: Move, maxGold: number): string {
   const name = MOVE_WORDS[move];
   const answer = decide(s).move;
+  // A reroll board never levels: say why directly rather than "if your board leveled up as usual".
+  if (s.reroll && (move === "level" || move === "level-roll"))
+    return "Your board stays at this level on purpose: a level lowers the odds of the cheap copies it needs and spends gold its rolls need.";
   const factChange = asked
     .map((f) => {
       const to: Situation = f === "gold" ? { ...s, gold: s.gold === "lot" ? "little" : "lot" } : { ...s, [f]: !s[f] };
       const words =
-        f === "winStreak"
-          ? s.winStreak ? "if you weren't on a win streak" : "if you were on a long win streak"
-          : f === "unitReady"
-            ? s.unitReady ? "if no strong unit were waiting" : "if a strong unit were waiting for a board slot"
-            : f === "pairs"
-              ? s.pairs ? "if you had no pairs" : "if you held several pairs"
-              : s.gold === "lot" ? `if you held ${maxGold} gold or less` : `if you held more than ${maxGold} gold`;
+        f === "reroll"
+          ? s.reroll ? "if your board leveled up as usual" : "if your board stayed at a low level on purpose to roll"
+          : f === "winStreak"
+            ? s.winStreak ? "if you weren't on a win streak" : "if you were on a long win streak"
+            : f === "unitReady"
+              ? s.unitReady ? "if no strong unit were ready for the board" : "if a strong unit were ready for the board"
+              : f === "pairs"
+                ? s.pairs ? "if you had no pairs" : "if you held several pairs"
+                : s.gold === "lot" ? `if you held ${maxGold} gold or less` : `if you held more than ${maxGold} gold`;
       return { to, words };
     })
     .find((c) => settles(c.to, asked, move));
@@ -441,23 +483,33 @@ function spendOrSaveNote(s: Situation, asked: readonly Fact[], move: Move, maxGo
   // Both bench facts are always stated (spendOrSaveSituation).
   const noUnit = !s.unitReady;
   const noPairs = !s.pairs;
+  const health = HEALTH_WORDS[s.health].toLowerCase();
   if (move === "hold") {
     if (s.health === "low") return "At low health, holding only costs more health, and saved gold is no use once you're knocked out.";
-    if (s.health === "medium") return "Holding passes up a sure gain you can buy right now.";
+    if (s.reroll) return `Your board gets stronger by rolling at its level, and the gold above ${maxGold} can roll each round without lowering your interest.`;
     if (s.winStreak) return "Holding puts your win streak at risk, and your streak is worth keeping.";
-    return `Gold above ${maxGold} earns no more interest, so holding all of it wastes it.`;
+    if (s.unitReady) return "Holding passes up a sure gain: the strong unit on your bench makes your board better as soon as it has a spot.";
+    return `Gold above ${maxGold} earns no more interest. Spent on experience, it brings your next level sooner and keeps your board on pace, and your interest stays at its most.`;
   }
   if (move === "level") {
     if (answer === "level-roll") return "A level alone stops short: this moment calls for rolling for upgrades too.";
-    if (noUnit) return "With no strong unit to add, a level buys a slot with nothing to fill it.";
+    if (answer === "hold")
+      return `With nothing ready to add, a level now drops you under ${maxGold} gold and cuts your interest. Your ${health} health can pay for a loss while you save toward the next level.`;
+    if (noUnit && answer === "roll")
+      return s.winStreak
+        ? "A level adds a slot with nothing ready to fill it, while a roll or two can finish the upgrades that keep your streak alive."
+        : "A level adds a slot with nothing ready to fill it, while rolls can finish your pairs before the next loss.";
     if (answer === "roll") return "A level spends your gold on a slot instead of the copies your pairs need.";
   }
   if (move === "roll") {
     if (answer === "level-roll")
       return asked.includes("unitReady") && s.unitReady ? "Rolling alone leaves your strong unit sitting on the bench." : "Rolling alone skips the sure extra unit a level gives you first.";
+    if (s.reroll && answer === "hold") return `Rolling now takes you further under ${maxGold} gold. Build your interest back up first, then roll the gold above it each round.`;
     if (noPairs) return "With no pairs to finish, rolling spends gold hoping for luck.";
-    if (answer === "level") return "Rolling looks for upgrades, but the sure gain here is the strong unit on your bench.";
-    if (answer === "hold") return `Rolling spends gold that could keep earning interest, and your ${HEALTH_WORDS[s.health].toLowerCase()} health can pay for a loss.`;
+    if (answer === "level" && s.unitReady) return "Rolling looks for upgrades, but the sure gain here is the strong unit on your bench.";
+    if (answer === "level")
+      return "Your board levels up, so rolling at this level for your pairs delays your next level and spends gold your big roll at level 8 needs. Pairs often finish then.";
+    if (answer === "hold") return `Rolling at this level for your pairs spends gold your leveling pace needs, and your ${health} health can pay for a loss.`;
   }
   const healthChange = HEALTH_BANDS_ORDER.filter((h) => h !== s.health).find((h) => settles({ ...s, health: h }, asked, move));
   if (healthChange) return `${name} would be the call if your health were ${HEALTH_WORDS[healthChange].toLowerCase()}.`;
@@ -482,14 +534,15 @@ export const makeSpendOrSave: Maker = (kit, rng) => {
     kind: "spend-or-save",
     subject: KIND_SUBJECT["spend-or-save"],
     // The table reads one round alone; the lesson adds that an augment round next can be worth waiting for, so the moment rules it out.
-    prompt: `${spendOrSaveSituation(s, asked, maxGold)} ${SPEND_OR_SAVE_QUESTION[s.health]}`,
+    prompt: `${spendOrSaveSituation(s, asked, maxGold)} ${SPEND_OR_SAVE_QUESTION}`,
     // Hold, level up, roll, level and roll: from spending least to most.
     options: SPEND_OR_SAVE_OPTIONS.map((o) => ({ ...o })),
     keepOrder: true,
     correctOptionId: move,
     explanation: `${MOVE_WORDS[move]}. ${reason}`,
     optionNotes: Object.fromEntries(MOVES.filter((o) => o !== move).map((o) => [o, spendOrSaveNote(s, asked, o, maxGold)])),
-    takeaway: "Before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board.",
+    takeaway:
+      "Before you spend, name your health as high, medium or low, say whether your board levels up or stays at its level to roll, and check your bench for a strong unit ready for the board.",
   };
 };
 
@@ -1070,9 +1123,14 @@ export const makeCarryItem: Maker = (kit, rng) => {
     picture: { type: "board", board: pieces, caption: "Picture: a recommended board, the carry outlined", label: describeBoard(pieces), focus: { unit: carry.unit, words: "the carry, outlined" } },
     options: shuffle(rng, [answer, ...wrong]).map((item) => ({ id: item.id, text: item.name, item })),
     correctOptionId: answer.id,
-    explanation: `${answer.name} gives ${words}, and this board puts it on ${carry.unit.name}. The others give ${listWords([...new Set(wrong.flatMap((w) => w.statWords ?? []))])}, which suit a tank in front.`,
-    optionNotes: Object.fromEntries(wrong.map((w) => [w.id, `${w.name} gives ${listWords(w.statWords ?? [])}, which suits a tank in front.`])),
-    takeaway: "Damage items go on the carry; tank items go on the units in front.",
+    // Lead with what the carry needs for its job, then what the answer gives towards it (lib/game/item-fit).
+    explanation: `${
+      (carry.unit.role && needSentence(carry.unit, roleName(carry.unit.role))) ?? ""
+    } ${fitReason(answer, carry.unit, carry.items.filter((i) => i.id !== answer.id && isDamageItem(i))) ?? `${answer.name} gives ${words}.`} The others give ${listWords([...new Set(wrong.flatMap((w) => w.statWords ?? []))])}, which keep a front-line unit standing but add nothing to how ${carry.unit.name} deals damage.`.trim(),
+    optionNotes: Object.fromEntries(
+      wrong.map((w) => [w.id, `${w.name} gives ${listWords(w.statWords ?? [])}: toughness for a unit in front. ${carry.unit.name} needs ${needWords(carry.unit) || "damage"} to do its job.`]),
+    ),
+    takeaway: "Ask what your carry needs to do its job, such as mana, attack speed or its damage stat, then build the item that gives it.",
   };
 };
 

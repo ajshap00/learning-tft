@@ -38,7 +38,7 @@
       "heading": "Judge by the actual board",
       "lines": [
         "An item is only as good as the unit holding it. So before you build, look at your carry's damage type, range and job.",
-        "Attack damage does little on a Magic Caster, and a tank item does little on a back-line unit that is never hit.",
+        "Then ask what it needs to do that job. A caster needs mana to cast often; an attacker needs attack damage and attack speed together.",
         "The cheat sheet shows each item's best holders, which helps when two items look equally strong.",
         "The recommended items on a unit's card are its best fits, not its only ones. An item whose stats suit its damage type and job still wins fights now."
       ],
@@ -77,16 +77,16 @@
       "lines": [
         "Holding components is like holding gold. It buys a better item later, and it costs strength now.",
         "With high health and your carry's key item one component away, waiting can be right. Otherwise, build now.",
-        "With three components, you build one item and keep one component. Once your carry is set, keep the component its key item needs. Until then, keep one useful for most boards."
+        "With three components, build the item that helps your board most right now. When two items help about equally, keep the component your carry's key item needs, or one useful for most boards."
       ],
       "figure": {
         "kind": "checklist",
         "title": "Before you build",
         "items": [
           "Who holds it now, and who holds it later?",
-          "Does it suit their damage type and job?",
+          "What does that unit lack: damage, mana or toughness?",
           "Does it fix how I'm losing fights?",
-          "Which component do I keep, and what can it finish?"
+          "Only if two items tie: which component do I keep?"
         ]
       }
     }
@@ -215,11 +215,11 @@
       "matters": [
         "Your 3-cost unit is the strongest you have, and it's one copy from a 2-star. So an item on it helps now and grows with it.",
         "In stage 2, almost any finished item on a unit that can use it makes the board stronger.",
-        "With three components, the one you keep decides what you can finish when the next component arrives."
+        "The item you build matters more than the component you keep: the item helps from the next fight."
       ],
       "why": [
         "An early item on your strongest unit helps you start winning, and it also points you toward that unit's board.",
-        "Combine the two components that make an item your 3-cost unit can use. Your plan isn't settled at 2-5, so keep the component that suits the most boards.",
+        "Combine the two components that make the item your 3-cost unit uses best, the one that feeds how it deals its damage. If two items fit it about equally, keep the component that suits the most boards, since your plan isn't settled at 2-5.",
         "The items stay useful even if the plan changes, because selling the holder later returns them to your bench."
       ],
       "changes": [

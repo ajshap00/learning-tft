@@ -53,14 +53,29 @@ export function buildAugments(items, ids) {
  * ("DA_18_BigGrabBag" is the set's own copy of "DA_BigGrabBag"). Names are
  * never matched: an older set's augment keeps its old text.
  *
- * @param {{ apiName?: string }[]} siteAugments the lookup's `augments`
+ * Rounds: the augment rounds each pool augment can be offered at ("2-1",
+ * "3-2", "4-2"), from the lookup's `rounds`. The public game files
+ * (CommunityDragon's en_us.json and map22.bin.json) carry an augment's tier
+ * tag and the set's pool list but no round, so this fact comes from the fact
+ * site's lookup, which builds it from the game files. An empty list means the
+ * augment is in the pool but offered at no augment round (only through
+ * another effect); a pool augment the lookup gives no list for is left out
+ * of `rounds`, so its availability counts as unknown.
+ *
+ * @param {{ apiName?: string, rounds?: unknown }[]} siteAugments the lookup's `augments`
  * @param {Record<string, unknown>} augments the saved augments, by id
  * @param {number} setNumber
- * @returns {{ ids: string[], unmatched: string[] }} pool ids among the saved augments, sorted; lookup ids with no saved augment
+ * @returns {{ ids: string[], unmatched: string[], rounds: Record<string, string[]> }} pool ids among the saved augments, sorted; lookup ids with no saved augment; each pool id's augment rounds
  */
 export function augmentPool(siteAugments, augments, setNumber) {
   const listed = new Set(siteAugments.map((a) => a?.apiName).filter((id) => typeof id === "string"));
   const ids = Object.keys(augments).filter((id) => listed.has(id) || listed.has(id.replace(`_${setNumber}_`, "_"))).sort();
   const matched = new Set(ids.flatMap((id) => [id, id.replace(`_${setNumber}_`, "_")]));
-  return { ids, unmatched: [...listed].filter((id) => !matched.has(id)).sort() };
+  const bySite = new Map(siteAugments.filter((a) => typeof a?.apiName === "string").map((a) => [a.apiName, a]));
+  const rounds = {};
+  for (const id of ids) {
+    const listedRounds = (bySite.get(id) ?? bySite.get(id.replace(`_${setNumber}_`, "_")))?.rounds;
+    if (Array.isArray(listedRounds)) rounds[id] = listedRounds.filter((r) => typeof r === "string" && /^\d+-\d+$/.test(r));
+  }
+  return { ids, unmatched: [...listed].filter((id) => !matched.has(id)).sort(), rounds };
 }

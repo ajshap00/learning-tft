@@ -1,4 +1,4 @@
-import { damageFit, itemDamageLean } from "@/lib/game/item-fit";
+import { damageFit, fitReason, itemDamageLean } from "@/lib/game/item-fit";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { roleName } from "@/lib/sets/roles";
@@ -64,11 +64,11 @@ export function verdictFor(item: ItemView, target: HandoutUnit, held: number, ca
         text: `${item.name} adds ${lean}, which does little for ${name}, whose role is ${roleName(target.unit.role!)}. A damage item that matches its role fits better.`,
       };
     }
-    return { tone: "good", text: `Good: ${item.name} is a damage item on your carry, ${name}.` };
+    return { tone: "good", text: `Good: ${fitReason(item, target.unit) ?? `${item.name} is a damage item on your carry, ${name}.`}` };
   }
   if (target.role === "tank") {
     return kind === "defensive"
-      ? { tone: "good", text: `Good: ${item.name} keeps your main tank, ${name}, standing longer.` }
+      ? { tone: "good", text: `Good: ${fitReason(item, target.unit) ?? `${item.name} keeps your main tank, ${name}, standing longer.`}` }
       : { tone: "poor", text: `${item.name} is a damage item. It helps your carry more than your tank.` };
   }
   return {

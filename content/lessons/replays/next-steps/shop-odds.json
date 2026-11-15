@@ -13,7 +13,7 @@
           "setup": [
             "It's 3-1. Your board rolls early for a 1-cost carry, now 2-star. Its plan is to roll at a low level for cheap 3-stars.",
             "Two other units have pairs on your bench, and you've won your last four fights.",
-            "You hold a little more than {{maxInterestGold}} gold, where interest stops growing. You want to spend that extra on rerolls."
+            "You hold a little more than {{maxInterestGold}} gold. Your board stays at a low level on purpose, so you plan to roll the gold above {{maxInterestGold}} this round."
           ],
           "state": {
             "stage": "3-1",
@@ -38,7 +38,7 @@
             {
               "id": "roll5",
               "text": "Roll the gold above {{maxInterestGold}} at level 5",
-              "risk": "Only {{spareGold}} gold is spare, so you get a few rerolls, and they may miss."
+              "risk": "{{spareGold}} gold buys only a few rerolls, and they may miss."
             },
             {
               "id": "level6",
@@ -60,7 +60,7 @@
           "why": [
             "To find a particular unit, reroll at a level where its cost is common. For 1-cost units, that means a low level.",
             "Your streak is worth keeping, and your pairs give each reroll real chances to upgrade something.",
-            "Rolling only the spare gold keeps your interest at its most while you look."
+            "A board that stays low rolls only the gold above {{maxInterestGold}} each round, so your interest stays at its most while you look."
           ],
           "changes": [
             {

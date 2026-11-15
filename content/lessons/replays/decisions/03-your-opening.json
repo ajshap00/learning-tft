@@ -98,7 +98,7 @@
             { "id": "c", "text": "None yet: wait for a component that makes a better item" }
           ],
           "correctOptionId": "a",
-          "explanation": "An early item on an upgraded unit helps you win now, and the component you keep decides what the next component can finish. Keep the one that makes strong items for many boards."
+          "explanation": "An early item on an upgraded unit helps you win now, so build the item it can use first. Of the components left, keep the one that makes strong items for many boards."
         },
         {
           "question": "It's 3-2. You saved through stage 2 and hold about {{maxInterestGold}} gold, but your health has fallen to medium faster than you planned. When does your big spend come?",
@@ -148,8 +148,8 @@
             },
             {
               "id": "spend",
-              "text": "Spend some gold to finish pairs and keep winning",
-              "risk": "You earn less interest this stage, so you'll have less saved when the bigger spending moments come."
+              "text": "Spend a roll or two on the pairs, and keep playing to win",
+              "risk": "You earn a little less interest this stage, and the rolls may miss."
             },
             {
               "id": "all-in",
@@ -165,7 +165,7 @@
           ],
           "why": [
             "With every box ticked, play for wins. A streak you can keep pays streak gold, saves your health and costs others theirs.",
-            "Spend only what keeps the board ahead, mostly finishing pairs, and keep the rest earning interest.",
+            "Spend only a roll or two, where finishing a pair keeps the board ahead, and keep the rest saving toward your next levels.",
             "Scout again each round, because the streak is worth paying for only while the next opponents stay beatable."
           ],
           "changes": [
@@ -212,12 +212,12 @@
         {
           "question": "It's 2-5. You have an item on a 2-star unit, some upgrades and two clear wins. Scouting shows your next opponents just upgraded and look stronger than you. What do you do?",
           "options": [
-            { "id": "a", "text": "Spend to keep winning, since three boxes are ticked" },
-            { "id": "b", "text": "Level up to keep pace with them" },
+            { "id": "a", "text": "Spend to keep winning, since three of the four checks pass" },
+            { "id": "b", "text": "Buy extra levels now to catch up with them" },
             { "id": "c", "text": "Save for now and scout again next round" }
           ],
           "correctOptionId": "c",
-          "explanation": "Every box but beatable opponents is ticked, and a streak you can't keep pays little. So save for now and scout again. Spending or leveling to chase stronger boards usually loses the gold and the streak."
+          "explanation": "Every box but beatable opponents is ticked, and a streak you can't keep pays little. So save for now and scout again. Spending, or buying levels early, to chase stronger boards usually loses the gold and the streak."
         }
       ]
     },

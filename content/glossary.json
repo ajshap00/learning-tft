@@ -321,7 +321,7 @@
     },
     {
       "term": "slow roll",
-      "meaning": "Rerolling each round with only the gold above {{maxInterestGold}}, so you keep earning the most interest while you look for copies.",
+      "meaning": "Rerolling each round with only the gold above {{maxInterestGold}}, so you keep earning the most interest while you look for copies. It suits boards that stay at one level on purpose, not boards that level up.",
       "group": "Gold and levels",
       "lessonId": "level-or-reroll",
       "see": [

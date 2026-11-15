@@ -197,9 +197,12 @@ describe("attempts on the real kit", () => {
       for (let i = 0; i < runs; i++) {
         const run = buildRun(kit, subject, { rng: seededRng(1000 + i), seen: history.seen });
         expect(run.length, `${subject} run ${i}`).toBe(Math.min(QUIZ.questionsPerRun, pool));
+        // Advanced runs are shown easiest first, not in the order picked, so a kind's new question asked later in
+        // the same run still counts as asked.
+        const inRun = new Set(run.map((q) => q.key));
         for (const q of run) {
           if (asked.has(q.key)) {
-            const left = all.filter((k) => kindOf(k) === kindOf(q.key) && !asked.has(k));
+            const left = all.filter((k) => kindOf(k) === kindOf(q.key) && !asked.has(k) && !inRun.has(k));
             expect(left, `${subject} run ${i}: ${q.key} repeated while its kind had new ones`).toEqual([]);
           }
           asked.add(q.key);

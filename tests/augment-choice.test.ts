@@ -20,7 +20,7 @@ import { augmentChoiceView, lessonAugmentView, loadAugmentExamples } from "@/lib
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 
 /** A made-up set: augments, units and traits with no real names. */
-const AUGMENTS: Record<string, { name: string; tier: "silver" | "gold" | "prismatic"; text: string; placeholderIcon?: boolean }> = {
+const AUGMENTS: Record<string, { name: string; tier: "silver" | "gold" | "prismatic"; text: string; placeholderIcon?: boolean; rounds?: string[] | null }> = {
   cash: { name: "Cash", tier: "gold", text: "Gain 20 gold." },
   rolls: { name: "Rolls", tier: "gold", text: "Gain 6 free shop rerolls." },
   punch: { name: "Punch", tier: "gold", text: "Your team gains 10% Attack Damage." },
@@ -31,12 +31,15 @@ const AUGMENTS: Record<string, { name: string; tier: "silver" | "gold" | "prisma
   shiny: { name: "Shiny", tier: "prismatic", text: "Gain 40 gold." },
   banned: { name: "Banned", tier: "gold", text: "Your team gains 2% Damage Amp." },
   blank: { name: "Blank", tier: "gold", text: "Gain 5 gold.", placeholderIcon: true },
+  early: { name: "Early", tier: "gold", text: "Gain 8 gold.", rounds: ["2-1"] },
+  unknown: { name: "Unknown", tier: "gold", text: "Gain 9 gold.", rounds: null },
 };
+const ALL_ROUNDS = ["2-1", "3-2", "4-2"];
 const UNITS: Record<string, string[]> = { A: ["spark"], B: ["spark"], C: ["spark", "mist"], D: ["mist"], E: [] };
 const TRAITS: Record<string, { name: string; breakpoints: number[] }> = { spark: { name: "Spark", breakpoints: [3, 5] }, mist: { name: "Mist", breakpoints: [2, 4] } };
 
 const cat: ExamplesCatalogue = {
-  augment: (id) => (AUGMENTS[id] ? { placeholderIcon: false, ...AUGMENTS[id] } : null),
+  augment: (id) => (AUGMENTS[id] ? { placeholderIcon: false, rounds: ALL_ROUNDS, ...AUGMENTS[id] } : null),
   unit: (id) => (UNITS[id] ? { traits: UNITS[id] } : null),
   trait: (id) => TRAITS[id] ?? null,
   traitNames: ["Spark", "Mist"],
@@ -46,7 +49,13 @@ const cat: ExamplesCatalogue = {
   boardStyle: (id) => (id === "board1" ? { kind: "reroll" } : null),
 };
 
-const situation = (over: Partial<ExampleSituation> = {}): ExampleSituation => ({
+/** A moment; `committed` (the trait rule's mark) is dropped when `over` picks another rule and does not set it. */
+const situation = (over: Partial<ExampleSituation> = {}): ExampleSituation => {
+  const s = situationWith(over);
+  if (s.rule !== "trait" && !("committed" in over)) delete s.committed;
+  return s;
+};
+const situationWith = (over: Partial<ExampleSituation>): ExampleSituation => ({
   id: "trait",
   label: "Strong trait",
   rule: "trait",
@@ -58,6 +67,7 @@ const situation = (over: Partial<ExampleSituation> = {}): ExampleSituation => ({
   streak: 2,
   from: "board1",
   trait: "spark",
+  committed: true,
   board: ["A", "B", "C", "D"],
   bench: ["E", "E"],
   offers: {
@@ -91,7 +101,7 @@ describe("augment fit rules", () => {
     expect(fitOf("early", { kind: "economy", pays: "gold" })).toBe("best");
     expect(fitOf("ahead", { kind: "economy", pays: "xp" })).toBe("best");
     expect(fitOf("ahead", { kind: "combat" })).toBe("okay");
-    expect(fitOf("trait", { kind: "trait", playsTrait: true })).toBe("best");
+    expect(fitOf("trait", { kind: "trait", playsTrait: true, committed: true })).toBe("best");
     expect(fitOf("trait", { kind: "trait", playsTrait: false })).toBe("poor");
     expect(fitOf("pairs", { kind: "economy", pays: "rerolls" })).toBe("best");
     expect(fitOf("pairs", { kind: "economy", pays: "gold" })).toBe("okay");
@@ -99,8 +109,24 @@ describe("augment fit rules", () => {
     expect(fitOf("no-plan", { kind: "combat" })).toBe("okay");
   });
 
+  it("rates a trait card best only for the trait the final board is built around, not for one that is merely on", () => {
+    // Committed to the trait: its card wins.
+    expect(fitOf("trait", { kind: "trait", playsTrait: true, committed: true })).toBe("best");
+    expect(fitOf("trait", { kind: "trait", playsTrait: true })).toBe("okay");
+    // A strong trait board kept for now, before a planned move: economy pays for the move; the trait card helps only for now.
+    expect(fitOf("temporary", { kind: "economy", pays: "xp" })).toBe("best");
+    expect(fitOf("temporary", { kind: "trait", playsTrait: true })).toBe("okay");
+    expect(fitOf("temporary", { kind: "combat" })).toBe("okay");
+    // Undecided: a card that helps whichever board you end with.
+    expect(fitOf("flexible", { kind: "item" })).toBe("best");
+    expect(fitOf("flexible", { kind: "combat" })).toBe("best");
+    expect(fitOf("flexible", { kind: "trait", playsTrait: true })).toBe("okay");
+    expect(fitOf("flexible", { kind: "economy", pays: "gold" })).toBe("okay");
+    for (const rule of ["temporary", "flexible"] as const) expect(fitOf(rule, { kind: "trait", playsTrait: false, startsTrait: true })).toBe("poor");
+  });
+
   it("never rates an emblem card poor by itself: only low health, the moment's stated reason, does", () => {
-    for (const rule of ["early", "ahead", "trait", "pairs", "late-nine", "late-fight", "late-items"] as const) expect(fitOf(rule, { kind: "direction" })).toBe("okay");
+    for (const rule of ["early", "ahead", "trait", "temporary", "flexible", "pairs", "late-nine", "late-fight", "late-items"] as const) expect(fitOf(rule, { kind: "direction" })).toBe("okay");
     expect(fitOf("low", { kind: "direction" })).toBe("poor");
   });
 
@@ -135,6 +161,10 @@ describe("augment fit rules", () => {
     expect(fitInput(card, { board: ["A", "D"], bench: ["B"] }, traits, steps)).toMatchObject({ playsTrait: false, startsTrait: false });
     expect(fitInput({ ...card, gives: ["C"] }, { board: ["A", "D"], bench: ["B"] }, traits, steps)).toMatchObject({ playsTrait: false, startsTrait: true });
     expect(fitInput({ kind: "economy", pays: "gold" }, { board: ["A"], bench: [] }, traits, steps)).toEqual({ kind: "economy", pays: "gold" });
+    // Committed only when the moment marks the card's own trait.
+    expect(fitInput(card, { board: ["A", "B", "C"], bench: [], trait: "spark", committed: true }, traits, steps)).toMatchObject({ committed: true });
+    expect(fitInput(card, { board: ["A", "B", "C"], bench: [], trait: "spark" }, traits, steps)).toMatchObject({ committed: false });
+    expect(fitInput(card, { board: ["A", "B", "C"], bench: [], trait: "mist", committed: true }, traits, steps)).toMatchObject({ committed: false });
   });
 
   it("counts the player fights before a round from the rules", () => {
@@ -198,6 +228,41 @@ describe("augment-examples.json checks", () => {
     expect(check(file([{ ...s, offers: { ...s.offers, economy: [{ id: "shiny", why: "?" }] } }], { shiny: { kind: "economy", pays: "gold", short: "40 gold." } }))).toEqual(
       expect.arrayContaining([expect.stringMatching(/shiny is prismatic, not gold/)]),
     );
+  });
+
+  it("rejects a card that can't appear at the moment's round, and one whose rounds are unknown, in the offers and the quiz", () => {
+    const s = situation();
+    const withEconomy = (id: string, quiz = false) =>
+      check(
+        file(
+          [
+            {
+              ...s,
+              offers: { ...s.offers, economy: [{ id, why: "?" }] },
+              ...(quiz ? { quiz: { offer: [id, "punch", "sparks"] as [string, string, string], best: "sparks", situation: "It's 3-2.", objective: "trait" as const, notes: { [id]: "x", punch: "y" }, takeaway: "z" } } : {}),
+            },
+          ],
+          { [id]: { kind: "economy", pays: "gold", short: "Some gold." } },
+        ),
+      ).join("\n");
+    expect(withEconomy("early")).toMatch(/early can't appear at 3-2 \(only 2-1\)/);
+    expect(withEconomy("early", true)).toMatch(/quiz card early can't appear at 3-2/);
+    expect(withEconomy("unknown")).toMatch(/unknown has no augment rounds in the set data/);
+    // At its own round the same card is fine (the file's other economy cards drop out of every offer, so they are unused).
+    const atTwoOne = check(file([situation({ id: "e", rule: "early", round: "2-1", health: 100, streak: 0, trait: undefined, committed: undefined, offers: { ...s.offers, economy: [{ id: "early", why: "?" }] } })], { early: { kind: "economy", pays: "gold", short: "Some gold." } }));
+    expect(atTwoOne.filter((p) => !/is in no situation/.test(p))).toEqual([]);
+  });
+
+  it("needs the trait rule's trait marked as the final board's, and checks the temporary and flexible boards", () => {
+    expect(check(file([situation({ committed: undefined })])).join("\n")).toMatch(/the trait rule needs the trait marked committed/);
+    // A strong trait board kept for now: economy is the one best fit; it needs health to spare and the trait on.
+    const temporary = situation({ id: "t", rule: "temporary", health: 70 });
+    expect(check(file([temporary]))).toEqual([]);
+    expect(check(file([{ ...temporary, health: 50 }])).join("\n")).toMatch(/temporary means at least 60 health/);
+    expect(check(file([{ ...temporary, board: ["A", "B", "D", "E"] }])).join("\n")).toMatch(/does not play spark/);
+    expect(check(file([{ ...temporary, committed: true }])).join("\n")).toMatch(/committed goes only with the trait rule/);
+    // Undecided: the fight card is the one best fit.
+    expect(check(file([situation({ id: "f", rule: "flexible" })]))).toEqual([]);
   });
 
   it("rejects an offer without exactly one best card", () => {
@@ -285,7 +350,7 @@ describe("augment-examples.json checks", () => {
 
   it("rejects facts that disagree with the rules", () => {
     const bad = (over: Partial<ExampleSituation>) => check(file([situation(over)]));
-    expect(bad({ round: "3-3" })).toEqual([expect.stringMatching(/3-3 is not an augment round/)]);
+    expect(bad({ round: "3-3" })).toEqual(expect.arrayContaining([expect.stringMatching(/3-3 is not an augment round/), expect.stringMatching(/cash can't appear at 3-3/)]));
     expect(bad({ health: 120 })).toEqual([expect.stringMatching(/health 120/)]);
     expect(bad({ streak: 7 })).toEqual([expect.stringMatching(/streak of 7 is longer than the 6 player fights/)]);
     expect(bad({ round: "2-1", streak: 1, health: 100 })).toEqual([expect.stringMatching(/streak of 1 is longer than the 0 player fights/)]);
@@ -321,7 +386,7 @@ describe("the saved augment examples for the current set", () => {
     const view = augmentChoiceView(setNumber, lookup)!;
     expect(view.real).toBe(true);
     expect(view.situations.length).toBeGreaterThanOrEqual(4);
-    expect(new Set(view.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan", "late-nine", "late-fight", "late-items"]));
+    expect(new Set(view.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "temporary", "flexible", "pairs", "no-plan", "late-nine", "late-fight", "late-items"]));
     // At the last augment round the team plan decides, so every moment there takes a late rule.
     const last = augmentRoundList(rules.augmentRounds).slice(-1)[0];
     for (const s of view.situations) expect(s.rule.startsWith("late-"), s.id).toBe(s.facts?.round === last);
@@ -332,7 +397,26 @@ describe("the saved augment examples for the current set", () => {
       const firsts = SLOTS.map((slot) => s.offers[slot][0]);
       expect(firsts.filter((c) => c.fit === "best"), s.id).toHaveLength(1);
       expect(new Set(SLOTS.flatMap((slot) => s.offers[slot].map((c) => c.tier))).size, s.id).toBe(1);
-      for (const slot of SLOTS) expect(s.offers[slot].length, `${s.id} ${slot} has a reroll`).toBeGreaterThanOrEqual(2);
+      // The lesson picture rerolls each slot; a quiz-only moment shows only its quiz offer, and some tiers have one card of a kind at a round.
+      for (const slot of SLOTS) expect(s.offers[slot].length, `${s.id} ${slot} has a reroll`).toBeGreaterThanOrEqual(s.quizOnly ? 1 : 2);
+    }
+  });
+
+  it("never teach that an active trait means its card: a trait card wins only where the moment marks its trait committed, and the plan changes the answer", () => {
+    if (!saved || !lookup) return;
+    const { file } = loadAugmentExamples(setNumber, lookup);
+    if (!file) return;
+    for (const s of file.situations) {
+      const best = s.quiz ? file.augments[s.quiz.best] : undefined;
+      if (best?.kind === "trait") expect(s.committed === true && s.trait === best.trait, s.id).toBe(true);
+    }
+    // The same three cards with the same trait on: committed, kept for now, or undecided each pick a different card.
+    const offered = (rule: string) => file.situations.filter((s) => s.rule === rule && s.quiz?.offer.some((id) => file.augments[id].kind === "trait" && file.augments[id].trait === s.trait));
+    const twin = (s: ExampleSituation) => file.situations.find((c) => c.rule === "trait" && c.trait === s.trait && [...c.quiz!.offer].sort().join() === [...s.quiz!.offer].sort().join());
+    for (const rule of ["temporary", "flexible"]) {
+      const paired = offered(rule).filter((s) => twin(s));
+      expect(paired.length, `a ${rule} moment with a committed twin`).toBeGreaterThan(0);
+      for (const s of paired) expect(twin(s)!.quiz!.best, s.id).not.toBe(s.quiz!.best);
     }
   });
 

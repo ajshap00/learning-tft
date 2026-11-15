@@ -151,22 +151,46 @@ describe("lesson 9: one game in six moments", () => {
     expect(reply(p, reroll(s0, kit, seededRng(2)), s0).notQuite).toMatch(/didn't make your board stronger/);
   });
 
-  it("moment 4, two pairs: a slow roll that keeps full interest is right; leveling only, or rolling under it, is weaker", () => {
+  it("moment 4, two pairs: leveling on pace is right, with a roll or two from the gold above full interest; rolling at 6 instead is weaker", () => {
     const p = moment("level-or-roll").variants[0];
     const s0 = start(p);
     expect(s0.gold).toBe(rules.maxInterestGold + rules.xpCost * 2);
-    expect(reply(p, s0, s0).notQuite).toMatch(/pairs/);
+    expect(reply(p, s0, s0).notQuite).toMatch(/usual round for level 7/);
+    // One Buy XP reaches level 7 and leaves gold above full interest.
+    const up = buyXp(s0, kit);
+    expect(up.level).toBe(s0.level + 1);
+    expect(up.gold).toBeGreaterThan(rules.maxInterestGold);
+    expect(reply(p, up, s0).notQuite).toMatch(/new slot is empty/);
     const pair = s0.bench.find(Boolean)!.unit;
+    const fielded = move(up, { at: "bench", slot: up.bench.findIndex((x) => x?.unit.id === pair.id) }, free(up, 1));
+    const good = reply(p, fielded, s0);
+    expect(good.notQuite).toBeNull();
+    expect(good.well).toMatch(/on pace/);
+    expect(good.well).toMatch(/Pairs alone don't call for a roll/);
+    // A roll or two with the gold above full interest is still fine, and a found copy can be bought.
+    let two = reroll(fielded, kit, seededRng(1));
+    two = reroll(two, kit, seededRng(2));
+    expect(reply(p, two, s0).notQuite).toBeNull();
+    let more = two;
+    for (let i = 0; i < 3; i++) more = reroll(more, kit, seededRng(i + 3));
+    expect(reply(p, more, s0).notQuite).toMatch(/roll or two/);
+    // Buying a copy the rolls show is fine: only experience and rolls count against the gold above full interest.
+    // (The other pair's bench copy stays benched, so its 2-star keeps the new slot filled.)
+    const other = s0.bench.filter(Boolean).find((x) => x!.unit.id !== pair.id)!.unit;
+    let bought = reroll(reroll(fielded, kit, seededRng(1)), kit, seededRng(2));
+    bought = buy(bought, kit, shopSlot(bought, other.id));
+    expect(stars(bought, other.id)).toBe(2);
+    expect(bought.gold).toBeLessThan(rules.maxInterestGold);
+    expect(reply(p, bought, s0).notQuite).toBeNull();
+    // A second Buy XP plus two rolls spends more than the gold above full interest.
+    let ahead = reroll(buyXp(fielded, kit), kit, seededRng(1));
+    ahead = reroll(ahead, kit, seededRng(2));
+    expect(reply(p, ahead, s0).notQuite).toMatch(/roll or two/);
+    // Rolling at 6 without leveling, even when it finds a copy, is the weaker move.
     let s = reroll(s0, kit, seededRng(1));
     s = buy(s, kit, shopSlot(s, pair.id));
     expect(stars(s, pair.id)).toBe(2);
-    const good = reply(p, s, s0);
-    expect(good.notQuite).toBeNull();
-    expect(good.well).toMatch(/slow rolling/);
-    expect(reply(p, buyXp(s0, kit), s0).notQuite).toMatch(/Leveling on pace is fine, but .* no unit worth adding/);
-    let deep = s0;
-    for (let i = 0; i < 5; i++) deep = reroll(deep, kit, seededRng(i + 1));
-    expect(reply(p, deep, s0).notQuite).toContain(`under ${rules.maxInterestGold} gold`);
+    expect(reply(p, s, s0).notQuite).toMatch(/Pairs alone don't mean roll/);
   });
 
   it("moment 4, a unit that would switch on a trait: level up and field it", () => {
@@ -178,7 +202,7 @@ describe("lesson 9: one game in six moments", () => {
     expect(reply(p, up, s0).notQuite).toMatch(/Move .* onto the board/);
     const fielded = move(up, placeOf(up, unit.id), free(up, 1));
     expect(reply(p, fielded, s0).notQuite).toBeNull();
-    expect(reply(p, reroll(s0, kit, seededRng(1)), s0).notQuite).toMatch(/long shot/);
+    expect(reply(p, reroll(s0, kit, seededRng(1)), s0).notQuite).toMatch(/usual round for level 7/);
     expect(reply(p, s0, s0).notQuite).toMatch(/board is full/);
   });
 

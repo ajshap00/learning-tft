@@ -112,7 +112,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Let the streak go and keep building your gold"
+          "text": "Let the streak go and keep your usual saving and leveling"
         },
         {
           "id": "b",
@@ -120,11 +120,11 @@
         },
         {
           "id": "c",
-          "text": "Level up now so your board keeps pace with theirs"
+          "text": "Buy extra levels now so your board matches theirs"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A streak is worth protecting only if you're likely to keep winning. When the boards you'll meet have just spiked, spending to hold it usually loses the streak and the gold."
+      "explanation": "A streak is worth protecting only if you're likely to keep winning. When the boards you'll meet have just spiked, rolling to hold it usually loses the streak and the gold. Buying levels beyond your usual pace to match them empties your gold for the same likely loss."
     },
     {
       "question": "It's 3-5 and you've lost five in a row. Your health has dropped to low faster than you planned, and you hold well over {{maxInterestGold}} gold. You meant to spend at 4-1. What now?",
@@ -198,7 +198,7 @@
         },
         {
           "id": "roll-some",
-          "text": "Roll some gold for the pairs, keep a little interest",
+          "text": "Roll a few times for the pairs, then stop",
           "risk": "You give up a little interest now, and if the rolls miss, you've spent gold without making the board stronger."
         },
         {
@@ -230,7 +230,7 @@
         },
         {
           "if": "On a board that levels to 8 first",
-          "then": "Don't roll at level 6 to keep the streak. Level when a strong unit on your bench is ready for the board, and otherwise keep the gold for your stage 4 spike."
+          "then": "Level when a strong unit on your bench is ready for the board. Otherwise spend a roll or two on the pairs at most, and keep the rest for your levels and the big roll at 8."
         }
       ],
       "exception": "If the streak came from lucky matchups, weak opponents you happened to meet, rather than a strong board, it isn't worth protecting. Let it end, keep the interest and plan your own spike.",

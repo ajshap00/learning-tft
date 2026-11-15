@@ -36,7 +36,7 @@ import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 
 const kit = getQuizKit()!;
 /** Kinds whose options are always one full set in a natural order: costs and payouts ascending, the fixed moves, the rows front to back. */
-const KEEP_ORDER = new Set<QuizKind>(["common-cost", "streak-gold", "streak-steps", "level-or-roll", "spend-or-save", "where-stands", "role-stands"]);
+const KEEP_ORDER = new Set<QuizKind>(["common-cost", "keep-interest", "streak-gold", "streak-steps", "level-or-roll", "spend-or-save", "where-stands", "role-stands"]);
 const lookup = getSetLookup(currentSetNumber())!;
 const KINDS = Object.keys(MAKERS) as (keyof typeof MAKERS)[];
 
@@ -217,8 +217,8 @@ describe("augments: which card fits", () => {
 
   it("asks only moments with a quiz block: its three cards, the one best fit by the raw file, notes and takeaway", () => {
     const withQuiz = file.situations.filter((s) => s.quiz);
-    const qs = many((s) => makeAugmentFit(kit, seededRng(s)), 60);
-    expect(qs.length).toBe(60);
+    const qs = many((s) => makeAugmentFit(kit, seededRng(s)), 150);
+    expect(qs.length).toBe(150);
     for (const q of qs) {
       wellFormed(q);
       const situationId = q.key.split(":")[1];

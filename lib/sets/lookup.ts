@@ -201,8 +201,12 @@ export type SetDetails = {
   roles?: Record<string, RoleRule>;
   /** The set's augments (scripts/lib/augments.mjs): name, icon path, tier (1 silver, 2 gold, 3 prismatic) and text. Optional. */
   augments?: Record<string, { name: string; icon: string | null; tier?: 1 | 2 | 3; text?: string }>;
-  /** Ids of the saved augments in the set's pool (scripts/lib/augments.mjs augmentPool), and the site that listed them. Optional. */
-  augmentPool?: { from: string; ids: string[] };
+  /**
+   * Ids of the saved augments in the set's pool (scripts/lib/augments.mjs augmentPool), the site that listed them, and the
+   * augment rounds ("2-1", "3-2", "4-2") each can be offered at, from that site's lookup (the game files carry no round): an
+   * empty list is offered at no augment round, a missing one is unknown. Optional.
+   */
+  augmentPool?: { from: string; ids: string[]; rounds?: Record<string, string[]> };
 };
 
 /** An augment: name, Data Dragon picture, tier when known, and what it does. */

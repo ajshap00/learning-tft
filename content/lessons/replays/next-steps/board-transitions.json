@@ -69,7 +69,7 @@
             },
             {
               "if": "With low health",
-              "then": "Level now as well if you can afford it, because the sure extra unit is the quickest way to stop losing."
+              "then": "Make the swap, then roll at level 6 too, because finding copies at the level your board rolls is the quickest way to stop losing."
             }
           ],
           "figure": {
@@ -210,7 +210,7 @@
             },
             {
               "if": "With high health",
-              "then": "Still level using the gold above {{maxInterestGold}}, which earns no extra interest. By stage 5, interest has few rounds left to pay you back."
+              "then": "Still level, because the strong unit makes the board better at once, and by stage 5 interest has few rounds left to pay you back."
             }
           ],
           "figure": {
@@ -221,23 +221,23 @@
       ],
       "checks": [
         {
-          "question": "It's stage 5, your health is medium and you're holding a lot of gold. What is that saved gold doing for you?",
+          "question": "It's 5-1 and your health is medium. You hold well over {{maxInterestGold}} gold, and two units on your board have pairs on the bench. What do you do with the gold?",
           "options": [
             {
               "id": "a",
-              "text": "Little, so spend it on upgrades"
+              "text": "Spend it on upgrades until the board can win"
             },
             {
               "id": "b",
-              "text": "More than ever, because interest grows late"
+              "text": "Hold it, because interest keeps adding up"
             },
             {
               "id": "c",
-              "text": "Protecting your health while it sits there"
+              "text": "Keep {{maxInterestGold}} and spend only what's above it"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "By stage 5, there are few rounds left for interest to pay you back. So gold is worth what it buys. Turn it into upgrades that win fights."
+          "explanation": "By stage 5, there are few rounds left for interest to pay you back, so gold is worth what it buys. Turn it into upgrades that win fights. Holding, or keeping {{maxInterestGold}} back, protects income you'll barely use while medium health pays for the losses."
         },
         {
           "question": "Your final board's expensive units arrive in stage 4. What happens to the early units that were holding your items?",

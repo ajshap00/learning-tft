@@ -109,23 +109,23 @@
       "explanation": "Gold you hold when you're knocked out is wasted, and interest only pays while you're still in the game. Spending it all might win you the next fight and a better place."
     },
     {
-      "question": "It's the middle of the game and you're healthy. What does the plan say?",
+      "question": "It's 4-2 and you've just reached level 8 with 56 gold saved. Your health is medium, and your carry and main tank are still 1-star. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Save toward {{maxInterestGold}} gold and level at a steady pace"
+          "text": "Roll for your carry and main tank, and stop once the board can win"
         },
         {
           "id": "b",
-          "text": "Spend your gold each round on rerolls for upgrades"
+          "text": "Roll only the gold above {{maxInterestGold}}, to keep full interest"
         },
         {
           "id": "c",
-          "text": "Save gold and hold off leveling until stage 5"
+          "text": "Keep saving until stage 5"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "In the middle of the game, save toward {{maxInterestGold}} gold and level up at a steady pace, so your savings earn the most interest while your board keeps growing."
+      "explanation": "This is the big roll your savings were for: level 8 makes 4-cost units common, and your carry and main tank hold your best items. Rolling only the gold above {{maxInterestGold}} is for boards that stay at one level, and it leaves your board weak at medium health. Saving until stage 5 costs health every round while the board you saved for never shows up."
     },
     {
       "question": "Early in the game, what should you focus on?",

@@ -20,6 +20,17 @@ describe("the set's augment pool", () => {
   it("keeps saved ids the lookup lists, directly or without the set number, never by name", () => {
     const saved = { DA_18_Grab: {}, DA_Loan: {}, TFT9_Crown: {}, TFT_Augment_Old: {} };
     const site = [{ apiName: "DA_Grab" }, { apiName: "DA_Loan" }, { apiName: "DA_Crown" }, {}];
-    expect(augmentPool(site, saved, 18)).toEqual({ ids: ["DA_18_Grab", "DA_Loan"], unmatched: ["DA_Crown"] });
+    expect(augmentPool(site, saved, 18)).toEqual({ ids: ["DA_18_Grab", "DA_Loan"], unmatched: ["DA_Crown"], rounds: {} });
+  });
+
+  it("keeps each pool augment's augment rounds as the lookup lists them; no list leaves it unknown, an empty list is kept", () => {
+    const saved = { DA_18_Grab: {}, DA_Loan: {}, DA_Tree: {}, DA_Off: {} };
+    const site = [
+      { apiName: "DA_Grab", rounds: ["3-2", "4-2"] },
+      { apiName: "DA_Loan", rounds: ["2-1", "Late", 3] },
+      { apiName: "DA_Tree" },
+      { apiName: "DA_Off", rounds: [] },
+    ];
+    expect(augmentPool(site, saved, 18).rounds).toEqual({ DA_18_Grab: ["3-2", "4-2"], DA_Loan: ["2-1"], DA_Off: [] });
   });
 });

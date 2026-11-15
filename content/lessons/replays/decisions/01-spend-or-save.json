@@ -5,13 +5,13 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: spare gold, a strong unit",
+      "label": "New situation: finished carry, unit ready",
       "situations": [
         {
           "id": "spare-gold-unit-ready",
-          "title": "High health, spare gold, a unit ready",
+          "title": "High health, a finished carry, a unit ready",
           "setup": [
-            "It's 4-2. Your board rolled for a 2-cost carry, which is now 3-star with two items.",
+            "It's 4-2. Your board stayed at level 6 to roll for its 2-cost carry, which is now 3-star with two items.",
             "A strong unit sits on your bench ready for the board, but you're level 6 and every slot is taken.",
             "Your health is high, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
@@ -34,11 +34,11 @@
             {
               "id": "hold",
               "text": "Hold everything and keep building your gold",
-              "risk": "Interest stops growing once you hold {{maxInterestGold}} gold, so the gold above it earns nothing while the strong unit stays on the bench."
+              "risk": "The strong unit stays on the bench, and you stay at level 6 while the boards you meet reach level 8."
             },
             {
               "id": "level",
-              "text": "Buy experience to level 7 with the spare gold",
+              "text": "Buy experience to level 7 with the gold above {{maxInterestGold}}",
               "risk": "Your pile stops growing for a round, though you still hold {{goldAfterLevel}} afterward and keep full interest."
             },
             {
@@ -49,13 +49,13 @@
           ],
           "bestOptionId": "level",
           "matters": [
-            "Your health is high, so the rule is to hold, except for gold above {{maxInterestGold}}, which earns no extra interest.",
-            "Level 7 takes {{xpToNext}} experience. Buying what's still missing costs {{levelGold}} gold, which is no more than your spare.",
+            "Your carry is finished, so your board no longer needs to stay at level 6. From here it levels like most boards.",
+            "Level 7 takes {{xpToNext}} experience. Buying what's still missing costs {{levelGold}} gold, no more than you hold above {{maxInterestGold}}.",
             "The strong unit on your bench makes the board better the moment it gets a slot."
           ],
           "why": [
-            "Gold above {{maxInterestGold}} earns no extra interest, so spending it costs you nothing in income.",
             "Leveling is a sure gain here, because the new slot goes straight to the strong unit from your bench.",
+            "It's 4-2 and you're only level 6, so the level also helps you catch up with boards that are leveling to 8.",
             "You still hold {{goldAfterLevel}} afterward, so next round's interest stays at +{{interest}} gold."
           ],
           "changes": [
@@ -65,7 +65,7 @@
             },
             {
               "if": "With no strong unit on the bench",
-              "then": "Hold: a level that adds nothing your board needs wastes that spare gold, and your high health can pay for a loss."
+              "then": "Still put the gold above {{maxInterestGold}} toward level 7, because you're behind the boards you meet and a bigger board keeps up with them."
             },
             {
               "if": "With low health",
@@ -82,7 +82,7 @@
       ],
       "checks": [
         {
-          "question": "Your health is low and gold is short. There are no pairs on your bench, but a strong unit sits there ready for the board. What fits?",
+          "question": "It's 4-3 and you're level 7 with a full board. Your health is low, and your gold covers level 8 with little left over. No pairs sit on your bench, and a strong unit there waits for a new slot. What fits?",
           "options": [
             {
               "id": "a",
@@ -98,29 +98,29 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Low health means act now, never hold. With little gold and nothing to finish, a few rolls rarely hit, while a level with a strong unit ready is a sure gain."
+          "explanation": "Low health means act now, because holding lets the next loss land on the same board. With little gold and no pairs, a few rolls rarely finish anything, while level 8 puts the strong unit from your bench straight on the board, a sure gain."
         },
         {
-          "question": "Your health is medium, with no pairs and nothing on your bench ready for the board, and you're well short of {{maxInterestGold}} gold. What fits?",
+          "question": "It's 3-3 and you're level 6 on a board that levels up as usual. Your health is medium, you hold well under {{maxInterestGold}} gold, and you have no pairs and nothing ready for the board. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Roll a little to look for pairs"
+              "text": "Roll a few times to look for pairs"
             },
             {
               "id": "b",
-              "text": "Level to add one more unit from the shop"
+              "text": "Buy level 7 now for one more unit"
             },
             {
               "id": "c",
-              "text": "Hold and let pairs arrive from the shop"
+              "text": "Hold and build toward your next level"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "With medium health you roll for pairs or level for a strong unit, and here you have neither. A roll or a level would buy little, so hold and keep earning interest until something worth spending on shows up."
+          "explanation": "Level 6 is on pace here, and level 7 is due around {{level7Round}}, so buying it now with little gold gets ahead of pace and cuts your interest. Rolls with no pairs rarely finish anything. Holding lets medium health pay for a loss while your gold grows toward level 7 and the big roll at 8."
         },
         {
-          "question": "Your health is low, and you have plenty of gold and several pairs on your bench, but nothing ready to add. What fits?",
+          "question": "It's 4-1 and you're already level 8. Your health is low and you hold well over {{maxInterestGold}} gold. Several pairs sit on your bench, but nothing is ready to add. What fits?",
           "options": [
             {
               "id": "a",
@@ -128,7 +128,7 @@
             },
             {
               "id": "b",
-              "text": "Level, and keep the rest for interest"
+              "text": "Level to 9, and keep the rest for interest"
             },
             {
               "id": "c",
@@ -136,7 +136,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, which is the quickest way to a stronger board. A level adds a slot with nothing strong ready to fill it."
+          "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, the quickest way to a stronger board. A level alone adds a slot but no upgrade, and holding only lets the next loss land."
         }
       ]
     },
@@ -150,7 +150,7 @@
           "setup": [
             "It's 3-5. Your board stays at level 6 to roll for a 2-cost carry, which is 1-star and holds two items.",
             "No unit on your board has a second copy on the bench, and nothing on the bench is ready to go in.",
-            "Your health is medium after a rough start, and you're well short of {{maxInterestGold}} gold."
+            "Your health is medium after a rough start, and you're well short of {{maxInterestGold}} gold after your roll at level 6."
           ],
           "state": {
             "stage": "3-5",
@@ -191,22 +191,22 @@
             "Nothing on your bench is ready to fill a new slot."
           ],
           "why": [
-            "With medium health, the rule says to roll for pairs or level for a strong unit, and you have neither, so hold.",
-            "Each round still brings a new shop for free. Buy a copy of your carry from it, and you have a pair. That's when rolling starts to pay.",
-            "Meanwhile your gold grows toward {{maxInterestGold}}, so the roll you make later has more behind it."
+            "Your board stays at level 6 on purpose, and with {{maxInterestGold}} gold or less, the move is to hold and let your interest build back up.",
+            "Each round still brings a new shop for free. Buy a copy of your carry from it, and you have a pair for your rolls once you're back over {{maxInterestGold}}.",
+            "Once you're over {{maxInterestGold}}, roll only the gold above it each round, and your interest stays at its most."
           ],
           "changes": [
             {
               "if": "With two pairs on the bench",
-              "then": "Roll: each reroll now has real chances to finish one, and that's what medium health needs."
+              "then": "Still build to {{maxInterestGold}} first, then roll the gold above it each round, where the pairs give every reroll real chances."
             },
             {
               "if": "With low health",
-              "then": "Roll anyway rather than sit still, because each loss costs health you can't spare."
+              "then": "Roll down at level 6 now rather than sit still, because each loss costs health you can't spare."
             },
             {
               "if": "With high health",
-              "then": "Hold too, and once you pass {{maxInterestGold}}, roll only the gold above it each round."
+              "then": "Hold too. High health gives you time to build to {{maxInterestGold}} before you roll again."
             }
           ],
           "figure": {
@@ -218,26 +218,26 @@
       ],
       "checks": [
         {
-          "question": "Your health is high, with no win streak and no pairs. A strong unit sits on your bench, but you hold less than {{maxInterestGold}} gold. What fits?",
+          "question": "It's 3-2 and you're level 5 on a board that levels up as usual, while most boards you meet reach level 6 this round. Your health is high, you hold a little under {{maxInterestGold}} gold, and a strong unit sits on your bench. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Level now, even though it cuts your interest"
+              "text": "Level to 6 now and put the unit in"
             },
             {
               "id": "b",
-              "text": "Hold, and level once you have gold above {{maxInterestGold}}"
+              "text": "Hold, and level once you're over {{maxInterestGold}}"
             },
             {
               "id": "c",
               "text": "Roll a few times to look for pairs, keeping some gold"
             }
           ],
-          "correctOptionId": "b",
-          "explanation": "With high health, a level is worth buying with the gold above {{maxInterestGold}}, which earns no extra interest. Below that, your health can pay for a loss while the gold keeps earning."
+          "correctOptionId": "a",
+          "explanation": "Level 6 is due around {{level6Round}}, and the strong unit makes your board better at once, so level now even though your interest dips. Waiting until you're over {{maxInterestGold}} leaves you a level behind the boards you meet. Rolls with no pairs rarely finish anything."
         },
         {
-          "question": "Your health is low, and you have plenty of gold, several pairs and a strong unit on your bench ready for the board. What fits?",
+          "question": "It's 4-2, your health is low and you hold well over {{maxInterestGold}} gold. Several pairs and a strong unit ready for the board sit on your bench. What fits?",
           "options": [
             {
               "id": "a",
@@ -272,7 +272,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Holding was fine at medium health, which can pay for a loss while pairs arrive. Low health can't, so turn the gold into a board now: the level adds a unit and the rolls hunt upgrades. A slow roll fits high health."
+          "explanation": "Holding was fine at medium health, which can pay for a loss. Low health can't, so turn the gold into a board now: the level adds a unit and the rolls hunt upgrades. Rolling only the gold above {{maxInterestGold}} is a slow search, far too little to stop the losses."
         }
       ]
     },
@@ -284,7 +284,7 @@
           "id": "streak-on-a-cheap-board",
           "title": "Five wins in a row at 3-2",
           "setup": [
-            "It's 3-2 and you've won five fights in a row with a board that buys no levels and rolls for 1-cost units.",
+            "It's 3-2 and you've won five fights in a row with a reroll board, which stays at level 5 on purpose to find 1-cost units.",
             "Your 1-cost carry is already 2-star holding two items, and two other units have pairs on the bench.",
             "Your health is high, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
@@ -327,22 +327,22 @@
             "Two pairs mean each reroll has a real chance to finish an upgrade. And this board rolls at its current level rather than leveling."
           ],
           "why": [
-            "The rule for high health is to hold. But you spend to keep a long win streak going, using only the gold above {{maxInterestGold}}.",
-            "That spare earns no extra interest, so rolling it keeps your interest at +{{interest}} gold while giving the pairs a chance.",
-            "Keep the rest, and if the streak breaks anyway, your high health can take the loss."
+            "This board stays at level 5 because its 1-cost copies are most common there, so rolling at this level is its plan.",
+            "With high health, roll only the gold above {{maxInterestGold}} each round. Your interest stays at +{{interest}} gold while the pairs get a chance.",
+            "Those few rerolls also help keep the streak, and if it breaks anyway, your high health can take the loss."
           ],
           "changes": [
             {
-              "if": "With no pairs and nothing to add",
-              "then": "Rolling the spare still costs no interest, but expect less from it, because there's nothing to finish."
+              "if": "If your board leveled up as usual",
+              "then": "Spend only a roll or two on the pairs to help keep the streak, and keep the rest for your levels and the big roll at level 8."
             },
             {
               "if": "With medium health",
-              "then": "Roll for the pairs, even below {{maxInterestGold}} if needed, because at medium health you roll whenever pairs are there."
+              "then": "Keep the same slow roll of the gold above {{maxInterestGold}}, because this board rolls at its level and medium health can still pay for a loss."
             },
             {
               "if": "With low health",
-              "then": "Roll down for the pairs, because losses now cost more than any interest pays."
+              "then": "Roll down at level 5 for the pairs, because losses now cost more than any interest pays."
             }
           ],
           "figure": {
@@ -407,7 +407,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Every loss while you wait costs health, and gold you hold when you're knocked out buys nothing. The level adds a unit and the rolls hunt upgrades. A slow roll suits high health, and the perfect shop may never come."
+          "explanation": "Every loss while you wait costs health, and gold you hold when you're knocked out buys nothing. The level adds a unit and the rolls hunt upgrades. Rolling only the gold above {{maxInterestGold}} is too slow to stop the losses, and the perfect shop may never come."
         }
       ]
     }

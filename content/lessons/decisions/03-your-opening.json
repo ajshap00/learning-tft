@@ -43,20 +43,20 @@
       "focus": "parts"
     },
     {
-      "heading": "Mind the component you keep",
+      "heading": "Build first, keep second",
       "lines": [
-        "When you build an item, look at which component you'll have left over.",
-        "Every item takes {{componentsPerItem}} components. So when you hold three components, you choose which two to combine and which one to keep for later.",
-        "Once your carry is set, keep the component its most important item still needs.",
-        "Until then, prefer leaving a component that makes strong items for many boards. Then the next component you pick up is more likely to finish something useful."
+        "Every item takes {{componentsPerItem}} components. So when you hold three, you choose which two to combine and which one to keep.",
+        "Pick the pair first: the item that makes a unit on your board stronger right now, for the job it does.",
+        "When two pairs help about equally, look at the component left over. Once your carry is set, keep the one its most important item still needs.",
+        "Until then, prefer a component that makes strong items for many boards, so the next one you pick up is more likely to finish something useful."
       ],
       "figure": {
         "kind": "checklist",
         "title": "Before you combine two components",
         "items": [
-          "Which component will be left over?",
-          "Does it suit many boards, or your set carry's item?",
-          "Combine the pair that leaves the better component"
+          "Which item helps a unit on my board most now?",
+          "If two items tie, which component is left over?",
+          "Keep one for your set carry, or one many boards use"
         ]
       },
       "focus": "parts"
@@ -78,7 +78,7 @@
       "heading": "Check before you commit",
       "lines": [
         "Say it's 2-3. You have an item on a 2-star unit and some upgrades, and you won both fights this stage with units to spare.",
-        "That's three boxes, so scout before you commit. If the next opponents look beatable, every box is ticked and you spend to keep winning.",
+        "That's three boxes, so scout before you commit. If the next opponents look beatable, every box is ticked, so play for wins with a small spend, like a roll or two for a pair. Keep the rest of your gold saving toward your levels.",
         "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
       ],
       "figure": {

@@ -38,6 +38,7 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
         tier: augment.tier,
         text: saved?.text ?? augment.description ?? "",
         placeholderIcon: !augment.imageUrl || PLACEHOLDER_AUGMENT_ICON.test(saved?.icon ?? ""),
+        rounds: details?.augmentPool?.rounds?.[id] ?? null,
       };
     },
     unit: (id) => {

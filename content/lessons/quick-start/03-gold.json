@@ -27,7 +27,7 @@
         "You earn interest by stacking gold in steps of {{interestPerGold}}, up to {{maxInterestGold}}. Every {{interestPerGold}} gold you hold earns you +{{interestPerStep}} extra gold per round.",
         "So if you end a round on {{interestPerGold}} gold, you start the next round earning +{{incomeWithOneInterestStep}} instead of +{{baseIncome}}.",
         "Only full steps count: {{goldBelowInterestStep3}} gold pays the same as {{interestStep2Gold}}. Get to {{interestStep3Gold}} and you earn +{{interestPerStep}} more.",
-        "At {{maxInterestGold}} gold you earn the most, +{{maxInterest}} a round. Saving more than that earns nothing extra."
+        "At {{maxInterestGold}} gold you earn the most, +{{maxInterest}} a round. Gold above that earns no more interest, but it still pays for leveling and your big roll later."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 34}
     },
@@ -88,7 +88,7 @@
   "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",
   "recap": [
     "Early gold is worth the most, since each coin you keep can earn interest in every round that follows.",
-    "Interest tops out at +{{maxInterest}} gold once you hold {{maxInterestGold}}, so anything above that can be spent without losing any interest."
+    "Interest tops out at +{{maxInterest}} at {{maxInterestGold}} gold, but gold above that still pays for leveling on pace and your big roll."
   ],
   "checks": [
     {
@@ -111,42 +111,42 @@
       "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold you hold. 34 gold holds three full {{interestPerGold}}s, and the leftover gold doesn't count, so you get 3 gold."
     },
     {
-      "question": "You already hold more than {{maxInterestGold}} gold. Will saving even more earn you extra interest?",
+      "question": "It's 3-2, you're level 5 with 58 gold, and your board levels up as usual. What do you do with the 8 gold above {{maxInterestGold}}?",
       "options": [
         {
           "id": "a",
-          "text": "No. At {{maxInterestGold}} gold you already earn the most interest"
+          "text": "Put it toward experience, so you reach level 6 on pace"
         },
         {
           "id": "b",
-          "text": "Yes. Every extra {{interestPerGold}} gold earns {{interestPerStep}} more gold of interest"
+          "text": "Roll it away, since it earns no more interest"
         },
         {
           "id": "c",
-          "text": "Yes. Your interest doubles once you pass {{maxInterestGold}} gold"
+          "text": "Keep saving it, so it earns more interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Interest tops out once you hold {{maxInterestGold}} gold, at +{{maxInterest}} gold a round. Gold above that earns nothing extra, so you can spend it without losing any interest."
+      "explanation": "Level 6 around {{level6Round}} is the usual pace, and the gold above {{maxInterestGold}} pays toward it while you keep the full +{{maxInterest}} interest. Rolling it away at level 5 buys a few shops, when a bigger board helps every fight. Saving it earns nothing more, because interest stops growing at {{maxInterestGold}} gold."
     },
     {
-      "question": "You could spend every coin early in the game. Why save gold instead?",
+      "question": "It's 2-5, your health is high, and you hold 24 gold. Nothing in your shop pairs with your units. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Saved gold earns interest, so you get more each round"
+          "text": "Keep the gold, so it earns interest"
         },
         {
           "id": "b",
-          "text": "Held gold makes your units stronger, so you win more fights"
+          "text": "Reroll a few times, looking for something good"
         },
         {
           "id": "c",
-          "text": "The shop gets cheaper when you hold more, so units cost less"
+          "text": "Buy a unit anyway, so your gold gets used"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Saved gold earns interest every round, +{{interestPerStep}} gold for every {{interestPerGold}} gold you hold, and that extra gold adds up fast."
+      "explanation": "Saved gold earns +{{interestPerStep}} for every {{interestPerGold}} you hold, every round, so your 24 gold keeps paying you while you build toward {{maxInterestGold}}. Rerolling with nothing to finish spends gold on luck, and a unit you won't use adds little. Your high health can pay for an early loss, which costs little anyway."
     }
   ]
 }

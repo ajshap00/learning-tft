@@ -3,6 +3,7 @@ import type rulesFile from "@/data/rules.json";
 import type { BoardView } from "@/lib/boards/derive";
 import { resolvePlaceholders } from "@/lib/lessons";
 import type { AugmentCardView, AugmentChoiceView } from "@/lib/lessons/augment-choice";
+import { abilityScales } from "@/lib/game/item-fit";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
 import { availableKinds } from "./bank";
 import { KIND_SUBJECT, sectionOf, type LevelOrRollScenario, type QuizAdvancedPart, type QuizAugment, type QuizAugmentMoment, type QuizBoardData, type QuizKit, type QuizRules, type QuizScenarioData, type QuizUnit } from "./types";
@@ -89,6 +90,8 @@ export function quizUnit(unit: UnitView): QuizUnit {
     ...(unit.role ? { role: unit.role } : {}),
     ...(unit.forms && unit.forms.length > 0 ? { forms: unit.forms } : {}),
     ...(unit.recommendedItems && unit.recommendedItems.length > 0 ? { usualItems: unit.recommendedItems.map((i) => i.id) } : {}),
+    ...(typeof unit.mana === "number" ? { mana: unit.mana } : {}),
+    ...(abilityScales(unit).length > 0 ? { scales: abilityScales(unit) } : {}),
   };
 }
 
@@ -108,6 +111,7 @@ export function quizItem(item: ItemView): ItemView {
     ...(item.statKind ? { statKind: item.statKind } : {}),
     ...(item.statWords ? { statWords: item.statWords } : {}),
     ...(item.stats ? { stats: item.stats } : {}),
+    ...(item.manaOnAttack ? { manaOnAttack: true } : {}),
     ...(item.radiantOf ? { radiantOf: item.radiantOf } : {}),
   };
 }
@@ -188,6 +192,7 @@ export function quizRules(rules: typeof rulesFile): QuizRules {
     interestPerStep: rules.interestPerStep,
     maxInterest: rules.maxInterest,
     maxInterestGold: rules.maxInterestGold,
+    xpCost: rules.xpCost,
     copiesToUpgrade: rules.copiesToUpgrade,
     copiesForThreeStar: rules.copiesForThreeStar,
     upgradedSellLoss: rules.upgradedSellLoss,

@@ -152,7 +152,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "High health can afford a slower search, and the spare above {{maxInterestGold}} earns no interest, so roll just that and keep +{{maxInterest}} a round. Rolling down fits low health. Leveling helps boards whose units are more common higher up, and this one stays at 6."
+      "explanation": "This board stays at level 6 on purpose, so it rolls there, where its 2-cost carry turns up most, and it has no next level to save for. High health can afford a slower search, so roll the gold above {{maxInterestGold}} each round and keep +{{maxInterest}} interest. Rolling down fits low health. Leveling would make the 2-cost carry rarer."
     },
     {
       "question": "It's 5-2 and your health is medium. You hold well over {{maxInterestGold}} gold, and your carry and main tank are still 1-star with pairs on the bench. What do you do?",
@@ -171,7 +171,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Few rounds are left for interest to pay you back, and stage 5 losses are big, so the gold should become upgrades now. A slow roll fits high health earlier in the game. Holding one more round risks a big loss for interest you'll barely use."
+      "explanation": "Few rounds are left for interest to pay you back, and stage 5 losses are big, so the gold should become upgrades now. A slow roll suits a board that stays at a low level, earlier in the game. Holding one more round risks a big loss for interest you'll barely use."
     }
   ],
   "scenarios": [
@@ -301,12 +301,12 @@
       "matters": [
         "Your health is high, so a loss or two costs you less than throwing away interest would.",
         "This plan stays at level 6, where the picture shows 2-cost units turn up most often.",
-        "You hold {{spareGold}} gold above {{maxInterestGold}}, which is gold that earns no extra interest.",
+        "You hold {{spareGold}} gold above {{maxInterestGold}}. Your board isn't leveling, so that gold has no next level to save for.",
         "Your carry and another unit have pairs, so every shop has a few units worth buying."
       ],
       "why": [
         "Rolling only that spare gold is called slow rolling. It keeps +{{interest}} gold in interest coming every round, while each round still gives you a few chances at copies.",
-        "At high health with pairs, the spend-or-save rule says slow roll the spare. Your interest stays the same, because you spend only gold that earns none.",
+        "Slow rolling fits a board like this one, which stays at one level on purpose. A board that levels to 8 would put that gold toward its next level and the big roll at 8 instead.",
         "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than leveling away from it."
       ],
       "changes": [
@@ -388,7 +388,7 @@
       "changes": [
         {
           "if": "With high health",
-          "then": "Keep {{maxInterestGold}} and roll only the rest each round, because your health can take a loss while the interest keeps paying."
+          "then": "Still roll here, since level 8 is where this board rolls, but stop at a higher gold floor. Your health can take a loss while the interest keeps paying."
         },
         {
           "if": "If your carry were already 2-star",

@@ -423,13 +423,14 @@ function items(ctx: PracticeContext): PracticePlan | null {
 }
 
 /**
- * Lesson 7, "Level up or reroll?": a full board, and a second copy of two of
- * its units waiting on the bench, so two pairs and rolling is the right buy
- * (the lesson's cards: pairs mean roll; a unit that would switch on a trait
- * means level). A second copy adds no trait (a trait counts each different
- * unit once), so leveling to field one adds little. The pairs are the
- * cheapest units fighting that the shop can show at this level, so a reroll
- * can find the third copy. The coach answers either move.
+ * Lesson 7, "Level up or reroll?": a full board on the round most players
+ * reach the next level, and a second copy of two of its units waiting on the
+ * bench. The board levels up as usual, so leveling on pace is the right buy
+ * (the lesson's cards: level on pace even without a perfect unit to add;
+ * pairs alone don't mean roll on a board that levels). One Buy XP reaches the
+ * next level, and a second copy from the bench can fill the new slot. The
+ * pairs are the cheapest units fighting that the shop can show at this level,
+ * so a reroll is a real temptation. The coach answers either move.
  */
 function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
   const { kit } = ctx;
@@ -454,14 +455,19 @@ function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
   const gold = rules.xpCost + rules.rerollCost * 2;
   const owned = rules.copiesToUpgrade - 1;
   const both = `${pairs[0].name} and ${pairs[1].name}`;
-  const rolled = (s: SandboxState | null) => (s?.counts.rerolls ?? 0) >= 1;
+  const round = usualRound(level + 1);
+  const leveled = (s: SandboxState | null, start: SandboxState | null) => !!s && !!start && s.level > start.level;
+  const filled = (s: SandboxState | null, start: SandboxState | null) => leveled(s, start) && s!.board.length > start!.board.length;
   return {
     mode: "play",
     highlight: "level",
     seed: 7,
+    frame: { stage: round },
     setup: {
       gold,
       level,
+      // One Buy XP reaches the next level.
+      xp: Math.max(0, xpToNextLevel(level) - rules.xpPerBuy),
       shop,
       // One copy of each fights; the rest of each pair waits on the bench.
       bench: pairs.flatMap((unit) => Array.from({ length: owned - 1 }, () => ({ unit }))),
@@ -470,14 +476,16 @@ function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: "Level up or reroll? Make your move.",
-        why: `Your board is full at level ${level}. You own ${owned} copies each of ${both}. One of each fights, and the other waits on your bench. You have ${gold} gold.`,
-        hint: `Use the lesson's test. Pairs mean roll: each reroll is a chance at the third copy that makes a 2-star. A unit on your bench that would switch on a trait means level. Then press Reroll or Buy XP.`,
-        praise: `Rolling was the right buy. With pairs of ${both}, each reroll is a chance at the third copy that makes a 2-star. Leveling wins instead when the new slot gets a unit worth adding, like one that switches on a trait.`,
-        done: rolled,
-        notQuite: (s) => {
-          if (!s || rolled(s) || s.counts.xpBought < 1) return null;
-          const next = s.gold >= rules.rerollCost ? "You still have gold to reroll." : "Press Start over and try the other move.";
-          return `Leveling pays off when the new slot gets a unit worth adding, like one that switches on a trait. Second copies of ${both} add no trait. So rolling for the third copy is the better buy. ${next}`;
+        why: `It's ${round}, when most players reach level ${level + 1}, and your board levels up as usual. You own ${owned} copies each of ${both}: one of each fights, and the other waits on your bench. You have ${gold} gold.`,
+        hint: `Use the lesson's test. On a board that levels up, level on pace even without a perfect unit to add, because pairs alone don't mean roll. Press Buy XP, then put a unit in the new slot. A second copy from your bench works.`,
+        praise: `Leveling was the right buy. Level ${level + 1} around ${round} keeps your board as big as the boards you meet, and one more unit fights at once. Rolling at your level wins instead when your board stays there on purpose, or when you're losing a lot of health.`,
+        done: (s, _p, start) => filled(s, start),
+        notQuite: (s, _p, start) => {
+          if (!s || !start || filled(s, start)) return null;
+          if (leveled(s, start)) return "The new slot is empty, so your board isn't stronger yet. Put a unit in it: a second copy from your bench works.";
+          if (s.counts.rerolls < 1) return null;
+          const next = s.gold >= rules.xpCost ? "You still have gold to level." : "Press Start over and try the other move.";
+          return `Pairs alone don't mean roll on a board that levels up. At ${round} most players reach level ${level + 1}, so staying behind leaves your board smaller than the boards you meet. ${next}`;
         },
       },
     ],
@@ -914,7 +922,13 @@ function saveMoment(ctx: PracticeContext): Moment | null {
   return { id: "save-or-spend", title: `Stage ${s}: save or spend`, recalls: "Lessons 1, 3 and 7", variants: [healthyPlan, lowPlan], twist: ["Same moment on low health", "Same moment on high health"] };
 }
 
-/** Moment 4, on pace for level 7: two pairs on the bench (roll), or a unit that would switch on a trait (level). */
+/**
+ * Moment 4, the usual round for level 7 on a board that levels up: one Buy XP
+ * reaches it and leaves gold above the top interest step. Two pairs on the
+ * bench (level first; pairs alone don't mean roll, though a roll or two with
+ * the gold above the step is fine), or a unit that would switch on a trait
+ * (level and field it).
+ */
 function levelMoment(ctx: PracticeContext): Moment | null {
   const { kit } = ctx;
   const level = 6;
@@ -943,44 +957,49 @@ function levelMoment(ctx: PracticeContext): Moment | null {
     frame: { stage: round },
     setup: { gold, level, xp, shop, bench, board, rerollShops },
   });
-  const slow = (now: SandboxState) =>
-    now.gold >= rules.maxInterestGold
-      ? ` You still hold ${now.gold} gold, so interest stays at +${rules.maxInterest}. Rolling only the gold above ${rules.maxInterestGold} is slow rolling.`
-      : "";
+  // Gold above the top interest step: it pays for the level and then a roll or two. Copies bought are not counted.
+  const aboveTop = gold - rules.maxInterestGold;
+  const otherwise = " Rolling at your level wins instead when your board stays there on purpose, or when you're losing a lot of health.";
   const pairPlan: PracticePlan = {
     ...common(95, pairs.map((unit) => ({ unit })), [[null, pairs[0]], [null, null, null, pairs[1]]]),
     tasks: [
       {
         instruction: `Your board is full. A second copy each of ${both} waits on your bench. Level up or roll? Make your move, then press End the round.`,
-        why: `It's ${round}, when many players reach level ${level + 1}. You have ${gold} gold.`,
-        hint: `Use lesson 7's test. Pairs mean roll. A unit on your bench that would switch on a trait means level. In stage ${s}, roll only the gold above ${rules.maxInterestGold}, so you keep full interest.`,
+        why: `It's ${round}, when most players reach level ${level + 1}, and your board levels up as usual. You have ${gold} gold.`,
+        hint: `Use lesson 7's test. On a board that levels up, level on pace even without a perfect unit to add: pairs alone don't mean roll. One Buy XP reaches level ${level + 1}. After that, a roll or two with the gold above ${rules.maxInterestGold} is fine, and the big roll waits for level 8 in stage ${stageOf(usualRound(8))}.`,
         praise: "",
         done: () => false,
       },
     ],
     judge: (now, start) => {
-      const rolled = now.counts.rerolls > start.counts.rerolls;
-      const leveled = now.counts.xpBought > start.counts.xpBought;
+      const rolls = now.counts.rerolls - start.counts.rerolls;
+      const spent = rolls * rules.rerollCost + (now.counts.xpBought - start.counts.xpBought) * rules.xpCost;
       const found = now.counts.upgrades - start.counts.upgrades;
-      const other = " Leveling wins instead when a unit on your bench would switch on a trait.";
-      if (rolled) {
-        const well = `Rolling was the right call. With two pairs, each reroll is a chance at a third copy${found > 0 ? `, and you found ${found === 1 ? "one" : "both"}` : ""}.${slow(now)}${other}`;
+      const copies = found > 0 ? ` You also found ${found === 1 ? "a third copy" : "both third copies"}.` : "";
+      if (now.level > start.level) {
+        if (now.board.length < now.level)
+          return {
+            well: `You reached level ${now.level} on pace.`,
+            notQuite: "The new slot is empty, so your board isn't stronger yet. Put a unit in it: a second copy from your bench works, or a unit from the shop.",
+          };
+        if (spent > aboveTop)
+          return {
+            well: `You reached level ${now.level} on pace, and one more unit fights.${copies}`,
+            notQuite: `You spent ${spent} gold on experience and rolls, more than the ${aboveTop} above ${rules.maxInterestGold}. After the level, that gold pays for a roll or two; more eats into the savings for level 8 and the big roll in stage ${stageOf(usualRound(8))}.`,
+          };
         return {
-          well,
-          notQuite:
-            now.gold < rules.maxInterestGold
-              ? `You dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}. In stage ${s}, roll only the gold above ${rules.maxInterestGold}. Save the big roll for level 8 in stage ${stageOf(usualRound(8))}.`
-              : null,
+          well: `You reached level ${now.level} on pace, and one more unit fights, while you keep the savings for level 8.${copies} Pairs alone don't call for a roll on a board that levels up, and they often finish in the big roll at 8.${otherwise}`,
+          notQuite: null,
         };
       }
-      if (leveled)
+      if (rolls > 0)
         return {
-          well: `You reached level ${now.level} on pace.`,
-          notQuite: `Leveling on pace is fine, but the new slot gets no unit worth adding. A second copy adds no trait. With pairs of ${both}, also roll the gold above ${rules.maxInterestGold} for the third copies.`,
+          well: `You looked for copies of ${both}.${copies}`,
+          notQuite: `Pairs alone don't mean roll on a board that levels up. It's ${round}, the usual round for level ${level + 1}, and one Buy XP gets you there with gold above ${rules.maxInterestGold} to spare. Each roll at level ${level} delays levels ${level + 1} and 8.`,
         };
       return {
         well: `You kept full interest on ${now.gold} gold.`,
-        notQuite: `You have two pairs on your bench. The gold above ${rules.maxInterestGold} can roll for the third copies, and you still keep full interest.`,
+        notQuite: `It's ${round}, the usual round for level ${level + 1}, and one Buy XP gets you there while you keep full interest. Staying a level behind leaves your board smaller than the boards you meet.`,
       };
     },
   };
@@ -1000,8 +1019,8 @@ function levelMoment(ctx: PracticeContext): Moment | null {
       tasks: [
         {
           instruction: `Your board is full. ${unit.name} waits on your bench. Level up or roll? Make your move, then press End the round.`,
-          why: `It's ${round}, when many players reach level ${level + 1}. You have ${gold} gold.`,
-          hint: `Use lesson 7's test. Pairs mean roll. A unit on your bench that would switch on a trait means level. ${unit.name} has ${trait.name}, and you have ${countOf(owned, trait.id)} of the ${trait.breakpoints[0]} it needs.`,
+          why: `It's ${round}, when most players reach level ${level + 1}, and your board levels up as usual. You have ${gold} gold.`,
+          hint: `Use lesson 7's test. It's the usual round for level ${level + 1}, and a unit on your bench that would switch on a trait makes the level count even more. ${unit.name} has ${trait.name}, and you have ${countOf(owned, trait.id)} of the ${trait.breakpoints[0]} it needs.`,
           praise: "",
           done: () => false,
         },
@@ -1009,10 +1028,9 @@ function levelMoment(ctx: PracticeContext): Moment | null {
       judge: (now, start) => {
         const leveled = now.level > start.level;
         const rolled = now.counts.rerolls > start.counts.rerolls;
-        const other = " Rolling wins instead when pairs wait on your bench.";
         if (leveled && isOn(now))
           return {
-            well: `You reached level ${now.level} on pace, and ${unit.name} on the board switches on ${trait.name}.${other}`,
+            well: `You reached level ${now.level} on pace, and ${unit.name} on the board switches on ${trait.name}.${otherwise}`,
             notQuite: now.gold < rules.maxInterestGold ? `You dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}.` : null,
           };
         if (leveled)
@@ -1020,7 +1038,7 @@ function levelMoment(ctx: PracticeContext): Moment | null {
         if (rolled)
           return {
             well: now.gold >= rules.maxInterestGold ? "You kept full interest while you looked." : "You looked for upgrades in the shop.",
-            notQuite: `Nothing on your bench pairs, so rerolls are a long shot here. Leveling lets ${unit.name} fight, and that switches on ${trait.name}.`,
+            notQuite: `It's the usual round for level ${level + 1}, and each roll at level ${level} delays it. Leveling lets ${unit.name} fight, and that switches on ${trait.name}.`,
           };
         return {
           well: `You kept full interest on ${now.gold} gold.`,

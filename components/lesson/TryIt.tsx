@@ -1,17 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { practicePlan, showsPartRow, startPart, type PracticePlan, type PracticeTask } from "@/content/lessons/practice";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  endRoundReply,
+  practicePlan,
+  showsPartRow,
+  startPart,
+  type Moment,
+  type PracticePlan,
+  type PracticeTask,
+  type Reply,
+} from "@/content/lessons/practice";
 import { GameScreen } from "@/components/game/GameScreen";
 import { calm } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
+import { framePractice } from "@/lib/game/practice-frame";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
 import { useStepNext, useStepReady } from "./LessonSteps";
+import { PracticeRoundContext } from "./practice-round";
 import { usePressVerb } from "./usePressVerb";
 
 /**
@@ -23,7 +34,14 @@ import { usePressVerb } from "./usePressVerb";
  * row of part buttons stays hidden (unless the task needs it, see
  * content/lessons/practice `showsPartRow`) and no part is picked; the row comes
  * back for free exploring once the tasks are done. A made-up moment: it never
- * reads a live game.
+ * reads a live game. Every practice round's frame (stage bar, your health, the
+ * player list) comes from its own moment (lib/game/practice-frame).
+ *
+ * Lesson 9's plan is a walk through one made-up game (`MomentWalk`): a moment
+ * stepper in the coach, each moment its own round with its own frame, a task
+ * or a choice judged by the coach's End the round button, replies that start
+ * with what went well, Try this moment again, a twist where the moment has one,
+ * and the lesson's "After each game" checklist (`closing`) at the end.
  */
 export function TryIt({
   lessonId,
@@ -31,6 +49,7 @@ export function TryIt({
   screen,
   example,
   fallbackArea,
+  closing,
 }: {
   lessonId: string;
   kit: SandboxKit;
@@ -39,16 +58,136 @@ export function TryIt({
   example: ExampleBoard | null;
   /** Part outlined when the lesson has no practice plan. */
   fallbackArea?: ScreenAreaId;
+  /** Shown when a walk through moments ends: the lesson's own checklist figure. */
+  closing?: ReactNode;
 }) {
   const press = usePressVerb();
+  const round = useContext(PracticeRoundContext);
   const plan = useMemo(() => practicePlan(lessonId, { kit, screen, example, press }), [lessonId, kit, screen, example, press]);
   if (!plan) {
     return <GameScreen key={lessonId} screen={screen} highlight={fallbackArea} />;
   }
+  if (plan.moments && plan.moments.length > 0) {
+    return <MomentWalk key={`${lessonId}-${round}`} moments={plan.moments} kit={kit} screen={screen} round={round} closing={closing} />;
+  }
   return <Practice key={lessonId} plan={plan} kit={kit} screen={screen} />;
 }
 
-function Practice({ plan, kit, screen }: { plan: PracticePlan; kit: SandboxKit; screen: DemoScreen }) {
+/** What a moment of the walk hands its round: where it stands and the buttons that move between moments. */
+type Walk = {
+  moments: Moment[];
+  index: number;
+  /** Moments answered (a task done or a reply given), for the stepper. */
+  answered: boolean[];
+  go: (index: number) => void;
+  retry: () => void;
+  /** The twist button's words for this variant, or null. */
+  twist: string | null;
+  onTwist: () => void;
+  onAnswered: () => void;
+};
+
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+/**
+ * Lesson 9's practice game: one moment at a time, each a fresh round (keyed by moment, variant and attempt). A
+ * replay (`round` above 0) starts a seeded moment on another version and rolls its shops from another seed.
+ * Nothing blocks: Next moment always works, and the step's own Next lights up once the walk is over.
+ */
+function MomentWalk({ moments, kit, screen, round, closing }: { moments: Moment[]; kit: SandboxKit; screen: DemoScreen; round: number; closing?: ReactNode }) {
+  const setReady = useStepReady();
+  const startVariant = useCallback((m: Moment | undefined) => (m?.seeded ? round % m.variants.length : 0), [round]);
+  const [at, setAt] = useState({ index: 0, variant: startVariant(moments[0]), attempt: 0 });
+  const [answered, setAnswered] = useState<boolean[]>(() => moments.map(() => false));
+  const finished = at.index >= moments.length;
+  useEffect(() => {
+    if (finished) setReady(true);
+  }, [finished, setReady]);
+  const go = (index: number) => setAt((a) => ({ index, variant: startVariant(moments[index]), attempt: a.attempt + 1 }));
+
+  if (finished) return <WalkEnd moments={moments} answered={answered} go={go} closing={closing} />;
+  const moment = moments[at.index];
+  const base = moment.variants[at.variant];
+  const plan = { ...base, seed: (base.seed ?? 1) + round * 101 };
+  const walk: Walk = {
+    moments,
+    index: at.index,
+    answered,
+    go,
+    retry: () => setAt((a) => ({ ...a, attempt: a.attempt + 1 })),
+    twist: moment.variants.length > 1 ? (moment.twist?.[at.variant] ?? null) : null,
+    onTwist: () => setAt((a) => ({ ...a, variant: (a.variant + 1) % moment.variants.length, attempt: a.attempt + 1 })),
+    onAnswered: () => setAnswered((d) => (d[at.index] ? d : d.map((x, i) => x || i === at.index))),
+  };
+  return <Practice key={`${at.index}-${at.variant}-${at.attempt}`} plan={plan} kit={kit} screen={screen} walk={walk} />;
+}
+
+/** The end of the walk: what was played, Next to the quick check, and the lesson's "After each game" checklist. */
+function WalkEnd({ moments, answered, go, closing }: { moments: Moment[]; answered: boolean[]; go: (index: number) => void; closing?: ReactNode }) {
+  const stepNext = useStepNext();
+  return (
+    <div className="space-y-5">
+      <aside aria-label="Coach" className="animate-rise rounded-card bg-surface p-5 shadow-card">
+        <p className="mb-2 text-sm font-bold tracking-wide text-ink-muted uppercase">Practice round on made-up moments</p>
+        <div aria-live="polite">
+          <p className="flex items-center gap-2 text-2xl font-extrabold text-correct">
+            <CheckIcon size={26} />
+            You played one game in {WORDS[moments.length] ?? moments.length} moments
+          </p>
+          <p className="mt-2 max-w-prose text-base text-ink">
+            From your opening to the last spend, each moment used a lesson you&apos;ve done. After a real game, look back with the
+            checklist below, and pick one thing to try next game.
+          </p>
+        </div>
+        <MomentStepper moments={moments} index={moments.length} answered={answered} go={go} />
+        <div className="mt-4 flex flex-wrap gap-3">
+          {stepNext && (
+            <Button variant="advance" size="lg" onClick={stepNext.go} className="max-sm:w-full">
+              Next: {stepNext.label}
+              <ArrowRightIcon />
+            </Button>
+          )}
+          <Button variant="secondary" onClick={() => go(0)} className="max-sm:w-full">
+            <RetryIcon size={18} />
+            Play the game again
+          </Button>
+        </div>
+      </aside>
+      {closing && <div className="max-w-md">{closing}</div>}
+    </div>
+  );
+}
+
+/** One segment per moment (green answered, sky now), each a button to that moment. */
+function MomentStepper({ moments, index, answered, go }: { moments: Moment[]; index: number; answered: boolean[]; go: (index: number) => void }) {
+  return (
+    <ol aria-label="Moments" className="m-0 mt-3 flex list-none gap-1.5 p-0">
+      {moments.map((m, i) => (
+        <li key={m.id} className="flex-1">
+          <button
+            type="button"
+            onClick={() => go(i)}
+            aria-current={i === index ? "step" : undefined}
+            title={m.title}
+            className="group flex h-11 w-full cursor-pointer items-center rounded-control bg-transparent"
+          >
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-full rounded-full transition-colors duration-150 group-hover:h-2 ${
+                i === index ? "bg-sky" : answered[i] ? "bg-correct" : "bg-sunken ring-1 ring-line"
+              }`}
+            />
+            <span className="sr-only">
+              Moment {i + 1}: {m.title} ({i === index ? "now" : answered[i] ? "played" : "to play"})
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Practice({ plan, kit, screen, walk }: { plan: PracticePlan; kit: SandboxKit; screen: DemoScreen; walk?: Walk }) {
   const [game, setGame] = useState<SandboxState | null>(null);
   const [first, setFirst] = useState<SandboxState | null>(null);
   const [picked, setPicked] = useState<ScreenAreaId | null>(null);
@@ -59,7 +198,25 @@ function Practice({ plan, kit, screen }: { plan: PracticePlan; kit: SandboxKit; 
     (next: Cues) => setCues((c) => (c.asking === next.asking && c.explore === next.explore && c.done === next.done && c.hint === next.hint ? c : next)),
     [],
   );
-  const progress = useProgress(plan, game, picked, first);
+  const progress = useProgress(plan, game, picked, first, !walk);
+  // The frame from this round's own moment: its stage, your health and level, the other players at the same point.
+  const framed = useMemo(() => (plan.mode === "play" && plan.setup ? framePractice(screen, plan.setup.level, plan.frame) : screen), [plan, screen]);
+  // End the round: the coach's reply for the state then. Any change after it (or Start over) puts the button back.
+  const [ended, setEnded] = useState<{ at: SandboxState; reply: Reply } | null>(null);
+  const reply = ended && ended.at === game ? ended.reply : null;
+  const endRound = plan.judge
+    ? () => {
+        if (!game || !first) return;
+        setEnded({ at: game, reply: endRoundReply(plan, game, first) });
+        walk?.onAnswered();
+      }
+    : null;
+  const taskDone = progress.allDone;
+  const onAnswered = walk?.onAnswered;
+  useEffect(() => {
+    if (taskDone) onAnswered?.();
+  }, [taskDone, onAnswered]);
+  const moment = walk ? { walk, reply, endRound, framed, game } : null;
 
   function onState(state: SandboxState) {
     setGame(state);
@@ -72,7 +229,7 @@ function Practice({ plan, kit, screen }: { plan: PracticePlan; kit: SandboxKit; 
     // The coach sits above the picture (the picture needs the full width) and stays in view while you play on wide
     // screens; on narrower ones, where it scrolls away, a short copy rides under the picture (CoachStrip).
     <div className="space-y-5">
-      <Coach plan={plan} progress={progress} presses={presses} onCues={onCues} />
+      <Coach plan={plan} progress={progress} presses={presses} onCues={onCues} moment={moment} />
       {/* While a "press the part" task waits, every part of the picture shows its own outline (GameScreen `asking`), the same for all, so none gives the answer away. */}
       <div className="min-w-0">
         {cues.explore && (
@@ -81,7 +238,8 @@ function Practice({ plan, kit, screen }: { plan: PracticePlan; kit: SandboxKit; 
           </p>
         )}
         <GameScreen
-          screen={screen}
+          screen={framed}
+          enemySide={plan.enemySide}
           mode={plan.mode}
           kit={kit}
           setup={plan.setup}
@@ -96,11 +254,11 @@ function Practice({ plan, kit, screen }: { plan: PracticePlan; kit: SandboxKit; 
           }}
           onState={onState}
           asking={cues.asking}
-          coach={<CoachStrip plan={plan} progress={progress} presses={presses} />}
+          coach={<CoachStrip plan={plan} progress={progress} presses={presses} moment={moment} />}
         />
       </div>
       {/* Quiet, just above the step's own Next button. */}
-      {!cues.done && <p className="m-0 text-right text-sm text-ink-muted">You can press Next at any time.</p>}
+      {!cues.done && !walk && <p className="m-0 text-right text-sm text-ink-muted">You can press Next at any time.</p>}
     </div>
   );
 }
@@ -148,7 +306,17 @@ type Progress = {
   notQuite: string | null;
 };
 
-function useProgress(plan: PracticePlan, game: SandboxState | null, picked: ScreenAreaId | null, first: SandboxState | null): Progress {
+/** A walk's moment as the coach and its strip need it (null outside a walk). */
+type MomentView = { walk: Walk; reply: Reply | null; endRound: (() => void) | null; framed: DemoScreen; game: SandboxState | null } | null;
+
+function useProgress(
+  plan: PracticePlan,
+  game: SandboxState | null,
+  picked: ScreenAreaId | null,
+  first: SandboxState | null,
+  /** False inside a walk: the walk lights the step's Next once it is over, not each moment. */
+  readies = true,
+): Progress {
   const setReady = useStepReady();
   const total = plan.tasks.length;
   // Tasks once done stay done (except checklist items marked live).
@@ -160,8 +328,8 @@ function useProgress(plan: PracticePlan, game: SandboxState | null, picked: Scre
   const doneCount = advanced.filter(Boolean).length;
   const allDone = doneCount === total;
   useEffect(() => {
-    setReady(allDone);
-  }, [allDone, setReady]);
+    if (readies) setReady(allDone);
+  }, [allDone, setReady, readies]);
 
   const current = plan.checklist ? advanced.findIndex((t) => !t) : doneCount;
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
@@ -180,12 +348,14 @@ function Coach({
   progress,
   presses,
   onCues,
+  moment,
 }: {
   plan: PracticePlan;
   progress: Progress;
   presses: number;
   /** Tells the picture whether a "press this part" task is waiting (so it can look pressable), and whether its part buttons show. */
   onCues: (cues: Cues) => void;
+  moment: MomentView;
 }) {
   const stepNext = useStepNext();
   const { ticked, total, allDone, current, task, lastDone, missed, notQuite } = progress;
@@ -197,6 +367,64 @@ function Coach({
   useEffect(() => {
     onCues({ asking, explore, done: allDone, hint });
   }, [asking, explore, allDone, hint, onCues]);
+
+  if (moment) {
+    const { walk, reply } = moment;
+    const waiting = !reply && !allDone;
+    return (
+      <aside
+        aria-label="Coach"
+        className="rounded-card bg-surface p-5 shadow-card lg:sticky lg:top-2 lg:z-30 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-x-8 lg:shadow-lift"
+      >
+        <div className="min-w-0">
+          <MomentHead moment={moment} plan={plan} />
+          <div aria-live="polite" className="mt-3">
+            {reply ? (
+              <ReplyLines key={`${reply.well}|${reply.notQuite}`} reply={reply} />
+            ) : allDone ? (
+              <DoneLine key="done" text={plan.tasks[total - 1].praise} />
+            ) : (
+              <>
+                {lastDone >= 0 && <DoneLine key={lastDone} text={plan.tasks[lastDone].praise} />}
+                {task && (
+                  <div key={current} className={`animate-rise ${lastDone >= 0 ? "mt-3" : ""}`}>
+                    {total > 1 && (
+                      <p className="mb-1 text-sm font-bold text-sky">
+                        Task {current + 1} of {total}
+                      </p>
+                    )}
+                    <p className="text-xl leading-snug font-extrabold">{task.instruction}</p>
+                    {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
+                    {missed ? <MissLine key={presses} lead="Not that one: " text={missedLine(missed)} /> : notQuite && <MissLine key={notQuite} lead="Not quite: " text={notQuite} />}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          <MomentActions moment={moment} waiting={waiting} />
+        </div>
+        <div>
+          {task && waiting && (
+            <div className="mt-4 lg:mt-0">
+              <button
+                type="button"
+                aria-expanded={hintFor === current}
+                onClick={() => setHintFor(hintFor === current ? null : current)}
+                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-primary hover:bg-raised"
+              >
+                <QuestionIcon size={18} />
+                {hintFor === current ? "Hide the hint" : "Show me how"}
+              </button>
+              <Collapse open={hintFor === current} className="pt-1">
+                <p className="m-0 rounded-control bg-sunken px-3 py-2.5 text-base">{task.hint}</p>
+              </Collapse>
+            </div>
+          )}
+          <MomentStepper moments={walk.moments} index={walk.index} answered={walk.answered} go={walk.go} />
+        </div>
+      </aside>
+    );
+  }
 
   return (
     <aside
@@ -337,11 +565,12 @@ function Coach({
  * text is hidden from screen readers (its Next button is not). Wide screens keep the coach in view and skip it.
  * When a new reply comes while the strip is partly off screen, the page scrolls just enough to show it.
  */
-function CoachStrip({ plan, progress, presses }: { plan: PracticePlan; progress: Progress; presses: number }) {
+function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; progress: Progress; presses: number; moment: MomentView }) {
   const stepNext = useStepNext();
   const { ticked, total, allDone, current, task, lastDone, missed, notQuite } = progress;
   const box = useRef<HTMLDivElement>(null);
-  const said = allDone ? "done" : `${current}|${lastDone}|${missed ? presses : ""}|${notQuite ?? ""}`;
+  const answer = moment?.reply ? `|${moment.reply.well}|${moment.reply.notQuite}` : "";
+  const said = (allDone ? "done" : `${current}|${lastDone}|${missed ? presses : ""}|${notQuite ?? ""}`) + answer;
   const lastSaid = useRef(said);
   useEffect(() => {
     if (lastSaid.current === said) return;
@@ -359,6 +588,43 @@ function CoachStrip({ plan, progress, presses }: { plan: PracticePlan; progress:
     });
     return () => cancelAnimationFrame(frame);
   }, [said]);
+
+  if (moment) {
+    const { walk, reply } = moment;
+    const waiting = !reply && !allDone;
+    const line = missed
+      ? { lead: "Not that one: ", text: missedLine(missed), key: `m-${presses}` }
+      : notQuite
+        ? { lead: "Not quite: ", text: notQuite, key: `n-${notQuite}` }
+        : null;
+    return (
+      <div ref={box} className="space-y-2">
+        {/* A copy of the coach above (which speaks every change once); the buttons below are real. */}
+        <div aria-hidden="true" className="space-y-2">
+          <p className="m-0 px-1 text-sm font-bold text-sky">
+            Moment {walk.index + 1} of {walk.moments.length}: {walk.moments[walk.index].title}
+          </p>
+          {reply ? (
+            <ReplyLines key={`${reply.well}|${reply.notQuite}`} reply={reply} compact />
+          ) : allDone ? (
+            <DoneLine key="done" text={plan.tasks[total - 1].praise} compact />
+          ) : (
+            <>
+              {line ? <MissLine key={line.key} lead={line.lead} text={line.text} compact /> : lastDone >= 0 && <DoneLine key={lastDone} text={plan.tasks[lastDone].praise} compact />}
+              {task && (
+                <p key={current} className="m-0 animate-rise px-1 text-base leading-snug">
+                  {total > 1 && <span className="mr-1.5 text-sm font-bold text-sky">Task {current + 1} of {total}:</span>}
+                  <strong className="font-extrabold">{task.instruction}</strong>
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        <MomentActions moment={moment} waiting={waiting} compact />
+        <MomentStepper moments={walk.moments} index={walk.index} answered={walk.answered} go={walk.go} />
+      </div>
+    );
+  }
 
   if (allDone) {
     return (
@@ -413,6 +679,108 @@ function CoachStrip({ plan, progress, presses }: { plan: PracticePlan; progress:
           <strong className="font-extrabold">{task.instruction}</strong>
         </p>
       )}
+    </div>
+  );
+}
+
+/** The moment's heading in the coach: the practice-round label, where it is in the walk, its title and its facts (stage, health, gold, level). */
+function MomentHead({ moment, plan }: { moment: NonNullable<MomentView>; plan: PracticePlan }) {
+  const { walk, framed, game } = moment;
+  const m = walk.moments[walk.index];
+  const health = framed.players.find((p) => p.you)?.health;
+  const gold = game?.gold ?? plan.setup?.gold ?? 0;
+  const level = game?.level ?? plan.setup?.level ?? 0;
+  return (
+    <div>
+      <p className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">Practice round on made-up moments</p>
+      <p className="mt-1 mb-0 text-sm font-bold text-sky">
+        Moment {walk.index + 1} of {walk.moments.length} · {m.recalls}
+      </p>
+      <h3 className="mt-0.5 text-2xl leading-tight">{m.title}</h3>
+      <p className="m-0 mt-1 text-base text-ink-muted tabular">
+        Round {framed.stage} · {health} health · {gold} gold · level {level}
+      </p>
+    </div>
+  );
+}
+
+/** The reply to End the round: what went well first, then "Not quite" with the reason. */
+function ReplyLines({ reply, compact = false }: { reply: Reply; compact?: boolean }) {
+  const box = compact ? "px-2.5 py-2 text-sm leading-snug" : "px-3 py-2.5 text-base";
+  const size = compact ? 18 : 20;
+  return (
+    <div className="animate-rise space-y-2">
+      <p className={`m-0 flex gap-2 rounded-control bg-correct-tint ${box}`}>
+        <CheckIcon size={size} className="mt-0.5 shrink-0 text-correct" />
+        <span>{reply.well}</span>
+      </p>
+      {reply.notQuite && (
+        <p className={`m-0 flex gap-2 rounded-control bg-retry-tint ${box}`}>
+          <RetryIcon size={size} className="mt-0.5 shrink-0 text-retry" />
+          <span>
+            <strong className="font-bold text-retry">Not quite: </strong>
+            {reply.notQuite}
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
+function DoneLine({ text, compact = false }: { text: string; compact?: boolean }) {
+  return (
+    <p className={`m-0 flex animate-rise gap-2 rounded-control bg-correct-tint ${compact ? "px-2.5 py-2 text-sm leading-snug" : "px-3 py-2.5 text-base"}`}>
+      <CheckIcon size={compact ? 18 : 20} className="mt-0.5 shrink-0 text-correct" />
+      <span>
+        <strong className="font-bold text-correct">Done. </strong>
+        {text}
+      </span>
+    </p>
+  );
+}
+
+function MissLine({ lead, text, compact = false }: { lead: string; text: string; compact?: boolean }) {
+  return (
+    <p className={`m-0 flex animate-pop gap-2 rounded-control bg-retry-tint ${compact ? "px-2.5 py-2 text-sm leading-snug" : "mt-3 px-3 py-2.5 text-base"}`}>
+      <RetryIcon size={compact ? 18 : 20} className="mt-0.5 shrink-0 text-retry" />
+      <span>
+        <strong className="font-bold text-retry">{lead}</strong>
+        {text}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * The moment's buttons, the site's own, outside the picture: End the round while a choice waits, then Try this
+ * moment again, the twist when the moment has one, and Next moment (always there: nothing blocks).
+ */
+function MomentActions({ moment, waiting, compact = false }: { moment: NonNullable<MomentView>; waiting: boolean; compact?: boolean }) {
+  const { walk, endRound } = moment;
+  const last = walk.index === walk.moments.length - 1;
+  const grow = compact ? "max-sm:grow" : "";
+  return (
+    <div className={`flex flex-wrap gap-2 ${compact ? "" : "mt-4"}`}>
+      {waiting && endRound && (
+        <Button variant="primary" onClick={endRound} className={grow}>
+          End the round
+        </Button>
+      )}
+      {!waiting && (
+        <Button variant="secondary" onClick={walk.retry} className={grow}>
+          <RetryIcon size={18} />
+          Try this moment again
+        </Button>
+      )}
+      {!waiting && walk.twist && (
+        <Button variant="secondary" onClick={walk.onTwist} className={grow}>
+          {walk.twist}
+        </Button>
+      )}
+      <Button variant={waiting ? "ghost" : "advance"} onClick={() => walk.go(walk.index + 1)} className={grow}>
+        {last ? "Finish the game" : "Next moment"}
+        <ArrowRightIcon />
+      </Button>
     </div>
   );
 }

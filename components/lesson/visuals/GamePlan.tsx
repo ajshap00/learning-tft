@@ -19,7 +19,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: pairs upgrade into 2-stars quickly, and early losses cost only a little health while you build.",
     steps: [
       "Buy units you can pair up, so they upgrade quickly.",
-      "Pick up the item parts the monsters drop.",
+      "Pick up the components the monsters drop.",
       "Fill every slot your level allows.",
     ],
   },
@@ -28,7 +28,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     title: "Build items, save gold",
     why: "Why: gold saved early earns interest in every round still to come, and items help in every fight.",
     steps: [
-      "Combine item parts into finished items.",
+      "Combine components into finished items.",
       `Save toward ${rules.maxInterestGold} gold, spending only the gold above your last full ${rules.interestPerGold}.`,
       `Pick an augment at ${rules.augmentRounds.split(",")[0]}.`,
     ],

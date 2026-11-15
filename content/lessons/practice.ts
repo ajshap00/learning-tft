@@ -1,16 +1,20 @@
 import rules from "@/data/rules.json";
 import type { ScreenAreaId } from "@/components/guide/screen-areas";
 import { damageFit } from "@/lib/game/item-fit";
+import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
+import { healthAt, nextRound, stageForLevel, type PracticeFrame } from "@/lib/game/practice-frame";
 import {
   activeTraitIds,
   allPieces,
   BOARD_COLS,
+  BOARD_ROWS,
   shopOddsFor,
   xpToNextLevel,
   type SandboxKit,
   type SandboxSetup,
   type SandboxState,
 } from "@/lib/game/sandbox";
+import { getLevelling, levelTimingPlaceholders } from "@/lib/levelling";
 import type { ExampleBoard, ExamplePiece } from "@/lib/boards/example-steps";
 import { finalPiece, practiceUnits } from "@/lib/lessons/example-boards";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
@@ -72,6 +76,41 @@ export type PracticePlan = {
   /** All tasks at once, in any order (free play), instead of one at a time. */
   checklist?: boolean;
   tasks: PracticeTask[];
+  /**
+   * The frame around the round (stage bar, your health, the player list): lib/game/practice-frame. Left out, it is
+   * worked out from the setup's level, so every Try it shows a stage and players that fit its own moment.
+   */
+  frame?: PracticeFrame;
+  /** A static "their strongest units are on this side" marker over one side of the board (components/game/GameScreen). */
+  enemySide?: "left" | "right";
+  /**
+   * A choice the coach judges when the player presses End the round (the site's own button, in the coach): the
+   * reply for the state then (`endRoundReply`). Its task waits until then.
+   */
+  judge?: (now: SandboxState, start: SandboxState) => Reply;
+  /** Lesson 9's walk through one made-up game: the moments in order, each a plan of its own. The plan's own fields are the first moment's. */
+  moments?: Moment[];
+};
+
+/** The coach's answer to End the round: what went well first, then "Not quite: ..." with the reason when the move was weaker. */
+export type Reply = { well: string; notQuite: string | null };
+
+/**
+ * One moment of lesson 9's practice game: a heading, the lessons it calls back
+ * to, and its plan. A second variant is either the same moment with a twist (a
+ * button in the coach after the reply) or a second seeded version (`seeded`: a
+ * replay starts on the other one).
+ */
+export type Moment = {
+  id: string;
+  title: string;
+  /** "Lessons 3 and 7": the lessons the moment uses. */
+  recalls: string;
+  variants: PracticePlan[];
+  /** Per variant, the button that opens the next one once this one is answered: "Same moment on low health". */
+  twist?: string[];
+  /** The variants are versions of one moment: a replay starts on a different one. */
+  seeded?: boolean;
 };
 
 /**
@@ -314,17 +353,17 @@ function items(ctx: PracticeContext): PracticePlan | null {
     },
     tasks: [
       {
-        instruction: `Put an item part on ${carry.name}, your carry at the back.`,
+        instruction: `Put a component on ${carry.name}, your carry at the back.`,
         why: "Your carry is the unit you want to deal most of the damage, so it gets your items first.",
-        hint: `Press an item part in the storage on the left, under the traits. Then press ${carry.name} at the back of your board.`,
-        praise: "One part on. A part gives a small bonus by itself.",
+        hint: `Press a component in the storage on the left, under the traits. Then press ${carry.name} at the back of your board.`,
+        praise: "One component on. A component gives a small bonus by itself.",
         done: (s) => (onBoardAt(s, carry.id)?.items.length ?? 0) >= 1,
       },
       {
-        instruction: `Give ${carry.name} a second part to make a finished item.`,
-        why: `Two parts combine into one finished item. For example, ${parts.first.name} and ${parts.second.name} make ${parts.result.name}.`,
-        hint: `Press another part in the storage, then press ${carry.name} again.`,
-        praise: "Two parts became one finished item. Point at it to read what it does.",
+        instruction: `Give ${carry.name} a second component to make a finished item.`,
+        why: `Two components combine into one finished item. For example, ${parts.first.name} and ${parts.second.name} make ${parts.result.name}.`,
+        hint: `Press another component in the storage, then press ${carry.name} again.`,
+        praise: "Two components became one finished item. Point at it to read what it does.",
         done: (s) => (onBoardAt(s, carry.id)?.items ?? []).some((i) => !i.isComponent),
       },
     ],
@@ -509,53 +548,621 @@ function positioning(ctx: PracticeContext): PracticePlan | null {
   };
 }
 
-function firstGamePlan(ctx: PracticeContext): PracticePlan | null {
-  const t = team(ctx);
-  if (!t) return null;
-  const parts = { first: t.parts[0], second: t.parts[1] };
-  const spare = t.others[0].unit;
-  const target = rules.interestPerGold;
-  const gotBoth = (s: SandboxState | null) => (s?.counts.bought ?? 0) >= 1 && (s?.counts.itemsMade ?? 0) >= 1;
-  return {
+// ---------------------------------------------------------------------------
+// Lesson 9: one game in six moments
+
+/** Interest at the end of a round on `gold` held (data/rules.json): one step per full `interestPerGold`, capped. */
+export function interestFor(gold: number): number {
+  return Math.min(Math.floor(Math.max(0, gold) / rules.interestPerGold) * rules.interestPerStep, rules.maxInterest);
+}
+
+/** The coach's answer to End the round for this moment, or a plain fallback when the moment judges nothing. */
+export function endRoundReply(plan: PracticePlan, now: SandboxState, start: SandboxState): Reply {
+  if (plan.judge) return plan.judge(now, start);
+  return { well: `You end the round on ${now.gold} gold, so you earn +${interestFor(now.gold)} interest.`, notQuite: null };
+}
+
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const levelRound = levelTimingPlaceholders(getLevelling());
+/** The first round of the usual timing for `level` ("3-5 or 4-1" -> "3-5"). */
+const usualRound = (level: number) => (levelRound[`level${level}Round`] ?? "").split(" or ")[0];
+const stageOf = (round: string) => Number(round.split("-")[0]);
+const middle = Math.floor(BOARD_COLS / 2);
+/** Which half of the board a column is on: -1 left, 1 right, 0 the middle column. */
+const half = (col: number) => Math.sign(col - middle);
+
+/** Traits switched on by these units on the board (each different unit once). */
+function switchedOn(kit: SandboxKit, list: UnitView[]): Set<string> {
+  const ids = [...new Set(list.map((u) => u.id))].map((id) => list.find((u) => u.id === id)!);
+  return new Set(
+    kit.traits
+      .filter((t) => t.breakpoints.length > 0 && ids.filter((u) => u.traits.some((r) => r.id === t.id)).length >= t.breakpoints[0])
+      .map((t) => t.id),
+  );
+}
+
+/** How many different units of `list` carry the trait. */
+const countOf = (list: UnitView[], traitId: string) => new Set(list.filter((u) => u.traits.some((r) => r.id === traitId)).map((u) => u.id)).size;
+
+type Spot = { unit: UnitView; row: number; col: number; stars?: number; items?: ItemView[] };
+
+/** The spots with clashes moved: a unit whose space is taken goes to the nearest free space in its own two rows, else anywhere free. */
+function placeAll(list: Spot[]): Spot[] {
+  const taken = new Set<string>();
+  const key = (row: number, col: number) => `${row}-${col}`;
+  return list.map((p) => {
+    let { row, col } = p;
+    if (taken.has(key(row, col))) {
+      const front = row < BOARD_ROWS / 2;
+      const rows = [row, ...Array.from({ length: BOARD_ROWS }, (_, r) => r).filter((r) => r !== row && r < BOARD_ROWS / 2 === front), ...Array.from({ length: BOARD_ROWS }, (_, r) => r).filter((r) => r < BOARD_ROWS / 2 !== front)];
+      const cols = Array.from({ length: BOARD_COLS }, (_, c) => c).sort((a, b) => Math.abs(a - col) - Math.abs(b - col));
+      const free = rows.flatMap((r) => cols.map((c) => ({ r, c }))).find(({ r, c }) => !taken.has(key(r, c)));
+      if (free) ({ r: row, c: col } = free);
+    }
+    taken.add(key(row, col));
+    return { ...p, row, col };
+  });
+}
+
+/** Units for a shop: any of `costs`, never one in `used`, preferring ones that share no trait with `avoid` (so they pair with nothing and switch on nothing). */
+function shopFill(kit: SandboxKit, used: UnitView[], costs: number[], avoid: UnitView[] = []): (UnitView | null)[] {
+  const avoidTraits = new Set(avoid.flatMap((u) => u.traits.map((t) => t.id)));
+  const taken = [...used];
+  return costs.map((cost) => {
+    const quiet = (u: UnitView) => !u.traits.some((t) => avoidTraits.has(t.id));
+    const unit =
+      pickUnit(kit, taken, (u) => u.cost === cost && quiet(u)) ?? pickUnit(kit, taken, (u) => u.cost === cost) ?? pickUnit(kit, taken, quiet) ?? pickUnit(kit, taken);
+    if (unit) taken.push(unit);
+    return unit ?? null;
+  });
+}
+
+/** A unit owned at `stars` or more (board or bench). Joined copies get a new uid, so this keys on the unit's id. */
+const ownsAt = (s: SandboxState, unitId: string, stars: number) => allPieces(s).some((p) => p.unit.id === unitId && p.stars >= stars);
+
+/** The setup's board as unit list (for trait counts). */
+const unitsOf = (list: Spot[]) => list.map((p) => p.unit);
+
+type Team = NonNullable<ReturnType<typeof team>>;
+
+/**
+ * The mid-game board both stage 3 moments share: the early units on their
+ * early spaces, then the first units the board's stage walk adds that the shop
+ * offers at that level, on their saved spaces, until it fills `level`.
+ */
+function midBoard(ctx: PracticeContext, level: number): Spot[] | null {
+  const ex = ctx.example;
+  if (!ex) return null;
+  const odds = shopOddsFor(level, ctx.kit.rules);
+  const early = ex.early.pieces.map(at);
+  const order = (ex.walk?.arrivals ?? []).map((a) => ex.final.pieces.find((p) => p.unit.id === a.id)).filter((p): p is ExamplePiece => !!p);
+  const later = [...order, ...ex.final.pieces].filter(
+    (p, i, all) => all.indexOf(p) === i && !early.some((e) => e.unit.id === p.unit.id) && (odds[p.unit.cost - 1] ?? 0) > 0,
+  );
+  const board = placeAll([...early, ...later.map(at)].slice(0, level));
+  return board.length === level ? board : null;
+}
+
+/** Moment 1, stage 2: buy the third copy of a pair, then field a unit that switches on a trait. */
+function openingMoment(ctx: PracticeContext, t: Team): Moment | null {
+  const { kit, example } = ctx;
+  if (!example) return null;
+  const early = example.early.pieces;
+  const copy = t.copy.unit;
+  const pick = kit.traits
+    .map((trait) => ({ trait, first: trait.breakpoints[0] ?? 0, members: early.filter((p) => p.unit.traits.some((r) => r.id === trait.id)) }))
+    .filter((c) => c.first >= 2 && c.first <= 3 && c.members.length >= c.first && c.members.some((p) => p.unit.id !== copy.id))
+    .sort((a, b) => a.first - b.first || b.members.length - a.members.length || a.trait.name.localeCompare(b.trait.name))[0];
+  if (!pick) return null;
+  const { trait, first } = pick;
+  const joiner = [...pick.members].reverse().find((p) => p.unit.id !== copy.id)!.unit;
+  // One copy of the pair fights; the trait has one unit too few on the board; others from the early board fill it to three.
+  const board: Spot[] = [at(t.copy)];
+  for (const p of pick.members) if (countOf(unitsOf(board), trait.id) < first - 1 && p.unit.id !== joiner.id && !board.some((b) => b.unit.id === p.unit.id)) board.push(at(p));
+  for (const p of early) if (board.length < 3 && !board.some((b) => b.unit.id === p.unit.id) && p.unit.id !== joiner.id && !p.unit.traits.some((r) => r.id === trait.id)) board.push(at(p));
+  const placed = placeAll(board);
+  if (countOf(unitsOf(placed), trait.id) !== first - 1 || switchedOn(kit, unitsOf(placed)).has(trait.id)) return null;
+  const level = placed.length + 1;
+  const owned = [...unitsOf(placed), joiner];
+  const [a, b, c] = shopFill(kit, [...early.map((p) => p.unit), joiner], [1, 2, 1], owned);
+  const stage = stageForLevel(Math.max(level, 4));
+  const s = stageOf(stage);
+  const pairs = rules.copiesToUpgrade - 1;
+  // A unit bought that is neither the copy nor the trait unit pairs with nothing you own.
+  const stray = (st: SandboxState | null, first0: SandboxState | null) => {
+    const extra = boughtPieces(st, first0).find((p) => p.unit.id !== copy.id && p.unit.id !== joiner.id);
+    if (!extra || !st) return null;
+    const fielded = st.board.map((q) => q.unit);
+    const lights = switchedOn(kit, [...fielded, extra.unit]).size > switchedOn(kit, fielded).size;
+    return `${extra.unit.name} pairs with nothing you own${lights ? "" : " and switches on no trait"}, so it adds no upgrade${lights ? "" : " or trait"}. Sell it to get its gold back (press it on your bench, then press Sell).`;
+  };
+  const isOn = (st: SandboxState | null) => (st ? activeTraitIds(st, kit).includes(trait.id) : false);
+  const plan: PracticePlan = {
     mode: "play",
     highlight: "shop",
-    seed: 9,
-    checklist: true,
+    seed: 91,
+    frame: { stage },
     setup: {
-      gold: 20,
-      level: 4,
-      items: [parts.first, parts.second],
-      bench: [{ unit: spare }],
-      board: [at(t.melee), at(t.ranged)],
+      gold: copy.cost + joiner.cost + 1,
+      level,
+      shop: [a, copy, b, joiner, c],
+      bench: [{ unit: copy }],
+      board: placed,
     },
     tasks: [
       {
-        instruction: "Buy a unit.",
-        hint: "Press a card in the shop. Reroll if you want different units.",
-        praise: "Bought. It sits on your bench until you put it on the board.",
-        done: (s) => (s?.counts.bought ?? 0) >= 1,
+        instruction: `You own ${pairs} copies of ${copy.name}, and the shop shows a third. Buy it.`,
+        why: `It's early in stage ${s}. ${rules.copiesToUpgrade} copies make a 2-star, which is often stronger than a pricier 1-star.`,
+        hint: `It's the shop card with the same picture as your ${copy.name}. Press it to buy it for ${copy.cost} gold.`,
+        praise: `Your ${copy.name} is 2-star now, and it stays on the board.`,
+        done: (st) => (st ? ownsAt(st, copy.id, 2) : false),
+        notQuite: (st, _p, first0) => stray(st, first0),
       },
       {
-        instruction: "Put a unit you bought onto the board.",
-        hint: "Press it on the bench, then press an empty space on the board.",
-        praise: "It's on the board now, so it fights for you.",
-        done: (s, _p, start) => Boolean(s && start && s.board.some((p) => p.uid >= start.nextUid)),
-      },
-      {
-        instruction: "Make a finished item from two parts.",
-        hint: "Press a part in the storage, then a unit. Do it again with the second part on the same unit.",
-        praise: "Item made. It helps that unit in every fight from now on.",
-        done: (s) => (s?.counts.itemsMade ?? 0) >= 1,
-      },
-      {
-        instruction: `Finish with ${target} gold or more.`,
-        hint: "Stop spending once you are close, or sell a unit you do not need.",
-        praise: "In a real game, that saved gold would earn interest at the end of the round.",
-        done: (s) => gotBoth(s) && (s?.gold ?? 0) >= target,
-        live: true,
+        instruction: `${trait.name} switches on with ${first} units, and you have ${first - 1} on the board. Buy ${joiner.name} and put it on the board.`,
+        why: `${joiner.name} has ${trait.name}, and a trait counts each different unit on the board once.`,
+        hint: `Press the ${joiner.name} card to buy it, then press it on your bench and press an empty space on the board. Watch the trait list.`,
+        praise: `${trait.name} is on, so your opening is stronger. If you still lose a fight, a stage ${s} loss costs ${stageBaseDamage(s)} health plus ${rules.playerDamagePerUnit} for each enemy unit left standing, which is fine while you build.`,
+        done: isOn,
+        notQuite: (st, _p, first0) => stray(st, first0),
       },
     ],
   };
+  return { id: "opening", title: `Stage ${s}: your opening`, recalls: "Lessons 1, 4 and 5", variants: [plan] };
+}
+
+/** Moment 2, after stage 2's carousel: combine two components on one unit. */
+function itemsMoment(ctx: PracticeContext, t: Team, opening: PracticePlan): Moment | null {
+  const { kit, example } = ctx;
+  if (!example) return null;
+  const s = stageOf(opening.frame?.stage ?? stageForLevel(4));
+  const stage = nextRound(`${s}-${rules.carouselRound}`);
+  // Two more components from the carry's and the tank's saved items, so the storage holds only components this board uses.
+  const saved = [finalPiece(example, example.carryId), finalPiece(example, example.tankId)].flatMap((p) => p?.items ?? []);
+  const more = saved
+    .flatMap((i) => i.recipe ?? [])
+    .map((r) => kit.components.find((c) => c.id === r.id))
+    .filter((c): c is ItemView => !!c && !t.parts.some((p) => p.id === c.id))
+    .filter((c, i, all) => all.findIndex((x) => x.id === c.id) === i)
+    .slice(0, 2);
+  const parts = [t.parts[0], ...more.slice(0, 1), t.parts[1], ...more.slice(1)];
+  if (parts.length < 4) return null;
+  const board = placeAll(example.early.pieces.map((p) => ({ ...at(p), stars: p.unit.id === t.copy.unit.id ? 2 : 1 })));
+  const finishedOnBoard = (st: SandboxState | null) => (st?.board ?? []).some((p) => p.items.some((i) => !i.isComponent));
+  const plan: PracticePlan = {
+    mode: "play",
+    highlight: "items",
+    seed: 92,
+    frame: { stage },
+    setup: { gold: rules.xpCost, level: board.length, items: parts, board },
+    tasks: [
+      {
+        instruction: `The monster rounds and the carousel gave you ${WORDS[parts.length] ?? parts.length} components. Combine two of them on one unit.`,
+        why: "Two components on the same unit join into one finished item, and components in storage don't help in any fight.",
+        hint: `Press a component in the storage on the left, then a unit on the board. Then press a second component and the same unit. For example, ${t.parts[0].name} and ${t.parts[1].name} make ${t.item.name}, an item for ${t.ranged.unit.name}.`,
+        praise: "A finished item: it helps that unit in every fight from now on. Make the next one as soon as your components allow.",
+        done: finishedOnBoard,
+        notQuite: (st) => {
+          if (!st || finishedOnBoard(st)) return null;
+          const benchItem = st.bench.find((p) => p?.items.some((i) => !i.isComponent));
+          if (benchItem) return `that item is on ${benchItem.unit.name}, on your bench, and the bench doesn't fight. Move ${benchItem.unit.name} onto the board.`;
+          const single = st.board.filter((p) => p.items.length === 1 && p.items[0].isComponent);
+          if (single.length >= 2) return `components join only on the same unit: ${single[0].unit.name} and ${single[1].unit.name} each hold one. Give a second component to one of them.`;
+          return null;
+        },
+      },
+    ],
+  };
+  return { id: "first-items", title: `Stage ${s}: first items`, recalls: "Lessons 2 and 6", variants: [plan] };
+}
+
+/** Moment 3, the middle of stage 3: save or spend on high health, then the same moment on low health. */
+function saveMoment(ctx: PracticeContext): Moment | null {
+  const { kit, screen } = ctx;
+  const level = 6;
+  const board = midBoard(ctx, level);
+  if (!board) return null;
+  const stage = stageForLevel(level);
+  const s = stageOf(stage);
+  const healthy = healthAt(screen.players.find((p) => p.you)?.health ?? rules.startingHealth, s);
+  // Low health: about three more lost fights from being knocked out.
+  const low = lossDamage(s, 3) * 3;
+  const gold = rules.maxInterestGold - rules.xpCost;
+  const step = Math.floor(gold / rules.interestPerGold) * rules.interestPerGold;
+  const owned = unitsOf(board);
+  const shop = shopFill(kit, owned, [1, 2, 3, 2, 1], owned);
+  const loss = `a lost fight at stage ${s} costs ${stageBaseDamage(s)} health plus ${rules.playerDamagePerUnit} for each enemy unit left standing`;
+  // The low-health version's rerolls show copies of the cheapest unit on the board, so spending can make a 2-star in every set.
+  const cheap = [...board].sort((a, b) => a.unit.cost - b.unit.cost)[0].unit;
+  const base = (health: number, lost: boolean, seed: number): PracticePlan => ({
+    mode: "play",
+    highlight: "gold",
+    seed,
+    frame: { stage, health, lost },
+    setup: {
+      gold,
+      level,
+      shop,
+      board,
+      rerollShops: [[null, cheap], [null, null, null, cheap], [cheap]],
+    },
+    tasks: [],
+  });
+  const healthyPlan: PracticePlan = {
+    ...base(healthy, false, 93),
+    tasks: [
+      {
+        instruction: `You're healthy, you have ${gold} gold, and nothing on your bench pairs up. Save or spend? Make your move, then press End the round.`,
+        why: `It's the middle of stage ${s}, and you're on ${healthy} health.`,
+        hint: `Use the plan for stages 2 and 3: save toward ${rules.maxInterestGold} gold. Spend only on level ups that keep you on pace, and on cheap copies from the gold above your last full ${rules.interestPerGold}. Then press End the round.`,
+        praise: "",
+        done: () => false,
+      },
+    ],
+    judge: (now, start) => {
+      const interest = interestFor(now.gold);
+      const kept = Math.floor(now.gold / rules.interestPerGold) >= Math.floor(start.gold / rules.interestPerGold);
+      if (kept) {
+        const spent = start.gold - now.gold;
+        return {
+          well: `You end the round on ${now.gold} gold, so you earn +${interest} interest. ${
+            spent > 0
+              ? `You spent only the gold above ${step}, so your interest stayed the same.`
+              : `Saving while you're healthy grows your gold toward ${rules.maxInterestGold}, where interest tops out at +${rules.maxInterest} a round.`
+          }`,
+          notQuite: null,
+        };
+      }
+      const lost = interestFor(start.gold) - interest;
+      return {
+        well: interest > 0 ? `You still earn +${interest} interest on ${now.gold} gold.` : "You looked for upgrades in the shop.",
+        notQuite: `you gave up ${lost} interest a round by dropping under ${step} gold. At this health, ${loss}, so saving is the stronger call while you're healthy.`,
+      };
+    },
+  };
+  const lowPlan: PracticePlan = {
+    ...base(low, true, 94),
+    tasks: [
+      {
+        instruction: `Same board and ${gold} gold, but you've lost the last few fights and you're down to ${low} health. Save or spend? Make your move, then press End the round.`,
+        why: `Each lost fight now costs health: ${loss}.`,
+        hint: `When you're losing a lot of health, spend some savings earlier to stop the losses. Reroll for copies of units you own, or buy experience so one more unit fights. Then press End the round.`,
+        praise: "",
+        done: () => false,
+      },
+    ],
+    judge: (now, start) => {
+      const spent = start.gold - now.gold;
+      const upgraded = now.counts.upgrades > start.counts.upgrades;
+      // A level up counts once the new slot is used: one more unit on the board.
+      const leveled = now.level > start.level && now.board.length > start.board.length;
+      if (now.level > start.level && !leveled && !upgraded)
+        return {
+          well: `You reached level ${now.level}.`,
+          notQuite: "the new slot is empty, so your board isn't stronger yet. Buy a unit and put it on the board so one more unit fights.",
+        };
+      if (upgraded || leveled) {
+        const gain = upgraded ? "one of your units is 2-star now" : "one more unit fights";
+        return {
+          well: `You spent ${spent} gold and your board is stronger now: ${gain}. At ${low} health, stopping the losses matters more than interest, which only pays while you're still in the game.`,
+          notQuite: null,
+        };
+      }
+      if (spent > 0)
+        return {
+          well: "You spent gold to look for upgrades.",
+          notQuite: "the gold didn't make your board stronger yet. Buy copies the shop shows of units you own, or buy experience so one more unit fights.",
+        };
+      return {
+        well: `Holding ${now.gold} gold earns you +${interestFor(now.gold)} interest.`,
+        notQuite: `at ${low} health a few more lost fights could knock you out, and ${loss}. Spend some savings to stop the losses: reroll for upgrades, or level up so one more unit fights.`,
+      };
+    },
+  };
+  return { id: "save-or-spend", title: `Stage ${s}: save or spend`, recalls: "Lessons 1, 3 and 7", variants: [healthyPlan, lowPlan], twist: ["Same moment on low health", "Same moment on high health"] };
+}
+
+/** Moment 4, on pace for level 7: two pairs on the bench (roll), or a unit that would switch on a trait (level). */
+function levelMoment(ctx: PracticeContext): Moment | null {
+  const { kit } = ctx;
+  const level = 6;
+  const board = midBoard(ctx, level);
+  const ex = ctx.example;
+  if (!board || !ex) return null;
+  const round = usualRound(level + 1);
+  if (!round) return null;
+  const s = stageOf(round);
+  const gold = rules.maxInterestGold + rules.xpCost * 2;
+  const xp = Math.max(0, xpToNextLevel(level) - rules.xpPerBuy);
+  const owned = unitsOf(board);
+  const odds = shopOddsFor(level, kit.rules);
+  const pairs = [...board]
+    .map((p) => p.unit)
+    .filter((u) => (odds[u.cost - 1] ?? 0) > 0)
+    .sort(byCost)
+    .slice(0, 2);
+  if (pairs.length < 2) return null;
+  const shop = shopFill(kit, owned, [1, 2, 3, 2, 1], owned);
+  const both = `${pairs[0].name} and ${pairs[1].name}`;
+  const common = (seed: number, bench: { unit: UnitView }[], rerollShops: (UnitView | null)[][]): Omit<PracticePlan, "tasks"> => ({
+    mode: "play",
+    highlight: "level",
+    seed,
+    frame: { stage: round },
+    setup: { gold, level, xp, shop, bench, board, rerollShops },
+  });
+  const slow = (now: SandboxState) =>
+    now.gold >= rules.maxInterestGold
+      ? ` You still hold ${now.gold} gold, so interest stays at +${rules.maxInterest}: rolling only the gold above ${rules.maxInterestGold} is slow rolling.`
+      : "";
+  const pairPlan: PracticePlan = {
+    ...common(95, pairs.map((unit) => ({ unit })), [[null, pairs[0]], [null, null, null, pairs[1]]]),
+    tasks: [
+      {
+        instruction: `Your board is full, and a second copy each of ${both} waits on your bench. Level up or roll? Make your move, then press End the round.`,
+        why: `It's ${round}, when many players reach level ${level + 1}, and you have ${gold} gold.`,
+        hint: `Use lesson 7's test. Pairs mean roll; a unit on your bench that would switch on a trait means level. In stage ${s}, roll only the gold above ${rules.maxInterestGold}, so you keep full interest.`,
+        praise: "",
+        done: () => false,
+      },
+    ],
+    judge: (now, start) => {
+      const rolled = now.counts.rerolls > start.counts.rerolls;
+      const leveled = now.counts.xpBought > start.counts.xpBought;
+      const found = now.counts.upgrades - start.counts.upgrades;
+      const other = " Leveling wins instead when a unit on your bench would switch on a trait.";
+      if (rolled) {
+        const well = `Rolling was the right call: with two pairs, each reroll is a chance at a third copy${found > 0 ? `, and you found ${found === 1 ? "one" : "both"}` : ""}.${slow(now)}${other}`;
+        return {
+          well,
+          notQuite:
+            now.gold < rules.maxInterestGold
+              ? `you dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}. In stage ${s}, roll only the gold above ${rules.maxInterestGold}, and save the big roll for level 8 in stage ${stageOf(usualRound(8))}.`
+              : null,
+        };
+      }
+      if (leveled)
+        return {
+          well: `You reached level ${now.level} on pace.`,
+          notQuite: `leveling on pace is fine, but the new slot gets no unit worth adding, because a second copy adds no trait. With pairs of ${both}, also roll the gold above ${rules.maxInterestGold} for the third copies.`,
+        };
+      return {
+        well: `You kept full interest on ${now.gold} gold.`,
+        notQuite: `with two pairs on your bench, the gold above ${rules.maxInterestGold} can roll for the third copies while you keep full interest.`,
+      };
+    },
+  };
+  // The other bench: a unit from the board's own plan that would switch on a trait one unit short on this board.
+  const before = switchedOn(kit, owned);
+  const pool = [...ex.early.pieces, ...ex.final.pieces].map((p) => p.unit).filter((u, i, all) => all.findIndex((x) => x.id === u.id) === i);
+  const found = kit.traits
+    .filter((tr) => (tr.breakpoints[0] ?? 0) >= 2 && !before.has(tr.id) && countOf(owned, tr.id) === tr.breakpoints[0] - 1)
+    .flatMap((tr) => pool.filter((u) => !owned.some((o) => o.id === u.id) && u.traits.some((r) => r.id === tr.id)).map((unit) => ({ trait: tr, unit })))
+    .sort((a, b) => a.unit.cost - b.unit.cost || a.trait.name.localeCompare(b.trait.name))[0];
+  const variants = [pairPlan];
+  if (found) {
+    const { trait, unit } = found;
+    const isOn = (st: SandboxState) => activeTraitIds(st, kit).includes(trait.id);
+    variants.push({
+      ...common(96, [{ unit }], []),
+      tasks: [
+        {
+          instruction: `Your board is full, and ${unit.name} waits on your bench. Level up or roll? Make your move, then press End the round.`,
+          why: `It's ${round}, when many players reach level ${level + 1}, and you have ${gold} gold.`,
+          hint: `Use lesson 7's test. Pairs mean roll; a unit on your bench that would switch on a trait means level. ${unit.name} has ${trait.name}, and you have ${countOf(owned, trait.id)} of the ${trait.breakpoints[0]} it needs.`,
+          praise: "",
+          done: () => false,
+        },
+      ],
+      judge: (now, start) => {
+        const leveled = now.level > start.level;
+        const rolled = now.counts.rerolls > start.counts.rerolls;
+        const other = " Rolling wins instead when pairs wait on your bench.";
+        if (leveled && isOn(now))
+          return {
+            well: `Level ${now.level} on pace, and ${unit.name} on the board switches on ${trait.name}.${other}`,
+            notQuite: now.gold < rules.maxInterestGold ? `you dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}.` : null,
+          };
+        if (leveled)
+          return { well: `You reached level ${now.level} on pace.`, notQuite: `move ${unit.name} onto the board: the new slot is what switches on ${trait.name}.` };
+        if (rolled)
+          return {
+            well: now.gold >= rules.maxInterestGold ? "You kept full interest while you looked." : "You looked for upgrades in the shop.",
+            notQuite: `nothing on your bench pairs, so rerolls are a long shot here. Leveling lets ${unit.name} fight and switches on ${trait.name}.`,
+          };
+        return {
+          well: `You kept full interest on ${now.gold} gold.`,
+          notQuite: `${unit.name} on your bench would switch on ${trait.name}, but your board is full. Level up so it can fight.`,
+        };
+      },
+    });
+  }
+  return { id: "level-or-roll", title: `Stage ${s}: level up or roll`, recalls: "Lessons 3, 5 and 7", variants, twist: variants.length > 1 ? ["Same moment, other bench", "Same moment, other bench"] : undefined, seeded: true };
+}
+
+/** The late board: the final board's units at 1 star on their saved spaces, one short when it has more than `level` 8 allows. */
+function lateBoard(ctx: PracticeContext): { board: Spot[]; carry: UnitView; tank: UnitView } | null {
+  const ex = ctx.example;
+  if (!ex) return null;
+  const carry = finalPiece(ex, ex.carryId);
+  const tank = finalPiece(ex, ex.tankId);
+  if (!carry || !tank || !carry.unit.ranged || tank.unit.ranged) return null;
+  const level = 8;
+  const others = ex.final.pieces.filter((p) => p !== carry && p !== tank).sort((a, b) => a.unit.cost - b.unit.cost);
+  const board = placeAll([tank, carry, ...others].slice(0, level).map((p) => ({ ...at(p), stars: 1, items: p.items })));
+  return { board, carry: carry.unit, tank: tank.unit };
+}
+
+/** Moment 5, stage 4: tank in front, carry in the back on the far side from their strongest units, guarded. */
+function positionMoment(ctx: PracticeContext): Moment | null {
+  const late = lateBoard(ctx);
+  if (!late) return null;
+  const { carry, tank } = late;
+  const saved = late.board.find((p) => p.unit.id === carry.id)!;
+  // The marker goes on the side the carry's saved space is not on.
+  const side: "left" | "right" = half(saved.col) < 0 ? "right" : "left";
+  const near = side === "left" ? [0, 1, 2] : [6, 5, 4];
+  const others = late.board.filter((p) => p.unit.id !== carry.id && p.unit.id !== tank.id);
+  const melee = others.filter((p) => !p.unit.ranged);
+  const ranged = others.filter((p) => p.unit.ranged);
+  // Every other unit stands on the marked side, never in the middle column, so only the tank can guard the far side.
+  const frontSpots = [0, 1].flatMap((row) => near.map((col) => ({ row, col })));
+  const backSpots = [3, 2].flatMap((row) => near.map((col) => ({ row, col })));
+  if (melee.length > frontSpots.length || ranged.length > backSpots.length - 1) return null;
+  const board: Spot[] = [
+    ...melee.map((p, i) => ({ ...p, ...frontSpots[i] })),
+    ...ranged.map((p, i) => ({ ...p, ...backSpots[i] })),
+    // The mistake: the carry in front in the middle, the tank at the back on the marked side.
+    { unit: carry, row: 0, col: middle, stars: 1 },
+    { unit: tank, ...backSpots[ranged.length], stars: 1 },
+  ];
+  const level = board.length;
+  const stage = stageForLevel(level);
+  const s = stageOf(stage);
+  const sideWord = side === "left" ? "left" : "right";
+  const farWord = side === "left" ? "right" : "left";
+  const on = (st: SandboxState, id: string) => st.board.find((p) => p.unit.id === id);
+  const plan: PracticePlan = {
+    mode: "play",
+    // No part picked: the board's tag would sit on the enemy marker.
+    seed: 97,
+    frame: { stage },
+    enemySide: side,
+    setup: { gold: rules.xpCost, level, board: placeAll(board) },
+    tasks: [
+      {
+        instruction: `Their strongest units are on the ${sideWord}, and your carry and main tank are out of position. Set up for the next fight, then press End the round.`,
+        why: `Put ${tank.name}, your main tank, in the front rows, and ${carry.name}, your carry, in the back rows on the ${farWord}, guarded.`,
+        hint: `Press a unit, then a space. Put ${carry.name} in one of the bottom two rows on the ${farWord}, and ${tank.name} in the top two rows in front of it or right beside it.`,
+        praise: "",
+        done: () => false,
+      },
+    ],
+    judge: (now) => {
+      const c = on(now, carry.id);
+      const k = on(now, tank.id);
+      const tankFront = Boolean(k && FRONT_ROWS.includes(k.row));
+      const carryBack = Boolean(c && BACK_ROWS.includes(c.row));
+      const away = Boolean(c && half(c.col) === (side === "left" ? 1 : -1));
+      const safe = guarded(now, carry.id);
+      if (tankFront && carryBack && away && safe)
+        return {
+          well: `${tank.name} stands in front, and ${carry.name} is in the back on the ${farWord}, with a tank in front of it or beside it. Their strongest units have to get through your front line before they reach your carry.`,
+          notQuite: null,
+        };
+      const well =
+        carryBack && away
+          ? `${carry.name} is in the back on the ${farWord}, away from their strongest units.`
+          : tankFront
+            ? `${tank.name} is in the front rows, where it takes the first hits.`
+            : carryBack
+              ? `${carry.name} is out of the front rows.`
+              : "Your whole team is on the board, ready to fight.";
+      const notQuite = !c
+        ? `${carry.name} isn't on the board, so it can't fight. Put it back in the back rows.`
+        : !k
+          ? `${tank.name} isn't on the board, so nothing takes the first hits. Put it in the front rows.`
+          : !tankFront
+            ? `${tank.name} is your main tank, so it belongs in the top two rows, where it takes the first hits.`
+            : !carryBack
+              ? `${carry.name} is still in the front rows. A ranged carry attacks from the bottom two rows, where it lasts longer.`
+              : !away
+                ? `${carry.name} stands on the same side as their strongest units, so they reach it first. Move it to the ${farWord}.`
+                : `nothing guards ${carry.name}: move ${tank.name} in front of it or right beside it, on the same side.`;
+      return { well, notQuite };
+    },
+  };
+  return { id: "position", title: `Stage ${s}: position for the fight`, recalls: "Lesson 8", variants: [plan] };
+}
+
+/** Moment 6, stage 5 on low health with gold above full interest: spend it, carry and main tank first. */
+function lateMoment(ctx: PracticeContext): Moment | null {
+  const { kit } = ctx;
+  const late = lateBoard(ctx);
+  if (!late) return null;
+  const { board, carry, tank } = late;
+  const round = usualRound(9);
+  if (!round) return null;
+  const stage = nextRound(round);
+  const s = stageOf(stage);
+  // About one lost fight from being knocked out.
+  const health = lossDamage(s, 2);
+  const gold = rules.maxInterestGold + carry.cost + tank.cost;
+  const owned = unitsOf(board);
+  const [a, b, c, d] = shopFill(kit, owned, [2, 3, 4, 3], []);
+  const plan: PracticePlan = {
+    mode: "play",
+    highlight: "shop",
+    seed: 98,
+    frame: { stage, health, lost: true },
+    setup: {
+      gold,
+      level: board.length,
+      shop: [a, b, tank, c, d],
+      bench: [{ unit: carry }, { unit: tank }],
+      board,
+      // The carry's copy shows on the first rerolls (and the tank's after), so it is findable in every set.
+      rerollShops: [[null, null, carry], [carry], [null, null, null, tank]],
+    },
+    tasks: [
+      {
+        instruction: `You're down to ${health} health with ${gold} gold, and a second copy of ${carry.name} and of ${tank.name} waits on your bench. Spend your gold, then press End the round.`,
+        why: `It's ${stage}. Upgrade ${carry.name} and ${tank.name} first, because they hold your best items.`,
+        hint: `Buy the ${tank.name} in the shop, then reroll until a ${carry.name} shows up and buy it. A third copy makes a 2-star.`,
+        praise: "",
+        done: () => false,
+      },
+    ],
+    judge: (now, start) => {
+      const carryUp = ownsAt(now, carry.id, 2);
+      const tankUp = ownsAt(now, tank.id, 2);
+      const spent = start.gold - now.gold;
+      const wasted = "gold you hold when you're knocked out is wasted";
+      if (carryUp && tankUp)
+        return {
+          well: `${carry.name} and ${tank.name} are both 2-star now, so the units holding your best items got stronger. ${
+            now.gold >= rules.rerollCost ? `You still hold ${now.gold} gold: keep rolling or level up, because ${wasted}.` : `Spending it all was right, because ${wasted}.`
+          }`,
+          notQuite: null,
+        };
+      if (carryUp || tankUp) {
+        const up = carryUp ? carry : tank;
+        const down = carryUp ? tank : carry;
+        return { well: `${up.name} is 2-star now.`, notQuite: `${down.name} is still 1-star. Keep rolling for its copy: at ${health} health the next loss could knock you out, and ${wasted}.` };
+      }
+      return {
+        well: spent > 0 ? `You spent ${spent} gold on your team.` : "Your board is set up and ready to fight.",
+        notQuite: `at ${health} health the next loss could knock you out, and ${wasted}. Spend it on ${carry.name} and ${tank.name} first: buy the ${tank.name} in the shop, then reroll for ${carry.name}.`,
+      };
+    },
+  };
+  return { id: "late-game", title: `Stage ${s}: spend it`, recalls: "Lessons 1, 4 and 9", variants: [plan] };
+}
+
+/**
+ * Lesson 9, "Your first-game gameplan": a practice round on made-up moments
+ * that walks one game in six moments, using lessons 1 to 8 on the lesson's own
+ * timeline (save in stages 2 and 3, the big roll at level 8 in stage 4, spend
+ * freely from stage 5, and spend earlier on low health). Each moment has its
+ * own setup and frame (stage, health, level), one task or one choice, and,
+ * where a verdict is needed, the coach's End the round press. Units come from
+ * the practice board's early and final boards; rerolls that must find a copy
+ * use fixed shops, so every set works. A moment the set cannot fill is left out.
+ */
+function firstGamePlan(ctx: PracticeContext): PracticePlan | null {
+  const t = team(ctx);
+  if (!t) return null;
+  const opening = openingMoment(ctx, t);
+  const moments = [
+    opening,
+    opening ? itemsMoment(ctx, t, opening.variants[0]) : null,
+    saveMoment(ctx),
+    levelMoment(ctx),
+    positionMoment(ctx),
+    lateMoment(ctx),
+  ].filter((m): m is Moment => m !== null);
+  if (moments.length === 0) return null;
+  return { ...moments[0].variants[0], moments };
 }
 
 /**
@@ -629,8 +1236,8 @@ function tempoAndSlamming(ctx: PracticeContext): PracticePlan | null {
     },
     tasks: [
       {
-        instruction: "Slam an item: give both parts to one unit on the board.",
-        why: `Parts sitting in storage don't help in any fight. ${parts.first.name} and ${parts.second.name} make ${parts.result.name} right now.`,
+        instruction: "Slam an item: give both components to one unit on the board.",
+        why: `Components sitting in storage don't help in any fight. ${parts.first.name} and ${parts.second.name} make ${parts.result.name} right now.`,
         hint: `Press ${parts.first.name} in the item storage, then a unit. Then press ${parts.second.name} and the same unit.`,
         praise: `${parts.result.name} is made. It helps in every fight from now on.`,
         done: finishedOnBoard,

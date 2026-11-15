@@ -308,7 +308,7 @@ function listWords(words: string[]): string {
  * and who wants it when its stats say.
  */
 export function ItemInfo({ item }: { item: ItemView }) {
-  const kind = item.categoryLabel ?? (item.isComponent ? "Item part" : item.recipe ? "Finished item" : null);
+  const kind = item.categoryLabel ?? (item.isComponent ? "Component" : item.recipe ? "Finished item" : null);
   const sub = [kind, item.unique ? "One per unit" : null].filter(Boolean).join(" · ");
   const wanted = item.statKind && !item.isComponent && item.category !== "emblem" ? WANTED_BY[item.statKind] : null;
   const lines = item.description ? item.description.split("\n") : [];
@@ -383,7 +383,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
               </span>
             </p>
           )}
-          {notCraftable && <p className="m-0">Not made from parts.</p>}
+          {notCraftable && <p className="m-0">Not made from components.</p>}
           {wanted && <p className="m-0">{wanted}</p>}
         </div>
       )}

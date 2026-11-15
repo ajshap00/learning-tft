@@ -262,17 +262,10 @@ describe("practice plans for the quick-start lessons", () => {
     expect(task.notQuite!(reroll(s0, kit, seededRng(2)), "gold", s0)).toMatch(/Start over/);
   });
 
-  it("first game plan: buy, field, make an item and end on the interest line", () => {
+  it("first game plan: a walk of moments whose plan fields are the first moment's (tests/lessons-first-game.test.ts)", () => {
     const plan = practicePlan("first-game-plan", ctx)!;
-    const s0 = start(plan);
-    let s = buy(s0, kit, s0.shop.findIndex((u) => u !== null && u.cost <= s0.gold));
-    const bought = s.bench.find((p) => p !== null && p.uid >= s0.nextUid)!;
-    s = move(s, placeOf(s, bought.unit.id, 1), free(s, 1));
-    const carry = s.board.find((p) => p.unit.ranged)!;
-    s = giveItem(s, kit, 0, { at: "board", row: carry.row, col: carry.col });
-    s = giveItem(s, kit, 0, { at: "board", row: carry.row, col: carry.col });
-    expect(s.gold).toBeGreaterThanOrEqual(rules.interestPerGold);
-    for (const task of plan.tasks) expect(task.done(s, null, s0), task.instruction).toBe(true);
+    expect(plan.moments?.length).toBe(6);
+    expect(plan.tasks).toBe(plan.moments![0].variants[0].tasks);
   });
 
   it("who gets the item: the defensive part to the front unit, the offensive part to the back unit", () => {

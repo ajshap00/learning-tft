@@ -127,9 +127,20 @@ async function LessonContent({ params }: LessonPageProps) {
   const screenArea = SCREEN_AREA_BY_LESSON[lesson.id];
   const hasPractice = Object.prototype.hasOwnProperty.call(PRACTICE, lesson.id);
   const kit = setLookup && screen && hasPractice ? toSandboxKit(setLookup) : null;
+  // The lesson's own checklist figure (lesson 9's "After each game"), shown when a practice game ends.
+  const checklist = lesson.sections.map((section) => section.figure).find((figure) => figure?.kind === "checklist");
+  const checklistView = checklist ? resolveFigure(checklist) : null;
   const tryIt =
     screen && kit ? (
-      <TryIt key={lesson.id} lessonId={lesson.id} kit={kit} screen={screen} example={art.boards.practice} fallbackArea={screenArea} />
+      <TryIt
+        key={lesson.id}
+        lessonId={lesson.id}
+        kit={kit}
+        screen={screen}
+        example={art.boards.practice}
+        fallbackArea={screenArea}
+        closing={checklistView ? <CardFigure view={checklistView} /> : undefined}
+      />
     ) : null;
 
   /** Optional step: when it shows up in a real game, as tip tiles in one column, with the common mistake last. */

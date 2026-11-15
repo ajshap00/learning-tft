@@ -57,7 +57,10 @@ export type DemoScreen = {
   /** Shop odds at this level, one share per cost (index 0 = cost 1), from the set's saved odds. */
   odds: number[];
   gold: number;
+  /** The streak pill's count (the won fights drawn on the stage bar; lost ones with `streakKind` "loss"). */
   winStreak: number;
+  /** Left out: a win streak. A practice round's frame on low health shows a loss streak (lib/game/practice-frame). */
+  streakKind?: "win" | "loss";
   board: DemoBoardUnit[];
   bench: UnitView[];
   shop: UnitView[];

@@ -76,12 +76,12 @@
         {
           "question": "It's 5-1, your board is solid, and you hold 60 gold. What does the plan say about that gold?",
           "options": [
-            { "id": "a", "text": "Spend it on upgrades, carry and main tank first" },
+            { "id": "a", "text": "Spend it: level toward 9 or upgrade your carry and main tank, whichever makes the board stronger" },
             { "id": "b", "text": "Keep saving it so the interest keeps coming" },
             { "id": "c", "text": "Keep it until you're about to be knocked out" }
           ],
           "correctOptionId": "a",
-          "explanation": "From stage 5, gold you keep saving does little for you, so spend it, starting with the units your team relies on most."
+          "explanation": "From stage 5, few rounds are left for saved gold to earn interest, so spend it on whatever makes your board stronger now. Level 9 pays off when a 5-cost unit or an extra trait piece is ready to add. 2-starring your carry or main tank beats a level that only adds a weak unit."
         }
       ],
       "figures": {
@@ -214,7 +214,7 @@
           "why": [
             "Spending your savings to upgrade the units your team relies on is what the plan saves for, and the big roll at level 8 in stage 4 is that moment.",
             "Start with your carry's copies and your main tank's, and stop once the board looks able to win.",
-            "Keep what's left once the board can win: from stage 5 on, it goes into upgrades as they show up."
+            "Keep what's left once the board can win: from stage 5 on, it goes into upgrades and levels, whichever makes the board stronger."
           ],
           "changes": [
             { "if": "With high health and a board that wins", "then": "Roll a little and keep most of your savings, or save toward level 9, because the board is already doing its job." },

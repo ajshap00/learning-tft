@@ -48,8 +48,8 @@
     {
       "heading": "Two plans, two moments",
       "lines": [
-        "Boards built on cheap 3-stars stay at one level and roll there, because their units are most common at a low level.",
-        "Boards built on a 4-cost or 5-cost carry level first, usually to 8, and do their big roll there. That plan is called fast 8.",
+        "Boards built on cheap 3-stars stay at one level and roll there, because their units are common at that level and leveling past it makes them rarer.",
+        "Boards built on a 4-cost carry level first, usually to 8, and do their big roll there. That plan is called fast 8. Boards built on a 5-cost carry usually go on to 9 before their big roll.",
         "Each plan has its own moment to spend, and spending at the other plan's moment wastes gold.",
         "The recommended boards page says which plan each board follows."
       ],
@@ -109,7 +109,7 @@
     "After the roll, if your board now wins, stop and let your interest build back up.",
     "Next game, note your health and gold at each big roll, then check afterward whether the moment matched your plan."
   ],
-  "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry is rare at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll.",
+  "mistake": "Rolling at a level where your units are rare, only because the gold is there, spends a lot for very little. A 4-cost carry is rare at level 7, and a 2-cost carry gets rarer above level 6. Get to the right level first, then roll, unless your health is low and the level costs the gold your rolls need.",
   "recap": [
     "Saving only makes sense while a round's interest is worth more than the health a weak board loses that round.",
     "A roll-down works best right after a level up, where your units are common and pairs already sit on your bench.",
@@ -136,7 +136,7 @@
       "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the next augment round or the next stage only lets them pile higher."
     },
     {
-      "question": "It's 3-5. Your board stays at level 6 for a 2-cost carry, your health is high and you hold a little over {{maxInterestGold}} gold, with two pairs on the bench. What fits?",
+      "question": "It's 3-5. Your board stays at level 6 for a 2-cost carry, which is already 2-star. Your health is high and you hold a little over {{maxInterestGold}} gold, with two pairs on the bench. What fits?",
       "options": [
         {
           "id": "a",
@@ -152,7 +152,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "This board stays at level 6 on purpose, so it rolls there, where its 2-cost carry turns up most, and it has no next level to save for. High health can afford a slower search, so roll the gold above {{maxInterestGold}} each round and keep +{{maxInterest}} interest. Rolling down fits low health. Leveling would make the 2-cost carry rarer."
+      "explanation": "This board stays at level 6 on purpose, so it rolls there, where its 2-cost carry turns up most, and it has no next level to save for. With the carry already 2-star, high health can afford a slower search for the 3-star, so roll the gold above {{maxInterestGold}} each round and keep +{{maxInterest}} interest. Rolling down fits low health, or a carry still 1-star this late in stage 3. Leveling would make the 2-cost carry rarer."
     },
     {
       "question": "It's 5-2 and your health is medium. You hold well over {{maxInterestGold}} gold, and your carry and main tank are still 1-star with pairs on the bench. What do you do?",
@@ -283,7 +283,7 @@
       "options": [
         {
           "id": "level",
-          "text": "Level to 7 on time",
+          "text": "Level to 7 now",
           "risk": "It spends gold on a level this plan doesn't want, and level 7 makes 2-cost units rarer in your shop, so the carry gets harder to find."
         },
         {
@@ -323,7 +323,7 @@
           "then": "Waiting lets them take copies first, so roll sooner or move to a carry with the same job."
         }
       ],
-      "exception": "Boards that stay at a low level skip the usual level timings on purpose. Leveling to 7 on time would only make this carry harder to find.",
+      "exception": "Boards that stay at a low level skip the usual level timings on purpose. Leveling to 7 now would only make this carry harder to find.",
       "figure": {
         "kind": "odds",
         "levels": [

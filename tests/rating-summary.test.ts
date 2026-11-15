@@ -114,6 +114,18 @@ describe("game summary", () => {
     expect(summary.nextTime?.text).toMatch(/1 unit on the board at level 8/);
     expect(summary.lessonId).toBe(SPARSE_BOARD_LESSON_ID);
   });
+
+  it("gives leveling advice that depends on the board style (owner, 2026-11-15)", () => {
+    const short = (style: object, stage: number, level: number, expectedLevel: number) =>
+      summarize([graded("levelling", 30, { level, expectedLevel, stage, style })], { level, unitCount: level, placement: 6 }).nextTime?.text;
+    expect(short({ kind: "standard", rerollCost: null }, 4, 6, 7)).toMatch(/^Next time, try keeping your levels on pace/);
+    expect(short({ kind: "high-cost", rerollCost: null }, 6, 8, 9)).toMatch(/^Next time, try pushing on to level 9/);
+    expect(short({ kind: "high-cost", rerollCost: null }, 4, 6, 7)).toMatch(/on pace/);
+    // A 3-cost reroll board stays at 7 (data/levelling.json): short of 7 it reaches its level; a 1-cost board past 5 levels again.
+    expect(short({ kind: "reroll", rerollCost: 3 }, 4, 6, 7)).toMatch(/^Next time, try reaching the level your reroll board rolls at/);
+    expect(short({ kind: "reroll", rerollCost: 1 }, 5, 6, 7)).toMatch(/^Next time, try leveling again once your reroll units are 3-star/);
+    for (const style of [{ kind: "standard" }, { kind: "reroll", rerollCost: 2 }]) expect(short({ rerollCost: null, ...style }, 5, 6, 7)).not.toMatch(/a little earlier/);
+  });
 });
 
 /** A spread of games across placements, gold, levels, items and contested cores. */

@@ -172,11 +172,11 @@
           ],
           "state": {
             "stage": "4-1",
-            "health": 30,
+            "health": 34,
             "gold": 48,
             "level": 7,
             "xp": 10,
-            "results": "WLLLWLLWLL",
+            "results": "WLLLWLLLLL",
             "copies": {
               "mine": 3,
               "seen": 3
@@ -340,31 +340,31 @@
           "question": "What do you do with your gold?",
           "options": [
             {
+              "id": "pivot",
+              "text": "Roll at 8 for another 4-cost carry with the same job",
+              "risk": "The new carry starts at 1 star, and your items stay on the old one until it's 2-star."
+            },
+            {
               "id": "hold",
               "text": "Keep your gold, and buy your carry's copies when the shop shows them",
-              "risk": "Your carry stays 1-star for a while, so the board stays a little weaker than you hoped."
+              "risk": "Your carry may stay 1-star for many rounds, and each stage 4 loss costs at least {{stageDamage}} health plus the enemy units left."
             },
             {
               "id": "roll",
               "text": "Roll everything at level 8 for your carry's 2-star",
               "risk": "Only {{poolLeft}} copies are left, and you need {{toTwoStar}}. So most rerolls will show nothing you want."
-            },
-            {
-              "id": "level-roll",
-              "text": "Level to 9, then roll for your carry's 2-star",
-              "risk": "The level costs {{levelGold}} gold, and the rolls after it chase the same few copies."
             }
           ],
-          "bestOptionId": "hold",
+          "bestOptionId": "pivot",
           "matters": [
             "The pool holds only {{pool}} copies of each 4-cost unit. Six are on other boards and one is on yours. So {{poolLeft}} are left.",
             "Level 8 is a good level for 4-cost units, but good odds can't show you copies that other players hold.",
-            "With medium health, no pairs and nothing on your bench to add, a big spend has little to find."
+            "With medium health in stage 4, waiting for copies that may never come costs health in every fight you lose."
           ],
           "why": [
-            "Spend big on rerolls only when enough copies are left to find. Here, almost none are.",
-            "Keeping your gold earns interest and keeps it ready for a moment when a roll or a level will pay off.",
-            "If a copy turns up in a normal shop, buy it, because you only need {{toTwoStar}} more."
+            "Spend big on rerolls only when enough copies are left to find. Your carry has almost none left, but a 4-cost unit nobody collects has them all.",
+            "Level 8 is a good level for any 4-cost unit, so this is the right place to roll for the new carry.",
+            "A carry with the same job can use the same items. Once it's 2-star, sell the old carry and move its items across."
           ],
           "changes": [
             {
@@ -372,8 +372,8 @@
               "then": "Rolling at level 8 for the 2-star would be a strong choice, with nearly all its copies still in the pool."
             },
             {
-              "if": "With a strong unit ready on the bench",
-              "then": "Level and put it on the board, because that's a sure gain while the carry's copies are scarce."
+              "if": "With high health",
+              "then": "You can hold a round to scout which 4-cost carry with the same job nobody else wants, then roll for it."
             },
             {
               "if": "With low health",

@@ -172,14 +172,14 @@
       "gold": 56,
       "level": 6,
       "pairs": 2,
-      "context": "It's 3-6, and your board stays at level 6 on purpose to upgrade its 2-cost carries, two of which have a pair on your bench. You're healthy, with 56 gold.",
+      "context": "It's 3-6, and your board stays at level 6 on purpose to 3-star its 2-cost units: your carry is already 2-star, and two of those units have a pair on your bench. You're healthy, with 56 gold.",
       "question": "Do you buy experience, roll or hold your gold?",
       "answer": "roll",
       "notes": {
         "level": "Your board stays at 6 on purpose: a level makes its 2-cost units show up less often and buys a slot it doesn't need yet.",
         "save": "This board finds its upgrades by rolling at level 6, so holding everything wastes rounds it needs, while the boards you meet keep getting stronger."
       },
-      "explanation": "Your board stays at level 6 because 2-cost units show up most often there, so this is where it finds its copies. Roll only the gold above {{maxInterestGold}} each round: you keep full interest while you hunt for upgrades. That's slow rolling, and it fits boards that stay low on purpose.",
+      "explanation": "Your board stays at level 6 because 2-cost units show up most often there, so this is where it finds its copies. Roll only the gold above {{maxInterestGold}} each round: you keep full interest while you hunt for upgrades. That's slow rolling, and it fits boards that stay low on purpose. Roll down instead if your health runs low, or if your carry were still 1-star this late in stage 3.",
       "plan": "reroll"
     },
     {

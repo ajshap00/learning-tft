@@ -29,7 +29,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: gold saved early earns interest in every round still to come, and items help in every fight.",
     steps: [
       "Combine components into finished items.",
-      `Save toward ${rules.maxInterestGold} gold, spending only the gold above your last full ${rules.interestPerGold}.`,
+      `Save toward ${rules.maxInterestGold} gold. Spend on level ups that keep you on pace, and on cheap copies from the gold above your last full ${rules.interestPerGold}.`,
       `Pick an augment at ${rules.augmentRounds.split(",")[0]}.`,
     ],
   },
@@ -39,7 +39,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: your level decides how many units fight and which unit costs the shop offers you.",
     steps: [
       `Reach level 6 around ${AT.level6Round}, and 7 around ${AT.level7Round}.`,
-      "Keep saving: spend only on level ups that keep you on pace.",
+      "Keep saving, except for level ups that keep you on pace. Health getting low? Spend to stop the losses.",
       "Choose your carry, and sell early holders to free their items for it.",
     ],
   },
@@ -48,7 +48,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     title: "The big roll",
     why: "Why: each stage makes a lost fight cost more, so this is where saved gold becomes a stronger team.",
     steps: [
-      `Reach level 8 around ${AT.level8Round}, then spend your savings on rerolls.`,
+      `Reach level 8 around ${AT.level8Round}, then roll your savings. A 5-cost carry waits for level 9.`,
       "Upgrade your carry and main tank to 2 stars first.",
       "Look at other boards: who wants the same units?",
     ],
@@ -58,7 +58,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     title: "Finish strong",
     why: "Why: few rounds are left for saved gold to earn interest, and gold you still hold when you are knocked out is wasted.",
     steps: [
-      "Spend freely: keep upgrading and level up again if your gold allows.",
+      "Spend freely: level toward 9 or upgrade, whichever makes your board stronger now.",
       "About to be knocked out? Spend all your gold.",
       "Move units to beat the player you face next.",
     ],

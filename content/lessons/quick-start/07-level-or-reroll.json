@@ -42,7 +42,7 @@
       "lines": [
         "Most boards level up at a steady pace and save their big roll for level 8. If you fall behind the lobby's levels, your board is smaller than the boards you meet.",
         "So level on pace even when no perfect unit waits for the new slot, and level sooner when a strong unit is already on your bench.",
-        "Pairs alone don't mean roll on a board like this. A roll or two can be fine when it could finish an upgrade, but keep enough gold to stay on pace.",
+        "Pairs alone don't mean roll on a board like this. A roll or two can be fine when it could finish an upgrade for a unit you'll keep, but keep enough gold to stay on pace.",
         "Boards built on cheap units are different: they stay at their rolling level and roll there instead."
       ],
       "figure": {"kind": "bench", "show": "pairs"}
@@ -51,19 +51,19 @@
       "heading": "A steady pace",
       "lines": [
         "Higher levels need more experience: {{xpToLevel4}} for level 4, {{xpToLevel6}} for level 6 and {{xpToLevel8}} for level 8.",
-        "From there it climbs to {{xpToLevel9}} for level 9 and {{xpToLevel10}} for level {{maxLevel}}, the highest. So the last levels take the longest.",
+        "From there it takes {{xpToLevel9}} for level 9 and another {{xpToLevel10}} for level {{maxLevel}}, the highest, so the last levels take the longest.",
         "Rolling down means spending a big pile of gold on rerolls at once. It usually comes right after you level up, so know which units you want before you start.",
-        "For most plans, the big roll-down comes at level 8, around {{level8Round}}. Plans built on cheap units roll down earlier, at a low level."
+        "For plans built on a 4-cost carry, the big roll-down comes at level 8, around {{level8Round}}. Plans built on a 5-cost carry keep leveling to 9 first, because 5-cost units are rare below level 9. Plans built on cheap units roll earlier, at a low level."
       ],
       "figure": {"kind": "level", "level": 8}
     },
     {
       "heading": "A beginner rule",
       "lines": [
-        "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it before your big roll-down, so your savings keep earning the most interest.",
+        "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it before your big roll-down, except to level on pace or to stabilize at low health.",
         "Gold above {{maxInterestGold}} isn't spare change. On a board that levels, it pays for leveling on pace and adds to your big roll at level 8.",
         "Say you hold 58 gold on the round you usually level. The 8 above {{maxInterestGold}} can buy experience, and you still earn the full +{{maxInterest}} interest.",
-        "Boards that stay at one level on purpose roll that gold each round instead, which is called slow rolling. And if you're losing a lot of health, spend more."
+        "Boards that stay at one level on purpose roll that gold each round instead, which is called slow rolling. And if your health is getting low, stop saving and spend to stabilize."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 58}
     }
@@ -94,7 +94,7 @@
   "mistake": "Rolling at your level for pairs instead of leveling on pace is a common mistake on a board that levels up. Each roll delays level 7 and 8, so you meet bigger boards with a smaller one. Rolling at your level fits a board that stays there on purpose, or a moment when you're losing a lot of health.",
   "recap": [
     "Leveling buys a bigger board and better odds for pricier units, while rolling buys chances to finish the upgrades you're close to.",
-    "On a board that levels, level on pace; a roll or two for pairs is fine if you stay on pace.",
+    "On a leveling board, level on pace; a roll or two for pairs you'll keep is fine if you stay on pace.",
     "Gold above {{maxInterestGold}} pays for leveling and the big roll; slow rolling it fits boards that stay at one level on purpose."
   ],
   "checks": [
@@ -118,7 +118,7 @@
       "explanation": "Your level is how many units can fight, so at level 5 you can put 5 units on the board."
     },
     {
-      "question": "You're playing a board that stays at level 6 on purpose to upgrade its 2-cost units. Your health is high, and you hold 58 gold with two pairs on the bench. What do you buy?",
+      "question": "It's 3-3, and you're playing a board that stays at level 6 on purpose to upgrade its 2-cost units. Your health is high, and you hold 58 gold with two pairs on the bench. What do you buy?",
       "options": [
         {
           "id": "a",
@@ -153,7 +153,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Level 7 around {{level7Round}} is the usual pace, so the boards you meet will soon field seven units. A seventh unit, even a plain one, makes your board stronger and brings level 8 closer. Rolling at 6 spends the gold that keeps you on pace, and pairs often finish at the big roll. Waiting leaves you a level behind just as losses start to cost more."
+      "explanation": "Level 7 around {{level7Round}} is the usual pace, so the boards you meet will soon field seven units. A seventh unit, even a plain one, makes your board stronger and brings level 8 closer. Leveling on pace is worth dipping under {{beginnerGoldFloor}} for, because tempo matters more than one round of interest. Rolling at 6 spends the gold that keeps you on pace, and pairs often finish at the big roll. Waiting leaves you a level behind just as losses start to cost more."
     }
   ]
 }

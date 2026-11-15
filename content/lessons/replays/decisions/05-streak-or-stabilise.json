@@ -33,7 +33,7 @@
           "options": [
             {
               "id": "one-more",
-              "text": "Lose once more for the streak gold, and spend at 4-1",
+              "text": "Hold one more round for the streak gold, and spend at 4-1",
               "risk": "A loss with four enemy units left costs {{lossWith4}} health here and more in stage 4, all for +{{streakGold}} gold."
             },
             {
@@ -56,17 +56,17 @@
           ],
           "why": [
             "A loss streak saves up gold for one big spend. The right moment is your plan's own spike, and for this board that's now.",
-            "Rolling at 6 hunts for exactly the copies you need, and with medium health and pairs, rolling is the move.",
+            "Late in stage 3 with your carry still 1-star, this is the end of your plan's window, so roll down now. Rolling at 6 hunts for exactly the copies you need.",
             "Stop once your carry and main tank are 2-star and the board starts winning, then rebuild your interest."
           ],
           "changes": [
             {
               "if": "With high health",
-              "then": "This board rolls at level 6, so you could hold a little longer and slow roll the gold above {{maxInterestGold}}, but don't carry the streak past stage 3."
+              "then": "Still roll down: late in stage 3 with your carry 1-star, the plan's window is ending whatever your health. High health only lets you stop at a higher gold floor."
             },
             {
               "if": "On a board that levels to 8 first",
-              "then": "Keep saving until 4-1 and then level and roll, because that board's units are rare at level 6."
+              "then": "Put the gold above {{maxInterestGold}} toward level 7 on pace, then level to 8 and roll in stage 4, because that board's units are rare at level 6."
             },
             {
               "if": "With low health",
@@ -100,11 +100,11 @@
           "explanation": "Boards that roll for cheap 3-stars often spike in stage 3. A streak built before the lobby spikes can end all at once, so watch for it."
         },
         {
-          "question": "It's 4-1, you're on a loss streak with high health, and your plan says to spend next round. Can you take one more loss?",
+          "question": "It's 4-1, you're on a loss streak with high health, and your plan says to spend next round. Can you hold your gold one more round?",
           "options": [
             {
               "id": "a",
-              "text": "Yes: high health can pay for it, as long as you do spend next round"
+              "text": "Yes: high health can pay if you lose, as long as you do spend next round"
             },
             {
               "id": "b",
@@ -112,7 +112,7 @@
             },
             {
               "id": "c",
-              "text": "Yes, and keep the streak going until your health is medium"
+              "text": "Yes, and keep saving until your health is medium"
             }
           ],
           "correctOptionId": "a",
@@ -336,7 +336,7 @@
             },
             {
               "if": "If your carry were still 2-star",
-              "then": "Stay at 6 and roll for its 3-star instead, because 2-cost units get rarer above level 6."
+              "then": "Stay at 6 and slow roll for its 3-star instead, because 2-cost units get rarer above level 6."
             },
             {
               "if": "If the streak had just ended",
@@ -405,7 +405,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Stabilizing means spending until the board can stop the losses, not until it's perfect. Once it looks able to win, the rest earns interest for later upgrades. Spending every last gold fits the very end of a game."
+          "explanation": "Stabilizing means spending until the board can stop the losses, not until it's perfect. Once it looks able to win, the rest earns interest for later upgrades. Spending every last gold fits only when you must win now, like when one more loss could knock you out."
         }
       ]
     }

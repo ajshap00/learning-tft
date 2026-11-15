@@ -54,8 +54,8 @@
       "lines": [
         "A common mistake is spending every coin each round, which leaves you on a few gold and earning no interest at all.",
         "Keep some back instead: holding {{maxInterestGold}} gold pays +{{maxInterest}} gold of interest every round on top of your income.",
-        "The big spending comes later: one big round of rerolls in stage 4, then spending freely from stage 5, as lessons 7 and 9 show.",
-        "Until then, spend only the gold above your last full {{interestPerGold}}, which is often enough for a cheap copy you're collecting."
+        "For most boards, the big spending comes later: one big round of rerolls in stage 4, then spending freely from stage 5, as lessons 7 and 9 show. Plans built on cheap units roll earlier.",
+        "Until then, spend on two things: experience to level on pace, and cheap copies of units you'll keep, paid from the gold above your last full {{interestPerGold}}."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 6}
     }
@@ -81,7 +81,7 @@
   "inGame": [
     "Interest is counted on the gold you hold when the round ends, so that is the number to watch.",
     "In stages 2 and 3, try to build up to {{maxInterestGold}} gold, because from then on you earn the most interest, +{{maxInterest}} gold, every round.",
-    "Health matters too: if you're losing a lot of health, spending some savings on a big upgrade is fine. Spend down to 0 only when you're about to be knocked out.",
+    "Health matters too: if your health is getting low, stop saving and spend to make your board stronger. Spend down to almost nothing only when you must win now: you're about to be knocked out, or you're stabilizing after a long loss streak.",
     "Streak gold starts once you have {{streakStep1Length}} wins or losses in a row. It grows to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more. Even on a loss streak, play your strongest team, because that saves health.",
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],

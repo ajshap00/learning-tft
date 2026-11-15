@@ -52,24 +52,28 @@ export function LevelGuide({
         {aside}
       </div>
       <p className="mt-2 max-w-prose text-base text-ink-muted">
-        Find your level, then read across to how your game is going. When you&apos;re winning a lot, push your levels
-        early so you stay strong and keep the streak going. When you&apos;re losing a lot, save your gold, then roll a
-        round earlier than everyone else in stage 4, because you need to win most of those fights to catch up. On a
-        reroll plan, stay at your chosen level until most of your 3-star units are done, and only then level up.
+        Find your level, then read across to how your game is going. When you&apos;re winning a lot, you can level a
+        little earlier to keep the streak going. When you&apos;re losing a lot, keep the streak gold while your health
+        allows, then spend a round earlier than everyone else in stage 4, or sooner if your health drops, because you
+        need to win most of those fights to catch up. On a reroll plan, stay at your chosen level until most of your
+        3-star units are done, and only then level up.
       </p>
       {learn}
       <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-base">
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
-          <span className="font-extrabold text-accent">Hold</span> your gold when you plan to roll at a level you haven&apos;t
-          reached yet, or you&apos;re healthy and your board is already strong.
+          <span className="font-extrabold text-accent">Hold</span> in stages 2 and 3 while you&apos;re healthy and on
+          pace: saving toward {rules.maxInterestGold} gold pays the most interest and pays for your big roll later.
         </li>
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
-          <span className="font-extrabold text-accent">Roll</span> when you need to protect your health, your bench is
-          full of pairs, or you&apos;re at the best level for the cost you want.
+          <span className="font-extrabold text-accent">Level</span> when your next level is due, even if it takes you
+          below {rules.maxInterestGold}. From stage 5, level when one more unit helps your board more than an upgrade
+          would.
         </li>
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
-          <span className="font-extrabold text-accent">Level</span> when one more unit switches on a key trait, or
-          you&apos;ll still have gold to roll afterwards.
+          <span className="font-extrabold text-accent">Roll</span> when your health is low; at your plan&apos;s level on
+          a reroll plan, only the gold above {rules.maxInterestGold} while you&apos;re healthy; at level 8 for a 4-cost
+          carry, or 9 for a 5-cost carry; or a roll or two for pairs of units you&apos;ll keep, or to keep a strong
+          win streak.
         </li>
       </ul>
 
@@ -119,7 +123,10 @@ export function LevelGuide({
           <p className="mt-2 text-sm text-ink-muted">{xpLine(levelling)}</p>
 
           <h3 className="mt-6 text-xl">Reroll plans</h3>
-          <p className="mt-1 text-sm text-ink-muted">Staying at a low level to get cheap units to 3 stars.</p>
+          <p className="mt-1 text-sm text-ink-muted">
+            Staying at a low level to get cheap units to 3 stars. While you&apos;re healthy, roll only the gold above{" "}
+            {rules.maxInterestGold}; roll down when your health gets low.
+          </p>
           <ul className="mt-3 grid list-none gap-2 p-0">
             {levelling.reroll.map((plan) => (
               <li key={plan.cost} className="flex gap-3 rounded-control bg-surface p-3 shadow-card">

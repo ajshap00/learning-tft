@@ -344,7 +344,7 @@
             },
             {
               "if": "If it were stage 4",
-              "then": "Losses cost far more by then, at least {{damageStage4}} health each. So accepting them on purpose is much harder to afford."
+              "then": "Losses cost far more by then, at least {{damageStage4}} health each. So accepting them is much harder to afford."
             },
             {
               "if": "If you held two components",
@@ -378,7 +378,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Greedy play spends health on purpose, and it fits now: your health is high and stage 2 losses are cheap. Rolling at a low level buys little and spends gold your board needs to level later. Waiting until stage 5 is too late, because late losses cost far more."
+          "explanation": "Greedy play accepts some lost health to save gold, and it fits now: your health is high and stage 2 losses are cheap. Rolling at a low level buys little and spends gold your board needs to level later. Waiting until stage 5 is too late, because late losses cost far more."
         },
         {
           "question": "You built an item in stage 2, and now you'd like its components back for something else. What happens?",

@@ -413,7 +413,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   "saving-through-stage-2": (v) => v.holderItems === 2 && v.twoStars === 0 && !v.carry,
   // roll-down-or-save
   "pairs-in-stage-2": (v) => v.carry?.cost === 2 && v.carry.stars === 1 && v.pairs.length === 2 && v.pairs[0].isCarry,
-  "low-health-late-gold": (v) => v.carry?.cost === 2 && v.carry.stars === 3 && v.carry.items === 3 && v.lowestStars >= 2,
+  "low-health-late-gold": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.carry.items === 3 && v.lowestStars >= 2,
   "ahead-at-level-8": (v) => v.carry?.cost === 4 && v.carry.stars === 2 && v.carry.items === 2 && v.tank?.stars === 1 && v.pairs.length === 0,
   // streak-or-stabilise
   "loss-streak-at-the-spike": (v) => v.carry?.cost === 2 && v.carry.stars === 1 && v.carry.items === 2 && v.pairs.length === 2 && v.pairs[0].isCarry,
@@ -447,8 +447,9 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
  * situation itself) and the move the situation teaches, with its option when
  * the option ids name the move. The table covers a leveling board before its
  * big roll at level 8 (owner, 2026-11-15), so moments at or after that roll
- * (first-game-plan-r3-spend-savings, ahead-at-level-8,
- * loss-streak-at-the-spike) are left out.
+ * (first-game-plan-r3-spend-savings, ahead-at-level-8) are left out. A
+ * reroll board at its level is in: its slow roll and its roll-down are both
+ * the table's "roll".
  */
 const TABLE: Record<string, Omit<TableSituation, "health" | "gold"> & { gold?: TableSituation["gold"]; move: Move; option?: string }> = {
   // quick-start
@@ -469,6 +470,7 @@ const TABLE: Record<string, Omit<TableSituation, "health" | "gold"> & { gold?: T
   "spare-gold-unit-ready": { reroll: false, pairs: false, unitReady: true, gold: "lot", winStreak: false, move: "level", option: "level" },
   "medium-nothing-to-finish": { reroll: true, pairs: false, unitReady: false, gold: "little", winStreak: false, move: "hold", option: "hold" },
   "streak-on-a-cheap-board": { reroll: true, pairs: true, unitReady: false, gold: "lot", winStreak: true, move: "roll", option: "roll-spare" },
+  "loss-streak-at-the-spike": { reroll: true, pairs: true, unitReady: false, gold: "lot", winStreak: false, move: "roll", option: "roll" },
   "pairs-in-stage-2": { reroll: false, pairs: true, unitReady: false, gold: "little", winStreak: false, move: "hold", option: "save" },
   "low-health-late-gold": { reroll: false, pairs: false, unitReady: false, gold: "lot", winStreak: false, move: "level-roll", option: "level-roll" },
   "upgraded-streak": { reroll: false, pairs: false, unitReady: false, gold: "little", winStreak: true, move: "hold", option: "hold" },

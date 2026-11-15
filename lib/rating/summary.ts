@@ -1,11 +1,13 @@
 import { AREA_WEIGHTS, ITEMS, LOBBY_SIZE, SUMMARY } from "@/config/rating";
-import { AREA_INFO, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
+import { AREA_INFO, LEVEL_ADVICE, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
+import { getLevelling } from "@/lib/levelling";
 import { ordinal } from "@/lib/format";
 import { round1 } from "./areas";
 import { biggestItemProblem, listText, placeText, styleText } from "./describe";
 import {
   AREA_KEYS,
   type AreaKey,
+  type BoardStyle,
   type AreaResult,
   type GradedArea,
   type GradeSummary,
@@ -66,12 +68,27 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
       : `Only ${plural(contesters, "other player", "other players")} ended with 2 or more of your main units.`,
 };
 
+/**
+ * The leveling advice for a level short of the goal, by board style (owner, 2026-11-15: the tip depends on the
+ * board): a reroll board short of the level it rolls at (data/levelling.json `stayAt`) reaches it on time, and
+ * one past it levels again once its 3-stars are done; a board of 4-cost and 5-cost units short of level 9
+ * pushes on to 9; any other board keeps its levels on pace.
+ */
+function levelAdvice(style: BoardStyle, expectedLevel: number): string {
+  if (style.kind === "reroll") {
+    const stayAt = getLevelling().reroll.find((r) => r.cost === style.rerollCost)?.stayAt;
+    return stayAt !== undefined && expectedLevel <= stayAt ? LEVEL_ADVICE.rerollLevel : LEVEL_ADVICE.afterReroll;
+  }
+  if (style.kind === "high-cost" && expectedLevel >= 9) return LEVEL_ADVICE.toNine;
+  return LEVEL_ADVICE.onPace;
+}
+
 const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
   gold: ({ goldLeft, placement }) =>
     `Next time, try spending more of your gold before your game ends. You finished ${ordinal(placement)} holding ${goldLeft} gold, which could have bought upgrades.`,
 
   levelling: ({ level, stage, expectedLevel, style }) =>
-    `Next time, try buying experience a little earlier. You ended at level ${level} in stage ${stage} on ${styleText(style)}; level ${expectedLevel} is the goal for a game that long.`,
+    `Next time, ${levelAdvice(style, expectedLevel)}. You ended at level ${level} in stage ${stage} on ${styleText(style)}; level ${expectedLevel} is the goal for a game that long.`,
 
   upgrades: ({ upgradeValue, top4MedianUpgradeValue }) =>
     `Next time, try upgrading more of your stronger units to 2 stars. Your upgrades were worth ${num(upgradeValue)}; the top-4 teams' were worth about ${num(top4MedianUpgradeValue)}.`,

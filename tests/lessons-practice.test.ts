@@ -291,7 +291,7 @@ describe("practice plans for the quick-start lessons", () => {
     expect(guarded(at([0, 3], [1, 3]), carry.id)).toBe(false); // carry in a front row
   });
 
-  it("gold: find it, then buy and stay on the interest line", () => {
+  it("gold: find it, then buy the copy of a team unit and stay on the interest line", () => {
     const plan = practicePlan("gold", ctx)!;
     expect(plan.tasks).toHaveLength(2);
     const s0 = start(plan);
@@ -301,24 +301,34 @@ describe("practice plans for the quick-start lessons", () => {
     expect(s0.bench.every((p) => p === null)).toBe(true);
     expect(progress(plan, s0, "gold", s0)).toBe(1);
     const task = plan.tasks[1];
-    expect(task.instruction).toBe(`Buy a unit and still end on ${line} gold or more.`);
+    // The shop holds exactly one card your team uses: a copy of a unit on the board, cheap enough to stay on the line.
+    const copy = s0.shop.findIndex((u) => u !== null && s0.board.some((p) => p.unit.id === u.id));
+    expect(copy).toBeGreaterThanOrEqual(0);
+    expect(s0.shop.filter((u) => u !== null && s0.board.some((p) => p.unit.id === u.id))).toHaveLength(1);
+    expect(s0.gold - s0.shop[copy]!.cost).toBeGreaterThanOrEqual(line);
+    expect(task.instruction).toBe(`Buy the ${s0.shop[copy]!.name} copy and still end on ${line} gold or more.`);
     expect(task.notQuite!(s0, "gold", s0)).toBeNull();
-    // The cheap card works.
-    const cheap = s0.shop.findIndex((u) => u !== null && s0.gold - u.cost >= line);
-    expect(cheap).toBeGreaterThanOrEqual(0);
-    expect(progress(plan, buy(s0, kit, cheap), "gold", s0)).toBe(2);
+    expect(task.praise).toMatch(new RegExp(`only what's above your last full ${line}, on something your team uses, and keep saving toward ${rules.maxInterestGold}`));
+    // The copy works.
+    expect(progress(plan, buy(s0, kit, copy), "gold", s0)).toBe(2);
+    // A card that pairs with nothing, even one that keeps you on the line, is not the lesson.
+    const stray = s0.shop.findIndex((u, i) => u !== null && i !== copy && s0.gold - u.cost >= line);
+    expect(stray).toBeGreaterThanOrEqual(0);
+    const sStray = buy(s0, kit, stray);
+    expect(progress(plan, sStray, "gold", s0)).toBe(1);
+    expect(task.notQuite!(sStray, "gold", s0)).toMatch(new RegExp(`${s0.shop[stray]!.name} pairs with nothing you own.*Then buy the ${s0.shop[copy]!.name}`));
     // A pricier card drops below: not quite, with the reason and selling back as the way out.
     const dear = s0.shop.findIndex((u) => u !== null && s0.gold - u.cost < line);
     expect(dear).toBeGreaterThanOrEqual(0);
     const s1 = buy(s0, kit, dear);
     expect(progress(plan, s1, "gold", s0)).toBe(1);
     expect(task.notQuite!(s1, "gold", s0)).toMatch(new RegExp(`under ${line}.*Sell ${s0.shop[dear]!.name} to get its gold back`));
-    // Selling it back, then buying the cheap card, finishes it.
+    // Selling it back, then buying the copy, finishes it.
     const s2 = sell(s1, kit, placeOf(s1, s0.shop[dear]!.id));
     expect(task.notQuite!(s2, "gold", s0)).toBeNull();
     // Buying and selling back is not the lesson: nothing bought is held, so it does not count.
     expect(progress(plan, s2, "gold", s0)).toBe(1);
-    expect(progress(plan, buy(s2, kit, cheap), "gold", s0)).toBe(2);
+    expect(progress(plan, buy(s2, kit, copy), "gold", s0)).toBe(2);
     // A reroll spends gold that does not come back.
     expect(task.notQuite!(reroll(s0, kit, seededRng(2)), "gold", s0)).toMatch(/Start over/);
   });

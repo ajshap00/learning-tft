@@ -53,7 +53,7 @@
             "Your health is low, and stage 5 losses take {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Roll first while your carry or main tank is 1-star. Level once they're upgraded and a strong unit can fill the new slot.",
+            "Usually roll first while your carry or main tank is 1-star. Level once they're upgraded and a strong unit can fill the new slot.",
             "With the core done, one more strong unit is the biggest gain left. And level {{maxLevel}} shows 5-cost units more often than any other level.",
             "At low health, gold you still hold when you're knocked out is wasted, so spend it on the upgrades that remain."
           ],
@@ -64,7 +64,7 @@
             },
             {
               "if": "With high health",
-              "then": "You could keep {{maxInterestGold}} for a round, but by stage 6 the gold should be on the board."
+              "then": "Still spend, but you can stop at a higher gold floor, because your health can take a loss. By stage 6, the gold should be on the board."
             },
             {
               "if": "If you were already capped at {{maxLevel}}",
@@ -170,7 +170,7 @@
           "options": [
             {
               "id": "bold",
-              "text": "Sell two flex-slot units to fund a big roll for 5-cost units",
+              "text": "Sell two flex-slot units to level to 8 and roll for a 4-cost upgrade",
               "risk": "If the roll misses, your board is weaker for the fights that decide whether the third player passes you."
             },
             {
@@ -193,7 +193,7 @@
           "why": [
             "When the player below you could still pass you, keep the board that beats them and spend only on safe upgrades.",
             "A level and a few flex-slot upgrades make the board stronger for sure. Selling units for a gamble could make it weaker.",
-            "The first Advanced lesson's spend-or-save rule would say hold here. But this late, few rounds are left for interest to pay you back, so safe upgrades beat saving."
+            "In stages 2 and 3, holding {{maxInterestGold}} paid because many rounds were left. This late, few rounds are left for interest to pay you back, so safe upgrades beat saving."
           ],
           "changes": [
             {
@@ -326,7 +326,7 @@
             "Your health is medium, and stage 5 losses take {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Roll first while the carry or main tank is 1-star. Level when they're upgraded and a strong unit would fill the new slot.",
+            "Usually roll first while the carry or main tank is 1-star. Level when they're upgraded and a strong unit would fill the new slot.",
             "Level 9 adds a slot and better odds for 5-cost units, the kind of strong unit a flex slot can't match at 1-star.",
             "This late, few rounds are left for interest to pay you back, so the gold belongs on the board."
           ],

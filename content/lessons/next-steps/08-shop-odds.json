@@ -146,7 +146,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Reroll at a level where the cost you need is common. For 1-cost units that's a low level, because each level up fills more of the shop with pricier units. Leveling first spends gold and makes your copies rarer, and at level 8 the shop hardly shows 1-cost units at all."
+      "explanation": "Reroll at a level where the cost you need is common. For 1-cost units that's a low level, because each level up fills more of the shop with pricier units. Leveling first spends gold and makes your copies rarer, and at level 8 they fill only a small share of the shop."
     }
   ]
 }

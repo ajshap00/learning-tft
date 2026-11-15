@@ -12,7 +12,7 @@
           "title": "The first augment on a saving plan",
           "setup": [
             "It's 2-1, the first augment round. Your opening is weak: four 1-star units and no items.",
-            "You've decided to save gold and take a loss streak through stage 2, then spend at stage 3.",
+            "You've decided to save gold through stages 2 and 3 and accept some losses while you do, then spend in stage 4.",
             "You're offered an economy augment, a combat augment and a trait augment for a trait only one of your units has."
           ],
           "state": {
@@ -29,12 +29,12 @@
             {
               "id": "economy",
               "text": "The economy augment",
-              "risk": "It does nothing for your fights now, so you'll lose stage 2 rounds while it pays you. That's your plan, but it costs some health."
+              "risk": "It does nothing for your fights now, so you may lose some stage 2 rounds while it pays you, and each loss costs some health."
             },
             {
               "id": "combat",
               "text": "The combat augment",
-              "risk": "It makes your fights stronger, so you may win rounds you meant to lose and break your streak. It adds no gold to your plan."
+              "risk": "It gives a weak opening only a small boost, so you'd still lose some stage 2 fights, and it adds nothing to the gold you're saving."
             },
             {
               "id": "trait",
@@ -45,11 +45,11 @@
           "bestOptionId": "economy",
           "matters": [
             "Augments last the whole game, so this pick shapes everything after it.",
-            "Your plan is to save and lose stage 2, so a card that adds gold fits it, and one that wins fights works against it.",
-            "Your health is full and stage 2 losses are cheap, so the plan can afford the rounds it gives up."
+            "Your plan is to save and accept some losses, so a card that adds gold builds on it.",
+            "Your health is full and stage 2 losses are cheap, so you can afford the losses that may come while you save."
           ],
           "why": [
-            "Your plan decides this pick. A loss streak saves gold now to spend later, and an economy augment adds to those savings.",
+            "Your plan decides this pick. You're saving gold now to spend later, and an economy augment adds to those savings.",
             "Stage 2 losses cost little, so the health you spend while saving is health you can afford.",
             "A weak opening alone doesn't make economy the pick. Here it's your plan to save that does."
           ],
@@ -59,8 +59,8 @@
               "then": "If you decide to build around it, the trait augment becomes a strong pick, because it boosts units you'd keep and sets your direction."
             },
             {
-              "if": "If you planned to fight for every round",
-              "then": "The combat augment becomes a fair pick, because it helps a weak board win the rounds you're playing for."
+              "if": "If your opening were nearly strong enough to win",
+              "then": "The combat augment becomes a fair pick, because a small boost can turn close stage 2 fights into wins, and that saves health while you save gold."
             },
             {
               "if": "If it were 3-2 with low health",

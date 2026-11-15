@@ -239,21 +239,28 @@ function gameFlow({ screen, press = "Click" }: PracticeContext): PracticePlan {
   return { mode: "look", highlight: "shop", tasks };
 }
 
+/**
+ * Lesson 3, "Make your gold grow": one gold above the interest line, and a
+ * copy of a cheap unit already on the board in the shop. The copy keeps you on
+ * the line and starts a pair; the other cards pair with nothing, and the
+ * pricier ones drop you below the line. The choice is the lesson: spend only
+ * what's above your last full step, on something your team uses.
+ */
 function gold(ctx: PracticeContext): PracticePlan | null {
   const { kit, press = "Click" } = ctx;
   const t = team(ctx);
   if (!t) return null;
+  const copy = t.copy.unit;
   const used = [t.melee.unit, t.ranged.unit, ...t.others.map((p) => p.unit)];
-  const shop = [1, 2, 1, 2, 1].map((cost) => {
+  const [a, b, c, d] = [1, 2, 1, 2].map((cost) => {
     const unit = pickUnit(kit, used, (u) => u.cost === cost) ?? pickUnit(kit, used);
     if (unit) used.push(unit);
     return unit ?? null;
   });
-  // One gold above the interest line: the cheapest card keeps you on it, a pricier one drops you below. The choice is the lesson.
   const target = rules.interestPerGold;
-  const spare = Math.min(...shop.flatMap((u) => (u ? [u.cost] : [])));
-  if (!Number.isFinite(spare)) return null;
-  const start = target + spare;
+  const start = target + copy.cost;
+  const undo = (unit: UnitView | undefined) =>
+    unit ? `Sell ${unit.name} to get its gold back: press it on your bench, then press Sell.` : "Sell the unit you bought to get its gold back.";
   return {
     mode: "play",
     highlight: "shop",
@@ -261,8 +268,8 @@ function gold(ctx: PracticeContext): PracticePlan | null {
     setup: {
       gold: start,
       level: 3,
-      shop,
-      board: [at(t.melee), at(t.ranged)],
+      shop: [a, b, copy, c, d],
+      board: [at(t.melee), at(t.ranged), at(t.copy)],
     },
     tasks: [
       {
@@ -273,21 +280,20 @@ function gold(ctx: PracticeContext): PracticePlan | null {
         target: "gold",
       },
       {
-        instruction: `Buy a unit and still end on ${target} gold or more.`,
-        why: `At the end of a round, you earn interest. Every ${target} gold you hold earns ${rules.interestPerStep} extra gold, up to ${rules.maxInterest} a round. The number on a shop card is its cost in gold.`,
-        hint: `You have ${start} gold, so you can spend ${spare} and stay on ${target}. Look for a ${spare}-cost unit and press its card.`,
-        praise: `Still on ${target} gold. In a real game that earns interest at the end of the round. Spend what's above each ${target}, and keep the rest.`,
-        done: (s, _p, first) => boughtPieces(s, first).length >= 1 && (s?.gold ?? 0) >= target,
+        instruction: `Buy the ${copy.name} copy and still end on ${target} gold or more.`,
+        why: `At the end of a round, you earn interest. Every ${target} gold you hold earns ${rules.interestPerStep} extra gold, up to ${rules.maxInterest} a round. You have one ${copy.name} on your board, so a second copy starts a pair. The number on a shop card is its cost in gold.`,
+        hint: `You have ${start} gold, so you can spend ${copy.cost} and stay on ${target}. Find the card with the same picture as your ${copy.name} and press it.`,
+        praise: `Still on ${target} gold, and your ${copy.name} has a pair now. In a real game that earns interest at the end of the round. If you spend, spend only what's above your last full ${target}, on something your team uses, and keep saving toward ${rules.maxInterestGold}.`,
+        done: (s, _p, first) => boughtPieces(s, first).some((p) => p.unit.id === copy.id) && (s?.gold ?? 0) >= target,
         notQuite: (s, _p, first) => {
-          if (!s || s.gold >= target) return null;
+          if (!s) return null;
+          // A card that pairs with nothing you own, bought instead of the copy.
+          const stray = boughtPieces(s, first).find((p) => p.unit.id !== copy.id);
+          if (s.gold >= target) return stray ? `${stray.unit.name} pairs with nothing you own, so it adds no upgrade. ${undo(stray.unit)} Then buy the ${copy.name}.` : null;
           // Gold spent on rerolls or experience does not come back.
-          if (s.counts.rerolls + s.counts.xpBought > 0) return `You're on ${s.gold} gold, under ${target}. Gold spent on a reroll or experience doesn't come back. Press Start over and buy a unit only.`;
+          if (s.counts.rerolls + s.counts.xpBought > 0) return `You're on ${s.gold} gold, under ${target}. Gold spent on a reroll or experience doesn't come back. Press Start over and buy the ${copy.name} only.`;
           if (s.counts.bought < 1) return null;
-          const last = boughtPieces(s, first).at(-1);
-          const undo = last
-            ? `Sell ${last.unit.name} to get its gold back: press it on your bench, then press Sell. Then pick a cheaper card.`
-            : "Sell the unit you bought to get its gold back. Then pick a cheaper card.";
-          return `You're on ${s.gold} gold, under ${target}, so this round earns less interest. ${undo}`;
+          return `You're on ${s.gold} gold, under ${target}, so this round earns less interest. ${undo(boughtPieces(s, first).at(-1)?.unit)} Then buy the ${copy.name}.`;
         },
       },
     ],
@@ -864,13 +870,17 @@ function saveMoment(ctx: PracticeContext): Moment | null {
       const kept = Math.floor(now.gold / rules.interestPerGold) >= Math.floor(start.gold / rules.interestPerGold);
       if (kept) {
         const spent = start.gold - now.gold;
+        const rolled = now.counts.rerolls > start.counts.rerolls;
         return {
           well: `You end the round on ${now.gold} gold, so you earn +${interest} interest. ${
             spent > 0
               ? `You spent only the gold above ${step}, so your interest stayed the same.`
               : `Saving while you're healthy grows your gold toward ${rules.maxInterestGold}, where interest tops out at +${rules.maxInterest} a round.`
           }`,
-          notQuite: null,
+          // Rolls on high health with no pair to finish have no purpose yet (docs/rules/spending.md, early rolls).
+          notQuite: rolled
+            ? `Nothing on your bench paired up, so those rolls had little to finish. On high health in stage ${s}, that gold does more saved toward ${rules.maxInterestGold}, for your levels and the big roll later.`
+            : null,
         };
       }
       const lost = interestFor(start.gold) - interest;

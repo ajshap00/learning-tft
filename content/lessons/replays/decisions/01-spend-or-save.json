@@ -61,7 +61,7 @@
           "changes": [
             {
               "if": "With medium health",
-              "then": "Level too, even if it takes you below {{maxInterestGold}}, because a sure gain matters more once losses start to bite."
+              "then": "Level too: it costs only the gold above {{maxInterestGold}}, and with medium health a sure gain matters even more."
             },
             {
               "if": "With no strong unit on the bench",
@@ -148,17 +148,17 @@
           "id": "medium-nothing-to-finish",
           "title": "Medium health and nothing to finish",
           "setup": [
-            "It's 3-5. Your board stays at level 6 to roll for a 2-cost carry, which is 1-star and holds two items.",
+            "It's 3-3. Your board stays at level 6 to roll for a 2-cost carry, which is 1-star and holds two items.",
             "No unit on your board has a second copy on the bench, and nothing on the bench is ready to go in.",
             "Your health is medium after a rough start, and you're well short of {{maxInterestGold}} gold after your roll at level 6."
           ],
           "state": {
-            "stage": "3-5",
+            "stage": "3-3",
             "health": 55,
             "gold": 34,
             "level": 6,
             "xp": 14,
-            "results": "LLLWLWLL"
+            "results": "LLWLWLL"
           },
           "scene": {
             "plan": "reroll",
@@ -198,7 +198,7 @@
           "changes": [
             {
               "if": "With two pairs on the bench",
-              "then": "Still build to {{maxInterestGold}} first, then roll the gold above it each round, where the pairs give every reroll real chances."
+              "then": "Still build to {{maxInterestGold}} first, then roll the gold above it each round, where the pairs give every reroll real chances. But if it were late in stage 3 with your carry still 1-star, roll for the pairs now, before stage 4."
             },
             {
               "if": "With low health",
@@ -327,7 +327,7 @@
             "Two pairs mean each reroll has a real chance to finish an upgrade. And this board rolls at its current level rather than leveling."
           ],
           "why": [
-            "This board stays at level 5 because its 1-cost copies are most common there, so rolling at this level is its plan.",
+            "This board stays at level 5 because its 1-cost copies are still common there. Level 5 also gives enough slots to win fights while you search, so rolling at this level is its plan.",
             "With high health, roll only the gold above {{maxInterestGold}} each round. Your interest stays at +{{interest}} gold while the pairs get a chance.",
             "Those few rerolls also help keep the streak, and if it breaks anyway, your high health can take the loss."
           ],

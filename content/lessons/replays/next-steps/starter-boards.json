@@ -82,7 +82,7 @@
           "options": [
             {
               "id": "a",
-              "text": "One with a cheaper carry and few traits to track"
+              "text": "One with a carry you can find reliably and few traits to track"
             },
             {
               "id": "b",
@@ -94,7 +94,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A cheaper carry is easier to find and upgrade. Fewer traits leave less to keep track of. So you can focus on learning to play the board well."
+          "explanation": "A carry you can find reliably, like a 4-cost carry you roll for at level 8 or a cheap carry few others play, is easier to upgrade. Fewer traits leave less to keep track of. So you can focus on learning to play the board well."
         },
         {
           "question": "It's stage 2, your carry hasn't shown up and you've made its first item. Where does the item go?",

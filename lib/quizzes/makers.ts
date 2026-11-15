@@ -264,7 +264,7 @@ export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
 const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
   level: "Behind the lobby, or is your next level due? Buy experience: a board as big as the ones you meet protects your health.",
   roll: "Roll when it has a purpose: low health, a board that stays at its level, a streak worth keeping, or pairs of units your final board keeps.",
-  save: "Healthy, on pace and nothing worth finishing? Hold, and build toward your next level and the big roll at level 8.",
+  save: "Healthy, on pace and nothing worth finishing? Hold, and build toward your next level and your board's big roll.",
 };
 
 export const makeLevelOrRoll: Maker = (kit, rng) => {
@@ -436,7 +436,7 @@ const BOARD_WORDS = {
  * guesses it), the streak when it matters, and the bench.
  */
 function spendOrSaveSituation(s: Situation, asked: readonly Fact[], maxGold: number): string {
-  const clauses: string[] = [`${HEALTH_LINE[s.health]}`, `you hold ${s.gold === "lot" ? "more than" : "under"} ${maxGold} gold`];
+  const clauses: string[] = [`${HEALTH_LINE[s.health]}`, s.gold === "lot" ? `you hold more than ${maxGold} gold` : `you hold ${maxGold} gold or less`];
   if (asked.includes("winStreak")) clauses.push(s.winStreak ? "you're on a long win streak" : "you're not on a win streak");
   // Both bench facts are always said (for one the path never asks, its own "no", which cannot change the move), so no reader wonders about the other.
   clauses.push(

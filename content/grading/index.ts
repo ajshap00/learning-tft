@@ -22,7 +22,7 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   levelling: {
     name: "Leveling",
     measures:
-      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards of 4-cost and 5-cost units aim for level 9. Riot's record shows only your final level, not when you leveled.",
+      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards made mostly of 4-cost and 5-cost units aim for level 9. Riot's record shows only your final level, not when you leveled.",
     lessonId: "level-or-reroll",
   },
   upgrades: {
@@ -34,7 +34,7 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   items: {
     name: "Items",
     measures:
-      "The items on your final team: how many finished items it held next to the top-4 teams in your game, whether your main damage dealer (the unit holding the most damage items) ended with 3 that suit its damage type, whether your front line held defensive items, and whether parts sat unbuilt or items sat on cheap 1-star units. It sees the items at the end, not when you built them.",
+      "The items on your final team: how many finished items it held next to the top-4 teams in your game, whether your main damage dealer (the unit holding the most damage items) ended with 3 that suit its damage type, whether your front line held defensive items, and whether components sat unbuilt or items sat on cheap 1-star units. It sees the items at the end, not when you built them.",
     lessonId: "items",
   },
   positioning: {
@@ -66,17 +66,17 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
   levelling: {
     strong: "Usually reaches a level that matches how long the game lasted.",
     steady: "Mostly reaches that level, but sometimes ends a level short.",
-    practice: "Often ends a level or two short for how long the game lasted. Try buying experience a little earlier.",
+    practice: "Often ends a level or two short for how long the game lasted and the board played. Check the pace for your kind of board.",
   },
   upgrades: {
     strong: "Builds well-upgraded teams with plenty of 2-stars.",
     steady: "Upgrades a fair number of units.",
-    practice: "Few 2-star units. Buy pairs early and finish the set of three.",
+    practice: "Few 2-star units. Buy copies of units you'll keep, and finish the set of three.",
   },
   items: {
     strong: "Ends games with items finished: three on one strong unit and defensive ones on the tank.",
     steady: "Ends with most items finished, but sometimes with fewer items than the top 4, a carry short of a full set of items or a front line without defensive items.",
-    practice: "Often ends with item parts unbuilt. Combine them early.",
+    practice: "Often ends with components unbuilt. Combine them once they make an item a unit on your team can use.",
   },
   positioning: {
     strong: "Often finishes higher than the team's strength suggests.",
@@ -95,13 +95,28 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
  * advice from the lesson; numbers stay in the lesson itself.
  */
 export const REPORT_TIPS: Record<AreaKey, string> = {
-  gold: "Save while it pays interest, then spend what you hold before your last fights: reroll for upgrades or buy experience.",
-  levelling: "Buy experience a little earlier each stage, so your board always has room for one more unit. The lesson gives a pace to follow.",
-  upgrades: "Buy a unit whenever you already own a copy of it. Three copies join into a 2-star, which is far stronger than three separate units.",
-  items: "Combine two item parts as soon as you hold them, and give finished items to one strong unit until it holds three.",
+  gold: "It depends on your health and the stage. Early on, save toward full interest and spend only to level on pace or on copies of units you'll keep. Once your health runs low, or from stage 5, spend: gold you hold when you're knocked out buys nothing.",
+  levelling: "It depends on your board. A board that levels up keeps on pace for its big roll in stage 4, and one built on 5-cost units goes on to level 9. A reroll board stays at its level until its 3-stars are done, then levels again. The lesson gives a pace for each.",
+  upgrades: "Buy copies of units you'll keep. Three copies join into a 2-star, which is far stronger than three separate units.",
+  items: "Combine components as soon as they make an item a unit on your team can use; hold one back only while you're healthy and winning. Give damage items to one strong unit until it holds three.",
   positioning: "After a lost fight, check which side gave way first. If your front line fell fast, strengthen it; if it held but the enemy never fell, add damage.",
   scouting: "Early on, look at every other board once. If two players already hold the units you want, pick a different team before you commit.",
 };
+
+/**
+ * The game summary's leveling advice, by what the board needed (lib/rating/summary.ts picks one from the
+ * board's style and the level it was short of): it depends on the board (docs/rules/spending.md).
+ */
+export const LEVEL_ADVICE = {
+  /** A board that levels up, short of its level. */
+  onPace: "try keeping your levels on pace for your board's big roll",
+  /** A board of 4-cost and 5-cost units, short of level 9 late in the game. */
+  toNine: "try pushing on to level 9 once your carry and main tank are upgraded: 5-cost units show up far more often there",
+  /** A reroll board, short of the level it rolls at. */
+  rerollLevel: "try reaching the level your reroll board rolls at on time",
+  /** A reroll board, short of the levels that come after its rolling. */
+  afterReroll: "try leveling again once your reroll units are 3-star",
+} as const;
 
 /** Lesson for a near-empty final board: it teaches that your level is how many units you can field. */
 export const SPARSE_BOARD_LESSON_ID = "level-or-reroll";

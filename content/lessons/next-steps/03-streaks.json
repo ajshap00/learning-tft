@@ -49,7 +49,7 @@
       "heading": "Turning it around",
       "lines": [
         "A loss streak has to end before your health runs out.",
-        "Plan to spend your saved gold on stabilizing, which means getting strong enough to stop losing. Do it by stage 4, or in stage 3 if your health drops fast.",
+        "Plan to spend your saved gold on stabilizing, which means getting strong enough to stop losing. Do it around 4-1, or earlier if your health drops fast.",
         "After a long loss streak, you'll have less health than most players. So you need to win most of stage 4.",
         "That's why many players in that spot spend their gold a round earlier than the others, often around 4-1."
       ],
@@ -58,11 +58,11 @@
     {
       "heading": "What beginners should do",
       "lines": [
-        "Don't lose on purpose. Play your strongest board.",
-        "If you're losing anyway, take the streak gold and plan when you'll spend it.",
+        "As a beginner, play your strongest board. Losing on purpose is an advanced choice that backfires easily.",
+        "If you're losing anyway, take the streak gold while your health allows, and plan when you'll spend it.",
         "If you're winning, spend a little only where it helps, like a roll or two for a pair, and keep saving for your levels."
       ],
-      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board and never lose on purpose", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend a little, like a roll for a pair"]}
+      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend a little, like a roll for a pair"]}
     }
   ],
   "terms": [
@@ -85,7 +85,7 @@
     "Losses in stage 2 cost little health, but later losses cost much more.",
     "On a loss streak, pick the round when you'll spend your gold."
   ],
-  "mistake": "Losing on purpose to build a loss streak is risky, because you may not be able to stop losing in time. Play your strongest board every round instead.",
+  "mistake": "Losing on purpose to build a loss streak is an advanced choice that backfires easily, because you may not be able to stop losing in time. As a beginner, play your strongest board every round.",
   "recap": [
     "Both streaks pay bonus gold, but mixed results pay none and still cost health, which makes them the worst spot.",
     "A win streak costs gold to keep up, and a loss streak costs health, so each has a price to plan for.",
@@ -131,7 +131,7 @@
       "explanation": "With less health than most players, you can't afford many more losses, and stage 4 losses cost more than earlier ones. So spend now and win most of stage 4. Saving into stage 5 lets bigger losses pile up first, and an earlier carousel pick isn't worth the health it costs."
     },
     {
-      "question": "It's 3-2 and you've won three in a row. Your 2-star unit holds an item, the players you'll meet look beatable, and one unit has a pair on the bench. What do you do with your gold?",
+      "question": "It's 3-2, you're already level 6, and you've won three in a row. Your 2-star unit holds an item, the players you'll meet look beatable, and one unit has a pair on the bench. What do you do with your gold?",
       "options": [
         {
           "id": "a",
@@ -147,7 +147,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your board passes the checks for a streak, so a small spend that finishes a pair is worth it. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
+      "explanation": "Your board passes the checks for a streak, so a small spend that finishes a pair is worth it: the upgrade helps keep you winning. You're already level 6, and level 7 isn't due until around {{level7Round}}, so a level isn't the better buy yet. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
     }
   ]
 }

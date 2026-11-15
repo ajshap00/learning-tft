@@ -6,8 +6,9 @@
  * nothing here reads a live game. Health bands are a teaching simplification
  * (config/quiz.ts).
  *
- * The rules, from the lesson (owner, 2026-11-15: gold above the top interest
- * step is not disposable; early rolls need a purpose):
+ * The rules, from the lesson and docs/rules/spending.md (owner, 2026-11-15:
+ * gold above the top interest step is not disposable; early rolls need a
+ * purpose):
  * - Low health: act now, never hold. A board that stays at its level on
  *   purpose (a reroll board) rolls down there. A leveling board with a lot of
  *   gold levels and rolls (roll only when pairs are what you need and no unit
@@ -15,7 +16,11 @@
  *   unit is ready and it holds no pairs; with neither, it rolls anyway rather
  *   than sit still.
  * - A reroll board with health to spare: slow roll the gold above the top
- *   interest step each round at its level; with less, hold and build back up.
+ *   interest step each round at its level; with less, hold and build back up,
+ *   except on a long win streak with pairs at high health, where a roll or two
+ *   for the pairs can keep the streak (spending rule 4). The reasons add the
+ *   one roll-down the table can't see: the plan's window ending with the carry
+ *   still 1-star (spending rule 3).
  * - A leveling board (most boards: level on pace, big roll at level 8),
  *   before that big roll:
  *   - Medium health: level when a strong unit is ready; otherwise gold above
@@ -25,7 +30,11 @@
  *   - High health: on a long win streak, level when a unit is ready, spend a
  *     roll or two when pairs could finish upgrades that keep the streak, put
  *     gold above the top step toward the next level, or hold. Off a streak,
- *     level with gold above the top step, otherwise hold.
+ *     level with gold above the top step or a strong unit ready (once the
+ *     level is due), otherwise hold.
+ *   The table can't see level pace (spending rule 2), so the reasons for
+ *   leveling and holding name it: level when the next level is due, even
+ *   below the top step.
  *   Once a leveling board is at level 8 and has done its big roll, it rolls
  *   there like a board at its level; the table does not cover that moment.
  *
@@ -84,6 +93,7 @@ type RuleId =
   | "low-reroll"
   | "reroll-slow"
   | "reroll-build"
+  | "reroll-streak-roll"
   | "mid-level"
   | "mid-tempo"
   | "mid-save"
@@ -93,6 +103,7 @@ type RuleId =
   | "high-streak-level"
   | "high-spare-xp"
   | "high-spare-tempo"
+  | "high-unit-level"
   | "high-hold";
 
 const TOP = rules.maxInterestGold;
@@ -106,14 +117,15 @@ const REASONS: Record<RuleId, string> = {
   "low-level-unit":
     "Your health is low and gold is short, so take the sure gain: level and put the strong unit from your bench on the board.",
   "low-roll-anyway":
-    "Your health is low, so sitting still isn't an option; roll for upgrades now, because saved gold is no use once you're knocked out.",
+    "Your health is low, so sitting still isn't an option. Roll now: with no pairs, a few rerolls can still find a strong unit or start a pair, and saved gold is no use once you're knocked out.",
   "low-reroll":
     "Your health is low and your board stays at its level on purpose, so roll down there now: its upgraded copies are what make it strong, and saved gold is no use once you're knocked out.",
-  "reroll-slow": `Your board stays at its level on purpose to find copies of its cheap units, and your health can hold, so slow roll: each round, roll only the gold above ${TOP}, and your interest stays at its most.`,
-  "reroll-build": `Your board stays at its level on purpose, but you hold ${TOP} gold or less, so hold and let your interest build back up. Once you're over ${TOP}, roll the gold above it each round.`,
-  "mid-level": "With medium health and a strong unit ready for the board, leveling is a sure gain, because that unit makes your board better at once.",
+  "reroll-slow": `Your board stays at its level on purpose to find copies of its cheap units, and your health can hold, so slow roll: each round, roll only the gold above ${TOP}, and your interest stays at its most. If your plan's window is ending with the carry still 1-star (late stage 3 for a 2-cost carry), roll down instead.`,
+  "reroll-build": `Your board stays at its level on purpose, but you hold ${TOP} gold or less, so hold and let your interest build back up. Once you're over ${TOP}, roll the gold above it each round. If your plan's window is ending with the carry still 1-star, roll down now instead.`,
+  "reroll-streak-roll": `Your board stays at its level on purpose and a long win streak is worth keeping, so roll a little for your pairs: a few rerolls at the level where your units are common can finish one and keep the streak. Then stop and build back over ${TOP}.`,
+  "mid-level": "With medium health and a strong unit ready for the board, leveling is a sure gain, because that unit makes your board better at once. If this is the level your board does its big roll at, roll after it too.",
   "mid-tempo": `Your board levels up, and its big roll at level 8 is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Rolling it away now for pairs delays both, and pairs often finish at the big roll.`,
-  "mid-save": `Your board levels up, and with nothing ready to add and ${TOP} gold or less, hold: save toward your next level and the big roll at level 8. Medium health can pay for a loss while you build.`,
+  "mid-save": `Your board levels up, and with nothing ready to add and ${TOP} gold or less, hold: save toward your next level and the big roll at level 8. Medium health can pay for a loss while you build. If your next level is due now, buy it on pace, even below ${TOP}.`,
   "high-streak-roll":
     "Your health is high and a long win streak is worth keeping, so roll a little for your pairs: a roll or two that finish an upgrade can keep the streak alive. Stop there, and keep enough gold to stay on your leveling pace.",
   "high-streak-spare": `You're on a long win streak with nothing to finish, so put the gold above ${TOP} toward your next level, or keep it for the big roll at level 8: a bigger board helps keep the streak, and your interest stays at its most.`,
@@ -121,7 +133,8 @@ const REASONS: Record<RuleId, string> = {
   "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit from your bench.",
   "high-spare-xp": `Your health is high and you hold more than ${TOP} gold, so spend the extra on experience and put the strong unit from your bench on the board. Your interest stays at its most.`,
   "high-spare-tempo": `Your board levels up, and its big roll at level 8 is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Keeping your leveling pace keeps your board as big as the boards you meet, and pairs can wait for the big roll.`,
-  "high-hold": "Your health is high, so let it pay for a loss while your gold keeps earning interest toward your next level and the big roll at level 8.",
+  "high-unit-level": `Your health is high and a strong unit is ready for the board, so level once your next level is due, even if it takes you below ${TOP}: the unit makes your board better at once. If that level isn't due yet, your health can wait while your gold builds.`,
+  "high-hold": `Your health is high, so let it pay for a loss while your gold keeps earning interest toward your next level and the big roll at level 8. If your next level is due now, buy it on pace, even below ${TOP}.`,
 };
 
 /** The rule that decides a situation, in the order the lesson gives them. */
@@ -132,7 +145,11 @@ function ruleFor(s: Situation): RuleId {
     if (s.pairs) return "low-roll-pairs";
     return s.unitReady ? "low-level-unit" : "low-roll-anyway";
   }
-  if (s.reroll) return s.gold === "lot" ? "reroll-slow" : "reroll-build";
+  if (s.reroll) {
+    if (s.gold === "lot") return "reroll-slow";
+    // A long win streak is asked about only at high health (QUESTION_ORDER).
+    return s.health === "high" && s.winStreak && s.pairs ? "reroll-streak-roll" : "reroll-build";
+  }
   if (s.health === "medium") {
     if (s.unitReady) return "mid-level";
     return s.gold === "lot" ? "mid-tempo" : "mid-save";
@@ -143,7 +160,7 @@ function ruleFor(s: Situation): RuleId {
     return s.gold === "lot" ? "high-streak-spare" : "high-streak-hold";
   }
   if (s.gold === "lot") return s.unitReady ? "high-spare-xp" : "high-spare-tempo";
-  return "high-hold";
+  return s.unitReady ? "high-unit-level" : "high-hold";
 }
 
 const RULE_MOVE: Record<RuleId, Move> = {
@@ -154,6 +171,7 @@ const RULE_MOVE: Record<RuleId, Move> = {
   "low-reroll": "roll",
   "reroll-slow": "roll",
   "reroll-build": "hold",
+  "reroll-streak-roll": "roll",
   "mid-level": "level",
   "mid-tempo": "level",
   "mid-save": "hold",
@@ -163,6 +181,7 @@ const RULE_MOVE: Record<RuleId, Move> = {
   "high-streak-level": "level",
   "high-spare-xp": "level",
   "high-spare-tempo": "level",
+  "high-unit-level": "level",
   "high-hold": "hold",
 };
 
@@ -207,7 +226,7 @@ export function isClearCut(s: Situation): boolean {
   const rule = ruleFor(s);
   if (SPARE_ON_A_LEVELING_BOARD.has(rule)) return false;
   // High health, a strong unit ready and under the top step: saving and taking the unit now are both defensible without the round.
-  if (rule === "high-hold" && s.unitReady) return false;
+  if (rule === "high-unit-level") return false;
   // Medium health, under the top step, no level due yet: a unit ready pulls toward a level, savings toward holding.
   if (rule === "mid-level" && s.gold === "little") return false;
   // Low health on a leveling board: rolling, leveling, or both all turn on the exact gold and level.

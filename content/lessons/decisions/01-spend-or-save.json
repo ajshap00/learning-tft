@@ -45,7 +45,7 @@
         "Leveling and then rolling in the same round gives you the sure gain and the chance of a big one.",
         "Levels cost more later on. Each {{xpCost}} gold buys {{xpPerBuy}} experience, and going from level 6 to 7 takes {{xpToLevel7}}.",
         "Without gold for both, you level, run out and the rolls never happen.",
-        "Leveling and rolling together is the strongest move and the most expensive. So save it for a weak board and a lot of gold."
+        "Leveling and rolling together is the strongest move and the most expensive. So save it for a lot of gold and a moment that needs strength now: your big roll, or a weak board at low health."
       ],
       "figure": {
         "kind": "shop",
@@ -56,10 +56,10 @@
     {
       "heading": "Let your health decide",
       "lines": [
-        "Sort your health into a health band, high, medium or low, judged against how the game is going.",
-        "High health means you can hold gold and let your health pay for a few losses. On a long win streak, a roll or two for pairs can help keep it going.",
-        "Most boards level up and save their big roll for level 8. For them, gold above {{maxInterestGold}} goes toward the next level or that roll, not rerolls.",
-        "A reroll board, one that stays at a low level on purpose, rolls there instead. Each round it rolls only the gold above {{maxInterestGold}}, so its interest stays at its most."
+        "Sort your health into a health band, high, medium or low, judged against the other players.",
+        "High health lets your health pay for a few losses while you hold gold. On a long win streak, a roll or two can finish pairs that keep you winning.",
+        "Most boards level up and save their big roll for level 8, or 9 for a 5-cost carry. Their gold above {{maxInterestGold}} goes toward the next level or that roll, not rerolls.",
+        "A reroll board, one that stays low on purpose, rolls only the gold above {{maxInterestGold}} each round there, keeping its interest at its most. It rolls down when its health gets low, or its window ends with the carry still 1-star."
       ],
       "figure": {
         "kind": "gold",
@@ -141,7 +141,7 @@
     }
   ],
   "inGame": [
-    "These choices come up a few times a game. In stages 2 and 3 you mostly save, most boards roll big in stage 4, and from stage 5 you spend freely.",
+    "These choices come up a few times a game. In stages 2 and 3 you mostly save, most boards roll big in stage 4 (reroll boards roll earlier), and from stage 5 you spend freely on levels and upgrades.",
     "Say it's 3-5 on a board that levels, your health is medium and two pairs sit on your bench. Put your gold toward level 7 and the big roll at 8, where those pairs often finish.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
@@ -151,7 +151,7 @@
   "recap": [
     "Every loss while you hold spends health, so the more health you have, the longer holding gold or components can pay.",
     "Rolling is never guaranteed and pays best with pairs; leveling is certain and stops you falling behind other players.",
-    "Save leveling and rolling together for a weak board and plenty of gold, because it's the strongest move and the costliest."
+    "Level and roll together only with plenty of gold and a need for strength now: it's the strongest move and the costliest."
   ],
   "checks": [
     {
@@ -209,7 +209,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "This is a reroll board: its 1-cost copies are most common at level 5, so rolling there is its plan. High health lets it search slowly, rolling only the gold above {{maxInterestGold}} each round while interest stays at +{{maxInterest}}. Rolling down gives up interest that high health doesn't need to give up. A level makes 1-cost units rarer, which works against the plan."
+      "explanation": "This is a reroll board: its 1-cost copies are still common at level 5. That level also gives enough board slots to win fights while you search, so rolling there is its plan. High health lets it search slowly, rolling only the gold above {{maxInterestGold}} each round while interest stays at +{{maxInterest}}. Rolling down gives up interest that high health doesn't need to give up. A level makes 1-cost units rarer, which works against the plan."
     }
   ]
 }

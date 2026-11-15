@@ -11,11 +11,11 @@
           "id": "level-or-reroll-r1-spare-gold",
           "title": "Gold above 50 on a low-level plan",
           "setup": [
-            "It's 4-2 and your health is high. Your board is built around 1-cost units, so it stays at a low level and rolls there.",
+            "It's 3-2 and your health is high. Your board is built around 1-cost units, so it stays at level 5 and rolls there.",
             "Your carry is 2-star and still short of its 3-star, and two other units each have a second copy on the bench.",
             "You hold 58 gold."
           ],
-          "state": { "stage": "4-2", "health": 72, "gold": 58, "level": 6, "xp": 12, "results": "WWLWW" },
+          "state": { "stage": "3-2", "health": 88, "gold": 58, "level": 5, "xp": 8, "results": "WWLWW" },
           "scene": { "plan": "reroll", "carryCost": 1, "carryStars": 2, "pairs": 2, "highlight": "carry" },
           "question": "How do you spend this round?",
           "options": [
@@ -26,8 +26,8 @@
             },
             {
               "id": "level",
-              "text": "Level to 7 because it's about the usual time",
-              "risk": "Level 7 costs {{levelGold}} gold from here, drops you below {{maxInterestGold}} and makes the 1-cost units your plan wants rarer in the shop."
+              "text": "Level to 6 because it's about the usual time",
+              "risk": "Level 6 costs {{levelGold}} gold from here, drops you below {{maxInterestGold}} and makes the 1-cost units your plan wants rarer in the shop."
             },
             {
               "id": "slow",
@@ -37,7 +37,7 @@
           ],
           "bestOptionId": "slow",
           "matters": [
-            "Your health is high, so a loss costs you less right now than giving up interest would.",
+            "Your health is high, so you can take a stage 3 loss while your interest keeps paying.",
             "You hold {{spareGold}} gold above {{maxInterestGold}}, and a board that stays low on purpose uses gold like that to keep looking for copies.",
             "Your plan wants cheap units, and the picture of the shop odds shows 1-cost units getting rarer as you level up.",
             "A plan like this levels only once its 3-stars are done, and your carry isn't 3-star yet."
@@ -78,14 +78,14 @@
           "explanation": "Slow rolling spends only the gold above {{maxInterestGold}}, which is 4 gold here, and each reroll costs {{rerollCost}}, so you get 2."
         },
         {
-          "question": "You're playing a board built on 1-cost units, and its carry is still 2-star. It's 4-2, the usual round for level 8, and you're level 5 with 56 gold and high health. What do you do?",
+          "question": "You're playing a board built on 1-cost units, and its carry is still 2-star. It's 3-5, the usual round for level 7, and you're level 5 with 56 gold and high health. What do you do?",
           "options": [
             { "id": "a", "text": "Stay at 5 and roll the gold above {{maxInterestGold}}" },
-            { "id": "b", "text": "Level to 8 along with the lobby" },
+            { "id": "b", "text": "Level up along with the lobby" },
             { "id": "c", "text": "Hold your gold and stop rolling for now" }
           ],
           "correctOptionId": "a",
-          "explanation": "1-cost units show up most at low levels, so this board keeps hunting its 3-stars at level 5. Leveling to 8 would make those copies rare in your shop. Holding stops the hunt this board relies on, while the boards you meet keep getting stronger."
+          "explanation": "1-cost units show up most at low levels, so this board keeps hunting its 3-stars at level 5. Leveling up would make those copies rarer in your shop. Holding stops the hunt this board relies on, while the boards you meet keep getting stronger."
         }
       ],
       "figures": {
@@ -225,7 +225,7 @@
             "Leveling would spend gold on a slot this board doesn't need yet and make its 2-cost units harder to find."
           ],
           "changes": [
-            { "if": "With high health", "then": "Hold and build back over {{maxInterestGold}}, then slow roll the gold above it each round, because your health can take a loss or two." },
+            { "if": "With high health", "then": "Still roll for the 2-star carry, because 3-5 is late for this plan and its carry is still 1-star. Then stop and build back over {{maxInterestGold}} to slow roll from there." },
             { "if": "If your carry were a 4-cost unit", "then": "Your plan would level up on pace instead, because 4-cost units show up far more often at higher levels, and pairs alone wouldn't call for a roll." },
             { "if": "If you were about to be knocked out", "then": "Spend every coin on rolls, because gold you still hold when you're out is wasted." }
           ],
@@ -234,14 +234,14 @@
       ],
       "checks": [
         {
-          "question": "It's 3-2 and you've won five fights in a row, but the last one was close. You're level 6 with 42 gold, and two front-line units each have a pair. What do you do?",
+          "question": "It's 3-2 and you've won five fights in a row, but the last one was close. You're level 6 with 44 gold, and two front-line units each have a pair. What do you do?",
           "options": [
             { "id": "a", "text": "Roll once or twice for the pairs, then stop" },
             { "id": "b", "text": "Roll until both pairs are 2-star" },
             { "id": "c", "text": "Buy experience to reach level 7 now" }
           ],
           "correctOptionId": "a",
-          "explanation": "A streak pays bonus gold every win, and 2-star front-line units can keep it going, so a roll or two is worth it. Rolling until both finish could leave you far from {{maxInterestGold}} and short for level 7 around {{level7Round}}. Level 7 isn't due yet, so buying it now spends savings to get ahead of pace."
+          "explanation": "A streak pays bonus gold every win, and 2-star front-line units can keep it going, so a roll or two is worth it. Two rolls leave you on 40, so your interest stays the same. Rolling until both finish could leave you far from {{maxInterestGold}} and short for level 7 around {{level7Round}}. Level 7 isn't due yet, so buying it now spends savings to get ahead of pace."
         },
         {
           "question": "It's 3-6 and you're level 7, on pace, but you've lost five fights in a row and your health is low. You hold 50 gold, with two pairs on the bench. What do you do?",

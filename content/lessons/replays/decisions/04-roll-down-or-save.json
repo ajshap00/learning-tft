@@ -56,12 +56,12 @@
           "why": [
             "Tempo, your board's strength right now, is worth little early. A loss now costs little, while gold saved now makes the roll that matters much bigger.",
             "A roll-down works best at the level where the cost you need is common, and level 4 isn't that level for a 2-cost carry.",
-            "Keep the pairs on the bench, buy any copies your shop offers each round and plan the big roll for level 6."
+            "Keep the pairs on the bench, buy any copies your shop offers each round and plan to roll at level 6."
           ],
           "changes": [
             {
               "if": "If it were 3-2 and you were level 6",
-              "then": "Roll now: you're at the plan's level, and two pairs make each reroll count."
+              "then": "Roll there: slow roll the gold above {{maxInterestGold}} at high health, or roll down if your health is low. You're at the plan's level, and two pairs make each reroll count."
             },
             {
               "if": "On a long win streak",
@@ -150,7 +150,7 @@
           "id": "low-health-late-gold",
           "title": "A finished carry and low health",
           "setup": [
-            "It's 5-1. Your 2-cost carry is 3-star with three items, and every other unit on your board is at least 2-star.",
+            "It's 5-1. Your 3-cost carry is 3-star with three items, and every other unit on your board is at least 2-star.",
             "You've stayed at level 7, and you still hold more than {{maxInterestGold}} gold.",
             "Your health is low after losses to boards that leveled higher than yours."
           ],
@@ -164,7 +164,7 @@
           },
           "scene": {
             "plan": "reroll",
-            "carryCost": 2,
+            "carryCost": 3,
             "upgraded": true,
             "highlight": "carry"
           },
@@ -204,7 +204,7 @@
             },
             {
               "if": "If your carry were still 2-star",
-              "then": "Roll at 7 for its 3-star first, because leveling makes 2-cost units rarer in your shop."
+              "then": "With health to spare, roll at 7 for its 3-star first, because leveling makes 3-cost units rarer in your shop. At low health, as here, take level 8 first."
             },
             {
               "if": "If a strong unit were ready on the bench",
@@ -276,7 +276,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Boards built on cheap 3-stars stay low and roll there, because their units are most common at a low level, and each level up makes them rarer. With high health, rolling only the gold above {{maxInterestGold}} keeps interest at its most. Saving for a big roll at 8 is the plan for boards built on pricier carries."
+          "explanation": "Boards built on cheap 3-stars stay low and roll there, because their units are common at that low level, and each level up makes them rarer. With high health, rolling only the gold above {{maxInterestGold}} keeps interest at its most. Saving for a big roll at 8 is the plan for boards built on pricier carries."
         }
       ]
     },
@@ -342,7 +342,7 @@
             },
             {
               "if": "With medium health and a tank pair",
-              "then": "Roll for the pair now, even below {{maxInterestGold}} if needed, because you're at your rolling level in stage 4 and medium health can't wait."
+              "then": "Roll a little more for the pair, even below {{maxInterestGold}} if needed: medium health makes the streak worth more. The board is already winning, though, so set a gold floor and stop there."
             }
           ],
           "figure": {
@@ -376,7 +376,7 @@
           "explanation": "This board stays at level 6, where its 2-cost carry is common, so it has no next level to save for. High health lets it search slowly: reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at +{{maxInterest}} while each round still gives you chances. Leveling to 7 makes the carry rarer."
         },
         {
-          "question": "It's 3-5. Your board's carry is a 4-cost unit, and you're level 6 with medium health, no pairs on your bench and about {{maxInterestGold}} gold. Do you roll down now?",
+          "question": "It's 3-5. Your board's carry is a 4-cost unit, and you're level 6 with medium health, no pairs on your bench and a little over {{maxInterestGold}} gold. Do you roll down now?",
           "options": [
             {
               "id": "a",
@@ -384,7 +384,7 @@
             },
             {
               "id": "b",
-              "text": "No: keep saving, then level and roll in stage 4"
+              "text": "No: level on pace and save, then roll at 8 in stage 4"
             },
             {
               "id": "c",
@@ -392,7 +392,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "At level 6 a 4-cost carry is rare, and with no pairs each reroll has little to finish, so the gold buys shop after shop you can't use. Level first, then roll. Half-rolling now still spends gold at the wrong level."
+          "explanation": "At level 6 a 4-cost carry is rare, and with no pairs each reroll has little to finish, so the gold buys shop after shop you can't use. Put the gold above {{maxInterestGold}} toward level 7, which is due about now, keep saving, then level to 8 and roll in stage 4. Half-rolling now still spends gold at the wrong level."
         },
         {
           "question": "It's 5-5 and your health is high. Your board is at its final level, you hold well over {{maxInterestGold}} gold, and two of your units are still 1-star with pairs on the bench. What do you do?",

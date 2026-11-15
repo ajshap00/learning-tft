@@ -405,7 +405,7 @@
           "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while the carry keeps fighting. A carry on that edge gets reached first. Last round's layout was set for a different opponent."
         },
         {
-          "question": "It's 4-1 and you're level 7. You could play toward a 3-star of a 3-cost carry or a 2-star of a 4-cost carry, and one rival collects each. Your items fit both. Which do you go for?",
+          "question": "It's 4-1 and you're level 7. You could play toward a 3-star of a 3-cost carry or a 2-star of a 4-cost carry, and you hold 2 copies of each. A rival holds 8 of the 3-cost carry, leaving {{poolLeftCost3With10Taken}}, and another holds 6 of the 4-cost carry, leaving {{poolLeftCost4With8Taken}}. Your items fit both. Which do you go for?",
           "options": [
             {
               "id": "a",
@@ -421,7 +421,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A 3-star takes {{copiesForThreeStar}} copies and a 2-star only {{copiesToUpgrade}}, so with a rival on each, the 2-star is far easier to reach. Racing a rival for a 3-star usually leaves both short. Shop odds matter, but the copy count decides here."
+          "explanation": "The 3-star needs {{toThreeStarWith2Held}} of the {{poolLeftCost3With10Taken}} copies left, nearly all of them, while the 2-star needs only {{toTwoStarWith2Held}} of {{poolLeftCost4With8Taken}}. Racing a rival for a 3-star usually leaves both short. Shop odds matter, but the copy count decides here."
         }
       ]
     }

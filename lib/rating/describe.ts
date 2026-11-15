@@ -89,7 +89,7 @@ function itemsLine(f: Extract<GradedArea, { area: "items" }>["facts"]): string {
         ? `Your main carry ${f.carry.name} held ${plural(f.carryItems, "finished item", "finished items")}: stack ${ITEMS.fullCarryItems} on it so it can win fights.`
         : `No unit held a finished item: build ${ITEMS.fullCarryItems} for one strong damage dealer.`;
     case "fewItems":
-      return `Your team held ${plural(f.finishedItems, "finished item", "finished items")} against about ${Math.round(f.top4MedianFinishedItems)} for the top 4. Teams that last longer collect more, and parts combined early help you last.`;
+      return `Your team held ${plural(f.finishedItems, "finished item", "finished items")} against about ${Math.round(f.top4MedianFinishedItems)} for the top 4. Teams that last longer collect more, and components combined once they make a useful item help you last.`;
     case "noFrontLine":
       return `Your front line held ${plural(f.frontLineDefensive, "defensive item", "defensive items")}: give your tanks ${ITEMS.frontLineItems} or more armor, magic resist or health items so your back line has time to fight.`;
     case "lowValue": {

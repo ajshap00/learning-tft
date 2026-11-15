@@ -118,6 +118,8 @@ describe("lesson 9: one game in six moments", () => {
     expect(hold.well).toContain(`+${interestFor(s0.gold)} interest`);
     const cheap = s0.shop.findIndex((u) => u !== null && s0.gold - u.cost >= Math.floor(s0.gold / rules.interestPerGold) * rules.interestPerGold);
     expect(reply(p, buy(s0, kit, cheap), s0).notQuite).toBeNull();
+    // A roll that keeps the step still has no purpose here: nothing pairs on high health in stage 3.
+    expect(reply(p, reroll(s0, kit, seededRng(1)), s0).notQuite).toMatch(/little to finish/);
     let rolled = s0;
     for (let i = 0; i < 4; i++) rolled = reroll(rolled, kit, seededRng(i + 1));
     const r = reply(p, rolled, s0);

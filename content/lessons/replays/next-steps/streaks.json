@@ -17,7 +17,7 @@
           ],
           "state": {
             "stage": "3-5",
-            "health": 48,
+            "health": 54,
             "gold": 54,
             "level": 6,
             "xp": 12,
@@ -39,7 +39,7 @@
             {
               "id": "one-more",
               "text": "Take one more loss for the streak gold, then spend",
-              "risk": "A stage 3 loss with four enemy units left costs {{lossWith4}} health. That's a big bite from medium health, and it buys +{{streakGold}} gold."
+              "risk": "A stage 3 loss with four enemy units left costs {{lossWith4}} health. That's a big bite from medium health, and it buys +{{streakGold}} gold, only a little more than the +{{pvpWinGold}} a win pays."
             },
             {
               "id": "level",
@@ -50,7 +50,7 @@
           "bestOptionId": "roll",
           "matters": [
             "Your loss streak is {{streakLength}} long and pays +{{streakGold}} a round. That's the most a streak can pay, so it has already done its job.",
-            "Your health is medium after a long run of losses, so you'll have less than most players to spend in stage 4.",
+            "Your health is medium after a long run of losses, so you'll have less health than most players to spend in stage 4.",
             "Two pairs on the bench, one of them your carry, mean each roll has real chances to upgrade units that already fight."
           ],
           "why": [
@@ -160,11 +160,11 @@
           ],
           "state": {
             "stage": "4-1",
-            "health": 50,
+            "health": 54,
             "gold": 32,
             "level": 6,
             "xp": 14,
-            "results": "WWLWLLWLWL"
+            "results": "LWLLWLWLWL"
           },
           "scene": {
             "plan": "reroll",
@@ -198,7 +198,7 @@
           ],
           "why": [
             "The way out of the worst spot is to get strong enough to win most fights. Finished pairs are the quickest way there.",
-            "Losing on purpose is never the answer, because you pay health every round and may not be able to stop in time.",
+            "As a beginner, play your strongest board. Losing on purpose is an advanced choice that backfires easily. You pay health every round, and you may not be able to stop in time.",
             "Once the board starts winning, stop rolling and let your gold build back up, because a winning board needs only small spends."
           ],
           "changes": [
@@ -208,7 +208,7 @@
             },
             {
               "if": "If you'd lost the last four",
-              "then": "Take the streak gold while you play your strongest board, and plan the round you'll spend it."
+              "then": "Spend now anyway. It's 4-1 and your health is medium, so the loss streak has done its job. Roll for your pairs until the board can win."
             },
             {
               "if": "With low health",
@@ -258,7 +258,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Both streaks pay the same bonus, but a loss streak spends health. Losing on purpose can leave you too weak to stop, so play your strongest board instead."
+          "explanation": "Both streaks pay the same bonus, but a loss streak spends health, and losing on purpose can leave you too weak to stop. As a beginner, play your strongest board."
         },
         {
           "question": "Your results keep swapping between wins and losses. Which plan fits best?",

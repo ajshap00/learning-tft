@@ -74,7 +74,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
       picture
       caption={
         gold >= rules.maxInterestGold
-          ? `At ${rules.maxInterestGold} gold or more you get the most interest, +${rules.maxInterest}. Gold above ${rules.maxInterestGold} earns nothing extra.`
+          ? `At ${rules.maxInterestGold} gold or more you get the most interest, +${rules.maxInterest}. Gold above ${rules.maxInterestGold} earns no extra interest, but it still pays for leveling and your big roll.`
           : `${gold} gold holds ${Math.floor(gold / rules.interestPerGold)} full ${rules.interestPerGold}s, so interest is +${interest}. Save ${
               rules.interestPerGold - (gold % rules.interestPerGold)
             } more for the next +${rules.interestPerStep}.`

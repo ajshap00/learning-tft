@@ -24,7 +24,7 @@ function caption(results: FightResult[], health: number): string {
     return `${streak.length === 1 ? "One result" : `${streak.length} in a row`}: no streak gold yet. ${more} more of the same and it starts paying.`;
   }
   if (streak.kind === "win")
-    return `A ${streak.length}-win streak: +${gold} gold a round, and your health stays at ${health}. Keep spending to stay the strongest.`;
+    return `A ${streak.length}-win streak: +${gold} gold a round, and your health stays at ${health}. Level on time and spend a little only where it keeps you winning.`;
   return `A ${streak.length}-loss streak: +${gold} gold a round, but health is down to ${health}. Plan when you will spend the gold to stop the losses.`;
 }
 

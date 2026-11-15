@@ -509,10 +509,10 @@
       "options": [
         { "id": "slow", "text": "Roll only the gold above {{maxInterestGold}}", "note": "Keeps the full +{{maxInterest}} interest and still gives you a few looks for copies every round." },
         { "id": "level", "text": "Level to 7 now", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so leveling makes your carry harder to find. The usual level timings are for boards that level toward pricier carries." },
-        { "id": "rolldown", "text": "Roll down now until {{unit:DA_18_Teemo}} is 3-star", "note": "At high health a roll-down throws away interest for copies you can find more cheaply over a few rounds." }
+        { "id": "rolldown", "text": "Roll down now until {{unit:DA_18_Teemo}} is 3-star", "note": "At high health a roll-down throws away interest for copies you can find more cheaply over a few rounds. It fits once your health runs low, or if stage 3 is ending and your carry is still 1-star." }
       ],
       "answer": "slow",
-      "explanation": "This board stays at 6 on purpose, so it doesn't need its gold for levels. That's why it slow rolls: the gold above {{maxInterestGold}} goes to rerolls each round, while the {{maxInterestGold}} you keep pays the full +{{maxInterest}} interest. Each round buys a few looks at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying. A roll-down is for low health; at high health, a few rounds of slow rolling find the same copies more cheaply.",
+      "explanation": "This board stays at 6 on purpose, so it doesn't need its gold for levels. That's why it slow rolls: the gold above {{maxInterestGold}} goes to rerolls each round, while the {{maxInterestGold}} you keep pays the full +{{maxInterest}} interest. Each round buys a few looks at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying. A roll-down is for low health, or for the end of stage 3 if your carry is still 1-star; at 3-3 with high health, a few rounds of slow rolling find the same copies more cheaply.",
       "takeaway": "High health on a reroll plan? Keep {{maxInterestGold}} gold and roll only what's above it.",
       "lesson": { "track": "decisions", "id": "roll-down-or-save" }
     },
@@ -604,7 +604,7 @@
         { "id": "copy", "text": "Keep your gold until a second {{unit:DA_18_Ahri}} shows up", "note": "That waits on a copy that may take many rounds, since 4-cost units are 10% of the shop at level 7. What should decide the level is the augment, and it comes next round." }
       ],
       "answer": "wait",
-      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favors one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Leveling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62 and the round's free experience, so leveling then leaves about 36, more than the 31 you'd hold at 4-2 after leveling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilize now.",
+      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favors one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Leveling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62 and the round's free experience, so leveling then leaves about 34, more than the 31 you'd hold at 4-2 after leveling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilize now.",
       "takeaway": "An augment round next and health to spare? See the card before you commit gold to a level.",
       "lesson": { "track": "decisions", "id": "spend-or-save" }
     },
@@ -873,7 +873,7 @@
         { "id": "roll-7", "text": "Roll at level 7 and stay there", "note": "With no pairs to finish, rolls alone are a gamble; leveling first adds a unit for sure and makes pricier units more common." }
       ],
       "answer": "level-roll",
-      "explanation": "A loss streak's job is to bank gold for one big spend, and at low health in stage 4 that spend is due now. At 33 health after six losses, waiting even one round for the augment costs more than the card can tell you. With plenty of gold, level and roll: the level opens a slot and improves the odds for pricier units, and the rolls hunt for upgrades. Stop rolling once the board can win, and rebuild your gold from there.",
+      "explanation": "A loss streak banks gold for one big spend, and at low health in stage 4 that spend is due now. At 33 health after six losses, waiting even one round for the augment costs more than the card can tell you. With plenty of gold, level and roll: the level opens a slot and improves the odds for pricier units, and the rolls hunt for upgrades. Stop rolling once the board can win, and rebuild your gold from there.",
       "takeaway": "On a loss streak, plan the round you'll spend; at low health in stage 4, it's now.",
       "lesson": { "track": "decisions", "id": "streak-or-stabilise" }
     },

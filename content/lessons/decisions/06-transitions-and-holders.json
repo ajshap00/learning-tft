@@ -277,7 +277,7 @@
       "why": [
         "This is the moment the holder was for. Once the carry is on the board, the items do far more on it than on a unit you'll sell.",
         "Selling the holder puts its items on your bench, so they go straight onto the carry in the same planning time.",
-        "Then keep the rest of your gold to rebuild interest, and roll only if the board still looks too weak to win."
+        "Then roll a little with the {{goldAfterLevel}} left for the carry's second copy, and rebuild toward your next roll. With more gold, this is the moment to roll for the carry's 2-star."
       ],
       "changes": [
         {

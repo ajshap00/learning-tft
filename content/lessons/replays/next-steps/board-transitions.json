@@ -237,7 +237,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "By stage 5, there are few rounds left for interest to pay you back, so gold is worth what it buys. Turn it into upgrades that win fights. Holding, or keeping {{maxInterestGold}} back, protects income you'll barely use while medium health pays for the losses."
+          "explanation": "By stage 5, there are few rounds left for interest to pay you back, so gold is worth what it buys. Turn it into upgrades that win fights, or a level if that adds more. Holding, or keeping {{maxInterestGold}} back, protects income you'll barely use while medium health pays for the losses."
         },
         {
           "question": "Your final board's expensive units arrive in stage 4. What happens to the early units that were holding your items?",
@@ -347,8 +347,8 @@
               "then": "Level to 9 for an extra unit. The core is in place, so a bigger board now adds the most."
             },
             {
-              "if": "With high health and no pairs",
-              "then": "Hold and keep your interest for a round or two. Then level once you can afford it without emptying your gold."
+              "if": "If your carry were a 5-cost unit",
+              "then": "Save toward level 9 instead, because 5-cost units are rare in the shop below level 9."
             },
             {
               "if": "With low health",

@@ -35,7 +35,7 @@
       "lines": [
         "In stages 2 and 3, save toward {{maxInterestGold}} gold so you earn full interest.",
         "Level up at a steady pace at the same time: a common pace is level 6 around {{level6Round}} and level 7 around {{level7Round}}.",
-        "If you're losing a lot of health, it's fine to spend some savings earlier to stop the losses.",
+        "If your health is getting low, stop saving and spend to stop the losses: level for more board slots and roll for 2-stars.",
         "Otherwise, spend only on level ups that keep you on pace, plus cheap copies from the gold above your last full {{interestPerGold}}."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 50}
@@ -45,7 +45,7 @@
       "lines": [
         "In stage 4, reach level 8, around {{level8Round}}, then spend your savings on rerolls to upgrade your team.",
         "Look for copies of your carry and main tank first, because they hold your best items, and stop once your board looks able to win.",
-        "Plans built on cheap units are the exception: they roll earlier, at a low level, as lesson 7 showed.",
+        "Two kinds of plan work differently, as lesson 7 showed. Plans built on cheap units roll earlier, at a low level. Plans built on a 5-cost carry keep leveling to 9 before their big roll.",
         "For most plans, this big roll at level 8 is where your savings become a stronger team."
       ],
       "figure": {"kind": "level", "level": 8}
@@ -53,8 +53,8 @@
     {
       "heading": "Late game: stage 5 on",
       "lines": [
-        "From stage 5, spend freely, because few rounds are left for saved gold to earn interest.",
-        "Keep upgrading your team, carry and main tank first, and level up again if your gold allows.",
+        "From stage 5, spend freely on upgrades and levels, because few rounds are left for saved gold to earn interest.",
+        "Pick whichever makes your board stronger now. 2-starring your carry or main tank beats a level that only adds a weak unit. Level 9 pays off once a 5-cost unit or an extra trait piece is ready to add.",
         "If you're about to be knocked out, spend everything you have.",
         "Gold you still hold when you're knocked out is wasted."
       ],
@@ -79,13 +79,13 @@
   ],
   "inGame": [
     "Roll with a purpose: know which units you're looking for before you spend gold.",
-    "As a rule of thumb, save in stages 2 and 3, make one big roll at level 8 in stage 4, and spend freely from stage 5 on. If you're losing a lot of health, spend earlier to stop the losses.",
+    "As a rule of thumb for most boards: save in stages 2 and 3 while you level on pace, and make one big roll at level 8 in stage 4. From stage 5, spend freely on upgrades and levels. If your health gets low, spend earlier to stop the losses.",
     "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching plans, because those units' copies will run out fast."
   ],
   "mistake": "Changing your plan every round leaves you with no real plan at all. Stick with one instead, unless the game clearly offers something better.",
   "recap": [
     "The middle of the game is for growing both gold and board: save toward full interest while leveling at a steady pace.",
-    "Savings become upgrades in the big roll at level 8, carry and main tank first, and from stage 5 you spend freely.",
+    "Savings become upgrades in the big roll at level 8; from stage 5, spend freely on upgrades or levels, whichever helps more.",
     "Each game is practice: look back after it with the checklist, and pick one thing to try next game."
   ],
   "checks": [
@@ -109,7 +109,7 @@
       "explanation": "Gold you hold when you're knocked out is wasted, and interest only pays while you're still in the game. Spending it all might win you the next fight and a better place."
     },
     {
-      "question": "It's 4-2 and you've just reached level 8 with 56 gold saved. Your health is medium, and your carry and main tank are still 1-star. What do you do?",
+      "question": "It's 4-2 and you've just reached level 8 with 56 gold saved. Your health is medium, and your 4-cost carry and your main tank are still 1-star. What do you do?",
       "options": [
         {
           "id": "a",

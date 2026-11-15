@@ -99,9 +99,9 @@ describe("spend-or-save decision table", () => {
     for (const s of find({ health: "low" })) expect(decide(s).move, situationKey(s)).not.toBe("hold");
   });
 
-  it("a reroll board rolls at low health, slow rolls above the top interest step, and never levels", () => {
+  it("a reroll board rolls at low health, slow rolls above the top interest step, rolls a little for pairs on a high-health win streak, and never levels", () => {
     for (const s of find({ reroll: true })) {
-      const expected = s.health === "low" || s.gold === "lot" ? "roll" : "hold";
+      const expected = s.health === "low" || s.gold === "lot" || (s.health === "high" && s.winStreak && s.pairs) ? "roll" : "hold";
       expect(decide(s).move, situationKey(s)).toBe(expected);
     }
   });
@@ -126,9 +126,9 @@ describe("spend-or-save decision table", () => {
     }
   });
 
-  it("a leveling board at high health puts gold above the top step toward its next level, and rolls only for pairs on a win streak", () => {
+  it("a leveling board at high health levels with gold above the top step or a unit ready, and rolls only for pairs on a win streak", () => {
     for (const s of find({ reroll: false, health: "high", winStreak: false })) {
-      expect(decide(s).move, situationKey(s)).toBe(s.gold === "lot" ? "level" : "hold");
+      expect(decide(s).move, situationKey(s)).toBe(s.gold === "lot" || s.unitReady ? "level" : "hold");
     }
     for (const s of find({ reroll: false, health: "high", winStreak: true })) {
       const expected = s.unitReady ? "level" : s.pairs ? "roll" : s.gold === "lot" ? "level" : "hold";

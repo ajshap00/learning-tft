@@ -1051,7 +1051,7 @@
         "your-opening"
       ],
       "kind": "scenario",
-      "question": "It's 2-1, and your opening is weak: no pairs, no 2-star units, and no two units share a trait. You've decided to save gold and take a loss streak through stage 2. Which augment fits that plan best?",
+      "question": "It's 2-1 and you're on full health, but your opening is weak: no pairs, no 2-star units, and no two units share a trait. You'll play your strongest board and save gold, expecting to lose most stage 2 fights. Which augment fits that plan best?",
       "options": [
         {
           "id": "a",
@@ -1067,7 +1067,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Your plan is to save and lose stage 2, so the card that fits adds to your savings. Loss-streak gold plus the economy card sets up a bigger spend at stage 3. A combat card is a fair pick for a weak opening that wants to fight for rounds, but it works against a loss streak. The trait card could set a direction, but none of your units share its trait yet, and it adds no gold."
+      "explanation": "At full health, stage 2 losses cost little, and you're saving anyway, so the card that fits adds to your savings: the economy card, plus any loss-streak gold, sets up a bigger spend around 4-1. A combat card is the pick when your health is low or your fights are close, and with no pairs or shared traits it has little to build on here. The trait card could set a direction, but none of your units share its trait yet, and it adds no gold."
     },
     {
       "id": "dc-late-gold-to-the-tank",

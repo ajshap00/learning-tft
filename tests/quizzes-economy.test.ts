@@ -113,7 +113,7 @@ describe("economy questions", () => {
       expect(health, q.key).not.toBeNull();
       // The "no" wording is checked first: "several pairs but no strong unit" names a strong unit only to deny it.
       const said = <T,>(no: RegExp, yes: RegExp, a: T, b: T): T[] => (no.test(p) ? [b] : yes.test(p) ? [a] : [a, b]);
-      const gold = said(/under \d+ gold/, /more than \d+ gold/, "lot" as const, "little" as const);
+      const gold = said(/\d+ gold or less/, /more than \d+ gold/, "lot" as const, "little" as const);
       const winStreak = said(/not on a win streak/, /on a long win streak/, true, false);
       const pairs = said(/no pairs/, /several pairs/, true, false);
       const unitReady = said(/no strong unit/, /strong unit/, true, false);

@@ -361,11 +361,24 @@ export function toBoardViews(
   rules: TipRules = {},
   notes: BoardNotesFile | null = null,
   levelGuide: LevelGuideRows | undefined = undefined,
-  rerollGuide: { stayAt: number; rollAt?: string }[] = [],
+  rerollGuide: { cost?: number; stayAt: number; rollAt?: string }[] = [],
 ): BoardView[] {
   const guideRounds = levelGuideRounds(levelGuide);
   // The levelling guide's reroll round per level it stays at ("level 5, roll around 3-1"), for plans built without notes.
   const rollAt = Object.fromEntries(rerollGuide.flatMap((r) => (r.rollAt ? [[r.stayAt, r.rollAt]] : [])));
+  const guideStay = new Map(rerollGuide.flatMap((r) => (r.cost !== undefined ? [[r.cost, r.stayAt] as const] : [])));
+  /**
+   * The level a reroll board rolls at: the saved one (a source's tag, else the guide's), raised to the levelling
+   * guide's level for its carry's cost when no hand notes explain a lower one. A 2-cost carry rolls around level 6
+   * (docs/rules/spending.md); a lower tag from a board that also 3-stars cheaper units would ask for every 3-star a
+   * level early, with one round before the next level (audit B-8).
+   */
+  const rerollLevel = (board: MetaBoardsFile["boards"][number], carryCost: number, handNotes: boolean): number | null => {
+    const saved = board.rollLevel?.level ?? null;
+    if (handNotes || board.guide?.style?.kind !== "reroll") return saved;
+    const stay = guideStay.get(carryCost);
+    return stay !== undefined && (saved === null || saved < stay) ? stay : saved;
+  };
   const tipTraits = catalog.traits.map((t) => ({
     id: t.id,
     name: t.name,
@@ -438,7 +451,7 @@ export function toBoardViews(
       carryId,
       ...(itemsCarry && itemsCarry !== carryId ? { itemsCarryId: itemsCarry } : {}),
       style: guide?.style ?? null,
-      rollLevel: board.rollLevel?.level ?? null,
+      rollLevel: rerollLevel(board, views.find((v) => v.entry.unit === carryId)?.view.cost ?? 0, note !== undefined),
       early: known((guide?.early ?? []).map((e) => {
         const u = tipUnit(e.unit);
         return u ? { ...u, ...(e.holdsItems ? { holdsItems: true } : {}) } : null;
@@ -579,7 +592,7 @@ export function toBoardViews(
             // The chip names the carry's own cost: a source's "2-Cost Reroll" tag can sit on a board whose carry costs 1.
             style: styleGroup(
               board.guide?.style?.kind === "reroll" ? { ...board.guide.style, carryCost: carry.view.cost } : board.guide?.style,
-              board.rollLevel?.level,
+              rerollLevel(board, carry.view.cost, notes?.boards[board.id] !== undefined),
             ),
             strength: boardStrength(board.stats),
             pieces,

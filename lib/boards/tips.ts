@@ -312,26 +312,33 @@ function styleLine(input: TipInput, carry: TipUnit, pattern: Pattern | null): Ti
   const style = input.style;
   const fastLevel = style?.kind === "fast-level" ? style.level : undefined;
   if (pattern === "fast-8-9" || (pattern === null && style?.kind === "fast-level")) {
+    // Marked by the words shown ("fast 9"), so the link finds the glossary entry by that name (a term or what it is also called), or none.
+    const name = fastLevel ? `A ${term(`${GLOSSARY_TERMS.fastLevel} ${fastLevel}`, `fast ${fastLevel}`)} board` : "A fast-leveling board";
+    // A fast 9 board whose walk rolls at 8 first (for a 3-star or its 4-cost carry) says so, rather than "roll later" (audit B-19).
+    const before = STAGE_KEYS.flatMap((k) => input.notes?.stages[k] ?? []).find((st) => st.do === "roll" && fastLevel !== undefined && st.level < fastLevel);
     return {
-      // Marked by the words shown ("fast 9"), so the link finds the glossary entry by that name (a term or what it is also called), or none.
-      text: fastLevel ? `A ${term(`${GLOSSARY_TERMS.fastLevel} ${fastLevel}`, `fast ${fastLevel}`)} board: level up first, roll later.` : "A fast-leveling board: level up first, roll later.",
+      text: before?.do === "roll" ? `${name}: roll at ${before.level}, then level.` : `${name}: level up first, roll later.`,
       facts: [],
     };
   }
+  // Rolling at the board's level, not spending everything: the stage walk says when to slow roll (docs/rules/spending.md, reroll boards).
   if (pattern?.startsWith("reroll")) {
-    return { text: `A ${term(GLOSSARY_TERMS.rerollBoard, "reroll board")}: spend gold on rerolls to get key units to 3 stars.`, facts: [] };
+    return { text: `A ${term(GLOSSARY_TERMS.rerollBoard, "reroll board")}: stay at a low level and roll there for 3-star key units.`, facts: [] };
   }
   if (style?.kind === "reroll") {
     const level = input.rollLevel;
     return {
-      text: `A ${term(GLOSSARY_TERMS.rerollBoard, "reroll board")}: stay at ${level ? `level ${level}` : "a low level"} and spend gold on rerolls.`,
+      text: `A ${term(GLOSSARY_TERMS.rerollBoard, "reroll board")}: stay at ${level ? `level ${level}` : "a low level"} and roll there for 3-stars.`,
       facts: level ? [{ kind: "level", level, is: "roll" }] : [],
     };
   }
   if (style?.kind === "slow-roll" && style.level) {
+    const gold = input.maxInterestGold;
     return {
-      text: `A ${term(GLOSSARY_TERMS.slowRoll, "slow-roll")} board: at level ${style.level}, roll a little every round.`,
-      facts: [{ kind: "level", level: style.level, is: "style" }],
+      text: gold
+        ? `A ${term(GLOSSARY_TERMS.slowRoll, "slow-roll")} board: at level ${style.level}, roll only the gold above ${gold} each round.`
+        : `A ${term(GLOSSARY_TERMS.slowRoll, "slow-roll")} board: at level ${style.level}, roll a little every round.`,
+      facts: [{ kind: "level", level: style.level, is: "style" }, ...(gold ? [{ kind: "gold", gold } as TipFact] : [])],
     };
   }
   return { text: `Build the board around ${carry.name}.`, facts: [{ kind: "unit", id: carry.id }] };

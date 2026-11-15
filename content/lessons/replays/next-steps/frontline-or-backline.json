@@ -51,7 +51,7 @@
           "matters": [
             "Your front gave way first in all three losses. That's the side that tells you what to fix.",
             "Your carry barely cast because enemies reached it, not because it lacked damage.",
-            "The new unit is a much stronger tank. Swapping it for your 1-cost tank costs no gold, because selling the old one pays you back."
+            "The new unit is a much stronger tank, and it's already yours, so swapping it in costs no gold. Selling the old tank even pays you back."
           ],
           "why": [
             "If your front falls fast and the enemy reaches your back line, strengthen the front.",
@@ -70,6 +70,10 @@
             {
               "if": "With no tank on the bench",
               "then": "Put your next defensive item on the main tank and look for a 2-star front-line unit."
+            },
+            {
+              "if": "Once the front is fixed",
+              "then": "Roll some gold at level 8 for your carry's 2-star too, because stage 4 at 8 is when this board finds its carry's copies."
             }
           ],
           "figure": {

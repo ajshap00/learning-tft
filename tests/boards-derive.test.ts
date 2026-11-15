@@ -385,8 +385,8 @@ describe("the saved boards' cards stay short", () => {
       const b = boards.find((x) => x.id === id);
       if (!b) continue;
       expect(box(b)).toContain(`SKIP Another player contests ${unit}: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
-      // The Plan's "3 stars" and the Stage 4 roll agree.
-      expect(b.steps[0].text).toContain("3 stars");
+      // The Plan's "3-star" and the Stage 4 roll agree.
+      expect(b.steps[0].text).toContain("3-star");
       expect(lines(b.steps).find((l) => l.startsWith("Stage 4"))).toContain(`slow roll at level 7 for 3-star ${unit}`);
     }
     // The cap itself: a 3-cost unit wanted only at 2 stars (3 of 18) would need five rivals, so no contest is claimed.
@@ -460,7 +460,7 @@ describe("the saved boards' cards stay short", () => {
       "DECIDE With two rivals on Brambleback, stop rolling for it: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
     ]);
     expect(lines(b.steps)).toEqual([
-      "Plan: A fast 9 board: level up first, roll later.",
+      "Plan: A fast 9 board: roll at 8, then level.",
       "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early. | Murkwolf holds items until you find Brambleback. | Level to 4 at 2-1, 5 at 2-5.",
       "Stage 3: Level to 6 at 3-1, 7 at 3-5. | Aim for 5 Riftbeast: shops then offer more Riftbeast units, like Krug.",
       "Stage 4: Level to 8 at 4-2 and roll for 3-star Krug, then 2-star Sentinel. | Buy every Brambleback: at 2 stars it carries while you level. | Swap out Yorick and Scuttlecrab.",
@@ -487,7 +487,7 @@ describe("the saved boards' cards stay short", () => {
       "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast Brambleback, keeping Guinsoo's Rageblade and Edge of Night.",
     ]);
     expect(lines(b.steps)).toEqual([
-      "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",
+      "Plan: A reroll board: stay at a low level and roll there for 3-star key units.",
       "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 at 2-1, 5 at 2-5.",
       "Stage 3: Level to 6 at 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for stage 4.",
       "Stage 4: Level to 7 at 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",

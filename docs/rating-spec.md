@@ -151,7 +151,7 @@ Each subject shows its letter, its score and one line from this game's numbers (
 - the record of a finished game has no unit positions, no timing, no scouting and no shop history, so every subject is read from how the game ended: a guide, not a verdict;
 - did your carry (named) die before casting, and where should it stand;
 - when you spent: the grade sees only the gold left at the end;
-- item parts on the bench aren't in Riot's record;
+- components on the bench aren't in Riot's record;
 - team strength and Making the most of your team come from the end of the game, and players knocked out early leave earlier teams;
 - Contested units compares final teams only: it can't see whose boards you looked at, what your shops offered or who changed plans;
 - judging how strong your team plan was this patch comes in a later update.
@@ -163,7 +163,7 @@ Each subject shows its letter, its score and one line from this game's numbers (
 The games list shows a report card for the last 20 graded games: each subject's average as a red-pen letter with its score, a teacher's comment (strong for S/A, steady for B, practice for C/D; text in `content/grading`), a "Revise" link to the lesson, attendance (games, average place, top-4 finishes, main units tried) and a teacher's note naming the strongest subject and the one to work on. Needs 3 graded games. It never compares the player with anyone else.
 
 Unfolded, each subject shows a deeper look built in `lib/matches/subject-report.ts` (display only, it never changes a grade):
-- sentences from the real numbers, for example average gold left and how many games ended with 9 or less; games that reached the level matching how long they lasted; upgrade value against the top 4; item parts left unbuilt and full carries in games that reached stage 4; places against team strength; games where no other final team held 2 or more of the strongest units;
+- sentences from the real numbers, for example average gold left and how many games ended with 9 or less; games that reached the level matching how long they lasted; upgrade value against the top 4; components left unbuilt and full carries in games that reached stage 4; places against team strength; games where no other final team held 2 or more of the strongest units;
 - how many games earned each letter, the best and lowest game;
 - a trend line once 8 games graded the subject: the average of the last 5 against the games before, "getting better" or "lower lately" when they differ by 5 points or more, otherwise "steady" (`REPORT` in `config/rating.ts`);
 - one thing to practise (`REPORT_TIPS` in `content/grading`) and the lesson.

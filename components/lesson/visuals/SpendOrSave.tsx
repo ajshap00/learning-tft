@@ -40,7 +40,7 @@ const BAND_HINT: Record<HealthBand, string> = {
 const QUESTION_WORDS: Record<Question, { ask: string; hint: string }> = {
   reroll: {
     ask: "Does your board stay at a low level on purpose to roll?",
-    hint: "Most boards level up and save the big roll for level 8, and this picture covers the rounds before it. A few boards stay low on purpose to find copies of cheap units.",
+    hint: "Most boards level up and save the big roll for level 8 (level 9 for a 5-cost carry), and this picture covers the rounds before it. A few boards stay low on purpose to find copies of cheap units.",
   },
   winStreak: { ask: "Are you on a long win streak?", hint: "With high health, a small spend can keep a long streak going." },
   unitReady: { ask: "Is a strong unit on your bench ready for the board?", hint: "One that makes your board better as soon as a level gives it a spot." },

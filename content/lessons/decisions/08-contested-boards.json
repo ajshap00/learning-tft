@@ -33,7 +33,7 @@
       "heading": "What you need decides",
       "lines": [
         "A 2-star takes {{copiesToUpgrade}} copies and a 3-star takes {{copiesForThreeStar}}, so the same contest hurts very differently.",
-        "Say you chase a 3-star of a 3-cost unit while another player rolls for it. That's a race for {{copiesForThreeStar}} of the {{poolCopiesCost3}} copies, and both of you usually lose.",
+        "Say you chase a 3-star of a 3-cost unit while another player rolls for it. Two 3-stars would need all {{poolCopiesCost3}} copies, so only one of you can get there, and the race drains you both. It's still worth it if you hold clearly more copies and roll first.",
         "Needing only a 2-star of a 4-cost unit is far easier, even with a rival. A few of the copies left are enough."
       ],
       "figure": {
@@ -300,8 +300,8 @@
       ],
       "changes": [
         {
-          "if": "If only one rival held 3 copies",
-          "then": "Enough would be left to keep rolling at 7 for the 3-star, scouting as you go."
+          "if": "If only one rival held 3 copies and wasn't rolling",
+          "then": "You'd be ahead in the race for the copies left, so level to 7 and roll there for the 3-star, scouting as you go."
         },
         {
           "if": "If it were early stage 3",

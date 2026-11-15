@@ -17,11 +17,11 @@
           ],
           "state": {
             "stage": "3-5",
-            "health": 48,
+            "health": 54,
             "gold": 32,
             "level": 5,
             "xp": 14,
-            "results": "LLWLLWLL",
+            "results": "LLLLWLLL",
             "copies": {
               "mine": 3,
               "seen": 14
@@ -59,7 +59,7 @@
           ],
           "why": [
             "Moving to a carry with the same job keeps your items useful. That makes this the safest kind of pivot.",
-            "You collect the new carry's copies first. Your current carry keeps fighting meanwhile, so the board never drops.",
+            "Level to 6 and roll for the new carry's copies there. 2-cost units show up more often at 6, and a 2-cost board's rolling window closes at the end of stage 3. Your current carry keeps fighting meanwhile.",
             "Once the new carry is 2-star, sell the old one. Its items go back to your bench, ready to move across."
           ],
           "changes": [

@@ -47,7 +47,7 @@
             "Your high health can pay for a small loss while your savings grow."
           ],
           "changes": [
-            { "if": "With 33 gold instead", "then": "Buy the unit if you want it: you'd still end above 30, so your interest doesn't change." },
+            { "if": "With 33 gold instead", "then": "Buying it wouldn't cost interest, since you'd still end above 30. Buy it only if it's a unit you'll keep; otherwise keep saving toward {{maxInterestGold}}." },
             { "if": "If you were losing a lot of health", "then": "Spending some savings on a stronger team is fine, because health matters more than one coin of interest once losses start to add up." },
             { "if": "Late in the game, about to be knocked out", "then": "Spend it all: interest only pays while you're still in the game." }
           ],
@@ -134,7 +134,7 @@
             "Saved gold only helps while you're still in the game to use it."
           ],
           "changes": [
-            { "if": "With high health at 5-5", "then": "You can spend part and keep some savings, because your health can take a loss while the interest still pays." },
+            { "if": "With high health at 5-5", "then": "Still spend it, on whatever makes your board stronger now: rerolls for upgrades, or experience if the next level adds a strong unit. Few rounds are left for interest to pay." },
             { "if": "With the same gold in stage 2", "then": "Keep saving: early on, interest has many rounds to pay you back, and early losses cost little." }
           ],
           "figure": { "kind": "health", "show": "loss", "stage": 5, "survivors": 5, "health": 21 }
@@ -222,7 +222,7 @@
           ],
           "changes": [
             { "if": "With low health", "then": "Spend some of your savings on a stronger team now, because a few more losses could knock you out." },
-            { "if": "On a long win streak instead", "then": "The same advice holds: keep playing your strongest team and keep saving, and the streak bonus comes on its own." }
+            { "if": "On a long win streak instead", "then": "Keep playing your strongest team and keep saving. A roll or two can be right if real upgrades, like pairs of units you'll keep, would help the streak go on." }
           ],
           "figure": { "kind": "streak", "results": "WWLLLL" }
         }

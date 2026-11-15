@@ -204,11 +204,11 @@
           "matters": [
             "A 3-star takes {{copiesForThreeStar}} copies, and you need {{toThreeStar}} more.",
             "Each 1-cost unit has {{pool}} copies in the pool, and other players have taken very few of these.",
-            "Your health is high, so you can buy copies as the shop offers them each round without touching your savings."
+            "Your health is high, so there's no rush to roll for them: buying the copies the shop offers each round is enough for now."
           ],
           "why": [
             "A unit nobody else collects keeps its copies in the pool for you, so a 3-star is a realistic goal.",
-            "Each copy costs only {{minUnitCost}} gold, so buying them as they turn up barely slows your saving."
+            "Each copy costs only {{minUnitCost}} gold, so you can buy them as they turn up and still stay above {{interestStep3Gold}}."
           ],
           "changes": [
             { "if": "If two players were collecting it too", "then": "Its copies would run out faster, so settle for the 2-star and upgrade other units." },

@@ -47,7 +47,7 @@
       "lines": [
         "Late in the game, leveling buys one more unit and better odds for 5-cost units. Rolling buys upgrades at the level you're at.",
         "Level {{maxLevel}} is the highest. Level 9 takes {{xpToLevel9}} experience, and level {{maxLevel}} takes another {{xpToLevel10}}. So a level this late is a big spend.",
-        "Roll first when your carry or main tank is still 1-star. Level when they're upgraded and a strong unit would fill the new slot."
+        "Pick whichever makes the board stronger now. Usually that means rolling first while your carry or main tank is 1-star, and leveling once they're upgraded and a strong unit would fill the new slot."
       ],
       "figure": {
         "kind": "odds",
@@ -107,7 +107,7 @@
     }
   ],
   "inGame": [
-    "In stage 5, spend most of your gold on upgrades for your carry and main tank before anything else.",
+    "In stage 5, spend freely: usually upgrades for your carry and main tank first, then a level once a strong unit is ready for the slot.",
     "Once your board is capped, scout the players left every round and adjust your positioning.",
     "Gold left when you're knocked out is wasted, so plan to spend it while you still have fights to win.",
     "With few players left, compare everyone's health before deciding whether to play safe or bold.",
@@ -238,7 +238,7 @@
         },
         {
           "if": "With high health",
-          "then": "You could keep {{maxInterestGold}} for a round and roll the rest, but by stage 6 spend it."
+          "then": "Still roll for the carry and tank, but you can stop at a higher gold floor once they're upgraded, because your health can take a loss. By stage 6, spend the rest."
         },
         {
           "if": "If another player held your carry's copies",
@@ -376,7 +376,7 @@
         },
         {
           "if": "With low health",
-          "then": "Only take the gamble if the leader is the one player who could knock you out anyway."
+          "then": "With low health, a weaker board could lose to the third player too. Gamble only if they're so low they'll almost surely go out first."
         }
       ]
     }

@@ -406,7 +406,7 @@
     },
     {
       "term": "hyper roll",
-      "meaning": "A cheap reroll plan pushed hard: you skip leveling and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast.",
+      "meaning": "A cheap reroll plan pushed hard: you stay at a low level and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast.",
       "group": "Gold and levels",
       "see": [
         "reroll board"
@@ -839,7 +839,7 @@
       "alsoCalled": [
         "sack"
       ],
-      "meaning": "Accepting losses for a whole stage on purpose to save up for a big level or roll later.",
+      "meaning": "Choosing to lose the fights of a whole stage to save up for a big level or roll later. It's an advanced choice that backfires easily: as a beginner, play your strongest board.",
       "group": "How the game is going",
       "lessonId": "streaks",
       "see": [
@@ -849,7 +849,7 @@
     },
     {
       "term": "open fort",
-      "meaning": "Putting few or no units on the board early on, so you lose on purpose and build a loss streak.",
+      "meaning": "Putting few or no units on the board early on, so you lose on purpose and build a loss streak. Like sacking a stage, it's an advanced choice that backfires easily.",
       "group": "How the game is going",
       "see": [
         "sac a stage",

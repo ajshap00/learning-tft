@@ -45,7 +45,7 @@
     {
       "heading": "How to pick a board",
       "lines": [
-        "A good first board has few traits to keep track of and a cheaper carry. A cheaper carry is easier to find and upgrade.",
+        "A good first board has few traits to keep track of and a carry you can find reliably. That's a 4-cost carry you roll for at level 8, or a cheap carry few others play.",
         "Look for a clear carry and a sturdy tank to protect it.",
         "Here you see one recommended board's carry and main tank. The main picture shows more recommended finished boards."
       ],
@@ -109,7 +109,7 @@
   "mistake": "Copying a new board every game means starting from zero each time, so you never learn any of them well. Pick one or two instead and stay with them for several games.",
   "recap": [
     "Playing the same board again makes its choices faster each time, which frees you to notice more of the game.",
-    "A first board should be easy to run: fewer traits to watch and a carry cheap enough to find and upgrade.",
+    "A first board should be easy to run: fewer traits to watch and a carry you can find reliably.",
     "Change one thing per game after looking back, so you can tell whether that fix actually helped."
   ],
   "checks": [

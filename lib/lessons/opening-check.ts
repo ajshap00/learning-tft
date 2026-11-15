@@ -41,11 +41,11 @@ export const PLAN_WORDS: Record<OpeningPlan, string> = {
 export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }> = {
   "play-for-wins": {
     gives: "Streak gold, health kept and damage dealt to everyone you beat.",
-    costs: "You keep spending gold to stay ahead.",
+    costs: "A little gold on upgrades that keep you ahead, while the rest still goes toward your levels.",
   },
   save: {
     gives: "Streak gold, interest and earlier carousel picks for better components.",
-    costs: "Health. You must be strong by stage 4, because once you fall far behind there's no reliable way back.",
+    costs: "Health. Plan to spend around 4-1, or earlier if your health drops, because once you fall far behind there's no reliable way back.",
   },
 };
 
@@ -65,8 +65,8 @@ export function openingVerdict(c: OpeningCheck): OpeningVerdict {
       met,
       reason:
         met === 4
-          ? "Every box is ticked: your board is strong now and the next fights look winnable, so keep spending to win them."
-          : "Most boxes are ticked, including the scouting, so your board can win the next fights. Spend enough to keep winning.",
+          ? "Every box is ticked: your board is strong now and the next fights look winnable, so play for wins: a roll or two for a pair when it keeps you ahead, and keep saving toward your levels."
+          : "Most boxes are ticked, including the scouting, so your board can win the next fights. Spend a little where it keeps you winning.",
     };
   }
   if (met >= 3) {

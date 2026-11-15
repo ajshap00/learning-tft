@@ -217,7 +217,7 @@
         },
         {
           "id": "b",
-          "text": "The first carousel"
+          "text": "The stage 2 carousel"
         },
         {
           "id": "c",
@@ -225,7 +225,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "In most sets augments come at {{augmentRounds}}, so the first pick comes at the start of stage 2, before the carousel at 2-{{carouselRound}} and the monster round at 2-{{monsterRound}}. The carousel is the choice many players think of first, but it sits in round {{carouselRound}}, and monster loot isn't a choice at all."
+      "explanation": "Augments come at {{augmentRounds}}, so the first pick comes at the start of stage 2, before the carousel at 2-{{carouselRound}} and the monster round at 2-{{monsterRound}}. The carousel is the choice many players think of first, but it sits in round {{carouselRound}}, and monster loot isn't a choice at all."
     },
     {
       "id": "qs-healthy-early-keep-gold",

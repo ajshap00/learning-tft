@@ -1,13 +1,14 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CheckIcon } from "@/components/lesson/icons";
+import type { LevelProgress } from "@/lib/lessons/hub";
 import { lookOf } from "./looks";
 
 // The parts the hub pages share (the lessons hub, lesson/LessonIndexBoard, and
-// the quizzes hub, quiz/QuizHub): the next-up panel, the pip strip, a lane's
-// ground and its heading. Presentational only: each page works out its own
+// the quizzes hub, quiz/QuizHub): the next-up panel, the progress bar and a
+// level's meter, a lane's ground and its heading. Presentational only: each page works out its own
 // progress and passes it in.
 
-/** A lane's texture with a soft wash of its accent from above, fading out downwards. Decorative. */
+/** A lane's texture with a soft wash of its accent from above, fading out downwards. Decorative and kept faint (toned down 2026-11-15), so it never competes with the text. */
 export function LaneGround({
   t,
   strong,
@@ -23,8 +24,8 @@ export function LaneGround({
   const look = lookOf(t);
   const style = {
     "--c": look.color,
-    background: `radial-gradient(70% 90% at 20% 0%, color-mix(in srgb, var(--c) ${strong ? 16 : 9}%, transparent), transparent 70%), ${look.texture}`,
-    opacity: strong ? 0.75 : 0.22,
+    background: `radial-gradient(70% 90% at 20% 0%, color-mix(in srgb, var(--c) ${strong ? 12 : 6}%, transparent), transparent 70%), ${look.texture}`,
+    opacity: strong ? 0.4 : 0.12,
     maskImage: `linear-gradient(${fade})`,
   } as CSSProperties;
   return <span aria-hidden="true" className={`pointer-events-none absolute ${className}`} style={style} />;
@@ -94,8 +95,21 @@ export function NextPanel({
   );
 }
 
-/** One lane's pips for the strip: its position (its colour) and one pip per item in it, in order. */
-export type PipRow = { id: string; t: number; pips?: { id: string; lit: boolean; next: boolean }[] };
+/**
+ * A thin progress bar: a recessed track and a fill grown from the left with
+ * the `scale` property (never width), so it moves smoothly when progress
+ * changes and is instant under reduced motion. It stays empty until `ready`,
+ * so stored progress grows in rather than flashing. Decorative: the count
+ * beside it carries the meaning.
+ */
+export function ProgressBar({ share, fill, ready = true, className = "" }: { share: number; fill: string; ready?: boolean; className?: string }) {
+  const scale = ready ? Math.max(0, Math.min(1, share)) : 0;
+  return (
+    <span aria-hidden="true" className={`relative block h-1.5 overflow-hidden rounded-full bg-sunken ring-1 ring-line ${className}`}>
+      <span className={`absolute inset-0 origin-left rounded-full transition-[scale] duration-slow ease-snap ${fill}`} style={{ scale: `${scale} 1` }} />
+    </span>
+  );
+}
 
 /** A finished lane's status in the meter: a check and a word. */
 export function MeterDone({ children }: { children: ReactNode }) {
@@ -107,35 +121,30 @@ export function MeterDone({ children }: { children: ReactNode }) {
 }
 
 /**
- * Every item as one pip, in runs by lane: lit in the lane colour when done,
- * outlined in cream when it is next. They light in order once progress loads
- * (`lit` and `next` come in already false until then). Decorative.
+ * A level's lessons done as a bar in its accent and a short count: "Not
+ * started · 10 lessons", "4 of 10 lessons done", or a green check with "All 9
+ * lessons done" (never "Passed": that belongs to the final quiz). The line
+ * keeps its height, blank, until stored progress is `ready`.
  */
-export function MeterPips({ rows, className = "" }: { rows: PipRow[]; className?: string }) {
-  let order = 0;
+export function LevelMeter({ t, progress, ready, className = "" }: { t: number; progress: LevelProgress; ready: boolean; className?: string }) {
+  const look = lookOf(t);
+  const { done, total, state } = progress;
   return (
-      <div aria-hidden="true" className={`flex gap-2 ${className}`}>
-        {rows.map((row) => {
-          if (!row.pips) return null;
-          const look = lookOf(row.t);
-          return (
-            <span key={row.id} className="flex flex-1 gap-[3px]" style={{ flexGrow: row.pips.length }}>
-              {row.pips.map((pip) => {
-                const delay = `${order++ * 28}ms`;
-                return (
-                  <span
-                    key={pip.id}
-                    className={`h-3.5 flex-1 rounded-[3px] transition-[background-color,scale] duration-300 ease-snap ${
-                      pip.lit ? `${look.bg} scale-y-100` : "scale-y-75 bg-sunken"
-                    } ${pip.next ? "scale-y-100 ring-2 ring-ink" : ""}`}
-                    style={{ transitionDelay: delay }}
-                  />
-                );
-              })}
-            </span>
-          );
-        })}
-      </div>
+    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
+      <ProgressBar share={total > 0 ? done / total : 0} fill={look.bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
+      {/* Never broken mid-phrase: where the column is narrow the count drops under the bar instead. */}
+      <span className="min-h-5 text-sm leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
+        {!ready ? (
+          ""
+        ) : state === "complete" ? (
+          <MeterDone>All {total} lessons done</MeterDone>
+        ) : state === "partial" ? (
+          `${done} of ${total} lessons done`
+        ) : (
+          `Not started · ${total} lessons`
+        )}
+      </span>
+    </span>
   );
 }
 
@@ -177,7 +186,7 @@ export function LaneTitle({
         {/* The route on to the next lane, across the gap between lanes. */}
         {!last && <span aria-hidden="true" className="hidden h-0.5 min-w-6 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block" />}
       </span>
-      <span className="mt-3 block text-2xl leading-tight font-extrabold text-ink">{title}</span>
+      <span className="mt-3.5 block text-2xl leading-tight font-extrabold text-balance text-ink">{title}</span>
     </h2>
   );
 }

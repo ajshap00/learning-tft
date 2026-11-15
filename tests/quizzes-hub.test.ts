@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyGradebook, practiseNext, recordAnswer, type Gradebook } from "@/lib/quizzes/gradebook";
-import { lastAnswered, quizHubState, reviewLessons, subjectLessons } from "@/lib/quizzes/hub";
+import { gradebookSummary, lastAnswered, quizHubState, reviewLessons, subjectLessons } from "@/lib/quizzes/hub";
 import type { QuizKit, QuizScenarioData, QuizSubject } from "@/lib/quizzes/types";
 
 const OFFERED: QuizSubject[] = ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "boards", "augments", "item-decisions", "game-decisions"];
@@ -92,5 +92,17 @@ describe("subjectLessons", () => {
       advanced: [],
     };
     expect(reviewLessons(kit)).toEqual({ boards: lesson("who-gets") });
+  });
+});
+
+describe("gradebookSummary", () => {
+  it("has no accuracy before any answer", () => {
+    expect(gradebookSummary(quizHubState(OFFERED, emptyGradebook()))).toEqual({ accuracy: null, graded: 0, total: 11, gradedShare: 0 });
+  });
+
+  it("rounds the share of recent answers right and counts graded subjects", () => {
+    const s = gradebookSummary(quizHubState(OFFERED, book({ items: "11110", traits: "10" })));
+    expect(s).toMatchObject({ accuracy: 71, graded: 1, total: 11 });
+    expect(s.gradedShare).toBeCloseTo(1 / 11);
   });
 });

@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LaneGround } from "@/components/hub/Hub";
+import { LevelMeter, ProgressBar } from "@/components/hub/Hub";
 import { HubLinks } from "@/components/hub/HubLinks";
 import { lookOf, type LaneLook } from "@/components/hub/looks";
-import { ArrowRightIcon, CheckIcon, ChevronDownIcon } from "@/components/lesson/icons";
+import { ArrowRightIcon, BookIcon, CheckIcon, ChevronDownIcon, RetryIcon, SheetIcon } from "@/components/lesson/icons";
 import { useProgress } from "@/components/lesson/useProgress";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
 import { paperLinkClass } from "@/components/paper/links";
@@ -18,13 +19,14 @@ import { Collapse } from "@/components/ui/Collapse";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { listWords, timeAgo } from "@/lib/format";
+import { hubState, levelProgress, type LevelProgress } from "@/lib/lessons/hub";
 import { isCompleted } from "@/lib/lessons/progress";
 import { LESSONS_HREF, TRACK_IDS, type LessonIconName, type TrackId } from "@/lib/lessons/types";
 import { attemptScore, type QuizAttempt } from "@/lib/quizzes/attempt";
 import { choiceSection, choiceTrack, isMix, type RunChoice } from "@/lib/quizzes/bank";
 import { gradeBarScore, needsReview, type Gradebook } from "@/lib/quizzes/gradebook";
 import type { AttemptResult, QuizHistory } from "@/lib/quizzes/history";
-import { quizHubState, type HubLane as Lane, type HubSubject, type ReviewLessons } from "@/lib/quizzes/hub";
+import { gradebookSummary, quizHubState, type HubLane as Lane, type HubSubject, type ReviewLessons } from "@/lib/quizzes/hub";
 import { recentTrend, trendWords } from "@/lib/quizzes/review";
 import { QUIZ_SUBJECTS, TRACK_MIX, type QuizSubject } from "@/lib/quizzes/types";
 import { deviceStore, useDeviceRaw, useHydrated, useNow } from "./deviceStore";
@@ -124,7 +126,7 @@ function useOpenSections(tracks: readonly QuizTrackInfo[]) {
   const toggle = (id: string) => set(id, !isOpen(id));
   /** The default sections are known (after mount and lesson progress), so the layout above the gradebook has settled. */
   const settled = mounted && progressReady;
-  return { isOpen, set, toggle, settled };
+  return { isOpen, set, toggle, settled, current, progress };
 }
 
 type Props = {
@@ -170,7 +172,12 @@ export function QuizHub(props: Props) {
   const shownFailed = busy ? null : failed;
   const hub = quizHubState(subjects, book);
   const started = hub.answered > 0;
-  const { isOpen, set, toggle, settled } = useOpenSections(tracks);
+  const { isOpen, set, toggle, settled, current, progress } = useOpenSections(tracks);
+  // Each level's lessons done (what opens its final quiz), for its meter; the recommended level is the open-by-default one, unless it is complete.
+  const lessonHub = hubState(
+    tracks.map((t) => ({ id: t.id, lessonIds: t.lessonIds })),
+    progress,
+  );
   // Opened at #quiz-gradebook: the gradebook opens over a stored "closed" and comes into view once the page has settled.
   const hashOpen = useLocationHash() === GRADEBOOK_ID;
   const gradebookOpen = hashOpen || isOpen("gradebook");
@@ -211,11 +218,17 @@ export function QuizHub(props: Props) {
           />
         )}
       </Collapse>
-      <div>
-        {tracks.map((track, t) => (
+      <div className="grid gap-3">
+        {tracks.map((track, t) => {
+          const level = levelProgress(lessonHub.tracks[t]);
+          const recommended = settled && track.id === current && level.state !== "complete";
+          return (
           <TrackPractice
             key={track.id}
             track={track}
+            level={level}
+            levelReady={settled}
+            pill={recommended ? (lessonHub.done === 0 && !started ? "Start here" : "Up next") : null}
             open={isOpen(track.id)}
             instant={!settled}
             onToggle={() => toggle(track.id)}
@@ -228,7 +241,6 @@ export function QuizHub(props: Props) {
                   }
                 : null
             }
-            startHere={ready && !started && t === 0}
             history={history}
             now={now}
             ready={ready}
@@ -238,7 +250,8 @@ export function QuizHub(props: Props) {
             onStart={(c) => onStart(c, "track")}
             onPrefetch={onPrefetch}
           />
-        ))}
+          );
+        })}
       </div>
       <FinalQuizzesGroup tracks={tracks} />
       <GradebookPart
@@ -261,11 +274,13 @@ export function QuizHub(props: Props) {
             href: LESSONS_HREF,
             title: "Read a lesson",
             line: "Missed a question? Every lesson is there to read again.",
+            icon: <BookIcon size={20} />,
           },
           {
             href: "/cheat-sheet",
             title: "Open the cheat sheet",
-            line: "Need to look something up? A map of the game screen, item recipes, traits and units.",
+            line: "Look something up: the game screen, item recipes, traits and units.",
+            icon: <SheetIcon size={20} />,
           },
         ]}
       />
@@ -273,9 +288,15 @@ export function QuizHub(props: Props) {
   );
 }
 
-/** A track's start button: filled in the track's colour with a darker key edge, pressed in on click. A link with `href`. */
+/**
+ * A track's start button, the same width in every level row so the three line up. `filled` (the recommended
+ * level): the track's colour with a darker key edge, pressed in on click. `tint`: the track's tint with its
+ * colour for text, for the other levels still to finish. `quiet`: an outlined tile for a level whose lessons
+ * are all done, so going again never looks like first-time progress. A link with `href`.
+ */
 function TrackButton({
   look,
+  tone = "filled",
   href,
   disabled = false,
   className = "",
@@ -283,6 +304,7 @@ function TrackButton({
   ...rest
 }: {
   look: LaneLook;
+  tone?: "filled" | "tint" | "quiet";
   href?: string;
   disabled?: boolean;
   className?: string;
@@ -292,13 +314,16 @@ function TrackButton({
   onFocus?: () => void;
   "aria-busy"?: boolean;
 }) {
-  const cls = `inline-flex min-h-14 select-none items-center justify-center gap-2.5 rounded-control px-6 py-3 text-lg leading-tight font-bold no-underline transition-[translate,box-shadow,filter] duration-150 ease-snap ${
-    disabled
-      ? "cursor-not-allowed border-2 border-line-strong bg-sunken text-ink-muted"
-      : `cursor-pointer ${look.bg} text-on-accent shadow-[0_4px_0_0_var(--key)] hover:brightness-110 active:translate-y-1 active:shadow-none`
+  const tones = {
+    filled: `${look.bg} text-on-accent shadow-[0_4px_0_0_var(--key)] hover:brightness-110 active:translate-y-1 active:shadow-none`,
+    tint: `${look.tint} ${look.text} ring-1 ${look.ringSoft} shadow-[0_3px_0_0_var(--key)] hover:brightness-125 active:translate-y-[3px] active:shadow-none`,
+    quiet: "border-2 border-line-strong bg-surface text-ink shadow-press-quiet hover:border-ink-muted active:translate-y-[3px] active:shadow-none",
+  };
+  const cls = `inline-flex min-h-14 select-none items-center justify-center gap-2.5 rounded-control px-5 py-3 text-lg leading-tight font-bold no-underline transition-[translate,box-shadow,filter,border-color,background-color,color] duration-fast ease-snap ${
+    disabled ? "cursor-not-allowed border-2 border-line-strong bg-sunken text-ink-muted" : `cursor-pointer ${tones[tone]}`
   } ${className}`;
   const style = {
-    "--key": `color-mix(in srgb, ${look.color} 50%, black)`,
+    "--key": `color-mix(in srgb, ${look.color} ${tone === "tint" ? 30 : 50}%, black)`,
   } as CSSProperties;
   if (href) {
     return (
@@ -362,19 +387,26 @@ function PausedBanner({
 }
 
 /**
- * One lesson track's practice, folded to a single header row: its number and
- * level in the track colour, a short status, its mixed quiz as the one big
- * button (the only subject's quiz when it has one) and an open-and-close
- * chevron (the whole header toggles, except the start button). Open, it shows
- * the track title, what its quizzes cover, the "best after" line and each
- * subject as a smaller button that starts that subject's quiz.
+ * One lesson track's practice as a card. Folded, its header reads in one
+ * line on wide screens: the number tile, the level in its colour with an
+ * "Up next" pill on the recommended level, the level's lessons-done meter
+ * under it, the main quiz button in a fixed-width column (the same place on
+ * every card) and the open-and-close chevron (the whole header toggles,
+ * except the start button). The recommended level gets a soft ring in its
+ * colour, a faint ground and the filled button; other levels to finish get a
+ * tinted button; a level whose lessons are all done gets a quiet "go again"
+ * button. Open, it shows the track title, what its quizzes cover, the "best
+ * after" line and each subject as a smaller button that starts that
+ * subject's quiz.
  */
 function TrackPractice({
   track,
+  level,
+  levelReady,
+  pill,
   open,
   instant,
   onToggle,
-  startHere,
   lane,
   next,
   history,
@@ -387,12 +419,16 @@ function TrackPractice({
   onPrefetch,
 }: {
   track: QuizTrackInfo;
+  /** The level's lessons done, for its meter and look. */
+  level: LevelProgress;
+  /** Lesson progress has loaded (the meter and pill wait for it). */
+  levelReady: boolean;
+  /** "Start here" or "Up next" on the recommended level, else null. */
+  pill: string | null;
   open: boolean;
   /** Before the stored open sections are known: a track opening then does so without animation. */
   instant: boolean;
   onToggle: () => void;
-  /** A new player: the first track says "Start here". */
-  startHere: boolean;
   lane: Lane | undefined;
   /** The suggested subject (practiseNext) and its pill, once the gradebook has loaded. */
   next: { subject: QuizSubject; pill: string } | null;
@@ -415,46 +451,58 @@ function TrackPractice({
   const line = main && isMix(main) ? mixLine(history.results[main], now) : null;
   const failedHere = failed !== null && choiceTrack(failed) === track.id ? failed : null;
   const id = `quiz-${track.id}`;
-  const graded = lane?.graded ?? 0;
-  const status =
-    list.length === 0
-      ? "No practice questions yet"
-      : ready && graded > 0
-        ? `${graded} of ${list.length} graded`
-        : `${list.length} ${list.length === 1 ? "subject" : "subjects"}`;
+  const recommended = pill !== null;
+  const complete = levelReady && level.state === "complete";
+  const tone = recommended ? "filled" : complete ? "quiet" : "tint";
+  // "Again" only when this quiz really was taken before on this device.
+  const takenBefore = ready && main !== null && (history.results[main]?.length ?? 0) > 0;
+  const label = main === null ? "" : complete && takenBefore ? "Take it again" : isMix(main) ? "Start a mixed quiz" : `Start the ${choiceName(main)} quiz`;
 
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="relative isolate scroll-mt-6 border-t border-line first:border-t-0">
-      <LaneGround t={t} strong={open} className="-inset-x-4 top-0 -z-10 h-28 rounded-t-card" />
-      <header className="relative flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
-        <h2 id={`${id}-title`} className="flex min-w-0 flex-1 items-center gap-3">
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`relative isolate scroll-mt-6 overflow-hidden rounded-card bg-surface shadow-card ring-1 transition-[box-shadow] duration-fast ease-snap hover:shadow-lift ${
+        recommended ? `ring-2 ${look.ringSoft}` : "ring-line hover:ring-line-strong"
+      }`}
+    >
+      {recommended && <LaneGround t={t} strong={false} className="inset-x-0 top-0 -z-10 h-24" />}
+      <header className="relative grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_15.5rem_2.75rem] sm:gap-x-4 sm:px-5">
+        <div className="flex min-w-0 items-center gap-3.5">
           <span
             aria-hidden="true"
-            className={`inline-flex size-11 shrink-0 items-center justify-center rounded-control font-display text-xl shadow-card ${look.tint} ${look.text}`}
+            className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-control font-display text-xl ${look.tint} ${look.text}`}
           >
             {t + 1}
+            {complete && (
+              <span className="absolute -right-1.5 -bottom-1.5 inline-flex size-5 items-center justify-center rounded-full bg-correct text-on-accent ring-2 ring-surface">
+                <CheckIcon size={11} />
+              </span>
+            )}
           </span>
-          <span className="min-w-0">
-            <span className={`block font-display text-2xl leading-none font-normal ${look.text}`}>{track.level}</span>
-            <span className="mt-1 block text-base leading-snug font-bold text-ink-muted tabular">
-              {status}
-              {startHere && <span className={look.text}> · Start here</span>}
-            </span>
-          </span>
-        </h2>
+          <div className="min-w-0 flex-1">
+            <h2 id={`${id}-title`} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className={`font-display text-2xl leading-none font-normal ${look.text}`}>{track.level}</span>
+              {pill && <span className={`rounded-full px-2 py-0.5 font-sans text-sm leading-tight font-bold text-on-accent ${look.bg}`}>{pill}</span>}
+            </h2>
+            <LevelMeter t={t} progress={level} ready={levelReady} className="mt-2" />
+          </div>
+        </div>
         {main && (
           <TrackButton
             look={look}
-            className="relative z-10 order-last w-full sm:order-none sm:w-auto"
+            tone={tone}
+            className="relative z-10 order-last col-span-2 w-full sm:order-none sm:col-span-1"
             disabled={busy !== null}
             aria-busy={loading || undefined}
             onClick={() => onStart(main)}
             onPointerEnter={() => onPrefetch(main)}
             onFocus={() => onPrefetch(main)}
           >
-            {loading ? "Loading the questions…" : isMix(main) ? "Start a mixed quiz" : `Start the ${choiceName(main)} quiz`}
+            {!loading && label === "Take it again" && <RetryIcon size={18} />}
+            {loading ? "Loading the questions…" : label}
             {!loading && <span className="sr-only">: {track.level}</span>}
-            {!loading && <ArrowRightIcon size={20} />}
+            {!loading && label !== "Take it again" && <ArrowRightIcon size={20} />}
           </TrackButton>
         )}
         {/* The whole header opens and closes the track (the button's hit area covers it; the start button sits above). */}
@@ -464,59 +512,63 @@ function TrackPractice({
           aria-controls={`${id}-body`}
           aria-labelledby={`${id}-title`}
           onClick={onToggle}
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-150 after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid"
+          className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-fast after:absolute after:inset-0 after:content-[''] hover:bg-raised hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-[-3px] focus-visible:after:outline-focus focus-visible:after:outline-solid ${
+            main ? "" : "col-start-2 sm:col-start-3"
+          }`}
         >
-          <ChevronDownIcon size={22} className={`transition-transform duration-200 ease-snap ${open ? "rotate-180" : ""}`} />
+          <ChevronDownIcon size={22} className={`transition-transform duration-base ease-snap ${open ? "rotate-180" : ""}`} />
         </button>
-        {failedHere !== null && failedHere === main && <LoadFailed className="order-last basis-full" />}
+        {failedHere !== null && failedHere === main && <LoadFailed className="order-last col-span-full mt-0" />}
       </header>
-      <Collapse open={open} instant={instant} id={`${id}-body`} className="pb-8">
-        <p className="max-w-prose text-base leading-relaxed text-ink-muted">
-          <span className="font-bold text-ink">{track.title}.</span>
-          {names.length > 0 && ` Covers ${subjectList(names)}.`} {track.needs}
-        </p>
-        {main && (
-          <p className="mt-1 text-base leading-snug text-ink-muted tabular">
-            The mixed quiz: {QUIZ.questionsPerRun} questions
-            {isMix(main) ? ` from all ${list.length} subjects${choiceSection(main) === "advanced" ? ", easiest first" : ""}` : ""}
-            {ready && line && <span className="font-bold"> · {line}</span>}
+      <Collapse open={open} instant={instant} id={`${id}-body`} className="px-4 pb-5 sm:px-5">
+        <div className="border-t border-line pt-4">
+          <p className="max-w-prose text-base leading-relaxed text-ink-muted">
+            <span className="font-bold text-ink">{track.title}.</span>
+            {names.length > 0 && ` Covers ${subjectList(names)}.`} {track.needs}
           </p>
-        )}
-        {list.length === 0 && (
-          <p className="mt-3 max-w-prose text-base leading-snug text-ink">
-            No practice questions for this level yet. Its{" "}
-            <Link href={`/lessons/${track.id}`} className="font-bold text-primary underline underline-offset-4 hover:text-ink">
-              lessons
-            </Link>{" "}
-            are ready, and its final quiz is below.
-          </p>
-        )}
-        {list.length > 1 && (
-          <>
-            <h3 className="mt-5 text-base font-bold text-ink-muted">
-              Or practice one subject
-              <span className="sr-only"> from {track.level}</span>
-            </h3>
-            <ul className="m-0 mt-2 grid list-none gap-x-4 gap-y-1 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {list.map((s) => (
-                <li key={s.id}>
-                  <SubjectButton
-                    subject={s}
-                    look={look}
-                    icon={icons[s.id]}
-                    pill={next?.subject === s.id ? next.pill : undefined}
-                    line={ready ? subjectLine(s, now) : null}
-                    graded={ready && s.grade.letter !== null}
-                    busy={busy}
-                    onStart={onStart}
-                    onPrefetch={onPrefetch}
-                  />
-                  {failedHere === s.id && <LoadFailed className="pl-14" />}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+          {main && (
+            <p className="mt-1 text-base leading-snug text-ink-muted tabular">
+              The mixed quiz: {QUIZ.questionsPerRun} questions
+              {isMix(main) ? ` from all ${list.length} subjects${choiceSection(main) === "advanced" ? ", easiest first" : ""}` : ""}
+              {ready && line && <span className="font-bold"> · {line}</span>}
+            </p>
+          )}
+          {list.length === 0 && (
+            <p className="mt-3 max-w-prose text-base leading-snug text-ink">
+              No practice questions for this level yet. Its{" "}
+              <Link href={`/lessons/${track.id}`} className="font-bold text-primary underline underline-offset-4 hover:text-ink">
+                lessons
+              </Link>{" "}
+              are ready, and its final quiz is below.
+            </p>
+          )}
+          {list.length > 1 && (
+            <>
+              <h3 className="mt-5 text-base font-bold text-ink-muted">
+                Or practice one subject
+                <span className="sr-only"> from {track.level}</span>
+              </h3>
+              <ul className="m-0 mt-2 grid list-none gap-x-4 gap-y-1 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {list.map((s) => (
+                  <li key={s.id}>
+                    <SubjectButton
+                      subject={s}
+                      look={look}
+                      icon={icons[s.id]}
+                      pill={next?.subject === s.id ? next.pill : undefined}
+                      line={ready ? subjectLine(s, now) : null}
+                      graded={ready && s.grade.letter !== null}
+                      busy={busy}
+                      onStart={onStart}
+                      onPrefetch={onPrefetch}
+                    />
+                    {failedHere === s.id && <LoadFailed className="pl-14" />}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       </Collapse>
     </section>
   );
@@ -554,7 +606,7 @@ function SubjectButton({
       onClick={() => onStart(subject.id)}
       onPointerEnter={() => onPrefetch(subject.id)}
       onFocus={() => onPrefetch(subject.id)}
-      className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 rounded-control p-2 text-left text-ink transition-[background-color,translate] duration-150 ease-snap hover:translate-x-0.5 hover:bg-surface disabled:cursor-wait aria-busy:bg-surface"
+      className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 rounded-control p-2 text-left text-ink transition-[background-color,translate] duration-150 ease-snap hover:translate-x-0.5 hover:bg-raised active:translate-x-0 disabled:cursor-wait aria-busy:bg-raised"
     >
       <span className="relative mt-0.5">
         <span
@@ -568,7 +620,7 @@ function SubjectButton({
         {graded && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full bg-correct text-on-accent ring-2 ring-paper"
+            className="absolute -right-1 -bottom-1 inline-flex size-5 items-center justify-center rounded-full bg-correct text-on-accent ring-2 ring-surface"
           >
             <CheckIcon size={11} />
           </span>
@@ -674,22 +726,36 @@ function GradebookPart({
     onToggle();
   };
   let index = 0;
-  const summary = !ready
-    ? ""
-    : hub.answered === 0
-      ? "Nothing yet"
-      : `${hub.graded} of ${hub.total} subjects graded · ${hub.correct} of ${hub.answered} recent answers right`;
+  const sum = gradebookSummary(hub);
   return (
     <div className="mt-8">
       <Sheet id={GRADEBOOK_ID} aria-labelledby="quiz-gradebook-title" className="scroll-mt-6 px-5 sm:px-7">
         <header className="relative flex items-center gap-4 py-4">
-          <h2 id="quiz-gradebook-title" className="min-w-0 flex-1 text-2xl leading-tight">
-            Your gradebook
-            <span className="mt-1 block min-h-6 font-sans text-base leading-snug font-bold text-ink-muted tabular">
+          <div className="min-w-0 flex-1">
+            <h2 id="quiz-gradebook-title" className="text-2xl leading-tight">
+              Your gradebook
+            </h2>
+            {/* The folded preview: share of recent answers right, subjects graded, and a bar for the graded share. */}
+            <p className="m-0 mt-1.5 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1.5 text-base leading-snug font-bold text-ink-muted tabular">
               <span className="sr-only">Practice quizzes: </span>
-              {summary}
-            </span>
-          </h2>
+              {!ready ? null : sum.accuracy === null ? (
+                "Nothing yet"
+              ) : (
+                <>
+                  <span>
+                    <span className="text-ink">{sum.accuracy}%</span> of recent answers right
+                  </span>
+                  <span aria-hidden="true" className="max-sm:hidden">
+                    ·
+                  </span>
+                  <span className="flex items-center gap-2.5 whitespace-nowrap">
+                    {sum.graded} of {sum.total} subjects graded
+                    <ProgressBar share={sum.gradedShare} fill="bg-ink" ready={ready} className="w-20 sm:w-28" />
+                  </span>
+                </>
+              )}
+            </p>
+          </div>
           <button
             type="button"
             aria-expanded={open}

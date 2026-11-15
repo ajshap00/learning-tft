@@ -2,6 +2,8 @@ import { HubLinks } from "@/components/hub/HubLinks";
 import { Container } from "@/components/ui/Container";
 import { countWord, listWords } from "@/lib/format";
 import { TRACK_IDS, getLessons, getTrack, type TrackId } from "@/lib/lessons";
+import { SheetIcon } from "./icons";
+import { LessonIcon } from "./LessonIcon";
 import { LessonIndexBoard, type TrackBoard, type TrackSlots } from "./LessonIndexBoard";
 
 /** Every level in course order with its lessons, for the board (server side, from the lesson registry). */
@@ -40,8 +42,8 @@ export function LessonsPage({ trackId = TRACK_IDS[0], finalQuiz }: { trackId?: T
       {/* Two ways to keep going besides the lessons. */}
       <HubLinks
         links={[
-          { href: "/quizzes", title: "Take a quiz", line: "Want to test yourself? Fill in your gradebook." },
-          { href: "/cheat-sheet", title: "Open the cheat sheet", line: "Need to look something up? A map of the game screen, item recipes, traits and units." },
+          { href: "/quizzes", title: "Take a quiz", line: "Test yourself and fill in your gradebook.", icon: <LessonIcon name="checklist" size={20} /> },
+          { href: "/cheat-sheet", title: "Open the cheat sheet", line: "Look something up: the game screen, item recipes, traits and units.", icon: <SheetIcon size={20} /> },
         ]}
       />
     </Container>

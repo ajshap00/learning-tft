@@ -13,6 +13,8 @@ export type RuleExampleInput = Pick<
   | "poolCopiesCost4"
   | "poolCopiesCost5"
   | "interestPerGold"
+  | "interestPerStep"
+  | "baseIncome"
   | "upgradedSellLoss"
   | "fullSellBackCost"
 >;
@@ -44,7 +46,8 @@ const oneDecimal = (value: number) => Math.round(value * 10) / 10;
  * (copies of a C-cost unit still in the pool once N are taken, POOL_EXAMPLES),
  * `toTwoStarWith<N>Held` / `toThreeStarWith<N>Held` (copies still needed
  * with N held, HELD_EXAMPLES), `interestStep<N>Gold` / `goldBelowInterestStep<N>`
- * (INTEREST_STEP_EXAMPLES) and `twoStarCost<C>Gold` / `twoStarCost<C>Sell`
+ * (INTEREST_STEP_EXAMPLES), `incomeWithOneInterestStep` (base income plus one
+ * step of interest) and `twoStarCost<C>Gold` / `twoStarCost<C>Sell`
  * (SELL_EXAMPLES; units costing up to fullSellBackCost lose nothing).
  */
 export function ruleExamplePlaceholders(data: RuleExampleInput = rules): Record<string, number> {
@@ -68,6 +71,7 @@ export function ruleExamplePlaceholders(data: RuleExampleInput = rules): Record<
     out[`interestStep${step}Gold`] = step * data.interestPerGold;
     out[`goldBelowInterestStep${step}`] = step * data.interestPerGold - 1;
   }
+  out.incomeWithOneInterestStep = data.baseIncome + data.interestPerStep;
   for (const cost of SELL_EXAMPLES) {
     const paid = data.copiesToUpgrade * cost;
     out[`twoStarCost${cost}Gold`] = paid;

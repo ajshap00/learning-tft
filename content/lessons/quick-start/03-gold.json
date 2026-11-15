@@ -14,18 +14,20 @@
     {
       "heading": "Where gold comes from",
       "lines": [
-        "Most rounds pay you {{baseIncome}} gold to spend, though the first few rounds pay a little less.",
-        "On top of that you earn interest on the gold you're holding, plus bonus gold for a streak, which is several wins or several losses in a row.",
-        "Winning a fight against another player also pays +{{pvpWinGold}} gold."
+        "At the start of each round, you earn gold. {{baseIncome}} is the base, though the first few rounds pay a little less.",
+        "You can earn bonus gold on top of that in a few ways. Interest comes from saving, and the next card shows how it works.",
+        "Streak gold grows with the length of your streak, which is several wins or several losses in a row. Winning a fight against another player also pays +{{pvpWinGold}}.",
+        "So each round you get the base {{baseIncome}}, plus any bonus gold you've earned."
       ],
       "figure": {"kind": "gold", "show": "income"}
     },
     {
       "heading": "Interest",
       "lines": [
-        "Interest is free gold for saving: at the end of each round you get +{{interestPerStep}} gold for every {{interestPerGold}} gold you hold.",
-        "It tops out at +{{maxInterest}} gold a round once you hold {{maxInterestGold}} gold, so saving beyond that earns nothing extra.",
-        "Only full steps of {{interestPerGold}} count, so {{goldBelowInterestStep3}} gold pays the same as {{interestStep2Gold}}, while ending the round on {{interestStep3Gold}} earns {{interestPerStep}} more gold."
+        "You earn interest by stacking gold in steps of {{interestPerGold}}, up to {{maxInterestGold}}. Every {{interestPerGold}} gold you hold earns you +{{interestPerStep}} extra gold per round.",
+        "So if you end a round on {{interestPerGold}} gold, you start the next round earning +{{incomeWithOneInterestStep}} instead of +{{baseIncome}}.",
+        "Only full steps count: {{goldBelowInterestStep3}} gold pays the same as {{interestStep2Gold}}. Get to {{interestStep3Gold}} and you earn +{{interestPerStep}} more.",
+        "At {{maxInterestGold}} gold you earn the most, +{{maxInterest}} a round. Saving more than that earns nothing extra."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 34}
     },

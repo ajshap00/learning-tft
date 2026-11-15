@@ -6,8 +6,8 @@ import { boardAt, walkOrder, walkStageOf, type ExampleBoard, type ExamplePiece }
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type Catalog, type ItemView } from "@/lib/sets/catalog";
 import { traitRows } from "@/lib/sets/trait-rows";
-import { stepTiers, type TraitTier } from "@/lib/sets/tiers";
-import type { FigureFace, FigureItem, FigureTrait } from "./figure-resolve";
+import type { TraitTier } from "@/lib/sets/tiers";
+import { boardTraits, type FigureFace, type FigureItem, type FigureTrait } from "./figure-resolve";
 import { PICTURE_WHAT } from "./example-boards";
 import { bandOf, type LessonScenario, type SceneSpec, type ScenarioState } from "./scenarios";
 
@@ -54,7 +54,6 @@ export type SceneFacts = {
 };
 
 const PICTURE = "Picture of the game";
-const BOARD_TRAITS = 6;
 
 type Context = { catalog: Catalog; boards: ExampleBoard[]; styleOf: Map<string, string> };
 const contexts = new Map<number, Context | null>();
@@ -204,16 +203,14 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
   while (bench.length < rules.benchSize) bench.push(null);
 
   const traitList = spec.traits
-    ? traitRows(
-        pieces.map((p) => p.unit),
-        ctx.catalog.traits,
-        ctx.catalog.units,
-        99,
+    ? boardTraits(
+        traitRows(
+          pieces.map((p) => p.unit),
+          ctx.catalog.traits,
+          ctx.catalog.units,
+          99,
+        ),
       )
-        .map((t, i) => ({ t, i }))
-        .sort((x, y) => Number(!x.t.active) - Number(!y.t.active) || x.i - y.i)
-        .slice(0, BOARD_TRAITS)
-        .map(({ t }) => ({ trait: { name: t.name, iconUrl: t.iconUrl, breakpoints: t.breakpoints, tiers: stepTiers(t) }, count: t.count, tier: t.tier }))
     : undefined;
 
   const describe = (p: ExamplePiece) =>

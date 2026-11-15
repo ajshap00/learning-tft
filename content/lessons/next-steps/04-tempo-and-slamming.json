@@ -104,26 +104,26 @@
   ],
   "checks": [
     {
-      "question": "You're building your first items early in the game. Why prefer items that many units can use?",
+      "question": "It's 2-2, your final carry isn't clear yet, and you hold three components. Two of them make an item many units can use; another pair makes an item only one kind of carry wants. Which do you build?",
       "options": [
         {
           "id": "a",
-          "text": "Items can't be split, and your final board isn't set yet"
+          "text": "The item many units can use"
         },
         {
           "id": "b",
-          "text": "They cost less gold to build than other items"
+          "text": "The one-carry item, then look for that carry"
         },
         {
           "id": "c",
-          "text": "They upgrade the unit holding them to 2-star"
+          "text": "Neither: hold all three until your carry is clear"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Once you build an item, it stays that item. You can't take it apart and build something else. Early on, your final board isn't settled, so an item many units can use keeps helping whatever your board becomes."
+      "explanation": "A finished item can't be split back into components, and your final board isn't set yet. An item many units can use helps now, whatever your board becomes. Holding all three helps in no fight."
     },
     {
-      "question": "It's stage 2, you're losing health and you hold two components. What does the lesson suggest?",
+      "question": "It's stage 2, you're losing health and you hold two components. What do you do?",
       "options": [
         {
           "id": "a",
@@ -142,23 +142,23 @@
       "explanation": "Both facts point the same way. Early on, almost any finished item makes your board stronger. And losing health means you need fights won now. Components on the bench help in no fights."
     },
     {
-      "question": "When can holding a component make sense?",
+      "question": "It's 3-2. Your health is high, you've won four in a row, and your carry's most important item is one component away. The component you hold could make a different item. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "When your carry's key item needs it and you're healthy and winning"
+          "text": "Hold it for your carry's most important item"
         },
         {
           "id": "b",
-          "text": "When you're losing fights and your health is dropping"
+          "text": "Slam it into the other item now"
         },
         {
           "id": "c",
-          "text": "When it's stage 2 and almost any item would help"
+          "text": "Keep it on the bench into the late game"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Holding a component only pays when it finishes your carry's most important item and you can afford to wait. That means you're healthy and already winning. When your health is low, build now instead."
+      "explanation": "Holding pays only when the component finishes your carry's most important item and you can afford to wait. Healthy and winning, you can. Slamming fits when your health is dropping, and keeping it into the late game wastes it."
     }
   ]
 }

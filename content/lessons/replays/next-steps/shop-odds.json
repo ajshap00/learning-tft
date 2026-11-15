@@ -108,23 +108,23 @@
           "explanation": "At level 6, the shop rarely offers 4-cost units. Rolling there spends gold on cheaper units you don't need. Level up first, then roll where 4-cost units are far more common."
         },
         {
-          "question": "What are shop odds?",
+          "question": "It's stage 2 and you're level 4. Almost every unit in your shop is a cheap one, however often you reroll. What would bring pricier units into it?",
           "options": [
             {
               "id": "a",
-              "text": "How often units of each cost show up in your shop at your level"
+              "text": "Leveling up"
             },
             {
               "id": "b",
-              "text": "How likely you are to win your next fight"
+              "text": "Rerolling a few more times"
             },
             {
               "id": "c",
-              "text": "How much gold a reroll costs at each level"
+              "text": "Buying more cheap units first"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Shop odds are the chances of each cost showing up in your shop. They change with your level. That's why leveling changes what the shop offers."
+          "explanation": "Your level sets the shop odds, the chance of each cost showing up. At level 4 they favor cheap units however often you reroll, and leveling shifts them toward pricier ones. Buying cheap units doesn't change the odds."
         },
         {
           "question": "You level from 6 to 8. Besides two more spaces on the board, what changes?",
@@ -408,23 +408,23 @@
           "explanation": "The odds aren't the whole story. Every player buys from one shared pool. So a copy another player holds is one you can't find, however often you reroll."
         },
         {
-          "question": "Why do copies of expensive units run out quickest?",
+          "question": "Two other players collect the same 4-cost unit as you, and two others collect a 1-cost unit you also use. Which unit's copies run short first?",
           "options": [
             {
               "id": "a",
-              "text": "The pool holds fewer copies of each expensive unit"
+              "text": "The 4-cost unit's"
             },
             {
               "id": "b",
-              "text": "Expensive units are removed after stage 4"
+              "text": "The 1-cost unit's, since cheap units sell fastest"
             },
             {
               "id": "c",
-              "text": "Expensive units leave the pool when someone sells them"
+              "text": "Both at once, since the pool refills when units are sold"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit. It holds only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost. So a few players buying them empties it fast."
+          "explanation": "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost, so a few players buying the 4-cost empty it far faster. Sold units do go back to the pool, but that doesn't close the gap."
         },
         {
           "question": "You're about to spend a lot of gold rolling for your carry. What should you check first?",

@@ -130,26 +130,26 @@
       "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 taken at most {{poolLeftCost3With10Taken}} are left, and the 3-star needs {{toThreeStarWith2Held}} of them while both rivals keep rolling. It's possible but unlikely and costly, so settle for the 2-star and strengthen the rest."
     },
     {
-      "question": "Which contest is usually fine to stay in?",
+      "question": "It's 3-5. Your carry is a 4-cost unit you only need at 2-star, and one rival holds two copies. Plenty of copies are still left. Do you stay on your board?",
       "options": [
         {
           "id": "a",
-          "text": "Two players who only need 2-stars of a unit with plenty of copies left"
+          "text": "Yes: a 2-star needs few copies, and plenty are left"
         },
         {
           "id": "b",
-          "text": "Three players all rolling for the same cheap 3-star while copies last"
+          "text": "No: change carries before the rival takes the rest"
         },
         {
           "id": "c",
-          "text": "A rival who holds more copies than you and rolls before you each round"
+          "text": "Only if you roll down now, before the rival does"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, so two players can both get there when plenty are left. Racing for the same 3-star usually leaves both short, and a rival ahead who rolls first takes the copies before you."
+      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, and enough are left for you both, so this contest costs little. Changing carries fits a race for a cheap 3-star, or a rival who's ahead and rolling first. Rushing a roll-down spends gold this contest doesn't call for."
     },
     {
-      "question": "Your next opponent's main damage comes from their left side. Where does your carry go?",
+      "question": "Scouting shows your next opponent's damage all comes from one side of their board. Where does your carry go?",
       "options": [
         {
           "id": "a",
@@ -157,7 +157,7 @@
         },
         {
           "id": "b",
-          "text": "In the front row on that side, so it reaches them first"
+          "text": "Away from that side, alone in the far corner"
         },
         {
           "id": "c",
@@ -165,7 +165,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while your carry keeps fighting."
+      "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while your carry keeps fighting. Alone in a corner, the carry has nothing to slow attackers down. Last round's spot was set for a different opponent."
     }
   ],
   "scenarios": [

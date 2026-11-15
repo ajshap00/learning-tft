@@ -10,6 +10,12 @@
   "buildsOn": [
     "tempo-and-slamming",
     "who-gets-the-item",
+    "team-strength",
+    "frontline-or-backline"
+  ],
+  "buildsOn": [
+    "tempo-and-slamming",
+    "who-gets-the-item",
     "team-strength"
   ],
   "visual": "situations",
@@ -44,9 +50,10 @@
     {
       "heading": "Choosing between strong options",
       "lines": [
-        "When two items both look good, build the one that fixes how you're losing right now.",
-        "If your front line falls before your carry gets going, a tank item wins more fights than a third damage item.",
-        "If your front line holds but the enemy outlasts you, the carry's next damage item is the better call."
+        "As Front line or back line? showed, when two items both look good, build the one that fixes the side that gives way first.",
+        "Read how it gives way, though. If enemies jump past your front line and your carry dies while your tanks still stand, a tank item won't stop that.",
+        "Then the fix is your carry's own safety: an item that keeps it alive, or a spot beside a sturdy unit.",
+        "And once the front line holds, the call flips back to the carry's next damage item."
       ],
       "figure": {
         "kind": "items",
@@ -105,42 +112,42 @@
   ],
   "checks": [
     {
-      "question": "Stage 4: your front line keeps falling before your carry gets going. You can build your carry's third item or your main tank's second. Which?",
+      "question": "It's 4-3. In your last two fights, enemy units jumped over your front line and your carry died first, while your tanks still stood. You can build your carry's third damage item, your main tank's second item, or an item that keeps a carry alive. Which?",
       "options": [
         {
           "id": "a",
-          "text": "The main tank's item, to hold the front line longer"
+          "text": "The item that keeps your carry alive, and move it beside a sturdy unit"
         },
         {
           "id": "b",
-          "text": "The carry's item, to end fights before the front line falls"
+          "text": "The main tank's item, so the front line holds longer"
         },
         {
           "id": "c",
-          "text": "Neither: hold both components for a stronger item next stage"
+          "text": "The carry's third damage item, to end fights sooner"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Build for how you're losing. If the front line falls first, your carry never gets the time to deal its damage, so the tank item wins more fights. Components held on the bench help in no fight."
+      "explanation": "Your tanks were still standing, so the front line isn't what failed: the jumpers went past it to your carry. A tank item fits when the front falls first. More damage fits when the front holds but the enemy outlasts you."
     },
     {
-      "question": "It's stage 2 and you hold three components with no clear plan. What does the lesson suggest?",
+      "question": "It's 2-5 and you hold three components, with no clear plan yet. Your strongest unit is a 2-star 2-cost. What's your item call?",
       "options": [
         {
           "id": "a",
-          "text": "Build a flexible item someone can use, keeping the most useful component"
+          "text": "Build an item many carries use for it, keeping the component most boards use"
         },
         {
           "id": "b",
-          "text": "Hold all three components until you know who your final carry is"
+          "text": "Hold all three until you know your final carry"
         },
         {
           "id": "c",
-          "text": "Build the most specific item you can, then find a carry for it"
+          "text": "Build the strongest one-carry item you can, then find its carry"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An early flexible item helps now and fits most plans, and the component you keep decides what you can finish next."
+      "explanation": "A flexible item wins fights now and still fits whichever carry you end up with, and the component you keep suits most boards. Holding all three wins nothing yet. A specific item is strongest once you know who'll hold it."
     },
     {
       "question": "Stage 4, your board is mostly built, and the carousel gives you an item that suits a different kind of carry. What fits best?",

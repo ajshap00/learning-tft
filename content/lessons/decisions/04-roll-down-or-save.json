@@ -136,42 +136,42 @@
       "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the next augment round or the next stage only lets them pile higher."
     },
     {
-      "question": "Your board rolls for a 2-cost carry at level 6. You have high health and a little over {{maxInterestGold}} gold. Why roll only the gold above {{maxInterestGold}}?",
+      "question": "It's 3-5. Your board stays at level 6 for a 2-cost carry, your health is high and you hold a little over {{maxInterestGold}} gold, with two pairs on the bench. What fits?",
       "options": [
         {
           "id": "a",
-          "text": "High health lets you keep full interest while still looking for copies"
+          "text": "Roll only the gold above {{maxInterestGold}}"
         },
         {
           "id": "b",
-          "text": "Your gold below {{maxInterestGold}} is saved, since the board levels to 8 later"
+          "text": "Roll down to a low gold floor to finish both pairs"
         },
         {
           "id": "c",
-          "text": "Rolling slowly finds more copies than one big roll would, so it's safer"
+          "text": "Level to 7 for one more unit, then hold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With high health you can afford a slower search. Rolling only the gold above {{maxInterestGold}} keeps your interest at its highest, +{{maxInterest}} gold a round, while each round still gives you a few chances. A 2-cost board stays at level 6 rather than saving for 8, and a reroll costs the same whenever you buy it."
+      "explanation": "High health can afford a slower search, and the spare above {{maxInterestGold}} earns no interest, so roll just that and keep +{{maxInterest}} a round. Rolling down fits low health. Leveling helps boards whose units are more common higher up, and this one stays at 6."
     },
     {
-      "question": "When is keeping your interest worth the least?",
+      "question": "It's 5-2 and your health is medium. You hold well over {{maxInterestGold}} gold, and your carry and main tank are still 1-star with pairs on the bench. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Late, with low health, when a loss costs more than interest pays"
+          "text": "Roll down for the upgrades now"
         },
         {
           "id": "b",
-          "text": "In stage 2, when each loss costs little health"
+          "text": "Roll only the gold above {{maxInterestGold}}, keeping full interest"
         },
         {
           "id": "c",
-          "text": "Mid game, when your board is winning most of its fights"
+          "text": "Hold this round and roll next round with more"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Late losses are big and few rounds are left for interest to pay back, so at low health the gold should become a stronger board now. Earlier, or while your board wins, interest still has time to pay you back."
+      "explanation": "Few rounds are left for interest to pay you back, and stage 5 losses are big, so the gold should become upgrades now. A slow roll fits high health earlier in the game. Holding one more round risks a big loss for interest you'll barely use."
     }
   ],
   "scenarios": [

@@ -84,7 +84,7 @@
       ],
       "checks": [
         {
-          "question": "Your board is built on a 4-cost carry, and you're level 7 with plenty of gold. Where should the big roll happen?",
+          "question": "It's 4-1. Your board is built on a 4-cost carry, and you're level 7 with plenty of gold. Where should the big roll happen?",
           "options": [
             {
               "id": "a",
@@ -92,15 +92,15 @@
             },
             {
               "id": "b",
-              "text": "At level 8, where 4-cost units turn up far more often"
+              "text": "At level 8, after leveling, where 4-cost units turn up far more"
             },
             {
               "id": "c",
-              "text": "At level 6, where 4-cost units still appear now and then"
+              "text": "At level 9, after saving for a few more rounds"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A 4-cost carry is harder to find at level 7, and level 8 makes 4-cost units far more common. Get to the right level first, then roll."
+          "explanation": "A 4-cost carry is hard to find at level 7, and level 8 makes 4-cost units far more common, so level first, then roll. Saving for level 9 suits boards built on 5-cost units and costs health meanwhile."
         },
         {
           "question": "It's stage 5, your health is low, and your board is at its final level with upgrades still to find. How much interest do you protect?",
@@ -222,42 +222,42 @@
       ],
       "checks": [
         {
-          "question": "Why is tempo worth little in stage 2 but a lot in stage 5?",
+          "question": "It's 5-1. Your health is high and you hold about {{maxInterestGold}} gold, but your board has lost three of its last four fights. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Interest pays more in stage 2 than later"
+              "text": "Keep holding: high health can pay for a few losses"
             },
             {
               "id": "b",
-              "text": "Rerolls cost more gold in stage 5"
+              "text": "Wait until you're over {{maxInterestGold}}, then slow roll"
             },
             {
               "id": "c",
-              "text": "Losses are small early and big late"
+              "text": "Spend most of it now to make the board win"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "In stage 2 a loss with two enemy units left costs {{lossStage2With2Units}} health, but in stage 5 with three left it costs {{lossStage5With3Units}}. Interest and rerolls work the same all game, but each round on a weak board costs far more late."
+          "explanation": "Stage 5 losses are big and few rounds are left for interest to pay back, so a strong board now is worth more than interest. High health could pay for losses in stage 2, when each cost little. A slow roll adds strength too slowly for a losing board."
         },
         {
-          "question": "You're about to roll down, and scouting shows two players holding copies of your carry. What does that change?",
+          "question": "It's 4-1. You're level 8 and about to roll down for your carry's 2-star, but scouting shows two players hold several copies of it. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Fewer copies are left to find"
+              "text": "Still roll, but expect fewer hits and stick to your gold floor"
             },
             {
               "id": "b",
-              "text": "Nothing, as long as you reach the right level first"
+              "text": "Roll to zero, since the copies left will go fast"
             },
             {
               "id": "c",
-              "text": "Your odds of seeing the unit go up"
+              "text": "Hold your gold until those players sell their copies"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Copies other players hold are copies you can't find. Scout before you roll, so you know how much the roll can really give you."
+          "explanation": "Copies other players hold are copies you can't find, so the same gold buys fewer hits. Pick your floor first and stop there. Rolling to zero chases copies that may not be there, and rivals rarely sell a unit they're building around."
         },
         {
           "question": "Your carry is a 1-cost unit you want at 3-star. Do you level to 8 before rolling?",
@@ -376,23 +376,23 @@
           "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at its highest, +{{maxInterest}} gold, while each round still gives you chances. The board stays at level 6, where its 2-cost carry is common."
         },
         {
-          "question": "You roll down at a level where your carry's cost is rare, with no pairs on your bench. What usually happens?",
+          "question": "It's 3-5. Your board's carry is a 4-cost unit, and you're level 6 with medium health, no pairs on your bench and about {{maxInterestGold}} gold. Do you roll down now?",
           "options": [
             {
               "id": "a",
-              "text": "Each reroll still shows your carry often enough"
+              "text": "Yes: a big roll now beats waiting"
             },
             {
               "id": "b",
-              "text": "You see shop after shop of units you can't use"
+              "text": "No: keep saving, then level and roll in stage 4"
             },
             {
               "id": "c",
-              "text": "The roll still works, if a little more slowly"
+              "text": "Roll half now and the rest after leveling"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A roll-down needs the right level and pairs on the bench. Without them, the same gold buys shop after shop of units you can't use."
+          "explanation": "At level 6 a 4-cost carry is rare, and with no pairs each reroll has little to finish, so the gold buys shop after shop you can't use. Level first, then roll. Half-rolling now still spends gold at the wrong level."
         },
         {
           "question": "Late in stage 5 your health is high, but your board is at its final level with upgrades still to find. Is keeping full interest still worth much?",

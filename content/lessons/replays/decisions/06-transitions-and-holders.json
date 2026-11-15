@@ -84,61 +84,61 @@
       ],
       "checks": [
         {
-          "question": "Your final carry will be a Magic Caster. Which early unit should hold its magic items until it arrives?",
+          "question": "It's 4-2. Your 4-cost carry is on the board at 1-star, and a 2-star early unit still holds its three items. Your health is medium. When do the items move?",
           "options": [
             {
               "id": "a",
-              "text": "Your sturdiest front-line unit"
+              "text": "Once the carry reaches 2-star, since the holder is stronger now"
             },
             {
               "id": "b",
-              "text": "An early Magic unit that can use them"
+              "text": "Now: sell the holder and move them"
             },
             {
               "id": "c",
-              "text": "Whichever early unit is 2-star, since it fights longest"
+              "text": "Never: build the carry new items instead"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A good holder uses the same kind of items: magic items on a Magic unit, attack items on an Attack unit. That way the items win fights before the carry arrives."
+          "explanation": "The items do far more on the carry than on a unit you'll sell, even at 1-star. Waiting for 2-star wastes fights the carry could already win. Building new items takes rounds that moving these skips."
         },
         {
-          "question": "A unit for your final board has arrived. When does it go on the board?",
+          "question": "It's 3-5. A 1-star unit for your final board just arrived. It would replace a 2-star early unit that keeps a trait on. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Once it's better than the unit it replaces"
+              "text": "Keep it on the bench until it beats the unit it replaces"
             },
             {
               "id": "b",
-              "text": "Straight away, so it starts winning fights sooner"
+              "text": "Put it in now, so it starts fighting sooner"
             },
             {
               "id": "c",
-              "text": "Once you hold enough final units to swap together"
+              "text": "Sell the early unit to make bench room for it"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Done well, a transition never makes your board weaker: new units come in only once they're better than what they replace."
+          "explanation": "A transition done well never weakens the board, and swapping in a 1-star that switches a trait off would. Collect it on the bench until it's upgraded or its trait partners arrive. Selling the early unit now loses fights while you rebuild."
         },
         {
-          "question": "You swapped a final-board unit in, and your board got weaker. What should you check first?",
+          "question": "It's 4-2. Two final-board units sit on your bench. Either one alone would switch off a trait your board uses, but together they switch on a stronger one. How do you swap them in?",
           "options": [
             {
               "id": "a",
-              "text": "Whether the new unit cost more than the old one"
+              "text": "One at a time, checking your traits after each"
             },
             {
               "id": "b",
-              "text": "Whether the gold spent on it was worth it"
+              "text": "Keep both on the bench until they're 2-star"
             },
             {
               "id": "c",
-              "text": "Whether the swap switched a trait off"
+              "text": "Both in the same round, for the stronger trait"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A new unit that switches a trait off can leave the whole board weaker, so check your traits after each swap."
+          "explanation": "Swapping one at a time usually keeps the board strong, but here the first swap alone would weaken it. Putting the pair in together goes straight to the stronger trait. Waiting leaves a better board sitting on the bench."
         }
       ]
     },
@@ -257,23 +257,23 @@
           "explanation": "Your bench holds only {{benchSize}} units, so keep the pieces you'll use and sell the rest."
         },
         {
-          "question": "Before you roll for an upgrade, which question comes first?",
+          "question": "It's 4-1 and you're about to roll. One early unit is two copies from 3-star, but you'll replace it soon. Your final main tank is 1-star with a pair on the bench. Which upgrade is the roll for?",
           "options": [
             {
               "id": "a",
-              "text": "Is this the cheapest unit to upgrade?"
+              "text": "The early unit's 3-star, since it's closer"
             },
             {
               "id": "b",
-              "text": "Will this unit still be on my final board?"
+              "text": "The main tank's 2-star, since it stays to the end"
             },
             {
               "id": "c",
-              "text": "Does this unit have the most health?"
+              "text": "Neither: save the gold for a level to 9"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Big rolls belong to the units that stay: your carry, your main tank and the units that switch on your main traits."
+          "explanation": "Big rolls belong to the units that stay: your carry, your main tank and the units that keep your main traits on. A 3-star of a unit you'll sell soon throws gold away. Saving for level 9 is a different board's plan."
         }
       ]
     },
@@ -387,23 +387,23 @@
           "explanation": "A 2-star early unit is worth finding if it saves health now. Rolling for the 3-star of a unit you'll sell soon throws gold away."
         },
         {
-          "question": "Why give your carry's items to a holder before the carry arrives, instead of keeping them on the bench?",
+          "question": "It's 2-5 and you've built two magic items for the caster carry you plan to play later. Your choices to hold them now are a 2-star Attack Fighter or a 1-star Magic unit. Who holds them?",
           "options": [
             {
               "id": "a",
-              "text": "Items on a holder win fights from the start, and move to the carry later"
+              "text": "The 1-star Magic unit, which can use them"
             },
             {
               "id": "b",
-              "text": "Holders make items stronger, and the carry gets that boost later"
+              "text": "The 2-star Attack Fighter, since it fights longest"
             },
             {
               "id": "c",
-              "text": "The bench has no room for items once it fills with units"
+              "text": "Neither: keep the items on the bench until the carry comes"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An item helps only once it's on a unit. A holder keeps the carry's items winning fights now, and selling it later returns them to your bench for the carry."
+          "explanation": "A holder is only as good as its use of the items, and magic items do little on an Attack unit. On the Magic unit they win fights now and move to the carry later. On the bench they win nothing."
         }
       ]
     }

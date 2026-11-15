@@ -35,6 +35,8 @@ export function knockoutStage(): number {
 /** The lesson's worked examples: [stage, enemy units left], named `lossStage<S>With<N>Units`. */
 export const LOSS_EXAMPLES: readonly [number, number][] = [
   [2, 2],
+  [3, 4],
+  [4, 3],
   [5, 3],
 ];
 

@@ -57,7 +57,7 @@
       "heading": "Cashing in a loss streak",
       "lines": [
         "A loss streak pays the same bonus gold, but every loss spends health, and losses grow each stage.",
-        "In stage 3, a loss with four enemy units left costs {{damageStage3}}, plus {{playerDamagePerUnit}} for each of them. In stage 4, the stage alone takes {{damageStage4}}.",
+        "In stage 3, a loss with four enemy units left costs {{lossStage3With4Units}} health, and every stage after that takes more.",
         "So a loss streak has a deadline. Spend the gold to stabilize while you still have health to play the rest of the game with."
       ],
       "figure": {
@@ -71,9 +71,9 @@
     {
       "heading": "Pick a lane",
       "lines": [
-        "The worst place is the middle. Half-spending to try to win, then losing anyway, earns no streak gold and still costs health.",
-        "Decide each stage whether you're playing to win now or saving to spike later, then spend to match that choice.",
-        "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round."
+        "As Win streaks and loss streaks showed, the middle pays least. So each stage, choose to win now or save to spike later, and spend to match.",
+        "The harder skill is knowing when to change lanes. Three things should move you: scouting shows the boards you'll meet about to spike, your health drops to low, or your own big roll lands.",
+        "Without one of those, stay in the lane you picked."
       ],
       "figure": {
         "kind": "checklist",
@@ -127,42 +127,42 @@
       "explanation": "A streak is worth protecting only if you're likely to keep winning. When the boards you'll meet have just spiked, spending to hold it usually loses the streak and the gold."
     },
     {
-      "question": "Why does a loss streak have a deadline?",
+      "question": "It's 3-5 and you've lost five in a row. Your health has dropped to low faster than you planned, and you hold well over {{maxInterestGold}} gold. You meant to spend at 4-1. What now?",
       "options": [
         {
           "id": "a",
-          "text": "Each loss costs health, and losses grow every stage"
+          "text": "Spend now: level and roll to stabilize"
         },
         {
           "id": "b",
-          "text": "Losses cost less health the longer a streak runs"
+          "text": "Lose once more for the top streak bonus, then spend at 4-1"
         },
         {
           "id": "c",
-          "text": "Streak gold stops being paid once the bonus tops out"
+          "text": "Roll only the gold above {{maxInterestGold}} and keep the streak"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The bonus grows to +{{maxStreakGold}} gold a round and stays there. The deadline is health: each stage's losses take more, so spend to stabilize while you still have health left to play with."
+      "explanation": "A loss streak's deadline is your health, not the round you planned. Low health can't pay for another loss, so spend now. One more loss fits only high health, and a slow roll is too little to stop the losses."
     },
     {
-      "question": "Your results go win, loss, win, loss through stage 3, and you've been half-spending each round. What's the lesson's advice?",
+      "question": "It's 4-3. Since your big roll at 4-1 you've won two in a row, and your health is medium. You lose one close fight to the strongest player, and your next opponents look weaker. What now?",
       "options": [
         {
           "id": "a",
-          "text": "Pick one lane: spend to win, or save for a later spike"
+          "text": "Stay on your plan: keep the board and keep winning"
         },
         {
           "id": "b",
-          "text": "Keep half-spending: a little gold each round keeps the board level"
+          "text": "Roll down again to make sure the next fight is a win"
         },
         {
           "id": "c",
-          "text": "Switch each round: spend after a loss, save after a win"
+          "text": "Switch to saving and let the losses come"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Mixed results pay no streak gold and still cost health. Choosing one lane, winning now or saving for later, and changing it only when scouting shows something new does better than drifting in the middle."
+      "explanation": "One close loss to the strongest player tells you nothing new, and the next opponents still look weaker, so stay in your lane. Rolling down again spends gold your board doesn't need. Saving fits only if scouting showed stronger boards ahead."
     }
   ],
   "scenarios": [

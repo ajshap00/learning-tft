@@ -81,14 +81,14 @@
       ],
       "checks": [
         {
-          "question": "You've decided to save through stage 2. What does that mean for your board?",
+          "question": "It's 2-3 and you're saving with high health. You hold two 2-star units and a few cheap units that fit no plan. Which board do you field?",
           "options": [
-            { "id": "a", "text": "Field cheap units only, so the loss streak keeps going" },
-            { "id": "b", "text": "Field your strongest units and only hold your gold" },
-            { "id": "c", "text": "Sell your pairs for gold, so interest builds sooner" }
+            { "id": "a", "text": "Only cheap units, so the loss streak keeps going" },
+            { "id": "b", "text": "Your strongest units, while you hold your gold" },
+            { "id": "c", "text": "Your strongest units, after rolling to upgrade them" }
           ],
           "correctOptionId": "b",
-          "explanation": "Saving means holding your gold while you still play your strongest board. Losing on purpose only costs extra health."
+          "explanation": "Saving means holding gold, not losing on purpose, so field your strongest board. Weakening it costs extra health for nothing. Rolling to upgrade belongs to playing for wins, not saving."
         },
         {
           "question": "You hold three components, and two of them make an item your 2-star unit can use. Which two do you combine?",
@@ -101,14 +101,14 @@
           "explanation": "An early item on an upgraded unit helps you win now, and the component you keep decides what the next component can finish. Keep the one that makes strong items for many boards."
         },
         {
-          "question": "You saved through stage 2 and it's now early stage 3. What should you have decided?",
+          "question": "It's 3-2. You saved through stage 2 and hold about {{maxInterestGold}} gold, but your health has fallen to medium faster than you planned. When does your big spend come?",
           "options": [
-            { "id": "a", "text": "How to keep the loss streak going through stage 4" },
-            { "id": "b", "text": "Which round in stage 5 to spend the gold" },
-            { "id": "c", "text": "When to spend: stage 4, or sooner if health drops fast" }
+            { "id": "a", "text": "At 4-1, as planned, whatever your health does" },
+            { "id": "b", "text": "In stage 5, once interest has paid the most" },
+            { "id": "c", "text": "In stage 3 if your health keeps falling, otherwise at 4-1" }
           ],
           "correctOptionId": "c",
-          "explanation": "Saving only pays if the gold becomes a strong board in time, and you must be strong by stage 4. Plan the big spend for stage 4, and spend sooner if your health drops fast."
+          "explanation": "Saving only pays if the gold buys a strong board while you still have health. Stage 4 is the usual moment, but a fast drop moves the spend earlier. Waiting for stage 5 lets losses grow while interest barely adds up."
         }
       ]
     },
@@ -200,24 +200,24 @@
           "explanation": "Play for wins when most boxes are true: an item on a 2-star unit, some upgrades, clear wins so far and beatable opponents. One box out of four isn't enough."
         },
         {
-          "question": "You can't make the exact item your best unit wants. What fits?",
+          "question": "It's 2-5 and your health is medium. Your 2-star carry wants one exact item, but your components can't make it. They can make an item that does the same job. What do you do?",
           "options": [
-            { "id": "a", "text": "Wait until you can build the exact one" },
-            { "id": "b", "text": "Build one that does the same job" },
-            { "id": "c", "text": "Give your components to your weakest unit" }
+            { "id": "a", "text": "Hold the components until the exact item's arrive" },
+            { "id": "b", "text": "Build the item that does the same job now" },
+            { "id": "c", "text": "Build the strongest-looking item, whoever can use it" }
           ],
           "correctOptionId": "b",
-          "explanation": "An item you can use now helps you win now. If you can't make the exact one, an item that does the same job is fine."
+          "explanation": "An item that does the same job helps your carry win now, which is what an early item is for. Holding fits high health with the exact item one component away. An item nobody on your board can use wins nothing."
         },
         {
-          "question": "Why scout the next opponents before you spend to keep a streak?",
+          "question": "It's 2-5. You have an item on a 2-star unit, some upgrades and two clear wins. Scouting shows your next opponents just upgraded and look stronger than you. What do you do?",
           "options": [
-            { "id": "a", "text": "It tells you how much gold they're saving" },
-            { "id": "b", "text": "It lets you copy the strongest board's layout" },
-            { "id": "c", "text": "A streak you can't keep pays little" }
+            { "id": "a", "text": "Spend to keep winning, since three boxes are ticked" },
+            { "id": "b", "text": "Level up to keep pace with them" },
+            { "id": "c", "text": "Save for now and scout again next round" }
           ],
           "correctOptionId": "c",
-          "explanation": "Spending to keep a streak only pays while you keep winning. If the next boards look stronger, save for now and scout again."
+          "explanation": "Every box but beatable opponents is ticked, and a streak you can't keep pays little. So save for now and scout again. Spending or leveling to chase stronger boards usually loses the gold and the streak."
         }
       ]
     },
@@ -297,34 +297,34 @@
       ],
       "checks": [
         {
-          "question": "When does an augment count as a clear signal in the opening?",
+          "question": "It's 2-2 and you have no team plan yet. You just took an augment that powers one trait, and two of your units share it. What do you do?",
           "options": [
-            { "id": "a", "text": "When it's a combat card that adds power now" },
-            { "id": "b", "text": "When it points toward one plan" },
-            { "id": "c", "text": "When it's the strongest card on offer" }
+            { "id": "a", "text": "Nothing yet: wait for a core unit and its item" },
+            { "id": "b", "text": "Commit to that trait's board, keeping your strongest units until its pieces come" },
+            { "id": "c", "text": "Sell your units outside the trait right away to build it faster" }
           ],
           "correctOptionId": "b",
-          "explanation": "A clear signal is something that points one way: an early core unit with an item it can use, or an augment that points toward one plan."
+          "explanation": "An augment that points one way is a clear signal, so commit to that plan. Keep fielding your strongest units until its pieces arrive, because selling early loses fights. Waiting for a core unit ignores the signal you already have."
         },
         {
-          "question": "You saved through stage 2 and reach stage 4 with lots of gold but a weak board. What's the danger?",
+          "question": "It's 4-1. You saved through stages 2 and 3, and you're level 7 with medium health and well over {{maxInterestGold}} gold. Your board is weak, with pairs on the bench and a strong unit ready. What do you do?",
           "options": [
-            { "id": "a", "text": "From far behind there's no reliable way back" },
-            { "id": "b", "text": "Spending it now would cut your interest for later" },
-            { "id": "c", "text": "Your saved gold earns less once stage 4 starts" }
+            { "id": "a", "text": "Level to 8, then roll down for a strong board" },
+            { "id": "b", "text": "Keep saving through stage 4 for an even bigger roll" },
+            { "id": "c", "text": "Roll only the gold above {{maxInterestGold}}" }
           ],
           "correctOptionId": "a",
-          "explanation": "Saving's risk is real: losses grow each stage, so you must be strong by stage 4. Interest still pays as usual, but the weak board is the danger, so spend the gold on it before the losses pile up."
+          "explanation": "Stage 4 is when saved gold must become a strong board, because losses grow each stage and from far behind there's no reliable way back. Saving longer lets them pile up. A slow roll is too small for a weak board now."
         },
         {
-          "question": "An item on an upgraded unit early in the game does two jobs. What are they?",
+          "question": "It's 2-3 and you have no plan yet. Your components make an item that suits your 2-star 2-cost unit, the carry of a board you know. Your health is high. What do you do?",
           "options": [
-            { "id": "a", "text": "It earns streak gold and lets you hold more interest" },
-            { "id": "b", "text": "It switches on a trait and makes your board wider" },
-            { "id": "c", "text": "It wins fights and points you to the carry that wants it" }
+            { "id": "a", "text": "Hold the components until your plan is clear" },
+            { "id": "b", "text": "Build a flexible item instead, to keep your options open" },
+            { "id": "c", "text": "Build it on that unit, and let it point your plan" }
           ],
           "correctOptionId": "c",
-          "explanation": "An early item on an upgraded unit is the most reliable way to start winning, and the carry that wants that item becomes your plan."
+          "explanation": "An item on an upgraded unit is the surest way to start winning, and the carry that wants it hands you a plan. Holding wins nothing at 2-3. A flexible item fits when no unit points anywhere, and this one does."
         }
       ]
     }

@@ -173,23 +173,23 @@
       "explanation": "The first half of a role is the damage type. Magic units grow stronger with ability power. Where it stands and how it gains mana come from the second half, Tank."
     },
     {
-      "question": "How does a tank fill its mana bar?",
+      "question": "Your main tank stands behind a fighter and rarely gets hit, so it casts its ability late in every fight. What do you change?",
       "options": [
         {
           "id": "a",
-          "text": "A little per attack, and more from taking damage"
+          "text": "Move the tank to the front row, where it takes hits"
         },
         {
           "id": "b",
-          "text": "Over time, like a caster's mana bar"
+          "text": "Keep it there, so the fighter takes the damage"
         },
         {
           "id": "c",
-          "text": "From each attack, and nothing from taking damage"
+          "text": "Move it to the back row, next to your casters"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks gain a little mana per attack and more from taking damage, so taking hits helps them cast."
+      "explanation": "A tank gains a little mana per attack and more from taking damage, so a tank that isn't hit fills slowly. In the front row it takes hits, casts sooner and keeps damage off others. Further back, it does neither."
     },
     {
       "question": "Your board has only marksmen and casters. What goes wrong?",

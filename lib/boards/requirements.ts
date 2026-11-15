@@ -32,7 +32,7 @@ export function requiredEmblems(records: CompRecord[], rule: Rule = BOARD_REQUIR
 }
 
 /**
- * The emblem need the page shows (Filters, Compare, the assessment): "required" only for the emblems
+ * The emblem need the page shows (the Filters and the internal assessment): "required" only for the emblems
  * `requiredEmblems` backs; a consensus "required" it does not back reads "optional" ("Stronger with one").
  */
 export function shownEmblemNeed(records: CompRecord[], emblem: Consensus["emblem"], rule: Rule = BOARD_REQUIRES): Consensus["emblem"] {

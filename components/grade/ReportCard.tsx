@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { paperLinkClass, TEACHER_HAND } from "@/components/paper/links";
+import { Button } from "@/components/ui/Button";
 import { SubjectSheet, type SheetSubject } from "@/components/paper/SubjectSheet";
 import { AREA_INFO, REPORT_COMMENTS, REPORT_TIPS } from "@/content/grading";
 import { lessonLink } from "@/lib/lessons";
@@ -99,8 +100,8 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
 
   return (
     <SubjectSheet
-      className="max-w-3xl"
       headingId="report-heading"
+      signature={false}
       title="Coaching report card"
       kicker={`Your last ${profile.games} games · private to you`}
       meta={<span className="font-bold break-all text-ink">{student}</span>}
@@ -115,9 +116,12 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
             {focus ? `This term, work on ${AREA_INFO[focus].name.toLowerCase()}.` : "Keep playing to fill in your report."}
           </p>
           {focusLesson && (
-            <Link href={focusLesson.href} className={paperLinkClass(true)}>
-              Open the lesson: {focusLesson.title}
-            </Link>
+            // The Your games tab's one main button: the lesson for the subject to work on.
+            <div className="mt-3">
+              <Button href={focusLesson.href} variant="advance" fullWidth className="sm:w-auto">
+                Open the lesson: {focusLesson.title}
+              </Button>
+            </div>
           )}
         </>
       }

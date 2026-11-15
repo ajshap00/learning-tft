@@ -11,11 +11,11 @@ import { useFinalDevice } from "@/components/quiz/final/useFinalQuiz";
 import { useGradebook } from "@/components/quiz/useGradebook";
 import { GradeBar } from "@/components/paper/GradeBar";
 import { paperLinkClass, SHEET_LABEL, TEACHER_HAND } from "@/components/paper/links";
-import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Sheet } from "@/components/paper/Sheet";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { SubjectRow, type SheetSubject } from "@/components/paper/SubjectRow";
 import { Button } from "@/components/ui/Button";
+import { InfoTip } from "@/components/ui/InfoTip";
 import { FINAL_QUIZ, QUIZ } from "@/config/quiz";
 import { LESSONS_HREF, type TrackId } from "@/lib/lessons/types";
 import {
@@ -39,11 +39,13 @@ const lessonHref = (track: TrackId, id: string) => `/lessons/${track}/${id}`;
  * The learning report card at the top of Profile, for everyone (guests too):
  * the course's progress from this device's lesson progress, quiz gradebook
  * and final quiz results (an account's copy is synced into them on page
- * load). Counts first (lessons done, final quizzes passed, quiz subjects
- * graded; there is no overall grade to invent), the teacher's note with the
- * one next step, each lesson level as a ruled row, the strongest and lowest
- * practice quiz subjects (highlights only; the full gradebook is on
- * /quizzes), and what the latest finished lessons taught. Practice quiz
+ * load). Counts first as compact progress items (lessons done, final
+ * quizzes passed, quiz subjects graded; there is no overall grade to
+ * invent), the teacher's note with the one next step (the Learning tab's
+ * one main button), each lesson level as a ruled row on one grid with its
+ * bar in the level's colour, the strongest and lowest practice quiz subjects
+ * (highlights only, how grades work in an info tip; the full gradebook is on
+ * /quizzes), and, quieter, what the latest finished lessons taught. Practice quiz
  * letters and final quiz results never mix: a final quiz is passed or not,
  * with its best score. Nothing shows until the stores are read, so nothing
  * flashes.
@@ -76,9 +78,6 @@ export function LearningReport({
           Report card
         </h2>
         <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
-        <p className="mt-2 max-w-prose text-base leading-snug text-ink-muted">
-          Everything you have finished so far, from the lessons, practice quizzes and final quizzes.
-        </p>
       </header>
       {!ready ? <ReportSkeleton /> : <ReportBody report={report} reviewLessons={reviewLessons} />}
     </Sheet>
@@ -104,15 +103,14 @@ function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: 
   return (
     <>
       {report.started && (
-        <dl className="m-0 mx-5 mt-5 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:mx-6 sm:grid-cols-3">
-          <SheetFigure label="Lessons done" value={lessons.done} of={lessons.total} />
-          <SheetFigure label="Final quizzes passed" value={finals.passed} of={finals.total} />
-          <SheetFigure
+        <dl className="m-0 mx-5 mt-5 grid gap-x-8 gap-y-4 border-t border-line pt-5 sm:mx-6 sm:grid-cols-3">
+          <ProgressItem label="Lessons done" value={lessons.done} of={lessons.total} />
+          <ProgressItem label="Final quizzes passed" value={finals.passed} of={finals.total} />
+          <ProgressItem
             label="Quiz subjects graded"
             value={subjects.graded}
             of={subjects.total}
             note={subjects.answered > 0 ? `from ${subjects.answered} recent practice answers` : undefined}
-            className="col-span-2 sm:col-span-1"
           />
         </dl>
       )}
@@ -125,14 +123,7 @@ function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: 
         </h3>
         <ul className="m-0 list-none px-5 sm:px-6">
           {report.tracks.map((track, t) => (
-            <LevelRow
-              key={track.id}
-              track={track}
-              t={t}
-              // The teacher's note already links the next lesson: no second link to it here.
-              showContinue={!(report.next?.kind === "lesson" && report.next.track === track.id)}
-              started={report.started}
-            />
+            <LevelRow key={track.id} track={track} t={t} started={report.started} />
           ))}
         </ul>
       </section>
@@ -144,19 +135,19 @@ function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: 
           <h3 id="report-learned" className={SHEET_LABEL}>
             What you&apos;ve learned lately
           </h3>
-          <ul className="m-0 mt-2 list-none space-y-3 p-0">
+          <ul className="m-0 mt-1.5 list-none space-y-2 p-0">
             {report.learned.map((lesson) => (
-              <li key={lesson.id} className="flex gap-3">
-                <CheckIcon size={18} className="mt-1 shrink-0 text-correct" />
-                <p className="min-w-0 text-base leading-snug">
+              <li key={lesson.id} className="flex gap-2.5">
+                <CheckIcon size={14} className="mt-[0.3rem] shrink-0 text-correct/60" />
+                <p className="min-w-0 text-sm leading-snug text-ink-muted">
                   <Link
                     href={lessonHref(lesson.track, lesson.id)}
-                    className="-my-3 inline-block py-3 font-bold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+                    className="-my-3 inline-block py-3 font-bold text-ink/85 underline decoration-ink/25 underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink"
                   >
                     {lesson.title}
                   </Link>
-                  <span className="text-ink-muted"> · {lesson.level}</span>
-                  <span className="block text-ink-muted">You can now {lesson.goal}</span>
+                  <span> · {lesson.level}</span>
+                  <span className="block">You can now {lesson.goal}</span>
                 </p>
               </li>
             ))}
@@ -164,15 +155,8 @@ function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: 
         </section>
       )}
 
-      <footer className="mt-6 border-t border-line-strong px-5 pt-3 pb-5 sm:px-6">
-        {report.started && (
-          <p className="text-sm leading-snug text-ink-muted">
-            Practice quiz grades count each subject&apos;s last {QUIZ.windowSize} answers, with a letter after{" "}
-            {QUIZ.minAnswers}. A final quiz has no letter: you pass it with {Math.round(FINAL_QUIZ.passShare * 100)}%
-            right.
-          </p>
-        )}
-        <nav aria-label="From the report card" className="mt-1 flex flex-wrap gap-x-6">
+      <footer className="mt-6 border-t border-line-strong px-5 pt-1 pb-3 sm:px-6">
+        <nav aria-label="From the report card" className="flex flex-wrap gap-x-6">
           <Link href={LESSONS_HREF} className={paperLinkClass(false)}>
             All lessons
           </Link>
@@ -182,12 +166,27 @@ function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: 
             </Link>
           )}
         </nav>
-        <p aria-hidden="true" className={`mt-3 flex items-end gap-3 ${SHEET_LABEL}`}>
-          Parent&apos;s signature
-          <span className="mb-1 h-px flex-1 bg-line-strong" />
-        </p>
       </footer>
     </>
+  );
+}
+
+/** One count as a compact progress item: its label, "12 / 29" with the share, and a thin neutral bar. */
+function ProgressItem({ label, value, of, note }: { label: string; value: number; of: number; note?: string }) {
+  const pct = of === 0 ? 0 : Math.round((value / of) * 100);
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+      <dt className="text-sm font-bold text-ink-muted">{label}</dt>
+      <dd className="m-0 tabular">
+        <span className="text-xl leading-none font-extrabold text-ink">{value}</span>
+        <span className="text-sm text-ink-muted"> / {of}</span>
+        <span className="ml-2 text-sm text-ink-muted">{pct}%</span>
+      </dd>
+      <dd className="col-span-2 m-0 mt-2">
+        <GradeBar value={(value / Math.max(1, of)) * 100} fill="bg-ink/70" />
+      </dd>
+      {note && <dd className="col-span-2 m-0 mt-1 text-xs text-ink-muted">{note}</dd>}
+    </div>
   );
 }
 
@@ -205,7 +204,7 @@ function TeacherNote({ next, started, quizAnswers }: { next: NextStep | null; st
     };
   } else if (next.kind === "lesson") {
     line = !next.first
-      ? `Next up: ${next.lesson.title}.`
+      ? `Next up: ${next.lesson.title}${/[?!.]$/.test(next.lesson.title) ? "" : "."}`
       : quizAnswers > 0
         ? "You've made a start on the quizzes. The lessons teach what they ask, so begin with lesson 1."
         : "Your report card fills in as you go. Start with lesson 1.";
@@ -232,66 +231,58 @@ function TeacherNote({ next, started, quizAnswers }: { next: NextStep | null; st
   );
 }
 
-/** One lesson level: its name in the level's colour, lessons done with a bar, its final quiz and its practice subjects. */
-function LevelRow({
-  track,
-  t,
-  showContinue,
-  started,
-}: {
-  track: ReportTrackState;
-  t: number;
-  showContinue: boolean;
-  started: boolean;
-}) {
+/**
+ * One lesson level on one ruled row, every row on the same grid so the parts line up down the sheet: the level in
+ * its lane colour with its title under it, lessons done on a bar in that colour with the count, the final quiz and
+ * the practice quizzes (side by side on a wide sheet, under the bar on a narrow one), then a quiet "Continue" link
+ * when this level has a next lesson that is not the teacher's note's (one loud next step only).
+ */
+function LevelRow({ track, t, started }: { track: ReportTrackState; t: number; started: boolean }) {
   const look = lookOf(t);
   const pct = track.total === 0 ? 0 : (track.done / track.total) * 100;
+  const name = (
+    <div className="min-w-0">
+      <p className={`font-display text-lg leading-none ${look.text}`}>{track.level}</p>
+      <p className="mt-1 text-sm leading-tight font-bold text-ink">{track.title}</p>
+    </div>
+  );
+  if (!started) {
+    // Before anything is started: just what the level covers, no row of zeros.
+    return (
+      <li className="grid gap-x-5 gap-y-1 border-t border-line py-3.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-center">
+        {name}
+        <p className="text-sm leading-snug text-ink-muted">
+          {track.total} lessons, then a final quiz
+          {track.subjects > 0 ? ` · ${track.subjects} practice quiz ${track.subjects === 1 ? "subject" : "subjects"}` : ""}
+        </p>
+      </li>
+    );
+  }
   return (
     <li
       style={{ "--d": `${200 + t * 120}ms` } as CSSProperties}
-      className="grid gap-x-6 gap-y-2 border-t border-line py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-3.5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,13rem)_minmax(4rem,1fr)_auto_minmax(0,11rem)_minmax(0,10rem)] lg:gap-x-5"
     >
-      <div className="min-w-0">
-        <p className="flex flex-wrap items-baseline gap-x-2.5">
-          <span className={`font-display text-xl leading-none ${look.text}`}>{track.level}</span>
-          <span className="text-base leading-tight font-extrabold">{track.title}</span>
+      <div className="col-span-2 md:col-span-1">{name}</div>
+      {/* The level's own colour, matching its name and the lessons page: lesson progress, never a grade. */}
+      <GradeBar value={pct} fill={look.bg} />
+      <span className="text-sm text-ink-muted tabular">
+        <span className="font-bold text-ink">{track.done}</span> / {track.total} lessons
+      </span>
+      <div className="col-span-2 grid gap-1 text-sm leading-snug sm:grid-cols-2 sm:gap-x-4 md:col-span-3 lg:contents">
+        <FinalLine track={track} />
+        <p className="text-ink-muted">
+          <span className="font-bold text-ink">Practice quizzes</span> ·{" "}
+          {track.subjects === 0 ? "none for this level" : `${track.graded} of ${track.subjects} graded`}
         </p>
-        {started && (
-          // A quiet cream bar: the level's colour stays on its name, so it never reads as a grade colour.
-          <div className="mt-2 flex items-center gap-3">
-            <GradeBar value={pct} fill="bg-ink-muted" className="flex-1" />
-            <span className="shrink-0 text-sm text-ink-muted tabular">
-              <span className="font-bold text-ink">{track.done}</span> of {track.total} lessons
-            </span>
-          </div>
-        )}
       </div>
-      {started ? (
-        <div className="min-w-0 space-y-1 text-sm leading-snug">
-          <FinalLine track={track} />
-          <p className="text-ink-muted">
-            <span className="font-bold text-ink">Practice quizzes</span> ·{" "}
-            {track.subjects === 0
-              ? "none for this level"
-              : `${track.graded} of ${track.subjects} ${track.subjects === 1 ? "subject" : "subjects"} graded`}
-          </p>
-          {showContinue && track.nextLesson && track.done > 0 && (
-            <Link
-              href={lessonHref(track.id, track.nextLesson.id)}
-              className="inline-flex min-h-11 items-center font-bold text-primary underline decoration-2 underline-offset-4 hover:text-ink"
-            >
-              Continue: {track.nextLesson.title}
-            </Link>
-          )}
-        </div>
-      ) : (
-        // Before anything is started: just what the level covers, no row of zeros.
-        <p className="text-sm leading-snug text-ink-muted sm:self-center">
-          {track.total} lessons, then a final quiz
-          {track.subjects > 0
-            ? ` · ${track.subjects} practice quiz ${track.subjects === 1 ? "subject" : "subjects"}`
-            : ""}
-        </p>
+      {track.continueLesson && (
+        <Link
+          href={lessonHref(track.id, track.continueLesson.id)}
+          className="col-span-full -my-2 justify-self-start py-2 text-sm text-ink-muted underline decoration-ink-muted/40 underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink"
+        >
+          Continue: {track.continueLesson.title}
+        </Link>
       )}
     </li>
   );
@@ -348,9 +339,20 @@ function QuizHighlights({ report, reviewLessons }: { report: Report; reviewLesso
 
   return (
     <section aria-labelledby="report-quizzes" className="mt-6">
-      <h3 id="report-quizzes" className={`mx-5 mb-1 sm:mx-6 ${SHEET_LABEL}`}>
-        Practice quiz highlights
-      </h3>
+      <div className="mx-5 mb-1 flex items-center gap-2 sm:mx-6">
+        <h3 id="report-quizzes" className={SHEET_LABEL}>
+          Practice quiz highlights
+        </h3>
+        <InfoTip
+          label="How quiz grades work"
+          tip={
+            <>
+              Practice quiz grades count each subject&apos;s last {QUIZ.windowSize} answers, with a letter after{" "}
+              {QUIZ.minAnswers}. A final quiz has no letter: you pass it with {Math.round(FINAL_QUIZ.passShare * 100)}% right.
+            </>
+          }
+        />
+      </div>
       {rows.length > 0 ? (
         <ul className="@container m-0 list-none px-5 sm:px-6">
           {rows.map((row, i) => (

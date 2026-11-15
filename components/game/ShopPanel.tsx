@@ -10,6 +10,7 @@ import { UnitInfo } from "./InfoCards";
 import { TraitHex } from "./TraitBadge";
 import { FRAMES, usePlayOnMount, usePlayOnChange } from "./motion";
 import { COST_RING } from "./UnitPortrait";
+import { artFocus, focusStyle } from "@/lib/sets/art-focus";
 
 /*
  * The parts of the shop bar at the bottom of the game screen picture, drawn
@@ -348,7 +349,9 @@ export function ShopCard({
             fill
             sizes="256px"
             quality={90}
-            className={`object-cover transition-[filter] duration-200 ${unit.splashUrl ? "object-[72%_22%]" : "object-center"} ${short ? "grayscale-[60%] brightness-75" : ""}`}
+            // Where the unit is in its picture (data/sets/art-focus.json), the same fix as every other crop of it.
+            style={unit.splashUrl ? focusStyle(artFocus(unit.id, "splash"), { imageAspect: 2, boxAspect: 1.6, fallback: "72% 22%" }) : focusStyle(artFocus(unit.id, "portrait"), { imageAspect: 1, boxAspect: 1.6 })}
+            className={`object-cover transition-[filter] duration-200 ${short ? "grayscale-[60%] brightness-75" : ""}`}
           />
         )}
         {/* Fade to dark at the lower left, where the traits sit; a soft sheen across the top. */}

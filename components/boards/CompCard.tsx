@@ -1,81 +1,132 @@
-import Image from "next/image";
-import { UnitPortrait } from "@/components/game/UnitPortrait";
-import { FEW_GAMES, shortGames } from "@/lib/boards/consensus";
-import type { MasterRecord } from "@/lib/boards/filters";
-import { requiresLine } from "@/lib/boards/requirements";
-import { DifficultyChip } from "./DifficultyChip";
-import { StrengthChip } from "./StrengthChip";
+"use client";
 
-const placeWord = (n: number) => n.toFixed(2);
-const percent = (x: number) => `${Math.round(x * 100)}%`;
+import Image from "next/image";
+import { useId, useState, type MouseEvent } from "react";
+import { COST_RING, UnitPortrait } from "@/components/game/UnitPortrait";
+import type { BoardTile } from "@/lib/boards/filters";
+import { artFocus, focusStyle } from "@/lib/sets/art-focus";
+import { DifficultyChip } from "./DifficultyChip";
+
+/** Faces in the tile's units row, after the carry (the art). */
+const MAX_FACES = 5;
 
 /**
- * One board on the Boards page's grid, the face of the link that opens its
- * details: the carry's picture as the hero, our name, what it cannot be played without (the "Requires:"
- * line, only when the data shows a real dependency: lib/boards/requirements.ts), its play style and
- * difficulty, its strength chip, at most two numbers (average place and
- * 1st-place rate) and the games behind them (the sample size, marked when it is small). Everything else
- * waits for the details panel. Plain pictures only: the whole card is one link.
+ * One board on the Boards page's grid: a square tile (owner, 2026-11-15: "a
+ * browsable collection, not a catalog of banners"; one 1:1 ratio at every
+ * size, the grid adds columns instead of stretching tiles).
+ *
+ * The carry's art fills a square framed inside the tile (a thin lit edge,
+ * never a full-width banner), cropped so the unit itself is centred
+ * (data/sets/art-focus.json through lib/sets/art-focus; `object-cover`, never
+ * stretched), under the same dark fade on every tile. On the fade, in one
+ * fixed order with every row's space kept even when it is empty, so titles
+ * and rows line up across a grid row: our name (two lines kept), the
+ * requirement badges with the item's own picture (lib/boards/requirements),
+ * the play style, difficulty · version count, then up to five main units'
+ * faces with thin cost-coloured rings. A face grows a little and names its
+ * unit on hover, keyboard focus or a tap. No numbers (owner, 2026-11-15:
+ * board statistics are internal only); the tier shows as the section the
+ * tile sits in.
+ *
+ * The whole tile opens the board: one link laid over it (`data-tile`, which
+ * the page uses to put focus back on close), with the faces as small buttons
+ * above it. A lift, a lit edge and a slow art zoom on hover; the same edge
+ * as a focus ring; a press settles it. All instant under reduced motion.
  */
-export function CompCard({ record, versions = 0 }: { record: MasterRecord; versions?: number }) {
-  const { carry, numbers } = record;
-  const requires = requiresLine(record.requires ?? []);
+export function CompCard({ record, versions = 0, href, onOpen }: { record: BoardTile; versions?: number; href: string; onOpen: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+  const { carry } = record;
+  const nameId = useId();
+  const factsId = useId();
+  const [named, setNamed] = useState<string | null>(null);
+  const requires = record.requires?.length ? record.requires : null;
+  const faces = record.core.slice(0, MAX_FACES);
+  // The art: centred on the unit, its face kept in the upper part the fade leaves clear.
+  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: 0.3 }, fallback: "50% 12%" });
   return (
-    <span className="flex min-w-0 flex-1 flex-col">
-      <span className="relative block aspect-[5/2] overflow-hidden bg-sunken sm:aspect-[16/9]">
-        {carry.splashUrl ? (
-          <Image
-            src={carry.splashUrl}
-            alt=""
-            fill
-            quality={80}
-            sizes="(min-width: 1280px) 270px, (min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw"
-            className="object-cover object-[50%_22%] transition-transform duration-500 ease-out group-hover/tile:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover/tile:scale-100"
-          />
-        ) : (
-          <UnitPortrait unit={carry} card={false} sizes="96px" className="absolute inset-0 size-full" />
-        )}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface via-surface/30 to-transparent transition-colors duration-200 group-hover/tile:from-raised" />
-        <span className="absolute top-2.5 left-2.5">
-          <StrengthChip strength={record.strength} size="sm" />
+    <div className="group/tile relative aspect-square w-full min-w-0 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-transparent transition-[translate,box-shadow,background-color] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift hover:ring-line-strong has-[a:active]:translate-y-0 has-[a:active]:shadow-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+      {/* The art, framed inside the tile. */}
+      <span className="absolute inset-1 overflow-hidden rounded-[calc(var(--radius-card)-0.25rem)] bg-sunken sm:inset-1.5 sm:rounded-[calc(var(--radius-card)-0.375rem)]">
+        <span className="absolute inset-0" style={{ transform: crop.transform, transformOrigin: crop.transformOrigin }}>
+          {carry.splashUrl ? (
+            // The splash is 2:1 (1024x512) and the frame square, so the crop uses the picture's height: `sizes`
+            // asks for twice the frame's width, or the browser fetches half the pixels the frame shows.
+            <Image
+              src={carry.splashUrl}
+              alt=""
+              fill
+              quality={90}
+              sizes="(min-width: 1280px) 400px, (min-width: 1024px) 480px, (min-width: 640px) 62vw, (min-width: 340px) 90vw, 180vw"
+              style={{ objectPosition: crop.objectPosition }}
+              className="object-cover transition-transform duration-slow ease-glide group-hover/tile:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover/tile:scale-100"
+            />
+          ) : (
+            <UnitPortrait unit={carry} card={false} sizes="220px" className="absolute inset-0 size-full" />
+          )}
         </span>
+        {/* The same fade on every tile: solid under the words, clear over the upper art. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface from-30% via-surface/85 via-50% to-transparent to-78% transition-colors duration-fast group-hover/tile:from-raised group-hover/tile:via-raised/85" />
       </span>
-      <span className="relative -mt-5 flex flex-1 flex-col gap-2 px-4 pb-4">
-        <span className="text-lg leading-tight font-bold text-ink">{record.name}</span>
-        {requires && <span className="-mt-1 text-sm leading-snug font-bold text-primary">{requires}</span>}
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-tight text-ink-muted">
-          <span className="font-bold text-ink">{record.style.label}</span>
-          {record.difficulty && (
-            <>
-              <span aria-hidden="true">·</span>
-              <DifficultyChip difficulty={record.difficulty} bare />
-            </>
-          )}
-          {versions > 1 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span>{versions} versions</span>
-            </>
-          )}
+
+      {/* The link over the whole tile; the words below are read as its name and description. */}
+      <a href={href} onClick={onOpen} data-tile={record.cardId ?? record.id} aria-labelledby={nameId} aria-describedby={factsId} className="absolute inset-0 z-[1] rounded-card outline-none" />
+
+      <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-2 pb-2 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3">
+        {/* Two lines kept for the name, the last line at the same height on every tile. */}
+        <span id={nameId} className="flex min-h-[2lh] items-end text-[0.9375rem] leading-tight font-bold text-ink [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] sm:text-lg">
+          <span className="line-clamp-2">{record.name}</span>
         </span>
-        <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-          {/* The page shows rated boards only, so every card has an average place. */}
-          {numbers.avgPlace !== null && <Pill value={placeWord(numbers.avgPlace)} label="avg place" />}
-          {numbers.winRate !== null && <Pill value={percent(numbers.winRate)} label="1st" />}
-          <span className="tabular text-xs text-ink-muted">
-            {shortGames(numbers.games)} games{numbers.games < FEW_GAMES ? ", few so far" : ""}
+        <span id={factsId} className="flex flex-col">
+          {/* Requirement badges: the item's picture and name, a pink edge, so they never read as plain facts. */}
+          <span className="mt-1 flex h-5 min-w-0 gap-1 overflow-hidden">
+            {requires?.map((r) => (
+              <span key={r.name} className="inline-flex h-5 min-w-0 shrink items-center gap-1 rounded-full bg-primary/15 pr-2 pl-0.5 text-[0.6875rem] leading-none font-bold text-primary ring-1 ring-primary/50">
+                {r.icon ? <Image src={r.icon} alt="" width={16} height={16} sizes="16px" quality={90} className="size-4 shrink-0 rounded-full" /> : null}
+                <span className="sr-only">Requires </span>
+                <span className="truncate">{r.name}</span>
+              </span>
+            ))}
+          </span>
+          {/* Play style, then difficulty and the version count: each on one line, so no tile wraps taller than its row. */}
+          <span className="mt-1 truncate text-xs leading-tight font-bold whitespace-nowrap text-ink sm:text-sm">{record.style.name}</span>
+          <span className="mt-0.5 flex h-4 min-w-0 items-center gap-1 overflow-hidden text-[0.6875rem] leading-4 whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5 sm:text-xs">
+            {record.difficulty && <DifficultyChip difficulty={record.difficulty} bare />}
+            {versions > 1 && (
+              <>
+                {record.difficulty && <span aria-hidden="true">·</span>}
+                <span>{versions} versions</span>
+              </>
+            )}
           </span>
         </span>
+        {faces.length > 0 && (
+          <span className="pointer-events-auto mt-1 flex items-center gap-1 sm:gap-1.5">
+            {faces.map((u, i) => {
+              const on = named === u.id;
+              // Edge faces anchor their name to the near side, so it stays inside the tile.
+              const side = i === 0 ? "left-0" : i >= faces.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2";
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  aria-label={u.name}
+                  data-on={on || undefined}
+                  onClick={() => setNamed(on ? null : u.id)}
+                  onBlur={() => setNamed((n) => (n === u.id ? null : n))}
+                  className="group/face relative size-5 shrink-0 cursor-default rounded-full transition-transform duration-fast ease-snap outline-none hover:z-10 hover:scale-125 focus-visible:z-10 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-focus data-on:z-10 data-on:scale-125 motion-reduce:transition-none sm:size-7"
+                >
+                  <UnitPortrait unit={u} card={false} keyboard={false} sizes="(min-width: 640px) 28px, 20px" quality={90} className={`size-full rounded-full ring-1 ${COST_RING[u.cost] ?? "ring-cost-1"}`} />
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute bottom-full mb-1.5 ${side} rounded-control bg-paper px-1.5 py-0.5 text-[0.6875rem] font-bold whitespace-nowrap text-ink opacity-0 shadow-lift transition-opacity duration-fast group-hover/face:opacity-100 group-focus-visible/face:opacity-100 group-data-on/face:opacity-100 motion-reduce:transition-none`}
+                  >
+                    {u.name}
+                  </span>
+                </button>
+              );
+            })}
+          </span>
+        )}
       </span>
-    </span>
-  );
-}
-
-function Pill({ value, label }: { value: string; label: string }) {
-  return (
-    <span className="tabular inline-flex items-baseline gap-1 rounded-full bg-sunken px-2.5 py-1 text-sm">
-      <span className="font-bold text-ink">{value}</span>
-      <span className="text-xs text-ink-muted">{label}</span>
-    </span>
+    </div>
   );
 }

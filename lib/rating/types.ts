@@ -155,7 +155,7 @@ export type AreaFacts = {
     wrongRole: { unit: string; items: string[] }[];
     penalties: ItemPenalties;
   };
-  /** Shown as "Result for your team"; the key stays "positioning" so stored grades keep working. */
+  /** Shown as "Making the most of your team"; the key stays "positioning" so stored grades keep working. */
   positioning: {
     placement: number;
     /** Where your team's strength ranked among the lobby's final boards (1 = strongest). */

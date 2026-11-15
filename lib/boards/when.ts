@@ -499,7 +499,9 @@ export function pivotBoard(ctx: WhenContext, board: { id: string; name: string; 
  * starting another is no recovery). Most shared items first, then a board
  * played the same way, most shared units, Strong before Playable, most
  * played. "now" when the target is a fast board at this board's level or
- * lower; "later" when it needs more levels.
+ * lower; "later" when it needs more levels. Strength and popularity are
+ * internal only here (owner, 2026-11-15): they pick the target, and the
+ * line names the board, never its numbers or label.
  */
 export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | null {
   const targets: readonly Strength[] = BOARD_DECIDE.pivotTargets;
@@ -753,13 +755,14 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     case "stabilise":
       return `You need to ${term(WHEN_TERMS.stabilise, "stabilize")} early: this board rolls ${c.at ? `at ${c.at}` : `in stage ${c.stage}`}, at level ${c.level}.`;
     case "viable": {
-      const gain = `${c.gain.toFixed(2)} places better`;
-      if (c.lift === "build") return `You can ${c.also ? "also " : ""}build ${listWords(c.items.map(itemName))}: those games average ${gain}.`;
+      // The condition comes from the board's numbers (`gain`, checked by `checkWhen`), but the line says no number:
+      // board statistics are internal only (owner, 2026-11-15).
+      if (c.lift === "build") return `You can ${c.also ? "also " : ""}build ${listWords(c.items.map(itemName))}: this board works best with them.`;
       const one = article(itemName(c.items[0]));
       // An item not on the carry's own list is a team item, never a dependency of the carry.
-      if (c.team) return `${cap(one)} on ${c.also ? "the team helps too" : "the team"}: games with one average ${gain}.`;
-      if (c.also) return `${c.lift === "emblem" ? `You also hold ${one}` : `You can also build ${one}`}: games with one average ${gain}.`;
-      return `Worth it if you ${c.lift === "emblem" ? "hold" : "can build"} ${one}: games with one average ${gain}.`;
+      if (c.team) return c.also ? `${cap(one)} on the team helps too.` : `${cap(one)} on the team: this board works best with one.`;
+      if (c.also) return `${c.lift === "emblem" ? `You also hold ${one}` : `You can also build ${one}`}: it helps this board too.`;
+      return `${c.lift === "emblem" ? "You hold" : "You can build"} ${one}: this board works best with one.`;
     }
     case "path": {
       const list = listWords(c.units.map(unitName), "or");
@@ -1161,7 +1164,8 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           const lift = (ctx.lifts ?? []).find((l) => l.kind === c.lift && l.unit === c.unit && l.items.join() === c.items.join());
           if (!lift) problems.push(`${at}: no such condition in the board's numbers`);
           else if (Math.abs(lift.base - lift.avgPlace - c.gain) > 0.005 + 1e-9 || c.gain <= 0) problems.push(`${at}: the numbers say ${(lift.base - lift.avgPlace).toFixed(2)} places better`);
-          if (!text.includes(c.gain.toFixed(2))) problems.push(`${at}: the gain is not written`);
+          // Board statistics are internal only (owner, 2026-11-15): the line must not write the gain or any number like it.
+          if (/\d\.\d\d|places better/.test(text)) problems.push(`${at}: writes a number from the board's statistics`);
           for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
           if (c.lift === "emblem" && !ctx.item(c.items[0])?.emblemTraitId) problems.push(`${at}: ${ctx.item(c.items[0])?.name ?? c.items[0]} is not an emblem`);
           if (c.lift === "build" && c.unit !== t.carryId) problems.push(`${at}: a build line is the carry's`);

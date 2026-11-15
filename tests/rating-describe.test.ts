@@ -109,7 +109,7 @@ describe("detail screen wording", () => {
     expect(checks[1]).toMatch(/did Jinx die before it cast/);
     expect(checks[2]).toMatch(/the 12 gold you held at the end/);
     expect(checks.some((c) => /^Contested units compares final teams only/.test(c))).toBe(true);
-    expect(checks.some((c) => /Result for your team is a rough guide/.test(c))).toBe(true);
+    expect(checks.some((c) => /the making the most of your team grade is a rough guide/.test(c))).toBe(true);
     expect(checks.some((c) => /bench/.test(c))).toBe(true);
     expect(checks.some((c) => /later update/.test(c))).toBe(true);
     expect(selfChecks([])[1]).toMatch(/your main damage dealer/);

@@ -182,7 +182,7 @@ export function selfChecks(areas: { area: string; status: string; facts?: unknow
       ? `When did you spend? The grade only sees the ${gold.goldLeft} gold you held at the end, not whether you sat on gold while your health dropped.`
       : "When did you spend? The grade only sees the gold you held at the end.",
     "Components on your bench aren't in Riot's record, so only components on your units count here.",
-    `Team strength comes from the final boards. Players knocked out early leave earlier, weaker teams, so ${AREA_INFO.positioning.name} is a rough guide.`,
+    `Team strength comes from the final boards. Players knocked out early leave earlier, weaker teams, so the ${AREA_INFO.positioning.name.toLowerCase()} grade is a rough guide.`,
     `${AREA_INFO.scouting.name} compares final teams only. It can't see whose boards you looked at, what your shops offered or who changed plans during the game.`,
     "It doesn't yet judge how strong your team plan was this patch. That comes in a later update.",
   ];

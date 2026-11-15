@@ -6,75 +6,59 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
-import { getRecommendedBoards, type BoardView } from "@/lib/boards";
-import { getMetaDatabase } from "@/lib/boards/database";
+import { getRecommendedBoards } from "@/lib/boards";
+import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
+import { STRENGTH_MEANING } from "@/lib/boards/tiers";
 import { currentPatch } from "@/lib/sets";
-import { isRated, ratedBoards, STRENGTH_MEANING, STRENGTH_ORDER } from "@/lib/boards/strength";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
 
 /**
- * Which board a newcomer should pick: an easy one (the guide's difficulty),
- * the strongest right now, then the most played. One short sentence.
- */
-function pickAdvice(boards: Pick<BoardView, "difficulty" | "name" | "strength" | "popularity">[]): string {
-  const repeat = "and play it several games in a row.";
-  const tier = (b: (typeof boards)[number]) => (isRated(b) ? STRENGTH_ORDER.indexOf(b.strength) : STRENGTH_ORDER.length);
-  const [easiest] = boards.filter((b) => b.difficulty === "EASY").sort((a, b) => tier(a) - tier(b) || a.popularity - b.popularity);
-  return easiest ? `New? Start with an easy one, like ${easiest.name}, ${repeat}` : `Pick one ${repeat}`;
-}
-
-/**
- * Recommended boards: the boards doing best this patch, read on the server from
- * data/sets/<set>/meta-boards.json (each board's full plan), board-notes.json
- * and meta-comps.json (the cross-site meta database, ranked by
- * lib/boards/consensus). A reference to read between games; it never reads a
- * live game. No data-source credits (owner, 2026-11-12): one set and patch
- * line (lib/sets currentPatch) with the day the numbers were checked, and a plain pointer to the big stats sites at the bottom; which sites
- * a board's numbers come from stays in the data (owner, 2026-11-13).
+ * Recommended boards: boards to aim for this patch, each with a short plan,
+ * read on the server from data/sets/<set>/meta-boards.json (each board's full
+ * plan), board-notes.json and meta-comps.json (the cross-site meta database).
+ * A reference to read between games; it never reads a live game. Players
+ * see them in Strong, Playable and Niche tiers (owner, 2026-11-15); the
+ * numbers behind the tiers are internal only: they decide which boards show
+ * and their order (lib/boards/database `boardsPage`), and no number is drawn
+ * or sent to the browser. No data-source credits (owner,
+ * 2026-11-12): one set and patch line (lib/sets currentPatch), and a plain
+ * pointer to the big stats sites at the bottom.
  * Fully static: every card is drawn once on the server, and BoardsBrowser
- * reads the search, filters, sort, view and open board from the address in
- * the browser.
+ * reads the search, filters and open board from the address in the browser.
  */
 export default function BoardsPage() {
   const data = getRecommendedBoards();
   const db = getMetaDatabase();
-  // Only rated boards and comps show (owner, 2026-11-14): one with no play numbers is left off the page, Compare included.
-  // A card shows only when its board and its comp are both rated, so the section (the comp's label) and the chip (the board's) agree.
-  const ratedComps = db?.records.filter(isRated) ?? [];
-  const ratedCards = new Set(ratedComps.flatMap((r) => (r.cardId ? [r.cardId] : [])));
-  const boards = ratedBoards((data?.boards ?? []).filter((b) => ratedCards.has(b.id)));
-  const shown = new Set(boards.map((b) => b.id));
-  const records = ratedComps.map((r) => (r.cardId && !shown.has(r.cardId) ? { ...r, cardId: null } : r));
-  const mains = boards.filter((b) => !b.variantOf);
+  const { boards, tiles, mains } = boardsPage(data?.boards ?? [], db?.records ?? []);
   const byId = new Map(boards.map((b) => [b.id, b]));
   const now = currentPatch();
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Recommended boards" intro={boards.length > 0 ? "The boards doing best this patch, each with a short plan to follow." : undefined} />
+      <PageHeader title="Recommended boards" intro={boards.length > 0 ? "Boards to aim for, each with a short plan to follow." : undefined} />
       {data && db && boards.length > 0 ? (
         <>
           {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
           <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
-            {`${pickAdvice(mains)} Boards are grouped as Strong, Playable or Niche by their average place and 1st-place rate this patch. Within a group, how widely a board is recommended counts most toward its place, then its average place and top 4 rate, then its 1st-place rate, so the order won't always follow the two numbers on the card. Each card shows how many games back its numbers. Pick one for its plan. New words are in the `}
+            {"Pick one that suits how you like to play, then learn its plan: what to buy, when to level and where each unit stands. Boards are grouped by how strong they are this patch. New? Start with an easy one and play it several games in a row. New words are in the "}
             <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
               cheat sheet
             </Link>
             .
           </p>
           <p className="m-0 mt-2 text-sm text-ink-muted">
-            Set {now.setNumber}, patch {now.patch}.{data.patch === now.patch ? "" : ` Numbers from patch ${data.patch}.`}
+            Set {now.setNumber}, patch {now.patch}.{data.patch === now.patch ? "" : ` Boards saved on patch ${data.patch}.`}
           </p>
 
           <BoardsBrowser
-            records={records}
-            mains={mains.map((b) => b.id)}
+            tiles={tiles}
+            mains={mains}
             cards={Object.fromEntries(boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
             meanings={STRENGTH_MEANING}
             tabs={Object.fromEntries(
-              mains
-                .filter((board) => board.variants.length > 0)
+              boards
+                .filter((board) => !board.variantOf && board.variants.length > 0)
                 .map((board) => [
                   board.id,
                   [

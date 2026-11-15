@@ -204,6 +204,21 @@
   /* School pieces on the dark stage (report card, test results, gradebook, grade tags):
      the teacher's red marker as it reads on a dark tile. */
   --color-marker: #ff6b84;
+  /* Grade letters (S to D), their own scale: never a lesson level's yellow, sky or orange, so a
+     letter never reads as Fundamentals, Intermediate or Advanced. Used only through
+     components/paper/grades.ts. Each passes WCAG AA (4.5:1) on paper, surface, raised, sunken and
+     its own tint (2026-11-15): S metallic gold (with the star), A green, B silver, C amber-brown,
+     D the marker's pink-red. */
+  --color-grade-s: #e6b856;
+  --color-grade-s-tint: #2e2410;
+  --color-grade-a: #45d08a;
+  --color-grade-a-tint: #0f2c1d;
+  --color-grade-b: #c6d0da;
+  --color-grade-b-tint: #22272c;
+  --color-grade-c: #c99b6b;
+  --color-grade-c-tint: #2c2116;
+  --color-grade-d: #ff6b84;
+  --color-grade-d-tint: #3b1423;
 
   /* Marquee bulbs */
   --color-bulb: #fff2c4;

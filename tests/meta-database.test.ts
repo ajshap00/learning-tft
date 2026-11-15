@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { BOARD_CONSENSUS, BOARD_STRENGTH } from "@/config/boards";
 import { assessmentOf, consensus, emblemNeed, normalShare, sitesDiffer, weightedSpread, type CompRecord, type MetaComp, type MetaCompsFile } from "@/lib/boards/consensus";
-import { boardUnits, clearPicks, facetOptions, filtersFromQuery, matches, NO_FILTERS, queryOf, sortRecords, suggest, suggestionPool, suggestionRank, type MasterRecord, type UnitFace } from "@/lib/boards/filters";
+import { boardUnits, clearPicks, facetOptions, filtersFromQuery, matches, NO_FILTERS, queryOf, suggest, suggestionPool, suggestionRank, type MasterRecord, type UnitFace } from "@/lib/boards/filters";
 import { carriesFit, matchComps, overlap, styleFit } from "../scripts/lib/comp-match.mjs";
 import { boardStatsFromComp, listedOn, promotedGuides } from "../scripts/lib/meta-comps.mjs";
 import { readMetaTftPagePaste, readMobalyticsPaste, readTacticsTagsPaste, namesInTitle } from "../scripts/lib/sources/pasted.mjs";
@@ -413,22 +413,16 @@ describe("filters", () => {
     expect([a, b, c].filter((r) => matches(r, { ...NO_FILTERS, q: "azir", style: ["fast-9"] }))).toEqual([]);
   });
 
-  it("sorts with missing values last, ties by rank", () => {
-    expect(sortRecords([c, b, a], "rank").map((r) => r.id)).toEqual(["a", "b", "c"]);
-    expect(sortRecords([a, b, c], "avgPlace").map((r) => r.id)).toEqual(["b", "a", "c"]);
-    expect(sortRecords([a, b, c], "winRate").map((r) => r.id)).toEqual(["a", "b", "c"]);
-    expect(sortRecords([a, b, c], "top4Rate").map((r) => r.id)).toEqual(["b", "a", "c"]);
-    expect(sortRecords([a, b, c], "easiest").map((r) => r.id)).toEqual(["b", "a", "c"]);
-  });
-
   it("lists filter options with counts and round-trips filters through the address", () => {
     const opts = facetOptions([a, b, c]);
     expect(opts.difficulty).toEqual([{ value: "EASY", count: 1 }, { value: "HARD", count: 1 }]);
     const f = { ...NO_FILTERS, q: "draven", style: ["fast-9", "fast-8"], emblem: ["none" as const] };
-    const q = queryOf(f, "winRate", "compare");
-    expect(q).toBe("?q=draven&style=fast-9,fast-8&emblem=none&sort=winRate&view=compare");
+    const q = queryOf(f);
+    expect(q).toBe("?q=draven&style=fast-9,fast-8&emblem=none");
     expect(filtersFromQuery(new URLSearchParams(q))).toEqual(f);
-    expect(queryOf(NO_FILTERS, "rank", "cards")).toBe("");
+    expect(queryOf(NO_FILTERS)).toBe("");
+    // Old sort and Compare links (owner, 2026-11-15: both removed) read as plain filters.
+    expect(filtersFromQuery(new URLSearchParams("?sort=winRate&view=compare&style=fast-8"))).toEqual({ ...NO_FILTERS, style: ["fast-8"] });
     // The old style links (?style=fast-8) still pick a style.
     expect(filtersFromQuery(new URLSearchParams("?style=fast-8")).style).toEqual(["fast-8"]);
   });
@@ -503,12 +497,12 @@ describe("unit and trait picks", () => {
 
   it("round-trips picked units and traits through the address, old links unchanged", () => {
     const f = { ...NO_FILTERS, unit: ["Alune", "Morgana"], trait: ["Vanguard"] };
-    const q = queryOf(f, "rank", "cards");
+    const q = queryOf(f);
     expect(q).toBe("?unit=Alune,Morgana&trait=Vanguard");
     expect(filtersFromQuery(new URLSearchParams(q))).toEqual(f);
     expect(filtersFromQuery(new URLSearchParams("?q=draven&style=fast-8"))).toEqual({ ...NO_FILTERS, q: "draven", style: ["fast-8"] });
     const spaced = { ...NO_FILTERS, unit: ["Miss Fortune", "Kog'Maw"] };
-    expect(filtersFromQuery(new URLSearchParams(queryOf(spaced, "rank", "cards")))).toEqual(spaced);
+    expect(filtersFromQuery(new URLSearchParams(queryOf(spaced)))).toEqual(spaced);
   });
 });
 

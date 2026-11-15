@@ -15,8 +15,8 @@ const LOOK: Record<Difficulty, { dots: number; dot: string }> = {
  * How hard a board is to play (the source guide's difficulty): a row of three dots, as many lit as the
  * level, then the word, named "Difficulty: Hard" for screen readers (the dots are hidden from them, so
  * nothing rests on colour or dots alone). The default is a quiet chip the same size and shape as the
- * strength chip (./StrengthChip) beside it, on a neutral ground so strength stays the louder of the two;
- * `bare` drops the chip for a line of text (the board tiles' style line).
+ * tier chip (./StrengthChip) beside it in the board card's header, on a neutral ground so the tier stays
+ * the louder of the two; `bare` drops the chip for a line of text (the board tiles' style line).
  */
 export function DifficultyChip({ difficulty, bare = false }: { difficulty: Difficulty; bare?: boolean }) {
   const look = LOOK[difficulty];

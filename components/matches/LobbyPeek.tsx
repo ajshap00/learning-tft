@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { StarMark } from "@/components/game/StarMark";
-import { ArrowRightIcon, PlusIcon } from "@/components/lesson/icons";
+import { ArrowRightIcon, ChevronDownIcon } from "@/components/lesson/icons";
 import { Collapse } from "@/components/ui/Collapse";
 import { ordinal } from "@/lib/format";
 import type { LobbyPeek as LobbyPeekData } from "@/lib/matches/lobby";
@@ -36,21 +36,22 @@ export function LobbyPeek({ matchId }: { matchId: string }) {
   }
 
   return (
+    // Above the card's stretched link (relative z-10), so opening the fold never opens the game.
     <details
-      className="motion-details group/peek border-t border-line"
+      className="motion-details group/peek relative z-10 mx-4"
       onToggle={(event) => {
         if (event.currentTarget.open && (state.status === "idle" || state.status === "failed")) void load();
       }}
     >
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 border-t border-line text-xs font-semibold text-ink-muted transition-colors duration-fast hover:text-ink [&::-webkit-details-marker]:hidden">
         <span>
           Lobby<span className="font-normal"> · how all 8 finished</span>
         </span>
-        <span aria-hidden="true" className="transition-transform group-open/peek:rotate-45">
-          <PlusIcon size={18} />
+        <span aria-hidden="true" className="transition-transform duration-base ease-snap group-open/peek:rotate-180">
+          <ChevronDownIcon size={16} />
         </span>
       </summary>
-      <div className="px-4 pb-4" aria-live="polite" aria-busy={state.status === "loading"}>
+      <div className="pb-3" aria-live="polite" aria-busy={state.status === "loading"}>
         {/* The players grow in when they arrive while the loading line folds away, so the card never jumps. */}
         <Collapse open={state.status !== "ready"}>
           {state.status === "failed" ? (

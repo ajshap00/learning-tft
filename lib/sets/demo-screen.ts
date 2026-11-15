@@ -237,7 +237,6 @@ export function madeUpExampleBoard(lookup: SetLookup): ExampleBoard | null {
   return {
     id: "made-up",
     name: "Example board",
-    popularity: 0,
     madeUp: true,
     carryId: carry.unit.id,
     tankId: tank?.unit.id ?? null,

@@ -308,7 +308,7 @@ function kindRandom(): GradeUnit["items"] {
   return [{ id: "Random", isComponent: false, kind: "random" }];
 }
 
-describe("Result for your team (key positioning)", () => {
+describe("Making the most of your team (key positioning)", () => {
   it("scores 75 when you finish where your team's strength put you", () => {
     const me = player({ placement: 8, units: units(4, 1, 1), level: 6 }); // weakest board → expected 8th
     expect(score(scorePositioning(input(me)))).toBe(75);

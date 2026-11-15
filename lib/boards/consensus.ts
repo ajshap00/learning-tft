@@ -283,13 +283,14 @@ export function shortGames(n: number): string {
   return String(n);
 }
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
-/** Under this many games a comp's numbers can still swing: the assessment, its card and the Compare table say so. */
+/** Under this many games a comp's numbers can still swing: the internal assessment says so (board statistics are internal only, owner 2026-11-15). */
 export const FEW_GAMES = 20_000;
 
 /**
  * One or two sentences on a comp in our own words, built only from its consensus facts: how it does
  * (average place, top 4, 1st), what kind of strength that is, and its emblem need. `emblemNames`: the
  * emblems' display names. Sites, their counts and their agreement stay internal (owner, 2026-11-13).
+ * Internal only (owner, 2026-11-15): kept on the server's record for curation, never shown or sent to the browser.
  */
 export function assessmentOf(c: Pick<Consensus, "numbers" | "emblem" | "strength">, emblemNames: string[] = []): string {
   const parts: string[] = [];

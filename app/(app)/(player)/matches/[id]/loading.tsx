@@ -8,7 +8,7 @@ export default function MatchDetailLoading() {
   return (
     <Container className="pt-4 pb-14 sm:pt-6 sm:pb-20">
       <Link
-        href="/matches"
+        href="/matches#games"
         className="inline-flex min-h-12 items-center gap-2 rounded-control px-1 font-bold text-ink-muted no-underline hover:text-ink"
       >
         <ArrowLeftIcon size={20} />

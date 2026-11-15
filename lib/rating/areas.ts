@@ -280,7 +280,7 @@ export function scoreItems(input: GradeInput): AreaResult {
 }
 
 /**
- * Result for your team (key "positioning"): the place your final team's
+ * Making the most of your team (key "positioning"): the place your final team's
  * strength predicted (its board value ranked among the lobby's usable final
  * boards) against the place you got. There are no board positions in Riot's
  * record, so this measures only the finish against board value.

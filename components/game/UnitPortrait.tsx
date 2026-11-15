@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { artFocus, focusStyle } from "@/lib/sets/art-focus";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { HoverCard, useHoverScope } from "./HoverCard";
 import { UnitInfo } from "./InfoCards";
@@ -24,7 +25,7 @@ export const COST_RING: Record<number, string> = {
   5: "ring-accent",
 };
 
-export type PortraitUnit = Pick<UnitView, "cost" | "portraitUrl" | "splashUrl"> & { name?: string };
+export type PortraitUnit = Pick<UnitView, "cost" | "portraitUrl" | "splashUrl"> & { name?: string; id?: string };
 
 /** A full catalogue unit (enough for its card), as opposed to just a face. */
 export function isUnitView(unit: PortraitUnit): unit is UnitView {
@@ -93,7 +94,9 @@ export function UnitPortrait({
         sizes={sizes}
         quality={quality}
         onError={() => setFailed(src)}
-        className={`object-cover transition-[filter] duration-200 ${unit.portraitUrl ? "" : "object-[76%_30%]"} ${dim ? "grayscale" : ""}`}
+        // Where the unit is in this picture (data/sets/art-focus.json): one fix for every portrait of it in the app.
+        style={unit.portraitUrl ? focusStyle(artFocus(unit.id, "portrait"), { imageAspect: 1 }) : focusStyle(artFocus(unit.id, "splash"), { imageAspect: 2, fallback: "76% 30%" })}
+        className={`object-cover transition-[filter] duration-200 ${dim ? "grayscale" : ""}`}
       />
     ) : unit.name ? (
       <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-[1.1em] text-ink-muted">

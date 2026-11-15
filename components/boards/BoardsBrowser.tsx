@@ -13,21 +13,16 @@ import {
   PICK_KEYS,
   PICK_WORDS,
   queryOf,
-  SORTS,
-  sortRecords,
+  tierSections,
   suggestionPool,
+  type BoardTile,
   type FilterKey,
   type Filters,
-  type MasterRecord,
-  type Sort,
 } from "@/lib/boards/filters";
-import { STRENGTH_ORDER, type RatedStrength } from "@/lib/boards/strength";
+import type { RatedStrength } from "@/lib/boards/strength";
 import { Collapse } from "@/components/ui/Collapse";
 import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
-import { CompareView } from "./CompareView";
 import { CompCard } from "./CompCard";
-import { CompNumbers } from "./CompNumbers";
-import { SortMenu } from "./SortMenu";
 import { StrengthChip } from "./StrengthChip";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with what it changes ("Rengar for Kog'Maw"). */
@@ -37,12 +32,12 @@ const PAGE = "/boards";
 
 /*
  * Where you are lives in the address, read here in the browser so the page
- * stays static: the search, filters and sort in the query (`?q=draven&style=
- * fast-9&sort=winRate`, lib/boards/filters `queryOf`; the old `?style=` links
- * still work), the Compare view as `view=compare`, and an open board as
- * `#<board>` (a variation's id opens its main board on that version).
- * Opening a board pushes a history entry, so links and Back work; searching,
- * filtering, sorting, switching view or version replace the entry.
+ * stays static: the search and filters in the query (`?q=draven&style=
+ * fast-9`, lib/boards/filters `queryOf`; the old `?style=` links still work,
+ * and old `sort=` and `view=` links simply show the boards), and an open
+ * board as `#<board>` (a variation's id opens its main board on that
+ * version). Opening a board pushes a history entry, so links and Back work;
+ * searching, filtering or switching version replace the entry.
  */
 const listeners = new Set<() => void>();
 function subscribe(onChange: () => void) {
@@ -96,42 +91,40 @@ function useInView<T extends Element>() {
 }
 
 /**
- * The Boards page's browser. One calm default view: the boards with a full
- * plan in Strong, Playable and Niche sections, each a grid of
- * compact cards (./CompCard). One tidy control bar, sticky at the top: a
- * search box that also suggests the boards' units and traits to pick as
- * chips (./BoardSearch), a single Filters button (play style, difficulty, emblem;
- * picked values show as removable chips under the bar)
- * and a sort menu (./SortMenu). "Compare" swaps the grid for every comp in the meta
- * database as one sortable table of our consensus numbers (./CompareView).
+ * The Boards page's browser. One calm view: the boards with a full plan in
+ * Strong, Playable and Niche sections (lib/boards/filters `tierSections`;
+ * owner, 2026-11-15: tier names shown, the numbers behind them internal
+ * only), in the order the server sends (consensus order within a tier),
+ * each a grid of square tiles (./CompCard). One tidy control bar, sticky at the top: a search box
+ * that also suggests the boards' units and traits to pick as chips
+ * (./BoardSearch) and a single Filters button (play style, difficulty,
+ * emblem; picked values show as removable chips under the bar).
  * Picking a board opens its details in a wide panel over the page (all but
  * a strip of the page from laptop width, the whole screen below it; owner,
  * 2026-11-13: "only taking half the screen is unnecessary"): its full card
  * (drawn on the server and passed in by board id, so it costs nothing until
- * opened), the versions switch when it has variations, and its consensus
- * numbers (./CompNumbers).
+ * opened) and the versions switch when it has variations.
  */
 export function BoardsBrowser({
-  records,
+  tiles,
   mains,
   cards,
   tabs,
   meanings,
 }: {
-  /** Every rated comp in the meta database, in rank order (the page leaves comps with no play numbers out). */
-  records: MasterRecord[];
-  /** The saved main boards that have a full card (meta-boards.json ids). */
+  /** One tile per board with a card (variations too), in page order; its tier name, no numbers (lib/boards/database `toTile`). */
+  tiles: BoardTile[];
+  /** The main boards that have a full card (meta-boards.json ids), in page order. */
   mains: string[];
   cards: Record<string, ReactNode>;
   /** Versions of each main board that has variations, by main board id. */
   tabs: Record<string, BrowserTab[]>;
+  /** Each tier's one-line meaning (lib/boards/tiers), passed in so this bundle needs no strength rule. */
   meanings: Record<RatedStrength, string>;
 }) {
   const where = useSyncExternalStore(subscribe, address, onServer);
   const params = new URLSearchParams(where.split("#")[0]);
   const filters = filtersFromQuery(params);
-  const sort: Sort = (SORTS as readonly string[]).includes(params.get("sort") ?? "") ? (params.get("sort") as Sort) : "rank";
-  const view = params.get("view") === "compare" ? "compare" : "cards";
   const hash = decodeURIComponent(where.split("#")[1] ?? "");
   const addressCard = Object.hasOwn(cards, hash) ? hash : null;
   const open = addressCard ? (Object.keys(tabs).find((main) => tabs[main].some((t) => t.id === addressCard)) ?? addressCard) : null;
@@ -155,23 +148,22 @@ export function BoardsBrowser({
   const shownCard = open ? addressCard : (leaving?.card ?? null);
   const openTabs = panelOpen ? (tabs[panelOpen] ?? null) : null;
   const shownTab = openTabs?.find((t) => t.id === shownCard) ?? null;
-  const shownRecord = shownCard ? (records.find((r) => r.cardId === shownCard) ?? null) : null;
-  const openRecord = panelOpen ? (records.find((r) => r.cardId === panelOpen) ?? shownRecord) : null;
+  const shownRecord = shownCard ? (tiles.find((r) => r.cardId === shownCard) ?? null) : null;
+  const openRecord = panelOpen ? (tiles.find((r) => r.cardId === panelOpen) ?? shownRecord) : null;
 
-  const listHref = (f: Filters = filters, s: Sort = sort, v: "cards" | "compare" = view) => `${PAGE}${queryOf(f, s, v)}`;
+  const listHref = (f: Filters = filters) => `${PAGE}${queryOf(f)}`;
   const setFilters = (f: Filters) => go(listHref(f), window.history.state, true);
 
-  // The card boards (main boards with a full plan) and every comp, each through the search and filters.
-  const cardRecords = mains.flatMap((id) => records.filter((r) => r.cardId === id).slice(0, 1));
-  const shownCards = sortRecords(cardRecords.filter((r) => matches(r, filters)), sort);
-  const shownAll = sortRecords(records.filter((r) => matches(r, filters)), sort);
-  const universe = view === "compare" ? records : cardRecords;
+  // The main boards with a full plan, through the search and filters, in their tiers.
+  const universe = mains.flatMap((id) => tiles.filter((r) => r.cardId === id).slice(0, 1));
+  const shownCards = universe.filter((r) => matches(r, filters));
+  const sections = tierSections(shownCards);
   const options = facetOptions(universe);
   const pool = suggestionPool(universe);
   const picked = activeCount(filters);
   const picks = PICK_KEYS.reduce((n, key) => n + filters[key].length, 0);
-  const total = view === "compare" ? records.length : cardRecords.length;
-  const count = view === "compare" ? shownAll.length : shownCards.length;
+  const total = universe.length;
+  const count = shownCards.length;
 
   const openBoard = (id: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     if (!plainClick(e)) return;
@@ -262,31 +254,14 @@ export function BoardsBrowser({
   return (
     <>
       <div ref={list}>
-        {/* The view switch and the count. */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-          <div role="group" aria-label="View" className="inline-flex rounded-full bg-surface p-1 shadow-card">
-            {(["cards", "compare"] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={view === v}
-                onClick={() => go(listHref(filters, sort, v), window.history.state, true)}
-                className={`min-h-11 cursor-pointer rounded-full px-4 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
-                  view === v ? "bg-ink text-surface" : "text-ink-muted hover:text-ink"
-                }`}
-              >
-                {v === "cards" ? "Boards" : "Compare"}
-              </button>
-            ))}
-          </div>
-          <p aria-live="polite" className="tabular m-0 text-base text-ink-muted">
-            {count === total ? `${total} ${view === "compare" ? "comps" : "boards"}` : `${count} of ${total} ${view === "compare" ? "comps" : "boards"}`}
-          </p>
-        </div>
+        {/* The count. */}
+        <p aria-live="polite" className="tabular m-0 mt-8 text-base text-ink-muted">
+          {count === total ? `${total} boards` : `${count} of ${total} boards`}
+        </p>
 
-        {/* The one control bar: search, Filters, sort. Sticky on every screen. */}
+        {/* The one control bar: search and Filters. Sticky on every screen. */}
         <div className="sticky top-2 z-30 mt-3 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 shadow-card backdrop-blur-md">
-          <BoardSearch filters={filters} pool={pool} noun={view === "compare" ? ["comp", "comps"] : ["board", "boards"]} onChange={setFilters} />
+          <BoardSearch filters={filters} pool={pool} noun={["board", "boards"]} onChange={setFilters} />
           <button
             type="button"
             onClick={() => filterDialog.current?.showModal()}
@@ -307,7 +282,6 @@ export function BoardsBrowser({
               </span>
             )}
           </button>
-          <SortMenu sort={sort} onSort={(s) => go(listHref(filters, s), window.history.state, true)} />
         </div>
 
         {/* Picked units and traits (from the search box), then picked filters, each removable. */}
@@ -348,7 +322,7 @@ export function BoardsBrowser({
                     >
                       <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
                         <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
-                        {facetWord(records, key, value)}
+                        {facetWord(universe, key, value)}
                         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                           <path d="m4 4 6 6M10 4l-6 6" />
                         </svg>
@@ -366,18 +340,10 @@ export function BoardsBrowser({
           )}
         </Collapse>
 
-        {view === "cards" ? (
-          <>
-            {STRENGTH_ORDER.map((strength) => {
-              const inTier = shownCards.filter((r) => r.strength === strength);
-              if (inTier.length === 0) return null;
-              return <Tier key={strength} strength={strength} meaning={meanings[strength]} records={inTier} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />;
-            })}
-            {shownCards.length === 0 && <p className="mt-10 text-base text-ink-muted">No boards match. Clear a filter or the search, or open Compare to look through every comp.</p>}
-          </>
-        ) : (
-          <CompareView records={shownAll} sort={sort} onSort={(s) => go(listHref(filters, s), window.history.state, true)} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
-        )}
+        {sections.map((section) => (
+          <Section key={section.tier} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
+        ))}
+        {shownCards.length === 0 && <p className="mt-10 text-base text-ink-muted">No boards match. Clear a filter or the search.</p>}
       </div>
 
       <FilterDialog dialogRef={filterDialog} filters={filters} options={options} records={universe} onChange={setFilters} matching={(f) => universe.filter((r) => matches(r, f)).length} />
@@ -483,7 +449,6 @@ export function BoardsBrowser({
                 className="flex flex-col gap-4 transition-opacity duration-base ease-snap starting:opacity-0"
               >
                 {shownCard && cards[shownCard]}
-                {shownRecord && <CompNumbers record={shownRecord} headingId={`numbers-${shownRecord.id}`} />}
               </div>
             </div>
           </div>
@@ -493,32 +458,34 @@ export function BoardsBrowser({
   );
 }
 
-/** One strength section: its chip, count and meaning, then its cards, rising in once as the section scrolls into view. */
-function Tier({
-  strength,
+/** One tier section: its chip and meaning, then its cards, rising in once as the section scrolls into view. */
+function Section({
+  tier,
   meaning,
   records,
   tabs,
   hrefFor,
   onOpen,
 }: {
-  strength: RatedStrength;
+  tier: RatedStrength;
   meaning: string;
-  records: MasterRecord[];
+  records: BoardTile[];
   tabs: Record<string, BrowserTab[]>;
   hrefFor: (id: string) => string;
   onOpen: (id: string) => (e: MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [ref, state] = useInView<HTMLElement>();
   return (
-    <section ref={ref} aria-labelledby={`tier-${strength}`} className="mt-12 first-of-type:mt-8">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={`tier-${strength}`} className="m-0 text-lg">
-          <StrengthChip strength={strength} />
+    // Groupings, not a ranking: one compact chip of the same size for every tier, a quiet line beside it.
+    <section ref={ref} aria-labelledby={`section-${tier}`} className="mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <h2 id={`section-${tier}`} className="m-0 text-base">
+          <StrengthChip strength={tier} />
         </h2>
-        <p className="m-0 text-base text-ink-muted">{meaning}</p>
+        <p className="m-0 text-sm text-ink-muted">{meaning}</p>
       </div>
-      <ul className="m-0 mt-5 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {/* Square tiles (./CompCard): more columns as the screen widens, never wider tiles. One column only on very narrow phones. */}
+      <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 min-[340px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {records.map((r, i) => {
           const id = r.cardId!;
           return (
@@ -527,14 +494,7 @@ function Tier({
               className={`flex min-w-0 ${state === "waiting" ? "opacity-0" : state === "shown" ? "motion-safe:animate-rise" : ""}`}
               style={state === "shown" ? { animationDelay: `${Math.min(i, 8) * 45}ms` } : undefined}
             >
-              <a
-                href={hrefFor(id)}
-                onClick={onOpen(id)}
-                data-tile={id}
-                className="group/tile flex w-full min-w-0 overflow-hidden rounded-card bg-surface no-underline shadow-card transition-[background-color,translate,box-shadow] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-              >
-                <CompCard record={r} versions={tabs[id]?.length ?? 0} />
-              </a>
+              <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} />
             </li>
           );
         })}
@@ -555,7 +515,7 @@ function FilterDialog({
   dialogRef: React.RefObject<HTMLDialogElement | null>;
   filters: Filters;
   options: Record<FilterKey, { value: string; count: number }[]>;
-  records: MasterRecord[];
+  records: BoardTile[];
   onChange: (f: Filters) => void;
   matching: (f: Filters) => number;
 }) {

@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { StarIcon } from "@/components/lesson/icons";
 import { LETTER_LABELS } from "@/content/grading";
 import type { GradeLetter } from "@/lib/rating/types";
-import { LETTER_INK } from "./grades";
+import { LETTER_INK, S_STAR_INK } from "./grades";
 
 /** A pen loop that overshoots its start, the way a teacher circles a grade. */
 const CIRCLE = "M54 8 C82 7 95 26 93 48 C91 73 70 92 46 91 C21 90 5 71 7 47 C9 24 27 8 58 12";
@@ -82,7 +82,7 @@ export function MarkerGrade({
           className="absolute -top-1.5 -right-2 grid rotate-12 animate-pop place-items-center [animation-delay:calc(var(--d)_+_500ms)]"
         >
           <StarIcon size={s.star + 5} className="col-start-1 row-start-1 text-sunken" />
-          <StarIcon size={s.star} className="col-start-1 row-start-1 text-accent" />
+          <StarIcon size={s.star} className={`col-start-1 row-start-1 ${S_STAR_INK}`} />
         </span>
       )}
       {label && (

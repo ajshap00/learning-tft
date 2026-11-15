@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOARD_STRENGTH } from "@/config/boards";
 import { getRecommendedBoards } from "@/lib/boards";
-import { boardStrength, playNumbers, ratedBoards, strengthTiers, type Strength } from "@/lib/boards/strength";
+import { boardStrength, playNumbers, ratedBoards, type Strength } from "@/lib/boards/strength";
 
 /** One site's numbers: games, average place, 1st-place rate and play share (2% unless given). */
 const stat = (games: number, avgPlace: number, winRate?: number, share = 0.02) => ({ games, avgPlace, share, ...(winRate !== undefined ? { winRate } : {}) });
@@ -52,24 +52,6 @@ describe("boardStrength", () => {
     const boards = getRecommendedBoards()?.boards ?? [];
     const labels = new Set(boards.map((b) => b.strength));
     for (const label of ["strong", "playable", "niche"] as const) expect(labels).toContain(label);
-  });
-});
-
-describe("strengthTiers", () => {
-  const b = (id: string, strength: Strength, variantOf: string | null = null) => ({ id, strength, variantOf });
-
-  it("lists Strong, Playable, then Niche, in the given order, without variations, unrated boards or empty sections", () => {
-    const tiers = strengthTiers([b("u1", "unrated"), b("n1", "niche"), b("s2", "strong"), b("s1", "strong"), b("v", "niche", "s1"), b("n0", "niche")]);
-    expect(tiers).toEqual([
-      { strength: "strong", boardIds: ["s2", "s1"] },
-      { strength: "niche", boardIds: ["n1", "n0"] },
-    ]);
-  });
-
-  it("puts every rated saved main board in exactly one section", () => {
-    const boards = getRecommendedBoards()?.boards ?? [];
-    const ids = strengthTiers(boards).flatMap((t) => t.boardIds);
-    expect(ids.sort()).toEqual(ratedBoards(boards).filter((x) => !x.variantOf).map((x) => x.id).sort());
   });
 });
 

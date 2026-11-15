@@ -1,0 +1,116 @@
+{
+ "_about": "Where the unit is in each picture, so every crop centres it: x and y as fractions of the picture (0 left or top, 1 right or bottom); zoom > 1 enlarges around that point. splash: Data Dragon's splash_centered art (2:1); portrait: the square unit portrait. Units not listed use the default crop. Read by lib/sets/art-focus.ts; set by eye from the Boards page crop audit (2026-11-15).",
+ "units": {
+  "DA_18_Alune": {
+   "splash": {
+    "x": 0.75,
+    "y": 0.3
+   },
+   "portrait": {
+    "x": 0.58,
+    "y": 0.27,
+    "zoom": 1.3
+   }
+  },
+  "DA_Brambleback18": {
+   "splash": {
+    "x": 0.79,
+    "y": 0.36
+   }
+  },
+  "DA_CrimsonRaptor18": {
+   "splash": {
+    "x": 0.82,
+    "y": 0.34
+   },
+   "portrait": {
+    "x": 0.8,
+    "y": 0.33,
+    "zoom": 1.25
+   }
+  },
+  "DA_18_Teemo": {
+   "splash": {
+    "x": 0.76,
+    "y": 0.42,
+    "zoom": 1.25
+   }
+  },
+  "DA_18_Warwick": {
+   "splash": {
+    "x": 0.57,
+    "y": 0.27
+   }
+  },
+  "DA_18_Akali_AD": {
+   "portrait": {
+    "x": 0.52,
+    "y": 0.2,
+    "zoom": 1.35
+   }
+  },
+  "DA_18_Morgana": {
+   "portrait": {
+    "x": 0.49,
+    "y": 0.23,
+    "zoom": 1.3
+   }
+  },
+  "DA_18_Camille": {
+   "portrait": {
+    "x": 0.45,
+    "y": 0.33,
+    "zoom": 1.2
+   }
+  },
+  "DA_18_Varus": {
+   "portrait": {
+    "x": 0.45,
+    "y": 0.17,
+    "zoom": 1.3
+   }
+  },
+  "DA_18_Veigar": {
+   "portrait": {
+    "x": 0.75,
+    "y": 0.33,
+    "zoom": 1.2
+   }
+  },
+  "DA_Draven18": {
+   "portrait": {
+    "x": 0.62,
+    "y": 0.32,
+    "zoom": 1.2
+   }
+  },
+  "DA_18_Caitlyn": {
+   "portrait": {
+    "x": 0.49,
+    "y": 0.27,
+    "zoom": 1.25
+   }
+  },
+  "DA_18_Diana": {
+   "portrait": {
+    "x": 0.45,
+    "y": 0.3,
+    "zoom": 1.2
+   }
+  },
+  "DA_18_LeBlanc": {
+   "portrait": {
+    "x": 0.54,
+    "y": 0.25,
+    "zoom": 1.3
+   }
+  },
+  "DA_18_MasterYi_AD": {
+   "portrait": {
+    "x": 0.5,
+    "y": 0.22,
+    "zoom": 1.25
+   }
+  }
+ }
+}

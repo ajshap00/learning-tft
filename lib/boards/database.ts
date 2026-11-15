@@ -7,9 +7,11 @@ import { baseName } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { assessmentOf, consensus, type MetaComp, type MetaCompsFile } from "./consensus";
 import { boardName, type BoardView } from "./derive";
-import type { MasterRecord, UnitFace } from "./filters";
+import type { BoardTile, MasterRecord, UnitFace } from "./filters";
 import { getRecommendedBoards } from "./index";
 import { requirementsOf, shownEmblemNeed } from "./requirements";
+import { isRated, ratedBoards, type RatedStrength } from "./strength";
+import { STRENGTH_ORDER } from "./tiers";
 import { styleGroup } from "./styles";
 
 /**
@@ -18,8 +20,9 @@ import { styleGroup } from "./styles";
  * dressed for the page from the set catalogue (names, faces, traits).
  * Server only; the result is plain data. Which sites a comp's numbers and
  * listings come from stays in the data file (owner, 2026-11-13: internal
- * data only); the page gets our consensus numbers. Null when the file or the
- * set's files are missing.
+ * data only). Board statistics are internal only (owner, 2026-11-15): the
+ * page gets `BoardTile`s (`toTile`) with the tier name, never the numbers. Null when the file or
+ * the set's files are missing.
  */
 export type MetaDatabase = {
   checkedOn: string;
@@ -104,10 +107,14 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
   return drafts.map(({ c, comp, view, carry, traits, style }): MasterRecord => {
     const faces = idByName(comp);
     const toFaces = (list: string[]) => list.flatMap((name) => (name === carry.name ? [] : [faceOf(faces.get(name) ?? "", lookup)].filter((f): f is UnitFace => f !== null)));
-    // The emblem need follows the Requires rule (./requirements.ts), so the tile, Filters, Compare and the assessment agree.
+    // The emblem need follows the Requires rule (./requirements.ts), so the tile, Filters and the assessment agree.
     const emblem = shownEmblemNeed(comp.records, c.emblem);
     const emblemNames = emblem.items.map((id) => lookup.item(id)?.name ?? "").filter(Boolean);
-    const requires = requirementsOf(comp, (id) => lookup.item(id)?.category).flatMap((id) => lookup.item(id)?.name ?? []);
+    // What it cannot be played without, each with its item picture for the tile's badge (the emblem's art where it has one).
+    const requires = requirementsOf(comp, (id) => lookup.item(id)?.category).flatMap((id) => {
+      const item = lookup.item(id);
+      return item ? [{ name: item.name, icon: item.imageUrl ?? null }] : [];
+    });
     const name = names.get(c.id)!;
     const core = toFaces(comp.core).sort((a, b) => b.cost - a.cost);
     const flex = toFaces(comp.flex).sort((a, b) => b.cost - a.cost);
@@ -142,4 +149,56 @@ export function getMetaDatabase(setNumber = currentSetNumber()): MetaDatabase | 
   const data = JSON.parse(readFileSync(file, "utf8")) as MetaCompsFile;
   const boards = getRecommendedBoards(setNumber)?.boards ?? [];
   return { checkedOn: data.checkedOn, patch: data.patch, records: toMasterRecords(data, lookup, boards) };
+}
+
+/**
+ * A record as the browser may see it: an allow-list of the `BoardTile`
+ * fields, so a field added to `MasterRecord` later never ships by accident.
+ * Board statistics are internal only (owner, 2026-11-15): the tier name
+ * (Strong, Playable, Niche) and no rank, numbers or assessment. A rated
+ * record only (the page shows no other).
+ */
+export function toTile(r: MasterRecord & { strength: RatedStrength }): BoardTile {
+  return {
+    id: r.id,
+    tier: r.strength,
+    name: r.name,
+    cardId: r.cardId,
+    carry: r.carry,
+    core: r.core,
+    flex: r.flex,
+    style: r.style,
+    difficulty: r.difficulty,
+    emblem: r.emblem,
+    ...(r.requires?.length ? { requires: r.requires } : {}),
+    traits: r.traits,
+    search: r.search,
+  };
+}
+
+/** The Boards page's data: the saved boards it shows (for their server-drawn cards) and the browser's tiles, both in page order. */
+export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: string[] };
+
+/**
+ * Which boards the Boards page shows, and their tiles. Internal use of the
+ * board statistics (owner, 2026-11-15: tier names are shown, the numbers are
+ * internal only): only rated boards and comps show (owner, 2026-11-14), a
+ * card shows only when its board and its comp are both rated, and the lists
+ * come in tier order (Strong, Playable, Niche), then consensus order within a
+ * tier, as the page draws them. The tiles carry the tier name and no
+ * number. Pure apart from its inputs.
+ */
+export function boardsPage(boards: readonly BoardView[], records: readonly MasterRecord[]): BoardsPage {
+  const ratedCards = new Set(records.filter(isRated).flatMap((r) => (r.cardId ? [r.cardId] : [])));
+  const shownBoards = ratedBoards(boards.filter((b) => ratedCards.has(b.id)));
+  const ids = new Set(shownBoards.map((b) => b.id));
+  // One tile per shown card (the comp first in consensus order), then tiers in page order, consensus order within each.
+  const rated = records.filter(isRated).filter((r) => r.cardId !== null && ids.has(r.cardId));
+  const tiles = rated
+    .filter((r, i, all) => all.findIndex((x) => x.cardId === r.cardId) === i)
+    .sort((a, b) => STRENGTH_ORDER.indexOf(a.strength) - STRENGTH_ORDER.indexOf(b.strength) || a.rank - b.rank)
+    .map(toTile);
+  const at = new Map(tiles.map((t, i) => [t.cardId, i]));
+  const shown = shownBoards.slice().sort((a, b) => (at.get(a.id) ?? Infinity) - (at.get(b.id) ?? Infinity));
+  return { boards: shown, tiles, mains: shown.filter((b) => !b.variantOf).map((b) => b.id) };
 }

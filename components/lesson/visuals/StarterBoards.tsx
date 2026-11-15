@@ -5,7 +5,7 @@ import { BoardPicture, ItemHolders, TraitChip } from "@/components/boards/BoardP
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import rules from "@/data/rules.json";
-import type { BoardView } from "@/lib/boards/derive";
+import type { PictureBoard } from "@/lib/boards/derive";
 import { STARTER_MAX_COST, type StarterBoard } from "@/lib/lessons/starter-boards";
 import { Scene, Stage } from "./Stage";
 import { pickLook } from "./Switches";
@@ -27,13 +27,14 @@ function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClic
 }
 
 /**
- * Strong final boards other players are winning with, from the saved
- * recommended boards (lib/boards): pick one to see the whole board with its
+ * Finished boards from the saved recommended boards (lib/boards; which ones
+ * is an internal pick, lib/boards/derive `lessonBoards`, never said on the
+ * page: board statistics are internal only, owner 2026-11-15): pick one to see the whole board with its
  * 3-stars, the units that hold items listed under it, the traits it switches on, the level it needs
  * and the plan for playing it. Falls back to example boards picked from set
  * data when no recommended boards are saved.
  */
-export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: BoardView[]; fallback: StarterBoard[] }) {
+export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: PictureBoard[]; fallback: StarterBoard[] }) {
   const [index, setIndex] = useState(0);
   if (boards.length === 0) return <ExampleBoards alt={alt} boards={fallback} />;
   const board = boards[Math.min(index, boards.length - 1)];
@@ -42,7 +43,7 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
   return (
     <Stage
       alt={alt}
-      picture="Picture of the game · a popular board"
+      picture="Picture of the game · a recommended board"
       caption={
         <>
           <strong>{board.name}</strong>: {board.pieces.length} units{board.level !== board.pieces.length ? ` filling ${board.level} spaces` : ""}, so the full board needs level {board.level}.

@@ -16,8 +16,8 @@ import { isTankRole } from "@/lib/sets/roles";
 
 describe("board wording", () => {
   it("names a board by its top trait and carry, with a second trait when asked", () => {
-    expect(boardName(["Alpha", "Beta"], "Hero")).toBe("Alpha with Hero");
-    expect(boardName(["Alpha", "Beta"], "Hero", true)).toBe("Alpha and Beta with Hero");
+    expect(boardName(["Alpha", "Beta"], "Hero")).toBe("Alpha Hero");
+    expect(boardName(["Alpha", "Beta"], "Hero", true)).toBe("Alpha and Beta Hero");
     expect(boardName([], "Hero")).toBe("Built around Hero");
   });
 
@@ -315,7 +315,7 @@ describe("the saved boards' cards stay short", () => {
       expect([...ahri.when.play, ...ahri.when.skip].filter((l) => l.signal.kind === "part" || l.signal.kind === "no-part")).toEqual([]);
       expect(box(ahri)[0]).toBe("PLAY You hold an Invoker Emblem: on the carry it takes Invoker to 4.");
       // No item tip and no commit on items; the pivot line may still say which other board uses the same items.
-      expect(box(ahri).filter((l) => !/^DECIDE If .* pivot to /.test(l)).join(" ")).not.toMatch(/Jeweled Gauntlet/);
+      expect(box(ahri).filter((l) => !/^DECIDE .*pivot to /.test(l)).join(" ")).not.toMatch(/Jeweled Gauntlet/);
     }
     const aphelios = boards.find((x) => x.id === "da-18-aphelios");
     expect(aphelios, "the Aphelios board is saved").toBeDefined();
@@ -355,7 +355,7 @@ describe("the saved boards' cards stay short", () => {
       expect(fact.rivals).toBeGreaterThan(1);
       expect(box(alune)).toContain(`SKIP Two or more rivals contest Alune: three 2-stars would use all ${fact.pool} copies.`);
       // The pivot fires on the same threshold, not on any rival.
-      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker with Ahri at level 8, /));
+      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker Ahri at level 8, /));
     }
     const yi = boards.find((x) => x.id === "da-18-masteryi-ad");
     expect(yi, "the Master Yi board is saved").toBeDefined();
@@ -392,7 +392,7 @@ describe("the saved boards' cards stay short", () => {
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Giant's Belt, Sparring Gloves.", "Augments, best first: item, then combat, then economy."]);
   });
 
-  it("Adaptor with Master Yi (a 3-cost reroll) reads exactly so", () => {
+  it("Adaptor Master Yi (a 3-cost reroll) reads exactly so", () => {
     const b = boards.find((x) => x.id === "da-18-masteryi-ad");
     if (!b) return;
     expect(box(b)).toEqual([
@@ -407,7 +407,7 @@ describe("the saved boards' cards stay short", () => {
       "DECIDE With a rival on Master Yi and under 6 copies, level up: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
       // Not another reroll board (Mama Beak): a fast 9 board that uses two of the same items, with its condition.
       // Brambleback's plan finds it at level 8 (4-2), though that board goes on to level 9.
-      "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast with Brambleback, keeping two items.",
+      "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast Brambleback, keeping Guinsoo's Rageblade and Edge of Night.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: spend gold on rerolls to get key units to 3 stars.",

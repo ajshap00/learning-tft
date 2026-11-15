@@ -236,8 +236,8 @@ describe("every picture has a qualifying board", () => {
     expect(board!.madeUp).toBe(false);
     expect(board!.problems).toEqual([]);
     expect(needs[use].test(board!)).toBe(true);
-    // The first qualifying board in popularity order.
-    const better = boards.filter((b) => b.popularity < board!.popularity && b.problems.length === 0 && needs[use].test(b));
+    // The first qualifying board in the saved order (most played first; the order is internal and never shipped).
+    const better = boards.slice(0, boards.indexOf(board!)).filter((b) => b.problems.length === 0 && needs[use].test(b));
     expect(better).toEqual([]);
   });
 });

@@ -38,10 +38,11 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
     lessonId: "items",
   },
   positioning: {
-    name: "Result for your team",
+    name: "Making the most of your team",
     measures:
       "Where you finished, against where your final team's strength said you would. Strength adds up each unit's cost and star level, next to the other final teams in your game. It can't see where units stood or how fights went, and players knocked out early leave earlier teams, so it's a rough guide.",
-    lessonId: "positioning",
+    // The lesson on reading lost fights and strengthening the side that gives way: what lifts a team above its strength.
+    lessonId: "frontline-or-backline",
   },
   scouting: {
     name: "Contested units",
@@ -80,7 +81,7 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
   positioning: {
     strong: "Often finishes higher than the team's strength suggests.",
     steady: "Finishes about where the team's strength suggests.",
-    practice: "Often finishes below the team's strength. Check other boards and move units between rounds.",
+    practice: "Often finishes below the team's strength. Watch how you lose fights and fix the side that gives way first.",
   },
   scouting: {
     strong: "Usually the only one in the game ending with their main units.",
@@ -98,7 +99,7 @@ export const REPORT_TIPS: Record<AreaKey, string> = {
   levelling: "Buy experience a little earlier each stage, so your board always has room for one more unit. The lesson gives a pace to follow.",
   upgrades: "Buy a unit whenever you already own a copy of it. Three copies join into a 2-star, which is far stronger than three separate units.",
   items: "Combine two item parts as soon as you hold them, and give finished items to one strong unit until it holds three.",
-  positioning: "Between rounds, look at the board you will fight next. Keep tough units in front and move your main damage dealer away from their strongest side.",
+  positioning: "After a lost fight, check which side gave way first. If your front line fell fast, strengthen it; if it held but the enemy never fell, add damage.",
   scouting: "Early on, look at every other board once. If two players already hold the units you want, pick a different team before you commit.",
 };
 

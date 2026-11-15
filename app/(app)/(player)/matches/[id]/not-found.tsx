@@ -11,7 +11,7 @@ export default function GameNotFound() {
         intro="It may be from another mode or a different Riot ID, or the link may be mistyped. Your own games are all on your profile."
       />
       <div className="mt-8">
-        <Button href="/matches" size="lg" fullWidth className="sm:w-auto">
+        <Button href="/matches#games" size="lg" fullWidth className="sm:w-auto">
           Go to your profile
         </Button>
       </div>

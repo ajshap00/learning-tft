@@ -101,4 +101,28 @@ describe("learningReport", () => {
     expect(r.lessons.done).toBe(1);
     expect(r.learned.map((l) => l.id)).toEqual([ids(0)[0]]);
   });
+
+  it("picks one next lesson for the teacher's note, the lessons page's pick, and never repeats it as a level's link", () => {
+    // Started in two levels with a gap in the first: lesson 3 of Fundamentals skipped, two Intermediate lessons done.
+    const fundamentals = ids(0).filter((_, i) => i !== 2);
+    const progress = finish([...fundamentals, ...ids(1).slice(0, 2)]);
+    const r = learningReport(TRACKS, progress, emptyGradebook(), {});
+    const hub = hubState(hubInput, progress);
+    expect(r.next).toMatchObject({ kind: "lesson", track: TRACKS[0].id, first: false, lesson: { id: ids(0)[2] } });
+    expect(hub.next?.lessonId).toBe(ids(0)[2]);
+    // The first level's next lesson is the teacher's note: no second link to it. The other started level keeps a quiet one.
+    expect(r.tracks[0].continueLesson).toBeUndefined();
+    expect(r.tracks[1].continueLesson?.id).toBe(ids(1)[2]);
+    // A level not started yet gets no link at all.
+    expect(r.tracks[2].continueLesson).toBeUndefined();
+    const links = r.tracks.flatMap((t) => (t.continueLesson ? [t.continueLesson.id] : []));
+    expect(links).not.toContain(ids(0)[2]);
+  });
+
+  it("keeps each started level's link while a final quiz is the next step", () => {
+    const progress = finish([...ids(0), ids(1)[0]]);
+    const r = learningReport(TRACKS, progress, emptyGradebook(), {});
+    expect(r.next).toMatchObject({ kind: "final", track: TRACKS[0].id });
+    expect(r.tracks[1].continueLesson?.id).toBe(ids(1)[1]);
+  });
 });

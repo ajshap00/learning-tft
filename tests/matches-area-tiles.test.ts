@@ -27,8 +27,8 @@ describe("toAreaTiles", () => {
     expect(tiles[0].lesson?.href).toBe("/lessons/quick-start/gold");
   });
 
-  it("links Positioning to the positioning lesson", () => {
-    expect(tiles[2].lesson?.href).toBe("/lessons/quick-start/positioning");
+  it("links Making the most of your team (key positioning) to the front line or back line lesson", () => {
+    expect(tiles[2].lesson?.href).toBe("/lessons/next-steps/frontline-or-backline");
     expect(tiles[2].fact).toMatch(/about the 4th strongest of 8/);
   });
 

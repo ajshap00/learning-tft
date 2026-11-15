@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, type ButtonVariant } from "@/components/ui/Button";
 import { StatusNotice, type NoticeTone } from "@/components/ui/StatusNotice";
 
 type SyncResponse = {
@@ -12,11 +12,11 @@ type SyncResponse = {
 };
 
 /**
- * The screen's one main button: asks the server to load new finished games,
- * then refreshes the list. The 2-minute limit and Riot problems come back as
- * plain messages.
+ * Asks the server to load new finished games, then refreshes the list. The
+ * 2-minute limit and Riot problems come back as plain messages. `variant`:
+ * Profile passes "secondary", so the lesson stays the tab's one main button.
  */
-export function SyncButton({ label = "Check for new games" }: { label?: string }) {
+export function SyncButton({ label = "Check for new games", variant = "primary" }: { label?: string; variant?: ButtonVariant }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [refreshing, startRefresh] = useTransition();
@@ -47,6 +47,7 @@ export function SyncButton({ label = "Check for new games" }: { label?: string }
     <div>
       <Button
         size="lg"
+        variant={variant}
         fullWidth
         className="sm:w-auto"
         onClick={sync}

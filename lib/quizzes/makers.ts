@@ -424,10 +424,10 @@ const HEALTH_LINE: Record<HealthBand, string> = {
 /** One question for every band, so its wording never hints at the move (a blind solve read "where should your gold go" as "don't hold"). */
 const SPEND_OR_SAVE_QUESTION = "What do you do with your gold this round?";
 
-/** The board type and timing, the stem's first sentence; the economy test reads these phrases back. */
+/** The board type and timing, the stem's first sentence; the economy test reads these phrases back. A reroll board's carry is already 2-star, which rules out the two roll-downs its reasons name (lib/lessons/spend-or-save). */
 const BOARD_WORDS = {
   leveling: "You're on pace on a board that levels up toward its big roll at level 8, with no level due yet and no augment round next.",
-  reroll: "You're at the low level your board stays at on purpose to roll for its cheap units, with no augment round next.",
+  reroll: "You're at the low level your board stays at on purpose to roll for its cheap units, with your carry already 2-star and no augment round next.",
 } as const;
 
 /**
@@ -472,7 +472,12 @@ function spendOrSaveNote(s: Situation, asked: readonly Fact[], move: Move, maxGo
           : f === "winStreak"
             ? s.winStreak ? "if you weren't on a win streak" : "if you were on a long win streak"
             : f === "unitReady"
-              ? s.unitReady ? "if no strong unit were ready for the board" : "if a strong unit were ready for the board"
+              ? s.unitReady
+                ? "if no strong unit were ready for the board"
+                : // The stem says no level is due: with the top interest step not reached, a unit alone waits for the level (spending rule 2).
+                  s.gold === "little" && !s.reroll
+                  ? "if a strong unit were ready for the board and your next level were due"
+                  : "if a strong unit were ready for the board"
               : f === "pairs"
                 ? s.pairs ? "if you had no pairs" : "if you held several pairs"
                 : s.gold === "lot" ? `if you held ${maxGold} gold or less` : `if you held more than ${maxGold} gold`;

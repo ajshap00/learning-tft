@@ -44,7 +44,7 @@ In order of weight:
 - A reroll board stays at a low level on purpose and rolls there for 3-stars of its cheap carry. Its level and timing come from `data/levelling.json` `reroll` rows:
   - **1-cost:** around level 5, rolling from about 3-1.
   - **2-cost:** around level 6 in stage 3, rolling from about 3-2.
-  - **3-cost:** level 7 around 4-1, find the carry at 2 stars, then slow roll for the 3-stars.
+  - **3-cost:** level 7 around 4-1 and roll for the 2-star carry (going below 50 for it is fine), then slow roll for the 3-stars.
 - **Slow roll:** at that level, roll only the gold above 50, so interest keeps coming in.
 - **Roll down (go below 50)** when:
   - health is getting low, or
@@ -55,7 +55,7 @@ In order of weight:
 
 ## 3b. Contest (every board style)
 
-- **Reroll board (3-star target):** one other player on your carry makes the 3-star much harder. Race only if you hold clearly more copies; otherwise pivot early. Two or more rivals: pivot.
+- **Reroll board (3-star target):** one other player collecting your carry makes the 3-star much harder. Race only if you hold clearly more copies than they do; otherwise pivot early. A player who holds a copy or two but plays a different carry isn't collecting it: count their copies as gone from the shop, and keep going if enough are left. Two or more players collecting it: pivot.
 - **Standard board (2-star 4-cost or 5-cost carry):** one rival barely changes a 2-star search; roll at your normal time. Two or more rivals: plan a carry with the same job as a backup and pivot if the roll misses.
 - **Pivot** means: stop rolling for that unit; keep any 2-star you have and level on pace, or move to a carry with the same job that your items fit.
 

@@ -1,5 +1,6 @@
+import gameRules from "@/data/rules.json";
 import { TEAM_NOTES } from "@/config/rating";
-import { getLevelling } from "@/lib/levelling";
+import { FIND_TWO_STAR_FROM_COST, getLevelling } from "@/lib/levelling";
 import { boardValue, isSparseBoard, median, topBoards } from "./areas";
 import { findCarry, named } from "./board";
 import { listText, strengthComparison, unitKind } from "./describe";
@@ -68,7 +69,7 @@ export function teamNotes(input: GradeInput): string[] {
     const name = carry.name ?? carry.characterId;
     notes.push(
       plan
-        ? `Your carry ${name} was ${unitKind(named(carry))}. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for ${carry.cost}-cost carries is to stay at level ${plan.stayAt} and slow roll until they reach 3 stars, rolling down if your health gets low.`
+        ? `Your carry ${name} was ${unitKind(named(carry))}. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for ${carry.cost}-cost carries is to stay at level ${plan.stayAt}${carry.cost >= FIND_TWO_STAR_FROM_COST ? `, roll for their 2-star first (even below ${gameRules.maxInterestGold} gold),` : ""} and slow roll until they reach 3 stars, rolling down if your health gets low.`
         : `Your carry ${name} was ${unitKind(named(carry))}. Low-cost carries usually need 3 stars to keep up late.`,
     );
   }

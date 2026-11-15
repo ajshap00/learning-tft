@@ -755,14 +755,14 @@
       ],
       "bench": [{ "unitId": "DA_18_Caitlyn", "stars": 1 }],
       "prompt": "Another player is collecting your carry too. What do you do about it?",
-      "context": "Round 3-3, high health. Your board rolls for {{unit:DA_18_Caitlyn}}, a 2-cost carry, at level 6. You hold 4 copies; scouting shows the rival holding 3 on their board and bench. The pool has {{poolCopiesCost2}} copies of each 2-cost unit.",
+      "context": "Round 3-3, high health. Your board rolls for {{unit:DA_18_Caitlyn}}, a 2-cost carry, at level 6. You hold 4 copies; scouting shows that player holding 2 on their board and bench. The pool has {{poolCopiesCost2}} copies of each 2-cost unit.",
       "options": [
-        { "id": "keep", "text": "Keep slow rolling for the 3-star, scouting each round", "note": "With 7 accounted for, at most 18 copies are left and you need 5, and you hold more than the rival: the contest is fine, and slow rolling keeps your interest." },
-        { "id": "change", "text": "Change to a different carry now", "note": "Your carry is already 2-star and plenty of copies are left, so changing throws away a working board for a contest you can win." },
+        { "id": "keep", "text": "Keep slow rolling for the 3-star, scouting each round", "note": "With 6 accounted for, at most 19 copies are left and you need 5. You hold twice the rival's copies, clearly more, so the race is worth running, and slow rolling keeps your interest." },
+        { "id": "change", "text": "Change to a different carry now", "note": "Your carry is already 2-star, plenty of copies are left and you hold clearly more than the rival, so changing throws away a working board for a race you lead." },
         { "id": "rolldown", "text": "Roll down everything now to beat them to it", "note": "At high health with copies to spare, a roll-down spends your interest on a race you don't need to run." }
       ],
       "answer": "keep",
-      "explanation": "Contested is a number, not a feeling: {{poolCopiesCost2}} copies minus your 4 and the rival's 3 leaves at most 18, and the 3-star needs only 5 more. You also hold more copies than the rival, so that contest is fine, and with high health you can keep rolling only the gold above {{maxInterestGold}}. Scout each round: if the count drops too far, settle for the 2-star and level instead.",
+      "explanation": "Contested is a number, not a feeling: {{poolCopiesCost2}} copies minus your 4 and the rival's 2 leaves at most 19, and the 3-star needs only 5 more. One rival makes the 3-star harder, not hopeless: you hold clearly more copies, so keep slow rolling while you stay clearly ahead, rolling only the gold above {{maxInterestGold}} at high health. Scout each round: if the rival catches up or the count drops too far, settle for the 2-star and level instead.",
       "takeaway": "Before you react to a rival, count the copies left against the copies you need.",
       "lesson": { "track": "decisions", "id": "contested-boards" }
     },
@@ -786,7 +786,7 @@
       "context": "Round 4-1, medium health. Your board rolls for {{unit:DA_18_Tristana}}, a 3-cost carry, at level 7. You hold 2 copies, and two other players hold 8 between them, both still rolling. The pool has {{poolCopiesCost3}} copies of each 3-cost unit.",
       "options": [
         { "id": "adapt", "text": "Get the 2-star, then level to 8 and add stronger units", "note": "At most 8 copies are left: the 2-star needs 1 of them, the 3-star 7. A 2-star carry with its items is still a solid core." },
-        { "id": "rolldown", "text": "Roll down for the 3-star anyway", "note": "You'd need 7 of at most 8 copies left while two rivals hunt them too: possible, but very unlikely. At medium health in stage 4, a failed roll-down costs real health. Rolling for it would be fair if only one rival held a few copies, leaving more than half the pool for you." },
+        { "id": "rolldown", "text": "Roll down for the 3-star anyway", "note": "You'd need 7 of at most 8 copies left while two rivals hunt them too: possible, but very unlikely. At medium health in stage 4, a failed roll-down costs real health. Rolling for it would be fair if only one rival were collecting it and you held clearly more copies than they do." },
         { "id": "switch", "text": "Sell everything and switch boards completely", "note": "Too late and too costly: your carry's 2-star is one copy away, and a half-built new board loses stage 4 fights." }
       ],
       "answer": "adapt",

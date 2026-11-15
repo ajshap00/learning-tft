@@ -68,7 +68,7 @@
               "then": "Roll once or twice for the carry's copy, because a 2-star carry could keep the streak alive. Keep the rest for the level 6 roll."
             },
             {
-              "if": "If another player collected your carry",
+              "if": "If another player were collecting your carry",
               "then": "Count the copies: race for the 3-star only if you hold clearly more than they do. Otherwise plan a carry with the same job now, because one rival makes a 3-star much harder."
             }
           ],
@@ -341,8 +341,8 @@
               "then": "Hold instead: with high health and nothing to finish, your health can pay for a loss while the gold earns."
             },
             {
-              "if": "With medium health and a tank pair",
-              "then": "Roll a little more for the pair, even below {{maxInterestGold}} if needed: medium health makes the streak worth more. The board is already winning, though, so set a gold floor and stop there."
+              "if": "If your health were low from earlier losses",
+              "then": "Roll for the tank's 2-star even below {{maxInterestGold}}: at low health, every fight you keep winning saves health, and that comes before interest."
             }
           ],
           "figure": {

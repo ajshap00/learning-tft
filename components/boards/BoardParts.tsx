@@ -1,6 +1,7 @@
 import { HexBoard, UnitPortrait } from "@/components/game/HexBoard";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import type { BoardView } from "@/lib/boards/derive";
+import { itemsCarryId } from "@/lib/boards/present";
 import { baseName } from "@/lib/sets/catalog";
 import { isTankRole } from "@/lib/sets/roles";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
@@ -92,14 +93,15 @@ const ROLE_MARK = { carry: "bg-accent-tint text-accent", tank: "bg-sky-tint text
  * Every unit on the board that holds items, each a card with its picture,
  * name, role mark and its items (36px, each a 44px tap target) with their
  * names in a quiet line under them, so cards line up.
- * The carry comes first, outlined and marked "Carry"; units whose game role
- * is a tank are marked "Tank" and follow it; the rest follow with the most
- * items first. Cards fill a grid that fits as many as the space allows
- * (one column in a narrow lesson picture, two or three across in the wide
- * Boards details).
+ * The unit the damage items go to comes first, outlined and marked "Carry"
+ * (`itemsCarryId`: the board's carry, unless that is a tank holding only
+ * tank items); units whose game role is a tank are marked "Tank" and follow
+ * it; the rest follow with the most items first. Cards fill a grid that fits
+ * as many as the space allows (one column in a narrow lesson picture, two or
+ * three across in the wide Boards details).
  */
 export function ItemHolders({ board }: { board: Pick<BoardView, "pieces" | "carry"> }) {
-  const carryId = board.carry.unit.id;
+  const carryId = itemsCarryId(board.pieces, board.carry.unit.id);
   const roleOf = (unit: BoardView["carry"]["unit"]): keyof typeof ROLE_MARK | null =>
     unit.id === carryId ? "carry" : isTankRole(unit) ? "tank" : null;
   const rank = (unit: BoardView["carry"]["unit"]) => ({ carry: 0, tank: 1, none: 2 })[roleOf(unit) ?? "none"];

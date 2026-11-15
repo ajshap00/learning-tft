@@ -584,16 +584,12 @@ export const PLACE_OPTIONS = {
 export type PlaceOption = keyof typeof PLACE_OPTIONS;
 const PLACES: PlaceOption[] = ["front", "middle", "back"];
 
-/** Who each place suits, said after a pick of that place (with assassins once the roles lesson has taught them). */
-function placeNotes(assassins: boolean): Record<PlaceOption, string> {
-  return {
-    front: "The front row is for tanks, which take the first hits.",
-    middle: "The middle rows sit between: a tank there is reached late, and a damage dealer sooner.",
-    back: assassins
-      ? "The back row is for marksmen and casters, who hit from a distance, and assassins, who wait in its corners."
-      : "The back row is for marksmen and casters, who hit from a distance.",
-  };
-}
+/** Who each place suits, said after a pick of that place. */
+const PLACE_NOTES: Record<PlaceOption, string> = {
+  front: "The front row is for tanks, which take the first hits.",
+  middle: "The middle rows sit between: a tank there is reached late, and a damage dealer sooner.",
+  back: "The back row is for marksmen and casters, who hit from a distance.",
+};
 
 /** True when every space where the job normally stands lies in `spaces` (lib/lessons/role-chart JOB_PLACE). */
 function placeHolds(job: RoleJob, spaces: readonly (readonly [number, number])[]): boolean {
@@ -608,34 +604,25 @@ function standsIn(job: RoleJob, spaces: readonly (readonly [number, number])[]):
 }
 
 /**
- * Jobs with one clear place, per kind. `where-stands` (Fundamentals positioning lesson): tanks in front,
- * marksmen and casters behind. `role-stands` (Intermediate "Know your unit roles") adds assassins, who wait
- * in a back corner.
+ * A unit with one clear place: a melee tank (front row), or a ranged marksman or caster (back row).
+ * Fighters, specialists and assassins are never asked: their spot depends on the unit (assassins:
+ * owner, 2026-11-15).
  */
-const PLACED_JOBS: Record<"where-stands" | "role-stands", ReadonlySet<RoleJob>> = {
-  "where-stands": new Set(["tank", "marksman", "caster"]),
-  "role-stands": new Set(["tank", "marksman", "caster", "assassin"]),
-};
-
-/** A unit whose job is one of `jobs`, and whose range agrees with it. */
-function clearlyPlaced(u: QuizUnit, jobs: ReadonlySet<RoleJob>): boolean {
+function clearlyPlaced(u: QuizUnit): boolean {
   const job = u.role?.job;
-  if (!job || !jobs.has(job)) return false;
   if (job === "tank") return !u.ranged;
   if (job === "marksman" || job === "caster") return u.ranged;
-  return true;
+  return false;
 }
 
 // ---------------------------------------------------------------------------
-// Positioning: where a unit of a given job stands. The Fundamentals kind leaves assassins out; the
-// Intermediate one (unit roles) asks them too, half the time when the set has any, since they are what it adds.
+// Positioning: where a unit of a given job stands. The Fundamentals kind (positioning lesson) and the
+// Intermediate one (unit roles) ask the same jobs, each under its own lesson.
 
 const whereStands =
   (kind: "where-stands" | "role-stands"): Maker =>
   (kit, rng) => {
-    const placed = kit.units.filter((u) => clearlyPlaced(u, PLACED_JOBS[kind]));
-    const assassins = placed.filter((u) => u.role?.job === "assassin");
-    const unit = pick(rng, assassins.length > 0 && rng() < 0.5 ? assassins : placed);
+    const unit = pick(rng, kit.units.filter(clearlyPlaced));
     if (!unit || !unit.role) return null;
     const job = unit.role.job;
     // The one row that holds every space the job stands in.
@@ -653,11 +640,11 @@ const whereStands =
       options: PLACES.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
       keepOrder: true,
       correctOptionId: right[0],
-      explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.${job === "assassin" ? " The corners are the ends of the back row." : ""}`,
-      optionNotes: Object.fromEntries(PLACES.filter((id) => id !== right[0]).map((id) => [id, placeNotes(kind === "role-stands")[id]])),
+      explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.`,
+      optionNotes: Object.fromEntries(PLACES.filter((id) => id !== right[0]).map((id) => [id, PLACE_NOTES[id]])),
       takeaway:
         kind === "role-stands"
-          ? "Place each unit by its job: tanks in front, marksmen and casters behind, assassins in a back corner."
+          ? "Place each unit by its job: tanks in front, marksmen and casters behind. For an assassin, read its ability to pick a spot."
           : "Place each unit by its job: tanks in front, marksmen and casters behind.",
     };
   };

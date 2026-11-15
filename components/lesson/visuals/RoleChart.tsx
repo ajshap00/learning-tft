@@ -84,7 +84,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
         <div {...focusRegion("place")} className="arena flex flex-col items-center gap-3 rounded-control p-3 @md:flex-row">
           <div className="w-full max-w-56 shrink-0">
             <p className="m-0 text-center text-xs font-bold text-primary">Enemy side</p>
-            <MiniBoard spaces={place.spaces} label={`Your board. A ${JOB_NAME[row.job].toLowerCase()} stands ${place.words}.`} />
+            <MiniBoard spaces={place.spaces} label={`Your board. ${/^[AEIOU]/.test(JOB_NAME[row.job]) ? "An" : "A"} ${JOB_NAME[row.job].toLowerCase()} stands ${place.words}.`} />
             <p className="m-0 mt-1 text-center text-xs font-bold text-ink-muted">Your side</p>
           </div>
           <p className="m-0 text-base leading-snug">

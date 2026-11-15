@@ -44,7 +44,7 @@ export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSectio
   { id: "decisions", section: "fundamentals", name: "Health and losses", blurb: "How much health a lost fight costs." },
   { id: "boards", section: "fundamentals", name: "Boards", blurb: "Who holds which item, and carries on real boards." },
   { id: "streaks", section: "fundamentals", name: "Streaks", blurb: "Streak gold, step by step." },
-  { id: "roles", section: "fundamentals", name: "Unit roles", blurb: "Where each role stands, assassins included." },
+  { id: "roles", section: "fundamentals", name: "Unit roles", blurb: "Where tanks, marksmen and casters stand." },
   { id: "shop-odds", section: "fundamentals", name: "Shop odds", blurb: "Which unit costs your shop shows at each level." },
   { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
   { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your components and who holds it." },

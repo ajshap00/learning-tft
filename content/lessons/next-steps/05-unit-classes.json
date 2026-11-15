@@ -64,10 +64,10 @@
       "heading": "Assassins and specialists",
       "lines": [
         "Assassins gain mana from each attack. They take less damage from enemies they aren't hitting.",
-        "Assassins usually start in a back corner, ready to reach the enemy's back line.",
+        "An assassin's spot depends on the unit, so read its ability. Some leap to the farthest or lowest-health enemy nearby, and others rush through a group.",
         "Specialists gain their mana in their own way, so read a specialist's ability to see how it works."
       ],
-      "figure": {"kind": "checklist", "title": "Two unusual roles", "items": ["Assassins gain mana from each attack", "They take less damage from enemies they aren't hitting", "They start in a back corner", "Specialists: read the ability to see how they gain mana"]},
+      "figure": {"kind": "checklist", "title": "Two unusual roles", "items": ["Assassins gain mana from each attack", "They take less damage from enemies they aren't hitting", "Their spot depends on the unit: read its ability", "Specialists: read the ability to see how they gain mana"]},
       "focus": "jobs"
     },
     {
@@ -75,7 +75,7 @@
       "lines": [
         "A board needs tanks and fighters in front and damage dealers behind. Without a front line, enemies reach your damage dealers at once.",
         "The role tells you where a unit stands and how fast it casts.",
-        "Tanks stand in the front row, with fighters beside or just behind them. Marksmen and casters go in the back row, and assassins in a back corner.",
+        "Tanks stand in the front row, with fighters beside or just behind them. Marksmen and casters go in the back row. For assassins and specialists, read the ability to pick a spot.",
         "The main picture shows this set's units for each role."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "front"},

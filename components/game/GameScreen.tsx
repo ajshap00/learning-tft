@@ -25,6 +25,7 @@ import {
   shopOddsFor,
   xpToNextLevel,
   BENCH_SLOTS,
+  BOARD_ROWS,
   type Piece,
   type Place,
   type SandboxKit,
@@ -106,6 +107,7 @@ export function GameScreen({
   asking = false,
   startPicked,
   parts = true,
+  coach,
 }: {
   screen: DemoScreen;
   highlight?: ScreenAreaId;
@@ -136,6 +138,11 @@ export function GameScreen({
    * as they were) while a lesson task is done on the picture itself.
    */
   parts?: boolean;
+  /**
+   * A lesson coach's short copy (components/lesson/TryIt `CoachStrip`), shown in the frame right under the
+   * picture below `lg`, where the coach above scrolls out of view while you play.
+   */
+  coach?: ReactNode;
 }) {
   const [picked, setPicked] = useState<ScreenAreaId | null>(startPicked === undefined ? (highlight ?? "board") : startPicked);
   const area = picked ? SCREEN_AREAS[picked] : null;
@@ -570,7 +577,8 @@ export function GameScreen({
                   inviting={held !== null}
                   label={playing ? "Your board" : undefined}
                   hexLabel={(row, col, piece) => {
-                    const where = `row ${row + 1}${row === 0 ? " (front)" : row === 3 ? " (back)" : ""}, space ${col + 1}`;
+                    // Two front rows nearest the enemy and two back rows, as the positioning lesson teaches.
+                    const where = `row ${row + 1} (${row < BOARD_ROWS / 2 ? "front" : "back"}), space ${col + 1}`;
                     if (!piece) return `Empty board space, ${where}${held ? ". Put it here" : ""}`;
                     const target = game ? pieceAt(game, { at: "board", row, col }) : undefined;
                     return `${target ? describePiece(target) : piece.unit.name}, board ${where}`;
@@ -729,6 +737,7 @@ export function GameScreen({
             </div>
           </div>
         </div>
+        {coach && <div className="border-t border-line bg-surface px-2 pt-2.5 pb-1 sm:px-3 lg:hidden">{coach}</div>}
         {/* The status strip under the picture: the same in both modes, so switching does not make the page jump. */}
         <div className="flex flex-col gap-1 border-t border-line bg-surface px-2 py-2 sm:flex-row sm:items-stretch sm:gap-2 sm:px-3">
           <p

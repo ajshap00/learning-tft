@@ -4,6 +4,8 @@ import { damageFit } from "@/lib/game/item-fit";
 import {
   activeTraitIds,
   allPieces,
+  BOARD_COLS,
+  shopOddsFor,
   xpToNextLevel,
   type SandboxKit,
   type SandboxSetup,
@@ -40,6 +42,12 @@ export type PracticeTask = {
   hint: string;
   /** Kind confirmation shown once it is done. */
   praise: string;
+  /**
+   * Optional: while the task waits, one line saying why the moment does not
+   * count yet (the coach shows it as "Not quite: …"), or null when there is
+   * nothing to correct. Same arguments as `done`.
+   */
+  notQuite?: (state: SandboxState | null, picked: ScreenAreaId | null, start: SandboxState | null) => string | null;
   /**
    * Whether it is done. `state` is the practice round (null in look mode),
    * `picked` the last part of the screen the player picked (null until they
@@ -97,6 +105,10 @@ function team(ctx: PracticeContext) {
 /** A unit on its early (or saved) space, for a setup's board. */
 const at = (p: ExamplePiece) => ({ unit: p.unit, row: p.row, col: p.col });
 
+/** Units bought in this round (not in the starting moment), bench first. */
+const boughtPieces = (state: SandboxState | null, start: SandboxState | null) =>
+  state && start ? allPieces(state).filter((p) => p.uid >= start.nextUid) : [];
+
 const holding = (state: SandboxState | null, unitId: string) => (state ? allPieces(state).find((p) => p.unit.id === unitId) : undefined);
 const onBoardAt = (state: SandboxState | null, unitId: string) => state?.board.find((p) => p.unit.id === unitId);
 
@@ -140,24 +152,25 @@ function gold(ctx: PracticeContext): PracticePlan | null {
   const { kit, press = "Click" } = ctx;
   const t = team(ctx);
   if (!t) return null;
-  // The dearest other early unit waits on the bench: selling it after a cheap buy reaches the interest line.
-  const spare = [...t.others].sort((a, b) => b.unit.cost - a.unit.cost)[0].unit;
   const used = [t.melee.unit, t.ranged.unit, ...t.others.map((p) => p.unit)];
   const shop = [1, 2, 1, 2, 1].map((cost) => {
     const unit = pickUnit(kit, used, (u) => u.cost === cost) ?? pickUnit(kit, used);
     if (unit) used.push(unit);
     return unit ?? null;
   });
+  // One gold above the interest line: the cheapest card keeps you on it, a pricier one drops you below. The choice is the lesson.
   const target = rules.interestPerGold;
+  const spare = Math.min(...shop.flatMap((u) => (u ? [u.cost] : [])));
+  if (!Number.isFinite(spare)) return null;
+  const start = target + spare;
   return {
     mode: "play",
     highlight: "shop",
     seed: 3,
     setup: {
-      gold: target - 1,
+      gold: start,
       level: 3,
       shop,
-      bench: [{ unit: spare }],
       board: [at(t.melee), at(t.ranged)],
     },
     tasks: [
@@ -169,18 +182,22 @@ function gold(ctx: PracticeContext): PracticePlan | null {
         target: "gold",
       },
       {
-        instruction: "Buy one unit from the shop.",
-        why: "The shop is the row of cards at the bottom. The number on a card is its cost in gold.",
-        hint: "Press any card in the shop. The unit goes to your bench, the row under the board.",
-        praise: "Bought. Your gold went down by the unit's cost.",
-        done: (s) => (s?.counts.bought ?? 0) >= 1,
-      },
-      {
-        instruction: `End with ${target} gold or more.`,
-        why: `Interest: at the end of a round you earn ${rules.interestPerStep} extra gold for every ${target} gold you hold, up to ${rules.maxInterest} a round.`,
-        hint: "Selling a unit gives its gold back. Press a unit on your bench to pick it up, then press Sell.",
-        praise: `${target} gold or more. In a real game that would earn you interest at the end of the round.`,
-        done: (s) => (s?.gold ?? 0) >= target,
+        instruction: `Buy a unit and still end on ${target} gold or more.`,
+        why: `Interest: at the end of a round you earn ${rules.interestPerStep} extra gold for every ${target} gold you hold, up to ${rules.maxInterest} a round. The number on a shop card is its cost in gold.`,
+        hint: `You have ${start} gold, so you can spend ${spare} and stay on ${target}. Look for a ${spare}-cost unit and press its card.`,
+        praise: `Still on ${target} gold. In a real game that earns interest at the end of the round. Spend what's above each ${target}, and keep the rest.`,
+        done: (s, _p, first) => boughtPieces(s, first).length >= 1 && (s?.gold ?? 0) >= target,
+        notQuite: (s, _p, first) => {
+          if (!s || s.gold >= target) return null;
+          // Gold spent on rerolls or experience does not come back.
+          if (s.counts.rerolls + s.counts.xpBought > 0) return `you're on ${s.gold} gold, under ${target}, and gold spent on a reroll or experience doesn't come back. Press Start over and buy a unit only.`;
+          if (s.counts.bought < 1) return null;
+          const last = boughtPieces(s, first).at(-1);
+          const undo = last
+            ? `Sell ${last.unit.name} back to get its gold (press it on your bench, then press Sell), then pick a cheaper card.`
+            : "Sell the unit you bought to get its gold back, then pick a cheaper card.";
+          return `you're on ${s.gold} gold, under ${target}, so this round earns less interest. ${undo}`;
+        },
       },
     ],
   };
@@ -314,37 +331,63 @@ function items(ctx: PracticeContext): PracticePlan | null {
   };
 }
 
+/**
+ * Lesson 7, "Level up or reroll?": a full board, and a second copy of two of
+ * its units waiting on the bench, so two pairs and rolling is the right buy
+ * (the lesson's cards: pairs mean roll; a unit that would switch on a trait
+ * means level). A second copy adds no trait (a trait counts each different
+ * unit once), so leveling to field one adds little. The pairs are the
+ * cheapest units fighting that the shop can show at this level, so a reroll
+ * can find the third copy. The coach answers either move.
+ */
 function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
   const { kit } = ctx;
   const t = team(ctx);
   if (!t) return null;
-  const [third, waitingPiece] = t.others;
-  const waiting = waitingPiece.unit;
+  const field = [t.melee, t.others[0], t.ranged];
   const level = 3;
-  const presses = Math.ceil(xpToNextLevel(level) / kit.rules.xpPerBuy);
+  const odds = shopOddsFor(level, kit.rules);
+  const pairs = field
+    .map((p) => p.unit)
+    .filter((u) => (odds[u.cost - 1] ?? 0) > 0)
+    .sort(byCost)
+    .slice(0, 2);
+  if (pairs.length < 2) return null;
+  // A fixed first shop without the pairs' third copies, so the choice is level or roll, not a cheap buy.
+  const used = [t.melee.unit, t.ranged.unit, ...t.others.map((p) => p.unit)];
+  const shop = [1, 1, 2, 1, 2].map((cost) => {
+    const unit = pickUnit(kit, used, (u) => u.cost === cost) ?? pickUnit(kit, used);
+    if (unit) used.push(unit);
+    return unit ?? null;
+  });
+  const gold = rules.xpCost + rules.rerollCost * 2;
+  const owned = rules.copiesToUpgrade - 1;
+  const both = `${pairs[0].name} and ${pairs[1].name}`;
+  const rolled = (s: SandboxState | null) => (s?.counts.rerolls ?? 0) >= 1;
   return {
     mode: "play",
     highlight: "level",
     seed: 7,
     setup: {
-      gold: rules.xpCost * presses + rules.rerollCost,
+      gold,
       level,
-      bench: [{ unit: waiting }],
-      board: [at(t.melee), at(third), at(t.ranged)],
+      shop,
+      // One copy of each fights; the rest of each pair waits on the bench.
+      bench: pairs.flatMap((unit) => Array.from({ length: owned - 1 }, () => ({ unit }))),
+      board: field.map(at),
     },
     tasks: [
       {
-        instruction: `Buy experience until you reach level ${level + 1}.`,
-        why: "Your level sets how many units can fight at once. Experience raises it, and buying experience costs gold.",
-        hint: `Press Buy XP at the bottom left. Each press gives ${rules.xpPerBuy} experience for ${rules.xpCost} gold. The blue bar shows how close you are.`,
-        praise: `Level ${level + 1}. One more unit can fight now.`,
-        done: (s) => (s?.level ?? 0) >= level + 1,
-      },
-      {
-        instruction: `Move ${waiting.name} from your bench onto the board.`,
-        hint: `Press ${waiting.name} on the bench, then press an empty space on the board.`,
-        praise: `${level + 1} units fighting instead of ${level}. That is what leveling buys you.`,
-        done: (s) => (s?.board.length ?? 0) >= level + 1,
+        instruction: "Level up or reroll? Make your move.",
+        why: `Your board is full at level ${level}. You own ${owned} copies each of ${both}: one of each fights, and the other waits on your bench. You have ${gold} gold.`,
+        hint: `Use the lesson's test. Pairs mean roll: each reroll is a chance at the third copy that makes a 2-star. A unit on your bench that would switch on a trait means level. Then press Reroll or Buy XP.`,
+        praise: `Rolling was the right buy: with pairs of ${both}, each reroll is a chance at the third copy that makes a 2-star. Leveling wins instead when the new slot gets a unit worth adding, like one that switches on a trait.`,
+        done: rolled,
+        notQuite: (s) => {
+          if (!s || rolled(s) || s.counts.xpBought < 1) return null;
+          const next = s.gold >= rules.rerollCost ? "You still have gold to reroll." : "Press Start over and try the other move.";
+          return `leveling pays off when the new slot gets a unit worth adding, like one that switches on a trait. Second copies of ${both} add no trait, so rolling for the third copy is the better buy. ${next}`;
+        },
       },
     ],
   };
@@ -391,12 +434,40 @@ function shopOdds(ctx: PracticeContext): PracticePlan | null {
   };
 }
 
+/** The board's front rows (nearest the enemy, the top of the picture) and back rows, as lesson 8's cards teach. */
+export const FRONT_ROWS = [0, 1];
+export const BACK_ROWS = [2, 3];
+
+/**
+ * Whether the unit `carryId` stands guarded: in a back row, with a melee unit
+ * (a tank) in front of it or beside it on the same side of the board, that is
+ * in a row no further back, and in the next column or the same half.
+ */
+export function guarded(state: SandboxState | null, carryId: string): boolean {
+  const carry = onBoardAt(state, carryId);
+  if (!state || !carry || !BACK_ROWS.includes(carry.row)) return false;
+  const middle = Math.floor(BOARD_COLS / 2);
+  const half = (col: number) => Math.sign(col - middle);
+  return state.board.some(
+    (p) =>
+      p.uid !== carry.uid &&
+      !p.unit.ranged &&
+      p.row <= carry.row &&
+      (Math.abs(p.col - carry.col) <= 1 || (half(p.col) !== 0 && half(p.col) === half(carry.col))),
+  );
+}
+
 function positioning(ctx: PracticeContext): PracticePlan | null {
   const t = team(ctx);
   if (!t) return null;
   // The mistake to fix: the board's melee unit in the back row and its ranged unit in front.
   const melee = t.melee.unit;
   const ranged = t.ranged.unit;
+  const moved = (s: SandboxState | null, start: SandboxState | null, unitId: string) => {
+    const now = onBoardAt(s, unitId);
+    const then = onBoardAt(start, unitId);
+    return Boolean(now && then && (now.row !== then.row || now.col !== then.col));
+  };
   return {
     mode: "play",
     highlight: "board",
@@ -406,23 +477,33 @@ function positioning(ctx: PracticeContext): PracticePlan | null {
       level: 2,
       board: [
         { unit: melee, row: 3, col: 2 },
-        { unit: ranged, row: 0, col: 4 },
+        { unit: ranged, row: 0, col: 3 },
       ],
     },
     tasks: [
       {
-        instruction: `Move ${melee.name} to the front row.`,
-        why: `${melee.name} is melee: it fights up close, so it should meet the enemy first. The front row is the top row, nearest the enemy side.`,
-        hint: `Press ${melee.name} in the bottom row, then press any space in the top row.`,
+        instruction: `Move ${melee.name} to the front.`,
+        why: `${melee.name} is melee: it fights up close, so it should meet the enemy first. The front rows are the top two rows, nearest the enemy side.`,
+        hint: `Press ${melee.name} in the bottom row, then press any space in the top two rows.`,
         praise: "Tough melee units in front take the first hits.",
-        done: (s) => onBoardAt(s, melee.id)?.row === 0,
+        done: (s) => FRONT_ROWS.includes(onBoardAt(s, melee.id)?.row ?? -1),
+        notQuite: (s, _p, start) =>
+          moved(s, start, melee.id) && !FRONT_ROWS.includes(onBoardAt(s, melee.id)?.row ?? -1)
+            ? "that's still one of the back rows. The front rows are the top two, nearest the enemy."
+            : null,
       },
       {
-        instruction: `Move ${ranged.name} to the back row.`,
-        why: `${ranged.name} is ranged: it attacks from a distance, so it is safer at the back.`,
-        hint: `Press ${ranged.name}, then press any space in the bottom row.`,
-        praise: "Your ranged unit is now safer in the back row, behind your front row.",
-        done: (s) => onBoardAt(s, ranged.id)?.row === 3,
+        instruction: `Move ${ranged.name} to the back, guarded by ${melee.name}.`,
+        why: `${ranged.name} is ranged: it attacks from a distance, so it is safer in the back rows. Keep ${melee.name} in front of it or right beside it, on the same side, so enemies reach ${melee.name} first.`,
+        hint: `Press ${ranged.name}, then press a space in the bottom two rows, behind ${melee.name} or right beside it.`,
+        praise: `${ranged.name} is safe in the back, with ${melee.name} guarding it to take the first hits.`,
+        done: (s) => guarded(s, ranged.id),
+        notQuite: (s, _p, start) => {
+          const carry = onBoardAt(s, ranged.id);
+          if (!carry || !moved(s, start, ranged.id)) return null;
+          if (!BACK_ROWS.includes(carry.row)) return "that's still one of the front rows. The back rows are the bottom two.";
+          return `${ranged.name} is in the back, but ${melee.name} isn't in front of it or beside it, so nothing guards it. Move it behind ${melee.name} or right beside it.`;
+        },
       },
     ],
   };

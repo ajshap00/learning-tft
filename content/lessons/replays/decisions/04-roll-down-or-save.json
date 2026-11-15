@@ -65,7 +65,7 @@
             },
             {
               "if": "On a long win streak",
-              "then": "Roll a little to keep it, because a streak is worth paying for while your board keeps winning."
+              "then": "Roll once or twice for the carry's copy, because a 2-star carry could keep the streak alive. Keep the rest for the level 6 roll."
             },
             {
               "if": "If another player collected your carry",
@@ -103,30 +103,30 @@
           "explanation": "A 4-cost carry is hard to find at level 7, and level 8 makes 4-cost units far more common, so level first, then roll. Saving for level 9 suits boards built on 5-cost units and costs health meanwhile."
         },
         {
-          "question": "It's stage 5, your health is low, and your board is at its final level with upgrades still to find. How much interest do you protect?",
+          "question": "It's 5-3, your health is low and you're level 8 with {{maxInterestGold}} gold. Your carry is 2-star, but your main tank and another unit are still 1-star with pairs on the bench. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Most of it: keep {{maxInterestGold}} so interest stays full"
+              "text": "Keep {{maxInterestGold}} and roll only what's above it"
             },
             {
               "id": "b",
-              "text": "Little: winning the next fight matters more now"
+              "text": "Roll down now for those upgrades"
             },
             {
               "id": "c",
-              "text": "Some: roll a little, and keep the rest for next stage"
+              "text": "Roll a little now and the rest next round"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Late in the game few rounds are left for interest to pay you back, while every loss costs more. With low health, winning the next fight matters more than interest."
+          "explanation": "Stage 5 losses are big and few rounds are left for interest to pay you back, so at low health the gold should become upgrades now. Keeping {{maxInterestGold}} protects income you may not survive to use. Splitting the roll sends a weaker board into the next fight, and one more loss may knock you out."
         },
         {
-          "question": "Your roll-down worked, and your board now wins its fights. What next?",
+          "question": "It's 4-2. You leveled to 8 and rolled down, and now your carry and main tank are 2-star and the board won its last fight easily. Your health is high and you have little gold left. What next?",
           "options": [
             {
               "id": "a",
-              "text": "Keep rolling a little each round for more upgrades"
+              "text": "Keep rolling a little each round for 3-stars"
             },
             {
               "id": "b",
@@ -138,7 +138,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Saved gold is there to buy a strong board when it matters. Once the board wins, more rolls add little, so let interest build back up."
+          "explanation": "The big roll's job was a board that wins, and you have one. More rolls now buy small gains, while gold built back toward {{maxInterestGold}} earns interest for later upgrades. Rolling every round keeps your gold low for little, and rolling the rest leaves nothing if the board slips."
         }
       ]
     },
@@ -200,7 +200,7 @@
           "changes": [
             {
               "if": "With high health",
-              "then": "Keep {{maxInterestGold}} and spend only what's above it, because your health can still pay for a loss."
+              "then": "Still level to 8 for the extra unit, but roll less, because your health can still pay for a loss."
             },
             {
               "if": "If your carry were still 2-star",
@@ -260,23 +260,23 @@
           "explanation": "Copies other players hold are copies you can't find, so the same gold buys fewer hits. Pick your floor first and stop there. Rolling to zero chases copies that may not be there, and rivals rarely sell a unit they're building around."
         },
         {
-          "question": "Your carry is a 1-cost unit you want at 3-star. Do you level to 8 before rolling?",
+          "question": "It's 3-1 and your board is built on a 1-cost carry you want at 3-star. You're level 5, your health is high and you hold a few gold over {{maxInterestGold}}. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "No: level to 7 first, then roll for the 3-star there"
+              "text": "Level to 6 first, then roll there"
             },
             {
               "id": "b",
-              "text": "No: stay low, where 1-cost units are common, and roll there"
+              "text": "Stay at level 5 and roll the gold above {{maxInterestGold}}"
             },
             {
               "id": "c",
-              "text": "Yes: level 8 adds a slot, so the 3-star helps more"
+              "text": "Save toward level 8 and do your big roll there"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Boards built on cheap 3-stars stay at one level and roll there, because their units are most common at a low level. Spending at another plan's moment wastes gold."
+          "explanation": "Boards built on cheap 3-stars stay low and roll there, because their units are most common at a low level, and each level up makes them rarer. With high health, rolling only the gold above {{maxInterestGold}} keeps interest at its most. Saving for a big roll at 8 is the plan for boards built on pricier carries."
         }
       ]
     },
@@ -328,11 +328,11 @@
           "matters": [
             "The big roll has done its job: you're level 8 and your carry is 2-star.",
             "You're on a streak of {{streakLength}} wins and your health is high.",
-            "You hold {{spareGold}} gold above {{maxInterestGold}}, which earns no extra interest."
+            "You're at level 8, the level this board rolls at, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
           "why": [
             "Once your board wins, stop the big spending and let interest build back up.",
-            "Rolling only the spare keeps +{{interest}} gold in interest coming. It also gives the tank a few chances at its 2-star, which helps protect the streak.",
+            "A few rerolls with that gold give the tank chances at its 2-star, an upgrade that helps protect the streak, and +{{interest}} gold in interest keeps coming.",
             "Level 9 can come later, once your gold has built back and a strong unit is ready for the new slot."
           ],
           "changes": [
@@ -342,7 +342,7 @@
             },
             {
               "if": "With medium health and a tank pair",
-              "then": "Roll for the pair now, even below {{maxInterestGold}} if needed, because at medium health you roll when pairs are there."
+              "then": "Roll for the pair now, even below {{maxInterestGold}} if needed, because you're at your rolling level in stage 4 and medium health can't wait."
             }
           ],
           "figure": {
@@ -357,7 +357,7 @@
       ],
       "checks": [
         {
-          "question": "Your board stays at level 6 for a 2-cost carry. Your health is high and you hold well under {{maxInterestGold}} gold. What fits?",
+          "question": "It's 3-3 and your board stays at level 6 for a 2-cost carry. It's winning most fights, your health is high and you hold well under {{maxInterestGold}} gold. What fits?",
           "options": [
             {
               "id": "a",
@@ -373,7 +373,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "High health lets you search slowly. Reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at its highest, +{{maxInterest}} gold, while each round still gives you chances. The board stays at level 6, where its 2-cost carry is common."
+          "explanation": "This board stays at level 6, where its 2-cost carry is common, so it has no next level to save for. High health lets it search slowly: reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at +{{maxInterest}} while each round still gives you chances. Leveling to 7 makes the carry rarer."
         },
         {
           "question": "It's 3-5. Your board's carry is a 4-cost unit, and you're level 6 with medium health, no pairs on your bench and about {{maxInterestGold}} gold. Do you roll down now?",
@@ -395,23 +395,23 @@
           "explanation": "At level 6 a 4-cost carry is rare, and with no pairs each reroll has little to finish, so the gold buys shop after shop you can't use. Level first, then roll. Half-rolling now still spends gold at the wrong level."
         },
         {
-          "question": "Late in stage 5 your health is high, but your board is at its final level with upgrades still to find. Is keeping full interest still worth much?",
+          "question": "It's 5-5 and your health is high. Your board is at its final level, you hold well over {{maxInterestGold}} gold, and two of your units are still 1-star with pairs on the bench. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Yes: interest keeps paying for as long as you hold the gold"
+              "text": "Hold: high health lets you keep earning interest"
             },
             {
               "id": "b",
-              "text": "Less and less: few rounds are left for it to pay you back"
+              "text": "Roll for those upgrades now"
             },
             {
               "id": "c",
-              "text": "Still a lot: high health usually means you can keep holding"
+              "text": "Roll only the gold above {{maxInterestGold}} each round"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Interest needs rounds to pay you back, and late in the game there are few left. Gold you still hold when the game ends buys nothing, so spend it on the upgrades that remain."
+          "explanation": "Interest needs rounds to pay you back, and late in stage 5 few are left, so gold you still hold at the end buys nothing. High health doesn't change how few rounds remain. Rolling only the gold above {{maxInterestGold}} keeps protecting income you won't get to use, so roll for the upgrades now."
         }
       ]
     }

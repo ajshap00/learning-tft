@@ -109,7 +109,7 @@ describe("economy questions", () => {
     // Read the facts back from the words; every moment that fits them must give the keyed move.
     for (const q of qs.filter((x) => x.kind === "spend-or-save")) {
       const p = q.prompt;
-      const health = /health is high/.test(p) ? "high" : /health is medium/.test(p) ? "medium" : /low on health/.test(p) ? "low" : null;
+      const health = /health is high/i.test(p) ? "high" : /health is medium/i.test(p) ? "medium" : /low on health/i.test(p) ? "low" : null;
       expect(health, q.key).not.toBeNull();
       // The "no" wording is checked first: "several pairs but no strong unit" names a strong unit only to deny it.
       const said = <T,>(no: RegExp, yes: RegExp, a: T, b: T): T[] => (no.test(p) ? [b] : yes.test(p) ? [a] : [a, b]);
@@ -117,8 +117,16 @@ describe("economy questions", () => {
       const winStreak = said(/not on a win streak/, /on a long win streak/, true, false);
       const pairs = said(/no pairs/, /several pairs/, true, false);
       const unitReady = said(/no strong unit/, /strong unit/, true, false);
+      // The board type, in the maker's words (BOARD_WORDS): a board that levels up, or one that stays low on purpose.
+      const reroll = said(/board that levels up/, /board stays at on purpose/, true, false);
       const fits: Situation[] = allSituations().filter(
-        (s) => s.health === health && gold.includes(s.gold) && winStreak.includes(s.winStreak) && pairs.includes(s.pairs) && unitReady.includes(s.unitReady),
+        (s) =>
+          s.health === health &&
+          reroll.includes(s.reroll) &&
+          gold.includes(s.gold) &&
+          winStreak.includes(s.winStreak) &&
+          pairs.includes(s.pairs) &&
+          unitReady.includes(s.unitReady),
       );
       expect(fits.length, q.key).toBeGreaterThan(0);
       for (const s of fits) expect(decide(s).move, `${q.key}: ${p}`).toBe(q.correctOptionId);

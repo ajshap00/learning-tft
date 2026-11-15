@@ -69,7 +69,7 @@
             },
             {
               "if": "If the streak were six wins",
-              "then": "Spend only enough to keep winning, because your health is safe and the streak pays the same gold either way."
+              "then": "Spend only a little, like a roll or two for a pair, because your health is safe and saved gold keeps your levels on pace."
             }
           ],
           "exception": "If one finished pair already makes the board strong enough to win, stop rolling there and start rebuilding your gold. Ending a loss streak doesn't mean spending every coin.",
@@ -119,23 +119,23 @@
           "explanation": "At the carousel the players with the least health pick first. So an earlier pick is one thing a loss streak gives you. You pay for it with the health you lost."
         },
         {
-          "question": "You're on a loss streak in stage 3 with medium health and a pile of saved gold. When is it time to spend it?",
+          "question": "It's 3-5 and you've lost five in a row. Your health has dropped to medium, and you hold a pile of saved gold. When do you plan to spend it?",
           "options": [
             {
               "id": "a",
-              "text": "Soon, by stage 4 at the latest, while you still have health"
+              "text": "By 4-1 at the latest, while you still have health"
             },
             {
               "id": "b",
-              "text": "Not until stage 6, so the gold keeps growing"
+              "text": "In stage 5, so the gold keeps growing"
             },
             {
               "id": "c",
-              "text": "Once the streak ends, so you keep the streak gold"
+              "text": "Once the streak ends by itself, so you keep the streak gold"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Every loss costs health, and losses grow each stage. So a loss streak has to end in time. Spend the saved gold on stabilizing by stage 4, or sooner if your health drops fast."
+          "explanation": "Every loss costs health, and losses grow each stage, so a loss streak has to end in time. Spend the saved gold on stabilizing by stage 4, or sooner if your health drops fast. Waiting for stage 5 lets bigger losses pile up, and a streak you don't end yourself can run until your health is gone."
         }
       ],
       "figures": {
@@ -176,7 +176,7 @@
           "options": [
             {
               "id": "roll",
-              "text": "Roll for your two pairs so the board starts winning",
+              "text": "Roll a time or two for your two pairs",
               "risk": "You give up some interest, and if the rolls miss, you're lower on gold without a stronger board."
             },
             {
@@ -194,12 +194,12 @@
           "matters": [
             "Your last fight broke the pattern again, so your streak is only {{streakLength}} long and pays nothing.",
             "Mixed results are the worst spot: you lose health in the fights you lose and get no bonus for it.",
-            "Two pairs on the bench mean rolls can upgrade units that already fight. That's how mixed results turn into wins."
+            "Two pairs on the bench mean a roll or two can upgrade units that already fight, and stage 4 losses only get bigger."
           ],
           "why": [
             "The way out of the worst spot is to get strong enough to win most fights. Finished pairs are the quickest way there.",
             "Losing on purpose is never the answer, because you pay health every round and may not be able to stop in time.",
-            "Once a win streak starts, keep spending enough to keep it alive, because then it pays you back."
+            "Once the board starts winning, stop rolling and let your gold build back up, because a winning board needs only small spends."
           ],
           "changes": [
             {
@@ -212,7 +212,7 @@
             },
             {
               "if": "With low health",
-              "then": "Roll now and keep rolling until the board can win, because saved gold is no use once you're knocked out."
+              "then": "Roll down at level 6 and keep going until the board can win, because saved gold is no use once you're knocked out."
             }
           ],
           "figure": {
@@ -340,7 +340,7 @@
           "why": [
             "A win streak pays three ways: bonus gold, health you keep and health the other player loses. So it's worth paying a little for.",
             "Leveling adds a sure extra unit for part of your gold. A big roll with no pairs might find nothing.",
-            "Keeping a streak means spending enough to stay the strongest, not everything you have."
+            "Keeping a streak means a small spend that makes the board stronger, like this level, not everything you have."
           ],
           "changes": [
             {
@@ -349,7 +349,7 @@
             },
             {
               "if": "With nothing ready on the bench",
-              "then": "Hold, or roll a little if you hold pairs, because a level with nothing to add buys you little."
+              "then": "Spend a roll or two if you hold pairs; otherwise hold and build your gold toward the next level."
             },
             {
               "if": "With all units 1-star and no items",

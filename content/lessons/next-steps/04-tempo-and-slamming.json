@@ -33,8 +33,8 @@
       "lines": [
         "Slamming means making a finished item straight away from the components you have.",
         "You build it now instead of waiting for the components of the perfect item.",
-        "When you hold several components, look at which one you'll have left after building. That component decides what you can finish next.",
-        "With three components, you choose which two to build. Once your carry is set, leave the component its item needs. Before then, leave a component that suits many boards."
+        "When you hold several components, first pick the item that makes a unit on your board stronger right now, for the job it does.",
+        "If two items would help about the same, look at the component you'd have left. Once your carry is set, keep the one its key item needs. Before then, keep one that suits many boards."
       ],
       "figure": {"kind": "recipe", "item": "opening"}
     },
@@ -100,7 +100,7 @@
   "recap": [
     "Slamming buys strength now, though your final items may be less perfect; for a beginner that trade is usually worth it.",
     "Low health calls for building now, while a healthy, winning board can hold a component needed for your carry's most important item.",
-    "Keep the component your set carry's item needs; with no carry yet, keep one that suits many boards."
+    "Build the item that helps your board most now; the component left over only breaks a tie between two good items."
   ],
   "checks": [
     {

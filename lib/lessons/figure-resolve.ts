@@ -829,13 +829,16 @@ export function healthBar(before: number, damage: number, max: number = rules.st
 
 const KIND_WORDS: Record<AugmentCardView["kind"], string> = { economy: "Economy", combat: "Combat", item: "Item", trait: "Trait", direction: "Team plan" };
 
-function resolveAugments(ctx: Context, show: "kinds" | "economy"): FigureView | null {
+/** Example cards from the lesson's augment moments; with a round, only the moments at that round, so every card can appear there. */
+function resolveAugments(ctx: Context, show: "kinds" | "economy", round?: string): FigureView | null {
   const view = lessonAugmentView(ctx.setNumber, ctx.lookup);
   if (!view?.real) return null;
-  const all = view.situations.flatMap((s) => Object.values(s.offers).flat() as AugmentCardView[]);
+  const situations = round ? view.situations.filter((s) => s.facts?.round === round) : view.situations;
+  const all = situations.flatMap((s) => Object.values(s.offers).flat() as AugmentCardView[]);
   let cards: AugmentCardView[] = [];
   if (show === "kinds") {
-    const first = view.situations[0];
+    const first = situations[0];
+    if (!first) return null;
     cards = (Object.values(first.offers) as AugmentCardView[][]).map((slot) => cardAt(slot, 0));
   } else {
     const seen = new Set<string>();
@@ -895,6 +898,6 @@ export function resolveFigure(spec: FigureSpec): FigureView | null {
     case "health":
       return resolveHealth(ctx, spec);
     case "augments":
-      return resolveAugments(ctx, spec.show);
+      return resolveAugments(ctx, spec.show, spec.round);
   }
 }

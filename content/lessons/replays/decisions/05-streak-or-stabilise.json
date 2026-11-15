@@ -62,7 +62,7 @@
           "changes": [
             {
               "if": "With high health",
-              "then": "You could hold a little longer and roll only the gold above {{maxInterestGold}}, but don't carry the streak past stage 3."
+              "then": "This board rolls at level 6, so you could hold a little longer and slow roll the gold above {{maxInterestGold}}, but don't carry the streak past stage 3."
             },
             {
               "if": "On a board that levels to 8 first",
@@ -191,17 +191,17 @@
           ],
           "why": [
             "A streak is worth paying for only while spending makes you stronger, and here the board you already have is what's winning.",
-            "With no pairs, nothing to add and no spare gold, holding is right even on a win streak.",
+            "With no pairs, nothing to add and no gold above {{maxInterestGold}}, holding is right even on a win streak.",
             "Holding builds gold for level 9 later, and scouting each round tells you if the lobby has caught up."
           ],
           "changes": [
             {
               "if": "With two pairs on the bench",
-              "then": "Roll a little for them, because finishing an upgrade is how a streak survives a close fight."
+              "then": "Spend a roll or two on them, because finishing an upgrade is how a streak survives a close fight. Keep the rest for level 9."
             },
             {
               "if": "With gold above {{maxInterestGold}}",
-              "then": "Roll only the gold above it, which earns nothing and might find an upgrade."
+              "then": "Put the gold above it toward level 9, because with every unit already 2-star, a ninth unit is the next real gain."
             },
             {
               "if": "If the next opponents had just spiked",
@@ -216,7 +216,7 @@
       ],
       "checks": [
         {
-          "question": "You've won {{streakStep2Length}} in a row, so one more win takes the streak bonus to its top. Your board is clearly ahead of the next opponents and has a pair to finish. What fits?",
+          "question": "It's 3-3, your health is high and you've won {{streakStep2Length}} in a row, so one more win takes the streak bonus to its top. Your board levels up as usual, looks clearly ahead of the next opponents and has a pair to finish. What fits?",
           "options": [
             {
               "id": "a",
@@ -224,7 +224,7 @@
             },
             {
               "id": "b",
-              "text": "Spend a little to finish the pair and keep winning"
+              "text": "Spend a roll or two on the pair, then stop"
             },
             {
               "id": "c",
@@ -232,7 +232,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "The bonus reaches +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight, and the board is already ahead without a big roll."
+          "explanation": "The bonus reaches +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins, and a streak is worth a small spend while it keeps you winning. A finished pair often wins a close fight. A hard roll spends the gold your levels and the big roll at 8 need, and letting the streak end gives up a board that's ahead."
         },
         {
           "question": "It's 4-2. You saved through stage 3, then leveled and rolled at 4-1. Scouting shows your board now beats most of the boards you could meet. Which lane are you in now?",
@@ -254,19 +254,19 @@
           "explanation": "Your own spike is one of the moments to change lanes, and scouting confirms the board can win. Going back to saving wastes the board you just bought. Rolling on and on spends gold a winning board doesn't need."
         },
         {
-          "question": "It's 3-5. You've lost five in a row, your health is still high, and you hold about {{maxInterestGold}} gold. Your board levels to 8 at 4-1. What do you do this round?",
+          "question": "It's 3-5. You've lost five in a row, your health is still high, and you hold about {{maxInterestGold}} gold. You're level 7, and your board levels to 8 at 4-1. What do you do this round?",
           "options": [
             {
               "id": "a",
-              "text": "Spend now to end the streak"
+              "text": "Level and roll now to end the streak"
             },
             {
               "id": "b",
-              "text": "Roll a little to make the losses closer"
+              "text": "Roll a little now to make the losses closer"
             },
             {
               "id": "c",
-              "text": "Keep saving with your strongest board, and spend at 4-1"
+              "text": "Keep saving, then level and roll at 4-1"
             }
           ],
           "correctOptionId": "c",
@@ -332,7 +332,7 @@
           "changes": [
             {
               "if": "With no strong unit on the bench",
-              "then": "Hold: a level that adds nothing your board needs buys little, and your high health can pay if the streak ends."
+              "then": "Hold and build your gold for the next level. A finished board like this one levels later in stage 4, and your high health can pay if the streak ends."
             },
             {
               "if": "If your carry were still 2-star",
@@ -340,7 +340,7 @@
             },
             {
               "if": "If the streak had just ended",
-              "then": "Hold until you have gold above {{maxInterestGold}}, then level with that spare, because high health can pay for a loss while you wait."
+              "then": "Leveling now is still fair, because the strong unit helps at once. Building toward {{maxInterestGold}} and leveling a round later also works, since high health can pay for one loss."
             }
           ],
           "figure": {
@@ -370,23 +370,23 @@
           "explanation": "Boards that roll for cheap 3-stars often spike in stage 3, and these are spiking now. A streak built before that spike can end all at once, so spending to hold it usually loses both. High health doesn't call for a roll-down yet."
         },
         {
-          "question": "Your win streak came from easy matchups, weak opponents you happened to meet, rather than a strong board. Do you spend to protect it?",
+          "question": "It's 3-3 and you've won four in a row, but those wins came against the weakest boards in the game. Your own units are mostly 1-star, and your next opponents look stronger. What do you do with your gold?",
           "options": [
             {
               "id": "a",
-              "text": "Yes, a streak pays more the longer it runs"
+              "text": "Roll to protect the streak, since it pays more the longer it runs"
             },
             {
               "id": "b",
-              "text": "No, but roll a little so the board catches up"
+              "text": "Roll a little each round so the board catches up"
             },
             {
               "id": "c",
-              "text": "No: keep the interest and plan your own spike"
+              "text": "Keep saving and plan your own spike"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A streak from lucky matchups isn't worth protecting. Let it end, keep earning interest and spend at your own board's spike."
+          "explanation": "The streak came from easy matchups, not a strong board, so it will likely end against stronger opponents however much you roll. A little rolling each round is the costly middle: gold gone and the board still behind. Keep saving and spend at your own board's spike."
         },
         {
           "question": "It's 4-1 after a long loss streak. Your health is low and you hold well over {{maxInterestGold}} gold. You level and roll, and your board starts to look able to win. What next?",

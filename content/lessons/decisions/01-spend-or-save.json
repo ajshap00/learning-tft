@@ -6,9 +6,9 @@
   "title": "Let health decide your spending",
   "subtitle": "Trading gold, health and components, and letting your health pick the move.",
   "icon": "scales",
-  "goal": "read your health as high, medium or low and choose whether to hold, level, roll, or level and roll.",
+  "goal": "read your health and your kind of board, and choose whether to hold, level, roll, or level and roll.",
   "visual": "spend-or-save",
-  "visualAlt": "A short path from your health to a move. First pick high, medium or low health. Then answer only the yes-or-no questions that matter at that health. They cover a long win streak, several pairs on the bench, a strong unit ready for the board, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
+  "visualAlt": "A short path from your health to a move. First pick high, medium or low health. Then answer only the yes-or-no questions that matter at that health. They cover whether your board stays at a low level on purpose, a long win streak, several pairs on the bench, a strong unit ready for the board, or more gold than the top interest step. The path ends at the move, hold, level up, roll, or level and roll, with its reason and what would change it. A small picture of the moment above it shows your gold beside a coin, your health in a tag and your bench, as the game shows them.",
   "pictureTask": "Pick your health, answer the questions that follow, and see which move the path ends on and why.",
   "sections": [
     {
@@ -31,7 +31,7 @@
         "Rolling means paying {{rerollCost}} gold each time to reroll the shop. It can improve your board a lot, but it's never guaranteed.",
         "It works best when your bench holds several pairs, because every reroll is a chance to finish one.",
         "Say two pairs sit on your bench. Each reroll shows {{shopSize}} new units, and any of them could be the copy that finishes one.",
-        "Leveling is a sure gain: you get an extra board slot and better odds for pricier units. But the gain is small unless a strong unit on your bench is ready for the board."
+        "Leveling is a sure gain: you get an extra board slot and better odds for pricier units. It helps most when a strong unit on your bench is ready, and it keeps your board as big as the boards you meet."
       ],
       "figure": {
         "kind": "bench",
@@ -56,10 +56,10 @@
     {
       "heading": "Let your health decide",
       "lines": [
-        "Sort your health into a health band: high, medium or low. Judge it against how the game is going.",
-        "High health means you can hold gold and let your health pay for a few losses.",
-        "You can still spend to keep a long win streak going. You can also spend the gold above {{maxInterestGold}}, on experience for a strong unit on your bench or on slow rolling for pairs.",
-        "Gold above {{maxInterestGold}} earns no extra interest, so spending only that spare keeps your interest at its most."
+        "Sort your health into a health band, high, medium or low, judged against how the game is going.",
+        "High health means you can hold gold and let your health pay for a few losses. On a long win streak, a roll or two for pairs can help keep it going.",
+        "Most boards level up and save their big roll for level 8. For them, gold above {{maxInterestGold}} goes toward the next level or that roll, not rerolls.",
+        "A reroll board, one that stays at a low level on purpose, rolls there instead. Each round it rolls only the gold above {{maxInterestGold}}, so its interest stays at its most."
       ],
       "figure": {
         "kind": "gold",
@@ -71,9 +71,9 @@
     {
       "heading": "Medium and low health",
       "lines": [
-        "With medium health, level up if a strong unit is ready for the board, or roll if you hold several pairs. With neither, hold your gold until pairs arrive.",
-        "With low health, you can't afford more losses, so act now: roll down, or level and roll. With little gold, no pairs and a strong unit ready, level alone.",
-        "Check the round too. With medium health, a steady board and an augment round next, waiting a round to see the augments on offer can beat leveling now.",
+        "With medium health on a board that levels, level up when a strong unit is ready. Otherwise save toward your next level and the big roll, where pairs often finish.",
+        "Low health can't afford more losses, so act now: a reroll board rolls down at its level, and other boards roll down or level and roll. With little gold, no pairs and a strong unit ready, level alone.",
+        "With medium health, a steady board and an augment round next, waiting a round to see the augments can beat leveling now.",
         "Losses grow as the game goes on: a stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, but a stage 5 loss with three left costs {{lossStage5With3Units}}."
       ],
       "figure": {
@@ -142,15 +142,15 @@
   ],
   "inGame": [
     "These choices come up a few times a game. In stages 2 and 3 you mostly save, most boards roll big in stage 4, and from stage 5 you spend freely.",
-    "Say your health is medium, two pairs sit on your bench, and no strong unit is ready for the board. Roll, because each reroll can finish one of them.",
+    "Say it's 3-5 on a board that levels, your health is medium and two pairs sit on your bench. Put your gold toward level 7 and the big roll at 8, where those pairs often finish.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
     "Next game, before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board."
   ],
-  "mistake": "Leveling because a guide said it's time, then adding a unit that brings nothing, wastes gold you needed for rolls. A level only helps if the new slot gets a unit that makes your board better. Instead, roll at your current level, or level and then roll.",
+  "mistake": "Rolling away the gold above {{maxInterestGold}} at level 6 for pairs, on a board that levels, delays levels 7 and 8 and shrinks your big roll. That gold isn't spare: it keeps your levels on pace and pays for the roll at 8. Roll early only for a reason, such as low health or a reroll board.",
   "recap": [
     "Every loss while you hold spends health, so the more health you have, the longer holding gold or components can pay.",
-    "Rolling is never guaranteed but pays best with pairs to finish; leveling is sure but small unless a strong unit is ready.",
+    "Rolling is never guaranteed and pays best with pairs; leveling is certain and stops you falling behind other players.",
     "Save leveling and rolling together for a weak board and plenty of gold, because it's the strongest move and the costliest."
   ],
   "checks": [
@@ -171,29 +171,29 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Low health can't pay for another loss, and with pairs every reroll can finish an upgrade, so roll now. Holding for full interest fits high health, where a loss is affordable. A level helps when a strong unit is ready, and none is."
+      "explanation": "Low health can't pay for another loss, and with pairs every reroll can finish an upgrade, so roll now. Holding for full interest fits high health, where a loss is affordable. A level would leave too little gold to roll for the pairs, which are what this board needs now."
     },
     {
-      "question": "It's 4-2 and you're level 8, with medium health and about {{maxInterestGold}} gold. Three pairs sit on your bench, and no strong unit on it is ready for the board. What fits?",
+      "question": "It's 3-5 and you're level 6 on a board that levels up as usual. Your health is medium and you hold well over {{maxInterestGold}} gold. Three pairs sit on your bench, but nothing on it is ready for the board. What fits?",
       "options": [
         {
           "id": "a",
-          "text": "Roll for the pairs"
+          "text": "Roll the gold above {{maxInterestGold}} for the pairs"
         },
         {
           "id": "b",
-          "text": "Buy experience toward level 9"
+          "text": "Put the gold above {{maxInterestGold}} into experience toward level 7"
         },
         {
           "id": "c",
-          "text": "Hold, and slow roll once you're well over {{maxInterestGold}}"
+          "text": "Roll down now to finish all three pairs"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Every reroll is a chance to finish one of three pairs, so rolling turns gold into upgrades fastest. Experience with nothing strong to add buys an empty slot. A slow roll suits high health, and medium health can't wait that long."
+      "correctOptionId": "b",
+      "explanation": "Your board's big roll comes at level 8, and level 7 is due about now. Putting the gold above {{maxInterestGold}} into it keeps your board as big as the ones you meet. Rolling that gold at level 6 delays levels 7 and 8, and pairs often finish at the big roll. Rolling down spends the gold that roll needs, and medium health can still pay for a loss."
     },
     {
-      "question": "It's 3-2, your health is high and you hold a few gold over {{maxInterestGold}}. Two pairs sit on your bench, and you're not on a streak. What fits?",
+      "question": "It's 3-2 and your board stays at level 5 on purpose to find copies of its 1-cost carry. Your health is high, you hold a few gold over {{maxInterestGold}}, and two pairs sit on your bench. What fits?",
       "options": [
         {
           "id": "a",
@@ -205,11 +205,11 @@
         },
         {
           "id": "c",
-          "text": "Hold all of it and let your health pay for losses"
+          "text": "Buy a level with the gold above {{maxInterestGold}}"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Gold above {{maxInterestGold}} earns no extra interest, so rolling only that spare looks for copies while interest stays at +{{maxInterest}}. Rolling down fits low health, not high. Holding everything leaves spare gold idle that could be finding pairs."
+      "explanation": "This is a reroll board: its 1-cost copies are most common at level 5, so rolling there is its plan. High health lets it search slowly, rolling only the gold above {{maxInterestGold}} each round while interest stays at +{{maxInterest}}. Rolling down gives up interest that high health doesn't need to give up. A level makes 1-cost units rarer, which works against the plan."
     }
   ]
 }

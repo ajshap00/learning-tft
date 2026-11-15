@@ -1,6 +1,6 @@
 {
   "_verified": {"patch": "18.6", "checkedOn": "2026-11-13", "scope": "patch", "notes": "Hand-made moments built on this patch's units, items and numbers."},
-  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row), xp? (experience already gained towards the next level, below what that level takes in data/rules.json; the picture then shows it) }, board: [{ unitId, row (0 = front) to 3, col 0 to 6, stars 1 to 3, itemIds? (finished items, no emblems) }], bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then the answer's item must be a good fit for it by its role and the item's stats, lib/game/item-fit holderFit, and at difficulty 1 every other item option a poor fit), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. Writing rules: every wrong option loses for a reason the moment itself shows (health, stage, items, board, copies, lobby); best-in-slot is a recommendation, not a requirement: whether a unit can use an item comes from its role and the item's stats (lib/game/item-fit), never from its usual list alone, so a wrong item option loses for a reason the board shows (a poor fit, the part it spends, a stronger fit for the same carry, a holder about to be replaced), and a usual list may break a tie between good fits but never makes an item unusable; a bench item given to a unit goes to one with a free slot that uses it; economy answers agree with the spend-or-save table (lib/lessons/spend-or-save.ts) for the moment's health band, pairs, waiting unit and gold, and where the lesson adds something the table leaves out (slow rolling, a lobby that just got stronger, a contest, an augment round coming next), the explanation says so; a level-up answer states its gold cost (give `xp` so the cost is checkable and pictured). The table reads one round alone: the round before an augment round, a spend answer states what beats waiting one round to see the card (falling health, a loss streak, a board already committed), and a wait answer states why the health and board can afford it. Augment cards are described by kind (the game offers one tier per pick), never named.",
+  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row), xp? (experience already gained towards the next level, below what that level takes in data/rules.json; the picture then shows it) }, board: [{ unitId, row (0 = front) to 3, col 0 to 6, stars 1 to 3, itemIds? (finished items, no emblems) }], bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then the answer's item must be a good fit for it by its role and the item's stats, lib/game/item-fit holderFit, and at difficulty 1 every other item option a poor fit), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. Writing rules: every wrong option loses for a reason the moment itself shows (health, stage, items, board, copies, lobby); best-in-slot is a recommendation, not a requirement: whether a unit can use an item comes from its role and the item's stats (lib/game/item-fit), never from its usual list alone, so a wrong item option loses for a reason the board shows (a poor fit, a stronger fit for what the same carry lacks, a holder about to be replaced), and a usual list may break a tie between good fits but never makes an item unusable; an item explanation leads with what the unit needs for its job (mana to cast often, its damage stat with attack speed, toughness in front) and what the item gives towards it, and never rests on popularity; the component an item leaves is at most a tie-breaker, never a reason against a viable item (owner, 2026-11-15); a bench item given to a unit goes to one with a free slot that uses it; economy answers agree with the spend-or-save table (lib/lessons/spend-or-save.ts) for the moment's health band, pairs, waiting unit and gold, and where the lesson adds something the table leaves out (slow rolling, a lobby that just got stronger, a contest, an augment round coming next), the explanation says so; a level-up answer states its gold cost (give `xp` so the cost is checkable and pictured). The table reads one round alone: the round before an augment round, a spend answer states what beats waiting one round to see the card (falling health, a loss streak, a board already committed), and a wait answer states why the health and board can afford it. Augment cards are described by kind (the game offers one tier per pick), never named.",
   "_sources": {
     "units, traits, roles, recipes": "set-details.json (game files)",
     "recommended items and holders": "unit-items.json (each unit's usual items; 'many units list it' counts these lists)",
@@ -25,14 +25,14 @@
       "components": ["DA_Component_BFSword", "DA_Component_TearOfTheGoddess"],
       "carry": "DA_18_Teemo",
       "prompt": "You've lost two fights in a row, and two components sit on your bench. What do you do with them?",
-      "context": "Round 2-6. {{unit:DA_18_Teemo}} is your only 2-star unit, and your two components make {{item:DA_SpearOfShojin}}, one of the items the most units list.",
+      "context": "Round 2-6. {{unit:DA_18_Teemo}}, a Magic Caster, is your only 2-star unit, and your two components make {{item:DA_SpearOfShojin}}.",
       "options": [
-        { "id": "slam", "itemId": "DA_SpearOfShojin", "text": "Build {{item:DA_SpearOfShojin}} now for {{unit:DA_18_Teemo}}", "note": "It helps in every fight from the next one, it's one of {{unit:DA_18_Teemo}}'s usual items, and it suits most carries you could end up with." },
-        { "id": "plan", "text": "Keep both components until you know your final carry", "note": "Whichever carry you end up with very likely lists {{item:DA_SpearOfShojin}} too, so waiting keeps nothing open. Components on the bench help in no fights, and you're losing now." },
+        { "id": "slam", "itemId": "DA_SpearOfShojin", "text": "Build {{item:DA_SpearOfShojin}} now for {{unit:DA_18_Teemo}}", "note": "It helps from the next fight: {{unit:DA_18_Teemo}} wins fights with its ability, and the mana on every attack makes it cast sooner, with ability power behind each cast." },
+        { "id": "plan", "text": "Keep both components until you know your final carry", "note": "Its mana on every attack and its mix of damage suit most casters you could end up with, so waiting keeps little open. Components on the bench help in no fights, and you're losing now." },
         { "id": "perfect", "text": "Keep the components until a third one lets you choose", "note": "Waiting for more choice leaves both components doing nothing for rounds, while each loss costs health, and the item they make already fits almost any board." }
       ],
       "answer": "slam",
-      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while components on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move the item. Waiting would only make sense if you were healthy and winning, and a component were needed for your carry's most important item.",
+      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while components on the bench help in none. {{unit:DA_18_Teemo}}, your strongest unit, wins fights with its ability, so it needs mana to cast often. {{item:DA_SpearOfShojin}} gives mana on every attack plus ability power, so it casts sooner and harder from the next fight. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move the item. Waiting would only make sense if you were healthy and winning, and a component were needed for your carry's most important item.",
       "takeaway": "Losing in stage 2 with two components? Build the item now and put it on your strongest unit that can use it.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
@@ -52,15 +52,15 @@
       "components": ["DA_Component_RecurveBow", "DA_Component_SparringGloves", "DA_Component_GiantsBelt"],
       "carry": "DA_18_Yunara",
       "prompt": "You hoped to build {{item:DA_InfinityEdge}} for {{unit:DA_18_Yunara}}, but you have no {{item:DA_Component_BFSword}}. What now?",
-      "context": "Round 3-1, two losses in a row. {{unit:DA_18_Yunara}}, an Attack Caster, is your carry for now and holds {{item:DA_SpearOfShojin}}. Its usual items also include {{item:DA_LastWhisper}} and {{item:DA_Deathblade}}.",
+      "context": "Round 3-1, two losses in a row. {{unit:DA_18_Yunara}}, an Attack Caster, is your carry for now and holds {{item:DA_SpearOfShojin}}, so it already gets mana on every attack. Its attacks and its ability deal attack damage.",
       "options": [
-        { "id": "whisper", "itemId": "DA_LastWhisper", "note": "Another of {{unit:DA_18_Yunara}}'s usual items, giving attack damage, attack speed and critical strike chance: the same kind of job {{item:DA_InfinityEdge}} would do." },
-        { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "Its attack speed and critical strike chance help {{unit:DA_18_Yunara}}, but its ability power and health do little for a back-line unit that deals attack damage. {{item:DA_LastWhisper}} puts all of its stats into that damage." },
+        { "id": "whisper", "itemId": "DA_LastWhisper", "note": "Attack damage, attack speed and critical strike chance, and it cuts the target's armor: the same job {{item:DA_InfinityEdge}} would do, so every hit and cast lands harder." },
+        { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "Its attack speed, critical strike chance and mana on attack help {{unit:DA_18_Yunara}} cast, but {{item:DA_SpearOfShojin}} already covers mana, and its ability power and health add nothing to attack damage. {{item:DA_LastWhisper}} puts its stats into the damage {{unit:DA_18_Yunara}} still lacks." },
         { "id": "wait", "text": "Keep the {{item:DA_Component_SparringGloves}} until a {{item:DA_Component_BFSword}} comes for {{item:DA_InfinityEdge}}", "note": "Holding a component pays only when you're healthy and winning anyway. You've lost two in a row, so a good item now beats the perfect one later." }
       ],
       "answer": "whisper",
-      "explanation": "When you can't make the exact item you wanted, one that does the same job for the same carry is usually fine. {{item:DA_LastWhisper}} ({{parts:DA_LastWhisper}}) adds the attack damage, attack speed and critical strike chance an attack carry wants, and it's on {{unit:DA_18_Yunara}}'s usual list. While you're losing, it helps from the next fight.",
-      "takeaway": "Can't make the perfect item? Build one that does the same job for the same carry, and keep winning fights.",
+      "explanation": "When you can't make the exact item you wanted, build one that gives your carry what it still lacks. {{unit:DA_18_Yunara}} deals attack damage with its attacks and its ability, and {{item:DA_SpearOfShojin}} already fills its mana. {{item:DA_LastWhisper}} ({{parts:DA_LastWhisper}}) adds attack damage, attack speed and critical strike chance, and it cuts the target's armor, so every hit and cast lands harder. While you're losing, it helps from the next fight.",
+      "takeaway": "Can't make the perfect item? Ask what your carry still lacks, and build the item that gives it that now.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
     {
@@ -82,14 +82,14 @@
       "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_GiantsBelt"],
       "carry": "DA_18_Zyra",
       "prompt": "Your two components make {{item:DA_Morellonomicon}}, not the item you hoped for. Do you build it now or wait?",
-      "context": "Round 4-3, after three losses in a row. {{unit:DA_18_Zyra}} holds two items and lists {{item:DA_Morellonomicon}} among its usual ones, though lower than {{item:DA_ArchangelsStaff}}.",
+      "context": "Round 4-3, after three losses in a row. {{unit:DA_18_Zyra}}, your Magic Caster carry, already gets mana on every attack from {{item:DA_SpearOfShojin}} and holds {{item:DA_VoidStaff}}. You hoped for {{item:DA_ArchangelsStaff}}.",
       "options": [
-        { "id": "build", "itemId": "DA_Morellonomicon", "text": "Build {{item:DA_Morellonomicon}} now for {{unit:DA_18_Zyra}}", "note": "An item in the next fight is what low health needs, and {{unit:DA_18_Zyra}} lists this one." },
+        { "id": "build", "itemId": "DA_Morellonomicon", "text": "Build {{item:DA_Morellonomicon}} now for {{unit:DA_18_Zyra}}", "note": "An item in the next fight is what low health needs. It adds ability power and a burn to {{unit:DA_18_Zyra}}'s casts, plus some health." },
         { "id": "archangel", "text": "Keep the {{item:DA_Component_NeedlesslyLargeRod}} for {{item:DA_ArchangelsStaff}} later", "note": "That needs a {{item:DA_Component_TearOfTheGoddess}} you don't hold. At 26 health, a few more stage 4 losses can knock you out before it's ready." },
         { "id": "both", "text": "Keep both components until you can build the perfect item", "note": "Waiting for a better item only makes sense with high health. Components on the bench help in no fights." }
       ],
       "answer": "build",
-      "explanation": "Components are like gold: they buy a better item later and cost strength now. At 26 health in stage 4 you can't afford to wait, so build now and give it to a unit that uses it: {{item:DA_Morellonomicon}} is on {{unit:DA_18_Zyra}}'s usual list. An item in the next fight beats a perfect one that may never arrive.",
+      "explanation": "Components are like gold: they buy a better item later and cost strength now. At 26 health in stage 4 you can't afford to wait. {{unit:DA_18_Zyra}} already casts often thanks to {{item:DA_SpearOfShojin}}'s mana, and {{item:DA_Morellonomicon}} makes those casts count: ability power, a burn, and anti-heal on everything it hits. An item in the next fight beats a perfect one that may never arrive.",
       "takeaway": "Low health? Build the best item your components make now, for a unit that can use it.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -109,15 +109,15 @@
       "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_RecurveBow", "DA_Component_NegatronCloak"],
       "carry": "DA_18_Azir",
       "prompt": "You hold three components and can build one item. Which do you build?",
-      "context": "Round 2-5, high health. {{unit:DA_18_Azir}}, a 3-cost Magic Marksman, is one copy from 2-star, the carry of a board that stays at level 7 and rolls there.",
+      "context": "Round 2-5, high health. {{unit:DA_18_Azir}}, a 3-cost Magic Marksman, is one copy from 2-star, the carry of a board that stays at level 7 and rolls there. After each cast, its next few attacks become soldier strikes that deal magic damage.",
       "options": [
-        { "id": "guinsoo", "itemId": "DA_GuinsoosRageblade", "note": "The first item on {{unit:DA_18_Azir}}'s usual list, and it keeps {{left:DA_GuinsoosRageblade}}, a component of the first item many tanks list." },
-        { "id": "ionic", "itemId": "DA_IonicSpark", "note": "{{item:DA_IonicSpark}} gives mostly magic resist and health, which suit a unit that fights in front, not {{unit:DA_18_Azir}} at the back. It leaves {{left:DA_IonicSpark}}." },
-        { "id": "kraken", "itemId": "DA_KrakensFury", "note": "{{item:DA_KrakensFury}} builds attack damage, and {{unit:DA_18_Azir}} deals magic damage. It leaves {{left:DA_KrakensFury}}." }
+        { "id": "guinsoo", "itemId": "DA_GuinsoosRageblade", "note": "Attack speed that keeps growing through the fight, plus ability power: more attacks mean more casts and more soldier strikes, and each one hits harder." },
+        { "id": "ionic", "itemId": "DA_IonicSpark", "note": "Its ability power helps a little, but {{item:DA_IonicSpark}} gives mostly magic resist and health, which suit a unit that fights in front, not {{unit:DA_18_Azir}} at the back." },
+        { "id": "kraken", "itemId": "DA_KrakensFury", "note": "Its attack speed helps, but most of its value is attack damage that grows with each attack, and {{unit:DA_18_Azir}}'s soldiers deal magic damage. {{item:DA_GuinsoosRageblade}} gives attack speed and ability power together." }
       ],
       "answer": "guinsoo",
-      "explanation": "Build for the strongest unit you have that can use it: an item on a unit about to be 2-star helps now and grows with it, and it points you at that unit's board. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) is first on {{unit:DA_18_Azir}}'s usual list. The component you keep, {{left:DA_GuinsoosRageblade}}, makes {{item:DA_GargoyleStoneplate}} with a {{item:DA_Component_ChainVest}}, the first item on many tanks' lists, so it stays useful whatever you pick up next. The other two win only for other carries: {{item:DA_KrakensFury}} for one that deals attack damage, {{item:DA_IonicSpark}} for a unit that fights in front.",
-      "takeaway": "With three components, build an item your best unit uses, and keep the component that's useful to the most boards.",
+      "explanation": "Build for your strongest unit, and for what it needs: an item on a unit about to be 2-star helps now and grows with it. {{unit:DA_18_Azir}}'s damage comes from its attacks: each one fills its mana, and after each cast its soldiers strike with magic damage. So it needs attack speed and ability power together. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) gives both, and its attack speed keeps growing through the fight. The {{left:DA_GuinsoosRageblade}} you keep is a bonus, since many tanks use the items it makes. The other two suit other units: {{item:DA_KrakensFury}} a carry that deals attack damage, {{item:DA_IonicSpark}} a unit in front.",
+      "takeaway": "With three components, build the item your best unit needs most for how it deals damage. The component you keep comes second.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
     {
@@ -138,13 +138,13 @@
       "prompt": "Your carry, {{unit:DA_18_Xayah}}, is a 2-star Attack Marksman, and three components sit on your bench. Which item do you build for it?",
       "context": "Round 3-1.",
       "options": [
-        { "id": "edge", "itemId": "DA_InfinityEdge", "note": "Attack damage and critical strike chance for an Attack unit, and it's on {{unit:DA_18_Xayah}}'s usual list." },
-        { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units, not {{unit:DA_18_Xayah}}." },
+        { "id": "edge", "itemId": "DA_InfinityEdge", "note": "Attack damage and critical strike chance, so every attack and feather {{unit:DA_18_Xayah}} throws hits harder." },
+        { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "Its critical strike chance helps, but its main stat, ability power, adds nothing to {{unit:DA_18_Xayah}}'s attack damage. {{item:DA_InfinityEdge}} gives the same critical strike chance plus attack damage." },
         { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "{{item:DA_HextechGunblade}} gives some attack damage, but half its damage stats are ability power, which {{unit:DA_18_Xayah}} doesn't use. {{item:DA_InfinityEdge}} puts all of it into attack damage and critical strike chance." }
       ],
       "answer": "edge",
-      "explanation": "Match the item to the carry's damage: attack damage items for Attack units, ability power for Magic units. {{unit:DA_18_Xayah}} deals attack damage, and {{item:DA_InfinityEdge}} ({{parts:DA_InfinityEdge}}) gives attack damage and critical strike chance. It's on {{unit:DA_18_Xayah}}'s usual list.",
-      "takeaway": "Read your carry's role first: Attack units want attack damage items, Magic units want ability power.",
+      "explanation": "Start from how your carry deals damage. {{unit:DA_18_Xayah}} is an Attack Marksman: its damage comes from its attacks, and its ability speeds them up, so each attack needs to hit hard. {{item:DA_InfinityEdge}} ({{parts:DA_InfinityEdge}}) gives attack damage and critical strike chance, so every attack lands harder. Ability power adds nothing to its attack damage.",
+      "takeaway": "Ask how your carry deals damage: an Attack unit wants attack damage behind its attacks, a Magic unit wants ability power.",
       "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
     },
     {
@@ -164,16 +164,16 @@
       "components": ["DA_Component_TearOfTheGoddess", "DA_Component_TearOfTheGoddess", "DA_Component_NeedlesslyLargeRod"],
       "carry": "DA_Karma18",
       "prompt": "You hold three components. What do you build for {{unit:DA_Karma18}}?",
-      "context": "Round 3-2. {{unit:DA_Karma18}}, your 2-star Magic Caster carry, holds {{item:DA_JeweledGauntlet}}. Its usual items also include {{item:DA_BlueBuff}} and {{item:DA_RabadonsDeathcap}}.",
+      "context": "Round 3-2. {{unit:DA_Karma18}}, your 2-star Magic Caster carry, holds {{item:DA_JeweledGauntlet}}, so its casts already hit hard. It wins fights with its ability, which takes 40 mana to cast; as a Magic Caster it gains 7 mana per attack and 2 mana regen on its own.",
       "options": [
-        { "id": "blue", "itemId": "DA_BlueBuff", "note": "Far more mana than {{item:DA_ArchangelsStaff}}, so {{unit:DA_Karma18}} casts sooner. It's one of its usual items, and it keeps {{left:DA_BlueBuff}}, half of {{item:DA_RabadonsDeathcap}}." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but it gives far less mana than {{item:DA_BlueBuff}}, so your carry waits longer for each cast, and it spends the Rod {{item:DA_RabadonsDeathcap}} needs. With only one Tear it would be the build, because {{item:DA_BlueBuff}} needs two." },
-        { "id": "hold", "text": "Hold all three components for now", "note": "Components on the bench help in no fights, and you can already build one of your carry's usual items, so there's nothing to wait for." }
+        { "id": "blue", "itemId": "DA_BlueBuff", "note": "It takes {{unit:DA_Karma18}}'s mana regen from 2 to 7, where {{item:DA_ArchangelsStaff}} takes it to 3, so it casts much sooner and more often. It adds some ability power too, and raises all of it by 10%." },
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "A good item for {{unit:DA_Karma18}}: more ability power, which keeps growing the longer a fight lasts. But it adds only 1 mana regen to {{unit:DA_Karma18}}'s own 2, where {{item:DA_BlueBuff}} adds 5, so it casts far less often, and casting often is what it lacks. On a carry whose mana is already covered, it would be the stronger pick." },
+        { "id": "hold", "text": "Hold all three components for now", "note": "Components on the bench help in no fights, and you can already build what your carry needs most, so there's nothing to wait for." }
       ],
       "answer": "blue",
-      "explanation": "Both items suit a Magic Caster, so ask which does more for this one now. {{unit:DA_Karma18}} wins fights with its ability, and {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) gives far more mana than {{item:DA_ArchangelsStaff}}, so it casts sooner and more often. It's also one of its usual items, and the {{left:DA_BlueBuff}} you keep needs one more Rod for {{item:DA_RabadonsDeathcap}}.",
-      "takeaway": "Two items both suit your carry? Build the one that feeds how it fights, like mana for a unit that wins with its ability.",
-      "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
+      "explanation": "Both items suit a Magic Caster, so ask what this one needs most right now. {{unit:DA_Karma18}} wins fights with its ability, and {{item:DA_JeweledGauntlet}} already makes each cast hit hard; what it lacks is mana to cast often. {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) takes its mana regen from 2 to 7, where {{item:DA_ArchangelsStaff}} reaches only 3, on top of the mana from its attacks, so it casts much sooner and more often, and it adds some ability power, raised by 10%. What you give up is {{item:DA_ArchangelsStaff}}'s ability power, which grows the longer a fight lasts.",
+      "takeaway": "Two items both suit your carry? Ask what it lacks for its job: a caster that hits hard but casts slowly needs mana first.",
+      "lesson": { "track": "decisions", "id": "item-calls" }
     },
     {
       "id": "front-line-falls",
@@ -195,12 +195,12 @@
       "prompt": "Your front line fell early in the last two fights, and your carry fell soon after. Which item do you build?",
       "context": "Round 4-2, medium health. {{unit:DA_18_Ezreal}} holds two damage items; your main tank {{unit:DA_18_Sett}} holds one. Both items below need your only {{item:DA_Component_SparringGloves}}, so you can build one of them.",
       "options": [
-        { "id": "tank", "itemId": "DA_SteadfastHeart", "text": "{{item:DA_SteadfastHeart}} for {{unit:DA_18_Sett}}", "note": "On {{unit:DA_18_Sett}}'s usual list: armor and more health, so your main tank lasts long enough for your carry to work." },
-        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "A third damage item on {{unit:DA_18_Ezreal}} adds little while your carry falls soon after the front line does: it never gets the time to use it. It becomes the pick once your front line holds and your carry still loses the damage race." },
+        { "id": "tank", "itemId": "DA_SteadfastHeart", "text": "{{item:DA_SteadfastHeart}} for {{unit:DA_18_Sett}}", "note": "Armor, more health and less damage taken, even less while it's above half health, so your main tank lasts long enough for your carry to work." },
+        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "Its attack damage and critical strikes, which its ability can land too, would help {{unit:DA_18_Ezreal}}, but not while your carry falls soon after the front line does: it never gets the time to use them. It becomes the pick once your front line holds and your carry still loses the damage race." },
         { "id": "hold", "text": "Hold the components for a perfect item later", "note": "At medium health in stage 4, every loss costs more. Components on the bench help in no fights." }
       ],
       "answer": "tank",
-      "explanation": "Build for how you're losing. When the front line falls first, your carry never gets the time to deal the damage it already has, so a tank item wins more fights than a third damage item. {{item:DA_SteadfastHeart}} ({{parts:DA_SteadfastHeart}}) is on {{unit:DA_18_Sett}}'s usual list and adds armor to the health it already has.",
+      "explanation": "Build for how you're losing. When the front line falls first, your carry never gets the time to deal the damage it already has, so a tank item wins more fights than a third damage item. {{unit:DA_18_Sett}} already has health from {{item:DA_WarmogsArmor}}; {{item:DA_SteadfastHeart}} ({{parts:DA_SteadfastHeart}}) adds the armor it lacks, more health and less damage taken, the mix a tank needs to stay standing.",
       "takeaway": "Front line falls first? Build the tank's item before the carry's third.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -224,12 +224,12 @@
       "prompt": "Your front line held to the end of the last fights, but the enemy carry outlasted yours. What do you build?",
       "context": "Round 4-5. {{unit:DA_18_Aphelios}}, your carry, holds two items, and your main tank {{unit:DA_18_Hecarim}} holds three. Your two components make {{item:DA_InfinityEdge}}.",
       "options": [
-        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Aphelios}}", "note": "Your carry's third item: attack damage and critical strike chance, on {{unit:DA_18_Aphelios}}'s usual list." },
+        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Aphelios}}", "note": "Your carry's third item. Its other two make it attack fast; this adds the attack damage and critical strike chance that make each of those attacks hit harder." },
         { "id": "tank", "text": "Keep the components for a second tank item on {{unit:DA_18_Lillia}}", "note": "Your front line already lasts to the end of fights, so more toughness there doesn't fix a carry that can't finish the enemy, and components on the bench help in no fights." },
-        { "id": "spread", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "Items add up best on one carry: a third item on {{unit:DA_18_Aphelios}} does more than a second on {{unit:DA_18_Ezreal}}." }
+        { "id": "spread", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "{{unit:DA_18_Ezreal}} could use its attack damage and critical strikes, but items add up best on one carry: a third item on {{unit:DA_18_Aphelios}} does more than a second on {{unit:DA_18_Ezreal}}." }
       ],
       "answer": "carry",
-      "explanation": "Build for how you're losing. Your front line holds, so damage is what's missing, and it adds the most on your main carry, because items stack best on one unit. {{item:DA_InfinityEdge}} gives attack damage and critical strike chance, and it's on {{unit:DA_18_Aphelios}}'s usual list.",
+      "explanation": "Build for how you're losing. Your front line holds, so damage is what's missing, and it adds the most on your main carry, because items stack best on one unit. {{unit:DA_18_Aphelios}} is an Attack Marksman whose damage comes from its attacks. {{item:DA_GuinsoosRageblade}} and {{item:DA_KrakensFury}} already make it attack fast, so {{item:DA_InfinityEdge}}'s attack damage and critical strike chance are what it lacks.",
       "takeaway": "Front line holds but you still lose? Finish your main carry's items next.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -249,14 +249,14 @@
       ],
       "items": ["DA_SpearOfShojin"],
       "prompt": "You've just built {{item:DA_SpearOfShojin}}. Who gets it?",
-      "context": "Round 3-2. {{unit:DA_18_Teemo}}, your 2-star carry, holds {{item:DA_JeweledGauntlet}}. {{unit:DA_18_Teemo}} and {{unit:DA_18_LeBlanc}} both list {{item:DA_SpearOfShojin}} among their usual items.",
+      "context": "Round 3-2. {{unit:DA_18_Teemo}}, your 2-star carry, holds {{item:DA_JeweledGauntlet}}. {{unit:DA_18_LeBlanc}} is a Magic Caster too, so it could use {{item:DA_SpearOfShojin}} as well.",
       "options": [
-        { "id": "teemo", "unitId": "DA_18_Teemo", "text": "{{unit:DA_18_Teemo}}, your carry", "note": "Stacked on your carry, it adds to the item already there." },
+        { "id": "teemo", "unitId": "DA_18_Teemo", "text": "{{unit:DA_18_Teemo}}, your carry", "note": "Stacked on your carry, it adds mana on every attack to the ability power it already has, so it casts sooner." },
         { "id": "leblanc", "unitId": "DA_18_LeBlanc", "text": "{{unit:DA_18_LeBlanc}}, so two units have an item", "note": "{{unit:DA_18_LeBlanc}} can use it, but items add up: on one carry they win more fights than spread out one per unit. It would go to {{unit:DA_18_LeBlanc}} only once {{unit:DA_18_Teemo}} held {{itemsPerUnit}} items." },
         { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Teemo}} is 3-star", "note": "An item on the bench helps in no fights, and a unit keeps its items when it upgrades." }
       ],
       "answer": "teemo",
-      "explanation": "Your carry gets items before anyone else: {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, because items add up. {{unit:DA_18_Teemo}}, a Magic Caster, uses its ability power and mana, so it goes there.",
+      "explanation": "Your carry gets items before anyone else: {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, because items add up. {{unit:DA_18_Teemo}}, a Magic Caster, already has ability power from {{item:DA_JeweledGauntlet}}, and {{item:DA_SpearOfShojin}}'s mana on every attack makes it cast more often, so it goes there.",
       "takeaway": "Stack your damage items on one carry instead of spreading them.",
       "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
     },
@@ -277,14 +277,14 @@
       ],
       "carry": "DA_18_Cassiopeia",
       "prompt": "Your carry, {{unit:DA_18_Cassiopeia}}, is a 2-star Magic Caster holding {{item:DA_ArchangelsStaff}}. Which item do you work toward next?",
-      "context": "Round 4-1.",
+      "context": "Round 4-1. {{unit:DA_18_Cassiopeia}} casts from the back row, behind six front-line units, so enemies rarely reach it.",
       "options": [
-        { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Ability power and mana for a Magic Caster, plus healing, and it's first on {{unit:DA_18_Cassiopeia}}'s usual list." },
+        { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Ability power for every cast, a little mana, and healing: it heals {{unit:DA_18_Cassiopeia}} from its own damage and heals your weakest ally too." },
         { "id": "deathblade", "itemId": "DA_Deathblade", "note": "{{item:DA_Deathblade}} gives attack damage, and {{unit:DA_18_Cassiopeia}} deals magic damage, so most of it goes unused." },
-        { "id": "titans", "itemId": "DA_TitansResolve", "note": "{{item:DA_TitansResolve}} gives attack speed and armor, and its bonus grows as the holder attacks or takes hits, a fit for a unit fighting up close. {{unit:DA_18_Cassiopeia}} stands at the back and deals magic damage." }
+        { "id": "titans", "itemId": "DA_TitansResolve", "note": "{{item:DA_TitansResolve}} gives attack speed and armor, and its stacks add ability power and, when full, damage amp. But they fill fastest on a unit that also takes hits: from the back row {{unit:DA_18_Cassiopeia}} fills them only by attacking, and its armor guards a unit enemies rarely reach." }
       ],
       "answer": "gunblade",
-      "explanation": "Your carry's next item should be one its role actually uses. {{unit:DA_18_Cassiopeia}} is a Magic Caster, and {{item:DA_HextechGunblade}} gives ability power and mana, plus healing; it's also first on its usual list. The cheat sheet shows each item's best holders when two items look alike.",
+      "explanation": "Your carry's next item should feed what its role needs. {{unit:DA_18_Cassiopeia}} is a Magic Caster whose poisons stack, so every cast wants ability power behind it. {{item:DA_HextechGunblade}} gives ability power and a little mana, and its healing keeps {{unit:DA_18_Cassiopeia}} and your weakest ally standing, so the casts keep coming.",
       "takeaway": "Plan your carry's next item from what its role uses, not from the item that sounds strongest.",
       "lesson": { "track": "next-steps", "id": "who-gets-the-item" }
     },
@@ -307,12 +307,12 @@
       "prompt": "Your carry, {{unit:DA_18_Sivir}}, is an Attack Caster holding {{item:DA_SpearOfShojin}}. Which item do you build for it next?",
       "context": "Round 4-2. Attack in a role means the unit deals attack damage.",
       "options": [
-        { "id": "edge", "itemId": "DA_InfinityEdge", "note": "First on {{unit:DA_18_Sivir}}'s usual list: attack damage and critical strike chance for a unit that deals attack damage." },
-        { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units. {{unit:DA_18_Sivir}} casts, but its damage is attack damage." },
-        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "The word caster makes {{item:DA_ArchangelsStaff}} tempting, but its ability power does little for {{unit:DA_18_Sivir}}. On a Magic Caster carry it would be a strong pick." }
+        { "id": "edge", "itemId": "DA_InfinityEdge", "note": "Attack damage and critical strike chance for a unit whose ability deals attack damage, and its critical strikes work on that ability too." },
+        { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "Its critical strikes would help, but its ability power, half its value, does little for {{unit:DA_18_Sivir}}, whose damage is attack damage. {{item:DA_InfinityEdge}} gives the same critical strikes plus attack damage." },
+        { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "The word caster makes {{item:DA_ArchangelsStaff}} tempting, but its ability power does little for {{unit:DA_18_Sivir}}, and {{item:DA_SpearOfShojin}} already covers its mana. On a Magic Caster carry it would be a strong pick." }
       ],
       "answer": "edge",
-      "explanation": "Judge an item by the unit that will hold it, and its damage type comes first. {{unit:DA_18_Sivir}} casts abilities but deals attack damage, so ability power does little for it. {{item:DA_InfinityEdge}} adds attack damage and critical strike chance, and it's first on {{unit:DA_18_Sivir}}'s usual list.",
+      "explanation": "Judge an item by the unit that will hold it, and its damage type comes first. {{unit:DA_18_Sivir}} casts abilities, but its crossblade deals attack damage, so ability power does little for it. {{item:DA_SpearOfShojin}} already gives it mana on every attack, and {{item:DA_InfinityEdge}} adds the attack damage and critical strikes that make each throw hit harder.",
       "takeaway": "Caster doesn't mean ability power: read whether the role says Attack or Magic.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -333,8 +333,8 @@
       "context": "Round 2-3. No unit on your board is 2-star yet, so you don't know your final carry. Your back line holds two casters: {{unit:DA_Karma18}} deals magic damage and {{unit:DA_18_Yunara}} attack damage.",
       "options": [
         { "id": "spear", "itemId": "DA_SpearOfShojin", "note": "Attack damage and ability power, plus mana on every attack: it fits {{unit:DA_18_Yunara}}, {{unit:DA_Karma18}} and most casters you could end up with." },
-        { "id": "edge", "itemId": "DA_EdgeOfNight", "note": "{{item:DA_EdgeOfNight}} leans to attack damage and attack speed, so it suits {{unit:DA_18_Yunara}} but does little for {{unit:DA_Karma18}}, who deals magic damage. This early, keep both open." },
-        { "id": "vow", "itemId": "DA_ProtectorsVow", "note": "{{item:DA_ProtectorsVow}} gives armor, magic resist and a shield when its holder gets low: a tank item. It keeps a front-line unit standing but adds no damage to a carry." }
+        { "id": "edge", "itemId": "DA_EdgeOfNight", "note": "Its small ability power helps {{unit:DA_Karma18}} a little, but its damage leans to attack damage and attack speed, and its armor and escape at low health suit a carry that gets hit. {{item:DA_SpearOfShojin}}'s mana on every attack serves both casters." },
+        { "id": "vow", "itemId": "DA_ProtectorsVow", "note": "Its mana at the start of combat helps a caster cast once early, but most of {{item:DA_ProtectorsVow}} is armor, magic resist and a shield when its holder gets low: a tank item that adds no damage to a carry." }
       ],
       "answer": "spear",
       "explanation": "With no clear plan yet, build a flexible item: one many carries use, so it stays useful whatever board you end up with. A finished item can't be split back into components, which is why early items should suit both damage types. {{item:DA_SpearOfShojin}} ({{parts:DA_SpearOfShojin}}) gives attack damage and ability power, and its mana on every attack helps any caster cast sooner, so it fits {{unit:DA_Karma18}} and {{unit:DA_18_Yunara}} alike.",
@@ -388,12 +388,12 @@
       "prompt": "You just made {{item:DA_SpearOfShojin}} for {{unit:DA_18_Zyra}}, who isn't on your board yet. What do you do with it?",
       "context": "Round 3-1. Your plan is built around {{unit:DA_18_Zyra}}, a 4-cost Magic Caster. For now, these are your units.",
       "options": [
-        { "id": "karma", "unitId": "DA_Karma18", "text": "Give it to {{unit:DA_Karma18}} for now", "note": "A Magic Caster like {{unit:DA_18_Zyra}}, and {{item:DA_SpearOfShojin}} is on {{unit:DA_Karma18}}'s usual list too." },
+        { "id": "karma", "unitId": "DA_Karma18", "text": "Give it to {{unit:DA_Karma18}} for now", "note": "A Magic Caster like {{unit:DA_18_Zyra}}, so it uses {{item:DA_SpearOfShojin}}'s mana and ability power the same way." },
         { "id": "rakan", "unitId": "DA_18_Rakan", "text": "Give it to {{unit:DA_18_Rakan}}, your 2-star tank", "note": "{{unit:DA_18_Rakan}} is a Magic Tank: its job is taking hits, so a damage item does little on it." },
         { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Zyra}} arrives", "note": "An item on the bench helps in no fights. On a holder it helps from the next fight, and it moves when you sell the holder." }
       ],
       "answer": "karma",
-      "explanation": "{{unit:DA_18_Zyra}} hasn't arrived, so give the item to a holder with the same job: {{unit:DA_Karma18}} is a Magic Caster too, and {{item:DA_SpearOfShojin}} is on its usual list. When {{unit:DA_18_Zyra}} comes, sell {{unit:DA_Karma18}} and the item goes back to your bench, ready to move.",
+      "explanation": "{{unit:DA_18_Zyra}} hasn't arrived, so give the item to a holder with the same job: {{unit:DA_Karma18}} is a Magic Caster too, so {{item:DA_SpearOfShojin}}'s mana and ability power win fights on it now. When {{unit:DA_18_Zyra}} comes, sell {{unit:DA_Karma18}} and the item goes back to your bench, ready to move.",
       "takeaway": "Carry not here yet? Park its item on a unit with the same job, and move it later.",
       "lesson": { "track": "decisions", "id": "transitions-and-holders" }
     },
@@ -508,11 +508,11 @@
       "context": "Round 3-3, high health. {{unit:DA_18_Teemo}} is still 1-star with a second copy on the bench, and {{unit:DA_18_LeBlanc}} has a pair too.",
       "options": [
         { "id": "slow", "text": "Roll only the gold above {{maxInterestGold}}", "note": "Keeps the full +{{maxInterest}} interest and still gives you a few looks for copies every round." },
-        { "id": "level", "text": "Level to 7 on time", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so leveling makes your carry harder to find. Leveling on time suits a board whose carry costs 3, since 3-cost units go from 25% of the shop at level 6 to 40% at level 7." },
+        { "id": "level", "text": "Level to 7 now", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so leveling makes your carry harder to find. The usual level timings are for boards that level toward pricier carries." },
         { "id": "rolldown", "text": "Roll down now until {{unit:DA_18_Teemo}} is 3-star", "note": "At high health a roll-down throws away interest for copies you can find more cheaply over a few rounds." }
       ],
       "answer": "slow",
-      "explanation": "At high health the usual call is to hold, and slow rolling still counts as holding: you spend only the gold above {{maxInterestGold}}, which earns no extra interest, so your +{{maxInterest}} keeps coming. Each round that gold buys a few rerolls at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying.",
+      "explanation": "This board stays at 6 on purpose, so it doesn't need its gold for levels. That's why it slow rolls: the gold above {{maxInterestGold}} goes to rerolls each round, while the {{maxInterestGold}} you keep pays the full +{{maxInterest}} interest. Each round buys a few looks at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying. A roll-down is for low health; at high health, a few rounds of slow rolling find the same copies more cheaply.",
       "takeaway": "High health on a reroll plan? Keep {{maxInterestGold}} gold and roll only what's above it.",
       "lesson": { "track": "decisions", "id": "roll-down-or-save" }
     },
@@ -568,11 +568,11 @@
         { "unitId": "DA_18_Hecarim", "stars": 1 }
       ],
       "prompt": "You have medium health and plenty of gold at 4-1. What's your move?",
-      "context": "Round 4-1, and you've lost your last two fights. Your carry {{unit:DA_CrimsonRaptor18}} is a 3-cost unit, 1-star with a second copy on the bench; your main tank {{unit:DA_18_Hecarim}}, also a 3-cost unit, has a pair too. No other unit is waiting to go on the board.",
+      "context": "Round 4-1, and you've lost your last two fights. Your board stays at level 7 on purpose: your carry {{unit:DA_CrimsonRaptor18}} is a 3-cost unit, 1-star with a second copy on the bench, and your main tank {{unit:DA_18_Hecarim}}, also a 3-cost unit, has a pair too. No other unit is waiting to go on the board.",
       "options": [
         { "id": "roll-7", "text": "Roll at level 7 for {{unit:DA_CrimsonRaptor18}} and {{unit:DA_18_Hecarim}}", "note": "Level 7 is where 3-cost units are most common, and both pairs make every shop worth looking at." },
         { "id": "level-roll", "text": "Level to 8, then roll", "note": "That's the plan for a 4-cost carry. 3-cost units drop from 40% of the shop at level 7 to 32% at level 8, so leveling makes your carry rarer and costs gold you need for rolls." },
-        { "id": "hold", "text": "Hold and keep full interest", "note": "Your board is losing now, stage 4 losses add up quickly, and two pairs are exactly the moment rolling pays. Waiting for the 4-2 augment won't change which units you need." }
+        { "id": "hold", "text": "Hold and keep full interest", "note": "Your board is losing now, stage 4 losses add up quickly, and 4-1 is when this plan rolls for its carry's copies. Waiting for the 4-2 augment won't change which units you need." }
       ],
       "answer": "roll-7",
       "explanation": "Each plan has its own moment to spend. Boards built on a 3-cost carry stay at 7 and roll there, because level 7 is where 3-cost units are most common (40% of the shop, against 32% at level 8). With medium health, two losses in a row and two pairs, rolling now finds the copies that turn this board into a winning one. Waiting a round for the 4-2 augment pays when the card could change your plan, but this board and its items are already set on these two units.",
@@ -596,15 +596,15 @@
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
       "prompt": "You have {{unit:DA_18_Ahri}} on your bench, and leveling to 8 would make room to add it. What do you do?",
-      "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own. It's built around {{unit:DA_Karma18}}, 2-star with two items. You're 28 experience short of level 8, so leveling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
+      "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own, and a board like this usually reaches level 8 at 4-2. It's built around {{unit:DA_Karma18}}, 2-star with two items; {{unit:DA_18_Ahri}} is a 1-star 4-cost unit that would add a little strength without changing the plan. You're 28 experience short of level 8, so leveling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
       "options": [
-        { "id": "wait", "text": "Wait for the 4-2 augment, see which way it points, then decide on the level", "note": "One more round at level 7 is a cost your health and a steady board can carry, and you start 4-2 with at least 62 gold and the card in hand to tell you what that gold should buy." },
-        { "id": "level", "text": "Level now to add {{unit:DA_18_Ahri}}: the stronger board is worth the gold", "note": "28 gold takes you from 52 to 24, so your interest drops from +5 to +2, and it buys level 8 before you've seen the card that could change what this board needs. A 1-star unit added one round early doesn't make up for that." },
+        { "id": "wait", "text": "Level at 4-2 on pace, after seeing the augment", "note": "One more round at level 7 is a cost your health and a steady board can carry, and you start 4-2 with at least 62 gold and the card in hand to tell you what that gold should buy." },
+        { "id": "level", "text": "Level now and add {{unit:DA_18_Ahri}}", "note": "28 gold takes you from 52 to 24, so your interest drops from +5 to +2, and it buys level 8 before you've seen the card that could change what this board needs. A 1-star unit added one round early doesn't make up for that." },
         { "id": "level-move", "text": "Level now, add {{unit:DA_18_Ahri}} and move {{unit:DA_Karma18}}'s items to it", "note": "Moving the items doesn't change the problem with the level: it still spends 28 gold and cuts your interest to +2 a round before the augment, and now your items are committed to that plan too." },
-        { "id": "copy", "text": "Keep your gold and wait for a second {{unit:DA_18_Ahri}} before changing the board", "note": "That waits on a copy that may take many rounds, since 4-cost units are 10% of the shop at level 7. What should decide the level is the augment, and it comes next round." }
+        { "id": "copy", "text": "Keep your gold until a second {{unit:DA_18_Ahri}} shows up", "note": "That waits on a copy that may take many rounds, since 4-cost units are 10% of the shop at level 7. What should decide the level is the augment, and it comes next round." }
       ],
       "answer": "wait",
-      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favors one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Leveling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62, so leveling then leaves 34, more than the 31 you'd hold at 4-2 after leveling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilize now.",
+      "explanation": "The next round brings the third augment, and it can change what this board wants: a trait or item card that favors one plan, a combat card that makes the board you have strong enough to keep, or an economy card that pays for level 8 and a roll. Leveling now spends 28 of your 52 gold and drops your interest from +5 to +2 before you know which. At 53 health on a board that's holding its own, one more round at level 7 is affordable, since a stage 4 loss costs 7 plus 1 for each enemy unit left. Waiting costs no gold either: you start 4-2 with at least 62 and the round's free experience, so leveling then leaves about 36, more than the 31 you'd hold at 4-2 after leveling now. Adding a 1-star {{unit:DA_18_Ahri}} a round early is a real gain, just not one worth giving up what the card will tell you. Level first instead when your health is low, losses are piling up or the board needs to stabilize now.",
       "takeaway": "An augment round next and health to spare? See the card before you commit gold to a level.",
       "lesson": { "track": "decisions", "id": "spend-or-save" }
     },
@@ -674,12 +674,12 @@
       "prompt": "You're at the second augment round. Which card do you take?",
       "context": "Round 3-2. Your board is built around {{unit:DA_18_Cassiopeia}}, a Magic Caster holding {{item:DA_ArchangelsStaff}}. You're offered three cards.",
       "options": [
-        { "id": "items", "text": "The item card: 2 random finished items built from {{item:DA_Component_NeedlesslyLargeRod}}", "note": "Most items built from a Rod give ability power, so they fit the Magic carry you already have." },
+        { "id": "items", "text": "The item card: gain an {{item:DA_ArchangelsStaff}}, and each one gives its holder extra mana once it has high ability power", "note": "It adds an ability power item for your Magic carry, and its mana bonus also works on the {{item:DA_ArchangelsStaff}} {{unit:DA_18_Cassiopeia}} already holds." },
         { "id": "trait", "text": "The trait card for {{trait:DA_18_Fae}}", "note": "No unit on your board plays {{trait:DA_18_Fae}}. A card that only works after you start again isn't worth the rounds it costs. If several of your units were {{trait:DA_18_Fae}}, it would strengthen units you already hold and could be the better pick." },
         { "id": "emblem", "text": "The emblem card: two random emblems", "note": "Random emblems may not fit your board. With a plan already in place, a card that strengthens what you hold is the surer pick." }
       ],
       "answer": "items",
-      "explanation": "Between the first and third augment rounds, follow a card that fits the units and items you already hold, and pass on one that asks you to start again. Most items built from a Rod give ability power, which your Magic carry {{unit:DA_18_Cassiopeia}} uses.",
+      "explanation": "Between the first and third augment rounds, follow a card that fits the units and items you already hold, and pass on one that asks you to start again. Your Magic carry {{unit:DA_18_Cassiopeia}} already holds {{item:DA_ArchangelsStaff}}, so this card strengthens the item it has and adds another ability power item.",
       "takeaway": "Mid-game augment? Take the card that strengthens the board you already have.",
       "lesson": { "track": "decisions", "id": "augments-in-context" }
     },
@@ -703,7 +703,7 @@
       "context": "Round 2-1, full health. {{unit:DA_18_Varus}} is 2-star holding {{item:DA_SpearOfShojin}}, and {{unit:DA_18_Ornn}} and {{unit:DA_18_Xayah}} have pairs on the bench. You're offered three cards.",
       "options": [
         { "id": "economy", "text": "The economy card: gold and experience now", "note": "At full health with the whole game ahead, gold now earns interest and buys levels, and your strong board can keep winning without help." },
-        { "id": "combat", "text": "The combat card: your team gains attack damage, growing through each fight", "note": "Your board can already win early fights, and at full health extra power adds less than gold that pays all game. A combat card is the pick when your health is low and you need wins now." },
+        { "id": "combat", "text": "The combat card: units that take hits zap nearby enemies with magic damage", "note": "Your board can already win early fights, and at full health extra power adds less than gold that pays all game. A combat card is the pick when your health is low and you need wins now." },
         { "id": "emblem", "text": "The emblem card: one random emblem", "note": "A random emblem is a guess at a board you don't have yet, while your current board is ready to win now." }
       ],
       "answer": "economy",
@@ -728,15 +728,15 @@
         { "unitId": "DA_18_Rakan", "row": 2, "col": 3, "stars": 2 }
       ],
       "prompt": "You're at the third augment round. Which card do you take?",
-      "context": "Round 4-2, level 8, medium health. Your board is mostly built, and six units play {{trait:DA_Riftbeast18}}. You're offered a trait card for {{trait:DA_Riftbeast18}}, an economy card and an emblem card.",
+      "context": "Round 4-2, level 8, medium health. Your final board is mostly built, and six of its units play {{trait:DA_Riftbeast18}}. You're offered a trait card for {{trait:DA_Riftbeast18}}, an economy card and a card that gives two random 5-cost units and two copies of a component.",
       "options": [
-        { "id": "trait", "text": "The trait card for {{trait:DA_Riftbeast18}}", "note": "It boosts the trait six of your units already play, adding power from the next fight." },
+        { "id": "trait", "text": "The trait card for {{trait:DA_Riftbeast18}}", "note": "It boosts the trait your final board is built around, six units you'll keep, adding power from the next fight." },
         { "id": "economy", "text": "The economy card, for gold over the coming rounds", "note": "Gold pays you back over many rounds, and this late in the game few are left. At the last augment round, power for the units you field is the better buy." },
-        { "id": "emblem", "text": "The emblem card: two random emblems", "note": "At the third augment round your board is mostly built, so cards that point at new traits rarely pay for the switch." }
+        { "id": "units", "text": "The card with two random 5-cost units and two copies of a component", "note": "Random 5-cost units can be strong, and the components help any board. But your board is built around one trait, and fielding them means benching units that keep it on. It would be closer on a level 9 plan with slots to fill." }
       ],
       "answer": "trait",
-      "explanation": "Late in the game, prefer cards that make the next fight stronger. A trait card for the trait your board already plays does exactly that, because it adds power to units you field. Emblems would ask for a new board you have no rounds to build, and an economy card has only the rest of this game to pay you back.",
-      "takeaway": "Third augment round? Prefer the card that boosts the board you already field.",
+      "explanation": "Late in the game, prefer cards that make the next fight stronger. A trait card for the trait your final board is built around does exactly that, because it adds power to units you'll keep fielding. Random 5-cost units would pull units off the trait you're built around, and an economy card has only the rest of this game to pay you back.",
+      "takeaway": "Third augment round? Prefer the card that boosts the final board you already field.",
       "lesson": { "track": "decisions", "id": "augments-in-context" }
     },
     {
@@ -866,7 +866,7 @@
         { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_BlueBuff", "DA_JeweledGauntlet"] }
       ],
       "prompt": "You've lost six in a row at 4-1. What now?",
-      "context": "Low health, plenty of gold saved during the streak, no pairs on the bench and nobody waiting to go on the board. Level 8 costs 36 gold from where you are, leaving 25 for rerolls.",
+      "context": "Low health, plenty of gold saved during the streak, no pairs on the bench and nobody waiting to go on the board. Your board levels to 8 for a 4-cost carry. Level 8 costs 36 gold from where you are, leaving 25 for rerolls.",
       "options": [
         { "id": "level-roll", "text": "Level to 8, then roll to stabilize", "note": "An extra slot for the best unit your rolls find and better odds for pricier units, then rolls for upgrades: what a weak board needs to start winning." },
         { "id": "one-more", "text": "Lose once more for the streak gold, spend next round", "note": "One more loss pays only +{{maxStreakGold}} gold, and a stage 4 loss costs at least 7 health plus 1 for each enemy unit left. Even seeing the 4-2 augment first isn't worth that at this health." },
@@ -896,14 +896,14 @@
         { "unitId": "DA_Murkwolf18", "stars": 1 }
       ],
       "prompt": "You've won four in a row. How do you play this round?",
-      "context": "Round 3-3, high health. Your board stays at level 6 and rolls for {{unit:DA_18_Warwick}}, a 2-cost carry holding two items. {{unit:DA_18_Warwick}} and {{unit:DA_Murkwolf18}} have pairs on the bench, scouting shows the players you could meet are still on mostly 1-star boards, and your last two wins were close.",
+      "context": "Round 3-3, high health. Your board stays at level 6 on purpose and rolls for {{unit:DA_18_Warwick}}, a 2-cost carry holding two items, still 1-star with a second copy on the bench; {{unit:DA_Murkwolf18}} has a pair too. Your last two wins were close, and a 2-star carry would turn fights like those into safe wins.",
       "options": [
-        { "id": "roll-some", "text": "Roll some gold for the pairs, keep a little interest", "note": "Weaker opponents, two pairs at the level where 2-cost units are common: a few rolls keep the streak paying." },
-        { "id": "hold", "text": "Hold everything and build to {{maxInterestGold}}", "note": "Your last wins were close, so standing still risks the streak. Losing it would stop both its gold and the health it takes from others, right when these opponents look beatable." },
-        { "id": "level", "text": "Level to 7 for a bigger board", "note": "This plan rolls at 6, and no strong unit is waiting for the new slot." }
+        { "id": "roll-some", "text": "Roll a few times for the pairs, then stop", "note": "Two pairs at the level where 2-cost units are common: a few rolls can finish one, and a 2-star often wins the close fight that keeps the streak paying." },
+        { "id": "hold", "text": "Hold everything and build to {{maxInterestGold}}", "note": "Your last wins were close, so standing still risks the streak. Losing it would stop both its gold and the health it takes from others." },
+        { "id": "level", "text": "Level to 7 for a bigger board", "note": "This plan stays at 6 on purpose, where its 2-cost carry turns up most, and no strong unit is waiting for the new slot." }
       ],
       "answer": "roll-some",
-      "explanation": "A win streak is worth paying for when your board is upgraded with items, the opponents look weaker and no spike is coming yet. A few rerolls at the level where your units are common can finish a pair, and a finished pair often wins the close fight. Without the streak you'd roll only the gold above {{maxInterestGold}}; a streak worth keeping is the reason to dip a little below it, while keeping a gold floor so some interest still comes in.",
+      "explanation": "A win streak is worth a small spend when your board has items, the fights are close and an upgrade could decide them. This board stays at 6 on purpose, so a few rerolls there have a real chance to finish a pair, and a finished pair often wins the close fight. Stop after a few, though: at 34 gold you still want to rebuild toward {{maxInterestGold}} for the slow rolls this plan makes later.",
       "takeaway": "Protect a win streak only when you can likely keep it, and spend just enough to do so.",
       "lesson": { "track": "decisions", "id": "streak-or-stabilise" }
     },
@@ -912,8 +912,9 @@
       "subject": "game-decisions",
       "kind": "game-streak",
       "difficulty": 3,
-      "facts": { "round": "3-2", "level": 5, "health": 90, "gold": 38, "streak": 4 },
+      "facts": { "round": "3-2", "level": 6, "health": 90, "gold": 38, "streak": 4 },
       "board": [
+        { "unitId": "DA_18_Rakan", "row": 0, "col": 1, "stars": 2 },
         { "unitId": "DA_Krug18", "row": 0, "col": 2, "stars": 1 },
         { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2 },
         { "unitId": "DA_Vi18", "row": 0, "col": 4, "stars": 1 },
@@ -925,14 +926,14 @@
         { "unitId": "DA_Krug18", "stars": 1 }
       ],
       "prompt": "You're on a win streak of four, but scouting shows your two likely opponents just leveled and upgraded their carries. What fits best?",
-      "context": "Round 3-2, high health. {{unit:DA_18_MasterYi_AD}} and {{unit:DA_Krug18}} have pairs on the bench, and you hold 38 gold.",
+      "context": "Round 3-2, high health, level 6 on pace. Your board levels to 8 for a 4-cost carry in stage 4; {{unit:DA_18_MasterYi_AD}} and {{unit:DA_Krug18}} have pairs on the bench, but neither will stay in your final board. You hold 38 gold.",
       "options": [
         { "id": "hold", "text": "Let the streak go and keep building your gold", "note": "Spending to protect a streak you'll probably lose can cost you both the gold and the streak. Your high health can pay for a loss while interest builds." },
-        { "id": "roll-some", "text": "Roll some gold for the pairs to protect the streak", "note": "With pairs and a streak this would usually be right, but the players you'll meet just got stronger, so the rolls likely buy neither the streak nor the gold back." },
+        { "id": "roll-some", "text": "Roll some gold for the pairs to protect the streak", "note": "The players you'll meet just got stronger, so the rolls likely don't save the streak, and these pairs are units you'll sell later, so the 2-stars wouldn't last either." },
         { "id": "roll-all", "text": "Roll everything to keep the streak going", "note": "That spends your whole economy against boards that just spiked, and if the streak breaks anyway, you're left with neither the streak nor the gold." }
       ],
       "answer": "hold",
-      "explanation": "A board is only strong compared with the boards you're about to meet. Rolling a little for pairs to keep a streak is usually worth it at high health, but here the lobby has just spiked, so your streak probably ends either way. Let it go, keep your interest and plan your own spike.",
+      "explanation": "A board is only strong compared with the boards you're about to meet. A small spend to keep a streak pays when the upgrades help you win and last, but here the lobby has just spiked, so your streak probably ends either way, and your pairs belong to units your final board won't keep. Let it go, keep building your gold and save it for your level 8 roll in stage 4.",
       "takeaway": "Before you spend to keep a streak, scout: if the lobby just got stronger, save instead.",
       "lesson": { "track": "decisions", "id": "streak-or-stabilise" }
     },
@@ -954,7 +955,7 @@
       "prompt": "Your stage 3 went win, loss, win, loss while you spent a little every round. What now?",
       "context": "Round 3-6, high health. Your board levels to 8 early in stage 4 and rolls there for a 4-cost carry; {{unit:DA_Karma18}} holds its items. No pairs on the bench.",
       "options": [
-        { "id": "save", "text": "Save past {{maxInterestGold}} now and plan your big spend for early stage 4", "note": "Your health can pay for a few stage 3 losses, and the gold buys your stage 4 spike." },
+        { "id": "save", "text": "Save past {{maxInterestGold}} now and plan your big spend for early stage 4", "note": "Your health can pay for a loss before 4-1, and the gold buys your stage 4 spike." },
         { "id": "drip", "text": "Keep spending a little every round to win some fights", "note": "That's the middle lane: mixed results pay no streak gold, still cost health and leave no gold for your spike." },
         { "id": "rolldown", "text": "Roll down at level 7 now", "note": "Your carry is a 4-cost unit, only 10% of the shop at level 7, so these rolls rarely find it, and spending now leaves nothing for stage 4." }
       ],
@@ -968,7 +969,7 @@
       "subject": "game-decisions",
       "kind": "game-late",
       "difficulty": 2,
-      "facts": { "round": "5-2", "level": 9, "health": 46, "gold": 54 },
+      "facts": { "round": "5-2", "level": 9, "health": 46, "gold": 54, "xp": 20 },
       "board": [
         { "unitId": "DA_18_Alistar", "row": 0, "col": 1, "stars": 2 },
         { "unitId": "DA_Amumu18", "row": 0, "col": 2, "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate", "DA_SpiritVisage"] },

@@ -86,7 +86,7 @@ describe("spend-or-save decision table", () => {
   const find = (patch: Partial<Situation>) => all.filter((s) => Object.entries(patch).every(([k, v]) => s[k as keyof Situation] === v));
 
   it("covers every combination once and gives exactly one known move each", () => {
-    expect(all).toHaveLength(3 * 2 * 2 * 2 * 2);
+    expect(all).toHaveLength(3 * 2 * 2 * 2 * 2 * 2);
     expect(new Set(all.map(situationKey)).size).toBe(all.length);
     for (const s of all) {
       const { move, reason } = decide(s);
@@ -99,54 +99,68 @@ describe("spend-or-save decision table", () => {
     for (const s of find({ health: "low" })) expect(decide(s).move, situationKey(s)).not.toBe("hold");
   });
 
-  it("low health with a lot of gold and nothing but pairs rolls; with a weak bench it levels and rolls", () => {
-    for (const s of find({ health: "low", gold: "lot", pairs: true, unitReady: false })) expect(decide(s).move).toBe("roll");
-    for (const s of find({ health: "low", gold: "lot", pairs: false })) expect(decide(s).move).toBe("level-roll");
+  it("a reroll board rolls at low health, slow rolls above the top interest step, and never levels", () => {
+    for (const s of find({ reroll: true })) {
+      const expected = s.health === "low" || s.gold === "lot" ? "roll" : "hold";
+      expect(decide(s).move, situationKey(s)).toBe(expected);
+    }
   });
 
-  it("medium health rolls with pairs, levels with a unit waiting, otherwise waits for pairs", () => {
-    for (const s of find({ health: "medium", pairs: true })) expect(["roll", "level-roll"]).toContain(decide(s).move);
-    for (const s of find({ health: "medium", pairs: false, unitReady: true })) expect(decide(s).move).toBe("level");
-    for (const s of find({ health: "medium", pairs: false, unitReady: false })) expect(decide(s).move).toBe("hold");
+  it("a leveling board at low health with a lot of gold rolls for pairs alone, otherwise levels and rolls", () => {
+    for (const s of find({ reroll: false, health: "low", gold: "lot", pairs: true, unitReady: false })) expect(decide(s).move).toBe("roll");
+    for (const s of find({ reroll: false, health: "low", gold: "lot", pairs: false })) expect(decide(s).move).toBe("level-roll");
   });
 
-  it("level and roll needs a lot of gold, and never comes with high health", () => {
+  it("a leveling board never rolls for pairs at medium health: it levels with a unit ready or gold to spare, otherwise holds (owner, 2026-11-15)", () => {
+    for (const s of find({ reroll: false, health: "medium" })) {
+      const expected = s.unitReady || s.gold === "lot" ? "level" : "hold";
+      expect(decide(s).move, situationKey(s)).toBe(expected);
+    }
+  });
+
+  it("level and roll needs a lot of gold, a leveling board and low health", () => {
     for (const s of all.filter((s) => decide(s).move === "level-roll")) {
       expect(s.gold, situationKey(s)).toBe("lot");
-      expect(s.health, situationKey(s)).not.toBe("high");
+      expect(s.health, situationKey(s)).toBe("low");
+      expect(s.reroll, situationKey(s)).toBe(false);
     }
   });
 
-  it("high health holds unless it keeps a win streak or spends spare gold on a waiting unit or a slow roll for pairs", () => {
-    for (const s of find({ health: "high", winStreak: false })) {
-      const expected = s.gold === "lot" ? (s.unitReady ? "level" : s.pairs ? "roll" : "hold") : "hold";
+  it("a leveling board at high health puts gold above the top step toward its next level, and rolls only for pairs on a win streak", () => {
+    for (const s of find({ reroll: false, health: "high", winStreak: false })) {
+      expect(decide(s).move, situationKey(s)).toBe(s.gold === "lot" ? "level" : "hold");
+    }
+    for (const s of find({ reroll: false, health: "high", winStreak: true })) {
+      const expected = s.unitReady ? "level" : s.pairs ? "roll" : s.gold === "lot" ? "level" : "hold";
       expect(decide(s).move, situationKey(s)).toBe(expected);
     }
-    for (const s of find({ health: "high", winStreak: true })) {
-      // The lesson: spend to keep the streak, but rolling works best with pairs and levelling needs a unit to add.
-      const expected = s.unitReady ? "level" : s.pairs || s.gold === "lot" ? "roll" : "hold";
-      expect(decide(s).move, situationKey(s)).toBe(expected);
+  });
+
+  it("gold above the top interest step is never rolled away on a leveling board above low health without a streak (owner, 2026-11-15)", () => {
+    for (const s of find({ reroll: false, gold: "lot", winStreak: false }).filter((s) => s.health !== "low")) {
+      expect(decide(s).move, situationKey(s)).not.toBe("roll");
     }
   });
 
-  it("high health on a win streak with no unit waiting rolls for pairs, rolls spare gold, or holds", () => {
-    expect(decide({ health: "high", winStreak: true, unitReady: false, pairs: true, gold: "little" }).move).toBe("roll");
-    expect(decide({ health: "high", winStreak: true, unitReady: false, pairs: false, gold: "lot" }).move).toBe("roll");
-    expect(decide({ health: "high", winStreak: true, unitReady: false, pairs: false, gold: "little" }).move).toBe("hold");
-  });
-
-  it("the quiz uses only clear-cut moments: pairs plus a waiting unit only when the answer is level and roll", () => {
+  it("the quiz leaves out moments where two moves are defensible", () => {
     const clear = all.filter(isClearCut);
-    expect(clear.length).toBeGreaterThan(all.length / 2);
-    for (const s of all.filter((s) => s.pairs && s.unitReady)) {
-      expect(isClearCut(s), situationKey(s)).toBe(decide(s).move === "level-roll");
+    expect(clear.length).toBeGreaterThan(all.length / 8);
+    // Gold to spare on a leveling board with nothing to add: experience and saving for the big roll both fit.
+    for (const s of find({ reroll: false, gold: "lot", unitReady: false }).filter((s) => s.health !== "low")) {
+      expect(isClearCut(s), situationKey(s)).toBe(false);
     }
-    expect(all.filter((s) => !(s.pairs && s.unitReady)).every(isClearCut)).toBe(true);
+    // Pairs and a waiting unit pulling different ways stay out unless the table levels and rolls.
+    for (const s of all.filter((s) => s.pairs && s.unitReady && isClearCut(s))) {
+      const pairsAlone = decide({ ...s, unitReady: false }).move;
+      const unitAlone = decide({ ...s, pairs: false }).move;
+      expect(decide(s).move === "level-roll" || (pairsAlone === "roll") === (unitAlone === "roll"), situationKey(s)).toBe(true);
+    }
+    for (const s of find({ health: "medium", gold: "little", reroll: true })) expect(isClearCut(s), situationKey(s)).toBe(false);
   });
 
-  it("never levels with nothing to add unless health is low or a streak is on the line", () => {
-    for (const s of all.filter((s) => decide(s).move === "level" && !s.unitReady)) {
-      expect(s.health === "low" || s.winStreak, situationKey(s)).toBe(true);
+  it("never levels with nothing to add and no gold above the top step unless health is low", () => {
+    for (const s of all.filter((s) => decide(s).move === "level" && !s.unitReady && s.gold === "little")) {
+      expect(s.health, situationKey(s)).toBe("low");
     }
   });
 

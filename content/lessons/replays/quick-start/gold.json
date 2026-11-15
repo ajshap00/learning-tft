@@ -149,7 +149,7 @@
             { "id": "c", "text": "Nothing" }
           ],
           "correctOptionId": "a",
-          "explanation": "Interest stops growing at {{maxInterestGold}} gold, so the 13 gold above it earns nothing extra. Spending it keeps your full +{{maxInterest}} gold of interest."
+          "explanation": "Interest stops growing at {{maxInterestGold}} gold, so you could spend up to 13 and still earn the full +{{maxInterest}}. That doesn't make it spare: on a board that levels, gold above {{maxInterestGold}} pays for leveling on pace and the big roll later."
         },
         {
           "question": "You win this round's fight against another player while holding 20 gold. What do you earn on top of your round income?",

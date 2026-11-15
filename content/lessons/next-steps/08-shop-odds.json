@@ -130,23 +130,23 @@
       "explanation": "Every player buys from the same shared pool, so each copy another player holds is one you can't find."
     },
     {
-      "question": "You're collecting cheap units to make 3-stars. Where should you reroll?",
+      "question": "It's 3-1 and your board plays for 3-star 1-cost units. You're level 5, with two pairs on the bench and gold to roll. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "At a level where cheap units are still common"
+          "text": "Roll at level 5, where 1-cost units are still common"
         },
         {
           "id": "b",
-          "text": "At the highest level you can reach"
+          "text": "Level up as high as you can, then roll"
         },
         {
           "id": "c",
-          "text": "At the level you're at, since odds don't change with level"
+          "text": "Save until level 8, then roll with more gold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Reroll at a level where the cost you need is common. For cheap units that's a lower level, because higher levels fill more of the shop with expensive units."
+      "explanation": "Reroll at a level where the cost you need is common. For 1-cost units that's a low level, because each level up fills more of the shop with pricier units. Leveling first spends gold and makes your copies rarer, and at level 8 the shop hardly shows 1-cost units at all."
     }
   ]
 }

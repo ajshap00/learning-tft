@@ -1,5 +1,6 @@
 import type { ItemCategory, ItemStat, SetItem, SetLookup, SetTrait, SetUnit, UnitAbility, UnitStats } from "./lookup";
 import { sortItems, sortParts, type SpecialParts } from "./item-order";
+import { textGivesManaOnAttack } from "@/lib/game/item-fit";
 import { parseRole, type UnitRole } from "./roles";
 import type { ActiveTier } from "./tiers";
 
@@ -84,6 +85,8 @@ export type ItemView = ItemRef & {
   statKind?: ItemStatKind;
   /** The plain stats it gives, in words ("health", "armor"), when known. */
   statWords?: string[];
+  /** Its text gives mana on every attack, which its stats leave out (kept on quiz items, whose text is dropped). */
+  manaOnAttack?: boolean;
 };
 
 export type ItemStatKind = "defensive" | "offensive";
@@ -371,6 +374,7 @@ function buildItemView(item: SetItem, lookup: SetLookup): ItemView {
     madeFromText: recipe ? `${recipe[0].name} + ${recipe[1].name}` : null,
     description: item.description,
     descriptionFromStandard: Boolean(item.description && item.descriptionFrom),
+    ...(textGivesManaOnAttack(item.description) ? { manaOnAttack: true } : {}),
     ...statFields(item.stats ?? []),
   };
 }

@@ -155,6 +155,15 @@ describe("who-holds-it", () => {
     expect(damageFit({ statWords: ["attack speed"] }, magic)).toBe("fits");
     expect(damageFit({ statWords: ["attack damage"] }, {})).toBe("unknown");
   });
+
+  it("explains from what the holder needs for its job, never from popularity or leftover components", () => {
+    const qs = [...many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80), ...many((s) => makeCarryItem(kit, seededRng(s)), 80)];
+    for (const q of qs) {
+      expect(q.explanation, q.key).toMatch(/ is an? (Attack|Magic|Hybrid) \w+: .*needs /);
+      expect(q.explanation, q.key).toMatch(/ gives \S.* so /);
+      for (const text of [q.explanation, q.takeaway, ...Object.values(q.optionNotes ?? {})]) expect(text, q.key).not.toMatch(/usual|popular|most units|left over|leftover/i);
+    }
+  });
 });
 
 describe("completes-trait", () => {
@@ -189,12 +198,14 @@ describe("keep-interest", () => {
       // The gold is in the words, not a tile.
       expect(q.picture).toBeUndefined();
       const gold = Number(q.key.split(":")[1]);
-      expect(q.prompt).toContain(`You hold ${gold} gold.`);
-      const spend = spendableKeepingInterest(gold, r);
-      expect(q.correctOptionId).toBe(`g${spend}`);
-      expect(spend).toBeGreaterThan(0);
-      expect(interestFor(gold - spend, r)).toBe(interestFor(gold, r));
-      expect(interestFor(gold - spend - 1, r)).toBeLessThan(interestFor(gold, r));
+      // A game moment: you want to level, so how many buys of experience keep your interest?
+      expect(q.prompt).toContain(`You hold ${gold} gold and want to level up soon.`);
+      const buys = Math.floor(spendableKeepingInterest(gold, r) / r.xpCost);
+      expect(q.correctOptionId).toBe(`b${buys}`);
+      expect(interestFor(gold - buys * r.xpCost, r)).toBe(interestFor(gold, r));
+      expect(interestFor(gold - (buys + 1) * r.xpCost, r)).toBeLessThan(interestFor(gold, r));
+      // Never a "spare to throw away" amount: at most the top step plus less than one more step.
+      expect(gold).toBeLessThan(r.maxInterestGold + r.interestPerGold);
       expect(q.explanation).not.toMatch(/\b1 full/);
     }
   });
@@ -224,8 +235,9 @@ describe("spend-or-save", () => {
 
   it("is stable for a seed and varies across seeds", () => {
     expect(makeSpendOrSave(kit, seededRng(5))).toEqual(makeSpendOrSave(kit, seededRng(5)));
-    expect(new Set(qs.map((q) => q.key)).size).toBeGreaterThan(15);
-    expect(new Set(qs.map((q) => q.correctOptionId)).size).toBe(4);
+    // Only clear-cut moments are asked (isClearCut), about a dozen; level and roll stays a wrong option (two blind solves, 2026-11-15).
+    expect(new Set(qs.map((q) => q.key)).size).toBeGreaterThanOrEqual(10);
+    expect(new Set(qs.map((q) => q.correctOptionId))).toEqual(new Set(["hold", "level", "roll"]));
   });
 
   it("the Advanced mix can include it (its lesson is Advanced), the Fundamentals mix never does", () => {

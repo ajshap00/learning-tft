@@ -7,7 +7,8 @@
  * carry one; a set's own copy of a standard item borrows the standard text when its
  * name and recipe match, plus the plain stats that standard item gives), the shop odds per level,
  * each unit's role and each role's rule (how it gains mana and its extra effect), and the set's augments (name, icon path, silver /
- * gold / prismatic tier and text; scripts/lib/augments.mjs). Data Dragon does not carry those, so they come from
+ * gold / prismatic tier and text; scripts/lib/augments.mjs; which are in the set's pool and the augment rounds each can appear
+ * at come from MetaTFT's set lookup, since the game files carry no round). Data Dragon does not carry those, so they come from
  * CommunityDragon (raw.communitydragon.org), the public mirror of the game's
  * own files. Only IDs and numbers are kept; names and pictures still come
  * from Data Dragon. Where the public game files lack a fact the game shows (a
@@ -647,11 +648,14 @@ async function main() {
   details.augments = augments;
   const tiered = Object.values(augments).filter((a) => a.tier).length;
   console.log(`  saved ${Object.keys(augments).length} augments (${tiered} with a tier); ${missing.length} Data Dragon augments not in CommunityDragon${missing.length ? `: ${missing.slice(0, 10).join(", ")}${missing.length > 10 ? ", ..." : ""}` : ""}`);
-  // Which of them the set's augment pool holds (the cheat sheet search shows only those), from the fact site's set lookup.
+  // Which of them the set's augment pool holds (the cheat sheet search shows only those), and the augment rounds each can be
+  // offered at (the augment quiz checks its cards against them), from the fact site's set lookup: the game files carry no round.
   if (site.augments.length > 0) {
     const pool = augmentPool(site.augments, augments, setNumber);
-    details.augmentPool = { from: FACT_SITE.name, ids: pool.ids };
+    details.augmentPool = { from: FACT_SITE.name, ids: pool.ids, rounds: pool.rounds };
     console.log(`  augment pool: ${pool.ids.length} saved augments from ${FACT_SITE.name}'s ${site.augments.length}; not in the saved augments: ${pool.unmatched.join(", ") || "none"}`);
+    const noRounds = pool.ids.filter((id) => !pool.rounds[id]?.length);
+    console.log(`  augment rounds: ${pool.ids.length - noRounds.length} pool augments with rounds; offered at no round or unknown: ${noRounds.join(", ") || "none"}`);
   } else {
     console.log(`  augment pool: ${FACT_SITE.name} gave none, so the cheat sheet search shows no augments`);
   }

@@ -66,7 +66,7 @@
         "level-or-reroll"
       ],
       "kind": "scenario",
-      "question": "It's 4-6 and a run of losses has left you on 30 health. You're level 7 with 52 gold, and two of your units each have a second copy on the bench. What's the strongest move?",
+      "question": "It's 4-6, a run of losses has left you on 30 health, and you're level 7 with 52 gold, where level 8 would cost most of it. Two of your 3-cost units each have a second copy on the bench. What's the strongest move?",
       "options": [
         {
           "id": "a",
@@ -78,11 +78,15 @@
         },
         {
           "id": "c",
-          "text": "Roll with your savings to turn your pairs into 2-stars"
+          "text": "Buy experience to reach level 8, then roll what's left"
+        },
+        {
+          "id": "d",
+          "text": "Roll now to turn your pairs into 2-stars"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Each new stage makes a loss cost more, and when you're losing a lot of health it's fine to spend below {{beginnerGoldFloor}} gold, so roll to turn your pairs into 2-stars. Holding for interest risks running out of health with your gold still unspent, and stage 4 losses are no longer cheap."
+      "correctOptionId": "d",
+      "explanation": "At 30 health a stage 4 loss costs {{damageStage4}} plus {{playerDamagePerUnit}} for each enemy unit left, so this is when spending below {{beginnerGoldFloor}} gold is right. 3-cost units show up often at level 7, so two pairs give each roll a real chance at a 2-star. Holding for interest risks being knocked out with gold unspent, and stage 4 losses are no longer cheap. Level 8 would take most of the 52 gold and leave too little to roll this round, when you need upgrades before the next loss."
     },
     {
       "id": "qs-early-losses-spend-every-coin",
@@ -119,28 +123,28 @@
         "game-flow",
         "items"
       ],
-      "kind": "mechanic",
-      "question": "You want more components during stage 3. Which two rounds of the stage bring them?",
+      "kind": "decision",
+      "question": "It's 3-5, the stage's carousel is behind you, and your carry is one component short of its best item. Which round left in stage 3 can still bring you a component?",
       "options": [
         {
           "id": "a",
-          "text": "3-1 and 3-3"
+          "text": "The carousel at 3-6"
         },
         {
           "id": "b",
-          "text": "3-5 and 3-6"
+          "text": "The monster round at 3-{{monsterRound}}"
         },
         {
           "id": "c",
-          "text": "3-3 and 3-5"
+          "text": "None, since the stage's carousel has passed"
         },
         {
           "id": "d",
-          "text": "3-{{carouselRound}} and 3-{{monsterRound}}"
+          "text": "The next player fight you win"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "Round {{carouselRound}} of every stage from 2 on is a carousel, where every unit holds an item, and round {{monsterRound}} is a monster round, which drops gold and items. The rounds in between are mostly fights against other players, where a win pays +{{pvpWinGold}} gold."
+      "correctOptionId": "b",
+      "explanation": "Round {{carouselRound}} of every stage from 2 on is the carousel, so 3-{{carouselRound}} has already passed and there's no second one at 3-6. Round {{monsterRound}} is a monster round, which drops gold and items, so it can still bring the component. A player fight you win pays +{{pvpWinGold}} gold, not a component."
     },
     {
       "id": "qs-carousel-pick-group",
@@ -176,48 +180,52 @@
         "game-flow",
         "items"
       ],
-      "kind": "why",
-      "question": "At the carousel you take a unit you'll never play, because it holds the component your carry needs. Why isn't that a wasted pick?",
+      "kind": "decision",
+      "question": "At the carousel you took a unit you'll never play, because it holds the component your carry needs. How do you get that component to your carry?",
       "options": [
         {
           "id": "a",
-          "text": "Selling the unit later puts its item on your bench for your carry"
+          "text": "Wait for the round to end, when the item moves over by itself"
         },
         {
           "id": "b",
-          "text": "Its item moves over to your carry by itself when the round ends"
+          "text": "Put the unit next to your carry, so they share its item"
         },
         {
           "id": "c",
-          "text": "Carousel units count toward your traits even while on the bench"
+          "text": "Keep the unit on your bench, since bench units pass on items"
+        },
+        {
+          "id": "d",
+          "text": "Sell the unit, then give its item to your carry"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "The item a carousel unit holds usually matters more than the unit, and selling a unit puts its items back on your bench, ready for your carry. Items don't move between units by themselves: selling the holder is how you free them."
+      "correctOptionId": "d",
+      "explanation": "Selling a unit puts its items back on your bench, ready to give to your carry, so the pick wasn't wasted: the item mattered more than the unit. Items never move between units by themselves, standing close shares nothing, and a unit on the bench does nothing with its item."
     },
     {
       "id": "qs-stage-2-first-special-round",
       "lessons": [
         "game-flow"
       ],
-      "kind": "mechanic",
-      "question": "Stage 2 is starting. Which of these special rounds comes first?",
+      "kind": "decision",
+      "question": "Stage 1 has just ended, and you're still choosing a team plan. Which stage 2 choice comes first and could shape that plan?",
       "options": [
         {
           "id": "a",
-          "text": "The first carousel"
-        },
-        {
-          "id": "b",
           "text": "The augment pick"
         },
         {
+          "id": "b",
+          "text": "The first carousel"
+        },
+        {
           "id": "c",
-          "text": "The stage's monster round"
+          "text": "Loot from the monster round"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "In most sets augments come at {{augmentRounds}}, so the first pick comes before the carousel at 2-{{carouselRound}} and the monster round at 2-{{monsterRound}}. The carousel is the special round many players think of first, but it sits in round {{carouselRound}}."
+      "correctOptionId": "a",
+      "explanation": "In most sets augments come at {{augmentRounds}}, so the first pick comes at the start of stage 2, before the carousel at 2-{{carouselRound}} and the monster round at 2-{{monsterRound}}. The carousel is the choice many players think of first, but it sits in round {{carouselRound}}, and monster loot isn't a choice at all."
     },
     {
       "id": "qs-healthy-early-keep-gold",
@@ -226,7 +234,7 @@
         "how-you-win"
       ],
       "kind": "scenario",
-      "question": "It's 2-6, you're on 90 health and you hold 30 gold. Nothing in your shop pairs with your units, and you're tempted to spend 10 gold on rerolls to win the next fight. What do you do?",
+      "question": "It's 2-6 and you're level 5 on 90 health with 30 gold. Nothing in your shop pairs with your units, and you're tempted to spend 10 gold on rerolls to win the next fight. What do you do?",
       "options": [
         {
           "id": "a",
@@ -238,11 +246,11 @@
         },
         {
           "id": "c",
-          "text": "Keep the 30 gold, since an early loss costs little and saving earns interest"
+          "text": "Keep the 30, since early losses cost little and it earns interest"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "At 90 health in stage 2 a loss costs only a little, while 30 gold pays 3 gold of interest every round you keep it. Rerolling with no pairs to finish drops you to 20 gold and 2 interest for very little gain."
+      "explanation": "At 90 health in stage 2 a loss costs only a little, while 30 gold pays 3 gold of interest every round you keep it. Rolls this early need a purpose, like pairs to finish, and with none they drop you to 20 gold and 2 interest for very little. Level 5 is already on pace here, so spending it all on experience reaches 6 early and leaves nothing saved."
     },
     {
       "id": "qs-gold-after-a-lost-round",
@@ -307,27 +315,27 @@
         "level-or-reroll"
       ],
       "kind": "scenario",
-      "question": "It's 3-5, you're on 50 health, and you hold 64 gold at level 6. Two of your units each have a second copy on the bench, and nothing new would add much to your board. What's the best use of your gold?",
+      "question": "It's 3-5 and you're level 6 on 50 health with 64 gold, on a board that levels up to 8 for its big roll. Two of your units have a second copy on the bench, nothing new would add much, and level 7 usually comes around {{level7Round}}. What's the best use of your gold?",
       "options": [
         {
           "id": "a",
-          "text": "Roll with the gold above {{maxInterestGold}} to find copies for your pairs"
+          "text": "Roll the gold above {{maxInterestGold}} at level 6 to find copies for your pairs"
         },
         {
           "id": "b",
-          "text": "Hold all 64, since more saved gold keeps raising your interest"
+          "text": "Buy experience to reach level 7 this round"
         },
         {
           "id": "c",
-          "text": "Roll all the way down to 0, since pairs matter more than interest"
+          "text": "Roll down now, since two 2-stars would steady your board"
         },
         {
           "id": "d",
-          "text": "Buy experience with all of it, since it's about the usual time to level"
+          "text": "Hold all 64, since saved gold is safest on 50 health"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Interest tops out at +{{maxInterest}} once you hold {{maxInterestGold}}, so the 14 above it earns nothing and can go on rerolls for your pairs while you keep full interest. Holding all 64 earns no more than {{maxInterestGold}} would, and leveling with nothing good to add spends gold for very little."
+      "correctOptionId": "b",
+      "explanation": "On a board that levels up, keeping pace with the lobby matters more than finding the perfect unit: level 7 lets one more unit fight in every round from here, and the gold you keep goes toward the level 8 roll around {{level8Round}}. Rolling the gold above {{maxInterestGold}} at level 6 delays both levels for pairs alone, rolling down spends the savings that big roll needs, and holding all 64 leaves you a level behind the players you meet."
     },
     {
       "id": "qs-win-streak-broken",
@@ -507,28 +515,28 @@
         "traits",
         "shop-and-upgrades"
       ],
-      "kind": "mechanic",
-      "question": "Two copies of the same unit stand on your board. You buy the third copy and they combine into a 2-star. What happens to that unit's traits in the trait list?",
+      "kind": "decision",
+      "question": "Two copies of one unit stand on your board, and one of their traits sits at 2 of 4. You buy the third copy, and they combine into a 2-star. What do you do next?",
       "options": [
         {
           "id": "a",
-          "text": "They drop by one, since two units became one"
+          "text": "Leave the board as it is, since the 2-star raised that trait to 3"
         },
         {
           "id": "b",
-          "text": "They keep the same count, and a board space frees up"
+          "text": "Leave the space empty, since a 2-star fights for two units"
         },
         {
           "id": "c",
-          "text": "They go up by one, since a 2-star counts twice"
+          "text": "Wait a round, since traits switch off after a merge"
         },
         {
           "id": "d",
-          "text": "They switch off until the next round starts"
+          "text": "Put another unit in the space the merge freed up"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "Copies of the same unit count only once toward a trait, so the two copies were already counted as one, and the 2-star counts as one too. The merge also frees a board space for a different unit, which can raise a trait."
+      "correctOptionId": "d",
+      "explanation": "Copies of the same unit count only once toward a trait, so the two copies already counted as one and the 2-star still counts as one: the trait stays at 2 of 4. The merge gives you a free board space, and a different unit there adds to your team and can raise a trait. A 2-star is stronger but still one unit, and traits don't switch off after a merge."
     },
     {
       "id": "qs-emblem-for-a-trait",
@@ -589,28 +597,28 @@
         "traits",
         "positioning"
       ],
-      "kind": "mechanic",
-      "question": "Before a fight, you move a unit from your front row to your back row. What happens to the traits it counts toward?",
+      "kind": "decision",
+      "question": "You want to move a ranged unit from your front row to your back row, but it's one of the two units switching on a trait at 2 of 2. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "They drop by one, since only front-row units count"
+          "text": "Move it, since every board space counts for traits"
         },
         {
           "id": "b",
-          "text": "They go up by one, since back-row units count double"
+          "text": "Keep it in front, since only front-row units count for traits"
         },
         {
           "id": "c",
-          "text": "Nothing, since it's still on the board"
+          "text": "Move it, and expect the trait to switch back on next round"
         },
         {
           "id": "d",
-          "text": "They switch off, since moved units count next round"
+          "text": "Move a different unit back instead, so the trait stays on"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "For traits, only being on the board matters, so every space on your board counts the same. That's why you can move units for positioning, which is free, without losing a trait."
+      "correctOptionId": "a",
+      "explanation": "For traits, only being on the board matters, so every space on your board counts the same and the trait stays on. Traits don't wait a round after a move, so there's no need to keep the ranged unit in front or move another unit in its place: put it where it's safe."
     },
     {
       "id": "qs-third-item-from-parts",
@@ -646,24 +654,28 @@
         "items",
         "level-or-reroll"
       ],
-      "kind": "mechanic",
-      "question": "You're level 7, and you give the item made from two special components to a unit on your board. How many units can fight on your board now?",
+      "kind": "decision",
+      "question": "You're level 7 with 7 units on your board and a strong unit waiting on the bench. You've just made the item that lets one more unit fight on your board. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "7"
+          "text": "Hold the item until you have a better unit for the space"
         },
         {
           "id": "b",
-          "text": "9"
+          "text": "Give it to a board unit and add the bench unit"
         },
         {
           "id": "c",
-          "text": "8"
+          "text": "Hold the item on the bench until you reach level 8"
+        },
+        {
+          "id": "d",
+          "text": "Swap the bench unit in for your weakest board unit"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Your level sets how many units can fight, so level 7 means 7, and the item from two special components lets one more unit fight. It adds one space, not two, so the total is 8."
+      "correctOptionId": "b",
+      "explanation": "Your level sets how many units can fight, so level 7 means 7, and with the item on a board unit an 8th can join. The strong bench unit is the better unit for that space now, an item held on the bench does nothing, and a swap leaves you at 7 units when you could field 8."
     },
     {
       "id": "qs-parts-before-your-carry",
@@ -673,7 +685,7 @@
       ],
       "kind": "scenario",
       "group": "parts-same-unit",
-      "question": "It's 2-5. The stage 1 monsters and the first carousel have left two components on your bench, but you haven't found your carry yet. Your strongest unit is a 2-star front-line unit on your board. What do you do with the components?",
+      "question": "It's 2-5. The stage 1 monsters and the first carousel have left two components on your bench, but you haven't found your carry yet. Your strongest unit is a 2-star front-line unit on your board, and your two components make an item it can use. What do you do with the components?",
       "options": [
         {
           "id": "a",
@@ -689,7 +701,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Components on the bench do nothing, while a finished item helps in every fight from now on, and selling its holder later puts the item back on your bench for your carry. Split across two units, the components never join into a finished item at all."
+      "explanation": "Components on the bench do nothing, while a finished item on a unit that can use it helps in every fight from now on, and selling its holder later puts the item back on your bench for your carry. Split across two units, the components never join into a finished item at all."
     },
     {
       "id": "qs-tank-items-help-carry",
@@ -697,29 +709,29 @@
         "items",
         "positioning"
       ],
-      "kind": "why",
+      "kind": "decision",
       "group": "items-dont-draw-hits",
-      "question": "Why does an item on your main tank also help your carry?",
+      "question": "Your ranged carry stands in the back row holding all {{itemsPerUnit}} of its damage items, and you've just finished an item that makes a unit much tougher. Where does it help your carry most?",
       "options": [
         {
           "id": "a",
-          "text": "Items on any unit raise the damage of your whole team"
+          "text": "On your main tank in front, so it lasts while your carry keeps hitting"
         },
         {
           "id": "b",
-          "text": "The carry shares the items of whichever unit stands closest"
+          "text": "On the bench, until your carry has room for it"
         },
         {
           "id": "c",
-          "text": "The tank lasts longer, so the carry keeps hitting behind it"
+          "text": "On a unit at the back, since enemies aim for whoever holds the most items"
         },
         {
           "id": "d",
-          "text": "Enemies aim for whoever holds the most items, so the tank draws them"
+          "text": "On any unit, since items raise the whole team's stats"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Units mostly attack the nearest enemy, so a tough main tank in front takes the first hits, and the longer it stands, the longer your carry works behind it. Enemies don't pick targets by items, and a tank only draws hits by standing nearest."
+      "correctOptionId": "a",
+      "explanation": "Units mostly attack the nearest enemy, so a tough main tank in front takes the first hits, and the longer it stands, the longer your carry works behind it. Your carry has no room left and isn't the unit taking those first hits, an item on the bench does nothing, enemies don't pick targets by items, and an item only helps the unit holding it."
     },
     {
       "id": "qs-parts-on-two-units",
@@ -795,96 +807,100 @@
         },
         {
           "id": "b",
-          "text": "Save for now, and keep leveling toward where 4-costs show up"
+          "text": "Save your gold and keep leveling up"
         },
         {
           "id": "c",
-          "text": "Stay at level 5 and roll a little every round for them"
+          "text": "Stay at level 5 and roll a little every round"
+        },
+        {
+          "id": "d",
+          "text": "Roll for cheap 2-stars to win fights until then"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "At level 5, 4-cost units show up rarely, so rolling now finds little, while saved gold earns interest and steady leveling takes you to the levels where they show up more often. Plans built on pricier units level up first and roll later."
+      "explanation": "At level 5, 4-cost units show up rarely, so rolling now finds little, while saved gold earns interest. Leveling on pace, 6 around {{level6Round}} and 7 around {{level7Round}}, takes you to level 8, where they show up often enough for the big roll around {{level8Round}}. Rolling a little every round at 5 drains those savings on the worst odds for your plan, and at 78 health you don't need cheap 2-stars to stop losses yet."
     },
     {
       "id": "qs-staying-low-backfires",
       "lessons": [
         "level-or-reroll"
       ],
-      "kind": "why",
-      "question": "Unless a plan stays at a low level on purpose, why does staying low all game to protect your savings usually backfire?",
+      "kind": "scenario",
+      "question": "It's 4-1 and you're still level 6 on 80 health with 70 gold, on a board that levels up to 8 for its big roll. You've held off leveling so your gold never drops below {{maxInterestGold}}. What do you do now?",
       "options": [
         {
           "id": "a",
-          "text": "Interest stops paying once the game reaches stage 4"
+          "text": "Wait for 4-2, then level twice and roll in one go"
         },
         {
           "id": "b",
-          "text": "The shop stops offering units that share your traits"
+          "text": "Slow roll the 20 above {{maxInterestGold}} at level 6 for upgrades"
         },
         {
           "id": "c",
-          "text": "Your board stays small, so you field fewer units than others"
+          "text": "Keep saving, since your high health can absorb a few losses"
         },
         {
           "id": "d",
-          "text": "You lose health each round you don't level, so it adds up"
+          "text": "Buy experience to reach level 7 now"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Your level is how many units can fight, so a low level means a smaller team than the players you meet, who keep leveling. Interest keeps paying whatever your level, so the cost of staying low is board size, not gold."
+      "correctOptionId": "d",
+      "explanation": "Most of the lobby reaches level 7 around {{level7Round}}, so at 4-1 you're already a level behind, fielding one unit fewer, and every stage 4 loss costs {{damageStage4}} plus {{playerDamagePerUnit}} for each enemy unit left. Level to 7 now, even if that takes you below {{maxInterestGold}}, and rebuild toward the level 8 roll. Waiting to buy two levels at once leaves little gold to roll with, slow rolling at 6 hunts copies for a board that's still too small, and high health drains fast once losses cost this much."
     },
     {
       "id": "qs-gold-at-max-level",
       "lessons": [
         "level-or-reroll"
       ],
-      "kind": "mechanic",
-      "question": "You've reached level {{maxLevel}} late in the game and hold 40 gold. What can that gold still buy?",
+      "kind": "decision",
+      "question": "It's stage 6, you've just reached level {{maxLevel}} with 40 gold, and your carry is a 2-star. What do you do with the gold?",
       "options": [
         {
           "id": "a",
-          "text": "More experience, since levels keep rising past {{maxLevel}}"
+          "text": "Save it for a few rounds to reach {{maxInterestGold}} for full interest"
         },
         {
           "id": "b",
-          "text": "Units and rerolls, since there's no higher level to reach"
+          "text": "Buy experience, since it still raises your shop odds"
         },
         {
           "id": "c",
-          "text": "Only experience, since rerolls stop at level {{maxLevel}}"
+          "text": "Roll for copies to upgrade your carry and team"
         },
         {
           "id": "d",
-          "text": "Nothing, since gold stops working at the highest level"
+          "text": "Hold it for the last fight, then spend it all"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "Levels go up to {{maxLevel}}, so experience has nothing left to buy, but units and rerolls work as before. Once you can't level, rerolling for upgrades is where your gold goes."
+      "correctOptionId": "c",
+      "explanation": "Level {{maxLevel}} is the highest, so experience has nothing left to buy, and this late few rounds are left for interest to add up. Rolling for upgrades is where the gold goes now. Holding it for a last fight risks being knocked out first, and gold you hold when you're knocked out is wasted."
     },
     {
       "id": "qs-cheap-plan-leveled-high",
       "lessons": [
         "level-or-reroll"
       ],
-      "kind": "mechanic",
+      "kind": "decision",
       "group": "odds-by-level",
-      "question": "Your plan is built on 2-cost units, and you level from 6 to 8 before you roll. What happens to your chances of finding them?",
+      "question": "It's 3-2, you've just reached level 6, and your plan needs three of its 2-cost units at 3 stars. Where do you roll for them?",
       "options": [
         {
           "id": "a",
-          "text": "They rise, since higher levels show more of every unit"
+          "text": "Level to 7 first, so a bigger board holds while you roll"
         },
         {
           "id": "b",
-          "text": "They drop, since higher levels show pricier units more often"
+          "text": "Save for level 8, where most plans make their big roll"
         },
         {
           "id": "c",
-          "text": "They stay the same, since your level changes only board size"
+          "text": "Stay at 6, since higher levels show fewer 2-costs"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "As you level up, 4-cost and 5-cost units show up more often and cheap units less, which is why plans built on cheap units roll at a low level. Your level changes the shop's odds as well as your board size."
+      "correctOptionId": "c",
+      "explanation": "As you level up, 4-cost and 5-cost units show up more often and cheap units less, so a plan that needs cheap units at 3 stars stays at a low level on purpose and rolls there. Leveling to 7 first lowers your odds of finding them and spends gold the rolls need, and the level 8 roll is for plans built on pricier units."
     },
     {
       "id": "qs-tanks-on-the-other-side",
@@ -1052,28 +1068,28 @@
         "gold",
         "how-you-win"
       ],
-      "kind": "why",
-      "question": "Why does the plan say to spend your savings rather than keep saving from stage 5 on?",
+      "kind": "scenario",
+      "question": "It's 5-1 and you're level 8 on 40 health with 62 gold, your big roll in stage 4 done. Your carry and main tank are still 1-star. What do you do with the gold?",
       "options": [
         {
           "id": "a",
-          "text": "Interest stops being paid once the game reaches stage 5"
+          "text": "Roll it to upgrade your carry and main tank"
         },
         {
           "id": "b",
-          "text": "Interest has few rounds left to pay, and losses now cost more"
+          "text": "Keep {{maxInterestGold}} so the interest keeps paying"
         },
         {
           "id": "c",
-          "text": "Units in the shop cost more gold to buy once stage 5 begins"
+          "text": "Roll only the gold above {{maxInterestGold}} each round"
         },
         {
           "id": "d",
-          "text": "Saved gold turns into health for you at the start of stage 5"
+          "text": "Save it all to buy level 9, then roll there"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "A coin saved early can earn interest in every round to come, but by stage 5 few rounds are left, while each loss costs more health than before. Interest still pays in stage 5, but it has little time left to add up."
+      "correctOptionId": "a",
+      "explanation": "From stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left, so gold does more as upgrades now. Holding {{maxInterestGold}} pays interest you may not live to spend, and rolling only the spare finds copies too slowly while your carry and tank are 1-star. Level 9 would take most of the gold while those two stay weak."
     },
     {
       "id": "qs-healthy-midgame-pairs",
@@ -1084,23 +1100,27 @@
       ],
       "kind": "scenario",
       "group": "healthy-save-midgame",
-      "question": "It's 3-3, you're on 74 health and level 6 with 41 gold, and one of your units has a second copy on the bench. What does the middle-game plan point to?",
+      "question": "It's 3-3 and you're level 6 on 74 health with 41 gold, on a board that levels up to 8 for its big roll. One of your units has a second copy on the bench, and level 7 usually comes around {{level7Round}}. What do you do with your gold?",
       "options": [
         {
           "id": "a",
-          "text": "Hold, and let the free shop each round bring the copy"
-        },
-        {
-          "id": "b",
           "text": "Roll down now for that pair, since a 2-star is worth the gold"
         },
         {
+          "id": "b",
+          "text": "Buy experience with all of it to reach level 7 now"
+        },
+        {
           "id": "c",
-          "text": "Spend it all on experience, since a bigger board wins fights"
+          "text": "Hold the gold, and buy level 7 in a round or two"
+        },
+        {
+          "id": "d",
+          "text": "Roll a few times each round until the copy shows up"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "In the middle of the game the plan is to save toward {{maxInterestGold}} gold while leveling at a steady pace, and with high health you can afford a few losses while your gold earns interest. Rolling down for one pair spends the savings that pay you every round, while the shop still brings new units for free each round."
+      "correctOptionId": "c",
+      "explanation": "With high health on a board that levels up, stage 3 is for building toward {{maxInterestGold}} gold while you level on pace, so the level 8 roll has gold behind it. Rolling down for one pair spends those savings on a small upgrade, a few rolls every round drains them more slowly but as surely, and buying experience with all of it reaches 7 early and leaves you far from {{maxInterestGold}}. The free shop each round can still bring the copy."
     }
   ]
 }

@@ -209,6 +209,10 @@ export type QuizLesson = { title: string; href: string };
 export type QuizUnit = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl" | "traits" | "ranged" | "role" | "forms"> & {
   /** Its usual item ids (unit-items.json): always good fits, never a quiz's wrong holder (lib/game/item-fit holderFit). */
   usualItems?: string[];
+  /** Max mana (0: it never casts from mana), for the item reasons (lib/game/item-fit fitReason). */
+  mana?: number;
+  /** The stats its ability scales with ("AD", "AP"), for the same reasons. */
+  scales?: string[];
 };
 
 /** A trait as the quizzes need it. */
@@ -416,6 +420,8 @@ export type QuizRules = {
   interestPerStep: number;
   maxInterest: number;
   maxInterestGold: number;
+  /** Gold for one buy of experience. */
+  xpCost: number;
   copiesToUpgrade: number;
   copiesForThreeStar: number;
   upgradedSellLoss: number;

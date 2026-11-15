@@ -56,7 +56,7 @@
           "changes": [
             {
               "if": "If two of your units shared the trait",
-              "then": "The trait augment becomes a strong pick, because it boosts units you already field and sets your direction."
+              "then": "If you decide to build around it, the trait augment becomes a strong pick, because it boosts units you'd keep and sets your direction."
             },
             {
               "if": "If you planned to fight for every round",
@@ -115,7 +115,7 @@
           "explanation": "Economy augments pay in different ways. Gold suits saving up. Rerolls suit a bench full of pairs. Experience pushes you to higher levels."
         },
         {
-          "question": "Which kind of augment helps most when your board already plays one particular trait?",
+          "question": "Which kind of augment helps most when your final board is built around one particular trait?",
           "options": [
             {
               "id": "a",
@@ -131,7 +131,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Trait augments boost one trait, so they help most when several of your units already share it."
+          "explanation": "Trait augments boost one trait, so they help most when it's part of your final board, not just switched on for now."
         }
       ],
       "figures": {
@@ -151,7 +151,7 @@
           "title": "A trait card at 3-2",
           "setup": [
             "It's 3-2, the second augment round. You lost most of stage 2, but your health is still high.",
-            "Your board stays at level 6 and rolls for a 2-cost carry. Four of your units share one trait, which is switched on.",
+            "Your board stays at level 6 and rolls for a 2-cost carry. Four of your units share one trait, and they're part of that final board.",
             "You're offered an economy augment, a trait augment for that trait, and one that hands you a new set of units to build around."
           ],
           "state": {
@@ -187,12 +187,12 @@
           ],
           "bestOptionId": "trait",
           "matters": [
-            "Four of your units share the trait, so a boost to it reaches a big part of your board.",
+            "Four of your units share the trait, and you plan to keep them, so a boost to it keeps paying all game.",
             "Your health is high, but you've lost most fights so far, so you're not ahead.",
             "You already have a plan: a carry holding two items and a trait that's switched on."
           ],
           "why": [
-            "A trait augment fits when you already hold many units of that trait. Four is many.",
+            "A trait augment fits when the trait is part of your final board, not just switched on for now. Four units you plan to keep is plenty.",
             "It makes the board you already have stronger now, which your recent results say you need.",
             "Augments that hand you a team plan help most when you don't have one yet. You do, so the trait augment adds more."
           ],
@@ -208,6 +208,10 @@
             {
               "if": "With no plan and mixed units",
               "then": "The augment that hands you new units would fit, because it gives you a team plan to build around."
+            },
+            {
+              "if": "If those four units were only for now",
+              "then": "Say you plan to sell them for a level 8 board. The trait augment stops helping once you do, so economy that gets you there sooner usually adds more."
             }
           ],
           "figure": {
@@ -358,7 +362,8 @@
           ],
           "figure": {
             "kind": "augments",
-            "show": "economy"
+            "show": "economy",
+            "round": "4-2"
           }
         }
       ],

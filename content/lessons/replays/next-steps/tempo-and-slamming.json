@@ -362,23 +362,23 @@
       ],
       "checks": [
         {
-          "question": "You plan to save gold and accept a few losses in stage 2, so your board is stronger later. When does that fit best?",
+          "question": "It's 2-5 and your health is high. Your board has no upgrades or items yet, but its strength comes later, once it levels. What do you do with your gold?",
           "options": [
             {
               "id": "a",
-              "text": "When your health is high"
+              "text": "Save it, field your strongest units and accept a few losses"
             },
             {
               "id": "b",
-              "text": "When your health is low"
+              "text": "Roll it now so the board wins this stage"
             },
             {
               "id": "c",
-              "text": "When it's late in the game"
+              "text": "Save it now and spend it all in stage 5"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Greedy play spends health on purpose. That only works when you have health to spare and it's still early. Early losses are cheap."
+          "explanation": "Greedy play spends health on purpose, and it fits now: your health is high and stage 2 losses are cheap. Rolling at a low level buys little and spends gold your board needs to level later. Waiting until stage 5 is too late, because late losses cost far more."
         },
         {
           "question": "You built an item in stage 2, and now you'd like its components back for something else. What happens?",

@@ -12,7 +12,7 @@
           "title": "A trait card at 3-2",
           "setup": [
             "It's 3-2, your second augment round, so the early game is over. Your fights have been close, with wins and losses taking turns, so you're not ahead of the other players.",
-            "Your health is still high, and three of your units share a trait that's already switched on.",
+            "Your health is still high, and three of your units share a trait that's switched on. They're part of the final board you plan to finish.",
             "You're offered an economy card, a trait card for that trait and a trait card for a trait none of your units have."
           ],
           "state": {
@@ -49,7 +49,7 @@
           "bestOptionId": "fits",
           "matters": [
             "Your fights are close and you're not ahead. That calls for power now rather than a card that pays later, even with high health.",
-            "Three of your units already share the trait on the first trait card, so it strengthens units you field today.",
+            "Three of your units share the trait on the first trait card, and they're part of your final board, so it strengthens units you'll keep.",
             "The other trait card would only work after you start again with different units."
           ],
           "why": [
@@ -69,6 +69,10 @@
             {
               "if": "If it were the first augment round with full health",
               "then": "The economy card would be closer, because there'd be more rounds to collect what it pays. The trait card would still boost three units you field."
+            },
+            {
+              "if": "If you planned to sell those units later",
+              "then": "The trait card would help only until you move to your final board, so a card that helps any board usually adds more in close fights."
             }
           ],
           "figure": {

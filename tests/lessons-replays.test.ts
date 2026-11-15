@@ -445,35 +445,35 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
 /**
  * Pure economy moments: the spend-or-save table's inputs (health from the
  * situation itself) and the move the situation teaches, with its option when
- * the option ids name the move.
+ * the option ids name the move. The table covers a leveling board before its
+ * big roll at level 8 (owner, 2026-11-15), so moments at or after that roll
+ * (first-game-plan-r3-spend-savings, ahead-at-level-8,
+ * loss-streak-at-the-spike) are left out.
  */
 const TABLE: Record<string, Omit<TableSituation, "health" | "gold"> & { gold?: TableSituation["gold"]; move: Move; option?: string }> = {
   // quick-start
-  "gold-r1-below-a-step": { pairs: false, unitReady: false, winStreak: false, move: "hold" },
-  "gold-r2-spend-late": { pairs: false, unitReady: false, winStreak: false, move: "roll" },
-  "gold-r3-losing-streak": { pairs: false, unitReady: false, winStreak: false, move: "hold" },
+  "gold-r1-below-a-step": { reroll: false, pairs: false, unitReady: false, winStreak: false, move: "hold" },
+  "gold-r2-spend-late": { reroll: false, pairs: false, unitReady: false, winStreak: false, move: "roll" },
+  "gold-r3-losing-streak": { reroll: false, pairs: false, unitReady: false, winStreak: false, move: "hold" },
   // High health, pairs and gold above 50: the table's slow roll of the spare (interest kept, said in the walkthrough).
-  "level-or-reroll-r1-spare-gold": { pairs: true, unitReady: false, winStreak: false, move: "roll" },
-  "level-or-reroll-r2-unit-ready": { pairs: false, unitReady: true, winStreak: false, move: "level" },
-  "level-or-reroll-r3-usual-time": { pairs: true, unitReady: false, winStreak: false, move: "roll" },
+  "level-or-reroll-r1-spare-gold": { reroll: true, pairs: true, unitReady: false, winStreak: false, move: "roll" },
+  "level-or-reroll-r2-unit-ready": { reroll: false, pairs: false, unitReady: true, winStreak: false, move: "level" },
+  "level-or-reroll-r3-usual-time": { reroll: true, pairs: true, unitReady: false, winStreak: false, move: "roll" },
   // Buying one copy and building an item is not rolling or levelling.
-  "first-game-plan-r1-early-game": { pairs: true, unitReady: false, winStreak: false, move: "hold" },
-  "first-game-plan-r2-steady-pace": { pairs: false, unitReady: true, winStreak: false, move: "level" },
-  "first-game-plan-r3-spend-savings": { pairs: true, unitReady: false, winStreak: false, move: "roll" },
+  "first-game-plan-r1-early-game": { reroll: false, pairs: true, unitReady: false, winStreak: false, move: "hold" },
+  "first-game-plan-r2-steady-pace": { reroll: false, pairs: false, unitReady: true, winStreak: false, move: "level" },
   // Buy copies from free shops, no rolling.
-  "shop-and-upgrades-r2-contested": { pairs: false, unitReady: false, winStreak: false, move: "hold" },
-  "shop-and-upgrades-r3-uncontested": { pairs: false, unitReady: false, winStreak: false, move: "hold" },
+  "shop-and-upgrades-r2-contested": { reroll: false, pairs: false, unitReady: false, winStreak: false, move: "hold" },
+  "shop-and-upgrades-r3-uncontested": { reroll: false, pairs: false, unitReady: false, winStreak: false, move: "hold" },
   // decisions
-  "spare-gold-unit-ready": { pairs: false, unitReady: true, gold: "lot", winStreak: false, move: "level", option: "level" },
-  "medium-nothing-to-finish": { pairs: false, unitReady: false, gold: "little", winStreak: false, move: "hold", option: "hold" },
-  "streak-on-a-cheap-board": { pairs: true, unitReady: false, gold: "lot", winStreak: true, move: "roll", option: "roll-spare" },
-  "pairs-in-stage-2": { pairs: true, unitReady: false, gold: "little", winStreak: false, move: "hold", option: "save" },
-  "low-health-late-gold": { pairs: false, unitReady: false, gold: "lot", winStreak: false, move: "level-roll", option: "level-roll" },
-  "ahead-at-level-8": { pairs: false, unitReady: false, gold: "lot", winStreak: true, move: "roll", option: "roll-spare" },
-  "loss-streak-at-the-spike": { pairs: true, unitReady: false, gold: "lot", winStreak: false, move: "roll", option: "roll" },
-  "upgraded-streak": { pairs: false, unitReady: false, gold: "little", winStreak: true, move: "hold", option: "hold" },
-  "streak-before-the-spike": { pairs: false, unitReady: true, gold: "little", winStreak: true, move: "level", option: "level" },
-  "level-ten-low": { pairs: false, unitReady: false, gold: "lot", winStreak: false, move: "level-roll", option: "level-roll" },
+  "spare-gold-unit-ready": { reroll: false, pairs: false, unitReady: true, gold: "lot", winStreak: false, move: "level", option: "level" },
+  "medium-nothing-to-finish": { reroll: true, pairs: false, unitReady: false, gold: "little", winStreak: false, move: "hold", option: "hold" },
+  "streak-on-a-cheap-board": { reroll: true, pairs: true, unitReady: false, gold: "lot", winStreak: true, move: "roll", option: "roll-spare" },
+  "pairs-in-stage-2": { reroll: false, pairs: true, unitReady: false, gold: "little", winStreak: false, move: "hold", option: "save" },
+  "low-health-late-gold": { reroll: false, pairs: false, unitReady: false, gold: "lot", winStreak: false, move: "level-roll", option: "level-roll" },
+  "upgraded-streak": { reroll: false, pairs: false, unitReady: false, gold: "little", winStreak: true, move: "hold", option: "hold" },
+  "streak-before-the-spike": { reroll: false, pairs: false, unitReady: true, gold: "little", winStreak: true, move: "level", option: "level" },
+  "level-ten-low": { reroll: false, pairs: false, unitReady: false, gold: "lot", winStreak: false, move: "level-roll", option: "level-roll" },
 };
 
 describe("replay words match their pictures", () => {

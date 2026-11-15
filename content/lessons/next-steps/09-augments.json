@@ -24,7 +24,7 @@
       "heading": "Three broad kinds",
       "lines": [
         "Most augments fall into three broad kinds. Economy augments give you gold, experience, units or rerolls. Combat augments and item augments make your fights stronger now.",
-        "Trait augments boost one trait, so they help most on a board that plays it."
+        "Trait augments boost one trait, so they help most when your final board is built around it."
       ],
       "figure": {"kind": "augments", "show": "kinds"},
       "focus": "choices"
@@ -34,11 +34,20 @@
       "lines": [
         "Economy tends to fit when you have health to spare and a reason to save: you're healthy and ahead, or your opening is strong enough to win without help.",
         "Combat and item augments help most when you need fights won soon, either because your health is low or because your fights are close.",
-        "A trait or emblem card fits when your units share its trait, or the units it gives can start one. Early on, it can also set your direction.",
+        "A trait card fits when its trait is part of your final board, and early on a trait or emblem card can set your direction.",
         "Whichever kind you take, pick one that fits the board you already have."
       ],
-      "figure": {"kind": "checklist", "title": "Which kind fits now", "items": ["Healthy and ahead: economy can pay off", "Low health or close fights: combat or item", "Units share a trait: that trait's card", "Always: one that fits the board you have"]},
+      "figure": {"kind": "checklist", "title": "Which kind fits now", "items": ["Healthy and ahead: economy can pay off", "Low health or close fights: combat or item", "Trait in your final board: that trait's card", "Always: one that fits the board you have"]},
       "focus": "moment"
+    },
+    {
+      "heading": "Strong now, or your plan?",
+      "lines": [
+        "A trait that's switched on doesn't always mean your board is built around it.",
+        "Sometimes you play units because they're strong now, to keep your health up while you head for a different final board. Other times you play them because they're part of your final board.",
+        "A trait card pays off in the second case, because it keeps helping the units you'll keep. In the first, it stops helping once you sell them, so economy toward your final board, or a card that helps any board, usually adds more."
+      ],
+      "figure": {"kind": "checklist", "title": "Is this trait your plan?", "items": ["Part of your final board: its trait card", "Strong for now, moving later: economy", "Not decided yet: a card for any board"]}
     },
     {
       "heading": "A low-health pick",
@@ -89,7 +98,7 @@
   "inGame": [
     "If a card doesn't fit, you can usually reroll it for another one.",
     "Read the whole text before you pick, because some augments only help one trait or one kind of item.",
-    "At the first augment round, economy suits a strong opening that can win without help. If your units share a trait, its card or an emblem can set your direction instead.",
+    "At the first augment round, economy suits a strong opening that can win without help. If you decide to build around a trait your units share, its card or an emblem can set your direction instead.",
     "By the last augment round, your team plan decides which kind fits; the Advanced lessons cover it.",
     "Try this next game: before each augment pick, check your health and your board, then choose economy, combat or trait."
   ],

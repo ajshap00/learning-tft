@@ -32,7 +32,7 @@
       "lines": [
         "On a win streak, you get bonus gold and keep your health. Each win also takes health from another player.",
         "Before you try to keep one going, check your board. Do you have an item on an upgraded unit? Do the players you'll meet look beatable?",
-        "The cost is that you have to keep spending gold to stay the strongest."
+        "Keeping it can cost gold. A roll or two to finish an upgrade can be worth it, but don't spend so much that you fall behind on levels."
       ],
       "figure": {"kind": "streak", "results": "LWWWW"}
     },
@@ -60,9 +60,9 @@
       "lines": [
         "Don't lose on purpose. Play your strongest board.",
         "If you're losing anyway, take the streak gold and plan when you'll spend it.",
-        "If you're winning, keep spending enough to keep the streak alive."
+        "If you're winning, spend a little only where it helps, like a roll or two for a pair, and keep saving for your levels."
       ],
-      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board and never lose on purpose", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend enough to keep the streak alive"]}
+      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board and never lose on purpose", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend a little, like a roll for a pair"]}
     }
   ],
   "terms": [
@@ -112,42 +112,42 @@
       "explanation": "Streak gold needs at least {{streakStep1Length}} wins or {{streakStep1Length}} losses in a row. Win, lose, win breaks the run each time, so it pays nothing. The lost fight still costs health, too."
     },
     {
-      "question": "You come out of a long loss streak with less health than most. What do you need from stage 4?",
+      "question": "It's 4-1. Your long loss streak paid well, so you hold plenty of gold, but you have less health than most players. What do you do this round?",
       "options": [
         {
           "id": "a",
-          "text": "Wins in most of its fights, so spend gold a round early"
+          "text": "Spend now to get strong enough to win most of stage 4"
         },
         {
           "id": "b",
-          "text": "Streak gold, so keep saving until stage 5"
+          "text": "Keep saving into stage 5 for a bigger spend"
         },
         {
           "id": "c",
-          "text": "More losses, so you get earlier carousel picks"
+          "text": "Lose a few more for earlier carousel picks"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With less health than most players, you can't afford many more losses. Later losses cost more, too. So you need to win most of stage 4. That's why many players in that spot spend their gold a round earlier."
+      "explanation": "With less health than most players, you can't afford many more losses, and stage 4 losses cost more than earlier ones. So spend now and win most of stage 4. Saving into stage 5 lets bigger losses pile up first, and an earlier carousel pick isn't worth the health it costs."
     },
     {
-      "question": "You've won {{streakStep1Length}} fights in a row. What does the streak pay?",
+      "question": "It's 3-2 and you've won three in a row. Your 2-star unit holds an item, the players you'll meet look beatable, and one unit has a pair on the bench. What do you do with your gold?",
       "options": [
         {
           "id": "a",
-          "text": "+{{streakStep1Gold}} gold a round"
+          "text": "Roll once or twice for the pair, then keep saving"
         },
         {
           "id": "b",
-          "text": "+{{maxStreakGold}} gold a round"
+          "text": "Roll down so the streak can't end"
         },
         {
           "id": "c",
-          "text": "Nothing yet"
+          "text": "Buy two levels now for a much bigger board"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A streak starts paying at {{streakStep1Length}} in a row, with +{{streakStep1Gold}} gold a round. It grows to +{{maxStreakGold}} at {{streakStep3Length}} or more."
+      "explanation": "Your board passes the checks for a streak, so a small spend that finishes a pair is worth it. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
     }
   ]
 }

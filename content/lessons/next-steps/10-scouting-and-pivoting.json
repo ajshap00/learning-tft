@@ -109,23 +109,23 @@
   ],
   "checks": [
     {
-      "question": "Your next possible opponents are about to reach their strong moment. Should you spend gold to protect your win streak?",
+      "question": "It's late in stage 3, you're level 7 on a board that levels up as usual, and you've won four in a row. Scouting shows most players you could meet plan to level to 8 and roll as stage 4 starts. What do you do with your gold?",
       "options": [
         {
           "id": "a",
-          "text": "Often not, so keep it and earn interest instead"
+          "text": "Save it for your own level 8 and big roll"
         },
         {
           "id": "b",
-          "text": "Usually yes, so spend gold to keep the streak going"
+          "text": "Spend it on rerolls to keep the streak going"
         },
         {
           "id": "c",
-          "text": "Yes, because a long streak pays more each round"
+          "text": "Roll down, because a long streak pays more each round"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "If the players you could meet are about to get stronger, you'll probably lose the streak anyway. Gold spent protecting it is gone, while gold you keep earns interest."
+      "explanation": "Boards that level to 8 first usually get strong at the start of stage 4, so the streak will probably end however much you spend. Gold spent protecting it is gone, while gold you save earns interest and pays for your own level 8 and big roll. A long streak pays only while it lasts, so rolling down for it loses both."
     },
     {
       "question": "Two other players collect your units, and you can't find upgrades. What does the lesson suggest?",

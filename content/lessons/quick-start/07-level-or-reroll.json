@@ -40,10 +40,10 @@
     {
       "heading": "Level or roll?",
       "lines": [
-        "Before you level, ask three questions: how much gold will be left, will you still be able to roll, and which units are you looking for?",
-        "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to turn a pair into a 2-star.",
-        "Leveling pays off when one more unit would switch on a trait, or when a strong unit is already on your bench with no room on the board yet.",
-        "Leveling only because it's the usual time, with nothing good to add, spends gold for very little."
+        "Most boards level up at a steady pace and save their big roll for level 8. If you fall behind the lobby's levels, your board is smaller than the boards you meet.",
+        "So level on pace even when no perfect unit waits for the new slot, and level sooner when a strong unit is already on your bench.",
+        "Pairs alone don't mean roll on a board like this. A roll or two can be fine when it could finish an upgrade, but keep enough gold to stay on pace.",
+        "Boards built on cheap units are different: they stay at their rolling level and roll there instead."
       ],
       "figure": {"kind": "bench", "show": "pairs"}
     },
@@ -60,10 +60,10 @@
     {
       "heading": "A beginner rule",
       "lines": [
-        "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it before your big roll-down. That way your savings keep earning the most interest.",
-        "Rerolling only with the gold you hold above {{maxInterestGold}} is called slow rolling. You keep looking for copies and still earn full interest.",
-        "Say you hold 58 gold. The 8 above {{maxInterestGold}} can go on rerolls, and you still earn the full +{{maxInterest}} interest.",
-        "The exception is when you are losing a lot of health; then it's fine to spend more."
+        "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it before your big roll-down, so your savings keep earning the most interest.",
+        "Gold above {{maxInterestGold}} isn't spare change. On a board that levels, it pays for leveling on pace and adds to your big roll at level 8.",
+        "Say you hold 58 gold on the round you usually level. The 8 above {{maxInterestGold}} can buy experience, and you still earn the full +{{maxInterest}} interest.",
+        "Boards that stay at one level on purpose roll that gold each round instead, which is called slow rolling. And if you're losing a lot of health, spend more."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 58}
     }
@@ -83,19 +83,19 @@
     },
     {
       "term": "slow rolling",
-      "meaning": "Rerolling each round only with the gold above {{maxInterestGold}}."
+      "meaning": "Rerolling gold above {{maxInterestGold}}, for boards that stay at one level."
     }
   ],
   "inGame": [
     "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}. The cheat sheet has a fuller table.",
     "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep leveling at a steady pace.",
-    "Try it next game: once you reach {{maxInterestGold}} gold, slow roll with only the gold above it, and count the 2-stars you finish."
+    "Try it next game: level on the usual rounds above, even without a perfect unit to add, and keep your savings for the big roll at level 8."
   ],
-  "mistake": "Leveling up because it's the usual time, then fielding a unit that adds nothing, spends gold for very little. The extra board slot only helps if the new unit switches on a trait or is strong by itself. If you have nothing good to add, rolling at your current level is often the better buy.",
+  "mistake": "Rolling at your level for pairs instead of leveling on pace is a common mistake on a board that levels up. Each roll delays level 7 and 8, so you meet bigger boards with a smaller one. Rolling at your level fits a board that stays there on purpose, or a moment when you're losing a lot of health.",
   "recap": [
     "Leveling buys a bigger board and better odds for pricier units, while rolling buys chances to finish the upgrades you're close to.",
-    "Rolling pays off most when your bench holds several pairs; leveling, when the new slot gets a unit worth adding.",
-    "Slow rolling spends only the gold above {{maxInterestGold}}, so you keep hunting copies without giving up any interest."
+    "On a board that levels, level on pace; a roll or two for pairs is fine if you stay on pace.",
+    "Gold above {{maxInterestGold}} pays for leveling and the big roll; slow rolling it fits boards that stay at one level on purpose."
   ],
   "checks": [
     {
@@ -118,42 +118,42 @@
       "explanation": "Your level is how many units can fight, so at level 5 you can put 5 units on the board."
     },
     {
-      "question": "Your bench holds several pairs, each one copy short of a 2-star. Which usually helps more?",
+      "question": "You're playing a board that stays at level 6 on purpose to upgrade its 2-cost units. Your health is high, and you hold 58 gold with two pairs on the bench. What do you buy?",
       "options": [
         {
           "id": "a",
-          "text": "Rerolling, to find the copies that finish your pairs"
+          "text": "Rerolls with the 8 gold above {{maxInterestGold}}"
         },
         {
           "id": "b",
-          "text": "Buying experience, to fit more units on the board"
+          "text": "Experience, since level 7 is about due"
         },
         {
           "id": "c",
-          "text": "Selling the pairs, to free up gold and bench space"
+          "text": "Rerolls with all 58 gold, until both pairs are 2-star"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Rolling pays off most when your bench holds several pairs, because each reroll is a chance to finish an upgrade."
+      "explanation": "This board finds its copies at level 6, so slow rolling the 8 gold above {{maxInterestGold}} keeps looking while your interest stays at +{{maxInterest}}. Leveling would make its 2-cost units rarer and add a slot it doesn't need yet. Rolling everything spends savings your high health doesn't need to spend yet."
     },
     {
-      "question": "You could level up, but nothing on your bench would add anything to your board. What's often the better buy?",
+      "question": "It's 3-5, you're level 6 with 56 gold, and your board levels up as usual. No strong unit waits on your bench, but two units have a pair. What's the better buy?",
       "options": [
         {
           "id": "a",
-          "text": "Rolling at your current level for upgrades"
+          "text": "Rerolls at level 6 for your pairs"
         },
         {
           "id": "b",
-          "text": "Leveling anyway, because it's the usual time"
+          "text": "Experience, to reach level 7 on pace"
         },
         {
           "id": "c",
-          "text": "Buying units you won't upgrade, to fill the bench"
+          "text": "Nothing yet: wait for a unit worth adding"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "A bigger board only helps if the new unit adds something, so with nothing good to add, rolling at your current level is often better."
+      "correctOptionId": "b",
+      "explanation": "Level 7 around {{level7Round}} is the usual pace, so the boards you meet will soon field seven units. A seventh unit, even a plain one, makes your board stronger and brings level 8 closer. Rolling at 6 spends the gold that keeps you on pace, and pairs often finish at the big roll. Waiting leaves you a level behind just as losses start to cost more."
     }
   ]
 }

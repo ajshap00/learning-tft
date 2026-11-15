@@ -107,7 +107,7 @@
             {
               "id": "level",
               "text": "Level to 8 with the gold above {{maxInterestGold}}",
-              "risk": "You'll have no gold above {{maxInterestGold}} left over for rerolls this round."
+              "risk": "It uses the gold above {{maxInterestGold}}, so your savings stop growing for a round."
             },
             {
               "id": "roll",
@@ -117,7 +117,7 @@
             {
               "id": "hold",
               "text": "Hold all of it and level up later",
-              "risk": "The gold above {{maxInterestGold}} earns nothing extra, and the strong unit keeps sitting on the bench where it doesn't fight."
+              "risk": "Level 8 waits, and the strong unit keeps sitting on the bench, where it doesn't fight."
             }
           ],
           "bestOptionId": "level",
@@ -128,11 +128,11 @@
           ],
           "why": [
             "In stage 4 the plan is to reach level 8 first, and paying with the gold above {{maxInterestGold}} keeps your savings whole for the big roll.",
-            "A common pace is level 8 around {{level8Round}}, so leveling now keeps your board growing on time.",
+            "Level 8 usually comes around {{level8Round}}, but you're one buy away and a strong unit is ready, so leveling a round early costs only the gold above {{maxInterestGold}}.",
             "The big roll comes once you're level 8, so leveling first gets more out of every reroll you make."
           ],
           "changes": [
-            { "if": "With 40 gold instead", "then": "Wait a round: leveling would drop you further from {{maxInterestGold}}, and your high health can wait." },
+            { "if": "With 40 gold instead", "then": "Wait for the usual round instead: your high health can take a loss, and your savings keep growing toward the big roll." },
             { "if": "With low health", "then": "Level and then roll some of your savings too, because a stronger board matters more than interest now." }
           ]
         }
@@ -217,7 +217,7 @@
             "Keep what's left once the board can win: from stage 5 on, it goes into upgrades as they show up."
           ],
           "changes": [
-            { "if": "With high health and a board that wins", "then": "Roll only the gold above {{maxInterestGold}} and keep your savings, because the board is already doing its job." },
+            { "if": "With high health and a board that wins", "then": "Roll a little and keep most of your savings, or save toward level 9, because the board is already doing its job." },
             { "if": "If you were about to be knocked out", "then": "Spend everything, because gold you still hold when you're out is wasted." }
           ],
           "figure": { "kind": "health", "show": "loss", "stage": 4, "survivors": 5, "health": 50 }

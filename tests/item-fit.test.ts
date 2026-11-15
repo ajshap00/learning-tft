@@ -3,7 +3,7 @@
 // the set's unit-items.json and makes sure none of them comes out poor, so a
 // quiz never shows a recommended holder as a wrong one.
 import { describe, expect, it } from "vitest";
-import { damageFit, holderFit, itemDamageLean, statFit } from "@/lib/game/item-fit";
+import { abilityScales, damageFit, fitReason, holderFit, itemDamageLean, needSentence, needWords, roleNeeds, statFit, textGivesManaOnAttack } from "@/lib/game/item-fit";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 import { toItemView, toUnitView } from "@/lib/sets/catalog";
 import type { UnitItemsFile } from "@/lib/sets/lookup";
@@ -123,5 +123,89 @@ describe("holderFit", () => {
     // Only ids the set data lacks are skipped (nothing can picture or quiz them).
     expect(missing.length / pairs.length, missing.join("; ")).toBeLessThan(0.02);
     expect(poor, poor.join("; ")).toEqual([]);
+  });
+});
+
+// Why an item suits a unit (owner, 2026-11-15): the reason leads with what the
+// unit needs for its job, mana first for an ability carry, and never with the
+// item's popularity or the component it leaves.
+describe("fitReason", () => {
+  const named = <T extends object>(name: string, x: T) => ({ name, ...x });
+  const caster = { name: "Caster", role: { damage: "magic" as const, job: "caster" as const }, mana: 40 };
+  const marksman = { name: "Marksman", role: { damage: "attack" as const, job: "marksman" as const }, mana: 50 };
+  const tank = { name: "Tank", role: { damage: "magic" as const, job: "tank" as const }, mana: 100 };
+  const blue = named("Blue Buff", item({ AD: 15, AP: 15, ManaRegen: 5 }));
+  const archangel = named("Archangel's Staff", item({ AP: 30, ManaRegen: 1 }));
+  const spear = named("Spear of Shojin", { ...item({ AD: 15, AP: 15 }), description: "Attacks grant 5 bonus Mana." });
+  const edge = named("Infinity Edge", item({ AD: 35, CritChance: 35 }));
+  const rage = named("Guinsoo's Rageblade", rageblade);
+
+  it("an ability carry needs mana first, then the damage stat its ability scales with", () => {
+    expect(roleNeeds(caster).slice(0, 2)).toEqual(["Mana", "AP"]);
+    expect(needWords(caster)).toBe("mana and ability power");
+    expect(needSentence(caster, "Magic Caster")).toBe(
+      "Caster is a Magic Caster: it wins fights with its ability, which takes 40 mana, so it needs mana to cast often and ability power to make each cast count.",
+    );
+    expect(needSentence({ ...caster, role: { damage: "attack", job: "caster" }, scales: ["AD"] }, "Attack Caster")).toMatch(/attack damage to make each cast count/);
+  });
+
+  it("an attacker needs its damage stat and attack speed together; a tank needs toughness", () => {
+    expect(roleNeeds(marksman).slice(0, 2)).toEqual(["AD", "AS"]);
+    expect(needSentence(marksman, "Attack Marksman")).toMatch(/needs attack damage and attack speed together/);
+    expect(needWords(tank)).toBe("health, armor and magic resist");
+    expect(fitReason(named("Warmog's Armor", warmog), tank)).toBe("Warmog's Armor gives Tank health, so it stays standing longer.");
+  });
+
+  it("a main mana source leads for a caster; a little mana comes after the item's damage", () => {
+    expect(fitReason(blue, caster)).toBe("Blue Buff gives Caster mana, so it casts sooner and more often, and ability power, so each cast hits harder.");
+    expect(fitReason(archangel, caster)).toBe("Archangel's Staff gives Caster ability power, so each cast hits harder, and a little mana, so it casts a bit sooner.");
+    expect(fitReason(spear, caster)).toMatch(/^Spear of Shojin gives Caster mana on every attack, so it casts sooner/);
+  });
+
+  it("names the core need the item fills that the unit's other items leave open", () => {
+    expect(fitReason(edge, marksman, [rage])).toBe(
+      "Infinity Edge gives Marksman attack damage, so each attack hits harder, and critical strike chance, so some hits deal extra damage. It also holds Guinsoo's Rageblade, which already gives it attack speed, so the attack damage is what it lacks.",
+    );
+    expect(fitReason(blue, caster, [named("Jeweled Gauntlet", gauntlet)])).toMatch(/already gives it ability power, so the mana is what it lacks\.$/);
+  });
+
+  it("never gives a mana reason to a unit that does not cast from mana, and none for an item the role does not use", () => {
+    const manaless = { name: "Ascender", role: { damage: "magic" as const, job: "specialist" as const }, mana: 0 };
+    expect(roleNeeds(manaless)).not.toContain("Mana");
+    expect(fitReason(rage, manaless)).toBe("Guinsoo's Rageblade gives Ascender ability power, so its magic damage hits harder, and attack speed, so it attacks more often.");
+    expect(fitReason(blue, manaless)).not.toMatch(/mana/);
+    expect(fitReason(named("Warmog's Armor", warmog), marksman)).toBeNull();
+    expect(fitReason(edge, { name: "No role" })).toBeNull();
+    // A specialist gains its resource in its own way, so attack speed is not sold as mana for it.
+    const ammo = { name: "Ammo", role: { damage: "attack" as const, job: "specialist" as const }, mana: 3 };
+    expect(fitReason(rage, ammo)).toBe("Guinsoo's Rageblade gives Ammo attack speed, so it attacks more often.");
+  });
+
+  it("reads mana on attack from item text and ability scaling from the saved ability numbers", () => {
+    expect(textGivesManaOnAttack("Attacks grant 5 bonus Mana.")).toBe(true);
+    expect(textGivesManaOnAttack("Attacks grant 2 bonus Mana, increased to 4 if they critically strike.")).toBe(true);
+    expect(textGivesManaOnAttack("Gain an additional 15% Mana from all sources.")).toBe(false);
+    expect(textGivesManaOnAttack(null)).toBe(false);
+    expect(abilityScales({ ability: { lines: [["Deal ", { scale: ["AP"] }, " damage"]] } })).toEqual(["AP"]);
+  });
+
+  it("gives every carry on the set's saved boards a reason for each damage item it holds", () => {
+    const set = currentSetNumber();
+    const lookup = getSetLookup(set)!;
+    const file = loadSetFile<UnitItemsFile>("unit-items.json", set);
+    const missing: string[] = [];
+    for (const [unitId, ids] of Object.entries(file.units ?? {})) {
+      const u = lookup.unit(unitId);
+      if (!u) continue;
+      const holder = toUnitView(u, lookup);
+      if (!holder.role || holder.role.job === "tank") continue;
+      for (const id of ids) {
+        const it = lookup.item(id);
+        if (!it) continue;
+        const view = toItemView(it, lookup);
+        if (view.statKind === "offensive" && statFit(view, holder) === "good" && !fitReason(view, holder)) missing.push(`${holder.name}: ${view.name}`);
+      }
+    }
+    expect(missing, missing.join("; ")).toEqual([]);
   });
 });

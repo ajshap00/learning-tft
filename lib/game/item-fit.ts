@@ -141,3 +141,195 @@ export function statFit(item: FitItem, unit: FitUnit): HolderFit {
   if (opposite || used === 0) return "poor";
   return defences > used ? "unknown" : "good";
 }
+
+// ---------------------------------------------------------------------------
+// Why an item suits a unit: the reason a question gives, led by what the
+// unit needs to do its job (owner, 2026-11-15). An ability carry needs mana to
+// cast often and the damage stat its ability scales with; an attacker needs
+// its damage stat and attack speed together; a tank needs toughness. The
+// reason names what the unit needs, then what the item gives towards it,
+// never the item's popularity or the component it leaves.
+
+/** A unit as the reasons read it: its role, max mana and the stats its ability scales with, all from set data. */
+export type ReasonUnit = FitUnit & {
+  name: string;
+  /** Max mana; 0 for a unit that never casts from mana. */
+  mana?: number | null;
+  /** The stats its ability's numbers scale with ("AD", "AP"), when saved. */
+  scales?: readonly string[];
+  /** The ability with per-star numbers, read for `scales` when that is not given. */
+  ability?: { lines?: readonly (readonly (string | { scale?: readonly string[] })[])[] } | null;
+};
+
+type ReasonItem = FitItem & { name: string; manaOnAttack?: boolean; description?: string | null };
+
+/** "Attacks grant 5 bonus Mana": mana on every attack, which the item's text gives but its stats do not. */
+const MANA_ON_ATTACK = /\battacks? grants? \d+(?:\.\d+)? (?:bonus )?mana\b/i;
+
+/** Whether an item's game text gives mana on every attack. */
+export function textGivesManaOnAttack(text: string | null | undefined): boolean {
+  return typeof text === "string" && MANA_ON_ATTACK.test(text);
+}
+
+/** The stats a unit's ability scales with, from its saved ability numbers. */
+export function abilityScales(unit: Pick<ReasonUnit, "scales" | "ability">): string[] {
+  if (unit.scales) return [...unit.scales];
+  const found = new Set<string>();
+  for (const line of unit.ability?.lines ?? []) for (const part of line) if (typeof part !== "string") for (const s of part.scale ?? []) found.add(s);
+  return [...found];
+}
+
+/** "Mana" stands for mana regen and mana on attack alike; defences share one reason. */
+type Need = "Mana" | "AD" | "AP" | "AS" | "CritChance" | "DamageAmp" | "Toughness" | "Omnivamp";
+
+/** Whether mana drives its ability: not at 0 mana, nor for a specialist, which gains its resource in its own way. */
+const casts = (unit: ReasonUnit) => unit.mana !== 0 && unit.role?.job !== "specialist";
+
+/** What a unit's role needs to do its job, most important first. */
+export function roleNeeds(unit: ReasonUnit): Need[] {
+  if (!unit.role) return [];
+  const { damage, job } = unit.role;
+  const dmg: Need[] = damage === "attack" ? ["AD"] : damage === "magic" ? ["AP"] : ["AD", "AP"];
+  const mana: Need[] = casts(unit) ? ["Mana"] : [];
+  switch (job) {
+    case "tank":
+      return ["Toughness", ...mana];
+    case "fighter":
+    case "assassin":
+      return [...dmg, "AS", "Toughness", "Omnivamp", "CritChance", "DamageAmp"];
+    case "caster":
+      return [...mana, ...dmg, "AS", "CritChance", "DamageAmp"];
+    default:
+      // Marksman and specialist: the attacks carry the damage.
+      return [...dmg, "AS", "CritChance", "DamageAmp", ...mana];
+  }
+}
+
+const NEED_WORD: Record<Need, string> = {
+  Mana: "mana",
+  AD: "attack damage",
+  AP: "ability power",
+  AS: "attack speed",
+  CritChance: "critical strike chance",
+  DamageAmp: "damage amp",
+  Toughness: "toughness",
+  Omnivamp: "healing",
+};
+
+/** The two things a unit needs most, in words: "mana and ability power". */
+export function needWords(unit: ReasonUnit): string {
+  if (unit.role?.job === "tank") return "health, armor and magic resist";
+  const needs = roleNeeds(unit).slice(0, 2).map((n) => NEED_WORD[n]);
+  return needs.join(" and ");
+}
+
+/**
+ * One sentence on what a unit needs for its job, from its role, mana and
+ * ability: "Karma is a Magic Caster: it wins fights with its ability, which
+ * takes 40 mana, so it needs mana to cast often and ability power to make
+ * each cast count." Null without a role.
+ */
+export function needSentence(unit: ReasonUnit, roleWords: string): string | null {
+  if (!unit.role) return null;
+  const { damage, job } = unit.role;
+  const scales = abilityScales(unit);
+  const dmg = damage === "attack" ? "attack damage" : damage === "magic" ? "ability power" : "attack damage or ability power";
+  const castDmg = job === "caster" && scales.length === 1 ? (scales[0] === "AD" ? "attack damage" : "ability power") : dmg;
+  const mana = typeof unit.mana === "number" && unit.mana > 0 ? `, which takes ${unit.mana} mana` : "";
+  const head = `${unit.name} is ${/^[AEIOU]/.test(roleWords) ? "an" : "a"} ${roleWords}`;
+  switch (job) {
+    case "tank":
+      return `${head}: it holds the front line, so it needs health, armor and magic resist to stay standing.`;
+    case "fighter":
+      return `${head}: it fights up close, so it needs ${dmg} and attack speed, plus some toughness to stay alive.`;
+    case "assassin":
+      return `${head}: it jumps to the enemy's back line, so it needs ${dmg} to finish its targets, plus some toughness to survive there.`;
+    case "caster":
+      return `${head}: it wins fights with its ability${mana}, so it needs mana to cast often and ${castDmg} to make each cast count.`;
+    case "marksman":
+      return `${head}: its damage comes from its attacks, so it needs ${dmg} and attack speed together.`;
+    default:
+      return unit.mana === 0
+        ? `${head}: it never waits for mana, so its attacks carry its damage and it needs ${dmg} and attack speed.`
+        : `${head}: it gains its power in its own way, so read its ability. It mostly needs ${dmg}, and attack speed when its attacks carry the damage.`;
+  }
+}
+
+/**
+ * Mana regen at or above this is a main source of mana (like a mana item's 5);
+ * below it, a little (a damage item's 1 or 2, under a caster's own 2 per second).
+ */
+const MAIN_MANA_REGEN = 3;
+
+/** How much the item helps a unit cast: mana on every attack or plenty of regen is a main source. */
+function manaLevel(item: ReasonItem): "main" | "little" | null {
+  const regen = (item.stats ?? []).find((s) => s.key === "ManaRegen")?.value ?? 0;
+  if (regen >= MAIN_MANA_REGEN || item.manaOnAttack || textGivesManaOnAttack(item.description)) return "main";
+  return regen > 0 ? "little" : null;
+}
+
+/** What the item gives towards each need, as the reason words it. A little mana is not counted here (see manaLevel). */
+function gives(item: ReasonItem): Set<Need> {
+  const keys = new Set((item.stats ?? []).map((s) => s.key));
+  const out = new Set<Need>();
+  if (manaLevel(item) === "main") out.add("Mana");
+  for (const k of ["AD", "AP", "AS", "CritChance", "DamageAmp", "Omnivamp"] as const) if (keys.has(k)) out.add(k);
+  if ([...keys].some((k) => DEFENCE.has(k))) out.add("Toughness");
+  return out;
+}
+
+function effect(need: Need, item: ReasonItem, unit: ReasonUnit): string {
+  const caster = unit.role?.job === "caster";
+  switch (need) {
+    case "Mana":
+      if (manaLevel(item) === "little") return "a little mana, so it casts a bit sooner";
+      return item.manaOnAttack || textGivesManaOnAttack(item.description) ? "mana on every attack, so it casts sooner" : "mana, so it casts sooner and more often";
+    case "AD":
+      return caster ? "attack damage, so its ability hits harder" : "attack damage, so each attack hits harder";
+    case "AP":
+      return caster ? "ability power, so each cast hits harder" : "ability power, so its magic damage hits harder";
+    case "AS":
+      return casts(unit) ? "attack speed, so it attacks more often and fills its mana faster" : "attack speed, so it attacks more often";
+    case "CritChance":
+      return "critical strike chance, so some hits deal extra damage";
+    case "DamageAmp":
+      return "damage amp, so all of its damage grows";
+    case "Omnivamp":
+      return "omnivamp, so it heals from the damage it deals";
+    case "Toughness": {
+      const words = (item.stats ?? []).filter((s) => DEFENCE.has(s.key)).map((s) => STAT_WORDS_PLAIN[s.key]);
+      return `${joinWords(words)}, so it stays standing longer`;
+    }
+  }
+}
+
+const STAT_WORDS_PLAIN: Record<string, string> = { Health: "health", Armor: "armor", MagicResist: "magic resist" };
+const joinWords = (w: string[]) => (w.length <= 1 ? (w[0] ?? "") : `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`);
+
+/**
+ * Why an item suits a unit, from what the unit needs: "Blue Buff gives Karma
+ * mana, so it casts sooner and more often, and ability power, so each cast
+ * hits harder." At most the two needs it serves first. With the unit's other
+ * items, it names a core need the item fills that they leave open. Null when
+ * the item gives nothing the unit's role needs (or the role is unknown).
+ */
+export function fitReason(item: ReasonItem, unit: ReasonUnit, held: readonly ReasonItem[] = []): string | null {
+  const needs = roleNeeds(unit);
+  const got = gives(item);
+  const served = needs.filter((n) => got.has(n));
+  const core = needs.slice(0, 2);
+  const covered = new Set(held.flatMap((h) => [...gives(h)]));
+  const fills = core.filter((n) => got.has(n) && !covered.has(n));
+  const already = core.filter((n) => covered.has(n));
+  // A little mana comes last, after everything the item gives in full.
+  const little = manaLevel(item) === "little" && needs.includes("Mana") ? (["Mana"] as Need[]) : [];
+  const first = [...fills, ...served.filter((n) => !fills.includes(n)), ...little].slice(0, 2);
+  if (first.length === 0) return null;
+  const parts = first.map((n) => effect(n, item, unit));
+  const sentence = `${item.name} gives ${unit.name} ${parts.join(", and ")}.`;
+  if (held.length > 0 && fills.length > 0 && already.length > 0) {
+    const names = joinWords([...new Set(held.map((h) => h.name))]);
+    return `${sentence} It also holds ${names}, which already ${held.length === 1 ? "gives" : "give"} it ${joinWords(already.map((n) => NEED_WORD[n]))}, so the ${joinWords(fills.map((n) => NEED_WORD[n]))} is what it lacks.`;
+  }
+  return sentence;
+}

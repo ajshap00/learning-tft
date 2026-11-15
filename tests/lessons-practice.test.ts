@@ -4,6 +4,7 @@ import { freePlaySetup, guarded, practicePlan, showsPartRow, startPart, type Pra
 import { allPieces, buy, buyXp, combine, createSandbox, giveItem, move, reroll, sell, seededRng, shopOddsFor, type Place, type SandboxState } from "@/lib/game/sandbox";
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { getLessons } from "@/lib/lessons";
+import { getLevelling } from "@/lib/levelling";
 import { getLessonArt } from "@/lib/lessons/art";
 import { pickExamples } from "@/lib/lessons/example-needs";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
@@ -191,12 +192,15 @@ describe("practice plans for the quick-start lessons", () => {
     expect(progress(plan, s2, null, s0)).toBe(2);
   });
 
-  it("level or reroll: a full board and two pairs, so rolling is the move", () => {
+  it("level or reroll: a full board and two pairs on the usual round for the next level, so leveling on pace is the move", () => {
     const plan = practicePlan("level-or-reroll", ctx)!;
     const s0 = start(plan);
     expect(plan.tasks).toHaveLength(1);
     expect(s0.board).toHaveLength(s0.level);
-    // Two pairs: one copy of each fights and the rest wait on the bench, so a second copy adds no trait.
+    // The round is the usual one for the next level (data/levelling.json).
+    const next = getLevelling().normal.find((r) => r.level === s0.level + 1)!;
+    expect(plan.frame?.stage).toBe(next.mixed.split(" or ")[0]);
+    // Two pairs: one copy of each fights and the rest wait on the bench, so they tempt a roll.
     const benched = s0.bench.filter((p) => p !== null).map((p) => p!.unit.id);
     const kinds = [...new Set(benched)];
     expect(kinds).toHaveLength(2);
@@ -206,28 +210,35 @@ describe("practice plans for the quick-start lessons", () => {
       // The shop can show the third copy at this level.
       expect(shopOddsFor(s0.level, kit.rules)[kit.units.find((u) => u.id === id)!.cost - 1]).toBeGreaterThan(0);
     }
-    // Enough gold for either move, and a reroll after one Buy XP.
+    // The first shop holds no third copy, so the choice is level or roll, not a cheap buy.
+    for (const id of kinds) expect(s0.shop.some((u) => u?.id === id)).toBe(false);
+    // Enough gold for either move, and one Buy XP reaches the next level.
     expect(s0.gold).toBeGreaterThanOrEqual(kit.rules.xpCost + kit.rules.rerollCost);
     const task = plan.tasks[0];
     expect(task.done(s0, null, s0)).toBe(false);
     expect(task.notQuite!(s0, null, s0)).toBeNull();
 
-    // Rolling: done, with the "when leveling wins" line in the praise.
-    const rolled = reroll(s0, kit, seededRng(2));
-    expect(task.done(rolled, null, s0)).toBe(true);
-    expect(task.praise).toMatch(/Leveling wins instead when .*switches on a trait/);
-
-    // Leveling first: not done, a "not quite" that points back to rolling, then rolling still finishes it.
+    // Leveling with the new slot still empty: not done yet.
     const leveled = buyXp(s0, kit);
+    expect(leveled.level).toBe(s0.level + 1);
     expect(task.done(leveled, null, s0)).toBe(false);
-    expect(task.notQuite!(leveled, null, s0)).toMatch(/switches on a trait.*add no trait.*rolling for the third copy.*You still have gold to reroll\./);
-    // The first shop holds no third copy, so the choice is level or roll, not a cheap buy.
-    for (const id of kinds) expect(s0.shop.some((u) => u?.id === id)).toBe(false);
-    let broke = leveled;
-    while (broke.gold >= kit.rules.xpCost && broke.level < 10) broke = buyXp(broke, kit);
-    if (broke.gold < kit.rules.rerollCost) expect(task.notQuite!(broke, null, s0)).toMatch(/Start over/);
-    const thenRolled = reroll(leveled, kit, seededRng(2));
-    expect(task.done(thenRolled, null, s0)).toBe(true);
+    expect(task.notQuite!(leveled, null, s0)).toMatch(/new slot is empty/);
+    // A second copy from the bench fills it: done, with the "when rolling wins" line in the praise.
+    const slot = leveled.bench.findIndex((p) => p !== null);
+    const fielded = move(leveled, { at: "bench", slot }, free(leveled, 3));
+    expect(task.done(fielded, null, s0)).toBe(true);
+    expect(task.praise).toMatch(/Rolling at your level wins instead when .*stays there on purpose/);
+
+    // Rolling first: not done, a "not quite" that points back to leveling, then leveling still finishes it.
+    const rolled = reroll(s0, kit, seededRng(2));
+    expect(task.done(rolled, null, s0)).toBe(false);
+    expect(task.notQuite!(rolled, null, s0)).toMatch(/Pairs alone don't mean roll.*You still have gold to level\./);
+    let broke = rolled;
+    while (broke.gold >= kit.rules.rerollCost) broke = reroll(broke, kit, seededRng(3));
+    expect(task.notQuite!(broke, null, s0)).toMatch(/Start over/);
+    const thenLeveled = buyXp(rolled, kit);
+    const thenSlot = thenLeveled.bench.findIndex((p) => p !== null);
+    expect(task.done(move(thenLeveled, { at: "bench", slot: thenSlot }, free(thenLeveled, 3)), null, s0)).toBe(true);
   });
 
   it("positioning: melee to either front row, then the ranged carry guarded in the back rows", () => {

@@ -78,12 +78,25 @@
       "lines": [
         "At the first augment round, a card that points one way can set your plan, because you have few units and many options left.",
         "By the third augment round, your board is mostly built. So a card that asks for a new board rarely pays for the switch.",
-        "In between, follow a card that fits units and items you already hold, and pass on one that asks you to start again."
+        "In between, follow a card that fits the units and items you plan to keep, and pass on one that asks you to start again."
       ],
       "figure": {
         "kind": "stages",
         "stage": "2-1",
         "focus": "augment"
+      }
+    },
+    {
+      "heading": "Strong now, or your plan?",
+      "lines": [
+        "A trait that's on is not always a plan. You might play those units because they're strong now, to keep your health up on the way to a different level 8 board.",
+        "Or you might play them because they're part of your final board, the one you'll still field at the end.",
+        "A trait card is the strong pick only in the second case. In the first, economy that speeds up the move usually adds more. If you haven't decided yet, pick a card that helps any board."
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Who is this trait for?",
+        "items": ["Your final board: its trait card", "Only for now: economy toward the move", "Still deciding: a card for any board"]
       }
     },
     {
@@ -254,7 +267,8 @@
       ],
       "figure": {
         "kind": "augments",
-        "show": "economy"
+        "show": "economy",
+        "round": "2-1"
       }
     },
     {

@@ -10,7 +10,7 @@ import { finalQuizHref, finalStatusLine, useFinalStatus } from "./status";
 /**
  * A track's final quiz as one small linked row: a flag tile, "Final quiz",
  * then one status line: locked
- * "3 lessons to go", "All lessons done · ready", or "Passed · best 11 of 12"
+ * "Locked · 3 lessons to go", "All lessons done · ready", or "Passed · best 11 of 12"
  * with a green check. Waits for stored progress (an empty line keeps its
  * height until then). Used at the end of each lessons hub lane and wherever a
  * track's final quiz is named (the quizzes hub has its own fuller FinalQuizzesGroup).

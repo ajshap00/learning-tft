@@ -46,3 +46,24 @@ export function hubState(tracks: readonly HubTrackInput[], progress: Progress, p
     ...(nextId ? { next: { track: current, lessonId: nextId, index: tracks[current].lessonIds.indexOf(nextId) } } : {}),
   };
 }
+
+/** How far through a level (or the whole course) the player is, for a progress bar: untouched, partway or complete. */
+export interface LevelProgress {
+  done: number;
+  total: number;
+  /** Whole percent done, 0 to 100 (100 only once every lesson is done). */
+  percent: number;
+  state: "untouched" | "partial" | "complete";
+}
+
+/**
+ * Lessons done out of a level's lessons, the measure that opens its final quiz,
+ * as a share for a bar and a state for its look. Rounds down, so a level one
+ * lesson short never shows 100%.
+ */
+export function levelProgress({ done, total }: { done: number; total: number }): LevelProgress {
+  const clamped = Math.max(0, Math.min(done, total));
+  const percent = total > 0 ? Math.floor((clamped / total) * 100) : 0;
+  const state = total > 0 && clamped >= total ? "complete" : clamped > 0 ? "partial" : "untouched";
+  return { done: clamped, total, percent, state };
+}

@@ -74,6 +74,25 @@ export function quizHubState(subjects: readonly QuizSubject[], book: Gradebook):
   };
 }
 
+/** The gradebook's folded line: share of recent answers right and subjects graded, from the hub's own counts. */
+export interface GradebookSummary {
+  /** Whole percent of recent answers right, or null before any answer (never a made-up 0%). */
+  accuracy: number | null;
+  graded: number;
+  total: number;
+  /** Subjects graded as a share, 0 to 1, for the bar. */
+  gradedShare: number;
+}
+
+export function gradebookSummary(hub: Pick<QuizHubState, "answered" | "correct" | "graded" | "total">): GradebookSummary {
+  return {
+    accuracy: hub.answered > 0 ? Math.round((hub.correct / hub.answered) * 100) : null,
+    graded: hub.graded,
+    total: hub.total,
+    gradedShare: hub.total > 0 ? hub.graded / hub.total : 0,
+  };
+}
+
 /**
  * The lessons each subject's questions link to, most linked first (ties in
  * the order first met: generated kinds in KIND_LESSON order, then the authored

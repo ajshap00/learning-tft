@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hubState } from "@/lib/lessons/hub";
+import { hubState, levelProgress } from "@/lib/lessons/hub";
 import { emptyProgress, type Progress } from "@/lib/lessons/progress";
 
 const TRACKS = [
@@ -45,5 +45,25 @@ describe("hubState", () => {
 
   it("ignores stored ids that are not lessons", () => {
     expect(hubState(TRACKS, done("a", "old-lesson")).done).toBe(1);
+  });
+});
+
+describe("levelProgress", () => {
+  it("reads an untouched level as 0%", () => {
+    expect(levelProgress({ done: 0, total: 9 })).toEqual({ done: 0, total: 9, percent: 0, state: "untouched" });
+  });
+
+  it("rounds down, so one lesson short never shows 100%", () => {
+    expect(levelProgress({ done: 4, total: 10 })).toMatchObject({ percent: 40, state: "partial" });
+    expect(levelProgress({ done: 199, total: 200 })).toMatchObject({ percent: 99, state: "partial" });
+  });
+
+  it("is complete only with every lesson done", () => {
+    expect(levelProgress({ done: 9, total: 9 })).toMatchObject({ percent: 100, state: "complete" });
+  });
+
+  it("treats an empty level as untouched and clamps stray counts", () => {
+    expect(levelProgress({ done: 0, total: 0 })).toMatchObject({ percent: 0, state: "untouched" });
+    expect(levelProgress({ done: 12, total: 10 })).toMatchObject({ done: 10, percent: 100, state: "complete" });
   });
 });

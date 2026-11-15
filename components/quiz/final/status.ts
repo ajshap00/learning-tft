@@ -26,14 +26,14 @@ export function useFinalStatus(track: TrackId, lessonIds: readonly string[]): { 
 const lessonsToGo = (n: number) => `${n} ${n === 1 ? "lesson" : "lessons"} to go`;
 
 /**
- * The status in a few words, the same on every tile: "3 lessons to go",
+ * The status in a few words, the same on every tile: "Locked · 3 lessons to go",
  * "All lessons done · ready", "Best 8 of 12 · pass mark 10", "Passed · best 11 of 12".
  * "All lessons done" and "Passed" are never the same thing.
  */
 export function finalStatusLine(status: FinalStatus): string {
   const { best } = status;
   if (status.state === "passed" && best) return `Passed · best ${best.right} of ${best.total}`;
-  if (status.state === "locked") return lessonsToGo(status.remaining.length);
+  if (status.state === "locked") return `Locked · ${lessonsToGo(status.remaining.length)}`;
   if (best) return `Best ${best.right} of ${best.total} · pass mark ${passMark(best.total)}`;
   return `All lessons done · ready`;
 }

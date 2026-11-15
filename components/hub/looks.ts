@@ -11,6 +11,8 @@ export const LANE_LOOKS = [
     bg: "bg-accent",
     tint: "bg-accent-tint",
     ring: "ring-accent",
+    /** A soft ring for the recommended card or row: the accent at 45%. */
+    ringSoft: "ring-accent/45",
     hoverText: "group-hover:text-accent",
     color: "var(--color-accent)",
     texture: "radial-gradient(circle, var(--c) 1.3px, transparent 1.8px) 0 0 / 22px 22px",
@@ -20,6 +22,8 @@ export const LANE_LOOKS = [
     bg: "bg-sky",
     tint: "bg-sky-tint",
     ring: "ring-sky",
+    /** A soft ring for the recommended card or row: the accent at 45%. */
+    ringSoft: "ring-sky/45",
     hoverText: "group-hover:text-sky",
     color: "var(--color-sky)",
     texture: "repeating-linear-gradient(135deg, var(--c) 0 1px, transparent 1px 15px)",
@@ -29,6 +33,8 @@ export const LANE_LOOKS = [
     bg: "bg-retry",
     tint: "bg-retry-tint",
     ring: "ring-retry",
+    /** A soft ring for the recommended card or row: the accent at 45%. */
+    ringSoft: "ring-retry/45",
     hoverText: "group-hover:text-retry",
     color: "var(--color-retry)",
     texture: "repeating-radial-gradient(circle at 100% 0%, transparent 0 15px, var(--c) 15px 16px)",

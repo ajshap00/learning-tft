@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { LaneGround, LaneTitle, MeterDone, MeterPips, NextPanel } from "@/components/hub/Hub";
+import { LaneGround, LaneTitle, LevelMeter, NextPanel, ProgressBar } from "@/components/hub/Hub";
 import { lookOf, rowNumber, type LaneLook } from "@/components/hub/looks";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
 import { countWord } from "@/lib/format";
-import { hubState, type HubState } from "@/lib/lessons/hub";
+import { hubState, levelProgress, type HubState } from "@/lib/lessons/hub";
 import { isCompleted, type Progress } from "@/lib/lessons/progress";
 import type { LessonIconName, TrackId } from "@/lib/lessons/types";
 import { ArrowRightIcon, CheckIcon, ChevronDownIcon } from "./icons";
@@ -35,8 +35,8 @@ const lessonHref = (trackId: string, lessonId: string) => `/lessons/${trackId}/$
  * The lessons hub: where you are and what's next, then the whole course as
  * one route through three tracks, kept compact so every lesson fits in view.
  * The Continue panel names the next lesson (the current track's first
- * unfinished one), holds the page's one yellow button and the course count
- * with one pip per lesson. Each track is a lane (side by side on wide
+ * unfinished one), holds the page's one yellow button and the course count:
+ * lessons done, a percentage, one bar and the current level and lesson. Each track is a lane (side by side on wide
  * screens) with its lessons as one-line rows on a rail: done lessons are
  * ticked and light the rail between them, the next one is lit with its line.
  * Below `lg` the lanes stack and only the current one starts open; the
@@ -58,10 +58,10 @@ export function LessonIndexBoard({ tracks, trackId, finalQuiz }: { tracks: Track
   return (
     <>
       <div className="mt-8">
-        <ContinuePanel tracks={tracks} hub={hub} progress={progress} ready={ready} />
+        <ContinuePanel tracks={tracks} hub={hub} ready={ready} />
       </div>
 
-      <div className="mt-8 grid gap-y-6 sm:mt-10 lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-8 lg:gap-y-0">
+      <div className="mt-8 grid gap-y-8 sm:mt-10 lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-8 lg:gap-y-0 xl:gap-x-10">
         {tracks.map((track, t) => {
           const open = opened[track.id] ?? t === hub.current;
           return (
@@ -88,7 +88,7 @@ export function LessonIndexBoard({ tracks, trackId, finalQuiz }: { tracks: Track
 }
 
 /** The next lesson, big, with the one Continue button; once every lesson is done, a pointer to the quizzes. */
-function ContinuePanel({ tracks, hub, progress, ready }: { tracks: TrackBoard[]; hub: HubState; progress: Progress; ready: boolean }) {
+function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubState; ready: boolean }) {
   const next = hub.next;
   const track = next ? tracks[next.track] : undefined;
   const lesson = next && track ? track.lessons[next.index] : undefined;
@@ -102,7 +102,7 @@ function ContinuePanel({ tracks, hub, progress, ready }: { tracks: TrackBoard[];
       icon={lesson ? <LessonIcon name={lesson.icon} size={40} className="sm:size-14" /> : <CheckIcon size={40} />}
       title={lesson ? lesson.title : "Every lesson done"}
       subtitle={lesson ? lesson.subtitle : "Open any lesson to go over it again, or test yourself with a quiz."}
-      aside={<CourseCount tracks={tracks} hub={hub} progress={progress} ready={ready} />}
+      aside={<CourseCount tracks={tracks} hub={hub} ready={ready} />}
     >
       {lesson && track && next ? (
         <Button href={lessonHref(track.id, lesson.id)} variant="advance" size="lg" className="w-full sm:w-auto">
@@ -116,41 +116,39 @@ function ContinuePanel({ tracks, hub, progress, ready }: { tracks: TrackBoard[];
           <ArrowRightIcon size={20} />
         </Button>
       )}
-      <p className="text-base font-bold text-ink-muted tabular">
-        {track && next ? `${track.level} · Lesson ${next.index + 1} of ${track.lessons.length}` : `${hub.total} of ${hub.total} lessons`}
-      </p>
     </NextPanel>
   );
 }
 
 /**
- * The course in one look, beside the next lesson: the done count (the
- * course's size before the first lesson, never a score of zero) and every
- * lesson as one pip in three runs by track, lit in course order once
- * progress loads. Each track's own count sits in its lane header.
+ * The course in one look, beside the next lesson: lessons done out of the
+ * total with a percentage (the course's size before the first lesson, never
+ * a score of zero), one clean bar, and where the player is: the current level
+ * and lesson. Each level's own meter sits in its lane header.
  */
-function CourseCount({ tracks, hub, progress, ready }: { tracks: TrackBoard[]; hub: HubState; progress: Progress; ready: boolean }) {
+function CourseCount({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubState; ready: boolean }) {
+  const course = levelProgress(hub);
+  const next = hub.next;
+  const track = next ? tracks[next.track] : undefined;
   return (
-    <div>
-      <p className={`flex items-baseline gap-2.5 ${ready ? "" : "opacity-0"}`}>
-        <span className="font-display text-3xl leading-none text-ink tabular">{hub.done === 0 ? hub.total : hub.done}</span>{" "}
-        <span className="text-base font-bold text-ink-muted">
-          {hub.done === 0 ? `lessons in ${countWord(tracks.length)} levels` : `of ${hub.total} lessons done`}
+    <div className={ready ? "" : "opacity-0"}>
+      <p className="m-0 flex items-baseline gap-2.5">
+        <span className="font-display text-3xl leading-none text-ink tabular">{course.state === "untouched" ? hub.total : hub.done}</span>
+        <span className="min-w-0 flex-1 text-base font-bold text-ink-muted">
+          {course.state === "untouched" ? `lessons in ${countWord(tracks.length)} levels` : `of ${hub.total} lessons done`}
         </span>
+        {course.state !== "untouched" && <span className="font-display text-xl leading-none text-ink tabular">{course.percent}%</span>}
       </p>
-      <MeterPips
-        className="mt-3"
-        rows={tracks.map((track, t) => ({
-          id: track.id,
-          t,
-          pips: track.lessons.map((lesson) => ({
-            id: lesson.id,
-            lit: ready && isCompleted(progress, lesson.id),
-            // No ring before the first lesson: beside the course size it would read as a zero.
-            next: ready && hub.done > 0 && hub.next?.lessonId === lesson.id,
-          })),
-        }))}
-      />
+      <ProgressBar share={hub.total > 0 ? hub.done / hub.total : 0} fill={course.state === "complete" ? "bg-correct" : "bg-ink"} ready={ready} className="mt-3 h-2" />
+      <p className="m-0 mt-3 text-base leading-snug font-bold text-ink-muted tabular">
+        {track && next ? (
+          <>
+            <span className={lookOf(next.track).text}>{track.level}</span> · lesson {next.index + 1} of {track.lessons.length}
+          </>
+        ) : (
+          "Lessons done in every level"
+        )}
+      </p>
     </div>
   );
 }
@@ -199,18 +197,20 @@ function TrackLane({
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="relative isolate scroll-mt-6 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
       <LaneGround t={t} strong={current} className="-inset-x-3 top-0 -z-10 h-24 rounded-t-card" />
-      <header className="relative flex items-start gap-3 pt-1 pb-2">
+      <header className="relative flex items-start gap-3 pt-1 pb-3">
         <div className="min-w-0 flex-1">
-          <LaneTitle id={`${id}-title`} t={t} level={track.level} title={track.title} last={last} narrowColumn={false} />
+          <LaneTitle
+            id={`${id}-title`}
+            t={t}
+            level={track.level}
+            title={track.title}
+            last={last}
+            narrowColumn={false}
+          />
+          <LevelMeter t={t} progress={levelProgress({ done, total })} ready={ready} className="mt-3" />
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-base font-bold text-ink-muted tabular">
-            {done === total ? (
-              <MeterDone>All done</MeterDone>
-            ) : (
-              <span>
-                {done} of {total} done
-              </span>
-            )}
-            {current && <span className="text-ink">· You are here</span>}
+            {/* The level being worked through: a pill in its colour, on the same row in every lane so the lanes stay aligned. */}
+            {current && <span className={`rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>You are here</span>}
             {/* Above the header's open-and-close hit area, so it takes its own presses; hidden while the lane is closed. */}
             <button
               type="button"
@@ -249,15 +249,15 @@ function TrackLane({
             const lit = isNext && current;
             const delay = (half: number) => `${150 + t * 120 + i * 55 + half * 25}ms`;
             return (
-              <li key={lesson.id} className={`relative ${lit ? "py-1" : ""}`}>
+              <li key={lesson.id} className={`relative ${lit ? "py-1.5" : "py-0.5"}`}>
                 {i > 0 && <RailHalf look={look} at="top" joined={isDone && doneAt(i - 1)} delay={delay(0)} />}
                 {i < total - 1 && <RailHalf look={look} at="bottom" joined={isDone && doneAt(i + 1)} delay={delay(1)} />}
-                {/* Every row is a 48px target (the course's tap size), so rows sit on a 48px pitch: a smaller row with a larger hit area would overlap its neighbours. */}
+                {/* Every row is at least a 48px target (the course's tap size); the space between rows is padding on the li, so the rail stays joined through it. */}
                 <Link
                   href={lessonHref(track.id, lesson.id)}
                   aria-current={lit ? "step" : undefined}
-                  className={`group relative grid min-h-12 items-center grid-cols-[1.75rem_minmax(0,1fr)] gap-x-2 rounded-control px-1.5 text-ink no-underline transition-colors duration-150 ${
-                    lit ? `bg-raised py-2.5 shadow-lift ring-2 ${look.ring}` : "py-1 hover:bg-surface"
+                  className={`group relative grid min-h-12 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2.5 rounded-control px-1.5 text-ink no-underline transition-[background-color,translate] duration-fast ease-snap ${
+                    lit ? `bg-raised py-3 ring-1 ${look.ringSoft}` : "py-2 hover:translate-x-0.5 hover:bg-surface active:translate-x-0"
                   }`}
                 >
                   <RowNode look={look} i={i} lit={lit} done={isDone} next={isNext && done > 0} />
@@ -268,13 +268,15 @@ function TrackLane({
                       </span>
                     )}
                     {/* The lesson's subject glyph sits on the title's first line, small and quiet so the title leads; decorative, the title carries the meaning. */}
-                    <span className={`flex items-start gap-1.5 text-base leading-snug font-bold ${isDone ? "text-ink-muted" : "text-ink"}`}>
+                    <span
+                      className={`flex items-start gap-1.5 text-base leading-snug font-bold transition-colors duration-fast ${isDone ? "text-ink-muted group-hover:text-ink" : "text-ink"}`}
+                    >
                       <LessonIcon
                         name={lesson.icon}
                         size={18}
                         className={`mt-0.5 shrink-0 transition-colors duration-150 ${lit ? look.text : `text-ink-muted ${look.hoverText}`}`}
                       />
-                      <span className="min-w-0 text-balance">{lesson.title}</span>
+                      <span className="min-w-0 text-pretty">{lesson.title}</span>
                     </span>
                     {lit && <span className="mt-0.5 ml-6 block text-base leading-snug text-ink-muted">{lesson.subtitle}</span>}
                   </span>

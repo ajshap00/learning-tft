@@ -79,7 +79,7 @@ export function getLandingPreview(): LandingPreview {
   const kit = getQuizKit();
   const question = kit ? allLevelOrRoll(kit)[0] : undefined;
   const quizMoment: QuizMoment | null =
-    question && question.picture.type === "facts"
+    question && question.picture?.type === "facts"
       ? {
           subject: question.subject,
           prompt: question.prompt,

@@ -72,8 +72,8 @@ describe("parts-make", () => {
     for (const q of qs) {
       wellFormed(q);
       expect(q.options).toHaveLength(4);
-      expect(q.picture.type).toBe("parts");
-      if (q.picture.type !== "parts") continue;
+      expect(q.picture?.type).toBe("parts");
+      if (q.picture?.type !== "parts") continue;
       const answer = kit.recipes.find((r) => r.id === q.correctOptionId)!;
       const want = q.picture.parts.map((p) => p.id).sort();
       expect(answer.recipe!.map((p) => p.id).sort()).toEqual(want);
@@ -103,7 +103,7 @@ describe("who-holds-it", () => {
     expect(qs.length).toBe(40);
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
       const front = q.picture.board.find((p) => p.row === 0)!;
       const back = q.picture.board.find((p) => p.row === 3)!;
       expect(front.unit.ranged).toBe(false);
@@ -115,7 +115,7 @@ describe("who-holds-it", () => {
   it("uses a tank in front and a back unit whose damage type suits an offensive item, so one answer is clear", () => {
     const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80);
     for (const q of qs) {
-      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
       const front = q.picture.board.find((p) => p.row === 0)!.unit;
       const back = q.picture.board.find((p) => p.row === 3)!.unit;
       expect(front.role?.job, q.key).toBe("tank");
@@ -127,7 +127,7 @@ describe("who-holds-it", () => {
   it("the unit it goes on uses its stats, and the other is a poor holder, never a good one shown as wrong", () => {
     const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80);
     for (const q of qs) {
-      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
       const front = q.picture.board.find((p) => p.row === 0)!.unit;
       const back = q.picture.board.find((p) => p.row === 3)!.unit;
       const [right, other] = q.correctOptionId === "front" ? [front, back] : [back, front];
@@ -138,7 +138,7 @@ describe("who-holds-it", () => {
 
   it("the right unit fits by the plain rule the lessons teach, not only by a usual-items list", () => {
     for (const q of many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80)) {
-      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
       const right = q.picture.board.find((p) => p.row === (q.correctOptionId === "front" ? 0 : 3))!.unit;
       expect(statFit(q.picture.item, right), `${q.key} ${right.name}`).toBe("good");
     }
@@ -164,7 +164,7 @@ describe("completes-trait", () => {
     for (const q of qs) {
       wellFormed(q);
       expect(q.options).toHaveLength(5);
-      if (q.picture.type !== "trait") throw new Error("trait picture expected");
+      if (q.picture?.type !== "trait") throw new Error("trait picture expected");
       const { trait, board } = q.picture;
       const has = (u: { traits: { id: string }[] }) => u.traits.some((t) => t.id === trait.id);
       expect(board.filter((p) => has(p.unit))).toHaveLength(trait.breakpoint - 1);
@@ -186,7 +186,7 @@ describe("keep-interest", () => {
     const qs = many((s) => makeKeepInterest(kit, seededRng(s)));
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture.type !== "gold") throw new Error("gold picture expected");
+      if (q.picture?.type !== "gold") throw new Error("gold picture expected");
       const spend = spendableKeepingInterest(q.picture.gold, r);
       expect(q.correctOptionId).toBe(`g${spend}`);
       expect(spend).toBeGreaterThan(0);
@@ -298,7 +298,7 @@ describe("usual holders are never a wrong answer", () => {
     const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 400);
     expect(qs.length).toBeGreaterThan(300);
     for (const q of qs) {
-      if (q.picture.type !== "holder") throw new Error("holder picture expected");
+      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
       const wrong = q.picture.board.find((p) => p.row === (q.correctOptionId === "front" ? 3 : 0))!.unit;
       expect(usual(wrong.id, q.picture.item.id), `${q.key} ${wrong.name}`).toBe(false);
     }
@@ -306,7 +306,7 @@ describe("usual holders are never a wrong answer", () => {
 
   it("who holds it: a defensive item's wrong back-row unit gets nothing from it (no mana for a caster)", () => {
     for (const q of many((s) => makeWhoHoldsIt(kit, seededRng(s)), 400)) {
-      if (q.picture.type !== "holder" || q.correctOptionId !== "front") continue;
+      if (q.picture?.type !== "holder" || q.correctOptionId !== "front") continue;
       const keys = (q.picture.item.stats ?? []).map((s) => s.key);
       expect(keys, q.key).not.toContain("ManaRegen");
     }

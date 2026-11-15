@@ -5,9 +5,10 @@ import path from "node:path";
 import rules from "@/data/rules.json";
 import type { MetaBoardsFile } from "@/lib/boards";
 import { loadSetFile } from "@/lib/sets";
-import { getCatalog, toItemView, toUnitView, type ItemView, type UnitView } from "@/lib/sets/catalog";
+import { getCatalog, toUnitView, type UnitView } from "@/lib/sets/catalog";
 import { PLACEHOLDER_AUGMENT_ICON, type SetDetails, type SetLookup } from "@/lib/sets/lookup";
 import {
+  DEFAULT_AUGMENT_QUESTION,
   SLOTS,
   fitOf,
   plays,
@@ -49,10 +50,6 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
     traitNames: catalog.traits.map((t) => t.name),
     unitNames: catalog.units.map((u) => u.name),
     itemNames: [...new Set(items.map((i) => i.name))],
-    item: (id) => {
-      const item = items.find((i) => i.id === id);
-      return item ? { isComponent: item.isComponent } : null;
-    },
     boardUnits: (id) => {
       const board = boards?.boards.find((b) => b.id === id);
       if (!board) return null;
@@ -103,10 +100,6 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
     return known ? [known] : [];
   };
   const traitOf = (id: string) => lookup.trait(id);
-  const itemView = (id: string): ItemView[] => {
-    const item = lookup.item(id);
-    return item ? [toItemView(item, lookup)] : [];
-  };
 
   return {
     real: true,
@@ -156,12 +149,21 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
                 notes: s.quiz.notes,
                 takeaway: s.quiz.takeaway,
                 difficulty: s.quiz.difficulty ?? 2,
-                extra: {
-                  components: (s.quiz.extra?.components ?? []).flatMap(itemView),
-                  items: (s.quiz.extra?.items ?? []).flatMap(itemView),
-                  ...(s.quiz.extra?.direction ? { direction: s.quiz.extra.direction } : {}),
-                  ...(s.quiz.extra?.need ? { need: s.quiz.extra.need } : {}),
-                },
+                situation: s.quiz.situation,
+                question: s.quiz.question ?? DEFAULT_AUGMENT_QUESTION,
+                objective: s.quiz.objective,
+                ...(s.quiz.board
+                  ? {
+                      board: {
+                        units: s.quiz.board.units.flatMap(unitView),
+                        marked: s.quiz.board.marked ?? [],
+                        traits: (s.quiz.board.traits ?? []).flatMap((id) => {
+                          const trait = traitOf(id);
+                          return trait ? [{ name: trait.name, count: counts.get(id) ?? 0 }] : [];
+                        }),
+                      },
+                    }
+                  : {}),
               },
             }
           : {}),

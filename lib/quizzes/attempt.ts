@@ -14,7 +14,7 @@ import { KIND_SUBJECT, PICTURE_TYPES, MIX_CHOICES, QUIZ_SUBJECTS, type QuizKit, 
 export const ATTEMPT_KEY = "learning-tft:quiz-attempt";
 
 /** Bump when QuizQuestion, QuizPicture or this shape changes: older saved attempts are then dropped. */
-export const ATTEMPT_VERSION = 1;
+export const ATTEMPT_VERSION = 2;
 
 export type QuizAttempt = {
   version: typeof ATTEMPT_VERSION;
@@ -83,7 +83,7 @@ const PICTURES = new Set<string>(PICTURE_TYPES);
 function isQuestion(q: unknown): q is QuizQuestion {
   if (!isRecord(q) || !text(q.key) || !text(q.kind) || !(q.kind in KIND_SUBJECT) || !text(q.prompt) || !text(q.explanation)) return false;
   if (!QUIZ_SUBJECTS.some((s) => s.id === q.subject)) return false;
-  if (!isRecord(q.picture) || !PICTURES.has(q.picture.type as string)) return false;
+  if (q.picture !== undefined && (!isRecord(q.picture) || !PICTURES.has(q.picture.type as string))) return false;
   if (!Array.isArray(q.options) || q.options.length < 2) return false;
   const ids = q.options.map((o) => (isRecord(o) && text(o.id) && text(o.text) ? o.id : null));
   if (ids.includes(null) || new Set(ids).size !== ids.length) return false;

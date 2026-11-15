@@ -968,7 +968,7 @@
         "late-game-cap-out"
       ],
       "kind": "scenario",
-      "question": "It's 4-2, your third augment round. Your health is low at 31, and your level 8 board is mostly built around a 4-cost carry that holds its items. You're offered an economy card, a trait card for a trait none of your units have and a card that hands you a new unit to build a different board around, and you can still reroll the cards. What fits best?",
+      "question": "It's 4-2, you're low on health, and your level 8 board is built. You're offered an economy card, a trait card for a trait you don't play and a unit to start a new board around, and you can still reroll. What do you do?",
       "options": [
         {
           "id": "a",
@@ -988,7 +988,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "By 4-2 your team plan decides, and a level 8 board needs power now, which none of these gives: economy pays later, and the other two ask for a new board when switching rarely pays. When no card fits, use the reroll before you settle for a poor one."
+      "explanation": "By 4-2 your team plan decides, and a low-health level 8 board needs power now. None of these cards gives it: economy pays later, and the other two ask for a new board when switching rarely pays. When no card fits, use the reroll before you settle for a poor one."
     },
     {
       "id": "dc-augment-fills-the-gap",
@@ -998,7 +998,7 @@
         "item-calls"
       ],
       "kind": "scenario",
-      "question": "It's 4-2, your third augment round, your health is medium and you're playing a level 8 board. Your 2-star carry holds its full set of items, but in recent losses your front line fell before the carry did much. You're offered an economy card, a combat card that adds carry damage and a card that gives your front line health and resistances. Which do you take?",
+      "question": "It's 4-2 and you're playing a level 8 board. Your carry has all its items, but your front line keeps falling before the carry does much. Which augment do you take?",
       "options": [
         {
           "id": "a",
@@ -1014,7 +1014,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Judge each new piece by what the board is missing: the front line falls first, so the tank checklist is the gap, and a carry that loses its protection can't use more damage. Economy pays later, and by 4-2 a level 8 board takes combat."
+      "explanation": "Pick the piece your board is missing. Your front line falls first, so the carry never gets time to use more damage, and a tougher front line fixes that. Economy pays later, and by 4-2 a level 8 board takes strength now."
     },
     {
       "id": "dc-strongest-card-new-board",
@@ -1052,11 +1052,11 @@
         "your-opening"
       ],
       "kind": "scenario",
-      "question": "It's 2-1, your first augment round. Your health is full, but your opening is weak: no pairs, no 2-star units and no item yet. Scouting shows several boards already stronger than yours. You're offered an economy card, a combat card and a trait card for a trait one of your units has. Which fits best?",
+      "question": "It's 2-1 and you're at full health, but your opening is weak: no pairs, no 2-star units and no items. Which augment fits best?",
       "options": [
         {
           "id": "a",
-          "text": "The combat card, to catch up with the stronger boards"
+          "text": "The combat card, to make your weak board stronger"
         },
         {
           "id": "b",
@@ -1064,11 +1064,11 @@
         },
         {
           "id": "c",
-          "text": "The trait card, then build around that one unit"
+          "text": "The trait card for a trait one of your units has"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "An opening with no team plan and few upgrades suits saving, and an economy card early, with full health, has time to pay; your big spend then comes in stage 4. It's early and you have few upgrades anyway, so a combat card adds power your board can't use well yet, and a trait card for one unit doesn't fit it."
+      "explanation": "At full health this early, losses cost little, so an economy card has time to pay off, and your big spend comes later. A combat card adds power that a board with few upgrades can't use well yet, and a trait card for one unit doesn't fit a plan."
     },
     {
       "id": "dc-late-gold-to-the-tank",

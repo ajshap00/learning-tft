@@ -24,7 +24,7 @@
  * three abstract situations. No names in code. Nothing here reads a live game.
  */
 
-import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import type { UnitView } from "@/lib/sets/catalog";
 
 /** The three cards of an offer, one per kind the lesson names. */
 export const SLOTS = ["economy", "fight", "plan"] as const;
@@ -132,7 +132,11 @@ export type SituationView = {
     notes: Record<string, string>;
     takeaway: string;
     difficulty: 1 | 2 | 3;
-    extra: { components: ItemView[]; items: ItemView[]; direction?: string; need?: Need };
+    situation: string;
+    question: string;
+    objective: Objective;
+    /** The units to picture (only when the block flags a board), those marked, and the traits listed with their counts. */
+    board?: { units: UnitView[]; marked: string[]; traits: { name: string; count: number }[] };
   };
 };
 
@@ -266,15 +270,23 @@ export type ExampleAugment = {
 
 export type ExampleOffer = { id: string; why: string };
 
-/** What the moment needs most, shown in the quiz picture. */
-export const NEEDS = ["power-now", "scaling"] as const;
-export type Need = (typeof NEEDS)[number];
+/** The one thing an augment question teaches (one situation, one decision, one objective). */
+export const OBJECTIVES = ["economy", "stabilizing", "strength-now", "itemization", "team-direction", "trait", "rerolls"] as const;
+export type Objective = (typeof OBJECTIVES)[number];
+
+/** The augment quiz's question when a block gives none. */
+export const DEFAULT_AUGMENT_QUESTION = "Which augment do you take?";
+
+/** Sentences in a piece of text (ends at ., ! or ? followed by a space or the end). */
+export const sentenceCount = (text: string): number => text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).length;
 
 /**
  * A moment's quiz question (the augment quiz only; the lesson picture ignores
- * it): one card per slot, the one best card by `fitOf`, a note on each other
- * card, a takeaway, and extra context for the picture that reinforces the
- * moment's rule (never one that would favour another card).
+ * it): one situation, one decision, one objective. The `situation` holds only
+ * the facts the decision needs, in one or two short sentences (the quiz shows
+ * no facts row); then a direct question, one card per slot, the one best card
+ * by `fitOf`, a note on each other card and a takeaway. A board is pictured
+ * only when the block flags one, because seeing it is needed to answer.
  */
 export type AugmentQuizBlock = {
   offer: [string, string, string];
@@ -284,7 +296,13 @@ export type AugmentQuizBlock = {
   takeaway: string;
   /** 1 = one idea, 2 = two, 3 = several combined; 2 when left out. */
   difficulty?: 1 | 2 | 3;
-  extra?: { components?: string[]; items?: string[]; direction?: string; need?: Need };
+  /** One or two short sentences with only the facts the decision needs. */
+  situation: string;
+  /** The direct question; `DEFAULT_AUGMENT_QUESTION` when left out. */
+  question?: string;
+  objective: Objective;
+  /** Picture a board only when seeing it is needed: the units that matter (from the moment's board), those to mark, and trait ids to list. */
+  board?: { units: string[]; marked?: string[]; traits?: string[] };
 };
 
 export type ExampleSituation = {
@@ -331,8 +349,6 @@ export type ExamplesCatalogue = {
   unitNames: string[];
   /** Every item name in the set (parts, finished, radiant, artifacts). */
   itemNames: string[];
-  /** An item of the set by id (for a quiz block's extra parts and items), or null. */
-  item(id: string): { isComponent: boolean } | null;
   /** The units a saved board uses (final, early and late upgrades), or null for an unknown board. */
   boardUnits(id: string): Set<string> | null;
   /** A saved board's play style (meta-boards.json guide.style: "reroll" or "fast-level", and the level it levels to), or null when unknown. */
@@ -364,6 +380,8 @@ export const SITUATION_GUIDE = {
   aheadStreak: 3,
   /** Longest short text on a card, in characters. */
   shortChars: 90,
+  /** Most sentences in a quiz block's situation. */
+  situationSentences: 2,
 } as const;
 
 /** Text clues per kind: a light check that a label does not contradict the game text. */
@@ -425,8 +443,9 @@ export function plays(counts: Map<string, number>, breakpoints: number[], traitI
  * are of that slot's kind and the situation's tier; and the three cards on
  * offer have exactly one best fit. A quiz block offers one card per slot of
  * the moment's tier, and `best` is the only one `fitOf` rates best (so the
- * quiz agrees with the lesson); the other cards have notes; extra parts and
- * items are real. Returns the problems (empty when good).
+ * quiz agrees with the lesson); the other cards have notes; the situation
+ * is one or two sentences, and a pictured board's units, marks and traits
+ * are the moment's. Returns the problems (empty when good).
  */
 export function validateAugmentExamples(file: AugmentExamplesFile, cat: ExamplesCatalogue, rules: ExampleRules): string[] {
   const problems: string[] = [];
@@ -598,14 +617,18 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
       for (const id of Object.keys(q.notes ?? {})) if (!offer.includes(id)) say(where, `quiz note for ${id}, which is not in the offer`);
       if (!q.takeaway?.trim()) say(where, "the quiz has no takeaway");
       if (q.difficulty !== undefined && ![1, 2, 3].includes(q.difficulty)) say(where, `quiz difficulty ${q.difficulty} is not 1, 2 or 3`);
-      const extra = q.extra ?? {};
-      for (const id of extra.components ?? []) if (!cat.item(id)?.isComponent) say(where, `quiz part ${id} is not an item part of the set`);
-      for (const id of extra.items ?? []) {
-        const item = cat.item(id);
-        if (!item || item.isComponent) say(where, `quiz item ${id} is not a finished item of the set`);
+      if (!q.situation?.trim()) say(where, "the quiz has no situation");
+      else if (sentenceCount(q.situation) > g.situationSentences) say(where, `the quiz situation is longer than ${g.situationSentences} sentences`);
+      if (q.question !== undefined && !/\S.*\?$/.test(q.question.trim())) say(where, "the quiz question must be a question");
+      if (!OBJECTIVES.includes(q.objective)) say(where, `quiz objective "${q.objective}" is unknown`);
+      if (q.board) {
+        const units = q.board.units ?? [];
+        if (units.length === 0) say(where, "a quiz board needs its units");
+        if (new Set(units).size !== units.length) say(where, "a quiz board lists a unit twice");
+        for (const id of units) if (!board.includes(id)) say(where, `quiz board unit ${id} is not on the moment's board`);
+        for (const id of q.board.marked ?? []) if (!units.includes(id)) say(where, `marked unit ${id} is not on the quiz board`);
+        for (const id of q.board.traits ?? []) if (!cat.trait(id) || !plays(counts, breakpoints(id), id)) say(where, `quiz board trait ${id} is not one the board plays`);
       }
-      if (extra.direction !== undefined && !extra.direction.trim()) say(where, "the quiz direction is empty");
-      if (extra.need !== undefined && !NEEDS.includes(extra.need)) say(where, `quiz need "${extra.need}" is unknown`);
     }
   }
 

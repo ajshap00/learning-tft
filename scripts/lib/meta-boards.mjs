@@ -52,6 +52,12 @@ export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
  * @typedef {{ from: string, comp?: string, within?: string, overlap: number, games: number, share: number, avgPlace: number, winRate?: number, top4Rate?: number }} SavedStats
  */
 /** @typedef {{ id: string, units: SourceUnit[], carry: string, seenOn: string[], popularity: number, guide?: SavedGuide, rollLevel?: { level: number, from: string }, variantOf?: string, stats?: SavedStats[] }} MergedBoard */
+/**
+ * A heavily played comp to save a board for (scripts/lib/meta-comps.mjs `playedComps`): the meta database's comp id,
+ * its record ids on the fetched sites (`sourceId` of a TFT Academy guide, `comp` of a MetaTFT cluster or tactics.tools
+ * group), its voted play style and difficulty and the sites that gave them.
+ * @typedef {{ comp: string, ids: string[], style?: { family: "fast" | "reroll", level?: number } | null, difficulty?: "EASY" | "MEDIUM" | "HARD" | null, styleFrom?: string[], difficultyFrom?: string[] }} PlayedComp
+ */
 /** Where a reroll level comes from when no source tags one: the level guide's level for the carry's cost. */
 export const LEVEL_GUIDE_SOURCE = "data/levelling.json";
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean } | undefined), item: (id: string) => boolean }} BoardCatalog */
@@ -62,10 +68,13 @@ export const SAME_BOARD_OVERLAP = 0.6;
 export const MIN_SOURCES = 2;
 /**
  * At most this many boards are saved: a safety cap above what the sites
- * usually agree on (about 25 boards a patch) plus the fill below, so every
- * board seen on MIN_SOURCES sites is kept and the page groups them by play style.
+ * usually agree on (about 25 boards a patch) plus the fill and the promotions
+ * below, so every board seen on MIN_SOURCES sites is kept and the page groups
+ * them by play style. Raised from 40 to 50 on 2026-11-15, when heavily played
+ * comps were promoted too (set 18: 32 boards before them, 12 comps over the
+ * play-share line, so 40 would have cut the last few without a word).
  */
-export const MAX_BOARDS = 40;
+export const MAX_BOARDS = 50;
 /**
  * A play style shown on at least one board from MIN_SOURCES sites is filled
  * up to this many distinct boards (variants not counted) with boards only
@@ -260,12 +269,27 @@ export function styleKey(style, rollLevel) {
  * a version; a second take is skipped): the comps the meta database shows
  * wide agreement on (scripts/lib/meta-comps.mjs `promotedGuides`). Coming
  * last, they never move another board's id.
+ *
+ * A `promote` entry may instead be a comp the meta database shows heavily
+ * played but with no saved board (scripts/lib/meta-comps.mjs `playedComps`):
+ * { ids, style, difficulty, styleFrom, difficultyFrom }, `ids` being the comp's
+ * own records on the fetched sites (TFT Academy guide ids, then MetaTFT
+ * clusters, most played first; MetaTFT's unlisted clusters are found in its
+ * `comps`). Its board is built straight from those records (one per source,
+ * the first source's usable one chosen, as for a kept group), never from a
+ * group another comp's record sits in. A version with no guide saves the
+ * comp's voted style and difficulty as its guide facts (`styleFrom`,
+ * `difficultyFrom` name the sites), so it is grouped, folded and planned by
+ * style like every other board. It joins an earlier main board as a variant
+ * by the usual rule; it is skipped as a second take only when it overlaps a
+ * saved board as much with the same play style (one with another style is
+ * another plan: Morgana at level 9 on Elise's reroll units).
  */
 /**
  * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number }[]} sources
  * @param {BoardCatalog} catalog
- * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string>, promote?: string[][] }} [options]
- * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, promoted: number, groups: number, seenOnEnough: number, droppedAugments: string[] }}
+ * @param {{ overlap?: number, minSources?: number, max?: number, perStyle?: number, rollLevelFor?: (carryCost: number) => number | null, skip?: Record<string, string>, promote?: (string[] | PlayedComp)[] }} [options]
+ * @returns {{ boards: MergedBoard[], dropped: { carry: string, seenOn: string[], reason: string }[], skipped: { id: string, reason: string }[], duplicates: number, filled: number, promoted: number, played: { comp: string, id: string | null, variantOf?: string, reason?: string }[], groups: number, seenOnEnough: number, droppedAugments: string[] }}
  */
 export function mergeBoards(
   sources,
@@ -309,6 +333,7 @@ export function mergeBoards(
   const dropped = [];
   const skipped = [];
   const usedIds = new Set();
+  /** Every saved (or skip-listed) board's group units and play style, for the second-take test. */
   const keptKeys = [];
   /** Saved boards that are not variants: { id, style, carry key, unit keys }. */
   const mains = [];
@@ -317,18 +342,22 @@ export function mergeBoards(
   let duplicates = 0;
   let filled = 0;
   let promoted = 0;
+  /** What became of each heavily played comp (`PlayedComp` entries in `promote`). */
+  const played = [];
   /** Groups saved as a board or left out by the skip list (a promotion never takes them again). */
   const settled = new Set();
   /** Guide ids whose board is saved or left out by the skip list. */
   const settledGuides = new Set();
 
-  const consider = (group, filling, promoting = false) => {
+  const consider = (group, filling, promoting = false, playedComp = null) => {
     const seenOn = sources.map((s) => s.name).filter((name) => group.versions.some((v) => v.source === name));
     const chosen = sources
       .map((s) => group.versions.find((v) => v.source === s.name))
       .find((v) => v && usable(v.board) && (!filling || v.board.guide) && (!promoting || v.board.sourceId === promoting));
+    const outcome = (fields) => playedComp && played.push({ comp: playedComp.comp, ...fields });
     if (!chosen) {
       if (!filling) dropped.push({ carry: group.versions[0].board.carry, seenOn, reason: "the carry is not in the set catalogue" });
+      outcome({ id: null, reason: "the carry is not in the set catalogue" });
       return;
     }
     const source = chosen.board;
@@ -338,20 +367,28 @@ export function mergeBoards(
       units: source.units.filter((u) => catalog.unit(u.unit)).map((u) => ({ ...u, items: u.items.filter((id) => catalog.item(id)) })),
     };
     const tagged = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
-    const style = board.guide ? parseStyle(board.guide.style) : null;
-    const guideLevel = !tagged && style?.kind === "reroll" && style.carryCost ? rollLevelFor(style.carryCost) : null;
-    const rollLevel = tagged ?? (guideLevel ? { source: LEVEL_GUIDE_SOURCE, level: guideLevel } : null);
+    // A heavily played comp's version with no guide takes the comp's voted play style.
+    const voted = !board.guide && playedComp?.style ? votedStyle(playedComp.style, catalog.unit(board.carry)?.cost) : null;
+    const style = board.guide ? parseStyle(board.guide.style) : voted;
+    const votedLevel = !tagged && voted?.kind === "reroll" && playedComp.style.level ? { source: (playedComp.styleFrom ?? []).join(", "), level: playedComp.style.level } : null;
+    const guideLevel = !tagged && !votedLevel && style?.kind === "reroll" && style.carryCost ? rollLevelFor(style.carryCost) : null;
+    const rollLevel = tagged ?? votedLevel ?? (guideLevel ? { source: LEVEL_GUIDE_SOURCE, level: guideLevel } : null);
     const key = styleKey(style, rollLevel?.level);
     const carryKey = keyOf(board.carry);
     const unitKeys = unique(board.units.map((u) => keyOf(u.unit)));
     const main = mains.find((m) => m.style === key && m.carry === carryKey && unitKeys.filter((k) => m.units.includes(k)).length >= VARIANT_MIN_SHARED);
-    const secondTake = keptKeys.some((keys) => jaccard(keys, group.keys) >= overlap);
+    // A heavily played comp is a second take only on a board with its own play style (the same units levelled
+    // another way are another plan), compared by the units the boards save (a group's keys can hold summons).
+    const overlapOf = (k) => (playedComp ? jaccard(k.units, unitKeys) : jaccard(k.keys, group.keys));
+    const take = keptKeys.find((k) => (!playedComp || k.style === key) && overlapOf(k) >= overlap);
+    const secondTake = Boolean(take);
     if (filling) {
       // Only new distinct boards, in styles boards from several sites already show, up to the per-style count.
       if (main || secondTake || !sharedStyles.has(key) || mains.filter((m) => m.style === key).length >= perStyle) return;
     } else if (secondTake && !main) {
       // A source can list two takes on one board; a later take that is no variant is the same board, so skip it.
       duplicates++;
+      outcome({ id: null, reason: `another take on the saved ${take.id} board (same play style, units overlap ${overlapOf(take).toFixed(2)})` });
       return;
     }
     const tank = board.units
@@ -361,11 +398,12 @@ export function mergeBoards(
     let id = board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     for (let n = 2; usedIds.has(id); n++) id = `${board.carry.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${n}`;
     usedIds.add(id);
-    keptKeys.push(group.keys);
+    keptKeys.push({ id, keys: group.keys, units: unitKeys, style: key });
     settled.add(group);
     for (const v of group.versions) if (v.board.sourceId) settledGuides.add(v.board.sourceId);
     if (Object.hasOwn(skip, id)) {
       skipped.push({ id, reason: skip[id] });
+      outcome({ id: null, reason: `left out by the skip list as ${id}` });
       return;
     }
     if (!main) {
@@ -374,6 +412,7 @@ export function mergeBoards(
     }
     if (filling) filled++;
     if (promoting) promoted++;
+    outcome({ id, ...(main ? { variantOf: main.id } : {}) });
     boards.push({
       id,
       units: board.units.map((u) => ({
@@ -385,17 +424,101 @@ export function mergeBoards(
       carry: board.carry,
       seenOn,
       popularity: boards.length + 1,
-      ...(board.guide ? { guide: resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog, (aug) => droppedAugments.push(aug)) } : {}),
+      ...(board.guide
+        ? { guide: withVotedDifficulty(resolveGuide(board.guide, board.units.map((u) => u.unit), leftOut, chosen.source, catalog, (aug) => droppedAugments.push(aug)), playedComp) }
+        : voted || playedComp?.difficulty
+          ? { guide: votedGuide(voted, playedComp, leftOut, chosen.source) }
+          : {}),
       ...(rollLevel ? { rollLevel: { level: rollLevel.level, from: rollLevel.source } } : {}),
       ...(main ? { variantOf: main.id } : {}),
     });
   };
   for (const group of kept) if (boards.length < max) consider(group, false);
   for (const group of fill) if (boards.length < max) consider(group, true);
-  for (const guides of promote) {
+  for (const entry of promote) {
+    if (!Array.isArray(entry)) {
+      // A heavily played comp: its board from its own records, never from a group another comp's record sits in.
+      if (boards.length >= max) played.push({ comp: entry.comp, id: null, reason: `over the cap of ${max} boards` });
+      else {
+        const group = playedGroup(sources, entry, keyOf);
+        if (group) consider(group, false, false, entry);
+        else played.push({ comp: entry.comp, id: null, reason: "none of its records is on a fetched site" });
+      }
+      continue;
+    }
+    const guides = entry;
     if (boards.length >= max || guides.some((id) => settledGuides.has(id))) continue;
     const group = groups.find((g) => !settled.has(g) && g.versions.some((v) => v.board.sourceId === guides[0]));
     if (group) consider(group, false, guides[0]);
   }
-  return { boards, dropped, skipped, duplicates, filled, promoted, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+  return { boards, dropped, skipped, duplicates, filled, promoted, played, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+}
+
+/** A source board's own id: a TFT Academy guide's `sourceId`, a MetaTFT cluster's or tactics.tools group's `comp`. */
+const refOf = (board) => board.sourceId ?? board.comp;
+
+/**
+ * A heavily played comp's versions, one per source: the source's first board (listed, then any with numbers, as
+ * MetaTFT's unlisted clusters are) whose own id is one of the comp's record ids, in the comp's order. Null when no
+ * fetched source has one.
+ * @param {{ name: string, boards: SourceBoard[], comps?: SourceBoard[] }[]} sources
+ * @param {PlayedComp} entry
+ * @param {(id: string) => string} keyOf
+ */
+function playedGroup(sources, entry, keyOf) {
+  const versions = sources.flatMap((source) => {
+    const pool = [...source.boards, ...(source.comps ?? [])];
+    for (const id of entry.ids) {
+      const board = pool.find((b) => refOf(b) === id);
+      if (board) return [{ source: source.name, board }];
+    }
+    return [];
+  });
+  return versions.length ? { keys: unique(versions[0].board.units.map((u) => keyOf(u.unit))), versions } : null;
+}
+
+/**
+ * A comp's voted play style (meta database `style`) in the parsed guide-style shape, the way the fetch script
+ * writes a tactic guide's replacement style: "Fast 9", or "Reroll" with the carry's cost.
+ * @param {{ family: "fast" | "reroll", level?: number }} style
+ * @param {number | undefined} carryCost
+ * @returns {ParsedStyle}
+ */
+function votedStyle(style, carryCost) {
+  if (style.family === "fast") return { raw: style.level ? `Fast ${style.level}` : "Fast", kind: "fast-level", ...(style.level ? { level: style.level } : {}) };
+  return { raw: "Reroll", kind: "reroll", ...(carryCost ? { carryCost } : {}) };
+}
+
+/**
+ * A heavily played comp's guide with no difficulty takes the comp's voted one (the one its tile shows), naming the
+ * sites that gave it; any other guide is kept as it is.
+ * @param {SavedGuide} guide
+ * @param {PlayedComp | null} comp
+ */
+function withVotedDifficulty(guide, comp) {
+  if (guide.difficulty || !comp?.difficulty) return guide;
+  return { ...guide, difficulty: comp.difficulty, ...(comp.difficultyFrom?.length ? { difficultyFrom: comp.difficultyFrom } : {}) };
+}
+
+/**
+ * The guide facts a heavily played comp's board with no guide saves: the comp's voted style and difficulty, with
+ * the sites that gave them, and nothing a guide alone gives (no early board, upgrades, carousel or augments).
+ * @param {ParsedStyle | null} style
+ * @param {PlayedComp} comp
+ * @param {string[]} leftOut
+ * @param {string} from the source whose board is saved
+ */
+function votedGuide(style, comp, leftOut, from) {
+  return {
+    from,
+    style,
+    difficulty: comp.difficulty ?? null,
+    early: [],
+    lateUpgrades: [],
+    carousel: [],
+    augmentKinds: [],
+    leftOut,
+    ...(style && comp.styleFrom?.length ? { styleFrom: comp.styleFrom } : {}),
+    ...(comp.difficulty && comp.difficultyFrom?.length ? { difficultyFrom: comp.difficultyFrom } : {}),
+  };
 }

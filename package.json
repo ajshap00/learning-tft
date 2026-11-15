@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "fetch-set-data": "node scripts/fetch-set-data.mjs",
-    "fetch-meta-boards": "node scripts/fetch-meta-boards.mjs",
+    "fetch-meta-boards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fetch-meta-boards.mjs",
     "check-pages": "node scripts/check-pages.mjs",
     "check-bundle": "node scripts/check-client-bundle.mjs",
     "review-content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/review-after-patch.mjs",

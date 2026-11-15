@@ -49,6 +49,30 @@ export const BOARD_STRENGTH = {
 } as const;
 
 /**
+ * Which comps `npm run fetch-meta-boards` saves a board for although fewer
+ * than two fetched sites list it (scripts/lib/meta-comps.mjs `playedComps`,
+ * owner, 2026-11-15: "include a lot of the comps", folded into variants of
+ * one board wherever they share a carry and plan). A comp with no saved
+ * board gets one when it is played in at least `minShare` of the games of a
+ * stats site whose whole comp list we have (MetaTFT: tactics.tools gives only
+ * the head of its list, so its shares compare nothing), over at least
+ * `BOARD_STRENGTH.minGames` games. The builder still decides how: a variant
+ * of a saved board with the same carry and play style, a board of its own,
+ * or nothing when it is the same board as a saved one.
+ *
+ * Why play share: the two-sites rule kept boards by the sites' editors'
+ * picks, so comps people play a lot were missing (patch 18.6: 7th, 16th and
+ * 18th by games had no card). Share, not games, so the line means the same on
+ * day 2 and day 14 of a patch. Patch 18.6 on 2026-11-15: the comps with no
+ * board ran 3.6%, 2.3%, 2.2%, 1.7%, 1.0%, 0.88%, 0.84%, 0.76%, 0.71%, 0.70%,
+ * 0.67% and 0.65%, then 0.55%, so 0.6% (about one game in 170) sits in that
+ * gap. Play share still never decides a board's tier (BOARD_STRENGTH).
+ */
+export const BOARD_PROMOTE = {
+  minShare: 0.006,
+} as const;
+
+/**
  * The meta database's consensus ranking (lib/boards/consensus.ts) over every
  * comp in data/sets/<set>/meta-comps.json. Strong / Playable / Niche stay
  * the rule above; this decides the order (rank) and the agreement label.

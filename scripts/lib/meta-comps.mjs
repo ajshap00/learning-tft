@@ -10,7 +10,7 @@
  * (normalising, ranking, labels) are worked out from this file by the rules
  * in config/boards.ts. Pure.
  */
-import { compIds, linkBoards, matchComps } from "./comp-match.mjs";
+import { compIds, familyOf, linkBoards, matchComps } from "./comp-match.mjs";
 
 const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
 
@@ -145,6 +145,49 @@ export function promotedGuides(file, guideReader = "tftacademy", minSites = PROM
     .filter((c) => c.listedOn.length >= minSites)
     .map((c) => c.records.filter((r) => r.source === guideReader).map((r) => r.sourceId).sort())
     .filter((ids) => ids.length > 0);
+}
+
+/**
+ * The comps the meta database shows heavily played that no saved board stands for: a comp with no `boardId`,
+ * played in at least `minShare` (0..1) of the games of a stats site whose whole comp list we have (`completeList`:
+ * a share of a partial list says nothing) over at least `minGames` games (config/boards.ts BOARD_PROMOTE). Most
+ * played first. Each as a `PlayedComp` (scripts/lib/meta-boards.mjs) for `mergeBoards`' `promote`: its record ids
+ * on the fetched sites (TFT Academy guide ids sorted, then the stats sites' records, most games first), its voted
+ * style, and its difficulty by the vote the page's tiles use (lib/boards/consensus.ts: the most common among its
+ * records, the first on a tie), each with the sites that gave it. Pure.
+ * @param {{ sources: { id: string, site: string, kind: string, how: string, completeList?: boolean }[], comps: { id: string, boardId: string | null, style?: { family: "fast" | "reroll", level?: number } | null, numbers?: { from: string, games: number, share: number }[], records: { source: string, sourceId: string, difficulty?: string | null, style?: { kind?: string, level?: number } | null, stats?: { games: number } }[] }[] }} file
+ * @param {{ minShare: number, minGames: number }} rule
+ * @returns {import("./meta-boards.mjs").PlayedComp[]}
+ */
+export function playedComps(file, { minShare, minGames }) {
+  const complete = new Set(file.sources.filter((s) => s.kind === "stats" && s.completeList).map((s) => s.site));
+  const fetched = file.sources.filter((s) => s.how === "fetched").map((s) => s.id);
+  const siteOf = Object.fromEntries(file.sources.map((s) => [s.id, s.site]));
+  const shareOf = (c) => Math.max(0, ...(c.numbers ?? []).filter((n) => complete.has(n.from) && n.games >= minGames).map((n) => n.share));
+  const sitesOf = (records) => [...new Set(records.map((r) => siteOf[r.source] ?? r.source))];
+  return file.comps
+    .filter((c) => !c.boardId && shareOf(c) >= minShare)
+    .sort((a, b) => shareOf(b) - shareOf(a))
+    .map((c) => {
+      const ids = fetched.flatMap((source) => {
+        const recs = c.records.filter((r) => r.source === source);
+        return (recs.some((r) => r.stats) ? recs.slice().sort((a, b) => (b.stats?.games ?? 0) - (a.stats?.games ?? 0)) : recs.slice().sort((a, b) => a.sourceId.localeCompare(b.sourceId))).map((r) => r.sourceId);
+      });
+      const counts = new Map();
+      for (const r of c.records) if (r.difficulty) counts.set(r.difficulty, (counts.get(r.difficulty) ?? 0) + 1);
+      let difficulty = null;
+      for (const [d, n] of counts) if (!difficulty || n > counts.get(difficulty)) difficulty = d;
+      const family = c.style?.family;
+      const styleFrom = family ? sitesOf(c.records.filter((r) => familyOf(r.style) === family && (!c.style.level || r.style?.level === c.style.level))) : [];
+      return {
+        comp: c.id,
+        ids,
+        style: c.style ?? null,
+        difficulty,
+        ...(styleFrom.length ? { styleFrom } : {}),
+        ...(difficulty ? { difficultyFrom: sitesOf(c.records.filter((r) => r.difficulty === difficulty)) } : {}),
+      };
+    });
 }
 
 /**

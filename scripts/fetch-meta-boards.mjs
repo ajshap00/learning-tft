@@ -27,8 +27,10 @@
  * day and which ranks they cover is saved with each source). No
  * text (tips, titles, guide names), pictures or tier labels are copied.
  * Every board shown on at least two of the three sites is kept, thin play
- * styles are filled with boards one site lists, and slight variations of a
- * board are linked to it (`variantOf`), up to a safety cap (rules in
+ * styles are filled with boards one site lists, comps the meta database shows
+ * wide agreement on and comps it shows heavily played (config/boards.ts
+ * BOARD_PROMOTE) get a board too, and slight variations of a board are linked
+ * to it (`variantOf`), up to a safety cap (rules in
  * scripts/lib/meta-boards.mjs); the page groups them by play style.
  *
  * Politeness: each site's robots.txt is read first and disallowed paths are
@@ -49,7 +51,8 @@ import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
 import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards, savedPatch } from "./lib/meta-boards.mjs";
 import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
-import { buildCompsFile, liftsOf, promotedGuides } from "./lib/meta-comps.mjs";
+import { buildCompsFile, liftsOf, playedComps, promotedGuides } from "./lib/meta-comps.mjs";
+import { BOARD_PROMOTE, BOARD_STRENGTH } from "../config/boards.ts";
 import { SOURCE_READERS, makeResolver, readerById } from "./lib/sources/index.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
 
@@ -411,14 +414,21 @@ async function main() {
   const checkedOn = read.map((r) => r.fetchedOn).filter(Boolean).sort()[0] ?? today();
   const results = await gatherResults({ setDir, read, catalog, patch: currentPatchLabel });
   const promote = promotedGuides(buildCompsFile({ results, catalog, boards: [], patch: currentPatchLabel, checkedOn }));
-  const { boards, dropped, skipped, duplicates, filled, promoted, groups, seenOnEnough, droppedAugments } = mergeBoards(
-    read.map(({ name, boards, comps, totalGames }) => ({ name, boards, ...(comps ? { comps } : {}), ...(totalGames ? { totalGames } : {}) })),
-    catalog,
-    { rollLevelFor, skip, promote },
-  );
+  const merge = (entries) =>
+    mergeBoards(
+      read.map(({ name, boards, comps, totalGames }) => ({ name, boards, ...(comps ? { comps } : {}), ...(totalGames ? { totalGames } : {}) })),
+      catalog,
+      { rollLevelFor, skip, promote: entries },
+    );
+  // Then the comps the meta database shows heavily played that none of those boards stands for (playedComps,
+  // config/boards.ts BOARD_PROMOTE): merged again with them last, so every earlier board and id stays as it was.
+  const linked = buildCompsFile({ results, catalog, boards: merge(promote).boards, patch: currentPatchLabel, checkedOn });
+  const heavy = playedComps(linked, { minShare: BOARD_PROMOTE.minShare, minGames: BOARD_STRENGTH.minGames });
+  const { boards, dropped, skipped, duplicates, filled, promoted, played, groups, seenOnEnough, droppedAugments } = merge([...promote, ...heavy]);
   console.log(
-    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${promoted} added because the meta database shows wide agreement on them; ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
+    `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${promoted} added because the meta database shows wide agreement on them; ${played.filter((p) => p.id).length} of ${heavy.length} heavily played comps with no board added (play share ${BOARD_PROMOTE.minShare * 100}% or more); ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
   );
+  for (const p of played) console.log(`  heavily played ${p.comp}: ${p.id ? `saved as ${p.id}${p.variantOf ? `, a variant of ${p.variantOf}` : ""}` : `not saved: ${p.reason}`}`);
   for (const d of dropped) console.log(`  dropped the ${d.carry} board (seen on ${d.seenOn.join(", ")}): ${d.reason}`);
   for (const s of skipped) console.log(`  left out ${s.id}: ${s.reason}`);
   const stale = Object.keys(skip).filter((id) => !skipped.some((s) => s.id === id));

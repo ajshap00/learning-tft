@@ -170,9 +170,10 @@ export type BoardView = {
 };
 
 /** The board's name: its top trait (or top two, to tell boards apart) and its carry, with no "with" between (owner, 2026-11-15: "Invoker Ahri"). */
-export function boardName(traitNames: string[], carryName: string, useTwo = false): string {
-  const [first, second] = traitNames;
+export function boardName(traitNames: string[], carryName: string, useTwo: boolean | 3 = false): string {
+  const [first, second, third] = traitNames;
   if (!first) return `Built around ${carryName}`;
+  if (useTwo === 3 && second && third) return `${first}, ${second} and ${third} ${carryName}`;
   return useTwo && second ? `${first} and ${second} ${carryName}` : `${first} ${carryName}`;
 }
 
@@ -182,7 +183,7 @@ export function boardName(traitNames: string[], carryName: string, useTwo = fals
  * "without Lux"); with more changes, the variation's leading trait that the
  * main board does not lead with ("Bastion team").
  */
-export function variationLabel(main: { units: string[]; traits: string[] }, variant: { units: string[]; traits: string[] }): string {
+export function variationLabel(main: { units: string[]; traits: string[] }, variant: { units: string[]; traits: string[] }, takenTraits: readonly string[] = []): string {
   const added = [...new Set(variant.units.filter((u) => !main.units.includes(u)))];
   const removed = [...new Set(main.units.filter((u) => !variant.units.includes(u)))];
   const list = (names: string[]) => names.join(" and ");
@@ -191,7 +192,8 @@ export function variationLabel(main: { units: string[]; traits: string[] }, vari
     if (added.length > 0) return `adds ${list(added)}`;
     if (removed.length > 0) return `without ${list(removed)}`;
   }
-  const lead = variant.traits.find((t) => t !== main.traits[0]) ?? variant.traits[0];
+  // A trait another version of the same board leads with (`takenTraits`) never names this one.
+  const lead = variant.traits.find((t) => t !== main.traits[0] && !takenTraits.includes(t)) ?? (takenTraits.includes(variant.traits[0]) ? undefined : variant.traits[0]);
   return lead ? `${lead} team` : `${added.length} units swapped`;
 }
 
@@ -592,7 +594,19 @@ export function toBoardViews(
     return main && !main.board.variantOf ? main : undefined;
   };
   // Two boards with the same short name get their second trait too.
-  const names = drafts.map((d, i) => boardName(d.traitNames, d.carryName, oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i])));
+  const twoTraitNames = drafts.map((d, i) => boardName(d.traitNames, d.carryName, oneTraitNames.some((name, j) => j !== i && name === oneTraitNames[i])));
+  // Two boards with the same two-trait name: the later one (in popularity order) gets its third trait too.
+  const names = twoTraitNames.map((name, i) => (twoTraitNames.slice(0, i).includes(name) ? boardName(drafts[i].traitNames, drafts[i].carryName, 3) : name));
+  // Each version of a board gets its own label: a later one never leads with a trait an earlier one leads with.
+  const labels = new Map<string, string>();
+  const takenFor = new Map<string, string[]>();
+  for (const d of drafts) {
+    const main = mainOf(d);
+    if (!main) continue;
+    const taken = takenFor.get(main.board.id) ?? [];
+    labels.set(d.board.id, variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }, taken));
+    takenFor.set(main.board.id, [...taken, ...d.traitNames.slice(0, 2)]);
+  }
   // The pivot line weighs every saved board, so it is worked out once all are built and named.
   const pivotBoards = drafts.map((d, i) => pivotBoard(d.view.whenContext, { id: d.board.id, name: names[i], variant: mainOf(d) !== undefined, popularity: d.board.popularity }));
   return drafts.map((d, i) => {
@@ -607,7 +621,7 @@ export function toBoardViews(
       when: whenLines(whenContext, whenSignals(whenContext)),
       name: names[i],
       variantOf: main ? main.board.id : null,
-      variation: main ? variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }) : null,
+      variation: main ? (labels.get(d.board.id) ?? null) : null,
       variants: drafts.filter((x) => mainOf(x) === d).map((x) => x.board.id),
     };
     // The When box's inputs hold lookup functions, so they stay beside the view (whenContextOf), never in it:

@@ -60,11 +60,16 @@ describe("variations", () => {
   it("groups the owner's examples and nothing with a different carry", () => {
     // Owner, 2026-11-13: the two Mama Beak boards, Master Yi with Rengar or Kog'Maw, and the two Ahri boards are one board each.
     // (The second Mama Beak board left the saved list on the 2026-11-13 refresh: only one site lists it now.)
+    // Owner, 2026-11-15: heavily played comps fold into the board they share a carry and plan with (Blossom and
+    // Brawler Ahri into Blossom Ahri, Elderwood Ezreal, Sprykin Veigar, Fae and Sprykin Tristana).
     const groups = boards.filter((b) => b.variants.length > 0).map((b) => [b.id, ...b.variants]);
     expect(groups).toEqual(
       expect.arrayContaining([
         ["da-18-masteryi-ad", "da-18-masteryi-ad-2"],
-        ["da-18-ahri", "da-18-ahri-2"],
+        ["da-18-ahri", "da-18-ahri-2", "da-18-ahri-3"],
+        ["da-18-ezreal", "da-18-ezreal-2"],
+        ["da-18-veigar", "da-18-veigar-2"],
+        ["da-18-tristana", "da-18-tristana-2"],
       ]),
     );
     expect(byId.get("da-18-masteryi-ad-2")?.variation).toBe("Rengar for Kog'Maw");
@@ -77,5 +82,8 @@ describe("variationLabel", () => {
     expect(variationLabel({ units: ["A", "B"], traits: ["T1"] }, { units: ["A", "B", "D"], traits: ["T1"] })).toBe("adds D");
     expect(variationLabel({ units: ["A", "B", "C"], traits: ["T1"] }, { units: ["A", "B"], traits: ["T1"] })).toBe("without C");
     expect(variationLabel({ units: ["A", "B", "C", "D"], traits: ["T1", "T2"] }, { units: ["A", "E", "F", "G"], traits: ["T1", "T3"] })).toBe("T3 team");
+    // A trait another version of the board leads with moves this one on to its next trait.
+    expect(variationLabel({ units: ["A", "B", "C", "D"], traits: ["T1"] }, { units: ["A", "E", "F", "G"], traits: ["T3", "T4", "T5"] }, ["T3", "T4"])).toBe("T5 team");
+    expect(variationLabel({ units: ["A", "B", "C", "D"], traits: ["T1"] }, { units: ["A", "E", "F", "G"], traits: ["T3"] }, ["T3"])).toBe("3 units swapped");
   });
 });

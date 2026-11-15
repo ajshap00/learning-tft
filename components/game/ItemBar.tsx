@@ -16,6 +16,8 @@ const EMPTY = "block shrink-0 rounded-game bg-ink/[0.03] ring-1 ring-inset ring-
  * quiet outlines: one column of ten 40px slots, as in the game, the same on
  * the still picture and in the practice round (`onItem`), where each stored item
  * is a button: press it to pick it up, or drag it onto a unit (`dragProps`).
+ * In the game screen picture's one-column layout (narrower than 64rem) the
+ * column becomes a block of two rows of five, or one row of ten where it fits.
  */
 export function ItemBar({
   items,
@@ -35,7 +37,9 @@ export function ItemBar({
 }) {
   const playing = onItem !== undefined;
   return (
-    <div className="flex flex-col gap-1" role={playing ? "group" : undefined} aria-label={playing ? "Item storage" : undefined}>
+    <div
+      className="flex flex-col gap-1 @max-5xl/screen:grid @max-5xl/screen:grid-cols-5 @lg/screen:grid-cols-10"
+      role={playing ? "group" : undefined} aria-label={playing ? "Item storage" : undefined}>
       {Array.from({ length: ITEM_SLOTS }, (_, i) => {
         const item = items[i];
         if (!item) return <span key={i} className={`size-10 ${EMPTY}`} />;

@@ -14,12 +14,12 @@ export const SCREEN_AREAS = {
   traits: {
     label: "Traits",
     name: "Your traits",
-    text: "Left edge. Lists the traits on your board and how many more units each one needs to switch on.",
+    text: "In the game it runs down the left edge. Lists the traits on your board and how many more units each one needs to switch on.",
   },
   players: {
     label: "Players",
     name: "Players and health",
-    text: `Right edge. All ${rules.players} players, highest health first, with each one's level in the small badge. Yours is the big one with the gold ring. Press a player to look at their board.`,
+    text: `In the game it runs down the right edge. All ${rules.players} players, highest health first, with each one's level in the small badge. Yours is the big one with the gold ring. Press a player to look at their board.`,
   },
   board: {
     label: "Your board",
@@ -34,7 +34,7 @@ export const SCREEN_AREAS = {
   items: {
     label: "Items",
     name: "Item parts",
-    text: "A column of squares at the far left edge, beside your traits. Item parts and finished items wait here until you drag one onto a unit.",
+    text: "In the game, a column of squares at the far left edge, beside your traits. Item parts and finished items wait here until you drag one onto a unit.",
   },
   gold: {
     label: "Gold",
@@ -49,12 +49,12 @@ export const SCREEN_AREAS = {
   level: {
     label: "Level",
     name: "Level and experience",
-    text: `Left of the shop. Your level and experience (XP), with a button to buy experience (${rules.xpCost} gold) and a button to reroll, which refreshes the shop (${rules.rerollCost} gold).`,
+    text: `In the game it sits left of the shop. Your level and experience (XP), with a button to buy experience (${rules.xpCost} gold) and a button to reroll, which refreshes the shop (${rules.rerollCost} gold).`,
   },
   odds: {
     label: "Shop odds",
     name: "Shop odds",
-    text: `The strip above the shop, beside your level. How often units of each cost (${rules.minUnitCost}-cost to ${rules.maxUnitCost}-cost) show up in the shop at your level. It changes when you level up.`,
+    text: `In the game, the strip above the shop, beside your level. How often units of each cost (${rules.minUnitCost}-cost to ${rules.maxUnitCost}-cost) show up in the shop at your level. It changes when you level up.`,
   },
 } as const;
 

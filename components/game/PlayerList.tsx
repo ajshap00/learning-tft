@@ -14,9 +14,6 @@ import { TacticianPicture } from "./TacticianPicture";
  */
 export type PlayerRow = DemoPlayer & { place?: number | null; hit?: number; mark?: ReactNode; shown?: ReactNode };
 
-/** A tag pointing left, for your own health. */
-const ARROW = "polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%)";
-
 /**
  * The player list down the right edge of the game screen, highest health
  * first. Each row, right-aligned: a dark name tag, a small box with the
@@ -25,7 +22,10 @@ const ARROW = "polygon(0.6rem 0, 100% 0, 100% 100%, 0.6rem 100%, 0 50%)";
  * health in an arrow-shaped tag. Crossed swords under a health box mark the
  * player you fight next. Pictures are generic tacticians chosen by data; the
  * names are made up ("You", "Player 2" ...). Knocked-out players (with a
- * `place`) sink to the bottom, best place first.
+ * `place`) sink to the bottom, best place first. In the game screen
+ * picture's one-column layout (narrower than 64rem) the list is one row
+ * across the top: each player's picture with the health under it, no name
+ * tags, yours still the bigger one with the gold ring.
  */
 export function PlayerList({ players }: { players: PlayerRow[] }) {
   const sorted = [...players].sort((a, b) => {
@@ -35,24 +35,26 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
     return outA ? a.place! - b.place! : b.health - a.health;
   });
   return (
-    <ol className="m-0 flex list-none flex-col items-end gap-2 p-0">
+    <ol className="m-0 flex list-none flex-col items-end gap-2 p-0 @max-5xl/screen:flex-row @max-5xl/screen:items-start @max-5xl/screen:justify-between @max-5xl/screen:gap-0.5 @max-5xl/screen:pb-3">
       {sorted.map((player) => {
         const out = player.place != null && player.health <= 0;
         const value = player.place != null ? ordinal(player.place) : player.health;
         const spoken = player.place != null ? (out ? " place, knocked out" : " place, last one standing") : " health";
         return (
-        <li key={player.name} data-player={player.name} className="flex items-center justify-end gap-1">
+        <li key={player.name} data-player={player.name} className="flex items-center justify-end gap-1 @max-5xl/screen:flex-col">
           {player.mark ?? (player.hit ? (
             <span key={`${player.health}-${player.hit}`} className="animate-pop text-xs font-bold text-game-ring tabular">
               −{player.hit}
               <span className="sr-only"> health lost</span>
             </span>
           ) : null)}
-          <span className={`flex items-center justify-end gap-1 transition-opacity duration-300 ${out ? "opacity-55" : ""}`}>
+          <span
+            className={`flex items-center justify-end gap-1 transition-opacity duration-300 @max-5xl/screen:flex-col-reverse ${out ? "opacity-55" : ""}`}
+          >
           {player.you ? (
+            // A tag pointing left; in the row, a plain box under the picture.
             <span
-              style={{ clipPath: ARROW }}
-              className={`py-1 pr-2 pl-4 font-display text-lg leading-none tabular ${
+              className={`[clip-path:polygon(0.6rem_0,100%_0,100%_100%,0.6rem_100%,0_50%)] py-1 pr-2 pl-4 font-display text-lg leading-none tabular @max-5xl/screen:rounded-game-sm @max-5xl/screen:px-1.5 @max-5xl/screen:py-0.5 @max-5xl/screen:text-sm @max-5xl/screen:[clip-path:none] ${
                 player.place === 1 ? "bg-game-trim text-game-deep" : "game-panel text-ink"
               }`}
             >
@@ -61,7 +63,9 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
             </span>
           ) : (
             <>
-              <span className={`max-w-24 truncate rounded-l-full bg-gradient-to-r from-transparent to-game-navy py-0.5 pr-2 pl-3 text-xs font-bold text-ink ${out ? "line-through" : ""}`}>
+              <span
+                className={`max-w-24 truncate rounded-l-full bg-gradient-to-r from-transparent to-game-navy py-0.5 pr-2 pl-3 text-xs font-bold text-ink @max-5xl/screen:hidden ${out ? "line-through" : ""}`}
+              >
                 {player.name}
               </span>
               <span className="relative">
@@ -82,7 +86,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
               </span>
             </>
           )}
-          <span className={`relative shrink-0 ${player.you ? "size-12" : "size-9"}`}>
+          <span className={`relative shrink-0 ${player.you ? "size-12 @max-5xl/screen:size-10" : "size-9 @max-5xl/screen:size-8"}`}>
             <span
               className={`relative block size-full overflow-hidden rounded-full bg-game-slate shadow-game-lift ring-2 ${
                 out ? "ring-game-slate" : player.you ? "ring-game-trim" : "ring-game-ring"

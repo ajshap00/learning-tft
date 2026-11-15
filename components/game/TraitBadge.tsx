@@ -171,7 +171,12 @@ export function TraitBadge({
         </span>
       )}
       {layout === "stack" ? (
-        <span aria-hidden="true" className="min-w-0 leading-tight">
+        // In the game screen picture's one-column layout on a tablet the ladder sits beside the name, so a wide row stays
+        // one line; on a phone (under 32rem) it goes back under the name, in two tight columns.
+        <span
+          aria-hidden="true"
+          className="min-w-0 leading-tight @max-5xl/screen:flex @max-5xl/screen:flex-wrap @max-5xl/screen:items-baseline @max-5xl/screen:gap-x-2 @max-lg/screen:block"
+        >
           <span className={`block text-[0.8125rem] break-words hyphens-auto font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>{name}</span>
           {stepLine}
         </span>
@@ -185,7 +190,7 @@ export function TraitBadge({
       )}
     </>
   );
-  const box = `inline-flex min-w-0 items-center gap-1.5 ${className}`;
+  const box = `inline-flex min-w-0 items-center gap-1.5 @max-lg/screen:gap-1 ${className}`;
   if (!id || scope !== "none") return <span className={box}>{body}</span>;
   return (
     <HoverCard

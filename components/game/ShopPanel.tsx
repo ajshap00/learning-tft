@@ -102,7 +102,9 @@ function Price({ value, short = false }: { value: number; short?: boolean }) {
  * Buy XP (teal, with the experience glyph) and Reroll (amber, with the
  * refresh glyph), each with its gold cost. With `gold` the costs turn
  * red-pink and the buttons switch off when you cannot pay; `atTop` switches
- * Buy XP off at the highest level.
+ * Buy XP off at the highest level. In the game screen picture's one-column
+ * layout (narrower than 64rem) the experience bar runs across the top with the
+ * two buttons side by side under it.
  */
 export function LevelBox({
   level,
@@ -128,8 +130,8 @@ export function LevelBox({
   atTop?: boolean;
 }) {
   return (
-    <div className="flex h-full flex-col gap-1.5">
-      <div className="rounded-game game-well px-2 pt-1 pb-1.5 shadow-game-well ring-1 ring-ink/[0.06]">
+    <div className="flex h-full flex-col gap-1.5 @max-5xl/screen:grid @max-5xl/screen:grid-cols-2">
+      <div className="rounded-game game-well px-2 pt-1 pb-1.5 @max-5xl/screen:col-span-2 shadow-game-well ring-1 ring-ink/[0.06]">
         <p className="m-0 flex items-baseline justify-between gap-2 leading-none">
           <span className="font-display text-lg text-ink">
             Lvl <Ticker value={level} className="text-game-xp" />
@@ -231,16 +233,19 @@ export function OddsStrip({
   percents: number[];
   level: number;
   spoken?: boolean;
-  /** One pip under the other, each as wide as its column with the percentage at its right (the shop bar's right column), instead of a row. */
+  /**
+   * One pip under the other, each as wide as its column with the percentage at its right (the shop bar's right
+   * column), instead of a row. In the game screen picture's one-column layout it is a row of equal pips again.
+   */
   vertical?: boolean;
 }) {
   return (
-    <p className={`m-0 flex gap-1 text-xs font-extrabold tabular ${vertical ? "flex-col items-stretch" : "items-center"}`}>
+    <p className={`m-0 flex gap-1 text-xs font-extrabold tabular ${vertical ? "flex-col items-stretch @max-5xl/screen:flex-row" : "items-center"}`}>
       {spoken && <span className="sr-only">Shop odds at level {level}: </span>}
       {percents.map((percent, i) => (
         <span
           key={i}
-          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${vertical ? "justify-between" : ""} ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-50" : ""}`}
+          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${vertical ? "justify-between @max-5xl/screen:flex-1" : ""} ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-50" : ""}`}
         >
           <CostShape cost={i + 1} size={8} />
           <span className="sr-only">{i + 1}-cost units </span>
@@ -358,8 +363,8 @@ export function ShopCard({
       <span
         className={`flex flex-1 flex-wrap items-center justify-between gap-x-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1 py-1 text-[0.6875rem] leading-tight font-extrabold text-ink @[6.5rem]:px-1.5 @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
       >
-        {/* The name is never cut short: a small card sets it a little smaller, and when it and the cost do not fit on one line, the cost moves under it. */}
-        <span className="min-w-0 break-words">{unit.name}</span>
+        {/* The name is never cut short: a small card sets it a little smaller, and when it and the cost do not fit on one line, the cost moves under it. A one-word name too long for a phone's narrow card is hyphenated where the browser can. */}
+        <span className="min-w-0 break-words hyphens-auto">{unit.name}</span>
         <span className={`ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular ${short ? "rounded-full bg-game-deep px-1 text-game-short" : ""}`}>
           <CoinIcon size={12} />
           {unit.cost}

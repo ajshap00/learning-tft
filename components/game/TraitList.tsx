@@ -14,7 +14,10 @@ import { TraitBadge } from "./TraitBadge";
  * prismatic, or unique; dark while off), the unit count, the name, and under
  * it the ladder of breakpoints ("3 › 5 › 7", the reached step bright).
  * Active traits' bars are wider and brighter. Pointing at a row shows the
- * trait's card.
+ * trait's card. In the game screen picture's one-column layout (narrower
+ * than 64rem) the rows fill a grid: on a tablet two columns of one-line rows
+ * (the ladder beside the name), on a phone (under 32rem) two tight columns of
+ * rows with the ladder under the name, as on a computer.
  *
  * When the units change (the practice round, a lesson's trait tracker), a
  * count that changes ticks, a trait that switches on pulses once, rows that
@@ -64,16 +67,18 @@ export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoT
   }, [signature]);
 
   return (
-    <ul ref={list} className="relative m-0 list-none space-y-1 p-0" aria-label={spoken ? "Your traits" : undefined}>
+    <ul
+      ref={list}
+      className="relative m-0 list-none space-y-1 p-0 @max-5xl/screen:grid @max-5xl/screen:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] @max-lg/screen:grid-cols-2 @max-5xl/screen:gap-1 @max-5xl/screen:space-y-0" aria-label={spoken ? "Your traits" : undefined}>
       {traits.length === 0 && emptyText && <li className="text-xs text-ink-muted">{emptyText}</li>}
       {traits.map((trait) => (
         <li key={trait.id} data-trait={trait.id} data-count={trait.count} data-active={trait.active ? "1" : "0"} className="relative">
           <HoverCard
             card={<TraitInfo trait={trait} members={trait.members} count={trait.count} nextAt={trait.nextAt} onBoard={trait.onBoard} />}
-            className={`relative flex items-center rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-1.5 pl-1 transition-colors duration-150 hover:from-game-slate ${
+            className={`relative flex items-center rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-1.5 pl-1 @max-lg/screen:pr-1 @max-lg/screen:pl-0.5 transition-colors duration-150 hover:from-game-slate ${
               trait.active
                 ? "w-full from-game-navy-hi via-game-navy/90 to-game-navy/50 shadow-game-panel ring-1 ring-ink/[0.07]"
-                : "w-[96%] from-game-navy/70 to-game-navy/20"
+                : "w-[96%] from-game-navy/70 to-game-navy/20 @max-lg/screen:w-full"
             }`}
           >
             <TraitBadge

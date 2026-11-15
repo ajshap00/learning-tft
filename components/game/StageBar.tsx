@@ -36,7 +36,9 @@ function roundTone(round: StageRound): string {
  * later ones grey), the clock with the seconds left,
  * and the cyan timer line under the bar, partly run down. With
  * `onPickRound` each round icon is a button (the stage lesson), named by
- * `roundLabel`; `clock={false}` leaves out the clock to save width.
+ * `roundLabel`; `clock={false}` leaves out the clock to save width. In the
+ * game screen picture's one-column layout (narrower than 64rem) the bar is
+ * a little tighter, so it fits a small phone.
  */
 export function StageBar({
   stage,
@@ -65,7 +67,7 @@ export function StageBar({
 }) {
   return (
     <div className="w-max">
-      <div style={{ clipPath: SLANT }} className="flex items-center gap-3 border-t border-game-trim/50 game-panel px-6 py-1.5 text-sm font-bold text-ink">
+      <div style={{ clipPath: SLANT }} className="flex items-center gap-3 border-t border-game-trim/50 game-panel px-6 py-1.5 text-sm font-bold text-ink @max-5xl/screen:gap-2 @max-5xl/screen:px-4">
         <span className="flex items-center gap-1">
           <TacticianIcon size={14} className="text-ink-muted" />
           <span className="tabular">{stage}</span>
@@ -92,7 +94,7 @@ export function StageBar({
             ))}
           </span>
         ) : (
-          <span aria-hidden="true" className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="flex items-center gap-1.5 @max-5xl/screen:gap-1">
             {rounds.map((round) => (
               <RoundIcon
                 key={round.name}

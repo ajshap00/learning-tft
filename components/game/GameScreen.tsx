@@ -70,6 +70,9 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * and XP with Buy XP and Reroll, the shop odds for the level, the gold tab
  * with the streak, five shop cards). Parts live in their own files
  * (StageBar, ItemBar, TraitList, PlayerList, ShopPanel, TeamSizeMark).
+ * In a frame narrower than 64rem (a phone, or a narrow lesson column) the
+ * same parts stack in one column instead, packed tighter as TFT on a phone
+ * packs them: stage bar, player row, traits, items, board, bench, shop.
  * Panels are drawn with the game-* tokens (lit navy panels, recessed slots,
  * bevelled buttons). Every part can be picked (on the picture or from the row of
  * names) and is then outlined and explained. Pointing at a unit, a trait or
@@ -123,9 +126,8 @@ export function GameScreen({
    */
   asking?: boolean;
   /**
-   * The part picked at the start, when it differs from `highlight` (which
-   * also sets the part a phone's picture starts scrolled to). null: none until
-   * the player picks one.
+   * The part picked at the start, when it differs from `highlight`. null:
+   * none until the player picks one.
    */
   startPicked?: ScreenAreaId | null;
   /**
@@ -143,34 +145,6 @@ export function GameScreen({
     mode === "play" && kit && setup ? createSandbox(kit, setup, seededRng(seed)) : null,
   );
   const rng = useRef(seededRng(seed * 7919 + 13));
-  // On a narrow screen the picture scrolls sideways in its box: start with the highlighted part (the board when
-  // none is given) in the middle of the box, as far as the box's edges allow.
-  const scroller = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const box = scroller.current;
-    if (!box) return;
-    // A picture in a hidden step (a lesson's Try it) has no size yet: place it the first time it gets one.
-    const centre = () => {
-      if (box.clientWidth === 0) return false;
-      const room = box.scrollWidth - box.clientWidth;
-      if (room <= 0) return true;
-      const target = box.querySelector<HTMLElement>(`[data-part="${highlight ?? "board"}"]`);
-      if (!target) {
-        box.scrollLeft = room / 2;
-        return true;
-      }
-      const part = target.getBoundingClientRect();
-      const middle = part.left - box.getBoundingClientRect().left + box.scrollLeft + part.width / 2;
-      box.scrollLeft = Math.min(room, Math.max(0, middle - box.clientWidth / 2));
-      return true;
-    };
-    if (centre()) return;
-    const watch = new ResizeObserver(() => {
-      if (centre()) watch.disconnect();
-    });
-    watch.observe(box);
-    return () => watch.disconnect();
-  }, [highlight]);
   // On a phone the part buttons are one sideways row: keep the picked one (or, with none picked, the highlighted one)
   // in view (sideways only, never the page).
   const partRow = useRef<HTMLDivElement | null>(null);
@@ -298,12 +272,12 @@ export function GameScreen({
     onPick?.(id);
   }
 
-  /** Picked from the row of names: also bring that part into view (sideways in the box, and down the page). */
+  /** Picked from the row of names: also bring that part into view down the page. */
   function pickAndShow(id: ScreenAreaId) {
     pick(id);
-    const target = scroller.current?.querySelector<HTMLElement>(`[data-part="${id}"]`);
+    const target = arena.current?.querySelector<HTMLElement>(`[data-part="${id}"]`);
     if (!target) return;
-    target.scrollIntoView({ block: "nearest", inline: "center", behavior: calm() ? "auto" : "smooth" });
+    target.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
   }
 
   /**
@@ -507,8 +481,11 @@ export function GameScreen({
         The picture, laid out like the game's HUD on one grid: two narrow rails of the same width (item column
         and trait list at left, player list at right, each against its outer edge) around a wide centre column
         that holds the stage bar, the board (with its team-size mark over its top edge), the bench and the
-        shop's cards on one centre line; the shop bar runs along the bottom. It keeps a readable size and, on a phone,
-        scrolls sideways in its box, starting with the highlighted part (the board by default) in view.
+        shop's cards on one centre line; the shop bar runs along the bottom. In a frame narrower than that grid
+        (64rem: a phone, a tablet, a narrow lesson column) the same parts move into one column, at most 36rem
+        wide and centred (the `@max-5xl/screen:` classes, a container query on the frame, so a lesson's narrow
+        column gets it too): stage bar, player row, traits, item slots, board, bench, then the shop bar with the
+        five cards over the level box and odds strips. Each part is drawn once; only its place changes.
         One cue tells the two modes apart; the picture itself is the same. A badge just above the frame's top-left corner
         (outside the scrolling box, so it never scrolls away; above the frame, not on its edge, so it never covers the
         picked part's tag on the items column or trait list): quiet "Look around" on the still picture ("Picture of the game" while the
@@ -524,16 +501,17 @@ export function GameScreen({
           {/* While a lesson task runs with the part row hidden, the badge only marks the picture, so it never competes with the task. */}
           {playing ? "Your turn: buy, drag and sell" : parts ? "Look around: pick a part" : "Picture of the game"}
         </p>
-        {/* The frame: the picture (scrolling sideways on a phone) with the status strip fixed under it. */}
+        {/* The frame: the picture with the status strip fixed under it. The picture's box is the container the
+            layout switches on; it scrolls sideways only as a last resort, in a box narrower than any phone. */}
         <div className={`overflow-hidden rounded-card shadow-lift ${playing ? "ring-2 ring-primary" : "ring-1 ring-line"}`}>
-        <div ref={scroller} className="relative overflow-x-auto">
+        <div className="@container/screen relative overflow-x-auto">
           <div
             aria-hidden={playing || asking ? undefined : true}
             role={playing || asking ? "group" : undefined}
             aria-label={playing ? "Practice round: a made-up moment you can play with" : undefined}
             ref={arena}
             onKeyDown={playing ? onKey : undefined}
-            className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-2 [--game-rail:14rem] gap-y-2.5 px-3 pt-3 text-ink"
+            className="arena grid min-w-[64rem] grid-cols-[var(--game-rail)_minmax(0,1fr)_var(--game-rail)] gap-x-2 [--game-rail:14rem] gap-y-2.5 px-3 pt-3 text-ink @max-5xl/screen:min-w-0 @max-5xl/screen:grid-cols-[minmax(0,36rem)] @max-5xl/screen:justify-center @max-5xl/screen:px-2"
           >
             {/*
               The stage the board and bench stand on: one dark plate behind both, lit from above with a soft
@@ -541,19 +519,20 @@ export function GameScreen({
             */}
             <div
               aria-hidden="true"
-              className="pointer-events-none relative col-start-2 row-span-2 row-start-2 -mx-2 mt-5 -mb-1 rounded-[1.75rem] bg-gradient-to-b from-game-navy-hi/45 via-game-deep/50 to-game-deep/80 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.07),inset_0_-24px_40px_-28px_rgb(0_0_0/0.9),0_28px_40px_-26px_rgb(0_0_0/0.9)] ring-1 ring-ink/[0.06]"
+              className="pointer-events-none relative col-start-2 row-span-2 row-start-2 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-5 -mx-2 mt-5 -mb-1 rounded-[1.75rem] bg-gradient-to-b from-game-navy-hi/45 via-game-deep/50 to-game-deep/80 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.07),inset_0_-24px_40px_-28px_rgb(0_0_0/0.9),0_28px_40px_-26px_rgb(0_0_0/0.9)] ring-1 ring-ink/[0.06]"
             />
             {part(
               "stage",
-              "col-start-2 row-start-1 justify-self-center",
+              "col-start-2 row-start-1 justify-self-center @max-5xl/screen:col-start-1",
               <StageBar stage={screen.stage} rounds={screen.rounds} seconds={screen.seconds} spoken={playing} />,
             )}
 
-            {/* Left rail, from the top of the frame down: the item column against the frame's edge, then the trait list. */}
-            <div className="col-start-1 row-span-3 row-start-1 flex min-w-0 items-start gap-0.5 self-start">
+            {/* Left rail, from the top of the frame down: the item column against the frame's edge, then the trait list.
+                In one column the rail lets go of both (`contents`), so each takes its own row. */}
+            <div className="col-start-1 row-span-3 row-start-1 flex min-w-0 items-start gap-0.5 self-start @max-5xl/screen:contents">
               {part(
                 "items",
-                "shrink-0",
+                "shrink-0 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-4 @max-5xl/screen:justify-self-center",
                 <ItemBar
                   items={storage}
                   held={held?.kind === "item" ? held.index : null}
@@ -564,19 +543,19 @@ export function GameScreen({
               )}
               {part(
                 "traits",
-                "min-w-0 flex-1",
+                "min-w-0 flex-1 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-3",
                 <TraitList traits={traits} spoken={playing} emptyText="No units on the board yet." />,
               )}
             </div>
 
             {part(
               "board",
-              "col-start-2 row-start-2",
+              "col-start-2 row-start-2 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-5",
               // The board's own ground: a soft lit platform behind the hexes, and the team-size mark over its top edge.
               <div className="relative pt-7">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(150_140_255/0.22),rgb(150_140_255/0.06)_62%,transparent)]"
+                  className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-[50%] @max-5xl/screen:-inset-x-2 bg-[radial-gradient(closest-side,rgb(150_140_255/0.22),rgb(150_140_255/0.06)_62%,transparent)]"
                 />
                 <span className="absolute inset-x-0 top-0 flex justify-center">
                   <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} compact />
@@ -600,14 +579,19 @@ export function GameScreen({
               </div>,
             )}
 
-            {part("players", "col-start-3 row-span-3 row-start-1 self-start justify-self-end", <PlayerList players={screen.players} />)}
+            {part(
+              "players",
+              "col-start-3 row-span-3 row-start-1 self-start justify-self-end @max-5xl/screen:col-start-1 @max-5xl/screen:row-span-1 @max-5xl/screen:row-start-2 @max-5xl/screen:justify-self-stretch",
+              <PlayerList players={screen.players} />,
+            )}
 
             {part(
               "bench",
-              "col-start-2 row-start-3",
-              // Nine equal slots centred under the board, as wide as its rows (7 of the board's 7.5 hex widths).
+              "col-start-2 row-start-3 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-6",
+              // Nine equal slots centred under the board, as wide as its rows (7 of the board's 7.5 hex widths); in
+              // one column, the full width with tighter gaps, so the slots stay as big as they can.
               <div
-                className="mx-auto grid w-[calc(100%*14/15)] grid-cols-9 gap-2"
+                className="mx-auto grid w-[calc(100%*14/15)] grid-cols-9 gap-2 @max-5xl/screen:w-full @max-5xl/screen:gap-1"
                 role={playing ? "group" : undefined}
                 aria-label={playing ? "Your bench" : undefined}
               >
@@ -630,7 +614,9 @@ export function GameScreen({
                   const on = held?.kind === "unit" && samePlace(held.place, { at: "bench", slot: i });
                   const target = aimed?.at === "bench" && aimed.slot === i;
                   // A slot is about 44px across; the invisible ::after reaches 4px further on each side (half the
-                  // gap between slots), so the tap target is about 52px without overlapping its neighbours.
+                  // gap between slots), so the tap target is about 52px without overlapping its neighbours. In one
+                  // column a slot is about 30px: the ::after reaches 2px to each side (meeting its neighbours') and
+                  // 8px up and down, so the tap target is the slot's full share of the row and about 46px tall.
                   const button = (
                     <button
                       {...(piece ? bind({ kind: "unit", place: { at: "bench", slot: i } }) : undefined)}
@@ -641,7 +627,7 @@ export function GameScreen({
                       aria-label={
                         piece ? `${describePiece(piece)}, bench slot ${i + 1}` : `Empty bench slot ${i + 1}${held ? ". Put it here" : ""}`
                       }
-                      className={`absolute inset-0 cursor-pointer rounded-game after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                      className={`absolute inset-0 cursor-pointer rounded-game after:absolute after:-inset-1 @max-5xl/screen:after:-inset-x-0.5 @max-5xl/screen:after:-inset-y-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                         on ? "ring-2 ring-accent ring-inset" : ""
                       } ${target ? "bg-ink/25 ring-2 ring-ink/60 ring-inset" : !piece && held ? "bg-ink/15 hover:bg-ink/25" : "bg-transparent"} ${
                         isCarried({ at: "bench", slot: i }) ? "opacity-40" : ""
@@ -671,11 +657,13 @@ export function GameScreen({
               The shop bar: a dark panel with a thin trim along the bottom of the frame, centred. Inside, two
               side columns of the same width (the level box at left, the odds at right, both close to the cards)
               around the five cards, so the cards centre on the frame's centre line, about as wide as the board.
-              The gold tab sits on its top edge at the same centre line.
+              The gold tab sits on its top edge at the same centre line. In one column the cards come first, right
+              under the bench (so a unit dragged from the board reaches them without scrolling), with the level box
+              and the odds as strips under them.
             */}
             <div
               data-part="shop-panel"
-              className="relative col-span-3 row-start-4 mx-auto mt-4 grid w-full max-w-[60rem] grid-cols-[10rem_minmax(0,1fr)_10rem] gap-x-3 rounded-t-game border-x border-t border-game-trim/45 bg-gradient-to-b from-game-navy-hi/85 via-game-navy/90 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-8px_20px_-14px_rgb(0_0_0/0.7)]"
+              className="relative col-span-3 row-start-4 mx-auto mt-4 grid w-full max-w-[60rem] grid-cols-[10rem_minmax(0,1fr)_10rem] gap-x-3 @max-5xl/screen:col-span-1 @max-5xl/screen:row-start-7 @max-5xl/screen:mt-7 @max-5xl/screen:grid-cols-1 @max-5xl/screen:gap-y-2 @max-5xl/screen:px-1 @max-5xl/screen:pt-6 rounded-t-game border-x border-t border-game-trim/45 bg-gradient-to-b from-game-navy-hi/85 via-game-navy/90 to-game-deep/95 px-2 pt-2 pb-2.5 shadow-[inset_0_1px_0_0_rgb(255_255_255/0.06),inset_0_10px_24px_-12px_rgb(0_0_0/0.8),0_-8px_20px_-14px_rgb(0_0_0/0.7)]"
             >
               {part(
                 "gold",
@@ -684,7 +672,7 @@ export function GameScreen({
               )}
               {part(
                 "level",
-                "col-start-1 row-start-1",
+                "col-start-1 row-start-1 @max-5xl/screen:row-start-2",
                 <LevelBox
                   level={level}
                   xpText={xpText}
@@ -697,15 +685,15 @@ export function GameScreen({
                   onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
                 />,
               )}
-              {part("odds", "col-start-3 row-start-1 self-center", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
+              {part("odds", "col-start-3 row-start-1 self-center @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-3", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
               {part(
                 "shop",
-                "col-start-2 row-start-1 self-center",
+                "col-start-2 row-start-1 self-center @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-1",
                 <div className="relative" data-drop={playing ? dropId({ at: "sell" }) : undefined}>
                   <div
                     key={game ? game.counts.rerolls : 0}
                     ref={shopRow}
-                    className="grid grid-cols-5 gap-1.5"
+                    className="grid grid-cols-5 gap-1.5 @max-5xl/screen:gap-1"
                     role={playing ? "group" : undefined}
                     aria-label={playing ? "The shop" : undefined}
                     // Covered by the sell zone while a unit is held: out of the Tab order and hidden from screen readers.
@@ -931,17 +919,10 @@ function Part({
             : "hover:ring-1 hover:ring-ink/40"
       }`}
     >
-      {/* The tag rides a zero-height strip over the part's top edge and sticks inside the scroll box, so on a
-          phone it is never cut off: a part wider than the screen (board, bench, shop) keeps it at the box's left
-          edge, and a part coming into view at the right edge slides it back in. The strip starts 6rem before the
-          part (never past its right edge, so the scroll width stays the same), and a spacer puts the tag 0.5rem
-          inside the part, leaving it room to slide left. */}
+      {/* The tag over the part's top edge, 0.5rem in from its left. */}
       {on && (
-        <span className="pointer-events-none absolute -top-2.5 right-0 -left-24 z-20 flex h-0 items-start">
-          <span aria-hidden="true" className="w-26 shrink-0" />
-          <span className="sticky right-2 left-2 shrink-0 rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">
-            {SCREEN_AREAS[id].label}
-          </span>
+        <span className="pointer-events-none absolute -top-2.5 left-2 z-20 rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">
+          {SCREEN_AREAS[id].label}
         </span>
       )}
       {children}

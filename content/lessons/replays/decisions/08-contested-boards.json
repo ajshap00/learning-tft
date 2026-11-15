@@ -126,23 +126,23 @@
           "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds {{poolCopiesCost3}} of each 3-cost unit, so two players chasing it are racing for half the pool."
         },
         {
-          "question": "Three players in your lobby are chasing 3-stars of the same units. What usually happens?",
+          "question": "It's 3-2. You planned a board built on cheap 3-stars, but scouting shows two other players already collecting the same units. Your items still fit many carries. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "They each find enough, since the pool is large"
+              "text": "Roll hard now, to finish before they do"
             },
             {
               "id": "b",
-              "text": "They usually all get there, a round or two later"
+              "text": "Stay the course: the pool has enough for all three"
             },
             {
               "id": "c",
-              "text": "They split the copies, and usually most of them fall short"
+              "text": "Change plans now, while it's cheap"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The other players can make a good plan bad: three players chasing the same 3-stars split the copies, so usually most of them fall short."
+          "explanation": "Three players chasing the same 3-stars split the copies, and usually most fall short. Noticing early makes the change cheap, because your units cost little and your items still fit. Rolling hard turns the race into a gold drain."
         }
       ]
     },
@@ -386,42 +386,42 @@
           "explanation": "A 2-star takes {{copiesToUpgrade}} copies, and the pool holds {{poolCopiesCost4}} of each 4-cost unit, so with five copies taken, you need only two of the copies still left."
         },
         {
-          "question": "Why does scouting help with positioning, not only with counting copies?",
+          "question": "It's 4-3. Scouting shows your next opponent's damage comes from melee units that push in along one edge of the board. Where do your carry and main tank go?",
           "options": [
             {
               "id": "a",
-              "text": "It shows how the boards you'll meet attack"
+              "text": "The main tank on that edge, your carry on the far side"
             },
             {
               "id": "b",
-              "text": "It shows which units they still need to buy"
+              "text": "Your carry on that edge, so it hits them first"
             },
             {
               "id": "c",
-              "text": "It shows how much gold they'll spend next round"
+              "text": "Same as last round, since that layout won"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Scouting shows where a likely opponent's damage comes from, so you can keep your carry away from it and put your main tank in its path."
+          "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while the carry keeps fighting. A carry on that edge gets reached first. Last round's layout was set for a different opponent."
         },
         {
-          "question": "With one rival on each, which is easier: a 2-star of a 4-cost unit or a 3-star of a 3-cost unit?",
+          "question": "It's 4-1 and you're level 7. You could play toward a 3-star of a 3-cost carry or a 2-star of a 4-cost carry, and one rival collects each. Your items fit both. Which do you go for?",
           "options": [
             {
               "id": "a",
-              "text": "The 3-star of the 3-cost unit"
+              "text": "The 3-star 3-cost carry, since 3-stars are stronger"
             },
             {
               "id": "b",
-              "text": "They're just as hard"
+              "text": "The 3-cost carry, since it's more common at level 7"
             },
             {
               "id": "c",
-              "text": "The 2-star of the 4-cost unit"
+              "text": "The 2-star 4-cost carry"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A 2-star takes {{copiesToUpgrade}} copies and a 3-star {{copiesForThreeStar}}, so needing only a 2-star is far easier, even with a rival."
+          "explanation": "A 3-star takes {{copiesForThreeStar}} copies and a 2-star only {{copiesToUpgrade}}, so with a rival on each, the 2-star is far easier to reach. Racing a rival for a 3-star usually leaves both short. Shop odds matter, but the copy count decides here."
         }
       ]
     }

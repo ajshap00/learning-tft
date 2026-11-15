@@ -392,23 +392,23 @@
           "explanation": "A board needs tanks and fighters in front and damage dealers behind. Tanks keep hits off others, but someone has to win the fight while they do."
         },
         {
-          "question": "What happens when a unit's mana bar fills up?",
+          "question": "Your carry is a caster whose ability wins fights, but most fights end before it casts even once. What helps most?",
           "options": [
             {
               "id": "a",
-              "text": "It casts its ability"
+              "text": "An item that gives mana"
             },
             {
               "id": "b",
-              "text": "It upgrades to the next star level"
+              "text": "An item that adds attack damage, so it hits harder"
             },
             {
               "id": "c",
-              "text": "It moves to the front row"
+              "text": "Moving it to the front row to gain mana from hits"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Every unit has a mana bar. When the bar is full, the unit casts its ability. Its role tells you how fast that bar fills."
+          "explanation": "A unit casts its ability when its mana bar is full, so a mana item gets the caster there sooner. Attack damage doesn't fill the bar. In the front row, a caster falls before it casts."
         },
         {
           "question": "You have a Magic Caster and an Attack Caster. Which one's mana also fills over time?",

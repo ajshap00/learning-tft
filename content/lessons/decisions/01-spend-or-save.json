@@ -88,7 +88,7 @@
       "heading": "One moment, walked through",
       "lines": [
         "Say stage 4 starts and you're level 6. Your health is low, you hold more than {{maxInterestGold}} gold, and no pairs sit on the bench.",
-        "Holding is out, because every loss there costs {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit left standing.",
+        "Holding is out, because a stage 4 loss with three enemy units left already costs {{lossStage4With3Units}} health.",
         "Level 7 puts a seventh unit on the board, and the rolls hunt for upgrades. So with plenty of gold and nothing to finish, level and roll."
       ],
       "figure": {
@@ -155,61 +155,61 @@
   ],
   "checks": [
     {
-      "question": "Your health is low. What does the lesson say about holding your gold?",
+      "question": "It's 3-5, your health is low and you're a few gold short of {{maxInterestGold}}. Two pairs sit on your bench, and nothing else is ready for the board. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Don't hold it: roll down, or level and roll"
+          "text": "Roll now for the pairs"
         },
         {
           "id": "b",
-          "text": "Hold it a round or two: more interest means more rolls later"
+          "text": "Hold one more round to reach {{maxInterestGold}}, then roll"
         },
         {
           "id": "c",
-          "text": "Level up slowly over a few rounds, so your interest keeps growing"
+          "text": "Level up, then hold the rest for interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With low health you can't afford many more losses, and every round you hold risks another one. Holding or leveling slowly only costs more health."
+      "explanation": "Low health can't pay for another loss, and with pairs every reroll can finish an upgrade, so roll now. Holding for full interest fits high health, where a loss is affordable. A level helps when a strong unit is ready, and none is."
     },
     {
-      "question": "When does rolling work best?",
+      "question": "It's 4-2 and you're level 8, with medium health and about {{maxInterestGold}} gold. Three pairs sit on your bench, and no strong unit on it is ready for the board. What fits?",
       "options": [
         {
           "id": "a",
-          "text": "When your bench holds several pairs"
+          "text": "Roll for the pairs"
         },
         {
           "id": "b",
-          "text": "When a strong unit on your bench is ready for the board"
+          "text": "Buy experience toward level 9"
         },
         {
           "id": "c",
-          "text": "When your gold is above {{maxInterestGold}} and earns no more interest"
+          "text": "Hold, and slow roll once you're well over {{maxInterestGold}}"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Every reroll is a chance to finish a pair, so rolling pays off most when you hold several. A strong unit ready for the board calls for a level instead, and spare gold says which gold to spend, not that rerolls will hit."
+      "explanation": "Every reroll is a chance to finish one of three pairs, so rolling turns gold into upgrades fastest. Experience with nothing strong to add buys an empty slot. A slow roll suits high health, and medium health can't wait that long."
     },
     {
-      "question": "Your health is high and you hold no more than {{maxInterestGold}} gold. Which spend still fits?",
+      "question": "It's 3-2, your health is high and you hold a few gold over {{maxInterestGold}}. Two pairs sit on your bench, and you're not on a streak. What fits?",
       "options": [
         {
           "id": "a",
-          "text": "Spending to keep a long win streak going"
+          "text": "Roll only the gold above {{maxInterestGold}}, keeping full interest"
         },
         {
           "id": "b",
-          "text": "Rolling down most of your gold for pairs"
+          "text": "Roll down most of your gold to finish both pairs"
         },
         {
           "id": "c",
-          "text": "Leveling early, even below {{maxInterestGold}}, to add a unit"
+          "text": "Hold all of it and let your health pay for losses"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With high health you can hold gold and spend to keep a long win streak going. Above {{maxInterestGold}}, spare gold can go on experience or a slow roll, but you have none here, and rolling down or leveling would cut your interest."
+      "explanation": "Gold above {{maxInterestGold}} earns no extra interest, so rolling only that spare looks for copies while interest stays at +{{maxInterest}}. Rolling down fits low health, not high. Holding everything leaves spare gold idle that could be finding pairs."
     }
   ]
 }

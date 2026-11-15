@@ -336,23 +336,23 @@
       ],
       "checks": [
         {
-          "question": "Your tank holds one armor item, one magic resist item and one health item. Why is that a good mix?",
+          "question": "It's 4-2. Your main tank holds one armor item and one magic resist item, and your front line falls before your carry finishes fights. The boards you could meet deal both kinds of damage. What does the tank take next?",
           "options": [
             {
               "id": "a",
-              "text": "Each resistance covers one kind of damage, and health counts against both"
+              "text": "A health item, which counts against both kinds"
             },
             {
               "id": "b",
-              "text": "Armor cuts melee hits and magic resist cuts ranged ones, so both are covered"
+              "text": "A second armor item, to stack one resistance"
             },
             {
               "id": "c",
-              "text": "Health works best against magic, so it covers what armor misses"
+              "text": "A third damage item for your carry instead"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Armor cuts only attack damage and magic resist only magic damage, while health counts against both. Mixing them leaves no weak spot for the enemy to find."
+          "explanation": "Against both kinds of damage, health counts against each, so it rounds out the mix. Stacking one resistance pays only when the boards left deal mostly that kind. A carry item fits when your front line already holds, and here it falls first."
         },
         {
           "question": "The enemy carry sits in their back line and shreds your team before your front line reaches it. Which tank-checklist box helps?",
@@ -374,23 +374,23 @@
           "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, effects that make enemies deal less damage or units that reach the enemy's back line. A damage item isn't on that checklist, and armor alone leaves the enemy carry free to keep hitting."
         },
         {
-          "question": "You lost a stage 4 fight and want to fix your board. What's the useful question to ask?",
+          "question": "You lost a stage 4 fight. Your ranged carry has good items, but enemy units reached it early and it died before getting many hits in. What do you fix first?",
           "options": [
             {
               "id": "a",
-              "text": "Which unit should I swap for a costlier one?"
+              "text": "Give it a third damage item, to kill faster"
             },
             {
               "id": "b",
-              "text": "Which box was unticked in that fight?"
+              "text": "Protect it: a tank in front, or a spot away from where they arrive"
             },
             {
               "id": "c",
-              "text": "Should I roll more next round to upgrade?"
+              "text": "Roll next round for upgrades across the board"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A lost fight usually points at a missing box, such as anti-heal, resistances or a carry that never got to hit. Name it, then fill it with your next item or unit."
+          "explanation": "The carry died before dealing its damage, so the empty box is the last on the damage checklist: something protecting it. More damage it never deals doesn't help, and upgrades elsewhere don't fill that gap."
         }
       ]
     }

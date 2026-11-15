@@ -83,23 +83,23 @@
       ],
       "checks": [
         {
-          "question": "Which units should you upgrade first in the late game?",
+          "question": "It's 5-3 and you're level 9. One more copy would make your main tank 2-star; another would make a flex-slot unit 2-star. You can afford only one. Which?",
           "options": [
             {
               "id": "a",
-              "text": "The units in flex slots, since they're cheaper to upgrade"
+              "text": "The flex-slot unit, since it's cheaper to finish"
             },
             {
               "id": "b",
-              "text": "Whichever unit the shop happens to show"
+              "text": "Neither: save for a level to {{maxLevel}}"
             },
             {
               "id": "c",
-              "text": "The carry, the main tank and the units that keep your main traits on"
+              "text": "The main tank, since the board stands on it"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The board stands or falls on its core units, so upgrade them before the flex slots."
+          "explanation": "The board stands or falls on its core units, so the main tank's upgrade comes first. A flex-slot unit may be replaced anyway. Leveling helps once the core is upgraded."
         },
         {
           "question": "Four players are left. The player just below you has as much health as you and beats you sometimes. Do you sell units for a risky roll?",
@@ -236,23 +236,23 @@
           "explanation": "Once you're capped, positioning matters more than gold. Look at where the leader's damage comes from and where its units landed, and place your carry and tank to meet it."
         },
         {
-          "question": "Before you take a late risk, whose health should you look at?",
+          "question": "Three players are left. Your health is high, but the 3rd player has almost as much, and your board beats them only sometimes. Do you sell units for a bold roll that might beat the leader?",
           "options": [
             {
               "id": "a",
-              "text": "Your own, since it decides how much risk you can take"
+              "text": "Yes: your high health can absorb a failed roll"
             },
             {
               "id": "b",
-              "text": "The leader's, since beating them wins the game"
+              "text": "Yes, but spend only half your gold on it"
             },
             {
               "id": "c",
-              "text": "The players just above and below you, as well as your own"
+              "text": "No: keep the board and make safe upgrades"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Whether a bold move is cheap depends on whether the player below you could still pass you, so check the health around you first."
+          "explanation": "Your own high health isn't the measure: the player below could still pass you, so a failed roll could cost you a place. Keep the board and spend on safe upgrades. Half a gamble still weakens a board that only sometimes wins."
         },
         {
           "question": "Your final board's carry is still missing an item. Where should your late gold and items go first?",
@@ -348,42 +348,42 @@
       ],
       "checks": [
         {
-          "question": "Why is a level this late in the game a big spend?",
+          "question": "It's 5-5 and you're level 9 with about {{maxInterestGold}} gold. Your carry is still 1-star, and level {{maxLevel}} takes {{xpToLevel10}} experience. What do you do with the gold?",
           "options": [
             {
               "id": "a",
-              "text": "Level 9 takes {{xpToLevel9}} experience and level {{maxLevel}} another {{xpToLevel10}}"
+              "text": "Roll for the carry's 2-star"
             },
             {
               "id": "b",
-              "text": "Each experience purchase costs more gold late in the game"
+              "text": "Buy experience toward level {{maxLevel}}"
             },
             {
               "id": "c",
-              "text": "Leveling resets your interest, so you lose income too"
+              "text": "Hold it for interest"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Each {{xpCost}} gold always buys {{xpPerBuy}} experience, but the last levels need so much experience that they cost a lot of gold."
+          "explanation": "Level {{maxLevel}} takes {{xpToLevel10}} experience, a huge spend, while your board still stands on a 1-star carry. Rolling upgrades the unit the board depends on. Leveling comes once the core is upgraded, and late interest barely pays back."
         },
         {
-          "question": "When is a bold late move cheap?",
+          "question": "Four players are left. The two below you are both low and losing most fights, so your 2nd place is nearly safe. A risky roll could find the upgrade that beats the leader. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Whenever you hold plenty of gold"
+              "text": "Keep your board and make only safe upgrades"
             },
             {
               "id": "b",
-              "text": "When the player below you is close behind"
+              "text": "Hold your gold for interest"
             },
             {
               "id": "c",
-              "text": "When your place is nearly secured"
+              "text": "Take the risky roll for 1st"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Look at the health of the players around you before taking a risk. If nobody below can pass you, a bold move that misses costs little, and it may win you a higher place."
+          "explanation": "With nobody below likely to pass you, a roll that misses costs little, and a hit could win 1st place. Safe upgrades protect a place no one is taking. Interest has few rounds left to pay you back."
         },
         {
           "question": "With three players left, you'll face a different opponent next round from last round. Do you keep last round's layout?",

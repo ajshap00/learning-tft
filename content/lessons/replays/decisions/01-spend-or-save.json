@@ -256,23 +256,23 @@
           "explanation": "Low health with a lot of gold calls for the strongest move. Level for the sure gain of the strong unit, then roll for the pairs, because gold you hold now only costs health."
         },
         {
-          "question": "Your board is the same in two games, with no pairs and nothing to add. Why can holding be right at medium health but wrong at low health?",
+          "question": "It's 3-5. Your health just dropped from medium to low. You have no pairs and nothing ready for the board, and you hold well over {{maxInterestGold}} gold. Last round you held. What now?",
           "options": [
             {
               "id": "a",
-              "text": "Low health leaves no room for more losses"
+              "text": "Level and roll now"
             },
             {
               "id": "b",
-              "text": "Medium health means your board is strong enough to wait"
+              "text": "Hold again, since nothing on your bench is worth spending on"
             },
             {
               "id": "c",
-              "text": "Losses cost more health when your health is low"
+              "text": "Roll only the gold above {{maxInterestGold}}"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Medium health can still pay for a loss while pairs arrive. Low health can't, so you roll or level straight away instead of waiting. The board is the same in both games, and a loss costs the same health either way."
+          "explanation": "Holding was fine at medium health, which can pay for a loss while pairs arrive. Low health can't, so turn the gold into a board now: the level adds a unit and the rolls hunt upgrades. A slow roll fits high health."
         }
       ]
     },
@@ -391,23 +391,23 @@
           "explanation": "With medium health, leveling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything."
         },
         {
-          "question": "Your health is low and you keep holding a big pile of gold, waiting for the perfect moment. What usually happens?",
+          "question": "It's 4-5. Your health is low, you've lost three in a row and you still hold well over {{maxInterestGold}} gold, waiting for a perfect shop. No pairs sit on your bench. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Interest grows until it pays for the losses"
+              "text": "Keep holding until a shop shows your carry"
             },
             {
               "id": "b",
-              "text": "The pile buys a strong board later, in one big roll"
+              "text": "Roll only the gold above {{maxInterestGold}}"
             },
             {
               "id": "c",
-              "text": "You lose health and get knocked out with gold unspent"
+              "text": "Level and roll now, before the next loss"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Every loss while you wait costs health, and gold you still hold when you're knocked out buys nothing. The big roll often comes too late, so once your health is low, spend before the next loss."
+          "explanation": "Every loss while you wait costs health, and gold you hold when you're knocked out buys nothing. The level adds a unit and the rolls hunt upgrades. A slow roll suits high health, and the perfect shop may never come."
         }
       ]
     }

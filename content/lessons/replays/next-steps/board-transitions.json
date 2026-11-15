@@ -401,23 +401,23 @@
           "explanation": "Selling the old holder puts its items back on your bench. From there, you give them to the new carry."
         },
         {
-          "question": "Why is selling your whole board to start your final one a bad idea in stage 3?",
+          "question": "It's 3-5. Your final board needs four more units that you haven't found yet. You could sell your current board for gold to roll for them. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "You lose fights while you rebuild"
+              "text": "Keep the board and collect the new units on the bench first"
             },
             {
               "id": "b",
-              "text": "The game doesn't let you sell units in stage 3"
+              "text": "Sell it now, since the gold buys more rolls"
             },
             {
               "id": "c",
-              "text": "Units you sell come back weaker later"
+              "text": "Sell half, so the board keeps some strength"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A half-built board loses fights, and every loss costs health. Collecting the next pieces on the bench and swapping a few at a time avoids that."
+          "explanation": "A half-built board loses fights, and every loss costs health. Keeping your board fighting while you collect the new units on the bench avoids that. Selling half still weakens the board before anything better arrives."
         }
       ],
       "figures": {

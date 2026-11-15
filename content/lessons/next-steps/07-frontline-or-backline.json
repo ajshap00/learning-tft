@@ -128,23 +128,23 @@
       "explanation": "Your front is doing its job, so what you need is more damage to finish the fight. Upgrade your back line."
     },
     {
-      "question": "You could put all your items and upgrades into one side of your board. Why not?",
+      "question": "All three of your items sit on your tanks, and your front line now holds to the end, but your back line deals little damage. You can buy a tank or a damage dealer. Which?",
       "options": [
         {
           "id": "a",
-          "text": "Each side needs the other to win fights"
+          "text": "The damage dealer, so the time your tanks buy gets used"
         },
         {
           "id": "b",
-          "text": "Traits need units in both rows to turn on"
+          "text": "The tank, since your front line is what's working"
         },
         {
           "id": "c",
-          "text": "The game doesn't allow a one-sided board"
+          "text": "Neither: save gold until your tanks are 3-star"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks buy time, and damage dealers use that time to win. So each side needs the other. A strong front with no damage can't finish a fight, and great damage with no front falls fast."
+      "explanation": "Tanks buy time, and damage dealers use that time to win, so each side needs the other. Your front already holds, so another tank adds time you can't use. Saving for 3-star tanks makes the gap worse."
     }
   ]
 }

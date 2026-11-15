@@ -32,9 +32,10 @@
     {
       "heading": "Holders keep items working",
       "lines": [
-        "An item holder carries your carry's items until the carry arrives, so those items win fights from the start.",
-        "A good holder can use the same kind of items: attack items on an Attack unit and magic items on a Magic unit.",
-        "When the carry is on your board, sell the holder. Its items return to your bench, and they go straight onto the carry."
+        "As Who gets the item? showed, an item holder carries your carry's items until the carry arrives, and selling it returns them to your bench.",
+        "Pick the holder by the items: attack items on an Attack unit and magic items on a Magic unit, so they win fights from the start.",
+        "When to move them depends on whose items they are. A carry's items move as soon as the carry is on the board, even at 1-star.",
+        "A holder with the main tank's items stays in the front line until the final tank arrives, because moving them early leaves the front bare."
       ],
       "figure": {
         "kind": "items",
@@ -68,8 +69,8 @@
     {
       "heading": "Collect, then swap",
       "lines": [
-        "Collect the final board's units on your bench while your current board keeps fighting. Then swap them in one or two at a time.",
-        "Check your traits after each swap, because a new unit that switches a trait off can leave the whole board weaker.",
+        "As Grow your board step by step showed, collect the final board's units on your bench, then swap them in one or two at a time. Check your traits after each swap.",
+        "Sometimes two new units only work together. One alone would switch a trait off, but both switch on a stronger one, so swap that pair in the same round.",
         "Your bench holds only {{benchSize}} units, so keep the pieces you'll use and sell the rest."
       ],
       "figure": {
@@ -101,23 +102,23 @@
   ],
   "checks": [
     {
-      "question": "Your 4-cost carry has just gone on the board at 1-star, and an early unit holds its items. What does the lesson suggest?",
+      "question": "It's 4-1 and your 4-cost carry just went on the board at 1-star. One early unit holds the carry's attack items. Another stands in front with the main tank's items, and your final tank hasn't arrived. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Sell the holder and give its items to the carry now"
+          "text": "Move the carry's items now, and leave the tank's items where they are"
         },
         {
           "id": "b",
-          "text": "Wait until the carry is 2-star before moving the items"
+          "text": "Sell both holders, moving every item onto the carry and current units"
         },
         {
           "id": "c",
-          "text": "Keep the holder fighting and give the carry new items later"
+          "text": "Keep both holders until the carry reaches 2-star"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Once the carry is on the board, the holder's job is done. Selling it puts the items back on your bench, ready for the carry, so no fight is wasted."
+      "explanation": "The carry is on the board, so its items do far more there than on a unit you'll sell. The tank's holder still guards the front, and moving its items early leaves the front line bare. Waiting for 2-star wastes fights the carry could win."
     },
     {
       "question": "It's 3-2 and your early board has two pairs of units your final board won't use. Is rolling for their 3-stars a good idea?",
@@ -139,23 +140,23 @@
       "explanation": "Gold spent on units you'll sell soon can't help your final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is, and selling them too early only weakens the board."
     },
     {
-      "question": "When is the right time to commit to one plan?",
+      "question": "It's 3-5. Since stage 2 you've kept three possible final boards open, with units for each on your bench, and no signal has stood out. Stage 4 starts next round. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "When the game gives a clear signal, like a 2-star core unit with its items"
+          "text": "Commit now to the board your strongest units and items fit best"
         },
         {
           "id": "b",
-          "text": "Early in stage 2, once the first few shops show which units are around"
+          "text": "Keep all three open until a clear signal arrives"
         },
         {
           "id": "c",
-          "text": "In stage 4, once your bench holds pieces for every plan you considered"
+          "text": "Wait for the 4-2 augment to decide"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Stay flexible early, then commit when the game points one way. Waiting too long leaves you with a bench of maybes when stage 4 arrives."
+      "explanation": "By stage 4 you need the pieces of one board, so commit now even without a perfect signal. Keeping plans open fits stage 2. Waiting for the 4-2 augment leaves a bench of maybes through your biggest roll."
     }
   ],
   "scenarios": [

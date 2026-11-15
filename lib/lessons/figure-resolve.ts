@@ -611,9 +611,10 @@ function resolveBoard(ctx: Context, spec: Extract<FigureSpec, { kind: "board" }>
  * that several units switch on first (in the game's trait-list order,
  * brightest first), then one-unit traits, then traits still off. The game
  * lists one-unit traits among the gold ones; a short list puts them after
- * the shared traits, which are what the picture is about.
+ * the shared traits, which are what the picture is about. The situations'
+ * picture (./scenario-scene) sorts its list the same way.
  */
-function boardTraits(rows: DemoTrait[]): { trait: FigureTrait; count: number; tier: TraitTier }[] {
+export function boardTraits(rows: DemoTrait[]): { trait: FigureTrait; count: number; tier: TraitTier }[] {
   const rank = (t: DemoTrait) => (t.tier === "inactive" ? 2 : t.breakpoints[0] === 1 ? 1 : 0);
   return rows
     .map((t, i) => ({ t, i }))

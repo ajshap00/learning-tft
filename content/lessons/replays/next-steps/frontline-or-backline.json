@@ -121,23 +121,23 @@
           "explanation": "A loss costs a base amount for the stage, plus {{playerDamagePerUnit}} for each enemy unit still standing. So every enemy unit you take down is health you keep."
         },
         {
-          "question": "Which units make up your front line?",
+          "question": "Your board has two tanks, a fighter, two casters and a marksman. In your last loss, the tanks and fighter fell within seconds, and the enemy then reached the other three before they did much. Which units get your next upgrades?",
           "options": [
             {
               "id": "a",
-              "text": "The tanks and fighters in the front rows"
+              "text": "The tanks and the fighter"
             },
             {
               "id": "b",
-              "text": "The damage dealers in the back row"
+              "text": "The casters and the marksman, since they dealt little damage"
             },
             {
               "id": "c",
-              "text": "The units on your bench"
+              "text": "All six equally"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Your board has two halves. The front line is the tanks and fighters in the front rows. The back line is the damage dealers behind them."
+          "explanation": "The tanks and fighter are your front line, and they gave way fast, so your back line never got time to work. Strengthen the side that breaks first. Spreading upgrades over everyone fixes neither side."
         }
       ],
       "figures": {

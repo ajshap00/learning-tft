@@ -92,23 +92,23 @@
   ],
   "checks": [
     {
-      "question": "You want copies of an expensive unit. When does the shop offer them most often?",
+      "question": "You want a 5-cost unit for your board. You're level 7 with plenty of gold. What fits?",
       "options": [
         {
           "id": "a",
-          "text": "At a high level"
+          "text": "Level up before you roll for it"
         },
         {
           "id": "b",
-          "text": "At level 1"
+          "text": "Roll at level 7 until it shows up"
         },
         {
           "id": "c",
-          "text": "It does not depend on level"
+          "text": "Wait for the carousel to offer it"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your level sets the shop odds. Low levels offer mostly cheap units, and expensive units show up more often as you level. So level up before you roll for them."
+      "explanation": "Your level sets the shop odds, and expensive units show up more often at higher levels. At level 7 a 5-cost unit is rare, so most rerolls would show cheaper units. The carousel can't be counted on for one unit."
     },
     {
       "question": "Two other players hold copies of the unit you want. What does that mean for you?",

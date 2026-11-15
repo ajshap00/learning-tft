@@ -95,42 +95,42 @@
           "explanation": "Early in the game, a finished item that suits one kind of carry is a signal. Following it is often the easiest plan, because the item is already working."
         },
         {
-          "question": "Two items both look strong for your board. How do you choose?",
+          "question": "It's 4-5. You gave your main tank its second item last stage, and now your front line holds to the end, but the enemy outlasts your carry. You can build another tank item or your carry's third damage item. Which?",
           "options": [
             {
               "id": "a",
-              "text": "Build the one that fixes how you're losing now"
+              "text": "The carry's third damage item"
             },
             {
               "id": "b",
-              "text": "Build the one with the bigger stats for your carry"
+              "text": "Another tank item, since tank items fixed the last problem"
             },
             {
               "id": "c",
-              "text": "Hold both sets of components until a perfect item appears"
+              "text": "Hold the components for a perfect item next stage"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "When two items both look good, the one that fixes how you're losing wins more fights. Build a tank item if the front line falls first, and a damage item if the enemy outlasts you."
+          "explanation": "Once the front line holds, the side giving way is your damage, so the carry's item wins more fights now. Another tank item fixes a problem you've already fixed. Components on the bench win nothing meanwhile."
         },
         {
-          "question": "Your carry is a Magic Caster. Which item suits it worst?",
+          "question": "It's 3-2. Your Magic Caster carry holds one of its recommended items, and the others need components you don't have. You can build an ability power item that isn't on its list. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "An item that gives mana"
+              "text": "Hold your components until you can make a recommended one"
             },
             {
               "id": "b",
-              "text": "An item that gives ability power"
+              "text": "Build it for your Attack unit, so the carry waits for its list"
             },
             {
               "id": "c",
-              "text": "An attack damage item"
+              "text": "Build it for the carry: its stats suit a Magic Caster"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "An item is only as good as the unit holding it. Attack damage does little on a Magic Caster, so check the carry's damage type before you build."
+          "explanation": "Recommended items are a unit's best fits, not its only ones. An ability power item suits a Magic Caster's damage type, so it wins fights now. Holding wins nothing, and an Attack unit gets little from ability power."
         }
       ]
     },
@@ -210,42 +210,42 @@
       ],
       "checks": [
         {
-          "question": "Your health is high, and your carry's key item is one component away. Do you use your component on something else now?",
+          "question": "It's 3-5. Your carry's key item is one component away, but your health is medium and falling after three losses. The component you hold makes a good item for your carry now. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Build something else now, since an item helps once it's on a unit"
+              "text": "Wait for the key item's component, since it's close"
             },
             {
               "id": "b",
-              "text": "Waiting for the key item can be right here"
+              "text": "Build the good item now"
             },
             {
               "id": "c",
-              "text": "Yes: at high health, building now usually wins more"
+              "text": "Hold it until stage 4, then decide"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Holding components is like holding gold: it costs strength now and buys a better item later. With high health and the key item one component away, waiting can be right. Otherwise, build now."
+          "explanation": "Waiting pays only with high health and the key item close. With health falling, an item in the next fight is worth more than a better one later. Holding to stage 4 means more losses with nothing to show for it."
         },
         {
-          "question": "You built the strongest-looking item for a unit that can't use it. What did that cost you?",
+          "question": "At the 3-4 carousel, your carry is one component from its key item, and that component is on offer. So is a finished item that suits a different kind of carry. Which do you take?",
           "options": [
             {
               "id": "a",
-              "text": "Both components, because a finished item can't be split"
+              "text": "The component that finishes your carry's key item"
             },
             {
               "id": "b",
-              "text": "Little, because a strong item suits any unit"
+              "text": "The finished item, since a whole item is worth more"
             },
             {
               "id": "c",
-              "text": "A small stat loss, as the stats still work on most units"
+              "text": "The finished item, then switch to a carry that uses it"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A finished item can't be split back into components, so a wrong call wastes both. An item is only as good as its holder, so check the holder's damage type and job first."
+          "explanation": "A finished item is only as good as its holder, and this one suits nobody you're building around. The component becomes your carry's key item at once. Switching carries for one item at 3-4 throws away the plan you've built."
         },
         {
           "question": "Your components make a specific item, but no unit on your board can use it well. What fits?",
@@ -378,23 +378,23 @@
           "explanation": "An item is only as good as the unit holding it. Attack items belong on a unit that deals attack damage."
         },
         {
-          "question": "Which item is safe to build before you know your final carry?",
+          "question": "It's 5-1 and your board is mostly built. The carousel gives you an emblem, but your board has only one unit of its trait, and adding one more switches nothing on. What do you do with it?",
           "options": [
             {
               "id": "a",
-              "text": "A specific item for one kind of unit"
+              "text": "Rebuild toward that trait, since an emblem is a signal"
             },
             {
               "id": "b",
-              "text": "A flexible item that many carries can use"
+              "text": "Leave it out and keep the slot for an item"
             },
             {
               "id": "c",
-              "text": "The strongest item your components make right now"
+              "text": "Put it on your carry, since any emblem adds power"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Whichever carry you end up with can probably use a flexible item, so it's safe early. A specific item waits until you know its holder."
+          "explanation": "Late in the game an emblem is worth a slot only if it switches a trait up a step, and this one doesn't. Early on it could point you at a trait, but tearing up a built board costs fights. On your carry it takes a slot from a real item."
         }
       ]
     }

@@ -119,23 +119,23 @@
           "explanation": "Keeping a loss streak a little longer needs health to spare, and the gold must still become a strong board soon. High health can pay for one more loss, and spending to win for one round, then saving again, earns no streak gold. At low health it never fits."
         },
         {
-          "question": "Your board has three 2-star units. Is it strong?",
+          "question": "It's 3-5. You've won three in a row with three 2-star units, and your health is high. Scouting shows most players you could meet now have more 2-stars and items than you. What do you do with your gold?",
           "options": [
             {
               "id": "a",
-              "text": "Yes, as long as your carry is one of the three"
+              "text": "Spend some to keep the streak going"
             },
             {
               "id": "b",
-              "text": "Probably not: 2-star boards rarely hold up for long"
+              "text": "Roll down to catch up with them"
             },
             {
               "id": "c",
-              "text": "Compare it with the boards you're about to meet first"
+              "text": "Save it: your board isn't strong next to theirs"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A board is never strong on its own, only compared with the boards you're about to meet. Scout them and compare stars, items and how many units each fields."
+          "explanation": "A board is only strong next to the boards you'll meet, and these look stronger, so the streak probably won't hold. Spending to keep it would likely lose the gold too. High health doesn't need a roll-down yet."
         }
       ]
     },
@@ -235,42 +235,42 @@
           "explanation": "The bonus reaches +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins, and a streak is worth paying for while spending keeps you winning. A finished pair is often what wins a close fight, and the board is already ahead without a big roll."
         },
         {
-          "question": "In stage 3 you've switched between spending to win and saving after almost every round. When should you switch?",
+          "question": "It's 4-2. You saved through stage 3, then leveled and rolled at 4-1. Scouting shows your board now beats most of the boards you could meet. Which lane are you in now?",
           "options": [
             {
               "id": "a",
-              "text": "After a loss, when your plan looks shakier"
+              "text": "Still saving: the loss streak bonus is worth keeping"
             },
             {
               "id": "b",
-              "text": "Only when scouting tells you something new"
+              "text": "Playing to win: your board just spiked, so keep winning"
             },
             {
               "id": "c",
-              "text": "After two results in a row that go the same way"
+              "text": "Neither: roll every round until each unit is 2-star"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Pick one lane each stage, winning now or saving for later, and spend to match it. Switch only when scouting shows something new, not because of one lucky or unlucky round."
+          "explanation": "Your own spike is one of the moments to change lanes, and scouting confirms the board can win. Going back to saving wastes the board you just bought. Rolling on and on spends gold a winning board doesn't need."
         },
         {
-          "question": "How does a loss streak's bonus gold compare with a win streak's of the same length?",
+          "question": "It's 3-5. You've lost five in a row, your health is still high, and you hold about {{maxInterestGold}} gold. Your board levels to 8 at 4-1. What do you do this round?",
           "options": [
             {
               "id": "a",
-              "text": "Loss streaks pay more, to help players catch up"
+              "text": "Spend now to end the streak"
             },
             {
               "id": "b",
-              "text": "Loss streaks pay less, since losses earn earlier carousel picks"
+              "text": "Roll a little to make the losses closer"
             },
             {
               "id": "c",
-              "text": "It's the same, but every loss also costs health"
+              "text": "Keep saving with your strongest board, and spend at 4-1"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A loss streak pays the same bonus gold, but every loss spends health, and losses grow each stage, so it has a deadline."
+          "explanation": "A loss streak pays the same bonus as a win streak, and high health can still pay for the losses, so the plan holds until 4-1. Spending now fits low health. Rolling a little loses gold and still loses fights."
         }
       ]
     },
@@ -351,23 +351,23 @@
       ],
       "checks": [
         {
-          "question": "Why can a win streak built early end all at once?",
+          "question": "It's 3-5, you've won five in a row and your health is high. Most players you could meet roll for cheap 3-stars, and some just finished them. What do you do with your gold?",
           "options": [
             {
               "id": "a",
-              "text": "Other boards spike, like right after a big roll or a level up"
+              "text": "Save it, and expect the streak to end soon"
             },
             {
               "id": "b",
-              "text": "Opponents scout your board and copy its units"
+              "text": "Roll to keep winning, since the streak pays the most now"
             },
             {
               "id": "c",
-              "text": "Your luck runs out, since matchups are random each round"
+              "text": "Roll down to match their new 3-stars"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Boards jump in strength at power spikes, like right after a big roll or a level up. A streak built before the lobby spikes can end all at once."
+          "explanation": "Boards that roll for cheap 3-stars often spike in stage 3, and these are spiking now. A streak built before that spike can end all at once, so spending to hold it usually loses both. High health doesn't call for a roll-down yet."
         },
         {
           "question": "Your win streak came from easy matchups, weak opponents you happened to meet, rather than a strong board. Do you spend to protect it?",
@@ -389,23 +389,23 @@
           "explanation": "A streak from lucky matchups isn't worth protecting. Let it end, keep earning interest and spend at your own board's spike."
         },
         {
-          "question": "After a long loss streak, what does it mean to stabilize?",
+          "question": "It's 4-1 after a long loss streak. Your health is low and you hold well over {{maxInterestGold}} gold. You level and roll, and your board starts to look able to win. What next?",
           "options": [
             {
               "id": "a",
-              "text": "Spend so your board is strong enough to start winning"
+              "text": "Stop rolling there and rebuild your gold"
             },
             {
               "id": "b",
-              "text": "Hold the streak gold until your interest is full"
+              "text": "Keep rolling until every unit is 2-star"
             },
             {
               "id": "c",
-              "text": "Save the streak gold for a level up next stage"
+              "text": "Roll everything: leftover gold is wasted"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss streak's gold is there for one big spend. Stabilizing means turning it into a board that stops the losses while you still have health to play with."
+          "explanation": "Stabilizing means spending until the board can stop the losses, not until it's perfect. Once it looks able to win, the rest earns interest for later upgrades. Spending every last gold fits the very end of a game."
         }
       ]
     }

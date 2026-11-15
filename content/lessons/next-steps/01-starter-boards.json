@@ -114,45 +114,45 @@
   ],
   "checks": [
     {
-      "question": "What does piloting a board mean?",
+      "question": "It's 2-1. You can play your go-to board, which you've played for five games, or a stronger-looking board you've never tried. Which do you pick?",
       "options": [
         {
           "id": "a",
-          "text": "Knowing its units, items, placement and when it's strong"
+          "text": "Your go-to board, since you know how to pilot it"
         },
         {
           "id": "b",
-          "text": "Copying the strongest team you can find, a new one each game"
+          "text": "The new board, since it looks stronger"
         },
         {
           "id": "c",
-          "text": "Getting its units to 3 stars as early as possible"
+          "text": "A new board each game, to learn them all"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Piloting means knowing what a board needs at each point: what to buy, which items it wants, where each unit stands and when it's strong or weak. Copying a new team every game never builds that."
+      "explanation": "Piloting means knowing what a board needs at each point: what to buy, its items, where units stand and when it's strong. A board you've never played loses that edge, however strong it looks. Changing every game never builds it."
     },
     {
-      "question": "You play the same board for several games in a row. Why does that help?",
+      "question": "You've played the same board for three games and placed low twice, both times because your carry fell early. What do you do next game?",
       "options": [
         {
           "id": "a",
-          "text": "You make its choices faster and notice more each game"
+          "text": "Play it again and try one fix, like a tank beside the carry"
         },
         {
           "id": "b",
-          "text": "The shop starts offering its units to you more often"
+          "text": "Switch to a new board, since this one isn't working"
         },
         {
           "id": "c",
-          "text": "Other players can no longer buy its units"
+          "text": "Play it again and change several things at once"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Each game on the same board makes its choices quicker. That leaves you time to notice more. The shop and the other players don't change: the gain is in how well you play it."
+      "explanation": "Each game on the same board makes its choices faster, and one fix at a time shows you what helped. Switching starts you from zero again. Changing several things at once hides which one worked."
     },
     {
-      "question": "Your board's perfect items aren't coming. What does the lesson suggest?",
+      "question": "Your board's perfect items aren't coming. What do you do?",
       "options": [
         {
           "id": "a",

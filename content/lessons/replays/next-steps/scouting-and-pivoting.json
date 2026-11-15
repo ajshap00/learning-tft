@@ -255,23 +255,23 @@
           "explanation": "One unlucky shop happens to everyone. Give it a few rounds before you change anything, and pivot only for a clear reason."
         },
         {
-          "question": "Why is a half-built new board so costly in stage 5?",
+          "question": "It's 5-2 and your board isn't working. Your health is medium. You could sell most of it and start a new board, or keep it and upgrade what you have. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Each stage 5 loss costs at least {{damageStage5}} health"
+              "text": "Keep it and upgrade what you have"
             },
             {
               "id": "b",
-              "text": "Units cost more gold in stage 5"
+              "text": "Start the new board, since it may be stronger soon"
             },
             {
               "id": "c",
-              "text": "You can't buy units after stage 4"
+              "text": "Hold your gold until the new board's units appear"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Late losses are costly: at least {{damageStage5}} health each in stage 5, plus the enemy units left. So a weak board for a few rounds can end your game."
+          "explanation": "Each stage 5 loss costs at least {{damageStage5}} health, plus the enemy units left, so a half-built board for a few rounds can end your game. A pivot is cheap early, not now. Holding gold while losing only adds damage."
         },
         {
           "question": "Your plan fails early in a game. What makes switching easier?",

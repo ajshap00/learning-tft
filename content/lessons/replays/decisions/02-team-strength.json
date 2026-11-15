@@ -173,8 +173,8 @@
             },
             {
               "id": "hold",
-              "text": "Hold the parts for a perfect tank item later",
-              "risk": "Parts on the bench stop no damage, and a stage 4 loss costs {{stageDamage}} plus the enemy units left."
+              "text": "Hold the components for a perfect tank item later",
+              "risk": "Components on the bench stop no damage, and a stage 4 loss costs {{stageDamage}} plus the enemy units left."
             }
           ],
           "bestOptionId": "armor",

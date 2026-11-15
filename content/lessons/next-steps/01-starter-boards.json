@@ -133,7 +133,7 @@
       "explanation": "Piloting means knowing what a board needs at each point: what to buy, which items it wants, where each unit stands and when it's strong or weak. Copying a new team every game never builds that."
     },
     {
-      "question": "Why play the same board for several games?",
+      "question": "You play the same board for several games in a row. Why does that help?",
       "options": [
         {
           "id": "a",
@@ -164,7 +164,7 @@
         },
         {
           "id": "c",
-          "text": "Hold your parts until the perfect items appear"
+          "text": "Hold your components until the perfect items appear"
         }
       ],
       "correctOptionId": "a",

@@ -44,7 +44,7 @@ const AUGMENTS: {
   {
     id: "item",
     name: "Item",
-    text: "Items or item parts",
+    text: "Items or components",
     icon: <AugmentIcon size={22} />,
   },
 ];
@@ -119,7 +119,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
 
         <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
           <div {...focusRegion("parts")} className="rounded-control">
-            <SceneLabel>Item parts on the bench</SceneLabel>
+            <SceneLabel>Components on the bench</SceneLabel>
             <div className="mt-1 flex min-h-11 items-center gap-2">
               {bench.map((part) => (
                 <ItemIcon key={part.id} item={part} size={36} focusable className="rounded-md ring-1 ring-game-trim/50" />

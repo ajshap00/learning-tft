@@ -4,27 +4,27 @@
   "track": "quick-start",
   "order": 6,
   "title": "Build powerful items",
-  "subtitle": "Where item parts come from, how they combine and who holds them.",
+  "subtitle": "Where components come from, how they combine and who holds them.",
   "icon": "combine",
-  "goal": "combine item parts and choose which unit holds them.",
+  "goal": "combine components and choose which unit holds them.",
   "visual": "item-combine",
-  "visualAlt": "{{componentsPerItem}} item parts combining into 1 finished item, which goes on a unit with {{itemsPerUnit}} item slots.",
-  "pictureTask": "Press Combine the two parts, then Give it to your carry.",
+  "visualAlt": "{{componentsPerItem}} components combining into 1 finished item, which goes on a unit with {{itemsPerUnit}} item slots.",
+  "pictureTask": "Press Combine the two components, then Give it to your carry.",
   "sections": [
     {
-      "heading": "Item parts",
+      "heading": "Components",
       "lines": [
-        "Item parts drop from monster rounds. Every unit on the carousel holds an item too, usually a part.",
-        "Each part is half of a finished item.",
-        "Your first parts drop from the stage 1 monsters. The first carousel, at 2-{{carouselRound}}, adds another."
+        "Components are the small pieces that combine into finished items. Each one is half of a finished item.",
+        "Components drop from monster rounds. Every unit on the carousel holds an item too, usually a component.",
+        "Your first components drop from the stage 1 monsters. The first carousel, at 2-{{carouselRound}}, adds another."
       ],
       "figure": {"kind": "stages", "stage": "1-3", "focus": "monster"}
     },
     {
       "heading": "Combining",
       "lines": [
-        "To make a finished item, give {{componentsPerItem}} parts to the same unit. The parts join together into one item.",
-        "The cheat sheet on this site shows what every pair of parts makes.",
+        "To make a finished item, give {{componentsPerItem}} components to the same unit. The components join together into one item.",
+        "The cheat sheet on this site shows what every pair of components makes.",
         "A unit can hold {{itemsPerUnit}} items. It keeps them when it upgrades to 2 or 3 stars."
       ],
       "figure": {"kind": "recipe", "item": "carry"}
@@ -39,29 +39,29 @@
       "figure": {"kind": "items", "show": "stacked"}
     },
     {
-      "heading": "Special parts",
+      "heading": "Special components",
       "lines": [
-        "A few special parts work differently. One special part with a normal part makes an emblem, which gives the unit holding it an extra trait.",
-        "Two special parts together make an item that lets one more unit fight on your board.",
-        "In the game, point at an item part to see what it makes."
+        "A few special components work differently. One special component with a normal component makes an emblem, which gives the unit holding it an extra trait.",
+        "Two special components together make an item that lets one more unit fight on your board.",
+        "In the game, point at a component to see what it makes."
       ],
       "figure": {"kind": "recipe", "item": "emblem"}
     },
     {
       "heading": "Build them now",
       "lines": [
-        "Parts left on the bench do nothing, so it pays to turn them into items.",
+        "Components left on the bench do nothing, so it pays to turn them into items.",
         "An item you make now helps in every fight until you get a better one.",
         "Selling a unit puts its items back on your bench, so items you gave an early unit aren't lost.",
-        "Try not to hold more than 3 parts. If you have 4, combine some, even if the item isn't perfect."
+        "Try not to hold more than 3 components. If you have 4, combine some, even if the item isn't perfect."
       ],
       "figure": {"kind": "items", "show": "holder"}
     }
   ],
   "terms": [
     {
-      "term": "item part",
-      "meaning": "Half an item. Also called a component."
+      "term": "component",
+      "meaning": "A small piece that combines into a finished item."
     },
     {
       "term": "carry",
@@ -81,17 +81,17 @@
     }
   ],
   "inGame": [
-    "In the game, point at an item part to see what it makes, and right-click a unit to read its card.",
-    "Try it next game: combine your first two parts on a unit you're using, instead of waiting for the perfect item."
+    "In the game, point at a component to see what it makes, and right-click a unit to read its card.",
+    "Try it next game: combine your first two components on a unit you're using, instead of waiting for the perfect item."
   ],
-  "mistake": "Leaving item parts unbuilt on the bench wastes them, because a part on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
+  "mistake": "Leaving components unbuilt on the bench wastes them, because a component on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
   "recap": [
     "Your carry deals most of your damage and your main tank takes most hits, so items on them do the most.",
-    "Build items rather than hold parts: a finished item helps every fight, and selling its holder later gives it back."
+    "Build items rather than hold components: a finished item helps every fight, and selling its holder later gives it back."
   ],
   "checks": [
     {
-      "question": "Which is usually better: {{itemsPerUnit}} items on your best unit, or 1 item each on {{itemsPerUnit}} units?",
+      "question": "You have {{itemsPerUnit}} finished items to hand out. Which usually wins more fights?",
       "options": [
         {
           "id": "a",
@@ -110,7 +110,7 @@
       "explanation": "Items work best stacked on one unit, so loading up your best unit usually wins more fights than giving one item each to several units."
     },
     {
-      "question": "Where do item parts come from?",
+      "question": "Where do components come from?",
       "options": [
         {
           "id": "a",
@@ -126,10 +126,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Item parts drop from monster rounds, and every unit on the carousel holds an item, usually a part."
+      "explanation": "Components drop from monster rounds, and every unit on the carousel holds an item, usually a component."
     },
     {
-      "question": "You're holding four item parts on your bench. What should you do?",
+      "question": "You're holding four components on your bench. What should you do?",
       "options": [
         {
           "id": "a",
@@ -141,11 +141,11 @@
         },
         {
           "id": "c",
-          "text": "Keep them as parts until you pick a carry"
+          "text": "Keep them as components until you pick a carry"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Parts on the bench do nothing, while an item you make now helps in every fight until you get a better one. With four parts, combine some even if the items aren't perfect."
+      "explanation": "Components on the bench do nothing, while an item you make now helps in every fight until you get a better one. With four components, combine some even if the items aren't perfect."
     }
   ],
   "seeAlso": {

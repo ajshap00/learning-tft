@@ -163,7 +163,7 @@
       "id": "stay-flexible",
       "title": "An opening that points two ways",
       "setup": [
-        "It's 2-5 and your four units have no 2-stars yet, but one of them already holds two finished items from early parts.",
+        "It's 2-5 and your four units have no 2-stars yet, but one of them already holds two finished items from early components.",
         "Your health is high, your gold is building, and two of your units could fit more than one final board."
       ],
       "state": {
@@ -219,7 +219,7 @@
         },
         {
           "if": "If your items suited only one carry",
-          "then": "Lean toward the plans whose carry can use them, since a finished item can't be split back into parts."
+          "then": "Lean toward the plans whose carry can use them, since a finished item can't be split back into components."
         }
       ],
       "figure": {

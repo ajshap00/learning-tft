@@ -107,7 +107,7 @@
             },
             {
               "id": "c",
-              "text": "Hold both sets of parts until a perfect item appears"
+              "text": "Hold both sets of components until a perfect item appears"
             }
           ],
           "correctOptionId": "a",
@@ -199,7 +199,7 @@
             },
             {
               "if": "With low health",
-              "then": "Build the defensive item now rather than waiting for a perfect part, because an item in the next fight beats a better one later."
+              "then": "Build the defensive item now rather than waiting for a perfect component, because an item in the next fight beats a better one later."
             }
           ],
           "figure": {
@@ -210,7 +210,7 @@
       ],
       "checks": [
         {
-          "question": "Your health is high, and your carry's key item is one part away. Do you use your part on something else now?",
+          "question": "Your health is high, and your carry's key item is one component away. Do you use your component on something else now?",
           "options": [
             {
               "id": "a",
@@ -226,14 +226,14 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Holding parts is like holding gold: it costs strength now and buys a better item later. With high health and the key item one part away, waiting can be right. Otherwise, build now."
+          "explanation": "Holding components is like holding gold: it costs strength now and buys a better item later. With high health and the key item one component away, waiting can be right. Otherwise, build now."
         },
         {
           "question": "You built the strongest-looking item for a unit that can't use it. What did that cost you?",
           "options": [
             {
               "id": "a",
-              "text": "Both parts, because a finished item can't be split"
+              "text": "Both components, because a finished item can't be split"
             },
             {
               "id": "b",
@@ -245,10 +245,10 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A finished item can't be split back into parts, so a wrong call wastes both. An item is only as good as its holder, so check the holder's damage type and job first."
+          "explanation": "A finished item can't be split back into components, so a wrong call wastes both. An item is only as good as its holder, so check the holder's damage type and job first."
         },
         {
-          "question": "Your parts make a specific item, but no unit on your board can use it well. What fits?",
+          "question": "Your components make a specific item, but no unit on your board can use it well. What fits?",
           "options": [
             {
               "id": "a",
@@ -260,11 +260,11 @@
             },
             {
               "id": "c",
-              "text": "Hold the parts, or build a flexible item instead"
+              "text": "Hold the components, or build a flexible item instead"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A finished item can't be split, and it's only as good as its holder. If no one on your board fits, hold the parts or build a flexible item."
+          "explanation": "A finished item can't be split, and it's only as good as its holder. If no one on your board fits, hold the components or build a flexible item."
         }
       ]
     },
@@ -278,7 +278,7 @@
           "setup": [
             "It's 4-1, and your board levels to 8 first. So an early unit in your back row still holds your 4-cost carry's two items.",
             "Nothing in your front row holds an item, and your main tank joins the board once you level.",
-            "You've just picked up the parts to make a tank item."
+            "You've just picked up the components to make a tank item."
           ],
           "state": {
             "stage": "4-1",
@@ -307,8 +307,8 @@
             },
             {
               "id": "wait",
-              "text": "Keep the parts until your main tank arrives",
-              "risk": "Parts on the bench help in no fights, and a loss with four enemy units left costs {{lossWith4}} health here."
+              "text": "Keep the components until your main tank arrives",
+              "risk": "Components on the bench help in no fights, and a loss with four enemy units left costs {{lossWith4}} health here."
             }
           ],
           "bestOptionId": "front",
@@ -340,7 +340,7 @@
       ],
       "checks": [
         {
-          "question": "Your health is low. Your parts make a good-enough item now, or a perfect one in a round or two. What fits?",
+          "question": "Your health is low. Your components make a good-enough item now, or a perfect one in a round or two. What fits?",
           "options": [
             {
               "id": "a",
@@ -348,7 +348,7 @@
             },
             {
               "id": "b",
-              "text": "Hold the parts, since the perfect item wins more fights"
+              "text": "Hold the components, since the perfect item wins more fights"
             },
             {
               "id": "c",
@@ -356,7 +356,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Parts on the bench help in no fights. At low health, an item in the next fight beats a better one later."
+          "explanation": "Components on the bench help in no fights. At low health, an item in the next fight beats a better one later."
         },
         {
           "question": "A new attack item could go on your attack carry or on a Magic Caster beside it. Who gets it?",
@@ -390,7 +390,7 @@
             },
             {
               "id": "c",
-              "text": "The strongest item your parts make right now"
+              "text": "The strongest item your components make right now"
             }
           ],
           "correctOptionId": "b",

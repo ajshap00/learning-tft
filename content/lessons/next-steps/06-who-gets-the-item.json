@@ -84,7 +84,7 @@
     "When a stronger unit with the same job arrives, sell the holder and pass the items on.",
     "Some items add a trait to the unit holding them. They usually pay off most when your board already goes deep into that trait."
   ],
-  "mistake": "Spreading items one each across many units wastes them, because items add up best on one unit. Parts left on the bench do nothing at all. Stack them on your carry and main tank instead.",
+  "mistake": "Spreading items one each across many units wastes them, because items add up best on one unit. Components left on the bench do nothing at all. Stack them on your carry and main tank instead.",
   "recap": [
     "Between two units that could use an item, the one that stays alive and fighting longest gets the most from it.",
     "A tank wants a mix of health, armor and magic resist, since each resistance cuts only one kind of damage.",

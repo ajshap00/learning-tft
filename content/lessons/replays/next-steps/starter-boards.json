@@ -240,7 +240,7 @@
           "explanation": "Changing one thing per game shows you whether that change helped. Fix the biggest problem first, then try the next one in a later game."
         },
         {
-          "question": "Which note is most useful to write after a game?",
+          "question": "You're writing yourself a note after a game. Which note is most useful?",
           "options": [
             {
               "id": "a",

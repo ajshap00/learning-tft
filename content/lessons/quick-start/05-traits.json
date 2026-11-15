@@ -112,7 +112,7 @@
       "explanation": "Putting more units with the same trait on the board makes its bonus stronger, one step at a time."
     },
     {
-      "question": "Which team is usually stronger?",
+      "question": "You're choosing which units to build your team from. Which team is usually stronger?",
       "options": [
         {
           "id": "a",

@@ -5,18 +5,18 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: four parts on the bench",
+      "label": "New situation: four components on the bench",
       "situations": [
         {
           "id": "items-r1-four-parts",
-          "title": "Four item parts at 2-5",
+          "title": "Four components at 2-5",
           "setup": [
-            "It's 2-5, and the stage 1 monster rounds and the first carousel have left four item parts on your bench.",
-            "None of your units holds an item yet, and the parts make two of the items your carry will want."
+            "It's 2-5, and the stage 1 monster rounds and the first carousel have left four components on your bench.",
+            "None of your units holds an item yet, and the components make two of the items your carry will want."
           ],
           "state": { "stage": "2-5", "health": 90, "gold": 10, "level": 4, "xp": 6, "results": "WLL" },
           "scene": { "plan": "reroll", "carryCost": 2, "parts": 4, "highlight": "carry" },
-          "question": "What do you do with the four parts?",
+          "question": "What do you do with the four components?",
           "options": [
             {
               "id": "combine",
@@ -26,41 +26,41 @@
             {
               "id": "wait",
               "text": "Keep all four until you know your final team",
-              "risk": "Parts on the bench do nothing in a fight, so you'd fight several rounds weaker for no gain."
+              "risk": "Components on the bench do nothing in a fight, so you'd fight several rounds weaker for no gain."
             },
             {
               "id": "spread",
-              "text": "Give one part each to four different units",
-              "risk": "A part becomes a finished item only when its partner joins it on the same unit, and spread-out parts never do."
+              "text": "Give one component each to four different units",
+              "risk": "A component becomes a finished item only when its partner joins it on the same unit, and spread-out components never do."
             }
           ],
           "bestOptionId": "combine",
           "matters": [
-            "Parts left on the bench do nothing, while an item you make now helps in every fight.",
+            "Components left on the bench do nothing, while an item you make now helps in every fight.",
             "Your carry, the unit that deals most of your damage, is already on the board.",
-            "You're holding more than 3 parts, which is a sign you've waited too long."
+            "You're holding more than 3 components, which is a sign you've waited too long."
           ],
           "why": [
-            "Combining now turns four idle parts into two items that help in every fight until you get better ones.",
+            "Combining now turns four idle components into two items that help in every fight until you get better ones.",
             "Items work best stacked on one unit, starting with the one that deals your damage. So both go on your carry.",
             "If your plans change, selling the unit puts its items back on your bench, so nothing is lost."
           ],
           "changes": [
-            { "if": "With only two parts", "then": "Still combine them, because one finished item beats two idle parts." },
+            { "if": "With only two components", "then": "Still combine them, because one finished item beats two idle components." },
             { "if": "If your carry weren't on the board yet", "then": "Give the items to a unit you're using now, and get them back later by selling that unit." }
           ]
         }
       ],
       "checks": [
         {
-          "question": "You give two item parts to the same unit. What happens?",
+          "question": "You give two components to the same unit. What happens?",
           "options": [
             { "id": "a", "text": "They join into one finished item" },
-            { "id": "b", "text": "The unit holds them as two separate parts" },
+            { "id": "b", "text": "The unit holds them as two separate components" },
             { "id": "c", "text": "They join at the start of the next fight" }
           ],
           "correctOptionId": "a",
-          "explanation": "{{componentsPerItem}} parts combine into one finished item when you give both to the same unit."
+          "explanation": "{{componentsPerItem}} components combine into one finished item when you give both to the same unit."
         },
         {
           "question": "Your unit holding two items upgrades to 2 stars. What happens to its items?",
@@ -73,18 +73,18 @@
           "explanation": "A unit keeps its items when it upgrades to 2 or 3 stars, so items you give an early copy aren't wasted."
         },
         {
-          "question": "You combine a special part with a normal part. What do you get?",
+          "question": "You combine a special component with a normal component. What do you get?",
           "options": [
             { "id": "a", "text": "An emblem, which gives its holder an extra trait" },
             { "id": "b", "text": "An item that lets one more unit fight on your board" },
             { "id": "c", "text": "A stronger normal item, which adds more stats" }
           ],
           "correctOptionId": "a",
-          "explanation": "A special part with a normal part makes an emblem, which gives the unit holding it an extra trait. Two special parts together make the item that lets one more unit fight."
+          "explanation": "A special component with a normal component makes an emblem, which gives the unit holding it an extra trait. Two special components together make the item that lets one more unit fight."
         }
       ],
       "figures": {
-        "Item parts": { "kind": "stages", "stage": "1-4", "focus": "monster" }
+        "Components": { "kind": "stages", "stage": "1-4", "focus": "monster" }
       }
     },
     {
@@ -93,15 +93,15 @@
       "situations": [
         {
           "id": "items-r2-third-item",
-          "title": "Two parts for your carry at 4-2",
+          "title": "Two components for your carry at 4-2",
           "setup": [
-            "It's 4-2, and two item parts from the last monster round sit on your bench.",
+            "It's 4-2, and two components from the last monster round sit on your bench.",
             "Together they make the third item your carry wants, and your carry already holds two.",
             "Your main tank holds one item."
           ],
           "state": { "stage": "4-2", "health": 52, "gold": 30, "level": 8, "xp": 6, "results": "WLWL" },
           "scene": { "plan": "fast-level", "carryCost": 4, "parts": 2, "highlight": "carry-and-tank" },
-          "question": "Where do the two parts go?",
+          "question": "Where do the two components go?",
           "options": [
             {
               "id": "carry",
@@ -111,22 +111,22 @@
             {
               "id": "spread",
               "text": "Give one each to two units with no items",
-              "risk": "Each part stays half an item, because a part only finishes when its partner joins it on the same unit."
+              "risk": "Each component stays half an item, because a component only finishes when its partner joins it on the same unit."
             },
             {
               "id": "hold",
-              "text": "Keep them until a better pair of parts turns up",
-              "risk": "Parts on the bench do nothing, so your board stays weaker every fight you wait."
+              "text": "Keep them until a better pair of components turns up",
+              "risk": "Components on the bench do nothing, so your board stays weaker every fight you wait."
             }
           ],
           "bestOptionId": "carry",
           "matters": [
             "A unit holds up to {{itemsPerUnit}} items, and your carry has room for one more.",
-            "These two parts make an item your carry wants, so they complete its set of items.",
+            "These two components make an item your carry wants, so they complete its set of items.",
             "Items work best stacked on one unit, and your carry deals most of your damage."
           ],
           "why": [
-            "Your carry gets items first and your main tank next, so a third item on the carry is the strongest use of these parts.",
+            "Your carry gets items first and your main tank next, so a third item on the carry is the strongest use of these components.",
             "A finished item made now helps in every fight from here on."
           ],
           "changes": [
@@ -141,21 +141,21 @@
           "question": "Your unit already holds {{itemsPerUnit}} items. Can it take another?",
           "options": [
             { "id": "a", "text": "No, {{itemsPerUnit}} is the most a unit can hold" },
-            { "id": "b", "text": "Yes, if the new one is a part, not a finished item" },
+            { "id": "b", "text": "Yes, if the new one is a component, not a finished item" },
             { "id": "c", "text": "Yes, once it upgrades to 2 stars" }
           ],
           "correctOptionId": "a",
           "explanation": "A unit can hold {{itemsPerUnit}} items, so the next item goes to your next most important unit, usually your main tank."
         },
         {
-          "question": "You have two special parts. What do they make together?",
+          "question": "You have two special components. What do they make together?",
           "options": [
             { "id": "a", "text": "An item that lets one more unit fight on your board" },
             { "id": "b", "text": "An emblem, which gives its holder an extra trait" },
             { "id": "c", "text": "A stronger emblem with two extra traits" }
           ],
           "correctOptionId": "a",
-          "explanation": "Two special parts together make an item that lets one more unit fight on your board."
+          "explanation": "Two special components together make an item that lets one more unit fight on your board."
         },
         {
           "question": "It's stage 3 and you've finished a strong item. Who usually gets it?",
@@ -200,8 +200,8 @@
             },
             {
               "id": "fresh",
-              "text": "Wait for new parts to build the carry fresh items",
-              "risk": "New parts come slowly, from monster rounds and carousels, and meanwhile your items sit on a weak unit."
+              "text": "Wait for new components to build the carry fresh items",
+              "risk": "New components come slowly, from monster rounds and carousels, and meanwhile your items sit on a weak unit."
             }
           ],
           "bestOptionId": "sell",
@@ -232,28 +232,28 @@
           "explanation": "Selling a unit puts its items back on your bench, ready to give to another unit."
         },
         {
-          "question": "Two parts make an okay item now, or you could wait several rounds for parts that make a perfect one. Which usually helps more?",
+          "question": "Your two components make an okay item now, or you could wait several rounds for components that make a perfect one. Which usually helps more?",
           "options": [
             { "id": "a", "text": "Build the okay item now" },
             { "id": "b", "text": "Wait for the perfect one" },
-            { "id": "c", "text": "Keep the parts until your carry arrives" }
+            { "id": "c", "text": "Keep the components until your carry arrives" }
           ],
           "correctOptionId": "a",
-          "explanation": "An item you make now helps in every fight until you get a better one, while parts on the bench do nothing."
+          "explanation": "An item you make now helps in every fight until you get a better one, while components on the bench do nothing."
         },
         {
-          "question": "In the game, how do you find out what an item part makes?",
+          "question": "You're holding a component in a game. How do you find out what it makes?",
           "options": [
-            { "id": "a", "text": "Point at the part" },
+            { "id": "a", "text": "Point at the component" },
             { "id": "b", "text": "Combine it and see" },
             { "id": "c", "text": "Look in the shop" }
           ],
           "correctOptionId": "a",
-          "explanation": "Point at an item part in the game to see what it makes. The cheat sheet on this site shows every pair too."
+          "explanation": "Point at a component in the game to see what it makes. The cheat sheet on this site shows every pair too."
         }
       ],
       "figures": {
-        "Special parts": { "kind": "recipe", "item": "special" }
+        "Special components": { "kind": "recipe", "item": "special" }
       }
     }
   ]

@@ -416,7 +416,7 @@
       "alsoCalled": [
         "greedy"
       ],
-      "meaning": "Holding on to gold or item parts now for a bigger pay-off later, and accepting some losses in the meantime.",
+      "meaning": "Holding on to gold or components now for a bigger pay-off later, and accepting some losses in the meantime.",
       "group": "Gold and levels",
       "lessonId": "tempo-and-slamming",
       "see": [
@@ -429,15 +429,12 @@
       "group": "Items",
       "lessonId": "game-flow",
       "see": [
-        "item part"
+        "component"
       ]
     },
     {
-      "term": "item part",
-      "alsoCalled": [
-        "component"
-      ],
-      "meaning": "One of the {{componentsPerItem}} pieces a finished item is made from. Put a second part on a unit holding one and they join.",
+      "term": "component",
+      "meaning": "A small piece of an item. Monster rounds and the carousel give you components, and {{componentsPerItem}} of them on the same unit join into one finished item.",
       "group": "Items",
       "lessonId": "items",
       "see": [
@@ -446,7 +443,7 @@
     },
     {
       "term": "slam",
-      "meaning": "Building a finished item right away from the parts you have, instead of waiting for the perfect one.",
+      "meaning": "Building a finished item right away from the components you have, instead of waiting for the perfect one.",
       "group": "Items",
       "lessonId": "tempo-and-slamming",
       "see": [
@@ -475,7 +472,7 @@
     },
     {
       "term": "emblem",
-      "meaning": "An item that gives the unit holding it an extra trait; some do a little more. It's made from a special item part and a normal one.",
+      "meaning": "An item that gives the unit holding it an extra trait; some do a little more. It's made from a special component and a normal one.",
       "group": "Items",
       "see": [
         "trait"
@@ -484,7 +481,7 @@
     },
     {
       "term": "artifact",
-      "meaning": "A special item with stats and an unusual, strong effect. Like a radiant item, it comes from certain rewards rather than from joining two parts.",
+      "meaning": "A special item with stats and an unusual, strong effect. Like a radiant item, it comes from certain rewards rather than from joining two components.",
       "group": "Items",
       "see": [
         "radiant item"
@@ -492,7 +489,7 @@
     },
     {
       "term": "radiant item",
-      "meaning": "A much stronger version of a finished item. It can't be built from parts; it comes from certain rewards.",
+      "meaning": "A much stronger version of a finished item. It can't be built from components; it comes from certain rewards.",
       "group": "Items",
       "see": [
         "artifact"

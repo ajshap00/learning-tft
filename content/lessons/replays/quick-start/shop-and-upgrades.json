@@ -74,7 +74,7 @@
           "explanation": "At the start of every round the shop fills with new offers for free, so you see fresh units even without paying for a reroll."
         },
         {
-          "question": "Early on, which is often stronger: a 2-star 1-cost unit or a 1-star 3-cost unit?",
+          "question": "It's early in the game, and you could field a 2-star 1-cost unit or a 1-star 3-cost unit. Which is often stronger?",
           "options": [
             { "id": "a", "text": "Often the 2-star 1-cost unit" },
             { "id": "b", "text": "Often the 1-star 3-cost unit" },
@@ -228,7 +228,7 @@
           "explanation": "{{fullSellBackCost}}-cost units always give back everything their copies cost, so three copies return all 3 gold."
         },
         {
-          "question": "Three copies combine into a 2-star. How does it compare with one copy?",
+          "question": "You combine three copies of a unit into a 2-star. How does it compare with one copy?",
           "options": [
             { "id": "a", "text": "About {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage" },
             { "id": "b", "text": "About three times as strong, since it takes three copies" },

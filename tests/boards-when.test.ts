@@ -132,7 +132,7 @@ describe("When to play it: the box from the board's facts", () => {
   it("a fast board: dependencies first, then the gold for its roll; skip on the missing part, the plan's fallback and the carry's contest", () => {
     const c = ctx();
     expect(texts(c)).toEqual([
-      "PLAY Your early parts include a Bow: each core item uses one.",
+      "PLAY Your early components include a Bow: each core item uses one.",
       "PLAY You hold a Bloom Emblem: on the carry it takes Bloom to 3.",
       // Hold to the interest cap until the roll; the plan then levels to 9 at 5-2.
       "PLAY You can hold 50 gold, the interest cap, until 4-2, then reach level 9 at 5-2.",
@@ -244,7 +244,7 @@ describe("When to play it: the box from the board's facts", () => {
     const held = ctx({ emblems: [{ item: "badge", holder: "A" }], emblemRequired: ["badge"] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
     expect(texts(held)).toEqual([
       "PLAY You hold a Wide Emblem: on Unit A it takes Wide to 4.",
-      "PLAY Your early parts include a Bow: each core item uses one.",
+      "PLAY Your early components include a Bow: each core item uses one.",
       "PLAY You hold a Bloom Emblem: on the carry it takes Bloom to 3.",
       "SKIP No Wide Emblem by 4-2: without it Wide stops short of 4.",
       "SKIP No Bow by 4-2: neither core item is ready for the roll.",
@@ -494,14 +494,14 @@ describe("commit and pivot lines", () => {
   it("commits a fast board on parts for the carry's top two items and the roll it commits to, with no copies asked of a 4-cost carry", () => {
     const c = ctx();
     expect(rollLevelOf(c)).toBe(8);
-    expect(decide(c)).toEqual(["You hold parts for Big Blade and Long Bow: commit to the level 8 roll at 4-2."]);
+    expect(decide(c)).toEqual(["You hold components for Big Blade and Long Bow: commit to the level 8 roll at 4-2."]);
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
   });
 
   it("commits a reroll carry on a few copies with no more rivals than its skip line bears, never on the upgrade its roll is there to find", () => {
     const c = ctx({}, reroll3);
     // One item beside the copies, then the roll.
-    expect(decide(c)).toEqual(["A few copies, parts for Big Blade and no rival collecting: commit to the level 7 roll at 4-1."]);
+    expect(decide(c)).toEqual(["A few copies, components for Big Blade and no rival collecting: commit to the level 7 roll at 4-1."]);
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
     // A 2-cost 3-star bears one rival, so the commit line does too.
     const two = ctx({ ...spread }, reroll2);
@@ -520,7 +520,7 @@ describe("commit and pivot lines", () => {
   it("names the emblem the board depends on, never one that only makes it stronger", () => {
     const board = [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G];
     const needs = ctx({ emblems: [{ item: "badge", holder: "A" }], emblemRequired: ["badge"] }, { board });
-    expect(decide(needs)).toEqual(["You hold a Wide Emblem and parts for Big Blade: commit to the level 8 roll at 4-2."]);
+    expect(decide(needs)).toEqual(["You hold a Wide Emblem and components for Big Blade: commit to the level 8 roll at 4-2."]);
     const stronger = ctx({ emblems: [{ item: "badge", holder: "A" }] }, { board });
     expect(commitSignal(stronger)).toEqual({ kind: "commit", items: ["blade", "string"], level: 8, at: "4-2" });
     expect(withDecide(stronger, [{ kind: "commit", emblem: "badge", items: [], level: 8 }])).toEqual([expect.stringMatching(/does not depend on Wide Emblem/)]);

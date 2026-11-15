@@ -12,7 +12,7 @@
           "title": "Your carry's third item at 3-5",
           "setup": [
             "It's 3-5. Your board stays at level 6 and rolls for a 2-cost carry. The carry is 1-star and holds two items.",
-            "Two item parts sit on your bench. Together they make your carry's third item, another damage item.",
+            "Two components sit on your bench. Together they make your carry's third item, another damage item.",
             "Your 3-cost back-row unit holds nothing yet, and your 2-star main tank holds one item."
           ],
           "state": {
@@ -29,7 +29,7 @@
             "parts": 2,
             "highlight": "carry-and-tank"
           },
-          "question": "Who gets the item these parts make?",
+          "question": "Who gets the item these components make?",
           "options": [
             {
               "id": "carry",
@@ -64,7 +64,7 @@
               "then": "Give it to your next best damage dealer, because the carry has no room left."
             },
             {
-              "if": "If the parts made a defensive item",
+              "if": "If the components made a defensive item",
               "then": "Give it to your main tank, the front unit that takes the most hits."
             },
             {
@@ -221,7 +221,7 @@
       ],
       "checks": [
         {
-          "question": "Which two units get items before anyone else?",
+          "question": "You're handing out your items. Which two units get them before anyone else?",
           "options": [
             {
               "id": "a",

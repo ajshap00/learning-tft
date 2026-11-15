@@ -5,14 +5,14 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: parts before the carry arrives",
+      "label": "New situation: components before the carry arrives",
       "situations": [
         {
           "id": "tempo-slam-on-holder",
-          "title": "Two parts and no carry yet at 4-1",
+          "title": "Two components and no carry yet at 4-1",
           "setup": [
             "It's 4-1. Your board levels to 8 for a 4-cost carry that hasn't arrived yet. So an early unit holds its first two items.",
-            "Two item parts sit on your bench. Together they make your carry's third item, another damage item.",
+            "Two components sit on your bench. Together they make your carry's third item, another damage item.",
             "Your health is medium, and you've lost your last three fights."
           ],
           "state": {
@@ -29,7 +29,7 @@
             "parts": 2,
             "highlight": "carry"
           },
-          "question": "What do you do with the two parts?",
+          "question": "What do you do with the two components?",
           "options": [
             {
               "id": "slam",
@@ -38,8 +38,8 @@
             },
             {
               "id": "wait",
-              "text": "Keep the parts on the bench until your carry arrives",
-              "risk": "Parts on the bench help in no fights. A stage 4 loss costs at least {{stageDamage}} health, plus the enemy units left."
+              "text": "Keep the components on the bench until your carry arrives",
+              "risk": "Components on the bench help in no fights. A stage 4 loss costs at least {{stageDamage}} health, plus the enemy units left."
             },
             {
               "id": "tank",
@@ -49,22 +49,22 @@
           ],
           "bestOptionId": "slam",
           "matters": [
-            "An item on a unit helps in every fight from then on. Parts on the bench help in none.",
+            "An item on a unit helps in every fight from then on. Components on the bench help in none.",
             "Your health is medium in stage 4. There, every loss costs at least {{stageDamage}} health, plus the enemy units left.",
-            "These two parts make exactly the item your carry wants, so building them now gives nothing up."
+            "These two components make exactly the item your carry wants, so building them now gives nothing up."
           ],
           "why": [
             "With medium health and three losses in a row, you need strength now. A finished item is strength straight away.",
-            "Waiting only makes sense for a part you can't use yet. These parts already make the right item.",
+            "Waiting only makes sense for a component you can't use yet. These components already make the right item.",
             "When your carry arrives, sell the holder. Its items go back to your bench, ready to give to the carry."
           ],
           "changes": [
             {
               "if": "With high health and a win streak",
-              "then": "Build it anyway, because these parts already make your carry's item, so waiting gains nothing."
+              "then": "Build it anyway, because these components already make your carry's item, so waiting gains nothing."
             },
             {
-              "if": "If the parts made a different item",
+              "if": "If the components made a different item",
               "then": "Still build it at medium health if it suits a unit on your board. A finished item now beats a perfect one later."
             },
             {
@@ -72,7 +72,7 @@
               "then": "Build the item and give it straight to your carry."
             }
           ],
-          "exception": "If you were healthy and winning, and held only one part of your carry's most important item, keeping that part for it could make sense.",
+          "exception": "If you were healthy and winning, and held only one component of your carry's most important item, keeping that component for it could make sense.",
           "figure": {
             "kind": "recipe",
             "item": "carry"
@@ -81,7 +81,7 @@
       ],
       "checks": [
         {
-          "question": "It's stage 4, your health is medium and two parts make a good but not perfect item for your carry. What fits?",
+          "question": "It's stage 4, your health is medium and two components make a good but not perfect item for your carry. What fits?",
           "options": [
             {
               "id": "a",
@@ -89,15 +89,15 @@
             },
             {
               "id": "b",
-              "text": "Hold the parts until the perfect item's parts turn up"
+              "text": "Hold the components until the perfect item's components turn up"
             },
             {
               "id": "c",
-              "text": "Keep one part and wait for the carousel"
+              "text": "Keep one component and wait for the carousel"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An item that does a similar job is usually enough, and it helps from the next fight on. Parts on the bench help in none. Medium health can't afford that."
+          "explanation": "An item that does a similar job is usually enough, and it helps from the next fight on. Components on the bench help in none. Medium health can't afford that."
         },
         {
           "question": "You gave an item to an early unit, and a better holder for it turns up later. What can you do?",
@@ -112,7 +112,7 @@
             },
             {
               "id": "c",
-              "text": "Split the item back into its parts and rebuild it"
+              "text": "Split the item back into its components and rebuild it"
             }
           ],
           "correctOptionId": "a",
@@ -131,7 +131,7 @@
             },
             {
               "id": "c",
-              "text": "Your item parts"
+              "text": "Your components"
             }
           ],
           "correctOptionId": "a",
@@ -141,14 +141,14 @@
     },
     {
       "id": "r2",
-      "label": "New situation: healthy, winning, two parts",
+      "label": "New situation: healthy, winning, two components",
       "situations": [
         {
           "id": "tempo-slam-while-winning",
-          "title": "Three wins and two parts at 2-5",
+          "title": "Three wins and two components at 2-5",
           "setup": [
             "It's 2-5, and you've won all three fights so far. Your 2-cost carry is already on the board.",
-            "Two item parts sit on your bench. Together they make your carry's first item.",
+            "Two components sit on your bench. Together they make your carry's first item.",
             "Your health is high. So it might feel as if there's no rush to build anything."
           ],
           "state": {
@@ -165,17 +165,17 @@
             "parts": 2,
             "highlight": "carry"
           },
-          "question": "Build the item now, or wait?",
+          "question": "Your two components make your carry's first item. Do you build it now, or wait?",
           "options": [
             {
               "id": "slam",
               "text": "Build it now and give it to your carry",
-              "risk": "A finished item can't be split back into parts, so you're committed to it."
+              "risk": "A finished item can't be split back into components, so you're committed to it."
             },
             {
               "id": "wait",
-              "text": "Keep the parts and see what else comes",
-              "risk": "Parts on the bench help in no fights, so your streak is more likely to end while you wait."
+              "text": "Keep the components and see what else comes",
+              "risk": "Components on the bench help in no fights, so your streak is more likely to end while you wait."
             },
             {
               "id": "front",
@@ -186,18 +186,18 @@
           "bestOptionId": "slam",
           "matters": [
             "Your streak is {{streakLength}} long and pays +{{streakGold}} a round. So wins right now are worth something.",
-            "The two parts make exactly your carry's item, and your carry is already on the board to use it.",
-            "Waiting can make sense when you're healthy and winning. But it's only to keep a part for an item you can't build yet."
+            "The two components make exactly your carry's item, and your carry is already on the board to use it.",
+            "Waiting can make sense when you're healthy and winning. But it's only to keep a component for an item you can't build yet."
           ],
           "why": [
             "Slam early in the game, because almost any finished item makes your board stronger then. And this one is your carry's own.",
             "Building now keeps your board ahead, which keeps the streak and its gold going.",
-            "Holding parts that already make the right item only delays the strength they give."
+            "Holding components that already make the right item only delays the strength they give."
           ],
           "changes": [
             {
               "if": "If no unit on your board can use the item",
-              "then": "Keep the part your carry's most important item needs. You're healthy and winning, so you can afford to wait for it."
+              "then": "Keep the component your carry's most important item needs. You're healthy and winning, so you can afford to wait for it."
             },
             {
               "if": "With low health",
@@ -216,7 +216,7 @@
       ],
       "checks": [
         {
-          "question": "Two players hold the same two parts. One is losing with low health, the other is healthy and winning. Who has more reason to build right away?",
+          "question": "Two players hold the same two components. One is losing with low health, the other is healthy and winning. Who has more reason to build right away?",
           "options": [
             {
               "id": "a",
@@ -228,7 +228,7 @@
             },
             {
               "id": "c",
-              "text": "Neither, because parts are best kept"
+              "text": "Neither, because components are best kept"
             }
           ],
           "correctOptionId": "a",
@@ -347,7 +347,7 @@
               "then": "Losses cost far more by then, at least {{damageStage4}} health each. So accepting them on purpose is much harder to afford."
             },
             {
-              "if": "If you held two parts",
+              "if": "If you held two components",
               "then": "Build them into an item now. Slamming early is cheap strength, even while you save your gold."
             }
           ],
@@ -381,26 +381,26 @@
           "explanation": "Greedy play spends health on purpose. That only works when you have health to spare and it's still early. Early losses are cheap."
         },
         {
-          "question": "You built an item in stage 2, and now you'd like its parts back for something else. What happens?",
+          "question": "You built an item in stage 2, and now you'd like its components back for something else. What happens?",
           "options": [
             {
               "id": "a",
-              "text": "You can't split a finished item back into parts"
+              "text": "You can't split a finished item back into components"
             },
             {
               "id": "b",
-              "text": "You sell the item to get both parts back"
+              "text": "You sell the item to get both components back"
             },
             {
               "id": "c",
-              "text": "The parts come back to you at the next carousel"
+              "text": "The components come back to you at the next carousel"
             }
           ],
           "correctOptionId": "a",
           "explanation": "A finished item stays an item. That's why, early on, it pays to build items that many units can use."
         },
         {
-          "question": "You can't build your carry's exact item, but your parts make a different damage item it can use. What fits?",
+          "question": "You can't build your carry's exact item, but your components make a different damage item it can use. What fits?",
           "options": [
             {
               "id": "a",
@@ -408,7 +408,7 @@
             },
             {
               "id": "b",
-              "text": "Keep the parts until the exact item's parts turn up"
+              "text": "Keep the components until the exact item's components turn up"
             },
             {
               "id": "c",

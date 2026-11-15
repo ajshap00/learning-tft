@@ -44,7 +44,7 @@ export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }>
     costs: "You keep spending gold to stay ahead.",
   },
   save: {
-    gives: "Streak gold, interest and earlier carousel picks for better parts.",
+    gives: "Streak gold, interest and earlier carousel picks for better components.",
     costs: "Health. You must be strong by stage 4, because once you fall far behind there's no reliable way back.",
   },
 };

@@ -993,7 +993,7 @@
         "streaks"
       ],
       "kind": "scenario",
-      "question": "It's 3-2, the second augment round. You lost most of stage 2, but those losses cost little, so your health is 72. Your board has few upgrades, and you plan to spend your streak gold around 4-1. Which kind of augment usually fits?",
+      "question": "It's 3-2, and you lost most of stage 2, but cheaply: you still have 72 health to spare. You're saving your loss-streak gold to spend around 4-1. Which kind of augment usually fits?",
       "options": [
         {
           "id": "a",
@@ -1009,7 +1009,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Economy fits when you have health to spare and few upgrades anyway, and gold suits a plan of saving up to spend later. A combat augment helps most when your health is low or your fights are close, and a trait augment only helps a board that plays that trait."
+      "explanation": "Economy fits when you have health to spare, and gold suits a plan of saving now to spend later. A combat augment helps most when your health is low or your fights are close, and a trait augment only helps a board that plays that trait."
     },
     {
       "id": "ns-direction-augment-strong-board",
@@ -1019,7 +1019,7 @@
       ],
       "kind": "decision",
       "group": "half-built-low-health",
-      "question": "It's 4-2 and your health is 30. Your level 8 board is mostly built, with a 2-star carry holding three items. You're offered a combat augment, an economy augment and one that hands you a new set of units to build around. Which usually fits?",
+      "question": "It's 4-2, you're low on health, and your level 8 board is built around a carry that holds three items. Which augment usually fits?",
       "options": [
         {
           "id": "a",
@@ -1035,7 +1035,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your level 8 board is mostly built and your health is low, so you need fights won soon, and a combat augment helps right away. Augments that hand you a team plan help most when you have no plan, and switching now would mean a half-built board while late losses cost a lot."
+      "explanation": "Your level 8 board is built and your health is low, so you need fights won soon, and a combat augment helps right away. Economy pays off later, which a low-health board may not reach. Augments that hand you new units help a board with no plan; switching now leaves you half-built while late losses cost a lot."
     },
     {
       "id": "ns-economy-early-vs-late",

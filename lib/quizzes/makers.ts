@@ -1,7 +1,6 @@
 import { HEALTH_BANDS } from "@/config/quiz";
 import { holderFit, statFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
-import { streakWords, type Need } from "@/lib/lessons/augment-choice";
 import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
@@ -15,6 +14,7 @@ import {
   type QuizBoardPiece,
   type QuizKit,
   type QuizOption,
+  type QuizPicture,
   type QuizPiece,
   type QuizQuestion,
   type QuizScenarioData,
@@ -763,9 +763,6 @@ export const makeLossDamage: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Augments: which card fits the moment (augment-examples.json, the lesson's fit rules)
 
-/** What the moment needs most, as the picture says it. */
-const NEED_WORDS: Record<Need, string> = { "power-now": "Strength now", scaling: "Strength later" };
-
 /** The moments a question can be made from: those with a quiz block. */
 const askableMoments = (kit: QuizKit) => kit.augmentMoments.filter((m) => m.quiz);
 
@@ -780,45 +777,43 @@ export function allAugmentFit(kit: QuizKit, rng: Rng): QuizQuestion[] {
 }
 
 /**
- * A moment's quiz block as a question: its three cards (one per slot), the
- * best fit by the lesson's rules as the answer (checked when the file loads),
- * a note on each other card, the takeaway, and the extra context pictured.
+ * A moment's quiz block as a question: one situation, one decision. The
+ * block's short situation and direct question, its three cards (one per
+ * slot), the best fit by the lesson's rules as the answer (checked when the
+ * file loads), a note on each other card and the takeaway. A board is
+ * pictured only when the block flags one: the units that matter, the key
+ * ones marked, and the traits that matter.
  */
 function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQuestion | null {
   const quiz = m.quiz;
   if (!quiz) return null;
-  const { unit, item } = lookups(kit);
-  const board = m.board.flatMap((id) => unit.get(id) ?? []);
   const best = quiz.offer.find((c) => c.id === quiz.best);
-  const components = quiz.extra.components.map((id) => item.get(id));
-  const items = quiz.extra.items.map((id) => item.get(id));
-  if (!best || components.includes(undefined) || items.includes(undefined)) return null;
+  if (!best) return null;
+  let picture: QuizPicture | undefined;
+  if (quiz.board) {
+    const { unit } = lookups(kit);
+    const board = quiz.board.units.flatMap((id) => {
+      const u = unit.get(id);
+      return u ? [{ unit: u, marked: quiz.board!.marked.includes(id) }] : [];
+    });
+    // A board with a unit missing from the kit is not asked rather than shown wrong.
+    if (board.length !== quiz.board.units.length) return null;
+    const marked = board.filter((p) => p.marked).map((p) => p.unit.name);
+    picture = {
+      type: "moment",
+      board,
+      traitsOn: quiz.board.traits,
+      label: `Your board: ${board.map((p) => p.unit.name).join(", ")}.${marked.length ? ` Marked: ${marked.join(", ")}.` : ""}`,
+    };
+  }
   const why = cap(best.why.replace(/^same idea:\s*/i, ""));
-  const f = m.facts;
-  const { direction, need } = quiz.extra;
-  const hasExtra = components.length > 0 || items.length > 0 || direction || need;
   return {
     key: `augment-fit:${m.id}`,
     kind: "augment-fit",
     subject: KIND_SUBJECT["augment-fit"],
-    prompt: "Which augment fits this moment best?",
-    context: `Round ${f.round}: ${f.health} health, ${f.gold} gold, level ${f.level}, ${streakWords(f.streak).toLowerCase()}.`,
-    picture: {
-      type: "moment",
-      facts: momentFacts({ ...f, round: f.round }),
-      board,
-      traitsOn: m.traitsOn,
-      ...(hasExtra
-        ? {
-            extra: {
-              components: components as ItemView[],
-              items: items as ItemView[],
-              ...(direction ? { direction } : {}),
-              ...(need ? { need: NEED_WORDS[need] } : {}),
-            },
-          }
-        : {}),
-    },
+    prompt: quiz.question,
+    context: quiz.situation,
+    ...(picture ? { picture } : {}),
     options: shuffle(rng, quiz.offer).map((c) => ({ id: c.id, text: c.name, detail: c.short, augment: c })),
     correctOptionId: best.id,
     explanation: `${best.name}${/[.!?]$/.test(best.name) ? "" : "."} ${why}`,

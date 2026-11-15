@@ -8,12 +8,13 @@ import rules from "@/data/rules.json";
 import { holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
-import { SLOT_OF, fitOf, plays, traitCounts, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
+import { SITUATION_GUIDE, SLOT_OF, fitOf, plays, sentenceCount, traitCounts, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import { streakGold } from "@/lib/lessons/streaks";
 import { getQuizKit } from "@/lib/quizzes/load";
 import {
   MAKERS,
+  allAugmentFit,
   PLACE_OPTIONS,
   makeAugmentFit,
   makeBoardCarry,
@@ -72,7 +73,7 @@ describe("positioning: where a unit stands", () => {
     const jobs = new Set<string>();
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture.type !== "rows") throw new Error("rows picture expected");
+      if (q.picture?.type !== "rows") throw new Error("rows picture expected");
       const job = q.picture.unit.role!.job as keyof typeof expected;
       jobs.add(job);
       expect(q.correctOptionId, q.key).toBe(expected[job]);
@@ -95,7 +96,7 @@ describe("positioning: which unit should move", () => {
     expect(qs.length).toBe(60);
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture.type !== "board") throw new Error("board picture expected");
+      if (q.picture?.type !== "board") throw new Error("board picture expected");
       const misplaced = q.picture.board.filter((p) => {
         const job = p.unit.role!.job;
         return (job === "tank" && p.row !== 0) || ((job === "marksman" || job === "caster") && p.row === 0);
@@ -134,7 +135,7 @@ describe("shop and upgrades", () => {
     const qs = many((s) => makeCopiesLeft(kit, seededRng(s)), 80);
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture.type !== "copies") throw new Error("copies picture expected");
+      if (q.picture?.type !== "copies") throw new Error("copies picture expected");
       const n = Number(q.key.split(":")[1]);
       // The picture shows n copies: a 2-star counts as three.
       expect(q.picture.stars.reduce((sum, s) => sum + rules.copiesToUpgrade ** (s - 1), 0)).toBe(n);
@@ -172,7 +173,7 @@ describe("gold: streak gold", () => {
     const kinds = new Set<string>();
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture.type !== "streak") throw new Error("streak picture expected");
+      if (q.picture?.type !== "streak") throw new Error("streak picture expected");
       const [, kind, len] = q.key.split(":");
       const n = Number(len);
       kinds.add(kind);
@@ -234,10 +235,29 @@ describe("augments: which card fits", () => {
       expect(q.correctOptionId).toBe(s.quiz!.best);
       expect(q.takeaway).toBe(s.quiz!.takeaway);
       for (const o of q.options) if (o.id !== q.correctOptionId) expect(q.optionNotes?.[o.id]).toBe(s.quiz!.notes[o.id]);
-      if (q.picture.type !== "moment") throw new Error("moment picture expected");
-      expect(q.picture.board.map((u) => u.id)).toEqual(s.board);
+      expect(q.context).toBe(s.quiz!.situation);
     }
     expect(new Set(qs.map((q) => q.key)).size).toBe(withQuiz.length);
+  });
+
+  it("one situation, one decision: two sentences or fewer, a direct question, and a board only when the block flags one", () => {
+    const qs = allAugmentFit(kit, seededRng(7));
+    expect(qs.length).toBe(file.situations.filter((s) => s.quiz).length);
+    for (const q of qs) {
+      const s = file.situations.find((x) => x.id === q.key.split(":")[1])!;
+      expect(sentenceCount(q.context ?? ""), q.key).toBeGreaterThan(0);
+      expect(sentenceCount(q.context ?? ""), q.key).toBeLessThanOrEqual(SITUATION_GUIDE.situationSentences);
+      expect(q.prompt, q.key).toMatch(/\?$/);
+      const flagged = s.quiz!.board;
+      if (!flagged) {
+        expect(q.picture, q.key).toBeUndefined();
+        continue;
+      }
+      if (q.picture?.type !== "moment") throw new Error(`${q.key}: moment picture expected`);
+      expect(q.picture.board.map((p) => p.unit.id), q.key).toEqual(flagged.units);
+      expect(q.picture.board.filter((p) => p.marked).map((p) => p.unit.id), q.key).toEqual(flagged.marked ?? []);
+      expect(q.picture.traitsOn.map((t) => t.name), q.key).toEqual((flagged.traits ?? []).map((id) => lookup.trait(id)!.name));
+    }
   });
 
   it("moments without a quiz block are not sent to the page", () => {
@@ -256,7 +276,7 @@ describe("boards: the carry and its items", () => {
       wellFormed(q);
       const board = raw.boards.find((b) => b.id === q.key.split(":")[1])!;
       expect(q.correctOptionId, q.key).toBe(board.carry);
-      if (q.picture.type !== "board") throw new Error("board picture expected");
+      if (q.picture?.type !== "board") throw new Error("board picture expected");
       for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) {
         const piece = q.picture.board.find((p) => p.unit.id === o.id)!;
         const items = piece.items ?? [];
@@ -289,7 +309,7 @@ describe("boards: the carry and its items", () => {
       expect(holderFit(q.options.find((o) => o.id === q.correctOptionId)!.item!, carry), q.key).toBe("good");
       for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("poor");
       // The picture hides the items, so it does not show the answer.
-      if (q.picture.type !== "board") throw new Error("board picture expected");
+      if (q.picture?.type !== "board") throw new Error("board picture expected");
       expect(q.picture.board.every((p) => (p.items ?? []).length === 0)).toBe(true);
     }
   });

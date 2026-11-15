@@ -1,4 +1,4 @@
-import type { AugmentKind, Fit, Need, Rule, Tier } from "@/lib/lessons/augment-choice";
+import type { AugmentKind, Fit, Objective, Rule, Tier } from "@/lib/lessons/augment-choice";
 import type { TrackId } from "@/lib/lessons/types";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
@@ -231,10 +231,6 @@ export type QuizAugment = {
 export type QuizAugmentMoment = {
   id: string;
   rule: Rule;
-  facts: { round: string; health: number; gold: number; level: number; streak: number };
-  /** Unit ids (found in the kit's `units` or `extraUnits`). */
-  board: string[];
-  traitsOn: { name: string; count: number }[];
   /** The moment's quiz question (augment-examples.json `quiz`); moments without one are not asked. */
   quiz?: {
     /** One card per slot. */
@@ -243,8 +239,12 @@ export type QuizAugmentMoment = {
     notes: Record<string, string>;
     takeaway: string;
     difficulty: Difficulty;
-    /** Extra context for the picture, reinforcing the moment's rule; parts and items by id (looked up in the kit). */
-    extra: { components: string[]; items: string[]; direction?: string; need?: Need };
+    /** One or two short sentences: only the facts the decision needs. */
+    situation: string;
+    question: string;
+    objective: Objective;
+    /** Pictured only when the block flags it: unit ids (in the kit's `units` or `extraUnits`), the marked ones, the traits listed. */
+    board?: { units: string[]; marked: string[]; traits: { name: string; count: number }[] };
   };
 };
 
@@ -289,15 +289,8 @@ export type QuizPicture =
   | { type: "copies"; unit: QuizUnit; stars: number[] }
   /** Fight results, oldest first. */
   | { type: "streak"; results: ("win" | "loss")[] }
-  /** An augment moment: the facts, the board and the traits switched on. */
-  | {
-      type: "moment";
-      facts: { label: string; value: string }[];
-      board: QuizUnit[];
-      traitsOn: { name: string; count: number }[];
-      /** Item parts and items you hold, your plan and what the moment needs (the quiz block's extra). */
-      extra?: { components: ItemView[]; items: ItemView[]; direction?: string; need?: string };
-    }
+  /** An augment moment's board, shown only when seeing it is needed: the units that matter (the key ones marked) and the traits that matter. */
+  | { type: "moment"; board: { unit: QuizUnit; marked: boolean }[]; traitsOn: { name: string; count: number }[]; label: string }
   /** An advanced scenario: the facts row, the board with stars and items, the bench, held parts and items, the traits switched on. */
   | {
       type: "scenario";
@@ -361,7 +354,8 @@ export type QuizQuestion = {
   prompt: string;
   /** One line that sets the scene. */
   context?: string;
-  picture: QuizPicture;
+  /** None when the words say all the question needs (most augment moments). */
+  picture?: QuizPicture;
   /** Answers, in the order shown. Everything about them (the answer, notes) is keyed by option id, never by place. */
   options: QuizOption[];
   /**

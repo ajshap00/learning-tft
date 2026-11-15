@@ -41,7 +41,6 @@ const cat: ExamplesCatalogue = {
   traitNames: ["Spark", "Mist"],
   unitNames: ["Bolt", "Flash"],
   itemNames: ["Belt"],
-  item: (id) => (id === "belt" ? { isComponent: true } : id === "plate" ? { isComponent: false } : null),
   boardUnits: (id) => (id === "board1" ? new Set(Object.keys(UNITS)) : null),
   boardStyle: (id) => (id === "board1" ? { kind: "reroll" } : null),
 };
@@ -202,22 +201,45 @@ describe("augment-examples.json checks", () => {
   });
 
   it("a quiz-only moment needs a quiz block", () => {
-    const quiz = { offer: ["cash", "punch", "sparks"] as [string, string, string], best: "sparks", notes: { cash: "Later.", punch: "Less." }, takeaway: "Boost the trait you play." };
+    const quiz = {
+      offer: ["cash", "punch", "sparks"] as [string, string, string],
+      best: "sparks",
+      situation: "It's 3-2, and three of your units are Spark.",
+      objective: "trait" as const,
+      notes: { cash: "Later.", punch: "Less." },
+      takeaway: "Boost the trait you play.",
+    };
     expect(check(file([situation({ quiz, quizOnly: true })]))).toEqual([]);
     expect(check(file([situation({ quizOnly: true })])).join("\n")).toMatch(/quiz-only moment needs a quiz block/);
   });
 
-  it("checks a quiz block: one card per slot, exactly one best fit and it is `best`, notes, real parts", () => {
-    const quiz = { offer: ["cash", "punch", "sparks"] as [string, string, string], best: "sparks", notes: { cash: "Later.", punch: "Less." }, takeaway: "Boost the trait you play." };
+  it("checks a quiz block: one card per slot, exactly one best fit and it is `best`, notes, a short situation, a pictured board from the moment", () => {
+    const quiz = {
+      offer: ["cash", "punch", "sparks"] as [string, string, string],
+      best: "sparks",
+      situation: "It's 3-2, and three of your units are Spark.",
+      objective: "trait" as const,
+      notes: { cash: "Later.", punch: "Less." },
+      takeaway: "Boost the trait you play.",
+    };
     expect(check(file([situation({ quiz })]))).toEqual([]);
-    expect(check(file([situation({ quiz: { ...quiz, extra: { components: ["belt"], items: ["plate"], direction: "Spark", need: "scaling" } } })]))).toEqual([]);
+    expect(check(file([situation({ quiz: { ...quiz, question: "Which card fits?", board: { units: ["A", "B", "C"], marked: ["C"], traits: ["spark"] } } })]))).toEqual([]);
     // A best that the lesson's rules do not rate best.
     expect(check(file([situation({ quiz: { ...quiz, best: "punch", notes: { cash: "x", sparks: "y" } } })])).join("\n")).toMatch(/best fits by the lesson's rules are sparks, not exactly punch/);
-    // Two cards of one slot, a missing note, a finished item among the parts, an unknown need.
+    // Two cards of one slot, a missing note.
     expect(check(file([situation({ quiz: { ...quiz, offer: ["cash", "rolls", "sparks"], notes: { cash: "x", rolls: "y" } } })])).join("\n")).toMatch(/one card from each slot/);
     expect(check(file([situation({ quiz: { ...quiz, notes: { cash: "Later." } } })])).join("\n")).toMatch(/punch has no note/);
-    expect(check(file([situation({ quiz: { ...quiz, extra: { components: ["plate"] } } })])).join("\n")).toMatch(/not an item part/);
-    expect(check(file([situation({ quiz: { ...quiz, extra: { need: "soon" as never } } })])).join("\n")).toMatch(/need "soon" is unknown/);
+    // A situation of three sentences, none at all, a question that asks nothing, an unknown objective.
+    expect(check(file([situation({ quiz: { ...quiz, situation: "It's 3-2. You have Spark. Pick one." } })])).join("\n")).toMatch(/situation is longer than 2 sentences/);
+    expect(check(file([situation({ quiz: { ...quiz, situation: " " } })])).join("\n")).toMatch(/has no situation/);
+    expect(check(file([situation({ quiz: { ...quiz, question: "Pick one." } })])).join("\n")).toMatch(/must be a question/);
+    expect(check(file([situation({ quiz: { ...quiz, objective: "luck" as never } })])).join("\n")).toMatch(/objective "luck" is unknown/);
+    // A pictured board: units from the moment's board, marks among them, traits the board plays.
+    const pictured = check(file([situation({ quiz: { ...quiz, board: { units: ["A", "E"], marked: ["B"], traits: ["mist"] } } })])).join("\n");
+    expect(pictured).toMatch(/quiz board unit E is not on the moment's board/);
+    expect(pictured).toMatch(/marked unit B is not on the quiz board/);
+    expect(pictured).not.toMatch(/trait mist/);
+    expect(check(file([situation({ board: ["A", "B", "C"], quiz: { ...quiz, board: { units: ["A"], traits: ["mist"] } } })])).join("\n")).toMatch(/quiz board trait mist is not one the board plays/);
   });
 
   it("rejects a kind label its text contradicts", () => {

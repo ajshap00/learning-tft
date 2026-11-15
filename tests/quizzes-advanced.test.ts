@@ -52,7 +52,7 @@ describe("advanced-quiz.json", () => {
         expect(text, s.id).not.toMatch(/MetaTFT|tactics\.tools|TFT Academy|Mobalytics/);
       }
       // Traits on, counted from the raw board with the raw set files.
-      if (q.picture.type !== "scenario") throw new Error("scenario picture expected");
+      if (q.picture?.type !== "scenario") throw new Error("scenario picture expected");
       const counts = new Map<string, number>();
       for (const id of new Set(rawS.board.map((p) => p.unitId))) for (const t of details.units[id].traits) counts.set(t, (counts.get(t) ?? 0) + 1);
       const on = [...counts].filter(([t, n]) => n >= (details.traits[t]?.breakpoints[0] ?? Infinity));

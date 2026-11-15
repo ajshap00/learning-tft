@@ -144,33 +144,19 @@ export function QuizPicture({ picture }: { picture: Picture }) {
       );
     case "moment":
       return (
-        <div className="grid gap-3">
-          <Facts facts={picture.facts} />
-          {picture.board.length > 0 && (
-            <GamePicture label="Picture: your board and the traits switched on">
-              <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0" aria-label="Your board">
-                {picture.board.map((u, i) => (
-                  <li key={`${u.id}-${i}`} className="flex w-14 flex-col items-center gap-1">
-                    <UnitPortrait unit={u} sizes="48px" quality={75} edge card={false} className="size-12 rounded-md" />
-                    <span className="w-full truncate text-center text-xs font-bold">{u.name}</span>
-                  </li>
-                ))}
-              </ul>
-              <TraitsOn traits={picture.traitsOn} />
-              {picture.extra && (
-                <div className="mt-4 flex flex-wrap items-start justify-center gap-x-8 gap-y-4 border-t border-line pt-4">
-                  <HeldItems components={picture.extra.components} items={picture.extra.items} />
-                  {(picture.extra.direction || picture.extra.need) && (
-                    <dl className="m-0 flex flex-wrap justify-center gap-2">
-                      {picture.extra.direction && <Chip label="Your plan" value={picture.extra.direction} />}
-                      {picture.extra.need && <Chip label="You need" value={picture.extra.need} />}
-                    </dl>
-                  )}
-                </div>
-              )}
-            </GamePicture>
-          )}
-        </div>
+        <GamePicture label="Picture: the part of your board that matters">
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-3 p-0" aria-label={picture.label}>
+            {picture.board.map(({ unit, marked }, i) => (
+              <li key={`${unit.id}-${i}`} className="flex w-16 flex-col items-center gap-1">
+                <span className={`rounded-md ${marked ? "outline-3 outline-offset-2 outline-accent outline-solid" : ""}`}>
+                  <UnitPortrait unit={unit} sizes="56px" quality={75} edge card={false} className="size-14 rounded-md" />
+                </span>
+                <span className={`w-full truncate text-center text-xs font-bold ${marked ? "text-accent" : ""}`}>{unit.name}</span>
+              </li>
+            ))}
+          </ul>
+          <TraitsOn traits={picture.traitsOn} />
+        </GamePicture>
       );
     case "scenario":
       return (
@@ -264,16 +250,6 @@ function HeldItems({ components, items }: { components: ItemView[]; items: ItemV
         ))}
       </BenchGroup>
     ));
-}
-
-/** A labelled fact as a small pill (the moment's plan, what it needs). */
-function Chip({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-baseline gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm">
-      <dt className="text-ink-muted">{label}:</dt>
-      <dd className="m-0 font-bold">{value}</dd>
-    </div>
-  );
 }
 
 /** One group under the board (bench units, parts, finished items), titled. */

@@ -56,7 +56,7 @@ describe("subjects by lesson track", () => {
     const streaks = Array.from({ length: 60 }, (_, i) => makeRun(kit, "streaks", i + 1)).flat();
     for (const q of [...roles, ...streaks]) expect(q.lesson?.href, q.key).toMatch(/^\/lessons\/next-steps\/(unit-classes|streaks)$/);
     // Assassins, a back corner: the answer is the back row and the explanation names the corner.
-    const assassins = roles.filter((q) => q.picture.type === "rows" && q.picture.unit.role?.job === "assassin");
+    const assassins = roles.filter((q) => q.picture?.type === "rows" && q.picture.unit.role?.job === "assassin");
     expect(assassins.length).toBeGreaterThan(0);
     for (const q of assassins) {
       expect(q.correctOptionId).toBe("back");

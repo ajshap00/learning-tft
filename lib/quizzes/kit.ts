@@ -99,42 +99,36 @@ export function quizItem(item: ItemView): ItemView {
 
 /**
  * The augment lesson's real moments that have a quiz block, as plain quiz
- * values (units, parts and items by id); none for the generic picture.
+ * values (units by id, and the units of any board a block pictures); none
+ * for the generic picture.
  */
-export function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[]; items: ItemView[] } {
-  if (!view || !view.real) return { moments: [], units: [], items: [] };
+export function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[] } {
+  if (!view || !view.real) return { moments: [], units: [] };
   const units: UnitView[] = [];
-  const items: ItemView[] = [];
   const card = (c: AugmentCardView): QuizAugment => ({ id: c.id, name: c.name, short: c.short, tier: c.tier, imageUrl: c.imageUrl, kind: c.kind, fit: c.fit, why: c.why });
   const moments = view.situations.flatMap((s) => {
-    if (!s.facts || !s.quiz) return [];
-    units.push(...s.board);
-    items.push(...s.quiz.extra.components, ...s.quiz.extra.items);
-    const { extra } = s.quiz;
+    if (!s.quiz) return [];
+    const { board } = s.quiz;
+    if (board) units.push(...board.units);
     return [
       {
         id: s.id,
         rule: s.rule,
-        facts: s.facts,
-        board: s.board.map((u) => u.id),
-        traitsOn: s.traitsOn,
         quiz: {
           offer: s.quiz.offer.map(card),
           best: s.quiz.best,
           notes: s.quiz.notes,
           takeaway: s.quiz.takeaway,
           difficulty: s.quiz.difficulty,
-          extra: {
-            components: extra.components.map((i) => i.id),
-            items: extra.items.map((i) => i.id),
-            ...(extra.direction ? { direction: extra.direction } : {}),
-            ...(extra.need ? { need: extra.need } : {}),
-          },
+          situation: s.quiz.situation,
+          question: s.quiz.question,
+          objective: s.quiz.objective,
+          ...(board ? { board: { units: board.units.map((u) => u.id), marked: board.marked, traits: board.traits } } : {}),
         },
       },
     ];
   });
-  return { moments, units, items };
+  return { moments, units };
 }
 
 /**
@@ -259,7 +253,7 @@ export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], ru
     boards: saved.boards,
     heldItems: saved.heldItems,
     extraUnits: extra([...saved.units, ...augments.units, ...(extras.advanced?.units ?? [])], new Set(units.map((u) => u.id))).map(quizUnit),
-    extraItems: extra([...saved.items, ...augments.items, ...(extras.advanced?.items ?? [])], new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
+    extraItems: extra([...saved.items, ...(extras.advanced?.items ?? [])], new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
     lessons: extras.lessons ?? {},
   };
 }

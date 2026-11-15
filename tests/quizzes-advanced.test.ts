@@ -162,7 +162,7 @@ describe("validateAdvancedQuiz catches", () => {
     ["a unit off the board", (s) => (s.board[0].row = 4), /off your half/],
     ["two units on one hex", (s) => ((s.board[1].row = s.board[0].row), (s.board[1].col = s.board[0].col)), /shares a hex/],
     ["more units than the level", (s) => (s.facts.level = 1), /more than level/],
-    ["a finished item among the parts", (s) => (s.components = ["gauntlet"]), /not an item part/],
+    ["a finished item among the parts", (s) => (s.components = ["gauntlet"]), /not a component/],
     ["a part among the finished items", (s) => (s.items = ["tear"]), /not a finished item/],
     ["an emblem on a unit", (s) => (s.board[0].itemIds = ["badge"]), /emblem/],
     ["an item the parts can't build", (s) => (s.components = ["vest", "vest", "vest"]), /can't be built/],

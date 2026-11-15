@@ -8,6 +8,7 @@ import {
   augmentRoundList,
   cardAt,
   fightsBefore,
+  fitInput,
   fitOf,
   streakWords,
   validateAugmentExamples,
@@ -95,7 +96,12 @@ describe("augment fit rules", () => {
     expect(fitOf("pairs", { kind: "economy", pays: "rerolls" })).toBe("best");
     expect(fitOf("pairs", { kind: "economy", pays: "gold" })).toBe("okay");
     expect(fitOf("no-plan", { kind: "direction" })).toBe("best");
-    expect(fitOf("no-plan", { kind: "combat" })).toBe("poor");
+    expect(fitOf("no-plan", { kind: "combat" })).toBe("okay");
+  });
+
+  it("never rates an emblem card poor by itself: only low health, the moment's stated reason, does", () => {
+    for (const rule of ["early", "ahead", "trait", "pairs", "late-nine", "late-fight", "late-items"] as const) expect(fitOf(rule, { kind: "direction" })).toBe("okay");
+    expect(fitOf("low", { kind: "direction" })).toBe("poor");
   });
 
   it("at the last augment round the team plan decides: economy for level 9, combat for a reroll or level 8 board, items when key items are missing", () => {
@@ -107,15 +113,28 @@ describe("augment fit rules", () => {
     expect(fitOf("late-items", { kind: "item" })).toBe("best");
     expect(fitOf("late-items", { kind: "combat" })).toBe("okay");
     for (const rule of ["late-nine", "late-fight", "late-items"] as const) {
-      expect(fitOf(rule, { kind: "direction" })).toBe("poor");
+      expect(fitOf(rule, { kind: "direction" })).toBe("okay");
       expect(fitOf(rule, { kind: "trait", playsTrait: true })).toBe("okay");
       expect(fitOf(rule, { kind: "trait", playsTrait: false })).toBe("poor");
     }
   });
 
-  it("a trait card for a trait you do not play never fits, except while you have no plan", () => {
-    for (const rule of ["early", "ahead", "low", "trait", "pairs"] as const) expect(fitOf(rule, { kind: "trait", playsTrait: false })).toBe("poor");
-    expect(fitOf("no-plan", { kind: "trait", playsTrait: false })).toBe("okay");
+  it("a trait card for a trait you do not play is okay only while the board is open and your units with the card's own can switch it on", () => {
+    for (const rule of ["early", "no-plan"] as const) {
+      expect(fitOf(rule, { kind: "trait", playsTrait: false, startsTrait: true })).toBe("okay");
+      expect(fitOf(rule, { kind: "trait", playsTrait: false, startsTrait: false })).toBe("poor");
+    }
+    for (const rule of ["ahead", "low", "trait", "pairs", "late-nine"] as const) expect(fitOf(rule, { kind: "trait", playsTrait: false, startsTrait: true })).toBe("poor");
+  });
+
+  it("works out the trait facts from the board, the bench and the units the card gives", () => {
+    const steps = (id: string) => TRAITS[id]?.breakpoints ?? [];
+    const traits = (id: string) => UNITS[id] ?? [];
+    const card = { kind: "trait" as const, trait: "spark" };
+    expect(fitInput(card, { board: ["A", "B", "C"], bench: [] }, traits, steps)).toMatchObject({ playsTrait: true, startsTrait: true });
+    expect(fitInput(card, { board: ["A", "D"], bench: ["B"] }, traits, steps)).toMatchObject({ playsTrait: false, startsTrait: false });
+    expect(fitInput({ ...card, gives: ["C"] }, { board: ["A", "D"], bench: ["B"] }, traits, steps)).toMatchObject({ playsTrait: false, startsTrait: true });
+    expect(fitInput({ kind: "economy", pays: "gold" }, { board: ["A"], bench: [] }, traits, steps)).toEqual({ kind: "economy", pays: "gold" });
   });
 
   it("counts the player fights before a round from the rules", () => {
@@ -148,6 +167,16 @@ describe("generic augment picture (a set without examples)", () => {
 });
 
 describe("augment-examples.json checks", () => {
+
+  it("checks the units a trait card gives: in the set data, named in its game text, trait cards only", () => {
+    const named: ExamplesCatalogue = { ...cat, unit: (id) => (UNITS[id] ? { traits: UNITS[id], name: id === "A" ? "Bolt" : id === "B" ? "Flash" : id } : null) };
+    const withGives = (gives: string[], kind: "trait" | "economy" = "trait") =>
+      validateAugmentExamples(file([situation()], kind === "trait" ? { sparks: { kind: "trait", trait: "spark", gives, short: "Spark units attack 20% faster." } } : { cash: { kind: "economy", pays: "gold", gives, short: "Gain 20 gold." } }), named, rules);
+    expect(withGives(["A", "B"])).toEqual([]);
+    expect(withGives(["Z"])).toEqual(expect.arrayContaining([expect.stringMatching(/gives Z, which is not in the set data/)]));
+    expect(withGives(["C"])).toEqual(expect.arrayContaining([expect.stringMatching(/gives C, which its game text does not name/)]));
+    expect(withGives(["A"], "economy")).toEqual(expect.arrayContaining([expect.stringMatching(/gives is for trait cards only/)]));
+  });
   it("accepts a good file", () => {
     expect(check(file())).toEqual([]);
   });

@@ -24,7 +24,7 @@
       "heading": "Three broad kinds",
       "lines": [
         "Most augments fall into three broad kinds. Economy augments give you gold, experience, units or rerolls. Combat augments and item augments make your fights stronger now.",
-        "Trait augments boost one trait, so they only help a board that plays it."
+        "Trait augments boost one trait, so they help most on a board that plays it."
       ],
       "figure": {"kind": "augments", "show": "kinds"},
       "focus": "choices"
@@ -32,12 +32,12 @@
     {
       "heading": "How to choose",
       "lines": [
-        "Economy fits when you have health to spare: you're healthy and ahead, you start with lots of gold, or it's early and you have few upgrades anyway.",
+        "Economy tends to fit when you have health to spare and a reason to save: you're healthy and ahead, or your opening is strong enough to win without help.",
         "Combat and item augments help most when you need fights won soon, either because your health is low or because your fights are close.",
-        "A trait augment fits when you already hold many units of that trait.",
+        "A trait or emblem card fits when your units share its trait, or the units it gives can start one. Early on, it can also set your direction.",
         "Whichever kind you take, pick one that fits the board you already have."
       ],
-      "figure": {"kind": "checklist", "title": "Which kind fits now", "items": ["Healthy and ahead: economy can pay off", "Low health or close fights: combat or item", "Many units of one trait: that trait's augment", "Always: one that fits the board you have"]},
+      "figure": {"kind": "checklist", "title": "Which kind fits now", "items": ["Healthy and ahead: economy can pay off", "Low health or close fights: combat or item", "Units share a trait: that trait's card", "Always: one that fits the board you have"]},
       "focus": "moment"
     },
     {
@@ -62,7 +62,7 @@
       "heading": "When you have no plan",
       "lines": [
         "Some augments hand you a team plan, such as a set of units or an item that adds a trait.",
-        "They help most when you don't have a plan yet. When you already have a strong one, you can pass on them."
+        "They help most when you don't have a plan yet, and at the first augment round they can set one. When you already have a strong plan, other cards usually add more."
       ],
       "figure": {"kind": "recipe", "item": "emblem"}
     },
@@ -89,11 +89,11 @@
   "inGame": [
     "If a card doesn't fit, you can usually reroll it for another one.",
     "Read the whole text before you pick, because some augments only help one trait or one kind of item.",
-    "At the first augment round, you still have few upgrades. That's one of the spots where an economy augment fits.",
+    "At the first augment round, economy suits a strong opening that can win without help. If your units share a trait, its card or an emblem can set your direction instead.",
     "By the last augment round, your team plan decides which kind fits; the Advanced lessons cover it.",
     "Try this next game: before each augment pick, check your health and your board, then choose economy, combat or trait."
   ],
-  "mistake": "It's tempting to take an augment for a trait you don't play, because it sounds strong. But it does little for the board you have. One that fits your board helps more.",
+  "mistake": "It's tempting to take an augment for a trait you don't play, because it sounds strong. Unless your units share that trait, it usually does little for the board you have. One that fits your board helps more.",
   "recap": [
     "Economy augments pay off later, so they suit spare health, while combat and item augments help win the fights coming soon.",
     "Taking only economy augments can leave you with all your units and a board that still loses late.",
@@ -136,7 +136,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Economy fits when you have health to spare. Being healthy and ahead early is exactly that. An augment for a trait or items you don't use does little for the board you have."
+      "explanation": "Economy fits when you have health to spare. Being healthy and ahead early is exactly that. An augment for a trait or items you don't use usually does little for the board you have."
     },
     {
       "question": "Your bench holds several pairs, and you're offered economy augments. Which kind suits you best?",

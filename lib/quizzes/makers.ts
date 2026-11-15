@@ -1,7 +1,19 @@
-import { HEALTH_BANDS } from "@/config/quiz";
 import { holderFit, statFit } from "@/lib/game/item-fit";
 import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
-import { MOVES, MOVE_WORDS, allSituations, decide, describeSituation, isClearCut, situationKey } from "@/lib/lessons/spend-or-save";
+import {
+  HEALTH_BANDS_ORDER,
+  HEALTH_WORDS,
+  MOVES,
+  MOVE_WORDS,
+  allSituations,
+  decide,
+  isClearCut,
+  situationKey,
+  walkPath,
+  type HealthBand,
+  type Move,
+  type Situation,
+} from "@/lib/lessons/spend-or-save";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
 import { roleName, type RoleJob } from "@/lib/sets/roles";
@@ -66,7 +78,7 @@ function placeBoard(units: QuizUnit[]): QuizPiece[] {
 const partKey = (a: string, b: string) => [a, b].sort().join("+");
 
 // ---------------------------------------------------------------------------
-// Items: what two parts make
+// Items: what two components make
 
 export const makePartsMake: Maker = (kit, rng) => {
   const parts = new Map(kit.components.map((c) => [c.id, c]));
@@ -101,14 +113,13 @@ export const makePartsMake: Maker = (kit, rng) => {
     key: `parts-make:${answer.id}`,
     kind: "parts-make",
     subject: KIND_SUBJECT["parts-make"],
-    prompt: same ? `Your two item parts are both ${a.name}. What can you make?` : `Your two item parts are ${a.name} and ${b.name}. What can you make?`,
-    context: "You picked up two item parts.",
+    prompt: same ? `Your two components are both ${a.name}. What can you make?` : `Your two components are ${a.name} and ${b.name}. What can you make?`,
     picture: { type: "parts", parts: [a, b] },
     options,
     correctOptionId: answer.id,
-    explanation: `${a.name} + ${b.name} make ${answer.name}. In a game, point at an item part to see what it makes.`,
+    explanation: `${a.name} + ${b.name} make ${answer.name}. In a game, point at a component to see what it makes.`,
     optionNotes: Object.fromEntries(distractors.map((item) => [item.id, `${item.name} is made from ${item.madeFromText}.`])),
-    takeaway: "Before you combine two parts, check what they make, so the item suits a unit on your board.",
+    takeaway: "Before you combine two components, check what they make, so the item suits a unit on your board.",
   };
 };
 
@@ -174,8 +185,7 @@ export const makeWhoHoldsIt: Maker = (kit, rng) => {
     key: `who-holds-it:${item.id}`,
     kind: "who-holds-it",
     subject: KIND_SUBJECT["who-holds-it"],
-    prompt: `You made ${item.name}. Who should hold it?`,
-    context: `It gives ${words}. Your board: ${melee.name} in front, ${ranged.name} behind.`,
+    prompt: `You made ${item.name}, which gives ${words}. Who should hold it?`,
     picture: { type: "holder", parts: [a, b], item, board: placeBoard([melee, ranged]) },
     options: shuffle(rng, [front, back, bench]),
     correctOptionId: defensive ? "front" : "back",
@@ -220,8 +230,7 @@ export const makeCompletesTrait: Maker = (kit, rng) => {
     key: `completes-trait:${trait.id}`,
     kind: "completes-trait",
     subject: KIND_SUBJECT["completes-trait"],
-    prompt: `Which unit in the shop switches ${trait.name} on?`,
-    context: `${trait.name} switches on at ${first} units. You have ${have} on the board.`,
+    prompt: `You have ${have} ${trait.name} ${have === 1 ? "unit" : "units"} on your board, and ${trait.name} switches on at ${first}. Which unit in the shop switches it on?`,
     picture: { type: "trait", trait: { id: trait.id, name: trait.name, iconUrl: trait.iconUrl, breakpoint: first }, board: placeBoard(board) },
     options,
     correctOptionId: answer.id,
@@ -257,28 +266,22 @@ export function allLevelOrRoll(kit: QuizKit): QuizQuestion[] {
   return kit.scenarios.map(levelOrRollQuestion);
 }
 
-/** An authored moment as a question; the three moves keep their fixed order. */
+/**
+ * An authored moment as a question: its situation in words (no stat tiles; the
+ * numbers stay in the file for the guide checks), its question, the three
+ * moves in their fixed order and a note on each move that loses.
+ */
 function levelOrRollQuestion(s: LevelOrRollScenario): QuizQuestion {
   return {
     key: `level-or-roll:${s.id}`,
     kind: "level-or-roll",
     subject: KIND_SUBJECT["level-or-roll"],
-    prompt: "What would you do with your gold this round?",
-    context: s.context,
-    picture: {
-      type: "facts",
-      facts: [
-        { label: "Stage", value: s.stage },
-        { label: "Health", value: String(s.health) },
-        { label: "Gold", value: String(s.gold) },
-        { label: "Level", value: String(s.level) },
-        { label: "Pairs", value: String(s.pairs) },
-      ],
-    },
+    prompt: `${s.context} ${s.question}`,
     options: LEVEL_OR_ROLL_OPTIONS.map((o) => ({ ...o })),
     keepOrder: true,
     correctOptionId: s.answer,
     explanation: s.explanation,
+    optionNotes: { ...s.notes },
     takeaway: LEVEL_OR_ROLL_TAKEAWAY[s.answer],
   };
 }
@@ -320,9 +323,8 @@ export const makeKeepInterest: Maker = (kit, rng) => {
     key: `keep-interest:${gold}`,
     kind: "keep-interest",
     subject: KIND_SUBJECT["keep-interest"],
-    prompt: `You hold ${gold} gold. How much can you spend and still earn the same interest?`,
-    context: `Interest: +${r.interestPerStep} for every ${r.interestPerGold} gold you hold, up to +${r.maxInterest} at ${r.maxInterestGold} gold.`,
-    picture: { type: "gold", gold },
+    prompt: `You hold ${gold} gold. How much can you spend this round and still earn the same interest?`,
+    context: `Each ${r.interestPerGold} gold you hold earns +${r.interestPerStep} interest, up to +${r.maxInterest} at ${r.maxInterestGold} gold.`,
     options: values.map((n) => ({ id: `g${n}`, text: `${n} gold` })),
     correctOptionId: `g${spend}`,
     optionNotes: Object.fromEntries(
@@ -347,34 +349,146 @@ export const makeKeepInterest: Maker = (kit, rng) => {
 
 export const SPEND_OR_SAVE_OPTIONS: QuizOption[] = MOVES.map((move) => ({ id: move, text: MOVE_WORDS[move] }));
 
-export const makeSpendOrSave: Maker = (_kit, rng) => {
-  // Only moments with one defensible answer (see isClearCut).
-  const s = pick(rng, allSituations().filter(isClearCut));
-  if (!s) return null;
+type Fact = Exclude<keyof Situation, "health">;
+const FACTS: readonly Fact[] = ["winStreak", "unitReady", "pairs", "gold"];
+
+/** True when the facts given (health and `known`) settle the move, whatever the other facts are. */
+function settles(s: Situation, known: readonly Fact[], move: Move): boolean {
+  let all: Situation[] = [s];
+  for (const f of FACTS) {
+    if (known.includes(f)) continue;
+    all = all.flatMap((x) => (f === "gold" ? [{ ...x, gold: "little" as const }, { ...x, gold: "lot" as const }] : [{ ...x, [f]: true }, { ...x, [f]: false }]));
+  }
+  return all.every((x) => decide(x).move === move);
+}
+
+/**
+ * Each moment the quiz can ask: the lesson's path for it (lib/lessons/spend-or-save
+ * walkPath), so only the facts that can change the move are stated and every
+ * fact left out cannot change it. Moments that read the same are asked once;
+ * only clear-cut ones (isClearCut).
+ */
+const spendOrSaveMoments = (() => {
+  let cached: { situation: Situation; asked: Fact[] }[] | null = null;
+  return () => {
+    if (cached) return cached;
+    const seen = new Map<string, { situation: Situation; asked: Fact[] }>();
+    for (const s of allSituations()) {
+      const path = walkPath(s.health, { winStreak: s.winStreak, unitReady: s.unitReady, pairs: s.pairs, gold: s.gold === "lot" });
+      const key = situationKey(path.situation);
+      if (!seen.has(key) && isClearCut(path.situation)) seen.set(key, { situation: path.situation, asked: path.asked });
+    }
+    cached = [...seen.values()];
+    return cached;
+  };
+})();
+
+const HEALTH_LINE: Record<HealthBand, string> = {
+  high: "Your health is high",
+  medium: "Your health is medium",
+  low: "You're low on health",
+};
+
+/** The question per health band: the tradeoff that band weighs. */
+const SPEND_OR_SAVE_QUESTION: Record<HealthBand, string> = {
+  high: "Do you keep saving, or is this a round to spend?",
+  medium: "Do you spend this round, or hold?",
+  low: "Where should your gold go this round?",
+};
+
+/** The moment in two sentences: health and gold (when it matters), then the streak (when it matters) and the bench. */
+function spendOrSaveSituation(s: Situation, asked: readonly Fact[], maxGold: number): string {
+  const gold = asked.includes("gold") ? ` and you hold ${s.gold === "lot" ? "more than" : "under"} ${maxGold} gold` : "";
+  const clauses: string[] = [];
+  if (asked.includes("winStreak")) clauses.push(s.winStreak ? "you're on a long win streak" : "you're not on a win streak");
+  // Both bench facts are always said (for one the path never asks, its own "no", which cannot change the move), so no reader wonders about the other.
+  clauses.push(
+    s.pairs && s.unitReady
+      ? "your bench holds several pairs and a strong unit ready for the board"
+      : s.pairs
+        ? "your bench holds several pairs but no strong unit ready for the board"
+        : s.unitReady
+          ? "your bench holds a strong unit ready for the board but no pairs"
+          : "your bench holds no pairs and no strong unit ready for the board",
+  );
+  return `${HEALTH_LINE[s.health]}${gold}, with no augment round next. ${cap(clauses.join(", and "))}.`;
+}
+
+/**
+ * Why a move that loses here loses. First the one change to a stated fact
+ * that would make it the call (only a change whose move holds whatever the
+ * unstated facts are), then a line tied to the stated facts, then a change of
+ * health, then a plain line on that move.
+ */
+function spendOrSaveNote(s: Situation, asked: readonly Fact[], move: Move, maxGold: number): string {
+  const name = MOVE_WORDS[move];
+  const answer = decide(s).move;
+  const factChange = asked
+    .map((f) => {
+      const to: Situation = f === "gold" ? { ...s, gold: s.gold === "lot" ? "little" : "lot" } : { ...s, [f]: !s[f] };
+      const words =
+        f === "winStreak"
+          ? s.winStreak ? "if you weren't on a win streak" : "if you were on a long win streak"
+          : f === "unitReady"
+            ? s.unitReady ? "if no strong unit were waiting" : "if a strong unit were waiting for a board slot"
+            : f === "pairs"
+              ? s.pairs ? "if you had no pairs" : "if you held several pairs"
+              : s.gold === "lot" ? `if you held ${maxGold} gold or less` : `if you held more than ${maxGold} gold`;
+      return { to, words };
+    })
+    .find((c) => settles(c.to, asked, move));
+  if (factChange) return `${name} would be the call ${factChange.words}.`;
+  // Both bench facts are always stated (spendOrSaveSituation).
+  const noUnit = !s.unitReady;
+  const noPairs = !s.pairs;
+  if (move === "hold") {
+    if (s.health === "low") return "At low health, holding only costs more health, and saved gold is no use once you're knocked out.";
+    if (s.health === "medium") return "Holding passes up a sure gain you can buy right now.";
+    if (s.winStreak) return "Holding puts your win streak at risk, and your streak is worth keeping.";
+    return `Gold above ${maxGold} earns no more interest, so holding all of it wastes it.`;
+  }
+  if (move === "level") {
+    if (answer === "level-roll") return "A level alone stops short: this moment calls for rolling for upgrades too.";
+    if (noUnit) return "With no strong unit to add, a level buys a slot with nothing to fill it.";
+    if (answer === "roll") return "A level spends your gold on a slot instead of the copies your pairs need.";
+  }
+  if (move === "roll") {
+    if (answer === "level-roll")
+      return asked.includes("unitReady") && s.unitReady ? "Rolling alone leaves your strong unit sitting on the bench." : "Rolling alone skips the sure extra unit a level gives you first.";
+    if (noPairs) return "With no pairs to finish, rolling spends gold hoping for luck.";
+    if (answer === "level") return "Rolling looks for upgrades, but the sure gain here is the strong unit on your bench.";
+    if (answer === "hold") return `Rolling spends gold that could keep earning interest, and your ${HEALTH_WORDS[s.health].toLowerCase()} health can pay for a loss.`;
+  }
+  const healthChange = HEALTH_BANDS_ORDER.filter((h) => h !== s.health).find((h) => settles({ ...s, health: h }, asked, move));
+  if (healthChange) return `${name} would be the call if your health were ${HEALTH_WORDS[healthChange].toLowerCase()}.`;
+  const plain: Record<Move, string> = {
+    hold: "Holding keeps your interest, but this moment calls for spending some gold.",
+    level: "A level alone adds a slot but finds none of the upgrades this moment needs.",
+    roll: "Rolling spends gold on copies, which this moment doesn't call for.",
+    "level-roll": "Leveling and rolling spends the most gold of all, more than this moment needs.",
+  };
+  return plain[move];
+}
+
+export const makeSpendOrSave: Maker = (kit, rng) => {
+  // Only moments with one defensible answer (see isClearCut), each stated as the lesson's path states it.
+  const m = pick(rng, spendOrSaveMoments());
+  if (!m) return null;
+  const { situation: s, asked } = m;
   const { move, reason } = decide(s);
-  const health = HEALTH_BANDS.example[s.health];
+  const maxGold = kit.rules.maxInterestGold;
   return {
     key: `spend-or-save:${situationKey(s)}`,
     kind: "spend-or-save",
     subject: KIND_SUBJECT["spend-or-save"],
-    prompt: "What is the best move?",
-    // The table reads one round alone; the lesson adds that an augment round next can be worth waiting for.
-    context: `${describeSituation(s)} Your health is ${health}, and the next round brings no augment.`,
-    picture: {
-      type: "facts",
-      facts: [
-        { label: "Health", value: String(health) },
-        { label: "Gold", value: s.gold === "lot" ? "A lot" : "A little" },
-        { label: "Pairs", value: s.pairs ? "Several" : "None" },
-        { label: "Strong unit on bench", value: s.unitReady ? "Yes" : "No" },
-        { label: "Win streak", value: s.winStreak ? "Long" : "No" },
-      ],
-    },
+    // The table reads one round alone; the lesson adds that an augment round next can be worth waiting for, so the moment rules it out.
+    prompt: `${spendOrSaveSituation(s, asked, maxGold)} ${SPEND_OR_SAVE_QUESTION[s.health]}`,
     // Hold, level up, roll, level and roll: from spending least to most.
     options: SPEND_OR_SAVE_OPTIONS.map((o) => ({ ...o })),
     keepOrder: true,
     correctOptionId: move,
     explanation: `${MOVE_WORDS[move]}. ${reason}`,
+    optionNotes: Object.fromEntries(MOVES.filter((o) => o !== move).map((o) => [o, spendOrSaveNote(s, asked, o, maxGold)])),
     takeaway: "Before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board.",
   };
 };
@@ -479,8 +593,8 @@ const whereStands =
       key: `${kind}:${unit.id}`,
       kind,
       subject: KIND_SUBJECT[kind],
-      prompt: `Where should ${unit.name} stand?`,
-      context: `${unit.name} is ${withArticle(role)}. Your half of the board has four rows, and the enemy is beyond the front row.`,
+      prompt: `Your ${unit.name} is ${withArticle(role)}. Where should it stand?`,
+      context: "Your half of the board has four rows, and the enemy is beyond the front row.",
       picture: { type: "rows", unit, role },
       // Front to back, as the rows stand.
       options: PLACES.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
@@ -566,7 +680,7 @@ export const makeCommonCost: Maker = (kit, rng) => {
     key: `common-cost:${level}`,
     kind: "common-cost",
     subject: KIND_SUBJECT["common-cost"],
-    prompt: `At level ${level}, which unit cost shows up most in your shop?`,
+    prompt: `You're level ${level}. Which unit cost shows up most in your shop?`,
     context: "Your level sets the odds of each unit cost in the shop.",
     picture: { type: "facts", facts: [{ label: "Your level", value: String(level) }] },
     options: costs.map((c) => ({ id: `c${c}`, text: `${c}-cost units` })),
@@ -614,8 +728,7 @@ export const makeCopiesLeft: Maker = (kit, rng) => {
     key: `copies-left:${n}`,
     kind: "copies-left",
     subject: KIND_SUBJECT["copies-left"],
-    prompt: `How many more copies do you need for a ${target}-star ${unit.name}?`,
-    context: `You own ${ownedWords(unit.name, n, per)}.`,
+    prompt: `You own ${ownedWords(unit.name, n, per)}. How many more copies do you need for a ${target}-star?`,
     picture: { type: "copies", unit, stars },
     options,
     correctOptionId: `n${need}`,
@@ -742,7 +855,7 @@ export const makeLossDamage: Maker = (kit, rng) => {
     key: `loss-damage:${stage}:${left}`,
     kind: "loss-damage",
     subject: KIND_SUBJECT["loss-damage"],
-    prompt: `Stage ${stage}: you lose a fight with ${left} enemy ${left === 1 ? "unit" : "units"} still standing. How much health do you lose?`,
+    prompt: `You lose a stage ${stage} fight with ${left} enemy ${left === 1 ? "unit" : "units"} still standing. How much health do you lose?`,
     picture: {
       type: "facts",
       facts: [
@@ -904,7 +1017,7 @@ export const makeBoardCarry: Maker = (kit, rng) => {
     key: `board-carry:${board.id}`,
     kind: "board-carry",
     subject: KIND_SUBJECT["board-carry"],
-    prompt: "Which unit is this board's carry?",
+    prompt: "You're looking at a recommended board. Which unit is its carry?",
     context: "Every board is built around one carry: the unit its damage items go to.",
     picture: { type: "board", board: pieces, caption: "Picture: a recommended board, enemy side at the top", label: describeBoard(pieces) },
     options: shuffle(rng, [carry, ...others]).map((p) => ({ id: p.unit.id, text: p.unit.name, unit: p.unit })),
@@ -951,8 +1064,9 @@ export const makeCarryItem: Maker = (kit, rng) => {
     key: `carry-item:${carry.unit.id}:${answer.id}`,
     kind: "carry-item",
     subject: KIND_SUBJECT["carry-item"],
-    prompt: `Which item belongs on ${carry.unit.name}, this board's carry?`,
-    context: carry.unit.role ? `${carry.unit.name} is ${withArticle(roleName(carry.unit.role))}, outlined on the board.` : undefined,
+    prompt: carry.unit.role
+      ? `Your carry, ${carry.unit.name}, is ${withArticle(roleName(carry.unit.role))}, outlined on the board. Which item belongs on it?`
+      : `Your carry, ${carry.unit.name}, is outlined on the board. Which item belongs on it?`,
     picture: { type: "board", board: pieces, caption: "Picture: a recommended board, the carry outlined", label: describeBoard(pieces), focus: { unit: carry.unit, words: "the carry, outlined" } },
     options: shuffle(rng, [answer, ...wrong]).map((item) => ({ id: item.id, text: item.name, item })),
     correctOptionId: answer.id,

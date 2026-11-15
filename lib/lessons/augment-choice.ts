@@ -4,13 +4,21 @@
  * streak, the board and bench) and offers three augments of one tier, one per
  * kind the lesson names: economy, combat or item, and trait or "direction".
  * A reroll swaps a card for the next augment of the same kind and tier.
- * `fitOf` marks each card best, okay or poor from the lesson's own rules:
+ * `fitOf` marks each card best, okay or poor from the lesson's own rules.
+ * They are tendencies (owner, 2026-11-15): each moment states the facts that
+ * make its best card clearly best, and the other cards stay "okay" unless the
+ * moment shows why they don't fit.
  *
  * - low health: fight now (combat and item cards);
- * - healthy and early, or healthy and ahead: economy;
+ * - healthy at the first augment round with a reason to save (a strong
+ *   opening, or a plan to save), or healthy and ahead: economy;
  * - several units of a trait: that trait's augment;
  * - pairs on the bench: rerolls;
  * - no plan yet: a direction augment (units or emblems to build around);
+ * - an emblem card is never poor by itself, only at low health, where its
+ *   slow payoff is the moment's stated reason; a trait card for a trait you
+ *   don't play is okay at the first round or with no plan when your units,
+ *   with the ones the card gives, switch its trait on, and poor otherwise;
  * - at the last augment round the team plan decides (owner, 2026-11-14):
  *   important units missing key items: an item card ("late-items", which
  *   comes before the board's plan); otherwise level 9 for 5-cost units:
@@ -58,32 +66,35 @@ export const FIT_WORD: Record<Fit, string> = { best: "Best fit", okay: "Okay", p
 /**
  * What the fit of a card depends on: its kind, what an economy card pays in,
  * and for a trait card whether the board plays that trait (has at least the
- * trait's first step on).
+ * trait's first step on) and whether it could start it: the units on the
+ * board and bench, with the units the card gives, reach the first step.
  */
-export type FitInput = { kind: AugmentKind; pays?: Pays; playsTrait?: boolean };
+export type FitInput = { kind: AugmentKind; pays?: Pays; playsTrait?: boolean; startsTrait?: boolean };
 
 /** How well a card fits a situation's rule (see the module note). */
 export function fitOf(rule: Rule, card: FitInput): Fit {
   const fights = card.kind === "combat" || card.kind === "item";
-  if (card.kind === "trait" && !card.playsTrait && rule !== "no-plan") return "poor";
+  if (card.kind === "trait" && !card.playsTrait) {
+    // A trait you don't play yet can still set a direction while the board is open, if your units and the card's own can switch it on.
+    return (rule === "early" || rule === "no-plan") && card.startsTrait ? "okay" : "poor";
+  }
   switch (rule) {
     case "low":
+      // Low health is the stated reason an emblem's slow payoff falls short.
       return fights ? "best" : card.kind === "trait" ? "okay" : "poor";
     case "early":
-      return card.kind === "economy" ? "best" : "okay";
     case "ahead":
-      return card.kind === "economy" ? "best" : card.kind === "direction" ? "poor" : "okay";
+      return card.kind === "economy" ? "best" : "okay";
     case "trait":
-      return card.kind === "trait" ? "best" : card.kind === "direction" ? "poor" : "okay";
+      return card.kind === "trait" ? "best" : "okay";
     case "pairs":
-      return card.kind === "economy" && card.pays === "rerolls" ? "best" : card.kind === "direction" ? "poor" : "okay";
+      return card.kind === "economy" && card.pays === "rerolls" ? "best" : "okay";
     case "no-plan":
-      return card.kind === "direction" ? "best" : card.kind === "combat" ? "poor" : "okay";
+      return card.kind === "direction" ? "best" : "okay";
     case "late-nine":
     case "late-fight":
     case "late-items":
-      // By the last augment round the board is set, so a card that hands you a new plan is a poor fit.
-      return card.kind === LATE_RULES[rule] ? "best" : card.kind === "direction" ? "poor" : "okay";
+      return card.kind === LATE_RULES[rule] ? "best" : "okay";
   }
 }
 
@@ -125,7 +136,7 @@ export type SituationView = {
   offers: Record<Slot, AugmentCardView[]>;
   /** Asked in the augment quiz only: the lesson picture leaves it out (`lessonAugmentView`). */
   quizOnly?: true;
-  /** The moment's quiz question (augment-examples.json `quiz`), when it has one; the lesson picture ignores it. */
+  /** The moment's quiz question (augment-examples.json `quiz`), when it has one; the lesson picture shows only its situation line. */
   quiz?: {
     offer: AugmentCardView[];
     best: string;
@@ -184,7 +195,7 @@ const GENERIC_SITUATIONS: { id: string; rule: Rule; label: string; text: string;
   {
     id: "low",
     rule: "low",
-    label: "Low and losing",
+    label: "Moment 1",
     text: "You are low on health and losing fights.",
     why: {
       gold: "gold later helps only if you live that long. Combat helps most when you are losing.",
@@ -198,7 +209,7 @@ const GENERIC_SITUATIONS: { id: string; rule: Rule; label: string; text: string;
   {
     id: "ahead",
     rule: "ahead",
-    label: "Healthy and ahead",
+    label: "Moment 2",
     text: "You are healthy and winning early.",
     why: {
       gold: "healthy and ahead, you can afford to invest, and economy pays off later.",
@@ -212,7 +223,7 @@ const GENERIC_SITUATIONS: { id: string; rule: Rule; label: string; text: string;
   {
     id: "trait",
     rule: "trait",
-    label: "Strong trait",
+    label: "Moment 3",
     text: "Your board already has a strong trait, and your health is fine.",
     why: {
       gold: "economy is fine while your health is good, but taking only economy augments is risky.",
@@ -264,6 +275,8 @@ export type ExampleAugment = {
   pays?: Pays;
   /** Trait cards: the trait id it boosts. */
   trait?: string;
+  /** Trait cards: the units it gives (ids), when its game text names them. */
+  gives?: string[];
   /** What it does, short: our own words without changing the facts, or the game's text when short. */
   short: string;
 };
@@ -281,8 +294,8 @@ export const DEFAULT_AUGMENT_QUESTION = "Which augment do you take?";
 export const sentenceCount = (text: string): number => text.trim().split(/(?<=[.!?])\s+/).filter(Boolean).length;
 
 /**
- * A moment's quiz question (the augment quiz only; the lesson picture ignores
- * it): one situation, one decision, one objective. The `situation` holds only
+ * A moment's quiz question (the augment quiz; the lesson picture shows only
+ * its situation line): one situation, one decision, one objective. The `situation` holds only
  * the facts the decision needs, in one or two short sentences (the quiz shows
  * no facts row); then a direct question, one card per slot, the one best card
  * by `fitOf`, a note on each other card and a takeaway. A board is pictured
@@ -341,7 +354,7 @@ export type AugmentExamplesFile = {
 /** What the checks need from the set data. */
 export type ExamplesCatalogue = {
   augment(id: string): { name: string; tier: Tier | null; text: string; placeholderIcon: boolean } | null;
-  unit(id: string): { traits: string[] } | null;
+  unit(id: string): { traits: string[]; name?: string } | null;
   trait(id: string): { name: string; breakpoints: number[] } | null;
   /** Every trait name in the set. */
   traitNames: string[];
@@ -432,6 +445,27 @@ export function plays(counts: Map<string, number>, breakpoints: number[], traitI
 }
 
 /**
+ * What `fitOf` needs about a card in a moment: for a trait card, whether the
+ * board plays its trait, and whether the board and bench with the units the
+ * card gives would switch it on.
+ */
+export function fitInput(
+  entry: Pick<ExampleAugment, "kind" | "pays" | "trait" | "gives">,
+  s: Pick<ExampleSituation, "board" | "bench">,
+  unitTraits: (id: string) => string[],
+  breakpoints: (traitId: string) => number[],
+): FitInput {
+  if (!entry.trait) return { kind: entry.kind, pays: entry.pays };
+  const steps = breakpoints(entry.trait);
+  return {
+    kind: entry.kind,
+    pays: entry.pays,
+    playsTrait: plays(traitCounts(s.board ?? [], unitTraits), steps, entry.trait),
+    startsTrait: plays(traitCounts([...(s.board ?? []), ...(s.bench ?? []), ...(entry.gives ?? [])], unitTraits), steps, entry.trait),
+  };
+}
+
+/**
  * Checks an examples file: every augment id is in the set data with a tier,
  * is not on the file's avoid list,
  * and (except trait cards) a real icon, its kind matches its game text and
@@ -471,6 +505,12 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
     for (const n of numbers(entry.short ?? "")) if (!numbers(text).includes(n)) say(where, `short text says ${n}, which the game text does not`);
     if ((entry.kind === "economy") !== (entry.pays !== undefined)) say(where, "pays is given for economy cards only, and always for them");
     if ((entry.kind === "trait") !== (entry.trait !== undefined)) say(where, "trait is given for trait cards only, and always for them");
+    if (entry.gives !== undefined && entry.kind !== "trait") say(where, "gives is for trait cards only");
+    for (const unitId of entry.gives ?? []) {
+      const unit = cat.unit(unitId);
+      if (!unit) say(where, `gives ${unitId}, which is not in the set data`);
+      else if (unit.name && !has(text, unit.name)) say(where, `gives ${unit.name}, which its game text does not name`);
+    }
     if (entry.pays !== undefined && !PAYS.includes(entry.pays)) say(where, `pays "${entry.pays}" is unknown`);
     if (entry.kind === "economy" || entry.kind === "combat") {
       if (!KIND_CLUE[entry.kind].test(text)) say(where, `labelled ${entry.kind}, but its text has no ${entry.kind} words`);
@@ -578,8 +618,7 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
         if (SLOT_OF[entry.kind] !== slot) say(where, `${offer.id} is a ${entry.kind} card in the ${slot} slot`);
         if (saved && saved.tier !== s.tier) say(where, `${offer.id} is ${saved.tier ?? "no tier"}, not ${s.tier} like the rest of the offer`);
         if (!offer.why?.trim()) say(where, `${offer.id} has no reason`);
-        const playsTrait = entry.trait ? plays(counts, breakpoints(entry.trait), entry.trait) : undefined;
-        if (i === 0) firsts.push(fitOf(s.rule, { kind: entry.kind, pays: entry.pays, playsTrait }));
+        if (i === 0) firsts.push(fitOf(s.rule, fitInput(entry, s, unitTraits, breakpoints)));
       });
     }
     const best = firsts.filter((f) => f === "best").length;
@@ -605,8 +644,7 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
         slots.add(SLOT_OF[entry.kind]);
         const saved = cat.augment(id);
         if (saved && saved.tier !== s.tier) say(where, `quiz card ${id} is ${saved.tier ?? "no tier"}, not ${s.tier} like the moment`);
-        const playsTrait = entry.trait ? plays(counts, breakpoints(entry.trait), entry.trait) : undefined;
-        if (fitOf(s.rule, { kind: entry.kind, pays: entry.pays, playsTrait }) === "best") bests.push(id);
+        if (fitOf(s.rule, fitInput(entry, s, unitTraits, breakpoints)) === "best") bests.push(id);
         if (id !== q.best && !q.notes?.[id]?.trim()) say(where, `quiz card ${id} has no note`);
         if (id === q.best && !q.notes?.[id]?.trim() && !SLOTS.some((slot) => s.offers?.[slot]?.some((o) => o.id === id && o.why?.trim())))
           say(where, `quiz best ${id} needs a note, or a reason in the moment's offers`);

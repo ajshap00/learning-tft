@@ -120,7 +120,7 @@
         "items"
       ],
       "kind": "mechanic",
-      "question": "You want more item parts during stage 3. Which two rounds of the stage bring them?",
+      "question": "You want more components during stage 3. Which two rounds of the stage bring them?",
       "options": [
         {
           "id": "a",
@@ -177,7 +177,7 @@
         "items"
       ],
       "kind": "why",
-      "question": "At the carousel you take a unit you'll never play, because it holds the item part your carry needs. Why isn't that a wasted pick?",
+      "question": "At the carousel you take a unit you'll never play, because it holds the component your carry needs. Why isn't that a wasted pick?",
       "options": [
         {
           "id": "a",
@@ -537,7 +537,7 @@
         "items"
       ],
       "kind": "decision",
-      "question": "A trait on your board is at 3 of 4, and you hold the two parts that make an emblem for that trait. What helps that trait most?",
+      "question": "A trait on your board is at 3 of 4, and you hold the two components that make an emblem for that trait. What helps that trait most?",
       "options": [
         {
           "id": "a",
@@ -549,11 +549,11 @@
         },
         {
           "id": "c",
-          "text": "Keep the two parts, since parts count toward traits"
+          "text": "Keep the two components, since components count toward traits"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "An emblem gives the unit holding it an extra trait, and only units on the board count, so on a board unit without the trait it becomes the fourth and the next step switches on. On the bench it adds nothing, because bench units do nothing for your traits, and unbuilt parts give no trait at all."
+      "explanation": "An emblem gives the unit holding it an extra trait, and only units on the board count, so on a board unit without the trait it becomes the fourth and the next step switches on. On the bench it adds nothing, because bench units do nothing for your traits, and unbuilt components give no trait at all."
     },
     {
       "id": "qs-last-board-space-trait-step",
@@ -618,27 +618,27 @@
         "items"
       ],
       "kind": "mechanic",
-      "question": "Your carry holds two finished items and one item part. You give it another part. What happens?",
+      "question": "Your carry holds two finished items and one component. You give it another component. What happens?",
       "options": [
         {
           "id": "a",
-          "text": "The new part goes back to the bench, since the carry is full"
+          "text": "The new component goes back to the bench, since the carry is full"
         },
         {
           "id": "b",
-          "text": "The two parts join into its third finished item"
+          "text": "The two components join into its third finished item"
         },
         {
           "id": "c",
-          "text": "The new part replaces one of its finished items"
+          "text": "The new component replaces one of its finished items"
         },
         {
           "id": "d",
-          "text": "The parts stay apart, since parts combine on the bench"
+          "text": "The components stay apart, since components combine on the bench"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Two parts given to the same unit join into a finished item, and a unit can hold {{itemsPerUnit}} items, so the carry ends up with three. Nothing is replaced: the finished items it already holds stay where they are."
+      "explanation": "Two components given to the same unit join into a finished item, and a unit can hold {{itemsPerUnit}} items, so the carry ends up with three. Nothing is replaced: the finished items it already holds stay where they are."
     },
     {
       "id": "qs-special-item-board-size",
@@ -647,7 +647,7 @@
         "level-or-reroll"
       ],
       "kind": "mechanic",
-      "question": "You're level 7, and you give the item made from two special parts to a unit on your board. How many units can fight on your board now?",
+      "question": "You're level 7, and you give the item made from two special components to a unit on your board. How many units can fight on your board now?",
       "options": [
         {
           "id": "a",
@@ -663,7 +663,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Your level sets how many units can fight, so level 7 means 7, and the item from two special parts lets one more unit fight. It adds one space, not two, so the total is 8."
+      "explanation": "Your level sets how many units can fight, so level 7 means 7, and the item from two special components lets one more unit fight. It adds one space, not two, so the total is 8."
     },
     {
       "id": "qs-parts-before-your-carry",
@@ -673,7 +673,7 @@
       ],
       "kind": "scenario",
       "group": "parts-same-unit",
-      "question": "It's 2-5. The stage 1 monsters and the first carousel have left two item parts on your bench, but you haven't found your carry yet. Your strongest unit is a 2-star front-line unit on your board. What do you do with the parts?",
+      "question": "It's 2-5. The stage 1 monsters and the first carousel have left two components on your bench, but you haven't found your carry yet. Your strongest unit is a 2-star front-line unit on your board. What do you do with the components?",
       "options": [
         {
           "id": "a",
@@ -681,15 +681,15 @@
         },
         {
           "id": "b",
-          "text": "Keep the parts until you find your carry"
+          "text": "Keep the components until you find your carry"
         },
         {
           "id": "c",
-          "text": "Give one part each to two different units"
+          "text": "Give one component each to two different units"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Parts on the bench do nothing, while a finished item helps in every fight from now on, and selling its holder later puts the item back on your bench for your carry. Split across two units, the parts never join into a finished item at all."
+      "explanation": "Components on the bench do nothing, while a finished item helps in every fight from now on, and selling its holder later puts the item back on your bench for your carry. Split across two units, the components never join into a finished item at all."
     },
     {
       "id": "qs-tank-items-help-carry",
@@ -728,27 +728,27 @@
       ],
       "kind": "mistake",
       "group": "parts-same-unit",
-      "question": "A player puts one item part on their carry and the other on their main tank, expecting the two to make a finished item. What's the problem?",
+      "question": "A player puts one component on their carry and the other on their main tank, expecting the two to make a finished item. What's the problem?",
       "options": [
         {
           "id": "a",
-          "text": "They have to wait a round, since parts combine at the next fight"
+          "text": "They have to wait a round, since components combine at the next fight"
         },
         {
           "id": "b",
-          "text": "The parts join only when they go on the same unit"
+          "text": "The components join only when they go on the same unit"
         },
         {
           "id": "c",
-          "text": "They should keep the parts on the bench, since parts join there"
+          "text": "They should keep the components on the bench, since components join there"
         },
         {
           "id": "d",
-          "text": "Their tank can't hold parts, since only a carry combines items"
+          "text": "Their tank can't hold components, since only a carry combines items"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "You make a finished item by giving the two parts to the same unit, where they join. Spread across two units, each part stays half an item and never combines."
+      "explanation": "You make a finished item by giving the two components to the same unit, where they join. Spread across two units, each component stays half an item and never combines."
     },
     {
       "id": "qs-pricey-plan-rolled-low",

@@ -8,7 +8,7 @@ import rules from "@/data/rules.json";
 import { holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
-import { SITUATION_GUIDE, SLOT_OF, fitOf, plays, sentenceCount, traitCounts, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
+import { SITUATION_GUIDE, SLOT_OF, fitInput, fitOf, sentenceCount, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import { streakGold } from "@/lib/lessons/streaks";
 import { getQuizKit } from "@/lib/quizzes/load";
@@ -212,9 +212,7 @@ describe("augments: which card fits", () => {
   function rawFit(situationId: string, augmentId: string) {
     const s = file.situations.find((x) => x.id === situationId)!;
     const entry = file.augments[augmentId];
-    const trait = entry.trait ? lookup.trait(entry.trait) : undefined;
-    const playsTrait = trait ? plays(traitCounts(s.board, traitsOf), trait.breakpoints, trait.id) : undefined;
-    return fitOf(s.rule as Rule, { kind: entry.kind, pays: entry.pays, playsTrait });
+    return fitOf(s.rule as Rule, fitInput(entry, s, traitsOf, (id) => lookup.trait(id)?.breakpoints ?? []));
   }
 
   it("asks only moments with a quiz block: its three cards, the one best fit by the raw file, notes and takeaway", () => {

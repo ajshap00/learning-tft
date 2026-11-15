@@ -242,6 +242,8 @@ function Moment({ situation, part }: { situation: SituationView; part: "facts" |
         <span className={`${chip} ${f.streak > 0 ? "text-correct" : f.streak < 0 ? "text-retry" : "text-ink-muted"}`}>{streakWords(f.streak)}</span>
       </p>
       )}
+      {/* The moment's tab is neutral ("Moment 1"), so the facts the pick turns on (a strong opening, the 4-2 plan, missing items) are said here. */}
+      {part === "facts" && situation.quiz?.situation && <p className="m-0 max-w-prose text-sm leading-snug">{situation.quiz.situation}</p>}
       {/* Board and bench side by side from `sm`. */}
       {part === "board" && (
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-4">

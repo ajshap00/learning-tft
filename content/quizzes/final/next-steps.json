@@ -124,7 +124,7 @@
         "board-transitions"
       ],
       "kind": "scenario",
-      "question": "It's 5-1 and your health is 48. Your carry and main tank are 2-star, but one other core unit is still 1-star, and so is an extra unit you added for its trait. You hold 64 gold. What usually fits best?",
+      "question": "You're at 5-1 with medium health and 64 gold, and your carry and main tank are 2-star. One other core unit is still 1-star, and so is an extra unit you added for its trait. What usually fits best?",
       "options": [
         {
           "id": "a",
@@ -315,7 +315,7 @@
         "shop-odds"
       ],
       "kind": "scenario",
-      "question": "It's 3-2, your health is 84 and you've won your last four fights. Your board stays at a low level and rolls for cheap 3-stars: your carry is 2-star with two items, and two pairs sit on your bench. The players you'll meet look beatable, and scouting shows most of them level to 8 before they roll. What usually fits best?",
+      "question": "You've won four in a row at 3-2 with high health, and your 2-star carry holds two items. Your board stays at a low level and rolls for cheap 3-stars, two pairs sit on your bench, and the players you'll meet look beatable and mostly level to 8 before they roll. Do you spend to keep the streak or save?",
       "options": [
         {
           "id": "a",
@@ -368,7 +368,7 @@
         "who-gets-the-item"
       ],
       "kind": "scenario",
-      "question": "You hold three item parts. Two of them make a defensive item your main tank can use. The third is half of your carry's most important item, whose other half you don't have yet, and it could also pair with one of the others to make a damage item. Which do you build?",
+      "question": "You hold three components. Two of them make a defensive item your main tank can use. The third is half of your carry's most important item, whose other half you don't have yet, and it could also pair with one of the others to make a damage item. Which do you build?",
       "options": [
         {
           "id": "a",
@@ -376,15 +376,15 @@
         },
         {
           "id": "b",
-          "text": "The damage item, from the key part and one other"
+          "text": "The damage item, from the key component and one other"
         },
         {
           "id": "c",
-          "text": "The tank's item, from the other two parts"
+          "text": "The tank's item, from the other two components"
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The part left after building decides what you can finish next, so build the pair that leaves your carry's key part. The tank's item helps in every fight from now on, while parts waiting on the bench help in none."
+      "explanation": "The component left after building decides what you can finish next, so build the pair that leaves your carry's key component. The tank's item helps in every fight from now on, while components waiting on the bench help in none."
     },
     {
       "id": "ns-stop-holding-health-dropped",
@@ -393,7 +393,7 @@
         "streaks"
       ],
       "kind": "scenario",
-      "question": "At 3-1 you were healthy and winning, so you held a part your carry's most important item needs. It's now 4-1, you've lost your last three fights and your health is 34. That part and another on your bench make a different damage item your carry can use. What usually fits now?",
+      "question": "At 3-1 you were healthy and winning, so you held a component your carry's most important item needs. It's now 4-1, you've lost your last three fights and your health is 34. That component and another on your bench make a different damage item your carry can use. What usually fits now?",
       "options": [
         {
           "id": "a",
@@ -401,7 +401,7 @@
         },
         {
           "id": "b",
-          "text": "Keep holding the part, since your carry's key item needs it"
+          "text": "Keep holding the component, since your carry's key item needs it"
         },
         {
           "id": "c",
@@ -409,7 +409,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Holding a part only made sense while you were healthy and winning; with low health, build now, because an item helps in every fight while a part on the bench helps in none. A different damage item for your carry is usually fine, and streak gold doesn't make up for the health each loss costs."
+      "explanation": "Holding a component only made sense while you were healthy and winning; with low health, build now, because an item helps in every fight while a component on the bench helps in none. A different damage item for your carry is usually fine, and streak gold doesn't make up for the health each loss costs."
     },
     {
       "id": "ns-early-slam-not-stuck",
@@ -426,7 +426,7 @@
         },
         {
           "id": "b",
-          "text": "A finished item can be split back into its parts whenever you like"
+          "text": "A finished item can be split back into its components whenever you like"
         },
         {
           "id": "c",
@@ -438,7 +438,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An item stays on a unit until you sell it, and selling puts it back on your bench, so you can give it to a better holder later. A finished item can't be split back into parts, which is why early slams should favor items many units can use."
+      "explanation": "An item stays on a unit until you sell it, and selling puts it back on your bench, so you can give it to a better holder later. A finished item can't be split back into components, which is why early slams should favor items many units can use."
     },
     {
       "id": "ns-tempo-is-relative",
@@ -481,7 +481,7 @@
         },
         {
           "id": "b",
-          "text": "Split it back into its parts and build an ability power item instead"
+          "text": "Split it back into its components and build an ability power item instead"
         },
         {
           "id": "c",
@@ -489,7 +489,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "A finished item can't be split back into parts, so the question is who uses it best. Attack units grow stronger with attack damage and Magic units with ability power, so the marksman gets more from it than your Magic carry; that's why early slams should favor items many units can use."
+      "explanation": "A finished item can't be split back into components, so the question is who uses it best. Attack units grow stronger with attack damage and Magic units with ability power, so the marksman gets more from it than your Magic carry; that's why early slams should favor items many units can use."
     },
     {
       "id": "ns-two-damage-items-two-roles",
@@ -651,7 +651,7 @@
         },
         {
           "id": "c",
-          "text": "Those four items should have stayed as parts until late"
+          "text": "Those four items should have stayed as components until late"
         },
         {
           "id": "d",
@@ -659,7 +659,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Slamming was right, but items add up, so {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, and the carry and main tank get items before anyone else. Leaving them as parts would be worse, since parts help in no fights."
+      "explanation": "Slamming was right, but items add up, so {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, and the carry and main tank get items before anyone else. Leaving them as components would be worse, since components help in no fights."
     },
     {
       "id": "ns-carry-already-full",
@@ -803,7 +803,7 @@
       ],
       "kind": "scenario",
       "group": "front-falls-first",
-      "question": "It's 4-2. In your recent losses your front line falls first, and most enemy boards deal magic damage. Your main tank holds two health items. You hold three parts: one pair makes a defensive item with magic resist, another makes a damage item for your carry. What do you build?",
+      "question": "It's 4-2. In your recent losses your front line falls first, and most enemy boards deal magic damage. Your main tank holds two health items. You hold three components: one pair makes a defensive item with magic resist, another makes a damage item for your carry. What do you build?",
       "options": [
         {
           "id": "a",
@@ -819,11 +819,11 @@
         },
         {
           "id": "d",
-          "text": "Nothing yet, so the parts wait for later"
+          "text": "Nothing yet, so the components wait for later"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When the front falls first it gets the next upgrade, and a tank wants a mix: it already has health, and magic resist cuts the magic damage that's hitting it. Parts left on the bench help in no fights, so build now."
+      "explanation": "When the front falls first it gets the next upgrade, and a tank wants a mix: it already has health, and magic resist cuts the magic damage that's hitting it. Components left on the bench help in no fights, so build now."
     },
     {
       "id": "ns-more-tanks-no-damage",
@@ -942,7 +942,7 @@
         "board-transitions"
       ],
       "kind": "decision",
-      "question": "It's 4-2, your health is 48, and this round you leveled up to where 4-cost units show up far more often. Your board still has two 1-star 1-cost units without items, and your plan's 4-cost units haven't arrived. You hold 40 gold. What usually fits?",
+      "question": "You just leveled up at 4-2 to where 4-cost units show up far more often, and you hold 40 gold with medium health. Your board still has two 1-star 1-cost units without items, and your plan's 4-cost units haven't arrived. What usually fits?",
       "options": [
         {
           "id": "a",
@@ -968,7 +968,7 @@
         "tempo-and-slamming"
       ],
       "kind": "scenario",
-      "question": "It's 4-2 and your health is 32. Your carry is a 4-cost unit, you own two copies, and you've leveled up to where 4-cost units show up far more often. Scouting shows no other player holds a copy. You have 50 gold. What usually fits best?",
+      "question": "You're low on health at 4-2 with 50 gold, and you've leveled up to where 4-cost units show up far more often. Your carry is a 4-cost unit, you own two copies, and no other player holds one. Do you roll now or wait for the copies to show up?",
       "options": [
         {
           "id": "a",
@@ -1009,7 +1009,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Economy fits when you have health to spare, and gold suits a plan of saving now to spend later. A combat augment helps most when your health is low or your fights are close, and a trait augment only helps a board that plays that trait."
+      "explanation": "Your plan is to save now and spend around 4-1, and with 72 health you can afford the losses on the way. Gold adds straight to that plan. A combat augment is the pick when your health is low or your fights are close, or if you decided to stop losing now. A trait augment could grow that trait later, but it adds nothing to the gold you're saving."
     },
     {
       "id": "ns-direction-augment-strong-board",
@@ -1035,7 +1035,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your level 8 board is built and your health is low, so you need fights won soon, and a combat augment helps right away. Economy pays off later, which a low-health board may not reach. Augments that hand you new units help a board with no plan; switching now leaves you half-built while late losses cost a lot."
+      "explanation": "Your level 8 board is built and your health is low, so you need fights won soon, and a combat augment helps from the next fight. Economy would suit a healthy board headed to level 9, but a low-health board may not last until it pays. New units can set a direction for a board without one; yours is built, and switching now leaves you half-built while late losses cost a lot."
     },
     {
       "id": "ns-economy-early-vs-late",

@@ -120,9 +120,9 @@ export function resolveScenarioText(text: string, s: Pick<AdvancedScenario, "com
     const item = cat.item(id) ?? fail(`unknown item ${id}`);
     if (kind === "item") return item.name;
     if (!item.recipe) return fail(`${id} has no recipe`);
-    if (kind === "parts") return item.recipe.map((p) => cat.item(p)?.name ?? fail(`unknown part ${p}`)).join(" + ");
-    const left = partsLeft(s.components ?? [], item.recipe) ?? fail(`${id} can't be built from the held parts`);
-    if (left.length === 0) return "no parts";
+    if (kind === "parts") return item.recipe.map((p) => cat.item(p)?.name ?? fail(`unknown component ${p}`)).join(" + ");
+    const left = partsLeft(s.components ?? [], item.recipe) ?? fail(`${id} can't be built from the held components`);
+    if (left.length === 0) return "no components";
     return left.map((p) => cat.item(p)?.name ?? p).join(" and ");
   });
   const filled = named.replace(RULE_TOKEN, (_m, key: string) => {
@@ -233,7 +233,7 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
       for (const id of held) {
         const item = cat.item(id);
         if (!item) say(`${at}: item ${id} is not in the set data`);
-        else if (item.isComponent) say(`${at}: ${id} is an item part; units on the board hold finished items here`);
+        else if (item.isComponent) say(`${at}: ${id} is a component; units on the board hold finished items here`);
         else if (item.category === "emblem") say(`${at}: ${id} is an emblem, which would change the trait counts`);
       }
     }
@@ -244,7 +244,7 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
     const copies = new Map<string, number>();
     for (const u of [...board, ...bench]) if (u.stars < 3) copies.set(`${u.unitId}:${u.stars}`, (copies.get(`${u.unitId}:${u.stars}`) ?? 0) + 1);
     for (const [key, n] of copies) if (n >= rules.copiesToUpgrade) say(`${n} copies of ${key.replace(":", " at ")} stars would have combined`);
-    for (const id of s.components ?? []) if (!cat.item(id)?.isComponent) say(`component ${id} is not an item part of the set`);
+    for (const id of s.components ?? []) if (!cat.item(id)?.isComponent) say(`component ${id} is not a component of the set`);
     for (const id of s.items ?? []) {
       const item = cat.item(id);
       if (!item || item.isComponent) say(`item ${id} is not a finished item of the set`);
@@ -264,7 +264,7 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
         const item = cat.item(o.itemId);
         if (!item) say(`option ${o.id}: item ${o.itemId} is not in the set data`);
         else if (FROM_PARTS.has(s.kind) && !partsLeft(s.components ?? [], item.recipe))
-          say(`option ${o.id}: ${o.itemId} can't be built from the held parts`);
+          say(`option ${o.id}: ${o.itemId} can't be built from the held components`);
       }
     }
     if (!optionIds.has(s.answer)) say(`answer "${s.answer}" is not one of the options`);

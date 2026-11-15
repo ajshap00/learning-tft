@@ -10,6 +10,7 @@ import { PLACEHOLDER_AUGMENT_ICON, type SetDetails, type SetLookup } from "@/lib
 import {
   DEFAULT_AUGMENT_QUESTION,
   SLOTS,
+  fitInput,
   fitOf,
   plays,
   traitCounts,
@@ -41,7 +42,7 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
     },
     unit: (id) => {
       const unit = lookup.unit(id);
-      return unit && unit.traits.length > 0 ? { traits: unit.traits } : null;
+      return unit && unit.traits.length > 0 ? { traits: unit.traits, name: unit.name } : null;
     },
     trait: (id) => {
       const trait = lookup.trait(id);
@@ -110,7 +111,6 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
         const augment = lookup.augment(id)!;
         const saved = cat.augment(id)!;
         const trait = entry.trait ? traitOf(entry.trait) : undefined;
-        const playsTrait = trait ? plays(counts, trait.breakpoints, trait.id) : undefined;
         return {
           id,
           name: augment.name,
@@ -121,7 +121,7 @@ export function augmentChoiceView(setNumber: number, lookup: SetLookup): Augment
           kind: entry.kind,
           ...(entry.pays ? { pays: entry.pays } : {}),
           ...(trait ? { trait: { name: trait.name, iconUrl: trait.imageUrl } } : {}),
-          fit: fitOf(s.rule, { kind: entry.kind, pays: entry.pays, playsTrait }),
+          fit: fitOf(s.rule, fitInput(entry, s, (u) => lookup.unit(u)?.traits ?? [], (t) => traitOf(t)?.breakpoints ?? [])),
           why,
         };
       };

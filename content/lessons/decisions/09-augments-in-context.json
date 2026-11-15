@@ -32,7 +32,7 @@
       "heading": "Power now or scaling",
       "lines": [
         "Some augments add power now. Others are scaling, which means they grow over the game, like gold that keeps paying or a bonus that gets stronger.",
-        "Scaling suits high health and an early round, because you have time to collect what it pays.",
+        "Scaling suits high health and an early round when your board can hold its fights, because you have time to collect what it pays.",
         "Power now suits low health or close fights, because a reward you won't live to collect is worth nothing."
       ],
       "figure": {
@@ -124,7 +124,7 @@
   ],
   "mistake": "Taking the card that sounds strongest, whatever your board, often leaves you with a bonus that does little. A trait card for a trait you don't play, or an economy card at low health, rarely pays off. Pick for the board and moment you have.",
   "recap": [
-    "Early, scaling suits high health and power now suits low health or close fights; at the last augment, your plan decides.",
+    "Early, scaling needs high health and a board that holds; low health or close fights want power now. Later, your plan decides.",
     "Early, a card that points one way can set your plan; by the third augment round, switching boards rarely pays.",
     "An augment adds to a board that already exists, so the card that covers what it lacks usually beats a stronger-sounding one."
   ],
@@ -224,17 +224,17 @@
         {
           "id": "trait",
           "text": "The trait card, for one unit's trait",
-          "risk": "It helps only if you end up playing many units of that trait, and right now you have one."
+          "risk": "It helps most once you play several units of that trait, and right now you have one."
         }
       ],
       "bestOptionId": "economy",
       "matters": [
         "Your health is full and it's the first augment round, so many rounds are left for an economy card to pay you.",
         "Your board is already stronger than the boards you'll meet, so it can keep winning without a combat card.",
-        "The trait card fits only one of your units, so it doesn't fit your board yet."
+        "The trait card boosts only one of your units for now, so it adds less to this board."
       ],
       "why": [
-        "Healthy, early and ahead is when an economy card fits best, because you have the time and health to collect what it pays.",
+        "Your strong opening covers the fights, so the economy card has time to pay off while your board keeps winning.",
         "Your board already wins without help, so a combat card would mostly add power you don't need yet.",
         "Keep playing your strongest board and scout each round, so you notice if the other players start to catch up."
       ],
@@ -248,8 +248,8 @@
           "then": "It can be the best pick, especially for a board you know well, because it boosts units you already hold."
         },
         {
-          "if": "With a weak opening and no pairs",
-          "then": "Economy still fits, because it's early and you have few upgrades anyway. But plan the round you'll spend what it pays."
+          "if": "With a weak opening",
+          "then": "Economy is no longer the clear pick. A trait card your units share, or an emblem to build around, can be just as good, so your units and your plan decide."
         }
       ],
       "figure": {
@@ -303,8 +303,8 @@
       ],
       "why": [
         "By 4-2 your team plan decides, and a level 8 board takes the combat card, because it needs its fights won now.",
-        "It strengthens every fight from the next one, which buys time to find your carry's second copy.",
-        "The economy card is strong in general but weak for you here. The trait card is weak for this board at any health."
+        "It strengthens every fight from the next one, which buys time to find more copies of your carry.",
+        "The economy card is strong in general but weak for you here. The trait card is for a trait your board doesn't use, so it would need a new board."
       ],
       "changes": [
         {
@@ -313,7 +313,7 @@
         },
         {
           "if": "If the trait card fit your main trait",
-          "then": "It would be a fair pick, since it adds power to units you already field. But at 4-2, a level 8 board's best card is still the combat card."
+          "then": "It could be the best pick, because it adds power to several units you already field. Compare how many of your units each card helps."
         },
         {
           "if": "If your carry were missing its key items",

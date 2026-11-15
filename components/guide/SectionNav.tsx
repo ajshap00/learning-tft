@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useScrollFade } from "@/components/ui/useScrollFade";
 
 export type Section = { id: string; label: string };
 
@@ -16,14 +17,6 @@ export const SectionBarSearch = createContext<{ searching: boolean; setSearching
 /** The Top link at the bar's end: 44px, icon only, the word kept for screen readers and a tooltip. */
 const END_LINK =
   "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink focus-visible:-outline-offset-3";
-
-/** Fades the strip's edge where more links are hidden past it (none at an end it has reached). */
-const FADE = {
-  both: "[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-2rem),transparent)]",
-  start: "[mask-image:linear-gradient(to_right,transparent,black_1.5rem)]",
-  end: "[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]",
-  none: "",
-};
 
 /**
  * One sticky bar for a long page (the cheat sheet): the page's search first
@@ -54,8 +47,9 @@ export function SectionNav({
 }) {
   const [searching, setSearching] = useState(false);
   const [current, setCurrent] = useState<string | null>(null);
-  const [fade, setFade] = useState<keyof typeof FADE>("none");
   const strip = useRef<HTMLDivElement>(null);
+  // Which edges of the strip hide links (for the fade).
+  const fade = useScrollFade(strip);
 
   useEffect(() => {
     const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => el !== null);
@@ -77,25 +71,6 @@ export function SectionNav({
     };
   }, [sections]);
 
-  // Which edges of the strip hide links (for the fade).
-  useEffect(() => {
-    const el = strip.current;
-    if (!el) return;
-    const measure = () => {
-      const start = el.scrollLeft > 1;
-      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
-      setFade(start && end ? "both" : start ? "start" : end ? "end" : "none");
-    };
-    measure();
-    el.addEventListener("scroll", measure, { passive: true });
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    return () => {
-      el.removeEventListener("scroll", measure);
-      watch.disconnect();
-    };
-  }, []);
-
   // The strip (never the page) slides the section in view to its middle when that section changes.
   useEffect(() => {
     const el = strip.current;
@@ -114,7 +89,7 @@ export function SectionNav({
     <div className="sticky top-0 z-30 -mx-5 mt-8 flex min-h-13 items-stretch gap-2 border-b border-line bg-paper/95 px-5 backdrop-blur-md sm:mx-0 sm:px-0">
       {search && <SectionBarSearch.Provider value={{ searching, setSearching }}>{search}</SectionBarSearch.Provider>}
       <nav aria-label={label} className={`flex min-w-0 flex-1 items-stretch ${aside}`}>
-        <div ref={strip} className={`min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${FADE[fade]}`}>
+        <div ref={strip} className={`min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fade}`}>
           <ul className="m-0 flex h-full w-max list-none items-stretch p-0">
             {sections.map((s) => {
               const on = s.id === current;

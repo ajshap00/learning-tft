@@ -16,6 +16,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { calm, EASE_SNAP, MOTION, play } from "./motion";
+import { movedEnough } from "@/lib/game/drag";
 
 /** One fixed width, so the card does not jump between units. */
 const CARD_WIDTH = 304;
@@ -215,6 +216,7 @@ export function HoverCard({
   hover = true,
   title,
   shy = false,
+  touch = "tap",
 }: {
   card: ReactNode | (() => ReactNode);
   children: ReactNode;
@@ -236,6 +238,12 @@ export function HoverCard({
    * answer).
    */
   shy?: boolean;
+  /**
+   * How a finger opens it: "tap" (a tap toggles it) or "hold" (a press held still for a moment), for a trigger
+   * whose tap has a job of its own (a practice-round bench unit is picked up by a tap; a card opened by the tap
+   * could cover the slot and take the click). The mouse is the same either way.
+   */
+  touch?: "tap" | "hold";
 }) {
   const ref = useRef<HTMLElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -391,6 +399,10 @@ export function HoverCard({
         pointing
           ? (event: ReactPointerEvent) => {
               if (event.pointerType === "mouse" || cardRef.current?.contains(event.target as Node)) return;
+              if (touch === "hold") {
+                holdToOpen(event, me);
+                return;
+              }
               // Touch: a tap toggles this card; an inner trigger's tap wins over its outer one.
               event.stopPropagation();
               if (store.isActive(me)) store.close(me);
@@ -442,4 +454,46 @@ export function HoverCard({
         )}
     </Tag>
   );
+}
+
+/** How long a finger rests on a "hold" trigger before its card opens, in ms. */
+const HOLD_MS = 450;
+
+/**
+ * A "hold" trigger's press: the card opens once the finger has rested still for `HOLD_MS` (a move past the drag
+ * threshold, a lift or a cancel first leaves it shut, so the tap or drag does its own job). The click that ends
+ * a hold that opened the card is swallowed, so it never also picks the unit up.
+ */
+function holdToOpen(event: ReactPointerEvent, me: Entry) {
+  const from = { x: event.clientX, y: event.clientY };
+  const id = event.pointerId;
+  let opened = false;
+  const timer = window.setTimeout(() => {
+    opened = true;
+    store.open(me, false);
+  }, HOLD_MS);
+  const move = (e: PointerEvent) => {
+    if (e.pointerId === id && movedEnough(from, { x: e.clientX, y: e.clientY })) end();
+  };
+  const lift = (e: PointerEvent) => {
+    if (e.pointerId !== id) return;
+    end();
+    if (!opened) return;
+    const swallow = (c: Event) => {
+      c.stopPropagation();
+      c.preventDefault();
+    };
+    window.addEventListener("click", swallow, { capture: true, once: true });
+    // A finger's click comes a little after the lift (not in the same task, as a mouse's does).
+    window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 350);
+  };
+  function end() {
+    window.clearTimeout(timer);
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", lift);
+    window.removeEventListener("pointercancel", end);
+  }
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", lift);
+  window.addEventListener("pointercancel", end);
 }

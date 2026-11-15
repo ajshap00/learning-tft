@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { UnitView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
@@ -317,6 +317,7 @@ export function ShopCard({
   short = false,
   upgrade = false,
   deal,
+  fit = false,
 }: {
   unit: UnitView;
   traitIcons: Record<string, string | null>;
@@ -326,8 +327,14 @@ export function ShopCard({
   upgrade?: boolean;
   /** Position in a freshly dealt row (0 to 4): the card slides in, a little after the one before. */
   deal?: number;
+  /**
+   * The cheat sheet's phone layout: in a narrow card a one-word name never breaks mid-word; one too long for the
+   * card's width is set smaller and a little tighter to fit (lessons leave it out and look as before).
+   */
+  fit?: boolean;
 }) {
   const art = unit.splashUrl ?? unit.portraitUrl;
+  const squeeze = fit && !unit.name.includes(" ");
   // Dealt after a reroll: each card drops in a little after the one before.
   const dealt = usePlayOnMount<HTMLSpanElement>(FRAMES.deal, { speed: "move", id: "deal", delay: (deal ?? 0) * 55 }, deal !== undefined);
   const body = (
@@ -364,7 +371,14 @@ export function ShopCard({
         className={`flex flex-1 flex-wrap items-center justify-between gap-x-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1 py-1 text-[0.6875rem] leading-tight font-extrabold text-ink @[6.5rem]:px-1.5 @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
       >
         {/* The name is never cut short: a small card sets it a little smaller, and when it and the cost do not fit on one line, the cost moves under it. A one-word name too long for a phone's narrow card is hyphenated where the browser can. */}
-        <span className="min-w-0 break-words hyphens-auto">{unit.name}</span>
+        <span
+          className={`min-w-0 break-words hyphens-auto ${squeeze ? "@max-[6.5rem]:text-(length:--name-fit) @max-[6.5rem]:tracking-tight @max-[6.5rem]:break-normal" : ""}`}
+          // Sized from the card's width and the name's length (0.6em a letter: the widest measured is 0.58em), never above the
+          // card's own size; never broken inside the word, so the cost moves under a name that fills the line.
+          style={squeeze ? ({ "--name-fit": `min(0.6875rem, calc((100cqw - 0.5rem) / ${(unit.name.length * 0.6).toFixed(2)}))` } as CSSProperties) : undefined}
+        >
+          {unit.name}
+        </span>
         <span className={`ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular ${short ? "rounded-full bg-game-deep px-1 text-game-short" : ""}`}>
           <CoinIcon size={12} />
           {unit.cost}

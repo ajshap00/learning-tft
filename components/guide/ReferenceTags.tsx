@@ -26,3 +26,26 @@ export function LearnLink({ lesson, className = "mt-1" }: { lesson: { title: str
     </p>
   );
 }
+
+const KINDS = {
+  tool: { word: "Interactive", dot: "bg-primary" },
+  quick: { word: "Quick reference", dot: "bg-sky" },
+  learn: { word: "Background", dot: "bg-ink-muted" },
+} as const;
+
+export type SectionKindId = keyof typeof KINDS;
+
+/**
+ * The small line above a cheat sheet heading that says what kind of section it is: an interactive tool (the
+ * screen, item recipes, traits and units), a quick reference to scan (special items, leveling) or background
+ * reading (what is new, the words). A dot and a word, so it never rests on colour alone.
+ */
+export function SectionKind({ kind }: { kind: SectionKindId }) {
+  const { word, dot } = KINDS[kind];
+  return (
+    <p className="mb-1 flex items-center gap-2 text-sm font-bold text-ink-muted">
+      <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
+      {word}
+    </p>
+  );
+}

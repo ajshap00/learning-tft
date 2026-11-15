@@ -29,7 +29,8 @@ const END_LINK =
  * view (cream text plus `aria-current`). One 52px row at every width (so
  * `scroll-mt-20` headings clear it): when the links do not fit they scroll
  * sideways, the hidden side fades, and the strip keeps the section in view
- * centred. On phones the search starts as an icon; pressed, its field takes
+ * centred. While the search panel is open the bar rises above everything (z-50), so its results are never
+ * covered by The screen explorer's own sticky deck below it. On phones the search starts as an icon; pressed, its field takes
  * the bar and the links and Top step aside (`SectionBarSearch`). Without
  * JavaScript the links still jump; only the marking needs it.
  */
@@ -86,7 +87,7 @@ export function SectionNav({
   const aside = searching ? "max-sm:hidden" : "";
 
   return (
-    <div className="sticky top-0 z-30 -mx-5 mt-8 flex min-h-13 items-stretch gap-2 border-b border-line bg-paper/95 px-5 backdrop-blur-md sm:mx-0 sm:px-0">
+    <div className="sticky top-0 z-30 -mx-5 mt-8 flex has-[[data-search-panel][data-state=open]]:z-50 min-h-13 items-stretch gap-2 border-b border-line bg-paper/95 px-5 backdrop-blur-md sm:mx-0 sm:px-0">
       {search && <SectionBarSearch.Provider value={{ searching, setSearching }}>{search}</SectionBarSearch.Provider>}
       <nav aria-label={label} className={`flex min-w-0 flex-1 items-stretch ${aside}`}>
         <div ref={strip} className={`min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fade}`}>

@@ -9,7 +9,7 @@ import { useOpenEntry } from "./open-entry";
 
 function matches(entry: GlossaryEntry, query: string): boolean {
   if (query === "") return true;
-  return [entry.term, ...entry.alsoCalled, entry.meaning].some((text) => text.toLowerCase().includes(query));
+  return [entry.term, ...entry.alsoCalled, entry.meaning, entry.example ?? ""].some((text) => text.toLowerCase().includes(query));
 }
 
 /** Opens the fold around a word (its group's <details>) and scrolls to it. Returns the fold's group name. */
@@ -37,7 +37,8 @@ function withGroup(prev: ReadonlySet<string>, name: string, isOpen: boolean): Re
 
 /**
  * The cheat sheet's glossary: every word in its group, each group a fold
- * (closed at first, so the list stays short on a phone), with a search box
+ * (only the first open at first, so the list stays short on a phone), a short
+ * example under the words that need one, with a search box
  * that filters as you type (term, other names and meaning) and opens every
  * group with a match, plus a live count. The full list is rendered on the
  * server inside native <details>, so it reads fine without JavaScript; the
@@ -50,7 +51,8 @@ function withGroup(prev: ReadonlySet<string>, name: string, isOpen: boolean): Re
 export function GlossaryList({ glossary }: { glossary: Glossary }) {
   const [query, setQuery] = useState("");
   const [lit, setLit] = useState<string | null>(null);
-  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
+  // The first group (the basics a beginner meets first) starts open; the rest wait folded.
+  const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(glossary.groups.slice(0, 1).map((g) => g.name)));
   const inputId = useId();
   const q = query.trim().toLowerCase();
   const groups = glossary.groups
@@ -182,6 +184,12 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                       )}
                     </dt>
                     <dd className="mt-1 max-w-prose text-base">{entry.meaning}</dd>
+                    {entry.example && (
+                      <dd className="mt-1.5 max-w-prose border-l-2 border-accent pl-3 text-sm text-ink-muted">
+                        <span className="font-bold text-ink">Example: </span>
+                        {entry.example}
+                      </dd>
+                    )}
                     {(entry.lesson || entry.see.length > 0) && (
                       <dd className="mt-1 flex flex-wrap items-center gap-x-4 text-sm">
                         {entry.lesson && (

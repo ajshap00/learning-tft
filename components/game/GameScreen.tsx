@@ -317,6 +317,21 @@ export function GameScreen({
   }
 
   /** Picked from the row of names: also bring that part into view down the page. */
+  /** The cheat sheet: the part before or after the picked one (wrapping), picked and shown. */
+  function stepPart(by: 1 | -1) {
+    const at = ORDER.indexOf(picked ?? highlight ?? "board");
+    const next = ORDER[(at + by + ORDER.length) % ORDER.length];
+    pickAndShow(next);
+    return next;
+  }
+  // The cheat sheet: the left and right arrow keys move along the part buttons, picking each one.
+  function onPartKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const next = stepPart(event.key === "ArrowRight" ? 1 : -1);
+    partRow.current?.querySelector<HTMLElement>(`[data-area="${next}"]`)?.focus();
+  }
+
   function pickAndShow(id: ScreenAreaId) {
     pick(id);
     const target = arena.current?.querySelector<HTMLElement>(`[data-part="${id}"]`);
@@ -522,6 +537,7 @@ export function GameScreen({
           ref={partRow}
           role="group"
           aria-label="Parts of the game screen"
+          onKeyDown={reference ? onPartKey : undefined}
           className={`relative flex gap-1 overflow-x-auto rounded-t-card border-b border-line p-1.5 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible ${
             reference ? `max-sm:rounded-none max-sm:px-2 max-sm:py-1 ${rowFade}` : ""
           }`}
@@ -570,6 +586,22 @@ export function GameScreen({
                 </span>
               </span>
             </p>
+            {/* From sm: step to the part before or after, so a reader can walk the whole screen in order. */}
+            <span className="mr-2 mb-1.5 hidden shrink-0 gap-1 sm:flex">
+              {([-1, 1] as const).map((by) => (
+                <button
+                  key={by}
+                  type="button"
+                  onClick={() => stepPart(by)}
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control text-ink-muted ring-1 ring-line transition-colors duration-150 hover:bg-raised hover:text-ink"
+                >
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={by === 1 ? "M5 2.5 9.5 7 5 11.5" : "M9 2.5 4.5 7 9 11.5"} />
+                  </svg>
+                  <span className="sr-only">{by === 1 ? "Next part" : "Previous part"}</span>
+                </button>
+              ))}
+            </span>
             {area && clamped && (
               <button
                 type="button"

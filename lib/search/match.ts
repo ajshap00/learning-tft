@@ -46,6 +46,10 @@ export type SearchEntry = {
   icon?: SearchIcon;
   /** The lesson that teaches it, when one clearly does. */
   lesson?: { title: string; href: string };
+  /** A component (an item that builds others). */
+  component?: true;
+  /** A built item's two components, by entry id (the result shows them as "A + B"). */
+  recipe?: [string, string];
 };
 
 /**
@@ -170,7 +174,26 @@ export type SearchResult = {
   counts: Record<SearchCategory, number>;
   /** True when nothing matched directly and the hits are near spellings. */
   fuzzy: boolean;
+  /**
+   * When the query names a component ("tear"): that component's id and every item it builds, in their order in `hits`
+   * starting at index `at` (after the component and any other entry whose name matches as well, such as another item
+   * starting with the same word), so the panel can label the group and never cut it.
+   */
+  builds: { from: string; ids: string[]; at: number } | null;
 };
+
+/**
+ * Every item a component builds, by entry id: the item made from two of it first, then the rest in the order of the
+ * other component (the components' own order in the index), so a list reads the same way as the recipe picker.
+ */
+export function componentBuilds(index: PreparedEntry[], componentId: string): string[] {
+  const order = new Map(index.filter((p) => p.entry.component).map((p, i) => [p.entry.id, i]));
+  const other = (recipe: [string, string]) => (recipe[0] === componentId ? recipe[1] : recipe[0]);
+  return index
+    .flatMap((p) => (p.entry.recipe?.includes(componentId) ? [{ id: p.entry.id, other: other(p.entry.recipe) }] : []))
+    .sort((a, b) => (a.other === componentId ? -1 : b.other === componentId ? 1 : (order.get(a.other) ?? 99) - (order.get(b.other) ?? 99)))
+    .map((b) => b.id);
+}
 
 /**
  * Search the prepared index. The filter and the query combine: an empty
@@ -182,7 +205,7 @@ export function search(index: PreparedEntry[], query: string, filter: SearchFilt
   const counts: Record<SearchCategory, number> = { unit: 0, item: 0, trait: 0, augment: 0, term: 0 };
   if (q === "") {
     for (const p of index) counts[p.entry.c] += 1;
-    return { hits: filter === "all" ? [] : index.filter((p) => p.entry.c === filter).map((p) => p.entry), counts, fuzzy: false };
+    return { hits: filter === "all" ? [] : index.filter((p) => p.entry.c === filter).map((p) => p.entry), counts, fuzzy: false, builds: null };
   }
   let scored = index.map((p) => ({ p, score: scoreEntry(p, q) })).filter((s) => s.score > 0);
   let fuzzy = false;
@@ -201,7 +224,30 @@ export function search(index: PreparedEntry[], query: string, filter: SearchFilt
         a.p.name.localeCompare(b.p.name),
     )
     .map((s) => s.p.entry);
-  return { hits, counts, fuzzy };
+  // A query of 3 or more letters that starts a component's name, or one of its words ("tear", "goddess"), lists that component and then
+  // everything it builds, ahead of other matches (which keep their order after them).
+  const part =
+    (filter === "all" || filter === "item") && q.length >= 3
+      ? scored
+          .filter((s) => s.p.entry.component && s.score >= 800)
+          .sort((a, b) => b.score - a.score || a.p.name.length - b.p.name.length)[0]?.p.entry
+      : undefined;
+  if (!part) return { hits, counts, fuzzy, builds: null };
+  const ids = componentBuilds(index, part.id);
+  const byId = new Map(index.map((p) => [`${p.entry.c}:${p.entry.id}`, p.entry]));
+  const group = ids.map((id) => byId.get(`item:${id}`)).filter((e): e is SearchEntry => Boolean(e));
+  const inGroup = new Set([part, ...group]);
+  for (const e of group) if (!scored.some((s) => s.p.entry === e)) counts.item += 1;
+  // Entries whose own name matches as well as the component's ("giant" also finds Giant Slayer) stay above its builds.
+  const partScore = scored.find((s) => s.p.entry === part)?.score ?? 0;
+  const peers = new Set(scored.filter((s) => s.score >= partScore && !inGroup.has(s.p.entry)).map((s) => s.p.entry));
+  const top = [part, ...hits.filter((h) => peers.has(h))];
+  return {
+    hits: [...top, ...group, ...hits.filter((h) => !inGroup.has(h) && !peers.has(h))],
+    counts,
+    fuzzy,
+    builds: { from: part.id, ids: group.map((e) => e.id), at: top.length },
+  };
 }
 
 /** Page anchors of the cheat sheet's own entries (ids from the set data are safe in an anchor). */

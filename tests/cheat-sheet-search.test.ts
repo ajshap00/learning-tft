@@ -164,10 +164,10 @@ describe("lesson links from the lessons' taught words", () => {
       {
         name: "A",
         entries: [
-          { term: "interest", anchor: "word-interest", alsoCalled: [], meaning: "m", group: "A", lesson: null, see: [] },
-          { term: "3-star", anchor: "word-3-star", alsoCalled: [], meaning: "m", group: "A", lesson: null, see: [] },
-          { term: "component", anchor: "word-component", alsoCalled: ["item part"], meaning: "m", group: "A", lesson: null, see: [] },
-          { term: "streak", anchor: "word-streak", alsoCalled: [], meaning: "m", group: "A", lesson: { title: "Own", href: "/own" }, see: [] },
+          { term: "interest", anchor: "word-interest", alsoCalled: [], example: null, meaning: "m", group: "A", lesson: null, see: [] },
+          { term: "3-star", anchor: "word-3-star", alsoCalled: [], example: null, meaning: "m", group: "A", lesson: null, see: [] },
+          { term: "component", anchor: "word-component", alsoCalled: ["item part"], example: null, meaning: "m", group: "A", lesson: null, see: [] },
+          { term: "streak", anchor: "word-streak", alsoCalled: [], example: null, meaning: "m", group: "A", lesson: { title: "Own", href: "/own" }, see: [] },
         ],
       },
     ],

@@ -73,8 +73,8 @@ function itemsFacts(games: Graded<"items">[]): string[] {
   const loose = games.map((g) => g.facts.looseComponents);
   const total = loose.reduce((a, b) => a + b, 0);
   const facts = [
-    `Every item part was built in ${ofGames(loose.filter((l) => l === 0).length, games.length)}.`,
-    `${total} item ${total === 1 ? "part was" : "parts were"} left unbuilt across these games.`,
+    `Every component was built in ${ofGames(loose.filter((l) => l === 0).length, games.length)}.`,
+    `${total} ${total === 1 ? "component was" : "components were"} left unbuilt across these games.`,
   ];
   const long = games.filter((g) => g.facts.carryRuleApplies);
   if (long.length > 0) {

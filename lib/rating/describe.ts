@@ -70,7 +70,7 @@ export function biggestItemProblem(p: ItemPenalties): keyof ItemPenalties | null
 const DAMAGE_WORDS = { attack: "attack damage", magic: "ability power" } as const;
 
 function itemsLine(f: Extract<GradedArea, { area: "items" }>["facts"]): string {
-  const stray = f.looseComponents === 1 ? " One spare item part had nothing to combine with." : "";
+  const stray = f.looseComponents === 1 ? " One spare component had nothing to combine with." : "";
   switch (biggestItemProblem(f.penalties)) {
     case "wrongRole": {
       const first = f.wrongRole[0];
@@ -83,7 +83,7 @@ function itemsLine(f: Extract<GradedArea, { area: "items" }>["facts"]): string {
       return `${w.unit} deals ${w.damage} damage but held ${other} items (${listText(w.items)}): give it ${DAMAGE_WORDS[w.damage]} items instead.`;
     }
     case "looseComponents":
-      return `${plural(f.looseComponents, "item part", "item parts")} left unbuilt on ${listText(f.looseOn)}: combine them into finished items before your last fights.`;
+      return `${plural(f.looseComponents, "component", "components")} left unbuilt on ${listText(f.looseOn)}: combine them into finished items before your last fights.`;
     case "noFullCarry":
       return f.carry
         ? `Your main carry ${f.carry.name} held ${plural(f.carryItems, "finished item", "finished items")}: stack ${ITEMS.fullCarryItems} on it so it can win fights.`
@@ -181,7 +181,7 @@ export function selfChecks(areas: { area: string; status: string; facts?: unknow
     gold
       ? `When did you spend? The grade only sees the ${gold.goldLeft} gold you held at the end, not whether you sat on gold while your health dropped.`
       : "When did you spend? The grade only sees the gold you held at the end.",
-    "Item parts on your bench aren't in Riot's record, so only parts on your units count here.",
+    "Components on your bench aren't in Riot's record, so only components on your units count here.",
     `Team strength comes from the final boards. Players knocked out early leave earlier, weaker teams, so ${AREA_INFO.positioning.name} is a rough guide.`,
     `${AREA_INFO.scouting.name} compares final teams only. It can't see whose boards you looked at, what your shops offered or who changed plans during the game.`,
     "It doesn't yet judge how strong your team plan was this patch. That comes in a later update.",

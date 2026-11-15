@@ -46,10 +46,10 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 
   items: ({ looseComponents, hasFullCarry, unitsWithFinishedItems }, score) => {
     if (looseComponents === 0 && hasFullCarry) {
-      return `You ended with your items built: your main carry held ${ITEMS.fullCarryItems} finished items, and no item parts were left unbuilt.`;
+      return `You ended with your items built: your main carry held ${ITEMS.fullCarryItems} finished items, and no components were left unbuilt.`;
     }
     if (looseComponents === 0 && unitsWithFinishedItems > 0) {
-      return `You combined every item part into a finished item, and gave them to ${plural(unitsWithFinishedItems, "unit", "units")}.`;
+      return `You combined every component into a finished item, and gave them to ${plural(unitsWithFinishedItems, "unit", "units")}.`;
     }
     if (hasFullCarry) return `You gave your main carry ${ITEMS.fullCarryItems} finished items, so it could carry your team.`;
     return `Your items scored ${num(score)} out of 100.`;
@@ -83,11 +83,11 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
       case "wrongDamage":
         return `Next time, try giving your main carry items for its damage type. ${f.wrongDamage!.unit} deals ${f.wrongDamage!.damage} damage and held ${listText(f.wrongDamage!.items)}.`;
       case "looseComponents":
-        return `Next time, try combining item parts into finished items. ${plural(f.looseComponents, "item part was", "item parts were")} still unbuilt when your game ended.`;
+        return `Next time, try combining components into finished items. ${plural(f.looseComponents, "component was", "components were")} still unbuilt when your game ended.`;
       case "noFullCarry":
         return `Next time, try putting ${ITEMS.fullCarryItems} finished items on one strong unit. Your main carry had ${f.carryItems} when your game ended.`;
       case "fewItems":
-        return `Next time, try combining item parts as soon as they make an item your team can use. Your team held ${f.finishedItems} finished items; the top-4 teams held about ${num(f.top4MedianFinishedItems)}.`;
+        return `Next time, try combining components as soon as they make an item your team can use. Your team held ${f.finishedItems} finished items; the top-4 teams held about ${num(f.top4MedianFinishedItems)}.`;
       case "lowValue":
         return `Next time, try keeping finished items on units that stay on your final team. ${listText(f.lowValue.map((w) => w.unit))} held items as 1-star units.`;
       default:

@@ -5,7 +5,7 @@ import { ChevronDownIcon, CheckIcon, RetryIcon } from "@/components/lesson/icons
 import { SHEET_LABEL } from "@/components/paper/links";
 import { Sheet } from "@/components/paper/Sheet";
 import { Collapse } from "@/components/ui/Collapse";
-import { reviewItems, type ReviewItem } from "@/lib/quizzes/review";
+import { explanationAfterAnswer, reviewItems, type ReviewItem } from "@/lib/quizzes/review";
 import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 
@@ -130,7 +130,7 @@ function ReviewRow({ item: { question: q, index, picked, correct } }: { item: Re
           </div>
         )}
       </dl>
-      <p className="m-0 mt-3 max-w-prose leading-snug text-ink-muted">{q.explanation}</p>
+      <p className="m-0 mt-3 max-w-prose leading-snug text-ink-muted">{answer ? explanationAfterAnswer(q.explanation, answer.text) : q.explanation}</p>
       {!correct && (
         <div className="mt-3">
           <QuizFeedback question={q} picked={picked} />

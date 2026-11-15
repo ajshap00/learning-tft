@@ -13,6 +13,7 @@ import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } fr
 import type { SetLookup } from "@/lib/sets/lookup";
 import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, xpToNext, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
 import { offeredSubjects } from "./bank";
+import { reviewLessons, type ReviewLessons } from "./hub";
 import { toQuizKit, validateScenarios, type KitExtras } from "./kit";
 import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData, type QuizSubject } from "./types";
 
@@ -165,11 +166,12 @@ export function getQuizKit(): QuizKit | null {
 }
 
 /**
- * The subjects the quizzes page offers for the current set (bank.ts
- * `offeredSubjects`), or none without set data. For the learning report on
- * Profile, so its next step is always a subject /quizzes can start.
+ * For the learning report on Profile, from one kit: the subjects the quizzes
+ * page offers for the current set (bank.ts `offeredSubjects`), so its next
+ * step is always a subject /quizzes can start, and each subject's lesson to
+ * read again (hub.ts `reviewLessons`). Nothing without set data.
  */
-export function getOfferedSubjects(): QuizSubject[] {
+export function getReportQuizzes(): { subjects: QuizSubject[]; lessons: ReviewLessons } {
   const kit = getQuizKit();
-  return kit ? offeredSubjects(kit) : [];
+  return kit ? { subjects: offeredSubjects(kit), lessons: reviewLessons(kit) } : { subjects: [], lessons: {} };
 }

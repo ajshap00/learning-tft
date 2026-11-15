@@ -6,18 +6,18 @@ import { Container } from "@/components/ui/Container";
 import { QUIZ } from "@/config/quiz";
 import { TRACK_IDS, getLesson, getLessons, getTrack, isTrackId } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
-import { subjectLessons } from "@/lib/quizzes/hub";
+import { reviewLessons, type ReviewLessons } from "@/lib/quizzes/hub";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { getQuizKit } from "@/lib/quizzes/load";
-import type { QuizKit, QuizSubject } from "@/lib/quizzes/types";
+import type { QuizSubject } from "@/lib/quizzes/types";
 
 export const metadata: Metadata = { title: "Quizzes · Learning TFT" };
 
-/** Each subject's icon: that of the lesson its questions link to most. */
-function subjectIcons(kit: QuizKit): SubjectIcons {
+/** Each subject's icon: that of the lesson its questions link to most (its lesson to read again). */
+function subjectIcons(lessons: ReviewLessons): SubjectIcons {
   const out: SubjectIcons = {};
-  for (const [subject, list] of Object.entries(subjectLessons(kit)) as [QuizSubject, { href: string }[]][]) {
-    const [, , track, id] = list[0]?.href.split("/") ?? [];
+  for (const [subject, lesson] of Object.entries(lessons) as [QuizSubject, { href: string }][]) {
+    const [, , track, id] = lesson.href.split("/");
     const icon = isTrackId(track) ? getLesson(track, id)?.icon : undefined;
     if (icon) out[subject] = icon;
   }
@@ -42,6 +42,7 @@ function quizTracks(): QuizTrackInfo[] {
  */
 export default function QuizzesPage() {
   const kit = getQuizKit();
+  const lessons = kit ? reviewLessons(kit) : {};
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Quizzes</h1>
@@ -51,7 +52,7 @@ export default function QuizzesPage() {
       </p>
       <div className="mt-8">
         {kit ? (
-          <QuizHome kit={splitQuizKit(kit).base} icons={subjectIcons(kit)} tracks={quizTracks()} />
+          <QuizHome kit={splitQuizKit(kit).base} icons={subjectIcons(lessons)} reviewLessons={lessons} tracks={quizTracks()} />
         ) : (
           <p className="max-w-prose text-lg">
             The set data is not downloaded yet, so there are no questions to ask. Meanwhile, the{" "}

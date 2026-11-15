@@ -7,7 +7,9 @@ import { emptyGradebook, recordAnswer, strongestAndLowest, subjectGrade, type Gr
 import { quizHubState } from "@/lib/quizzes/hub";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { getQuizKit } from "@/lib/quizzes/load";
-import { missedLessons, recentTrend, reviewItems, trendWords } from "@/lib/quizzes/review";
+import { seededRng } from "@/lib/game/sandbox";
+import { allAugmentFit, makeSpendOrSave } from "@/lib/quizzes/makers";
+import { MAX_MISSED_LESSONS, explanationAfterAnswer, isLowScore, missedLessons, recentTrend, reviewItems, trendWords } from "@/lib/quizzes/review";
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 
 const q = (id: string, lesson?: string) => ({ id, correctOptionId: "a", ...(lesson ? { lesson: { title: lesson, href: `/lessons/x/${lesson}` } } : {}) });
@@ -47,6 +49,12 @@ describe("missedLessons", () => {
   it("gives the missed questions' lessons, most missed first, ties in the order asked, once each", () => {
     const questions = [q("1", "gold"), q("2", "items"), q("3", "items"), q("4", "shop"), q("5", "gold")];
     expect(missedLessons(questions, ["b", "b", "b", "b", "a"]).map((l) => l.title)).toEqual(["items", "gold", "shop"]);
+  });
+
+  it("lists every missed lesson up to five", () => {
+    const five = ["gold", "items", "shop", "traits", "roles"].map((l, i) => q(String(i), l));
+    expect(missedLessons(five, ["b", "b", "b", "b", "b"]).map((l) => l.title)).toEqual(["gold", "items", "shop", "traits", "roles"]);
+    expect(missedLessons([...five, q("6", "boards")], ["b", "b", "b", "b", "b", "b"])).toHaveLength(MAX_MISSED_LESSONS);
   });
 
   it("is empty when nothing was missed or the misses have no lesson", () => {
@@ -114,5 +122,41 @@ describe("offered subjects", () => {
     expect(r.subjects.total).toBe(2);
     const all = learningReport(tracks, everyLesson, book({ gold: "11111", shop: "10" }), passed);
     expect(all.practice.subject).toBe("items");
+  });
+});
+
+describe("isLowScore", () => {
+  it("is a share right in the Getting there or Room to grow range", () => {
+    expect(isLowScore(0, 5)).toBe(true);
+    expect(isLowScore(2, 5)).toBe(true);
+    expect(isLowScore(3, 5)).toBe(false);
+    expect(isLowScore(5, 5)).toBe(false);
+    expect(isLowScore(0, 0)).toBe(false);
+  });
+});
+
+describe("explanationAfterAnswer", () => {
+  it("drops the answer's name when it opens the explanation as its own sentence", () => {
+    expect(explanationAfterAnswer("Rich Get Richer. You are healthy, so gold now pays later.", "Rich Get Richer")).toBe("You are healthy, so gold now pays later.");
+    expect(explanationAfterAnswer("Pandora's Items? Only when you hold spare components.", "Pandora's Items?")).toBe("Only when you hold spare components.");
+  });
+
+  it("keeps an explanation where the name is part of a sentence, or missing", () => {
+    expect(explanationAfterAnswer("Ahri has Arcanist. Put it on the board.", "Ahri")).toBe("Ahri has Arcanist. Put it on the board.");
+    expect(explanationAfterAnswer("Gold above 50 earns nothing.", "Hold")).toBe("Gold above 50 earns nothing.");
+    expect(explanationAfterAnswer("Hold.", "Hold")).toBe("Hold.");
+  });
+
+  it("names the answer once on augment and spend-or-save questions", () => {
+    const kit = getQuizKit();
+    if (!kit) return;
+    const questions = [...allAugmentFit(kit, seededRng(3)), ...[1, 2, 3, 4, 5].flatMap((s) => makeSpendOrSave(kit, seededRng(s)) ?? [])];
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) {
+      const answer = q.options.find((o) => o.id === q.correctOptionId)!.text;
+      const after = explanationAfterAnswer(q.explanation, answer);
+      // When an explanation opens with the answer as a sentence, that sentence goes ("X pays 7 gold…" may follow).
+      expect(after.startsWith(/[.!?]$/.test(answer) ? `${answer} ` : `${answer}.`)).toBe(false);
+    }
   });
 });

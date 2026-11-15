@@ -4,8 +4,10 @@ import {
   GRADEBOOK_KEY,
   allGrades,
   emptyGradebook,
+  gradeBarScore,
   gradebookChanges,
   letterForShare,
+  needsReview,
   loadGradebook,
   mergeGradebooks,
   parseGradebook,
@@ -284,5 +286,26 @@ describe("stampUntimed", () => {
     }
     // Every answer now has a time, so uploading it twice keeps one copy.
     expect(mergeGradebooks(stamped, stamped, QUIZ.windowSize)).toEqual(stamped);
+  });
+});
+
+describe("needsReview", () => {
+  it("is true for Getting there (C) and Room to grow (D) only", () => {
+    expect(["S", "A", "B", "C", "D"].map((l) => needsReview(l as never))).toEqual([false, false, false, true, true]);
+    expect(needsReview(null)).toBe(false);
+  });
+});
+
+describe("gradeBarScore", () => {
+  it("fills by answers toward a grade until the letter, then by share right", () => {
+    let b = emptyGradebook();
+    expect(gradeBarScore(subjectGrade(b, "gold"))).toBeNull();
+    b = recordAnswer(b, "gold", true, undefined, 1);
+    // One right answer of the 5 a letter needs: a fifth of the bar, never a full one.
+    expect(gradeBarScore(subjectGrade(b, "gold"))).toBe((1 / QUIZ.minAnswers) * 100);
+    for (let i = 0; i < QUIZ.minAnswers - 1; i++) b = recordAnswer(b, "gold", i === 0, undefined, 2 + i);
+    const g = subjectGrade(b, "gold");
+    expect(g.letter).not.toBeNull();
+    expect(gradeBarScore(g)).toBe(g.share! * 100);
   });
 });

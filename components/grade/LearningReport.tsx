@@ -6,6 +6,7 @@ import { lookOf } from "@/components/hub/looks";
 import { CheckIcon, StarIcon } from "@/components/lesson/icons";
 import { useProgress } from "@/components/lesson/useProgress";
 import { finalQuizHref, finalStatusLine } from "@/components/quiz/final/status";
+import { ReadAgain } from "@/components/quiz/ReadAgain";
 import { useFinalDevice } from "@/components/quiz/final/useFinalQuiz";
 import { useGradebook } from "@/components/quiz/useGradebook";
 import { GradeBar } from "@/components/paper/GradeBar";
@@ -25,6 +26,8 @@ import {
   type ReportTrack,
   type ReportTrackState,
 } from "@/lib/player/learning-report";
+import { gradeBarScore, needsReview } from "@/lib/quizzes/gradebook";
+import type { ReviewLessons } from "@/lib/quizzes/hub";
 import type { QuizSubject } from "@/lib/quizzes/types";
 
 /** Where the full quiz gradebook lives (the quizzes page's gradebook sheet; it may be folded on that device). */
@@ -45,7 +48,16 @@ const lessonHref = (track: TrackId, id: string) => `/lessons/${track}/${id}`;
  * with its best score. Nothing shows until the stores are read, so nothing
  * flashes.
  */
-export function LearningReport({ tracks, subjects }: { tracks: ReportTrack[]; subjects?: QuizSubject[] }) {
+export function LearningReport({
+  tracks,
+  subjects,
+  reviewLessons = {},
+}: {
+  tracks: ReportTrack[];
+  subjects?: QuizSubject[];
+  /** Each subject's lesson to read again (lib/quizzes/load.ts `getReportQuizzes`), linked under a low highlighted grade. */
+  reviewLessons?: ReviewLessons;
+}) {
   const { progress, ready: progressReady } = useProgress();
   const { book, ready: bookReady } = useGradebook();
   const { device, ready: finalReady } = useFinalDevice();
@@ -68,7 +80,7 @@ export function LearningReport({ tracks, subjects }: { tracks: ReportTrack[]; su
           Everything you have finished so far, from the lessons, practice quizzes and final quizzes.
         </p>
       </header>
-      {!ready ? <ReportSkeleton /> : <ReportBody report={report} />}
+      {!ready ? <ReportSkeleton /> : <ReportBody report={report} reviewLessons={reviewLessons} />}
     </Sheet>
   );
 }
@@ -87,7 +99,7 @@ function ReportSkeleton() {
   );
 }
 
-function ReportBody({ report }: { report: Report }) {
+function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: ReviewLessons }) {
   const { lessons, finals, subjects } = report;
   return (
     <>
@@ -125,7 +137,7 @@ function ReportBody({ report }: { report: Report }) {
         </ul>
       </section>
 
-      {report.started && <QuizHighlights report={report} />}
+      {report.started && <QuizHighlights report={report} reviewLessons={reviewLessons} />}
 
       {report.learned.length > 0 && (
         <section aria-labelledby="report-learned" className="mx-5 mt-6 border-t border-line pt-4 sm:mx-6">
@@ -306,24 +318,32 @@ function FinalLine({ track }: { track: ReportTrackState }) {
   );
 }
 
-/** Practice quiz highlights: the strongest and lowest subjects (two rows, not the full gradebook) and the next one up. */
-function QuizHighlights({ report }: { report: Report }) {
-  const { strongest, lowest, practice } = report;
-  const rows: SheetSubject[] = [];
-  const toRow = (s: ReportSubject, mark: "strongest" | "lowest"): SheetSubject => ({
+/**
+ * Practice quiz highlights: the strongest and lowest subjects (two rows, not the full gradebook), or the one graded
+ * subject while it is the only one, with "Read again: <lesson>" under a low grade, and the next one up.
+ */
+function QuizHighlights({ report, reviewLessons }: { report: Report; reviewLessons: ReviewLessons }) {
+  const { strongest, lowest, onlyGraded, practice } = report;
+  const rows: (SheetSubject & { review?: { title: string; href: string } })[] = [];
+  const toRow = (s: ReportSubject, mark: "strongest" | "lowest" | "only") => ({
     key: `${mark}-${s.subject}`,
     name: s.name,
     letter: s.letter,
-    score: s.share === null ? null : s.share * 100,
+    score: gradeBarScore(s),
     note: `${s.correct} of ${s.answered} right`,
     strongest: mark === "strongest",
     // The lowest subject gets "try this next!" only when it is the quizzes page's next subject too; otherwise a quiet tag.
     focus: mark === "lowest" && s.subject === practice.subject,
     lowest: mark === "lowest",
+    review: mark !== "strongest" && needsReview(s.letter) ? reviewLessons[s.subject] : undefined,
   });
   if (strongest) rows.push(toRow(strongest, "strongest"));
   if (lowest) rows.push(toRow(lowest, "lowest"));
-  const upNext = practice.subject !== lowest?.subject && practice.subject !== strongest?.subject;
+  if (onlyGraded) rows.push(toRow(onlyGraded, "only"));
+  // A low grade with its lesson is the one pointer: no "Up next" to another subject beside it.
+  const reviewing = rows.some((r) => r.review);
+  const shown = [strongest, lowest, onlyGraded].map((s) => s?.subject);
+  const upNext = !reviewing && !shown.includes(practice.subject);
   const needed = Math.max(0, QUIZ.minAnswers - practice.answered);
 
   return (
@@ -340,6 +360,7 @@ function QuizHighlights({ report }: { report: Report }) {
               className="border-t border-line py-2.5"
             >
               <SubjectRow subject={row} index={i} emptyLabel="No grade yet" />
+              {row.review && <ReadAgain lesson={row.review} className="mt-1 pl-[3.75rem]" />}
             </li>
           ))}
         </ul>
@@ -347,7 +368,7 @@ function QuizHighlights({ report }: { report: Report }) {
         <p className="mx-5 border-t border-line pt-3 text-base leading-snug text-ink-muted sm:mx-6">
           {report.subjects.graded === 0
             ? `No quiz grades yet: a subject gets its letter after ${QUIZ.minAnswers} answers.`
-            : "One subject graded so far. Your strongest and lowest show here once two have a letter."}
+            : "Your graded subjects are level so far. Your strongest and lowest show here once one pulls ahead."}
         </p>
       )}
       <p className="mx-5 mt-1 text-sm leading-snug text-ink-muted sm:mx-6">

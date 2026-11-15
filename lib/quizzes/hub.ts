@@ -100,6 +100,15 @@ export function subjectLessons(kit: Pick<QuizKit, "lessons" | "advanced">): Part
   return out;
 }
 
+/** Each subject's lesson to read again: the one its questions link to most (subjectLessons' first). */
+export type ReviewLessons = Partial<Record<QuizSubject, QuizLesson>>;
+
+export function reviewLessons(kit: Pick<QuizKit, "lessons" | "advanced">): ReviewLessons {
+  const out: ReviewLessons = {};
+  for (const [subject, list] of Object.entries(subjectLessons(kit)) as [QuizSubject, QuizLesson[]][]) if (list[0]) out[subject] = list[0];
+  return out;
+}
+
 /**
  * The /quizzes hash that starts one subject's quiz (the lesson recap's "Practice it in the … quiz"). Not
  * "quiz-<id>": the track sections already use those ids, and "decisions" is both a subject and a track.

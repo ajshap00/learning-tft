@@ -22,13 +22,14 @@ import { isCompleted } from "@/lib/lessons/progress";
 import { LESSONS_HREF, TRACK_IDS, type LessonIconName, type TrackId } from "@/lib/lessons/types";
 import { attemptScore, type QuizAttempt } from "@/lib/quizzes/attempt";
 import { choiceSection, choiceTrack, isMix, type RunChoice } from "@/lib/quizzes/bank";
-import type { Gradebook } from "@/lib/quizzes/gradebook";
+import { gradeBarScore, needsReview, type Gradebook } from "@/lib/quizzes/gradebook";
 import type { AttemptResult, QuizHistory } from "@/lib/quizzes/history";
-import { quizHubState, type HubLane as Lane, type HubSubject } from "@/lib/quizzes/hub";
+import { quizHubState, type HubLane as Lane, type HubSubject, type ReviewLessons } from "@/lib/quizzes/hub";
 import { recentTrend, trendWords } from "@/lib/quizzes/review";
 import { QUIZ_SUBJECTS, TRACK_MIX, type QuizSubject } from "@/lib/quizzes/types";
 import { deviceStore, useDeviceRaw, useHydrated, useNow } from "./deviceStore";
 import { GRADEBOOK_ID, setLocationHash, useLocationHash } from "./locationHash";
+import { ReadAgain } from "./ReadAgain";
 import { FinalQuizzesGroup, type FinalTrackInfo } from "./final/FinalQuizzes";
 
 /** The learning report card on Profile, which links here (to #quiz-gradebook) in turn. */
@@ -135,6 +136,8 @@ type Props = {
   saved: QuizAttempt | null;
   ready: boolean;
   icons: SubjectIcons;
+  /** Each subject's lesson to read again, linked under a "Getting there" or "Room to grow" grade. */
+  reviewLessons: ReviewLessons;
   /** The lesson tracks in course order: a practice section and a final quiz each. */
   tracks: QuizTrackInfo[];
   /** The quiz whose questions are loading, and the one that could not load. */
@@ -156,7 +159,7 @@ type Props = {
  * Progress comes from the gradebook after hydration, so lines wait for it.
  */
 export function QuizHub(props: Props) {
-  const { subjects, book, history, saved, ready, icons, tracks, busy, failed, onPrefetch } = props;
+  const { subjects, book, history, saved, ready, icons, reviewLessons, tracks, busy, failed, onPrefetch } = props;
   const now = useNow();
   // Where the last start came from, so a load failure shows beside what was pressed.
   const [from, setFrom] = useState<"banner" | "track" | "gradebook">("track");
@@ -241,6 +244,7 @@ export function QuizHub(props: Props) {
       <GradebookPart
         hub={hub}
         history={history}
+        reviewLessons={reviewLessons}
         ready={ready}
         now={now}
         tracks={tracks}
@@ -629,13 +633,16 @@ function RecentLine({ label, results }: { label: string; results: AttemptResult[
  * group per lesson level with each subject taken so far as a SubjectRow (its
  * letter, word, count and bar; "Strongest", "Lowest grade" and "try this
  * next!" as on the report card), its last few scores with a quiet trend, and
- * a button that starts its quiz; the level's mixed quiz scores and the
+ * a button that starts its quiz, and under a "Getting there" or "Room to
+ * grow" grade a "Read again" link to the lesson its questions link to most;
+ * the level's mixed quiz scores and the
  * subjects not taken yet (each a start button) under it. Then how grades
  * work, folded again, and a link to the report card on Profile.
  */
 function GradebookPart({
   hub,
   history,
+  reviewLessons,
   ready,
   now,
   tracks,
@@ -648,6 +655,7 @@ function GradebookPart({
 }: {
   hub: ReturnType<typeof quizHubState>;
   history: QuizHistory;
+  reviewLessons: ReviewLessons;
   ready: boolean;
   now: number | null;
   tracks: readonly QuizTrackInfo[];
@@ -727,7 +735,7 @@ function GradebookPart({
                             key: s.id,
                             name,
                             letter: s.grade.letter,
-                            score: s.grade.share === null ? null : s.grade.share * 100,
+                            score: gradeBarScore(s.grade),
                             note: `${s.grade.correct} of ${s.grade.answered} right`,
                             strongest: hub.strongest === s.id,
                             lowest: hub.lowest === s.id,
@@ -740,6 +748,7 @@ function GradebookPart({
                             },
                           };
                           const recent = history.results[s.id];
+                          const review = needsReview(s.grade.letter) ? reviewLessons[s.id] : undefined;
                           return (
                             // Phones: the row's own "Practice" would squeeze the name, so it hides and one sits under the row instead.
                             <li
@@ -767,6 +776,7 @@ function GradebookPart({
                                   <ArrowRightIcon size={14} />
                                 </button>
                               </div>
+                              {review && <ReadAgain lesson={review} className="pl-[3.75rem]" />}
                               {failed === s.id && <LoadFailed className="sm:pl-[3.75rem]" />}
                             </li>
                           );

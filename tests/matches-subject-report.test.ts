@@ -76,8 +76,8 @@ describe("subjectFacts", () => {
       { area: "items", status: "graded", score: 85, letter: "A", facts: itemFacts({ looseComponents: 1, hasFullCarry: false, carryRuleApplies: false }) },
     ]);
     expect(facts).toEqual([
-      "Every item part was built in 1 of 3 games.",
-      "3 item parts were left unbuilt across these games.",
+      "Every component was built in 1 of 3 games.",
+      "3 components were left unbuilt across these games.",
       "Your main carry held 3 finished items in 1 of the 2 games that reached stage 4.",
     ]);
   });

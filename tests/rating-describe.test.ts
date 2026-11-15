@@ -61,7 +61,7 @@ describe("detail screen wording", () => {
       "Defensive items on Lux (Bramble Vest and Warmog's Armor), a back-line damage dealer: give them to your front line, like Vi.",
     );
     const loose = itemFacts({ looseComponents: 2, looseOn: ["Shen", "Sett"], penalties: { looseComponents: 30 } });
-    expect(areaFactLine(area("items", loose))).toMatch(/^2 item parts left unbuilt on Shen and Sett/);
+    expect(areaFactLine(area("items", loose))).toMatch(/^2 components left unbuilt on Shen and Sett/);
     const bare = itemFacts({ frontLineDefensive: 1, hasFrontLine: false, penalties: { noFrontLine: 10 } });
     expect(areaFactLine(area("items", bare))).toMatch(/^Your front line held 1 defensive item: give your tanks 3 or more/);
     const few = itemFacts({ finishedItems: 8, top4MedianFinishedItems: 13, penalties: { fewItems: 23 } });

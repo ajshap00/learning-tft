@@ -86,7 +86,7 @@ describe("game summary", () => {
       ),
     ]);
     expect(summary.nextTime?.area).toBe("items");
-    expect(summary.nextTime?.text).toMatch(/2 item parts were/);
+    expect(summary.nextTime?.text).toMatch(/2 components were/);
   });
 
   it("suggests moving defensive items off a back-line unit when that cost the most", () => {

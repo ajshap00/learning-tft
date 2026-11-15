@@ -42,7 +42,7 @@
           ],
           "why": [
             "Combining now turns four idle parts into two items that help in every fight until you get better ones.",
-            "Stacking both on your carry follows the rule that items work best on one unit, starting with the one that deals your damage.",
+            "Items work best stacked on one unit, starting with the one that deals your damage. So both go on your carry.",
             "If your plans change, selling the unit puts its items back on your bench, so nothing is lost."
           ],
           "changes": [
@@ -182,7 +182,7 @@
           "title": "The carry's items on an early unit",
           "setup": [
             "It's 4-1, and your carry, a 4-cost unit, is on your bench at last.",
-            "An early 1-cost unit on your board holds the two items you were saving for the carry, and your board is full."
+            "An early 1-cost unit on your board holds the two items you were saving for the carry. Your board is full."
           ],
           "state": { "stage": "4-1", "health": 48, "gold": 26, "level": 7, "xp": 20, "results": "LWWLL" },
           "scene": { "plan": "fast-level", "carryCost": 4, "waiting": true, "highlight": "carry" },

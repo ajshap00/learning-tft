@@ -125,7 +125,7 @@
             "Your front rows already hold tough melee units that can take the first hits."
           ],
           "why": [
-            "In the back rows, the new unit works from range while your front units take the hits, which is the whole idea of front and back.",
+            "In the back rows, the new unit works from range while your front units take the hits. That's the whole idea of front and back.",
             "Moving it later is free, so you can still adjust after you've seen where the enemy attacks."
           ],
           "changes": [
@@ -180,7 +180,7 @@
           "title": "Enemy strength facing your carry",
           "setup": [
             "It's 5-2, your health is low, and your carry stands in one back corner of your board.",
-            "Looking at your next opponent's board, you see their strongest units, and a unit that jumps to the back row, lined up on the side facing your carry."
+            "You look at your next opponent's board. Their strongest units, and a unit that jumps to the back row, are lined up on the side facing your carry."
           ],
           "state": { "stage": "5-2", "health": 33, "gold": 18, "level": 9, "xp": 20, "results": "LWLL" },
           "scene": { "plan": "fast-level", "carryCost": 5, "highlight": "carry-and-tank" },

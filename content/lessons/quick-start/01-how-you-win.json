@@ -16,7 +16,7 @@
       "focus": "list",
       "lines": [
         "Every game has {{players}} players, and each of you builds a team of fighters called units.",
-        "Everyone starts with the same health, and the player list shows how much each of you has left, so you can see who's ahead.",
+        "Everyone starts with the same health. The player list shows how much each of you has left, so you can see who's ahead.",
         "The last player left in the game wins."
       ],
       "figure": {"kind": "health", "show": "lobby"}
@@ -28,7 +28,7 @@
         "Each round, your team fights another player's team.",
         "You don't control the fight: it plays out by itself while you watch.",
         "If your team loses, you lose some of your health.",
-        "If time runs out before either team is wiped out, the fight counts as a loss for both players, so both lose health."
+        "Sometimes time runs out before either team is wiped out. Then the fight counts as a loss for both players, and both lose health."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "none"}
     },
@@ -36,10 +36,10 @@
       "heading": "Your health",
       "focus": "you",
       "lines": [
-        "You start the game with {{startingHealth}} health, and every fight you lose takes some of it away.",
-        "A loss costs a base amount that grows every stage, plus {{playerDamagePerUnit}} for each enemy unit still standing when the fight ends.",
-        "So a stage 5 loss with 3 enemy units left costs {{lossStage5With3Units}} health.",
-        "Once your health reaches {{eliminatedAtHealth}}, you're out, and from stage {{knockoutStage}} the base damage alone is {{knockoutDamage}}, so a single loss there ends your game."
+        "You start the game with {{startingHealth}} health, and every fight you lose takes some away.",
+        "A loss costs a base amount, which grows every stage. On top of that, you lose {{playerDamagePerUnit}} more health for each enemy unit still standing when the fight ends.",
+        "So a stage 5 loss with 3 enemy units left costs {{damageStage5}}, plus {{playerDamagePerUnit}} for each unit, which is {{lossStage5With3Units}} health.",
+        "Once your health reaches {{eliminatedAtHealth}}, you're out. From stage {{knockoutStage}}, the base damage alone is {{knockoutDamage}}, so a single loss there ends your game."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 3}
     },
@@ -47,8 +47,8 @@
       "heading": "A good finish",
       "focus": "list",
       "lines": [
-        "Your place depends on when you're knocked out, so the first player out finishes last and the last one left finishes 1st.",
-        "If two players are knocked out in the same round, whoever's health ended closer to {{eliminatedAtHealth}} places higher; if that's a tie, whoever had more health the round before.",
+        "Your place depends on when you're knocked out. The first player out finishes last, and the last one left finishes 1st.",
+        "Sometimes two players are knocked out in the same round. Then whoever's health ended closer to {{eliminatedAtHealth}} places higher. If that's a tie, whoever had more health the round before places higher.",
         "1st place is the goal to aim for, but you don't have to win to have played well.",
         "Finishing in the top {{topPlacementCutoff}} counts as a good game."
       ],
@@ -57,7 +57,7 @@
     {
       "heading": "Early losses are cheap",
       "lines": [
-        "Losing a few fights early is normal, and it costs very little: a stage 2 loss with 2 enemy units left takes only {{lossStage2With2Units}} of your {{startingHealth}} health.",
+        "Losing a few fights early is normal, and it costs very little. A stage 2 loss with 2 enemy units left takes only {{lossStage2With2Units}} of your {{startingHealth}} health.",
         "A common mistake is to panic after those losses, even though they cost far less than the losses still to come.",
         "Each new stage makes a loss cost more, so keep building a team that can win in the later stages."
       ],

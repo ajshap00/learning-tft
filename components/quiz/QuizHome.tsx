@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { paperLinkClass, SHEET_LABEL } from "@/components/paper/links";
@@ -17,6 +17,7 @@ import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "
 import { choiceNeedsPart, isMix, offeredSubjects, withPart, type RunChoice } from "@/lib/quizzes/bank";
 import { gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
+import { practiceFromHash } from "@/lib/quizzes/hub";
 import { missedLessons } from "@/lib/quizzes/review";
 import { seenWith } from "@/lib/quizzes/select";
 import type { QuizKit, QuizQuestion, QuizSubject } from "@/lib/quizzes/types";
@@ -48,7 +49,7 @@ type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptR
  */
 export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: SubjectIcons; tracks: QuizTrackInfo[] }) {
   const { book, ready } = useGradebook();
-  const { attempt: saved } = useSavedAttempt();
+  const { attempt: saved, ready: savedReady } = useSavedAttempt();
   const history = useDeviceHistory();
   const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState<Finished | null>(null);
@@ -60,7 +61,10 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
   const advancedRef = useRef<Promise<QuizKit | null> | null>(null);
   const subjects = useMemo(() => offeredSubjects(kit), [kit]);
   // Opened at #quiz-gradebook (Profile's report card, or "See your gradebook" on the results): the hub shows, even over a quiz in progress.
-  const toGradebook = useLocationHash() === GRADEBOOK_ID;
+  const hash = useLocationHash();
+  const toGradebook = hash === GRADEBOOK_ID;
+  // Opened at #practice-<subject> (a lesson's "Practice it in the … quiz"): that subject's quiz starts.
+  const practice = practiceFromHash(hash);
 
   /** The kit a choice needs: the page's own, or, when the choice asks any deferred kind, with the banks fetched once (null when that fails). */
   function kitFor(next: RunChoice): Promise<QuizKit | null> {
@@ -107,6 +111,24 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
     setPaused(false);
     scrollTop();
   }
+
+  /**
+   * A #practice-<subject> link, once the gradebook and any saved attempt are read: the hash goes first (so it runs
+   * once), then the subject's quiz starts. A paused quiz of that subject carries on instead, and a paused quiz of
+   * another one is never dropped silently: the hub shows it to carry on, beside the subject's own button.
+   */
+  const openPractice = useEffectEvent((subject: NonNullable<typeof practice>) => {
+    setLocationHash(null);
+    if (!subjects.includes(subject)) return;
+    if (saved) setPaused(saved.choice !== subject);
+    else void start(subject);
+  });
+  useEffect(() => {
+    if (!practice || !ready || !savedReady) return;
+    // Next frame, outside the render that read the hash (a quick second render cancels it).
+    const frame = requestAnimationFrame(() => openPractice(practice));
+    return () => cancelAnimationFrame(frame);
+  }, [practice, ready, savedReady]);
 
   /** One answer: saved into the attempt first, so a refresh can never count it twice, then to the gradebook and the recent keys. */
   function answer(id: string, index: number, question: QuizQuestion, correct: boolean, picked: string) {

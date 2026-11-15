@@ -30,6 +30,16 @@ describe("ruleExamplePlaceholders", () => {
     expect(v).not.toHaveProperty("toTwoStarWith4Held");
   });
 
+  it("works out interest steps and a 2-star's cost and sell price", () => {
+    expect(v.interestStep2Gold).toBe(2 * rules.interestPerGold);
+    expect(v.interestStep3Gold).toBe(3 * rules.interestPerGold);
+    expect(v.goldBelowInterestStep3).toBe(3 * rules.interestPerGold - 1);
+    expect(v.twoStarCost3Gold).toBe(rules.copiesToUpgrade * 3);
+    expect(v.twoStarCost3Sell).toBe(rules.copiesToUpgrade * 3 - rules.upgradedSellLoss);
+    const w = ruleExamplePlaceholders({ ...rules, fullSellBackCost: 3 });
+    expect(w.twoStarCost3Sell).toBe(w.twoStarCost3Gold);
+  });
+
   it("never goes below 0 when more copies are taken than the pool holds", () => {
     const w = ruleExamplePlaceholders({ ...rules, poolCopiesCost3: 9 });
     expect(w.poolLeftCost3With10Taken).toBe(0);

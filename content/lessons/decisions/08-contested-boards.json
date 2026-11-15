@@ -33,7 +33,7 @@
       "heading": "What you need decides",
       "lines": [
         "A 2-star takes {{copiesToUpgrade}} copies and a 3-star takes {{copiesForThreeStar}}, so the same contest hurts very differently.",
-        "Chasing a 3-star of a 3-cost unit while another player rolls for it is a race for half the pool, and both of you usually lose.",
+        "Chasing a 3-star of a 3-cost unit while another player rolls for it is a race for {{copiesForThreeStar}} of the {{poolCopiesCost3}} copies, and both of you usually lose.",
         "Needing only a 2-star of a 4-cost unit is far easier, even with a rival, because a few of the copies left are enough."
       ],
       "figure": {
@@ -61,7 +61,7 @@
     {
       "heading": "Position for the matchup",
       "lines": [
-        "Scouting also tells you how the boards you'll meet attack, so you can place your units against them.",
+        "Scouting also shows the matchup, how your board lines up against the boards you'll meet and how they attack, so you can place your units against them.",
         "If a likely opponent's damage comes from one side, keep your carry away from that side and put your main tank in its path.",
         "If units jump to your back line, keep the carry beside a sturdy unit rather than alone in a corner."
       ],

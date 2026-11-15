@@ -75,7 +75,7 @@
         "best": "DA_CognitiveTaxPlus",
         "notes": {
           "DA_FocusedFire": "At full health this early you have time to collect what an economy card pays, and extra fight power adds less. Combat cards are the pick when your health is low and you need wins now.",
-          "DA_18_BranchingOut": "At 2-1 it's too early to know your board, so an emblem is a guess, while gold now pays off all game. A direction card helps most at 3-2 with no plan."
+          "DA_18_BranchingOut": "At 2-1 it's too early to know your board, so an emblem is a guess, while gold now pays off all game. A card that hands you a team plan helps most at 3-2 with no plan."
         },
         "takeaway": "Full health and a weak start at the first augment? Take the economy card.",
         "difficulty": 1,
@@ -113,7 +113,7 @@
         "offer": ["DA_MoneyHungry_NotBroken", "DA_BodyguardTraining", "DA_BacklineBlueprint"],
         "best": "DA_BacklineBlueprint",
         "notes": {
-          "DA_MoneyHungry_NotBroken": "Gold helps, but with no plan yet you don't know what to spend it on. It suits a healthy board that already has a direction.",
+          "DA_MoneyHungry_NotBroken": "Gold helps, but with no plan yet you don't know what to spend it on. It suits a healthy board that already has a team plan.",
           "DA_BodyguardTraining": "Tougher units won't fix a board with no traits switched on. It's a fine pick for a board that has its plan and needs to hold on."
         },
         "takeaway": "No traits switched on at 3-2? Take the augment that gives you something to build around.",
@@ -122,16 +122,16 @@
       },
       "offers": {
         "economy": [
-          { "id": "DA_MoneyHungry_NotBroken", "why": "Gold helps, but with no plan yet you don't know what to spend it on. A direction helps more." },
-          { "id": "DA_ExplosiveGrowth", "why": "Levels help, but with no plan yet, a direction helps more." }
+          { "id": "DA_MoneyHungry_NotBroken", "why": "Gold helps, but with no plan yet you don't know what to spend it on. A team plan helps more." },
+          { "id": "DA_ExplosiveGrowth", "why": "Levels help, but with no plan yet, a team plan helps more." }
         ],
         "fight": [
           { "id": "DA_BodyguardTraining", "why": "Tougher units won't fix a board with no traits switched on. Find a plan first." },
-          { "id": "DA_Swordsmith", "why": "Finished items help whatever board you end up with, but a direction helps more right now." }
+          { "id": "DA_Swordsmith", "why": "Finished items help whatever board you end up with, but a team plan helps more right now." }
         ],
         "plan": [
           { "id": "DA_BacklineBlueprint", "why": "No traits are on yet, so a unit plus an emblem gives you something to build around." },
-          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems give you a direction to build toward while you still have no plan." }
+          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems give you a team plan to build toward while you still have no plan." }
         ]
       }
     },
@@ -193,7 +193,7 @@
         "best": "DA_RollingForDays",
         "notes": {
           "DA_CelestialBlessingI": "Healing helps, but your board's next big step is finishing those pairs, and every free reroll is a chance at a third copy. It's the pick when nothing is waiting on the bench.",
-          "DA_18_BranchingOutPlus": "Your board already has a plan, so a random emblem adds little at 4-2. A direction card fits a board with no traits on, at 3-2."
+          "DA_18_BranchingOutPlus": "Your board already has a plan, so a random emblem adds little at 4-2. A card that hands you a team plan fits a board with no traits on, at 3-2."
         },
         "takeaway": "Several pairs on the bench? Free rerolls finish them; take the reroll card.",
         "difficulty": 2,
@@ -435,7 +435,7 @@
         "best": "DA_TradeSectorPlus",
         "notes": {
           "DA_BodyguardTraining": "Tougher units help, but your pairs are one copy from 2-star, and a free reroll every round keeps finding them. It's the pick when your health is low.",
-          "DA_BacklineBlueprint": "Your board already has a plan, so a new unit and emblem pull you away from it. A direction card fits a board with no traits on."
+          "DA_BacklineBlueprint": "Your board already has a plan, so a new unit and emblem pull you away from it. A card that hands you a team plan fits a board with no traits on."
         },
         "takeaway": "Pairs waiting on the bench? Rerolls are the economy that finishes them.",
         "difficulty": 2,
@@ -555,7 +555,7 @@
         "best": "DA_HardCommit",
         "notes": {
           "DA_ShoppingSpree": "Its free rerolls come only as you level, and with no trait of two or more units on you don't know what to roll for. Rerolls suit a board with pairs waiting.",
-          "DA_TonsOfStatsII": "Stats on a board with no real trait on still leave it weak; you need a direction first. It's the pick when you're low and your board is set."
+          "DA_TonsOfStatsII": "Stats on a board with no real trait on still leave it weak; you need a team plan first. It's the pick when you're low and your board is set."
         },
         "takeaway": "Nothing switched on at 3-2? Emblems or units to build around come first.",
         "difficulty": 2,
@@ -563,16 +563,16 @@
       },
       "offers": {
         "economy": [
-          { "id": "DA_ShoppingSpree", "why": "Rerolls help, but with no plan yet you don't know what to roll for. A direction helps more." },
-          { "id": "DA_MoneyMonsoon", "why": "Gold every round helps, but with no plan yet, a direction helps more." }
+          { "id": "DA_ShoppingSpree", "why": "Rerolls help, but with no plan yet you don't know what to roll for. A team plan helps more." },
+          { "id": "DA_MoneyMonsoon", "why": "Gold every round helps, but with no plan yet, a team plan helps more." }
         ],
         "fight": [
           { "id": "DA_TonsOfStatsII", "why": "Stats won't fix a board with no traits switched on. Find a plan first." },
-          { "id": "DA_RadiantRelic", "why": "A strong item helps any board you end up with, but a direction helps more right now." }
+          { "id": "DA_RadiantRelic", "why": "A strong item helps any board you end up with, but a team plan helps more right now." }
         ],
         "plan": [
           { "id": "DA_HardCommit", "why": "No trait of two or more units is on yet, so an emblem with units of that trait every stage hands you a plan." },
-          { "id": "DA_TheTraitTree", "why": "Three emblems give you a direction to build toward while you still have no plan." }
+          { "id": "DA_TheTraitTree", "why": "Three emblems give you a team plan to build toward while you still have no plan." }
         ]
       }
     }

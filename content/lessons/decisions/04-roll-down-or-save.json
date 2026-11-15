@@ -306,7 +306,7 @@
       ],
       "why": [
         "Rolling only that spare gold, called slow rolling, keeps +{{interest}} gold in interest coming every round while each round still gives you a few chances at copies.",
-        "The spend-or-save rule says hold at high health, and slow rolling still counts as holding: your interest stays the same, because you spend only gold that earns none.",
+        "At high health with pairs, the spend-or-save rule says slow roll the spare: your interest stays the same, because you spend only gold that earns none.",
         "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than leveling away from it."
       ],
       "changes": [

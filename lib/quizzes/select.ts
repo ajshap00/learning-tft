@@ -8,6 +8,8 @@ import { type Difficulty, type GeneratedKind, type QuizKind, type QuizKit, type 
  * Mixed, All advanced). Pure and seeded: the rng is passed in.
  *
  * For each place in the run, among the candidates not already taken:
+ * 0. Kind cap: a kind holds at most `QUIZ_SELECTION.maxKindShare` of the run (2 of 5) while
+ *    another kind still has a candidate; past that, any kind (a one-kind subject still fills its run).
  * 1. Unseen first: a key in the device's recent list (SeenKeys) is used only
  *    when no unseen candidate is left. Then the least recently seen.
  * 2. Spread: the subject used least so far, then the kind (objective) used
@@ -52,6 +54,7 @@ export function selectQuestions(
     return i < 0 ? Infinity : i;
   };
   const targets = mixTargets(count, mix);
+  const cap = Math.max(1, Math.ceil(count * QUIZ_SELECTION.maxKindShare));
   const chosen: Candidate[] = [];
   const subjects = new Map<string, number>();
   const kinds = new Map<string, number>();
@@ -69,11 +72,13 @@ export function selectQuestions(
   };
 
   while (chosen.length < count && left.length > 0) {
-    const unseen = left.filter((c) => age(c) === Infinity);
+    const underCap = left.filter((c) => (kinds.get(c.kind) ?? 0) < cap);
+    const pool = underCap.length > 0 ? underCap : left;
+    const unseen = pool.filter((c) => age(c) === Infinity);
     const fresh = unseen.length > 0;
     let best: Candidate | null = null;
     let bestRank: number[] = [];
-    for (const c of fresh ? unseen : left) {
+    for (const c of fresh ? unseen : pool) {
       const r = rank(c, fresh);
       if (!best || before(r, bestRank)) {
         best = c;

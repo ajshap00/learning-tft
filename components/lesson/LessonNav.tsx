@@ -69,7 +69,7 @@ export function LessonNav({ basePath, level, lessons, currentIndex }: LessonNavP
         <div className="flex min-w-0 flex-col items-center gap-0.5 lg:items-stretch">
           <p className="m-0 flex items-baseline gap-2 text-sm leading-tight whitespace-nowrap text-ink-muted lg:justify-between">
             <span>
-              {level && <span className="hidden sm:inline">{level} · </span>}
+              {level && <span>{level} · </span>}
               <span className="sr-only sm:not-sr-only">Lesson </span>
               <span className="font-bold text-ink tabular">{currentIndex + 1}</span> of {lessons.length}
             </span>

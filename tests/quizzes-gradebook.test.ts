@@ -67,7 +67,7 @@ describe("gradebook", () => {
     const full = (right: number) => Array.from({ length: QUIZ.minAnswers }, (_, i) => i < right);
     book = answers(book, order[0], full(5));
     expect(practiseNext(book)).toBe(order[1]);
-    const rights = [5, 4, 2, 3, 4, 5, 4, 5, 5, 4, 5];
+    const rights = [5, 4, 2, 3, 4, 5, 4, 5, 5, 5, 5, 5, 4, 5];
     order.forEach((id, i) => (book = i === 0 ? book : answers(book, id, full(rights[i]))));
     expect(practiseNext(book)).toBe(order[2]);
   });

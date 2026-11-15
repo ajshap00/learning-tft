@@ -81,12 +81,12 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
 
   return (
     <div ref={topRef} className="scroll-mt-4">
-      {/* The situations as a quiet row of tabs on a hairline, quiet and secondary to the lesson's steps. One situation needs no tabs. */}
+      {/* The situations as a quiet row of tabs on a hairline, quiet and secondary to the lesson's steps; on a narrow screen they wrap rather than hide past the edge. One situation needs no tabs. */}
       {scenarios.length > 1 && (
         <div
           role="tablist"
           aria-label="Situations in this lesson"
-          className="-mx-5 flex gap-0.5 overflow-x-auto border-b border-line px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          className="flex flex-wrap gap-0.5 border-b border-line"
         >
           {scenarios.map((s, i) => {
             const selected = i === active;
@@ -105,7 +105,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(i)}
                 onKeyDown={(event) => onTabKey(event, i)}
-                className={`relative -mb-px flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-base leading-tight font-bold whitespace-nowrap transition-colors duration-150 hover:bg-surface ${
+                className={`relative -mb-px flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-base leading-tight font-bold transition-colors duration-150 hover:bg-surface ${
                   selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >

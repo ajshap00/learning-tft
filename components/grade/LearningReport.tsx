@@ -105,7 +105,7 @@ function ReportBody({ report }: { report: Report }) {
         </dl>
       )}
 
-      <TeacherNote next={report.next} started={report.started} />
+      <TeacherNote next={report.next} started={report.started} quizAnswers={report.subjects.answered} />
 
       <section aria-labelledby="report-levels" className="mt-6">
         <h3 id="report-levels" className={`mx-5 mb-1 sm:mx-6 ${SHEET_LABEL}`}>
@@ -179,8 +179,8 @@ function ReportBody({ report }: { report: Report }) {
   );
 }
 
-/** The one next step, in the teacher's hand, with its button. */
-function TeacherNote({ next, started }: { next: NextStep | null; started: boolean }) {
+/** The one next step, in the teacher's hand, with its button. Quiz work done before any lesson is named first. */
+function TeacherNote({ next, started, quizAnswers }: { next: NextStep | null; started: boolean; quizAnswers: number }) {
   let line: string;
   let action: { href: string; label: string } | null = null;
   if (!next) {
@@ -192,7 +192,11 @@ function TeacherNote({ next, started }: { next: NextStep | null; started: boolea
       label: `Take the ${next.level} final quiz`,
     };
   } else if (next.kind === "lesson") {
-    line = next.first ? "Your report card fills in as you go. Start with lesson 1." : `Next up: ${next.lesson.title}.`;
+    line = !next.first
+      ? `Next up: ${next.lesson.title}.`
+      : quizAnswers > 0
+        ? "You've made a start on the quizzes. The lessons teach what they ask, so begin with lesson 1."
+        : "Your report card fills in as you go. Start with lesson 1.";
     action = {
       href: lessonHref(next.track, next.lesson.id),
       label: next.first ? "Start the first lesson" : "Continue the lessons",

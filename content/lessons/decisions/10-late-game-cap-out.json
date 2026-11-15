@@ -31,11 +31,11 @@
       }
     },
     {
-      "heading": "Essential and replaceable",
+      "heading": "Core units and flex slots",
       "lines": [
-        "Some units are essential: the carry, the main tank and the units that keep your main traits switched on.",
-        "Others fill a slot, and those flex slots are where a pricier or better unit can replace what's there.",
-        "Upgrade the essential units before the flex slots, because the board stands or falls on them."
+        "Your core units are the carry, the main tank and the units that keep your main traits switched on.",
+        "The rest are flex slots, where a pricier or better unit can replace what's there.",
+        "Upgrade the core units before the flex slots, because the board stands or falls on them."
       ],
       "figure": {
         "kind": "units",
@@ -115,7 +115,7 @@
   ],
   "mistake": "Leveling late for a bigger board while your carry is still 1-star adds a unit and leaves the board's core weak. Upgrade the carry and main tank first. Then level when a strong unit is ready for the new slot.",
   "recap": [
-    "Late gold goes first to whatever your final board still lacks, and essential units get upgraded before flex slots.",
+    "Late gold goes first to whatever your final board still lacks, and core units get upgraded before flex slots.",
     "Once your board is capped, gold matters less and positioning more, because matchups decide the remaining fights.",
     "A bold move pays when failing would cost you little, so check the health of the players around you before risking it."
   ],
@@ -222,11 +222,11 @@
       "bestOptionId": "roll",
       "matters": [
         "Your board is complete, so the next gains are upgrades, not new units.",
-        "The carry and main tank are the essential units, and both are 1-star.",
+        "The carry and main tank are core units, and both are 1-star.",
         "At level 9, 4-cost units are common in the shop, so the tank's upgrade is the most likely find."
       ],
       "why": [
-        "Upgrading the essential units does more for the board than one extra unit in a flex slot.",
+        "Upgrading the core units does more for the board than one extra unit in a flex slot.",
         "You hold {{rolls}} rerolls' worth of gold, and this late interest has few rounds left to pay you back, so spending beats holding.",
         "Each reroll can show copies for the carry, the tank or an upgrade for a flex slot.",
         "Once the tank is upgraded and the board starts winning, leveling becomes the next upgrade."
@@ -362,7 +362,7 @@
       ],
       "why": [
         "When your place is nearly secured, a bold move costs little if it fails and is the only real chance at 1st place.",
-        "Selling flex-slot units, not essential ones, keeps the board's core while funding the roll.",
+        "Selling flex-slot units, not core ones, keeps the board's core while funding the roll.",
         "If the roll finds the upgrade, position against the leader's board for the deciding fights."
       ],
       "changes": [

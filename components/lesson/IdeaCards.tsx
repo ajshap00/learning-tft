@@ -232,7 +232,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                 >
                   <ArrowDownIcon size={16} />
                   <span>
-                    In the picture: <span className="text-accent">{cardFocus.label}</span>
+                    In the picture below: <span className="text-accent">{cardFocus.label}</span>
                   </span>
                 </button>
               )}
@@ -245,7 +245,15 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                     <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
                       <ArrowRightIcon size={14} />
                     </span>
-                    This card&apos;s picture
+                    {/* Phones also show the "In the picture below" link above it, so this one says it is a different picture. */}
+                    {cardFocus ? (
+                      <>
+                        <span className="lg:hidden">A small picture just for this card</span>
+                        <span className="hidden lg:inline">This card&apos;s picture</span>
+                      </>
+                    ) : (
+                      "This card's picture"
+                    )}
                   </summary>
                   <div className="mt-2">{figure}</div>
                 </details>

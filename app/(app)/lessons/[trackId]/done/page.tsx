@@ -9,7 +9,8 @@ import { FinalQuizCallout } from "@/components/quiz/final/FinalQuizCallout";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
-import { TRACK_IDS, getLessons, getTrack, isTrackId } from "@/lib/lessons";
+import { getRiotTester } from "@/lib/access/riot-gate";
+import { TRACK_IDS, type TrackId, getLessons, getTrack, isTrackId } from "@/lib/lessons";
 
 type DonePageProps = { params: Promise<{ trackId: string }> };
 
@@ -42,6 +43,7 @@ async function TrackDone({ params }: DonePageProps) {
   const first = lessons[0];
   const nextTrack = TRACK_IDS[TRACK_IDS.indexOf(trackId) + 1];
   const base = `/lessons/${trackId}`;
+  const nextSteps = { trackId, nextTrack, firstLessonHref: first ? `${base}/${first.id}` : null, lessonIds };
 
   return (
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
@@ -65,24 +67,66 @@ async function TrackDone({ params }: DonePageProps) {
       <FinalQuizCallout trackId={trackId} lessonIds={lessonIds} level={track.level} />
 
       {trackId === "quick-start" ? (
-        <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
-          After a game, link your Riot ID to see each game you finish, with a private coaching grade and one thing
-          to try next time.
-        </p>
+        // The Riot ID prompt is for invited testers only; everyone else gets the same block without it.
+        <Suspense fallback={<NextSteps {...nextSteps} tester={false} />}>
+          <TesterNextSteps {...nextSteps} />
+        </Suspense>
       ) : (
-        <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
-          Quizzes ask about moments from a game, with this set&apos;s units and items.
-        </p>
+        <NextSteps {...nextSteps} tester={false} />
       )}
+      <GuestPrompt text="Your progress is saved in this browser only." className="mt-8" />
+      {trackId === "quick-start" && (
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          <p className="text-base text-ink-muted">Want to check what stuck?</p>
+          <Button href="/quizzes" variant="secondary" fullWidth className="sm:w-auto">
+            Take a quiz
+          </Button>
+        </div>
+      )}
+    </Container>
+  );
+}
+
+type NextStepsProps = {
+  trackId: TrackId;
+  nextTrack: TrackId | undefined;
+  firstLessonHref: string | null;
+  lessonIds: string[];
+  /** On RIOT_TESTERS (lib/access/riot-testers.ts): Riot-powered coaching is for invited testers. */
+  tester: boolean;
+};
+
+/** Reads the session, so it streams in on its own; the static block (without the Riot ID prompt) shows meanwhile. */
+async function TesterNextSteps(props: Omit<NextStepsProps, "tester">) {
+  const tester = (await getRiotTester()) !== null;
+  return <NextSteps {...props} tester={tester} />;
+}
+
+/** The line under the final quiz and the row of next steps. */
+function NextSteps({ trackId, nextTrack, firstLessonHref, lessonIds, tester }: NextStepsProps) {
+  const quickStart = trackId === "quick-start";
+  return (
+    <>
+      <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
+        {!quickStart
+          ? "Quizzes ask about moments from a game, with this set's units and items."
+          : tester
+            ? "After a game, link your Riot ID to see each game you finish, with a private coaching grade and one thing to try next time."
+            : "After each game, go through lesson 9's checklist and pick one thing to try next time. Pick your next team plan from the recommended boards."}
+      </p>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-4">
-        {trackId === "quick-start" ? (
+        {!quickStart ? (
+          <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+            Take a quiz
+          </Button>
+        ) : tester ? (
           <Button href="/link" variant="secondary" size="lg" fullWidth className="sm:w-auto">
             Link your Riot ID
           </Button>
         ) : (
-          <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="sm:w-auto">
-            Take a quiz
+          <Button href="/boards" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+            See the recommended boards
           </Button>
         )}
         {nextTrack ? (
@@ -94,17 +138,8 @@ async function TrackDone({ params }: DonePageProps) {
             Back to home
           </Button>
         )}
-        {first && <StartAgainButton firstLessonHref={`${base}/${first.id}`} lessonIds={lessonIds} />}
+        {firstLessonHref && <StartAgainButton firstLessonHref={firstLessonHref} lessonIds={lessonIds} />}
       </div>
-      <GuestPrompt text="Your progress is saved in this browser only." className="mt-8" />
-      {trackId === "quick-start" && (
-        <div className="mt-8 flex flex-col items-center gap-3 text-center">
-          <p className="text-base text-ink-muted">Want to check what stuck?</p>
-          <Button href="/quizzes" variant="secondary" fullWidth className="sm:w-auto">
-            Take a quiz
-          </Button>
-        </div>
-      )}
-    </Container>
+    </>
   );
 }

@@ -21,9 +21,9 @@
       "figure": {"kind": "units", "pick": "board"}
     },
     {
-      "heading": "Early game",
+      "heading": "Early game: stage 1",
       "lines": [
-        "Early on, buy units that pair up, so they're on their way to becoming 2-stars.",
+        "In stage 1, buy units that pair up, so they're on their way to becoming 2-stars.",
         "A cheap 2-star is often stronger than a pricier 1-star, so early pairs of cheap units pay off.",
         "Combine your items and play your strongest board.",
         "Losing a few early fights is fine, because early losses cost only a little health."
@@ -31,21 +31,32 @@
       "figure": {"kind": "bench", "show": "pairs"}
     },
     {
-      "heading": "Middle of the game",
+      "heading": "Middle: stages 2 and 3",
       "lines": [
-        "In the middle of the game, save toward {{maxInterestGold}} gold so you earn full interest.",
-        "At the same time, level up at a steady pace so your board keeps growing.",
-        "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
+        "In stages 2 and 3, save toward {{maxInterestGold}} gold so you earn full interest.",
+        "Level up at a steady pace at the same time: a common pace is level 6 around {{level6Round}} and level 7 around {{level7Round}}.",
+        "If you're losing a lot of health, it's fine to spend some savings earlier to stop the losses.",
+        "Otherwise, spend only on level ups that keep you on pace, plus cheap copies from the gold above your last full {{interestPerGold}}."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 50}
     },
     {
-      "heading": "Late game",
+      "heading": "The big roll: stage 4",
       "lines": [
-        "Late in the game, spend your savings to upgrade your team, starting with the units it relies on most.",
-        "Your carry and main tank come first, because they hold your best items.",
-        "From stage 5, gold you keep saving does little for you, so spend it rather than sitting on it.",
-        "If you're about to be knocked out, spend everything, because gold you still hold when you're out is wasted."
+        "In stage 4, reach level 8, around {{level8Round}}, then spend your savings on rerolls to upgrade your team.",
+        "Look for copies of your carry and main tank first, because they hold your best items, and stop once your board looks able to win.",
+        "Plans built on cheap units are the exception: they roll earlier, at a low level, as lesson 7 showed.",
+        "For most plans, this big roll at level 8 is where your savings become a stronger team."
+      ],
+      "figure": {"kind": "level", "level": 8}
+    },
+    {
+      "heading": "Late game: stage 5 on",
+      "lines": [
+        "From stage 5, spend freely, because few rounds are left for saved gold to earn interest.",
+        "Keep upgrading your team, carry and main tank first, and level up again if your gold allows.",
+        "If you're about to be knocked out, spend everything you have.",
+        "Gold you still hold when you're knocked out is wasted."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "carry-and-tank"}
     },
@@ -53,7 +64,8 @@
       "heading": "After each game",
       "lines": [
         "After each game, take a minute to look back before you start the next one.",
-        "Your Profile page gives each game a coaching grade and points you to a lesson that can help.",
+        "Go through the checklist on this card, and finish by picking one thing to try next game.",
+        "Riot-powered coaching is for invited testers: they also get a coaching grade for each game on their Profile page, with a lesson that can help.",
         "Losing is part of learning, and every game teaches you something, even an 8th place."
       ],
       "figure": {"kind": "checklist", "title": "After each game", "items": ["Where did you finish?", "When did you start spending your savings?", "Which units couldn't you find?", "Pick one thing to try next game"]}
@@ -67,14 +79,14 @@
   ],
   "inGame": [
     "Roll with a purpose: know which units you're looking for before you spend gold.",
-    "As a rule of thumb, the big spending moments come at the start of stage 3, the start of stage 4 and around 5-1, with saving in between.",
+    "As a rule of thumb, save in stages 2 and 3, make one big roll at level 8 in stage 4, and spend freely from stage 5 on. If you're losing a lot of health, spend earlier to stop the losses.",
     "Between rounds, look at other players' boards. If several of them want the same units as you, think about switching plans, because those units' copies will run out fast."
   ],
   "mistake": "Changing your plan every round leaves you with no real plan at all. Stick with one instead, unless the game clearly offers something better.",
   "recap": [
     "The middle of the game is for growing both gold and board: save toward full interest while leveling at a steady pace.",
-    "Late, your savings become upgrades, carry and main tank first, because they hold your best items and saved gold does little then.",
-    "Each game is practice: look back after it, and let its coaching grade point you to a lesson that helps."
+    "Savings become upgrades in the big roll at level 8, carry and main tank first, and from stage 5 you spend freely.",
+    "Each game is practice: look back after it with the checklist, and pick one thing to try next game."
   ],
   "checks": [
     {

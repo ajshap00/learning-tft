@@ -370,7 +370,7 @@
           "explanation": "Boards jump in strength at power spikes, like right after a big roll or a level up. A streak built before the lobby spikes can end all at once."
         },
         {
-          "question": "Your win streak came from easy matchups rather than a strong board. Do you spend to protect it?",
+          "question": "Your win streak came from easy matchups, weak opponents you happened to meet, rather than a strong board. Do you spend to protect it?",
           "options": [
             {
               "id": "a",

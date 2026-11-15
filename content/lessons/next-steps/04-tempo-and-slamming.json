@@ -34,7 +34,7 @@
         "Slamming means making a finished item straight away from the parts you have.",
         "You build it now instead of waiting for the parts of the perfect item.",
         "When you hold several parts, look at which one you'll have left after building, because that part decides what you can finish next.",
-        "For example, with three parts you choose which two to build, so pick the pair that leaves the part your carry's item needs."
+        "With three parts you choose which two to build: once your carry is set, leave the part its item needs, and before then, a part that suits many boards."
       ],
       "figure": {"kind": "recipe", "item": "opening"}
     },
@@ -100,7 +100,7 @@
   "recap": [
     "Slamming buys strength now, though your final items may be less perfect; for a beginner that trade is usually worth it.",
     "Low health calls for building now, while a healthy, winning board can hold a part needed for your carry's most important item.",
-    "The part you don't use becomes half of your next item, so choose which two to combine with that part in mind."
+    "Keep the part your set carry's item needs; with no carry yet, keep one that suits many boards."
   ],
   "checks": [
     {

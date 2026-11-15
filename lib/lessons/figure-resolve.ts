@@ -826,7 +826,7 @@ export function healthBar(before: number, damage: number, max: number = rules.st
   return { max, after, kept: after / max, lost: (start - after) / max };
 }
 
-const KIND_WORDS: Record<AugmentCardView["kind"], string> = { economy: "Economy", combat: "Combat", item: "Item", trait: "Trait", direction: "Direction" };
+const KIND_WORDS: Record<AugmentCardView["kind"], string> = { economy: "Economy", combat: "Combat", item: "Item", trait: "Trait", direction: "Team plan" };
 
 function resolveAugments(ctx: Context, show: "kinds" | "economy"): FigureView | null {
   const view = lessonAugmentView(ctx.setNumber, ctx.lookup);

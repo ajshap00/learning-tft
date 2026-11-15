@@ -100,9 +100,9 @@ export default function CheatSheetPage() {
             className="mb-5"
             intro={
               <>
-                A picture of the game on a computer, with real units from this set. Pick a part to see what it is for, or
-                switch to the practice round to buy, sell and move units yourself. TFT on a phone has the same parts, packed
-                tighter. On a smaller screen the picture packs its parts the same way, one above the other.
+                A picture of the game on a computer, with real units from this set. The phone game has the same parts; on a
+                small screen this picture stacks them. Pick a part to see what it is for, or switch to the practice round to
+                buy, sell and move units yourself.
               </>
             }
           />
@@ -114,12 +114,9 @@ export default function CheatSheetPage() {
         <SectionHeading
           id="new-heading"
           title="New in this set"
-          aside={setTag}
-          intro={
-            notes
-              ? `What set ${setNumber} adds to the usual rules${notes.patch ? `, as it was in patch ${notes.patch}${notes.patch !== patch ? ` (the game is on ${patch} now)` : ""}` : ""}. Later patches can change the details.`
-              : undefined
-          }
+          // The notes were checked on one patch: the tag names that patch, not the current one, so the box shows one number.
+          aside={notes?.patch && notes.patch !== patch ? <ScopeTag setLabel={`Set ${setNumber} · checked on patch ${notes.patch}`} /> : setTag}
+          intro={notes ? `What set ${setNumber} adds to the usual rules. Later patches can change the details.` : undefined}
         />
         {notes ? (
           <Card padding="lg" className="mt-5 max-w-3xl">

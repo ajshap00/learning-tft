@@ -11,20 +11,24 @@ export type OpeningCheck = {
   itemOnUpgrade: boolean;
   /** Several upgraded (2-star) units on the board. */
   upgrades: boolean;
-  /** Took an item or combat augment (off: an economy augment). */
-  strongAugment: boolean;
+  /**
+   * Won the fights so far with units to spare. Not the augment kind: a healthy,
+   * early opening takes the economy card either way (lib/lessons/augment-choice
+   * `fitOf`, Advanced 9), so the augment never decides whether to play for wins.
+   */
+  clearWins: boolean;
   /** Scouted the next opponents, and they look beatable. */
   scouted: boolean;
 };
 
 export type OpeningPlan = "play-for-wins" | "save";
 
-export const CHECK_ORDER: readonly (keyof OpeningCheck)[] = ["itemOnUpgrade", "upgrades", "strongAugment", "scouted"];
+export const CHECK_ORDER: readonly (keyof OpeningCheck)[] = ["itemOnUpgrade", "upgrades", "clearWins", "scouted"];
 
 export const CHECK_WORDS: Record<keyof OpeningCheck, string> = {
   itemOnUpgrade: "An item on a 2-star unit",
   upgrades: "Some upgrades",
-  strongAugment: "An item or combat augment",
+  clearWins: "Clear wins so far",
   scouted: "Next opponents look beatable",
 };
 

@@ -7,6 +7,7 @@ import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
 import { roleName, type RoleJob } from "@/lib/sets/roles";
 import {
+  KIND_SUBJECT,
   type GeneratedKind,
   type LevelOrRollScenario,
   type QuizAugmentMoment,
@@ -99,7 +100,7 @@ export const makePartsMake: Maker = (kit, rng) => {
   return {
     key: `parts-make:${answer.id}`,
     kind: "parts-make",
-    subject: "items",
+    subject: KIND_SUBJECT["parts-make"],
     prompt: same ? `Two copies of ${a.name}: what do they make?` : `${a.name} and ${b.name}: what do they make?`,
     context: "You picked up two item parts.",
     picture: { type: "parts", parts: [a, b] },
@@ -112,7 +113,7 @@ export const makePartsMake: Maker = (kit, rng) => {
 };
 
 // ---------------------------------------------------------------------------
-// Items: who should hold it
+// Boards (Intermediate): who should hold an item
 
 /** Items whose stats are clearly defensive or clearly offensive (the fetch script saves them). */
 export function holdableItems(kit: QuizKit): ItemView[] {
@@ -128,8 +129,8 @@ const whoHoldsCache = new WeakMap<QuizKit, { item: ItemView; melee: QuizUnit[]; 
 
 /**
  * Each holdable item with the units who-holds-it may show for it, once per
- * kit. One clear answer, a beginner's fit or misfit (lesson "Know each unit's
- * role"): the unit it goes on uses its stats by the plain rule
+ * kit. One clear answer, a plain fit or misfit (Intermediate lesson "Who gets
+ * the item?": defensive items on the tank, damage items on the carry): the unit it goes on uses its stats by the plain rule
  * (lib/game/item-fit statFit), and the other gets nothing from them and does
  * not have the item on its usual list (holderFit poor). Never a good holder
  * shown as the wrong one. Items with no such pair (a defensive item with mana
@@ -172,7 +173,7 @@ export const makeWhoHoldsIt: Maker = (kit, rng) => {
   return {
     key: `who-holds-it:${item.id}`,
     kind: "who-holds-it",
-    subject: "items",
+    subject: KIND_SUBJECT["who-holds-it"],
     prompt: `You made ${item.name}. Who should hold it?`,
     context: `It gives ${words}. Your board: ${melee.name} in front, ${ranged.name} behind.`,
     picture: { type: "holder", parts: [a, b], item, board: placeBoard([melee, ranged]) },
@@ -218,7 +219,7 @@ export const makeCompletesTrait: Maker = (kit, rng) => {
   return {
     key: `completes-trait:${trait.id}`,
     kind: "completes-trait",
-    subject: "traits",
+    subject: KIND_SUBJECT["completes-trait"],
     prompt: `Which unit in the shop switches ${trait.name} on?`,
     context: `${trait.name} switches on at ${first} units. You have ${have} on the board.`,
     picture: { type: "trait", trait: { id: trait.id, name: trait.name, iconUrl: trait.iconUrl, breakpoint: first }, board: placeBoard(board) },
@@ -261,7 +262,7 @@ function levelOrRollQuestion(s: LevelOrRollScenario): QuizQuestion {
   return {
     key: `level-or-roll:${s.id}`,
     kind: "level-or-roll",
-    subject: "levelling",
+    subject: KIND_SUBJECT["level-or-roll"],
     prompt: "What would you do with your gold this round?",
     context: s.context,
     picture: {
@@ -318,7 +319,7 @@ export const makeKeepInterest: Maker = (kit, rng) => {
   return {
     key: `keep-interest:${gold}`,
     kind: "keep-interest",
-    subject: "gold",
+    subject: KIND_SUBJECT["keep-interest"],
     prompt: `You hold ${gold} gold. How much can you spend and still earn the same interest?`,
     context: `Interest: +${r.interestPerStep} for every ${r.interestPerGold} gold you hold, up to +${r.maxInterest} at ${r.maxInterestGold} gold.`,
     picture: { type: "gold", gold },
@@ -355,7 +356,7 @@ export const makeSpendOrSave: Maker = (_kit, rng) => {
   return {
     key: `spend-or-save:${situationKey(s)}`,
     kind: "spend-or-save",
-    subject: "decisions",
+    subject: KIND_SUBJECT["spend-or-save"],
     prompt: "What is the best move?",
     // The table reads one round alone; the lesson adds that an augment round next can be worth waiting for.
     context: `${describeSituation(s)} Your health is ${health}, and the next round brings no augment.`,
@@ -405,8 +406,7 @@ function numberOptions(rng: Rng, answer: number, candidates: number[], count: nu
 /**
  * The places a "where does it stand" answer can name, the same three every
  * time so the options never hint at the answer: the rows of your half (row 0
- * is the front). An assassin's back corner is part of the back row, so its
- * answer is the back row and the explanation names the corner.
+ * is the front).
  */
 const rowSpaces = (r: number): [number, number][] => Array.from({ length: COLS }, (_, c) => [r, c]);
 export const PLACE_OPTIONS = {
@@ -417,12 +417,16 @@ export const PLACE_OPTIONS = {
 export type PlaceOption = keyof typeof PLACE_OPTIONS;
 const PLACES: PlaceOption[] = ["front", "middle", "back"];
 
-/** Who each place suits, said after a pick of that place. */
-const PLACE_NOTES: Record<PlaceOption, string> = {
-  front: "The front row is for tanks, which take the first hits.",
-  middle: "The middle rows sit between: a tank there is reached late, and a damage dealer sooner.",
-  back: "The back row is for marksmen and casters, who hit from a distance, and assassins, who wait in its corners.",
-};
+/** Who each place suits, said after a pick of that place (with assassins once the roles lesson has taught them). */
+function placeNotes(assassins: boolean): Record<PlaceOption, string> {
+  return {
+    front: "The front row is for tanks, which take the first hits.",
+    middle: "The middle rows sit between: a tank there is reached late, and a damage dealer sooner.",
+    back: assassins
+      ? "The back row is for marksmen and casters, who hit from a distance, and assassins, who wait in its corners."
+      : "The back row is for marksmen and casters, who hit from a distance.",
+  };
+}
 
 /** True when every space where the job normally stands lies in `spaces` (lib/lessons/role-chart JOB_PLACE). */
 function placeHolds(job: RoleJob, spaces: readonly (readonly [number, number])[]): boolean {
@@ -436,45 +440,63 @@ function standsIn(job: RoleJob, spaces: readonly (readonly [number, number])[]):
   return ok.length > 0 && spaces.every(([r, c]) => ok.some(([or, oc]) => or === r && oc === c));
 }
 
-/** Jobs with one clear place: tanks in front, marksmen and casters behind, assassins in a back corner. */
-const PLACED_JOBS: ReadonlySet<RoleJob> = new Set(["tank", "marksman", "caster", "assassin"]);
+/**
+ * Jobs with one clear place, per kind. `where-stands` (Fundamentals positioning lesson): tanks in front,
+ * marksmen and casters behind. `role-stands` (Intermediate "Know your unit roles") adds assassins, who wait
+ * in a back corner.
+ */
+const PLACED_JOBS: Record<"where-stands" | "role-stands", ReadonlySet<RoleJob>> = {
+  "where-stands": new Set(["tank", "marksman", "caster"]),
+  "role-stands": new Set(["tank", "marksman", "caster", "assassin"]),
+};
 
-/** A unit whose job has one clear place, and whose range agrees with it. */
-function clearlyPlaced(u: QuizUnit): boolean {
+/** A unit whose job is one of `jobs`, and whose range agrees with it. */
+function clearlyPlaced(u: QuizUnit, jobs: ReadonlySet<RoleJob>): boolean {
   const job = u.role?.job;
-  if (!job || !PLACED_JOBS.has(job)) return false;
+  if (!job || !jobs.has(job)) return false;
   if (job === "tank") return !u.ranged;
   if (job === "marksman" || job === "caster") return u.ranged;
   return true;
 }
 
 // ---------------------------------------------------------------------------
-// Positioning: where a unit of a given job stands
+// Positioning: where a unit of a given job stands. The Fundamentals kind leaves assassins out; the
+// Intermediate one (unit roles) asks them too, half the time when the set has any, since they are what it adds.
 
-export const makeWhereStands: Maker = (kit, rng) => {
-  const unit = pick(rng, kit.units.filter(clearlyPlaced));
-  if (!unit || !unit.role) return null;
-  const job = unit.role.job;
-  // The one row that holds every space the job stands in.
-  const right = PLACES.filter((id) => placeHolds(job, PLACE_OPTIONS[id].spaces));
-  if (right.length !== 1) return null;
-  const role = roleName(unit.role);
-  return {
-    key: `where-stands:${unit.id}`,
-    kind: "where-stands",
-    subject: "positioning",
-    prompt: `Where should ${unit.name} stand?`,
-    context: `${unit.name} is ${withArticle(role)}. Your half of the board has four rows, and the enemy is beyond the front row.`,
-    picture: { type: "rows", unit, role },
-    // Front to back, as the rows stand.
-    options: PLACES.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
-    keepOrder: true,
-    correctOptionId: right[0],
-    explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.${job === "assassin" ? " The corners are the ends of the back row." : ""}`,
-    optionNotes: Object.fromEntries(PLACES.filter((id) => id !== right[0]).map((id) => [id, PLACE_NOTES[id]])),
-    takeaway: "Place each unit by its job: tanks in front, marksmen and casters behind, assassins in a back corner.",
+const whereStands =
+  (kind: "where-stands" | "role-stands"): Maker =>
+  (kit, rng) => {
+    const placed = kit.units.filter((u) => clearlyPlaced(u, PLACED_JOBS[kind]));
+    const assassins = placed.filter((u) => u.role?.job === "assassin");
+    const unit = pick(rng, assassins.length > 0 && rng() < 0.5 ? assassins : placed);
+    if (!unit || !unit.role) return null;
+    const job = unit.role.job;
+    // The one row that holds every space the job stands in.
+    const right = PLACES.filter((id) => placeHolds(job, PLACE_OPTIONS[id].spaces));
+    if (right.length !== 1) return null;
+    const role = roleName(unit.role);
+    return {
+      key: `${kind}:${unit.id}`,
+      kind,
+      subject: KIND_SUBJECT[kind],
+      prompt: `Where should ${unit.name} stand?`,
+      context: `${unit.name} is ${withArticle(role)}. Your half of the board has four rows, and the enemy is beyond the front row.`,
+      picture: { type: "rows", unit, role },
+      // Front to back, as the rows stand.
+      options: PLACES.map((id) => ({ id, text: PLACE_OPTIONS[id].text })),
+      keepOrder: true,
+      correctOptionId: right[0],
+      explanation: `${unit.name} is ${withArticle(role)}, so it stands ${JOB_PLACE[job].words}.${job === "assassin" ? " The corners are the ends of the back row." : ""}`,
+      optionNotes: Object.fromEntries(PLACES.filter((id) => id !== right[0]).map((id) => [id, placeNotes(kind === "role-stands")[id]])),
+      takeaway:
+        kind === "role-stands"
+          ? "Place each unit by its job: tanks in front, marksmen and casters behind, assassins in a back corner."
+          : "Place each unit by its job: tanks in front, marksmen and casters behind.",
+    };
   };
-};
+
+export const makeWhereStands = whereStands("where-stands");
+export const makeRoleStands = whereStands("role-stands");
 
 // ---------------------------------------------------------------------------
 // Positioning: which unit is out of place (a back-line unit standing in front)
@@ -500,7 +522,7 @@ export const makeWhoMoves: Maker = (kit, rng) => {
   return {
     key: `who-moves:${stray.id}`,
     kind: "who-moves",
-    subject: "positioning",
+    subject: KIND_SUBJECT["who-moves"],
     prompt: "Which unit should move before the fight?",
     context: "Tanks go in front and damage dealers behind. One unit is out of place.",
     picture: {
@@ -543,7 +565,7 @@ export const makeCommonCost: Maker = (kit, rng) => {
   return {
     key: `common-cost:${level}`,
     kind: "common-cost",
-    subject: "shop",
+    subject: KIND_SUBJECT["common-cost"],
     prompt: `At level ${level}, which unit cost shows up most in your shop?`,
     context: "Your level sets the odds of each unit cost in the shop.",
     picture: { type: "facts", facts: [{ label: "Your level", value: String(level) }] },
@@ -591,7 +613,7 @@ export const makeCopiesLeft: Maker = (kit, rng) => {
   return {
     key: `copies-left:${n}`,
     kind: "copies-left",
-    subject: "shop",
+    subject: KIND_SUBJECT["copies-left"],
     prompt: `How many more copies do you need for a ${target}-star ${unit.name}?`,
     context: `You own ${ownedWords(unit.name, n, per)}.`,
     picture: { type: "copies", unit, stars },
@@ -627,7 +649,7 @@ export const makeSellBack: Maker = (kit, rng) => {
   return {
     key: `sell-back:${cost}:${stars}`,
     kind: "sell-back",
-    subject: "shop",
+    subject: KIND_SUBJECT["sell-back"],
     prompt: `You sell a ${stars}-star ${unit.name}, a ${cost}-cost unit. How much gold do you get back?`,
     picture: { type: "copies", unit, stars: [stars] },
     options,
@@ -636,7 +658,7 @@ export const makeSellBack: Maker = (kit, rng) => {
     ...(stars >= 2 && cost > r.fullSellBackCost && options.some((o) => o.id === `n${paid}`)
       ? { optionNotes: { [`n${paid}`]: `${paid} gold is what the copies cost; an upgraded ${cost}-cost unit gives back ${r.upgradedSellLoss} less.` } }
       : {}),
-    takeaway: `1-star units, and upgraded units up to ${r.fullSellBackCost}-cost, sell for what you paid; other upgraded units give back ${r.upgradedSellLoss} less.`,
+    takeaway: `1-star units and upgraded ${r.fullSellBackCost}-cost units sell for what you paid; other upgraded units give back ${r.upgradedSellLoss} gold less.`,
   };
 };
 
@@ -649,36 +671,51 @@ export function streakGoldFor(length: number, steps: QuizKit["rules"]["streakSte
   return gold;
 }
 
-export const makeStreakGold: Maker = (kit, rng) => {
-  const steps = kit.rules.streakSteps;
-  if (steps.length === 0) return null;
-  const values = [...new Set([0, ...steps.map((s) => s.gold)])];
-  if (values.length < 3) return null;
-  const lengths = Array.from({ length: steps[steps.length - 1].from + 1 }, (_, i) => i + 2);
-  const n = pick(rng, lengths)!;
-  const kind = rng() < 0.5 ? "win" : "loss";
-  const gold = streakGoldFor(n, steps);
-  const other = kind === "win" ? "loss" : "win";
-  const ladder = listWords(steps.map((s, i) => (i === 0 ? `+${s.gold} from ${s.from} in a row` : `+${s.gold} from ${s.from}`)));
-  return {
-    key: `streak-gold:${kind}:${n}`,
-    kind: "streak-gold",
-    subject: "gold",
-    prompt: `You have ${kind === "win" ? "won" : "lost"} ${n} fights in a row. How much streak gold do you get this round?`,
-    context: "The picture shows your last fights, oldest first.",
-    picture: { type: "streak", results: [other, ...Array.from({ length: n }, () => kind)] },
-    options: [...values].sort((a, b) => a - b).map((g) => ({ id: `g${g}`, text: g === 0 ? "None yet" : `+${g} gold` })),
-    keepOrder: true,
-    correctOptionId: `g${gold}`,
-    explanation: `${gold === 0 ? `${n} in a row is not a streak yet.` : `${n} in a row pays +${gold}.`} Streaks pay ${ladder}, for wins and losses alike.`,
-    optionNotes: Object.fromEntries(
-      values
-        .filter((g) => g !== gold)
-        .map((g) => [`g${g}`, g === 0 ? `Streaks start paying at ${steps[0].from} in a row.` : `+${g} gold starts at ${steps.find((st) => st.gold === g)!.from} in a row.`]),
-    ),
-    takeaway: "Wins in a row and losses in a row both pay; mixed results pay nothing.",
+/**
+ * `streak-gold` (Fundamentals gold lesson) asks only what that lesson teaches: where streak gold starts and its
+ * most, so lengths short of the first step (nothing) and the last step's lengths (the most). `streak-steps`
+ * (Intermediate "Win streaks and loss streaks") asks the steps between too, half the time.
+ */
+const streakQuestion =
+  (which: "streak-gold" | "streak-steps"): Maker =>
+  (kit, rng) => {
+    const steps = kit.rules.streakSteps;
+    if (steps.length === 0) return null;
+    const values = [...new Set([0, ...steps.map((s) => s.gold)])];
+    if (values.length < 3) return null;
+    const first = steps[0].from;
+    const last = steps[steps.length - 1].from;
+    const ends = [...Array.from({ length: Math.max(0, first - 2) }, (_, i) => i + 2), last, last + 1, last + 2];
+    const between = Array.from({ length: Math.max(0, last - first) }, (_, i) => first + i);
+    const n = pick(rng, which === "streak-steps" && between.length > 0 && rng() < 0.5 ? between : ends)!;
+    const kind = rng() < 0.5 ? "win" : "loss";
+    const gold = streakGoldFor(n, steps);
+    const other = kind === "win" ? "loss" : "win";
+    return {
+      key: `${which}:${kind}:${n}`,
+      kind: which,
+      subject: KIND_SUBJECT[which],
+      prompt: `You have ${kind === "win" ? "won" : "lost"} ${n} fights in a row. How much streak gold do you get this round?`,
+      context: "The picture shows your last fights, oldest first.",
+      picture: { type: "streak", results: [other, ...Array.from({ length: n }, () => kind)] },
+      options: [...values].sort((a, b) => a - b).map((g) => ({ id: `g${g}`, text: g === 0 ? "None yet" : `+${g} gold` })),
+      keepOrder: true,
+      correctOptionId: `g${gold}`,
+      explanation:
+        which === "streak-steps"
+          ? `${gold === 0 ? `${n} in a row is not a streak yet.` : `${n} in a row pays +${gold}.`} Streaks pay ${listWords(steps.map((s, i) => (i === 0 ? `+${s.gold} from ${s.from} in a row` : `+${s.gold} from ${s.from}`)))}, for wins and losses alike.`
+          : `${gold === 0 ? `${n} in a row is not a streak yet.` : `${n} in a row pays +${gold}, the most a streak pays.`} Streak gold starts at ${first} in a row and grows to +${steps[steps.length - 1].gold} at ${last} or more, for wins and losses alike.`,
+      optionNotes: Object.fromEntries(
+        values
+          .filter((g) => g !== gold)
+          .map((g) => [`g${g}`, g === 0 ? `Streaks start paying at ${steps[0].from} in a row.` : `+${g} gold starts at ${steps.find((st) => st.gold === g)!.from} in a row.`]),
+      ),
+      takeaway: "Wins in a row and losses in a row both pay; mixed results pay nothing.",
+    };
   };
-};
+
+export const makeStreakGold = streakQuestion("streak-gold");
+export const makeStreakSteps = streakQuestion("streak-steps");
 
 // ---------------------------------------------------------------------------
 // Decisions: health lost in a fight (data/rules.json loss damage)
@@ -704,7 +741,7 @@ export const makeLossDamage: Maker = (kit, rng) => {
   return {
     key: `loss-damage:${stage}:${left}`,
     kind: "loss-damage",
-    subject: "decisions",
+    subject: KIND_SUBJECT["loss-damage"],
     prompt: `Stage ${stage}: you lose a fight with ${left} enemy ${left === 1 ? "unit" : "units"} still standing. How much health do you lose?`,
     picture: {
       type: "facts",
@@ -763,7 +800,7 @@ function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQues
   return {
     key: `augment-fit:${m.id}`,
     kind: "augment-fit",
-    subject: "augments",
+    subject: KIND_SUBJECT["augment-fit"],
     prompt: "Which augment fits this moment best?",
     context: `Round ${f.round}: ${f.health} health, ${f.gold} gold, level ${f.level}, ${streakWords(f.streak).toLowerCase()}.`,
     picture: {
@@ -871,7 +908,7 @@ export const makeBoardCarry: Maker = (kit, rng) => {
   return {
     key: `board-carry:${board.id}`,
     kind: "board-carry",
-    subject: "boards",
+    subject: KIND_SUBJECT["board-carry"],
     prompt: "Which unit is this board's carry?",
     context: "Every board is built around one carry: the unit its damage items go to.",
     picture: { type: "board", board: pieces, caption: "Picture: a recommended board, enemy side at the top", label: describeBoard(pieces) },
@@ -918,7 +955,7 @@ export const makeCarryItem: Maker = (kit, rng) => {
   return {
     key: `carry-item:${carry.unit.id}:${answer.id}`,
     kind: "carry-item",
-    subject: "boards",
+    subject: KIND_SUBJECT["carry-item"],
     prompt: `Which item belongs on ${carry.unit.name}, this board's carry?`,
     context: carry.unit.role ? `${carry.unit.name} is ${withArticle(roleName(carry.unit.role))}, outlined on the board.` : undefined,
     picture: { type: "board", board: pieces, caption: "Picture: a recommended board, the carry outlined", label: describeBoard(pieces), focus: { unit: carry.unit, words: "the carry, outlined" } },
@@ -999,11 +1036,13 @@ export const MAKERS: Record<GeneratedKind, Maker> = {
   "keep-interest": makeKeepInterest,
   "spend-or-save": makeSpendOrSave,
   "where-stands": makeWhereStands,
+  "role-stands": makeRoleStands,
   "who-moves": makeWhoMoves,
   "common-cost": makeCommonCost,
   "copies-left": makeCopiesLeft,
   "sell-back": makeSellBack,
   "streak-gold": makeStreakGold,
+  "streak-steps": makeStreakSteps,
   "loss-damage": makeLossDamage,
   "augment-fit": makeAugmentFit,
   "board-carry": makeBoardCarry,

@@ -72,13 +72,25 @@ describe("selectQuestions", () => {
     expect(new Set(run.map((c) => c.subject)).size).toBe(3);
   });
 
-  it("unseen questions outrank even spread: an uneven subject asks new ones before repeating", () => {
-    // Shop: one kind nearly used up, the other with plenty unseen.
+  it("unseen questions outrank even spread, up to the kind cap: an uneven subject asks new ones first", () => {
+    // Shop: one kind used up, the other with plenty unseen. A run of 3 may take 2 of one kind (40%, rounded up).
     const small = bank("common-cost", 2);
     const big = bank("sell-back", 10);
     const seen = seenAfter([small.map((c) => c.question)]);
-    const run = selectQuestions([...small, ...big], { count: 4, seen, mix: EVEN, rng: seededRng(2) });
-    expect(run.every((c) => c.kind === "sell-back")).toBe(true);
+    const run = selectQuestions([...small, ...big], { count: 3, seen, mix: EVEN, rng: seededRng(2) });
+    expect(run.map((c) => c.kind).sort()).toEqual(["common-cost", "sell-back", "sell-back"]);
+  });
+
+  it("caps one kind at 2 of 5 while another kind has questions: a returning player who has seen every scenario", () => {
+    const scenarioKeys = kit.advanced.filter((s) => s.subject === "game-decisions").map((s) => `${s.kind}:${s.id}`);
+    expect(scenarioKeys.length).toBeGreaterThan(5);
+    for (const seed of [1, 2, 3, 4]) {
+      const run = buildRun(kit, "game-decisions", { rng: seededRng(seed), seen: { "game-decisions": scenarioKeys } });
+      expect(run).toHaveLength(QUIZ.questionsPerRun);
+      expect(run.filter((q) => q.kind === "spend-or-save").length, `seed ${seed}`).toBe(2);
+    }
+    // A subject with one kind still fills its run.
+    expect(buildRun(kit, "traits", { rng: seededRng(1) })).toHaveLength(QUIZ.questionsPerRun);
   });
 
   it("consecutive attempts ask new questions until the pool is used, then the least recently seen", () => {
@@ -172,21 +184,28 @@ describe("attempts on the real kit", () => {
     return out;
   }
 
-  it("consecutive attempts of each subject repeat nothing until its pool is used", () => {
+  it("consecutive attempts of each subject repeat a kind's question only once that kind's own pool is used", () => {
+    // The kind cap (2 of 5) can hold back a kind with many new questions, so a small kind may repeat;
+    // within each kind, new questions still come first.
+    const kindOf = (key: string) => key.split(":")[0];
     for (const subject of subjects) {
-      const pool = Math.min(poolOf(subject).size, QUIZ_SELECTION.recentPerSubject);
+      const all = [...poolOf(subject)];
+      const pool = Math.min(all.length, QUIZ_SELECTION.recentPerSubject);
       const runs = Math.max(1, Math.floor(pool / QUIZ.questionsPerRun));
       let history = emptyHistory();
-      const asked: string[] = [];
+      const asked = new Set<string>();
       for (let i = 0; i < runs; i++) {
         const run = buildRun(kit, subject, { rng: seededRng(1000 + i), seen: history.seen });
         expect(run.length, `${subject} run ${i}`).toBe(Math.min(QUIZ.questionsPerRun, pool));
         for (const q of run) {
-          asked.push(q.key);
+          if (asked.has(q.key)) {
+            const left = all.filter((k) => kindOf(k) === kindOf(q.key) && !asked.has(k));
+            expect(left, `${subject} run ${i}: ${q.key} repeated while its kind had new ones`).toEqual([]);
+          }
+          asked.add(q.key);
           history = markSeen(history, q.subject, q.key);
         }
       }
-      expect(new Set(asked).size, `${subject}: ${asked.length} asked from a pool of ${pool}`).toBe(asked.length);
     }
   });
 

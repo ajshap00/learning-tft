@@ -3,7 +3,7 @@ import Link from "next/link";
 type LessonRecapProps = {
   /** The lesson's 2 to 3 takeaways, placeholders already filled. */
   items: string[];
-  /** The quiz subject that practices this lesson, when one does (lib/quizzes quizSubjectForLesson). */
+  /** The quiz subject that practices this lesson and the link that starts it, once everything it asks is taught (lib/quizzes/hub lessonQuizPointer). */
   quiz?: { name: string; href: string };
 };
 

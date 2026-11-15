@@ -129,7 +129,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Ways to stop enemy damage, such as a stun, weakening effects or units that reach their back line, are on the tank checklist. By the late game, aim to tick every box that applies to your board."
+          "explanation": "Ways to stop enemy damage, such as a stun, effects that make enemies deal less damage or units that reach their back line, are on the tank checklist. By the late game, aim to tick every box that applies to your board."
         }
       ]
     },
@@ -371,7 +371,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, weakening effects or units that reach the enemy's back line. A damage item isn't on that checklist, and armor alone leaves the enemy carry free to keep hitting."
+          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, effects that make enemies deal less damage or units that reach the enemy's back line. A damage item isn't on that checklist, and armor alone leaves the enemy carry free to keep hitting."
         },
         {
           "question": "You lost a stage 4 fight and want to fix your board. What's the useful question to ask?",

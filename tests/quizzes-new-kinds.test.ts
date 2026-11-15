@@ -30,12 +30,12 @@ import {
 import { availableKinds, offeredKinds, withPart } from "@/lib/quizzes/bank";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { arrangeOptions, makeRun } from "@/lib/quizzes/select";
-import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, quizSubjectForLesson, sectionOf, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
+import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, sectionOf, type QuizKind, type QuizKit, type QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 
 const kit = getQuizKit()!;
 /** Kinds whose options are always one full set in a natural order: costs and payouts ascending, the fixed moves, the rows front to back. */
-const KEEP_ORDER = new Set<QuizKind>(["common-cost", "streak-gold", "level-or-roll", "spend-or-save", "where-stands"]);
+const KEEP_ORDER = new Set<QuizKind>(["common-cost", "streak-gold", "streak-steps", "level-or-roll", "spend-or-save", "where-stands", "role-stands"]);
 const lookup = getSetLookup(currentSetNumber())!;
 const KINDS = Object.keys(MAKERS) as (keyof typeof MAKERS)[];
 
@@ -65,9 +65,9 @@ function wellFormed(q: QuizQuestion) {
 describe("positioning: where a unit stands", () => {
   const qs = many((s) => makeWhereStands(kit, seededRng(s)), 120);
 
-  it("tanks stand in front, marksmen and casters behind, assassins in the back row's corners", () => {
-    // The lesson's rule, written out here: row 0 is the front.
-    const expected = { tank: "front", marksman: "back", caster: "back", assassin: "back" } as const;
+  it("tanks stand in front, marksmen and casters behind; assassins (taught only in Intermediate) are never asked", () => {
+    // The Fundamentals positioning lesson's rule, written out here: row 0 is the front.
+    const expected = { tank: "front", marksman: "back", caster: "back" } as const;
     expect(qs.length).toBe(120);
     const jobs = new Set<string>();
     for (const q of qs) {
@@ -81,11 +81,11 @@ describe("positioning: where a unit stands", () => {
       expect(q.options.filter((o) => holds(o.id)).map((o) => o.id), q.key).toEqual([q.correctOptionId]);
       // The options never hint at the answer: the same three rows, front to back, every time.
       expect(q.options.map((o) => o.id), q.key).toEqual(["front", "middle", "back"]);
-      if (job === "assassin") expect(q.explanation, q.key).toMatch(/corner/);
+      expect(`${q.explanation} ${q.takeaway}`, q.key).not.toMatch(/assassin|corner/i);
       if (job === "tank") expect(q.picture.unit.ranged).toBe(false);
       if (job === "marksman" || job === "caster") expect(q.picture.unit.ranged).toBe(true);
     }
-    expect([...jobs].sort()).toEqual(["assassin", "caster", "marksman", "tank"]);
+    expect([...jobs].sort()).toEqual(["caster", "marksman", "tank"]);
   });
 });
 
@@ -342,12 +342,11 @@ describe("every kind", () => {
     for (const q of makeRun(kit, "mixed", 5)) expect(q.lesson).toEqual(kit.lessons[q.kind as keyof typeof MAKERS]);
   });
 
-  it("names the quiz subject that practices a lesson, read backward from the kinds (first kind wins)", () => {
-    expect(quizSubjectForLesson("gold")).toEqual({ id: "gold", name: "Gold" });
-    expect(quizSubjectForLesson("how-you-win")).toEqual({ id: "decisions", name: "Health and spending" });
-    expect(quizSubjectForLesson("who-gets-the-item")).toEqual({ id: "items", name: "Items" });
-    expect(quizSubjectForLesson("item-calls")).toBeUndefined();
-    for (const kind of KINDS) expect(quizSubjectForLesson(KIND_LESSON[kind].id), kind).toBeDefined();
+  it("every question counts toward the subject its kind belongs to", () => {
+    for (const kind of KINDS) {
+      const q = MAKERS[kind](kit, seededRng(4));
+      if (q) expect(q.subject, kind).toBe(KIND_SUBJECT[kind]);
+    }
   });
 
   it("every subject has at least one kind", () => {
@@ -373,7 +372,8 @@ describe("missing data makes a kind unavailable, not broken", () => {
     const k = without({ boards: [] });
     expect(availableKinds(k)).not.toContain("board-carry");
     expect(availableKinds(k)).not.toContain("carry-item");
-    expect(makeRun(k, "boards", 3)).toEqual([]);
+    // The subject still asks "who holds it", which needs no saved board.
+    expect(makeRun(k, "boards", 3).every((q) => q.kind === "who-holds-it")).toBe(true);
   });
 
   it("a board whose unit is missing from the kit is left out", () => {

@@ -302,10 +302,10 @@
       "situations": [
         {
           "id": "classes-ability-power",
-          "title": "An ability power part at 3-2",
+          "title": "An ability power component at 3-2",
           "setup": [
             "It's 3-2. Your board rolled early for a 1-cost carry, now 2-star and holding two items. Its card says Magic Caster.",
-            "Two item parts sit on your bench, and one of them adds ability power.",
+            "Two components sit on your bench, and one of them adds ability power.",
             "Your board also has a 2-star unit whose card says Attack Caster, and a 2-star Magic Tank in front."
           ],
           "state": {
@@ -322,7 +322,7 @@
             "parts": 2,
             "highlight": "carry"
           },
-          "question": "Who should hold the item these parts make?",
+          "question": "Who should hold the item these components make?",
           "options": [
             {
               "id": "carry",
@@ -361,7 +361,7 @@
               "then": "A unit holds at most {{itemsPerUnit}} items. So it would go to another Magic unit that wins fights with its ability."
             },
             {
-              "if": "If the part added attack damage",
+              "if": "If the component added attack damage",
               "then": "It would suit an Attack unit, and your Attack Caster would be the better holder."
             }
           ],

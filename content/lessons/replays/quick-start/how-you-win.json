@@ -150,7 +150,7 @@
           "explanation": "The first player knocked out finishes last, 8th, so the second finishes 7th and the third 6th."
         },
         {
-          "question": "Which costs more health: losing in stage 2 with 5 enemy units left, or losing in stage 4 with 1 left?",
+          "question": "You could lose in stage 2 with 5 enemy units left, or in stage 4 with 1 left. Which costs more health?",
           "options": [
             { "id": "a", "text": "Stage 4 with 1 left" },
             { "id": "b", "text": "Stage 2 with 5 left" },

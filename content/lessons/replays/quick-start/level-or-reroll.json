@@ -157,7 +157,7 @@
           "explanation": "Your level also sets the shop's odds: as you level up, 4-cost and 5-cost units show up more often and 1-cost units less."
         },
         {
-          "question": "{{xpCost}} gold buys {{xpPerBuy}} experience. What else could the same gold buy?",
+          "question": "You could spend {{xpCost}} gold on {{xpPerBuy}} experience. What else could the same gold buy?",
           "options": [
             { "id": "a", "text": "Two rerolls" },
             { "id": "b", "text": "One reroll" },

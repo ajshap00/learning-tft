@@ -91,14 +91,14 @@
           "explanation": "Saving means holding your gold while you still play your strongest board. Losing on purpose only costs extra health."
         },
         {
-          "question": "You hold three parts, and two of them make an item your 2-star unit can use. Which two do you combine?",
+          "question": "You hold three components, and two of them make an item your 2-star unit can use. Which two do you combine?",
           "options": [
-            { "id": "a", "text": "The two that make its item, keeping the most useful part" },
+            { "id": "a", "text": "The two that make its item, keeping the most useful component" },
             { "id": "b", "text": "The two that make the strongest item, whoever can use it" },
-            { "id": "c", "text": "None yet: wait for a part that makes a better item" }
+            { "id": "c", "text": "None yet: wait for a component that makes a better item" }
           ],
           "correctOptionId": "a",
-          "explanation": "An early item on an upgraded unit helps you win now, and the part you keep decides what the next part can finish. Keep the one that makes strong items for many boards."
+          "explanation": "An early item on an upgraded unit helps you win now, and the component you keep decides what the next component can finish. Keep the one that makes strong items for many boards."
         },
         {
           "question": "You saved through stage 2 and it's now early stage 3. What should you have decided?",
@@ -175,7 +175,7 @@
             },
             {
               "if": "With no item on any unit",
-              "then": "Build one from your parts first, because an item on an upgraded unit is the most reliable way to keep winning."
+              "then": "Build one from your components first, because an item on an upgraded unit is the most reliable way to keep winning."
             },
             {
               "if": "If your three wins had been close",
@@ -204,7 +204,7 @@
           "options": [
             { "id": "a", "text": "Wait until you can build the exact one" },
             { "id": "b", "text": "Build one that does the same job" },
-            { "id": "c", "text": "Give your parts to your weakest unit" }
+            { "id": "c", "text": "Give your components to your weakest unit" }
           ],
           "correctOptionId": "b",
           "explanation": "An item you can use now helps you win now. If you can't make the exact one, an item that does the same job is fine."

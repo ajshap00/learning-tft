@@ -79,7 +79,7 @@ export function ScenarioScene({ view }: { view: SceneView }) {
             </p>
             {view.parts.length > 0 && (
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <Tag>Item parts</Tag>
+                <Tag>Components</Tag>
                 {view.parts.map((part, i) => (
                   <ItemPic key={`${part.name}-${i}`} item={part} size={28} />
                 ))}

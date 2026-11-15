@@ -52,7 +52,7 @@ export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: strin
       path === "slam" ? (
         <>{example.slammed.name} goes on your carry straight away. Press Next round.</>
       ) : (
-        <>The parts stay on the bench, waiting for {example.arriving.name}. Press Next round.</>
+        <>The components stay on the bench, waiting for {example.arriving.name}. Press Next round.</>
       );
   else if (path && !done) {
     const result = resultsOf(path)[round - 1];
@@ -64,7 +64,7 @@ export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: strin
           ? "The item helps in every fight."
           : arrived
             ? `${example.arriving.name} arrived. ${example.waited.name} is built at last.`
-            : "Parts on the bench don't help in any fight."}
+            : "Components on the bench don't help in any fight."}
       </>
     );
   } else if (done) {

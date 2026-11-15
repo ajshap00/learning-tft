@@ -230,7 +230,7 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
     `Front rows: ${list(front) || "empty"}.`,
     `Back rows: ${list(back) || "empty"}.`,
     benchWords.length ? `Bench: ${list(benchWords)}.` : "",
-    parts.length ? `Item parts waiting: ${list(parts.map((i) => i.name))}.` : "",
+    parts.length ? `Components waiting: ${list(parts.map((i) => i.name))}.` : "",
     notes.length ? `${notes.join(". ")}.` : "",
     traitList ? (on.length ? `Traits switched on: ${list(on.map((t) => `${t.trait.name} with ${t.count}`))}.` : "No trait is switched on yet.") : "",
   ]

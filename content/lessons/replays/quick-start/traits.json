@@ -73,7 +73,7 @@
           "explanation": "Point at a trait in the trait list on the game screen to read its bonus and each of its steps."
         },
         {
-          "question": "A trait's color changes from bronze to silver. What happened?",
+          "question": "One of your traits changes color from bronze to silver. What happened?",
           "options": [
             { "id": "a", "text": "You reached its next step with more units that have it" },
             { "id": "b", "text": "You won enough fights with that trait on" },
@@ -231,7 +231,7 @@
           "explanation": "Spread your units across many traits and few of them turn on, so your team gets few bonuses. Pick one or two traits and build toward them instead."
         },
         {
-          "question": "The trait list shows 3 of 4 for a trait. What do you look for in the shop?",
+          "question": "Your trait list shows 3 of 4 for a trait. What do you look for in the shop?",
           "options": [
             { "id": "a", "text": "One more different unit with that trait" },
             { "id": "b", "text": "Another copy of a unit you already have with it" },

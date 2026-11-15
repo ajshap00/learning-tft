@@ -130,7 +130,7 @@
       "explanation": "Interest tops out once you hold {{maxInterestGold}} gold, at +{{maxInterest}} gold a round. Gold above that earns nothing extra, so you can spend it without losing any interest."
     },
     {
-      "question": "Why save gold early instead of spending every coin?",
+      "question": "You could spend every coin early in the game. Why save gold instead?",
       "options": [
         {
           "id": "a",

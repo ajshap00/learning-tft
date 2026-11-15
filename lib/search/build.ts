@@ -56,7 +56,7 @@ export function buildSearchIndex({ sheet, augments, glossary }: SearchSources): 
       entries.push(entry);
     };
     for (const part of sheet.components) {
-      add(itemEntry(part, "Item part", part.statLine?.length ? part.statLine.join(", ") : shortLine(part.description), []));
+      add(itemEntry(part, "Component", part.statLine?.length ? part.statLine.join(", ") : shortLine(part.description), []));
     }
     for (const item of sheet.recipes) {
       add(itemEntry(item, item.categoryLabel ?? "Finished item", item.madeFromText ?? shortLine(item.description), item.recipe?.map((p) => p.name) ?? []));

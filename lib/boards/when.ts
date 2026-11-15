@@ -731,7 +731,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "part": {
       const name = itemName(c.item);
-      return `Your early parts include ${some(name)}: each core item uses ${plural(name) ? "them" : "one"}.`;
+      return `Your early components include ${some(name)}: each core item uses ${plural(name) ? "them" : "one"}.`;
     }
     case "econ": {
       if (c.rare) return `You can level past ${c.at ?? `level ${c.level}`}: ${c.cost}-costs are ${c.odds}% of level ${c.level} shops, ${c.rare.odds}% at level ${c.rare.level}.`;
@@ -807,7 +807,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       return `Your health is low in stage ${stage}: saving for the ${c.by} roll costs too many fights.`;
     }
     case "commit": {
-      const held = [...(c.emblem ? [article(itemName(c.emblem))] : []), ...(c.items.length > 0 ? [`parts for ${listWords(c.items.map(itemName))}`] : [])];
+      const held = [...(c.emblem ? [article(itemName(c.emblem))] : []), ...(c.items.length > 0 ? [`components for ${listWords(c.items.map(itemName))}`] : [])];
       const allowed = (c.rivals ?? 1) - 1;
       const rivals = allowed === 0 ? "no rival collecting" : `at most ${count(allowed)} ${allowed === 1 ? "rival" : "rivals"} collecting`;
       const lead = c.unit ? cap(listWords(["a few copies", ...held, rivals])) : `You hold ${listWords(held)}`;

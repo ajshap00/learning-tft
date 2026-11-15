@@ -47,7 +47,7 @@
           ],
           "changes": [
             { "if": "With high health", "then": "You'd pick late, when the best items may be gone, so have a second choice ready." },
-            { "if": "If this round were 4-6", "then": "The next round would be a monster round, which drops gold and item parts, not a carousel." }
+            { "if": "If this round were 4-6", "then": "The next round would be a monster round, which drops gold and components, not a carousel." }
           ],
           "figure": { "kind": "stages", "stage": "4-4", "focus": "carousel" }
         }
@@ -216,7 +216,7 @@
           ],
           "changes": [
             { "if": "With the least health in the game", "then": "You'd pick in the first group of {{carouselPickGroup}} and could take the item you want most." },
-            { "if": "If the next round were 2-7", "then": "It would be a monster round instead, where monsters drop gold and item parts." }
+            { "if": "If the next round were 2-7", "then": "It would be a monster round instead, where monsters drop gold and components." }
           ],
           "figure": { "kind": "stages", "stage": "2-3", "focus": "carousel" }
         }
@@ -230,7 +230,7 @@
             { "id": "c", "text": "A carousel" }
           ],
           "correctOptionId": "a",
-          "explanation": "After the opening encounter, the rest of stage 1 is monster rounds, which drop gold and item parts."
+          "explanation": "After the opening encounter, the rest of stage 1 is monster rounds, which drop gold and components."
         },
         {
           "question": "Which round brings your second augment?",

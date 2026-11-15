@@ -12,7 +12,7 @@ Read with it:
 | Surface | Voice | Shape |
 |---|---|---|
 | Lessons, replays, situations | A friendly, knowledgeable coach talking to one player. "You", contractions fine. | Connected sentences that carry the reason ("because", "so", "which means", "otherwise", "instead"). Explain each game word the first time it appears. Never clipped fact-sheet lines. |
-| Quiz questions and explanations | The same coach. The question is a short moment; the explanation says why the answer wins and why the others lose here. | A `takeaway` is one line for future games, often a question then the move ("Low health? Build the best item your parts make now, for a unit that can use it."). |
+| Quiz questions and explanations | The same coach. The question is a short moment; the explanation says why the answer wins and why the others lose here. | A `takeaway` is one line for future games, often a question then the move ("Low health? Build the best item your components make now, for a unit that can use it."). |
 | Coaching (test results, report card, teacher's note) | Kind and specific. Start with one thing that went well; one fix, tied to a real number, linked to a lesson. | Never "bad" or "wrong": say "next time, try". A miss in any check is "Not quite". |
 | Interface labels and buttons | Plain, short, the site's own words. | A button says what happens: "Open the cheat sheet", "Start learning", "Show me how". |
 | Reference cards (boards tips, Play it when / Skip it when, cheat sheet) | Short imperative lines. | Stay within the word budget in code: `BUDGET` in `lib/boards/tips.ts`, `WHEN_LIMITS` in `lib/boards/when.ts`. A glossary word may appear as shorthand only when it is linked to the glossary. |
@@ -39,7 +39,7 @@ Sentence case everywhere: capital on the first word and on proper nouns only. Th
 | Page titles, section headings, lesson titles, card headings | Sentence case, no full stop | "Make your gold grow", "When to level up" |
 | Buttons, nav, tabs, badges, chips | Sentence case | "Cheat sheet", "Sign out on every device", "Top 4", "Stronger with one" |
 | Browser tab title | "<Page> · Learning TFT" | "Recommended boards · Learning TFT" |
-| Game words in a sentence | Lower case | gold, interest, carousel, augment, trait, reroll, item part, stage 4 |
+| Game words in a sentence | Lower case | gold, interest, carousel, augment, trait, reroll, component, stage 4 |
 | Official names (units, traits, items, augments, roles) | Exactly as the game data writes them | "Attack Caster", "Magic Tank" |
 | Proper nouns | Capitalised | Riot ID, Riot Games, Teamfight Tactics, TFT, Learning TFT |
 | A button or label named in running text | Its exact label, no quotes | "press Next", "Press Lose a fight" |
@@ -86,7 +86,7 @@ One term per thing. Glossary `term` and `alsoCalled` entries in `content/glossar
 | knocked out | eliminated, dead | 46 to 0 in prose. Placeholders such as `{{eliminatedAtHealth}}` stay. |
 | front line, back line (the units) | frontline, backline | "front-line unit", "back-line unit" before a noun. 86 "front line" to 7 one-word uses, and those are ids. |
 | front row, back row (the hex rows) | | A position on the board, not a synonym for front line. |
-| item part, then part | component | Say "item part" the first time on a page. "Component" survives only in code and in the glossary's `alsoCalled`. |
+| component | item part, part | Owner, 2026-11-15: the small pieces that combine into finished items. Lesson 6 ("Build powerful items") teaches the word; before it, gloss it on first use ("components, the small pieces that combine into items", as lesson 2 does). Bare "part" survives only in code, ids and keys (`"parts": 2`, `focus: "parts"`, `{{parts:ID}}`). |
 | finished item | full item, completed item | 123 to 1. |
 | carry, main tank, item holder | hyper carry, holder unit | Define on first use outside the glossary. |
 | board (the space and the team on it), team (the units you own) | comp, composition | See section 3 for "comp". |

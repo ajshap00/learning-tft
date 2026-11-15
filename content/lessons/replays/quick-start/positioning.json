@@ -73,11 +73,11 @@
           "explanation": "Because units mostly attack the nearest enemy, tanks standing in front take the first hits while your damage dealers work behind them."
         },
         {
-          "question": "How much does it cost to move your units around between fights?",
+          "question": "You want to move your units around between fights. How much does it cost?",
           "options": [
             { "id": "a", "text": "Nothing: it's free" },
             { "id": "b", "text": "{{rerollCost}} gold for each move" },
-            { "id": "c", "text": "One item part" }
+            { "id": "c", "text": "One component" }
           ],
           "correctOptionId": "a",
           "explanation": "Moving units between fights is free, so it's worth adjusting your layout every round."
@@ -243,7 +243,7 @@
           "explanation": "By default, put your carry in the back row on the side away from their strongest units, so it lasts longer behind your tanks. On their strong side it gets reached first, and in the front row it takes hits before your tanks do."
         },
         {
-          "question": "Which can do its job from the back row: a melee unit or a ranged unit?",
+          "question": "You have a melee unit and a ranged unit, and room for one in the back row. Which can do its job from there?",
           "options": [
             { "id": "a", "text": "The ranged unit" },
             { "id": "b", "text": "The melee unit" },

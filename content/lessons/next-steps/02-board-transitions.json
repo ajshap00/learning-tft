@@ -120,7 +120,7 @@
       "explanation": "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core."
     },
     {
-      "question": "In the mid game, how do you move toward your planned board?",
+      "question": "You're in the mid game with a board planned. How do you move toward it?",
       "options": [
         {
           "id": "a",
@@ -139,7 +139,7 @@
       "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Swapping most of the board in one round risks switching traits off and dropping 2-stars too soon. Waiting for a 3-star carry leaves you on a stage 2 board."
     },
     {
-      "question": "Early in the game, which is often stronger?",
+      "question": "It's early in the game, and you're comparing two units. Which is often stronger?",
       "options": [
         {
           "id": "a",

@@ -160,7 +160,7 @@
           "setup": [
             "It's 3-5, and you've lost three of your last four. Your board rolled early for a 1-cost carry, now 2-star and holding two items.",
             "In each loss your front line lasted the whole fight, but the enemy team never fell.",
-            "Two item parts on your bench make your carry's third item, another damage item."
+            "Two components on your bench make your carry's third item, another damage item."
           ],
           "state": {
             "stage": "3-5",
@@ -176,7 +176,7 @@
             "parts": 2,
             "highlight": "carry-and-tank"
           },
-          "question": "What do you do with the two parts?",
+          "question": "What do you do with the two components?",
           "options": [
             {
               "id": "carry",
@@ -190,14 +190,14 @@
             },
             {
               "id": "front",
-              "text": "Keep the parts and spend your gold on another front-line unit",
-              "risk": "Your front was never the problem, and parts on the bench help in no fights."
+              "text": "Keep the components and spend your gold on another front-line unit",
+              "risk": "Your front was never the problem, and components on the bench help in no fights."
             }
           ],
           "bestOptionId": "carry",
           "matters": [
             "Your front held every time, so the side that came up short was your damage.",
-            "The two parts make a damage item, and your carry has room for a third item.",
+            "The two components make a damage item, and your carry has room for a third item.",
             "Your health is medium, and each stage 3 loss costs at least {{stageDamage}} plus the enemy units left."
           ],
           "why": [
@@ -211,7 +211,7 @@
               "then": "Strengthen the front instead, with your next defensive item on the main tank or a 2-star front-line unit."
             },
             {
-              "if": "If the parts made a defensive item",
+              "if": "If the components made a defensive item",
               "then": "Build it anyway and give it to your main tank, then look for damage with your next gold."
             },
             {

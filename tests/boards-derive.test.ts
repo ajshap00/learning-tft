@@ -324,10 +324,10 @@ describe("the saved boards' cards stay short", () => {
       expect(dep && whenContextOf(aphelios)!.item(dep.part)?.name).toBe("Recurve Bow");
       expect(box(aphelios).filter((l) => /Emblem|Recurve Bow/.test(l))).toEqual([
         "PLAY You hold an Elderwood Emblem: it takes Elderwood to 7.",
-        "PLAY Your early parts include a Recurve Bow: each core item uses one.",
+        "PLAY Your early components include a Recurve Bow: each core item uses one.",
         "SKIP No Elderwood Emblem by 4-2: without it Elderwood stops short of 7.",
         "SKIP No Recurve Bow by 4-2: neither core item is ready for the roll.",
-        "DECIDE You hold an Elderwood Emblem and parts for Guinsoo's Rageblade: commit to the level 8 roll at 4-2.",
+        "DECIDE You hold an Elderwood Emblem and components for Guinsoo's Rageblade: commit to the level 8 roll at 4-2.",
       ]);
       expect(aphelios.when.play.slice(0, 2).map((l) => l.signal.kind)).toEqual(["emblem", "part"]);
     }

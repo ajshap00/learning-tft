@@ -92,7 +92,7 @@
   ],
   "checks": [
     {
-      "question": "Where does a fragile ranged damage dealer go?",
+      "question": "Your carry is a fragile ranged damage dealer. Where does it go?",
       "options": [
         {
           "id": "a",

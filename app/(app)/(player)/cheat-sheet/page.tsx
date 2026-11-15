@@ -78,7 +78,7 @@ export default function CheatSheetPage() {
         title="Cheat sheet"
         intro={
           <>
-            Things worth looking up between games: where everything is on the screen, what is new in this set, what item parts make, the
+            Things worth looking up between games: where everything is on the screen, what is new in this set, what components make, the
             special items you can&apos;t build, which
             units share a trait{sheet ? ` in set ${sheet.setNumber}` : ""}, about when to level and what the words
             players use mean.
@@ -155,7 +155,7 @@ export default function CheatSheetPage() {
               id="items-heading"
               title="Item recipes"
               aside={setTag}
-              intro="Any two item parts combine into one finished item. Put one part on a unit, then drop a second part on the same unit."
+              intro="Any two components combine into one finished item. Put one component on a unit, then drop a second component on the same unit."
             />
             <LearnLink lesson={topics.items} />
             <div className="mt-5">
@@ -169,7 +169,7 @@ export default function CheatSheetPage() {
                 id="radiant-heading"
                 title="Radiant items"
                 aside={setTag}
-                intro="Radiant items are much stronger versions of finished items. You can't build them from parts: they come from certain rewards during a game."
+                intro="Radiant items are much stronger versions of finished items. You can't build them from components: they come from certain rewards during a game."
               />
               <div className="mt-5">
                 <SpecialItems items={sheet.radiants} label="Radiant items" />
@@ -183,7 +183,7 @@ export default function CheatSheetPage() {
                 id="artifacts-heading"
                 title="Artifacts"
                 aside={setTag}
-                intro="Artifacts are special items with stats and an unusual, strong effect. Like radiant items, they aren't built from parts: they come from certain rewards."
+                intro="Artifacts are special items with stats and an unusual, strong effect. Like radiant items, they aren't built from components: they come from certain rewards."
               />
               <div className="mt-5">
                 <SpecialItems items={sheet.artifacts} label="Artifacts" />

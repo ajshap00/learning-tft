@@ -47,7 +47,7 @@ function lessonsWithTerms() {
 }
 
 /** The concept word each cheat sheet topic is about, for its "Learn it" link. */
-const TOPIC_WORDS = { items: "item part", traits: "trait", units: "role", levels: "level", augments: "augment" } as const;
+const TOPIC_WORDS = { items: "component", traits: "trait", units: "role", levels: "level", augments: "augment" } as const;
 
 export type CheatSheetReference = {
   /** The glossary with lesson links filled in from the lessons' taught words. */

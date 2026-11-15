@@ -30,7 +30,7 @@ export const PICTURE_REGIONS: Readonly<Record<string, Readonly<Record<string, st
   },
   "opening-check": {
     board: "your stage 2 board",
-    parts: "the item parts on your bench",
+    parts: "the components on your bench",
     augment: "the augment you took",
     checklist: "the four boxes",
     plans: "the two plans",

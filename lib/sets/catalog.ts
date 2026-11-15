@@ -134,8 +134,8 @@ export function statText(stat: ItemStat): string | null {
 
 /** Each kind's label on a card. */
 export const CATEGORY_LABEL: Record<ItemCategory, string> = {
-  part: "Item part",
-  "special-part": "Special item part",
+  part: "Component",
+  "special-part": "Special component",
   finished: "Finished item",
   emblem: "Emblem",
   tactician: "Tactician's item",

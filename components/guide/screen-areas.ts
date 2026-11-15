@@ -33,8 +33,8 @@ export const SCREEN_AREAS = {
   },
   items: {
     label: "Items",
-    name: "Item parts",
-    text: "In the game, a column of squares at the far left edge, beside your traits. Item parts and finished items wait here until you drag one onto a unit.",
+    name: "Components",
+    text: "In the game, a column of squares at the far left edge, beside your traits. Components and finished items wait here until you drag one onto a unit.",
   },
   gold: {
     label: "Gold",

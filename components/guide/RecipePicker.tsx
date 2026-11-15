@@ -45,7 +45,7 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
   return (
     <div>
       <p id="recipe-pick-label" className="text-base font-bold">
-        1. Pick an item part you are holding
+        1. Pick a component you are holding
       </p>
       <div role="group" aria-labelledby="recipe-pick-label" className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {components.map((part) => {
@@ -70,7 +70,7 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
       </div>
 
       <p className="mt-6 text-base font-bold" aria-live="polite">
-        2. {first ? `${first.name} plus another part makes:` : "Pick a part to see what it makes."}
+        2. {first ? `${first.name} plus another component makes:` : "Pick a component to see what it makes."}
       </p>
       <ul className="mt-3 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {made.map(({ item, other }) => (

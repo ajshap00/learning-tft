@@ -16,13 +16,13 @@
       "cost": 1,
       "stayAt": 5,
       "rollAt": "3-1",
-      "when": "Reach level 5 around 3-1 and roll there, slow rolling while healthy; level again once the 1-cost units are 3-star."
+      "when": "Reach level 5 around 3-1 and slow roll there while healthy. Level again once your 1-cost units are 3-star, or when you settle for 2-stars."
     },
     {
       "cost": 2,
       "stayAt": 6,
       "rollAt": "3-2",
-      "when": "Reach 6 around 3-2 and roll there, then slow roll; level to 7 near 4-5 and 8 near 5-2."
+      "when": "Reach 6 around 3-2 and slow roll there while healthy. Roll down if your carry is still 1-star late in stage 3. Level to 7 near 4-5 and 8 near 5-2."
     },
     {
       "cost": 3,

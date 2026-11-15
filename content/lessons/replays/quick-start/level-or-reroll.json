@@ -40,7 +40,7 @@
             "Your health is high, so you can take a stage 3 loss while your interest keeps paying.",
             "You hold {{spareGold}} gold above {{maxInterestGold}}, and a board that stays low on purpose uses gold like that to keep looking for copies.",
             "Your plan wants cheap units, and the picture of the shop odds shows 1-cost units getting rarer as you level up.",
-            "A plan like this levels only once its 3-stars are done, and your carry isn't 3-star yet."
+            "A plan like this stays at its level until its 3-stars are done, unless you settle for a 2-star or your health gets low, and your carry isn't 3-star yet."
           ],
           "why": [
             "Slow rolling the gold above {{maxInterestGold}} keeps +{{interest}} interest coming every round. It still gives you a few chances at copies.",
@@ -51,7 +51,7 @@
             { "if": "With low health", "then": "Roll more, even below {{maxInterestGold}}, because the beginner rule bends when you're losing a lot of health." },
             { "if": "With 48 gold", "then": "Don't roll this round: save up to {{maxInterestGold}} first, then slow roll from there." },
             { "if": "If your plan leveled first", "then": "A board built on pricier units would level up before rolling, because those units show up more at higher levels." },
-            { "if": "If your carry were already 3-star", "then": "Start leveling at a steady pace, because this plan levels once its 3-stars are done." }
+            { "if": "If your carry were already 3-star", "then": "Start leveling at a steady pace, because this plan levels once its 3-stars are done (or once you settle for a 2-star)." }
           ],
           "figure": { "kind": "odds", "levels": [5, 6, 7], "cost": 1 }
         }

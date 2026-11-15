@@ -47,7 +47,7 @@ const QUESTION_WORDS: Record<Question, { ask: string; hint: string }> = {
   pairs: { ask: "Do you have several pairs on your bench?", hint: "Two copies of a unit, one copy short of an upgrade." },
   gold: {
     ask: `Do you have more than ${rules.maxInterestGold} gold?`,
-    hint: `Interest stops growing at ${rules.maxInterestGold}. Gold above it can buy experience or rolls without lowering your interest.`,
+    hint: `Interest stops growing at ${rules.maxInterestGold}. Gold above it earns no extra interest, but it buys level tempo and pays for your big roll.`,
   },
 };
 

@@ -22,6 +22,7 @@
  * which unit (the picture shows that). Pure: no files, no names in code.
  */
 
+import { BOARD_WHEN } from "@/config/boards";
 import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
 
 export type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
@@ -187,7 +188,7 @@ export const BUDGET = {
  * Glossary terms the cards mark (terms in content/glossary.json; a test checks they exist). `fastLevel` is a
  * prefix: a fast board marks "fast 8" or "fast 9" by its level, and the page links the entry that goes by that name.
  */
-export const GLOSSARY_TERMS = { fastLevel: "fast", rerollBoard: "reroll board", slowRoll: "slow roll", streak: "streak", carousel: "carousel" } as const;
+export const GLOSSARY_TERMS = { fastLevel: "fast", rerollBoard: "reroll board", slowRoll: "slow roll", rollDown: "roll down", streak: "streak", carousel: "carousel" } as const;
 
 /** Bullet importance: when a block or card is over budget, the highest rank goes first (core is never dropped). */
 const RANK = { core: 0, aim: 1, fallback: 2, extra: 3 } as const;
@@ -310,7 +311,11 @@ export function rollTargets(input: TipInput, carry: TipUnit): TipUnit[] {
  */
 function styleLine(input: TipInput, carry: TipUnit, pattern: Pattern | null): TipSentence {
   const style = input.style;
-  const fastLevel = style?.kind === "fast-level" ? style.level : undefined;
+  // The plan's roll for the carry names the board when it is higher than the source's tag: a 5-cost carry saved as
+  // "Fast 8" rolls at 9 (`bigRollLevel`), so it is a fast 9 board.
+  const carryRoll = STAGE_KEYS.flatMap((k) => input.notes?.stages[k] ?? []).find((st) => st.do === "roll" && st.for.some((f) => f.unit === carry.id));
+  const tagged = style?.kind === "fast-level" ? style.level : undefined;
+  const fastLevel = tagged !== undefined && carryRoll?.do === "roll" ? Math.max(tagged, carryRoll.level) : tagged;
   if (pattern === "fast-8-9" || (pattern === null && style?.kind === "fast-level")) {
     // Marked by the words shown ("fast 9"), so the link finds the glossary entry by that name (a term or what it is also called), or none.
     const name = fastLevel ? `A ${term(`${GLOSSARY_TERMS.fastLevel} ${fastLevel}`, `fast ${fastLevel}`)} board` : "A fast-leveling board";
@@ -511,13 +516,35 @@ export function fillTimings(stages: Record<StageKey, NoteStep[]>, timings: Timin
   return out;
 }
 
+/** A reroll carry from this cost is found at 2 stars before the slow roll; a cheaper one is slow rolled from the start (data/levelling.json `reroll` rows). */
+const FIND_TWO_STAR_FROM_COST = 3;
+/** The reroll carry cost whose plan has a window to find it (late in its rolling stage, docs/rules/spending.md rule 3); a 1-cost plan names none. */
+const WINDOW_CARRY_COST = 2;
+
+/** The lowest level a fast board does its big roll at (docs/rules/spending.md rule 2; `checkTips` holds every fast roll to it). */
+export const BIG_ROLL_FROM = 8;
+
+/**
+ * The level a fast board's big roll for a unit of this cost belongs at: the
+ * first of `levels` from `BIG_ROLL_FROM` whose shops show the cost in at
+ * least `BOARD_WHEN.econMinShare` of 100 slots (patch 18.6: a 4-cost at 8, a
+ * 5-cost at 9, since 5-cost boards reach 8 on pace and keep going to 9 before
+ * their big roll). Null without shop odds or when no level shows it enough.
+ */
+export function bigRollLevel(input: Pick<TipInput, "shopOdds">, cost: number, levels: number[]): number | null {
+  if (!input.shopOdds) return null;
+  return [...levels].sort((a, b) => a - b).find((level) => level >= BIG_ROLL_FROM && (per100(input.shopOdds, level, cost) ?? 0) >= BOARD_WHEN.econMinShare) ?? null;
+}
+
 /**
  * A stage plan for a board with no hand-entered notes, built only from the
  * source guide's play style, the shown board and the usual timings for that
  * pattern: who holds items early; the levels at their usual rounds; on a
- * fast board, the roll at its style level for its roll targets; on a reroll
- * board, at its reroll level, a roll for the carry at 2 stars and then a slow
- * roll for the 3-star units (the levelling guide's 3-cost plan), and the
+ * fast board, the big roll for each roll target at the level whose shops
+ * show its cost (`bigRollLevel`: a 4-cost carry at 8, a 5-cost at 9); on a
+ * reroll board, at its reroll level, for a 3-cost carry a roll for it at 2
+ * stars and then a slow roll for the 3-star units (the levelling guide's
+ * 3-cost plan), for a cheaper carry a slow roll from the start, and the
  * levels the rest of the board needs. The reroll's round is the levelling
  * guide's for that level (`rollAt`, data/levelling.json `reroll`: level 5
  * rolls around 3-1, though the timings reach level 5 at 2-5), else the round
@@ -535,11 +562,16 @@ export function derivedNotes(input: TipInput, timings: Partial<Record<Pattern, T
   const stages: Record<StageKey, NoteStep[]> = { "1-2": [{ do: "holdItems" }], "3": [], "4": [], "5+": [] };
   const push = (round: string, step: NoteStep) => stages[stageOfRound(round)].push(step);
   if (pattern === "fast-8-9") {
-    const top = Math.max(style.level ?? 0, spaces);
+    const levels = table.map((t) => t.level);
+    const carryAt = bigRollLevel(input, carry.cost, levels) ?? style.level ?? Math.max(...levels);
+    const top = Math.max(style.level ?? 0, spaces, carryAt);
+    // Each target at the first level from the carry's roll whose shops show its cost, within the board's levels.
+    const rollLevel = (u: TipUnit) => Math.min(top, Math.max(carryAt, bigRollLevel(input, u.cost, levels) ?? carryAt));
     const targets = rollTargets(input, carry);
     for (const t of table.filter((x) => x.level <= top)) {
       push(t.at, { do: "level", to: t.level, at: t.at });
-      if (t.level === style.level && targets.length > 0) push(t.at, { do: "roll", level: t.level, at: t.at, for: targets.map((u) => ({ unit: u.id, stars: u.stars >= 3 ? 3 : 1 })) });
+      const here = targets.filter((u) => rollLevel(u) === t.level);
+      if (here.length > 0) push(t.at, { do: "roll", level: t.level, at: t.at, for: here.map((u) => ({ unit: u.id, stars: u.stars >= 3 ? 3 : 1 })) });
     }
     return { pattern, derived: true, stages, holders: [], units: [] };
   }
@@ -550,8 +582,15 @@ export function derivedNotes(input: TipInput, timings: Partial<Record<Pattern, T
     push(t.at, { do: "level", to: t.level, at: t.at });
     if (t.level !== stay) continue;
     const at = rollAt[stay] && roundOrder(rollAt[stay], t.at) > 0 ? rollAt[stay] : t.at;
-    if (carry.cost === style.carryCost) push(at, { do: "roll", level: stay, at, for: [{ unit: carry.id, stars: 2 }] });
-    if (threeStars.length > 0) push(at, { do: "roll", level: stay, slow: true, for: threeStars.map((u) => ({ unit: u.id, stars: 3 })) });
+    const isCarry = carry.cost === style.carryCost;
+    // A 3-cost carry is found at 2 stars first, then slow rolled; a 1- or 2-cost board slow rolls from the start (docs/rules/spending.md rule 3).
+    if (isCarry && carry.cost >= FIND_TWO_STAR_FROM_COST) {
+      push(at, { do: "roll", level: stay, at, for: [{ unit: carry.id, stars: 2 }] });
+      if (threeStars.length > 0) push(at, { do: "roll", level: stay, slow: true, for: threeStars.map((u) => ({ unit: u.id, stars: 3 })) });
+    } else {
+      const slowFor = [...(isCarry && !threeStars.includes(carry) ? [{ unit: carry.id, stars: 2 }] : []), ...threeStars.map((u) => ({ unit: u.id, stars: 3 }))];
+      if (slowFor.length > 0) push(at, { do: "roll", level: stay, at, slow: true, for: slowFor });
+    }
   }
   return { pattern, derived: true, stages, holders: [], units: [] };
 }
@@ -647,7 +686,8 @@ export function playSteps(input: TipInput): PlayStep[] {
     });
   } else if (threeStars.length > 0) {
     const levelUp = style?.kind === "reroll" && input.rollLevel !== null && spaces > input.rollLevel;
-    const lead = style?.kind === "reroll" ? "Roll for" : style?.kind === "slow-roll" ? `Keep rolling for` : "Aim for";
+    // A reroll board slow rolls at its level (docs/rules/spending.md rule 3).
+    const lead = style?.kind === "reroll" ? term(GLOSSARY_TERMS.slowRoll, "Slow roll") + " for" : style?.kind === "slow-roll" ? `Keep rolling for` : "Aim for";
     middle.push({
       text: `${lead} 3-star ${names(threeStars)}${levelUp ? `, then level up to ${spaces}` : ""}.`,
       facts: [...unitFacts(threeStars), ...threeStars.map((u): TipFact => ({ kind: "three-star", id: u.id })), ...(levelUp ? [{ kind: "level", level: spaces, is: "board" } as TipFact] : [])],
@@ -764,6 +804,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   const wide = board.find((u) => (u.slots ?? 1) > 1);
   let lateSaid = false;
   let wideSaid = false;
+  let rollDownSaid = false;
   /** Units the player is sent looking for at a star level. */
   const targets = new Map<string, number>();
   const blocks: Draft[][] = STAGE_KEYS.map(() => []);
@@ -780,8 +821,11 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     if (stars.every((s) => s === stars[0])) return `for ${stars[0] > 1 ? `${stars[0]}-star ` : ""}${names([...units, ...extra])}`;
     return `for ${listWords(units.map((u, i) => starred(u, stars[i])))}`;
   };
+  /** Units a roll has looked for so far. */
+  const rolled = new Set<string>();
   const rollFacts = (step: Extract<NoteStep, { do: "roll" }>, stage: StageKey, units: TipUnit[], withRoll = true): TipFact[] => {
     units.forEach((u, i) => targets.set(u.id, step.for[i].stars));
+    units.forEach((u) => rolled.add(u.id));
     return [
       ...(withRoll ? [{ kind: "roll", level: step.level, stage, ...(step.at ? { round: step.at } : {}) } as TipFact] : []),
       ...unitFacts(units),
@@ -789,6 +833,14 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       ...step.for.filter((t) => t.stars === 3).map((t): TipFact => ({ kind: "three-star", id: t.unit })),
     ];
   };
+
+  /** A level's round, as the rule of thumb it is ("around 3-2", docs/rules/spending.md rule 2). */
+  const around = (round?: string) => (round ? ` around ${round}` : "");
+  /**
+   * Level 9 on a fast board whose big roll at 8 was for its carry: worth it once that roll is done (docs/rules/spending.md
+   * rules 2 and 6, a 4-cost board levels to 9 when its units are 2-star).
+   */
+  const once = (to: number) => (fast && to > BIG_ROLL_FROM && rolled.has(carry.id) ? ` once ${carry.name} is 2-star` : "");
 
   STAGE_KEYS.forEach((stage, bi) => {
     const out = blocks[bi];
@@ -803,7 +855,8 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       let roll = false;
 
       if (step.do === "streak") {
-        out.push({ text: `Aim for a ${term(GLOSSARY_TERMS.streak, "win streak")}.`, facts: [{ kind: "streak" }], rank: RANK.extra });
+        // The beginner default is the strongest board, never a planned streak (docs/rules/spending.md rule 5).
+        out.push({ text: `Play your strongest board to build a ${term(GLOSSARY_TERMS.streak, "win streak")}.`, facts: [{ kind: "streak" }], rank: RANK.extra });
       } else if (step.do === "holdItems") {
         if (holder) out.push(holderLine(holder, holdsFor));
       } else if (step.do === "fallback") {
@@ -827,9 +880,9 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           rank: RANK.aim,
         });
       } else if (step.do === "level") {
-        const at = step.at ? ` at ${step.at}` : "";
-        // A wide unit explains the level the full board needs, on the step that reaches it.
+        // A wide unit explains the level the full board needs, on the step that reaches it (that reason replaces the "once").
         const widePrefix = wide && !wideSaid && step.to === spaces ? `${wide.name} takes ${wide.slots} spaces, so level` : null;
+        const at = `${around(step.at)}${widePrefix ? "" : once(step.to)}`;
         const wideFacts: TipFact[] = widePrefix && wide ? [{ kind: "unit", id: wide.id }, { kind: "slots", id: wide.id, slots: wide.slots ?? 1 }] : [];
         if (widePrefix) wideSaid = true;
         const lead = widePrefix ?? "Level";
@@ -874,7 +927,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         } else {
           // Plain levels in this stage in one bullet, even across a goal or a save between them.
           const run = [step];
-          /** A roll at the run's last level, said in the same bullet when it fits ("Level to 4 at 2-1, 5 at 2-5 and roll for 2-star Kayle."). */
+          /** A roll at the run's last level, said in the same bullet when it fits ("Level to 4 around 2-1, 5 around 2-5 and roll for 3-star Krug."). */
           let runRoll: { step: Extract<NoteStep, { do: "roll" }>; at: number } | null = null;
           if (!widePrefix) {
             for (let j = i + 1; j < steps.length; j++) {
@@ -887,7 +940,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
               if (peek.ifWinning || !peek.at || (wide && !wideSaid && peek.to === spaces)) break;
               if (after?.do === "roll" && after.level === peek.to) {
                 if (!after.slow && (!after.at || after.at === peek.at) && steps[j + 2]?.do !== "skipLuxury" && !(stage === "5+" && !lateSaid && late.length > 0)) {
-                  const levels = [...run, peek].map((r, k) => `${k === 0 ? `${lead} to ` : ""}${r.to}${r.at ? ` at ${r.at}` : ""}`).join(", ");
+                  const levels = [...run, peek].map((r, k) => `${k === 0 ? `${lead} to ` : ""}${r.to}${around(r.at)}${once(r.to)}`).join(", ");
                   const units = after.for.map((t) => unitOf(t.unit));
                   if (wordCount(`${levels} and roll ${targetWords(after, units)}.`) <= BUDGET.bulletWords) {
                     run.push(peek);
@@ -902,7 +955,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
               used.add(j);
             }
           }
-          const words = run.map((r, j) => `${j === 0 ? `${lead} to ` : ""}${r.to}${r.at ? ` at ${r.at}` : ""}`);
+          const words = run.map((r, j) => `${j === 0 ? `${lead} to ` : ""}${r.to}${around(r.at)}${j === 0 && widePrefix ? "" : once(r.to)}`);
           const extra = lateHere && !runRoll ? late : [];
           if (extra.length > 0) lateSaid = true;
           if (runRoll) {
@@ -913,12 +966,19 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
               rank: RANK.core,
             });
             roll = true;
-          } else
-            out.push({
-              text: `${words.join(", ")}${extra.length > 0 ? ` and add ${names(extra)} when you find ${them(extra)}` : ""}.`,
-              facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at)), ...unitFacts(extra)],
-              rank: RANK.core,
-            });
+          } else {
+            const added = extra.length > 0 ? ` and add ${names(extra)} when you find ${them(extra)}` : "";
+            // Over the bullet's word budget, the units to add get a bullet of their own.
+            if (added && wordCount(`${words.join(", ")}${added}.`) > BUDGET.bulletWords) {
+              out.push({ text: `${words.join(", ")}.`, facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at))], rank: RANK.core });
+              out.push({ text: `Add ${names(extra)} when you find ${them(extra)}.`, facts: unitFacts(extra), rank: RANK.core });
+            } else
+              out.push({
+                text: `${words.join(", ")}${added}.`,
+                facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at)), ...unitFacts(extra)],
+                rank: RANK.core,
+              });
+          }
         }
       } else if (step.do === "roll") {
         const units = step.for.map((t) => unitOf(t.unit));
@@ -926,17 +986,34 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         if (skip) i++;
         const tail = skip ? " first" : "";
         if (step.slow) {
-          // "Then" joins it to the roll before, unless that would run over the bullet's word budget.
-          const rest = ` at level ${step.level} ${targetWords(step, units)}${tail}.`;
+          // "Then" joins it to the roll before, unless that would run over the bullet's word budget. A round the
+          // bullet before does not say is written here ("Slow roll at level 5 from 3-1 for ...").
+          const from = step.at && !(out[out.length - 1]?.text ?? "").includes(step.at) ? ` from ${step.at}` : "";
+          const rest = ` at level ${step.level}${from} ${targetWords(step, units)}${tail}.`;
           const then = lastWasRoll && wordCount(`Then slow roll${rest}`) <= BUDGET.bulletWords;
-          out.push({
-            text: `${then ? `Then ${term(GLOSSARY_TERMS.slowRoll, "slow roll")}` : term(GLOSSARY_TERMS.slowRoll, "Slow roll")}${rest}`,
-            facts: [...rollFacts(step, stage, units), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])],
-            rank: RANK.core,
-          });
+          const facts = [...rollFacts(step, stage, units), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])];
+          if (wordCount(`Slow roll${rest}`) > BUDGET.bulletWords) {
+            // Too long for one bullet: where to slow roll, then what for.
+            out.push({ text: `${term(GLOSSARY_TERMS.slowRoll, "Slow roll")} at level ${step.level}${from}.`, facts: facts.slice(0, 1), rank: RANK.core });
+            out.push({ text: `Look ${targetWords(step, units)}${tail}.`, facts: facts.slice(1), rank: RANK.core });
+          } else
+            out.push({
+              text: `${then ? `Then ${term(GLOSSARY_TERMS.slowRoll, "slow roll")}` : term(GLOSSARY_TERMS.slowRoll, "Slow roll")}${rest}`,
+              facts,
+              rank: RANK.core,
+            });
+          // A 1- or 2-cost board slow rolls from the start: when to roll down instead, said once (docs/rules/spending.md rule 3).
+          if (!fast && !rollDownSaid && carry.cost < FIND_TWO_STAR_FROM_COST) {
+            rollDownSaid = true;
+            const r = step.at ? parseRound(step.at) : null;
+            const window = carry.cost === WINDOW_CARRY_COST && r ? `, or ${carry.name} isn't 2-star late in stage ${r[0]}` : "";
+            // The 2-star is a goal of this stage: the example board keeps the carry 1-star until the stage is done (./examples).
+            const facts: TipFact[] = window ? [{ kind: "unit", id: carry.id }, { kind: "target", id: carry.id, stars: 2 }] : [];
+            out.push({ text: `${term(GLOSSARY_TERMS.rollDown, "Roll down")} if health gets low${window}.`, facts, rank: RANK.core });
+          }
         } else {
           out.push({
-            text: `Roll at level ${step.level}${step.at ? ` at ${step.at}` : ""} ${targetWords(step, units)}${tail}.`,
+            text: `Roll at level ${step.level}${around(step.at)} ${targetWords(step, units)}${tail}.`,
             facts: [...rollFacts(step, stage, units), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])],
             rank: RANK.core,
           });
@@ -958,7 +1035,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           rank: RANK.fallback,
         });
       } else if (step.do === "skipLuxury") {
-        out.push({ text: "Spend on nothing else until that roll is done.", facts: [{ kind: "skip", stage }], rank: RANK.extra });
+        out.push({ text: "Keep other buys small until that roll is done.", facts: [{ kind: "skip", stage }], rank: RANK.extra });
       } else if (step.do === "key") {
         const unit = unitOf(step.unit);
         targets.set(unit.id, step.stars);
@@ -988,7 +1065,9 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   if (wide && !wideSaid) five.push(wideLine(wide, spaces));
   const allFacts = blocks.flat().flatMap((s) => s.facts);
   const levelSaid = !!wide || allFacts.some((f) => (f.kind === "timing" || f.kind === "room") && f.level >= spaces);
-  if (!levelSaid) five.push({ text: `Keep leveling up to ${spaces} for the full board.`, facts: [{ kind: "level", level: spaces, is: "board" }], rank: RANK.core });
+  // A reroll board levels again once its 3-stars are done (docs/rules/spending.md rule 3, leaving the level).
+  const levelLead = !fast && threeStars.length > 0 ? "Once the 3-stars are done, level" : "Keep leveling";
+  if (!levelSaid) five.push({ text: `${levelLead} up to ${spaces} for the full board.`, facts: [{ kind: "level", level: spaces, is: "board" }], rank: RANK.core });
   // A swap for a unit the player was sent looking for (a roll target or a 5-cost to add) is a fallback.
   const searched = new Set([...rollTargets(input, carry).map((u) => u.id), ...targets.keys(), ...late.map((u) => u.id)]);
   five.push(...swapLines(input, searched), ...extraLines(input, spaces));
@@ -1215,7 +1294,7 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
       seenText.add(s.text);
       if (/\b(put|equip|slam)\b|\brank|\bmmr\b|\belo\b|\bclimb|\blater on\b|\bstart the game with\b|!/i.test(s.text)) problems.push(`${step.label}: banned wording in "${s.text}"`);
       const hasSlots = s.facts.some((f) => f.kind === "slots");
-      /** This sentence and the one before it in the block ("Level to 9 at 5-2." then "Then roll for ..."). */
+      /** This sentence and the one before it in the block ("Level to 9 around 5-2." then "Then roll for ..."). */
       const nearby = `${step.sentences[si - 1]?.text ?? ""} ${s.text}`;
 
       for (const f of s.facts) {
@@ -1273,8 +1352,8 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           if (!Number.isInteger(f.level) || f.level < 1 || f.level > 10) problems.push(`${step.label}: level ${f.level} is not 1 to 10`);
           if (f.level < reached) problems.push(`${step.label}: level ${f.level} comes after level ${reached}`);
           reached = Math.max(reached, f.level);
-          // "Level to 6 at 3-2, 7 at 3-5": a later level in a run is written as "7 at 3-5".
-          if (!new RegExp(`\\bto ${f.level}\\b${f.round ? `|\\b${f.level} at ${f.round}\\b` : ""}`).test(s.text)) problems.push(`${step.label}: level ${f.level} is claimed but not written`);
+          // "Level to 6 around 3-2, 7 around 3-5": a later level in a run is written as "7 around 3-5".
+          if (!new RegExp(`\\bto ${f.level}\\b${f.round ? `|\\b${f.level} (at|around) ${f.round}\\b` : ""}`).test(s.text)) problems.push(`${step.label}: level ${f.level} is claimed but not written`);
           round(f.round, f.stage);
           if (!fast && f.level >= 8 && f.stage !== "5+") problems.push(`${step.label}: a reroll board levels to ${f.level} before Stage 5`);
           // A fast board's level timing agrees with the cheat sheet's level guide.
@@ -1283,10 +1362,10 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
         }
         if (f.kind === "roll") {
           if (reached > 0 && f.level !== reached) problems.push(`${step.label}: rolls at level ${f.level}, but the walk has reached level ${reached}`);
-          if (fast && f.level < 8) problems.push(`${step.label}: a fast board rolls at level ${f.level}, below 8`);
+          if (fast && f.level < BIG_ROLL_FROM) problems.push(`${step.label}: a fast board rolls at level ${f.level}, below ${BIG_ROLL_FROM}`);
           if (!fast && notes && f.level > 7) problems.push(`${step.label}: a reroll board rolls at level ${f.level}, above 7`);
-          // "Level to 4 at 2-1, 5 at 2-5 and roll for ...": a roll at a run's last level is written as "5 at 2-5 and roll".
-          if (!new RegExp(`level ${f.level}\\b|to ${f.level}\\b|\\b${f.level} at \\d-\\d and roll\\b`).test(nearby)) problems.push(`${step.label}: roll level ${f.level} is claimed but not written`);
+          // "Level to 4 around 2-1, 5 around 2-5 and roll for ...": a roll at a run's last level is written as "5 around 2-5 and roll".
+          if (!new RegExp(`level ${f.level}\\b|to ${f.level}\\b|\\b${f.level} (at|around) \\d-\\d( once [^,]+ is 2-star)? and roll\\b`).test(nearby)) problems.push(`${step.label}: roll level ${f.level} is claimed but not written`);
           round(f.round, f.stage);
           rollsSoFar.push({ round: f.round, stage: f.stage });
           for (const sv of saves.splice(0)) {

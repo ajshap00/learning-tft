@@ -135,7 +135,7 @@
           ],
           "changes": [
             { "if": "With high health at 5-5", "then": "Still spend it, on whatever makes your board stronger now: rerolls for upgrades, or experience if the next level adds a strong unit. Few rounds are left for interest to pay." },
-            { "if": "With the same gold in stage 2", "then": "Keep saving: early on, interest has many rounds to pay you back, and early losses cost little." }
+            { "if": "With high health and the same gold in stage 2", "then": "Keep saving: early on, interest has many rounds to pay you back, and early losses cost little." }
           ],
           "figure": { "kind": "health", "show": "loss", "stage": 5, "survivors": 5, "health": 21 }
         }

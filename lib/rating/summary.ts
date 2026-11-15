@@ -71,8 +71,8 @@ const PRAISE: { [K in AreaKey]: (facts: Facts<K>, score: number) => string } = {
 /**
  * The leveling advice for a level short of the goal, by board style (owner, 2026-11-15: the tip depends on the
  * board): a reroll board short of the level it rolls at (data/levelling.json `stayAt`) reaches it on time, and
- * one past it levels again once its 3-stars are done; a board of 4-cost and 5-cost units short of level 9
- * pushes on to 9; any other board keeps its levels on pace.
+ * one past it levels again once its 3-stars are done, it settles for 2-stars or its plan's round comes; a board
+ * of 4-cost and 5-cost units short of level 9 pushes on to 9; any other board keeps its levels on pace.
  */
 function levelAdvice(style: BoardStyle, expectedLevel: number): string {
   if (style.kind === "reroll") {

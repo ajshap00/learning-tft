@@ -61,7 +61,7 @@
       "heading": "A beginner rule",
       "lines": [
         "Once you've saved {{beginnerGoldFloor}} gold, try not to spend below it before your big roll-down, except to level on pace or to stabilize at low health.",
-        "Gold above {{maxInterestGold}} isn't spare change. On a board that levels, it pays for leveling on pace and adds to your big roll at level 8.",
+        "Gold above {{maxInterestGold}} isn't spare change. On a board that levels, it pays for leveling on pace and adds to your big roll at level 8 (level 9 for a 5-cost carry).",
         "Say you hold 58 gold on the round you usually level. The 8 above {{maxInterestGold}} can buy experience, and you still earn the full +{{maxInterest}} interest.",
         "Boards that stay at one level on purpose roll that gold each round instead, which is called slow rolling. And if your health is getting low, stop saving and spend to stabilize."
       ],
@@ -89,9 +89,9 @@
   "inGame": [
     "A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}. The cheat sheet has a fuller table.",
     "Unless your plan stays low on purpose, staying at a low level too long keeps your board small, so keep leveling at a steady pace.",
-    "Try it next game: level on the usual rounds above, even without a perfect unit to add, and keep your savings for the big roll at level 8."
+    "Try it next game: level on the usual rounds above, even without a perfect unit to add. Keep your savings for the big roll at level 8, or 9 for a 5-cost carry."
   ],
-  "mistake": "Rolling at your level for pairs instead of leveling on pace is a common mistake on a board that levels up. Each roll delays level 7 and 8, so you meet bigger boards with a smaller one. Rolling at your level fits a board that stays there on purpose, or a moment when you're losing a lot of health.",
+  "mistake": "Rolling at your level for pairs instead of leveling on pace is a common mistake on a board that levels up. Each roll delays level 7 and 8, so you meet bigger boards with a smaller one. Rolling at your level fits a board that stays there on purpose, a long win streak worth keeping, pairs for your final board, or low health.",
   "recap": [
     "Leveling buys a bigger board and better odds for pricier units, while rolling buys chances to finish the upgrades you're close to.",
     "On a leveling board, level on pace; a roll or two for pairs you'll keep is fine if you stay on pace.",

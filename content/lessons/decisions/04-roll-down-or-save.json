@@ -77,7 +77,7 @@
       "heading": "When saving stops mattering",
       "lines": [
         "Late in the game, few rounds are left for interest to pay you back, while every loss costs more.",
-        "Once your health is low, winning the next fight matters more than interest. The same is true when your board is at its final level with upgrades still to find.",
+        "Once your health is low, winning the next fight matters more than interest. The same is true from stage 5 on, when your board is at its final level with upgrades still to find.",
         "Gold you still hold when you're knocked out is wasted, so spend it while it can still win fights."
       ],
       "figure": {
@@ -152,7 +152,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "This board stays at level 6 on purpose, so it rolls there, where its 2-cost carry turns up most, and it has no next level to save for. With the carry already 2-star, high health can afford a slower search for the 3-star, so roll the gold above {{maxInterestGold}} each round and keep +{{maxInterest}} interest. Rolling down fits low health, or a carry still 1-star this late in stage 3. Leveling would make the 2-cost carry rarer."
+      "explanation": "This board stays at level 6 on purpose, so it rolls there, where its 2-cost carry turns up most. Its next level waits until much later, so this gold can roll now. With the carry already 2-star, high health can afford a slower search for the 3-star, so roll the gold above {{maxInterestGold}} each round and keep +{{maxInterest}} interest. Rolling down fits low health, or a carry still 1-star this late in stage 3. Leveling would make the 2-cost carry rarer."
     },
     {
       "question": "It's 5-2 and your health is medium. You hold well over {{maxInterestGold}} gold, and your carry and main tank are still 1-star with pairs on the bench. What do you do?",
@@ -243,7 +243,7 @@
         },
         {
           "if": "If two players hold your carry",
-          "then": "Fewer copies are left to find. So roll less, and think about a carry with the same job, as the contested boards lesson shows."
+          "then": "Fewer copies are left to find. Roll at your usual time, but pick a carry with the same job as a backup and switch to it if the roll misses, as the contested boards lesson shows."
         }
       ],
       "exception": "If your board already wins its fights at 4-1, you don't need the full roll. You can see the 4-2 augment first. Then level, put the strong unit from your bench on the board, and roll only until the board stays ahead, so your interest builds back.",
@@ -301,7 +301,7 @@
       "matters": [
         "Your health is high, so a loss or two costs you less than throwing away interest would.",
         "This plan stays at level 6, where the picture shows 2-cost units turn up most often.",
-        "You hold {{spareGold}} gold above {{maxInterestGold}}. Your board isn't leveling, so that gold has no next level to save for.",
+        "You hold {{spareGold}} gold above {{maxInterestGold}}. Your board's next level waits until much later, so that gold can roll now.",
         "Your carry and another unit have pairs, so every shop has a few units worth buying."
       ],
       "why": [
@@ -320,7 +320,7 @@
         },
         {
           "if": "If another player rolls for your carry",
-          "then": "Waiting lets them take copies first, so roll sooner or move to a carry with the same job."
+          "then": "Count the copies: if you hold clearly more, keep rolling for it. Otherwise move to a carry with the same job before you spend more, because one rival makes the 3-star much harder."
         }
       ],
       "exception": "Boards that stay at a low level skip the usual level timings on purpose. Leveling to 7 now would only make this carry harder to find.",
@@ -388,7 +388,7 @@
       "changes": [
         {
           "if": "With high health",
-          "then": "Still roll here, since level 8 is where this board rolls, but stop at a higher gold floor. Your health can take a loss while the interest keeps paying."
+          "then": "Still roll here, since level 8 is where this board rolls, but stop once the carry and tank are upgraded and the board can win, then rebuild toward {{maxInterestGold}}. Your health can take a loss while the interest keeps paying."
         },
         {
           "if": "If your carry were already 2-star",

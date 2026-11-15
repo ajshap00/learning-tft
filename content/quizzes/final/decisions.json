@@ -307,7 +307,7 @@
         "streak-or-stabilise"
       ],
       "kind": "scenario",
-      "question": "At 2-5 you've won three in a row against weak boards, with full health, an economy card and no 2-star units or items. Scouting shows your next two likely opponents have 2-star units holding items. Do you spend to keep the streak or keep saving?",
+      "question": "At 2-5 you've won three in a row against weak boards, with full health, an economy card and no 2-star units, pairs or items. Scouting shows your next two likely opponents have 2-star units holding items. Do you spend to keep the streak or keep saving?",
       "options": [
         {
           "id": "a",
@@ -327,7 +327,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Chasing a win streak pays when you have an item on a 2-star unit, some upgrades, clear wins and beatable opponents. Your wins came against weak boards, and with no item, no upgrades and stronger opponents next, save instead. Hold your gold while you still play your strongest board, without losing on purpose."
+      "explanation": "A roll or two to keep a long win streak pays when real upgrades would help you keep winning, like pairs of units your final board keeps, against opponents you can beat. Three wins against weak boards isn't that streak, and with no item, no upgrades and stronger opponents next, save instead. Hold your gold while you still play your strongest board, without losing on purpose."
     },
     {
       "id": "dc-saving-income",
@@ -469,7 +469,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "This late, few rounds are left for interest to pay you back, and gold you still hold when you're knocked out is wasted, so by stage 6 it should become upgrades. Keeping {{maxInterestGold}} for a round can work earlier in stage 5 with high health, not now."
+      "explanation": "This late, few rounds are left for interest to pay you back, and gold you still hold when you're knocked out is wasted, so by stage 6 it should become upgrades. Keep gold only when you're saving for a level you'll buy next round, and none is in reach here."
     },
     {
       "id": "dc-saving-plan-health-runs-out",
@@ -899,7 +899,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "A 3-star takes {{copiesForThreeStar}} copies, and the pool holds only {{poolCopiesCost3}} of each 3-cost unit, so two 3-stars would need every copy left, and the race usually leaves both short. Your 2-star carry already wins fights, so put your gold toward the rest of the board and your levels instead. Rolling for copies that probably aren't there wastes gold, fast or slow, and selling a winning board throws its strength away."
+      "explanation": "A 3-star takes {{copiesForThreeStar}} copies, and the pool holds only {{poolCopiesCost3}} of each 3-cost unit, so two 3-stars would need every copy left, and the race usually leaves both short. Racing one rival for a 3-star pays only when you hold clearly more copies, and at 4 each neither of you does. Your 2-star carry already wins fights, so stop chasing the 3-star, level on pace and put your gold toward the rest of the board. Rolling for copies that probably aren't there wastes gold, fast or slow, and selling a winning board throws its strength away."
     },
     {
       "id": "dc-contest-at-low-health",
@@ -946,7 +946,7 @@
         },
         {
           "id": "b",
-          "text": "Contested is a count, and plenty of copies are left"
+          "text": "One rival is a reason to count copies, not to sell a winning board"
         },
         {
           "id": "c",
@@ -958,7 +958,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Contested isn't a feeling: the pool holds {{poolCopiesCost2}} copies of each 2-cost unit, so one rival with 2 leaves far more than they need. Selling a winning board throws away its strength and items for a contest that wasn't a problem."
+      "explanation": "Contested isn't a feeling: the pool holds {{poolCopiesCost2}} copies of each 2-cost unit, so one rival with 2 leaves enough for their 3-star. One rival does make that 3-star harder: keep racing only while you hold clearly more copies, and otherwise stop rolling for it and keep the 2-star. Either way, selling a winning board throws away its strength and items."
     },
     {
       "id": "dc-reroll-when-nothing-fits",

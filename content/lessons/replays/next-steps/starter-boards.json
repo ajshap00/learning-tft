@@ -352,7 +352,7 @@
           "changes": [
             {
               "if": "If only one other player wanted it",
-              "then": "Keep your main board, because enough copies would be left to find."
+              "then": "Keep your main board only if you hold clearly more copies than that rival. One rival still makes a 3-star much harder, so otherwise lean toward your second board early."
             },
             {
               "if": "If you knew only one board",

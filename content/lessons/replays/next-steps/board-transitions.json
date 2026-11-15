@@ -206,7 +206,7 @@
             },
             {
               "if": "If your carry were still 1-star",
-              "then": "Spend on your carry's copies first, because core units come before nice-to-have extras."
+              "then": "Get it to 2 stars first, because core units come before nice-to-have extras. 1-cost copies are rare at level 7, so stop at the 2-star and level rather than chase the 3-star."
             },
             {
               "if": "With high health",

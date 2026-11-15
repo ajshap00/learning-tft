@@ -60,12 +60,12 @@
           ],
           "changes": [
             {
-              "if": "With high health and no pairs",
+              "if": "With high health, no pairs and a 2-star carry",
               "then": "You can keep taking the streak gold and plan to spend at 4-1, because your health can still pay for a loss or two."
             },
             {
               "if": "With low health",
-              "then": "Spend now and don't stop halfway, because each stage 4 loss costs at least {{damageStage4}} health plus the enemy units left."
+              "then": "Spend now until the board can win, because each stage 4 loss costs at least {{damageStage4}} health plus the enemy units left."
             },
             {
               "if": "If the streak were six wins",

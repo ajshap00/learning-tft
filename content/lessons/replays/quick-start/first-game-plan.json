@@ -47,7 +47,7 @@
             "Even if you lose a fight or two meanwhile, early losses cost only a little health."
           ],
           "changes": [
-            { "if": "If buying dropped you below {{interestStep3Gold}} gold", "then": "Think twice: a cheap upgrade can still be worth it, but dropping below {{interestStep3Gold}} costs you a coin of interest every round." },
+            { "if": "If buying dropped you below {{interestStep3Gold}} gold", "then": "Wait a round instead: in stage 2, copies come from the gold above your last full {{interestPerGold}}, because dropping below {{interestStep3Gold}} costs you a coin of interest every round. Only low health makes the upgrade worth that coin now." },
             { "if": "If the components made a poor item", "then": "Combine them anyway rather than wait, because components on the bench do nothing." }
           ]
         }

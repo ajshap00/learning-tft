@@ -2,10 +2,15 @@
 
 import { useState } from "react";
 import { GoldTab } from "@/components/game/ShopPanel";
+import { HEALTH_BANDS } from "@/config/quiz";
 import rules from "@/data/rules.json";
+import { getLevelling } from "@/lib/levelling";
 import { MAX_ROUNDS, STREAK_STEPS, addRound, healthAfter, stepLengths, streakGold, streakOf, type FightResult } from "@/lib/lessons/streaks";
 import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, Stage, StageButton } from "./Stage";
+
+/** When a loss streak usually ends with spending: the levelling guide's level 8 round on a loss streak (spending rule 5). */
+const LOSS_STREAK_SPEND = getLevelling().normal.find((row) => row.level === 8)?.losing;
 
 /** Made-up gold on the tab; it is not counted. */
 const EXAMPLE_GOLD = 30;
@@ -24,8 +29,10 @@ function caption(results: FightResult[], health: number): string {
     return `${streak.length === 1 ? "One result" : `${streak.length} in a row`}: no streak gold yet. ${more} more of the same and it starts paying.`;
   }
   if (streak.kind === "win")
-    return `A ${streak.length}-win streak: +${gold} gold a round, and your health stays at ${health}. Level on time and spend a little only where it keeps you winning.`;
-  return `A ${streak.length}-loss streak: +${gold} gold a round, but health is down to ${health}. Plan when you will spend the gold to stop the losses.`;
+    return `A ${streak.length}-win streak: +${gold} gold a round, and your health stays at ${health}. Level on time. On a long streak, a roll or two can help when valuable pairs could finish and keep you winning.`;
+  if (health <= HEALTH_BANDS.low)
+    return `A ${streak.length}-loss streak: +${gold} gold a round, but health is down to ${health}. Your health is low: spend now to stop the losses.`;
+  return `A ${streak.length}-loss streak: +${gold} gold a round, but health is down to ${health}. Keep the streak gold while your health allows, and spend to stop the losses${LOSS_STREAK_SPEND ? ` around ${LOSS_STREAK_SPEND}` : ""}, sooner if health drops.`;
 }
 
 /**

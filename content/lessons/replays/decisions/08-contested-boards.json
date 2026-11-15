@@ -200,7 +200,7 @@
             "You hold more copies than your rival, and your health is high."
           ],
           "why": [
-            "This contest is fine: plenty of copies are left, and you're ahead of your rival.",
+            "One rival makes the 3-star harder, not hopeless: plenty of copies are left, and you hold more than your rival does.",
             "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while you find copies. Scouting tells you if the rival speeds up.",
             "A race for a cheap 3-star goes wrong when two or more players chase it, or when the rival gets ahead and rolls first."
           ],
@@ -312,6 +312,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 2,
+            "carryStars": 1,
             "pairs": 1,
             "highlight": "carry"
           },

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
+import { getLevelling, roundKey } from "@/lib/levelling";
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
-import { fightHit, knockedOutThisRound, orderKnockouts, playRound, raceHeadline, raceRound, startRace, YOU, YOUR_FIGHT_SURVIVORS, type RaceState } from "@/lib/lessons/health-race";
+import { fightHit, knockedOutThisRound, orderKnockouts, playRound, raceHeadline, raceLevel, raceRound, RACE_ROUNDS, startRace, YOU, YOUR_FIGHT_SURVIVORS, type RaceState } from "@/lib/lessons/health-race";
 
 function playOut(choose: (state: RaceState) => boolean): RaceState[] {
   const states = [startRace()];
@@ -126,5 +127,30 @@ describe("same-round knock-outs", () => {
     expect(raceHeadline(withOut)).toContain(`out and finish${first.name === YOU ? "" : "es"} 8th.`);
     const end = states[states.length - 1];
     expect(raceHeadline(end)).toMatch(/^.*Game over: .* Press Start again to play another game\.$/);
+  });
+});
+
+describe("player levels in the race", () => {
+  const rows = getLevelling().normal;
+  it("follow the levelling guide's usual rounds, never ahead of the fastest pace", () => {
+    for (let round = 1; round <= RACE_ROUNDS.length; round++) {
+      const now = roundKey(raceRound(round).name);
+      const fastest = rows.filter((r) => roundKey(r.winning) <= now).pop()?.level ?? rows[0].level - 1;
+      for (let i = 0; i < 8; i++) {
+        const level = raceLevel(i, round);
+        expect(level).toBeLessThanOrEqual(fastest);
+        expect(level).toBeLessThanOrEqual(rules.maxLevel);
+      }
+    }
+  });
+  it("reach each level by its slowest usual round", () => {
+    for (let round = 1; round <= RACE_ROUNDS.length; round++) {
+      const now = roundKey(raceRound(round).name);
+      const slowest = rows.filter((r) => roundKey(r.losing) <= now && roundKey(r.mixed) <= now).pop()?.level ?? rows[0].level - 1;
+      for (let i = 0; i < 8; i++) expect(raceLevel(i, round)).toBeGreaterThanOrEqual(slowest);
+    }
+  });
+  it("only rise as the rounds go on", () => {
+    for (let i = 0; i < 8; i++) for (let round = 1; round <= RACE_ROUNDS.length; round++) expect(raceLevel(i, round)).toBeGreaterThanOrEqual(raceLevel(i, round - 1));
   });
 });

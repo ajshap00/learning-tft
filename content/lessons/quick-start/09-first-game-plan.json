@@ -36,7 +36,7 @@
         "In stages 2 and 3, save toward {{maxInterestGold}} gold so you earn full interest.",
         "Level up at a steady pace at the same time: a common pace is level 6 around {{level6Round}} and level 7 around {{level7Round}}.",
         "If your health is getting low, stop saving and spend to stop the losses: level for more board slots and roll for 2-stars.",
-        "Otherwise, spend only on level ups that keep you on pace, plus cheap copies from the gold above your last full {{interestPerGold}}."
+        "Otherwise, spend on level ups that keep you on pace, plus cheap copies from the gold above your last full {{interestPerGold}}. A roll or two fits only with a reason, like a long win streak worth keeping or pairs of units your final board keeps."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 50}
     },

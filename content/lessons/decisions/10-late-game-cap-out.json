@@ -238,7 +238,7 @@
         },
         {
           "if": "With high health",
-          "then": "Still roll for the carry and tank, but you can stop at a higher gold floor once they're upgraded, because your health can take a loss. By stage 6, spend the rest."
+          "then": "Still roll for the carry and tank. High health doesn't add rounds for interest to pay back. Once they're upgraded, keep spending on whatever makes the board stronger, and keep gold only for a level you'll buy next round."
         },
         {
           "if": "If another player held your carry's copies",

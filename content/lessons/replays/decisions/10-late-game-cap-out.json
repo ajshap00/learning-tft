@@ -64,7 +64,7 @@
             },
             {
               "if": "With high health",
-              "then": "Still spend, but you can stop at a higher gold floor, because your health can take a loss. By stage 6, the gold should be on the board."
+              "then": "Still spend: high health doesn't add rounds for interest to pay back. Choose level or rolls by what makes the board stronger now, and keep gold only for a level you'll buy next round."
             },
             {
               "if": "If you were already capped at {{maxLevel}}",

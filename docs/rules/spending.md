@@ -15,20 +15,27 @@ In order of weight:
 3. **Stage, and level pace.** Are you on pace for the next level?
 4. **Streak.** A long win streak, or a long loss streak.
 5. **Contest.** How many other players want your units.
+6. **Augment round.** With medium or high health and a steady board, waiting one round to see the augment (2-1, 3-2, 4-2) can beat leveling or rolling now. Never at low health.
 
 ## 1. Save toward 50 (the default, stages 2-3)
 
 - In stages 2 and 3, save toward 50 gold to earn the most interest.
 - Spend in those stages only on:
-  - leveling on pace (rule 2), and
-  - cheap copies of units you'll keep, bought with gold above your next 10.
+  - leveling on pace (rule 2);
+  - units that make the board stronger now: copies of units you'll keep, or a unit to hold items, bought with gold above your last full 10;
+  - the purposeful rolls listed under "Early rolls need a purpose" below.
+- Stage 1: buy units freely. Gold is low, interest barely starts, and early pairs and item holders win the first fights.
 - Gold above 50 is not spare. It earns no extra interest, but it buys level tempo and pays for the later roll-down. "No more interest" alone is never a reason to roll it.
 - Once you hold 50, try not to drop below it, **except** to level on pace or to stabilize at low health.
 
 ## 2. Level on pace (standard boards)
 
-- Level 7 around 3-5 or 4-1. Level 8 around 4-2 for boards built on a 4-cost carry, then do the big roll there.
-- Boards built on a 5-cost carry keep going to level 9 before their big roll. 5-cost units are rare in the shop below level 9.
+- Timings come from `data/levelling.json` (`normal` rows; use the placeholders such as `{{level7Round}}`, never type rounds). Roughly: level 7 around 3-5 or 4-1; level 8 around 4-2 (4-1 on a loss streak, up to 4-5 on mixed results); level 9 in stage 5.
+- On a win streak the "winning" timings apply. Level a round early when you're one buy away or a strong unit is waiting, using gold above 50.
+- Boards built on a 4-cost carry do their big roll at level 8. Roll until the carry and main tank are upgraded and the board can win, then stop and rebuild toward 50. If the board already wins, roll lightly. Short of gold for both at 4-2: at medium or low health, level when a strong unit waits and roll around 4-5.
+- After the big roll (4-3 to 4-7): roll only the gold above 50 for upgrades, or save toward the next level.
+- A 4-cost board levels to 9 in stage 5, sooner when its units are 2-star and gold is spare.
+- Boards built on a 5-cost carry reach 8 on the usual pace, then keep going to level 9 before their big roll. 5-cost units are rare in the shop below level 9.
 - Leveling on pace can take you below 50. That is allowed: tempo matters more than one round of interest.
 - Protect the level 8 roll-down around 4-2. Spending at level 5 or 6 that delays 8, or leaves too little gold for that roll, is a mistake for these boards.
 
@@ -42,7 +49,15 @@ In order of weight:
 - **Roll down (go below 50)** when:
   - health is getting low, or
   - the plan's window is ending with the carry still 1-star (late stage 3 for a 2-cost board).
-- **Contest:** one other player on the same carry makes the 3-star much harder. Two or more usually means pivot.
+- **Leaving the level:** level again once the carry is 3-star or you settle for the 2-star, or on the plan's own rounds (`data/levelling.json` `reroll` rows, e.g. a 2-cost board levels to 7 near 4-5 and 8 near 5-2). Sooner if health gets low.
+- **The window comes first:** on a reroll board, the plan's window (late stage 3 for a 2-cost board) comes before the 4-1 loss-streak timing in rule 5.
+- **Switching plans:** if the carry is badly contested early, move to another plan that shares your units rather than forcing the 3-star.
+
+## 3b. Contest (every board style)
+
+- **Reroll board (3-star target):** one other player on your carry makes the 3-star much harder. Race only if you hold clearly more copies; otherwise pivot early. Two or more rivals: pivot.
+- **Standard board (2-star 4-cost or 5-cost carry):** one rival barely changes a 2-star search; roll at your normal time. Two or more rivals: plan a carry with the same job as a backup and pivot if the roll misses.
+- **Pivot** means: stop rolling for that unit; keep any 2-star you have and level on pace, or move to a carry with the same job that your items fit.
 
 ## 4. Win streak: a roll or two
 
@@ -56,8 +71,10 @@ In order of weight:
 
 ## 6. Stage 5 and later
 
-- Spend freely: gold you hold when you're knocked out is wasted.
+- Spend freely: gold you hold when you're knocked out is wasted. Keep gold only when you're saving for a level you'll buy next round.
 - Choose between leveling toward 9 and rolling for upgrades by which one makes the board stronger now. Examples: 2-starring your carry beats a level that only adds a weak unit; level 9 is worth it when your 5-cost units or extra trait pieces are ready.
+
+- With few players left: if your place is nearly safe, a bold roll for a big upgrade can pay; if it's contested, take the safe upgrades.
 
 ## 7. Low health overrides everything
 

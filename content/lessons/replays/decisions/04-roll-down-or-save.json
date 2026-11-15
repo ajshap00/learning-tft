@@ -56,7 +56,7 @@
           "why": [
             "Tempo, your board's strength right now, is worth little early. A loss now costs little, while gold saved now makes the roll that matters much bigger.",
             "A roll-down works best at the level where the cost you need is common, and level 4 isn't that level for a 2-cost carry.",
-            "Keep the pairs on the bench, buy any copies your shop offers each round and plan to roll at level 6."
+            "Keep the pairs on the bench, buy copies your shop offers with the gold above your last full {{interestPerGold}}, and plan to roll at level 6."
           ],
           "changes": [
             {
@@ -69,7 +69,7 @@
             },
             {
               "if": "If another player collected your carry",
-              "then": "Waiting lets them take copies first, so you might roll sooner or choose a different carry."
+              "then": "Count the copies: race for the 3-star only if you hold clearly more than they do. Otherwise plan a carry with the same job now, because one rival makes a 3-star much harder."
             }
           ],
           "figure": {
@@ -200,7 +200,7 @@
           "changes": [
             {
               "if": "With high health",
-              "then": "Still level to 8 for the extra unit, but roll less, because your health can still pay for a loss."
+              "then": "Still level to 8 and spend: in stage 5, high health doesn't add rounds for interest to pay back. Roll for whatever makes the board stronger now, and keep gold only for a level you'll buy next round."
             },
             {
               "if": "If your carry were still 2-star",
@@ -245,7 +245,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Still roll, but expect fewer hits and stick to your gold floor"
+              "text": "Still roll to your gold floor, with a backup carry in mind"
             },
             {
               "id": "b",
@@ -257,7 +257,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Copies other players hold are copies you can't find, so the same gold buys fewer hits. Pick your floor first and stop there. Rolling to zero chases copies that may not be there, and rivals rarely sell a unit they're building around."
+          "explanation": "Copies other players hold are copies you can't find, so the same gold buys fewer hits. Pick your floor first and stop there, and if the roll misses, switch to a carry with the same job. Rolling to zero chases copies that may not be there, and rivals rarely sell a unit they're building around."
         },
         {
           "question": "It's 3-1 and your board is built on a 1-cost carry you want at 3-star. You're level 5, your health is high and you hold a few gold over {{maxInterestGold}}. What do you do?",
@@ -373,7 +373,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "This board stays at level 6, where its 2-cost carry is common, so it has no next level to save for. High health lets it search slowly: reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at +{{maxInterest}} while each round still gives you chances. Leveling to 7 makes the carry rarer."
+          "explanation": "This board stays at level 6, where its 2-cost carry is common, and its next level waits until much later, so this gold can roll now. High health lets it search slowly: reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at +{{maxInterest}} while each round still gives you chances. Leveling to 7 makes the carry rarer."
         },
         {
           "question": "It's 3-5. Your board's carry is a 4-cost unit, and you're level 6 with medium health, no pairs on your bench and a little over {{maxInterestGold}} gold. Do you roll down now?",

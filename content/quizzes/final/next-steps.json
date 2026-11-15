@@ -1102,7 +1102,7 @@
         "shop-odds"
       ],
       "kind": "decision",
-      "question": "It's 3-1. Scouting shows one other player has two copies of your 2-cost carry. You're finding upgrades fine, and nothing else points to a different plan. What usually fits?",
+      "question": "It's 3-1, and your board levels to 8 to find its 4-cost carry. Scouting shows one other player has two copies of that carry. You're finding upgrades fine, and nothing else points to a different plan. What usually fits?",
       "options": [
         {
           "id": "a",
@@ -1118,7 +1118,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Good reasons to pivot are two or more players collecting your units, the shop and items pointing elsewhere, or missing upgrades, and none of those is true here. One rival with a couple of copies still leaves most of them in the shared pool, so keep scouting, above all before a big roll."
+      "explanation": "Good reasons to pivot are two or more players collecting your units, the shop and items pointing elsewhere, or missing upgrades, and none of those is true here. For a 2-star 4-cost carry, one rival with a couple of copies barely changes your search: most copies are still in the shared pool. Keep your plan, roll at your usual time and keep scouting, above all before your big roll."
     },
     {
       "id": "ns-roll-then-scout",
@@ -1148,7 +1148,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Scout before you spend a lot on rerolls: seven of the {{poolCopiesCost4}} copies were gone before the first reroll, and no amount of rolling brings them back. Checking first lets you roll knowing it will be harder, or move to a carry with the same job."
+      "explanation": "Scout before you spend a lot on rerolls: seven of the {{poolCopiesCost4}} copies were gone before the first reroll, and no amount of rolling brings them back. Checking first lets you line up a carry with the same job as a backup, or move to it before you spend."
     },
     {
       "id": "ns-two-rivals-low-health-stay",
@@ -1173,7 +1173,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Two rivals is normally a good reason to pivot, but not when your health is low, you have no gold to rebuild and your board is nearly finished. A half-built new board loses fights, and late losses cost at least {{damageStage5}} health each in stage 5."
+      "explanation": "Two rivals matter most while you still need copies, and your carry is already 2-star. With low health, no gold to rebuild and a nearly finished board, keep it rather than pivot. A half-built new board loses fights, and late losses cost at least {{damageStage5}} health each in stage 5."
     },
     {
       "id": "ns-pivot-early-vs-late",

@@ -279,7 +279,7 @@
       "see": [
         "interest"
       ],
-      "example": "Holding more than {{maxInterestGold}} gold, you can spend everything above {{maxInterestGold}} and still earn the full +{{maxInterest}}."
+      "example": "Holding more than {{maxInterestGold}} gold, spending down to {{maxInterestGold}} still earns the full +{{maxInterest}}. The gold above it earns nothing extra, but it isn't spare: it buys level tempo and pays for your big roll."
     },
     {
       "term": "streak",
@@ -322,7 +322,7 @@
     },
     {
       "term": "slow roll",
-      "meaning": "Rerolling each round with only the gold above {{maxInterestGold}}, so you keep earning the most interest while you look for copies. It suits boards that stay at one level on purpose, not boards that level up.",
+      "meaning": "Rerolling each round with only the gold above {{maxInterestGold}}, so you keep earning the most interest while you look for copies. It suits boards that stay at one level on purpose, not boards still leveling toward their big roll.",
       "group": "Gold and levels",
       "lessonId": "level-or-reroll",
       "see": [

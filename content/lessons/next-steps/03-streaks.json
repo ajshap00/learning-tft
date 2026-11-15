@@ -60,9 +60,9 @@
       "lines": [
         "As a beginner, play your strongest board. Losing on purpose is an advanced choice that backfires easily.",
         "If you're losing anyway, take the streak gold while your health allows, and plan when you'll spend it.",
-        "If you're winning, spend a little only where it helps, like a roll or two for a pair, and keep saving for your levels."
+        "If you're on a long win streak, a roll or two can help when a valuable pair, or a unit your final board keeps, could finish. Keep saving for your levels."
       ],
-      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Winning? Spend a little, like a roll for a pair"]}
+      "figure": {"kind": "checklist", "title": "Every round", "items": ["Play your strongest board", "Losing anyway? Take the streak gold", "Plan the round you'll spend it", "Long win streak? A roll or two for valuable pairs"]}
     }
   ],
   "terms": [
@@ -131,7 +131,7 @@
       "explanation": "With less health than most players, you can't afford many more losses, and stage 4 losses cost more than earlier ones. So spend now and win most of stage 4. Saving into stage 5 lets bigger losses pile up first, and an earlier carousel pick isn't worth the health it costs."
     },
     {
-      "question": "It's 3-2, you're already level 6, and you've won three in a row. Your 2-star unit holds an item, the players you'll meet look beatable, and one unit has a pair on the bench. What do you do with your gold?",
+      "question": "It's 3-2, you're already level 6, and you've won five in a row. Your 2-star unit holds an item, the players you'll meet look beatable, and a unit your final board keeps has a pair on the bench. What do you do with your gold?",
       "options": [
         {
           "id": "a",
@@ -147,7 +147,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your board passes the checks for a streak, so a small spend that finishes a pair is worth it: the upgrade helps keep you winning. You're already level 6, and level 7 isn't due until around {{level7Round}}, so a level isn't the better buy yet. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
+      "explanation": "Your board passes the checks for a long streak, and the pair is a unit you'll keep. A small spend that finishes it is worth it: the upgrade helps keep you winning. You're already level 6, and level 7 isn't due until around {{level7Round}}, so a level isn't the better buy yet. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
     }
   ]
 }

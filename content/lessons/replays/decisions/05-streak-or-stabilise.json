@@ -26,6 +26,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 2,
+            "carryStars": 1,
             "pairs": 2,
             "highlight": "carry"
           },
@@ -405,7 +406,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Stabilizing means spending until the board can stop the losses, not until it's perfect. Once it looks able to win, the rest earns interest for later upgrades. Spending every last gold fits only when you must win now, like when one more loss could knock you out."
+          "explanation": "Stabilizing means spending until the board can stop the losses, not until it's perfect. Once it looks able to win, the rest earns interest for later upgrades. Spending every last gold fits only while the board still can't win, like when one more loss could knock you out."
         }
       ]
     }

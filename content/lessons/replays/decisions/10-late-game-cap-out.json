@@ -11,7 +11,7 @@
           "id": "level-ten-low",
           "title": "Level 9, everything upgraded, low health",
           "setup": [
-            "It's 5-3, you're level 9 and every unit on your board is at least 2-star, your 5-cost carry and its three items included.",
+            "It's 5-3 and you're level 9. Every unit on your board is at least 2-star, including your 5-cost carry with its three items.",
             "Your health is low after three losses in a row, and you hold more than {{maxInterestGold}} gold."
           ],
           "state": {
@@ -53,8 +53,8 @@
             "Your health is low, and stage 5 losses take {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Roll first while your carry or main tank is 1-star, and level once they're upgraded and a strong unit can fill the new slot.",
-            "With the core done, one more strong unit is the biggest gain left, and level {{maxLevel}} shows 5-cost units more often than any other level.",
+            "Roll first while your carry or main tank is 1-star. Level once they're upgraded and a strong unit can fill the new slot.",
+            "With the core done, one more strong unit is the biggest gain left. And level {{maxLevel}} shows 5-cost units more often than any other level.",
             "At low health, gold you still hold when you're knocked out is wasted, so spend it on the upgrades that remain."
           ],
           "changes": [
@@ -149,7 +149,7 @@
           "id": "keep-third-safe",
           "title": "Four left and a rival close behind",
           "setup": [
-            "It's 5-5 and four players are left: the leader far ahead, you second with medium health and the third player close behind you.",
+            "It's 5-5 and four players are left. The leader is far ahead, you're second with medium health, and the third player is close behind you.",
             "Your 3-cost carry and main tank are 3-star with three items each, and some units in your flex slots are still 1-star.",
             "The third player has beaten you once and could still pass you."
           ],
@@ -192,8 +192,8 @@
           ],
           "why": [
             "When the player below you could still pass you, keep the board that beats them and spend only on safe upgrades.",
-            "A level and a few flex-slot upgrades make the board stronger for sure, while selling units for a gamble could make it weaker.",
-            "The first Advanced lesson's spend-or-save rule would say hold here, but this late, few rounds are left for interest to pay you back, so safe upgrades beat saving."
+            "A level and a few flex-slot upgrades make the board stronger for sure. Selling units for a gamble could make it weaker.",
+            "The first Advanced lesson's spend-or-save rule would say hold here. But this late, few rounds are left for interest to pay you back, so safe upgrades beat saving."
           ],
           "changes": [
             {
@@ -284,7 +284,7 @@
           "title": "A finished core at level 8",
           "setup": [
             "It's 5-6 and your board rolled at a low level for its 1-cost 3-stars before leveling to 8.",
-            "Your 1-cost carry and main tank are 3-star with three items each, while your three flex-slot units are 1-star with no copies on the bench.",
+            "Your 1-cost carry and main tank are 3-star with three items each. Your three flex-slot units are 1-star, with no copies on the bench.",
             "Your health is medium, and you hold well over {{maxInterestGold}} gold."
           ],
           "state": {
@@ -326,7 +326,7 @@
             "Your health is medium, and stage 5 losses take {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Roll first while the carry or main tank is 1-star, and level when they're upgraded and a strong unit would fill the new slot.",
+            "Roll first while the carry or main tank is 1-star. Level when they're upgraded and a strong unit would fill the new slot.",
             "Level 9 adds a slot and better odds for 5-cost units, the kind of strong unit a flex slot can't match at 1-star.",
             "This late, few rounds are left for interest to pay you back, so the gold belongs on the board."
           ],

@@ -11,7 +11,7 @@
           "id": "aim-the-rolls",
           "title": "The carry is in: what to roll for",
           "setup": [
-            "It's 4-2 and you've leveled to 8, so your 4-cost carry is on the board at 1-star holding two items.",
+            "It's 4-2 and you've leveled to 8, so your 4-cost carry is on the board. It's 1-star and holds two items.",
             "The carry has a second copy on the bench, and a 1-cost unit has a pair there too.",
             "Your health is medium and you have some gold to roll with."
           ],
@@ -150,7 +150,7 @@
           "id": "carry-before-the-level",
           "title": "Your 5-cost carry, one level too soon",
           "setup": [
-            "It's 4-3, you're level 8 and an early unit in your back row holds two items your 5-cost carry uses.",
+            "It's 4-3 and you're level 8. An early unit in your back row holds two items your 5-cost carry uses.",
             "You've just bought that carry, and it sits on your bench at 1-star.",
             "Level 9 would make room for it, but that costs more gold than you have."
           ],
@@ -189,11 +189,11 @@
           "bestOptionId": "swap",
           "matters": [
             "The carry is ready now, and the items were built for it.",
-            "Level 9 takes {{xpToNext}} experience, and buying what's missing would cost {{levelGold}} gold, more than you hold.",
+            "Level 9 takes {{xpToNext}} experience. Buying what's missing would cost {{levelGold}} gold, which is more than you hold.",
             "Your board is full, so the carry needs a unit to leave."
           ],
           "why": [
-            "This is what the holder was for: once the carry can play, the items do far more on it than on a unit you'll sell.",
+            "This is what the holder was for. Once the carry can play, the items do far more on it than on a unit you'll sell.",
             "Selling the holder returns its items to your bench, so they go straight onto the carry in the same planning time.",
             "Check your traits after the swap, because the holder may have switched one on."
           ],
@@ -204,7 +204,7 @@
             },
             {
               "if": "If the holder switched on a key trait",
-              "then": "Sell a weaker unit for the carry's slot and keep the holder, items and all, until another unit keeps that trait on; then sell it and move the items."
+              "then": "Sell a weaker unit for the carry's slot. Keep the holder, items and all, until another unit keeps that trait on. Then sell it and move the items."
             },
             {
               "if": "If the holder carried the tank's items",
@@ -285,8 +285,8 @@
           "id": "collect-then-swap",
           "title": "A final-board unit in a stage 3 shop",
           "setup": [
-            "It's 3-5 and your board stays at level 6 for now to roll for a 2-cost carry, which is 1-star with two items.",
-            "Your final board adds a 4-cost unit once you level to 7 in stage 4, and one has just shown up in your shop.",
+            "It's 3-5. Your board stays at level 6 for now to roll for a 2-cost carry, which is 1-star with two items.",
+            "Your final board adds a 4-cost unit once you level to 7 in stage 4. One has just shown up in your shop.",
             "Your board is full, your bench is empty and your health is high."
           ],
           "state": {
@@ -327,7 +327,7 @@
             "Swapping a 1-star unit in for a 2-star one can leave the board weaker, especially if a trait switches off."
           ],
           "why": [
-            "Collect the final board's units on your bench while your current board keeps fighting, then swap them in when they make it better.",
+            "Collect the final board's units on your bench while your current board keeps fighting. Then swap them in when they make it better.",
             "Done well, a transition never weakens your board, because new units come in only once they beat what they replace.",
             "When you reach level 7, the unit goes straight into the new slot without anything leaving."
           ],

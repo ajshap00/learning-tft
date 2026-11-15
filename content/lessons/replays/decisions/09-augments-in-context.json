@@ -48,13 +48,13 @@
           ],
           "bestOptionId": "fits",
           "matters": [
-            "Your fights are close and you're not ahead, which calls for power now rather than a card that pays later, even with high health.",
+            "Your fights are close and you're not ahead. That calls for power now rather than a card that pays later, even with high health.",
             "Three of your units already share the trait on the first trait card, so it strengthens units you field today.",
             "The other trait card would only work after you start again with different units."
           ],
           "why": [
             "Close fights call for power now, and a trait card for a trait you already play adds that power straight away.",
-            "Between the first and third augment rounds, follow a card that fits the units and items you hold, and pass on one that asks you to start again.",
+            "Between the first and third augment rounds, follow a card that fits the units and items you hold. Pass on one that asks you to start again.",
             "An economy card fits when you're healthy and either it's early or you're ahead. You're healthy, but it isn't early and you're not ahead."
           ],
           "changes": [
@@ -64,7 +64,7 @@
             },
             {
               "if": "If only one of your units had the trait",
-              "then": "The first trait card would do little for your board, so weigh it like any card that needs units you don't have yet."
+              "then": "The first trait card would do little for your board. Weigh it like any card that needs units you don't have yet."
             },
             {
               "if": "If it were the first augment round with full health",
@@ -146,9 +146,9 @@
           "id": "card-that-fits-the-carry",
           "title": "Two combat cards and a caster carry",
           "setup": [
-            "It's 4-2, your third augment round, and you're playing a level 8 board built around a 4-cost carry that casts spells, still 1-star with two items.",
+            "It's 4-2, your third augment round, and you're playing a level 8 board. It's built around a 4-cost carry that casts spells, still 1-star with two items.",
             "Your fights have been close, with wins and losses taking turns.",
-            "Your health is medium, and you're offered an economy card, a combat card that boosts attack speed and a combat card that boosts ability power."
+            "Your health is medium. You're offered an economy card, a combat card that boosts attack speed and a combat card that boosts ability power."
           ],
           "state": {
             "stage": "4-2",
@@ -190,7 +190,7 @@
           "why": [
             "Judge each new piece by what your board already does: a boost to the stat your carry uses beats a general one.",
             "An attack speed card helps a carry built on attacks far more than a carry that waits to cast.",
-            "By 4-2 your team plan decides, and a level 8 board takes combat, so the combat card that fits beats the economy card."
+            "By 4-2, your team plan decides, and a level 8 board takes combat. So the combat card that fits beats the economy card."
           ],
           "changes": [
             {
@@ -286,7 +286,7 @@
           "id": "healthy-late-card",
           "title": "High health and a finished core",
           "setup": [
-            "It's 4-2, your third augment round, and you're playing a reroll board: your 3-cost carry and main tank are both 3-star with three items each.",
+            "It's 4-2, your third augment round, and you're playing a reroll board. Your 3-cost carry and main tank are both 3-star, with three items each.",
             "Your health is high and you've won most of your fights, so the economy card is tempting.",
             "You're offered an economy card, a combat card that suits your carry and a trait card for a trait your board doesn't use."
           ],
@@ -335,7 +335,7 @@
           "changes": [
             {
               "if": "If the trait card fit your main trait",
-              "then": "It would be a fair pick, since it adds power to units you already field, but at 4-2 a reroll board's best card is still the combat card."
+              "then": "It would be a fair pick, since it adds power to units you already field. But at 4-2, a reroll board's best card is still the combat card."
             },
             {
               "if": "If your plan were level 9 for 5-cost units",

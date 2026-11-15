@@ -11,7 +11,7 @@
           "id": "late-emblem",
           "title": "An emblem on a mostly built board",
           "setup": [
-            "It's 4-3 and your 3-cost carry is 3-star holding three items, and your 3-star main tank holds three too.",
+            "It's 4-3. Your 3-cost carry is 3-star and holds three items, and your 3-star main tank holds three too.",
             "You've just made an emblem, an item that gives its holder an extra trait.",
             "Your board is mostly built, and a few units still have free item slots."
           ],
@@ -54,8 +54,8 @@
             "Your board is mostly built, so a new plan would cost rounds you don't have."
           ],
           "why": [
-            "Early on, an emblem can point you at a trait, but late in the game its job is to push a trait you already play up a step.",
-            "Look at the trait list, find a unit with a free slot whose new trait counts toward a step, and place it there.",
+            "Early on, an emblem can point you at a trait. But late in the game, its job is to push a trait you already play up a step.",
+            "Look at the trait list. Find a unit with a free slot whose new trait counts toward a step, and place the emblem there.",
             "Don't tear apart a mostly built board for one item."
           ],
           "changes": [
@@ -142,8 +142,8 @@
           "id": "carry-jumped",
           "title": "Your carry keeps dying first",
           "setup": [
-            "It's 4-6, you're level 8 and your 4-cost carry holds two items while your main tank holds one.",
-            "In the last two fights, enemy units jumped onto your carry in the back row and it died first, while your front line barely took a hit.",
+            "It's 4-6 and you're level 8. Your 4-cost carry holds two items, and your main tank holds one.",
+            "In the last two fights, enemy units jumped onto your carry in the back row, and it died first. Your front line barely took a hit.",
             "You can build one more item this round."
           ],
           "state": {
@@ -185,7 +185,7 @@
           ],
           "why": [
             "Build for the part of the board that gives way first, and here that's the carry itself.",
-            "Moving it next to a sturdy unit costs nothing and gives it time, and a defensive item buys it a little more.",
+            "Moving it next to a sturdy unit costs nothing and gives it time. A defensive item buys it a little more.",
             "Once the carry survives the jump, its third damage item becomes the next call."
           ],
           "changes": [
@@ -276,7 +276,7 @@
           "id": "tank-item-early",
           "title": "A tank item before the tank arrives",
           "setup": [
-            "It's 4-1 and your board levels to 8 first, so an early unit in your back row still holds your 4-cost carry's two items.",
+            "It's 4-1, and your board levels to 8 first. So an early unit in your back row still holds your 4-cost carry's two items.",
             "Nothing in your front row holds an item, and your main tank joins the board once you level.",
             "You've just picked up the parts to make a tank item."
           ],

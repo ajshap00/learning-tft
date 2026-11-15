@@ -13,13 +13,13 @@
     "contested-boards"
   ],
   "visual": "situations",
-  "visualAlt": "Three worked late-game situations: rolling or leveling at level 9, positioning against a board that jumps to your back line, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board built from a recommended board, three moves to choose from and a walkthrough of which move fits and why.",
+  "visualAlt": "Three worked late-game situations: rolling or leveling at level 9, positioning against a board that jumps to your back line, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles. There's also a picture of your board, built from a recommended board. Then come three moves to choose from and a walkthrough of which move fits and why.",
   "pictureTask": "Pick a move in each one, then read the walkthrough to see what decides the late game.",
   "sections": [
     {
       "heading": "What a final board needs",
       "lines": [
-        "A final board needs a carry with its full set of items, upgraded where you can, and a front line that holds long enough for it to work.",
+        "A final board needs a carry with its full set of items, upgraded where you can. It also needs a front line that holds long enough for the carry to work.",
         "Around them, the other units switch your traits up to good steps and tick the boxes the damage and tank checklists ask for.",
         "If one of those is missing, that's where your late gold should go first."
       ],
@@ -45,9 +45,9 @@
     {
       "heading": "Roll or level late",
       "lines": [
-        "Late in the game, leveling buys one more unit and better odds for 5-cost units, while rolling buys upgrades at the level you're at.",
-        "Level {{maxLevel}} is the highest; level 9 takes {{xpToLevel9}} experience and level {{maxLevel}} another {{xpToLevel10}}, so a level this late is a big spend.",
-        "Roll first when your carry or main tank is still 1-star; level when they're upgraded and a strong unit would fill the new slot."
+        "Late in the game, leveling buys one more unit and better odds for 5-cost units. Rolling buys upgrades at the level you're at.",
+        "Level {{maxLevel}} is the highest. Level 9 takes {{xpToLevel9}} experience, and level {{maxLevel}} takes another {{xpToLevel10}}. So a level this late is a big spend.",
+        "Roll first when your carry or main tank is still 1-star. Level when they're upgraded and a strong unit would fill the new slot."
       ],
       "figure": {
         "kind": "odds",
@@ -62,8 +62,8 @@
     {
       "heading": "Capping out",
       "lines": [
-        "A capped board is one the shop can barely improve: every unit upgraded as far as you can reasonably get it, at your final level.",
-        "Once you're capped, gold matters less and positioning more, because the remaining fights come down to matchups: who you meet and how you place against them.",
+        "A capped board is one the shop can barely improve. Every unit is upgraded as far as you can reasonably get it, and you're at your final level.",
+        "Once you're capped, gold matters less and positioning matters more. The remaining fights come down to matchups: who you meet and how you place against them.",
         "Until then, gold you still hold at the end is wasted, so spend it on the upgrades that remain."
       ],
       "figure": {
@@ -75,7 +75,7 @@
       "heading": "Play the matchup",
       "lines": [
         "With few players left, you know who you'll meet, so scout them and position against their board, not against boards in general.",
-        "Look at where their damage comes from and where their units jumped last time, then move your carry and tank to meet it.",
+        "Look at where their damage comes from and where their units jumped last time. Then move your carry and tank to meet it.",
         "Places are decided now, and the difference between finishing 2nd and 1st is often a positioning change."
       ],
       "figure": {
@@ -227,7 +227,7 @@
       ],
       "why": [
         "Upgrading the core units does more for the board than one extra unit in a flex slot.",
-        "You hold {{rolls}} rerolls' worth of gold, and this late interest has few rounds left to pay you back, so spending beats holding.",
+        "You hold {{rolls}} rerolls' worth of gold. This late, interest has few rounds left to pay you back, so spending beats holding.",
         "Each reroll can show copies for the carry, the tank or an upgrade for a flex slot.",
         "Once the tank is upgraded and the board starts winning, leveling becomes the next upgrade."
       ],
@@ -250,7 +250,7 @@
       "id": "matchup",
       "title": "A board that jumps your carry",
       "setup": [
-        "It's 5-5 and four players are left; your board is capped at level 9.",
+        "It's 5-5 and four players are left. Your board is capped at level 9.",
         "Your next opponent's strongest units jump to the back line, and last time you met they landed right on your carry.",
         "Your health is low and your gold is nearly spent."
       ],
@@ -304,7 +304,7 @@
         },
         {
           "if": "If you'd meet a different player next",
-          "then": "Scout that player and position against their board instead; the right layout depends on who you meet."
+          "then": "Scout that player and position against their board instead. The right layout depends on who you meet."
         },
         {
           "if": "With gold to spend",
@@ -317,9 +317,9 @@
       "id": "go-for-first",
       "title": "Three left: settle or go for 1st place",
       "setup": [
-        "It's 6-2 and three players are left: the leader with plenty of health, you with medium health, and a third player close to knocked out.",
-        "Your board beats the third player but has lost to the leader each time you've met, and your 5-cost carry is still 1-star.",
-        "You have some gold, and one bold move left: selling two upgraded units from your flex slots to fund a big roll for your carry's next upgrade."
+        "It's 6-2 and three players are left. The leader has plenty of health, you have medium health, and a third player is close to knocked out.",
+        "Your board beats the third player but has lost to the leader each time you've met. Your 5-cost carry is still 1-star.",
+        "You have some gold, and one bold move left. That move is selling two upgraded units from your flex slots to fund a big roll for your carry's next upgrade."
       ],
       "state": {
         "stage": "6-2",
@@ -372,7 +372,7 @@
         },
         {
           "if": "If you'd already beaten the leader once",
-          "then": "Spend your gold on safe upgrades and position for the matchup; you may not need the gamble."
+          "then": "Spend your gold on safe upgrades and position for the matchup. You may not need the gamble."
         },
         {
           "if": "With low health",

@@ -11,7 +11,7 @@
           "id": "pairs-in-stage-2",
           "title": "Two pairs and a little gold at 2-5",
           "setup": [
-            "It's 2-5 and your board is built to stay at level 6 and roll for a 2-cost carry, but you're level 4 for now.",
+            "It's 2-5. Your board is built to stay at level 6 and roll for a 2-cost carry, but you're level 4 for now.",
             "Your carry is 1-star with a second copy on the bench, and another unit has a pair too.",
             "Your health is high and your gold is still building."
           ],
@@ -49,12 +49,12 @@
           ],
           "bestOptionId": "save",
           "matters": [
-            "Your health is high and stage 2 losses are small: one with two enemy units left costs {{lossWith2}} health.",
+            "Your health is high, and stage 2 losses are small. One with two enemy units left costs {{lossWith2}} health.",
             "Your plan rolls at level 6, where 2-cost units turn up most often, and you're two levels short of it.",
             "The gold you hold earns +{{interest}} gold in interest now, and more with every {{interestPerGold}} you add."
           ],
           "why": [
-            "Tempo, your board's strength right now, is worth little early: a loss now costs little, while gold saved now makes the roll that matters much bigger.",
+            "Tempo, your board's strength right now, is worth little early. A loss now costs little, while gold saved now makes the roll that matters much bigger.",
             "A roll-down works best at the level where the cost you need is common, and level 4 isn't that level for a 2-cost carry.",
             "Keep the pairs on the bench, buy any copies your shop offers each round and plan the big roll for level 6."
           ],
@@ -150,7 +150,7 @@
           "id": "low-health-late-gold",
           "title": "A finished carry and low health",
           "setup": [
-            "It's 5-1 and your 2-cost carry is 3-star with three items, and every other unit on your board is at least 2-star.",
+            "It's 5-1. Your 2-cost carry is 3-star with three items, and every other unit on your board is at least 2-star.",
             "You've stayed at level 7, and you still hold more than {{maxInterestGold}} gold.",
             "Your health is low after losses to boards that leveled higher than yours."
           ],
@@ -193,7 +193,7 @@
             "Your carry is finished, so the board's next gains are an extra unit and pricier units, which a level brings."
           ],
           "why": [
-            "This is when saving stops mattering: your health is low and few rounds are left for interest to pay you back.",
+            "This is when saving stops mattering. Your health is low, and few rounds are left for interest to pay you back.",
             "Your plan stayed low only until its carry was 3-star, and that's done, so leveling no longer hurts it.",
             "Level for the sure gain of an eighth unit, then roll for stronger ones, and stop once the board starts winning."
           ],
@@ -288,7 +288,7 @@
           "id": "ahead-at-level-8",
           "title": "Level 8 and already winning",
           "setup": [
-            "It's 4-3, your board leveled to 8 first, and your 4-cost carry is already 2-star with two items.",
+            "It's 4-3 and your board leveled to 8 first. Your 4-cost carry is already 2-star with two items.",
             "Your main tank is still 1-star, and nothing on your bench is ready to go in.",
             "You've won four fights in a row, your health is high, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
@@ -332,7 +332,7 @@
           ],
           "why": [
             "Once your board wins, stop the big spending and let interest build back up.",
-            "Rolling only the spare keeps +{{interest}} gold in interest coming and gives the tank a few chances at its 2-star, which helps protect the streak.",
+            "Rolling only the spare keeps +{{interest}} gold in interest coming. It also gives the tank a few chances at its 2-star, which helps protect the streak.",
             "Level 9 can come later, once your gold has built back and a strong unit is ready for the new slot."
           ],
           "changes": [

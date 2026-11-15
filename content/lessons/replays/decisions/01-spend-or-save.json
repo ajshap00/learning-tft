@@ -11,7 +11,7 @@
           "id": "spare-gold-unit-ready",
           "title": "High health, spare gold, a unit ready",
           "setup": [
-            "It's 4-2 and your board rolled for a 2-cost carry, which is now 3-star with two items.",
+            "It's 4-2. Your board rolled for a 2-cost carry, which is now 3-star with two items.",
             "A strong unit sits on your bench ready for the board, but you're level 6 and every slot is taken.",
             "Your health is high, and you hold {{spareGold}} gold above {{maxInterestGold}}."
           ],
@@ -50,7 +50,7 @@
           "bestOptionId": "level",
           "matters": [
             "Your health is high, so the rule is to hold, except for gold above {{maxInterestGold}}, which earns no extra interest.",
-            "Level 7 takes {{xpToNext}} experience, and buying what's still missing costs {{levelGold}} gold, no more than your spare.",
+            "Level 7 takes {{xpToNext}} experience. Buying what's still missing costs {{levelGold}} gold, which is no more than your spare.",
             "The strong unit on your bench makes the board better the moment it gets a slot."
           ],
           "why": [
@@ -148,7 +148,7 @@
           "id": "medium-nothing-to-finish",
           "title": "Medium health and nothing to finish",
           "setup": [
-            "It's 3-5 and your board stays at level 6 to roll for a 2-cost carry, which is 1-star holding two items.",
+            "It's 3-5. Your board stays at level 6 to roll for a 2-cost carry, which is 1-star and holds two items.",
             "No unit on your board has a second copy on the bench, and nothing on the bench is ready to go in.",
             "Your health is medium after a rough start, and you're well short of {{maxInterestGold}} gold."
           ],
@@ -185,14 +185,14 @@
           ],
           "bestOptionId": "hold",
           "matters": [
-            "Your health is medium: losses matter, but you aren't so low that you must act this round.",
+            "Your health is medium. Losses matter, but you aren't so low that you must act this round.",
             "There are no pairs, so each reroll is unlikely to finish an upgrade.",
             "Interest pays +{{interest}} gold now, and every {{interestPerGold}} gold you add raises it by {{interestPerStep}} more.",
             "Nothing on your bench is ready to fill a new slot."
           ],
           "why": [
             "With medium health, the rule says to roll for pairs or level for a strong unit, and you have neither, so hold.",
-            "Each round still brings a new shop for free, and buying a copy of your carry from it makes a pair, which is when rolling starts to pay.",
+            "Each round still brings a new shop for free. Buy a copy of your carry from it, and you have a pair. That's when rolling starts to pay.",
             "Meanwhile your gold grows toward {{maxInterestGold}}, so the roll you make later has more behind it."
           ],
           "changes": [
@@ -324,10 +324,10 @@
           "matters": [
             "Your streak is {{streakLength}} long and pays +{{streakGold}} gold a round on top of the +{{pvpWinGold}} gold each win pays.",
             "Your health is high, so the gold you keep is safe to keep earning interest.",
-            "Two pairs mean each reroll has a real chance to finish an upgrade, and this board rolls at its current level rather than leveling."
+            "Two pairs mean each reroll has a real chance to finish an upgrade. And this board rolls at its current level rather than leveling."
           ],
           "why": [
-            "The rule for high health is to hold, but to spend on keeping a long win streak, using only the gold above {{maxInterestGold}}.",
+            "The rule for high health is to hold. But you spend to keep a long win streak going, using only the gold above {{maxInterestGold}}.",
             "That spare earns no extra interest, so rolling it keeps your interest at +{{interest}} gold while giving the pairs a chance.",
             "Keep the rest, and if the streak breaks anyway, your high health can take the loss."
           ],

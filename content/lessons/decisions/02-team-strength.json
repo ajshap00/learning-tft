@@ -8,7 +8,7 @@
   "icon": "strength",
   "goal": "check a team against the damage and tank checklists and spot what it's missing.",
   "visual": "team-strength",
-  "visualAlt": "Part one: a recommended board's tank with three item slots, each filled with a finished health, armor or magic resist item, and two bars for how much attack and magic damage it can take, from the tank's own numbers and what the items give; the tank's own build from that board is shown under the slots. Part two: the damage and tank checklists as tick boxes for a made-up board.",
+  "visualAlt": "Part one: a recommended board's tank with three item slots, each filled with a finished health, armor or magic resist item. Two bars show how much attack and magic damage it can take, from the tank's own numbers and what the items give. The tank's own build from that board is shown under the slots. Part two: the damage and tank checklists as tick boxes for a made-up board.",
   "pictureTask": "Fill the tank's slots with different mixes and compare the two bars, then tick the checklists until the baseline is met.",
   "sections": [
     {
@@ -27,10 +27,10 @@
     {
       "heading": "The damage checklist",
       "lines": [
-        "Your carry needs a damage stat, either attack damage or ability power, plus attack speed, which sets how often it attacks, or mana, so it casts often.",
+        "Your carry needs a damage stat, either attack damage or ability power. It also needs attack speed, which sets how often it attacks, or mana, so it casts often.",
         "Critical strike makes some hits bigger, and damage amplification makes all of them bigger.",
         "Lowering enemy resistances makes every hit count for more, and anti-heal stops enemies healing that damage back.",
-        "Last, your carry must be able to deal damage at all: it has range, or something protects it while it hits."
+        "Last, your carry must be able to deal damage at all. That means it has range, or something protects it while it hits."
       ],
       "figure": {
         "kind": "checklist",
@@ -89,7 +89,7 @@
       "heading": "Find the missing box",
       "lines": [
         "Say you lose a fight in stage 4 and your carry died early, before it got many hits in.",
-        "That loss cost {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit left, and the box to check first is the damage checklist's last one: range, or something protecting your carry.",
+        "That loss cost {{damageStage4}} health plus {{playerDamagePerUnit}} for each enemy unit left. The box to check first is the damage checklist's last one: range, or something protecting your carry.",
         "Put a tank in front of it, or keep it away from the corner the enemy attacks, then watch the next fight."
       ],
       "figure": {
@@ -117,8 +117,8 @@
       "heading": "Every unit earns its place",
       "lines": [
         "Every unit on your board should add to a trait that helps your carry, or bring something from the checklists.",
-        "A costlier unit isn't automatically better, so ask what it adds before you put it in.",
-        "A melee carry needs protection or healing to keep hitting, while a ranged carry stands back and keeps hitting anyway."
+        "A melee carry needs protection or healing to keep hitting, while a ranged carry stands back and keeps hitting anyway.",
+        "A costlier unit isn't automatically better, so ask what it adds before you put it in."
       ],
       "figure": {
         "kind": "board",

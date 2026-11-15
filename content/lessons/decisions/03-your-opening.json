@@ -8,16 +8,16 @@
   "icon": "dawn",
   "goal": "read your opening and choose whether to play for wins or save and accept some losses.",
   "visual": "opening-check",
-  "visualAlt": "A recommended board's opening drawn like the game: a small board with its early units, item parts on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save and accept some losses, shows with its reason and what each choice sets up.",
+  "visualAlt": "A recommended board's opening drawn like the game. It shows a small board with its early units, item parts on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save and accept some losses, shows with its reason and what each choice sets up.",
   "pictureTask": "Tick and untick the four boxes, and watch how the answer and what it sets up change.",
   "sections": [
     {
       "heading": "The opening finds your plan",
       "lines": [
-        "In stages 1 and 2 your main job is finding your team plan: the team you'll build this game.",
-        "Play the strongest board the shop gives you, and commit to one plan when the game hands you a clear signal.",
+        "In stages 1 and 2, your main job is finding your team plan. That's the team you'll build this game.",
+        "Augments are offered at {{augmentRounds}}, so your first one arrives at the very start of stage 2.",
         "A clear signal is an early copy of a core unit plus an item it can use, or an augment that points one way.",
-        "Augments are offered at {{augmentRounds}}, so your first one arrives at the very start of stage 2."
+        "Play the strongest board the shop gives you, and commit to one plan when the game hands you a clear signal."
       ],
       "figure": {
         "kind": "stages",
@@ -43,9 +43,9 @@
       "heading": "Mind the part you keep",
       "lines": [
         "When you build an item, look at which part you'll have left over.",
-        "Every item takes {{componentsPerItem}} parts, so when you hold three parts you choose which two to combine and which one to keep for later.",
+        "Every item takes {{componentsPerItem}} parts. So when you hold three parts, you choose which two to combine and which one to keep for later.",
         "Once your carry is set, keep the part its most important item still needs.",
-        "Until then, prefer leaving a part that makes strong items for many boards, because the next part you pick up is then more likely to finish something useful."
+        "Until then, prefer leaving a part that makes strong items for many boards. Then the next part you pick up is more likely to finish something useful."
       ],
       "figure": {
         "kind": "checklist",
@@ -61,9 +61,9 @@
     {
       "heading": "When to play for wins",
       "lines": [
-        "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades and clear wins in your fights so far.",
-        "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more, plus +{{pvpWinGold}} gold for each win against another player.",
-        "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
+        "Play for a win streak when most of these are true. You have an item on a 2-star unit, some upgrades, and clear wins in your fights so far.",
+        "Each win against another player pays +{{pvpWinGold}} gold. On top of that, a streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more.",
+        "Then scout the next opponents. They should look beatable, because a streak you can't keep pays little."
       ],
       "figure": {
         "kind": "streak",
@@ -74,8 +74,8 @@
     {
       "heading": "Check before you commit",
       "lines": [
-        "Say it's 2-3: you have an item on a 2-star unit and some upgrades, and you won both fights this stage with units to spare.",
-        "That's three boxes, so scout before you commit: if the next opponents look beatable, every box is ticked and you spend to keep winning.",
+        "Say it's 2-3. You have an item on a 2-star unit and some upgrades, and you won both fights this stage with units to spare.",
+        "That's three boxes, so scout before you commit. If the next opponents look beatable, every box is ticked and you spend to keep winning.",
         "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
       ],
       "figure": {
@@ -101,7 +101,7 @@
         "Saving and accepting some losses suits an opening with no clear team plan, few upgrades and fights you've been losing.",
         "Saving means holding your gold while you still play your strongest board, not losing on purpose.",
         "The losses bring earlier carousel picks and streak gold, while the gold you hold earns interest.",
-        "The risk is real: you must be strong by stage 4, because from far behind there's no reliable way back."
+        "The risk is real. You must be strong by stage 4, because from far behind there's no reliable way back."
       ],
       "figure": {
         "kind": "streak",
@@ -112,9 +112,9 @@
     {
       "heading": "Saving, in numbers",
       "lines": [
-        "Saving is cheapest early: in stage 2, a loss with two enemy units left costs {{lossStage2With2Units}} health.",
-        "Meanwhile, holding {{maxInterestGold}} gold earns the most interest, +{{maxInterest}} gold a round, and a long loss streak adds up to +{{maxStreakGold}} gold more.",
-        "In stage 4 a loss costs {{damageStage4}} plus {{playerDamagePerUnit}} for each enemy unit left, so by then your saved gold must have bought a strong board."
+        "Saving is cheapest early. In stage 2, a loss with two enemy units left costs {{lossStage2With2Units}} health.",
+        "Meanwhile, holding {{maxInterestGold}} gold earns the most interest, +{{maxInterest}} gold a round. A long loss streak adds up to +{{maxStreakGold}} gold more.",
+        "In stage 4, a loss costs {{damageStage4}} plus {{playerDamagePerUnit}} for each enemy unit left. So by then, your saved gold must have bought a strong board."
       ],
       "figure": {
         "kind": "health",

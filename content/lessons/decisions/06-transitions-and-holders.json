@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 6,
-  "title": "Switch boards without losing strength",
+  "title": "Switch to your final board",
   "subtitle": "Item holders, moving items, committing and what's worth upgrading.",
   "icon": "holder-swap",
   "goal": "move from your opening board to your final one at the right time, using item holders and only the upgrades that last.",

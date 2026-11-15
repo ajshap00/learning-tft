@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 6,
-  "title": "Combine parts into finished items",
+  "title": "Build powerful items",
   "subtitle": "Where item parts come from, how they combine and who holds them.",
   "icon": "combine",
   "goal": "combine item parts and choose which unit holds them.",

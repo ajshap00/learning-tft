@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 9,
-  "title": "Pick augments for this exact game",
+  "title": "Augments that fit this game",
   "subtitle": "Augment value for your board and moment: power now, scaling and fit.",
   "icon": "augment-fit",
   "goal": "judge an augment by your board, your health and the round, rather than by how strong it sounds.",

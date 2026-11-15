@@ -370,7 +370,7 @@ function shopOdds(ctx: PracticeContext): PracticePlan | null {
       {
         instruction: `${press} the shop odds on the picture.`,
         why: "They tell you how often each unit cost shows up in your shop at your level.",
-        hint: `Look at the top of the shop panel, beside your level: five colored shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of part buttons.`,
+        hint: `Look in the shop panel, next to your level: five colored shapes, each with a percentage. ${press} it in the picture, or press Shop odds in the row of part buttons.`,
         praise: "Right, that's the shop odds strip. One entry per cost, from 1-cost units (gray) to 5-cost units (gold).",
         done: (_s, picked) => picked === "odds",
         target: "odds",
@@ -489,7 +489,7 @@ function whoGetsTheItem(ctx: PracticeContext): PracticePlan | null {
   const melee = t.melee.unit;
   const ranged = t.ranged.unit;
   // Parts of items this board really builds: a defensive part of its tank's items, and an
-  // offensive part of the holder's items that suits the back unit's damage type (lesson "Know each unit's role").
+  // offensive part of the holder's items that suits the back unit's damage type (lesson "Know your unit roles").
   const partsOf = (list: ItemView[]) => list.flatMap((i) => i.recipe ?? []).flatMap((r) => kit.components.filter((c) => c.id === r.id));
   const tankItems = finalPiece(example, example.tankId)?.items ?? [];
   const guard = partsOf(tankItems).find((c) => c.statKind === "defensive" && c.statWords?.length);
@@ -527,7 +527,7 @@ function whoGetsTheItem(ctx: PracticeContext): PracticePlan | null {
 }
 
 /**
- * Next steps, "Build items now or hold parts?": two parts that make an item
+ * Next steps, "Build items now or later?": two parts that make an item
  * wait in storage. Slam them: give both to one unit on the board, so the
  * finished item helps in every fight from now on.
  */

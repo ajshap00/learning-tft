@@ -2,7 +2,7 @@ import { STAT_WORDS, type ItemView } from "@/lib/sets/catalog";
 import type { ItemTextNumber } from "@/lib/sets/lookup";
 
 /**
- * The "What makes a team strong" picture's logic.
+ * The "Spot what your team lacks" picture's logic.
  *
  * (a) Stack or mix: a recommended board's tank, with its real health, armor and
  * magic resist at the board's star level, and three item slots, each filled

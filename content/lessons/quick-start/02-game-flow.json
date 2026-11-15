@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "quick-start",
   "order": 2,
-  "title": "Know what each round brings",
+  "title": "Know your rounds",
   "subtitle": "Stages, rounds, monster rounds and the carousel.",
   "icon": "stages",
   "goal": "read a round number and know what kind of round it is.",

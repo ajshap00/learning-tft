@@ -625,7 +625,7 @@ export function whenContextOf(view: BoardView): WhenContext | undefined {
 }
 
 /**
- * The boards the "Learn two boards well" lesson shows: the most popular
+ * The boards the "Master two go-to boards" lesson shows: the most popular
  * (popularity 1 is the most played), up to `limit`. Pure; keeps each board
  * as it is.
  */

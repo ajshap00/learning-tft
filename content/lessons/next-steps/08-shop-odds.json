@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 8,
-  "title": "Pick your level by shop odds",
+  "title": "Level for the units you need",
   "subtitle": "How your level changes which unit costs the shop offers.",
   "icon": "odds",
   "goal": "pick the right level to look for the units you need.",

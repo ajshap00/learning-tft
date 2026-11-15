@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { LessonBar } from "@/components/lesson/LessonBar";
-import { FirstTryLine, StartAgainButton } from "@/components/lesson/FinishSummary";
+import { FinishGate, FirstTryLine } from "@/components/lesson/FinishSummary";
 import { StarIcon } from "@/components/lesson/icons";
 import { FinalQuizCallout } from "@/components/quiz/final/FinalQuizCallout";
 import { Button } from "@/components/ui/Button";
@@ -38,42 +38,43 @@ async function TrackDone({ params }: DonePageProps) {
   const { trackId } = await params;
   if (!isTrackId(trackId)) notFound();
   const track = getTrack(trackId);
-  const lessons = getLessons(trackId);
+  const lessons = getLessons(trackId).map((l) => ({ id: l.id, title: l.title, href: `/lessons/${trackId}/${l.id}` }));
   const lessonIds = lessons.map((lesson) => lesson.id);
-  const first = lessons[0];
   const nextTrack = TRACK_IDS[TRACK_IDS.indexOf(trackId) + 1];
-  const base = `/lessons/${trackId}`;
-  const nextSteps = { trackId, nextTrack, firstLessonHref: first ? `${base}/${first.id}` : null, lessonIds };
+  const finalTrack = { id: trackId, level: track.level, title: track.title, t: TRACK_IDS.indexOf(trackId) };
 
   return (
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
-      <Card padding="lg" elevation="lift" className="animate-rise text-center">
-        {/* The one lemon reward moment of the track. */}
-        <div
-          aria-hidden="true"
-          className="mx-auto flex size-20 items-center justify-center rounded-full bg-accent text-on-accent shadow-glow"
-        >
-          <StarIcon size={40} />
-        </div>
-        <h1 className="mt-6 text-4xl sm:text-5xl">
-          <span className="sr-only">{track.title} complete: </span>
-          {track.finishTitle}
-        </h1>
-        <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">{track.finishMessage}</p>
-        <FirstTryLine lessonIds={lessonIds} />
-      </Card>
+      {/* The celebration shows only once every lesson is done (decided in the browser); before that, the lessons to go. */}
+      <FinishGate track={finalTrack} lessons={lessons}>
+        <Card padding="lg" elevation="lift" className="animate-rise text-center">
+          {/* The one lemon reward moment of the track. */}
+          <div
+            aria-hidden="true"
+            className="mx-auto flex size-20 items-center justify-center rounded-full bg-accent text-on-accent shadow-glow"
+          >
+            <StarIcon size={40} />
+          </div>
+          <h1 className="mt-6 text-4xl sm:text-5xl">
+            <span className="sr-only">{track.title} complete: </span>
+            {track.finishTitle}
+          </h1>
+          <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">{track.finishMessage}</p>
+          <FirstTryLine lessonIds={lessonIds} />
+        </Card>
 
-      {/* The track's final quiz: the page's one yellow button once it is open. */}
-      <FinalQuizCallout trackId={trackId} lessonIds={lessonIds} level={track.level} />
+        {/* The track's final quiz: the page's one yellow button once it is open. */}
+        <FinalQuizCallout trackId={trackId} lessonIds={lessonIds} level={track.level} />
 
-      {trackId === "quick-start" ? (
-        // The Riot ID prompt is for invited testers only; everyone else gets the same block without it.
-        <Suspense fallback={<NextSteps {...nextSteps} tester={false} />}>
-          <TesterNextSteps {...nextSteps} />
-        </Suspense>
-      ) : (
-        <NextSteps {...nextSteps} tester={false} />
-      )}
+        {trackId === "quick-start" ? (
+          // The Riot ID prompt is for invited testers only; everyone else gets the same block without it.
+          <Suspense fallback={<NextSteps trackId={trackId} nextTrack={nextTrack} tester={false} />}>
+            <TesterNextSteps trackId={trackId} nextTrack={nextTrack} />
+          </Suspense>
+        ) : (
+          <NextSteps trackId={trackId} nextTrack={nextTrack} tester={false} />
+        )}
+      </FinishGate>
       <GuestPrompt text="Your progress is saved in this browser only." className="mt-8" />
       {trackId === "quick-start" && (
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
@@ -90,8 +91,6 @@ async function TrackDone({ params }: DonePageProps) {
 type NextStepsProps = {
   trackId: TrackId;
   nextTrack: TrackId | undefined;
-  firstLessonHref: string | null;
-  lessonIds: string[];
   /** On RIOT_TESTERS (lib/access/riot-testers.ts): Riot-powered coaching is for invited testers. */
   tester: boolean;
 };
@@ -103,7 +102,7 @@ async function TesterNextSteps(props: Omit<NextStepsProps, "tester">) {
 }
 
 /** The line under the final quiz and the row of next steps. */
-function NextSteps({ trackId, nextTrack, firstLessonHref, lessonIds, tester }: NextStepsProps) {
+function NextSteps({ trackId, nextTrack, tester }: NextStepsProps) {
   const quickStart = trackId === "quick-start";
   return (
     <>
@@ -138,7 +137,6 @@ function NextSteps({ trackId, nextTrack, firstLessonHref, lessonIds, tester }: N
             Back to home
           </Button>
         )}
-        {firstLessonHref && <StartAgainButton firstLessonHref={firstLessonHref} lessonIds={lessonIds} />}
       </div>
     </>
   );

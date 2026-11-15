@@ -72,15 +72,21 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
       {/* The link over the whole tile; the words below are read as its name and description. */}
       <a href={href} onClick={onOpen} data-tile={record.cardId ?? record.id} aria-labelledby={nameId} aria-describedby={requires ? `${reqId} ${factsId}` : factsId} className="absolute inset-0 z-[1] rounded-card outline-none" />
 
-      <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-1.5 pb-2 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3">
-        {/* Requirement badges, only when there is one: the item's picture and name, a pink edge, so they never read as plain facts. */}
+      {/*
+        The words, on a scrim of their own (`before:`): the tile's colour under the whole word block, fading out just
+        above it, so the name reads on the brightest art (at least 4.5:1) while the art above the words stays clear.
+        Its bottom corners follow the art frame's, so the tile's own edge never shows through on hover.
+      */}
+      <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-1.5 pb-2 [--fade:0.75rem] before:absolute before:inset-x-0 before:top-[calc(var(--fade)*-1)] before:bottom-0 before:-z-10 before:rounded-b-[calc(var(--radius-card)-0.25rem)] before:bg-surface/80 before:transition-colors before:duration-fast before:content-[''] before:[mask-image:linear-gradient(to_top,#000_calc(100%-var(--fade)),transparent)] group-hover/tile:before:bg-raised/80 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3 sm:[--fade:1.25rem] sm:before:rounded-b-[calc(var(--radius-card)-0.375rem)] motion-reduce:before:transition-none">
+        {/* Requirement badges, only when there is one: the item's picture and name in cream on a solid ground, with a pink edge, so they never read as plain facts. */}
+        {/* Phones: the row reaches 2px into the padding and the gaps tighten, so a two-word name stays on one line; a longer one wraps, never cut off. */}
         {requires && (
-          <span id={reqId} className="mb-1 flex h-5 min-w-0 gap-1 overflow-hidden">
+          <span id={reqId} className="-mx-0.5 mb-1 flex min-w-0 flex-wrap gap-1 sm:mx-0">
             {requires.map((r) => (
-              <span key={r.name} className="inline-flex h-5 min-w-0 shrink items-center gap-1 rounded-full bg-primary/15 pr-2 pl-0.5 text-[0.6875rem] leading-none font-bold text-primary ring-1 ring-primary/50">
+              <span key={r.name} className="inline-flex min-h-5 max-w-full items-center gap-0.5 rounded-full bg-paper py-0.5 pr-1.5 pl-0.5 text-[0.6875rem] leading-tight font-bold text-ink ring-1 ring-primary sm:gap-1">
                 {r.icon ? <Image src={r.icon} alt="" width={16} height={16} sizes="16px" quality={90} className="size-4 shrink-0 rounded-full" /> : null}
                 <span className="sr-only">Requires </span>
-                <span className="truncate">{r.name}</span>
+                <span className="min-w-0">{r.name}</span>
               </span>
             ))}
           </span>

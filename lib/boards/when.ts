@@ -373,13 +373,21 @@ export function emblemFact(ctx: WhenContext, id: string): { trait: string; holde
 }
 
 /**
+ * The most rivals a contest line may name. Seven opponents rarely put more than two on one unit, so a line that
+ * needs three or more ("Five or more rivals contest Hecarim") would never fire; it is left out instead.
+ */
+export const MAX_CONTEST_RIVALS = 2;
+
+/**
  * How much contest a unit bears, from the shared pool: a 3-star (a unit the
  * plan rolls to 3 stars or the board shows at 3) needs `copiesForThreeStar`
  * copies, any other key unit a 2-star's `copiesToUpgrade`. Rivals chasing the
  * same target each take as many; `rivals` is the fewest that leave you no
  * spare copies (rivals x need >= pool - need). A 3-cost 3-star (9 of 18)
  * cannot bear one rival; a 2-cost 3-star (9 of 25) bears one; a 4-cost 2-star
- * (3 of 10) bears two.
+ * (3 of 10) bears two. Null when it would take more than `MAX_CONTEST_RIVALS`
+ * rivals: that many players on one unit does not happen, so no line (skip,
+ * stop, commit or pivot) is built on it.
  */
 export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need: number; pool: number; rivals: number } | null {
   const unit = ctx.tipInput.board.find((u) => u.id === id);
@@ -389,6 +397,7 @@ export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need:
   if (!need || !pool || pool <= need) return null;
   let rivals = 1;
   while (pool - (rivals + 1) * need > BOARD_DECIDE.contestSpare * pool) rivals++;
+  if (rivals > MAX_CONTEST_RIVALS) return null;
   return { stars, need, pool, rivals };
 }
 

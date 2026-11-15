@@ -6,6 +6,7 @@ import {
   firstTrySentence,
   firstUncompletedLessonId,
   forgetLessons,
+  isTrackFinished,
   loadProgress,
   mergeProgress,
   parseProgress,
@@ -178,6 +179,40 @@ describe("summary", () => {
     const none = firstTrySentence({ total: 8, completed: 8, firstTryCorrect: 0 })!;
     expect(none).not.toMatch(/\b0\b|wrong|failed|bad/i);
     expect(firstTrySentence({ total: 8, completed: 0, firstTryCorrect: 0 })).toBeUndefined();
+  });
+});
+
+describe("finish page: finished or not yet", () => {
+  const finished = (p: Progress, ids: readonly string[] = IDS) => isTrackFinished(summarize(p, ids));
+
+  it("is not finished with no lessons done", () => {
+    expect(finished(emptyProgress())).toBe(false);
+  });
+
+  it("is not finished with some lessons done, and counts them", () => {
+    const p = recordResult(recordResult(emptyProgress(), "a", true), "c", false);
+    expect(finished(p)).toBe(false);
+    expect(summarize(p, IDS).completed).toBe(2);
+  });
+
+  it("is finished only once every lesson of the track is done", () => {
+    const p = IDS.reduce((acc, id) => recordResult(acc, id, true), emptyProgress());
+    expect(finished(p)).toBe(true);
+  });
+
+  it("ignores lessons from other tracks or old ids", () => {
+    let p = recordResult(emptyProgress(), "other-track-1", true);
+    p = recordResult(p, "old-lesson", true);
+    expect(finished(p, ["a"])).toBe(false);
+  });
+
+  it("is not finished again after the track is started again", () => {
+    const p = IDS.reduce((acc, id) => recordResult(acc, id, true), emptyProgress());
+    expect(finished(forgetLessons(p, IDS))).toBe(false);
+  });
+
+  it("never counts an empty lesson list as finished", () => {
+    expect(finished(emptyProgress(), [])).toBe(false);
   });
 });
 

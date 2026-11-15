@@ -52,6 +52,23 @@ export function SectionNav({
   // Which edges of the strip hide links (for the fade).
   const fade = useScrollFade(strip);
 
+  // A fresh load with a section's address (a shared link, a new tab, a refresh): the browser looks for the
+  // section before the page has streamed in, finds nothing and stays at the top, so jump to it once here.
+  // An instant jump, like the browser's own. On a plain visit a page that has already moved means the browser
+  // found the section or the reader scrolled, so it is left alone; on a refresh or Back the browser's own
+  // restore ran against the short loading page and stopped partway, so the section wins. Entry anchors
+  // (a unit, an item, a word) open through useOpenEntry instead.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!sections.some((s) => s.id === id)) return;
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if ((nav?.type ?? "navigate") === "navigate" && window.scrollY > 0) return;
+    const frame = window.requestAnimationFrame(() =>
+      document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "instant" }),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [sections]);
+
   useEffect(() => {
     const els = sections.map((s) => document.getElementById(s.id)).filter((el): el is HTMLElement => el !== null);
     if (els.length === 0) return;

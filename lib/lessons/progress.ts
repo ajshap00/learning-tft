@@ -137,6 +137,11 @@ export function summarize(progress: Progress, lessonIds: readonly string[]): Pro
   return { total: lessonIds.length, completed, firstTryCorrect };
 }
 
+/** Every given lesson is done: a track's finish page celebrates only then (an empty list never counts as finished). */
+export function isTrackFinished(summary: ProgressSummary): boolean {
+  return summary.total > 0 && summary.completed === summary.total;
+}
+
 /**
  * A kind, plain sentence about first-try answers, or undefined when nothing
  * was recorded (for example when storage is unavailable).

@@ -28,7 +28,8 @@ export type DemoTrait = TraitView & {
  * The trait list for a board: each trait the fielded units carry, counting
  * each different unit once, with how many more the next step needs. In the
  * game's order: brightest tier first, then by count (inactive traits last). Shared by the still picture and the
- * practice round, where it updates as units move.
+ * practice round, where it updates as units move. `limit` cuts only inactive rows: every switched-on trait is
+ * listed, however many there are, so a picture never hides a trait the board has on.
  */
 export function traitRows(fielded: UnitView[], traits: TraitView[], units: TraitMember[], limit = 7): DemoTrait[] {
   const onBoard = new Set(fielded.map((u) => u.id));
@@ -56,7 +57,8 @@ export function traitRows(fielded: UnitView[], traits: TraitView[], units: Trait
     })
     .filter((t): t is DemoTrait => t !== null)
     .sort(byTier)
-    .slice(0, limit);
+    // byTier puts inactive rows last, so this keeps every active row and fills up to `limit` with inactive ones.
+    .filter((t, i) => t.active || i < limit);
 }
 
 /** The highest breakpoint the count has reached (index into `breakpoints`), or -1 when none. */

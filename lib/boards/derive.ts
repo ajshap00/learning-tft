@@ -3,6 +3,7 @@ import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { isTankRole } from "@/lib/sets/roles";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { augmentPriorityLine, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { itemsCarryId } from "./present";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
 import { pivotBoard, pivotFact, whenLines, whenSignals, type WhenBox, type WhenContext } from "./when";
@@ -116,7 +117,7 @@ export function levelGuideRounds(rows: LevelGuideRows | undefined): Record<numbe
 
 const COLS = 7;
 const ROWS = 4;
-/** Traits shown in a board's trait list. */
+/** Most traits a board's trait list shows: inactive ones only fill up to this; every active trait is always listed (traitRows). */
 const TRAIT_LIMIT = 8;
 
 export type BoardPiece = { row: number; col: number; unit: UnitView; stars?: number; items: ItemView[] };
@@ -426,9 +427,16 @@ export function toBoardViews(
           units: noteUnits(note),
         }
       : undefined;
+    // A reroll board saved with no star data at all still rolls its carry to 3 stars (what a reroll board is for),
+    // so its plan, roll target and contest lines aim there rather than at a 2-star. The picture keeps the saved stars.
+    const noStarData = guide?.style?.kind === "reroll" && views.every((v) => v.entry.stars === undefined);
+    const starsOf = (entry: { unit: string; stars?: number }) => entry.stars ?? (noStarData && entry.unit === carryId ? 3 : 1);
+    // The unit the damage items go to, when the carry is a tank holding only tank items: early holders keep its items.
+    const itemsCarry = itemsCarryId(views.map((v) => ({ unit: v.view, items: v.items })), carryId);
     const tipInput: TipInput = {
-      board: known(views.map((v) => tipUnit(v.entry.unit, v.entry.stars ?? 1, v.items))),
+      board: known(views.map((v) => tipUnit(v.entry.unit, starsOf(v.entry), v.items))),
       carryId,
+      ...(itemsCarry && itemsCarry !== carryId ? { itemsCarryId: itemsCarry } : {}),
       style: guide?.style ?? null,
       rollLevel: board.rollLevel?.level ?? null,
       early: known((guide?.early ?? []).map((e) => {

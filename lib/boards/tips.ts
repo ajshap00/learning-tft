@@ -60,6 +60,12 @@ export type TipInput = {
   /** The shown board. */
   board: TipUnit[];
   carryId: string;
+  /**
+   * The unit the board's damage items go to when that is not the carry: a carry that is a tank holding only
+   * tank items (lib/boards/present `itemsCarryId`). Early holders keep this unit's items warm, so the holder
+   * line names it. Absent when the carry holds the damage items.
+   */
+  itemsCarryId?: string;
   style: StyleFacts | null;
   /** Level the board rerolls at (another source's tag), or null. */
   rollLevel: number | null;
@@ -338,6 +344,9 @@ function earlyLine(input: TipInput): Draft | null {
   return { text: `Play ${names(early)} early.`, facts: unitFacts(early), rank: RANK.core };
 }
 
+/** The unit an early holder keeps items for: the unit the damage items go to (`itemsCarryId`), else the carry. */
+const itemsCarryOf = (input: TipInput, carry: TipUnit): TipUnit => input.board.find((u) => u.id === input.itemsCarryId) ?? carry;
+
 const holderLine = (holder: TipUnit, carry: TipUnit): Draft => ({
   text: `${holder.name} holds items until you find ${carry.name}.`,
   facts: [...unitFacts([holder, carry]), { kind: "holds", id: holder.id }],
@@ -447,14 +456,15 @@ function extraLines(input: TipInput, spaces: number): Draft[] {
 /**
  * Who holds items early, when both sources name holders: units both name;
  * otherwise the saved guide's holder (it is on the shown early board);
- * otherwise the notes' holders. The carry is never its own holder.
+ * otherwise the notes' holders. Neither the carry nor the unit its damage
+ * items go to (`itemsCarryId`) holds for itself.
  */
 export function itemHolders(input: TipInput): TipUnit[] {
   const guide = uniqueUnits(input.early.filter((u) => u.holdsItems));
   const notes = input.notes?.holders ?? [];
   const both = guide.filter((u) => notes.some((n) => n.id === u.id));
   const chosen = both.length > 0 ? both : guide.length > 0 ? guide : notes;
-  return chosen.filter((u) => u.id !== input.carryId);
+  return chosen.filter((u) => u.id !== input.carryId && u.id !== input.itemsCarryId);
 }
 
 /** The stage block a round falls in. */
@@ -582,13 +592,15 @@ function trim(blocks: Draft[][], board: TipUnit[], index: number | null, max: nu
 /**
  * Units a set of sentences names as units to play: a unit named only in a
  * swap ("Lux can replace Morgana") is not, since the player is never told
- * to add it.
+ * to add it; nor is the unit a holder waits for ("Karma holds items until
+ * you find Zyra" adds Karma, not Zyra).
  */
 export function namedUnits(sentences: TipSentence[]): Set<string> {
   const ids = new Set<string>();
   for (const s of sentences) {
     const swapped = new Set(s.facts.flatMap((f) => (f.kind === "swap" ? [f.in, f.out] : [])));
-    for (const f of s.facts) if (f.kind === "unit" && !swapped.has(f.id)) ids.add(f.id);
+    const holder = s.facts.find((f) => f.kind === "holds");
+    for (const f of s.facts) if (f.kind === "unit" && !swapped.has(f.id) && (!holder || f.id === holder.id)) ids.add(f.id);
   }
   return ids;
 }
@@ -612,8 +624,9 @@ export function playSteps(input: TipInput): PlayStep[] {
   const first = earlyLine(input);
   if (first) {
     early.push(first);
-    const holder = input.early.find((u) => u.holdsItems && u.id !== carry.id);
-    if (holder && !earlyUnits.some((u) => u.id === carry.id)) early.push(holderLine(holder, carry));
+    const forUnit = itemsCarryOf(input, carry);
+    const holder = input.early.find((u) => u.holdsItems && u.id !== carry.id && u.id !== forUnit.id);
+    if (holder && !earlyUnits.some((u) => u.id === forUnit.id)) early.push(holderLine(holder, forUnit));
   }
 
   // Middle: the roll, then the rest of the board and the early units that leave, then 3-stars to keep buying.
@@ -749,7 +762,8 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   const blocks: Draft[][] = STAGE_KEYS.map(() => []);
   const first = earlyLine(input);
   if (first) blocks[0].push(first);
-  const holder = input.early.some((u) => u.id === carry.id) ? undefined : itemHolders(input)[0];
+  const holdsFor = itemsCarryOf(input, carry);
+  const holder = input.early.some((u) => u.id === holdsFor.id) ? undefined : itemHolders(input)[0];
 
   /** "for 2-star A and B" / "for 3-star A, then 2-star B" / "for A". */
   const targetWords = (step: Extract<NoteStep, { do: "roll" }>, units: TipUnit[], extra: TipUnit[] = []) => {
@@ -784,7 +798,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       if (step.do === "streak") {
         out.push({ text: `Aim for a ${term(GLOSSARY_TERMS.streak, "win streak")}.`, facts: [{ kind: "streak" }], rank: RANK.extra });
       } else if (step.do === "holdItems") {
-        if (holder) out.push(holderLine(holder, carry));
+        if (holder) out.push(holderLine(holder, holdsFor));
       } else if (step.do === "fallback") {
         const when = step.if === "items-missing" ? `If your early items don't suit ${carry.name}` : `If ${carry.name} is still losing${step.by ? ` at ${step.by}` : ""}`;
         const then = step.then === "other-board" ? "play another board" : "play a 4-cost carry instead";

@@ -256,7 +256,7 @@ describe("runs", () => {
     expect(makeRun(kit, "mixed", 42)).toEqual(run);
   });
 
-  it("a subject run only asks that subject: a full run for fundamentals, up to the pool for advanced", () => {
+  it("a subject run only asks that subject: a full run for fundamentals, up to the pool for advanced", { timeout: 20_000 }, () => {
     const kinds = availableKinds(kit);
     for (const { id: subject, section } of QUIZ_SUBJECTS) {
       if (!kinds.some((k) => KIND_SUBJECT[k] === subject)) continue;

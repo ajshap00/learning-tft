@@ -8,7 +8,7 @@ import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards } from "@/lib/boards";
-import { WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards/when";
+import { MAX_CONTEST_RIVALS, WHEN_TERMS, checkWhen, contestFact, partDependency } from "@/lib/boards/when";
 import { BOARD_DECIDE, BOARD_WHEN } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
@@ -218,6 +218,9 @@ describe("the saved boards for the current set", () => {
 describe("the saved boards' cards stay short", () => {
   const data = getRecommendedBoards();
   const boards = data?.boards ?? [];
+  const lookup = getSetLookup(currentSetNumber())!;
+  const savedFile = path.join(process.cwd(), "data", "sets", String(currentSetNumber()), "meta-boards.json");
+  const saved = existsSync(savedFile) ? (JSON.parse(readFileSync(savedFile, "utf8")) as MetaBoardsFile) : null;
   const box = (b: (typeof boards)[number]) => [...b.when.play.map((l) => `PLAY ${l.text}`), ...b.when.skip.map((l) => `SKIP ${l.text}`), ...b.when.decide.map((l) => `DECIDE ${l.text}`)];
   const lines = (steps: PlayStep[]) => steps.map((s) => `${s.label}: ${s.sentences.map((x) => x.text).join(" | ")}`);
 
@@ -367,6 +370,78 @@ describe("the saved boards' cards stay short", () => {
       // Every unit the plan takes to 3 stars is judged: Kog'Maw and Vi are 3-cost 3-stars too.
       expect(box(yi)).toContain(`SKIP Another player contests Master Yi, Kog'Maw or Vi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
     }
+  });
+
+  it("never builds a contest line on more than two rivals, and aims a reroll board with no star data at a 3-star", () => {
+    for (const b of boards) {
+      for (const line of [...b.when.skip, ...b.when.decide]) {
+        const rivals = (line.signal as { rivals?: number }).rivals;
+        if (rivals !== undefined) expect(rivals, `${b.id}: ${line.text}`).toBeLessThanOrEqual(MAX_CONTEST_RIVALS);
+        expect(line.text, b.id).not.toMatch(/\b(three|four|five|six|seven) (or more )?rivals\b/i);
+      }
+    }
+    // Hecarim and Fae and Defender Tristana are level 7 reroll boards saved with no stars: one rival on the 3-star is the limit.
+    for (const [id, unit] of [["da-18-hecarim", "Hecarim"], ["da-18-tristana-2", "Tristana"]]) {
+      const b = boards.find((x) => x.id === id);
+      if (!b) continue;
+      expect(box(b)).toContain(`SKIP Another player contests ${unit}: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
+      // The Plan's "3 stars" and the Stage 4 roll agree.
+      expect(b.steps[0].text).toContain("3 stars");
+      expect(lines(b.steps).find((l) => l.startsWith("Stage 4"))).toContain(`slow roll at level 7 for 3-star ${unit}`);
+    }
+    // The cap itself: a 3-cost unit wanted only at 2 stars (3 of 18) would need five rivals, so no contest is claimed.
+    const hecarim = boards.find((x) => x.id === "da-18-hecarim");
+    if (hecarim) {
+      const ctx = whenContextOf(hecarim)!;
+      const twoStar = { ...ctx, tipInput: { ...ctx.tipInput, notes: undefined, board: ctx.tipInput.board.map((u) => ({ ...u, stars: 1 })) } };
+      expect(contestFact(twoStar, hecarim.tipInput.carryId)).toBeNull();
+      expect(contestFact(ctx, hecarim.tipInput.carryId)).toMatchObject({ stars: 3, rivals: 1 });
+    }
+  });
+
+  it("names, in the early holder line, the unit whose items are held: Zyra on Summoner Malphite, not the tank", () => {
+    const malphite = boards.find((x) => x.id === "da-18-malphite");
+    if (malphite) {
+      const early = lines(malphite.steps).find((l) => l.startsWith("Stages 1-2"))!;
+      expect(early).toContain("Karma holds items until you find Zyra.");
+      // Zyra is still added with the rest of the board.
+      expect(lines(malphite.steps).find((l) => l.startsWith("Stage 4"))).toMatch(/Add [^|]*Zyra/);
+    }
+    for (const b of boards) {
+      for (const s of b.steps.flatMap((st) => st.sentences)) {
+        const m = /holds items until you find (.+)\.$/.exec(s.text);
+        if (!m) continue;
+        const found = b.pieces.find((p) => p.unit.name.replace(/\s*\(.*\)$/, "") === m[1]);
+        expect(found, `${b.id}: ${s.text}`).toBeDefined();
+        // The unit waited for holds damage items: never a tank holding only tank items.
+        expect(found!.items.some((i) => i.statKind === "offensive"), `${b.id}: ${s.text}`).toBe(true);
+        // And it ends up with at least one of the items the saved guide gives the early holder.
+        const holder = /^(.+?) holds items/.exec(s.text)![1];
+        const early = saved?.boards.find((x) => x.id === b.id)?.guide?.early.find((e) => e.holdsItems && lookup.unit(e.unit)?.name.replace(/\s*\(.*\)$/, "") === holder);
+        if (early?.items?.length) expect(found!.items.some((i) => early.items!.includes(i.id)), `${b.id}: ${s.text}`).toBe(true);
+      }
+    }
+  });
+
+  it("lists every switched-on trait, cutting only inactive ones: the nine boards the audit found short", () => {
+    const want: Record<string, string[]> = {
+      "da-18-alune": ["Spellweaver", "Flora Fatalis"],
+      "da-draven18": ["Juggernaut"],
+      "da-draven18-2": ["Vanguard"],
+      "da-18-ahri-2": ["Vanguard", "Summoner", "Flora Fatalis"],
+      "da-18-sivir": ["Vanguard"],
+      "da-18-aphelios-2": ["Vanguard"],
+      "da-18-sivir-2": ["Primal"],
+      "da-18-morgana-2": ["Spellweaver"],
+      "da-18-aphelios-4": ["Spellweaver", "Rapidfire", "Flora Fatalis"],
+    };
+    for (const [id, names] of Object.entries(want)) {
+      const b = boards.find((x) => x.id === id);
+      if (!b) continue;
+      const active = b.traits.filter((t) => t.active).map((t) => t.name);
+      for (const n of names) expect(active, `${id} lists ${n}`).toContain(n);
+    }
+    for (const b of boards) expect(b.activeTraitCount, b.id).toBe(b.traits.filter((t) => t.active).length);
   });
 
   // Fixed text for two boards, so a future edit cannot quietly grow the card.

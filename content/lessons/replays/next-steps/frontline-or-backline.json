@@ -11,9 +11,9 @@
           "id": "sides-front-gives-way",
           "title": "Three losses and a falling front",
           "setup": [
-            "It's 4-3 and you've lost your last three fights, with a board that leveled to 8 for its 4-cost carry, which holds two items.",
+            "It's 4-3, and you've lost your last three fights. Your board leveled to 8 for its 4-cost carry, which holds two items.",
             "Each time, your front line fell in seconds, the enemy reached your carry and it barely cast.",
-            "A strong 5-cost unit whose card says Magic Tank sits on your bench, and it's the tank your board's plan uses instead of your 1-cost front-row tank."
+            "A strong 5-cost unit whose card says Magic Tank sits on your bench. It's the tank your board's plan uses instead of your 1-cost front-row tank."
           ],
           "state": {
             "stage": "4-3",
@@ -49,14 +49,14 @@
           ],
           "bestOptionId": "front",
           "matters": [
-            "Your front gave way first in all three losses, and that's the side that tells you what to fix.",
+            "Your front gave way first in all three losses. That's the side that tells you what to fix.",
             "Your carry barely cast because enemies reached it, not because it lacked damage.",
-            "The new unit is a much stronger tank, and swapping it for your 1-cost tank costs no gold, because selling the old one pays you back."
+            "The new unit is a much stronger tank. Swapping it for your 1-cost tank costs no gold, because selling the old one pays you back."
           ],
           "why": [
             "If your front falls fast and the enemy reaches your back line, strengthen the front.",
             "Tanks buy time, and once the front holds longer, your carry gets the time it needs to cast.",
-            "A stage 4 loss costs at least {{stageDamage}} health plus every enemy unit left, so a front that holds a little longer saves health even in fights you lose."
+            "A stage 4 loss costs at least {{stageDamage}} health, plus every enemy unit left. So a front that holds a little longer saves health even in fights you lose."
           ],
           "changes": [
             {
@@ -118,7 +118,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} for each enemy unit still standing, so every enemy unit you take down is health you keep."
+          "explanation": "A loss costs a base amount for the stage, plus {{playerDamagePerUnit}} for each enemy unit still standing. So every enemy unit you take down is health you keep."
         },
         {
           "question": "Which units make up your front line?",
@@ -137,7 +137,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Your board has two halves: the front line is the tanks and fighters in the front rows, and the back line is the damage dealers behind them."
+          "explanation": "Your board has two halves. The front line is the tanks and fighters in the front rows. The back line is the damage dealers behind them."
         }
       ],
       "figures": {
@@ -158,7 +158,7 @@
           "id": "sides-damage-short",
           "title": "Your tanks last, the enemy doesn't fall",
           "setup": [
-            "It's 3-5 and you've lost three of your last four, with a board that rolled early for a 1-cost carry, now 2-star and holding two items.",
+            "It's 3-5, and you've lost three of your last four. Your board rolled early for a 1-cost carry, now 2-star and holding two items.",
             "In each loss your front line lasted the whole fight, but the enemy team never fell.",
             "Two item parts on your bench make your carry's third item, another damage item."
           ],
@@ -186,7 +186,7 @@
             {
               "id": "tank",
               "text": "Build it and give it to your main tank",
-              "risk": "Your front already lasts, and a damage item on a tank does little, so the enemy still doesn't fall."
+              "risk": "Your front already lasts, and a damage item on a tank does little. So the enemy still doesn't fall."
             },
             {
               "id": "front",
@@ -203,7 +203,7 @@
           "why": [
             "If your front holds but the enemy never falls, strengthen your damage instead.",
             "A third damage item on your carry makes it a much bigger threat, because items add up.",
-            "Your tanks already buy the time; now your carry needs to use it."
+            "Your tanks already buy the time. Now your carry needs to use it."
           ],
           "changes": [
             {
@@ -216,7 +216,7 @@
             },
             {
               "if": "If both sides gave way together",
-              "then": "Your board is short everywhere, so finish the upgrade or item that's closest, then keep both sides in balance."
+              "then": "Your board is short everywhere. Finish the upgrade or item that's closest, then keep both sides in balance."
             }
           ],
           "figure": {
@@ -243,7 +243,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss costs a base amount for the stage plus {{playerDamagePerUnit}} health for each enemy unit still standing, so a close loss costs less than a heavy one."
+          "explanation": "A loss costs a base amount for the stage, plus {{playerDamagePerUnit}} health for each enemy unit still standing. So a close loss costs less than a heavy one."
         },
         {
           "question": "Your melee carry falls before it deals much damage. Besides more damage, what might fix it?",
@@ -281,7 +281,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Armor only cuts attack damage and magic resist only cuts magic damage, so a mix of health, armor and magic resist holds out against both."
+          "explanation": "Armor only cuts attack damage, and magic resist only cuts magic damage. So a mix of health, armor and magic resist holds out against both."
         }
       ],
       "figures": {
@@ -299,9 +299,9 @@
           "id": "sides-balance",
           "title": "Six units in front, one behind",
           "setup": [
-            "It's 4-1. Your board levels high for a 5-cost carry, and for now six tanks and fighters stand in front, with one damage dealer behind them.",
-            "Your recent fights keep going the same way: your front line lasts the whole fight, but the enemy team never falls, so you lose anyway.",
-            "Your carry sits on your bench, ready for the board once you level up, and your health is still high."
+            "It's 4-1. Your board levels high for a 5-cost carry. For now, six tanks and fighters stand in front, with one damage dealer behind them.",
+            "Your recent fights keep going the same way. Your front line lasts the whole fight, but the enemy team never falls, so you lose anyway.",
+            "Your carry sits on your bench, ready for the board once you level up. Your health is still high."
           ],
           "state": {
             "stage": "4-1",
@@ -338,11 +338,11 @@
           "matters": [
             "Your front holds every time, so the side coming up short is your damage.",
             "Only one damage dealer stands behind six front units, so your board has time but little to use it with.",
-            "Level 8 costs {{levelGold}} gold, which is the {{spareGold}} you hold above {{maxInterestGold}}, so you still earn the most interest."
+            "Level 8 costs {{levelGold}} gold. That's the {{spareGold}} you hold above {{maxInterestGold}}, so you still earn the most interest."
           ],
           "why": [
-            "Tanks buy time and damage dealers use that time to win, so each side needs the other.",
-            "Your carry is the damage your board is missing, and leveling puts it on without taking anyone off.",
+            "Tanks buy time, and damage dealers use that time to win. So each side needs the other.",
+            "Your carry is the damage your board is missing. Leveling puts it on without taking anyone off.",
             "Once the carry is on, the front you've built finally has something to protect."
           ],
           "changes": [
@@ -403,7 +403,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Magic resist cuts magic damage and armor only cuts attack damage. A tank with a mix of health, armor and magic resist holds out longest, and this one has no magic resist at all."
+          "explanation": "Magic resist cuts magic damage, and armor only cuts attack damage. A tank with a mix of health, armor and magic resist holds out longest. This one has no magic resist at all."
         },
         {
           "question": "Your board has five tanks and only one damage dealer. What usually happens in its fights?",

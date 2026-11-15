@@ -11,7 +11,7 @@
           "id": "scouting-same-job-carry",
           "title": "Two rivals and a carry to replace",
           "setup": [
-            "It's 3-5. Your board rolled early for a 1-cost carry, now 2-star, holding two items, with a card that says Magic Caster.",
+            "It's 3-5. Your board rolled early for a 1-cost carry, now 2-star and holding two items. Its card says Magic Caster.",
             "Scouting shows two other players collecting the same carry, and you haven't found a copy in several rounds.",
             "Your board has another Magic Caster, a 2-cost unit whose second copy sits on your bench."
           ],
@@ -43,24 +43,24 @@
             {
               "id": "roll",
               "text": "Roll everything for your carry's 3-star",
-              "risk": "Only {{poolLeft}} copies are left while two other players buy them too, and you need {{toThreeStar}}."
+              "risk": "Only {{poolLeft}} copies are left, and two other players buy them too. You need {{toThreeStar}}."
             },
             {
               "id": "sell",
               "text": "Sell most of your board and start a different plan",
-              "risk": "A half-built board loses fights, and with medium health you can't afford a run of losses."
+              "risk": "A half-built board loses fights. With medium health, you can't afford a run of losses."
             }
           ],
           "bestOptionId": "same-job",
           "matters": [
             "Two players collecting your units and no upgrades for several rounds are two of the good reasons to pivot.",
-            "Your carry needs {{toThreeStar}} more copies for its 3-star, and only {{poolLeft}} of the {{pool}} are still in the pool.",
+            "Your carry needs {{toThreeStar}} more copies for its 3-star. Only {{poolLeft}} of the {{pool}} are still in the pool.",
             "The other Magic Caster has the same job and damage type, so your carry's items still fit it."
           ],
           "why": [
-            "Moving to a carry with the same job keeps your items useful, which makes this the safest kind of pivot.",
-            "You collect the new carry's copies first and keep your current carry fighting meanwhile, so the board never drops.",
-            "Once the new carry is 2-star, sell the old one, and its items go back to your bench to move across."
+            "Moving to a carry with the same job keeps your items useful. That makes this the safest kind of pivot.",
+            "You collect the new carry's copies first. Your current carry keeps fighting meanwhile, so the board never drops.",
+            "Once the new carry is 2-star, sell the old one. Its items go back to your bench, ready to move across."
           ],
           "changes": [
             {
@@ -73,7 +73,7 @@
             },
             {
               "if": "With low health and little gold",
-              "then": "Don't pivot; keep your 2-star carry and strengthen what you have, because you can't afford to rebuild."
+              "then": "Don't pivot. Keep your 2-star carry and strengthen what you have, because you can't afford to rebuild."
             }
           ],
           "figure": {
@@ -109,7 +109,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Selecting a player in the player list shows their board, bench and items, and selecting your own row brings you back. Do it in the planning time between fights."
+          "explanation": "Selecting a player in the player list shows their board, bench and items. Selecting your own row brings you back. Do it in the planning time between fights."
         },
         {
           "question": "Scouting shows two other players collecting your carry. What does that mean for you?",
@@ -147,7 +147,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A carry with the same job uses the same kind of items, so when you sell the old carry, its items move straight onto the new one."
+          "explanation": "A carry with the same job uses the same kind of items. So when you sell the old carry, its items move straight onto the new one."
         }
       ],
       "figures": {
@@ -165,8 +165,8 @@
           "id": "scouting-stay-late",
           "title": "Tempted to change plan at 5-2",
           "setup": [
-            "It's 5-2 and your health is low, with a board that leveled high for a 5-cost carry, now on the board holding three items.",
-            "Scouting shows another player has started collecting your carry, and this round's shop had no upgrades for you.",
+            "It's 5-2, and your health is low. Your board leveled high for a 5-cost carry, now on the board holding three items.",
+            "Scouting shows another player has started collecting your carry. This round's shop had no upgrades for you.",
             "This round's shop did offer a different expensive unit you could build a new plan around."
           ],
           "state": {
@@ -192,18 +192,18 @@
             {
               "id": "pivot",
               "text": "Switch to a new plan around the unit the shop offered",
-              "risk": "A half-built new board in stage 5 loses fights that cost at least {{stageDamage}} health each, and you have little to spare."
+              "risk": "A half-built new board in stage 5 loses fights. Each costs at least {{stageDamage}} health, and you have little to spare."
             },
             {
               "id": "hold",
               "text": "Hold your gold and wait a few rounds for better shops",
-              "risk": "With low health you may not have a few rounds, and saved gold is no use once you're knocked out."
+              "risk": "With low health, you may not have a few rounds. Saved gold is no use once you're knocked out."
             }
           ],
           "bestOptionId": "keep",
           "matters": [
-            "It's late, your board is nearly finished, and your health and gold are both low, which are the moments not to pivot.",
-            "One player collecting your carry makes its upgrade harder, but your carry and main tank already hold their items.",
+            "It's late, and your board is nearly finished. Your health and gold are both low. These are the moments not to pivot.",
+            "One player collecting your carry makes its upgrade harder. But your carry and main tank already hold their items.",
             "One unlucky shop is no reason to change anything."
           ],
           "why": [
@@ -214,11 +214,11 @@
           "changes": [
             {
               "if": "If it were stage 3 with health to spare",
-              "then": "A pivot could make sense, collecting the new units on your bench first and swapping a few at a time."
+              "then": "A pivot could make sense. Collect the new units on your bench first, then swap a few at a time."
             },
             {
               "if": "If two players held most copies",
-              "then": "Still keep the board this late, and stop looking for the carry's upgrade; spend on other units instead."
+              "then": "Still keep the board this late. Stop looking for the carry's upgrade, and spend on other units instead."
             },
             {
               "if": "With plenty of gold",
@@ -271,7 +271,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Late losses are costly, at least {{damageStage5}} health each in stage 5 plus the enemy units left, so a weak board for a few rounds can end your game."
+          "explanation": "Late losses are costly: at least {{damageStage5}} health each in stage 5, plus the enemy units left. So a weak board for a few rounds can end your game."
         },
         {
           "question": "Your plan fails early in a game. What makes switching easier?",
@@ -290,7 +290,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A fallback, a second board you know, means that when a plan fails you switch to it rather than forcing the first one."
+          "explanation": "A fallback is a second board you know. When a plan fails, you switch to it rather than forcing the first one."
         }
       ]
     },
@@ -302,7 +302,7 @@
           "id": "scouting-move-carry",
           "title": "Their threats on your carry's side",
           "setup": [
-            "It's 4-3 and your board is in good shape, with a 2-cost carry at 3 stars holding three items in a back corner.",
+            "It's 4-3, and your board is in good shape. Your 2-cost carry is at 3 stars, holding three items in a back corner.",
             "Scouting the player you're most likely to meet next shows their strongest units all start on the same side as your carry.",
             "Your other back corner is free."
           ],
@@ -383,7 +383,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Take a quick look every round or two, and always before a big roll or the carousel, so you know what others want."
+          "explanation": "Take a quick look every round or two. Always look before a big roll or the carousel, so you know what others want."
         },
         {
           "question": "Players around you roll for cheap 3-stars. When do their boards usually get strong?",
@@ -402,7 +402,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4."
+          "explanation": "Boards built on cheap 3-stars often get strong early in stage 3. Boards that level to 8 first usually get strong at the start of stage 4."
         },
         {
           "question": "For several rounds your shop and your items keep pointing to a different plan from yours. Is that a good reason to pivot?",
@@ -421,7 +421,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "The three good reasons are other players collecting your units, the shop and your items pointing elsewhere, and not finding the upgrades you need."
+          "explanation": "There are three good reasons. Other players collect your units. The shop and your items point elsewhere. Or you're not finding the upgrades you need."
         }
       ],
       "figures": {

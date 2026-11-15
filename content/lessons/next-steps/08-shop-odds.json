@@ -14,7 +14,7 @@
     {
       "heading": "Odds change by level",
       "lines": [
-        "Each level changes how often units of each cost show up in your shop, and these chances are called shop odds.",
+        "Each level changes how often units of each cost show up in your shop. These chances are called shop odds.",
         "So leveling changes what the shop offers you, not only how big your board is."
       ],
       "figure": {"kind": "odds", "levels": [3, 6, 9]}
@@ -22,7 +22,7 @@
     {
       "heading": "Low and high levels",
       "lines": [
-        "At low levels the shop is mostly cheap units, and expensive units show up more often as you level.",
+        "At low levels, the shop is mostly cheap units. As you level, expensive units show up more often.",
         "That means at a low level you'll mostly see cheap units, however often you reroll."
       ],
       "figure": {"kind": "level", "level": 3}
@@ -39,7 +39,7 @@
       "heading": "A level for each cost",
       "lines": [
         "Each cost is common at some levels and rare at others.",
-        "That's why some plans stay at one level and roll there for cheap 3-stars, while others level up first and only roll once expensive units are common."
+        "That's why some plans stay at one level and roll there for cheap 3-stars. Others level up first, and only roll once expensive units are common."
       ],
       "figure": {"kind": "level", "level": 8}
     },
@@ -47,7 +47,7 @@
       "heading": "A 4-cost carry",
       "lines": [
         "Say your carry is a 4-cost unit and you're at level 6.",
-        "At that level the shop rarely offers 4-cost units, so rolling there spends gold on shops full of cheaper units you don't need.",
+        "At that level, the shop rarely offers 4-cost units. Rolling there spends gold on shops full of cheaper units you don't need.",
         "Level up first, then roll where the picture shows 4-cost units are far more common."
       ],
       "figure": {"kind": "odds", "levels": [6, 8], "cost": 4}
@@ -56,8 +56,8 @@
       "heading": "Copies others hold",
       "lines": [
         "The odds aren't the whole story, because every player buys from the same shared pool.",
-        "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost, so expensive copies run out quickest.",
-        "Every copy another player holds is one you can't find, however often you reroll, which is why a contested unit is so hard to take to 3 stars.",
+        "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit. It holds only {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost. So expensive copies run out quickest.",
+        "Every copy another player holds is one you can't find, however often you reroll. That's why a contested unit is so hard to take to 3 stars.",
         "That's why it pays to see who else collects your units before a big roll, as a later lesson shows."
       ],
       "figure": {"kind": "units", "pick": "costs", "show": "pool"}
@@ -66,8 +66,8 @@
       "heading": "Count before you roll",
       "lines": [
         "Say you want a 4-cost unit, and two other players already hold three copies each.",
-        "That's six of its {{poolCopiesCost4}} copies gone before you reroll once, and every reroll costs {{rerollCost}} gold.",
-        "So check who holds your units first, and spend big on rerolls only when enough copies are left to find."
+        "That's six of its {{poolCopiesCost4}} copies gone before you reroll once. And every reroll costs {{rerollCost}} gold.",
+        "So check who holds your units first. Spend big on rerolls only when enough copies are left to find."
       ],
       "figure": {"kind": "shop", "show": "buttons"}
     }
@@ -108,7 +108,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your level sets the shop odds: low levels offer mostly cheap units, and expensive units show up more often as you level. So level up before you roll for them."
+      "explanation": "Your level sets the shop odds. Low levels offer mostly cheap units, and expensive units show up more often as you level. So level up before you roll for them."
     },
     {
       "question": "Two other players hold copies of the unit you want. What does that mean for you?",

@@ -11,9 +11,9 @@
           "id": "starter-boards-slow-start",
           "title": "Your board's units haven't shown up by 2-5",
           "setup": [
-            "It's 2-5 and you're playing your usual board, one that levels high for a 5-cost carry.",
-            "None of its core units has shown up yet, so you're playing the strongest units the shop has given you.",
-            "An early unit holds the carry's first two items, and you've lost two of your three fights."
+            "It's 2-5, and you're playing your usual board. It's one that levels high for a 5-cost carry.",
+            "None of its core units has shown up yet. So you're playing the strongest units the shop has given you.",
+            "An early unit holds the carry's first two items. You've lost two of your three fights."
           ],
           "state": {
             "stage": "2-5",
@@ -32,42 +32,42 @@
             {
               "id": "keep",
               "text": "Keep your strongest units and leave the items on the holder",
-              "risk": "The board is weaker than the finished one will be, so you may lose a fight or two before its units appear."
+              "risk": "The board is weaker than the finished one will be. So you may lose a fight or two before its units appear."
             },
             {
               "id": "bench",
               "text": "Sell the holder and keep its items on the bench",
-              "risk": "Items on the bench help in no fights, so you'd be weaker every round until your carry finally arrives."
+              "risk": "Items on the bench help in no fights. So you'd be weaker every round until your carry finally arrives."
             },
             {
               "id": "copy",
               "text": "Switch to a board that matches what the shop offered",
-              "risk": "You'd start from zero on a board you don't know, and lose the head start that playing your own board gives you."
+              "risk": "You'd start from zero on a board you don't know. You'd also lose the head start that playing your own board gives you."
             }
           ],
           "bestOptionId": "keep",
           "matters": [
-            "It's still stage 2, so your board's core units have plenty of time to show up in stage 3 and later.",
-            "Your early unit already holds the carry's two items, so those items help in every fight while you wait.",
+            "It's still stage 2. Your board's core units have plenty of time to show up in stage 3 and later.",
+            "Your early unit already holds the carry's two items. So those items help in every fight while you wait.",
             "Your health is high, so a loss or two now won't hurt much."
           ],
           "why": [
             "Playing the strongest units the shop gives you keeps you in the fights now, without giving up your plan for later.",
-            "The item holder's job is to keep the carry's items working until the carry arrives, and then you move them across.",
+            "The item holder's job is to keep the carry's items working until the carry arrives. Then you move them across.",
             "Staying with a board you know means you already know which units to look for when they start to appear."
           ],
           "changes": [
             {
               "if": "If the shop offers a core unit",
-              "then": "Buy it, because every copy you hold now is one less to find later, and you'll add it once it's stronger than what it replaces."
+              "then": "Buy it, because every copy you hold now is one less to find later. You'll add it once it's stronger than what it replaces."
             },
             {
               "if": "If it were stage 3 with no core units",
-              "then": "Start moving toward your board as its units appear, and keep any pairs you've collected on the bench meanwhile."
+              "then": "Start moving toward your board as its units appear. Meanwhile, keep any pairs you've collected on the bench."
             },
             {
               "if": "With low health",
-              "then": "Still keep the items on the holder and buy the strongest upgrades you can, because items on a unit help in every fight."
+              "then": "Still keep the items on the holder, and buy the strongest upgrades you can. Items on a unit help in every fight."
             }
           ],
           "figure": {
@@ -94,7 +94,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A cheaper carry is easier to find and upgrade, and fewer traits leave less to keep track of, so you can focus on learning to play the board well."
+          "explanation": "A cheaper carry is easier to find and upgrade. Fewer traits leave less to keep track of. So you can focus on learning to play the board well."
         },
         {
           "question": "It's stage 2, your carry hasn't shown up and you've made its first item. Where does the item go?",
@@ -132,7 +132,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A board always needs its core units, while the other spaces can change with what the shop gives you. That keeps the plan steady without needing perfect shops."
+          "explanation": "A board always needs its core units. The other spaces can change with what the shop gives you. That keeps the plan steady without needing perfect shops."
         }
       ]
     },
@@ -144,9 +144,9 @@
           "id": "starter-boards-one-fix",
           "title": "Last game's notes at 3-2",
           "setup": [
-            "It's 3-2 and you're on the board you've played for your last few games, with a 2-cost carry that stays at level 6 and rolls.",
-            "Your notes from last game say your carry kept falling before it did much damage, and your main tank stood far away from it.",
-            "This game the same carry and main tank are on your board again, and things are going well so far."
+            "It's 3-2, and you're on the board you've played for your last few games. Its 2-cost carry stays at level 6 and rolls.",
+            "Your notes from last game say your carry kept falling before it did much damage. Your main tank stood far away from it.",
+            "This game, the same carry and main tank are on your board again. Things are going well so far."
           ],
           "state": {
             "stage": "3-2",
@@ -166,34 +166,34 @@
             {
               "id": "one-fix",
               "text": "Put a tank right beside your carry and see if it lasts longer",
-              "risk": "Moving a tank changes your layout, so the fix may not work, and that's exactly what your next note will tell you."
+              "risk": "Moving a tank changes your layout, so the fix may not work. That's exactly what your next note will tell you."
             },
             {
               "id": "many",
               "text": "Change the tank's spot, the carry's items and two units at once",
-              "risk": "If the game goes better, you won't know which change helped, so your notes can't teach you anything."
+              "risk": "If the game goes better, you won't know which change helped. So your notes can't teach you anything."
             },
             {
               "id": "new-board",
               "text": "Drop this board and try a new one",
-              "risk": "You'd start from zero on a board you don't know and throw away what your notes have taught you."
+              "risk": "You'd start from zero on a board you don't know. You'd also throw away what your notes have taught you."
             }
           ],
           "bestOptionId": "one-fix",
           "matters": [
             "Your note names one clear problem: the carry fell before it could do its job.",
-            "You've played this board for a few games, so you already know its units and items, and the notes show what's left to improve.",
+            "You've played this board for a few games, so you already know its units and items. The notes show what's left to improve.",
             "Trying one fix at a time is how you tell whether it worked."
           ],
           "why": [
-            "Notes after each game turn a bad game into a plan, and one fix per game shows you exactly what made the difference.",
-            "A tank right beside the carry is the fix your note points to, and if the carry lasts longer, you've learned something you'll use every game.",
+            "Notes after each game turn a bad game into a plan. One fix per game shows you exactly what made the difference.",
+            "A tank right beside the carry is the fix your note points to. If the carry lasts longer, you've learned something you'll use every game.",
             "Dropping the board would throw away the head start you've built by playing it again and again."
           ],
           "changes": [
             {
               "if": "If the carry lived but dealt little damage",
-              "then": "Try its items next game instead, because the problem is damage, not staying alive, and your notes should say which items worked."
+              "then": "Try its items next game instead, because the problem is damage, not staying alive. Your notes should say which items worked."
             },
             {
               "if": "If this fix doesn't help",
@@ -299,9 +299,9 @@
           "id": "starter-boards-crowded-carry",
           "title": "Three players collect your carry",
           "setup": [
-            "It's 3-3 and you're on your main board, with a 2-cost carry that stays at level 6 and rolls for a 3-star.",
-            "Three other players are collecting the same carry, as their boards show, and it has happened in several recent games.",
-            "You've also been learning a second board, and a few of its units have turned up in your shop this game."
+            "It's 3-3, and you're on your main board. Its 2-cost carry stays at level 6 and rolls for a 3-star.",
+            "Three other players are collecting the same carry, as their boards show. It has happened in several recent games.",
+            "You've also been learning a second board. A few of its units have turned up in your shop this game."
           ],
           "state": {
             "stage": "3-3",
@@ -325,7 +325,7 @@
             {
               "id": "second",
               "text": "Move toward your second board as its units show up",
-              "risk": "The board is weaker for a few rounds while you switch, and its carry may want different items."
+              "risk": "The board is weaker for a few rounds while you switch. Its carry may want different items, too."
             },
             {
               "id": "force",
@@ -340,14 +340,14 @@
           ],
           "bestOptionId": "second",
           "matters": [
-            "There are {{pool}} copies of each 2-cost unit, and with three players collecting yours, only {{poolLeft}} are left.",
-            "Your board wants its carry at 3 stars, which needs {{toThreeStar}} more copies, almost every one still in the pool.",
-            "You already know a second board, and its units are showing up, so switching doesn't mean starting from zero."
+            "There are {{pool}} copies of each 2-cost unit. With three players collecting yours, only {{poolLeft}} are left.",
+            "Your board wants its carry at 3 stars. That needs {{toThreeStar}} more copies, almost every one still in the pool.",
+            "You already know a second board, and its units are showing up. So switching doesn't mean starting from zero."
           ],
           "why": [
-            "Every player buys from one shared pool, so copies others hold are copies you can't find, however much you roll.",
-            "This is what a second board is for: when others crowd your first one, you switch to a plan you already know how to play.",
-            "A board you've never played would cost you the head start that practice gives, which is why the second board beats a brand-new one."
+            "Every player buys from one shared pool. Copies others hold are copies you can't find, however much you roll.",
+            "This is what a second board is for. When others crowd your first one, you switch to a plan you already know how to play.",
+            "A board you've never played would cost you the head start that practice gives. That's why the second board beats a brand-new one."
           ],
           "changes": [
             {
@@ -356,7 +356,7 @@
             },
             {
               "if": "If you knew only one board",
-              "then": "Play it anyway and aim lower, such as a 2-star carry with good items, and start learning a second board after this game."
+              "then": "Play it anyway and aim lower, such as a 2-star carry with good items. Start learning a second board after this game."
             },
             {
               "if": "If it happens in most games",

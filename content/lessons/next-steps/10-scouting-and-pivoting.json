@@ -14,8 +14,8 @@
     {
       "heading": "What scouting is",
       "lines": [
-        "Scouting means looking at other players' boards, and you do it by selecting a player in the player list at the side of the screen.",
-        "You'll see their board, bench and items, and selecting your own row brings you back.",
+        "Scouting means looking at other players' boards. You do it by selecting a player in the player list, at the side of the screen.",
+        "You'll see their board, bench and items. Selecting your own row brings you back.",
         "Do it in the planning time between fights."
       ],
       "figure": {"kind": "health", "show": "lobby"},
@@ -34,9 +34,9 @@
     {
       "heading": "When to scout",
       "lines": [
-        "Take a quick look every round or two, and always before you spend a lot of gold on rerolls or reach the carousel, so you know what others want.",
-        "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4.",
-        "So if the players you could meet are about to get stronger, don't spend gold to protect a win streak you'll probably lose; keep it and earn interest instead."
+        "Take a quick look every round or two. Always look before you spend a lot of gold on rerolls or reach the carousel, so you know what others want.",
+        "Boards built on cheap 3-stars often get strong early in stage 3. Boards that level to 8 first usually get strong at the start of stage 4.",
+        "So if the players you could meet are about to get stronger, don't spend gold to protect a win streak you'll probably lose. Keep it and earn interest instead."
       ],
       "figure": {"kind": "stages", "stage": "3-4", "focus": "carousel"},
       "focus": "stage"
@@ -44,8 +44,8 @@
     {
       "heading": "Good reasons to pivot",
       "lines": [
-        "Pivoting means changing your plan partway through a game, and there are three good reasons to do it.",
-        "First, two or more players may be collecting the same units as you; second, the shop and your items may keep pointing to something else.",
+        "Pivoting means changing your plan partway through a game. There are three good reasons to do it.",
+        "First, two or more players may be collecting the same units as you. Second, the shop and your items may keep pointing to something else.",
         "The third is that you aren't finding the upgrades you need."
       ],
       "figure": {"kind": "checklist", "title": "Good reasons to pivot", "items": ["Two or more players collect your units", "The shop and your items point elsewhere", "You aren't finding the upgrades you need"]},
@@ -55,7 +55,7 @@
       "heading": "Before a big roll",
       "lines": [
         "Say you're about to roll for your carry, and scouting shows two other players holding copies of it.",
-        "Fewer copies are left for you, so either roll knowing it will be harder, or move to a carry with the same job so your items still fit."
+        "Fewer copies are left for you. So either roll knowing it will be harder, or move to a carry with the same job. That way your items still fit."
       ],
       "figure": {"kind": "units", "pick": "costs", "show": "pool"},
       "focus": "players"
@@ -64,8 +64,8 @@
       "heading": "How to pivot safely",
       "lines": [
         "Collect the new units on your bench first, then swap them in one or two at a time.",
-        "Sell the old item holder to get its items back for the new unit, and keep units with the same job, so your items still fit.",
-        "It's easier with a fallback in mind, a second board you know, so when a plan fails you switch to it rather than forcing the first one."
+        "Sell the old item holder to get its items back for the new unit. Keep units with the same job, so your items still fit.",
+        "It's easier with a fallback in mind, which is a second board you know. Then when a plan fails, you switch to it rather than forcing the first one."
       ],
       "figure": {"kind": "items", "show": "holder"},
       "focus": "bench"
@@ -73,9 +73,9 @@
     {
       "heading": "When not to pivot",
       "lines": [
-        "Don't pivot when your health is low and you have no gold to rebuild, or when it's late in the game and your board is nearly finished.",
+        "Don't pivot when your health is low and you have no gold to rebuild. The same goes for late in the game, when your board is nearly finished.",
         "And if you've had one unlucky shop, give it a few rounds before you change anything.",
-        "Late losses are costly, at least {{damageStage5}} health each in stage 5, so a half-built new board can cost you the game."
+        "Late losses are costly: at least {{damageStage5}} health each in stage 5. So a half-built new board can cost you the game."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 5}
     }
@@ -95,13 +95,13 @@
     }
   ],
   "inGame": [
-    "All {{players}} players buy from one shared pool, so if two others collect your units, copies run short for all three of you.",
+    "All {{players}} players buy from one shared pool. So if two others collect your units, copies run short for all three of you.",
     "Stage 2 is a good time to look around, before you pick a plan.",
     "Before you roll a lot of gold, count how many players hold your units.",
     "A pivot is easier early, while units are cheap and items are few.",
     "Scouting takes a few seconds, and you can do it any time a fight isn't running."
   ],
-  "mistake": "Never looking at other boards means you can't tell when your units are contested, and changing plan every round is the opposite mistake. Scout often, and change plan only when you have a clear reason.",
+  "mistake": "Never looking at other boards means you can't tell when your units are contested. Changing plan every round is the opposite mistake. Scout often, and change plan only when you have a clear reason.",
   "recap": [
     "Scouting shows which units are contested and when other boards will get stronger, so you spend gold knowing what's coming.",
     "Pivot only for a clear reason, and keep units with the same job, so the items you've built still fit.",

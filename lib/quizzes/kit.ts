@@ -47,6 +47,19 @@ export function validateScenarios(raw: unknown, rules: Record<string, unknown>):
     if (!STAGE.test(stage)) fail(`"stage" must look like 3-2`);
     const answer = entry.answer;
     if (!ANSWERS.includes(answer as (typeof ANSWERS)[number])) fail(`"answer" must be one of ${ANSWERS.join(", ")}`);
+    // A note for each move that is not the answer: why it loses here.
+    const rawNotes = entry.notes;
+    if (!isRecord(rawNotes)) return fail(`"notes" must be an object with a note for each move but the answer`);
+    const notes: LevelOrRollScenario["notes"] = {};
+    for (const move of ANSWERS) {
+      const note = rawNotes[move];
+      if (move === answer) {
+        if (note !== undefined) fail(`"notes" must not hold a note for the answer, "${move}"`);
+        continue;
+      }
+      if (typeof note !== "string" || note.trim() === "") fail(`"notes.${move}" must be a non-empty string`);
+      notes[move] = resolvePlaceholders(note as string, rules);
+    }
     return {
       id,
       stage,
@@ -55,7 +68,9 @@ export function validateScenarios(raw: unknown, rules: Record<string, unknown>):
       level: whole("level", 1),
       pairs: whole("pairs", 0),
       context: text("context"),
+      question: text("question"),
       answer: answer as LevelOrRollScenario["answer"],
+      notes,
       explanation: text("explanation"),
     };
   });

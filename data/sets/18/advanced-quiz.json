@@ -24,16 +24,16 @@
       ],
       "components": ["DA_Component_BFSword", "DA_Component_TearOfTheGoddess"],
       "carry": "DA_18_Teemo",
-      "prompt": "You've lost two fights in a row, and two item parts sit on your bench. What do you do with them?",
-      "context": "Round 2-6. {{unit:DA_18_Teemo}} is your only 2-star unit, and your two parts make {{item:DA_SpearOfShojin}}, one of the items the most units list.",
+      "prompt": "You've lost two fights in a row, and two components sit on your bench. What do you do with them?",
+      "context": "Round 2-6. {{unit:DA_18_Teemo}} is your only 2-star unit, and your two components make {{item:DA_SpearOfShojin}}, one of the items the most units list.",
       "options": [
         { "id": "slam", "itemId": "DA_SpearOfShojin", "text": "Build {{item:DA_SpearOfShojin}} now for {{unit:DA_18_Teemo}}", "note": "It helps in every fight from the next one, it's one of {{unit:DA_18_Teemo}}'s usual items, and it suits most carries you could end up with." },
-        { "id": "plan", "text": "Keep both parts until you know your final carry", "note": "Whichever carry you end up with very likely lists {{item:DA_SpearOfShojin}} too, so waiting keeps nothing open. Parts on the bench help in no fights, and you're losing now." },
-        { "id": "perfect", "text": "Keep the parts until a third one lets you choose", "note": "Waiting for more choice leaves both parts doing nothing for rounds, while each loss costs health, and the item they make already fits almost any board." }
+        { "id": "plan", "text": "Keep both components until you know your final carry", "note": "Whichever carry you end up with very likely lists {{item:DA_SpearOfShojin}} too, so waiting keeps nothing open. Components on the bench help in no fights, and you're losing now." },
+        { "id": "perfect", "text": "Keep the components until a third one lets you choose", "note": "Waiting for more choice leaves both components doing nothing for rounds, while each loss costs health, and the item they make already fits almost any board." }
       ],
       "answer": "slam",
-      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while parts on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move the item. Waiting would only make sense if you were healthy and winning, and a part were needed for your carry's most important item.",
-      "takeaway": "Losing in stage 2 with two parts? Build the item now and put it on your strongest unit that can use it.",
+      "explanation": "Early in the game, and while you're losing, slam: an item on a unit helps in every fight from the next one, while components on the bench help in none. {{item:DA_SpearOfShojin}} is one of {{unit:DA_18_Teemo}}'s usual items and one of the most widely used items in the set, so building it gives up nothing. If a better holder comes later, sell {{unit:DA_18_Teemo}} and move the item. Waiting would only make sense if you were healthy and winning, and a component were needed for your carry's most important item.",
+      "takeaway": "Losing in stage 2 with two components? Build the item now and put it on your strongest unit that can use it.",
       "lesson": { "track": "next-steps", "id": "tempo-and-slamming" }
     },
     {
@@ -56,7 +56,7 @@
       "options": [
         { "id": "whisper", "itemId": "DA_LastWhisper", "note": "Another of {{unit:DA_18_Yunara}}'s usual items, giving attack damage, attack speed and critical strike chance: the same kind of job {{item:DA_InfinityEdge}} would do." },
         { "id": "nashor", "itemId": "DA_NashorsTooth", "note": "Its attack speed and critical strike chance help {{unit:DA_18_Yunara}}, but its ability power and health do little for a back-line unit that deals attack damage. {{item:DA_LastWhisper}} puts all of its stats into that damage." },
-        { "id": "wait", "text": "Keep the {{item:DA_Component_SparringGloves}} until a {{item:DA_Component_BFSword}} comes for {{item:DA_InfinityEdge}}", "note": "Holding a part pays only when you're healthy and winning anyway. You've lost two in a row, so a good item now beats the perfect one later." }
+        { "id": "wait", "text": "Keep the {{item:DA_Component_SparringGloves}} until a {{item:DA_Component_BFSword}} comes for {{item:DA_InfinityEdge}}", "note": "Holding a component pays only when you're healthy and winning anyway. You've lost two in a row, so a good item now beats the perfect one later." }
       ],
       "answer": "whisper",
       "explanation": "When you can't make the exact item you wanted, one that does the same job for the same carry is usually fine. {{item:DA_LastWhisper}} ({{parts:DA_LastWhisper}}) adds the attack damage, attack speed and critical strike chance an attack carry wants, and it's on {{unit:DA_18_Yunara}}'s usual list. While you're losing, it helps from the next fight.",
@@ -81,16 +81,16 @@
       ],
       "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_GiantsBelt"],
       "carry": "DA_18_Zyra",
-      "prompt": "Your two parts make {{item:DA_Morellonomicon}}, not the item you hoped for. Build it now or wait?",
+      "prompt": "Your two components make {{item:DA_Morellonomicon}}, not the item you hoped for. Do you build it now or wait?",
       "context": "Round 4-3, after three losses in a row. {{unit:DA_18_Zyra}} holds two items and lists {{item:DA_Morellonomicon}} among its usual ones, though lower than {{item:DA_ArchangelsStaff}}.",
       "options": [
         { "id": "build", "itemId": "DA_Morellonomicon", "text": "Build {{item:DA_Morellonomicon}} now for {{unit:DA_18_Zyra}}", "note": "An item in the next fight is what low health needs, and {{unit:DA_18_Zyra}} lists this one." },
         { "id": "archangel", "text": "Keep the {{item:DA_Component_NeedlesslyLargeRod}} for {{item:DA_ArchangelsStaff}} later", "note": "That needs a {{item:DA_Component_TearOfTheGoddess}} you don't hold. At 26 health, a few more stage 4 losses can knock you out before it's ready." },
-        { "id": "both", "text": "Keep both parts until you can build the perfect item", "note": "Waiting for a better item only makes sense with high health. Parts on the bench help in no fights." }
+        { "id": "both", "text": "Keep both components until you can build the perfect item", "note": "Waiting for a better item only makes sense with high health. Components on the bench help in no fights." }
       ],
       "answer": "build",
-      "explanation": "Parts are like gold: they buy a better item later and cost strength now. At 26 health in stage 4 you can't afford to wait, so build now and give it to a unit that uses it: {{item:DA_Morellonomicon}} is on {{unit:DA_18_Zyra}}'s usual list. An item in the next fight beats a perfect one that may never arrive.",
-      "takeaway": "Low health? Build the best item your parts make now, for a unit that can use it.",
+      "explanation": "Components are like gold: they buy a better item later and cost strength now. At 26 health in stage 4 you can't afford to wait, so build now and give it to a unit that uses it: {{item:DA_Morellonomicon}} is on {{unit:DA_18_Zyra}}'s usual list. An item in the next fight beats a perfect one that may never arrive.",
+      "takeaway": "Low health? Build the best item your components make now, for a unit that can use it.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
     {
@@ -108,16 +108,16 @@
       "bench": [{ "unitId": "DA_18_Azir", "stars": 1 }],
       "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_RecurveBow", "DA_Component_NegatronCloak"],
       "carry": "DA_18_Azir",
-      "prompt": "You hold three item parts and can build one item. Which do you build?",
+      "prompt": "You hold three components and can build one item. Which do you build?",
       "context": "Round 2-5, high health. {{unit:DA_18_Azir}}, a 3-cost Magic Marksman, is one copy from 2-star, the carry of a board that stays at level 7 and rolls there.",
       "options": [
-        { "id": "guinsoo", "itemId": "DA_GuinsoosRageblade", "note": "The first item on {{unit:DA_18_Azir}}'s usual list, and it keeps {{left:DA_GuinsoosRageblade}}, a part of the first item many tanks list." },
+        { "id": "guinsoo", "itemId": "DA_GuinsoosRageblade", "note": "The first item on {{unit:DA_18_Azir}}'s usual list, and it keeps {{left:DA_GuinsoosRageblade}}, a component of the first item many tanks list." },
         { "id": "ionic", "itemId": "DA_IonicSpark", "note": "{{item:DA_IonicSpark}} gives mostly magic resist and health, which suit a unit that fights in front, not {{unit:DA_18_Azir}} at the back. It leaves {{left:DA_IonicSpark}}." },
         { "id": "kraken", "itemId": "DA_KrakensFury", "note": "{{item:DA_KrakensFury}} builds attack damage, and {{unit:DA_18_Azir}} deals magic damage. It leaves {{left:DA_KrakensFury}}." }
       ],
       "answer": "guinsoo",
-      "explanation": "Build for the strongest unit you have that can use it: an item on a unit about to be 2-star helps now and grows with it, and it points you at that unit's board. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) is first on {{unit:DA_18_Azir}}'s usual list. The part you keep, {{left:DA_GuinsoosRageblade}}, makes {{item:DA_GargoyleStoneplate}} with a {{item:DA_Component_ChainVest}}, the first item on many tanks' lists, so it stays useful whatever you pick up next. The other two win only for other carries: {{item:DA_KrakensFury}} for one that deals attack damage, {{item:DA_IonicSpark}} for a unit that fights in front.",
-      "takeaway": "With three parts, build an item your best unit uses, and keep the part that's useful to the most boards.",
+      "explanation": "Build for the strongest unit you have that can use it: an item on a unit about to be 2-star helps now and grows with it, and it points you at that unit's board. {{item:DA_GuinsoosRageblade}} ({{parts:DA_GuinsoosRageblade}}) is first on {{unit:DA_18_Azir}}'s usual list. The component you keep, {{left:DA_GuinsoosRageblade}}, makes {{item:DA_GargoyleStoneplate}} with a {{item:DA_Component_ChainVest}}, the first item on many tanks' lists, so it stays useful whatever you pick up next. The other two win only for other carries: {{item:DA_KrakensFury}} for one that deals attack damage, {{item:DA_IonicSpark}} for a unit that fights in front.",
+      "takeaway": "With three components, build an item your best unit uses, and keep the component that's useful to the most boards.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
     {
@@ -135,8 +135,8 @@
       ],
       "components": ["DA_Component_BFSword", "DA_Component_SparringGloves", "DA_Component_NeedlesslyLargeRod"],
       "carry": "DA_18_Xayah",
-      "prompt": "Which item do you build for {{unit:DA_18_Xayah}}?",
-      "context": "Round 3-1. {{unit:DA_18_Xayah}}, a 2-star Attack Marksman, is your carry, and three parts sit on your bench.",
+      "prompt": "Your carry, {{unit:DA_18_Xayah}}, is a 2-star Attack Marksman, and three components sit on your bench. Which item do you build for it?",
+      "context": "Round 3-1.",
       "options": [
         { "id": "edge", "itemId": "DA_InfinityEdge", "note": "Attack damage and critical strike chance for an Attack unit, and it's on {{unit:DA_18_Xayah}}'s usual list." },
         { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units, not {{unit:DA_18_Xayah}}." },
@@ -163,12 +163,12 @@
       ],
       "components": ["DA_Component_TearOfTheGoddess", "DA_Component_TearOfTheGoddess", "DA_Component_NeedlesslyLargeRod"],
       "carry": "DA_Karma18",
-      "prompt": "You hold three parts. What do you build for {{unit:DA_Karma18}}?",
+      "prompt": "You hold three components. What do you build for {{unit:DA_Karma18}}?",
       "context": "Round 3-2. {{unit:DA_Karma18}}, your 2-star Magic Caster carry, holds {{item:DA_JeweledGauntlet}}. Its usual items also include {{item:DA_BlueBuff}} and {{item:DA_RabadonsDeathcap}}.",
       "options": [
         { "id": "blue", "itemId": "DA_BlueBuff", "note": "Far more mana than {{item:DA_ArchangelsStaff}}, so {{unit:DA_Karma18}} casts sooner. It's one of its usual items, and it keeps {{left:DA_BlueBuff}}, half of {{item:DA_RabadonsDeathcap}}." },
         { "id": "archangel", "itemId": "DA_ArchangelsStaff", "note": "{{item:DA_ArchangelsStaff}} would suit {{unit:DA_Karma18}} too, but it gives far less mana than {{item:DA_BlueBuff}}, so your carry waits longer for each cast, and it spends the Rod {{item:DA_RabadonsDeathcap}} needs. With only one Tear it would be the build, because {{item:DA_BlueBuff}} needs two." },
-        { "id": "hold", "text": "Hold all three parts for now", "note": "Parts on the bench help in no fights, and you can already build one of your carry's usual items, so there's nothing to wait for." }
+        { "id": "hold", "text": "Hold all three components for now", "note": "Components on the bench help in no fights, and you can already build one of your carry's usual items, so there's nothing to wait for." }
       ],
       "answer": "blue",
       "explanation": "Both items suit a Magic Caster, so ask which does more for this one now. {{unit:DA_Karma18}} wins fights with its ability, and {{item:DA_BlueBuff}} ({{parts:DA_BlueBuff}}) gives far more mana than {{item:DA_ArchangelsStaff}}, so it casts sooner and more often. It's also one of its usual items, and the {{left:DA_BlueBuff}} you keep needs one more Rod for {{item:DA_RabadonsDeathcap}}.",
@@ -197,7 +197,7 @@
       "options": [
         { "id": "tank", "itemId": "DA_SteadfastHeart", "text": "{{item:DA_SteadfastHeart}} for {{unit:DA_18_Sett}}", "note": "On {{unit:DA_18_Sett}}'s usual list: armor and more health, so your main tank lasts long enough for your carry to work." },
         { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "A third damage item on {{unit:DA_18_Ezreal}} adds little while your carry falls soon after the front line does: it never gets the time to use it. It becomes the pick once your front line holds and your carry still loses the damage race." },
-        { "id": "hold", "text": "Hold the parts for a perfect item later", "note": "At medium health in stage 4, every loss costs more. Parts on the bench help in no fights." }
+        { "id": "hold", "text": "Hold the components for a perfect item later", "note": "At medium health in stage 4, every loss costs more. Components on the bench help in no fights." }
       ],
       "answer": "tank",
       "explanation": "Build for how you're losing. When the front line falls first, your carry never gets the time to deal the damage it already has, so a tank item wins more fights than a third damage item. {{item:DA_SteadfastHeart}} ({{parts:DA_SteadfastHeart}}) is on {{unit:DA_18_Sett}}'s usual list and adds armor to the health it already has.",
@@ -222,10 +222,10 @@
       ],
       "components": ["DA_Component_BFSword", "DA_Component_SparringGloves"],
       "prompt": "Your front line held to the end of the last fights, but the enemy carry outlasted yours. What do you build?",
-      "context": "Round 4-5. {{unit:DA_18_Aphelios}}, your carry, holds two items, and your main tank {{unit:DA_18_Hecarim}} holds three. Your two parts make {{item:DA_InfinityEdge}}.",
+      "context": "Round 4-5. {{unit:DA_18_Aphelios}}, your carry, holds two items, and your main tank {{unit:DA_18_Hecarim}} holds three. Your two components make {{item:DA_InfinityEdge}}.",
       "options": [
         { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Aphelios}}", "note": "Your carry's third item: attack damage and critical strike chance, on {{unit:DA_18_Aphelios}}'s usual list." },
-        { "id": "tank", "text": "Keep the parts for a second tank item on {{unit:DA_18_Lillia}}", "note": "Your front line already lasts to the end of fights, so more toughness there doesn't fix a carry that can't finish the enemy, and parts on the bench help in no fights." },
+        { "id": "tank", "text": "Keep the components for a second tank item on {{unit:DA_18_Lillia}}", "note": "Your front line already lasts to the end of fights, so more toughness there doesn't fix a carry that can't finish the enemy, and components on the bench help in no fights." },
         { "id": "spread", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "Items add up best on one carry: a third item on {{unit:DA_18_Aphelios}} does more than a second on {{unit:DA_18_Ezreal}}." }
       ],
       "answer": "carry",
@@ -276,8 +276,8 @@
         { "unitId": "DA_18_Cassiopeia", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_ArchangelsStaff"] }
       ],
       "carry": "DA_18_Cassiopeia",
-      "prompt": "Which item do you work toward next for {{unit:DA_18_Cassiopeia}}?",
-      "context": "Round 4-1. {{unit:DA_18_Cassiopeia}}, a 2-star Magic Caster, is your carry and holds {{item:DA_ArchangelsStaff}}.",
+      "prompt": "Your carry, {{unit:DA_18_Cassiopeia}}, is a 2-star Magic Caster holding {{item:DA_ArchangelsStaff}}. Which item do you work toward next?",
+      "context": "Round 4-1.",
       "options": [
         { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Ability power and mana for a Magic Caster, plus healing, and it's first on {{unit:DA_18_Cassiopeia}}'s usual list." },
         { "id": "deathblade", "itemId": "DA_Deathblade", "note": "{{item:DA_Deathblade}} gives attack damage, and {{unit:DA_18_Cassiopeia}} deals magic damage, so most of it goes unused." },
@@ -304,8 +304,8 @@
         { "unitId": "DA_18_Sivir", "row": 3, "col": 4, "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
       ],
       "carry": "DA_18_Sivir",
-      "prompt": "{{unit:DA_18_Sivir}} is a caster. Which item do you build for {{unit:DA_18_Sivir}} next?",
-      "context": "Round 4-2. Your carry {{unit:DA_18_Sivir}}, an Attack Caster, holds {{item:DA_SpearOfShojin}}. Attack in a role means the unit deals attack damage.",
+      "prompt": "Your carry, {{unit:DA_18_Sivir}}, is an Attack Caster holding {{item:DA_SpearOfShojin}}. Which item do you build for it next?",
+      "context": "Round 4-2. Attack in a role means the unit deals attack damage.",
       "options": [
         { "id": "edge", "itemId": "DA_InfinityEdge", "note": "First on {{unit:DA_18_Sivir}}'s usual list: attack damage and critical strike chance for a unit that deals attack damage." },
         { "id": "gauntlet", "itemId": "DA_JeweledGauntlet", "note": "{{item:DA_JeweledGauntlet}} gives ability power, which suits Magic units. {{unit:DA_18_Sivir}} casts, but its damage is attack damage." },
@@ -329,7 +329,7 @@
         { "unitId": "DA_18_Yunara", "row": 3, "col": 5, "stars": 1 }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_TearOfTheGoddess", "DA_Component_ChainVest"],
-      "prompt": "It's early, you have no clear plan yet, and you hold three parts. Which item do you build for your future carry?",
+      "prompt": "You have no clear plan yet, and you hold three components. Which item do you build for your future carry?",
       "context": "Round 2-3. No unit on your board is 2-star yet, so you don't know your final carry. Your back line holds two casters: {{unit:DA_Karma18}} deals magic damage and {{unit:DA_18_Yunara}} attack damage.",
       "options": [
         { "id": "spear", "itemId": "DA_SpearOfShojin", "note": "Attack damage and ability power, plus mana on every attack: it fits {{unit:DA_18_Yunara}}, {{unit:DA_Karma18}} and most casters you could end up with." },
@@ -337,7 +337,7 @@
         { "id": "vow", "itemId": "DA_ProtectorsVow", "note": "{{item:DA_ProtectorsVow}} gives armor, magic resist and a shield when its holder gets low: a tank item. It keeps a front-line unit standing but adds no damage to a carry." }
       ],
       "answer": "spear",
-      "explanation": "With no clear plan yet, build a flexible item: one many carries use, so it stays useful whatever board you end up with. A finished item can't be split back into parts, which is why early items should suit both damage types. {{item:DA_SpearOfShojin}} ({{parts:DA_SpearOfShojin}}) gives attack damage and ability power, and its mana on every attack helps any caster cast sooner, so it fits {{unit:DA_Karma18}} and {{unit:DA_18_Yunara}} alike.",
+      "explanation": "With no clear plan yet, build a flexible item: one many carries use, so it stays useful whatever board you end up with. A finished item can't be split back into components, which is why early items should suit both damage types. {{item:DA_SpearOfShojin}} ({{parts:DA_SpearOfShojin}}) gives attack damage and ability power, and its mana on every attack helps any caster cast sooner, so it fits {{unit:DA_Karma18}} and {{unit:DA_18_Yunara}} alike.",
       "takeaway": "No plan yet? Build the item the most carries can use.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -358,7 +358,7 @@
         { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 3, "itemIds": ["DA_JeweledGauntlet", "DA_BlueBuff", "DA_RabadonsDeathcap"] }
       ],
       "items": ["DA_GuinsoosRageblade"],
-      "prompt": "A {{item:DA_GuinsoosRageblade}} just landed on your bench, and {{unit:DA_Karma18}}'s item slots are full. Who gets it?",
+      "prompt": "You have a new {{item:DA_GuinsoosRageblade}} on your bench, and {{unit:DA_Karma18}}'s item slots are full. Who gets it?",
       "context": "Round 4-5. Your board is built around a 3-star {{unit:DA_Karma18}}, and a 2-star {{unit:DA_18_Yunara}}, an Attack Caster with one free slot, is your second carry. Of your units, only {{unit:DA_18_Kayle}}, 1-star with no items, has {{item:DA_GuinsoosRageblade}} on its usual list, where it comes first.",
       "options": [
         { "id": "yunara", "unitId": "DA_18_Yunara", "text": "Give it to {{unit:DA_18_Yunara}}", "note": "Your 2-star second carry has a free slot, and attack speed means more attacks: each one adds damage and mana, so {{unit:DA_18_Yunara}} casts more often." },
@@ -441,7 +441,7 @@
         { "unitId": "DA_18_Sentry", "row": 3, "col": 4, "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
-      "prompt": "{{unit:DA_18_Ahri}} has arrived. {{unit:DA_Karma18}} holds its damage items, and {{unit:DA_18_Yorick}} holds the tank items for {{unit:DA_Sentinel18}}, your final tank, who isn't here yet. What do you do?",
+      "prompt": "You just bought {{unit:DA_18_Ahri}}, your carry. {{unit:DA_Karma18}} holds its damage items, and {{unit:DA_18_Yorick}} holds the tank items for {{unit:DA_Sentinel18}}, your final tank, who isn't here yet. What do you do?",
       "context": "Round 4-2, medium health, level 7 with a full board.",
       "options": [
         { "id": "karma-only", "text": "Sell {{unit:DA_Karma18}}, add {{unit:DA_18_Ahri}} and give it {{unit:DA_Karma18}}'s items; leave {{unit:DA_18_Yorick}} as is", "note": "The damage items reach the carry, and the tank items stay in your front line until {{unit:DA_Sentinel18}} comes." },
@@ -474,8 +474,8 @@
         { "unitId": "DA_Scuttlecrab18", "stars": 1 },
         { "unitId": "DA_Vi18", "stars": 1 }
       ],
-      "prompt": "What do you do with your gold this round?",
-      "context": "Round 4-1, medium health and falling: you've lost your last three fights. Your board levels to 8 first for {{unit:DA_18_Zyra}}, a 4-cost carry you haven't found; {{unit:DA_Karma18}} holds its items. {{unit:DA_Amumu18}} is ready on the bench, and {{unit:DA_Scuttlecrab18}} and {{unit:DA_Vi18}} have pairs. Level 8 costs 32 gold from where you are, leaving 32.",
+      "prompt": "You've lost your last three fights at 4-1, and you hold 64 gold. What do you do with it this round?",
+      "context": "Round 4-1, medium health and falling. Your board levels to 8 first for {{unit:DA_18_Zyra}}, a 4-cost carry you haven't found; {{unit:DA_Karma18}} holds its items. {{unit:DA_Amumu18}} is ready on the bench, and {{unit:DA_Scuttlecrab18}} and {{unit:DA_Vi18}} have pairs. Level 8 costs 32 gold from where you are, leaving 32.",
       "options": [
         { "id": "level-roll", "text": "Level to 8, then roll most of what's left", "note": "The sure gain of a unit straight onto the board, then rolls at the level where 4-cost units turn up three times as often." },
         { "id": "roll-7", "text": "Roll at level 7 until the gold runs out", "note": "4-cost units are only 10% of the shop at level 7 against 30% at level 8, so these rolls rarely show your carry, and {{unit:DA_Amumu18}} stays on the bench." },
@@ -504,8 +504,8 @@
         { "unitId": "DA_18_Teemo", "stars": 1 },
         { "unitId": "DA_18_LeBlanc", "stars": 1 }
       ],
-      "prompt": "How do you spend this round?",
-      "context": "Round 3-3, high health. Your board stays at level 6 and rolls for {{unit:DA_18_Teemo}}, a 2-cost carry, still 1-star with a second copy on the bench. {{unit:DA_18_LeBlanc}} has a pair too.",
+      "prompt": "Your board stays at level 6 and rolls for {{unit:DA_18_Teemo}}, a 2-cost carry, and you hold 56 gold. How do you spend this round?",
+      "context": "Round 3-3, high health. {{unit:DA_18_Teemo}} is still 1-star with a second copy on the bench, and {{unit:DA_18_LeBlanc}} has a pair too.",
       "options": [
         { "id": "slow", "text": "Roll only the gold above {{maxInterestGold}}", "note": "Keeps the full +{{maxInterest}} interest and still gives you a few looks for copies every round." },
         { "id": "level", "text": "Level to 7 on time", "note": "This plan stays at 6 on purpose: 2-cost units are 40% of the shop at level 6 and 30% at level 7, so leveling makes your carry harder to find. Leveling on time suits a board whose carry costs 3, since 3-cost units go from 25% of the shop at level 6 to 40% at level 7." },
@@ -536,7 +536,7 @@
         { "unitId": "DA_18_Aphelios", "stars": 1 },
         { "unitId": "DA_Sentinel18", "stars": 1 }
       ],
-      "prompt": "Three losses in a row, and you still hold plenty of gold. What now?",
+      "prompt": "You've lost three in a row, and you still hold plenty of gold. What now?",
       "context": "Round 4-5, low health. Your 4-cost carry {{unit:DA_18_Aphelios}} is on the board at 1-star with a second copy on the bench, and your main tank {{unit:DA_Sentinel18}} has a pair too.",
       "options": [
         { "id": "roll", "text": "Roll down for the carry and tank", "note": "Level 8 is where 4-cost units are common, and the next copies you find upgrade the two units the board stands on." },
@@ -567,7 +567,7 @@
         { "unitId": "DA_CrimsonRaptor18", "stars": 1 },
         { "unitId": "DA_18_Hecarim", "stars": 1 }
       ],
-      "prompt": "Medium health and plenty of gold at 4-1. What's your move?",
+      "prompt": "You have medium health and plenty of gold at 4-1. What's your move?",
       "context": "Round 4-1, and you've lost your last two fights. Your carry {{unit:DA_CrimsonRaptor18}} is a 3-cost unit, 1-star with a second copy on the bench; your main tank {{unit:DA_18_Hecarim}}, also a 3-cost unit, has a pair too. No other unit is waiting to go on the board.",
       "options": [
         { "id": "roll-7", "text": "Roll at level 7 for {{unit:DA_CrimsonRaptor18}} and {{unit:DA_18_Hecarim}}", "note": "Level 7 is where 3-cost units are most common, and both pairs make every shop worth looking at." },
@@ -595,7 +595,7 @@
         { "unitId": "DA_18_Sentry", "row": 3, "col": 4, "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
-      "prompt": "{{unit:DA_18_Ahri}} sits on your bench, and leveling to 8 would make room to add it. What do you do?",
+      "prompt": "You have {{unit:DA_18_Ahri}} on your bench, and leveling to 8 would make room to add it. What do you do?",
       "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own. It's built around {{unit:DA_Karma18}}, 2-star with two items. You're 28 experience short of level 8, so leveling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
       "options": [
         { "id": "wait", "text": "Wait for the 4-2 augment, see which way it points, then decide on the level", "note": "One more round at level 7 is a cost your health and a steady board can carry, and you start 4-2 with at least 62 gold and the card in hand to tell you what that gold should buy." },
@@ -620,8 +620,8 @@
         { "unitId": "DA_18_Warwick", "row": 1, "col": 2, "stars": 1 },
         { "unitId": "DA_18_Rengar", "row": 1, "col": 4, "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_LastWhisper"] }
       ],
-      "prompt": "How do you play the rest of stage 2?",
-      "context": "Round 2-5, high health. No unit is 2-star yet, and no augment points one way. {{unit:DA_18_Rengar}} holds two items that many attack carries list.",
+      "prompt": "You have no 2-star units yet, and no augment points one way. How do you play the rest of stage 2?",
+      "context": "Round 2-5, high health. {{unit:DA_18_Rengar}} holds two items that many attack carries list.",
       "options": [
         { "id": "flexible", "text": "Keep your strongest units and the items on {{unit:DA_18_Rengar}}", "note": "Your items keep several plans open and win fights now, and high health means there's no rush." },
         { "id": "commit", "text": "Pick one final board now and sell everything else", "note": "Nothing points one way yet: committing without a signal can leave you on a board the shops don't give you, and selling units now loses fights." },
@@ -645,7 +645,7 @@
         { "unitId": "DA_18_Kayle", "row": 3, "col": 3, "stars": 2, "itemIds": ["DA_GuinsoosRageblade"] },
         { "unitId": "DA_18_Xayah", "row": 3, "col": 5, "stars": 1 }
       ],
-      "prompt": "Three wins in a row. What do you do about your plan?",
+      "prompt": "You've won three in a row. What do you do about your plan?",
       "context": "Round 3-1. {{unit:DA_18_Kayle}}, a 2-cost unit, just hit 2-star holding {{item:DA_GuinsoosRageblade}}, the first item on its usual list.",
       "options": [
         { "id": "commit", "text": "Commit: point your buys and items at {{unit:DA_18_Kayle}}'s board", "note": "A 2-star key unit with an item it uses is the clear signal you've been waiting for." },
@@ -671,7 +671,7 @@
         { "unitId": "DA_18_LeBlanc", "row": 3, "col": 4, "stars": 1 },
         { "unitId": "DA_18_Cassiopeia", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_ArchangelsStaff"] }
       ],
-      "prompt": "Second augment round. Which card do you take?",
+      "prompt": "You're at the second augment round. Which card do you take?",
       "context": "Round 3-2. Your board is built around {{unit:DA_18_Cassiopeia}}, a Magic Caster holding {{item:DA_ArchangelsStaff}}. You're offered three cards.",
       "options": [
         { "id": "items", "text": "The item card: 2 random finished items built from {{item:DA_Component_NeedlesslyLargeRod}}", "note": "Most items built from a Rod give ability power, so they fit the Magic carry you already have." },
@@ -699,7 +699,7 @@
         { "unitId": "DA_18_Ornn", "stars": 1 },
         { "unitId": "DA_18_Xayah", "stars": 1 }
       ],
-      "prompt": "Your first augment pick. Which card do you take?",
+      "prompt": "You're making your first augment pick. Which card do you take?",
       "context": "Round 2-1, full health. {{unit:DA_18_Varus}} is 2-star holding {{item:DA_SpearOfShojin}}, and {{unit:DA_18_Ornn}} and {{unit:DA_18_Xayah}} have pairs on the bench. You're offered three cards.",
       "options": [
         { "id": "economy", "text": "The economy card: gold and experience now", "note": "At full health with the whole game ahead, gold now earns interest and buys levels, and your strong board can keep winning without help." },
@@ -727,7 +727,7 @@
         { "unitId": "DA_18_Sentry", "row": 3, "col": 1, "stars": 2 },
         { "unitId": "DA_18_Rakan", "row": 2, "col": 3, "stars": 2 }
       ],
-      "prompt": "Third augment round. Which card do you take?",
+      "prompt": "You're at the third augment round. Which card do you take?",
       "context": "Round 4-2, level 8, medium health. Your board is mostly built, and six units play {{trait:DA_Riftbeast18}}. You're offered a trait card for {{trait:DA_Riftbeast18}}, an economy card and an emblem card.",
       "options": [
         { "id": "trait", "text": "The trait card for {{trait:DA_Riftbeast18}}", "note": "It boosts the trait six of your units already play, adding power from the next fight." },
@@ -865,7 +865,7 @@
         { "unitId": "DA_18_Yunara", "row": 3, "col": 1, "stars": 2 },
         { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_BlueBuff", "DA_JeweledGauntlet"] }
       ],
-      "prompt": "Six losses in a row at 4-1. What now?",
+      "prompt": "You've lost six in a row at 4-1. What now?",
       "context": "Low health, plenty of gold saved during the streak, no pairs on the bench and nobody waiting to go on the board. Level 8 costs 36 gold from where you are, leaving 25 for rerolls.",
       "options": [
         { "id": "level-roll", "text": "Level to 8, then roll to stabilize", "note": "An extra slot for the best unit your rolls find and better odds for pricier units, then rolls for upgrades: what a weak board needs to start winning." },
@@ -895,7 +895,7 @@
         { "unitId": "DA_18_Warwick", "stars": 1 },
         { "unitId": "DA_Murkwolf18", "stars": 1 }
       ],
-      "prompt": "Four wins in a row. How do you play this round?",
+      "prompt": "You've won four in a row. How do you play this round?",
       "context": "Round 3-3, high health. Your board stays at level 6 and rolls for {{unit:DA_18_Warwick}}, a 2-cost carry holding two items. {{unit:DA_18_Warwick}} and {{unit:DA_Murkwolf18}} have pairs on the bench, scouting shows the players you could meet are still on mostly 1-star boards, and your last two wins were close.",
       "options": [
         { "id": "roll-some", "text": "Roll some gold for the pairs, keep a little interest", "note": "Weaker opponents, two pairs at the level where 2-cost units are common: a few rolls keep the streak paying." },
@@ -984,7 +984,7 @@
         { "unitId": "DA_Draven18", "stars": 1 },
         { "unitId": "DA_Amumu18", "stars": 1 }
       ],
-      "prompt": "Level 9 with every unit of your final board. Where does your gold go?",
+      "prompt": "You're level 9 with every unit of your final board. Where does your gold go?",
       "context": "Round 5-2, medium health. Your carry {{unit:DA_Draven18}} and your main tank {{unit:DA_Amumu18}} are both 1-star with a second copy on the bench, and both hold their items. Level {{maxLevel}} costs 48 gold from where you are, leaving 6.",
       "options": [
         { "id": "roll", "text": "Roll at 9 for {{unit:DA_Draven18}} and {{unit:DA_Amumu18}}", "note": "Upgrading the two units the board stands on does more than one more unit in a flex slot." },
@@ -1043,7 +1043,7 @@
         { "unitId": "DA_18_Ashe", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_RedBuff", "DA_LastWhisper"] }
       ],
       "bench": [{ "unitId": "DA_18_Ashe", "stars": 1 }],
-      "prompt": "Three players left. How do you play it?",
+      "prompt": "You're one of three players left. How do you play it?",
       "context": "Round 6-2, medium health. The leader has plenty of health; the third player is close to being knocked out. Your board beats the third player but has lost to the leader every time, and your carry {{unit:DA_18_Ashe}} is still 1-star, with a second copy on the bench.",
       "options": [
         { "id": "bold", "text": "Roll all your gold for {{unit:DA_18_Ashe}}'s 2-star", "note": "2nd place is nearly secure, so a big roll costs little if it misses and is your real chance at 1st." },

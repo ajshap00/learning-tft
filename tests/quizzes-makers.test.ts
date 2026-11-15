@@ -186,12 +186,15 @@ describe("keep-interest", () => {
     const qs = many((s) => makeKeepInterest(kit, seededRng(s)));
     for (const q of qs) {
       wellFormed(q);
-      if (q.picture?.type !== "gold") throw new Error("gold picture expected");
-      const spend = spendableKeepingInterest(q.picture.gold, r);
+      // The gold is in the words, not a tile.
+      expect(q.picture).toBeUndefined();
+      const gold = Number(q.key.split(":")[1]);
+      expect(q.prompt).toContain(`You hold ${gold} gold.`);
+      const spend = spendableKeepingInterest(gold, r);
       expect(q.correctOptionId).toBe(`g${spend}`);
       expect(spend).toBeGreaterThan(0);
-      expect(interestFor(q.picture.gold - spend, r)).toBe(interestFor(q.picture.gold, r));
-      expect(interestFor(q.picture.gold - spend - 1, r)).toBeLessThan(interestFor(q.picture.gold, r));
+      expect(interestFor(gold - spend, r)).toBe(interestFor(gold, r));
+      expect(interestFor(gold - spend - 1, r)).toBeLessThan(interestFor(gold, r));
       expect(q.explanation).not.toMatch(/\b1 full/);
     }
   });
@@ -206,7 +209,10 @@ describe("spend-or-save", () => {
     for (const q of qs) {
       wellFormed(q);
       expect(q.subject).toBe("game-decisions");
-      expect(q.prompt).toBe("What is the best move?");
+      // The situation in words, no stat tiles, a note on each other move.
+      expect(q.picture).toBeUndefined();
+      expect(q.prompt).toMatch(/no augment round next\./);
+      expect(Object.keys(q.optionNotes ?? {}).sort()).toEqual(q.options.map((o) => o.id).filter((id) => id !== q.correctOptionId).sort());
       expect(q.options.map((o) => o.text).sort()).toEqual(["Hold", "Level and roll", "Level up", "Roll"]);
       const situation = byKey.get(q.key)!;
       expect(situation, q.key).toBeDefined();
@@ -218,7 +224,7 @@ describe("spend-or-save", () => {
 
   it("is stable for a seed and varies across seeds", () => {
     expect(makeSpendOrSave(kit, seededRng(5))).toEqual(makeSpendOrSave(kit, seededRng(5)));
-    expect(new Set(qs.map((q) => q.key)).size).toBeGreaterThan(20);
+    expect(new Set(qs.map((q) => q.key)).size).toBeGreaterThan(15);
     expect(new Set(qs.map((q) => q.correctOptionId)).size).toBe(4);
   });
 

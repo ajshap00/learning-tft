@@ -33,7 +33,7 @@ export type QuizSubject =
 export type QuizSection = "fundamentals" | "advanced";
 
 export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSection; name: string; blurb: string }> = [
-  { id: "items", section: "fundamentals", name: "Items", blurb: "What item parts make." },
+  { id: "items", section: "fundamentals", name: "Items", blurb: "What two components make." },
   { id: "traits", section: "fundamentals", name: "Traits", blurb: "Which unit switches a trait on." },
   { id: "positioning", section: "fundamentals", name: "Positioning", blurb: "Where each kind of unit stands." },
   { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Copies for stars, and selling." },
@@ -47,7 +47,7 @@ export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSectio
   { id: "roles", section: "fundamentals", name: "Unit roles", blurb: "Where each role stands, assassins included." },
   { id: "shop-odds", section: "fundamentals", name: "Shop odds", blurb: "Which unit costs your shop shows at each level." },
   { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
-  { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your parts and who holds it." },
+  { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your components and who holds it." },
   { id: "game-decisions", section: "advanced", name: "Game decisions", blurb: "Health, gold and tempo: when to commit, roll or level." },
 ];
 
@@ -280,7 +280,6 @@ export type QuizPicture =
   | { type: "holder"; parts: [ItemView, ItemView]; item: ItemView; board: QuizPiece[] }
   | { type: "trait"; trait: { id: string; name: string; iconUrl: string | null; breakpoint: number }; board: QuizPiece[] }
   | { type: "facts"; facts: { label: string; value: string }[] }
-  | { type: "gold"; gold: number }
   /** One unit and the four rows of your half of the board. */
   | { type: "rows"; unit: QuizUnit; role: string }
   /** A board as a picture: `label` describes it for screen readers. */
@@ -291,7 +290,7 @@ export type QuizPicture =
   | { type: "streak"; results: ("win" | "loss")[] }
   /** An augment moment's board, shown only when seeing it is needed: the units that matter (the key ones marked) and the traits that matter. */
   | { type: "moment"; board: { unit: QuizUnit; marked: boolean }[]; traitsOn: { name: string; count: number }[]; label: string }
-  /** An advanced scenario: the facts row, the board with stars and items, the bench, held parts and items, the traits switched on. */
+  /** An advanced scenario: the facts row, the board with stars and items, the bench, held components and items, the traits switched on. */
   | {
       type: "scenario";
       facts: { label: string; value: string }[];
@@ -334,7 +333,7 @@ export type QuizScenarioData = {
 };
 
 /** Every picture type, for checking a saved attempt (lib/quizzes/attempt.ts). */
-export const PICTURE_TYPES = ["parts", "holder", "trait", "facts", "gold", "rows", "board", "copies", "streak", "moment", "scenario"] as const satisfies readonly QuizPicture["type"][];
+export const PICTURE_TYPES = ["parts", "holder", "trait", "facts", "rows", "board", "copies", "streak", "moment", "scenario"] as const satisfies readonly QuizPicture["type"][];
 
 /**
  * One question. Saved whole in an unfinished attempt (lib/quizzes/attempt.ts):
@@ -397,8 +396,17 @@ export type LevelOrRollScenario = {
   gold: number;
   level: number;
   pairs: number;
+  /**
+   * The situation in one or two short sentences, in words (the numbers above
+   * are checked against the guide, not shown as tiles): only the facts the
+   * decision turns on.
+   */
   context: string;
+  /** One direct question that names the tradeoff. */
+  question: string;
   answer: "level" | "roll" | "save";
+  /** Why each move that is not the answer loses here. */
+  notes: Partial<Record<"level" | "roll" | "save", string>>;
   explanation: string;
 };
 
@@ -426,9 +434,9 @@ export type QuizRules = {
 export type QuizKit = {
   units: QuizUnit[];
   traits: QuizTrait[];
-  /** Finished items made from two parts, each with a picture. */
+  /** Finished items made from two components, each with a picture. */
   recipes: ItemView[];
-  /** Item parts used by those recipes, for their pictures and cards. */
+  /** Components used by those recipes, for their pictures and cards. */
   components: ItemView[];
   scenarios: LevelOrRollScenario[];
   rules: QuizRules;

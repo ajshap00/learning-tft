@@ -21,7 +21,7 @@ function question(key: string, kind: QuizKind = "parts-make", extra: Partial<Qui
     kind,
     subject: KIND_SUBJECT[kind],
     prompt: `Question ${key}?`,
-    picture: { type: "gold", gold: 10 },
+    picture: { type: "facts", facts: [{ label: "Gold", value: "10" }] },
     options: [
       { id: "a", text: "Alpha" },
       { id: "b", text: "Bravo" },

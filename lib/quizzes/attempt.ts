@@ -14,7 +14,7 @@ import { KIND_SUBJECT, PICTURE_TYPES, MIX_CHOICES, QUIZ_SUBJECTS, type QuizKit, 
 export const ATTEMPT_KEY = "learning-tft:quiz-attempt";
 
 /** Bump when QuizQuestion, QuizPicture or this shape changes: older saved attempts are then dropped. */
-export const ATTEMPT_VERSION = 2;
+export const ATTEMPT_VERSION = 3;
 
 export type QuizAttempt = {
   version: typeof ATTEMPT_VERSION;

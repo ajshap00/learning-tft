@@ -1,181 +1,265 @@
 {
-  "_verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "_verified": {
+    "patch": null,
+    "checkedOn": null,
+    "scope": "unverified"
+  },
   "scenarios": [
-  {
-    "id": "behind-at-6-1",
-    "stage": "6-1",
-    "health": 46,
-    "gold": 60,
-    "level": 7,
-    "pairs": 1,
-    "context": "Your units are all upgraded, most players left are level 8 or 9, and one more unit would switch on a trait.",
-    "answer": "level",
-    "explanation": "Your board has nothing left to find at this level, and it fields one unit fewer than the boards you meet. Buying experience adds the unit that switches on your trait, and higher levels show you pricier units too."
-  },
-  {
-    "id": "healthy-quiet-4-1",
-    "stage": "4-1",
-    "health": 78,
-    "gold": 46,
-    "level": 7,
-    "pairs": 1,
-    "context": "Your board won its last fight comfortably, and nothing on your bench or in your shop would improve it.",
-    "answer": "save",
-    "explanation": "You're healthy and on pace, and nothing you could buy adds much this round. The 4-2 augment comes next and may change what you want to buy, so hold and reach {{maxInterestGold}} gold: when you level to 8, you'll have the gold to roll there."
-  },
-  {
-    "id": "behind-at-4-1",
-    "stage": "4-1",
-    "health": 65,
-    "gold": 62,
-    "level": 6,
-    "pairs": 1,
-    "context": "Stage 4 has started, fights now cost more health, and a strong 4-cost unit waits on your bench with no room on the board.",
-    "answer": "level",
-    "explanation": "Level 7 around 4-1 is a common pace, and you're at 6 with a strong unit waiting for a slot. This level only catches you up, so buy it now rather than wait for the 4-2 augment: one more unit helps every fight from here on."
-  },
-  {
-    "id": "behind-at-5-1",
-    "stage": "5-1",
-    "health": 55,
-    "gold": 60,
-    "level": 7,
-    "pairs": 1,
-    "context": "Stage 5 has started, your board is one unit smaller than most, and one more unit would switch on a trait.",
-    "answer": "level",
-    "explanation": "Most players reach level 8 by early stage 5. Leveling adds the unit that switches on your trait and makes expensive units show up more often."
-  },
-  {
-    "id": "pairs-low-health-3-5",
-    "stage": "3-5",
-    "health": 36,
-    "gold": 34,
-    "level": 7,
-    "pairs": 3,
-    "context": "You hold three pairs and lost the last four fights.",
-    "answer": "roll",
-    "explanation": "Level 7 is the usual level here, and you're losing a lot of health. Rerolling finds the third copies that turn your pairs into 2-stars."
-  },
-  {
-    "id": "pairs-low-health-4-2",
-    "stage": "4-2",
-    "health": 22,
-    "gold": 40,
-    "level": 7,
-    "pairs": 2,
-    "context": "One more copy of each pair would upgrade them.",
-    "answer": "roll",
-    "explanation": "Buying your way to level 8 would eat the gold you need for rerolls, and your health is low. Spend your gold on rerolls to upgrade your pairs and win fights now."
-  },
-  {
-    "id": "pairs-low-health-3-3",
-    "stage": "3-3",
-    "health": 40,
-    "gold": 45,
-    "level": 6,
-    "pairs": 2,
-    "context": "Two of your units are one copy away from a 2-star, and you've lost most of your fights so far.",
-    "answer": "roll",
-    "explanation": "Low health is the time to spend below {{beginnerGoldFloor}} gold. Rerolling helps you find the copies that upgrade your pairs."
-  },
-  {
-    "id": "healthy-nothing-2-5",
-    "stage": "2-5",
-    "health": 85,
-    "gold": 41,
-    "level": 5,
-    "pairs": 0,
-    "context": "Your shop has nothing that pairs with your units.",
-    "answer": "save",
-    "explanation": "You're healthy, already at the usual level for 2-5, and have little to buy. Hold: each {{interestPerGold}} gold you keep adds interest, and {{maxInterestGold}} gold pays the full +{{maxInterest}} each round."
-  },
-  {
-    "id": "healthy-winning-3-1",
-    "stage": "3-1",
-    "health": 90,
-    "gold": 42,
-    "level": 5,
-    "pairs": 1,
-    "context": "You won one and lost one of your last two fights, and nothing on your bench would add much to your board.",
-    "answer": "save",
-    "explanation": "You're healthy and on pace, with no streak to protect. At this point in the game, keep building toward {{maxInterestGold}} gold rather than spending it."
-  },
-  {
-    "id": "healthy-close-to-interest-2-6",
-    "stage": "2-6",
-    "health": 75,
-    "gold": 48,
-    "level": 5,
-    "pairs": 1,
-    "context": "Two more gold and you reach full interest.",
-    "answer": "save",
-    "explanation": "You're healthy and on pace. Holding gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
-  },
-  {
-    "id": "pairs-reroll-3-6",
-    "stage": "3-6",
-    "health": 38,
-    "gold": 38,
-    "level": 6,
-    "pairs": 2,
-    "context": "Your board rolls for 2-cost units at level 6, two of your units are one copy from a 2-star, and you've lost three in a row.",
-    "answer": "roll",
-    "explanation": "Your plan stays at level 6, where 2-cost units are most common, and your health is low. Rerolling now finds the third copies that turn your pairs into 2-stars."
-  },
-  {
-    "id": "behind-at-4-5",
-    "stage": "4-5",
-    "health": 48,
-    "gold": 56,
-    "level": 6,
-    "pairs": 1,
-    "context": "Late in stage 4, most boards around you field seven or eight units while you field six, and a strong unit waits on your bench with no room on the board.",
-    "answer": "level",
-    "explanation": "Most boards reach level 8 during stage 4, and you're two levels short. Every fight from here costs more health, and one more unit on the board helps all of them, so buy experience first."
-  },
-  {
-    "id": "pairs-low-health-4-5",
-    "stage": "4-5",
-    "health": 30,
-    "gold": 26,
-    "level": 7,
-    "pairs": 3,
-    "context": "Three units on your board each have a copy waiting on the bench, and you've lost three in a row.",
-    "answer": "roll",
-    "explanation": "Leveling would spend your little gold on one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
-  },
-  {
-    "id": "pairs-low-health-5-2",
-    "stage": "5-2",
-    "health": 18,
-    "gold": 38,
-    "level": 8,
-    "pairs": 2,
-    "context": "Two units on your board each have a copy waiting on the bench.",
-    "answer": "roll",
-    "explanation": "Level 9 takes {{xpToLevel9}} experience, a big spend for one slot, and you're very low on health. Rerolling for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
-  },
-  {
-    "id": "healthy-quiet-3-3",
-    "stage": "3-3",
-    "health": 82,
-    "gold": 36,
-    "level": 6,
-    "pairs": 1,
-    "context": "You won your last fight, and your shop has nothing that upgrades your board.",
-    "answer": "save",
-    "explanation": "You're healthy and on pace, with little to buy. Each {{interestPerGold}} gold you hold adds interest, so keep building toward {{maxInterestGold}} gold, which pays the full +{{maxInterest}} every round."
-  },
-  {
-    "id": "healthy-two-losses-3-2",
-    "stage": "3-2",
-    "health": 68,
-    "gold": 28,
-    "level": 6,
-    "pairs": 0,
-    "context": "You've lost two fights in a row, but nothing in your shop fits your board.",
-    "answer": "save",
-    "explanation": "Your health is still high, so it can pay for a loss or two while your gold grows. With nothing to finish and no unit to add, a reroll or a level buys little, so hold."
-  }
+    {
+      "id": "behind-at-6-1",
+      "stage": "6-1",
+      "health": 46,
+      "gold": 60,
+      "level": 7,
+      "pairs": 1,
+      "context": "It's stage 6, you hold 60 gold, and you're still level 7 while most players left are 8 or 9. Your units are all upgraded, and one more unit would switch on a trait.",
+      "question": "Do you buy experience or roll for more upgrades?",
+      "answer": "level",
+      "notes": {
+        "roll": "Your units are already upgraded, so rolling at level 7 has little left to find, and your board stays a unit short.",
+        "save": "You already hold more than {{maxInterestGold}} gold, so saving adds no interest, and from stage 5 on gold is for spending."
+      },
+      "explanation": "Your board has nothing left to find at this level, and it fields one unit fewer than the boards you meet. Buying experience adds the unit that switches on your trait, and higher levels show you pricier units too."
+    },
+    {
+      "id": "healthy-quiet-4-1",
+      "stage": "4-1",
+      "health": 78,
+      "gold": 46,
+      "level": 7,
+      "pairs": 1,
+      "context": "It's 4-1 and you're healthy, level 7 with 46 gold. Your board won its last fight comfortably, and nothing in your shop or on your bench would improve it.",
+      "question": "Do you spend now or save toward level 8?",
+      "answer": "save",
+      "notes": {
+        "level": "Leveling now spends most of your gold right before the 4-2 augment, and leaves little to roll with once you reach 8.",
+        "roll": "Nothing in your shop improves your board, so rolling at 7 only drains the gold you want for level 8."
+      },
+      "explanation": "You're healthy and on pace, and nothing you could buy adds much this round. The 4-2 augment comes next and may change what you want to buy, so hold and reach {{maxInterestGold}} gold: when you level to 8, you'll have the gold to roll there."
+    },
+    {
+      "id": "behind-at-4-1",
+      "stage": "4-1",
+      "health": 65,
+      "gold": 62,
+      "level": 6,
+      "pairs": 1,
+      "context": "It's 4-1, you hold 62 gold, and you're still level 6 while most players are 7. A strong 4-cost unit waits on your bench with no room on the board.",
+      "question": "Do you buy experience or roll at level 6?",
+      "answer": "level",
+      "notes": {
+        "roll": "Rolling at level 6 rarely shows 4-cost units, and your strong unit still has no slot.",
+        "save": "You already hold more than {{maxInterestGold}} gold, so saving adds no interest, and you're a level behind just as fights start costing more."
+      },
+      "explanation": "Level 7 around 4-1 is a common pace, and you're at 6 with a strong unit waiting for a slot. This level only catches you up, so buy it now rather than wait for the 4-2 augment: one more unit helps every fight from here on."
+    },
+    {
+      "id": "behind-at-5-1",
+      "stage": "5-1",
+      "health": 55,
+      "gold": 60,
+      "level": 7,
+      "pairs": 1,
+      "context": "It's 5-1 and you're level 7 with 60 gold, while most players are already 8. Your board is a unit smaller than most, and one more unit would switch on a trait.",
+      "question": "Do you buy experience or keep your gold?",
+      "answer": "level",
+      "notes": {
+        "roll": "Rolling at 7 might upgrade a unit, but your board stays a unit short and pricier units stay rare.",
+        "save": "From stage 5 on, gold is for spending: interest has few rounds left to pay, and every loss costs more health."
+      },
+      "explanation": "Most players reach level 8 by early stage 5. Leveling adds the unit that switches on your trait and makes expensive units show up more often."
+    },
+    {
+      "id": "pairs-low-health-3-5",
+      "stage": "3-5",
+      "health": 36,
+      "gold": 34,
+      "level": 7,
+      "pairs": 3,
+      "context": "You've lost your last four fights and you're low on health. You're level 7, right on pace, with three pairs on your bench and 34 gold.",
+      "question": "Do you roll for upgrades or save your gold?",
+      "answer": "roll",
+      "notes": {
+        "level": "You're already on pace, so another level adds a slot but none of the copies your pairs need.",
+        "save": "Low health is the time to spend early: each loss now costs you more than interest pays back."
+      },
+      "explanation": "Level 7 is the usual level here, and you're losing a lot of health. Rerolling finds the third copies that turn your pairs into 2-stars."
+    },
+    {
+      "id": "pairs-low-health-4-2",
+      "stage": "4-2",
+      "health": 22,
+      "gold": 40,
+      "level": 7,
+      "pairs": 2,
+      "context": "It's 4-2 and you're very low on health, level 7 with 40 gold. One more copy of each of your two pairs would upgrade them.",
+      "question": "Do you roll for the upgrades or buy experience toward level 8?",
+      "answer": "roll",
+      "notes": {
+        "level": "Level 8 would eat the gold you need for rerolls, and it upgrades nothing for the next fight.",
+        "save": "At this health, a loss or two could knock you out, and gold you still hold then is wasted."
+      },
+      "explanation": "Buying your way to level 8 would eat the gold you need for rerolls, and your health is low. Spend your gold on rerolls to upgrade your pairs and win fights now."
+    },
+    {
+      "id": "pairs-low-health-3-3",
+      "stage": "3-3",
+      "health": 40,
+      "gold": 45,
+      "level": 6,
+      "pairs": 2,
+      "context": "You've lost most of your fights so far, and your health is low. You're level 6 with 45 gold, and two of your units are one copy from a 2-star.",
+      "question": "Do you roll for upgrades or keep saving toward {{maxInterestGold}}?",
+      "answer": "roll",
+      "notes": {
+        "level": "Level 6 is already on pace for 3-3, so a level adds a slot but finishes neither pair.",
+        "save": "Saving toward {{maxInterestGold}} suits a healthy player; low health is the time to spend early."
+      },
+      "explanation": "Low health is the time to spend below {{beginnerGoldFloor}} gold. Rerolling helps you find the copies that upgrade your pairs."
+    },
+    {
+      "id": "healthy-nothing-2-5",
+      "stage": "2-5",
+      "health": 85,
+      "gold": 41,
+      "level": 5,
+      "pairs": 0,
+      "context": "It's 2-5 and you're healthy, level 5 with 41 gold. Your shop has nothing that pairs with your units.",
+      "question": "Do you spend on your board or save your gold?",
+      "answer": "save",
+      "notes": {
+        "level": "Level 5 is already the usual level for 2-5, and a level now pulls you away from {{maxInterestGold}} gold.",
+        "roll": "With no pairs to finish, rolling spends gold hoping for luck, and early losses cost little health."
+      },
+      "explanation": "You're healthy, already at the usual level for 2-5, and have little to buy. Hold: each {{interestPerGold}} gold you keep adds interest, and {{maxInterestGold}} gold pays the full +{{maxInterest}} each round."
+    },
+    {
+      "id": "healthy-winning-3-1",
+      "stage": "3-1",
+      "health": 90,
+      "gold": 42,
+      "level": 5,
+      "pairs": 1,
+      "context": "It's 3-1 and you're very healthy, level 5 with 42 gold. You've won one and lost one lately, and nothing on your bench would add much.",
+      "question": "Do you spend now or keep building your gold?",
+      "answer": "save",
+      "notes": {
+        "level": "Level 5 is on pace for 3-1, so a level now only spends the gold you're building toward {{maxInterestGold}}.",
+        "roll": "With one pair and nothing to add, rolling buys little, and your health can easily pay for a loss."
+      },
+      "explanation": "You're healthy and on pace, with no streak to protect. At this point in the game, keep building toward {{maxInterestGold}} gold rather than spending it."
+    },
+    {
+      "id": "healthy-close-to-interest-2-6",
+      "stage": "2-6",
+      "health": 75,
+      "gold": 48,
+      "level": 5,
+      "pairs": 1,
+      "context": "It's 2-6 and you're healthy, level 5 with 48 gold, just short of {{maxInterestGold}}.",
+      "question": "Do you spend some gold on your board or hold?",
+      "answer": "save",
+      "notes": {
+        "level": "Level 5 is already on pace for 2-6, and leveling drops you far below full interest.",
+        "roll": "Rolling keeps you short of {{maxInterestGold}} gold, and with one pair there's little to find."
+      },
+      "explanation": "You're healthy and on pace. Holding gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
+    },
+    {
+      "id": "pairs-reroll-3-6",
+      "stage": "3-6",
+      "health": 38,
+      "gold": 38,
+      "level": 6,
+      "pairs": 2,
+      "context": "You're level 6, where your board rolls for its 2-cost units, and two important units are one copy from 2-star. Your board is struggling and your health is running low.",
+      "question": "Do you roll for upgrades or save your gold?",
+      "answer": "roll",
+      "notes": {
+        "level": "Your board's plan stays at level 6, where its 2-cost units show up most; a level makes them rarer.",
+        "save": "Low health is the time to spend early, and your two pairs give each reroll a real chance."
+      },
+      "explanation": "Your plan stays at level 6, where 2-cost units are most common, and your health is low. Rerolling now finds the third copies that turn your pairs into 2-stars."
+    },
+    {
+      "id": "behind-at-4-5",
+      "stage": "4-5",
+      "health": 48,
+      "gold": 56,
+      "level": 6,
+      "pairs": 1,
+      "context": "It's late in stage 4 and you're level 6 with 56 gold, while most boards field seven or eight units. A strong unit waits on your bench with no room on the board.",
+      "question": "Do you buy experience or roll at level 6?",
+      "answer": "level",
+      "notes": {
+        "roll": "Rolling at 6 can find cheap upgrades, but you'd still field fewer units than every board you meet.",
+        "save": "You already hold more than {{maxInterestGold}} gold, so saving adds no interest while each fight costs more health."
+      },
+      "explanation": "Most boards reach level 8 during stage 4, and you're two levels short. Every fight from here costs more health, and one more unit on the board helps all of them, so buy experience first."
+    },
+    {
+      "id": "pairs-low-health-4-5",
+      "stage": "4-5",
+      "health": 30,
+      "gold": 26,
+      "level": 7,
+      "pairs": 3,
+      "context": "It's 4-5, you've lost three in a row and your health is low. You're level 7 with 26 gold, and three units on your board each have a copy waiting on the bench.",
+      "question": "Do you roll for upgrades or buy experience?",
+      "answer": "roll",
+      "notes": {
+        "level": "Level 8 would take most of your little gold for one slot and finish none of your pairs.",
+        "save": "At this health, holding gold only risks being knocked out with it unspent."
+      },
+      "explanation": "Leveling would spend your little gold on one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
+    },
+    {
+      "id": "pairs-low-health-5-2",
+      "stage": "5-2",
+      "health": 18,
+      "gold": 38,
+      "level": 8,
+      "pairs": 2,
+      "context": "It's 5-2 and you're very low on health, level 8 with 38 gold. Two units on your board each have a copy waiting on the bench.",
+      "question": "Do you roll for upgrades or buy experience toward level 9?",
+      "answer": "roll",
+      "notes": {
+        "level": "Level 9 takes {{xpToLevel9}} experience, a big spend for one slot, and it upgrades nothing.",
+        "save": "Gold you still hold when you're knocked out is wasted, and at this health you're close to that."
+      },
+      "explanation": "Level 9 takes {{xpToLevel9}} experience, a big spend for one slot, and you're very low on health. Rerolling for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
+    },
+    {
+      "id": "healthy-quiet-3-3",
+      "stage": "3-3",
+      "health": 82,
+      "gold": 36,
+      "level": 6,
+      "pairs": 1,
+      "context": "It's 3-3 and you're healthy, level 6 with 36 gold. You won your last fight, and your shop has nothing that upgrades your board.",
+      "question": "Do you spend now or keep building your gold?",
+      "answer": "save",
+      "notes": {
+        "level": "Level 6 is already on pace for 3-3, so a level only spends gold you're building toward {{maxInterestGold}}.",
+        "roll": "With nothing to finish, rolling spends the gold you're saving for a bigger spend later."
+      },
+      "explanation": "You're healthy and on pace, with little to buy. Each {{interestPerGold}} gold you hold adds interest, so keep building toward {{maxInterestGold}} gold, which pays the full +{{maxInterest}} every round."
+    },
+    {
+      "id": "healthy-two-losses-3-2",
+      "stage": "3-2",
+      "health": 68,
+      "gold": 28,
+      "level": 6,
+      "pairs": 0,
+      "context": "You've lost two fights in a row, but your health is still high. You're level 6 with 28 gold, and nothing in your shop fits your board.",
+      "question": "Do you spend to stop the losses or keep saving?",
+      "answer": "save",
+      "notes": {
+        "level": "Level 6 is already on pace for 3-2, and with no strong unit to add, a level buys little.",
+        "roll": "With no pairs to finish, rolling spends gold hoping for luck while your health can pay for a loss."
+      },
+      "explanation": "Your health is still high, so it can pay for a loss or two while your gold grows. With nothing to finish and no unit to add, a reroll or a level buys little, so hold."
+    }
   ]
 }

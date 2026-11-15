@@ -3,7 +3,7 @@ import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import { StarMark } from "@/components/game/StarMark";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
-import { CheckIcon, CoinIcon, PlusIcon, RetryIcon } from "@/components/lesson/icons";
+import { CheckIcon, PlusIcon, RetryIcon } from "@/components/lesson/icons";
 import type { QuizPicture as Picture, QuizPiece, QuizTraitOn, QuizUnit } from "@/lib/quizzes/types";
 import type { ItemView } from "@/lib/sets/catalog";
 
@@ -18,7 +18,7 @@ export function QuizPicture({ picture }: { picture: Picture }) {
   switch (picture.type) {
     case "parts":
       return (
-        <GamePicture label="Picture: two item parts">
+        <GamePicture label="Picture: two components">
           <Parts parts={picture.parts} />
         </GamePicture>
       );
@@ -192,14 +192,6 @@ export function QuizPicture({ picture }: { picture: Picture }) {
       );
     case "facts":
       return <Facts facts={picture.facts} />;
-    case "gold":
-      return (
-        <p className="inline-flex items-center gap-3 rounded-control bg-surface px-5 py-3 shadow-card">
-          <CoinIcon size={28} className="text-accent" />
-          <span className="font-display text-4xl text-accent tabular">{picture.gold}</span>
-          <span className="text-lg font-bold">gold</span>
-        </p>
-      );
   }
 }
 
@@ -231,10 +223,10 @@ function TraitsOn({ traits }: { traits: QuizTraitOn[] }) {
   );
 }
 
-/** Item parts and finished items you hold, each group titled; nothing when there are none. */
+/** Components and finished items you hold, each group titled; nothing when there are none. */
 function HeldItems({ components, items }: { components: ItemView[]; items: ItemView[] }) {
   const groups: { title: string; list: ItemView[] }[] = [
-    { title: "Item parts", list: components },
+    { title: "Components", list: components },
     { title: "Finished items", list: items },
   ];
   return groups
@@ -252,7 +244,7 @@ function HeldItems({ components, items }: { components: ItemView[]; items: ItemV
     ));
 }
 
-/** One group under the board (bench units, parts, finished items), titled. */
+/** One group under the board (bench units, components, finished items), titled. */
 function BenchGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2">

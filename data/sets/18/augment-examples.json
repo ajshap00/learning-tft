@@ -1,6 +1,6 @@
 {
   "_verified": {"patch": "18.6", "checkedOn": "2026-11-14", "scope": "patch", "notes": "Hand-picked augments and boards; augment numbers can change any patch."},
-  "_note": "Hand-picked real augments for the 'Augments: economy or combat?' lesson picture and the augment quiz, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner. `quiz` (optional, the augment quiz only; the lesson picture ignores it): one situation, one decision, one learning objective (owner, 2026-11-15). { offer: [3 augment ids, one per slot, the moment's tier], best (the only card in the offer the lesson's fitOf rates best, so the quiz agrees with the lesson), situation (one or two short sentences with only the facts the decision needs; the quiz shows no facts row, so say 'you're low on health' rather than a number when the number isn't the point, and keep the round, since the rule turns on it), question? (the direct question; 'Which augment do you take?' when left out), objective (economy, stabilizing, strength-now, itemization, team-direction, trait or rerolls), board? ({ units: the units that matter, from the moment's board; marked?: the key ones; traits?: trait ids to list } — only when seeing the board is needed to answer; otherwise the question is words only), notes: { id: why it wins, or why it is weaker here and when it would be the pick } (the best card's note, when given, replaces its line in `offers` in the quiz), takeaway (one line for future games), difficulty? (1 = one idea, 2 = two, 3 = several; 2 when left out) }. Notes cite only what the situation states. Writing rules for quiz moments: the 2-1 'early' moments are healthy and early, where economy is best whatever the opening (combat cards are for low health); 'low' moments offer an economy card that pays mostly later, never one whose gold comes all at once; 'no-plan' moments are at 3-2 only; at 4-2, the last augment round, the team plan decides (owner, 2026-11-14): 'late-items' when important units are missing key items (the item card; it comes before the board's plan), else 'late-nine' for a board that levels to 9 for 5-cost units, with at least 60 health (economy), or 'late-fight' for a reroll or level 8 board (combat); the plan is checked against the `from` board's play style in meta-boards.json, and every 4-2 moment names its plan in its label and its quiz situation; the other rules are for 2-1 and 3-2 only; a trait card for a trait the board plays appears only in 'trait' moments. Every situation has a quiz block. `quizOnly: true` keeps a moment out of the lesson picture (lib/lessons/augment-examples.ts lessonAugmentView); the quiz asks every moment.",
+  "_note": "Hand-picked real augments for the 'Augments: economy or combat?' lesson picture and the augment quiz, in made-up but believable moments at the augment rounds. Each situation offers three augments of one tier (the game offers one tier per pick), one per kind the lesson names: economy, combat or item, and trait or direction. A reroll moves a card to the next augment in its list (same kind, same tier). Units are taken from the saved recommended board named in `from`. `short` is our own shorter wording of the game text (no new numbers); `gives` (trait cards) lists the units the card's game text hands you, which count toward whether the card could start its trait; the full game text comes from set-details.json. `why` is the coach's one-line reason; whether a card is the best fit, okay or a poor fit is worked out from the lesson's rules (lib/lessons/augment-choice.ts `fitOf`), not entered. Entered by hand; no fetch script touches this file. Shape and checks: lib/lessons/augment-choice.ts. `avoid`: augments never to use; the Bronze For Life augments are left out because their tier naming is not yet confirmed with the owner. `quiz` (optional; the augment quiz asks it, and the lesson picture shows its situation under the moment's numbers): one situation, one decision, one learning objective (owner, 2026-11-15). { offer: [3 augment ids, one per slot, the moment's tier], best (the only card in the offer the lesson's fitOf rates best, so the quiz agrees with the lesson), situation (one or two short sentences with only the facts the decision needs; the quiz shows no facts row, so say 'you're low on health' rather than a number when the number isn't the point, and keep the round, since the rule turns on it), question? (the direct question; 'Which augment do you take?' when left out), objective (economy, stabilizing, strength-now, itemization, team-direction, trait or rerolls), board? ({ units: the units that matter, from the moment's board; marked?: the key ones; traits?: trait ids to list } — only when seeing the board is needed to answer; otherwise the question is words only), notes: { id: why it wins, or why it is weaker here and when it would be the pick } (the best card's note, when given, replaces its line in `offers` in the quiz), takeaway (one line for future games), difficulty? (1 = one idea, 2 = two, 3 = several; 2 when left out) }. Notes cite only what the situation states. Writing rules for quiz moments (owner, 2026-11-15: the rules are tendencies, so each moment states the facts that make its best card clearly best, and no note invents a flaw): an 'early' moment at 2-1 says why economy is the priority there (a strong opening that covers the fights, or a card whose payoff grows with the rounds left), never full health or a weak opening alone; a weak opening whose units share a trait is a 'trait' moment at 2-1, where that trait's card wins; an emblem card is a fair pick at 2-1 and is rated poor only at low health; a note on a losing card says when it would be a reasonable pick and what makes the best card stronger here; combat cards win at low health or in close fights; 'low' moments offer an economy card that pays mostly later, never one whose gold comes all at once; 'no-plan' moments are at 3-2 only; at 4-2, the last augment round, the team plan decides (owner, 2026-11-14): 'late-items' when important units are missing key items (the item card; it comes before the board's plan), else 'late-nine' for a board that levels to 9 for 5-cost units, with at least 60 health (economy), or 'late-fight' for a reroll or level 8 board (combat); the plan is checked against the `from` board's play style in meta-boards.json, and every 4-2 moment names its plan in its quiz situation; labels are neutral ('Moment N', in lesson order then the quiz-only moments) so a tab never gives the answer away, and the lesson picture shows the quiz situation under the moment's numbers; the other rules are for 2-1 and 3-2 only; a trait card for a trait the board plays appears only in 'trait' moments. Every situation has a quiz block. `quizOnly: true` keeps a moment out of the lesson picture (lib/lessons/augment-examples.ts lessonAugmentView); the quiz asks every moment.",
   "_sources": {
     "augments": "Names, tiers, icons and game text: data/sets/18/set-details.json (CommunityDragon) and tft-augments.json (Data Dragon), read 2026-11-12 and 2026-11-13. Kinds chosen by hand from each augment's own text.",
     "units and traits": "Boards and benches: units from the saved recommended boards in meta-boards.json (final board, the guide's early board and late upgrades); trait counts worked out from set-details.json.",
@@ -14,7 +14,7 @@
     "DA_FeelingLucky": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold, plus 4 more if a coin flip lands heads." },
     "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item components." },
     "DA_FocusedFire": { "kind": "combat", "short": "Your team gains 10% attack damage, and 5% more every 5 seconds of a fight." },
-    "DA_18_InfernoTraitAugment": { "kind": "trait", "trait": "DA_18_Inferno", "short": "Your 1- and 2-cost Inferno units hit harder. Gain a Varus and an Akali." },
+    "DA_18_InfernoTraitAugment": { "kind": "trait", "trait": "DA_18_Inferno", "gives": ["DA_18_Varus", "DA_18_Akali_AD"], "short": "Your 1- and 2-cost Inferno units hit harder. Gain a Varus and an Akali." },
     "DA_18_BranchingOut": { "kind": "direction", "short": "Gain a random emblem." },
     "DA_18_BranchingOutPlus": { "kind": "direction", "short": "Gain a random emblem and a Reforger." },
 
@@ -25,8 +25,8 @@
     "DA_BodyguardTraining": { "kind": "combat", "short": "Your units gain 15 armor and magic resist, plus 2 for each player level." },
     "DA_Swordsmith": { "kind": "item", "short": "Gain 2 random finished items made with a B.F. Sword." },
 
-    "DA_18_ElderwoodTraitAugment": { "kind": "trait", "trait": "DA_18_Elderwood", "short": "Units next to an Elderwood plant gain 15% attack speed and heal over time." },
-    "DA_18_FaeTraitAugment": { "kind": "trait", "trait": "DA_18_Fae", "short": "Fae units gain 18% attack damage and ability power, and Fae pixies get stronger." },
+    "DA_18_ElderwoodTraitAugment": { "kind": "trait", "trait": "DA_18_Elderwood", "gives": ["DA_18_Alistar", "DA_18_Ornn", "DA_18_Xayah"], "short": "Units next to an Elderwood plant attack faster and heal. Gain an Alistar, Ornn and Xayah." },
+    "DA_18_FaeTraitAugment": { "kind": "trait", "trait": "DA_18_Fae", "gives": ["DA_18_Xayah", "DA_18_Rakan"], "short": "Fae units gain 18% attack damage and ability power. Gain a Xayah and a Rakan." },
     "DA_GainGold": { "kind": "economy", "pays": "gold", "short": "Gain 21 gold." },
     "DA_TradeSectorPlus": { "kind": "economy", "pays": "rerolls", "short": "Gain a free shop reroll every round, and 8 gold now." },
     "DA_CelestialBlessingII": { "kind": "combat", "short": "Your units heal for 18% of the damage they deal; extra healing becomes a shield." },
@@ -48,18 +48,18 @@
     "DA_LateGameSpecialist": { "kind": "economy", "pays": "gold", "short": "When you reach level 9, gain 27 gold." },
     "DA_ItemGrabBag": { "kind": "item", "short": "Gain 1 random finished item." },
     "DA_MaxBuild": { "kind": "economy", "pays": "rerolls", "short": "Gain 10 free rerolls now; at level 9, 3 more and a Champion Duplicator." },
-    "DA_18_SprykinAugment": { "kind": "trait", "trait": "DA_18_Sprykin", "short": "With Sprykin on, gain a second BFF summon, 45% as strong. Gain a Teemo, Veigar and Kobuko." },
+    "DA_18_SprykinAugment": { "kind": "trait", "trait": "DA_18_Sprykin", "gives": ["DA_18_Teemo", "DA_18_Veigar", "DA_18_Kobuko"], "short": "With Sprykin on, gain a second BFF summon, 45% as strong. Gain a Teemo, Veigar and Kobuko." },
     "DA_MoneyMonsoon": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now and every round for the rest of the game." },
     "DA_InvestedPlus": { "kind": "economy", "pays": "gold", "short": "Gain 26 gold, and a free reroll each round per 10 gold held above 50 (up to 80)." },
     "DA_ShoppingSpree": { "kind": "economy", "pays": "rerolls", "short": "Gain 6 gold, and free shop rerolls each time you level up." },
     "DA_HardCommit": { "kind": "direction", "short": "Gain a random emblem, plus a unit of that trait now and at each stage, and 3 gold." },
     "DA_GiantAndMighty": { "kind": "combat", "short": "Your team gains 225 health and 10% max health." },
-    "DA_18_LunarTraitAugment": { "kind": "trait", "trait": "DA_18_Lunar", "short": "Lunar units gain 100 health and 8% damage amp for each Solar unit you field." }
+    "DA_18_LunarTraitAugment": { "kind": "trait", "trait": "DA_18_Lunar", "gives": ["DA_18_Leona", "DA_18_Kayle", "DA_18_Diana"], "short": "Lunar units gain 100 health and 8% damage amp per Solar unit. Gain Leona, Kayle, Diana." }
   },
   "situations": [
     {
       "id": "early",
-      "label": "Fresh start",
+      "label": "Moment 1",
       "rule": "early",
       "tier": "silver",
       "round": "2-1",
@@ -73,34 +73,34 @@
       "quiz": {
         "offer": ["DA_CognitiveTaxPlus", "DA_FocusedFire", "DA_18_BranchingOut"],
         "best": "DA_CognitiveTaxPlus",
-        "situation": "It's 2-1, your first augment pick, and you're at full health. Your opening is weak: no pairs and no 2-star units yet.",
+        "situation": "It's 2-1, you're at full health, and your opening is strong. Blossom is on with three units, and two of them are already 2-star.",
         "objective": "economy",
         "notes": {
-          "DA_CognitiveTaxPlus": "At full health, early losses cost you little, so you have time to let gold and experience pay off. Taken now, it keeps paying for the rest of the game.",
-          "DA_FocusedFire": "Your board is weak, but at full health this early each loss costs only a little. Combat cards are the pick when your health is low and you need wins now.",
-          "DA_18_BranchingOut": "At 2-1 your board will still change a lot, so a random emblem is a guess. Emblems help most at 3-2, when you still have no plan."
+          "DA_CognitiveTaxPlus": "A board this strong should win most of stage 2 without help, so this pick doesn't need to add power now. 12 gold and 3 XP do something your board can't: the gold earns interest every round, and the XP brings your next level closer. Your strong opening covers the fights, so the card can cover your economy.",
+          "DA_FocusedFire": "It's a fair pick: more damage makes your win streak safer, and it lasts all game. But your board already looks like it wins its early fights, so most of that damage would go to fights you'd win anyway. If scouting showed boards as strong as yours, it would be the stronger pick.",
+          "DA_18_BranchingOut": "An emblem at 2-1 can be a good pick, because it sets a direction while your board is still small. But your opening already has a direction, Blossom, and the emblem is random, so it may or may not add to it. The economy card helps whichever way your board goes."
         },
-        "takeaway": "Full health and a weak start at the first augment? Take the economy card.",
-        "difficulty": 1
+        "takeaway": "Strong opening at 2-1? It covers the fights, so an economy card is often the best pick.",
+        "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_CognitiveTaxPlus", "why": "You're at full health with few upgrades yet, so gold now keeps paying off for the rest of the game." },
-          { "id": "DA_FeelingLucky", "why": "Same idea: full health and early on, gold now pays off later." }
+          { "id": "DA_CognitiveTaxPlus", "why": "Blossom is already on with three units, a strong start that should win early fights without help. Gold now earns interest every round from here." },
+          { "id": "DA_FeelingLucky", "why": "Same idea: a strong opening can win without help, so gold now has the longest time to earn interest." }
         ],
         "fight": [
-          { "id": "DA_SmallGrabBag", "why": "Item parts always help, but at full health this early, economy pays more." },
-          { "id": "DA_FocusedFire", "why": "Stronger fights are nice, but you're at full health. This early, economy pays more." }
+          { "id": "DA_SmallGrabBag", "why": "Two components help every fight. A strong opening needs that help less than a weak one does." },
+          { "id": "DA_FocusedFire", "why": "More damage makes a win streak safer, which is fair if your fights look close. A board this strong mostly wins anyway." }
         ],
         "plan": [
-          { "id": "DA_18_InfernoTraitAugment", "why": "Your board has no Inferno units, and you've started on Blossom. It does little for the board you have." },
-          { "id": "DA_18_BranchingOut", "why": "An emblem could point you somewhere later, but at full health this early, economy pays more." }
+          { "id": "DA_18_InfernoTraitAugment", "why": "It gives a Varus and an Akali, so it can start Inferno by itself. But your opening is built on Blossom, and they'd compete for board slots." },
+          { "id": "DA_18_BranchingOut", "why": "A random emblem can set a direction early. Your opening already has one, Blossom, and the emblem may not be a Blossom one." }
         ]
       }
     },
     {
       "id": "no-plan",
-      "label": "No plan yet",
+      "label": "Moment 2",
       "rule": "no-plan",
       "tier": "gold",
       "round": "3-2",
@@ -114,34 +114,34 @@
       "quiz": {
         "offer": ["DA_MoneyHungry_NotBroken", "DA_BodyguardTraining", "DA_BacklineBlueprint"],
         "best": "DA_BacklineBlueprint",
-        "situation": "It's 3-2, and none of your traits are switched on yet. You don't know which board you're building toward.",
+        "situation": "It's 3-2, you have plenty of health but lost your last two fights, and none of your traits are switched on. You haven't picked a board to build toward yet.",
         "objective": "team-direction",
         "notes": {
-          "DA_BacklineBlueprint": "It hands you a 3-cost unit and an emblem for its class, so you have something to build around. A board with nothing switched on gets a plan.",
-          "DA_MoneyHungry_NotBroken": "Gold always helps, but with no plan yet you don't know what to spend it on. It suits a board that already has a plan and health to spare.",
-          "DA_BodyguardTraining": "Tougher units won't fix a board with no traits switched on. It fits a board that has its plan and needs to hold on."
+          "DA_BacklineBlueprint": "It gives a 3-cost unit and an emblem for that unit's class. Put the emblem on another unit and the class counts two, which is enough to switch it on. With nothing on, that gives you a trait now and a direction to build toward.",
+          "DA_MoneyHungry_NotBroken": "With plenty of health, this is a fair pick: the gold keeps coming each stage and fits any board you build. But gold doesn't switch a trait on, and your board has none on. Backline Blueprint gives you one now.",
+          "DA_BodyguardTraining": "Tougher units help every fight, so it's a fair pick. But armor and magic resist don't switch a trait on, and your board has none. It adds more to a board that already has its traits and needs to hold on."
         },
-        "takeaway": "No traits switched on at 3-2? Take the augment that gives you something to build around.",
+        "takeaway": "No traits on at 3-2? A card that gives you a unit and its emblem can switch one on and set your direction.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_MoneyHungry_NotBroken", "why": "Gold helps, but with no plan yet you don't know what to spend it on. A team plan helps more." },
-          { "id": "DA_ExplosiveGrowth", "why": "Levels help, but with no plan yet, a team plan helps more." }
+          { "id": "DA_MoneyHungry_NotBroken", "why": "Gold each stage keeps your options open. But gold alone doesn't switch a trait on, and nothing on your board is on." },
+          { "id": "DA_ExplosiveGrowth", "why": "Levels help you find better units sooner. But with no trait on, a card that starts one adds more now." }
         ],
         "fight": [
-          { "id": "DA_BodyguardTraining", "why": "Tougher units won't fix a board with no traits switched on. Find a plan first." },
-          { "id": "DA_Swordsmith", "why": "Finished items help whatever board you end up with, but a team plan helps more right now." }
+          { "id": "DA_BodyguardTraining", "why": "Tougher units help any board. With no trait on, a unit and emblem to build around add more." },
+          { "id": "DA_Swordsmith", "why": "Two finished items help whatever board you end up with. A trait to build around is what your board lacks most." }
         ],
         "plan": [
-          { "id": "DA_BacklineBlueprint", "why": "No traits are on yet, so a unit plus an emblem gives you something to build around." },
-          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems give you a team plan to build toward while you still have no plan." }
+          { "id": "DA_BacklineBlueprint", "why": "No traits are on yet. A 3-cost unit and an emblem for its class count two toward that class, enough to switch it on." },
+          { "id": "DA_SpreadingRootsPlus", "why": "Two emblems can give you a direction while nothing is on. They're random, so the unit and its matching emblem are the surer start." }
         ]
       }
     },
     {
       "id": "trait",
-      "label": "Strong trait",
+      "label": "Moment 3",
       "rule": "trait",
       "tier": "gold",
       "round": "3-2",
@@ -156,34 +156,34 @@
       "quiz": {
         "offer": ["DA_GainGold", "DA_CelestialBlessingII", "DA_18_ElderwoodTraitAugment"],
         "best": "DA_18_ElderwoodTraitAugment",
-        "situation": "It's 3-2, and four of your six units are Elderwood, so the trait is switched on.",
+        "situation": "It's 3-2, and four of your six units are Elderwood, so the trait is on. Your Ornn, Xayah and Alistar are still 1-star.",
         "objective": "trait",
         "notes": {
-          "DA_18_ElderwoodTraitAugment": "Your board already leans on Elderwood, so this makes every fight stronger: units next to an Elderwood plant attack faster and heal.",
-          "DA_GainGold": "21 gold is a one-off, while the trait card helps every fight your four Elderwood units play. Gold fits best at the first augment, at full health.",
-          "DA_CelestialBlessingII": "Healing helps any board, but a boost for the trait four of your units play fits this board better. It's the pick when your board has no trait worth boosting."
+          "DA_18_ElderwoodTraitAugment": "Your board already leans on Elderwood, and this makes units next to an Elderwood plant attack faster and heal, every fight. It also gives a second Alistar, Ornn and Xayah, so each of those is one copy from 2-star.",
+          "DA_GainGold": "21 gold is a fair pick, and it fits any board. But gold can buy units, not a boost for the trait your board is built on. The trait card adds power and copies to four units you already field.",
+          "DA_CelestialBlessingII": "Healing helps every unit, so it's a good card on most boards. Here the trait card does more: it heals the units next to the plant, adds attack speed, and gives copies of three units you play. Healing is the pick when no trait card fits your board."
         },
-        "takeaway": "Four or more units of one trait? Its trait card is usually your best pick.",
+        "takeaway": "Four or more units of a trait, and its card is on offer? It usually adds the most to the board you have.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_GainGold", "why": "Gold is fine while your health is good, but a boost for your Elderwood helps every fight." },
-          { "id": "DA_TradeSectorPlus", "why": "Rerolls are fine, but a boost for your Elderwood helps every fight." }
+          { "id": "DA_GainGold", "why": "21 gold is a fair pick, but a boost for your four Elderwood units helps every fight." },
+          { "id": "DA_TradeSectorPlus", "why": "A free reroll every round helps you find upgrades. The trait card strengthens your Elderwood units now, with copies to match." }
         ],
         "fight": [
-          { "id": "DA_CelestialBlessingII", "why": "Stronger fights always help, but a boost for your Elderwood fits even better." },
-          { "id": "DA_Staffsmith", "why": "Items help any board, but a boost for your Elderwood fits even better." }
+          { "id": "DA_CelestialBlessingII", "why": "Healing helps every unit. The trait card adds healing and attack speed by the plant, plus three units you already play." },
+          { "id": "DA_Staffsmith", "why": "Two finished items help any board. The trait card fits this one better: it boosts the trait four of your units play." }
         ],
         "plan": [
-          { "id": "DA_18_ElderwoodTraitAugment", "why": "Your board already has Elderwood switched on, so this boosts the trait every fight leans on." },
-          { "id": "DA_18_FaeTraitAugment", "why": "Only Xayah plays Fae on your board, so this does little for the board you have." }
+          { "id": "DA_18_ElderwoodTraitAugment", "why": "Four of your units are Elderwood. It boosts the units next to the plant and gives a second copy of three units you field." },
+          { "id": "DA_18_FaeTraitAugment", "why": "Only Xayah is Fae on your board. Its Xayah and Rakan would switch Fae on, but they'd take slots from your Elderwood units." }
         ]
       }
     },
     {
       "id": "pairs",
-      "label": "Pairs on the bench",
+      "label": "Moment 4",
       "rule": "pairs",
       "tier": "silver",
       "round": "3-2",
@@ -197,35 +197,35 @@
       "quiz": {
         "offer": ["DA_RollingForDays", "DA_CelestialBlessingI", "DA_18_BranchingOutPlus"],
         "best": "DA_RollingForDays",
-        "situation": "It's 3-2, and you're staying at level 6 to reroll. Three pairs wait on your bench, each one copy away from a 2-star.",
+        "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll. Three pairs wait on your bench, each one copy away from a 2-star.",
         "objective": "rerolls",
         "notes": {
-          "DA_RollingForDays": "Ten free rerolls are ten more shops to find the third copy of each pair, and every 2-star is a big jump in strength.",
-          "DA_CelestialBlessingI": "Healing helps, but your board's next big step is finishing those pairs, and every free reroll is a chance at a third copy. It's the pick when nothing waits on the bench.",
-          "DA_18_BranchingOutPlus": "Your board already has its plan, so a random emblem adds little. A card that hands you a plan fits a board with no traits on."
+          "DA_RollingForDays": "Your plan is to roll at level 6, and three pairs are each one copy from 2-star. Ten free rerolls are ten more shops to find those copies, and each 2-star is a big jump in strength.",
+          "DA_CelestialBlessingI": "Healing helps every fight, and it's a fair pick if your fights are close. But your board's next big step is finishing those pairs, and that comes from shops, which free rerolls give you.",
+          "DA_18_BranchingOutPlus": "A random emblem and a Reforger add flexibility, and the emblem can add a trait step. But the emblem is random, and your three pairs are a sure path to more strength."
         },
-        "takeaway": "Several pairs on the bench? Free rerolls finish them; take the reroll card.",
+        "takeaway": "Rolling at a low level with pairs on the bench? Free rerolls turn those pairs into 2-stars.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
           { "id": "DA_RollingForDays", "why": "Three pairs are waiting for a third copy, and every free reroll is another look for one." },
-          { "id": "DA_PatienceIsAVirtue", "why": "Rerolls suit a bench of pairs: each one is a chance to finish an upgrade." },
-          { "id": "DA_CognitiveTax", "why": "Gold is fine, but with three pairs waiting, free rerolls would finish them faster." }
+          { "id": "DA_PatienceIsAVirtue", "why": "Five rerolls now help your pairs. The rest comes only after rounds you buy nothing, which a reroll board rarely has." },
+          { "id": "DA_CognitiveTax", "why": "8 gold and 1 XP help a little. Free rerolls look for your third copies directly." }
         ],
         "fight": [
-          { "id": "DA_CelestialBlessingI", "why": "Stronger fights help, but with three pairs waiting, rerolls help more." },
-          { "id": "DA_ExtraBuckles", "why": "An item part helps, but with three pairs waiting, rerolls help more." }
+          { "id": "DA_CelestialBlessingI", "why": "Healing helps every fight. With three pairs waiting, free rerolls are the faster way to more strength." },
+          { "id": "DA_ExtraBuckles", "why": "A Giant's Belt helps a tank. With three pairs waiting, free rerolls add strength sooner." }
         ],
         "plan": [
-          { "id": "DA_18_InfernoTraitAugment", "why": "No Inferno units on your board, so it does little for the board you have." },
-          { "id": "DA_18_BranchingOutPlus", "why": "You can pass on this: your Blossom board already has a plan, and your pairs need rerolls." }
+          { "id": "DA_18_InfernoTraitAugment", "why": "Its Varus and Akali would start Inferno, but your board plays Blossom and Solar, and they'd take slots from units you're upgrading." },
+          { "id": "DA_18_BranchingOutPlus", "why": "A random emblem could add a trait step. It's random, though, and your pairs are a sure upgrade." }
         ]
       }
     },
     {
       "id": "low-at-3-2",
-      "label": "Losing at 3-2",
+      "label": "Moment 5",
       "rule": "low",
       "tier": "silver",
       "round": "3-2",
@@ -243,31 +243,31 @@
         "question": "Which augment helps you most right now?",
         "objective": "stabilizing",
         "notes": {
-          "DA_ItemGrabBag": "A finished item goes to work in your very next fight, and a low, losing board needs wins now.",
-          "DA_LateGameSpecialist": "It pays only once you reach level 9, many rounds away, and at low health you may not get there. Gold that comes later suits a healthy board.",
-          "DA_18_BranchingOut": "A random emblem may need units you don't have, and you have no rounds to spare for a new plan. It suits a healthy board with no traits on."
+          "DA_ItemGrabBag": "A finished item goes to work in your very next fight, on whichever unit needs it most. Low and losing, you need wins now, and this is the card that helps soonest.",
+          "DA_LateGameSpecialist": "It can be strong for a board headed to level 9, but it pays only once you get there. After five losses at low health, level 9 is many rounds away, and you may not reach it.",
+          "DA_18_BranchingOut": "An emblem can be a strong pick when your board has a good holder for it. But it's random, and its payoff often needs units you don't have yet. A finished item helps the board you have, starting next fight."
         },
-        "takeaway": "Low and losing at an augment pick? A finished item now beats gold later.",
+        "takeaway": "Low and losing at an augment pick? Take the card that helps in your next fight.",
         "difficulty": 1
       },
       "offers": {
         "economy": [
           { "id": "DA_LateGameSpecialist", "why": "It pays only at level 9, and at this health you need fights won long before that." },
-          { "id": "DA_CognitiveTax", "why": "A little gold helps, but at this health a stronger board now helps more." }
+          { "id": "DA_CognitiveTax", "why": "A little gold and XP helps, but at this health, power in the next fight matters more." }
         ],
         "fight": [
           { "id": "DA_CelestialBlessingI", "why": "Your health is low, and healing makes every fight from the next one easier to win." },
           { "id": "DA_ItemGrabBag", "why": "A finished item goes to work in the next fight, which is what a losing board at low health needs." }
         ],
         "plan": [
-          { "id": "DA_18_BranchingOut", "why": "Too slow: a random emblem needs rounds to build around, and you need wins now." },
-          { "id": "DA_18_InfernoTraitAugment", "why": "No Inferno units on your board, so it does little for the board you have." }
+          { "id": "DA_18_BranchingOut", "why": "An emblem can pay off, but it needs the right holder and often a few rounds. At this health you need power in the next fight." },
+          { "id": "DA_18_InfernoTraitAugment", "why": "Its Varus and Akali would start Inferno, but they'd replace units on a board that needs strength now." }
         ]
       }
     },
     {
       "id": "low",
-      "label": "Level 8 board, low",
+      "label": "Moment 6",
       "rule": "late-fight",
       "tier": "prismatic",
       "round": "4-2",
@@ -284,31 +284,31 @@
         "situation": "It's 4-2, the last augment pick, and you're low on health. Your plan is to stay at level 8 with the board you have.",
         "objective": "stabilizing",
         "notes": {
-          "DA_TonsOfStatsII": "Your plan is the level 8 board you have, and you need wins now. This makes every unit stronger from the next fight.",
-          "DA_LevelUp": "Experience helps you reach level 9, but your plan is to stay at level 8, where you already are. With high health and a level 9 plan, it would be a fine pick.",
-          "DA_TheTraitTree": "Building around three new emblems takes rounds you don't have, and by 4-2 your board is set. Emblems fit a board with no plan, at 3-2."
+          "DA_TonsOfStatsII": "Your plan is the level 8 board you have, and at low health you need wins now. TONS of Stats gives every unit health, damage, armor, magic resist, attack speed and mana, starting with the next fight.",
+          "DA_LevelUp": "Level Up! is a strong card for a healthy board headed to level 9. Your plan is to stay at level 8, where you already are, so most of its value would come later, if at all.",
+          "DA_TheTraitTree": "Three emblems can add real power if they match traits your units are close to. But they're random, and each needs a unit to hold it. At this health, a sure boost to every unit next fight is the safer pick."
         },
-        "takeaway": "Level 8 board at the last augment? Take the card that makes it stronger from the next fight.",
+        "takeaway": "Low on a level 8 board at the last augment? Take the card that makes it stronger from the next fight.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_HedgeFund", "why": "Your plan is a level 8 board, not level 9, so gold for later adds less than winning the next fight." },
-          { "id": "DA_LevelUp", "why": "Experience is for going to level 9, but your plan is a level 8 board, and you're already there." }
+          { "id": "DA_HedgeFund", "why": "22 gold and higher interest pay over many rounds. Your plan is the level 8 board you have, and at this health you need fights won now." },
+          { "id": "DA_LevelUp", "why": "Its XP is for going to level 9, and your plan is to stay at level 8, where you already are." }
         ],
         "fight": [
           { "id": "DA_TonsOfStatsII", "why": "At 4-2 a level 8 board takes combat, and this makes every unit stronger from the next fight." },
-          { "id": "DA_RadiantRelic", "why": "A strong item helps right away, but your carry already holds its items, and a level 8 board at 4-2 takes combat." }
+          { "id": "DA_RadiantRelic", "why": "A Radiant item is a big boost for one unit, starting now. TONS of Stats helps all eight at once." }
         ],
         "plan": [
-          { "id": "DA_TheTraitTree", "why": "Too late: by 4-2 your board is set, and new emblems ask for a different one." },
-          { "id": "DA_Flexible", "why": "Too late: an emblem a stage helps a board still taking shape, and yours is set." }
+          { "id": "DA_TheTraitTree", "why": "Three random emblems can add trait steps to a set board if they land on the right units. At this health, a sure boost now is safer." },
+          { "id": "DA_Flexible", "why": "An emblem now and one each stage adds health and maybe a trait step. TONS of Stats adds more to the next fight." }
         ]
       }
     },
     {
       "id": "late-nine",
-      "label": "Going for level 9",
+      "label": "Moment 7",
       "rule": "late-nine",
       "tier": "silver",
       "round": "4-2",
@@ -325,31 +325,31 @@
         "situation": "It's 4-2, you're healthy, and your board is winning. Your plan is to reach level 9 and buy 5-cost units.",
         "objective": "economy",
         "notes": {
-          "DA_LateGameSpecialist": "Your plan is level 9 for 5-cost units, and this pays 27 gold the moment you get there: gold to roll for them.",
-          "DA_CelestialBlessingI": "Healing helps every fight, but your board is already winning. Its big jump comes from 5-cost units at level 9, which gold buys. Healing is the pick for a reroll or level 8 board.",
-          "DA_18_BranchingOut": "By 4-2 your board is set, so a random emblem may need units you won't play. Emblems fit a board with no plan, at 3-2."
+          "DA_LateGameSpecialist": "Your plan is level 9 for 5-cost units, and this pays 27 gold the moment you get there. That's gold to roll for them just as the shop starts showing them more often.",
+          "DA_CelestialBlessingI": "Healing helps every fight, and it would make your streak safer. But your board is already winning, and its big jump comes from 5-cost units at level 9, which gold buys.",
+          "DA_18_BranchingOut": "An emblem can add a trait step to a late board, so it isn't wasted. But it's random, and your plan's next step is gold for level 9."
         },
-        "takeaway": "Going to level 9 for 5-cost units? Take economy at the last augment.",
+        "takeaway": "Healthy and going to level 9 at the last augment? Economy pays for the roll.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
           { "id": "DA_LateGameSpecialist", "why": "Your plan is level 9 for 5-cost units, and this pays the moment you get there: gold to roll for them." },
-          { "id": "DA_CognitiveTax", "why": "Gold and experience both help a board on its way to level 9 for 5-cost units." }
+          { "id": "DA_CognitiveTax", "why": "Gold and XP both help a board on its way to level 9 for 5-cost units." }
         ],
         "fight": [
-          { "id": "DA_CelestialBlessingI", "why": "Stronger fights help, but your plan is level 9, and at 4-2 that plan takes economy." },
-          { "id": "DA_SmallGrabBag", "why": "Item parts help, but your plan is level 9, and at 4-2 that plan takes economy." }
+          { "id": "DA_CelestialBlessingI", "why": "Healing helps every fight. Your board's big jump comes from 5-cost units at level 9, and gold buys that." },
+          { "id": "DA_SmallGrabBag", "why": "Two components help, but your plan is level 9, and gold to roll there is what it needs most." }
         ],
         "plan": [
-          { "id": "DA_18_BranchingOut", "why": "Too late: by 4-2 your board is set, and a random emblem asks for a different one." },
-          { "id": "DA_18_InfernoTraitAugment", "why": "No Inferno units on your board, so it does little for the board you have." }
+          { "id": "DA_18_BranchingOut", "why": "A random emblem can add a trait step if it lands right. Your plan needs gold for level 9 more." },
+          { "id": "DA_18_InfernoTraitAugment", "why": "None of your units are Inferno, and its two 1-cost units won't help a board headed for level 9." }
         ]
       }
     },
     {
       "id": "late-items",
-      "label": "Carry short on items",
+      "label": "Moment 8",
       "rule": "late-items",
       "tier": "gold",
       "round": "4-2",
@@ -367,9 +367,9 @@
         "question": "Which augment helps you most right now?",
         "objective": "itemization",
         "notes": {
-          "DA_Staffsmith": "Your carry is missing two items, and this gives two finished items made with a Needlessly Large Rod. Those give ability power, which a magic-damage carry uses.",
-          "DA_GainGold": "Gold helps you level and roll, but it can't buy the items your carry is missing. Gold is the pick at 4-2 when your plan is level 9 for 5-cost units.",
-          "DA_BacklineBlueprint": "By 4-2 your board is set, so a new unit and emblem pull you away from it. A card that hands you a plan fits a board with no traits on, at 3-2."
+          "DA_Staffsmith": "Your carry is missing two items, and this gives two finished items made with a Needlessly Large Rod. A Needlessly Large Rod gives ability power, so items made with one carry it, and a magic-damage carry uses it. They're random, so they may not be its ideal items.",
+          "DA_GainGold": "Gold always helps you level and roll, and it's the pick at 4-2 for a level 9 plan. But gold can't buy items, and your carry still needs two.",
+          "DA_BacklineBlueprint": "A 3-cost unit and a matching emblem could add a trait step to your board. But your carry can't do its job without its items, and this card doesn't give any."
         },
         "takeaway": "Important units missing key items at the last augment? Take the item card.",
         "difficulty": 2
@@ -384,15 +384,15 @@
           { "id": "DA_BodyguardTraining", "why": "Tougher units help, but your carry is missing its key items, and an item card fixes that first." }
         ],
         "plan": [
-          { "id": "DA_SpreadingRootsPlus", "why": "Too late: by 4-2 your board is set, and new emblems ask for a different one." },
-          { "id": "DA_BacklineBlueprint", "why": "Too late: a new unit and emblem pull you away from the board you've built." }
+          { "id": "DA_SpreadingRootsPlus", "why": "Two random emblems can add trait steps to a set board. Your carry's missing items come first." },
+          { "id": "DA_BacklineBlueprint", "why": "A 3-cost unit and its emblem could add a trait step. Your carry's missing items matter more." }
         ]
       }
     },
     {
       "id": "low-gold-tier",
       "quizOnly": true,
-      "label": "Reroll board at 4-2",
+      "label": "Moment 9",
       "rule": "late-fight",
       "tier": "gold",
       "round": "4-2",
@@ -409,32 +409,32 @@
         "situation": "It's 4-2, and your reroll board is built: its main units are already 2-star. You're staying at level 7 to keep it strong.",
         "objective": "strength-now",
         "notes": {
-          "DA_BodyguardTraining": "Your board is built, so it wants strength now. Tougher units help every fight from the next one on.",
-          "DA_MoneyHungry_NotBroken": "Most of its gold comes in later stages, which suits a board still on its way to level 9. Your reroll board is built, so at 4-2 it takes strength now.",
-          "DA_SpreadingRootsPlus": "Two random emblems ask you to build toward something new, and by 4-2 your board is set. Emblems suit a board with no plan, at 3-2."
+          "DA_BodyguardTraining": "Your board is built, so it wants strength now. Bodyguard Training gives every unit armor and magic resist, more for each player level, starting with the next fight.",
+          "DA_MoneyHungry_NotBroken": "Money Hungry suits a board still on its way to level 9, where gold pays for the roll. Your reroll board is built and staying at level 7, so gold for later adds less than strength now.",
+          "DA_SpreadingRootsPlus": "Two emblems can add real power to a set board if they match traits your units are close to. But they're random, and Bodyguard Training helps every unit for sure."
         },
-        "takeaway": "Reroll board at the last augment? Take the card that makes it stronger now.",
+        "takeaway": "Reroll board built at the last augment? Take the card that makes it stronger now.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_MoneyHungry_NotBroken", "why": "Most of its gold comes in later stages, and a reroll board at 4-2 wants its fights won now." },
-          { "id": "DA_GainGold", "why": "Gold can still buy rerolls, but by 4-2 a reroll board takes combat to win its fights now." }
+          { "id": "DA_MoneyHungry_NotBroken", "why": "Most of its gold comes in later stages, and a built reroll board at 4-2 wants strength now." },
+          { "id": "DA_GainGold", "why": "Gold can still buy rerolls, but your reroll board is built, and at 4-2 it takes strength now." }
         ],
         "fight": [
           { "id": "DA_CelestialBlessingII", "why": "Your reroll board is built, and at 4-2 it takes combat: healing helps every unit from the next fight." },
           { "id": "DA_BodyguardTraining", "why": "Your reroll board is built, so tougher units from the next fight on are what it needs at 4-2." }
         ],
         "plan": [
-          { "id": "DA_BacklineBlueprint", "why": "Too late: a new unit and emblem to build around ask for a board you don't have time to make." },
-          { "id": "DA_SpreadingRootsPlus", "why": "Too late: new emblems ask for a new board, and yours is set." }
+          { "id": "DA_BacklineBlueprint", "why": "A 3-cost unit and its emblem could add a trait step. A built board gains more from a sure boost to every unit." },
+          { "id": "DA_SpreadingRootsPlus", "why": "Two random emblems could add trait steps if they land on the right units. A sure boost to every unit fits a built board better." }
         ]
       }
     },
     {
       "id": "trait-sprykin",
       "quizOnly": true,
-      "label": "Sprykin board",
+      "label": "Moment 10",
       "rule": "trait",
       "tier": "gold",
       "round": "3-2",
@@ -449,35 +449,35 @@
       "quiz": {
         "offer": ["DA_GainGold", "DA_BodyguardTraining", "DA_18_SprykinAugment"],
         "best": "DA_18_SprykinAugment",
-        "situation": "It's 3-2, and Sprykin is switched on with three of your units. It's the trait your board is built around.",
+        "situation": "It's 3-2, and Sprykin is on with three of your units: Teemo, Veigar and Rammus. It's the trait your board is built around.",
         "objective": "trait",
         "notes": {
-          "DA_18_SprykinAugment": "It boosts the trait your board is built around: with Sprykin on, you get a second BFF summon. It also hands you three Sprykin units.",
-          "DA_GainGold": "21 gold is a one-off, while the trait card strengthens every fight your Sprykin units play. Gold fits best at the first augment, at full health.",
-          "DA_BodyguardTraining": "Tougher units help any board, but a boost for the trait your board is built around fits better. It's the pick when you're low on health and no trait card fits."
+          "DA_18_SprykinAugment": "It boosts the trait your board is built around: with Sprykin on, you get a second BFF summon at 45% strength. It also gives a Teemo and a Veigar, a second copy of two units you play, plus a Kobuko.",
+          "DA_GainGold": "21 gold is a fair pick, and it fits any board. But the trait card adds power and copies to the board you have right now.",
+          "DA_BodyguardTraining": "Tougher units help any board, and with low health and no trait card on offer, this would be a strong pick. Here a boost to your main trait adds more."
         },
-        "takeaway": "Your board plays a trait and its card shows up? It fits better than a general boost.",
+        "takeaway": "Your board is built on a trait and its card shows up? It usually beats a general boost.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_TradeSectorPlus", "why": "Rerolls are fine, but a boost for your Sprykin helps every fight." },
-          { "id": "DA_GainGold", "why": "Gold is fine while your health is good, but a boost for your Sprykin helps every fight." }
+          { "id": "DA_TradeSectorPlus", "why": "A free reroll each round helps you find upgrades. The trait card strengthens the trait your board is built on, now." },
+          { "id": "DA_GainGold", "why": "21 gold is a fair pick. The trait card adds power to the board you have." }
         ],
         "fight": [
-          { "id": "DA_BodyguardTraining", "why": "Tougher units always help, but a boost for your Sprykin fits even better." },
-          { "id": "DA_Staffsmith", "why": "Items help any board, but a boost for your Sprykin fits even better." }
+          { "id": "DA_BodyguardTraining", "why": "Tougher units help any board. A boost to the trait your board is built on fits it better." },
+          { "id": "DA_Staffsmith", "why": "Items help any board. The trait card gives a boost and copies your Sprykin units use." }
         ],
         "plan": [
-          { "id": "DA_18_SprykinAugment", "why": "Your board already has Sprykin switched on, so this strengthens the trait it plays." },
-          { "id": "DA_18_FaeTraitAugment", "why": "No unit on your board plays Fae, so this does little for the board you have." }
+          { "id": "DA_18_SprykinAugment", "why": "Sprykin is on, so you get a second BFF summon. It also gives a second Teemo and Veigar, units you already play." },
+          { "id": "DA_18_FaeTraitAugment", "why": "Its Xayah and Rakan would start Fae, but none of your units are Fae, and they'd take slots from your Sprykin board." }
         ]
       }
     },
     {
       "id": "trait-lunar",
       "quizOnly": true,
-      "label": "Lunar and Solar",
+      "label": "Moment 11",
       "rule": "trait",
       "tier": "gold",
       "round": "3-2",
@@ -492,36 +492,36 @@
       "quiz": {
         "offer": ["DA_TradeSectorPlus", "DA_CelestialBlessingII", "DA_18_LunarTraitAugment"],
         "best": "DA_18_LunarTraitAugment",
-        "situation": "It's 3-2, and your board is shown below. Your two Lunar units are marked.",
+        "situation": "It's 3-2, and your board is shown below. Your two Lunar units are marked, and Leona, Kayle and Sejuani are Solar.",
         "objective": "trait",
-        "board": { "units": ["DA_18_Diana", "DA_18_Aphelios", "DA_18_Leona", "DA_18_Kayle", "DA_18_Sejuani"], "marked": ["DA_18_Diana", "DA_18_Aphelios"], "traits": ["DA_18_Lunar", "DA_18_Solar"] },
+        "board": {"units": ["DA_18_Diana", "DA_18_Aphelios", "DA_18_Leona", "DA_18_Kayle", "DA_18_Sejuani"], "marked": ["DA_18_Diana", "DA_18_Aphelios"], "traits": ["DA_18_Lunar", "DA_18_Solar"]},
         "notes": {
-          "DA_18_LunarTraitAugment": "Your Lunar units gain 100 health and 8% damage amp for each Solar unit you field, and you field three. That's a big boost to units you already play.",
-          "DA_TradeSectorPlus": "A free reroll each round helps you find upgrades, but it adds power slowly. The trait card makes units you already field stronger from the next fight.",
-          "DA_CelestialBlessingII": "Healing helps every board, but the trait card adds more here, because each of your three Solar units boosts your Lunar units. Healing is the pick when no trait card fits."
+          "DA_18_LunarTraitAugment": "Your Lunar units gain 100 health and 8% damage amp for each Solar unit you field, and you field three. It also gives a second Leona, Kayle and Diana, units you already play.",
+          "DA_TradeSectorPlus": "A free reroll every round helps you find upgrades, and it adds 8 gold now. But it adds power slowly, while the trait card boosts units you already field from the next fight.",
+          "DA_CelestialBlessingII": "Healing helps every unit, and it's a strong card on most boards. Here the trait card adds more, because each of your three Solar units boosts your Lunar units."
         },
         "takeaway": "A trait card that fits your board adds power to units you already field.",
         "difficulty": 3
       },
       "offers": {
         "economy": [
-          { "id": "DA_TradeSectorPlus", "why": "Rerolls are fine, but a boost for your Lunar units helps every fight." },
-          { "id": "DA_GainGold", "why": "Gold is fine while your health is good, but a boost for your Lunar units helps every fight." }
+          { "id": "DA_TradeSectorPlus", "why": "Rerolls help you find upgrades, but a boost for your Lunar units helps every fight." },
+          { "id": "DA_GainGold", "why": "21 gold is a fair pick, but a boost for your Lunar units helps every fight." }
         ],
         "fight": [
-          { "id": "DA_CelestialBlessingII", "why": "Stronger fights always help, but a boost for your Lunar units fits this board even better." },
+          { "id": "DA_CelestialBlessingII", "why": "Healing helps every unit, but a boost for your Lunar units fits this board even better." },
           { "id": "DA_Staffsmith", "why": "Items help any board, but a boost for your Lunar units fits even better." }
         ],
         "plan": [
-          { "id": "DA_18_LunarTraitAugment", "why": "Your board plays Lunar with three Solar units beside it, so every fight gains from this." },
-          { "id": "DA_18_ElderwoodTraitAugment", "why": "No unit on your board plays Elderwood, so this does little for the board you have." }
+          { "id": "DA_18_LunarTraitAugment", "why": "Your board plays Lunar with three Solar units beside it, so every fight gains from this. It also gives copies of three units you play." },
+          { "id": "DA_18_ElderwoodTraitAugment", "why": "Its Alistar, Ornn and Xayah would start Elderwood, but none of your units are Elderwood, and they'd take slots from your Lunar and Solar units." }
         ]
       }
     },
     {
       "id": "pairs-at-3-2",
       "quizOnly": true,
-      "label": "Pairs at 3-2",
+      "label": "Moment 12",
       "rule": "pairs",
       "tier": "gold",
       "round": "3-2",
@@ -535,14 +535,14 @@
       "quiz": {
         "offer": ["DA_TradeSectorPlus", "DA_BodyguardTraining", "DA_BacklineBlueprint"],
         "best": "DA_TradeSectorPlus",
-        "situation": "It's 3-2, and your board has a plan. Two pairs sit on your bench, each one copy away from a 2-star.",
+        "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll with two traits on. Two pairs sit on your bench, each one copy away from a 2-star.",
         "objective": "rerolls",
         "notes": {
-          "DA_TradeSectorPlus": "A free reroll every round keeps looking for the third copies your pairs need, and it adds 8 gold now.",
-          "DA_BodyguardTraining": "Tougher units help, but your pairs are one copy from 2-star, and a free reroll every round keeps looking for them. It's the pick when your health is low.",
-          "DA_BacklineBlueprint": "Your board already has a plan, so a new unit and emblem pull you away from it. A card that hands you a plan fits a board with no traits on."
+          "DA_TradeSectorPlus": "A free reroll every round keeps looking for the third copies your pairs need, and it adds 8 gold now. Each pair you finish is a 2-star, a big jump in strength.",
+          "DA_BodyguardTraining": "Tougher units help every fight, so it's a fair pick. But your board's biggest next step is finishing those pairs, and free rerolls look for them every round.",
+          "DA_BacklineBlueprint": "A 3-cost unit and a matching emblem could add a trait step, and it's the pick for a board with no trait on. Here your pairs are the surer upgrade."
         },
-        "takeaway": "Pairs waiting on the bench? Rerolls are the economy that finishes them.",
+        "takeaway": "Rolling at a low level with pairs on the bench? Rerolls are the economy that finishes them.",
         "difficulty": 2
       },
       "offers": {
@@ -551,19 +551,19 @@
           { "id": "DA_TradeSectorPlus", "why": "A free reroll every round keeps looking for the third copies your pairs need." }
         ],
         "fight": [
-          { "id": "DA_BodyguardTraining", "why": "Tougher units help, but with two pairs waiting, rerolls help more." },
-          { "id": "DA_Swordsmith", "why": "Items help, but with two pairs waiting, rerolls help more." }
+          { "id": "DA_BodyguardTraining", "why": "Tougher units help, but with two pairs waiting, rerolls add strength sooner." },
+          { "id": "DA_Swordsmith", "why": "Two finished items help, but with two pairs waiting, rerolls add strength sooner." }
         ],
         "plan": [
-          { "id": "DA_SpreadingRootsPlus", "why": "You can pass on this: your board already has a plan, and your pairs need rerolls." },
-          { "id": "DA_BacklineBlueprint", "why": "You can pass on this: your board already has a plan, and your pairs need rerolls." }
+          { "id": "DA_SpreadingRootsPlus", "why": "Two random emblems could add a trait step. Your two pairs are a surer upgrade." },
+          { "id": "DA_BacklineBlueprint", "why": "A 3-cost unit and its emblem could add a trait step. Your two pairs are a surer upgrade." }
         ]
       }
     },
     {
       "id": "early-prismatic",
       "quizOnly": true,
-      "label": "Big early offer",
+      "label": "Moment 13",
       "rule": "early",
       "tier": "prismatic",
       "round": "2-1",
@@ -577,78 +577,79 @@
       "quiz": {
         "offer": ["DA_MoneyMonsoon", "DA_GiantAndMighty", "DA_TheTraitTree"],
         "best": "DA_MoneyMonsoon",
-        "situation": "It's 2-1 and you're at full health. All three augments on offer are prismatic, the strongest tier.",
+        "situation": "It's 2-1, you're at full health, and your opening should win early fights without help. All three augments on offer are prismatic, the strongest tier.",
         "question": "Which one do you take?",
         "objective": "economy",
         "notes": {
-          "DA_MoneyMonsoon": "At full health you can afford to invest, and 7 gold every round adds up over the whole game. The earlier you take it, the more rounds it pays.",
-          "DA_GiantAndMighty": "225 health is a lot this early, but at full health early losses cost little anyway. A combat card fits when your health is low or your fights are close.",
-          "DA_TheTraitTree": "At 2-1 your board will still change, so three random emblems are a guess. Emblems help most at 3-2, when you still have no plan."
+          "DA_MoneyMonsoon": "Money Monsoon pays 7 gold every round for the rest of the game, so the earlier you take it, the more it pays. At 2-1 it has the most rounds left it can ever have, and gold fits whatever board you end up building.",
+          "DA_GiantAndMighty": "225 health on every unit is a big boost, and it lasts all game. It's the stronger pick when your fights are close or your health is low. Your opening should win early fights without help, so gold that keeps coming adds more here.",
+          "DA_TheTraitTree": "Three emblems at 2-1 can set a strong direction while your board is still small. But they're random, so their value depends on what you get, while Money Monsoon's 7 gold a round is certain and adds up over every round left."
         },
-        "takeaway": "First augment at full health? Gold that keeps coming pays off the longest, even when the other cards look bigger.",
+        "takeaway": "Gold every round is worth most at the first augment, because it has the most rounds left to pay.",
         "difficulty": 1
       },
       "offers": {
         "economy": [
-          { "id": "DA_MoneyMonsoon", "why": "Full health and the whole game ahead: gold every round pays off the longest." },
-          { "id": "DA_InvestedPlus", "why": "Full health and early: a big sum of gold now keeps earning interest all game." }
+          { "id": "DA_MoneyMonsoon", "why": "Gold every round pays the longest when you take it at the first augment, and it fits any board." },
+          { "id": "DA_InvestedPlus", "why": "A big sum of gold now earns interest from the first augment on." }
         ],
         "fight": [
-          { "id": "DA_GiantAndMighty", "why": "Tougher units are nice, but at full health this early, economy pays more." },
-          { "id": "DA_TonsOfStatsII", "why": "Stronger fights are nice, but at full health this early, economy pays more." }
+          { "id": "DA_GiantAndMighty", "why": "Tougher units help every fight. Your opening should win without help, so gold that keeps coming adds more." },
+          { "id": "DA_TonsOfStatsII", "why": "Stats help every fight. Your opening should win without help, so gold that keeps coming adds more." }
         ],
         "plan": [
-          { "id": "DA_TheTraitTree", "why": "Emblems could point you somewhere, but at full health this early, economy pays more." },
-          { "id": "DA_Flexible", "why": "An emblem each stage adds up, but at full health this early, economy pays more." }
+          { "id": "DA_TheTraitTree", "why": "Three emblems can set a direction early, but they're random. Gold every round is certain." },
+          { "id": "DA_Flexible", "why": "An emblem each stage adds up. Gold every round adds up faster from 2-1." }
         ]
       }
     },
     {
-      "id": "early-gold-tier",
+      "id": "early-shared-trait",
       "quizOnly": true,
-      "label": "Quiet opening",
-      "rule": "early",
-      "tier": "gold",
+      "label": "Moment 14",
+      "rule": "trait",
+      "tier": "silver",
       "round": "2-1",
       "health": 100,
-      "gold": 10,
+      "gold": 6,
       "level": 4,
       "streak": 0,
       "from": "da-18-aphelios",
       "board": ["DA_18_Ornn", "DA_18_Varus", "DA_18_Xayah", "DA_18_Shen"],
       "bench": [],
+      "trait": "DA_18_Inferno",
       "quiz": {
-        "offer": ["DA_GainGold", "DA_BodyguardTraining", "DA_SpreadingRootsPlus"],
-        "best": "DA_GainGold",
-        "situation": "It's 2-1, you're at full health, and you're holding 10 gold. None of your units are 2-star yet.",
-        "objective": "economy",
+        "offer": ["DA_CognitiveTaxPlus", "DA_SmallGrabBag", "DA_18_InfernoTraitAugment"],
+        "best": "DA_18_InfernoTraitAugment",
+        "situation": "It's 2-1, your opening is weak (no pairs, no 2-stars), and you want to fight for stage 2 rounds rather than save. Two of your four units are Inferno, the 1-cost Varus and the 2-cost Shen, so the trait is on.",
+        "objective": "trait",
         "notes": {
-          "DA_GainGold": "21 gold takes you from 10 to 31, and every 10 gold you hold earns interest each round. At full health you have time to let it grow.",
-          "DA_BodyguardTraining": "Tougher units help a board that's losing health, but at full health this early, losses cost little. Gold now earns interest for the rest of the game.",
-          "DA_SpreadingRootsPlus": "At 2-1 your board will still change, so two random emblems are a guess. Emblems help most at 3-2, when you still have no plan."
+          "DA_18_InfernoTraitAugment": "Flame On makes your 1- and 2-cost Inferno units hit harder, and Varus and Shen are both. It also gives a second Varus, your first pair, and an Akali, a third Inferno unit. Your weak opening gets power now and a clear direction in one pick.",
+          "DA_CognitiveTaxPlus": "12 gold and 3 XP keep your options open, and it's the pick if you plan to save and lose stage 2. But this opening already shares a trait, and the trait card adds strength, a pair and a direction now.",
+          "DA_SmallGrabBag": "Two components help any board, so it's a fair pick. But the trait card helps your weak opening more: it boosts the units you have and adds two more."
         },
-        "takeaway": "Full health at 2-1? Gold now earns interest for the rest of the game.",
-        "difficulty": 1
+        "takeaway": "Weak opening, but two units share a trait? Its trait card can set your direction and add power at once.",
+        "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_GainGold", "why": "Full health and few upgrades: gold now earns interest for the rest of the game." },
-          { "id": "DA_ExplosiveGrowth", "why": "Full health and early: levels now help you find better units sooner." }
+          { "id": "DA_CognitiveTaxPlus", "why": "12 gold and 3 XP are a fair early pick. The trait card does more for this opening: it boosts Varus and Shen and adds two Inferno units." },
+          { "id": "DA_FeelingLucky", "why": "12 gold with a chance at 4 more is a fair early pick. The trait card boosts two units you field and gives you two more." }
         ],
         "fight": [
-          { "id": "DA_BodyguardTraining", "why": "Tougher units are nice, but at full health this early, economy pays more." },
-          { "id": "DA_Swordsmith", "why": "Finished items help, but at full health this early, economy pays more." }
+          { "id": "DA_SmallGrabBag", "why": "Two components help every fight. The trait card adds power and units to an opening that's short on both." },
+          { "id": "DA_CelestialBlessingI", "why": "Healing helps every unit. The trait card boosts your Inferno units and adds two more of them." }
         ],
         "plan": [
-          { "id": "DA_SpreadingRootsPlus", "why": "Emblems could point you somewhere later, but at full health this early, economy pays more." },
-          { "id": "DA_BacklineBlueprint", "why": "A unit and emblem could start a plan, but at full health this early, economy pays more." }
+          { "id": "DA_18_InfernoTraitAugment", "why": "Varus and Shen are both Inferno, so this boosts them now. It also gives a second Varus, your first pair, and an Akali." },
+          { "id": "DA_18_BranchingOut", "why": "A random emblem can set a direction early. Your Inferno start already gives you one, and the trait card adds units to it." }
         ]
       }
     },
     {
       "id": "no-plan-prismatic",
       "quizOnly": true,
-      "label": "Nothing switched on",
+      "label": "Moment 15",
       "rule": "no-plan",
       "tier": "prismatic",
       "round": "3-2",
@@ -662,29 +663,29 @@
       "quiz": {
         "offer": ["DA_ShoppingSpree", "DA_TonsOfStatsII", "DA_HardCommit"],
         "best": "DA_HardCommit",
-        "situation": "It's 3-2, and no two of your five units share a trait. Your board has no plan yet.",
+        "situation": "It's 3-2, your health is fine, and no two of your five units share a trait. Your board has no plan yet.",
         "question": "Which augment helps you most?",
         "objective": "team-direction",
         "notes": {
-          "DA_HardCommit": "It gives you an emblem, plus a unit of that trait now and at the start of every stage, so a plan builds itself as the game goes on.",
-          "DA_ShoppingSpree": "Free rerolls help you find units, but with no plan you don't know what to roll for. Rerolls suit a board with pairs waiting on the bench.",
-          "DA_TonsOfStatsII": "Stats make every unit stronger, but a board with no traits on stays weak next to boards that have them. It's the pick when your board is set and you need strength now."
+          "DA_HardCommit": "It gives an emblem, plus a unit of that trait now and at the start of every stage, with the unit's cost rising with the stage. Your board has no trait on, so this gives it one and keeps feeding it.",
+          "DA_ShoppingSpree": "Free refreshes each time you level help you find units, and they'd suit a board with pairs to finish. Your board has no trait on, and Hard Commit gives you one now plus units for it each stage.",
+          "DA_TonsOfStatsII": "Stats help every unit right away, and they'd be the pick for a set board that needs strength. Your board has no trait on, so a trait plus units to fill it adds more than stats alone."
         },
-        "takeaway": "Nothing switched on at 3-2? Emblems or units to build around come first.",
+        "takeaway": "Nothing switched on at 3-2? A card that gives you a trait and units for it can set your direction.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_ShoppingSpree", "why": "Rerolls help, but with no plan yet you don't know what to roll for. A team plan helps more." },
-          { "id": "DA_MoneyMonsoon", "why": "Gold every round helps, but with no plan yet, a team plan helps more." }
+          { "id": "DA_ShoppingSpree", "why": "Free refreshes each level-up help you find units. With nothing on, a card that hands you a trait and its units adds more now." },
+          { "id": "DA_MoneyMonsoon", "why": "Gold every round is strong, and your health could afford it. But nothing on your board is on, and Hard Commit starts a trait now." }
         ],
         "fight": [
-          { "id": "DA_TonsOfStatsII", "why": "Stats won't fix a board with no traits switched on. Find a plan first." },
-          { "id": "DA_RadiantRelic", "why": "A strong item helps any board you end up with, but a team plan helps more right now." }
+          { "id": "DA_TonsOfStatsII", "why": "Stats help every unit, but your board has no trait on. Hard Commit gives you a trait and units for it." },
+          { "id": "DA_RadiantRelic", "why": "A Radiant item is a big boost for one unit. With no trait on, a trait and units to build around add more." }
         ],
         "plan": [
-          { "id": "DA_HardCommit", "why": "No trait of two or more units is on yet, so an emblem with units of that trait every stage hands you a plan." },
-          { "id": "DA_TheTraitTree", "why": "Three emblems give you a team plan to build toward while you still have no plan." }
+          { "id": "DA_HardCommit", "why": "No two of your units share a trait. This gives an emblem plus a unit of that trait now and each stage, so the trait builds itself." },
+          { "id": "DA_TheTraitTree", "why": "Three random emblems give you options while nothing is on. Hard Commit adds units of its trait too, so it's the surer start." }
         ]
       }
     }

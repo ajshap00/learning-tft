@@ -55,7 +55,7 @@
           "why": [
             "Close fights call for power now, and a trait card for a trait you already play adds that power straight away.",
             "Between the first and third augment rounds, follow a card that fits the units and items you hold. Pass on one that asks you to start again.",
-            "An economy card fits when you're healthy and either it's early or you're ahead. You're healthy, but it isn't early and you're not ahead."
+            "An economy card tends to fit when you're healthy and ahead, or when your board can win without help. You're healthy, but your fights are close."
           ],
           "changes": [
             {
@@ -68,7 +68,7 @@
             },
             {
               "if": "If it were the first augment round with full health",
-              "then": "The economy card would fit, because it's early and there's time to collect what it pays."
+              "then": "The economy card would be closer, because there'd be more rounds to collect what it pays. The trait card would still boost three units you field."
             }
           ],
           "figure": {
@@ -335,7 +335,7 @@
           "changes": [
             {
               "if": "If the trait card fit your main trait",
-              "then": "It would be a fair pick, since it adds power to units you already field. But at 4-2, a reroll board's best card is still the combat card."
+              "then": "It could be the best pick, because it adds power to several units you already field. Compare how many of your units each card helps."
             },
             {
               "if": "If your plan were level 9 for 5-cost units",
@@ -343,7 +343,7 @@
             },
             {
               "if": "At the first augment round",
-              "then": "With this much health, the economy card would be a strong pick, because there'd be time to collect what it pays."
+              "then": "With a board this strong, the economy card would be a strong pick, because there'd be time to collect what it pays."
             }
           ]
         }

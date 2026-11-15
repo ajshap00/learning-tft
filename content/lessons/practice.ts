@@ -3,6 +3,7 @@ import type { ScreenAreaId } from "@/components/guide/screen-areas";
 import { damageFit } from "@/lib/game/item-fit";
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { healthAt, nextRound, stageForLevel, type PracticeFrame } from "@/lib/game/practice-frame";
+import type { RoundKind } from "@/lib/game/stage-rounds";
 import {
   activeTraitIds,
   allPieces,
@@ -47,17 +48,18 @@ export type PracticeTask = {
   /** Kind confirmation shown once it is done. */
   praise: string;
   /**
-   * Optional: while the task waits, one line saying why the moment does not
-   * count yet (the coach shows it as "Not quite: …"), or null when there is
-   * nothing to correct. Same arguments as `done`.
+   * Optional: while the task waits, why the moment does not count yet (the
+   * coach shows it as "Not quite. …", so it starts with a capital), or null
+   * when there is nothing to correct. Same arguments as `done`.
    */
-  notQuite?: (state: SandboxState | null, picked: ScreenAreaId | null, start: SandboxState | null) => string | null;
+  notQuite?: (state: SandboxState | null, picked: ScreenAreaId | null, start: SandboxState | null, press?: PicturePress | null) => string | null;
   /**
    * Whether it is done. `state` is the practice round (null in look mode),
    * `picked` the last part of the screen the player picked (null until they
-   * pick one), `start` the round's first state.
+   * pick one), `start` the round's first state, `press` the last press inside
+   * the picture made while this task waited (null before one).
    */
-  done: (state: SandboxState | null, picked: ScreenAreaId | null, start: SandboxState | null) => boolean;
+  done: (state: SandboxState | null, picked: ScreenAreaId | null, start: SandboxState | null, press?: PicturePress | null) => boolean;
   /** Checklists only: checked live, so it can be undone (other items stay ticked once done). */
   live?: boolean;
   /**
@@ -66,6 +68,13 @@ export type PracticeTask = {
    */
   target?: ScreenAreaId;
 };
+
+/**
+ * A press inside the look-around picture, finer than a part: the row of the
+ * player list (its player's name) or the round icon of the stage tracker
+ * ("4-3") nearest the press (components/lesson/TryIt).
+ */
+export type PicturePress = { part: ScreenAreaId | null; player?: string; round?: string };
 
 export type PracticePlan = {
   mode: "look" | "play";
@@ -92,7 +101,7 @@ export type PracticePlan = {
   moments?: Moment[];
 };
 
-/** The coach's answer to End the round: what went well first, then "Not quite: ..." with the reason when the move was weaker. */
+/** The coach's answer to End the round: what went well first, then "Not quite. ..." with the reason when the move was weaker. */
 export type Reply = { well: string; notQuite: string | null };
 
 /**
@@ -154,37 +163,80 @@ const onBoardAt = (state: SandboxState | null, unitId: string) => state?.board.f
 // ---------------------------------------------------------------------------
 // Plans, by lesson id
 
-function howYouWin({ press = "Click" }: PracticeContext): PracticePlan {
+function howYouWin({ screen, press = "Click" }: PracticeContext): PracticePlan {
+  const s = stageOf(screen.stage);
+  // The player nearest to being knocked out, and how many big losses (a full enemy team at your level left standing) would do it.
+  const lowest = [...screen.players].sort((a, b) => a.health - b.health)[0];
+  const big = lossDamage(s, screen.level);
+  const losses = Math.ceil(lowest.health / big);
+  const lossWords = `${WORDS[losses] ?? losses} big ${losses === 1 ? "loss" : "losses"}`;
   return {
     mode: "look",
     highlight: "shop",
     tasks: [
       {
         instruction: `${press} the player list on the picture: the part that shows every player's health.`,
-        why: `Everyone starts with ${rules.startingHealth} health, and you lose some each time you lose a fight.`,
-        hint: `Look down the right edge: one row per player, each with a number. ${press} it in the picture, or press Players in the row of part buttons.`,
+        why: `Everyone started with ${rules.startingHealth} health. It's round ${screen.stage} now, and lost fights have taken some away.`,
+        hint: `Find the player list: one picture per player, each with a number under it. ${press} it in the picture, or press Players in the row of part buttons.`,
         praise: `Right, that's the player list. Your row is the bright one. The last of the ${rules.players} players with health left wins.`,
         done: (_s, picked) => picked === "players",
         target: "players",
+      },
+      {
+        instruction: `Who's in danger? ${press} the player with the least health.`,
+        why: "The list is sorted by health, most first.",
+        hint: `Find the smallest number in the list. It's the last player, at ${lowest.health} health. ${press} that player.`,
+        praise: `Right, ${lowest.health} health is the least. At stage ${s}, a loss costs ${stageBaseDamage(s)} health, plus ${rules.playerDamagePerUnit} for each enemy unit left standing. So ${lossWords} would knock this player out.`,
+        done: (_s, _p, _f, at) => at?.player === lowest.name,
+        notQuite: (_s, _p, _f, at) => {
+          if (at?.part && at.part !== "players") return `That's not the player list. ${press} a player in the list.`;
+          const player = at?.player ? screen.players.find((p) => p.name === at.player) : undefined;
+          if (!player || player.name === lowest.name) return null;
+          return `${player.you ? "That's you, on" : "That player has"} ${player.health} health. Look for a smaller number.`;
+        },
       },
     ],
   };
 }
 
+/** What a round brings, for lesson 2's next-round task: the game's icon and the round kind. */
+const ROUND_KINDS: Record<RoundKind, string> = {
+  fight: "Crossed swords mean a fight against another player.",
+  augment: "It's an augment round: you pick a bonus that lasts for the rest of the game.",
+  carousel: "It's the carousel: every player grabs a unit holding an item.",
+  monster: "It's a monster round: you fight monsters that drop gold and components.",
+  encounter: "It's the opening encounter, a random event that starts the game.",
+};
+
 function gameFlow({ screen, press = "Click" }: PracticeContext): PracticePlan {
-  return {
-    mode: "look",
-    highlight: "shop",
-    tasks: [
-      {
-        instruction: `${press} the stage tracker on the picture: the part that shows which round you are in.`,
-        hint: `Look at the top middle. "${screen.stage}" means stage ${screen.stage.split("-")[0]}, round ${screen.stage.split("-")[1]}. ${press} it in the picture, or press Stage in the row of part buttons.`,
-        praise: "Right, that's the stage tracker. Each icon is one round of this stage, and the gold one is now. Crossed swords mean a fight against another player.",
-        done: (_s, picked) => picked === "stage",
-        target: "stage",
+  const [s, r] = screen.stage.split("-");
+  const next = screen.rounds.find((round) => round.when === "next");
+  const tasks: PracticeTask[] = [
+    {
+      instruction: `${press} the stage tracker on the picture: the part that shows which round you are in.`,
+      hint: `Look at the top middle. "${screen.stage}" means stage ${s}, round ${r}. ${press} it in the picture, or press Stage in the row of part buttons.`,
+      praise: "Right, that's the stage tracker. Each icon is one round of this stage, and the gold one is now.",
+      done: (_s, picked) => picked === "stage",
+      target: "stage",
+    },
+  ];
+  if (next) {
+    tasks.push({
+      instruction: `${press} the stage tracker's next icon. What kind of round is it?`,
+      why: "The icons after the gold one are the rounds still to come.",
+      hint: `It's the icon just after the gold one, round ${next.name}. ${press} it in the picture.`,
+      praise: `Right, round ${next.name} comes next. ${ROUND_KINDS[next.kind]}`,
+      done: (_s, _p, _f, at) => at?.round === next.name,
+      notQuite: (_s, _p, _f, at) => {
+        if (at?.part && at.part !== "stage") return `That's not the stage tracker. ${press} an icon in the stage tracker.`;
+        const round = at?.round ? screen.rounds.find((x) => x.name === at.round) : undefined;
+        if (!round || round.name === next.name) return null;
+        const which = round.when === "now" ? "the gold one, the round you're in now" : round.when === "past" ? "a round already played" : "later in this stage";
+        return `That's round ${round.name}, ${which}. The next round is the icon just after the gold one.`;
       },
-    ],
-  };
+    });
+  }
+  return { mode: "look", highlight: "shop", tasks };
 }
 
 function gold(ctx: PracticeContext): PracticePlan | null {
@@ -222,20 +274,20 @@ function gold(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Buy a unit and still end on ${target} gold or more.`,
-        why: `Interest: at the end of a round you earn ${rules.interestPerStep} extra gold for every ${target} gold you hold, up to ${rules.maxInterest} a round. The number on a shop card is its cost in gold.`,
+        why: `At the end of a round, you earn interest. Every ${target} gold you hold earns ${rules.interestPerStep} extra gold, up to ${rules.maxInterest} a round. The number on a shop card is its cost in gold.`,
         hint: `You have ${start} gold, so you can spend ${spare} and stay on ${target}. Look for a ${spare}-cost unit and press its card.`,
         praise: `Still on ${target} gold. In a real game that earns interest at the end of the round. Spend what's above each ${target}, and keep the rest.`,
         done: (s, _p, first) => boughtPieces(s, first).length >= 1 && (s?.gold ?? 0) >= target,
         notQuite: (s, _p, first) => {
           if (!s || s.gold >= target) return null;
           // Gold spent on rerolls or experience does not come back.
-          if (s.counts.rerolls + s.counts.xpBought > 0) return `you're on ${s.gold} gold, under ${target}, and gold spent on a reroll or experience doesn't come back. Press Start over and buy a unit only.`;
+          if (s.counts.rerolls + s.counts.xpBought > 0) return `You're on ${s.gold} gold, under ${target}. Gold spent on a reroll or experience doesn't come back. Press Start over and buy a unit only.`;
           if (s.counts.bought < 1) return null;
           const last = boughtPieces(s, first).at(-1);
           const undo = last
-            ? `Sell ${last.unit.name} back to get its gold (press it on your bench, then press Sell), then pick a cheaper card.`
-            : "Sell the unit you bought to get its gold back, then pick a cheaper card.";
-          return `you're on ${s.gold} gold, under ${target}, so this round earns less interest. ${undo}`;
+            ? `Sell ${last.unit.name} to get its gold back: press it on your bench, then press Sell. Then pick a cheaper card.`
+            : "Sell the unit you bought to get its gold back. Then pick a cheaper card.";
+          return `You're on ${s.gold} gold, under ${target}, so this round earns less interest. ${undo}`;
         },
       },
     ],
@@ -275,7 +327,7 @@ function shopAndUpgrades(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Move your 2-star ${copy.name} onto the board so it fights.`,
-        why: "Units on the bench don't fight; only the units on the board do.",
+        why: "Units on the bench don't fight. Only the units on the board do.",
         hint: "Press it on the bench to pick it up, then press an empty space on the board.",
         praise: "Now it fights for you, and your bench has room again.",
         done: (s) => (onBoardAt(s, copy.id)?.stars ?? 0) >= 2,
@@ -316,9 +368,9 @@ function traits({ kit, example }: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `Move ${joiner.name} onto the board to switch on ${trait.name}.`,
-        why: `A trait is a group label units share, and enough different units with it on the board switch on a bonus. ${trait.name} switches on with ${first}, and you have ${first - 1}.`,
+        why: `A trait is a group label units share. Enough different units with it on the board switch on a bonus. ${trait.name} switches on with ${first}, and you have ${first - 1}.`,
         hint: `Press ${joiner.name} on the bench, then press an empty space on the board. Watch the trait list on the left.`,
-        praise: `${trait.name} is on: its box in the trait list lit up. Point at it to read what it gives.`,
+        praise: `${trait.name} is on. Its box in the trait list lit up. Point at it to read what it gives.`,
         done: isOn,
       },
       {
@@ -418,14 +470,14 @@ function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: "Level up or reroll? Make your move.",
-        why: `Your board is full at level ${level}. You own ${owned} copies each of ${both}: one of each fights, and the other waits on your bench. You have ${gold} gold.`,
+        why: `Your board is full at level ${level}. You own ${owned} copies each of ${both}. One of each fights, and the other waits on your bench. You have ${gold} gold.`,
         hint: `Use the lesson's test. Pairs mean roll: each reroll is a chance at the third copy that makes a 2-star. A unit on your bench that would switch on a trait means level. Then press Reroll or Buy XP.`,
-        praise: `Rolling was the right buy: with pairs of ${both}, each reroll is a chance at the third copy that makes a 2-star. Leveling wins instead when the new slot gets a unit worth adding, like one that switches on a trait.`,
+        praise: `Rolling was the right buy. With pairs of ${both}, each reroll is a chance at the third copy that makes a 2-star. Leveling wins instead when the new slot gets a unit worth adding, like one that switches on a trait.`,
         done: rolled,
         notQuite: (s) => {
           if (!s || rolled(s) || s.counts.xpBought < 1) return null;
           const next = s.gold >= rules.rerollCost ? "You still have gold to reroll." : "Press Start over and try the other move.";
-          return `leveling pays off when the new slot gets a unit worth adding, like one that switches on a trait. Second copies of ${both} add no trait, so rolling for the third copy is the better buy. ${next}`;
+          return `Leveling pays off when the new slot gets a unit worth adding, like one that switches on a trait. Second copies of ${both} add no trait. So rolling for the third copy is the better buy. ${next}`;
         },
       },
     ],
@@ -522,26 +574,26 @@ function positioning(ctx: PracticeContext): PracticePlan | null {
     tasks: [
       {
         instruction: `Move ${melee.name} to the front.`,
-        why: `${melee.name} is melee: it fights up close, so it should meet the enemy first. The front rows are the top two rows, nearest the enemy side.`,
+        why: `${melee.name} is melee, so it fights up close. It should meet the enemy first. The front rows are the top two rows, nearest the enemy side.`,
         hint: `Press ${melee.name} in the bottom row, then press any space in the top two rows.`,
         praise: "Tough melee units in front take the first hits.",
         done: (s) => FRONT_ROWS.includes(onBoardAt(s, melee.id)?.row ?? -1),
         notQuite: (s, _p, start) =>
           moved(s, start, melee.id) && !FRONT_ROWS.includes(onBoardAt(s, melee.id)?.row ?? -1)
-            ? "that's still one of the back rows. The front rows are the top two, nearest the enemy."
+            ? "That's still one of the back rows. The front rows are the top two, nearest the enemy."
             : null,
       },
       {
         instruction: `Move ${ranged.name} to the back, guarded by ${melee.name}.`,
-        why: `${ranged.name} is ranged: it attacks from a distance, so it is safer in the back rows. Keep ${melee.name} in front of it or right beside it, on the same side, so enemies reach ${melee.name} first.`,
+        why: `${ranged.name} is ranged, so it attacks from a distance. It is safer in the back rows. Keep ${melee.name} in front of it or right beside it, on the same side. Then enemies reach ${melee.name} first.`,
         hint: `Press ${ranged.name}, then press a space in the bottom two rows, behind ${melee.name} or right beside it.`,
         praise: `${ranged.name} is safe in the back, with ${melee.name} guarding it to take the first hits.`,
         done: (s) => guarded(s, ranged.id),
         notQuite: (s, _p, start) => {
           const carry = onBoardAt(s, ranged.id);
           if (!carry || !moved(s, start, ranged.id)) return null;
-          if (!BACK_ROWS.includes(carry.row)) return "that's still one of the front rows. The back rows are the bottom two.";
-          return `${ranged.name} is in the back, but ${melee.name} isn't in front of it or beside it, so nothing guards it. Move it behind ${melee.name} or right beside it.`;
+          if (!BACK_ROWS.includes(carry.row)) return "That's still one of the front rows. The back rows are the bottom two.";
+          return `${ranged.name} is in the back, but ${melee.name} isn't in front of it or beside it. So nothing guards it. Move it behind ${melee.name} or right beside it.`;
         },
       },
     ],
@@ -674,7 +726,7 @@ function openingMoment(ctx: PracticeContext, t: Team): Moment | null {
     if (!extra || !st) return null;
     const fielded = st.board.map((q) => q.unit);
     const lights = switchedOn(kit, [...fielded, extra.unit]).size > switchedOn(kit, fielded).size;
-    return `${extra.unit.name} pairs with nothing you own${lights ? "" : " and switches on no trait"}, so it adds no upgrade${lights ? "" : " or trait"}. Sell it to get its gold back (press it on your bench, then press Sell).`;
+    return `${extra.unit.name} pairs with nothing you own${lights ? "" : " and switches on no trait"}. So it adds no upgrade${lights ? "" : " or trait"}. Sell it to get its gold back: press it on your bench, then press Sell.`;
   };
   const isOn = (st: SandboxState | null) => (st ? activeTraitIds(st, kit).includes(trait.id) : false);
   const plan: PracticePlan = {
@@ -702,7 +754,7 @@ function openingMoment(ctx: PracticeContext, t: Team): Moment | null {
         instruction: `${trait.name} switches on with ${first} units, and you have ${first - 1} on the board. Buy ${joiner.name} and put it on the board.`,
         why: `${joiner.name} has ${trait.name}, and a trait counts each different unit on the board once.`,
         hint: `Press the ${joiner.name} card to buy it, then press it on your bench and press an empty space on the board. Watch the trait list.`,
-        praise: `${trait.name} is on, so your opening is stronger. If you still lose a fight, a stage ${s} loss costs ${stageBaseDamage(s)} health plus ${rules.playerDamagePerUnit} for each enemy unit left standing, which is fine while you build.`,
+        praise: `${trait.name} is on, so your opening is stronger. You may still lose a fight. A stage ${s} loss costs ${stageBaseDamage(s)} health, plus ${rules.playerDamagePerUnit} for each enemy unit left standing. That's fine while you build.`,
         done: isOn,
         notQuite: (st, _p, first0) => stray(st, first0),
       },
@@ -738,16 +790,16 @@ function itemsMoment(ctx: PracticeContext, t: Team, opening: PracticePlan): Mome
     tasks: [
       {
         instruction: `The monster rounds and the carousel gave you ${WORDS[parts.length] ?? parts.length} components. Combine two of them on one unit.`,
-        why: "Two components on the same unit join into one finished item, and components in storage don't help in any fight.",
+        why: "Two components on the same unit join into one finished item. Components in storage don't help in any fight.",
         hint: `Press a component in the storage on the left, then a unit on the board. Then press a second component and the same unit. For example, ${t.parts[0].name} and ${t.parts[1].name} make ${t.item.name}, an item for ${t.ranged.unit.name}.`,
-        praise: "A finished item: it helps that unit in every fight from now on. Make the next one as soon as your components allow.",
+        praise: "A finished item. It helps that unit in every fight from now on. Make the next one as soon as your components allow.",
         done: finishedOnBoard,
         notQuite: (st) => {
           if (!st || finishedOnBoard(st)) return null;
           const benchItem = st.bench.find((p) => p?.items.some((i) => !i.isComponent));
-          if (benchItem) return `that item is on ${benchItem.unit.name}, on your bench, and the bench doesn't fight. Move ${benchItem.unit.name} onto the board.`;
+          if (benchItem) return `That item is on ${benchItem.unit.name}, on your bench. The bench doesn't fight, so move ${benchItem.unit.name} onto the board.`;
           const single = st.board.filter((p) => p.items.length === 1 && p.items[0].isComponent);
-          if (single.length >= 2) return `components join only on the same unit: ${single[0].unit.name} and ${single[1].unit.name} each hold one. Give a second component to one of them.`;
+          if (single.length >= 2) return `Components join only on the same unit. ${single[0].unit.name} and ${single[1].unit.name} each hold one. Give a second component to one of them.`;
           return null;
         },
       },
@@ -771,7 +823,7 @@ function saveMoment(ctx: PracticeContext): Moment | null {
   const step = Math.floor(gold / rules.interestPerGold) * rules.interestPerGold;
   const owned = unitsOf(board);
   const shop = shopFill(kit, owned, [1, 2, 3, 2, 1], owned);
-  const loss = `a lost fight at stage ${s} costs ${stageBaseDamage(s)} health plus ${rules.playerDamagePerUnit} for each enemy unit left standing`;
+  const loss = `A lost fight at stage ${s} costs ${stageBaseDamage(s)} health, plus ${rules.playerDamagePerUnit} for each enemy unit left standing.`;
   // The low-health version's rerolls show copies of the cheapest unit on the board, so spending can make a 2-star in every set.
   const cheap = [...board].sort((a, b) => a.unit.cost - b.unit.cost)[0].unit;
   const base = (health: number, lost: boolean, seed: number): PracticePlan => ({
@@ -792,9 +844,9 @@ function saveMoment(ctx: PracticeContext): Moment | null {
     ...base(healthy, false, 93),
     tasks: [
       {
-        instruction: `You're healthy, you have ${gold} gold, and nothing on your bench pairs up. Save or spend? Make your move, then press End the round.`,
+        instruction: `You're healthy, with ${gold} gold. Nothing on your bench pairs up. Save or spend? Make your move, then press End the round.`,
         why: `It's the middle of stage ${s}, and you're on ${healthy} health.`,
-        hint: `Use the plan for stages 2 and 3: save toward ${rules.maxInterestGold} gold. Spend only on level ups that keep you on pace, and on cheap copies from the gold above your last full ${rules.interestPerGold}. Then press End the round.`,
+        hint: `Use the plan for stages 2 and 3: save toward ${rules.maxInterestGold} gold. Spend only on level ups that keep you on pace, and on cheap copies. Pay for those copies from the gold above your last full ${rules.interestPerGold}. Then press End the round.`,
         praise: "",
         done: () => false,
       },
@@ -816,7 +868,7 @@ function saveMoment(ctx: PracticeContext): Moment | null {
       const lost = interestFor(start.gold) - interest;
       return {
         well: interest > 0 ? `You still earn +${interest} interest on ${now.gold} gold.` : "You looked for upgrades in the shop.",
-        notQuite: `you gave up ${lost} interest a round by dropping under ${step} gold. At this health, ${loss}, so saving is the stronger call while you're healthy.`,
+        notQuite: `You dropped under ${step} gold, so you gave up ${lost} interest a round. ${loss} At your health, saving is the stronger call.`,
       };
     },
   };
@@ -824,8 +876,8 @@ function saveMoment(ctx: PracticeContext): Moment | null {
     ...base(low, true, 94),
     tasks: [
       {
-        instruction: `Same board and ${gold} gold, but you've lost the last few fights and you're down to ${low} health. Save or spend? Make your move, then press End the round.`,
-        why: `Each lost fight now costs health: ${loss}.`,
+        instruction: `Same board and ${gold} gold. But you've lost the last few fights, and you're down to ${low} health. Save or spend? Make your move, then press End the round.`,
+        why: `Each lost fight now costs health. ${loss}`,
         hint: `When you're losing a lot of health, spend some savings earlier to stop the losses. Reroll for copies of units you own, or buy experience so one more unit fights. Then press End the round.`,
         praise: "",
         done: () => false,
@@ -839,23 +891,23 @@ function saveMoment(ctx: PracticeContext): Moment | null {
       if (now.level > start.level && !leveled && !upgraded)
         return {
           well: `You reached level ${now.level}.`,
-          notQuite: "the new slot is empty, so your board isn't stronger yet. Buy a unit and put it on the board so one more unit fights.",
+          notQuite: "The new slot is empty, so your board isn't stronger yet. Buy a unit and put it on the board, so one more unit fights.",
         };
       if (upgraded || leveled) {
         const gain = upgraded ? "one of your units is 2-star now" : "one more unit fights";
         return {
-          well: `You spent ${spent} gold and your board is stronger now: ${gain}. At ${low} health, stopping the losses matters more than interest, which only pays while you're still in the game.`,
+          well: `You spent ${spent} gold, and your board is stronger now: ${gain}. At ${low} health, stopping the losses matters more than interest. Interest only pays while you're still in the game.`,
           notQuite: null,
         };
       }
       if (spent > 0)
         return {
           well: "You spent gold to look for upgrades.",
-          notQuite: "the gold didn't make your board stronger yet. Buy copies the shop shows of units you own, or buy experience so one more unit fights.",
+          notQuite: "The gold didn't make your board stronger yet. When the shop shows copies of units you own, buy them. Or buy experience, so one more unit fights.",
         };
       return {
         well: `Holding ${now.gold} gold earns you +${interestFor(now.gold)} interest.`,
-        notQuite: `at ${low} health a few more lost fights could knock you out, and ${loss}. Spend some savings to stop the losses: reroll for upgrades, or level up so one more unit fights.`,
+        notQuite: `At ${low} health, a few more losses could knock you out. Spend some savings to stop the losses: reroll for upgrades, or level up so one more unit fights.`,
       };
     },
   };
@@ -893,15 +945,15 @@ function levelMoment(ctx: PracticeContext): Moment | null {
   });
   const slow = (now: SandboxState) =>
     now.gold >= rules.maxInterestGold
-      ? ` You still hold ${now.gold} gold, so interest stays at +${rules.maxInterest}: rolling only the gold above ${rules.maxInterestGold} is slow rolling.`
+      ? ` You still hold ${now.gold} gold, so interest stays at +${rules.maxInterest}. Rolling only the gold above ${rules.maxInterestGold} is slow rolling.`
       : "";
   const pairPlan: PracticePlan = {
     ...common(95, pairs.map((unit) => ({ unit })), [[null, pairs[0]], [null, null, null, pairs[1]]]),
     tasks: [
       {
-        instruction: `Your board is full, and a second copy each of ${both} waits on your bench. Level up or roll? Make your move, then press End the round.`,
-        why: `It's ${round}, when many players reach level ${level + 1}, and you have ${gold} gold.`,
-        hint: `Use lesson 7's test. Pairs mean roll; a unit on your bench that would switch on a trait means level. In stage ${s}, roll only the gold above ${rules.maxInterestGold}, so you keep full interest.`,
+        instruction: `Your board is full. A second copy each of ${both} waits on your bench. Level up or roll? Make your move, then press End the round.`,
+        why: `It's ${round}, when many players reach level ${level + 1}. You have ${gold} gold.`,
+        hint: `Use lesson 7's test. Pairs mean roll. A unit on your bench that would switch on a trait means level. In stage ${s}, roll only the gold above ${rules.maxInterestGold}, so you keep full interest.`,
         praise: "",
         done: () => false,
       },
@@ -912,23 +964,23 @@ function levelMoment(ctx: PracticeContext): Moment | null {
       const found = now.counts.upgrades - start.counts.upgrades;
       const other = " Leveling wins instead when a unit on your bench would switch on a trait.";
       if (rolled) {
-        const well = `Rolling was the right call: with two pairs, each reroll is a chance at a third copy${found > 0 ? `, and you found ${found === 1 ? "one" : "both"}` : ""}.${slow(now)}${other}`;
+        const well = `Rolling was the right call. With two pairs, each reroll is a chance at a third copy${found > 0 ? `, and you found ${found === 1 ? "one" : "both"}` : ""}.${slow(now)}${other}`;
         return {
           well,
           notQuite:
             now.gold < rules.maxInterestGold
-              ? `you dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}. In stage ${s}, roll only the gold above ${rules.maxInterestGold}, and save the big roll for level 8 in stage ${stageOf(usualRound(8))}.`
+              ? `You dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}. In stage ${s}, roll only the gold above ${rules.maxInterestGold}. Save the big roll for level 8 in stage ${stageOf(usualRound(8))}.`
               : null,
         };
       }
       if (leveled)
         return {
           well: `You reached level ${now.level} on pace.`,
-          notQuite: `leveling on pace is fine, but the new slot gets no unit worth adding, because a second copy adds no trait. With pairs of ${both}, also roll the gold above ${rules.maxInterestGold} for the third copies.`,
+          notQuite: `Leveling on pace is fine, but the new slot gets no unit worth adding. A second copy adds no trait. With pairs of ${both}, also roll the gold above ${rules.maxInterestGold} for the third copies.`,
         };
       return {
         well: `You kept full interest on ${now.gold} gold.`,
-        notQuite: `with two pairs on your bench, the gold above ${rules.maxInterestGold} can roll for the third copies while you keep full interest.`,
+        notQuite: `You have two pairs on your bench. The gold above ${rules.maxInterestGold} can roll for the third copies, and you still keep full interest.`,
       };
     },
   };
@@ -947,9 +999,9 @@ function levelMoment(ctx: PracticeContext): Moment | null {
       ...common(96, [{ unit }], []),
       tasks: [
         {
-          instruction: `Your board is full, and ${unit.name} waits on your bench. Level up or roll? Make your move, then press End the round.`,
-          why: `It's ${round}, when many players reach level ${level + 1}, and you have ${gold} gold.`,
-          hint: `Use lesson 7's test. Pairs mean roll; a unit on your bench that would switch on a trait means level. ${unit.name} has ${trait.name}, and you have ${countOf(owned, trait.id)} of the ${trait.breakpoints[0]} it needs.`,
+          instruction: `Your board is full. ${unit.name} waits on your bench. Level up or roll? Make your move, then press End the round.`,
+          why: `It's ${round}, when many players reach level ${level + 1}. You have ${gold} gold.`,
+          hint: `Use lesson 7's test. Pairs mean roll. A unit on your bench that would switch on a trait means level. ${unit.name} has ${trait.name}, and you have ${countOf(owned, trait.id)} of the ${trait.breakpoints[0]} it needs.`,
           praise: "",
           done: () => false,
         },
@@ -960,15 +1012,15 @@ function levelMoment(ctx: PracticeContext): Moment | null {
         const other = " Rolling wins instead when pairs wait on your bench.";
         if (leveled && isOn(now))
           return {
-            well: `Level ${now.level} on pace, and ${unit.name} on the board switches on ${trait.name}.${other}`,
-            notQuite: now.gold < rules.maxInterestGold ? `you dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}.` : null,
+            well: `You reached level ${now.level} on pace, and ${unit.name} on the board switches on ${trait.name}.${other}`,
+            notQuite: now.gold < rules.maxInterestGold ? `You dropped under ${rules.maxInterestGold} gold, so your interest fell to +${interestFor(now.gold)}.` : null,
           };
         if (leveled)
-          return { well: `You reached level ${now.level} on pace.`, notQuite: `move ${unit.name} onto the board: the new slot is what switches on ${trait.name}.` };
+          return { well: `You reached level ${now.level} on pace.`, notQuite: `Move ${unit.name} onto the board. Filling the new slot is what switches on ${trait.name}.` };
         if (rolled)
           return {
             well: now.gold >= rules.maxInterestGold ? "You kept full interest while you looked." : "You looked for upgrades in the shop.",
-            notQuite: `nothing on your bench pairs, so rerolls are a long shot here. Leveling lets ${unit.name} fight and switches on ${trait.name}.`,
+            notQuite: `Nothing on your bench pairs, so rerolls are a long shot here. Leveling lets ${unit.name} fight, and that switches on ${trait.name}.`,
           };
         return {
           well: `You kept full interest on ${now.gold} gold.`,
@@ -1031,9 +1083,9 @@ function positionMoment(ctx: PracticeContext): Moment | null {
     setup: { gold: rules.xpCost, level, board: placeAll(board) },
     tasks: [
       {
-        instruction: `Their strongest units are on the ${sideWord}, and your carry and main tank are out of position. Set up for the next fight, then press End the round.`,
-        why: `Put ${tank.name}, your main tank, in the front rows, and ${carry.name}, your carry, in the back rows on the ${farWord}, guarded.`,
-        hint: `Press a unit, then a space. Put ${carry.name} in one of the bottom two rows on the ${farWord}, and ${tank.name} in the top two rows in front of it or right beside it.`,
+        instruction: `Their strongest units are on the ${sideWord}. Your carry and main tank are out of position. Set up for the next fight, then press End the round.`,
+        why: `Put ${tank.name}, your main tank, in the front rows. Put ${carry.name}, your carry, in the back rows on the ${farWord}, guarded.`,
+        hint: `Press a unit, then a space. Put ${carry.name} in one of the bottom two rows on the ${farWord}. Put ${tank.name} in the top two rows, in front of it or right beside it.`,
         praise: "",
         done: () => false,
       },
@@ -1047,7 +1099,7 @@ function positionMoment(ctx: PracticeContext): Moment | null {
       const safe = guarded(now, carry.id);
       if (tankFront && carryBack && away && safe)
         return {
-          well: `${tank.name} stands in front, and ${carry.name} is in the back on the ${farWord}, with a tank in front of it or beside it. Their strongest units have to get through your front line before they reach your carry.`,
+          well: `${tank.name} stands in front. ${carry.name} is in the back on the ${farWord}, with a tank in front of it or beside it. Their strongest units have to get through your front line before they reach your carry.`,
           notQuite: null,
         };
       const well =
@@ -1063,12 +1115,12 @@ function positionMoment(ctx: PracticeContext): Moment | null {
         : !k
           ? `${tank.name} isn't on the board, so nothing takes the first hits. Put it in the front rows.`
           : !tankFront
-            ? `${tank.name} is your main tank, so it belongs in the top two rows, where it takes the first hits.`
+            ? `${tank.name} is your main tank. It belongs in the top two rows, where it takes the first hits.`
             : !carryBack
               ? `${carry.name} is still in the front rows. A ranged carry attacks from the bottom two rows, where it lasts longer.`
               : !away
                 ? `${carry.name} stands on the same side as their strongest units, so they reach it first. Move it to the ${farWord}.`
-                : `nothing guards ${carry.name}: move ${tank.name} in front of it or right beside it, on the same side.`;
+                : `Nothing guards ${carry.name}. Move ${tank.name} in front of it or right beside it, on the same side.`;
       return { well, notQuite };
     },
   };
@@ -1106,7 +1158,7 @@ function lateMoment(ctx: PracticeContext): Moment | null {
     },
     tasks: [
       {
-        instruction: `You're down to ${health} health with ${gold} gold, and a second copy of ${carry.name} and of ${tank.name} waits on your bench. Spend your gold, then press End the round.`,
+        instruction: `You're down to ${health} health, with ${gold} gold. A second copy of ${carry.name} and of ${tank.name} waits on your bench. Spend your gold, then press End the round.`,
         why: `It's ${stage}. Upgrade ${carry.name} and ${tank.name} first, because they hold your best items.`,
         hint: `Buy the ${tank.name} in the shop, then reroll until a ${carry.name} shows up and buy it. A third copy makes a 2-star.`,
         praise: "",
@@ -1117,22 +1169,22 @@ function lateMoment(ctx: PracticeContext): Moment | null {
       const carryUp = ownsAt(now, carry.id, 2);
       const tankUp = ownsAt(now, tank.id, 2);
       const spent = start.gold - now.gold;
-      const wasted = "gold you hold when you're knocked out is wasted";
+      const wasted = "Gold you hold when you're knocked out is wasted.";
       if (carryUp && tankUp)
         return {
           well: `${carry.name} and ${tank.name} are both 2-star now, so the units holding your best items got stronger. ${
-            now.gold >= rules.rerollCost ? `You still hold ${now.gold} gold: keep rolling or level up, because ${wasted}.` : `Spending it all was right, because ${wasted}.`
+            now.gold >= rules.rerollCost ? `You still hold ${now.gold} gold. Keep rolling or level up. ${wasted}` : `Spending it all was right. ${wasted}`
           }`,
           notQuite: null,
         };
       if (carryUp || tankUp) {
         const up = carryUp ? carry : tank;
         const down = carryUp ? tank : carry;
-        return { well: `${up.name} is 2-star now.`, notQuite: `${down.name} is still 1-star. Keep rolling for its copy: at ${health} health the next loss could knock you out, and ${wasted}.` };
+        return { well: `${up.name} is 2-star now.`, notQuite: `${down.name} is still 1-star. Keep rolling for its copy. At ${health} health, the next loss could knock you out. ${wasted}` };
       }
       return {
         well: spent > 0 ? `You spent ${spent} gold on your team.` : "Your board is set up and ready to fight.",
-        notQuite: `at ${health} health the next loss could knock you out, and ${wasted}. Spend it on ${carry.name} and ${tank.name} first: buy the ${tank.name} in the shop, then reroll for ${carry.name}.`,
+        notQuite: `At ${health} health, the next loss could knock you out. ${wasted} Spend it on ${carry.name} and ${tank.name} first: buy the ${tank.name} in the shop, then reroll for ${carry.name}.`,
       };
     },
   };

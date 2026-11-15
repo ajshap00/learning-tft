@@ -7,6 +7,7 @@ import {
   showsPartRow,
   startPart,
   type Moment,
+  type PicturePress,
   type PracticePlan,
   type PracticeTask,
   type Reply,
@@ -18,6 +19,7 @@ import { Collapse } from "@/components/ui/Collapse";
 import { SCREEN_AREAS, type ScreenAreaId } from "@/components/guide/screen-areas";
 import type { ExampleBoard } from "@/lib/boards/example-steps";
 import { framePractice } from "@/lib/game/practice-frame";
+import type { StageRound } from "@/lib/game/stage-rounds";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
@@ -198,7 +200,10 @@ function Practice({ plan, kit, screen, walk }: { plan: PracticePlan; kit: Sandbo
     (next: Cues) => setCues((c) => (c.asking === next.asking && c.explore === next.explore && c.done === next.done && c.hint === next.hint ? c : next)),
     [],
   );
-  const progress = useProgress(plan, game, picked, first, !walk);
+  // The last press inside the picture (a player row, a round icon), with the task that waited then: a press only counts
+  // for that task, so the press that finishes one task never also finishes the next.
+  const [press, setPress] = useState<Press>(null);
+  const progress = useProgress(plan, game, picked, first, press, !walk);
   // The frame from this round's own moment: its stage, your health and level, the other players at the same point.
   const framed = useMemo(() => (plan.mode === "play" && plan.setup ? framePractice(screen, plan.setup.level, plan.frame) : screen), [plan, screen]);
   // End the round: the coach's reply for the state then. Any change after it (or Start over) puts the button back.
@@ -231,7 +236,7 @@ function Practice({ plan, kit, screen, walk }: { plan: PracticePlan; kit: Sandbo
     <div className="space-y-5">
       <Coach plan={plan} progress={progress} presses={presses} onCues={onCues} moment={moment} />
       {/* While a "press the part" task waits, every part of the picture shows its own outline (GameScreen `asking`), the same for all, so none gives the answer away. */}
-      <div className="min-w-0">
+      <div className="min-w-0" onClick={plan.mode === "look" ? (event) => setPress({ task: progress.current, at: picturePress(event.target, event.clientX, framed.rounds) }) : undefined}>
         {cues.explore && (
           <p className="m-0 mb-3 text-sm font-bold text-sky">
             Every part of the picture can be pressed, and so can the buttons above it.
@@ -263,6 +268,34 @@ function Practice({ plan, kit, screen, walk }: { plan: PracticePlan; kit: Sandbo
   );
 }
 
+/**
+ * Which player row, or which round icon of the stage tracker, a press in the look-around picture landed on. The
+ * rows carry their player's name (`data-player`, components/game/PlayerList); the round icons are small, so a press
+ * anywhere across their row counts for the icon nearest it.
+ */
+function picturePress(target: EventTarget, x: number, rounds: StageRound[]): PicturePress {
+  const el = target instanceof Element ? target : null;
+  const part = el?.closest<HTMLElement>("[data-part]");
+  const at: PicturePress = { part: (part?.dataset.part as ScreenAreaId | undefined) ?? null };
+  const row = el?.closest<HTMLElement>("[data-player]");
+  if (row?.dataset.player) at.player = row.dataset.player;
+  if (part && at.part === "stage") {
+    const icons = [...part.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].find(
+      (box) => box.children.length === rounds.length && [...box.children].every((c) => c instanceof SVGElement),
+    );
+    // Only a press across the row of icons (with a little room at its ends) names a round, not one on the label or the clock.
+    const row = icons?.getBoundingClientRect();
+    if (icons && row && x >= row.left - 6 && x <= row.right + 6) {
+      const centers = [...icons.children].map((c) => {
+        const r = c.getBoundingClientRect();
+        return Math.abs(r.left + r.width / 2 - x);
+      });
+      at.round = rounds[centers.indexOf(Math.min(...centers))]?.name;
+    }
+  }
+  return at;
+}
+
 /** What the coach tells the picture: a "press this part" task waits, the part buttons show, every task is done, the part an open hint is about. */
 type Cues = { asking: boolean; explore: boolean; done: boolean; hint: ScreenAreaId | null };
 
@@ -273,22 +306,28 @@ function advance(
   game: SandboxState | null,
   picked: ScreenAreaId | null,
   first: SandboxState | null,
+  press: Press,
 ): boolean[] {
   const next = [...prev];
   if (plan.checklist) {
     plan.tasks.forEach((task, i) => {
-      const now = task.done(game, picked, first);
+      const now = task.done(game, picked, first, pressFor(press, i));
       next[i] = task.live ? now : prev[i] || now;
     });
   } else {
     let i = next.findIndex((t) => !t);
-    while (i >= 0 && i < plan.tasks.length && plan.tasks[i].done(game, picked, first)) {
+    while (i >= 0 && i < plan.tasks.length && plan.tasks[i].done(game, picked, first, pressFor(press, i))) {
       next[i] = true;
       i++;
     }
   }
   return next.every((t, i) => t === prev[i]) ? prev : next;
 }
+
+/** A press inside the picture and the task that waited when it was made. */
+type Press = { task: number; at: PicturePress } | null;
+/** The press for task `i`: only one made while that task waited. */
+const pressFor = (press: Press, i: number) => (press && press.task === i ? press.at : null);
 
 /** Where the tasks stand: worked out once, read by the coach and by its short copy under the picture. */
 type Progress = {
@@ -314,6 +353,7 @@ function useProgress(
   game: SandboxState | null,
   picked: ScreenAreaId | null,
   first: SandboxState | null,
+  press: Press,
   /** False inside a walk: the walk lights the step's Next once it is over, not each moment. */
   readies = true,
 ): Progress {
@@ -322,7 +362,7 @@ function useProgress(
   // Tasks once done stay done (except checklist items marked live).
   const [ticked, setTicked] = useState<boolean[]>(() => plan.tasks.map(() => false));
   // Worked out while rendering (React's "adjust state on change" pattern), so no extra pass.
-  const advanced = advance(plan, ticked, game, picked, first);
+  const advanced = advance(plan, ticked, game, picked, first, press);
   if (advanced !== ticked) setTicked(advanced);
 
   const doneCount = advanced.filter(Boolean).length;
@@ -334,7 +374,7 @@ function useProgress(
   const current = plan.checklist ? advanced.findIndex((t) => !t) : doneCount;
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
   const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
-  const notQuite = task && !plan.checklist ? (task.notQuite?.(game, picked, first) ?? null) : null;
+  const notQuite = task && !plan.checklist ? (task.notQuite?.(game, picked, first, pressFor(press, current)) ?? null) : null;
   return { ticked: advanced, total, allDone, current, task, lastDone: plan.checklist ? -1 : doneCount - 1, missed, notQuite };
 }
 
@@ -395,7 +435,7 @@ function Coach({
                     )}
                     <p className="text-xl leading-snug font-extrabold">{task.instruction}</p>
                     {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
-                    {missed ? <MissLine key={presses} lead="Not that one: " text={missedLine(missed)} /> : notQuite && <MissLine key={notQuite} lead="Not quite: " text={notQuite} />}
+                    {missed ? <MissLine key={presses} lead="Not that one: " text={missedLine(missed)} /> : notQuite && <MissLine key={notQuite} lead="Not quite. " text={notQuite} />}
                   </div>
                 )}
               </>
@@ -487,7 +527,7 @@ function Coach({
                     <p key={notQuite} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
                       <RetryIcon size={20} className="mt-0.5 shrink-0 text-retry" />
                       <span>
-                        <strong className="font-bold text-retry">Not quite: </strong>
+                        <strong className="font-bold text-retry">Not quite. </strong>
                         {notQuite}
                       </span>
                     </p>
@@ -595,7 +635,7 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
     const line = missed
       ? { lead: "Not that one: ", text: missedLine(missed), key: `m-${presses}` }
       : notQuite
-        ? { lead: "Not quite: ", text: notQuite, key: `n-${notQuite}` }
+        ? { lead: "Not quite. ", text: notQuite, key: `n-${notQuite}` }
         : null;
     return (
       <div ref={box} className="space-y-2">
@@ -647,7 +687,7 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
   const reply = missed
     ? { key: `missed-${presses}`, tone: "no" as const, lead: "Not that one: ", text: missedLine(missed) }
     : notQuite
-      ? { key: `nq-${notQuite}`, tone: "no" as const, lead: "Not quite: ", text: notQuite }
+      ? { key: `nq-${notQuite}`, tone: "no" as const, lead: "Not quite. ", text: notQuite }
       : lastDone >= 0
         ? { key: `done-${lastDone}`, tone: "ok" as const, lead: "Done. ", text: plan.tasks[lastDone].praise }
         : null;
@@ -718,7 +758,7 @@ function ReplyLines({ reply, compact = false }: { reply: Reply; compact?: boolea
         <p className={`m-0 flex gap-2 rounded-control bg-retry-tint ${box}`}>
           <RetryIcon size={size} className="mt-0.5 shrink-0 text-retry" />
           <span>
-            <strong className="font-bold text-retry">Not quite: </strong>
+            <strong className="font-bold text-retry">Not quite. </strong>
             {reply.notQuite}
           </span>
         </p>

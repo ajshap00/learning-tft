@@ -11,8 +11,8 @@
           "id": "tempo-slam-on-holder",
           "title": "Two parts and no carry yet at 4-1",
           "setup": [
-            "It's 4-1. Your board levels to 8 for a 4-cost carry that hasn't arrived yet, so an early unit holds its first two items.",
-            "Two item parts sit on your bench, and together they make your carry's third item, another damage item.",
+            "It's 4-1. Your board levels to 8 for a 4-cost carry that hasn't arrived yet. So an early unit holds its first two items.",
+            "Two item parts sit on your bench. Together they make your carry's third item, another damage item.",
             "Your health is medium, and you've lost your last three fights."
           ],
           "state": {
@@ -39,24 +39,24 @@
             {
               "id": "wait",
               "text": "Keep the parts on the bench until your carry arrives",
-              "risk": "Parts on the bench help in no fights, and a stage 4 loss costs at least {{stageDamage}} health plus the enemy units left."
+              "risk": "Parts on the bench help in no fights. A stage 4 loss costs at least {{stageDamage}} health, plus the enemy units left."
             },
             {
               "id": "tank",
               "text": "Build it and give it to a front-row tank",
-              "risk": "It's a damage item, so a tank gets little from it, and your holder misses the boost."
+              "risk": "It's a damage item, so a tank gets little from it. And your holder misses the boost."
             }
           ],
           "bestOptionId": "slam",
           "matters": [
-            "An item on a unit helps in every fight from then on, while parts on the bench help in none.",
-            "Your health is medium in stage 4, where every loss costs at least {{stageDamage}} health plus the enemy units left.",
+            "An item on a unit helps in every fight from then on. Parts on the bench help in none.",
+            "Your health is medium in stage 4. There, every loss costs at least {{stageDamage}} health, plus the enemy units left.",
             "These two parts make exactly the item your carry wants, so building them now gives nothing up."
           ],
           "why": [
-            "With medium health and three losses in a row, you need strength now, and a finished item is strength straight away.",
-            "Waiting only makes sense for a part you can't use yet, and these parts already make the right item.",
-            "When your carry arrives, sell the holder, and its items go back to your bench, ready to give to the carry."
+            "With medium health and three losses in a row, you need strength now. A finished item is strength straight away.",
+            "Waiting only makes sense for a part you can't use yet. These parts already make the right item.",
+            "When your carry arrives, sell the holder. Its items go back to your bench, ready to give to the carry."
           ],
           "changes": [
             {
@@ -65,14 +65,14 @@
             },
             {
               "if": "If the parts made a different item",
-              "then": "Still build it at medium health if it suits a unit on your board, because a finished item now beats a perfect one later."
+              "then": "Still build it at medium health if it suits a unit on your board. A finished item now beats a perfect one later."
             },
             {
               "if": "If your carry were already on the board",
               "then": "Build the item and give it straight to your carry."
             }
           ],
-          "exception": "If you were healthy, winning and held only one part of your carry's most important item, keeping that part for it could make sense.",
+          "exception": "If you were healthy and winning, and held only one part of your carry's most important item, keeping that part for it could make sense.",
           "figure": {
             "kind": "recipe",
             "item": "carry"
@@ -97,7 +97,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An item that does a similar job is usually enough, and it helps from the next fight on. Parts on the bench help in none, which medium health can't afford."
+          "explanation": "An item that does a similar job is usually enough, and it helps from the next fight on. Parts on the bench help in none. Medium health can't afford that."
         },
         {
           "question": "You gave an item to an early unit, and a better holder for it turns up later. What can you do?",
@@ -135,7 +135,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "High tempo means spending early to win fights now, which keeps your health and can build a win streak. Greedy play does the opposite and spends health instead."
+          "explanation": "High tempo means spending early to win fights now. That keeps your health and can build a win streak. Greedy play does the opposite and spends health instead."
         }
       ]
     },
@@ -147,9 +147,9 @@
           "id": "tempo-slam-while-winning",
           "title": "Three wins and two parts at 2-5",
           "setup": [
-            "It's 2-5 and you've won all three fights so far, with your 2-cost carry already on the board.",
-            "Two item parts sit on your bench, and together they make your carry's first item.",
-            "Your health is high, so it might feel as if there's no rush to build anything."
+            "It's 2-5, and you've won all three fights so far. Your 2-cost carry is already on the board.",
+            "Two item parts sit on your bench. Together they make your carry's first item.",
+            "Your health is high. So it might feel as if there's no rush to build anything."
           ],
           "state": {
             "stage": "2-5",
@@ -185,27 +185,27 @@
           ],
           "bestOptionId": "slam",
           "matters": [
-            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round, so wins right now are worth something.",
+            "Your streak is {{streakLength}} long and pays +{{streakGold}} a round. So wins right now are worth something.",
             "The two parts make exactly your carry's item, and your carry is already on the board to use it.",
-            "Waiting can make sense when you're healthy and winning, but only to keep a part for an item you can't build yet."
+            "Waiting can make sense when you're healthy and winning. But it's only to keep a part for an item you can't build yet."
           ],
           "why": [
-            "Slam early in the game, because almost any finished item makes your board stronger then, and this one is your carry's own.",
+            "Slam early in the game, because almost any finished item makes your board stronger then. And this one is your carry's own.",
             "Building now keeps your board ahead, which keeps the streak and its gold going.",
             "Holding parts that already make the right item only delays the strength they give."
           ],
           "changes": [
             {
               "if": "If no unit on your board can use the item",
-              "then": "Keep the part your carry's most important item needs, because you're healthy and winning and can afford to wait for it."
+              "then": "Keep the part your carry's most important item needs. You're healthy and winning, so you can afford to wait for it."
             },
             {
               "if": "With low health",
-              "then": "Build any useful item now, because you need fights won soon and a finished item helps at once."
+              "then": "Build any useful item now. You need fights won soon, and a finished item helps at once."
             },
             {
               "if": "If your carry weren't on the board",
-              "then": "Build it anyway and give it to an early unit with the same job, then move it when the carry comes."
+              "then": "Build it anyway and give it to an early unit with the same job. Then move it when the carry comes."
             }
           ],
           "figure": {
@@ -232,7 +232,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Health decides most of it. The player at low health needs fights won now, so the item should go on at once, while the healthy player can afford to wait for a better one."
+          "explanation": "Health decides most of it. The player at low health needs fights won now, so the item should go on at once. The healthy player can afford to wait for a better one."
         },
         {
           "question": "Why are early losses easier to accept than late ones?",
@@ -251,7 +251,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while a stage 5 loss with three left costs {{lossStage5With3Units}}. That's why greedy play spends health early, not late."
+          "explanation": "A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health. A stage 5 loss with three left costs {{lossStage5With3Units}}. That's why greedy play spends health early, not late."
         },
         {
           "question": "Your board would be very strong in stage 5, but right now it loses most fights. How would you describe its tempo?",
@@ -291,8 +291,8 @@
           "id": "tempo-greedy-start",
           "title": "Two close losses and a slow board",
           "setup": [
-            "It's 2-3 and you've lost both fights so far, each by only a unit or two.",
-            "Your board levels to 8 later for a 4-cost carry, so for now an early unit holds its first two items.",
+            "It's 2-3, and you've lost both fights so far, each by only a unit or two.",
+            "Your board levels to 8 later for a 4-cost carry. For now, an early unit holds its first two items.",
             "Your health is high, and you're holding a little gold toward interest."
           ],
           "state": {
@@ -313,27 +313,27 @@
             {
               "id": "greedy",
               "text": "Keep your gold, play your strongest units and accept a few losses",
-              "risk": "Each loss costs some health, and if you lose more than you expect, you'll have less health later."
+              "risk": "Each loss costs some health. If you lose more than you expect, you'll have less health later."
             },
             {
               "id": "roll",
               "text": "Roll your gold at level 4 to win now",
-              "risk": "At level 4 the shop is mostly cheap units, and you'd spend the gold this board needs to level up later."
+              "risk": "At level 4, the shop is mostly cheap units. And you'd spend the gold this board needs to level up later."
             },
             {
               "id": "sell",
               "text": "Sell the holder to free gold for more units",
-              "risk": "Its items would sit on the bench and help in no fights, and the gold buys little at this stage."
+              "risk": "Its items would sit on the bench and help in no fights. The gold buys little at this stage."
             }
           ],
           "bestOptionId": "greedy",
           "matters": [
             "Stage 2 losses are cheap: one with three enemy units left costs only {{lossWith3}} health.",
             "Your health is high, so you can afford a few of those.",
-            "Your board's strength comes later, once it levels and its expensive units arrive, so gold saved now builds toward that."
+            "Your board's strength comes later, once it levels and its expensive units arrive. Gold saved now builds toward that."
           ],
           "why": [
-            "Greedy play means saving for later and accepting some losses now, and it fits when health is high and the board is built for later.",
+            "Greedy play means saving for later and accepting some losses now. It fits when health is high and the board is built for later.",
             "Health is something you spend, and early health is the cheapest kind to spend.",
             "Your items are already on the holder, so the board stays as strong as it can be while you save."
           ],
@@ -344,11 +344,11 @@
             },
             {
               "if": "If it were stage 4",
-              "then": "Losses cost far more by then, at least {{damageStage4}} health each, so accepting them on purpose is much harder to afford."
+              "then": "Losses cost far more by then, at least {{damageStage4}} health each. So accepting them on purpose is much harder to afford."
             },
             {
               "if": "If you held two parts",
-              "then": "Build them into an item now, because slamming early is cheap strength even while you save your gold."
+              "then": "Build them into an item now. Slamming early is cheap strength, even while you save your gold."
             }
           ],
           "figure": {
@@ -378,7 +378,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Greedy play spends health on purpose. That only works when you have health to spare and it's still early, while losses are cheap."
+          "explanation": "Greedy play spends health on purpose. That only works when you have health to spare and it's still early. Early losses are cheap."
         },
         {
           "question": "You built an item in stage 2, and now you'd like its parts back for something else. What happens?",
@@ -416,7 +416,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "If you can't make the exact item, one that does the same job is usually fine, such as a different damage item for your carry. It helps from the next fight on."
+          "explanation": "If you can't make the exact item, one that does the same job is usually fine. A different damage item for your carry is an example. It helps from the next fight on."
         }
       ],
       "figures": {

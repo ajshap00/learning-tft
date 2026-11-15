@@ -22,7 +22,7 @@
     {
       "heading": "High tempo or greedy",
       "lines": [
-        "High tempo means spending gold and items early to win fights now, which saves health and can build a win streak.",
+        "High tempo means spending gold and items early to win fights now. That saves health and can build a win streak.",
         "Low tempo, also called greedy play, means saving for later and accepting some losses now.",
         "Health is something you spend, and greedy play spends it on purpose."
       ],
@@ -33,25 +33,25 @@
       "lines": [
         "Slamming means making a finished item straight away from the parts you have.",
         "You build it now instead of waiting for the parts of the perfect item.",
-        "When you hold several parts, look at which one you'll have left after building, because that part decides what you can finish next.",
-        "With three parts you choose which two to build: once your carry is set, leave the part its item needs, and before then, a part that suits many boards."
+        "When you hold several parts, look at which one you'll have left after building. That part decides what you can finish next.",
+        "With three parts, you choose which two to build. Once your carry is set, leave the part its item needs. Before then, leave a part that suits many boards."
       ],
       "figure": {"kind": "recipe", "item": "opening"}
     },
     {
       "heading": "Why slam",
       "lines": [
-        "An item on a unit helps in every fight from then on, while parts on the bench help in none.",
-        "The cost is that your final items may be less perfect, but for a beginner that trade is usually worth it.",
-        "If you can't make the exact item you wanted, one that does the same job, like a different damage item for your carry, is usually fine."
+        "An item on a unit helps in every fight from then on. Parts on the bench help in none.",
+        "The cost is that your final items may be less perfect. For a beginner, that trade is usually worth it.",
+        "If you can't make the exact item you wanted, one that does the same job is usually fine, like a different damage item for your carry."
       ],
       "figure": {"kind": "items", "show": "holder"}
     },
     {
       "heading": "When to slam",
       "lines": [
-        "Your health decides most of it: when it's low, build now, and when it's high, you can afford to wait.",
-        "Early losses are cheap and late ones aren't: a stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while a stage 5 loss with three left costs {{lossStage5With3Units}}.",
+        "Your health decides most of it. When it's low, build now, and when it's high, you can afford to wait.",
+        "Early losses are cheap, and late ones aren't. A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health. A stage 5 loss with three left costs {{lossStage5With3Units}}.",
         "Slam early in the game too, because almost any finished item makes your board stronger then.",
         "A finished item can't be split back into parts, so early on prefer items that many units can use."
       ],
@@ -60,9 +60,9 @@
     {
       "heading": "A stage 2 moment",
       "lines": [
-        "Say it's stage 2, you've lost two fights in a row and two parts sit on your bench.",
-        "Build the item now and give it to your strongest unit, because from the next fight on it helps, while parts on the bench never do.",
-        "If a better holder comes later, sell this one, and the item goes back to your bench so you can move it."
+        "Say it's stage 2, and you've lost two fights in a row. Two parts sit on your bench.",
+        "Build the item now and give it to your strongest unit. From the next fight on, it helps, while parts on the bench never do.",
+        "If a better holder comes later, sell this one. The item goes back to your bench, so you can move it."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "carry"}
     },
@@ -92,8 +92,8 @@
   "inGame": [
     "In stage 2, almost any finished item makes your board stronger.",
     "If you're losing health fast, an item now is worth more than the perfect item later.",
-    "A slammed item isn't stuck where it is: sell its holder later and the item comes back to your bench, ready to give to another unit.",
-    "Greedy play works best while your health is high, so once it's low, it's time to play for tempo.",
+    "A slammed item isn't stuck where it is. Sell its holder later, and the item comes back to your bench, ready to give to another unit.",
+    "Greedy play works best while your health is high. Once it's low, it's time to play for tempo.",
     "Try this next game: when you hold two parts in stage 2, build an item and put it on a unit on your board."
   ],
   "mistake": "Holding a pile of parts on the bench while you wait for the perfect item means they help in no fights at all. Slam them instead, so they help you win fights now.",
@@ -120,7 +120,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Once you build an item, it stays that item: you can't take it apart and build something else. Early on your final board isn't settled, so an item many units can use keeps helping whatever your board becomes."
+      "explanation": "Once you build an item, it stays that item. You can't take it apart and build something else. Early on, your final board isn't settled, so an item many units can use keeps helping whatever your board becomes."
     },
     {
       "question": "It's stage 2, you're losing health and you hold two parts. What does the lesson suggest?",
@@ -139,7 +139,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Both facts point the same way: early on almost any finished item makes your board stronger, and losing health means you need fights won now. Parts on the bench help in no fights."
+      "explanation": "Both facts point the same way. Early on, almost any finished item makes your board stronger. And losing health means you need fights won now. Parts on the bench help in no fights."
     },
     {
       "question": "When can holding a part make sense?",
@@ -158,7 +158,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Holding a part only pays when it finishes your carry's most important item and you can afford to wait, because you're healthy and already winning. When your health is low, build now instead."
+      "explanation": "Holding a part only pays when it finishes your carry's most important item and you can afford to wait. That means you're healthy and already winning. When your health is low, build now instead."
     }
   ]
 }

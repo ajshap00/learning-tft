@@ -11,8 +11,8 @@
           "id": "items-third-on-carry",
           "title": "Your carry's third item at 3-5",
           "setup": [
-            "It's 3-5. Your board stays at level 6 and rolls for a 2-cost carry, which is 1-star and holds two items.",
-            "Two item parts sit on your bench, and together they make your carry's third item, another damage item.",
+            "It's 3-5. Your board stays at level 6 and rolls for a 2-cost carry. The carry is 1-star and holds two items.",
+            "Two item parts sit on your bench. Together they make your carry's third item, another damage item.",
             "Your 3-cost back-row unit holds nothing yet, and your 2-star main tank holds one item."
           ],
           "state": {
@@ -44,17 +44,17 @@
             {
               "id": "tank",
               "text": "Your 2-star main tank",
-              "risk": "It's a damage item, and your tank's job is to take hits, so it does far less there."
+              "risk": "It's a damage item, and your tank's job is to take hits. So it does far less there."
             }
           ],
           "bestOptionId": "carry",
           "matters": [
-            "Your carry holds two items, and a unit can hold at most {{itemsPerUnit}}, so it has room for one more.",
+            "Your carry holds two items, and a unit can hold at most {{itemsPerUnit}}. So it has room for one more.",
             "Damage items go on your carry, and defensive items on your main tank.",
-            "Items add up, so each extra item on the same carry makes it a bigger threat than the same item would on a second unit."
+            "Items add up. Each extra item on the same carry makes it a bigger threat than the same item would on a second unit."
           ],
           "why": [
-            "Your carry and main tank come first, and this is a damage item, so it belongs on your carry.",
+            "Your carry and main tank come first. This is a damage item, so it belongs on your carry.",
             "A stacked carry can win fights almost alone, which a spread of single items rarely does.",
             "Your carry stays the same unit when it upgrades, so these items keep working as it gets stronger."
           ],
@@ -96,7 +96,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Items add up, so {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units. A damage item on a tank also does little, because its job is taking hits."
+          "explanation": "Items add up. Giving one carry {{itemsPerUnit}} good items beats giving one each to {{itemsPerUnit}} units. A damage item on a tank also does little, because its job is taking hits."
         },
         {
           "question": "Your carry's card says Magic. Which kind of damage item suits it best?",
@@ -134,7 +134,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Ask which unit stays alive and fighting the longest. A unit that falls in the first seconds gets little from any item, while a carry kept safe uses it all fight."
+          "explanation": "Ask which unit stays alive and fighting the longest. A unit that falls in the first seconds gets little from any item. A carry kept safe uses it all fight."
         }
       ],
       "figures": {
@@ -152,7 +152,7 @@
           "id": "items-holder-upgrade",
           "title": "Your holder's third copy at 2-5",
           "setup": [
-            "It's 2-5. Your board levels to 8 later for a 4-cost carry, so for now an early unit with the same job holds its first two items.",
+            "It's 2-5. Your board levels to 8 later for a 4-cost carry. For now, an early unit with the same job holds its first two items.",
             "A second copy of that holder sits on your bench, and the shop now offers the third.",
             "Your health is high, and you have a little gold saved toward interest."
           ],
@@ -180,7 +180,7 @@
             {
               "id": "move",
               "text": "Sell the holder and give its items to a front-row unit",
-              "risk": "Your front units are tanks, and these items are for a damage dealer like your carry, so they'd do far less there."
+              "risk": "Your front units are tanks, and these items are for a damage dealer like your carry. So they'd do far less there."
             },
             {
               "id": "skip",
@@ -190,12 +190,12 @@
           ],
           "bestOptionId": "buy",
           "matters": [
-            "A unit keeps its items when it upgrades, so the 2-star holder still has both items with no moving needed.",
-            "A 2-star has much more health and attack damage than the same unit at 1 star, so it makes a better holder.",
+            "A unit keeps its items when it upgrades. So the 2-star holder still has both items, with no moving needed.",
+            "A 2-star has much more health and attack damage than the same unit at 1 star. So it makes a better holder.",
             "The holder has the same job as your future carry, so the items suit it until the carry arrives."
           ],
           "why": [
-            "An item holder carries items for now, and the stronger the holder, the more those items do in every fight.",
+            "An item holder carries items for now. The stronger the holder, the more those items do in every fight.",
             "One unit's price upgrades the holder, so its items do more in every fight from now on.",
             "Your carry is still stages away, so the items will sit on this holder for a while yet."
           ],
@@ -237,7 +237,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Your carry is your main damage dealer and your main tank is the front unit that takes the most hits, so these two get items first."
+          "explanation": "Your carry is your main damage dealer. Your main tank is the front unit that takes the most hits. So these two get items first."
         },
         {
           "question": "You've built a support item that neither your carry nor your main tank needs. Where does it go?",
@@ -256,7 +256,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Damage items go on your carry and defensive items on your main tank, while leftover or support items go on your other units, where they still help in every fight."
+          "explanation": "Damage items go on your carry, and defensive items on your main tank. Leftover or support items go on your other units, where they still help in every fight."
         },
         {
           "question": "Your carry hasn't arrived yet, and you've built a damage item for it. Who holds it for now?",
@@ -275,7 +275,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Give the damage item to a holder with the same job and move it later. It helps in every fight meanwhile, while an item on the bench helps in none."
+          "explanation": "Give the damage item to a holder with the same job and move it later. It helps in every fight meanwhile. An item on the bench helps in none."
         }
       ]
     },
@@ -287,9 +287,9 @@
           "id": "items-tank-mix",
           "title": "Your main tank's next item at 4-5",
           "setup": [
-            "It's 4-5. Your board levels high for a 5-cost carry, and your main tank holds one item, which adds health.",
+            "It's 4-5. Your board levels high for a 5-cost carry. Your main tank holds one item, which adds health.",
             "Most of the boards that have beaten you lately deal attack damage.",
-            "You'll build one more defensive item soon, and you can aim for one that adds more health or one that adds armor."
+            "You'll build one more defensive item soon. You can aim for one that adds more health, or one that adds armor."
           ],
           "state": {
             "stage": "4-5",
@@ -314,7 +314,7 @@
             {
               "id": "health",
               "text": "A second health item, for your main tank",
-              "risk": "More health helps, but armor would cut every hit from those attack damage boards, so a mix lasts longer."
+              "risk": "More health helps. But armor would cut every hit from those attack damage boards, so a mix lasts longer."
             },
             {
               "id": "holder",
@@ -325,7 +325,7 @@
           "bestOptionId": "armor",
           "matters": [
             "Your main tank already has health, so a second health item adds more of what it has.",
-            "Armor only cuts attack damage and magic resist only cuts magic damage, so what you face decides which helps.",
+            "Armor only cuts attack damage, and magic resist only cuts magic damage. So what you face decides which helps.",
             "The boards beating you deal attack damage, which is exactly what armor cuts."
           ],
           "why": [
@@ -409,7 +409,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Your carry and main tank get items before anyone else: damage items on the carry, defensive items on the main tank, and leftovers on other units."
+          "explanation": "Your carry and main tank get items before anyone else. Damage items go on the carry, defensive items on the main tank, and leftovers on other units."
         }
       ],
       "figures": {

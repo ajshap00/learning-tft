@@ -8,14 +8,14 @@
   "icon": "transition",
   "goal": "change your board a few units at a time as the game goes on.",
   "visual": "board-stages",
-  "visualAlt": "One recommended board from this set at three points, following its own plan: the cheap units it opens with, the board once early units have made way for stronger ones, and the finished board with its expensive units and the items on its carry.",
+  "visualAlt": "One recommended board from this set at three points, following its own plan. It shows the cheap units it opens with and the board once early units have made way for stronger ones. Then comes the finished board, with its expensive units and the items on its carry.",
   "pictureTask": "Press Early, Mid and Late, and watch which units are swapped in at each step.",
   "sections": [
     {
       "heading": "Early game: stage 2",
       "lines": [
-        "In stage 2, the early game, play the strongest board the shop gives you, using cheap units upgraded to 2-star where you can.",
-        "Any trait that turns on helps, and you can keep pairs on your bench while you look for the third copy."
+        "In stage 2, the early game, play the strongest board the shop gives you. Use cheap units upgraded to 2-star where you can.",
+        "Any trait that turns on helps. You can keep pairs on your bench while you look for the third copy."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "none", "traits": true}
     },
@@ -23,7 +23,7 @@
       "heading": "Mid game: stage 3",
       "lines": [
         "In stage 3, the mid game, start moving toward your planned board.",
-        "Replace your weakest unit with a stronger one that shares a trait, and make only one or two swaps at a time."
+        "Replace your weakest unit with a stronger one that shares a trait. Make only one or two swaps at a time."
       ],
       "figure": {"kind": "board", "step": "mid", "highlight": "none", "traits": true}
     },
@@ -31,9 +31,9 @@
       "heading": "Late game: from stage 4",
       "lines": [
         "From stage 4, the late game, add the expensive units that finish your board.",
-        "They replace the early units that were holding your items, so move those items to your final carry and tank.",
+        "They replace the early units that were holding your items. So move those items to your final carry and tank.",
         "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
-        "By stage 5, saved gold does little for you, so spend it on upgrades rather than holding on to it."
+        "By stage 5, saved gold does little for you. So spend it on upgrades rather than holding on to it."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "carry"}
     },
@@ -48,8 +48,8 @@
     {
       "heading": "Don't drop 2-stars too soon",
       "lines": [
-        "Early on, an upgraded cheap unit often beats a 1-star expensive one, so don't swap out a 2-star too soon.",
-        "Each star adds a lot, because a 2-star has much more health and hits much harder than the same unit at 1 star.",
+        "Early on, an upgraded cheap unit often beats a 1-star expensive one. So don't swap out a 2-star too soon.",
+        "Each star adds a lot. A 2-star has much more health and hits much harder than the same unit at 1 star.",
         "Wait until the new unit is clearly stronger, then make the swap."
       ],
       "figure": {"kind": "units", "pick": "upgraded-vs-dearer"}
@@ -58,16 +58,16 @@
       "heading": "Moving your items",
       "lines": [
         "Wait until your new carry is on the board before you move any items.",
-        "Then sell the old holder, which puts its items back on your bench, and give them to the new carry.",
-        "Until then, the holder's items keep winning you fights, which is why you don't move them early."
+        "Then sell the old holder. Its items go back on your bench, and you give them to the new carry.",
+        "Until then, the holder's items keep winning you fights. That's why you don't move them early."
       ],
       "figure": {"kind": "items", "show": "holder"}
     },
     {
       "heading": "Don't switch traits off",
       "lines": [
-        "A common mistake is a swap that turns a trait off: the new unit can be stronger while the whole board gets weaker.",
-        "Before you swap, check your traits, and if one would switch off, wait until you hold the unit that keeps it on."
+        "A common mistake is a swap that turns a trait off. The new unit can be stronger, while the whole board gets weaker.",
+        "Before you swap, check your traits. If one would switch off, wait until you hold the unit that keeps it on."
       ],
       "figure": {"kind": "trait", "show": "ladder"}
     }
@@ -89,7 +89,7 @@
   "inGame": [
     "Stage 2 is about saving health with whatever the shop gives you.",
     "Save toward {{maxInterestGold}} gold in stages 2 and 3, apart from level ups that keep pace, then roll big at level 8 in stage 4, where pricier units show up. From stage 5 spend freely; at low health, or on a board that rolls at a low level, spend earlier.",
-    "After you level up, the shop offers pricier units more often, which makes it a good time for a swap.",
+    "After you level up, the shop offers pricier units more often. That makes it a good time for a swap.",
     "Your bench is small, so keep only the pieces you plan to swap in.",
     "Check your traits after every swap, because a swap that turns a trait off can make you weaker."
   ],
@@ -136,7 +136,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Swapping most of the board in one round risks switching traits off and dropping 2-stars too soon, and waiting for a 3-star carry leaves you on a stage 2 board."
+      "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Swapping most of the board in one round risks switching traits off and dropping 2-stars too soon. Waiting for a 3-star carry leaves you on a stage 2 board."
     },
     {
       "question": "Early in the game, which is often stronger?",

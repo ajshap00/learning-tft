@@ -64,20 +64,22 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
           )}
         </span>
         {/* The same fade on every tile: solid under the words, clear over the upper art. */}
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface from-30% via-surface/85 via-50% to-transparent to-78% transition-colors duration-fast group-hover/tile:from-raised group-hover/tile:via-raised/85" />
+        {/* Phones: a lower fade over the shorter word block, so the face band stays clear. */}
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface from-25% via-surface/85 via-45% to-transparent to-68% transition-colors duration-fast group-hover/tile:from-raised group-hover/tile:via-raised/85 sm:from-30% sm:via-50% sm:to-78%" />
       </span>
 
       {/* The link over the whole tile; the words below are read as its name and description. */}
       <a href={href} onClick={onOpen} data-tile={record.cardId ?? record.id} aria-labelledby={nameId} aria-describedby={factsId} className="absolute inset-0 z-[1] rounded-card outline-none" />
 
-      <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-2 pb-2 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3">
+      <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-1.5 pb-2 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3">
         {/* Two lines kept for the name, the last line at the same height on every tile. */}
-        <span id={nameId} className="flex min-h-[2lh] items-end text-[0.9375rem] leading-tight font-bold text-ink [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] sm:text-lg">
+        <span id={nameId} className="flex min-h-[2lh] items-end text-[0.8125rem] leading-tight font-bold text-ink [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] sm:text-lg">
           <span className="line-clamp-2">{record.name}</span>
         </span>
         <span id={factsId} className="flex flex-col">
-          {/* Requirement badges: the item's picture and name, a pink edge, so they never read as plain facts. */}
-          <span className="mt-1 flex h-5 min-w-0 gap-1 overflow-hidden">
+          {/* Requirement badges: the item's picture and name, a pink edge, so they never read as plain facts.
+              Phones keep the row only when there is a badge: two tiles a row need no line-up, and the art needs the room. */}
+          <span className={`mt-1 h-5 min-w-0 gap-1 overflow-hidden ${requires ? "flex" : "hidden sm:flex"}`}>
             {requires?.map((r) => (
               <span key={r.name} className="inline-flex h-5 min-w-0 shrink items-center gap-1 rounded-full bg-primary/15 pr-2 pl-0.5 text-[0.6875rem] leading-none font-bold text-primary ring-1 ring-primary/50">
                 {r.icon ? <Image src={r.icon} alt="" width={16} height={16} sizes="16px" quality={90} className="size-4 shrink-0 rounded-full" /> : null}
@@ -87,19 +89,24 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
             ))}
           </span>
           {/* Play style, then difficulty and the version count: each on one line, so no tile wraps taller than its row. */}
-          <span className="mt-1 truncate text-xs leading-tight font-bold whitespace-nowrap text-ink sm:text-sm">{record.style.name}</span>
-          <span className="mt-0.5 flex h-4 min-w-0 items-center gap-1 overflow-hidden text-[0.6875rem] leading-4 whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5 sm:text-xs">
-            {record.difficulty && <DifficultyChip difficulty={record.difficulty} bare />}
+          <span className="mt-0.5 truncate text-xs leading-tight font-bold whitespace-nowrap text-ink sm:mt-1 sm:text-sm">{record.style.name}</span>
+          {/* The difficulty never shrinks; on a narrow tile the version count gives way first. */}
+          <span className="mt-0.5 flex h-4 min-w-0 items-center gap-[3px] overflow-hidden text-[0.6875rem] leading-4 whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5 sm:text-xs">
+            {record.difficulty && (
+              <span className="shrink-0">
+                <DifficultyChip difficulty={record.difficulty} bare />
+              </span>
+            )}
             {versions > 1 && (
               <>
                 {record.difficulty && <span aria-hidden="true">·</span>}
-                <span>{versions} versions</span>
+                <span className="min-w-0 truncate">{versions} versions</span>
               </>
             )}
           </span>
         </span>
         {faces.length > 0 && (
-          <span className="pointer-events-auto mt-1 flex items-center gap-1 sm:gap-1.5">
+          <span className="pointer-events-auto mt-1.5 flex items-center gap-1.5 sm:mt-1">
             {faces.map((u, i) => {
               const on = named === u.id;
               // Edge faces anchor their name to the near side, so it stays inside the tile.
@@ -112,8 +119,9 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
                   data-on={on || undefined}
                   onClick={() => setNamed(on ? null : u.id)}
                   onBlur={() => setNamed((n) => (n === u.id ? null : n))}
-                  className="group/face relative size-5 shrink-0 cursor-default rounded-full transition-transform duration-fast ease-snap outline-none hover:z-10 hover:scale-125 focus-visible:z-10 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-focus data-on:z-10 data-on:scale-125 motion-reduce:transition-none sm:size-7"
+                  className="group/face relative size-5 shrink-0 cursor-default rounded-full transition-transform duration-fast ease-snap outline-none before:absolute before:-inset-x-[3px] before:-inset-y-1.5 before:content-[''] hover:z-10 hover:scale-125 focus-visible:z-10 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-focus data-on:z-10 data-on:scale-125 motion-reduce:transition-none sm:size-7 sm:before:hidden"
                 >
+                  {/* Phones: an unseen 26 x 32 px tap area round the 20 px face, out to the gaps' middles. */}
                   <UnitPortrait unit={u} card={false} keyboard={false} sizes="(min-width: 640px) 28px, 20px" quality={90} className={`size-full rounded-full ring-1 ${COST_RING[u.cost] ?? "ring-cost-1"}`} />
                   <span
                     aria-hidden="true"

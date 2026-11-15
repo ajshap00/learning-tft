@@ -90,6 +90,11 @@ describe("what the browser gets", () => {
     // Only rated boards show, and a tile's tier is its board's label.
     const strength = new Map((data?.boards ?? []).map((x) => [x.id, x.strength]));
     for (const t of page.tiles) expect(strength.get(t.cardId!)).toBe(t.tier);
+    // A main board's tile is found by its versions' words too (the grid shows main boards only).
+    for (const b of page.boards.filter((x) => x.variants.length > 0)) {
+      const main = page.tiles.find((t) => t.cardId === b.id)!;
+      for (const id of b.variants) expect(main.search, `${b.id} finds ${id}`).toContain(page.boards.find((x) => x.id === id)!.name.toLowerCase());
+    }
   });
 
   it("a lesson's board picture gets no popularity, strength or tips", () => {

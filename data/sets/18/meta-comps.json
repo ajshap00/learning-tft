@@ -1,5 +1,10 @@
 {
- "_verified": {"patch": "18.6", "checkedOn": "2026-11-13", "scope": "patch", "notes": "Fetched by npm run fetch-meta-boards."},
+ "_verified": {
+  "patch": "18.6",
+  "checkedOn": "2026-11-13",
+  "scope": "patch",
+  "notes": "Fetched by npm run fetch-meta-boards."
+ },
  "checkedOn": "2026-11-13",
  "patch": "18.6",
  "sources": [
@@ -3664,7 +3669,7 @@
   },
   {
    "id": "ezreal-fast-8",
-   "boardId": null,
+   "boardId": "da-18-ezreal-2",
    "carry": "DA_18_Ezreal",
    "carries": [
     "DA_18_Ezreal"
@@ -8218,7 +8223,7 @@
   },
   {
    "id": "morgana-fast-9",
-   "boardId": null,
+   "boardId": "da-18-morgana-2",
    "carry": "DA_18_Morgana",
    "carries": [
     "DA_18_Morgana"
@@ -9015,7 +9020,7 @@
   },
   {
    "id": "ahri-fast-8-2",
-   "boardId": null,
+   "boardId": "da-18-ahri-3",
    "carry": "DA_18_Ahri",
    "carries": [
     "DA_18_Ahri"
@@ -10459,7 +10464,7 @@
   },
   {
    "id": "nidalee-fast-8",
-   "boardId": null,
+   "boardId": "da-18-sivir",
    "carry": "DA_Nidalee18_AP",
    "carries": [
     "DA_Nidalee18_AP"
@@ -14185,7 +14190,7 @@
   },
   {
    "id": "sivir-fast-8",
-   "boardId": null,
+   "boardId": "da-18-sivir-2",
    "carry": "DA_18_Sivir",
    "carries": [
     "DA_18_Sivir"
@@ -15673,7 +15678,7 @@
   },
   {
    "id": "zyra-fast-8",
-   "boardId": null,
+   "boardId": "da-18-zyra-2",
    "carry": "DA_18_Zyra",
    "carries": [
     "DA_18_Zyra"
@@ -16055,7 +16060,7 @@
   },
   {
    "id": "veigar-reroll-5-2",
-   "boardId": null,
+   "boardId": "da-18-veigar-2",
    "carry": "DA_18_Veigar",
    "carries": [
     "DA_18_Veigar"
@@ -16880,7 +16885,7 @@
   },
   {
    "id": "tristana-reroll-7-2",
-   "boardId": null,
+   "boardId": "da-18-tristana-2",
    "carry": "DA_18_Tristana",
    "carries": [
     "DA_18_Tristana"
@@ -17697,7 +17702,7 @@
   },
   {
    "id": "aphelios-fast-9",
-   "boardId": null,
+   "boardId": "da-18-aphelios-4",
    "carry": "DA_18_Aphelios",
    "carries": [
     "DA_18_Aphelios"
@@ -17984,7 +17989,7 @@
   },
   {
    "id": "hecarim-reroll-7",
-   "boardId": null,
+   "boardId": "da-18-hecarim",
    "carry": "DA_18_Hecarim",
    "carries": [
     "DA_18_Hecarim"
@@ -18552,7 +18557,7 @@
   },
   {
    "id": "kha-zix-reroll-7",
-   "boardId": null,
+   "boardId": "da-18-khazix",
    "carry": "DA_18_KhaZix",
    "carries": [
     "DA_18_KhaZix"
@@ -26714,7 +26719,7 @@
   },
   {
    "id": "xayah-reroll-x",
-   "boardId": null,
+   "boardId": "da-18-xayah",
    "carry": "DA_18_Xayah",
    "carries": [
     "DA_18_Xayah"

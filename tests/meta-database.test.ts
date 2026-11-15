@@ -5,7 +5,7 @@ import { BOARD_CONSENSUS, BOARD_STRENGTH } from "@/config/boards";
 import { assessmentOf, consensus, emblemNeed, normalShare, sitesDiffer, weightedSpread, type CompRecord, type MetaComp, type MetaCompsFile } from "@/lib/boards/consensus";
 import { boardUnits, clearPicks, facetOptions, filtersFromQuery, matches, NO_FILTERS, queryOf, suggest, suggestionPool, suggestionRank, type MasterRecord, type UnitFace } from "@/lib/boards/filters";
 import { carriesFit, matchComps, overlap, styleFit } from "../scripts/lib/comp-match.mjs";
-import { boardStatsFromComp, listedOn, promotedGuides } from "../scripts/lib/meta-comps.mjs";
+import { boardStatsFromComp, listedOn, playedComps, promotedGuides } from "../scripts/lib/meta-comps.mjs";
 import { readMetaTftPagePaste, readMobalyticsPaste, readTacticsTagsPaste, namesInTitle } from "../scripts/lib/sources/pasted.mjs";
 import { makeResolver, styleOfLevelling } from "../scripts/lib/sources/record.mjs";
 import { SOURCE_READERS } from "../scripts/lib/sources/index.mjs";
@@ -549,5 +549,45 @@ describe("promotedGuides and listedOn", () => {
     const comp = (listed: string[], guides: string[]) => ({ listedOn: listed, records: guides.map((sourceId) => ({ source: "tftacademy", sourceId })) });
     const file = { comps: [comp(["A", "B", "C"], ["g9", "g2"]), comp(["A", "B"], ["g3"]), comp(["A", "B", "C", "D"], []), comp(["A", "B", "C"], ["g4"])] };
     expect(promotedGuides(file)).toEqual([["g2", "g9"], ["g4"]]);
+  });
+});
+
+describe("playedComps", () => {
+  const sources = [
+    { id: "tftacademy", site: "TFT Academy", kind: "guide", how: "fetched", completeList: true },
+    { id: "metatft", site: "MetaTFT", kind: "stats", how: "fetched", completeList: true },
+    { id: "tactics", site: "tactics.tools", kind: "stats", how: "fetched", completeList: false },
+    { id: "page", site: "MetaTFT", kind: "annotation", how: "pasted", completeList: false },
+  ];
+  const fast9 = { family: "fast" as const, level: 9 };
+  type Rec = { source: string; sourceId: string; difficulty?: string | null; style?: { kind?: string; level?: number }; stats?: { games: number } };
+  const comp = (id: string, boardId: string | null, numbers: { from: string; games: number; share: number }[], records: Rec[] = []) => ({ id, boardId, style: fast9, numbers, records });
+  const rule = { minShare: 0.006, minGames: 1000 };
+
+  it("names unboarded comps over the share line on a complete-list stats site, most played first", () => {
+    const file = {
+      sources,
+      comps: [
+        comp("boarded", "b1", [{ from: "MetaTFT", games: 90000, share: 0.05 }]),
+        comp("low", null, [{ from: "MetaTFT", games: 5000, share: 0.005 }]),
+        comp("partial-only", null, [{ from: "tactics.tools", games: 5000, share: 0.2 }]),
+        comp("few-games", null, [{ from: "MetaTFT", games: 900, share: 0.01 }]),
+        comp("second", null, [{ from: "MetaTFT", games: 20000, share: 0.007 }]),
+        comp("first", null, [{ from: "MetaTFT", games: 40000, share: 0.02 }]),
+      ],
+    };
+    expect(playedComps(file, rule).map((c) => c.comp)).toEqual(["first", "second"]);
+  });
+
+  it("gives the fetched records' ids (guides, then most played clusters), the voted style and difficulty with their sites", () => {
+    const records: Rec[] = [
+      { source: "metatft", sourceId: "m2", difficulty: null, style: { kind: "fast-level", level: 9 }, stats: { games: 100 } },
+      { source: "tftacademy", sourceId: "g7", difficulty: "MEDIUM", style: { kind: "fast-level", level: 8 } },
+      { source: "metatft", sourceId: "m1", difficulty: null, style: { kind: "fast-level", level: 9 }, stats: { games: 900 } },
+      { source: "page", sourceId: "p1", difficulty: "EASY", style: { kind: "fast-level", level: 9 } },
+      { source: "tftacademy", sourceId: "g3", difficulty: "EASY", style: { kind: "fast-level", level: 9 } },
+    ];
+    const [c] = playedComps({ sources, comps: [comp("c", null, [{ from: "MetaTFT", games: 1000, share: 0.01 }], records)] }, rule);
+    expect(c).toEqual({ comp: "c", ids: ["g3", "g7", "m1", "m2"], style: fast9, difficulty: "EASY", styleFrom: ["MetaTFT", "TFT Academy"], difficultyFrom: ["MetaTFT", "TFT Academy"] });
   });
 });

@@ -433,6 +433,53 @@ describe("mergeBoards promote", () => {
   });
 });
 
+describe("mergeBoards heavily played comps", () => {
+  const guide = { style: "4-Cost Fast 8", difficulty: "MEDIUM", early: [], late: [], carousel: [], augmentKinds: [] };
+  const sources = () => [
+    { name: "TFT Academy", boards: [{ ...board(0, "U3", ["U1", "U2", "U3", "U4"]), sourceId: "g1", guide }] },
+    {
+      name: "MetaTFT",
+      boards: [{ ...board(0, "U3", ["U1", "U2", "U3", "U4"]), comp: "m1" }],
+      comps: [
+        { ...board(1, "U3", ["U1", "U3", "U4", "U7"], { U3: ["I1"] }), comp: "m2" },
+        { ...board(2, "U4", ["U1", "U2", "U3", "U4"]), comp: "m3" },
+        { ...board(3, "U4", ["U1", "U2", "U3", "U4", "U5"]), comp: "m4" },
+        { ...board(4, "U6", ["U5", "U6", "U7"]), comp: "m5", levelling: "lvl 7" },
+      ],
+    },
+  ];
+  const fast8 = { family: "fast" as const, level: 8 };
+
+  it("builds a comp's board from its own record, even an unlisted one, after every other board", () => {
+    const r = mergeBoards(sources(), catalog, { perStyle: 0, promote: [{ comp: "u6-reroll-7", ids: ["m5"], style: { family: "reroll", level: 7 }, difficulty: "EASY", styleFrom: ["MetaTFT"], difficultyFrom: ["MetaTFT"] }] });
+    expect(r.boards.map((b) => b.id)).toEqual(["u3", "u6"]);
+    expect(r.boards[1].guide).toMatchObject({ from: "MetaTFT", style: { kind: "reroll", carryCost: 5 }, difficulty: "EASY", early: [], styleFrom: ["MetaTFT"] });
+    expect(r.boards[1].rollLevel).toEqual({ level: 7, from: "MetaTFT" });
+    expect(r.played).toEqual([{ comp: "u6-reroll-7", id: "u6" }]);
+  });
+
+  it("folds a comp with a saved board's carry and play style into it as a variant", () => {
+    const r = mergeBoards(sources(), catalog, { perStyle: 0, promote: [{ comp: "u3-fast-8-2", ids: ["m2"], style: fast8 }] });
+    expect(r.boards[1]).toMatchObject({ id: "u3-2", variantOf: "u3" });
+    expect(r.played).toEqual([{ comp: "u3-fast-8-2", id: "u3-2", variantOf: "u3" }]);
+  });
+
+  it("skips the same units with the same play style as a second take, but keeps them levelled another way", () => {
+    const same = mergeBoards(sources(), catalog, { perStyle: 0, promote: [{ comp: "u4-fast-8", ids: ["m4"], style: fast8 }] });
+    expect(same.boards.map((b) => b.id)).toEqual(["u3"]);
+    expect(same.played[0]).toMatchObject({ comp: "u4-fast-8", id: null, reason: expect.stringContaining("u3") });
+    const other = mergeBoards(sources(), catalog, { perStyle: 0, promote: [{ comp: "u4-fast-9", ids: ["m3"], style: { family: "fast", level: 9 } }] });
+    expect(other.boards.map((b) => b.id)).toEqual(["u3", "u4"]);
+  });
+
+  it("says why a comp was not saved when it is over the cap or on no fetched site", () => {
+    const r = mergeBoards(sources(), catalog, { perStyle: 0, max: 1, promote: [{ comp: "a", ids: ["m5"], style: fast8 }] });
+    expect(r.played).toEqual([{ comp: "a", id: null, reason: "over the cap of 1 boards" }]);
+    const none = mergeBoards(sources(), catalog, { perStyle: 0, promote: [{ comp: "b", ids: ["zzz"], style: fast8 }] });
+    expect(none.played).toEqual([{ comp: "b", id: null, reason: "none of its records is on a fetched site" }]);
+  });
+});
+
 describe("a source's saved patch", () => {
   const context = { setNumber: 18, currentPatch: "18.6", clientNow: "16.22" };
   it("keeps a set-style patch, maps the saved files' client number to the current patch, and keeps any other client number apart", () => {

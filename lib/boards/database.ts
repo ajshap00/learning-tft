@@ -91,7 +91,10 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
   const drafts = ranked.map((c) => {
     const comp = byId.get(c.id)!;
     const view = comp.boardId ? views.get(comp.boardId) : undefined;
-    const carry = faceOf(comp.carry, lookup) ?? { id: comp.carry, name: comp.carry, cost: 0, portraitUrl: null, splashUrl: null };
+    // A comp with a card shows the card's carry, so the tile's art and its name name one unit (a guide can carry
+    // the comp with another of its units than the stats sites do: Sivir, not Nidalee).
+    const carryId = view?.carry.unit.id ?? comp.carry;
+    const carry = faceOf(carryId, lookup) ?? { id: carryId, name: carryId, cost: 0, portraitUrl: null, splashUrl: null };
     const unitIds = comp.board.units.map((u) => u.unit);
     const traits = view ? view.traits.filter((t) => t.active).sort((a, b) => Number(a.count <= 1) - Number(b.count <= 1) || b.count - a.count).map((t) => t.name) : activeTraits(unitIds, lookup);
     const style =
@@ -200,5 +203,12 @@ export function boardsPage(boards: readonly BoardView[], records: readonly Maste
     .map(toTile);
   const at = new Map(tiles.map((t, i) => [t.cardId, i]));
   const shown = shownBoards.slice().sort((a, b) => (at.get(a.id) ?? Infinity) - (at.get(b.id) ?? Infinity));
-  return { boards: shown, tiles, mains: shown.filter((b) => !b.variantOf).map((b) => b.id) };
+  // A main board's tile is found by its versions' words too (a version's name, units and traits): the grid shows
+  // main boards only, so "Elderwood Ezreal" or a trait only a version has still finds its board.
+  const versionWords = new Map(shown.filter((b) => b.variantOf).map((b) => [b.id, tiles.find((t) => t.cardId === b.id)?.search ?? ""]));
+  const searchable = tiles.map((t) => {
+    const versions = (shown.find((b) => b.id === t.cardId)?.variants ?? []).map((id) => versionWords.get(id) ?? "").filter(Boolean);
+    return versions.length ? { ...t, search: [t.search, ...versions].join(" ") } : t;
+  });
+  return { boards: shown, tiles: searchable, mains: shown.filter((b) => !b.variantOf).map((b) => b.id) };
 }

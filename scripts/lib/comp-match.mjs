@@ -330,15 +330,21 @@ export function linkBoards(boards, comps, catalog, readers) {
   for (const b of boards) {
     const from = readerIds(b.guide?.from ?? b.seenOn[0]);
     const keys = keysOf(b.units);
+    const carry = catalog.unit(b.carry)?.key ?? b.carry;
     let best = -1;
     let bestScore = LINK_OVERLAP;
+    let bestCarry = false;
     comps.forEach((c, i) => {
       for (const r of c.records) {
         if (!from.includes(r.source)) continue;
         const s = overlap(keys, keysOf(r.units));
-        if (s >= bestScore && (best === -1 || s > bestScore)) {
+        // On a tie, a record with the board's carry wins: the same units carried by another unit are another comp
+        // (Morgana at level 9 on Elise's reroll units).
+        const sameCarry = Boolean(r.carry) && (catalog.unit(r.carry)?.key ?? r.carry) === carry;
+        if (s >= bestScore && (best === -1 || s > bestScore || (sameCarry && !bestCarry))) {
           best = i;
           bestScore = s;
+          bestCarry = sameCarry;
         }
       }
     });

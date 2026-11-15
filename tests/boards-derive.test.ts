@@ -18,6 +18,8 @@ describe("board wording", () => {
   it("names a board by its top trait and carry, with a second trait when asked", () => {
     expect(boardName(["Alpha", "Beta"], "Hero")).toBe("Alpha Hero");
     expect(boardName(["Alpha", "Beta"], "Hero", true)).toBe("Alpha and Beta Hero");
+    expect(boardName(["Alpha", "Beta", "Gamma"], "Hero", 3)).toBe("Alpha, Beta and Gamma Hero");
+    expect(boardName(["Alpha", "Beta"], "Hero", 3)).toBe("Alpha and Beta Hero");
     expect(boardName([], "Hero")).toBe("Built around Hero");
   });
 

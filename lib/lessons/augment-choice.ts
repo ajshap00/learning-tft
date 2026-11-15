@@ -10,7 +10,12 @@
  * - healthy and early, or healthy and ahead: economy;
  * - several units of a trait: that trait's augment;
  * - pairs on the bench: rerolls;
- * - no plan yet: a direction augment (units or emblems to build around).
+ * - no plan yet: a direction augment (units or emblems to build around);
+ * - at the last augment round the team plan decides (owner, 2026-11-14):
+ *   important units missing key items: an item card ("late-items", which
+ *   comes before the board's plan); otherwise level 9 for 5-cost units:
+ *   economy ("late-nine"), a reroll or level 8 board: combat ("late-fight").
+ *   The validator checks the plan against the saved board's play style.
  *
  * Real augments come from data/sets/<set>/augment-examples.json, chosen by
  * hand and checked here (`validateAugmentExamples`) against the set data and
@@ -35,8 +40,12 @@ export const SLOT_OF: Record<AugmentKind, Slot> = { economy: "economy", combat: 
 export const PAYS = ["gold", "xp", "rerolls", "units"] as const;
 export type Pays = (typeof PAYS)[number];
 
-export const RULES = ["early", "ahead", "low", "trait", "pairs", "no-plan"] as const;
+export const RULES = ["early", "ahead", "low", "trait", "pairs", "no-plan", "late-nine", "late-fight", "late-items"] as const;
 export type Rule = (typeof RULES)[number];
+
+/** The rules for the last augment round, where the team plan decides: the card kind each one wants. */
+export const LATE_RULES = { "late-nine": "economy", "late-fight": "combat", "late-items": "item" } as const satisfies Partial<Record<Rule, AugmentKind>>;
+const isLate = (rule: Rule): rule is keyof typeof LATE_RULES => rule in LATE_RULES;
 
 export const TIERS = ["silver", "gold", "prismatic"] as const;
 export type Tier = (typeof TIERS)[number];
@@ -70,6 +79,11 @@ export function fitOf(rule: Rule, card: FitInput): Fit {
       return card.kind === "economy" && card.pays === "rerolls" ? "best" : card.kind === "direction" ? "poor" : "okay";
     case "no-plan":
       return card.kind === "direction" ? "best" : card.kind === "combat" ? "poor" : "okay";
+    case "late-nine":
+    case "late-fight":
+    case "late-items":
+      // By the last augment round the board is set, so a card that hands you a new plan is a poor fit.
+      return card.kind === LATE_RULES[rule] ? "best" : card.kind === "direction" ? "poor" : "okay";
   }
 }
 
@@ -321,6 +335,8 @@ export type ExamplesCatalogue = {
   item(id: string): { isComponent: boolean } | null;
   /** The units a saved board uses (final, early and late upgrades), or null for an unknown board. */
   boardUnits(id: string): Set<string> | null;
+  /** A saved board's play style (meta-boards.json guide.style: "reroll" or "fast-level", and the level it levels to), or null when unknown. */
+  boardStyle(id: string): { kind: string; level?: number } | null;
 };
 
 /** The rules the checks read from data/rules.json. */
@@ -455,6 +471,7 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
 
   const ids = new Set<string>();
   const firstRound = augmentRoundList(rules.augmentRounds)[0];
+  const lastRound = augmentRoundList(rules.augmentRounds).slice(-1)[0];
   for (const s of file.situations ?? []) {
     const where = `situation ${s.id}`;
     if (!s.id || ids.has(s.id)) say(where, "id is missing or repeated");
@@ -515,6 +532,19 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
     if (s.rule === "pairs" && pairs < g.severalPairs) say(where, `the pairs rule needs ${g.severalPairs} or more pairs on the bench`);
     if (s.rule === "no-plan" && plan) say(where, "no plan means no trait switched on");
     if (s.rule !== "no-plan" && s.rule !== "early" && !plan) say(where, "the board needs a trait switched on (it has a plan)");
+
+    // The last augment round: the team plan decides, and it must be the saved board's.
+    if (RULES.includes(s.rule)) {
+      if (s.round === lastRound && !isLate(s.rule)) say(where, `at ${lastRound} the team plan decides: use a late rule, not ${s.rule}`);
+      if (isLate(s.rule) && s.round !== lastRound) say(where, `${s.rule} is for the last augment round, ${lastRound}`);
+    }
+    const style = cat.boardStyle(s.from);
+    const levelsTo = (level: number) => style?.kind === "fast-level" && style.level === level;
+    if (s.rule === "late-nine") {
+      if (!levelsTo(9)) say(where, `late-nine needs a board that levels to 9, and ${s.from} does not`);
+      if (s.health < g.healthy) say(where, `late-nine means at least ${g.healthy} health`);
+    }
+    if (s.rule === "late-fight" && style?.kind !== "reroll" && !levelsTo(8)) say(where, `late-fight needs a reroll or level 8 board, and ${s.from} is neither`);
 
     // Offers.
     const firsts: Fit[] = [];

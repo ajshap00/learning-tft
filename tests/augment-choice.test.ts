@@ -43,6 +43,7 @@ const cat: ExamplesCatalogue = {
   itemNames: ["Belt"],
   item: (id) => (id === "belt" ? { isComponent: true } : id === "plate" ? { isComponent: false } : null),
   boardUnits: (id) => (id === "board1" ? new Set(Object.keys(UNITS)) : null),
+  boardStyle: (id) => (id === "board1" ? { kind: "reroll" } : null),
 };
 
 const situation = (over: Partial<ExampleSituation> = {}): ExampleSituation => ({
@@ -96,6 +97,21 @@ describe("augment fit rules", () => {
     expect(fitOf("pairs", { kind: "economy", pays: "gold" })).toBe("okay");
     expect(fitOf("no-plan", { kind: "direction" })).toBe("best");
     expect(fitOf("no-plan", { kind: "combat" })).toBe("poor");
+  });
+
+  it("at the last augment round the team plan decides: economy for level 9, combat for a reroll or level 8 board, items when key items are missing", () => {
+    expect(fitOf("late-nine", { kind: "economy", pays: "gold" })).toBe("best");
+    expect(fitOf("late-nine", { kind: "combat" })).toBe("okay");
+    expect(fitOf("late-fight", { kind: "combat" })).toBe("best");
+    expect(fitOf("late-fight", { kind: "item" })).toBe("okay");
+    expect(fitOf("late-fight", { kind: "economy", pays: "xp" })).toBe("okay");
+    expect(fitOf("late-items", { kind: "item" })).toBe("best");
+    expect(fitOf("late-items", { kind: "combat" })).toBe("okay");
+    for (const rule of ["late-nine", "late-fight", "late-items"] as const) {
+      expect(fitOf(rule, { kind: "direction" })).toBe("poor");
+      expect(fitOf(rule, { kind: "trait", playsTrait: true })).toBe("okay");
+      expect(fitOf(rule, { kind: "trait", playsTrait: false })).toBe("poor");
+    }
   });
 
   it("a trait card for a trait you do not play never fits, except while you have no plan", () => {
@@ -161,8 +177,28 @@ describe("augment-examples.json checks", () => {
     // The trait card swapped for the direction card: nothing fits best.
     expect(check(file([{ ...s, offers: { ...s.offers, plan: [{ id: "badge", why: "?" }, { id: "sparks", why: "?" }] } }]))).toEqual([expect.stringMatching(/0 best fits/)]);
     // The same cards at low health: the combat card is the one best fit.
-    const low = situation({ id: "low", rule: "low", round: "4-2", health: 30, streak: -4, trait: undefined });
+    const low = situation({ id: "low", rule: "low", round: "3-2", health: 30, streak: -4, trait: undefined });
     expect(check(file([low]))).toEqual([]);
+  });
+
+  it("keys the last augment round on the team plan, checked against the saved board's play style", () => {
+    const late = (over: Partial<ExampleSituation>) => situation({ id: "late", rule: "late-fight", round: "4-2", health: 50, streak: 0, trait: undefined, ...over });
+    const s = situation();
+    // A reroll board at 4-2: the combat card is the one best fit.
+    expect(check(file([late({})]))).toEqual([]);
+    // Missing key items, whatever the board: the item card leads the fight slot.
+    expect(check(file([late({ rule: "late-items", offers: { ...s.offers, fight: [{ id: "parts", why: "?" }, { id: "punch", why: "?" }] } })]))).toEqual([]);
+    // Level 9 wants a board that levels to 9 and health to spare.
+    const nine = late({ rule: "late-nine", health: 70 });
+    expect(check(file([nine])).join("\n")).toMatch(/late-nine needs a board that levels to 9/);
+    const levelsTo = (level: number) => ({ ...cat, boardStyle: () => ({ kind: "fast-level", level }) });
+    expect(validateAugmentExamples(file([nine]), levelsTo(9), rules)).toEqual([]);
+    expect(validateAugmentExamples(file([late({ rule: "late-nine", health: 50 })]), levelsTo(9), rules).join("\n")).toMatch(/late-nine means at least 60 health/);
+    expect(validateAugmentExamples(file([late({})]), levelsTo(9), rules).join("\n")).toMatch(/late-fight needs a reroll or level 8 board/);
+    expect(validateAugmentExamples(file([late({})]), levelsTo(8), rules)).toEqual([]);
+    // The early rules stop before the last round, and the late ones start there.
+    expect(check(file([situation({ round: "4-2", streak: 0 })])).join("\n")).toMatch(/at 4-2 the team plan decides/);
+    expect(check(file([late({ round: "3-2" })])).join("\n")).toMatch(/late-fight is for the last augment round, 4-2/);
   });
 
   it("a quiz-only moment needs a quiz block", () => {
@@ -234,7 +270,10 @@ describe("the saved augment examples for the current set", () => {
     const view = augmentChoiceView(setNumber, lookup)!;
     expect(view.real).toBe(true);
     expect(view.situations.length).toBeGreaterThanOrEqual(4);
-    expect(new Set(view.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan"]));
+    expect(new Set(view.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan", "late-nine", "late-fight", "late-items"]));
+    // At the last augment round the team plan decides, so every moment there takes a late rule.
+    const last = augmentRoundList(rules.augmentRounds).slice(-1)[0];
+    for (const s of view.situations) expect(s.rule.startsWith("late-"), s.id).toBe(s.facts?.round === last);
     const rounds = augmentRoundList(rules.augmentRounds);
     for (const s of view.situations) {
       expect(rounds).toContain(s.facts?.round);
@@ -254,6 +293,6 @@ describe("the saved augment examples for the current set", () => {
     expect(lesson.situations.some((s) => s.quizOnly)).toBe(false);
     expect(lesson.situations.map((s) => s.id)).toEqual(all.situations.filter((s) => !s.quizOnly).map((s) => s.id));
     expect(all.situations.some((s) => s.quizOnly)).toBe(true);
-    expect(new Set(lesson.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan"]));
+    expect(new Set(lesson.situations.map((s) => s.rule))).toEqual(new Set(["early", "low", "trait", "pairs", "no-plan", "late-nine", "late-fight", "late-items"]));
   });
 });

@@ -146,7 +146,7 @@
           "id": "card-that-fits-the-carry",
           "title": "Two combat cards and a caster carry",
           "setup": [
-            "It's 4-2, your third augment round, and your board is built around a 4-cost carry that casts spells, still 1-star with two items.",
+            "It's 4-2, your third augment round, and you're playing a level 8 board built around a 4-cost carry that casts spells, still 1-star with two items.",
             "Your fights have been close, with wins and losses taking turns.",
             "Your health is medium, and you're offered an economy card, a combat card that boosts attack speed and a combat card that boosts ability power."
           ],
@@ -168,7 +168,7 @@
             {
               "id": "economy",
               "text": "The economy card, for gold over the coming rounds",
-              "risk": "It's the last augment round and your health is medium, so the gold may come too late to matter."
+              "risk": "Your plan is a level 8 board, and by 4-2 that plan wants fights won now, not gold for later."
             },
             {
               "id": "speed",
@@ -184,13 +184,13 @@
           "bestOptionId": "power",
           "matters": [
             "Your carry casts spells, so ability power makes each of its casts hit harder.",
-            "It's the third augment round, so the card has only the rest of this game to pay off.",
+            "It's 4-2 and you're playing a level 8 board, so your team plan points to a combat card.",
             "Your health is medium, and stage 4 losses cost {{stageDamage}} plus the enemy units left."
           ],
           "why": [
             "Judge each new piece by what your board already does: a boost to the stat your carry uses beats a general one.",
             "An attack speed card helps a carry built on attacks far more than a carry that waits to cast.",
-            "With medium health and close fights late in the game, power now is the surer buy, so the combat card that fits beats the economy card."
+            "By 4-2 your team plan decides, and a level 8 board takes combat, so the combat card that fits beats the economy card."
           ],
           "changes": [
             {
@@ -213,7 +213,7 @@
               "Does your carry win by casting spells or by attacking?",
               "Ability power makes each cast hit harder",
               "Attack speed helps a carry built on attacks",
-              "Late in the game, power now is the surer buy"
+              "At 4-2, a level 8 board takes combat"
             ]
           }
         }
@@ -239,23 +239,23 @@
           "explanation": "Ask what your board is missing, using the damage and tank checklists, and prefer the card that fills that gap."
         },
         {
-          "question": "Why does power now suit a late augment round?",
+          "question": "At 4-2, the last augment round, what should decide which kind of card you take?",
           "options": [
             {
               "id": "a",
-              "text": "Combat cards get stronger as the stages go on"
+              "text": "Your health: economy when it's high, combat when it's low"
             },
             {
               "id": "b",
-              "text": "There's little time left to collect what a scaling card pays"
+              "text": "Your team plan: level 9, a reroll or level 8 board, or missing items"
             },
             {
               "id": "c",
-              "text": "Scaling cards cost health to use, which late boards can't spare"
+              "text": "The round: late rounds always want power now"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A reward you won't live to collect is worth nothing, so late in the game, power from the next fight is the surer buy."
+          "explanation": "By 4-2 you should have a team plan, and it decides the card. A level 9 plan for 5-cost units takes economy, a reroll or level 8 board takes combat, and missing key items call for an item card."
         },
         {
           "question": "Why can a card that points one way set your whole plan at the first augment round?",
@@ -280,14 +280,14 @@
     },
     {
       "id": "r3",
-      "label": "New situation: healthy, but close fights",
+      "label": "New situation: healthy reroll board at 4-2",
       "situations": [
         {
           "id": "healthy-late-card",
           "title": "High health and a finished core",
           "setup": [
-            "It's 4-2, your third augment round, and your 3-cost carry and main tank are both 3-star with three items each.",
-            "Your health is high, but you're not ahead: your fights have been close, and two other players have leveled past you.",
+            "It's 4-2, your third augment round, and you're playing a reroll board: your 3-cost carry and main tank are both 3-star with three items each.",
+            "Your health is high and you've won most of your fights, so the economy card is tempting.",
             "You're offered an economy card, a combat card that suits your carry and a trait card for a trait your board doesn't use."
           ],
           "state": {
@@ -308,7 +308,7 @@
             {
               "id": "economy",
               "text": "The economy card, for gold over the coming rounds",
-              "risk": "Your fights are close now, and gold that pays over the coming rounds doesn't win the next one."
+              "risk": "Your reroll board is close to its final board, so gold for later adds less than power for the next fight."
             },
             {
               "id": "combat",
@@ -324,22 +324,22 @@
           "bestOptionId": "combat",
           "matters": [
             "Your carry and main tank are finished, so the shop has little left that makes them stronger.",
-            "It's the last augment round, so the card has only the rest of this game to pay off.",
-            "Your health is high, but your fights are close and two boards have leveled past yours, so you aren't ahead."
+            "It's 4-2, the last augment round, so your team plan decides the card.",
+            "Your health is high, but by 4-2 your plan decides more than your health does."
           ],
           "why": [
-            "Late in the game, power now is usually the better buy, even with high health.",
-            "Close fights call for power now, and a combat card that suits your carry wins fights from the next one.",
+            "By 4-2 your team plan decides, and a reroll board takes combat, even with high health.",
+            "Your board is built, so a combat card that suits your carry makes every fight stronger from the next one.",
             "The trait card is strong in general but weak for this board, because it asks for a new one."
           ],
           "changes": [
             {
               "if": "If the trait card fit your main trait",
-              "then": "It could be the best pick, because it adds power now to units you already field."
+              "then": "It would be a fair pick, since it adds power to units you already field, but at 4-2 a reroll board's best card is still the combat card."
             },
             {
-              "if": "If you were clearly ahead, winning easily",
-              "then": "The economy card would fit, because healthy and ahead you can afford to wait for what it pays."
+              "if": "If your plan were level 9 for 5-cost units",
+              "then": "The economy card would fit, because reaching level 9 and rolling there takes a lot of gold."
             },
             {
               "if": "At the first augment round",

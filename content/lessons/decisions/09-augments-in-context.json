@@ -13,7 +13,7 @@
     "spend-or-save"
   ],
   "visual": "situations",
-  "visualAlt": "Two worked augment picks, a strong opening at the first augment round and a low-health board at the third. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board at that moment built from a recommended board, three augment kinds to choose from and a walkthrough of which fits and why.",
+  "visualAlt": "Two worked augment picks, a strong opening at the first augment round and a low-health level 8 board at the third. Each shows the moment's stage, health, gold and level as fact tiles, a picture of your board at that moment built from a recommended board, three augment kinds to choose from and a walkthrough of which fits and why.",
   "pictureTask": "Pick an augment kind in each one, then read the walkthrough to see what made it fit.",
   "sections": [
     {
@@ -33,11 +33,29 @@
       "lines": [
         "Some augments add power now, while others are scaling: they grow over the game, like gold that keeps paying or a bonus that gets stronger.",
         "Scaling suits high health and an early round, because you have time to collect what it pays.",
-        "Power now suits low health or a late round, because a reward you won't live to collect is worth nothing."
+        "Power now suits low health or close fights, because a reward you won't live to collect is worth nothing."
       ],
       "figure": {
         "kind": "augments",
         "show": "economy"
+      }
+    },
+    {
+      "heading": "By 4-2, your plan decides",
+      "lines": [
+        "By the third augment round you should have settled on a team plan, and that plan, more than your health, decides which card fits.",
+        "Going to level 9 for 5-cost units takes economy, because reaching level 9 and rolling there costs a lot of gold.",
+        "A reroll board, or a level 8 board from the fast 8 plan, takes combat, because it's close to its final board and needs fights won now.",
+        "If important units are missing key items, an item card comes first, whatever the plan, because a carry without its items can't do its job."
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Your plan at 4-2",
+        "items": [
+          "Level 9 for 5-cost units: economy",
+          "Reroll or level 8 board: combat",
+          "Key items missing: an item card"
+        ]
       }
     },
     {
@@ -91,24 +109,28 @@
     {
       "term": "scaling",
       "meaning": "Power that grows over the game rather than arriving now."
+    },
+    {
+      "term": "reroll board",
+      "meaning": "Staying at a low level, rolling for 3-star cheap units."
     }
   ],
   "inGame": [
     "At {{augmentRounds}}, look at your health and board before you read the cards.",
     "If none of the three cards fits, use the reroll before you settle for a poor one.",
     "Read the whole card: some only help one trait, one kind of item or one kind of unit.",
-    "Late in the game, prefer cards that make the next fight stronger.",
+    "At 4-2, name your team plan before you read the cards: level 9, a reroll or level 8 board, or missing items.",
     "Next game, after each augment pick, say in one sentence why it fit this board at this moment."
   ],
   "mistake": "Taking the card that sounds strongest, whatever your board, often leaves you with a bonus that does little. A trait card for a trait you don't play, or an economy card at low health, rarely pays off. Pick for the board and moment you have.",
   "recap": [
-    "Scaling augments need time to pay, so they suit high health and early rounds; low health or late rounds want power now.",
+    "Early, scaling suits high health and power now suits low health or close fights; at the last augment, your plan decides.",
     "Early, a card that points one way can set your plan; by the third augment round, switching boards rarely pays.",
     "An augment adds to a board that already exists, so the card that covers what it lacks usually beats a stronger-sounding one."
   ],
   "checks": [
     {
-      "question": "It's the third augment round, your health is low and your board is mostly built. Which kind of card fits best?",
+      "question": "It's the third augment round, and you're playing a level 8 board that's mostly built, with its key items in place. Which kind of card fits best?",
       "options": [
         {
           "id": "a",
@@ -124,7 +146,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With low health late in the game, a reward that pays later may never arrive. Power now is what keeps you in the game."
+      "explanation": "By the third augment round your team plan decides, and a level 8 board takes combat to win its fights now. Gold pays later, and a new trait asks for a new board."
     },
     {
       "question": "Why can a scaling card be a good pick at the first augment round?",
@@ -143,7 +165,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Scaling needs rounds to pay off, so it adds little to the next few fights. Early, with high health, you have those rounds; late or at low health you don't. Like any card, its value still depends on your board."
+      "explanation": "Scaling needs rounds to pay off, so it adds little to the next few fights. Early, with high health, you have those rounds; at low health you don't. Like any card, its value still depends on your board."
     },
     {
       "question": "A card boosts a trait you play with only one unit, and your board is nearly finished. What's the lesson's view?",
@@ -237,9 +259,9 @@
     },
     {
       "id": "low-late",
-      "title": "Low health at the 4-2 augment",
+      "title": "Low on a level 8 board at 4-2",
       "setup": [
-        "It's 4-2, your third augment round, and your board is mostly built around a 4-cost carry that's still 1-star.",
+        "It's 4-2, your third augment round, and you're playing a level 8 board, mostly built around a 4-cost carry that's still 1-star but holds its items.",
         "Your health is low after a run of losses, and you're offered an economy card, a combat card and a trait card for a trait your board doesn't use."
       ],
       "state": {
@@ -276,26 +298,26 @@
       "bestOptionId": "combat",
       "matters": [
         "Your health is low, and stage 4 losses take {{stageDamage}} plus the enemy units left.",
-        "It's the last augment round, so whatever you take has only the rest of this game to pay off.",
+        "It's 4-2 and your plan is a level 8 board, so your team plan decides the card.",
         "Your board is mostly built, so a card that asks for a new board would cost rounds you don't have."
       ],
       "why": [
-        "At low health late in the game, power now is the only kind that's sure to pay, so the combat card fits.",
+        "By 4-2 your team plan decides, and a level 8 board takes the combat card, because it needs its fights won now.",
         "It strengthens every fight from the next one, which buys time to find your carry's second copy.",
         "The economy card is strong in general but weak for you here, and the trait card is weak for this board at any health."
       ],
       "changes": [
         {
-          "if": "With high health",
-          "then": "An economy or scaling card is still possible, but late in the game, power now is usually the better buy."
+          "if": "With high health and a plan to reach level 9",
+          "then": "Take the economy card: reaching level 9 for 5-cost units and rolling there costs a lot of gold."
         },
         {
           "if": "If the trait card fit your main trait",
-          "then": "It could be the best pick, because it adds power now to units you already field."
+          "then": "It would be a fair pick, since it adds power to units you already field, but at 4-2 a level 8 board's best card is still the combat card."
         },
         {
-          "if": "If an item card filled a missing checklist box",
-          "then": "Prefer it, because fixing what your board lacks can matter more than a general boost."
+          "if": "If your carry were missing its key items",
+          "then": "Take an item card if one is offered: at 4-2, missing key items come before the plan."
         }
       ],
       "figure": {

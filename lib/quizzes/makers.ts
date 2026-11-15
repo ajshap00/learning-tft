@@ -523,8 +523,8 @@ export const makeWhoMoves: Maker = (kit, rng) => {
     key: `who-moves:${stray.id}`,
     kind: "who-moves",
     subject: KIND_SUBJECT["who-moves"],
-    prompt: "Which unit should move before the fight?",
-    context: "Tanks go in front and damage dealers behind. One unit is out of place.",
+    prompt: "Which unit is out of position?",
+    context: "Tanks go in front and damage dealers behind.",
     picture: {
       type: "board",
       board,

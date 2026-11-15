@@ -19,10 +19,10 @@ const MAX_FACES = 5;
  * never a full-width banner), cropped so the unit itself is centred
  * (data/sets/art-focus.json through lib/sets/art-focus; `object-cover`, never
  * stretched), under the same dark fade on every tile. On the fade, in one
- * fixed order with every row's space kept even when it is empty, so titles
- * and rows line up across a grid row: our name (two lines kept), the
- * requirement badges with the item's own picture (lib/boards/requirements),
- * the play style, difficulty · version count, then up to five main units'
+ * fixed order packed from the bottom, so the name sits right on top of the
+ * play style (owner, 2026-11-15): the requirement badges with the item's own
+ * picture (lib/boards/requirements) when there are any, our name, the play
+ * style, difficulty · version count, then up to five main units'
  * faces with thin cost-coloured rings. A face grows a little and names its
  * unit on hover, keyboard focus or a tap. No numbers (owner, 2026-11-15:
  * board statistics are internal only); the tier shows as the section the
@@ -37,6 +37,7 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
   const { carry } = record;
   const nameId = useId();
   const factsId = useId();
+  const reqId = useId();
   const [named, setNamed] = useState<string | null>(null);
   const requires = record.requires?.length ? record.requires : null;
   const faces = record.core.slice(0, MAX_FACES);
@@ -69,18 +70,13 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
       </span>
 
       {/* The link over the whole tile; the words below are read as its name and description. */}
-      <a href={href} onClick={onOpen} data-tile={record.cardId ?? record.id} aria-labelledby={nameId} aria-describedby={factsId} className="absolute inset-0 z-[1] rounded-card outline-none" />
+      <a href={href} onClick={onOpen} data-tile={record.cardId ?? record.id} aria-labelledby={nameId} aria-describedby={requires ? `${reqId} ${factsId}` : factsId} className="absolute inset-0 z-[1] rounded-card outline-none" />
 
       <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-1.5 pb-2 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3">
-        {/* Two lines kept for the name, the last line at the same height on every tile. */}
-        <span id={nameId} className="flex min-h-[2lh] items-end text-[0.8125rem] leading-tight font-bold text-ink [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] sm:text-lg">
-          <span className="line-clamp-2">{record.name}</span>
-        </span>
-        <span id={factsId} className="flex flex-col">
-          {/* Requirement badges: the item's picture and name, a pink edge, so they never read as plain facts.
-              Phones keep the row only when there is a badge: two tiles a row need no line-up, and the art needs the room. */}
-          <span className={`mt-1 h-5 min-w-0 gap-1 overflow-hidden ${requires ? "flex" : "hidden sm:flex"}`}>
-            {requires?.map((r) => (
+        {/* Requirement badges, only when there is one: the item's picture and name, a pink edge, so they never read as plain facts. */}
+        {requires && (
+          <span id={reqId} className="mb-1 flex h-5 min-w-0 gap-1 overflow-hidden">
+            {requires.map((r) => (
               <span key={r.name} className="inline-flex h-5 min-w-0 shrink items-center gap-1 rounded-full bg-primary/15 pr-2 pl-0.5 text-[0.6875rem] leading-none font-bold text-primary ring-1 ring-primary/50">
                 {r.icon ? <Image src={r.icon} alt="" width={16} height={16} sizes="16px" quality={90} className="size-4 shrink-0 rounded-full" /> : null}
                 <span className="sr-only">Requires </span>
@@ -88,6 +84,12 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
               </span>
             ))}
           </span>
+        )}
+        {/* Our name, right on top of the play style, never floating mid-art (owner, 2026-11-15). */}
+        <span id={nameId} className="line-clamp-2 text-[0.8125rem] leading-tight font-bold text-ink [text-shadow:0_1px_3px_rgb(0_0_0/0.85)] sm:text-lg">
+          {record.name}
+        </span>
+        <span id={factsId} className="flex flex-col">
           {/* Play style, then difficulty and the version count: each on one line, so no tile wraps taller than its row. */}
           <span className="mt-0.5 truncate text-xs leading-tight font-bold whitespace-nowrap text-ink sm:mt-1 sm:text-sm">{record.style.name}</span>
           {/* The difficulty never shrinks; on a narrow tile the version count gives way first. */}

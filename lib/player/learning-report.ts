@@ -46,6 +46,8 @@ export type LearningReport = {
   strongest?: ReportSubject;
   /** Lowest graded subject, under the same rule. */
   lowest?: ReportSubject;
+  /** The one graded subject, while only one has a letter (no strongest or lowest yet), so the highlights can still name it. */
+  onlyGraded?: ReportSubject;
   /** The quiz subject to practice next, as the quizzes page picks it (practiseNext). */
   practice: ReportSubject;
   /** The most recently finished lessons (newest first), at most `learnedCount`. */
@@ -132,6 +134,7 @@ export function learningReport(
     subjects: { graded: graded.length, total: grades.length, answered },
     tracks: trackStates,
     ...(strongest && lowest ? { strongest, lowest } : {}),
+    ...(graded.length === 1 ? { onlyGraded: graded[0] } : {}),
     practice,
     learned,
     next,

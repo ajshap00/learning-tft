@@ -72,6 +72,13 @@ describe("learningReport", () => {
     const level = learningReport(TRACKS, emptyProgress(), book({ items: "11110", traits: "11110" }), {});
     expect(level.strongest).toBeUndefined();
     expect(level.lowest).toBeUndefined();
+    expect(level.onlyGraded).toBeUndefined();
+  });
+
+  it("names the one graded subject while it is the only one with a letter", () => {
+    const r = learningReport(TRACKS, emptyProgress(), book({ gold: "10000", items: "11" }), {});
+    expect(r.onlyGraded).toMatchObject({ subject: "gold", letter: "D", name: "Gold" });
+    expect(learningReport(TRACKS, emptyProgress(), book({ items: "11" }), {}).onlyGraded).toBeUndefined();
   });
 
   it("sends the player to a final quiz once its lessons are done and it is not passed", () => {

@@ -15,10 +15,10 @@ import { timeAgo } from "@/lib/format";
 import { seededRng } from "@/lib/game/sandbox";
 import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "@/lib/quizzes/attempt";
 import { choiceNeedsPart, isMix, offeredSubjects, withPart, type RunChoice } from "@/lib/quizzes/bank";
-import { gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
+import { gradeBarScore, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
-import { practiceFromHash } from "@/lib/quizzes/hub";
-import { missedLessons } from "@/lib/quizzes/review";
+import { practiceFromHash, type ReviewLessons } from "@/lib/quizzes/hub";
+import { isLowScore, missedLessons } from "@/lib/quizzes/review";
 import { seenWith } from "@/lib/quizzes/select";
 import type { QuizKit, QuizQuestion, QuizSubject } from "@/lib/quizzes/types";
 import { LessonTiles } from "./LessonTiles";
@@ -47,7 +47,18 @@ type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptR
  * device), so leaving early keeps what was answered. Private: nothing is
  * compared with anyone.
  */
-export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: SubjectIcons; tracks: QuizTrackInfo[] }) {
+export function QuizHome({
+  kit,
+  icons = {},
+  reviewLessons = {},
+  tracks,
+}: {
+  kit: QuizKit;
+  icons?: SubjectIcons;
+  /** Each subject's lesson to read again (hub.ts `reviewLessons`, from the full kit): the gradebook links it under a low grade. */
+  reviewLessons?: ReviewLessons;
+  tracks: QuizTrackInfo[];
+}) {
   const { book, ready } = useGradebook();
   const { attempt: saved, ready: savedReady } = useSavedAttempt();
   const history = useDeviceHistory();
@@ -238,6 +249,7 @@ export function QuizHome({ kit, icons = {}, tracks }: { kit: QuizKit; icons?: Su
         saved={saved}
         ready={ready}
         icons={icons}
+        reviewLessons={reviewLessons}
         tracks={tracks}
         busy={busy}
         failed={failed}
@@ -280,8 +292,9 @@ function changeLine(before: SubjectGrade, now: SubjectGrade): string {
  * and each subject whose gradebook grade moved as a SubjectRow (its letter,
  * word, count and bar). Then "Review answers" (./QuizReview: every question,
  * misses first), then "What next": the lessons the misses link to (most
- * missed first), the next subject or "Try again", the gradebook and all
- * quizzes.
+ * missed first, up to 5), "Try again" first after a low score (or when it
+ * is the next subject anyway), else the next subject first, then the
+ * gradebook and all quizzes. The line under the score names the same step.
  */
 function RunResults({
   tracks,
@@ -308,14 +321,16 @@ function RunResults({
   const { right, total } = finished.result;
   const missed = total - right;
   const changes = gradebookChanges(run.before, after);
-  const lessons = missedLessons(run.questions, run.picks).slice(0, 2);
+  const lessons = missedLessons(run.questions, run.picks);
+  const sameAsNext = run.choice === next;
+  // A low score leads with "Try again" (the next subject waits as the second button), so the line and the main button agree.
+  const againFirst = sameAsNext || isLowScore(right, total);
   const line =
     missed === 0
       ? "Every answer correct. Lovely work."
       : right === 0
-        ? "None this time, and that is how learning starts. The review below shows why each answer wins."
-        : `Look over the ${missed === 1 ? "one" : missed} below, then go again.`;
-  const sameAsNext = run.choice === next;
+        ? "None this time, and that is how learning starts. Read why each answer wins below, then go again."
+        : `Look over the ${missed === 1 ? "one" : missed} below, then ${againFirst ? "go again" : "try the next subject"}.`;
   const name = choiceName(run.choice);
   // "See your score" leaves the page, so focus moves to the results heading instead of falling to the page.
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -361,7 +376,7 @@ function RunResults({
                   key: now.subject,
                   name: choiceName(now.subject),
                   letter: now.letter,
-                  score: now.share === null ? null : now.share * 100,
+                  score: gradeBarScore(now),
                   note: `${now.correct} of ${now.answered} right`,
                 };
                 return (
@@ -388,17 +403,24 @@ function RunResults({
         {lessons.length > 0 && (
           <>
             <p className="mt-1 max-w-prose text-base leading-snug text-ink-muted">
-              {lessons.length === 1 ? "The lesson behind the ones you missed:" : "The lessons behind the ones you missed:"}
+              {`The ${lessons.length === 1 ? "lesson" : "lessons"} behind the ${missed === 1 ? "one" : "ones"} you missed:`}
             </p>
             <LessonTiles lessons={lessons} />
           </>
         )}
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          {sameAsNext ? (
-            <Button size="lg" fullWidth className="sm:w-auto" disabled={busy} onClick={onAgain}>
-              Try again: {name}
-              <ArrowRightIcon />
-            </Button>
+          {againFirst ? (
+            <>
+              <Button size="lg" fullWidth className="sm:w-auto" disabled={busy} onClick={onAgain}>
+                Try again: {name}
+                <ArrowRightIcon />
+              </Button>
+              {!sameAsNext && (
+                <Button size="lg" variant="secondary" fullWidth className="sm:w-auto" disabled={busy} onClick={onNext}>
+                  Next subject: {choiceName(next)}
+                </Button>
+              )}
+            </>
           ) : (
             <>
               <Button size="lg" fullWidth className="sm:w-auto" disabled={busy} onClick={onNext}>

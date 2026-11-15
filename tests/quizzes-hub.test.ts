@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyGradebook, practiseNext, recordAnswer, type Gradebook } from "@/lib/quizzes/gradebook";
-import { lastAnswered, quizHubState, subjectLessons } from "@/lib/quizzes/hub";
+import { lastAnswered, quizHubState, reviewLessons, subjectLessons } from "@/lib/quizzes/hub";
 import type { QuizKit, QuizScenarioData, QuizSubject } from "@/lib/quizzes/types";
 
 const OFFERED: QuizSubject[] = ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "boards", "augments", "item-decisions", "game-decisions"];
@@ -84,5 +84,13 @@ describe("subjectLessons", () => {
     expect(out.boards?.map((l) => l.title)).toEqual(["who-gets", "starter"]);
     expect(out["game-decisions"]?.map((l) => l.title)).toEqual(["streaks", "tempo"]);
     expect(out.gold).toBeUndefined();
+  });
+
+  it("gives each subject's most linked lesson as its lesson to read again", () => {
+    const kit: Pick<QuizKit, "lessons" | "advanced"> = {
+      lessons: { "who-holds-it": lesson("who-gets"), "carry-item": lesson("who-gets"), "board-carry": lesson("starter") },
+      advanced: [],
+    };
+    expect(reviewLessons(kit)).toEqual({ boards: lesson("who-gets") });
   });
 });

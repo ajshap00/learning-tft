@@ -7,6 +7,7 @@ import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
+import { explanationAfterAnswer } from "@/lib/quizzes/review";
 import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 import { QuizPicture } from "./QuizPicture";
@@ -187,7 +188,8 @@ export function QuizQuestionView({
                     <strong className={`block text-lg ${right ? "text-correct" : "text-retry"}`}>
                       {right ? "Correct" : `Not quite. The answer: ${answerText}`}
                     </strong>
-                    {question.explanation}
+                    {/* A miss names the answer in the verdict, so an explanation that opens with it starts after the name. */}
+                    {right ? question.explanation : explanationAfterAnswer(question.explanation, answerText)}
                   </p>
                 </div>
               </div>

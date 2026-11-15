@@ -181,6 +181,26 @@ export function subjectGrade(book: Gradebook, subject: QuizSubject, minAnswers: 
   };
 }
 
+/**
+ * A grade low enough that its lesson is worth reading again: "Getting there"
+ * (C) or "Room to grow" (D). The gradebook row and the Profile highlight then
+ * link that lesson, and a practice quiz scored this low leads with "Try again".
+ */
+export function needsReview(letter: GradeLetter | null): boolean {
+  return letter === "C" || letter === "D";
+}
+
+/**
+ * How full a subject's gradebook bar is, 0 to 100: its share right once it has
+ * a letter, before that its answers toward one (1 of 5 answers is 20), so a
+ * subject with no grade never shows a full bar. Null with no answers.
+ */
+export function gradeBarScore(grade: SubjectGrade, minAnswers: number = QUIZ.minAnswers): number | null {
+  if (grade.answered === 0) return null;
+  if (grade.letter === null) return Math.min(1, grade.answered / minAnswers) * 100;
+  return (grade.share ?? 0) * 100;
+}
+
 export function allGrades(book: Gradebook): SubjectGrade[] {
   return SUBJECT_IDS.map((id) => subjectGrade(book, id));
 }

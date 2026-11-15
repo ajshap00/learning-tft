@@ -58,7 +58,7 @@ export function ItemBar({
             type="button"
             onClick={() => onItem(i)}
             aria-pressed={on}
-            aria-label={`${item.name}${item.isComponent ? ", an item part" : ""}. ${on ? "Picked up" : "Pick up"}`}
+            aria-label={`${item.name}${item.isComponent ? ", a component" : ""}. ${on ? "Picked up" : "Pick up"}`}
             // 40px slots 4px apart: the invisible ::after adds 2px on each side, a 44px tap target that just meets its neighbours'.
             className={`relative size-10 cursor-pointer after:absolute after:-inset-0.5 transition-[box-shadow,translate] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${FILLED} ${
               on ? "-translate-y-0.5 ring-2 ring-accent" : "hover:ring-game-trim"

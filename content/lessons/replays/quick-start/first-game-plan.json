@@ -5,14 +5,14 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: pairs and parts at 2-5",
+      "label": "New situation: pairs and components at 2-5",
       "situations": [
         {
           "id": "first-game-plan-r1-early-game",
-          "title": "Pairs and parts at 2-5",
+          "title": "Pairs and components at 2-5",
           "setup": [
             "It's 2-5, you've won two fights and lost one, and your health is high.",
-            "Two of your units each have a second copy on the bench, and two item parts are waiting to be used.",
+            "Two of your units each have a second copy on the bench, and two components are waiting to be used.",
             "The shop shows a third copy of one of your pairs, and you hold 6 gold."
           ],
           "state": { "stage": "2-5", "health": 94, "gold": 6, "level": 4, "xp": 6, "results": "WLW" },
@@ -21,13 +21,13 @@
           "options": [
             {
               "id": "build",
-              "text": "Buy the copy and combine your parts on your carry",
+              "text": "Buy the copy and combine your components on your carry",
               "risk": "You spend a little gold, though at 6 gold you aren't earning any interest yet, so it costs you nothing there."
             },
             {
               "id": "save",
-              "text": "Save your gold and keep the parts for later",
-              "risk": "Your parts do nothing on the bench, and skipping the copy throws away a cheap 2-star that would make your board stronger now."
+              "text": "Save your gold and keep the components for later",
+              "risk": "Your components do nothing on the bench, and skipping the copy throws away a cheap 2-star that would make your board stronger now."
             },
             {
               "id": "sell",
@@ -39,7 +39,7 @@
           "matters": [
             "In stage 2 the plan is to save, but a cheap copy from the gold above your last full {{interestPerGold}} still fits, and all your gold is above it.",
             "A third copy turns your pair into a 2-star at once, and a cheap 2-star is often stronger than a pricier 1-star.",
-            "Your two parts make one of your carry's items, which helps in every fight from now on."
+            "Your two components make one of your carry's items, which helps in every fight from now on."
           ],
           "why": [
             "Buying the copy and building the item both make your board stronger this round, and both stay useful later.",
@@ -48,7 +48,7 @@
           ],
           "changes": [
             { "if": "If buying dropped you below {{interestStep3Gold}} gold", "then": "Think twice: a cheap upgrade can still be worth it, but dropping below {{interestStep3Gold}} costs you a coin of interest every round." },
-            { "if": "If the parts made a poor item", "then": "Combine them anyway rather than wait, because parts on the bench do nothing." }
+            { "if": "If the components made a poor item", "then": "Combine them anyway rather than wait, because components on the bench do nothing." }
           ]
         }
       ],

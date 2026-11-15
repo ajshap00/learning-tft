@@ -92,6 +92,11 @@ export type SandboxState = {
   board: BoardPiece[];
   /** The item storage. */
   items: ItemView[];
+  /**
+   * Fixed shops for the first rerolls, in order (from `SandboxSetup.rerollShops`): the reroll numbered
+   * `counts.rerolls` (0 first) shows entry `counts.rerolls`, its empty or missing slots rolled. Empty: every reroll rolls.
+   */
+  rerollShops: (UnitView | null)[][];
   event: SandboxEvent | null;
   counts: SandboxCounts;
   nextUid: number;
@@ -202,6 +207,11 @@ export type SandboxSetup = {
   bench?: { unit: UnitView; stars?: number; items?: ItemView[] }[];
   board?: { unit: UnitView; row: number; col: number; stars?: number; items?: ItemView[] }[];
   items?: ItemView[];
+  /**
+   * Fixed shops for the first rerolls, so a lesson can promise a copy is findable in every set: the first
+   * reroll shows the first list, and so on. Slots left out or null are rolled as usual; rerolls past the list roll.
+   */
+  rerollShops?: (UnitView | null)[][];
 };
 
 const NO_COUNTS: SandboxCounts = {
@@ -216,12 +226,18 @@ const NO_COUNTS: SandboxCounts = {
   moves: 0,
 };
 
+/** A shop of `shopSize` slots: the fixed units where given, the rolled ones elsewhere. */
+function fillShop(kit: SandboxKit, fixed: readonly (UnitView | null)[] | undefined, rolled: (UnitView | null)[], keepNull: boolean): (UnitView | null)[] {
+  return Array.from({ length: kit.rules.shopSize }, (_, i) => {
+    if (!fixed || i >= fixed.length) return rolled[i];
+    return fixed[i] ?? (keepNull ? null : rolled[i]);
+  });
+}
+
 export function createSandbox(kit: SandboxKit, setup: SandboxSetup, rng: Rng): SandboxState {
   let uid = 1;
-  const rolled = rollShop(kit, setup.level, rng);
-  const shop = Array.from({ length: kit.rules.shopSize }, (_, i) =>
-    setup.shop && i < setup.shop.length ? setup.shop[i] : rolled[i],
-  );
+  // A fixed first shop keeps a null slot empty (a bought-out slot); a fixed reroll's null slot is rolled.
+  const shop = fillShop(kit, setup.shop, rollShop(kit, setup.level, rng), true);
   const bench: (Piece | null)[] = Array.from({ length: BENCH_SLOTS }, () => null);
   (setup.bench ?? []).slice(0, BENCH_SLOTS).forEach((b, i) => {
     bench[i] = { uid: uid++, unit: b.unit, stars: b.stars ?? 1, items: b.items ?? [] };
@@ -242,6 +258,7 @@ export function createSandbox(kit: SandboxKit, setup: SandboxSetup, rng: Rng): S
     bench,
     board,
     items: setup.items ?? [],
+    rerollShops: setup.rerollShops ?? [],
     event: null,
     counts: { ...NO_COUNTS },
     nextUid: uid,
@@ -403,10 +420,12 @@ export function sell(state: SandboxState, kit: SandboxKit, place: Place): Sandbo
 export function reroll(state: SandboxState, kit: SandboxKit, rng: Rng): SandboxState {
   const cost = kit.rules.rerollCost;
   if (state.gold < cost) return refuse(state, `A reroll costs ${cost} gold and you have ${state.gold}.`);
+  const rolled = rollShop(kit, state.level, rng);
+  const fixed = state.rerollShops[state.counts.rerolls];
   return {
     ...state,
     gold: state.gold - cost,
-    shop: rollShop(kit, state.level, rng),
+    shop: fixed ? fillShop(kit, fixed, rolled, false) : rolled,
     counts: { ...state.counts, rerolls: state.counts.rerolls + 1 },
     event: { ok: true, text: `Rerolled the shop for ${cost} gold: ${kit.rules.shopSize} new units to pick from.` },
   };
@@ -519,7 +538,7 @@ export function giveItem(state: SandboxState, kit: SandboxKit, storageIndex: num
   } else {
     items = [...items, item];
     text = item.isComponent
-      ? `Gave ${item.name} to ${piece.unit.name}. Give it a second part to make a finished item.`
+      ? `Gave ${item.name} to ${piece.unit.name}. Give it a second component to make a finished item.`
       : `Gave ${item.name} to ${piece.unit.name}.`;
   }
 

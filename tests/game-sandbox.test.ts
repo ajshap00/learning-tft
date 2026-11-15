@@ -260,6 +260,27 @@ describe("reroll", () => {
     expect(next.counts.rerolls).toBe(1);
     expect(reroll(next, KIT, seededRng(1)).event).toEqual({ ok: false, text: "A reroll costs 2 gold and you have 1." });
   });
+
+  it("shows the setup's fixed reroll shops in order, rolls their empty slots, then rolls as usual", () => {
+    const s = createSandbox(KIT, { gold: 10, level: 1, shop: [null, null, null, null, null], rerollShops: [[null, E], [D]] }, rng());
+    const first = reroll(s, KIT, seededRng(1));
+    expect(first.shop[1]).toBe(E);
+    expect(first.shop.filter((u, i) => i !== 1).every((u) => u?.cost === 1)).toBe(true);
+    const second = reroll(first, KIT, seededRng(1));
+    expect(second.shop[0]).toBe(D);
+    // Past the list: the same draw as a round with no list.
+    const third = reroll(second, KIT, seededRng(7));
+    const plain = reroll({ ...second, rerollShops: [] }, KIT, seededRng(7));
+    expect(third.shop).toEqual(plain.shop);
+  });
+
+  it("without fixed shops, rerolls exactly as before", () => {
+    const a = createSandbox(KIT, { gold: 10, level: 3 }, seededRng(4));
+    const b = createSandbox(KIT, { gold: 10, level: 3, rerollShops: [] }, seededRng(4));
+    expect(a.shop).toEqual(b.shop);
+    expect(reroll(a, KIT, seededRng(9)).shop).toEqual(reroll(b, KIT, seededRng(9)).shop);
+    expect(reroll(a, KIT, seededRng(9)).shop).toEqual(rollShop(KIT, 3, seededRng(9)));
+  });
 });
 
 describe("buyXp", () => {
@@ -337,7 +358,7 @@ describe("giveItem", () => {
     const one = giveItem(start(), KIT, 0, carry);
     expect(one.board[0].items.map((i) => i.id)).toEqual(["P1"]);
     expect(one.items.map((i) => i.id)).toEqual(["P2", "P3", "F11"]);
-    expect(one.event?.text).toBe("Gave Item P1 to Unit B. Give it a second part to make a finished item.");
+    expect(one.event?.text).toBe("Gave Item P1 to Unit B. Give it a second component to make a finished item.");
     const two = giveItem(one, KIT, 0, carry);
     expect(two.board[0].items.map((i) => i.id)).toEqual(["F12"]);
     expect(two.event?.text).toBe("Item P1 and Item P2 became Item F12 on Unit B.");

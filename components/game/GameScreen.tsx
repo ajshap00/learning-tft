@@ -115,6 +115,7 @@ export function GameScreen({
   parts = true,
   coach,
   variant = "lesson",
+  enemySide,
 }: {
   screen: DemoScreen;
   highlight?: ScreenAreaId;
@@ -152,6 +153,11 @@ export function GameScreen({
   coach?: ReactNode;
   /** "reference": the cheat sheet's phone layout (see above). Lessons keep the default. */
   variant?: "lesson" | "reference";
+  /**
+   * A lesson's static marker over one side of the board's top edge: "their strongest units are on this side" (a
+   * made-up enemy for a positioning task; nothing is simulated).
+   */
+  enemySide?: "left" | "right";
 }) {
   const [picked, setPicked] = useState<ScreenAreaId | null>(startPicked === undefined ? (highlight ?? "board") : startPicked);
   const area = picked ? SCREEN_AREAS[picked] : null;
@@ -482,6 +488,9 @@ export function GameScreen({
       }));
 
   const odds = oddsPercents(game && kit ? shopOddsFor(game.level, kit.rules) : screen.odds);
+  // A lesson's practice round: your row in the player list follows your level as you buy experience (the frame
+  // comes from the lesson, lib/game/practice-frame). The cheat sheet's free round keeps the picture's list.
+  const players = game && !reference ? screen.players.map((p) => (p.you ? { ...p, level: game.level } : p)) : screen.players;
   const xpText = game ? (atTop ? "max" : `${game.xp}/${xpNeed}`) : `${screen.xp.have}/${screen.xp.need}`;
   const fieldedCount = game ? game.board.length : screen.board.length;
 
@@ -682,6 +691,18 @@ export function GameScreen({
               "board",
               "col-start-2 row-start-2 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-5",
               // The board's own ground: a soft lit platform behind the hexes, and the team-size mark over its top edge.
+              // A lesson's enemy marker takes a line of its own above it, on its side, so it never covers a space.
+              <div>
+              {enemySide && (
+                <p aria-hidden="true" className={`m-0 flex ${enemySide === "left" ? "justify-start" : "justify-end"}`}>
+                  <span className="inline-flex animate-pop items-center gap-1 rounded-full bg-retry px-2.5 py-0.5 text-xs leading-tight font-bold whitespace-nowrap text-on-accent shadow-press-quiet">
+                    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                      <path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" />
+                    </svg>
+                    Their strongest units are on this side
+                  </span>
+                </p>
+              )}
               <div className="relative pt-7">
                 <span
                   aria-hidden="true"
@@ -690,6 +711,7 @@ export function GameScreen({
                 <span className="absolute inset-x-0 top-0 flex justify-center">
                   <TeamSizeMark fielded={fieldedCount} allowed={level} spoken={playing} compact />
                 </span>
+
                 <HexBoard
                   lit
                   cardFocus={false}
@@ -698,7 +720,7 @@ export function GameScreen({
                   pieceProps={playing ? (row, col, piece) => (piece ? bind({ kind: "unit", place: { at: "board", row, col } }) : undefined) : undefined}
                   target={aimed?.at === "board" ? aimed : null}
                   inviting={held !== null}
-                  label={playing ? "Your board" : undefined}
+                  label={playing ? `Your board${enemySide ? `. Their strongest units are on the ${enemySide} side` : ""}` : undefined}
                   hexLabel={(row, col, piece) => {
                     // Two front rows nearest the enemy and two back rows, as the positioning lesson teaches.
                     const where = `row ${row + 1} (${row < BOARD_ROWS / 2 ? "front" : "back"}), space ${col + 1}`;
@@ -707,13 +729,14 @@ export function GameScreen({
                     return `${target ? describePiece(target) : piece.unit.name}, board ${where}`;
                   }}
                 />
+              </div>
               </div>,
             )}
 
             {part(
               "players",
               "col-start-3 row-span-3 row-start-1 self-start justify-self-end @max-5xl/screen:col-start-1 @max-5xl/screen:row-span-1 @max-5xl/screen:row-start-2 @max-5xl/screen:justify-self-stretch",
-              <PlayerList players={screen.players} />,
+              <PlayerList players={players} />,
             )}
 
             {part(
@@ -801,7 +824,13 @@ export function GameScreen({
               {part(
                 "gold",
                 "absolute -top-6 left-1/2 z-10 -translate-x-1/2",
-                <GoldTab gold={gold} streak={screen.winStreak} spoken={playing} floats={playing} />,
+                <GoldTab
+                  gold={gold}
+                  streak={screen.winStreak > 0 ? screen.winStreak : undefined}
+                  streakKind={screen.streakKind}
+                  spoken={playing}
+                  floats={playing}
+                />,
               )}
               {part(
                 "level",

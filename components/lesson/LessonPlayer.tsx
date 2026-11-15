@@ -7,6 +7,7 @@ import { isCompleted } from "@/lib/lessons/progress";
 import { replayDecision, replayedLine } from "@/lib/lessons/replay-store";
 import type { LessonLink, LessonSection, LessonTerm } from "@/lib/lessons/types";
 import { IdeaCards } from "./IdeaCards";
+import { PracticeRoundContext } from "./practice-round";
 import { LessonSteps, type LessonStep } from "./LessonSteps";
 import type { PictureFocus } from "./PictureGuide";
 import { Refresher } from "./Refresher";
@@ -228,7 +229,10 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
           <Bone className="mt-5 h-80 rounded-card" />
         </Skeleton>
       ) : (
-        <LessonSteps key={stepsKey} steps={steps} initialStepId={view.kind === "replay" ? view.startAt : undefined} />
+        // Each replay is another pass through the Try it: lesson 9's practice game varies its moments by it.
+        <PracticeRoundContext.Provider value={replay && showReplay ? replays.indexOf(replay) + 1 : 0}>
+          <LessonSteps key={stepsKey} steps={steps} initialStepId={view.kind === "replay" ? view.startAt : undefined} />
+        </PracticeRoundContext.Provider>
       )}
     </>
   );

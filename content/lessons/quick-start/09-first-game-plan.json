@@ -136,11 +136,11 @@
         },
         {
           "id": "b",
-          "text": "Pricier 1-star units and parts held for perfect items"
+          "text": "Pricier 1-star units and components held for perfect items"
         },
         {
           "id": "c",
-          "text": "Units with many traits, and parts saved for later"
+          "text": "Units with many traits, and components saved for later"
         }
       ],
       "correctOptionId": "a",

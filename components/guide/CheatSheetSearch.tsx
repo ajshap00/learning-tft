@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useContext, useEffect, useRef, useState, useMemo, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useRef, useState, useMemo, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { AugmentIcon } from "@/components/game/AugmentCard";
 import { ItemPicture } from "@/components/game/InfoCards";
 import { TraitHex } from "@/components/game/TraitBadge";
@@ -82,7 +82,7 @@ function ResultIcon({ entry, imageBase }: { entry: SearchEntry; imageBase: strin
     case "unit":
       return (
         <UnitPortrait
-          unit={{ cost: icon.cost, portraitUrl: url, splashUrl: null, name: entry.name }}
+          unit={{ id: entry.id, cost: icon.cost, portraitUrl: url, splashUrl: null, name: entry.name }}
           sizes="40px"
           quality={75}
           edge
@@ -108,9 +108,41 @@ function ResultIcon({ entry, imageBase }: { entry: SearchEntry; imageBase: strin
   }
 }
 
+/** A built item's recipe as pictures: "[A] A + [B] B" (the names stay, so it reads without the pictures). */
+function RecipeLine({ recipe, parts, imageBase }: { recipe: [string, string]; parts: Map<string, SearchEntry>; imageBase: string }) {
+  const [a, b] = recipe.map((id) => parts.get(id));
+  if (!a || !b) return null;
+  const part = (p: SearchEntry) => (
+    <span className="inline-flex items-center gap-1">
+      <ItemPicture item={{ id: p.id, name: p.name, imageUrl: iconUrl(p.icon?.url ?? null, imageBase) }} size={20} />
+      {p.name}
+    </span>
+  );
+  return (
+    <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm leading-snug text-ink-muted">
+      {part(a)}
+      <span aria-hidden="true">+</span>
+      <span className="sr-only">and</span>
+      {part(b)}
+    </span>
+  );
+}
+
 /** One result's picture, name, identifier and line (the inside of its link or button). */
-function ResultBody({ entry, imageBase, trailing }: { entry: SearchEntry; imageBase: string; trailing: ReactNode }) {
-  const line = shortText(entry);
+function ResultBody({
+  entry,
+  imageBase,
+  trailing,
+  parts,
+}: {
+  entry: SearchEntry;
+  imageBase: string;
+  trailing: ReactNode;
+  /** Components by id, so a built item shows its recipe as pictures. */
+  parts?: Map<string, SearchEntry>;
+}) {
+  const recipe = entry.recipe && parts ? <RecipeLine recipe={entry.recipe} parts={parts} imageBase={imageBase} /> : null;
+  const line = recipe ? null : shortText(entry);
   return (
     <>
       <ResultIcon entry={entry} imageBase={imageBase} />
@@ -119,11 +151,18 @@ function ResultBody({ entry, imageBase, trailing }: { entry: SearchEntry; imageB
           <span className="text-base leading-tight font-bold text-ink">{entry.name}</span>
           <span className="text-sm text-ink-muted">{metaLine(entry)}</span>
         </span>
+        {recipe}
         {line && <span className="mt-0.5 line-clamp-2 block text-sm leading-snug text-ink-muted">{line}</span>}
       </span>
       {trailing}
     </>
   );
+}
+
+/** True when a key press is typing into a field (so "/" types a slash there instead of jumping to the search). */
+function typingInField(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return Boolean(el && (el.isContentEditable || el.closest("input, textarea, select")));
 }
 
 const ROW =
@@ -174,7 +213,10 @@ export function CheatSheetSearch({
   const result = useMemo(() => search(index, query, filter), [index, query, filter]);
   const typed = query.trim() !== "";
   const total = Object.values(result.counts).reduce((a, b) => a + b, 0);
-  const shown = result.hits.slice(0, limit);
+  // A component's group (it, then everything it builds) always shows whole.
+  const groupEnd = result.builds ? result.builds.at + result.builds.ids.length : 0;
+  const shown = result.hits.slice(0, Math.max(limit, groupEnd));
+  const parts = useMemo(() => new Map(payload.entries.filter((e) => e.component).map((e) => [e.id, e])), [payload]);
 
   const change = (next: { query?: string; filter?: SearchFilter }) => {
     if (next.query !== undefined) setQuery(next.query);
@@ -229,6 +271,23 @@ export function CheatSheetSearch({
       phoneButton.current?.focus();
     }
   }, [searching]);
+
+  // "/" or Ctrl+K (Cmd+K on a Mac) anywhere on the page jumps to the search; on a phone it opens the field first.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !typingInField(event.target);
+      const k = event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+      if (!slash && !k) return;
+      event.preventDefault();
+      setOpen(true);
+      if (window.matchMedia("(min-width: 40rem)").matches) {
+        input.current?.focus();
+        input.current?.select();
+      } else setSearching(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setSearching]);
 
   const onBoxKey = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape" && (open || searching)) {
@@ -320,13 +379,24 @@ export function CheatSheetSearch({
           onKeyDown={onInputKey}
           placeholder="Search"
           aria-label="Search the cheat sheet"
+          aria-keyshortcuts="/ Control+K Meta+K"
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
           aria-describedby="search-status"
           aria-controls={PANEL_ID}
-          className="block h-11 w-full min-w-0 rounded-control border-2 border-line-strong bg-sunken pr-11 pl-9 text-base text-ink transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-ink-muted focus-visible:outline-offset-1 [&::-webkit-search-cancel-button]:appearance-none"
+          className="peer block h-11 w-full min-w-0 rounded-control border-2 border-line-strong bg-sunken pr-11 pl-9 text-base text-ink transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-ink-muted focus-visible:outline-offset-1 [&::-webkit-search-cancel-button]:appearance-none"
         />
+        {query === "" && (
+          // A quiet reminder of the shortcut, from sm while the field is not in use (phones have no keyboard to press it on).
+          <kbd
+            aria-hidden="true"
+            title="Press / or Ctrl+K to search"
+            className="pointer-events-none absolute right-2.5 hidden h-6 min-w-6 items-center justify-center rounded-md border border-line-strong px-1.5 font-sans text-xs leading-none text-ink-muted sm:inline-flex peer-focus:hidden"
+          >
+            /
+          </kbd>
+        )}
         {query !== "" && (
           <button
             type="button"
@@ -355,6 +425,7 @@ export function CheatSheetSearch({
       */}
       <div
         id={PANEL_ID}
+        data-search-panel
         data-state={open ? "open" : "closed"}
         inert={!open}
         className="motion-pop absolute top-full right-0 left-0 z-10 max-h-[calc(100dvh-4.5rem)] origin-top-left overflow-y-auto overscroll-contain rounded-b-card bg-surface p-3 shadow-lift ring-1 ring-line sm:mt-2 sm:right-auto sm:w-[min(40rem,100%)] sm:rounded-card sm:p-4"
@@ -438,14 +509,28 @@ export function CheatSheetSearch({
 
         {shown.length > 0 && (
           <ul ref={list} onKeyDown={onListKey} aria-label="Search results" className="m-0 mt-2 list-none divide-y divide-line p-0">
-            {shown.map((entry) => {
+            {shown.map((entry, at) => {
               const anchor = entryAnchor(entry);
               const key = `${entry.c}:${entry.id}`;
+              // A component's group: a small label before its builds, and another before the matches after them.
+              const label =
+                result.builds && result.builds.ids.length > 0 && at === result.builds.at
+                  ? `${shown[0].name} builds`
+                  : result.builds && at === groupEnd && at > 0
+                    ? "Other matches"
+                    : null;
+              const heading = label && (
+                <li className="px-2 pt-3 pb-1 text-sm font-bold text-ink-muted sm:px-3">
+                  {label}
+                </li>
+              );
               if (!anchor) {
                 const open = openAugments.has(entry.id);
                 const lines = (entry.text ?? "").split("\n").filter(Boolean);
                 return (
-                  <li key={key} className="py-1">
+                  <Fragment key={key}>
+                  {heading}
+                  <li className="py-1">
                     <button
                       type="button"
                       data-result
@@ -478,10 +563,13 @@ export function CheatSheetSearch({
                       ))}
                     </Collapse>
                   </li>
+                  </Fragment>
                 );
               }
               return (
-                <li key={key} className="py-1">
+                <Fragment key={key}>
+                {heading}
+                <li className="py-1">
                   <a
                     href={`#${anchor}`}
                     data-result
@@ -495,6 +583,7 @@ export function CheatSheetSearch({
                     <ResultBody
                       entry={entry}
                       imageBase={payload.imageBase}
+                      parts={parts}
                       trailing={
                         <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-primary">
                           <span className="max-sm:sr-only">Open</span>
@@ -512,6 +601,7 @@ export function CheatSheetSearch({
                     </Link>
                   )}
                 </li>
+                </Fragment>
               );
             })}
           </ul>

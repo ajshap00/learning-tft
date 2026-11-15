@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { CheatSheetSearch } from "@/components/guide/CheatSheetSearch";
 import { RecipePicker } from "@/components/guide/RecipePicker";
-import { LearnLink, ScopeTag } from "@/components/guide/ReferenceTags";
+import { LearnLink, ScopeTag, SectionKind } from "@/components/guide/ReferenceTags";
 import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
 import { GlossaryList } from "@/components/guide/GlossaryList";
 import { LevelGuide } from "@/components/guide/LevelGuide";
@@ -97,6 +98,7 @@ export default function CheatSheetPage() {
             id="screen-heading"
             title="The screen"
             aside={anySetTag}
+            eyebrow={<SectionKind kind="tool" />}
             className="mb-5"
             intro={
               <>
@@ -114,21 +116,63 @@ export default function CheatSheetPage() {
         <SectionHeading
           id="new-heading"
           title="New in this set"
-          // The notes were checked on one patch: the tag names that patch, not the current one, so the box shows one number.
+          eyebrow={<SectionKind kind="learn" />}
+          // The tag names the patch the notes were checked on, which is the current one once they are rechecked.
           aside={notes?.patch && notes.patch !== patch ? <ScopeTag setLabel={`Set ${setNumber} · checked on patch ${notes.patch}`} /> : setTag}
           intro={notes ? `What set ${setNumber} adds to the usual rules. Later patches can change the details.` : undefined}
         />
         {notes ? (
           <Card padding="lg" className="mt-5 max-w-3xl">
             <h3 className="text-xl text-accent">{notes.title}</h3>
-            <div className="mt-3 grid gap-3">
-              {notes.paragraphs.map((p) => (
-                <p key={p} className="max-w-prose text-base">
-                  {p}
+            {notes.patch && notes.patch !== patch ? (
+              // Never shown as current: notes last checked on an older patch say so first.
+              <p className="mt-2 rounded-control bg-sunken px-3 py-2 text-sm text-ink">
+                <strong className="font-bold text-retry">Possibly out of date.</strong> Last checked on patch {notes.patch}
+                {notes.checkedOn ? ` (${longDate(notes.checkedOn)})` : ""}; the game is on patch {patch} now.
+              </p>
+            ) : (
+              notes.checkedOn && (
+                <p className="mt-1 text-sm text-ink-muted">
+                  Checked against patch {notes.patch} on {longDate(notes.checkedOn)}.
                 </p>
+              )
+            )}
+            <ul className="mt-4 grid list-none gap-3 p-0">
+              {notes.paragraphs.map((p) => (
+                <li key={p} className="max-w-prose border-l-2 border-line-strong pl-3 text-base">
+                  {p}
+                </li>
               ))}
-            </div>
-            {notes.checkedOn && <p className="mt-4 text-sm text-ink-muted">Checked on {longDate(notes.checkedOn)}.</p>}
+            </ul>
+            {notes.examples.length > 0 && (
+              <ul className="mt-5 grid list-none gap-2 p-0 sm:grid-cols-2">
+                {notes.examples.map((e) => (
+                  <li key={e.name} className="flex items-center gap-3 rounded-control bg-sunken p-2">
+                    <Image src={e.imageUrl} alt="" width={40} height={40} className="size-10 shrink-0 rounded-md" />
+                    <span className="min-w-0 text-sm">
+                      <strong className="block font-bold text-ink">{e.name}</strong>
+                      <span className="text-ink-muted">{e.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {notes.unconfirmed && (
+              <div className="mt-6 rounded-control border-2 border-dashed border-line-strong p-4">
+                <p className="text-base font-bold">Not confirmed on patch {patch}</p>
+                <p className="mt-1 max-w-prose text-sm text-ink-muted">
+                  These come from notes on patch {notes.unconfirmed.lastSeen} and aren&apos;t in the current game data, so
+                  they may have changed.
+                </p>
+                <ul className="mt-3 grid list-none gap-2 p-0">
+                  {notes.unconfirmed.paragraphs.map((p) => (
+                    <li key={p} className="max-w-prose text-sm text-ink-muted">
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </Card>
         ) : (
           <Card padding="lg" className="mt-5">
@@ -155,6 +199,7 @@ export default function CheatSheetPage() {
               id="items-heading"
               title="Item recipes"
               aside={setTag}
+              eyebrow={<SectionKind kind="tool" />}
               intro="Any two components combine into one finished item. Put one component on a unit, then drop a second component on the same unit."
             />
             <LearnLink lesson={topics.items} />
@@ -169,6 +214,7 @@ export default function CheatSheetPage() {
                 id="radiant-heading"
                 title="Radiant items"
                 aside={setTag}
+                eyebrow={<SectionKind kind="quick" />}
                 intro="Radiant items are much stronger versions of finished items. You can't build them from components: they come from certain rewards during a game."
               />
               <div className="mt-5">
@@ -183,6 +229,7 @@ export default function CheatSheetPage() {
                 id="artifacts-heading"
                 title="Artifacts"
                 aside={setTag}
+                eyebrow={<SectionKind kind="quick" />}
                 intro="Artifacts are special items with stats and an unusual, strong effect. Like radiant items, they aren't built from components: they come from certain rewards."
               />
               <div className="mt-5">
@@ -207,6 +254,7 @@ export default function CheatSheetPage() {
           id="words-heading"
           title="TFT words"
           aside={anySetTag}
+          eyebrow={<SectionKind kind="learn" />}
           intro={
             <>
               Words you&apos;ll hear from other players and in guides, in plain English. Where a lesson teaches the

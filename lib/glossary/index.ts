@@ -11,6 +11,8 @@ export type GlossaryEntry = {
   anchor: string;
   alsoCalled: string[];
   meaning: string;
+  /** A short example, for a word whose meaning alone isn't enough; null for most words. */
+  example: string | null;
   group: string;
   lesson: { title: string; href: string } | null;
   see: { term: string; anchor: string }[];
@@ -96,6 +98,18 @@ export function validateGlossary(
     if (meaning.split(/\s+/).length > MAX_MEANING_WORDS) fail(`meaning is over ${MAX_MEANING_WORDS} words`);
     if (BANNED_WORDS.test(meaning) || BANNED_WORDS.test(term)) fail("uses rank words");
 
+    let example: string | null = null;
+    if (entry.example !== undefined) {
+      if (typeof entry.example !== "string" || entry.example.trim() === "") fail("example must be a non-empty string");
+      try {
+        example = resolvePlaceholders(entry.example as string, rulesData);
+      } catch (error) {
+        fail((error as Error).message);
+      }
+      if ((example ?? "").split(/\s+/).length > MAX_MEANING_WORDS) fail(`example is over ${MAX_MEANING_WORDS} words`);
+      if (BANNED_WORDS.test(example ?? "")) fail("example uses rank words");
+    }
+
     if (typeof entry.group !== "string" || !groups.includes(entry.group)) {
       fail(`group must be one of ${groups.join(", ")}`);
     }
@@ -112,6 +126,7 @@ export function validateGlossary(
       anchor: glossaryAnchor(term),
       alsoCalled,
       meaning,
+      example,
       group: entry.group as string,
       lesson,
       seeNames: strings(entry.see, `Glossary "${term}" see`),

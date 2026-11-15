@@ -12,15 +12,19 @@ import { DotList } from "@/components/ui/DotList";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { StepHex, TraitHex } from "@/components/game/TraitBadge";
 import type { TraitView, UnitView } from "@/lib/sets/catalog";
+import { NO_UNIT_FILTER, filterUnits, isFiltering, type UnitFilter } from "@/lib/sets/unit-filter";
 import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
 import { traitAnchor, unitAnchor } from "@/lib/search/match";
 import { bringIntoView, useOpenEntry } from "./open-entry";
+import { SectionKind } from "./ReferenceTags";
 
 /**
- * The cheat sheet's Traits and Units sections. Each trait tile is a toggle:
- * while one is picked, units without that trait are greyed out below (still
- * readable and reachable) and a line says which trait is shown, with a
- * button to show all again. Picking the same trait again clears it. Trait
+ * The cheat sheet's Traits and Units sections, connected. Each trait tile is a
+ * toggle that sets the units' trait filter: while one is picked, only its
+ * units show below and the tile links down to them. Picking the same trait
+ * again clears it. The Units section has its own filter row (find by name,
+ * trait or ability; a trait menu; cost chips), one line saying what is shown,
+ * and a button to clear the filters (lib/sets/unit-filter). Trait
  * tiles show their units as portraits; unit tiles show one sharp portrait
  * per unit with its name and traits, and its card on hover or focus. The
  * data is built on the server from the set's catalogue. On phones the page
@@ -47,12 +51,15 @@ export function TraitsAndUnits({
   /** "Learn it" links under each heading's intro. */
   learn?: { traits?: ReactNode; units?: ReactNode };
 }) {
-  const [picked, setPicked] = useState<string | null>(null);
+  const [filter, setFilter] = useState<UnitFilter>(NO_UNIT_FILTER);
+  const picked = filter.trait;
   const byId = new Map(units.map((u) => [u.id, u]));
   const pickedTrait = traits.find((t) => t.id === picked) ?? null;
-  const members = new Set(pickedTrait?.unitIds ?? []);
+  const filtering = isFiltering(filter);
+  const shownUnits = filterUnits(units, traits, filter);
+  const shownIds = new Set(shownUnits.map((u) => u.id));
   const costs = [...new Set(units.map((u) => u.cost))].sort((a, b) => a - b);
-  const toggle = (id: string) => setPicked((current) => (current === id ? null : id));
+  const toggle = (id: string) => setFilter((f) => ({ ...f, trait: f.trait === id ? null : id }));
   const [allTraits, setAllTraits] = useState(false);
   // How the last press on a trait's member row was made: a tap on a portrait opens its card instead of picking the trait.
   const memberPointer = useRef("mouse");
@@ -78,6 +85,8 @@ export function TraitsAndUnits({
       setLit(anchor);
       if (trait) setAllTraits(true);
       if (unit) {
+        // A unit the filters hide comes back into the list first.
+        if (!shownIds.has(unit.id)) setFilter(NO_UNIT_FILTER);
         setJumped(unit.cost);
         setOpenCosts((open) => (open.has(unit.cost) ? open : new Set([...open, unit.cost])));
       }
@@ -92,7 +101,8 @@ export function TraitsAndUnits({
           id="traits-heading"
           title="Traits"
           aside={aside}
-          intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to pick out its units in the list below."
+          eyebrow={<SectionKind kind="tool" />}
+          intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to show only its units below."
         />
         {learn?.traits}
         <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -121,7 +131,15 @@ export function TraitsAndUnits({
                       {trait.name}
                     </button>
                   </h3>
-                  {on && <span className="shrink-0 text-xs font-bold text-accent">Picked</span>}
+                  {on && (
+                    <a
+                      href="#units"
+                      className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-sm font-bold text-accent underline underline-offset-2 hover:text-ink"
+                    >
+                      See its {shownUnits.length} {shownUnits.length === 1 ? "unit" : "units"}
+                      <span aria-hidden="true">↓</span>
+                    </a>
+                  )}
                 </div>
                 {trait.steps.length === 0 && (
                   <p className="m-0 mt-2 flex flex-wrap items-center gap-1">
@@ -193,27 +211,98 @@ export function TraitsAndUnits({
           id="units-heading"
           title="Units"
           aside={aside}
-          intro="Every unit by what it costs in the shop, with its traits. Point at a unit (or tab to it) to read its ability. Cheap units show up early and often; costly ones appear as your level goes up."
+          eyebrow={<SectionKind kind="tool" />}
+          intro="Every unit by what it costs in the shop, with its traits. Point at a unit, tap it or tab to it to read its ability. Cheap units show up early and often; costly ones appear as your level goes up."
         />
         {learn?.units}
-        <div aria-live="polite">
-          {pickedTrait && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface py-2 pr-2 pl-4 shadow-card">
-              <p className="text-base">
-                Showing units with <strong className="font-bold text-accent">{pickedTrait.name}</strong>
-                <span className="text-ink-muted"> ({members.size}); the rest are grayed out.</span>
-              </p>
-              <Button variant="secondary" onClick={() => setPicked(null)}>
-                Show all units
-              </Button>
-            </div>
+        {/* The filters: find by text, a trait menu and cost chips. They narrow the list; nothing is greyed out. */}
+        <div role="group" aria-label="Filter the units" className="mt-5 grid grid-cols-2 gap-2 rounded-card bg-surface p-2 ring-1 ring-line sm:flex sm:flex-wrap sm:items-center sm:p-3">
+          <label className="relative min-w-0 sm:w-56">
+            <span className="sr-only">Find a unit by name, trait or ability</span>
+            <input
+              type="search"
+              value={filter.text}
+              onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
+              placeholder="Find a unit"
+              autoComplete="off"
+              spellCheck={false}
+              className="block h-11 w-full rounded-control border-2 border-line-strong bg-sunken px-3 text-base text-ink placeholder:text-ink-muted hover:border-ink-muted [&::-webkit-search-cancel-button]:appearance-none"
+            />
+          </label>
+          <label className="min-w-0 sm:w-48">
+            <span className="sr-only">Trait</span>
+            <select
+              value={filter.trait ?? ""}
+              onChange={(e) => setFilter((f) => ({ ...f, trait: e.target.value || null }))}
+              className="block h-11 w-full cursor-pointer rounded-control border-2 border-line-strong bg-sunken px-3 text-base text-ink hover:border-ink-muted"
+            >
+              <option value="">Every trait</option>
+              {traits.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div role="group" aria-label="Cost" className="col-span-2 flex gap-1">
+            {[null, ...costs].map((cost) => {
+              const on = filter.cost === cost;
+              return (
+                <button
+                  key={cost ?? "all"}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setFilter((f) => ({ ...f, cost }))}
+                  className={`inline-flex h-11 min-w-11 flex-1 cursor-pointer items-center justify-center gap-1 rounded-control px-2.5 text-sm font-bold transition-colors duration-fast ease-snap sm:flex-none ${
+                    on ? "bg-ink text-surface" : "bg-sunken text-ink-muted hover:bg-raised hover:text-ink"
+                  }`}
+                >
+                  {cost === null ? (
+                    "All"
+                  ) : (
+                    <>
+                      <CoinIcon size={14} />
+                      {cost}
+                      <span className="sr-only">-cost</span>
+                    </>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div aria-live="polite" className="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-3">
+          <p className="text-sm text-ink-muted tabular">
+            {filtering ? (
+              <>
+                Showing {shownUnits.length} of {units.length} units
+                {pickedTrait && (
+                  <>
+                    {" "}with <strong className="font-bold text-accent">{pickedTrait.name}</strong>
+                  </>
+                )}
+                {filter.cost !== null && <> that cost {filter.cost}</>}
+                {filter.text.trim() !== "" && <> matching &quot;{filter.text.trim()}&quot;</>}
+              </>
+            ) : (
+              `${units.length} units`
+            )}
+          </p>
+          {filtering && (
+            <Button variant="ghost" onClick={() => setFilter(NO_UNIT_FILTER)}>
+              Show all units
+            </Button>
           )}
         </div>
+        {filtering && shownUnits.length === 0 && (
+          <p className="mt-3 rounded-card bg-surface p-4 text-base">No unit matches these filters.</p>
+        )}
         {costs.map((cost) => {
-          const group = units.filter((u) => u.cost === cost);
-          const open = pickedTrait !== null || openCosts.has(cost);
+          const group = units.filter((u) => u.cost === cost && shownIds.has(u.id));
+          if (group.length === 0) return null;
+          const open = filtering || openCosts.has(cost);
           return (
-            <div key={cost} className="mt-7">
+            <div key={cost} className="mt-6">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="flex items-center gap-2 text-xl">
                   <span className="flex items-center gap-1 font-display text-accent">
@@ -223,7 +312,7 @@ export function TraitsAndUnits({
                   units
                   <span className="text-base font-normal text-ink-muted">({group.length})</span>
                 </h3>
-                {pickedTrait === null && (
+                {!filtering && (
                   <button
                     type="button"
                     onClick={() => flipCost(cost)}
@@ -239,30 +328,22 @@ export function TraitsAndUnits({
               </div>
               {/* Phones fold each cost group open and shut; from sm every group shows. */}
               <Collapse open={open} openFrom="sm" instant={jumped === cost} id={`units-cost-${cost}`} className="pt-3">
-                <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+                <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6">
                   {group.map((unit) => {
-                    const dim = pickedTrait !== null && !members.has(unit.id);
-                    const hit = pickedTrait !== null && members.has(unit.id);
-                    const marked = hit || lit === unitAnchor(unit.id);
+                    const marked = lit === unitAnchor(unit.id);
                     return (
                       <li key={unit.id} id={unitAnchor(unit.id)} className="scroll-mt-20">
                         <HoverCard
                           focusable
-                          label={pickedTrait ? `${unit.name}, ${hit ? "has" : "does not have"} ${pickedTrait.name}` : unit.name}
+                          label={`${unit.name}, ${unit.cost}-cost, ${unit.traits.map((t) => t.name).join(", ")}`}
                           card={<UnitInfo unit={unit} />}
-                          className={`flex h-full flex-col items-center gap-2 rounded-card bg-surface p-3 text-center shadow-card transition-[opacity,background-color] duration-200 hover:bg-raised ${
-                            dim ? "opacity-80" : ""
-                          } ${marked ? "ring-2 ring-accent" : ""}`}
+                          className={`flex h-full flex-col items-center gap-1.5 rounded-card bg-surface p-2 text-center shadow-card transition-[background-color,translate] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised sm:p-3 ${
+                            marked ? "ring-2 ring-accent" : ""
+                          }`}
                         >
-                          <UnitPortrait
-                            unit={unit}
-                            sizes="112px"
-                            edge
-                            dim={dim}
-                            className="aspect-square w-full max-w-28 rounded-lg"
-                          />
-                          <p className="text-base leading-tight font-bold">{unit.name}</p>
-                          <DotList items={unit.traits.map((t) => t.name)} className="block text-sm leading-snug text-ink-muted" />
+                          <UnitPortrait unit={unit} sizes="96px" edge className="size-18 shrink-0 rounded-lg sm:size-24" />
+                          <p className="text-sm leading-tight font-bold sm:text-base">{unit.name}</p>
+                          <DotList items={unit.traits.map((t) => t.name)} className="block text-xs leading-snug text-ink-muted sm:text-sm" />
                         </HoverCard>
                       </li>
                     );

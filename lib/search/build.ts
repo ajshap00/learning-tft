@@ -56,10 +56,11 @@ export function buildSearchIndex({ sheet, augments, glossary }: SearchSources): 
       entries.push(entry);
     };
     for (const part of sheet.components) {
-      add(itemEntry(part, "Component", part.statLine?.length ? part.statLine.join(", ") : shortLine(part.description), []));
+      add({ ...itemEntry(part, "Component", part.statLine?.length ? part.statLine.join(", ") : shortLine(part.description), []), component: true });
     }
     for (const item of sheet.recipes) {
-      add(itemEntry(item, item.categoryLabel ?? "Finished item", item.madeFromText ?? shortLine(item.description), item.recipe?.map((p) => p.name) ?? []));
+      const entry = itemEntry(item, item.categoryLabel ?? "Finished item", item.madeFromText ?? shortLine(item.description), item.recipe?.map((p) => p.name) ?? []);
+      add(item.recipe ? { ...entry, recipe: [item.recipe[0].id, item.recipe[1].id] } : entry);
     }
     for (const item of sheet.radiants) {
       add(itemEntry(item, item.categoryLabel ?? "Radiant item", shortLine(item.description), item.radiantOf ? [item.radiantOf.name] : []));

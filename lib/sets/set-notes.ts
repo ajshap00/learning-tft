@@ -17,9 +17,16 @@ export type SetNotes = {
   patch: string | null;
   /** The day of that check, YYYY-MM-DD, from `_verified`; null when never checked. */
   checkedOn: string | null;
+  /**
+   * Facts from older notes that the latest check could not confirm in the current data: the page shows them apart,
+   * labelled as unconfirmed, never as current facts. Null when every fact was confirmed (or dropped).
+   */
+  unconfirmed: { lastSeen: string; paragraphs: string[] } | null;
+  /** Game pictures that help a beginner recognise the mechanic (Data Dragon only), with a short line each. */
+  examples: { name: string; imageUrl: string; text: string }[];
 };
 
-export const SET_NOTES_LIMITS = { paragraphs: { min: 3, max: 6 }, sentenceWords: 30, titleChars: 60 } as const;
+export const SET_NOTES_LIMITS = { paragraphs: { min: 1, max: 6 }, examples: 6, sentenceWords: 30, titleChars: 60 } as const;
 
 /** Rank words never appear on the site. */
 const RANK_WORDS = /\b(rank|ranked|mmr|elo|ladder|lp)\b/i;
@@ -49,17 +56,39 @@ export function validateSetNotes(raw: unknown): SetNotes {
   if (!Array.isArray(raw.paragraphs) || raw.paragraphs.length < min || raw.paragraphs.length > max) {
     fail(`"paragraphs" must hold ${min} to ${max} entries`);
   }
-  const paragraphs = (raw.paragraphs as unknown[]).map((p, i) => {
-    if (typeof p !== "string" || p.trim() === "") return fail(`paragraph ${i + 1} must be a non-empty string`);
+  const prose = (p: unknown, where: string): string => {
+    if (typeof p !== "string" || p.trim() === "") return fail(`${where} must be a non-empty string`);
     for (const sentence of p.split(/(?<=[.?!])\s+/)) {
       if (sentence.trim().split(/\s+/).length > SET_NOTES_LIMITS.sentenceWords) {
-        fail(`paragraph ${i + 1} has a sentence over ${SET_NOTES_LIMITS.sentenceWords} words`);
+        fail(`${where} has a sentence over ${SET_NOTES_LIMITS.sentenceWords} words`);
       }
     }
-    if (RANK_WORDS.test(p)) fail(`paragraph ${i + 1} uses a rank word`);
+    if (RANK_WORDS.test(p)) fail(`${where} uses a rank word`);
     return p.trim();
+  };
+  const paragraphs = (raw.paragraphs as unknown[]).map((p, i) => prose(p, `paragraph ${i + 1}`));
+  let unconfirmed: SetNotes["unconfirmed"] = null;
+  if (raw.unconfirmed !== undefined) {
+    const u = raw.unconfirmed;
+    if (!isRecord(u) || typeof u.lastSeen !== "string" || !/^\d+\.\d+$/.test(u.lastSeen)) fail(`"unconfirmed" needs a "lastSeen" patch like "18.1"`);
+    const list = (u as Record<string, unknown>).paragraphs;
+    if (!Array.isArray(list) || list.length === 0 || list.length > max) fail(`"unconfirmed.paragraphs" must hold 1 to ${max} entries`);
+    unconfirmed = {
+      lastSeen: (u as { lastSeen: string }).lastSeen,
+      paragraphs: (list as unknown[]).map((p, i) => prose(p, `unconfirmed paragraph ${i + 1}`)),
+    };
+  }
+  const rawExamples = raw.examples ?? [];
+  if (!Array.isArray(rawExamples) || rawExamples.length > SET_NOTES_LIMITS.examples) fail(`"examples" must hold at most ${SET_NOTES_LIMITS.examples} entries`);
+  const examples = (rawExamples as unknown[]).map((e, i) => {
+    if (!isRecord(e) || typeof e.name !== "string" || typeof e.text !== "string" || typeof e.imageUrl !== "string") {
+      return fail(`example ${i + 1} needs "name", "imageUrl" and "text"`);
+    }
+    // Game art comes only from Data Dragon (the one host next/image allows for it).
+    if (!e.imageUrl.startsWith("https://ddragon.leagueoflegends.com/cdn/")) fail(`example ${i + 1} picture must come from Data Dragon`);
+    return { name: e.name.trim(), imageUrl: e.imageUrl, text: prose(e.text, `example ${i + 1} text`) };
   });
-  return { title, paragraphs, source, patch, checkedOn };
+  return { title, paragraphs, source, patch, checkedOn, unconfirmed, examples };
 }
 
 /** The notes for a set, or null when the set has no set-notes.json. Throws when the file is invalid. */

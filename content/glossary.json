@@ -1,5 +1,5 @@
 {
-  "_note": "TFT words for the cheat sheet glossary, written in our own words (2026-11-12). Ideas for which words to include came from the owner's pasted notes in .cache/reference/bunnymuffins; no definition is copied. Numbers go through {{placeholders}} from data/rules.json, like the lessons. No unit, trait, item or augment names. lessonId = a lesson that teaches the word; see = related terms in this file. Checked by lib/glossary.",
+  "_note": "TFT words for the cheat sheet glossary, written in our own words (2026-11-12). Ideas for which words to include came from the owner's pasted notes in .cache/reference/bunnymuffins; no definition is copied. Numbers go through {{placeholders}} from data/rules.json, like the lessons. No unit, trait, item or augment names. lessonId = a lesson that teaches the word; see = related terms in this file. Checked by lib/glossary. example = an optional short example for a word whose meaning alone isn't enough (2026-11-15).",
   "groups": [
     "The basics",
     "Gold and levels",
@@ -278,7 +278,8 @@
       "lessonId": "spend-or-save",
       "see": [
         "interest"
-      ]
+      ],
+      "example": "Holding more than {{maxInterestGold}} gold, you can spend everything above {{maxInterestGold}} and still earn the full +{{maxInterest}}."
     },
     {
       "term": "streak",
@@ -609,7 +610,8 @@
       "group": "Your board and plan",
       "see": [
         "front line and back line"
-      ]
+      ],
+      "example": "If the enemy has two tanks on the left and one on the right, the right is the weak side."
     },
     {
       "term": "opener",
@@ -670,7 +672,8 @@
       "see": [
         "flex",
         "contested"
-      ]
+      ],
+      "example": "You planned around one carry, but two other players are buying it too, so you switch to units your shops keep offering."
     },
     {
       "term": "transition",
@@ -746,7 +749,8 @@
       "see": [
         "greed",
         "tempo window"
-      ]
+      ],
+      "example": "A board of 2-star units at stage 3 has good tempo, even if a board that saves for later will catch up."
     },
     {
       "term": "power spike",
@@ -783,7 +787,8 @@
       "see": [
         "shared pool",
         "pivot"
-      ]
+      ],
+      "example": "If two other players are buying the same 4-cost carry as you, each of you finds its copies less often."
     },
     {
       "term": "high roll and low roll",

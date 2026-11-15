@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
 import { LossTable } from "@/components/guide/LossTable";
+import { SectionKind } from "@/components/guide/ReferenceTags";
 import { SellTable } from "@/components/guide/SellTable";
 import rules from "@/data/rules.json";
 import { xpToNextLevel } from "@/lib/game/sandbox";
@@ -43,6 +44,7 @@ export function LevelGuide({
 
   return (
     <section id="levels" aria-labelledby="levels-heading" className="mt-16 scroll-mt-20">
+      <SectionKind kind="quick" />
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="levels-heading" className="text-2xl sm:text-3xl">
           When to level up

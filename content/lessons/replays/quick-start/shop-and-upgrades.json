@@ -37,7 +37,7 @@
           ],
           "bestOptionId": "copy",
           "matters": [
-            "Three copies of the same unit combine into a 2-star straight away, with about {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage of one copy.",
+            "Three copies of the same unit combine into a 2-star straight away. It has about {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage of one copy.",
             "The copy costs 1 gold, while the 3-cost unit takes all 3.",
             "With 3 gold you earn no interest either way."
           ],
@@ -120,11 +120,11 @@
           "bestOptionId": "keep",
           "matters": [
             "Each 2-cost unit has {{pool}} copies in the shared pool, and you and the two other players already hold 15 of them.",
-            "A 3-star needs {{toThreeStar}} more copies out of at most {{poolLeft}} left, while two other players buy from the same few.",
+            "A 3-star needs {{toThreeStar}} more copies, and at most {{poolLeft}} are left. Two other players are buying from the same few.",
             "Your 2-star is already a big step up from a single copy."
           ],
           "why": [
-            "When a unit is contested, its copies run out faster, and a 3-star needing {{copiesForThreeStar}} copies gets hard to finish.",
+            "When a unit is contested, its copies run out faster. So a 3-star, which needs {{copiesForThreeStar}} copies, gets hard to finish.",
             "Your gold does more on units nobody else is collecting, where the copies for a 2-star are easy to find.",
             "Still buy a copy of your best unit when the shop's free new offers include one, but don't spend everything chasing them."
           ],
@@ -212,7 +212,7 @@
           ],
           "changes": [
             { "if": "If two players were collecting it too", "then": "Its copies would run out faster, so settle for the 2-star and upgrade other units." },
-            { "if": "If your bench filled up", "then": "You can still buy a copy that finishes an upgrade, because it joins straight away, but loose copies need room, so sell units you won't upgrade." }
+            { "if": "If your bench filled up", "then": "You can still buy a copy that finishes an upgrade, because it joins straight away. Loose copies need room, though, so sell units you won't upgrade." }
           ]
         }
       ],

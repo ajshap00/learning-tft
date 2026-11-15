@@ -36,7 +36,7 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "A stage 2 loss costs only {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit still standing, so {{lossWith4}} with four enemy units left.",
+            "A stage 2 loss costs only {{stageDamage}}, plus {{playerDamagePerUnit}} for each enemy unit still standing. With four enemy units left, that's {{lossWith4}}.",
             "You still have most of your {{startingHealth}} health.",
             "Each new stage makes a loss cost more, so the later fights are the ones that decide the game."
           ],
@@ -122,7 +122,7 @@
           ],
           "bestOptionId": "outlast",
           "matters": [
-            "Your place depends on when you're knocked out, so with five players left, outlasting one more means 4th or better.",
+            "Your place depends on when you're knocked out. With five players left, outlasting one more means 4th or better.",
             "A loss with four enemy units left costs {{lossWith4}} here, so you can survive one loss like that but not two.",
             "Another player has less health than you, so they're closer to being knocked out."
           ],
@@ -212,7 +212,7 @@
             "Even in a fight you lose, every enemy unit your team takes down saves you {{playerDamagePerUnit}} health."
           ],
           "why": [
-            "Early losses are cheap, but these aren't early losses any more, so your team needs to start winning, or at least losing narrowly.",
+            "Early losses are cheap, but these aren't early losses any more. Your team needs to start winning, or at least losing narrowly.",
             "A narrow loss costs less than a heavy one, so a stronger team saves health even in the fights it loses.",
             "Keeping your health now gives you room to reach the top {{topPlacementCutoff}} later."
           ],

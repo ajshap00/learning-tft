@@ -15,7 +15,7 @@
       "heading": "What a trait is",
       "lines": [
         "Every unit has traits, which are group labels shown under its name.",
-        "Units that share a trait belong to the same group, and the trait list on the game screen counts how many of each group you have on the board.",
+        "Units that share a trait belong to the same group. The trait list on the game screen counts how many of each group you have on the board.",
         "Point at a trait in that list to read its bonus and each of its steps."
       ],
       "figure": {"kind": "trait", "show": "members"}
@@ -33,7 +33,7 @@
       "heading": "Stronger bonuses",
       "lines": [
         "Adding more units with that trait makes the bonus stronger, one step at a time.",
-        "The trait's color shows how far along it is, from bronze to silver to gold, and a few traits have a rarer top step beyond gold.",
+        "The trait's color shows how far along it is: bronze, then silver, then gold. A few traits have a rarer top step beyond gold.",
         "The trait list shows how many units you have and how many the next step needs, so you know what to look for."
       ],
       "figure": {"kind": "trait", "show": "ladder"}
@@ -128,7 +128,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Shared traits switch on bonuses, which is why a team that shares traits beats random strong units where no trait turns on."
+      "explanation": "Shared traits switch on bonuses. That's why a team that shares traits beats a team of random strong units, where no trait turns on."
     }
   ]
 }

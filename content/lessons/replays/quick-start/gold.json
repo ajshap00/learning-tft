@@ -37,7 +37,7 @@
           ],
           "bestOptionId": "hold",
           "matters": [
-            "Interest counts only full steps of {{interestPerGold}} gold, so your 31 gold pays +{{interest}} gold, while 29 would pay one less.",
+            "Interest counts only full steps of {{interestPerGold}} gold. Your 31 gold pays +{{interest}} gold, while 29 would pay one less.",
             "Your health is high, and a stage 2 loss costs only {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing.",
             "The unit isn't one your team needs, so buying it adds little to this round's fight."
           ],
@@ -63,7 +63,7 @@
             { "id": "c", "text": "47 gold" }
           ],
           "correctOptionId": "a",
-          "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold, and 47 gold holds four full steps, so you earn 4. Three more gold would reach {{maxInterestGold}} and the most interest, +{{maxInterest}} gold a round."
+          "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold. 47 gold holds four full steps, so you earn 4. Three more gold would reach {{maxInterestGold}} and the most interest, +{{maxInterest}} gold a round."
         },
         {
           "question": "Which of these amounts earns the same interest as holding 20 gold?",
@@ -130,7 +130,7 @@
           ],
           "why": [
             "This is one of the moments your savings were for: late in the game, close to being knocked out.",
-            "Spending now gives you the best chance to win the next fight, and every round you survive is another chance to finish higher.",
+            "Spending now gives you the best chance to win the next fight. Every round you survive is another chance to finish higher.",
             "Saved gold only helps while you're still in the game to use it."
           ],
           "changes": [
@@ -212,11 +212,11 @@
           "bestOptionId": "strong",
           "matters": [
             "Your health is high, but a stage 3 loss costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left, more than in stage 2.",
-            "The streak pays +{{streakGold}} gold a round now, and only reaches +{{maxStreakGold}} gold after {{streakStep3Length}} or more losses in a row.",
+            "The streak pays +{{streakGold}} gold a round now. It only reaches +{{maxStreakGold}} gold after {{streakStep3Length}} or more losses in a row.",
             "Your 38 gold pays +{{interest}} interest, and two more gold would earn one more."
           ],
           "why": [
-            "Playing your strongest team saves health, and a win pays +{{pvpWinGold}} gold of its own, so ending the streak costs you very little.",
+            "Playing your strongest team saves health. A win also pays +{{pvpWinGold}} gold of its own, so ending the streak costs you very little.",
             "Taking units off on purpose costs extra health every fight for a coin or two of streak gold.",
             "Keep saving toward {{maxInterestGold}} at the same time, because interest pays you whether you win or lose."
           ],
@@ -236,7 +236,7 @@
             { "id": "c", "text": "+{{maxInterest}} interest" }
           ],
           "correctOptionId": "a",
-          "explanation": "Most rounds pay you {{baseIncome}} gold whatever you hold, but with 0 gold you earn no interest on top, which is why spending every coin costs you."
+          "explanation": "Most rounds pay the base {{baseIncome}} gold, whatever you hold. But with 0 gold you earn no interest on top, which is why spending every coin costs you."
         },
         {
           "question": "You hold 41 gold and reroll once. What happens to your interest?",

@@ -11,7 +11,7 @@
           "id": "level-or-reroll-r1-spare-gold",
           "title": "Spare gold on a low-level plan",
           "setup": [
-            "It's 4-2, your health is high, and your board is built around 1-cost units, so it stays at a low level and rolls there.",
+            "It's 4-2 and your health is high. Your board is built around 1-cost units, so it stays at a low level and rolls there.",
             "Your carry is 2-star and still short of its 3-star, and two other units each have a second copy on the bench.",
             "You hold 58 gold."
           ],
@@ -43,7 +43,7 @@
             "A plan like this levels only once its 3-stars are done, and your carry isn't 3-star yet."
           ],
           "why": [
-            "Slow rolling the gold above {{maxInterestGold}} keeps +{{interest}} interest coming every round while still giving you a few chances at copies.",
+            "Slow rolling the gold above {{maxInterestGold}} keeps +{{interest}} interest coming every round. It still gives you a few chances at copies.",
             "That's the beginner rule at work: you don't spend below {{beginnerGoldFloor}}, so your savings keep earning the most.",
             "Leveling now would add a slot your plan doesn't need and make the shop worse for the units it does need."
           ],
@@ -100,8 +100,8 @@
           "id": "level-or-reroll-r2-unit-ready",
           "title": "A strong 4-cost unit on the bench",
           "setup": [
-            "It's 4-2, you've just picked this round's augment, and your board is the kind that levels up first, because it's built around pricier units.",
-            "A strong 4-cost unit sits on your bench, ready for the board, and adding it would raise one trait to its next step and switch on another.",
+            "It's 4-2, and you've just picked this round's augment. Your board is built around pricier units, so it's the kind that levels up first.",
+            "A strong 4-cost unit sits on your bench, ready for the board. Adding it would raise one trait to its next step and switch on another.",
             "Your health is medium, you have no pairs on the bench, and you hold 44 gold."
           ],
           "state": { "stage": "4-2", "health": 52, "gold": 44, "level": 7, "xp": 28, "results": "LWLWL" },
@@ -132,7 +132,7 @@
             "This round's augment is already picked, so no new card is coming that could change what the board needs."
           ],
           "why": [
-            "Leveling pays off when one more unit switches on a trait or a strong unit is already on your bench, and here both are true.",
+            "Leveling pays off when one more unit switches on a trait or a strong unit is already on your bench. Here, both are true.",
             "Rolling pays off most with several pairs, which you don't have.",
             "At medium health, waiting has a cost. With the augment picked there's nothing left to wait for, so take the sure gain now and rebuild your savings from what's left."
           ],
@@ -189,9 +189,9 @@
           "id": "level-or-reroll-r3-usual-time",
           "title": "Pairs on the bench at 3-5",
           "setup": [
-            "It's 3-5, and the usual pace says level 7 around {{level7Round}}, but your board is built around a 2-cost carry that rolls at level 6.",
+            "It's 3-5, and the usual pace says level 7 around {{level7Round}}. But your board is built around a 2-cost carry that rolls at level 6.",
             "Your carry is 1-star with a second copy on the bench, and another unit has a pair too.",
-            "Nothing on your bench would add much in a seventh slot, you've lost six of your last eight fights, your health is medium, and you hold 36 gold."
+            "Nothing on your bench would add much in a seventh slot. You've lost six of your last eight fights, your health is medium, and you hold 36 gold."
           ],
           "state": { "stage": "3-5", "health": 52, "gold": 36, "level": 6, "xp": 20, "results": "LLLWLLLW" },
           "scene": { "plan": "reroll", "carryCost": 2, "carryStars": 1, "pairs": 2, "highlight": "carry" },
@@ -261,7 +261,7 @@
             { "id": "c", "text": "Saving for one more round" }
           ],
           "correctOptionId": "a",
-          "explanation": "Rolling down usually comes right after you level up, so the shop shows the units you want, and you should know which ones they are before you start."
+          "explanation": "Rolling down usually comes right after you level up, so the shop shows the units you want. Know which ones they are before you start."
         }
       ],
       "figures": {

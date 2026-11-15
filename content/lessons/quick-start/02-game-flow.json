@@ -14,10 +14,10 @@
     {
       "heading": "Stages and rounds",
       "lines": [
-        "A game is split into stages, numbered 1, 2, 3 and so on, and each stage is split into rounds.",
-        "So when you see \"3-2\", it means stage 3, round 2.",
-        "The stage tracker at the top of the screen shows the round you're on, with an icon for what each round of the stage brings.",
-        "Stage 1 is short, only {{stageOneRounds}} rounds, while the later stages are longer."
+        "A game is split into stages, numbered 1, 2, 3 and so on. Each stage is split into rounds.",
+        "Stage 1 is short, only {{stageOneRounds}} rounds, while the later stages are longer.",
+        "The stage tracker at the top of the screen shows the round you're on. Each round of the stage has an icon for what it brings.",
+        "Rounds are written as stage, then round, so when you see \"3-2\", it means stage 3, round 2."
       ],
       "figure": {"kind": "stages", "stage": "3-2"}
     },
@@ -26,7 +26,7 @@
       "lines": [
         "Each round starts with a short planning time, when you buy units from the shop and move them around.",
         "Then the fight starts and plays out by itself, so make your changes before it begins.",
-        "Most fights are against other players: a win pays +{{pvpWinGold}} gold, and a loss costs you health."
+        "Most fights are against other players. A win pays +{{pvpWinGold}} gold, and a loss costs you health."
       ],
       "figure": {"kind": "shop", "show": "row"}
     },
@@ -34,8 +34,8 @@
       "heading": "Monster rounds",
       "lines": [
         "Some rounds put you up against monsters instead of other players.",
-        "Monsters drop gold and item parts, which combine into items, and an item makes the unit holding it stronger, so these rounds help you build your team.",
-        "After the opening encounter, the rest of stage 1 is monster rounds, and from stage 2 on, round {{monsterRound}} of every stage is one too."
+        "Monsters drop gold and item parts. Parts combine into items, and an item makes the unit holding it stronger. So these rounds help you build your team.",
+        "After the opening encounter, the rest of stage 1 is monster rounds. From stage 2 on, round {{monsterRound}} of every stage is one too."
       ],
       "figure": {"kind": "stages", "stage": "2-7", "focus": "monster"}
     },
@@ -43,8 +43,8 @@
       "heading": "The carousel",
       "lines": [
         "On a carousel round, units holding items circle in the middle, and every player grabs one.",
-        "The players with the least health pick first, {{carouselPickGroup}} at a time, then the next {{carouselPickGroup}}, and so on, which gives players who are behind a chance to catch up.",
-        "The first carousel is at 2-{{carouselRound}}, and from then on every stage has one in round {{carouselRound}}.",
+        "The players with the least health pick first, {{carouselPickGroup}} at a time. Then the next {{carouselPickGroup}} pick, and so on. This gives players who are behind a chance to catch up.",
+        "The first carousel is at 2-{{carouselRound}}. From then on, every stage has one in round {{carouselRound}}.",
         "Look at the items before the units, because the item a unit holds usually matters more to your team."
       ],
       "figure": {"kind": "stages", "stage": "2-4", "focus": "carousel"}
@@ -53,9 +53,9 @@
       "heading": "Augment rounds",
       "lines": [
         "Every few months the game starts a new set, a season with its own units and items.",
-        "In most sets you also pick an augment at {{augmentRounds}}, a bonus that lasts for the rest of the game.",
-        "You choose one of three, and you can usually reroll a card you don't want, which swaps it for a new one.",
-        "Some augments pay gold, some give items, and some boost a trait, a group label whose bonus switches on with enough units, so pick one that fits your team."
+        "In most sets, you also pick an augment at {{augmentRounds}}. It's a bonus that lasts for the rest of the game.",
+        "You choose one of three cards. If you don't want a card, you can usually reroll it, which swaps it for a new one. Some augments pay gold, some give items, and some boost a trait, a group label whose bonus switches on with enough units.",
+        "So pick one that fits your team."
       ],
       "figure": {"kind": "augments", "show": "kinds"}
     }
